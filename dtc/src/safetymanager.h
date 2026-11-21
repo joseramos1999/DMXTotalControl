@@ -214,7 +214,9 @@ public:
      *  and the other effects stay as they are; a protected special effect is
      *  never in it (the gate gives it 0). A generic dimmer stands in for
      *  anything (a video trigger, a relay, a motor): lit only when its icon
-     *  or its name says it is a light (genericDimmerLight) */
+     *  or its name says it is a light (genericDimmerLight). A stand-in of
+     *  several channels (Fixture::isDarkOnly) is held at 0 on all of them;
+     *  one of one channel is of the type its show saved (Fixture::typeKey) */
     static QMap<quint32, StopValue> showStopValues(Doc *doc, PatchManager *patch, int level,
                                                    const QList<quint32> &groups);
     /** The kinds the show stop lights (PatchManager::fixtureKinds) */

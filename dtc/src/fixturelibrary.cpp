@@ -51,6 +51,7 @@
 #include "fixturelibrary.h"
 #include "patchmanager.h"
 #include "gdtfimporter.h"
+#include "showfixtures.h"
 
 #include "qlcfixturedefcache.h"
 #include "qlcfixturehead.h"
@@ -87,6 +88,14 @@ static QString keptMessage(int kept)
 {
     return FixtureLibrary::tr("%n patched fixture(s) keep the previous version until patched again: "
                               "their new mode doesn't fit where they are", "", kept);
+}
+
+/* Parte 2 · 1: the status when the open show keeps its version of some
+ * types (other channels in a mode it uses) */
+static QString showKeptMessage(int types)
+{
+    return FixtureLibrary::tr("the open show keeps its own version of %n fixture type(s): the new one has other "
+                              "channels (Patch › Fixtures of the show)", "", types);
 }
 
 FixtureLibrary::FixtureLibrary(Doc *doc, QObject *parent)
@@ -168,18 +177,25 @@ QVariantList FixtureLibrary::userFixtures() const
     // which the engine also flags as "user" definitions
     const QString userDir = QLCFixtureDefCache::userDefinitionDirectory().absolutePath();
 
+    // (Parte 2 · 1, w1fix: a type the open show keeps in its own version over
+    // the user's: the user's file, which the editor opens and saves)
+    const ShowFixtures *show = ShowFixtures::of(m_doc);
+    const QHash<const QLCFixtureDef *, QString> libraryFiles =
+        show != nullptr ? show->libraryFiles() : QHash<const QLCFixtureDef *, QString>();
     QVariantList list;
     for (QLCFixtureDef *def : m_doc->fixtureDefCache()->defs())
     {
-        if (def->isUser() == false)
+        const QString library = libraryFiles.value(def);
+        if (def->isUser() == false && library.isEmpty())
             continue;
-        if (QFileInfo(def->definitionSourceFile()).absolutePath() != userDir)
+        const QString file = library.isEmpty() ? def->definitionSourceFile() : library;
+        if (QFileInfo(file).absolutePath() != userDir)
             continue;
 
         QVariantMap info;
         info.insert("manufacturer", def->manufacturer());
         info.insert("model", def->model());
-        info.insert("file", def->definitionSourceFile());
+        info.insert("file", file);
         list.append(info);
     }
 
@@ -341,6 +357,7 @@ QString FixtureLibrary::mergeOpenFixtureLibrary(const QDir &staging, int count)
     QStringList added;
     int updated = 0;
     int kept = 0;
+    m_keptByShow = 0;
     for (const QString &file : staging.entryList(QStringList() << "*.qxf", QDir::Files))
     {
         const QString from = staging.filePath(file);
@@ -411,6 +428,8 @@ QString FixtureLibrary::mergeOpenFixtureLibrary(const QDir &staging, int count)
         status += " · " + tr("%n improved", "", updated);
     if (kept > 0)
         status += " · " + keptMessage(kept);
+    if (m_keptByShow > 0)
+        status += " · " + showKeptMessage(m_keptByShow);
     return status;
 }
 
@@ -427,7 +446,7 @@ int FixtureLibrary::loadNewDefinitions(const QDir &dir)
     return added;
 }
 
-int FixtureLibrary::importQxf(const QString &path, const QDir &target, const QString &prefix)
+int FixtureLibrary::importQxf(const QString &path, const QDir &target, const QString &prefix, QStringList *written)
 {
     QLCFixtureDef def;
     if (def.loadXML(path) != QFile::NoError || def.modes().isEmpty())
@@ -442,10 +461,69 @@ int FixtureLibrary::importQxf(const QString &path, const QDir &target, const QSt
         return 0;
 
     QFile::remove(destination);
-    return QFile::copy(path, destination) ? 1 : 0;
+    if (QFile::copy(path, destination) == false)
+        return 0;
+    if (written != nullptr)
+        written->append(destination);
+    return 1;
 }
 
-int FixtureLibrary::importZip(const QString &path, const QDir &target)
+int FixtureLibrary::adoptImports(const QStringList &files)
+{
+    if (ShowFixtures::of(m_doc) == nullptr)
+        return 0;
+    QLCFixtureDefCache *cache = m_doc->fixtureDefCache();
+    int adopted = 0;
+    for (const QString &path : files)
+    {
+        std::unique_ptr<QLCFixtureDef> def(new QLCFixtureDef());
+        if (def->loadXML(path) != QFile::NoError || def->modes().isEmpty())
+            continue;
+        // (a model the library lacked is in it already: the cache loaded it;
+        // the same one again, or a file of it written over: what it has now)
+        QLCFixtureDef *current = cache->fixtureDef(def->manufacturer(), def->model());
+        if (current == nullptr || ShowFixtures::definitionHash(current) == ShowFixtures::definitionHash(def.get()))
+            continue;
+        // (patched with it; or a stand-in of it waits: the version it was
+        // waiting for may be this one)
+        const QString gdtf = QStringLiteral(" (GDTF)");
+        auto waits = [&](const Fixture *fxi) {
+            const QString model = fxi->standInModel();
+            return fxi->isStandIn() && fxi->standInManufacturer() == current->manufacturer() &&
+                   (model == current->model() || model + gdtf == current->model() || model == current->model() + gdtf);
+        };
+        bool used = false;
+        for (Fixture *fxi : m_doc->fixtures())
+            used = used || fxi->fixtureDef() == current || waits(fxi);
+        if (used == false)
+            continue;
+        def->setDefinitionSourceFile(path);
+        installDefinition(def.release());
+        adopted++;
+    }
+    return adopted;
+}
+
+int FixtureLibrary::installAdded(const QStringList &paths)
+{
+    int installed = 0;
+    m_keptByShow = 0;
+    for (const QString &path : paths)
+    {
+        std::unique_ptr<QLCFixtureDef> def(new QLCFixtureDef());
+        if (def->loadXML(path) != QFile::NoError || def->modes().isEmpty())
+            continue;
+        def->setDefinitionSourceFile(path);
+        installDefinition(def.release());
+        installed++;
+    }
+    if (installed > 0)
+        setStatus(tr("%n fixture type(s) of the show added to your library", "", installed));
+    emit libraryChanged();
+    return installed;
+}
+
+int FixtureLibrary::importZip(const QString &path, const QDir &target, QStringList *written)
 {
     QZipReader zip(path);
     if (zip.isReadable() == false)
@@ -471,6 +549,8 @@ int FixtureLibrary::importZip(const QString &path, const QDir &target)
             continue;
         out.write(data);
         out.close();
+        if (written != nullptr)
+            written->append(out.fileName());
         count++;
     }
     return count;
@@ -482,6 +562,8 @@ int FixtureLibrary::importFiles(const QList<QUrl> &urls)
     target.mkpath(".");
 
     int copied = 0;
+    // (the files written: those of a type the open show uses, Parte 2 · 1)
+    QStringList written;
     QList<GdtfJob> gdtf;
     auto isGdtf = [](const QString &name) { return name.endsWith(".gdtf", Qt::CaseInsensitive); };
     auto file = [](const QString &path, const QString &entry) {
@@ -498,13 +580,13 @@ int FixtureLibrary::importFiles(const QList<QUrl> &urls)
         {
             QDir dir(path);
             for (const QString &name : dir.entryList(QStringList() << "*.qxf", QDir::Files))
-                copied += importQxf(dir.filePath(name), target);
+                copied += importQxf(dir.filePath(name), target, QString(), &written);
             for (const QString &name : dir.entryList(QStringList() << "*.gdtf", QDir::Files))
                 gdtf.append(file(dir.filePath(name), QString()));
         }
         else if (fi.suffix().compare("zip", Qt::CaseInsensitive) == 0)
         {
-            copied += importZip(path, target);
+            copied += importZip(path, target, &written);
             // a download of GDTF-Share: many .gdtf in one .zip
             QZipReader zip(path);
             for (const QZipReader::FileInfo &info : zip.fileInfoList())
@@ -517,18 +599,32 @@ int FixtureLibrary::importFiles(const QList<QUrl> &urls)
         }
         else
         {
-            copied += importQxf(path, target);
+            copied += importQxf(path, target, QString(), &written);
         }
     }
 
+    // Parte 2 · 1: a new version of a type the open show uses takes the place
+    // of the one patched (its channels the same), or the show keeps its own
+    auto adopt = [this, &written]() {
+        m_keptByShow = 0;
+        if (adoptImports(written) > 0)
+            emit libraryChanged();
+    };
     if (gdtf.isEmpty())
     {
         int added = loadNewDefinitions(target);
-        setStatus(tr("%1 file(s) imported, %2 new fixture(s) in the library").arg(copied).arg(added));
+        adopt();
+        QString status = tr("%1 file(s) imported, %2 new fixture(s) in the library").arg(copied).arg(added);
+        if (m_keptByShow > 0)
+            status += " · " + showKeptMessage(m_keptByShow);
+        setStatus(status);
         return copied;
     }
     if (copied > 0)
+    {
         loadNewDefinitions(target);
+        adopt();
+    }
     startGdtf(gdtf, copied);
     return copied + int(gdtf.count());
 }
@@ -542,11 +638,23 @@ void FixtureLibrary::startGdtf(const QList<GdtfJob> &jobs, int copied)
     }
 
     // the fixtures of the other libraries keep their name: the GDTF one gets " (GDTF)"
+    // (Parte 2 · 1: not for one a show brought, which is no library's: the
+    // import takes its place; but for the library's one under a show's)
     const QString gdtfPath = gdtfDirectory().absolutePath();
+    ShowFixtures *show = ShowFixtures::of(m_doc);
     QSet<QString> taken;
     for (QLCFixtureDef *def : m_doc->fixtureDefCache()->defs())
-        if (QFileInfo(def->definitionSourceFile()).absolutePath() != gdtfPath)
+    {
+        QString source = def->definitionSourceFile();
+        if (ShowFixtures::originOf(def) == QLatin1String("show"))
+        {
+            source = show != nullptr ? show->libraryFileOf(def->manufacturer(), def->model()) : QString();
+            if (source.isEmpty())
+                continue;
+        }
+        if (QFileInfo(source).absolutePath() != gdtfPath)
             taken.insert((def->manufacturer() + '|' + def->model()).toLower());
+    }
 
     m_cancelImport = false;
     m_importProgress = 0;
@@ -661,6 +769,7 @@ void FixtureLibrary::finishGdtf(const GdtfOutcome &outcome, int copied)
     const QStringList &written = outcome.written;
     int added = 0;
     int kept = 0;
+    m_keptByShow = 0;
     for (const QString &path : written)
     {
         QLCFixtureDef *def = new QLCFixtureDef();
@@ -704,6 +813,8 @@ void FixtureLibrary::finishGdtf(const GdtfOutcome &outcome, int copied)
         status += " · " + tr("%n warning(s)", "", outcome.warnings);
     if (kept > 0)
         status += " · " + keptMessage(kept);
+    if (m_keptByShow > 0)
+        status += " · " + showKeptMessage(m_keptByShow);
     setStatus(status);
 
     m_importProgress = 1;
@@ -741,6 +852,19 @@ int FixtureLibrary::installDefinition(QLCFixtureDef *def)
 {
     def->setIsUser(true);
     def->setLoaded(true);
+    // Parte 2 · 1: a type the open show uses with other channels in a mode
+    // it uses: the show keeps its version (its scenes and cues are on its
+    // channels), this one is the library's from the next show on
+    if (ShowFixtures *show = ShowFixtures::of(m_doc))
+    {
+        QLCFixtureDef *current = m_doc->fixtureDefCache()->fixtureDef(def->manufacturer(), def->model());
+        if (current != nullptr && current != def && show->keepsShowVersion(current, def))
+        {
+            m_keptByShow++;
+            delete def;
+            return 0;
+        }
+    }
     // the old one isn't changed nor deleted: patched fixtures point into it,
     // and what plays may be reading it in the timer thread right now
     QLCFixtureDef *old = m_doc->fixtureDefCache()->replaceFixtureDef(def);
@@ -1041,6 +1165,38 @@ static QLCCapability *capabilityFromXml(const QString &xml)
     return cap;
 }
 
+/* (Parte 2 · 1, w1fix) The picture of $cap, when it is one a show brought
+ * (<AppLocalData>/show-fixtures/pictures, deleted when no show used it for
+ * 90 days): copied to pictures/ of the user folder (its name is its
+ * content), and $cap takes that one. Any other stays as it is */
+static void keepShowPicture(QLCCapability *cap)
+{
+    if (cap->presetType() != QLCCapability::Picture)
+        return;
+    const QString res1 = cap->resource(0).toString();
+    if (res1.isEmpty() || QFileInfo(res1).isRelative())
+        return;
+    const QFileInfo source(res1);
+    const QString pictures = ShowFixtures::folder() + QStringLiteral("/pictures");
+#ifdef Q_OS_WIN
+    const Qt::CaseSensitivity cs = Qt::CaseInsensitive;
+#else
+    const Qt::CaseSensitivity cs = Qt::CaseSensitive;
+#endif
+    if (QDir::cleanPath(source.absolutePath()).compare(QDir::cleanPath(QFileInfo(pictures).absoluteFilePath()), cs) != 0 ||
+        source.isFile() == false)
+        return;
+    const QDir target(QLCFixtureDefCache::userDefinitionDirectory().filePath(QStringLiteral("pictures")));
+    target.mkpath(QStringLiteral("."));
+    const QString copy = target.filePath(source.fileName());
+    if (QFileInfo::exists(copy) == false && QFile::copy(source.absoluteFilePath(), copy) == false)
+    {
+        qWarning() << Q_FUNC_INFO << "the picture" << source.fileName() << "could not be copied";
+        return;
+    }
+    cap->setResource(0, copy);
+}
+
 static bool physicalFromXml(const QString &xml, QLCPhysical *physical)
 {
     QXmlStreamReader reader(xml);
@@ -1107,6 +1263,14 @@ QVariantMap FixtureLibrary::loadDefinition(const QString &manufacturer, const QS
     QLCFixtureDef *def = m_doc->fixtureDefCache()->fixtureDef(manufacturer, model);
     if (def == nullptr)
         return QVariantMap();
+    // (Parte 2 · 1, w1fix) a type the open show keeps in its own version (the
+    // library's has other channels): the library's, read from its file, is
+    // what the editor shows, saves over and copies; the show's stays as it is
+    std::unique_ptr<QLCFixtureDef> library;
+    if (const ShowFixtures *show = ShowFixtures::of(m_doc))
+        library.reset(show->libraryDefinitionOf(manufacturer, model));
+    if (library != nullptr)
+        def = library.get();
 
     QList<QLCChannel *> channelList = def->channels();
     QVariantList channels;
@@ -1244,6 +1408,8 @@ QString FixtureLibrary::saveDefinition(const QVariantMap &definition)
                     cap->setMin(uchar(min));
                     cap->setMax(uchar(max));
                     cap->setName(cm.value("name").toString());
+                    // (a picture a show brought: the user's fixture keeps it)
+                    keepShowPicture(cap);
                 }
                 if (ch->addCapability(cap) == false)
                 {
@@ -1316,9 +1482,16 @@ QString FixtureLibrary::saveDefinition(const QVariantMap &definition)
     // come back after it is deleted)
     QString path = userFileName(manufacturer, model);
     QLCFixtureDef *existing = m_doc->fixtureDefCache()->fixtureDef(manufacturer, model);
-    if (existing != nullptr && existing->isUser() &&
-        QFileInfo(existing->definitionSourceFile()).absolutePath() ==
-            QLCFixtureDefCache::userDefinitionDirectory().absolutePath())
+    // (Parte 2 · 1, w1fix: the open show keeps its own version of it: the
+    // library's file is the one under it)
+    const ShowFixtures *show = ShowFixtures::of(m_doc);
+    const QString library = show != nullptr ? show->libraryFileOf(manufacturer, model) : QString();
+    if (library.isEmpty() == false &&
+        QFileInfo(library).absolutePath() == QLCFixtureDefCache::userDefinitionDirectory().absolutePath())
+        path = library;
+    else if (library.isEmpty() && existing != nullptr && existing->isUser() &&
+             QFileInfo(existing->definitionSourceFile()).absolutePath() ==
+                 QLCFixtureDefCache::userDefinitionDirectory().absolutePath())
         path = existing->definitionSourceFile();
     QLCFixtureDefCache::userDefinitionDirectory().mkpath(".");
     if (def.saveXML(path) != QFile::NoError)
@@ -1332,12 +1505,16 @@ QString FixtureLibrary::saveDefinition(const QVariantMap &definition)
         return tr("The saved definition can't be read back");
     }
     saved->setDefinitionSourceFile(path);
-    // the fixtures patched with the previous version get this one
+    // the fixtures patched with the previous version get this one (Parte 2 ·
+    // 1: unless the open show keeps its own, with other channels)
+    m_keptByShow = 0;
     const int kept = installDefinition(saved);
 
     QString status = tr("%1 %2 saved").arg(manufacturer, model);
     if (kept > 0)
         status += " · " + keptMessage(kept);
+    if (m_keptByShow > 0)
+        status += " · " + showKeptMessage(m_keptByShow);
     setStatus(status);
     emit libraryChanged();
     return QString();
@@ -1346,12 +1523,20 @@ QString FixtureLibrary::saveDefinition(const QVariantMap &definition)
 bool FixtureLibrary::deleteUserDefinition(const QString &manufacturer, const QString &model)
 {
     QLCFixtureDef *def = m_doc->fixtureDefCache()->fixtureDef(manufacturer, model);
-    if (def == nullptr || def->isUser() == false)
+    if (def == nullptr)
+        return false;
+    // (Parte 2 · 1, w1fix) the open show keeps its own version of it: the
+    // library's file under it is the user's; never a copy a show brought
+    const ShowFixtures *show = ShowFixtures::of(m_doc);
+    const QString library = show != nullptr ? show->libraryFileOf(manufacturer, model) : QString();
+    const QString file = library.isEmpty() ? def->definitionSourceFile() : library;
+    if (library.isEmpty() ? (def->isUser() == false || ShowFixtures::originOf(def) == QLatin1String("show"))
+                          : QFileInfo(file).absolutePath() != QLCFixtureDefCache::userDefinitionDirectory().absolutePath())
         return false;
 
     // the definition stays in the library (and with the fixtures of the show
     // patched with it) until the next start
-    if (QFile::remove(def->definitionSourceFile()) == false)
+    if (QFile::remove(file) == false)
         return false;
 
     setStatus(tr("%1 %2 deleted. It will disappear from the library on the next start").arg(manufacturer, model));

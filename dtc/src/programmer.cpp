@@ -285,7 +285,9 @@ QVariantList Programmer::channels() const
     for (quint32 fxid : m_selection)
     {
         Fixture *fxi = m_doc->fixture(fxid);
-        if (fxi == nullptr)
+        // (Parte 2 · 1: a stand-in of several channels takes no value of the
+        // programmer: no faders that would do nothing)
+        if (fxi == nullptr || fxi->isDarkOnly())
             continue;
         const bool held = isProtected(fxid);
         if (held && mixed)
@@ -407,11 +409,20 @@ bool Programmer::setValue(quint32 fixtureId, quint32 channel, uchar value)
         if (m_protectedRule == ProtectedRule::Skip || selectionMixed())
             return false;
     }
+    // Parte 2 · 1: a stand-in of several channels only from a look loaded to
+    // edit: nothing of the programmer lights it (Fixture::isDarkOnly)
+    const Fixture *fxi = m_doc->fixture(fixtureId);
+    if (fxi != nullptr && fxi->isStandIn())
+    {
+        if (m_lookLoading == false && fxi->isDarkOnly())
+            return false;
+        m_standIns.insert(fixtureId);
+    }
 
     // what each channel of the fixture is, should it change mode
     if (m_valueKeys.contains(fixtureId) == false)
     {
-        if (const Fixture *fxi = m_doc->fixture(fixtureId))
+        if (fxi != nullptr)
             m_valueKeys.insert(fixtureId, keysOf(fxi));
     }
     m_values.insert(qMakePair(fixtureId, channel), value);
@@ -643,6 +654,7 @@ void Programmer::clear()
     m_source->unsetAll();
     m_values.clear();
     m_valueKeys.clear();
+    m_standIns.clear();
     m_paletteRefs.clear();
     m_fxLayers.clear();
     // (DMX Total Control: nor links)
@@ -854,6 +866,7 @@ void Programmer::slotFixtureRemoved(quint32 fixtureId)
         return;
     m_keyCache.remove(fixtureId);
     m_valueKeys.remove(fixtureId);
+    m_standIns.remove(fixtureId);
     m_selection.removeAll(fixtureId);
     for (const FXScene::Layer &layer : QList<FXScene::Layer>(m_fxLayers))
         removeFromFx(layer.param, { fixtureId });
@@ -883,6 +896,11 @@ void Programmer::slotFixtureChanged(quint32 fixtureId)
     // (a new mode makes new keys, so does a definition edited)
     m_keyCache.remove(fixtureId);
     const QStringList before = m_valueKeys.take(fixtureId);
+    // Parte 2 · 1: a stand-in given its definition (the same channels) keeps
+    // its values by channel number, as its scenes do: the attributes of its
+    // generic channels say nothing
+    const bool standInBack = fxi->isStandIn() == false && m_standIns.remove(fixtureId) &&
+                             before.count() == int(fxi->channels());
 
     bool hasValues = false;
     for (auto it = m_values.cbegin(); it != m_values.cend() && hasValues == false; ++it)
@@ -904,7 +922,7 @@ void Programmer::slotFixtureChanged(quint32 fixtureId)
     // its dimmer on another channel; what it doesn't have any more goes),
     // sent again so that they reach where it is now
     const QStringList keys = keysOf(fxi);
-    const bool sameKeys = before.isEmpty() || before == keys;
+    const bool sameKeys = before.isEmpty() || before == keys || standInBack;
     QMap<quint32, uchar> kept;
     bool changed = false;
     for (auto it = m_values.begin(); it != m_values.end();)
@@ -953,6 +971,7 @@ void Programmer::slotDocCleared()
 {
     m_keyCache.clear();
     m_valueKeys.clear();
+    m_standIns.clear();
     m_paletteRefs.clear();
     m_stepIndex = -1;
     m_stepBase.clear();
@@ -1267,9 +1286,12 @@ void Programmer::loadState(const QMap<QPair<quint32, quint32>, uchar> &values, c
     // DMX Total Control: a look loaded to edit keeps its protected special
     // effects (still never sent): saved again, the scene doesn't lose them
     const QScopedValueRollback<ProtectedRule> rule(m_protectedRule, ProtectedRule::Keep);
+    // (Parte 2 · 1: and its stand-ins of several channels)
+    const QScopedValueRollback<bool> look(m_lookLoading, true);
     m_source->unsetAll();
     m_values.clear();
     m_valueKeys.clear();
+    m_standIns.clear();
     m_paletteRefs.clear();
     m_selection.clear();
 
@@ -2025,7 +2047,8 @@ QVariantList Programmer::fxParams() const
     for (quint32 fxid : m_selection)
     {
         Fixture *fxi = m_doc->fixture(fxid);
-        if (fxi == nullptr)
+        // (Parte 2 · 1: no FX plays on a stand-in of several channels)
+        if (fxi == nullptr || fxi->isDarkOnly())
             continue;
         virtualDimmer = virtualDimmer || FXScene::virtualDimmerChannels(fxi).isEmpty() == false;
         for (quint32 c = 0; c < fxi->channels(); c++)
@@ -3142,10 +3165,11 @@ void Programmer::updateHighlight()
     for (quint32 fxid : std::as_const(m_selection))
     {
         // DMX Total Control: never a protected special effect (the output
-        // denies it anyway)
-        if (isProtected(fxid))
+        // denies it anyway), nor a stand-in of several channels (Parte 2 · 1)
+        const Fixture *fxi = m_doc->fixture(fxid);
+        if (isProtected(fxid) || fxi == nullptr || fxi->isDarkOnly())
             continue;
-        const QMap<quint32, uchar> values = openWhite(m_doc->fixture(fxid));
+        const QMap<quint32, uchar> values = openWhite(fxi);
         for (auto it = values.cbegin(); it != values.cend(); ++it)
             m_highlightSource->set(fxid, it.key(), it.value());
     }

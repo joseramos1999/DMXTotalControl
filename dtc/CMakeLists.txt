@@ -48,6 +48,8 @@ set(SRC_FILES
     src/sessionlog.cpp src/sessionlog.h
     # Parte 2 · 0.3: one list of problems (the setup check, the health pilot)
     src/setupprobes.cpp src/setupprobes.h
+    # Parte 2 · 1: the fixture definitions travel inside the show
+    src/showfixtures.cpp src/showfixtures.h
 )
 
 set(QML_FILES
@@ -83,6 +85,7 @@ set(QML_FILES
     qml/components/FxPreview.qml
     qml/components/LockDialog.qml
     qml/components/MissingFilesDialog.qml
+    qml/components/ShowFixturesDialog.qml
     qml/components/TimeSpin.qml
     qml/components/LiveTimeBar.qml
     qml/components/VFader.qml

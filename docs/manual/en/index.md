@@ -73,6 +73,8 @@ When you close the program, or open or create another show, if there are unsaved
 
 If the show you open uses files that are missing (its sounds, videos or images; for example, a show brought from another computer), you are warned with the list. The show plays without them. With **“Look in a folder…”** you choose the folder where they are: they are looked for by name, also in its subfolders, and the show starts using them (save it to keep it that way).
 
+Fixture definitions travel inside the show: a show brought from another computer has its fixtures even if your library doesn't have them. If one is missing (a show saved with an earlier version or with QLC+), a message says how many fixtures are left without it, and in the Patch the **“Missing definitions”** label shows them (see [Fixtures](fixtures.md#fixtures-travel-with-the-show)).
+
 > **Tip:** if the program closed unexpectedly with unsaved changes, when you open it again it offers “Recover the unsaved show?”, with the name of the show and the time of the copy. Press “Recover” and save it (an untitled show, with a name).
 
 ## How this manual is organised
@@ -86,7 +88,7 @@ Start with **First steps** if this is your first time. The other pages explain e
 5. [Program](programar.md): selection, groups, 2D plan, dimmer, colour, position, features, faders, palettes, FX, fan, blind, highlight and locate, command line, recording and updating.
 6. [Scenes](escenas.md): all the scene types, super scenes, cuelists with tracking, folders, import and export.
 7. [Patch](patch.md): adding fixtures, addresses, universes, numbers, fixture groups, 2D plan, limits, LED matrices, importing from another show, protected special effects and parking channels.
-8. [Fixtures](fixtures.md): the library, the fixture creator, the Open Fixture Library, GDTF-Share, GDTF and your fixtures.
+8. [Fixtures](fixtures.md): the library, the fixtures that travel with the show, the fixture creator, the Open Fixture Library, GDTF-Share, GDTF and your fixtures.
 9. [Outputs](salidas.md): universes, DMX USB interfaces, Art-Net and sACN, and the DMX levels monitor.
 10. [Mappings](mapeos.md): MIDI, OSC, DMX input and keyboard, Learn mode and the templates for Akai APC.
 11. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave, priorities, remote control, library, updates.

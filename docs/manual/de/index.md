@@ -73,6 +73,8 @@ Wenn Sie das Programm schließen oder eine andere Show öffnen oder anlegen und 
 
 Verwendet die Show, die Sie öffnen, fehlende Dateien (ihre Sounds, Videos oder Bilder; zum Beispiel bei einer Show von einem anderen Computer), erscheint ein Hinweis mit der Liste. Die Show läuft ohne sie. Mit **„In einem Ordner suchen…“** wählen Sie den Ordner, in dem sie liegen: Sie werden nach ihrem Namen gesucht, auch in den Unterordnern, und die Show verwendet sie dann (speichern Sie die Show, damit das so bleibt).
 
+Die Definitionen der Fixtures reisen in der Show mit: Eine Show von einem anderen Computer hat ihre Fixtures, auch wenn Ihre Bibliothek sie nicht hat. Fehlt eine (eine mit einer früheren Version oder mit QLC+ gespeicherte Show), sagt eine Meldung, wie viele Fixtures ohne sie geblieben sind, und im Patch zeigt die Kennzeichnung **„Fehlende Definitionen“** sie (siehe [Fixtures](fixtures.md#fixtures-reisen-mit-der-show)).
+
 > **Tipp:** Wurde das Programm mit ungespeicherten Änderungen unerwartet beendet, bietet es beim nächsten Start „Ungespeicherte Show wiederherstellen?“ an, mit dem Namen der Show und der Uhrzeit der Kopie. Drücken Sie „Wiederherstellen“ und speichern Sie die Show (eine unbenannte Show unter einem Namen).
 
 ## So ist dieses Handbuch aufgebaut
@@ -86,7 +88,7 @@ Beginnen Sie mit **Erste Schritte**, wenn Sie das Programm zum ersten Mal benutz
 5. [Programmieren](programar.md): Auswahl, Gruppen, 2D-Plan, Dimmer, Farbe, Position, Features, Fader, Paletten, FX, Fächer, Blind, Hervorheben und Lokalisieren, Befehlszeile, Aufnehmen und Aktualisieren.
 6. [Szenen](escenas.md): alle Szenentypen, Superszenen, Cuelists mit Tracking, Ordner, Import und Export.
 7. [Patch](patch.md): Fixtures hinzufügen, Adressen, Universen, Nummern, Fixture-Gruppen, 2D-Plan, Grenzen, LED-Matrizen, Import aus einer anderen Show, geschützte Spezialeffekte und Kanäle parken.
-8. [Fixtures](fixtures.md): die Bibliothek, der Fixture-Editor, die Open Fixture Library, GDTF-Share, GDTF und Ihre Fixtures.
+8. [Fixtures](fixtures.md): die Bibliothek, die Fixtures, die mit der Show reisen, der Fixture-Editor, die Open Fixture Library, GDTF-Share, GDTF und Ihre Fixtures.
 9. [Ausgänge](salidas.md): Universen, DMX-USB-Interfaces, Art-Net und sACN sowie der Monitor für die DMX-Pegel.
 10. [Zuordnungen](mapeos.md): MIDI, OSC, DMX-Eingang und Tastatur, der Lernmodus und die Vorlagen für Akai APC.
 11. [Optionen](opciones.md): Sprache, Design, Größe, Start, Sperre, Sicherheit während der Show, automatisches Speichern, Prioritäten, Fernsteuerung, Bibliothek, Updates.

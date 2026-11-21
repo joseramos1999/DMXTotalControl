@@ -84,6 +84,7 @@
 #include "track.h"
 #include "show.h"
 #include "qlcfile.h"
+#include "fixture.h"
 #include "doc.h"
 
 /** A file as one key, however its path is written (relative, '\' or '/',
@@ -122,7 +123,20 @@ DtcCore::DtcCore(QObject *parent)
     , m_hasRecovery(false)
     , m_clearing(false)
 {
+    // Parte 2 · 1: a fixture whose mode has another channel count than the
+    // show saved is a stand-in of the channels saved (the values of its
+    // scenes and cues on them stay, the next fixture stays where it is):
+    // shows, imports and effects alike
+    Fixture::setStrictChannelCount(true);
     initDoc();
+    // (the definitions the shows carry: before anything is loaded)
+    m_showFixtures = new ShowFixtures(m_doc, this);
+    // (w1b: «Añadir a mi biblioteca» writes into its folders)
+    m_showFixtures->setLibrary(m_library);
+    connect(m_library, &FixtureLibrary::libraryChanged, m_showFixtures, &ShowFixtures::forgetSerialized);
+    // (w1a2) a definition that comes (an import, a download, the editor):
+    // the stand-ins of its type get it, the report follows
+    connect(m_library, &FixtureLibrary::libraryChanged, m_showFixtures, &ShowFixtures::resolveStandIns);
 
     m_zones = new ZoneManager(m_doc, this);
     m_patch = new PatchManager(m_doc, this);
@@ -1142,6 +1156,11 @@ LiveRecall *DtcCore::recall() const
     return m_recall;
 }
 
+ShowFixtures *DtcCore::showFixtures() const
+{
+    return m_showFixtures;
+}
+
 void DtcCore::stopFunctions()
 {
     m_zones->stopAll();
@@ -1199,6 +1218,9 @@ void DtcCore::clearShow(bool restart)
     m_clearing = true;
     m_doc->clearContents();
     m_clearing = false;
+    // the definitions the show brought over those of the library: the
+    // library's again (Parte 2 · 1), now that no fixture uses them
+    m_showFixtures->restoreOverlays();
     m_doc->inputOutputMap()->resetUniverses();
     // (resetUniverses sets the grand master back to intensity only)
     slotGrandMasterModeChanged();
@@ -1316,6 +1338,10 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     clearShow(false);
     // local resources (audio, video...) are relative to the show file
     m_doc->setWorkspacePath(QFileInfo(show.isEmpty() ? path : show).absolutePath());
+    // the fixture definitions it carries (and the .qxf beside it) in the
+    // library of this session before its fixtures are read: they find the
+    // version the show was programmed with (Parte 2 · 1)
+    m_showFixtures->prepare(path, m_doc->workspacePath());
 
     // the patch tells its fixtures and groups once, when all of the show is
     // loaded (Doc, the plan, the numbers and the order of the groups each
@@ -1335,6 +1361,10 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     if (damaged)
         openDetail = QStringLiteral("line %1: %2").arg(reader->lineNumber()).arg(reader->errorString());
     QLCFile::releaseXMLReader(reader);
+    // (Parte 2 · 1, w1fix) its stand-ins whose definition the library has
+    // under another name (« (GDTF)» added or taken away) get it now, before
+    // the first frame: not later, at some change of the library
+    m_showFixtures->resolveStandIns();
     // the protected special effects of the show decided (what it says
     // nothing of, by its kind) and in its universes before their first frame
     m_patch->settleProtection();
@@ -1385,6 +1415,7 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     {
         openFailure = "damaged: only part of it loaded";
         checkFiles();
+        m_showFixtures->afterLoad();
         // what could be read stays, as an untitled show: nothing (autosave,
         // Save) writes the part over the whole file
         setFileName(QString());
@@ -1397,6 +1428,8 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     }
 
     checkFiles();
+    // its fixtures without their definition (stand-ins), said once it is open
+    m_showFixtures->afterLoad();
     setFileName(show);
     m_doc->resetModified();
     if (show.isEmpty() == false && isRecoveryCopy(show) == false)
@@ -1413,12 +1446,16 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
     QList<EffectExchange::ShowZone> zones;
     QString error;
     QHash<quint32, QXmlStreamAttributes> plan;
+    // (the fixture types it carries that the library lacks come with it,
+    // and the .qxf beside it: this show carries them from now on)
+    const qsizetype definitions = m_doc->fixtureDefCache()->defs().count();
     Doc *other = EffectExchange::loadShow(m_doc, path, &zones, &error, nullptr, &plan);
     if (other == nullptr)
     {
         setLastError(error);
         return QString();
     }
+    const int newTypes = int(qMax(qsizetype(0), m_doc->fixtureDefCache()->defs().count() - definitions));
 
     QStringList done;
     // the patch first: the scenes then go on the copies of their fixtures
@@ -1506,6 +1543,8 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
         if (missing > 0)
             done.append(tr("%n fixture(s) not found in this show", "", missing));
     }
+    if (newTypes > 0)
+        done.append(tr("%n fixture type(s) that weren't in your library", "", newTypes));
     delete other;
 
     m_doc->setModified();
@@ -1700,6 +1739,9 @@ bool DtcCore::writeWorkspace(const QString &path, const QlcCopy *copy)
         }
         doc.writeEndElement();
     }
+    // the definitions of its fixture types (Parte 2 · 1): the show opens with
+    // them on any computer (QLC+ skips our section)
+    m_showFixtures->writeXML(&doc);
     doc.writeEndElement();
 
     doc.writeEndElement(); // Workspace
@@ -2029,7 +2071,34 @@ bool DtcCore::saveCopyForQlc(const QUrl &url, const QVariantList &ids, const QVa
     m_doc->setWorkspacePath(QFileInfo(path).absolutePath());
     const bool ok = writeWorkspace(path, &copy);
     m_doc->setWorkspacePath(workspace);
+
+    // QLC+ reads the definitions of the types it doesn't ship from a .qxf
+    // beside the show (Parte 2 · 1): never over another file of that name
+    m_qlcCopyNote.clear();
+    if (ok)
+    {
+        const ShowFixtures::QlcFiles files = m_showFixtures->writeQlcFiles(QFileInfo(path).absolutePath());
+        QStringList notes;
+        if (files.written.isEmpty() == false)
+            notes.append(tr("%n fixture definition(s) beside the copy", "", int(files.written.count())));
+        QStringList left;
+        for (const QString &name : files.kept)
+            left.append(tr("%1 (another file has its name)").arg(name));
+        for (const QString &name : files.impossible)
+            left.append(tr("%1 (its name can't be a file name)").arg(name));
+        if (left.isEmpty() == false)
+            notes.append(tr("%n not copied: %1", "", int(left.count())).arg(left.join(QStringLiteral(", "))));
+        m_qlcCopyNote = notes.join(QStringLiteral("; "));
+        if (files.written.isEmpty() == false || left.isEmpty() == false)
+            qCInfo(lcDtc) << "copy for QLC+:" << files.written.count() << "fixture definitions beside it," << left.count()
+                          << "not written";
+    }
     return ok;
+}
+
+QString DtcCore::qlcCopyNote() const
+{
+    return m_qlcCopyNote;
 }
 
 QList<QByteArray> DtcCore::qlcSections(const QlcCopy &copy) const

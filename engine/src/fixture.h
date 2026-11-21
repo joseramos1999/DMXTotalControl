@@ -334,7 +334,8 @@ public:
     /** DMX Total Control: whether the master dimmers (group masters, scene
      *  dimmer; the grand master, see channelFollowsGrandMaster) scale the
      *  channel $idx. By default the intensity channels (dimmer, colours)
-     *  follow them, the others don't */
+     *  follow them, the others don't. Every channel of a stand-in of several
+     *  channels does (isDarkOnly()) */
     void setChannelFollowsDimmer(int idx, bool follows);
     bool channelFollowsDimmer(int idx) const;
 
@@ -528,6 +529,61 @@ public:
     /** Creates and returns a fixture mode for a generic RGB panel row */
     QLCFixtureMode *genericRGBPanelMode(QLCFixtureDef *def, Components components, bool is16bit,
                                         quint32 width, quint32 height);
+
+    /*********************************************************************
+     * DMX Total Control: stand-ins
+     *********************************************************************/
+public:
+    /** DMX Total Control: a fixture whose definition wasn't found when it was
+     *  loaded (the model, its mode, or with strictChannelCount() the mode
+     *  with the channel count the show saved) stands in as a generic dimmer
+     *  of the channels the show saved. It keeps the manufacturer, model and
+     *  mode it was saved with, writes them back on save (never "Generic"),
+     *  and its mode is called as the original one. Patched as something else
+     *  (setFixtureDefinition) it stops being one. QLC+ never makes one */
+    bool isStandIn() const;
+    QString standInManufacturer() const;
+    QString standInModel() const;
+    QString standInMode() const;
+    /** Make it the stand-in of $manufacturer, $model and $mode: its own
+     *  generic definition is kept, its mode takes the name $mode */
+    void setStandIn(const QString &manufacturer, const QString &model, const QString &mode);
+    /** A stand-in of more than one channel is only there to be darkened:
+     *  what its channels do is unknown (pan, strobe, a gobo...). Each of
+     *  them is an intensity that everything that darkens takes down
+     *  (Blackout, the grand master, the masters, the fade to black, Stop
+     *  all), whatever options the show saved for them (they were for the
+     *  channels of its definition: no forced LTP, no dimmer exception), and
+     *  nothing but its own scenes and cues gives it a value: no FX finds a
+     *  channel of it (FXScene), no EFX, RGB matrix nor curve plays on it. A
+     *  stand-in of one channel is a plain dimmer */
+    bool isDarkOnly() const;
+    // (setFixtureDefinition) a stand-in given the mode it stands in for (a
+    // mode of that name with its channel count) keeps the options of its
+    // channels by their number, as the show saved them for that mode: the
+    // limits, the forced HTP/LTP, the fades, the dimmer exceptions. Any
+    // other mode takes them by the names of the channels, as always
+
+    /** DMX Total Control: the type of the fixture: the manufacturer, model
+     *  and mode of its definition, the original ones for a stand-in */
+    QString typeManufacturer() const;
+    QString typeModel() const;
+    QString typeMode() const;
+    /** "manufacturer/model/mode" of the type of the fixture */
+    QString typeKey() const;
+
+    /** DMX Total Control: loading with this on (off by default, as QLC+)
+     *  makes a stand-in of a fixture whose mode has another channel count
+     *  than the one the show saved, instead of using that mode: fewer
+     *  channels lose the values of its scenes and cues on the others, more
+     *  overlap the next fixture (which is then left out) */
+    static void setStrictChannelCount(bool strict);
+    static bool strictChannelCount();
+
+protected:
+    QString m_standInManufacturer;
+    QString m_standInModel;
+    QString m_standInMode;
 
     /*********************************************************************
      * Load & Save

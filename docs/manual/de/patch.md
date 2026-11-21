@@ -40,13 +40,15 @@ Spalten: Auswahlkästchen, **#** (Nummer), **NAME**, **ADRESSE** (Universum . Ad
 
 - **„Nach Fixture gruppieren“** gruppiert sie nach Modell, mit einem Kästchen, um alle eines Modells auszuwählen. Ein Klick auf die Kopfzeile eines Modells klappt es ein (blendet seine Fixtures aus) oder wieder auf.
 - Ein **Doppelklick** auf ein Fixture bearbeitet es.
+- Ein Fixture **ohne seine Definition** (etwa aus einer Show von einem anderen Computer) hat nach seinem Namen einen orangen Hinweis und unter **FIXTURE** und **MODUS** das Modell und den Modus, mit denen es gespeichert wurde (das Modell in Orange); zeigen Sie mit der Maus auf den Hinweis, um zu sehen, was es bis dahin tut (siehe [Fixtures](fixtures.md#fixtures-ohne-ihre-definition)). Gruppiert steht es getrennt von den anderen, und der [Plan](patch.md#symbole-farben-und-legende) kennzeichnet es ebenso. Mit mehreren Kanälen lässt sich **„Grenzen“** darauf nicht anwenden.
+- Oben erscheint die Kennzeichnung **„Fehlende Definitionen“** (orange) oder **„Fixtures der Show“** (grau; orange, wenn Ihre Bibliothek eine andere Version mit anderen Kanälen hat), wenn die Show Fixtures ohne ihre Definition hat oder Typen, die Ihre Bibliothek nicht oder mit anderen Kanälen hat; sie öffnet „Fixtures dieser Show“ (siehe [Fixtures](fixtures.md#fixtures-reisen-mit-der-show)).
 
 ## Auswählen
 
 Die Werkzeuge der Leiste arbeiten mit der Auswahl:
 
 - **Klick** wählt aus; **Strg+Klick** fügt hinzu oder entfernt; **Umschalt+Klick** wählt alle Fixtures vom zuletzt angeklickten bis zu diesem aus (in dieser Richtung, die die Reihenfolge der Auswahl ist), und **Strg+Umschalt+Klick** fügt sie hinzu. **„Alle“** und **„Keine“**. Das Kästchen einer Zeile fügt sein Fixture hinzu oder entfernt es (wie Strg+Klick); mit Umschalt fügt es alle ab dem zuletzt angeklickten hinzu.
-- **„Identifizieren“**: Die ausgewählten Fixtures blinken weiß, damit Sie sie auf der Bühne finden. **„Identifizieren beenden“** stoppt das (es stoppt auch, wenn Sie die Seite verlassen). Die Taste jeder Zeile identifiziert nur dieses Fixture. Die Liste bleibt, wo sie war. Geschützte Spezialeffekte werden nie identifiziert (ein blinkendes CO2 würde auslösen): Eine Meldung sagt, wie viele ausgelassen wurden.
+- **„Identifizieren“**: Die ausgewählten Fixtures blinken weiß, damit Sie sie auf der Bühne finden. **„Identifizieren beenden“** stoppt das (es stoppt auch, wenn Sie die Seite verlassen). Die Taste jeder Zeile identifiziert nur dieses Fixture. Die Liste bleibt, wo sie war. Geschützte Spezialeffekte werden nie identifiziert (ein blinkendes CO2 würde auslösen), ebenso wenig Fixtures mit mehreren Kanälen ohne ihre Definition (was jeder Kanal tut, ist nicht bekannt): Eine Meldung sagt, wie viele ausgelassen wurden. Sind alle ausgewählten Fixtures solche, lässt sich **„Identifizieren“** nicht verwenden.
 - **Pan invertieren** und **Tilt invertieren** (die Pfeilsymbole): für die Fixtures, die diese Achsen haben.
 - **„Grenzen“**, die Taste mit der **Flamme** (**„Spezialeffekt“**), **„Bearbeiten“**, **„Neu adressieren“**, **„Nummerieren“**, **„Gruppe erstellen“** und **„Löschen“**: werden im Folgenden erklärt.
 
@@ -242,6 +244,8 @@ Es entstehen ein Fixture pro Pixelzeile, eine Gruppe für die Farbeffekte und ih
 - **„Szenen einer anderen Show…“**: ihre Szenen, zugeordnet zu den passenden Fixtures dieser Show (nach Adresse und Modell, nach Name oder nach Modell). Sie kommen in Gruppen mit demselben Namen, mit ihren Optionen in der Gruppe (Live-Größe, -Phase und -Tempo, Freigabe, Flash, Dimmer…). Eine neue Gruppe bringt auch ihr Crossfade und ihren Master mit; eine, die es in dieser Show schon gibt, behält ihre eigenen.
 - **„Patch und Szenen einer anderen Show…“**: beides.
 - **„Patch aus einer Visualisierungssoftware (CSV)…“**: die Fixture-Tabelle, die Ihre Visualisierungssoftware exportiert; siehe [Einen Patch aus einer Visualisierungssoftware importieren](patch.md#einen-patch-aus-einer-visualisierungssoftware-importieren).
+
+Die Fixture-Typen, die die andere Show mitbringt und die nicht in Ihrer Bibliothek sind, kommen mit (die Meldung sagt, wie viele), und diese Show behält sie von da an. Ein Typ, den Ihre Bibliothek in diesem Modus mit einer anderen Kanalzahl hat, kommt als Fixture ohne seine Definition, mit seinem Modell.
 
 ## Einen Patch aus einer Visualisierungssoftware importieren
 

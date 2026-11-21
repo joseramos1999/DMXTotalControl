@@ -148,6 +148,13 @@ public:
      *  whole are still converted */
     Q_INVOKABLE void cancelShare();
     Q_INVOKABLE void openUserFolder() const;
+    /** Parte 2 · 1 (w1b), «Añadir a mi biblioteca» (ShowFixtures::
+     *  addToLibrary): the definition files $paths, just written into the
+     *  folders of the library, take the place of the copies of their types a
+     *  show brought (the same content: the fixtures patched with them stay as
+     *  they are, installDefinition()); the status says how many, then
+     *  libraryChanged. @return how many */
+    int installAdded(const QStringList &paths);
 
     /*********************************************************************
      * Fixture editor
@@ -189,16 +196,33 @@ private slots:
 
 private:
     void setStatus(const QString &status);
-    int importQxf(const QString &path, const QDir &target, const QString &prefix = QString());
-    int importZip(const QString &path, const QDir &target);
+    /** ($written: the files written, Parte 2 · 1) */
+    int importQxf(const QString &path, const QDir &target, const QString &prefix = QString(),
+                  QStringList *written = nullptr);
+    int importZip(const QString &path, const QDir &target, QStringList *written = nullptr);
     int loadNewDefinitions(const QDir &dir);
+    /** Parte 2 · 1: the imported definitions $files of types the open show
+     *  uses (another version than the one patched, or than the one in the
+     *  library while a stand-in of it waits) go through
+     *  installDefinition(), as the editor and the downloads do; the others
+     *  wait for the next start, as before. Only with a show
+     *  (ShowFixtures::of). @return how many */
+    int adoptImports(const QStringList &files);
     QString userFileName(const QString &manufacturer, const QString &model) const;
     /** $def (the library takes it) in the place of the definition with the
      *  same manufacturer and model, or added. The fixtures patched with that
      *  one get the new one (their mode by name), unless its mode doesn't fit
      *  where they are: those keep the old one until they are patched again.
+     *  Parte 2 · 1: with a show open (ShowFixtures::of), when a mode its
+     *  fixtures use has another layout in $def (or isn't in it), the show
+     *  keeps its version instead (ShowFixtures::keepsShowVersion): $def is
+     *  deleted, its file is the library's from the next show on, and
+     *  m_keptByShow counts it.
      *  @return how many keep the old one */
     int installDefinition(QLCFixtureDef *def);
+    /** The types whose version the open show kept since the count was
+     *  cleared (installDefinition): said in the status */
+    int m_keptByShow = 0;
     /** The definitions of $staging (a download) into the Open Fixture
      *  Library folder and the library. @return the status */
     QString mergeOpenFixtureLibrary(const QDir &staging, int count);

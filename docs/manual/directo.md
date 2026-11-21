@@ -252,6 +252,7 @@ Mientras está puesta:
 - los estrobos se apagan (sus intensidades a 0, o todos sus canales si no tienen) y los láseres van a 0 en todos sus canales (un láser DMX se apaga a 0: compruébalo con el tuyo);
 - todos los shutters se abren (sin estrobo; un canal de estrobo «de lento a rápido» va a 0) y el estrobo del mezclador se para;
 - las cabezas móviles se quedan donde están (pan y tilt, también los finos);
+- un fixture sin su definición, de varios canales, a 0 en todos ellos ([Fixtures](fixtures.md#fixtures-sin-su-definición));
 - el humo, los hazers, los ventiladores, las burbujas, la nieve, otros efectos, los gobos, los prismas y el zoom se quedan como están, y los efectos protegidos, a 0.
 
 Gana al programador, al gran master, al Blackout (lo demás se queda a negro) y a los canales aparcados: un fixture aparcado apagado también se ilumina, y un hazer aparcado sigue aparcado. Los [límites](patch.md#límites) siguen contando (un dimmer invertido, un máximo). Qué fixtures ilumina y a qué nivel se elige en [Opciones › Parada de show](opciones.md#parada-de-show).

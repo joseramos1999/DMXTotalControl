@@ -228,6 +228,19 @@ QString PatchManager::fixtureKind(const QString &manufacturer, const QString &mo
 
 QString PatchManager::kindOf(const Fixture *fxi) const
 {
+    // Parte 2 · 1: a stand-in (its definition missing) is what its own name
+    // says, else the words of the model it was saved with: a CO2 jet stays
+    // a protected special effect on a computer without its definition
+    if (fxi->isStandIn())
+    {
+        const QString chosen = m_icons.value(fxi->id());
+        if (chosen.isEmpty() == false && fixtureKinds().contains(chosen))
+            return chosen;
+        QString kind = wordsKind(fxi->name());
+        if (kind.isEmpty())
+            kind = wordsKind(fxi->standInManufacturer() + QLatin1Char(' ') + fxi->standInModel());
+        return kind.isEmpty() ? kindOfType(fxi->typeString()) : kind;
+    }
     const QLCFixtureDef *def = fxi->fixtureDef();
     return fixtureKind(def != nullptr ? def->manufacturer() : QString(KXMLFixtureGeneric),
                        def != nullptr ? def->model() : QString(KXMLFixtureGeneric),
@@ -248,15 +261,22 @@ QList<PatchManager::TypeEntry> PatchManager::typeEntries() const
     for (const Fixture *fxi : std::as_const(all))
     {
         const QLCFixtureDef *def = fxi->fixtureDef();
+        // Parte 2 · 1 (w1b): the fixtures whose definition is missing, a
+        // type of their own per model they were saved with (not with the
+        // generic dimmers they stand in as, nor with those of that model
+        // that have it)
+        const bool standIn = fxi->isStandIn();
         // generic dimmers are made on the fly, as "Generic - Generic"
-        const bool generic = def == nullptr || (def->manufacturer() == KXMLFixtureGeneric &&
-                                                def->model() == KXMLFixtureGeneric);
-        const QString manufacturer = generic ? QString() : def->manufacturer();
-        const QString model = generic ? QString() : def->model();
-        const QString kind = generic ? kindOf(fxi) : QString();
+        const bool generic = standIn == false && (def == nullptr || (def->manufacturer() == KXMLFixtureGeneric &&
+                                                                     def->model() == KXMLFixtureGeneric));
+        const QString manufacturer = standIn ? fxi->standInManufacturer() : generic ? QString() : def->manufacturer();
+        const QString model = standIn ? fxi->standInModel() : generic ? QString() : def->model();
+        const QString kind = generic || standIn ? kindOf(fxi) : QString();
         QString key = manufacturer + QLatin1Char('\n') + model;
         if (generic)
             key += QLatin1Char('\n') + kind;
+        if (standIn)
+            key += QStringLiteral("\n\nstand-in");
         int i = index.value(key, -1);
         if (i < 0)
         {
@@ -264,9 +284,11 @@ QList<PatchManager::TypeEntry> PatchManager::typeEntries() const
             entry.key = key;
             entry.manufacturer = manufacturer;
             entry.model = model;
+            entry.standIn = standIn;
             // (a definition: its own kind, that of its first fixture without
             // the icon chosen by hand)
-            entry.kind = generic ? kind : fixtureKind(manufacturer, model, fxi->typeString(), fxi->name(), QString());
+            entry.kind = generic || standIn ? kind
+                                            : fixtureKind(manufacturer, model, fxi->typeString(), fxi->name(), QString());
             i = int(entries.count());
             entries.append(entry);
             index.insert(key, i);
@@ -294,6 +316,8 @@ QVariantList PatchManager::fixtureTypes() const
         type.insert("colorIndex", i);
         type.insert("count", int(entry.ids.count()));
         type.insert("ids", ids);
+        // (w1b) without their definition
+        type.insert("standIn", entry.standIn);
         list.append(type);
     }
     return list;

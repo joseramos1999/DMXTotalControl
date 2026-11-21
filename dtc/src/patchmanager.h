@@ -299,9 +299,12 @@ public:
      *  protected from the grand master; gmProtectedMixed: some, not all */
     Q_INVOKABLE QVariantMap selectionOptions(const QVariantList &ids) const;
     /** Set some of the keys of fixtureOptions() on fixtures $ids: the
-     *  limits are channel modifiers, applied to everything that goes out */
+     *  limits are channel modifiers, applied to everything that goes out.
+     *  Never on a stand-in of several channels (Fixture::isDarkOnly: its
+     *  limits are the show's, by number, for its definition's channels) */
     Q_INVOKABLE void setLimits(const QVariantList &ids, const QVariantMap &limits);
-    /** Whether channel $channel of fixture $id fades, and follows the dimmers */
+    /** Whether channel $channel of fixture $id fades, and follows the
+     *  dimmers (not on a stand-in of several channels either) */
     Q_INVOKABLE void setChannelOptions(quint32 id, int channel, bool canFade, bool followsDimmer);
     /** The grand master never lowers fixtures $ids (all their channels), or
      *  lowers them again: at once, also what plays now. The masters of the
@@ -571,6 +574,9 @@ private:
         QString model;
         QString kind;
         QList<quint32> ids;
+        /** Parte 2 · 1 (w1b): fixtures without their definition (stand-ins)
+         *  of this model, a type of their own */
+        bool standIn = false;
     };
     /** The types of the show, by their lowest fixture ID (each list sorted) */
     QList<TypeEntry> typeEntries() const;

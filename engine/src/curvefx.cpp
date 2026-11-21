@@ -451,7 +451,9 @@ QList<CurveFX::Target> CurveFX::buildTargets(int *count) const
     for (quint32 fid : std::as_const(m_fixtures))
     {
         Fixture *fxi = doc()->fixture(fid);
-        if (fxi == NULL)
+        // (never a stand-in of several channels: what its channels do is
+        // unknown, Fixture::isDarkOnly)
+        if (fxi == NULL || fxi->isDarkOnly())
             continue;
 
         bool found = false;

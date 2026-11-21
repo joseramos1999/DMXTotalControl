@@ -93,6 +93,11 @@ QList<quint32> EffectEditor::withoutProtected(const QList<quint32> &fixtures, in
     int left = 0;
     for (quint32 fid : fixtures)
     {
+        // (Parte 2 · 1: nor a stand-in of several channels, without a word:
+        // what its channels do is unknown, Fixture::isDarkOnly)
+        const Fixture *fxi = m_doc->fixture(fid);
+        if (fxi != nullptr && fxi->isDarkOnly())
+            continue;
         if (m_isProtected && m_isProtected(fid))
             left++;
         else

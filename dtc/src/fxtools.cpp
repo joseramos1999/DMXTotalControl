@@ -836,7 +836,9 @@ FXScene *FxTools::convert(Doc *doc, const Function *function, const QSet<quint32
         for (quint32 fid : fixtures)
         {
             Fixture *fxi = doc->fixture(fid);
-            if (fxi == nullptr)
+            // (Parte 2 · 1: a stand-in of several channels stays in it, with
+            // no value: what its channels do is unknown, Fixture::isDarkOnly)
+            if (fxi == nullptr || fxi->isDarkOnly())
                 continue;
             for (quint32 c = 0; c < fxi->channels(); c++)
             {

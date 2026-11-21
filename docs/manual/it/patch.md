@@ -40,13 +40,15 @@ Colonne: casella di selezione, **#** (numero), **NOME**, **INDIRIZZO** (universo
 
 - **«Raggruppa per fixture»** le raggruppa per modello, con una casella per selezionare tutte quelle di ogni modello. Un clic sull'intestazione di un modello lo comprime (nasconde le sue fixture) o lo espande.
 - **Doppio clic** su una fixture la modifica.
+- Una fixture **senza la sua definizione** (di uno show portato da un altro computer, per esempio) ha un avviso arancione dopo il nome, e in **FIXTURE** e **MODALITÀ** il modello e la modalità con cui è stata salvata (il modello in arancione); passa il mouse sull'avviso per vedere cosa fa nel frattempo (vedi [Fixture](fixtures.md#fixture-senza-la-loro-definizione)). Raggruppata, sta a parte dalle altre, e la [pianta](patch.md#icone-colori-e-legenda) la segna allo stesso modo. Se ha più canali, **«Limiti»** non si può usare su di lei.
+- In alto, l'etichetta **«Definizioni mancanti»** (arancione) o **«Fixture dello show»** (grigia; arancione se la tua libreria ha un'altra versione con altri canali) compare quando lo show ha fixture senza la loro definizione, o tipi che la tua libreria non ha o ha con altri canali; apre «Fixture di questo show» (vedi [Fixture](fixtures.md#le-fixture-viaggiano-con-lo-show)).
 
 ## Selezionare
 
 Gli strumenti della barra lavorano sulla selezione:
 
 - Il **clic** seleziona; **Ctrl+clic** aggiunge o toglie; **Maiusc+clic** seleziona tutte le fixture dall'ultima che hai cliccato fino a quella (in quel senso, che è l'ordine della selezione), e **Ctrl+Maiusc+clic** le aggiunge. **«Tutte»** e **«Nessuno»**. La casella di una riga aggiunge o toglie la sua fixture (come Ctrl+clic); con Maiusc, aggiunge tutte quelle dall'ultima che hai cliccato.
-- **«Identifica»**: le fixture selezionate lampeggiano in bianco per trovarle sul palco. **«Smetti di identificare»** lo ferma (si ferma anche quando esci dalla pagina). Il tasto di ogni riga identifica solo quella fixture. L'elenco resta dov'era. Gli effetti speciali protetti non si identificano mai (far lampeggiare un CO2 lo attiverebbe): un avviso dice quanti sono rimasti fuori.
+- **«Identifica»**: le fixture selezionate lampeggiano in bianco per trovarle sul palco. **«Smetti di identificare»** lo ferma (si ferma anche quando esci dalla pagina). Il tasto di ogni riga identifica solo quella fixture. L'elenco resta dov'era. Gli effetti speciali protetti non si identificano mai (far lampeggiare un CO2 lo attiverebbe), né le fixture di più canali senza la loro definizione (non si sa cosa fa ogni canale): un avviso dice quanti sono rimasti fuori. Se tutte le fixture selezionate sono di quelle, **«Identifica»** non si può usare.
 - **Inverti pan** e **inverti tilt** (le icone con le frecce): per le fixture che li hanno.
 - **«Limiti»**, il tasto della **fiamma** (**«Effetto speciale»**), **«Modifica»**, **«Reindirizza»**, **«Rinumera»**, **«Crea gruppo»** ed **«Elimina»**: sono spiegati più avanti.
 
@@ -242,6 +244,8 @@ Si crea una fixture per ogni riga di pixel, un gruppo per gli effetti colore e l
 - **«Scene di un altro show…»**: le sue scene, assegnate alle fixture di questo show che coincidono (per indirizzo e modello, per nome o per modello). Entrano in gruppi con lo stesso nome, con le loro opzioni nel gruppo (dimensione, fase e velocità live, rilascio, flash, dimmer…). Un gruppo nuovo porta anche il suo crossfade e il suo master; uno che esiste già in questo show mantiene i suoi.
 - **«Patch e scene di un altro show…»**: entrambe le cose.
 - **«Patch da un programma di visualizzazione (CSV)…»**: la tabella di fixture che esporta il tuo programma di visualizzazione; vedi [Importare un patch da un programma di visualizzazione](patch.md#importare-un-patch-da-un-programma-di-visualizzazione).
+
+I tipi di fixture che l'altro show porta e che non sono nella tua libreria arrivano con lui (l'avviso dice quanti), e da allora questo show li conserva. Un tipo che la tua libreria ha con un altro numero di canali in quel modo entra come fixture senza la sua definizione, con il suo modello.
 
 ## Importare un patch da un programma di visualizzazione
 

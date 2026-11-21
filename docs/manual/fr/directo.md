@@ -252,6 +252,7 @@ Tant qu’il est en place :
 - les stroboscopes s’éteignent (leurs intensités à 0, ou tous leurs canaux s’ils n’en ont pas) et les lasers passent à 0 sur tous leurs canaux (un laser DMX s’éteint à 0 : vérifiez le vôtre) ;
 - tous les shutters s’ouvrent (sans strobo ; un canal de strobo « lent à rapide » passe à 0) et le strobo du mixeur s’arrête ;
 - les lyres restent où elles sont (pan et tilt, les fins aussi) ;
+- un fixture sans sa définition, à plusieurs canaux, à 0 sur tous ses canaux ([Fixtures](fixtures.md#fixtures-sans-leur-définition)) ;
 - la fumée, les hazers, les ventilateurs, les bulles, la neige, les autres effets, les gobos, les prismes et le zoom restent tels quels, et les effets protégés à 0.
 
 Il l’emporte sur le programmeur, le grand master, le Blackout (le reste reste au noir) et les canaux parqués : un fixture parqué éteint s’allume aussi, et un hazer parqué reste parqué. Les [limites](patch.md#limites) comptent toujours (un dimmer inversé, un maximum). Les fixtures qu’il éclaire et le niveau se choisissent dans [Options › Arrêt du show](opciones.md#arrêt-du-show).

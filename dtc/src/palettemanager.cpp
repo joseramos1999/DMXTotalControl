@@ -240,6 +240,9 @@ QVariantMap PaletteManager::states() const
         int applies = 0, linked = 0;
         for (quint32 fid : selection)
         {
+            // (Parte 2 · 1: a stand-in of several channels never takes it)
+            if (const Fixture *fxi = m_doc->fixture(fid); fxi != nullptr && fxi->isDarkOnly())
+                continue;
             const QMap<quint32, uchar> values = valuesFor(p.id, fid);
             if (values.isEmpty())
                 continue;
@@ -290,13 +293,10 @@ QList<PaletteManager::Entry> PaletteManager::entriesFromProgrammer(const QString
 
         Entry entry;
         entry.fixture = fid;
-        if (QLCFixtureDef *def = fxi->fixtureDef())
-        {
-            entry.manufacturer = def->manufacturer();
-            entry.model = def->model();
-        }
-        if (QLCFixtureMode *mode = fxi->fixtureMode())
-            entry.mode = mode->name();
+        // (of its type: a stand-in, of the type the show saved, Parte 2 · 1)
+        entry.manufacturer = fxi->typeManufacturer();
+        entry.model = fxi->typeModel();
+        entry.mode = fxi->typeMode();
 
         for (quint32 c = 0; c < fxi->channels(); c++)
         {
@@ -325,11 +325,9 @@ bool PaletteManager::sameType(const Entry &entry, const Fixture *fxi) const
 {
     if (fxi == nullptr)
         return false;
-    QLCFixtureDef *def = fxi->fixtureDef();
-    QLCFixtureMode *mode = fxi->fixtureMode();
-    if ((def != nullptr ? def->manufacturer() : QString()) != entry.manufacturer ||
-        (def != nullptr ? def->model() : QString()) != entry.model ||
-        (mode != nullptr ? mode->name() : QString()) != entry.mode)
+    // (a stand-in is of the type the show saved: Parte 2 · 1)
+    if (fxi->typeManufacturer() != entry.manufacturer || fxi->typeModel() != entry.model ||
+        fxi->typeMode() != entry.mode)
         return false;
     for (const Value &v : entry.values)
         if (v.channel >= fxi->channels())
@@ -466,7 +464,10 @@ static QString baseKey(const QString &key)
 QMap<quint32, uchar> PaletteManager::genericValues(const Palette &p, const Fixture *fxi, qreal place) const
 {
     QMap<quint32, uchar> values;
-    if (fxi == nullptr)
+    // (Parte 2 · 1: never by attributes on a stand-in of several channels:
+    // its generic channels say nothing of what they do. Only what was
+    // recorded on its type, by channel number)
+    if (fxi == nullptr || fxi->isDarkOnly())
         return values;
 
     // colours: the mix of the colour of the palette (at its place in a fan),
@@ -874,7 +875,11 @@ void PaletteManager::propagate(int id)
         FXScene *fx = qobject_cast<FXScene *>(function);
         for (auto it = f.value().begin(); it != f.value().end();)
         {
-            if (it.value() != id)
+            // (Parte 2 · 1: a stand-in of several channels keeps its value and
+            // its palette as they are: what its channels do is unknown until
+            // its definition comes back)
+            const Fixture *standIn = m_doc->fixture(it.key().first);
+            if (it.value() != id || (standIn != nullptr && standIn->isDarkOnly()))
             {
                 ++it;
                 continue;
@@ -1084,8 +1089,13 @@ QList<quint32> PaletteManager::liveFixtures(const Palette &p, int groupId) const
 
     QList<quint32> fixtures;
     for (quint32 fid : std::as_const(candidates))
-        if (fixtures.contains(fid) == false && valuesFor(p.id, fid).isEmpty() == false)
+    {
+        // (Parte 2 · 1: never a stand-in of several channels)
+        const Fixture *fxi = m_doc->fixture(fid);
+        if (fixtures.contains(fid) == false && fxi != nullptr && fxi->isDarkOnly() == false &&
+            valuesFor(p.id, fid).isEmpty() == false)
             fixtures.append(fid);
+    }
     return fixtures;
 }
 

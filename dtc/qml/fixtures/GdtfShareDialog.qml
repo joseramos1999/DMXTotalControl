@@ -95,6 +95,20 @@ Popup {
         filter = "updates"
         open()
     }
+    /** The search it opens with (openSearch), then "" again */
+    property string startText: ""
+    /** Open with $text typed in the search (Parte 2 · 1: «Buscar en
+     *  GDTF-Share…» of a fixture whose definition the show lacks) */
+    function openSearch(text) {
+        startText = text
+        if (opened) {
+            search.text = startText
+            startText = ""
+            runSearch()
+        } else {
+            open()
+        }
+    }
     /** $keepPlace: the rows changed under the user (a download, a new
      *  list), and the list stays where it was; else it goes to the top */
     function runSearch(keepPlace) {
@@ -161,7 +175,9 @@ Popup {
 
     onOpened: {
         share.load()
-        search.text = ""
+        // (empty, or what openSearch() asked for)
+        search.text = startText
+        startText = ""
         manufacturer = ""
         selected = null
         imported = null

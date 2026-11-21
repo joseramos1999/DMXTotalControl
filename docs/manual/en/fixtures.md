@@ -18,6 +18,35 @@ In [Options › Fixture library](opciones.md#fixture-library) you see how many d
 
 > **Tip:** for Program, FX and palettes to recognise the function of each channel (dimmer, red, pan, gobo…), the definition has to include the group or the preset of the channel. The ones in the library include it; in yours, choose the preset of each channel carefully.
 
+## Fixtures travel with the show
+
+When you save, the show carries inside it the definition of every fixture type its fixtures use: yours, the GDTF ones (with the pictures of their wheels), those of the Open Fixture Library and also those of the built-in library. Only the Generic Dimmer and the generic RGB panels, which the program makes by itself, are left out. So the show opened on another computer, on a backup laptop or with another version of the program has its fixtures as you programmed them, even if that library doesn't have them. Copying the show file (`.qxw`) is enough: no other file is needed, and it carries no path of your computer.
+
+When a show opens, each definition it carries is compared with the one in your library:
+
+- If your library doesn't have it, the show's is used.
+- If your library has one with the same channels in the modes the show uses, yours is used. The number, the name, the function and the ranges of each channel count: a channel with another name is another channel.
+- If yours has other channels, the show uses its own while it is open, because its scenes have values for those channels. Your library doesn't change.
+- If the show doesn't carry it (one saved with an earlier version or with QLC+), the `.qxf` with its name beside the show is used, as QLC+ does, but only if your library doesn't have that model; if that isn't there either, the fixture stays [without its definition](fixtures.md#fixtures-without-their-definition).
+
+None of this opens a window by itself. If definitions are missing, a message says so when the show opens. In the [Patch](patch.md#the-list), the **“Missing definitions”** (orange) or **“Fixtures of the show”** (grey; orange when your library has another version with other channels) label opens **“Fixtures of this show”**, which also opens from [Options › Fixture library](opciones.md#fixture-library). It has three parts, each only when there is something to say:
+
+- **“Missing their definition”**: the fixtures without their definition, by model and mode, and why: it isn't in your library, your version has no such mode, or your version of the mode has another number of channels. **“Search GDTF-Share…”** opens [GDTF-Share](fixtures.md#gdtf-share) with its model already typed in (it needs internet and your account), and **“Import fixture files…”** imports a `.qxf`, a `.gdtf` or a `.zip`. As soon as the definition arrives, the fixture gets it and its row goes; save the show to keep it that way.
+- **“Brought by the show”**: the types the show carries that your library doesn't have, with where they come from. **“Add to my library”** adds the ticked ones: the GDTF ones to your GDTF fixtures (with the pictures of their wheels and their GDTF-Share record, so their [newer revisions](fixtures.md#newer-revisions) show), those of the Open Fixture Library to its folder if you downloaded it, and the others to “My fixtures”. If another file already has that name, the new one is called `-2`, `-3`… The fixtures of the show stay as they are. **“Not now”** leaves them in the show only, and this computer remembers it for each type.
+- **“Different from your library”**: the types the show uses in its own version because yours has other channels, with the difference (for example, “Mode Basic: channel 5 is ‘Gobo’ in the show and ‘Color’ in your library”). **“Use my library's”**, after asking, moves all their fixtures to your version, to a mode with the same name and the same number of channels. If a mode they use has another number of channels in your version (for example, “Mode Basic: 26 channels in the show, 24 in your library”), none of them moves, because the show can carry only one version of each model: patch those fixtures again first (Patch › Edit). Their scenes, cues and palettes stay on the same channel numbers: check that they do the same.
+
+The copy for QLC+ (see [Cuelists and QLC+](escenas.md#cuelists-and-qlc)) also saves, beside it, a `.qxf` of each type QLC+ doesn't ship.
+
+## Fixtures without their definition
+
+If a fixture's definition is missing when a show opens (its model or its mode isn't there, or that mode has other channels than the show saved), the fixture stays at its address with its channels, waiting for its definition. Its scenes and cues still send their values, and on save the show keeps its manufacturer, model and mode.
+
+Meanwhile, if it has **several channels**, it is only ever taken down, because the program doesn't know what each channel does (a pan, a strobe, a gobo…): Blackout, the grand master, the masters, the SHOW faders, the dimmer and Blackout of the mixer, the fade to black and Stop all take all its channels down, and the [show stop](directo.md#show-stop) holds them at 0. Nothing else lights it: not the programmer (`@`, the **Dimmer** fader of the Quick panel, “Beam on”, “Locate”, palettes), nor Identify, Highlight, the [mixer](directo.md#mixer) (Full, Flash, colour, strobe), the FX and their macros, Move FX, Colour FX or Curve FX; new effects leave it out and Program doesn't show its channels. With **a single channel**, it is a plain dimmer.
+
+When its definition arrives (you import it, download it from GDTF-Share or the Open Fixture Library, create it on this page, or another show you import brings it), the fixture gets it at once, at its address, if it has a mode with the same name and the same channels (with or without “(GDTF)” in the model): its limits and the other options of its channels stay on the same channels. Otherwise it keeps waiting.
+
+If a definition the open show uses changes (you edit it on this page, import it again, update it), with the same channels in the modes the show uses, the show uses the new one; with other channels, the show keeps its own until you close it, and saves it with itself, because its scenes have values for those channels. The message says so.
+
 ## Creating a fixture
 
 The **Fixtures** page is the fixture creator. On the left, **“My fixtures”** lists the ones you have created; on the right, the editor.
@@ -58,7 +87,7 @@ In **Modes**, **“Add”** creates a mode with all the channels. Each tab is a 
 
 ### Deleting one of your fixtures
 
-Open the fixture in “My fixtures” and press **“Delete”**. It disappears from the library the next time the program starts.
+Open the fixture in “My fixtures” and press **“Delete”**. It disappears from the library the next time the program starts. The shows you saved with it still carry it.
 
 Your fixtures are saved as `.qxf` files in the user fixtures folder (in Options › “User fixtures folder” › “Open folder”).
 

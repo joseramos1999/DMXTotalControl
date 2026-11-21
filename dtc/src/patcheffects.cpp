@@ -243,6 +243,11 @@ bool PatchManager::safetyStillThere(const Fixture *fxi, const EffectSetup &setup
     if (fxi == nullptr || setup.safetyChannel < 0 || setup.safetyChannel >= int(fxi->channels()) ||
         fxi->channels() < 2)
         return false;
+    // Parte 2 · 1: a stand-in (its definition missing) has the channels the
+    // show saved, without their names: the safety channel stays as read (it
+    // is checked again when its definition comes back)
+    if (fxi->isStandIn())
+        return true;
     const QLCChannel *ch = fxi->channel(quint32(setup.safetyChannel));
     return ch != nullptr && ch->name() == setup.safetyName;
 }

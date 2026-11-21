@@ -236,10 +236,11 @@ public:
     /** Load this fixture's contents from the given file */
     QFile::FileError loadXML(const QString& fileName);
 
-protected:
-    /** Load fixture contents from an XML document */
+    /** Load fixture contents from an XML document. DMX Total Control: public,
+     *  for the definitions a show carries (read in memory) */
     bool loadXML(QXmlStreamReader &doc);
 
+protected:
     /** Load <Creator> information */
     bool loadCreator(QXmlStreamReader &doc);
 };

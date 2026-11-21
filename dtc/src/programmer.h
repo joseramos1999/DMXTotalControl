@@ -579,6 +579,19 @@ private:
     /** The index in the FX scene of each FX of m_fxLayers (-1: only
      *  protected fixtures, it doesn't play) */
     QVector<int> m_fxPlayIndex;
+
+    /*********************************************************************
+     * Parte 2 · 1: a stand-in of several channels (its definition missing,
+     * Fixture::isDarkOnly) only gets the values of a look loaded to edit
+     * (saved again, its scene keeps them); nothing else of the programmer
+     * lights it: no level, colour, beam, palette, highlight nor FX. Its
+     * channels aren't listed
+     *********************************************************************/
+    /** A look is being loaded (loadState) */
+    bool m_lookLoading = false;
+    /** The stand-ins that got values: given their definition (the same
+     *  channels), they keep them by channel number */
+    QSet<quint32> m_standIns;
 };
 
 #endif

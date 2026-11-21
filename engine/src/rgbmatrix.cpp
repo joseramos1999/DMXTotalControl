@@ -939,7 +939,9 @@ void RGBMatrix::updateMapChannels(const RGBMap& map, const FixtureGroup *grp, QL
         QLCPoint pt = it.key();
         GroupHead grpHead = it.value();
         Fixture *fxi = doc()->fixture(grpHead.fxi);
-        if (fxi == NULL)
+        // DMX Total Control: never on a stand-in of several channels (what
+        // its channels do is unknown: Fixture::isDarkOnly)
+        if (fxi == NULL || fxi->isDarkOnly())
             continue;
 
         QLCFixtureHead head = fxi->head(grpHead.head);

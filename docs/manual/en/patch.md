@@ -40,13 +40,15 @@ Columns: selection checkbox, **#** (number), **NAME**, **ADDRESS** (universe . a
 
 - **“Group by fixture”** groups them by model, with a checkbox to select all the fixtures of each model. A click on the header of a model folds it (hides its fixtures) or unfolds it.
 - A **double click** on a fixture edits it.
+- A fixture **without its definition** (from a show brought from another computer, for example) has an orange warning after its name, and in **FIXTURE** and **MODE** the model and the mode it was saved with (the model in orange); hover the warning to see what it does meanwhile (see [Fixtures](fixtures.md#fixtures-without-their-definition)). Grouped, it goes apart from the others, and the [plan](patch.md#icons-colours-and-legend) marks it too. With several channels, **“Limits”** can't be used on it.
+- At the top, the **“Missing definitions”** (orange) or **“Fixtures of the show”** (grey; orange when your library has another version with other channels) label appears when the show has fixtures without their definition, or types your library doesn't have or has with other channels; it opens “Fixtures of this show” (see [Fixtures](fixtures.md#fixtures-travel-with-the-show)).
 
 ## Selecting
 
 The tools of the bar work on the selection:
 
 - A **click** selects; **Ctrl+click** adds or removes; **Shift+click** selects all the fixtures from the last one you clicked to that one (in that direction, which is the order of the selection), and **Ctrl+Shift+click** adds them. **“All”** and **“None”**. The checkbox of a row adds or removes its fixture (like Ctrl+click); with Shift, it adds all of them from the last one you clicked.
-- **“Identify”**: the selected fixtures blink in white so you can find them on stage. **“Stop identifying”** stops it (it also stops when you leave the page). The button on each row identifies only that fixture. The list stays where it was. Protected special effects are never identified (blinking a CO2 would fire it): a message says how many were left out.
+- **“Identify”**: the selected fixtures blink in white so you can find them on stage. **“Stop identifying”** stops it (it also stops when you leave the page). The button on each row identifies only that fixture. The list stays where it was. Protected special effects are never identified (blinking a CO2 would fire it), nor fixtures of several channels without their definition (what each channel does isn't known): a message says how many were left out. If all the selected fixtures are of those, **“Identify”** can't be used.
 - **Invert pan** and **invert tilt** (the arrow icons): for the fixtures that have them.
 - **“Limits”**, the **flame** button (**“Special effect”**), **“Edit”**, **“Re-address”**, **“Renumber”**, **“Create group”** and **“Delete”**: explained below.
 
@@ -242,6 +244,8 @@ One fixture is created for each line of pixels, plus a group for the colour effe
 - **“Scenes of another show…”**: its scenes, assigned to the fixtures of this show that match (by address and model, by name or by model). They go into groups with the same name, with their options in the group (live size, phase and speed, release, flash, dimmer…). A new group also brings its crossfade and its master; one that already exists in this show keeps its own.
 - **“Patch and scenes of another show…”**: both.
 - **“Patch from a visualizer (CSV)…”**: the fixture table your visualizer exports; see [Importing a patch from a visualizer](patch.md#importing-a-patch-from-a-visualizer).
+
+The fixture types the other show carries that aren't in your library come with it (the message says how many), and this show keeps them from then on. A type your library has with another channel count in that mode comes in as a fixture without its definition, with its model.
 
 ## Importing a patch from a visualizer
 

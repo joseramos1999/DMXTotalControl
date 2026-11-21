@@ -18,6 +18,35 @@ En [Opciones › Biblioteca de fixtures](opciones.md#biblioteca-de-fixtures) se 
 
 > **Consejo:** para que Programar, los FX y las paletas reconozcan la función de cada canal (dimmer, rojo, pan, gobo…), la definición tiene que traer el grupo o el preset del canal. Las de la biblioteca lo traen; en las tuyas, elige bien el preset de cada canal.
 
+## Los fixtures viajan con el show
+
+Al guardar, el show lleva dentro la definición de cada tipo de fixture que usan sus fixtures: los tuyos, los GDTF (con las imágenes de sus ruedas), los de la Open Fixture Library y también los de la biblioteca incluida. Solo quedan fuera el Generic Dimmer y los paneles RGB genéricos, que el programa crea solo. Así, el show abierto en otro ordenador, en un portátil de reserva o con otra versión del programa tiene sus fixtures tal como los programaste, aunque esa biblioteca no los tenga. Basta con copiar el archivo del show (`.qxw`): no hace falta ningún archivo aparte, y no lleva ninguna ruta de tu ordenador.
+
+Al abrir un show, cada definición que trae se compara con la de tu biblioteca:
+
+- Si tu biblioteca no la tiene, se usa la del show.
+- Si tu biblioteca tiene una con los mismos canales en los modos que usa el show, se usa la tuya. Cuentan el número, el nombre, la función y los rangos de cada canal: un canal con otro nombre es otro canal.
+- Si la tuya tiene otros canales, el show usa la suya mientras está abierto, porque sus escenas tienen valores para esos canales. Tu biblioteca no cambia.
+- Si el show no la trae (uno guardado con una versión anterior o con QLC+), se usa el `.qxf` con su nombre que haya junto al show, como hace QLC+, pero solo si tu biblioteca no tiene ese modelo; si tampoco está, el fixture se queda [sin su definición](fixtures.md#fixtures-sin-su-definición).
+
+Nada de esto abre una ventana por sí solo. Si faltan definiciones, un aviso lo dice al abrir el show. En el [Patch](patch.md#la-lista), la etiqueta **«Faltan definiciones»** (naranja) o **«Fixtures del show»** (gris; naranja si tu biblioteca tiene otra versión con otros canales) abre **«Fixtures de este show»**, que también se abre desde [Opciones › Biblioteca de fixtures](opciones.md#biblioteca-de-fixtures). Tiene tres apartados, cada uno solo cuando hay algo que decir:
+
+- **«Faltan sus definiciones»**: los fixtures sin su definición, por modelo y modo, y por qué: no está en tu biblioteca, tu versión no tiene ese modo, o tu versión del modo tiene otro número de canales. **«Buscar en GDTF-Share…»** abre [GDTF-Share](fixtures.md#gdtf-share) con su modelo ya escrito (hace falta internet y tu cuenta), e **«Importar archivos de fixtures…»** importa un `.qxf`, un `.gdtf` o un `.zip`. En cuanto llega la definición, el fixture la recibe y su fila desaparece; guarda el show para conservarlo así.
+- **«Traídos con el show»**: los tipos que el show trae y tu biblioteca no tiene, con su origen. **«Añadir a mi biblioteca»** añade los marcados: los GDTF a tus fixtures GDTF (con las imágenes de sus ruedas y su registro de GDTF-Share, para que se vean sus [revisiones más nuevas](fixtures.md#revisiones-más-nuevas)), los de la Open Fixture Library a su carpeta si la has descargado, y los demás a «Mis fixtures». Si ya hay otro archivo con ese nombre, el nuevo se llama `-2`, `-3`… Los fixtures del show siguen igual. **«Ahora no»** los deja solo en el show, y este ordenador lo recuerda para cada tipo.
+- **«Distintos de tu biblioteca»**: los tipos que el show usa en su propia versión porque la tuya tiene otros canales, con la diferencia (por ejemplo, «Modo Basic: el canal 5 es “Gobo” en el show y “Color” en tu biblioteca»). **«Usar la de mi biblioteca»**, tras preguntar, pasa todos sus fixtures a tu versión, a un modo con su mismo nombre y su mismo número de canales. Si un modo que usan tiene otro número de canales en tu versión (por ejemplo, «Modo Basic: 26 canales en el show, 24 en tu biblioteca»), no cambia ninguno, porque el show solo puede llevar una versión de cada modelo: vuelve a patchear antes esos fixtures (Patch › Editar). Sus escenas, cues y paletas siguen en los mismos números de canal: comprueba que hacen lo mismo.
+
+La copia para QLC+ (consulta [Cuelists y QLC+](escenas.md#cuelists-y-qlc)) también guarda, junto a ella, un `.qxf` de cada tipo que QLC+ no trae.
+
+## Fixtures sin su definición
+
+Si al abrir un show falta la definición de un fixture (no está su modelo o su modo, o ese modo tiene otros canales que los que guardó el show), el fixture se queda en su dirección con sus canales, a la espera de su definición. Sus escenas y cues siguen enviando sus valores, y al guardar, el show conserva su fabricante, su modelo y su modo.
+
+Mientras tanto, si tiene **varios canales**, solo se apaga, porque el programa no sabe qué hace cada canal (un pan, un estrobo, un gobo…): el Blackout, el gran master, los masters, los faders del SHOW, el dimmer y el Blackout del mezclador, el fundido a negro y Parar todo bajan todos sus canales, y la [parada de show](directo.md#parada-de-show) los deja a 0. Nada más lo enciende: ni el programador (`@`, el fader **Dimmer** del panel Rápido, «Beam on», «Localizar», las paletas), ni Identificar, Resaltar, el [mezclador](directo.md#mezclador) (Full, Flash, color, estrobo), los FX y sus macros, los Move FX, los Colour FX o los Curve FX; los efectos nuevos lo dejan fuera y Programar no muestra sus canales. Si tiene **un solo canal**, es un dimmer normal.
+
+Cuando llega su definición (la importas, la descargas de GDTF-Share o de la Open Fixture Library, la creas en esta página o la trae otro show que importas), el fixture la recibe al momento, en su dirección, si tiene un modo con su mismo nombre y sus mismos canales (con «(GDTF)» en el modelo o sin él): sus límites y las demás opciones de sus canales siguen en los mismos canales. Si no, sigue esperando.
+
+Si cambia una definición que usa el show abierto (la editas en esta página, la importas otra vez, la actualizas), con los mismos canales en los modos que usa el show, el show usa la nueva; con otros canales, el show se queda con la suya hasta que lo cierras, y la guarda consigo, porque sus escenas tienen valores para esos canales. El aviso lo dice.
+
 ## Crear un fixture
 
 La página **Fixtures** es el creador de fixtures. A la izquierda, **«Mis fixtures»** lista los que has creado; a la derecha, el editor.
@@ -58,7 +87,7 @@ En **Modos**, **«Añadir»** crea un modo con todos los canales. Cada pestaña 
 
 ### Eliminar un fixture tuyo
 
-Abre el fixture en «Mis fixtures» y pulsa **«Eliminar»**. Desaparece de la biblioteca en el próximo arranque.
+Abre el fixture en «Mis fixtures» y pulsa **«Eliminar»**. Desaparece de la biblioteca en el próximo arranque. Los shows que guardaste con él lo siguen trayendo.
 
 Tus fixtures se guardan como archivos `.qxf` en la carpeta de fixtures de usuario (en Opciones › «Carpeta de fixtures de usuario» › «Abrir carpeta»).
 

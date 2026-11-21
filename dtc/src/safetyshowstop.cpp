@@ -227,22 +227,28 @@ bool SafetyManager::showStopLights(const QString &kind)
     return lights.contains(kind);
 }
 
+/* $name has a word of something else than a light, whatever more it says: a
+ * video trigger, a relay, a motor, a curtain, a screen, pyro... Its words as
+ * the kinds take them: in lower case, without accents ("Relé" is "rele"),
+ * the ones written together apart ("FrontVideo" is "front video": a video
+ * trigger, never lit) */
+static bool namesOther(const QString &name)
+{
+    static const QRegularExpression other(QStringLiteral(
+        "(?<![a-z0-9])(?:video|vid(?![a-z])|trigger|disparador|declench|auslos|relay|rele|relais|motor|moteur|"
+        "pantalla|screen|ecran|schermo|leinwand|beamer|projector|proyector|media|kabuki|curtain|telon|rideau|"
+        "vorhang|sipario|piro|pyro)"));
+    return other.match(PatchManager::nameWords(name)).hasMatch();
+}
+
 bool SafetyManager::genericDimmerLight(const QString &name, const QString &icon)
 {
     // the icon chosen for it in the plan: what it is, as the user says
     if (icon.isEmpty() == false && PatchManager::fixtureKinds().contains(icon))
         return showStopLights(icon);
-    // its words as the kinds take them: in lower case, without accents
-    // ("Relé" is "rele"), the ones written together apart ("FrontVideo" is
-    // "front video": a video trigger, never lit)
     const QString words = PatchManager::nameWords(name);
-    // a word of something else, whatever more it says: a video trigger, a
-    // relay, a motor, a curtain, a screen, pyro...
-    static const QRegularExpression other(QStringLiteral(
-        "(?<![a-z0-9])(?:video|vid(?![a-z])|trigger|disparador|declench|auslos|relay|rele|relais|motor|moteur|"
-        "pantalla|screen|ecran|schermo|leinwand|beamer|projector|proyector|media|kabuki|curtain|telon|rideau|"
-        "vorhang|sipario|piro|pyro)"));
-    if (other.match(words).hasMatch())
+    // a word of something else, whatever more it says
+    if (namesOther(name))
         return false;
     // a light its words say (PAR, FRESNEL, DIMMER, BLINDER, BATTEN, CYC…)
     if (showStopLights(PatchManager::kindFromWords(name)))
@@ -281,6 +287,15 @@ QMap<quint32, SafetyManager::StopValue> SafetyManager::showStopValues(Doc *doc, 
         auto put = [&values, fxi](quint32 channel, uchar value, bool hold) {
             values.insert(fxi->universeAddress() + channel, StopValue { value, hold });
         };
+        // Parte 2 · 1: a stand-in of several channels (its definition
+        // missing, Fixture::isDarkOnly): what its channels do is unknown, a
+        // pan or a strobe may be any of them. Held at 0, all of them
+        if (fxi->isDarkOnly())
+        {
+            for (quint32 c = 0; c < fxi->channels(); c++)
+                put(c, 0, false);
+            continue;
+        }
         const QString kind = patch->kindOf(fxi);
 
         // every head stays where it is, every shutter opens (no strobe)
@@ -308,12 +323,24 @@ QMap<quint32, SafetyManager::StopValue> SafetyManager::showStopValues(Doc *doc, 
         // the lights chosen, at open white. A generic dimmer stands in for
         // anything (a CO2 jet, a video trigger, a relay, a motor): only when
         // its icon or its name says it is a light (also in a group chosen:
-        // a group of everything has the video triggers too)
-        const QLCFixtureDef *def = fxi->fixtureDef();
-        const bool genericDimmer = def == nullptr || (def->manufacturer() == KXMLFixtureGeneric &&
-                                                      def->model() == KXMLFixtureGeneric);
+        // a group of everything has the video triggers too). Of its type
+        // (Fixture::typeKey, Parte 2 · 1): a stand-in of one channel is the
+        // blinder or the dimmer its show saved, lit as its kind says
+        const QString generic = KXMLFixtureGeneric + QLatin1Char('/') + KXMLFixtureGeneric + QLatin1Char('/');
+        // (w1fix) a stand-in of one channel is the type its show saved only
+        // when the words of that model say a light (a «Blinder»): else, what
+        // it is isn't known (a kabuki, a motor, a video trigger...), a
+        // generic dimmer as before, by its icon or its name. And never one
+        // whose name says something else than a light (its icon chosen aside)
+        const QString icon = patch->fixtureIcon(fxi->id());
+        const bool standInOfItsType =
+            fxi->isStandIn() && showStopLights(PatchManager::kindFromWords(fxi->standInManufacturer() + QLatin1Char(' ') +
+                                                                        fxi->standInModel())) &&
+            (PatchManager::fixtureKinds().contains(icon) || namesOther(fxi->name()) == false);
+        const bool genericDimmer = fxi->fixtureDef() == nullptr || fxi->typeKey().startsWith(generic) ||
+                                   (fxi->isStandIn() && standInOfItsType == false);
         if (showStopLights(kind) && (every || chosen.contains(fxi->id())) &&
-            (genericDimmer == false || genericDimmerLight(fxi->name(), patch->fixtureIcon(fxi->id()))))
+            (genericDimmer == false || genericDimmerLight(fxi->name(), icon)))
         {
             const QMap<quint32, uchar> light = FixtureLook::showStopLight(fxi, dmxLevel);
             for (auto it = light.cbegin(); it != light.cend(); ++it)

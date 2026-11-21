@@ -494,6 +494,12 @@ ApplicationWindow {
         target: Core
         function onAutosaveFailed(error) { window.showMessage(qsTr("Autosave failed: %1").arg(error), true) }
     }
+    // a show opened with fixtures whose definitions are missing (Parte 2 · 1;
+    // until the check of the setup at open says it with its own notice)
+    Connections {
+        target: Core.showFixtures
+        function onMessage(text, error, key) { window.showMessage(text, error, key) }
+    }
     // what the playbacks and the cuelist editor have to say, from any page
     Connections {
         target: Core.playbacks
@@ -1440,7 +1446,11 @@ ApplicationWindow {
                     onOpenFx: { programmerPage.openFx(); window.currentPage = window.pageProgram }
                     onMessage: (text, isError) => window.showMessage(text, isError)
                 }
-                PatchPage { id: patchPage; onMessage: (text, isError) => window.showMessage(text, isError) }
+                PatchPage {
+                    id: patchPage
+                    onMessage: (text, isError) => window.showMessage(text, isError)
+                    onShowFixturesWanted: window.showShowFixtures()
+                }
                 FixtureEditorPage { onMessage: (text, isError) => window.showMessage(text, isError) }
                 OutputsPage { levelsView: window.showLevels }
                 MappingsPage { id: mappingsPage; onMessage: (text, isError) => window.showMessage(text, isError) }
@@ -1449,6 +1459,7 @@ ApplicationWindow {
                     onManualWanted: helpPanel.show("index")
                     onHelpWanted: (name) => helpPanel.show(name)
                     onGuideWanted: firstSteps.start()
+                    onShowFixturesWanted: window.showShowFixtures()
                 }
                 // (the last one: its index is pagePlaybacks)
                 PlaybacksPage {
@@ -1510,6 +1521,19 @@ ApplicationWindow {
             if (Core.missingFiles.length > 0)
                 missingFiles.notify()
         }
+    }
+
+    // «Fixtures of this show» (Parte 2 · 1): never by itself; from the chip
+    // of the Patch, Options › Fixture library, and the rows of the check of
+    // the setup (showShowFixtures())
+    ShowFixturesDialog {
+        id: showFixturesDialog
+        onMessage: (text, isError) => window.showMessage(text, isError)
+    }
+    /** Open «Fixtures of this show» (the Patch, Options; the check of the setup) */
+    function showShowFixtures() {
+        if (!showFixturesDialog.opened)
+            showFixturesDialog.open()
     }
 
     ConfirmPopup {

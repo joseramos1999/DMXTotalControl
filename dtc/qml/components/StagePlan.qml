@@ -958,6 +958,28 @@ Rectangle {
                     color: Theme.warning
                 }
             }
+            // Parte 2 · 1: its definition is missing: a warning at its bottom
+            // right (no gobo there: it has none); the tooltip says the model
+            // the show saved it with
+            Rectangle {
+                visible: !!fxItem.modelData.standIn
+                anchors { right: parent.right; bottom: parent.bottom; margins: -6 }
+                width: 18; height: 18; radius: 9
+                color: Theme.plan
+                border.color: Theme.warning
+                border.width: 1
+                IconLabel {
+                    anchors.centerIn: parent
+                    icon: Theme.iconWarning
+                    size: 9
+                    color: Theme.readable(Theme.warning, Theme.plan)
+                }
+                HoverHandler { id: standInHover }
+                ToolTip.text: qsTr("Its definition is missing: %1 · mode %2")
+                              .arg(fxItem.modelData.manufacturer + " " + fxItem.modelData.model).arg(fxItem.modelData.mode)
+                ToolTip.visible: standInHover.hovered
+                ToolTip.delay: 500
+            }
             // gobo
             Rectangle {
                 visible: fxItem.lit && fxItem.liveState.gobo.length > 0 && fxItem.liveState.dimmer > 0.02
@@ -1385,7 +1407,8 @@ Rectangle {
                         anchors { left: glyphBox.right; leftMargin: 6; verticalCenter: parent.verticalCenter }
                         width: Math.min(implicitWidth, countText.x - x - 6)
                         text: typeRow.generic ? Theme.kindName(typeRow.modelData.kind) : typeRow.modelData.model
-                        color: Theme.text
+                        // (Parte 2 · 1: without their definition, in orange)
+                        color: typeRow.modelData.standIn ? Theme.readable(Theme.warning) : Theme.text
                         font.pixelSize: Theme.fontSmall
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
@@ -1416,6 +1439,7 @@ Rectangle {
                         ToolTip.text: (typeRow.generic ? qsTr("Generic dimmer")
                                                        : typeRow.modelData.manufacturer + " " + typeRow.modelData.model)
                                       + " · " + Theme.kindName(typeRow.modelData.kind)
+                                      + (typeRow.modelData.standIn ? " · " + qsTr("without its definition") : "")
                                       + "\n" + (!plan.anyLocked ? qsTr("Click: select them. Ctrl+click: add them to the selection")
                                                 : typeRow.usable ? qsTr("Click: select those that aren't locked. Ctrl+click: add them to the selection")
                                                 : qsTr("All of them are locked on the plan"))

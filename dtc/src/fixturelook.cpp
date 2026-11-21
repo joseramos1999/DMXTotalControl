@@ -80,7 +80,9 @@ static int markedOpenValue(const QLCChannel *ch, const QStringList &words)
 QMap<quint32, uchar> FixtureLook::openWhite(const Fixture *fxi)
 {
     QMap<quint32, uchar> values;
-    if (fxi == nullptr)
+    // (Parte 2 · 1: none for a stand-in of several channels: what they do is
+    // unknown, nothing lights it but its scenes. Fixture::isDarkOnly)
+    if (fxi == nullptr || fxi->isDarkOnly())
         return values;
 
     for (quint32 c = 0; c < fxi->channels(); c++)
@@ -178,7 +180,8 @@ QMap<quint32, uchar> FixtureLook::shutterOpen(const Fixture *fxi)
 QMap<quint32, uchar> FixtureLook::showStopLight(const Fixture *fxi, uchar level)
 {
     QMap<quint32, uchar> values;
-    if (fxi == nullptr)
+    // (nor for a stand-in of several channels: the show stop holds it dark)
+    if (fxi == nullptr || fxi->isDarkOnly())
         return values;
 
     // the dimmers a dimmer level sets (not the flash of a strobe with an

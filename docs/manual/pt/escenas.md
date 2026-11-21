@@ -475,6 +475,8 @@ O QLC+ não lê cuelists: se você abrir este show no QLC+, elas não aparecem. 
 
 Com **“Uma lista de cues para cada uma no Console Virtual”** marcada, a cópia abre no Console Virtual do QLC+, com uma moldura “Cuelists” e uma lista de cues por cuelist: “Próximo” é o GO, “Anterior” o BACK e “Stop” a libera. O seu show não muda.
 
+Junto à cópia é guardado um `.qxf` para cada tipo de fixture que o QLC+ não traz (os seus, os convertidos de GDTF, os da Open Fixture Library, os genéricos do programa), com o nome com que o QLC+ o procura e sem as imagens das suas rodas: o QLC+ mostra o nome de cada gobo. Um arquivo diferente com esse nome não é tocado, e um modelo cujo nome não pode ser o de um arquivo não é copiado; o aviso “Salvo para o QLC+” diz quantos foram escritos e quais não.
+
 A caixa **“Com suas teclas e botões do controlador”** dá a cada lista de cues as teclas e os botões do controlador da sua cuelist: GO, Voltar, Pausa/Voltar e Liberar passam a “Próximo”, “Anterior”, “Reproduzir” e “Stop”. Contam os mapeamentos da cuelist e os do playback que a tem na página atual. Cada botão do QLC+ leva uma tecla e uma entrada. Os controles OSC e os de um dispositivo não ativado não passam; a janela avisa.
 
 Cada passo guarda tudo o que o palco mostra nessa cue, e a nota dele diz o número e o nome (“Q2.5 · Verso”). O fade da cue vira o fade de entrada do passo, e a descida, o de saída. GO deixa o passo esperando “Próximo”; Esperar e Seguir viram um tempo. Em uma cuelist “Chase”, os passos vão sozinhos, em loop e no seu sentido: cada um dura um passo da sua velocidade, com o seu fade. Em uma cuelist “Timecode”, cada passo dura até a hora da cue seguinte. Os passos levam o ID da cuelist: as super cenas e os racks que a reproduzem reproduzem os passos.

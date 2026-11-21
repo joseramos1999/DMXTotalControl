@@ -322,6 +322,16 @@ void LiveMixer::apply()
             unit.full = false;
             unit.flash = false;
         }
+        // Parte 2 · 1: a stand-in of several channels (its definition
+        // missing, Fixture::isDarkOnly) is only darkened: the dimmer and
+        // Blackout of the mixers, never Full, Flash, a colour nor the strobe
+        if (fxi->isDarkOnly())
+        {
+            unit.full = false;
+            unit.flash = false;
+            unit.colour = false;
+            unit.strobeHz = 0.0;
+        }
 
         if (qFuzzyCompare(unit.dimmer, 1.0) && !unit.colour && !unit.full && !unit.blackout &&
             !unit.flash && unit.strobeHz <= 0.0)

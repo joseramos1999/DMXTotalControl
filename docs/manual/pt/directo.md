@@ -252,6 +252,7 @@ Enquanto está ativa:
 - os strobos se apagam (as intensidades em 0, ou todos os canais se não as tiverem) e os lasers vão a 0 em todos os canais (um laser DMX se apaga em 0: confira com o seu);
 - todos os shutters se abrem (sem strobo; um canal de strobo “de lento a rápido” vai a 0) e o strobo do mixer para;
 - os moving heads ficam onde estão (pan e tilt, também os finos);
+- um fixture sem a sua definição, de vários canais, em 0 em todos eles ([Fixtures](fixtures.md#fixtures-sem-a-sua-definição));
 - a fumaça, os hazers, os ventiladores, as bolhas, a neve, outros efeitos, os gobos, os prismas e o zoom ficam como estão, e os efeitos protegidos em 0.
 
 Ela ganha do programador, do grand master, do Blackout (o resto fica no preto) e dos canais estacionados: um fixture estacionado apagado também se ilumina, e um hazer estacionado continua estacionado. Os [limites](patch.md#limites) continuam valendo (um dimmer invertido, um máximo). Quais fixtures ela ilumina e em que nível se escolhe em [Opções › Parada de show](opciones.md#parada-de-show).

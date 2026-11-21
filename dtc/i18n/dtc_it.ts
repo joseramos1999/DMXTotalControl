@@ -2415,6 +2415,35 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
             <numerusform>%n fixture non trovate in questo show</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n fixture type(s) that weren&apos;t in your library</source>
+        <translation>
+            <numerusform>%n tipo di fixture che non era nella libreria</numerusform>
+            <numerusform>%n tipi di fixture che non erano nella libreria</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture definition(s) beside the copy</source>
+        <translation>
+            <numerusform>%n definizione di fixture accanto alla copia</numerusform>
+            <numerusform>%n definizioni di fixture accanto alla copia</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 (another file has its name)</source>
+        <translation>%1 (c&apos;è già un altro file con il suo nome)</translation>
+    </message>
+    <message>
+        <source>%1 (its name can&apos;t be a file name)</source>
+        <translation>%1 (il suo nome non può essere un nome di file)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n not copied: %1</source>
+        <translation>
+            <numerusform>%n non copiata: %1</numerusform>
+            <numerusform>%n non copiate: %1</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Imported: %1</source>
         <translation>Importato: %1</translation>
@@ -3098,6 +3127,13 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
             <numerusform>%n fixture patchate mantengono la versione precedente finché non vengono patchate di nuovo: la loro nuova modalità non entra dove si trovano</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>the open show keeps its own version of %n fixture type(s): the new one has other channels (Patch › Fixtures of the show)</source>
+        <translation>
+            <numerusform>lo show aperto tiene la sua versione di %n tipo di fixture: la nuova ha altri canali (Patch › Fixture dello show)</numerusform>
+            <numerusform>lo show aperto tiene la sua versione di %n tipi di fixture: la nuova ha altri canali (Patch › Fixture dello show)</numerusform>
+        </translation>
+    </message>
     <message>
         <source>%1 file(s) imported, %2 new fixture(s) in the library</source>
         <translation>File importati: %1, fixture nuove nella libreria: %2</translation>
@@ -3275,6 +3311,13 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>%1 %2 deleted. It will disappear from the library on the next start</source>
         <translation>%1 %2 eliminata. Sparirà dalla libreria al prossimo avvio</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture type(s) of the show added to your library</source>
+        <translation>
+            <numerusform>%n tipo di fixture dello show aggiunto alla tua libreria</numerusform>
+            <numerusform>%n tipi di fixture dello show aggiunti alla tua libreria</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -6614,6 +6657,35 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>%1 min</source>
         <translation>%1 min</translation>
     </message>
+    <message>
+        <source>Fixtures of the open show</source>
+        <translation>Fixture dello show aperto</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) without their definition</source>
+        <translation>
+            <numerusform>%n fixture senza la sua definizione</numerusform>
+            <numerusform>%n fixture senza la loro definizione</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n type(s) that aren&apos;t in your library</source>
+        <translation>
+            <numerusform>%n tipo che non è nella tua libreria</numerusform>
+            <numerusform>%n tipi che non sono nella tua libreria</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n type(s) with another version in your library</source>
+        <translation>
+            <numerusform>%n tipo con un&apos;altra versione nella tua libreria</numerusform>
+            <numerusform>%n tipi con un&apos;altra versione nella tua libreria</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>See…</source>
+        <translation>Vedi…</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -7999,6 +8071,13 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
             <numerusform>%n effetti speciali protetti non vengono identificati: si attiverebbero</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n fixture(s) without their definition not identified: what each channel does isn&apos;t known</source>
+        <translation>
+            <numerusform>%n fixture senza la sua definizione non viene identificata: non si sa cosa fa ogni canale</numerusform>
+            <numerusform>%n fixture senza la loro definizione non vengono identificate: non si sa cosa fa ogni canale</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Parked fixtures: their channels keep a fixed value at the output, above the scenes, the programmer, the grand master and Stop all. Right click a fixture to unpark it</source>
         <translation>Fixture parcheggiate: i loro canali mantengono un valore fisso in uscita, sopra le scene, il programmatore, il grand master e Ferma tutto. Clic destro su una fixture per toglierla dal parcheggio</translation>
@@ -8075,6 +8154,44 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Whole show</source>
         <translation>Tutto lo show</translation>
+    </message>
+    <message>
+        <source>Its definition is missing: until it comes it can only go dark. Its scenes still send their values; the grand master, Blackout and Stop all take it down; nothing lights it up</source>
+        <translation>Manca la sua definizione: finché non arriva può solo spegnersi. Le sue scene continuano a inviare i loro valori; il grand master, il Blackout e Ferma tutto la abbassano; niente la accende</translation>
+    </message>
+    <message>
+        <source>Its definition is missing: until it comes it works as a dimmer</source>
+        <translation>Manca la sua definizione: finché non arriva funziona come un dimmer</translation>
+    </message>
+    <message>
+        <source>%1 · without its definition</source>
+        <translation>%1 · senza la sua definizione</translation>
+    </message>
+    <message>
+        <source>Without its definition</source>
+        <translation>Senza la sua definizione</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) without their definition: until it comes, those of several channels can only go dark. Click to see them and to find it</source>
+        <translation>
+            <numerusform>%n fixture senza la sua definizione: finché non arriva, se ha più canali può solo spegnersi. Fai clic per vederla e cercarla</numerusform>
+            <numerusform>%n fixture senza la loro definizione: finché non arriva, quelle con più canali possono solo spegnersi. Fai clic per vederle e cercarla</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Fixture types this show brought or keeps in its own version: click to see them</source>
+        <translation>Tipi di fixture che questo show ha portato o tiene nella sua versione: fai clic per vederli</translation>
+    </message>
+    <message numerus="yes">
+        <source>Missing definitions · %n fixture(s)</source>
+        <translation>
+            <numerusform>Definizioni mancanti · %n fixture</numerusform>
+            <numerusform>Definizioni mancanti · %n fixture</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Fixtures of the show</source>
+        <translation>Fixture dello show</translation>
     </message>
 </context>
 <context>
@@ -11194,6 +11311,251 @@ Aggiungine alcune nella pagina Patch.</translation>
     </message>
 </context>
 <context>
+    <name>ShowFixtures</name>
+    <message numerus="yes">
+        <source>Missing definitions for %n fixture(s): check them in Patch</source>
+        <translation>
+            <numerusform>Manca la definizione di %n fixture: controlla in Patch</numerusform>
+            <numerusform>Mancano le definizioni di %n fixture: controlla in Patch</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>ShowFixturesDialog</name>
+    <message>
+        <source>Your version of it has no mode “%1”</source>
+        <translation>La tua versione non ha la modalità «%1»</translation>
+    </message>
+    <message>
+        <source>Your version of the mode has %1 channels; the show, %2</source>
+        <translation>La tua versione della modalità ha %1 canali; lo show, %2</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t in your library</source>
+        <translation>Non è nella tua libreria</translation>
+    </message>
+    <message>
+        <source>GDTF</source>
+        <translation>GDTF</translation>
+    </message>
+    <message>
+        <source>Open Fixture Library</source>
+        <translation>Open Fixture Library</translation>
+    </message>
+    <message>
+        <source>Built-in library of another version</source>
+        <translation>Libreria del programma, di un&apos;altra versione</translation>
+    </message>
+    <message>
+        <source>Generic of another version</source>
+        <translation>Generico del programma, di un&apos;altra versione</translation>
+    </message>
+    <message>
+        <source>A file beside the show</source>
+        <translation>Un file accanto allo show</translation>
+    </message>
+    <message>
+        <source>Brought by another show</source>
+        <translation>Portato da un altro show</translation>
+    </message>
+    <message>
+        <source>Made by a user</source>
+        <translation>Creato da un utente</translation>
+    </message>
+    <message>
+        <source>Mode %1: your library doesn&apos;t have it</source>
+        <translation>Modalità %1: la tua libreria non ce l&apos;ha</translation>
+    </message>
+    <message>
+        <source>Mode %1: %2 channels in the show, %3 in your library</source>
+        <translation>Modalità %1: %2 canali nello show, %3 nella tua libreria</translation>
+    </message>
+    <message>
+        <source>Mode %1: its heads are different in your library</source>
+        <translation>Modalità %1: le sue teste sono diverse nella tua libreria</translation>
+    </message>
+    <message>
+        <source>Mode %1: channel %2 is “%3” in the show and “%4” in your library</source>
+        <translation>Modalità %1: il canale %2 è «%3» nello show e «%4» nella tua libreria</translation>
+    </message>
+    <message>
+        <source>Mode %1: channel %2 (“%3”) does something else in your library</source>
+        <translation>Modalità %1: il canale %2 («%3») fa altro nella tua libreria</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture type(s) added to your library</source>
+        <translation>
+            <numerusform>%n tipo di fixture aggiunto alla tua libreria</numerusform>
+            <numerusform>%n tipi di fixture aggiunti alla tua libreria</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture type(s) couldn&apos;t be written into your library</source>
+        <translation>
+            <numerusform>%n tipo di fixture non si è potuto scrivere nella tua libreria</numerusform>
+            <numerusform>%n tipi di fixture non si sono potuti scrivere nella tua libreria</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Import fixture definitions</source>
+        <translation>Importa definizioni di fixture</translation>
+    </message>
+    <message>
+        <source>Fixture definitions (*.qxf *.gdtf *.zip)</source>
+        <translation>Definizioni di fixture (*.qxf *.gdtf *.zip)</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>Fixtures of this show</source>
+        <translation>Fixture di questo show</translation>
+    </message>
+    <message>
+        <source>Every fixture type of this show is in your library, as the show has it.</source>
+        <translation>Tutti i tipi di fixture di questo show sono nella tua libreria, così come li ha lo show.</translation>
+    </message>
+    <message>
+        <source>Missing their definition</source>
+        <translation>Mancano le loro definizioni</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s)</source>
+        <translation>
+            <numerusform>%n fixture</numerusform>
+            <numerusform>%n fixture</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Until their definition comes they can only go dark: their scenes and cues still send their values, and the grand master, Blackout, the masters and Stop all take them down, but nothing lights them up (@, Identify, the mixer, FX). One of a single channel is still a dimmer. Saving keeps their model in the show.</source>
+        <translation>Finché non arriva la loro definizione possono solo spegnersi: le loro scene e cue continuano a inviare i loro valori, e il grand master, il Blackout, i master e Ferma tutto le abbassano, ma niente le accende (@, Identifica, il mixer, gli FX). Una di un solo canale resta un dimmer. Salvando, lo show conserva il loro modello.</translation>
+    </message>
+    <message>
+        <source>They work as dimmers until their definition comes. Saving keeps their model in the show.</source>
+        <translation>Funzionano come dimmer finché non arriva la loro definizione. Salvando, lo show conserva il loro modello.</translation>
+    </message>
+    <message>
+        <source>mode %1</source>
+        <translation>modalità %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n channel(s)</source>
+        <translation>
+            <numerusform>%n canale</numerusform>
+            <numerusform>%n canali</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Search GDTF-Share…</source>
+        <translation>Cerca su GDTF-Share…</translation>
+    </message>
+    <message>
+        <source>Search “%1” on GDTF-Share, with your free account</source>
+        <translation>Cerca «%1» su GDTF-Share, con il tuo account gratuito</translation>
+    </message>
+    <message numerus="yes">
+        <source>The %n fixture(s) have their definition now. Save the show to keep it so.</source>
+        <translation>
+            <numerusform>%n fixture ora ha la sua definizione. Salva lo show per mantenerlo così.</numerusform>
+            <numerusform>Le %n fixture ora hanno la loro definizione. Salva lo show per mantenerlo così.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Import fixture files…</source>
+        <translation>Importa file di fixture…</translation>
+    </message>
+    <message>
+        <source>.qxf definitions (QLC+ format), .gdtf files, or a .zip with them</source>
+        <translation>Definizioni .qxf (formato QLC+), file .gdtf o un .zip che li contenga</translation>
+    </message>
+    <message>
+        <source>Brought by the show</source>
+        <translation>Portati con lo show</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n type(s)</source>
+        <translation>
+            <numerusform>%n tipo</numerusform>
+            <numerusform>%n tipi</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>These types aren&apos;t in your library: the show brings their definition and uses it. Added to your library, other shows can use them too.</source>
+        <translation>Questi tipi non sono nella tua libreria: lo show porta la loro definizione e la usa. Aggiunti alla tua libreria, anche altri show possono usarli.</translation>
+    </message>
+    <message>
+        <source>you said “Not now”</source>
+        <translation>hai detto «Non ora»</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Non ora</translation>
+    </message>
+    <message>
+        <source>They stay with this show only. This computer remembers it</source>
+        <translation>Restano solo con questo show. Questo computer lo ricorda</translation>
+    </message>
+    <message>
+        <source>Add to my library</source>
+        <translation>Aggiungi alla mia libreria</translation>
+    </message>
+    <message>
+        <source>Different from your library</source>
+        <translation>Diversi dalla tua libreria</translation>
+    </message>
+    <message>
+        <source>Your library has another version of them with other channels: this show uses its own, the one it was programmed with.</source>
+        <translation>La tua libreria ne ha un&apos;altra versione con altri canali: questo show usa la sua, quella con cui è stato programmato.</translation>
+    </message>
+    <message>
+        <source>Use my library&apos;s</source>
+        <translation>Usa quella della mia libreria</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+    <message>
+        <source>Use the version of your library?</source>
+        <translation>Usare la versione della tua libreria?</translation>
+    </message>
+    <message numerus="yes">
+        <source>The %n fixture(s) of %1 move to the version of your library. Their scenes, cues and palettes stay on the same channel numbers: check that they do the same.</source>
+        <translation>
+            <numerusform>%n fixture di %1 passa alla versione della tua libreria. Le sue scene, cue e palette restano sugli stessi numeri di canale: controlla che faccia lo stesso.</numerusform>
+            <numerusform>Le %n fixture di %1 passano alla versione della tua libreria. Le loro scene, cue e palette restano sugli stessi numeri di canale: controlla che facciano lo stesso.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>The version of your library can&apos;t be read: the show keeps its own</source>
+        <translation>La versione della tua libreria non si può leggere: lo show tiene la sua</translation>
+    </message>
+    <message>
+        <source>Your library&apos;s can&apos;t be used while a mode has another number of channels there: patch those fixtures again first (Patch › Edit)</source>
+        <translation>Quella della tua libreria non si può usare finché una modalità ha lì un altro numero di canali: patcha di nuovo prima quelle fixture (Patch › Modifica)</translation>
+    </message>
+    <message>
+        <source>Nothing changed: your library has no mode “%1”. Patch those fixtures again first (Patch › Edit)</source>
+        <translation>Non è cambiato nulla: la tua libreria non ha la modalità «%1». Patcha di nuovo prima quelle fixture (Patch › Modifica)</translation>
+    </message>
+    <message>
+        <source>Nothing changed: mode %1 has %2 channels in your library and %3 in the show. Patch those fixtures again first (Patch › Edit)</source>
+        <translation>Non è cambiato nulla: la modalità %1 ha %2 canali nella tua libreria e %3 nello show. Patcha di nuovo prima quelle fixture (Patch › Modifica)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) use the version of your library now</source>
+        <translation>
+            <numerusform>%n fixture ora usa la versione della tua libreria</numerusform>
+            <numerusform>%n fixture ora usano la versione della tua libreria</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ShowPage</name>
     <message>
         <source>Buttons</source>
@@ -11586,6 +11948,14 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Unlock all the fixtures</source>
         <translation>Sblocca tutte le fixture</translation>
+    </message>
+    <message>
+        <source>Its definition is missing: %1 · mode %2</source>
+        <translation>Manca la sua definizione: %1 · modalità %2</translation>
+    </message>
+    <message>
+        <source>without its definition</source>
+        <translation>senza la sua definizione</translation>
     </message>
 </context>
 <context>

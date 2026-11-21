@@ -111,6 +111,7 @@ Consulta [Control remoto](remoto.md).
 
 Indica cuántas definiciones de fixtures hay disponibles (la biblioteca incluida, los genéricos y los tuyos) y permite ampliarla:
 
+- **Fixtures del show abierto**: aparece cuando el show abierto tiene fixtures sin su definición, tipos que tu biblioteca no tiene o tipos con otra versión en ella, y dice cuántos. **«Ver…»** abre «Fixtures de este show» (consulta [Fixtures](fixtures.md#los-fixtures-viajan-con-el-show)).
 - **Open Fixture Library**: **«Descargar»** (necesita internet). Ya descargada, se ve cuántos fixtures tiene y cuándo se descargó, y el botón pasa a ser **«Actualizar»**: trae los fixtures nuevos y los mejorados, y conserva tus fixtures y los que la biblioteca ya no tenga. Si hay novedades, se dice y el botón se resalta (consulta [Fixtures](fixtures.md#open-fixture-library)).
 - **Importar archivos de fixtures**: **«Importar…»** definiciones `.qxf` (el formato de QLC+), archivos `.gdtf` o un `.zip` con ellos.
 - **Fixtures GDTF**: **«GDTF-Share…»** busca, descarga e importa fixtures de GDTF-Share (consulta [Fixtures](fixtures.md#gdtf-share)); **«Importar GDTF…»** importa archivos, carpetas o el `.zip` de su descarga múltiple. Indica cuántos fixtures GDTF hay en la biblioteca.

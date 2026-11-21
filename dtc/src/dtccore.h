@@ -52,6 +52,8 @@
 #include "safetymanager.h"
 #include "liverecall.h"
 #include "scenetaps.h"
+// Parte 2 · 1: the fixture definitions inside the show
+#include "showfixtures.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
@@ -124,6 +126,9 @@ class DtcCore : public QObject
     Q_PROPERTY(SafetyManager *safety READ safety CONSTANT)
     /** What Stop all stopped, brought back for some seconds (Ctrl+Z) */
     Q_PROPERTY(LiveRecall *recall READ recall CONSTANT)
+    /** The fixture definitions the show carries, and its fixtures without
+     *  theirs (Parte 2 · 1) */
+    Q_PROPERTY(ShowFixtures *showFixtures READ showFixtures CONSTANT)
     /** Stop all fades the functions out now (Options): a second Stop all
      *  stops them at once */
     Q_PROPERTY(bool stopFading READ stopFading NOTIFY stopFadingChanged)
@@ -173,6 +178,7 @@ public:
     PowerGuard *power() const;
     SafetyManager *safety() const;
     LiveRecall *recall() const;
+    ShowFixtures *showFixtures() const;
     bool stopFading() const;
     int stopFadeMs() const;
 
@@ -254,6 +260,10 @@ public:
      * @return false on error (see lastError)
      */
     Q_INVOKABLE bool saveCopyForQlc(const QUrl &url, const QVariantList &ids, const QVariantMap &options);
+    /** What the last copy for QLC+ wrote beside it: the fixture definitions
+     *  QLC+ needs (.qxf, Parte 2 · 1) and those it couldn't write; empty
+     *  when there were none */
+    Q_INVOKABLE QString qlcCopyNote() const;
 
     /**
      * What of a QLC+ show can become cuelists: the cue lists of its Virtual
@@ -491,6 +501,9 @@ private:
     PowerGuard *m_power;
     SafetyManager *m_safety = nullptr;
     LiveRecall *m_recall = nullptr;
+    ShowFixtures *m_showFixtures = nullptr;
+    /** What the last copy for QLC+ wrote beside it (qlcCopyNote()) */
+    QString m_qlcCopyNote;
     /** Stop all with a fade: while it fades (single shot of its time) */
     QTimer *m_stopFade = nullptr;
     int m_stopFadeMs = 0;

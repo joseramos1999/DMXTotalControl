@@ -30,6 +30,7 @@
 #include <cmath>
 
 #include "effectexchange.h"
+#include "showfixtures.h"
 #include "qlcexchange.h"
 
 #include "qlcfixturedefcache.h"
@@ -212,7 +213,13 @@ Doc *loadTemporary(const QByteArray &xml, Doc *source, quint32 *root, QString *e
 
     while (reader.readNextStartElement())
     {
-        if (reader.name() == KXMLFixtures)
+        if (reader.name() == KXMLDTCFixtureDefinitions)
+        {
+            // (Parte 2 · 1) the fixture types it carries that the library
+            // lacks join it, before its fixtures are read
+            ShowFixtures::importBlock(source, reader);
+        }
+        else if (reader.name() == KXMLFixtures)
         {
             while (reader.readNextStartElement())
             {
@@ -263,17 +270,16 @@ Doc *loadTemporary(const QByteArray &xml, Doc *source, quint32 *root, QString *e
     return tmp;
 }
 
+/* The type of a fixture: a stand-in is of the type the show saved (Parte 2
+ * · 1), so it matches a fixture of that type and its channels go by index */
 QString defKey(Fixture *fxi)
 {
-    QLCFixtureDef *def = fxi->fixtureDef();
-    QLCFixtureMode *mode = fxi->fixtureMode();
-    return (def ? def->manufacturer() + "/" + def->model() : QString()) + "/" + (mode ? mode->name() : QString());
+    return fxi->typeKey();
 }
 
 QString modelKey(Fixture *fxi)
 {
-    QLCFixtureDef *def = fxi->fixtureDef();
-    return def ? def->manufacturer() + "/" + def->model() : QString();
+    return fxi->typeManufacturer() + "/" + fxi->typeModel();
 }
 
 } // namespace
@@ -295,6 +301,14 @@ QByteArray EffectExchange::exportXml(Doc *doc, quint32 id)
     writer.writeAttribute("Root", QString::number(id));
     // the files of its functions (images) are saved relative to this folder
     writer.writeAttribute(KXMLWorkspace, doc->workspacePath());
+
+    // the definitions of their fixture types, before the fixtures that use
+    // them (Parte 2 · 1): another computer reads them without its library
+    QList<Fixture *> used;
+    for (quint32 fid : std::as_const(fixtures))
+        if (Fixture *fxi = doc->fixture(fid))
+            used.append(fxi);
+    ShowFixtures::writeBlock(doc, used, &writer);
 
     writer.writeStartElement(KXMLFixtures);
     for (quint32 fid : fixtures)
@@ -699,6 +713,9 @@ Doc *EffectExchange::loadShow(Doc *source, const QString &path, QList<ShowZone> 
             *error = QCoreApplication::translate("EffectExchange", "%1 is not a show file").arg(path);
         return nullptr;
     }
+    // the fixture types it carries (Parte 2 · 1) that the library lacks join
+    // it before its fixtures are read (its block is after them in the file)
+    ShowFixtures::importFromShow(source, path);
 
     // its files (images, audio) are relative to its folder
     Doc *tmp = newTemporary(source, QFileInfo(path).absolutePath());

@@ -1389,6 +1389,135 @@ private slots:
     // first), never one guessed; nothing once the address is there
     void setupProbesWaitingAddressOffers();
 
+    /*********************************************************************
+     * Parte 2 · 1 (w1a1): the fixtures travel with the show, saving and
+     * opening. Two "computers": a user folder, a data folder and settings
+     * of their own, and a DtcCore each
+     *********************************************************************/
+    // the Hash of a definition is the same on two computers, two versions
+    // of the program and two users: no version, no user, no path in it, and
+    // its pictures by content; patched or not; extracted and read again
+    void definitionHashStable();
+    // a show opened where its types aren't in the library: each extracted
+    // to show-fixtures/<Hash>.qxf with the full header the engine needs,
+    // its pictures beside; no path of the first computer in the show
+    void extractedFileHasDoctype();
+    // a .qxf beside a show (QLC+, older shows) only when the library lacks
+    // the model: used and carried from then on; else the library's
+    void besideFileOnlyWhenLibraryLacksIt();
+    // the library's mode has more channels than the show saved: a stand-in
+    // of the channels saved, the next fixture stays (it was left out), the
+    // show keeps its model on save
+    void standInLongerModeKeepsNeighbour();
+    // the library's mode has fewer channels: a stand-in, the values of the
+    // cues and scenes on the other channels kept through load and save
+    void standInCueValuesKept();
+    // a stand-in keeps its parks (its mode is the one saved), its safety
+    // channel and its protection by its name
+    void standInKeepsParksAndSafetyChannel();
+    // the effects export carries the definitions of its fixtures; imported
+    // where they are stand-ins, they match them by type, channel by index
+    void effectsExportCarriesDefinitions();
+    // built-in types are carried too, their pictures of <app>/Gobos by
+    // their names only; a show of engine generics only has no block
+    void builtinTypesCarriedWithoutPictures();
+    // the show's version over the library's when a mode it uses has another
+    // layout (the scene values on its channels kept), the library's again
+    // when the show goes
+    void libraryVersionWithOtherLayoutIsOverlaid();
+    // a definition of the block that can't be read is written back as it
+    // was while its fixtures wait as stand-ins
+    void unreadableDefinitionKept();
+
+    /*********************************************************************
+     * Parte 2 · 1 (w1a2): how a stand-in behaves («solo para apagarse»),
+     * and what happens when its definition arrives or the library changes
+     *********************************************************************/
+    // a stand-in of 26 channels at 255 in a scene: Blackout, the grand
+    // master, its scene dimmer, the show stop and Stop all take every
+    // channel to 0 (its forced LTP and dimmer exception too); at 40, @, the
+    // beam, Locate, Highlight, an intensity palette, an FX of the
+    // programmer, Identify, the Full, Flash, colour and strobe of the mixer,
+    // an FX scene, a Move FX, an RGB matrix and a curve leave it at 40, the
+    // dimmer and Blackout of the mixer darken it; new effects leave it out
+    void standInDarkensButNeverLights();
+    // the show stop: a stand-in of several channels held at 0, a hazer too;
+    // one of one channel lit as the type its show saved says (a blinder),
+    // as a plain dimmer for @ and Identify
+    void standInShowStopOfItsType();
+    // its definition imported in the session: the fixture gets it at its
+    // address with the limits, the pan/tilt limits, forced HTP/LTP, fades
+    // and dimmer exceptions by channel number; its scene values stay
+    void standInResolutionKeepsLimits();
+    // the definitions that come: only the mode of its name with its channel
+    // count (« (GDTF)» tolerated), else it waits and the report says why;
+    // the right version imported again resolves it, another show brings
+    // one; the programmer keeps the values of a look on it by number
+    void standInResolvedWhenDefinitionArrives();
+    // the library changes while the show is open: the same layout replaces
+    // the type, another one leaves the show its version (listed);
+    // «Usar la de mi biblioteca» by mode name and channel count only; the
+    // library's again when the show goes
+    void libraryChangeKeepsShowLayout();
+    // a GDTF import of a type the show brought keeps its name (the show's
+    // copy is no library's) and takes its place
+    void gdtfImportTakesShowCopyName();
+
+    /*********************************************************************
+     * Parte 2 · 1 (w1b): what the operator sees and does, «Fixtures de
+     * este show» and the fixtures without their definition in the Patch
+     *********************************************************************/
+    // «Añadir a mi biblioteca»: a GDTF type into the GDTF folder with its
+    // pictures and its record of GDTF-Share, one of the user into the user
+    // folder (another file with its name: -2) with its picture, one of the
+    // Open Fixture Library into the user folder where it isn't downloaded;
+    // the fixtures stay as they are, the next save says where they come
+    // from; «Ahora no» remembered on this computer per type; a type another
+    // show brought in the session is listed too
+    void showFixturesAddToLibrary();
+    // the Patch list says the model and mode a fixture without its
+    // definition was saved with, and whether it can only go dark; each of
+    // its models a type of its own (not with the generic dimmers); the
+    // report follows the patch, and its definition coming back
+    void standInsInPatchList();
+
+    /*********************************************************************
+     * Parte 2 · 1 (w1fix): the fixes of the review of the item
+     *********************************************************************/
+    // «Usar la de mi biblioteca» all of them or none: a mode of another
+    // channel count leaves every fixture, the overlay and its row as they
+    // were; saved and opened again, no stand-in and the show's version in
+    // the block; all of them fit: all move and the overlay goes
+    void useLibraryAllOrNothing();
+    // a type the open show keeps over the user's version: the editor lists,
+    // opens, saves and deletes the user's file (another name too), never
+    // the show's copy
+    void editorUsesLibraryVersionUnderShow();
+    // a type the show brought that the library gets in another version
+    // meanwhile (an import) is only «Distintos de tu biblioteca», never
+    // added (no -2 beside the import); nor one whose file name the library
+    // has with another version of it
+    void carriedTypeOverlaidNotOffered();
+    // the version another show of the session brought is no library's: the
+    // second show's own is «Traídos con el show», never «Usar la de mi
+    // biblioteca»; saved with its own; added to the library on request;
+    // the earlier copy back when the show goes. Also a .qxf beside a show
+    void typeOfEarlierShowIsNotLibrary();
+    // a copy in the editor of a type a show brought keeps its gobo pictures
+    // in the user folder: the 90 days of the show's copies don't take them
+    void editorCopyOfBroughtTypeKeepsPictures();
+    // the show stop: a stand-in of one channel whose model words say no
+    // light (a kabuki, a video trigger, a motor, a box) is a generic dimmer
+    // by its name, as before; a blinder by its model, a FRONT by its name lit
+    void standInShowStopByWords();
+    // a show saved with «X (GDTF)» opened where the library has «X» with the
+    // same mode and channels: its fixture has it at once, nothing missing,
+    // the show unchanged; another channel count: a stand-in
+    void standInGdtfNameResolvedAtOpen();
+    // the message of the missing definitions at open: an error only when
+    // one of them has several channels; of one channel, a notice
+    void standInOpenToastSeverity();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -30603,6 +30732,9 @@ void Backend_Test::persistenceBadNumbers()
     // saving it gives a file that opens to the same show
     ScopedTestSettings settings;
     TempUserFolder home;
+    // (Parte 2 · 1, w1a1: the definitions the show carries are numbers too;
+    // the copies of them it opens are extracted here, never left behind)
+    ScopedAppData data;
     QTemporaryDir dir;
     const QString full = dir.filePath("Full.qxw");
     DtcCore core;
@@ -35076,7 +35208,11 @@ void Backend_Test::qlcCopyReadableByQlc()
     QCOMPARE(fileBytes(path), original);
     QVERIFY(doc->function(a->id()) == a);
     QVERIFY(core.saveCopyForQlc(QUrl::fromLocalFile(copyPath), { a->id() }, {}));
-    QCOMPARE(QDir(dir.path()).entryList(QDir::Files, QDir::Name), QStringList({ "Show (QLC+).qxw", "Show.qxw" }));
+    // (Parte 2 · 1, w1a1: and beside it the definition of the type QLC+
+    // doesn't ship, a generic of this program, named as QLC+ looks for it)
+    QCOMPARE(QDir(dir.path()).entryList(QDir::Files, QDir::Name),
+             QStringList({ "Generic-LED-PAR-RGB.qxf", "Show (QLC+).qxw", "Show.qxw" }));
+    QVERIFY2(core.qlcCopyNote().startsWith("1 fixture definition"), qPrintable(core.qlcCopyNote()));
 
     // QLC+ opens it on its Virtual Console
     const QByteArray copied = fileBytes(copyPath);
@@ -35112,6 +35248,17 @@ void Backend_Test::qlcCopyReadableByQlc()
     Doc qlc(this);
     qlc.fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
     QVERIFY(loadQlcEngine(&qlc, engine));
+    // (w1a1: without that library, the engine finds its type beside the copy)
+    {
+        Doc bare(this);
+        bare.setWorkspacePath(dir.path());
+        QVERIFY(loadQlcEngine(&bare, engine));
+        const Fixture *rgb = bare.fixture(red.first);
+        QVERIFY(rgb != nullptr && rgb->isStandIn() == false);
+        QCOMPARE(rgb->fixtureDef()->model(), QString("LED PAR RGB"));
+        QCOMPARE(rgb->fixtureMode()->name(), QString("3ch RGB"));
+        QCOMPARE(rgb->channels(), 3u);
+    }
     Sequence *seq = qobject_cast<Sequence *>(qlc.function(a->id()));
     QVERIFY(seq != nullptr);
     QCOMPARE(seq->name(), a->name());
@@ -40078,7 +40225,9 @@ void Backend_Test::interfaceTranslated()
                                                    { "effecteditor.cpp", "EffectEditor" },
                                                    { "dtccore.cpp", "DtcCore" },
                                                    // (Parte 2 · 0.3, w0fix: the problems of «Revisar» and the pilot)
-                                                   { "setupprobes.cpp", "SetupProbes" } });
+                                                   { "setupprobes.cpp", "SetupProbes" },
+                                                   // (Parte 2 · 1, w1a1: the fixtures that travel with the show)
+                                                   { "showfixtures.cpp", "ShowFixtures" } });
     for (const auto &source : classes)
     {
         const QString code = readUtf8(QString("%1/%2").arg(DTC_SOURCES, source.first));
@@ -67025,5 +67174,2407 @@ void Backend_Test::setupProbesWaitingAddressOffers()
 }
 
 #undef QCOMPARE_LEVEL
+
+/*********************************************************************
+ * Parte 2 · 1 (w1a1): the fixtures travel with the show, saving and
+ * opening
+ *********************************************************************/
+
+#include <QCryptographicHash>
+
+namespace
+{
+
+/** One computer: settings, a user folder and a data folder of its own, then
+ *  the program (start(), once its library is in the user folder) */
+struct SfComputer
+{
+    ScopedTestSettings settings;
+    TempUserFolder home;
+    ScopedAppData data;
+    std::unique_ptr<DtcCore> core;
+
+    DtcCore *start()
+    {
+        core = std::make_unique<DtcCore>();
+        return core.get();
+    }
+    ~SfComputer()
+    {
+        core.reset();
+    }
+    /** Its user fixture folder */
+    static QString fixtures()
+    {
+        return QLCFixtureDefCache::userDefinitionDirectory().absolutePath();
+    }
+};
+
+typedef QList<QPair<QString, QStringList>> SfModes;
+
+/** A definition file of $manufacturer $model of $type, with $modes (each
+ *  its name and its channels). A channel "Gobo..." has two gobos, the first
+ *  one with the picture $picture; "Pan" and "Tilt" are positions; the
+ *  others intensities, their capability called $capability. Written by
+ *  the program $version, by $author */
+QByteArray sfDefinition(const QString &manufacturer, const QString &model, const SfModes &modes,
+                        const QString &picture = QString(), const QString &version = QStringLiteral("4.12.0"),
+                        const QString &author = QString(), const QString &type = QStringLiteral("Moving Head"),
+                        const QString &capability = QStringLiteral("Intensity"))
+{
+    QByteArray xml;
+    QXmlStreamWriter writer(&xml);
+    writer.setAutoFormatting(true);
+    writer.writeStartDocument();
+    writer.writeDTD("<!DOCTYPE FixtureDefinition>");
+    writer.writeStartElement("FixtureDefinition");
+    writer.writeAttribute("xmlns", "http://www.qlcplus.org/FixtureDefinition");
+    writer.writeStartElement("Creator");
+    writer.writeTextElement("Name", "Q Light Controller Plus");
+    writer.writeTextElement("Version", version);
+    if (author.isEmpty() == false)
+        writer.writeTextElement("Author", author);
+    writer.writeEndElement();
+    writer.writeTextElement("Manufacturer", manufacturer);
+    writer.writeTextElement("Model", model);
+    writer.writeTextElement("Type", type);
+    QStringList channels;
+    for (const auto &mode : modes)
+        for (const QString &channel : mode.second)
+            if (channels.contains(channel) == false)
+                channels.append(channel);
+    for (const QString &channel : std::as_const(channels))
+    {
+        const bool gobo = channel.startsWith("Gobo");
+        writer.writeStartElement("Channel");
+        writer.writeAttribute("Name", channel);
+        writer.writeStartElement("Group");
+        writer.writeAttribute("Byte", "0");
+        writer.writeCharacters(gobo ? "Gobo" : channel == "Pan" ? "Pan" : channel == "Tilt" ? "Tilt" : "Intensity");
+        writer.writeEndElement();
+        writer.writeStartElement("Capability");
+        writer.writeAttribute("Min", "0");
+        writer.writeAttribute("Max", gobo ? "127" : "255");
+        if (gobo && picture.isEmpty() == false)
+        {
+            writer.writeAttribute("Preset", "GoboMacro");
+            writer.writeAttribute("Res1", picture);
+        }
+        writer.writeCharacters(gobo ? QStringLiteral("Star") : capability);
+        writer.writeEndElement();
+        if (gobo)
+        {
+            writer.writeStartElement("Capability");
+            writer.writeAttribute("Min", "128");
+            writer.writeAttribute("Max", "255");
+            writer.writeCharacters("Open");
+            writer.writeEndElement();
+        }
+        writer.writeEndElement();
+    }
+    for (const auto &mode : modes)
+    {
+        writer.writeStartElement("Mode");
+        writer.writeAttribute("Name", mode.first);
+        for (int i = 0; i < mode.second.count(); i++)
+        {
+            writer.writeStartElement("Channel");
+            writer.writeAttribute("Number", QString::number(i));
+            writer.writeCharacters(mode.second.at(i));
+            writer.writeEndElement();
+        }
+        writer.writeEndElement();
+    }
+    writer.writeEndElement();
+    writer.writeEndDocument();
+    return xml;
+}
+
+/** $bytes in $path, its folder made */
+bool sfWrite(const QString &path, const QByteArray &bytes)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    return writeBytes(path, bytes);
+}
+
+/** $xml without its block of definitions (a show of QLC+, or of before) */
+QByteArray sfWithoutBlock(const QByteArray &xml)
+{
+    static const QRegularExpression block("\\s*<FixtureDefinitions[^>]*>.*</FixtureDefinitions>",
+                                          QRegularExpression::DotMatchesEverythingOption);
+    return QString::fromUtf8(xml).remove(block).toUtf8();
+}
+
+Fixture *sfFixture(Doc *doc, const QString &name)
+{
+    for (Fixture *fxi : doc->fixtures())
+        if (fxi->name() == name)
+            return fxi;
+    return nullptr;
+}
+
+/** $path is a file of $folder */
+bool sfIn(const QString &path, const QString &folder)
+{
+    return QDir::cleanPath(QFileInfo(path).absolutePath())
+               .compare(QDir::cleanPath(QDir(folder).absolutePath()), Qt::CaseInsensitive) == 0;
+}
+
+QString sfSha1(const QByteArray &bytes)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha1).toHex());
+}
+
+} // namespace
+
+void Backend_Test::definitionHashStable()
+{
+    QTemporaryDir dir;
+    const QByteArray picture("\x89PNG a test picture: a star");
+    const SfModes modes = { { "Basic", { "Dimmer", "Pan", "Tilt", "Gobo" } },
+                            { "Extended", { "Dimmer", "Dimmer fine", "Pan", "Tilt", "Gobo" } } };
+    const QString show = dir.filePath("Hash.qxw");
+    const QString sha1 = sfSha1(picture);
+    QString hash;
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        const QString path = a.home.home.filePath("wheels/star.png");
+        QVERIFY(sfWrite(path, picture));
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Travel-Spot.qxf"),
+                        sfDefinition("DTC Travel", "Spot", modes, path, "4.12.0")));
+        DtcCore *core = a.start();
+        QLCFixtureDef *def = core->doc()->fixtureDefCache()->fixtureDef("DTC Travel", "Spot");
+        QVERIFY(def != nullptr);
+        hash = ShowFixtures::definitionHash(def);
+        QCOMPARE(hash.size(), 40);
+        // no version of the program, no user, no path: the picture by its content
+        const QByteArray canonical = ShowFixtures::canonicalXml(def);
+        QVERIFY2(canonical.contains("<Name>DMX Total Control</Name>"), canonical.constData());
+        QVERIFY(canonical.contains("Version") == false);
+        QVERIFY(canonical.contains("Author") == false);
+        QVERIFY(canonical.contains(QString("Res1=\"dtc-picture:%1.png\"").arg(sha1).toUtf8()));
+        QVERIFY(QString::fromUtf8(canonical).contains(QRegularExpression("(?<![A-Za-z])[A-Za-z]:[/\\\\]")) == false);
+        // patched (the engine gives its mode a head of all its channels): the same
+        QCOMPARE(core->patch()->addFixtures("DTC Travel", "Spot", "Basic", "Spot", 0, 1, 2), 2);
+        QCOMPARE(ShowFixtures::definitionHash(def), hash);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    const QByteArray saved = fileBytes(show);
+    QVERIFY2(saved.contains(QString("Hash=\"%1\"").arg(hash).toUtf8()), saved.constData());
+    {
+        // another computer: another version of the program wrote its file,
+        // another user, the picture somewhere else
+        SfComputer b;
+        const QString path = b.home.home.filePath("elsewhere/gobos/a star.png");
+        QVERIFY(sfWrite(path, picture));
+        QVERIFY(sfWrite(QDir(b.fixtures()).filePath("Spot.qxf"), sfDefinition("DTC Travel", "Spot", modes, path, "5.1.0")));
+        DtcCore *core = b.start();
+        QLCFixtureDefCache *cache = core->doc()->fixtureDefCache();
+        QCOMPARE(ShowFixtures::definitionHash(cache->fixtureDef("DTC Travel", "Spot")), hash);
+        // (its author, when it has one, is part of it)
+        const QString authored = QDir(b.fixtures()).filePath("Authored.qxf");
+        QVERIFY(sfWrite(authored, sfDefinition("DTC Travel", "Authored", modes, path, "4.12.0", "Someone")));
+        QVERIFY(cache->loadQXF(authored, true));
+        QVERIFY(ShowFixtures::canonicalXml(cache->fixtureDef("DTC Travel", "Authored")).contains("<Author>Someone</Author>"));
+    }
+    {
+        // a computer without it: extracted under its Hash, read again the same
+        SfComputer c;
+        DtcCore *core = c.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        const Fixture *spot = sfFixture(core->doc(), "Spot 1");
+        QVERIFY(spot != nullptr && spot->isStandIn() == false);
+        QCOMPARE(QFileInfo(spot->fixtureDef()->definitionSourceFile()).fileName(), hash + ".qxf");
+        QCOMPARE(ShowFixtures::definitionHash(spot->fixtureDef()), hash);
+        // saved there: the same Hash, where it came from as it was
+        const QString again = dir.filePath("Hash again.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        const QByteArray bytes = fileBytes(again);
+        QVERIFY(bytes.contains(QString("Hash=\"%1\"").arg(hash).toUtf8()));
+        QVERIFY(bytes.contains("Origin=\"user\" "));
+        QVERIFY(bytes.contains(QString("<Picture Id=\"%1\" Type=\"png\">").arg(sha1).toUtf8()));
+    }
+}
+
+void Backend_Test::extractedFileHasDoctype()
+{
+    QTemporaryDir dir;
+    const QByteArray picture("\x89PNG another test picture");
+    const QString sha1 = sfSha1(picture);
+    const QString show = dir.filePath("Doctype.qxw");
+    QString homeA;
+    QString hash;
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        homeA = QDir(a.home.home.path()).absolutePath();
+        // a GDTF import, with its picture and its record of GDTF-Share
+        const QString path = QDir(a.fixtures()).filePath("GDTF/wheels/Spot/gobo.png");
+        QVERIFY(sfWrite(path, picture));
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("GDTF/DTC-Doc-Spot.qxf"),
+                        sfDefinition("DTC Doc", "Spot", { { "Std", { "Dimmer", "Gobo" } } }, path)));
+        QVERIFY(sfWrite(GdtfShare::indexFile(),
+                        "{\"version\": 1, \"fixtures\": {\"DTC-Doc-Spot.qxf\": "
+                        "{\"uuid\": \"0A1B-2C3D\", \"rid\": 4242, \"revision\": \"1.2\"}}}"));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Doc", "Spot", "Std", "Spot", 0, 1, 1), 1);
+        hash = ShowFixtures::definitionHash(core->doc()->fixtureDefCache()->fixtureDef("DTC Doc", "Spot"));
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // nothing of the first computer in the show: no path, no home; the
+    // picture inside it
+    const QByteArray saved = fileBytes(show);
+    QVERIFY(saved.contains(homeA.toUtf8()) == false);
+    QVERIFY(saved.contains(QDir::toNativeSeparators(homeA).toUtf8()) == false);
+    QVERIFY(saved.contains(QString("<Picture Id=\"%1\" Type=\"png\">").arg(sha1).toUtf8()));
+    const QByteArray origin("Origin=\"gdtf\" Hash=\"" + hash.toUtf8() + "\" File=\"DTC-Doc-Spot.qxf\" "
+                            "GdtfUuid=\"0A1B-2C3D\" GdtfRid=\"4242\" GdtfRevision=\"1.2\"");
+    QVERIFY2(saved.contains(origin), saved.constData());
+    {
+        SfComputer b;
+        DtcCore *core = b.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *spot = sfFixture(core->doc(), "Spot");
+        QVERIFY(spot != nullptr && spot->isStandIn() == false);
+        QCOMPARE(spot->fixtureMode()->name(), QString("Std"));
+        QCOMPARE(spot->channels(), 2u);
+        // extracted under its Hash with the header the engine needs
+        const QString file = spot->fixtureDef()->definitionSourceFile();
+        QVERIFY2(sfIn(file, ShowFixtures::folder()), qPrintable(file));
+        QCOMPARE(QFileInfo(file).fileName(), hash + ".qxf");
+        const QByteArray bytes = fileBytes(file);
+        QVERIFY(bytes.startsWith("<?xml"));
+        QVERIFY(bytes.contains("<!DOCTYPE FixtureDefinition>"));
+        QVERIFY(bytes.contains("<FixtureDefinition xmlns=\"http://www.qlcplus.org/FixtureDefinition\">"));
+        QLCFixtureDef read;
+        QCOMPARE(read.loadXML(file), QFile::NoError);
+        QCOMPARE(read.model(), QString("Spot"));
+        // its picture beside it, where the gobo finds it
+        const QString extracted = ShowFixtures::folder() + "/pictures/" + sha1 + ".png";
+        QCOMPARE(fileBytes(extracted), picture);
+        QCOMPARE(spot->channel(1)->capabilities().first()->resource(0).toString(), extracted);
+        // said as brought by the show
+        QCOMPARE(core->showFixtures()->missingCount(), 0);
+        QCOMPARE(core->showFixtures()->carried().count(), 1);
+        const QVariantMap row = core->showFixtures()->carried().first().toMap();
+        QCOMPARE(row.value("model").toString(), QString("Spot"));
+        QCOMPARE(row.value("origin").toString(), QString("gdtf"));
+        QCOMPARE(row.value("source").toString(), QString("show"));
+        QCOMPARE(row.value("hash").toString(), hash);
+        QCOMPARE(row.value("fixtures").toInt(), 1);
+        // it stays for the session (no library version to give back), and
+        // opening the show again uses that file
+        QLCFixtureDef *def = spot->fixtureDef();
+        core->newShow();
+        QVERIFY(core->doc()->fixtureDefCache()->fixtureDef("DTC Doc", "Spot") == def);
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        QVERIFY(sfFixture(core->doc(), "Spot")->fixtureDef() == def);
+        QCOMPARE(QDir(ShowFixtures::folder()).entryList({ "*.qxf" }, QDir::Files), QStringList({ hash + ".qxf" }));
+        // saved on this computer: where it came from, as it was (its record
+        // of GDTF-Share too)
+        const QString again = dir.filePath("Doctype again.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        QVERIFY(fileBytes(again).contains(origin));
+
+        // a copy no show used for 90 days goes at the start, and the pictures
+        // only it named; the ones used stay
+        const QString old = ShowFixtures::folder() + "/" + QString(40, 'a') + ".qxf";
+        const QString oldPicture = ShowFixtures::folder() + "/pictures/" + QString(40, 'b') + ".png";
+        QVERIFY(writeBytes(old, "<FixtureDefinition/>") && writeBytes(oldPicture, "old"));
+        for (const QString &path : { old, oldPicture, extracted })
+        {
+            QFile aged(path);
+            QVERIFY(aged.open(QIODevice::ReadWrite));
+            QVERIFY(aged.setFileTime(QDateTime::currentDateTime().addDays(-91), QFileDevice::FileModificationTime));
+        }
+        ShowFixtures::cleanUp(90);
+        QVERIFY(QFile::exists(old) == false);
+        QVERIFY(QFile::exists(oldPicture) == false);
+        QVERIFY(QFile::exists(file));
+        QVERIFY(QFile::exists(extracted));
+    }
+}
+
+void Backend_Test::besideFileOnlyWhenLibraryLacksIt()
+{
+    QTemporaryDir dir;
+    QTemporaryDir other;
+    const SfModes modes = { { "4ch", { "Red", "Green", "Blue", "White" } } };
+    const QString show = dir.filePath("Beside.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Beside-Par.qxf"), sfDefinition("DTC Beside", "Par", modes)));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Beside", "Par", "4ch", "Par", 0, 1, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // a show of QLC+ (or of before): no block, its definition beside it as
+    // the engine looks for it
+    QVERIFY(writeBytes(show, sfWithoutBlock(fileBytes(show))));
+    QVERIFY(fileBytes(show).contains("FixtureDefinitions") == false);
+    const QString beside = dir.filePath("DTC-Beside-Par.qxf");
+    QVERIFY(sfWrite(beside, sfDefinition("DTC Beside", "Par", modes)));
+    {
+        // the library lacks it: the one beside the show, carried from now on
+        SfComputer b;
+        DtcCore *core = b.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *par = sfFixture(core->doc(), "Par");
+        QVERIFY(par != nullptr && par->isStandIn() == false);
+        QCOMPARE(QFileInfo(par->fixtureDef()->definitionSourceFile()).canonicalFilePath(),
+                 QFileInfo(beside).canonicalFilePath());
+        QCOMPARE(core->showFixtures()->carried().count(), 1);
+        QCOMPARE(core->showFixtures()->carried().first().toMap().value("origin").toString(), QString("folder"));
+        QCOMPARE(core->showFixtures()->carried().first().toMap().value("source").toString(), QString("folder"));
+        const QString copied = other.filePath("Copied.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(copied)), qPrintable(core->lastError()));
+        const QByteArray bytes = fileBytes(copied);
+        QVERIFY(bytes.contains("<Definition Manufacturer=\"DTC Beside\" Model=\"Par\" Origin=\"folder\""));
+        QVERIFY(bytes.contains("File=\"DTC-Beside-Par.qxf\""));
+    }
+    {
+        // the library has another version of it: the library's (QLC+'s rule)
+        SfComputer c;
+        QVERIFY(sfWrite(QDir(c.fixtures()).filePath("Mine.qxf"),
+                        sfDefinition("DTC Beside", "Par", { { "4ch", { "Dim", "Red", "Green", "Blue" } } })));
+        DtcCore *core = c.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *par = sfFixture(core->doc(), "Par");
+        QVERIFY(par != nullptr && par->isStandIn() == false);
+        QVERIFY2(sfIn(par->fixtureDef()->definitionSourceFile(), c.fixtures()),
+                 qPrintable(par->fixtureDef()->definitionSourceFile()));
+        QCOMPARE(par->channel(0)->name(), QString("Dim"));
+        QVERIFY(core->showFixtures()->carried().isEmpty());
+    }
+}
+
+void Backend_Test::standInLongerModeKeepsNeighbour()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Longer.qxw");
+    quint32 sceneId = Function::invalidId();
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Grow-Spot.qxf"),
+                        sfDefinition("DTC Grow", "Spot", { { "Basic", { "Dimmer", "Pan", "Tilt", "Gobo" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Grow", "Spot", "Basic", "Spot", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("Generic", KGenericDimmerModel, "", "Next", 0, 5, 1, 0, 1), 1);
+        Scene *scene = new Scene(core->doc());
+        scene->setName("Look");
+        scene->setValue(sfFixture(core->doc(), "Spot")->id(), 3, 77);
+        scene->setValue(sfFixture(core->doc(), "Next")->id(), 0, 50);
+        QVERIFY(core->doc()->addFunction(scene));
+        sceneId = scene->id();
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // (a show of before: without its definitions)
+    QVERIFY(writeBytes(show, sfWithoutBlock(fileBytes(show))));
+    {
+        // this library's mode has two channels more
+        SfComputer b;
+        QVERIFY(sfWrite(QDir(b.fixtures()).filePath("Spot.qxf"),
+                        sfDefinition("DTC Grow", "Spot",
+                                     { { "Basic", { "Dimmer", "Pan", "Tilt", "Gobo", "Gobo fine", "Zoom" } } })));
+        DtcCore *core = b.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        // the next fixture is still there (it overlapped the longer mode)
+        QCOMPARE(core->doc()->fixtures().count(), 2);
+        Fixture *spot = sfFixture(core->doc(), "Spot");
+        Fixture *next = sfFixture(core->doc(), "Next");
+        QVERIFY(spot != nullptr && next != nullptr);
+        QCOMPARE(next->address(), 4u);
+        // a stand-in of the four channels saved, of its type and mode
+        QVERIFY(spot->isStandIn());
+        QCOMPARE(spot->channels(), 4u);
+        QCOMPARE(spot->standInManufacturer(), QString("DTC Grow"));
+        QCOMPARE(spot->standInModel(), QString("Spot"));
+        QCOMPARE(spot->standInMode(), QString("Basic"));
+        QCOMPARE(spot->fixtureMode()->name(), QString("Basic"));
+        QCOMPARE(spot->typeKey(), QString("DTC Grow/Spot/Basic"));
+        QVERIFY(next->isStandIn() == false);
+        Scene *scene = qobject_cast<Scene *>(core->doc()->function(sceneId));
+        QVERIFY(scene != nullptr);
+        QCOMPARE(int(scene->value(spot->id(), 3)), 77);
+        QCOMPARE(int(scene->value(next->id(), 0)), 50);
+        // said: the mode of this library has 6 channels, the show 4
+        QCOMPARE(core->showFixtures()->missingCount(), 1);
+        const QVariantMap row = core->showFixtures()->missing().first().toMap();
+        QCOMPARE(row.value("reason").toString(), QString("channels"));
+        QCOMPARE(row.value("libraryChannels").toInt(), 6);
+        QCOMPARE(row.value("channels").toInt(), 4);
+        QCOMPARE(row.value("fixtures").toInt(), 1);
+        // saved with its model, never as a Generic
+        const QString again = dir.filePath("Longer again.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        const QString bytes = QString::fromUtf8(fileBytes(again));
+        QVERIFY(bytes.contains(QRegularExpression("<Manufacturer>DTC Grow</Manufacturer>\\s*<Model>Spot</Model>\\s*"
+                                                  "<Mode>Basic</Mode>")));
+        QVERIFY(bytes.contains(QRegularExpression("<Name>Spot</Name>\\s*<Universe>0</Universe>\\s*"
+                                                  "<Address>0</Address>\\s*<Channels>4</Channels>")));
+        QCOMPARE(bytes.count("<Model>Generic</Model>"), 1);
+        // (nothing to carry: a stand-in and an engine generic)
+        QVERIFY(bytes.contains("FixtureDefinitions") == false);
+        // QLC+ reads it as before: a dimmer of 4 channels, then the next one
+        Doc qlc(this);
+        QStringList read;
+        QVERIFY(loadQlcEngine(&qlc, qlcPlusEngine(bytes.toUtf8(), &read)));
+        QCOMPARE(qlc.fixtures().count(), 2);
+    }
+}
+
+void Backend_Test::standInCueValuesKept()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Cues.qxw");
+    quint32 wash = Fixture::invalidId();
+    quint32 listId = Function::invalidId(), sceneId = Function::invalidId();
+    typedef Cuelist::Key Key;
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Cue-Wash.qxf"),
+                        sfDefinition("DTC Cue", "Wash", { { "6ch", { "Dimmer", "Red", "Green", "Blue", "White", "Strobe" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Cue", "Wash", "6ch", "Wash", 0, 1, 1), 1);
+        wash = sfFixture(core->doc(), "Wash")->id();
+        Cuelist *list = new Cuelist(core->doc());
+        list->setName("Song");
+        Cuelist::Cue cue;
+        cue.number = 1000;
+        cue.values = { { Key(wash, 0), 100 }, { Key(wash, 5), 200 } };
+        QCOMPARE(list->addCue(cue), 0);
+        QVERIFY(core->doc()->addFunction(list));
+        listId = list->id();
+        Scene *scene = new Scene(core->doc());
+        scene->setValue(wash, 5, 150);
+        QVERIFY(core->doc()->addFunction(scene));
+        sceneId = scene->id();
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    QVERIFY(writeBytes(show, sfWithoutBlock(fileBytes(show))));
+    {
+        // this library's mode has four channels: the show had six
+        SfComputer b;
+        QVERIFY(sfWrite(QDir(b.fixtures()).filePath("Wash.qxf"),
+                        sfDefinition("DTC Cue", "Wash", { { "6ch", { "Dimmer", "Red", "Green", "Blue" } } })));
+        DtcCore *core = b.start();
+        auto check = [&](const char *when) {
+            const Fixture *fxi = core->doc()->fixture(wash);
+            QVERIFY2(fxi != nullptr && fxi->isStandIn() && fxi->channels() == 6, when);
+            Cuelist *list = qobject_cast<Cuelist *>(core->doc()->function(listId));
+            QVERIFY2(list != nullptr && list->cueCount() == 1, when);
+            const QHash<Key, uchar> values = list->cues().first().values;
+            QVERIFY2(values.value(Key(wash, 0)) == 100 && values.value(Key(wash, 5)) == 200, when);
+            Scene *scene = qobject_cast<Scene *>(core->doc()->function(sceneId));
+            QVERIFY2(scene != nullptr && scene->value(wash, 5) == 150, when);
+        };
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        check("opened");
+        QCOMPARE(core->showFixtures()->missing().first().toMap().value("libraryChannels").toInt(), 4);
+        const QString again = dir.filePath("Cues again.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        core->newShow();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        check("saved and opened again");
+    }
+}
+
+void Backend_Test::standInKeepsParksAndSafetyChannel()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Parks.qxw");
+    quint32 co2 = Fixture::invalidId(), haze = Fixture::invalidId();
+    auto library = [](const QString &fixtures) {
+        return sfWrite(QDir(fixtures).filePath("DTC-Special-CO2-Jet.qxf"),
+                       sfDefinition("DTC Special", "CO2 Jet", { { "2ch", { "Fire", "Safety" } } }, QString(),
+                                    "4.12.0", QString(), "Effect")) &&
+               sfWrite(QDir(fixtures).filePath("DTC-Special-Hazer.qxf"),
+                       sfDefinition("DTC Special", "Hazer", { { "2ch", { "Haze", "Fan" } } }, QString(),
+                                    "4.12.0", QString(), "Hazer"));
+    };
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(library(a.fixtures()));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Special", "CO2 Jet", "2ch", "CO2 1", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Special", "Hazer", "2ch", "HAZE 1", 0, 3, 1), 1);
+        co2 = sfFixture(core->doc(), "CO2 1")->id();
+        haze = sfFixture(core->doc(), "HAZE 1")->id();
+        QVERIFY(core->patch()->isProtected(co2));
+        QVERIFY2(core->patch()->setEffectSetting({ co2 }, "safetyChannel", 1), qPrintable(core->patch()->lastError()));
+        QCOMPARE(core->patch()->effectRule(co2).safety, 1);
+        QCOMPARE(core->safety()->parkCurrent({ haze }), 1);
+        QCOMPARE(core->safety()->parkedCount(), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    QVERIFY(writeBytes(show, sfWithoutBlock(fileBytes(show))));
+    const QString again = dir.filePath("Parks again.qxw");
+    {
+        // without their definitions: stand-ins that keep the park of the
+        // hazer (of its mode), the protection of the jet and its safety channel
+        SfComputer b;
+        DtcCore *core = b.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        QVERIFY(core->doc()->fixture(co2)->isStandIn());
+        QVERIFY(core->doc()->fixture(haze)->isStandIn());
+        QCOMPARE(core->doc()->fixture(haze)->fixtureMode()->name(), QString("2ch"));
+        QCOMPARE(core->safety()->parkedCount(), 1);
+        QVERIFY(core->safety()->isParked(haze));
+        QVERIFY(core->patch()->isProtected(co2));
+        QCOMPARE(core->patch()->effectRule(co2).safety, 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+    }
+    {
+        // and where the definitions are, all of it as it was
+        SfComputer c;
+        QVERIFY(library(c.fixtures()));
+        DtcCore *core = c.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        QVERIFY(core->doc()->fixture(co2)->isStandIn() == false);
+        QVERIFY(core->doc()->fixture(haze)->isStandIn() == false);
+        QVERIFY(core->safety()->isParked(haze));
+        QVERIFY(core->patch()->isProtected(co2));
+        QCOMPARE(core->patch()->effectRule(co2).safety, 1);
+    }
+}
+
+void Backend_Test::effectsExportCarriesDefinitions()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Bars.qxw");
+    QByteArray exported;
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-FX-Bar.qxf"),
+                        sfDefinition("DTC FX", "Bar", { { "3ch", { "Red", "Green", "Blue" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC FX", "Bar", "3ch", "Bar", 0, 1, 2), 2);
+        Scene *look = new Scene(core->doc());
+        look->setName("Look");
+        look->setValue(sfFixture(core->doc(), "Bar 1")->id(), 0, 255);
+        look->setValue(sfFixture(core->doc(), "Bar 2")->id(), 2, 128);
+        QVERIFY(core->doc()->addFunction(look));
+        exported = EffectExchange::exportXml(core->doc(), look->id());
+        // (the show, for the other computer, without them)
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        QVERIFY(exported.contains(QDir(a.home.home.path()).absolutePath().toUtf8()) == false);
+    }
+    // the definitions of its fixtures, before them
+    QVERIFY(exported.indexOf("<FixtureDefinitions Version=\"1\">") > 0);
+    QVERIFY(exported.indexOf("<FixtureDefinitions") < exported.indexOf("<Fixtures>"));
+    QVERIFY(exported.contains("<Definition Manufacturer=\"DTC FX\" Model=\"Bar\" Origin=\"user\""));
+    QVERIFY(writeBytes(show, sfWithoutBlock(fileBytes(show))));
+    {
+        // imported where they are stand-ins: on them, by type, channel by
+        // index; and the type joins the library of the session
+        SfComputer b;
+        DtcCore *core = b.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *bar1 = sfFixture(core->doc(), "Bar 1");
+        Fixture *bar2 = sfFixture(core->doc(), "Bar 2");
+        QVERIFY(bar1 != nullptr && bar1->isStandIn() && bar2 != nullptr && bar2->isStandIn());
+        QLCFixtureDefCache *cache = core->doc()->fixtureDefCache();
+        QVERIFY(cache->fixtureDef("DTC FX", "Bar") == nullptr);
+        QString error;
+        int missing = -1;
+        const quint32 copy = EffectExchange::importXml(core->doc(), exported, &error, &missing);
+        QVERIFY2(copy != Function::invalidId(), qPrintable(error));
+        QCOMPARE(missing, 0);
+        Scene *imported = qobject_cast<Scene *>(core->doc()->function(copy));
+        QVERIFY(imported != nullptr);
+        QCOMPARE(int(imported->value(bar1->id(), 0)), 255);
+        QCOMPARE(int(imported->value(bar2->id(), 2)), 128);
+        QLCFixtureDef *def = cache->fixtureDef("DTC FX", "Bar");
+        QVERIFY(def != nullptr);
+        QVERIFY2(sfIn(def->definitionSourceFile(), ShowFixtures::folder()), qPrintable(def->definitionSourceFile()));
+        // (written again as it came: from a user folder)
+        Fixture *added = nullptr;
+        QCOMPARE(core->patch()->addFixtures("DTC FX", "Bar", "3ch", "Bar 3", 0, 20, 1), 1);
+        added = sfFixture(core->doc(), "Bar 3");
+        QVERIFY(added != nullptr && added->fixtureDef() == def);
+        const QString saved = dir.filePath("Bars again.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(saved)), qPrintable(core->lastError()));
+        QVERIFY(fileBytes(saved).contains("<Definition Manufacturer=\"DTC FX\" Model=\"Bar\" Origin=\"user\""));
+    }
+}
+
+void Backend_Test::builtinTypesCarriedWithoutPictures()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Builtin.qxw");
+    const QString generics = dir.filePath("Generics.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        DtcCore *core = a.start();
+        QVERIFY(core->doc()->fixtureDefCache()->loadMap(QDir(DTC_SYSTEM_FIXTURES)));
+        // a show of engine generics only: nothing to carry, no block (as before)
+        QCOMPARE(core->patch()->addFixtures("Generic", KGenericDimmerModel, "", "Dimmer", 0, 100, 1, 0, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(generics)), qPrintable(core->lastError()));
+        QVERIFY(fileBytes(generics).contains("FixtureDefinitions") == false);
+        // a built-in type: carried, its gobos by their names in <app>/Gobos
+        QCOMPARE(core->patch()->addFixtures("Martin", "MAC 2000 Profile II", "24 Channel - 16 Bit", "Spot", 0, 1, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    const QByteArray saved = fileBytes(show);
+    QVERIFY(saved.contains("<Definition Manufacturer=\"Martin\" Model=\"MAC 2000 Profile II\" Origin=\"builtin\""));
+    QVERIFY(saved.contains("File=\"Martin-MAC-2000-Profile-II.qxf\""));
+    QVERIFY(saved.contains("Res1=\"Robe/gobo00062.svg\""));
+    QVERIFY(saved.contains("dtc-picture:") == false);
+    QVERIFY(saved.contains("<Picture ") == false);
+    QCOMPARE(saved.count("<Definition "), 1);
+    {
+        // another computer, on another version without it: its own type
+        SfComputer b;
+        DtcCore *core = b.start();
+        QLCFixtureDefCache *cache = core->doc()->fixtureDefCache();
+        const bool hadIt = cache->fixtureDef("Martin", "MAC 2000 Profile II") != nullptr;
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *spot = sfFixture(core->doc(), "Spot");
+        QVERIFY(spot != nullptr && spot->isStandIn() == false);
+        QCOMPARE(spot->fixtureDef()->model(), QString("MAC 2000 Profile II"));
+        QCOMPARE(spot->fixtureMode()->name(), QString("24 Channel - 16 Bit"));
+        QCOMPARE(spot->channels(), 24u);
+        bool gobo = false;
+        for (quint32 c = 0; c < spot->channels(); c++)
+            for (const QLCCapability *cap : spot->channel(c)->capabilities())
+                gobo = gobo || cap->resource(0).toString().endsWith("Robe/gobo00062.svg");
+        QVERIFY(gobo);
+        if (hadIt == false)
+        {
+            QVERIFY(sfIn(spot->fixtureDef()->definitionSourceFile(), ShowFixtures::folder()));
+            QCOMPARE(core->showFixtures()->carried().count(), 1);
+            QCOMPARE(core->showFixtures()->carried().first().toMap().value("origin").toString(), QString("builtin"));
+        }
+    }
+}
+
+void Backend_Test::libraryVersionWithOtherLayoutIsOverlaid()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Layout.qxw");
+    quint32 sceneId = Function::invalidId();
+    QString hash;
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Layer-Wash.qxf"),
+                        sfDefinition("DTC Layer", "Wash", { { "Std", { "Dimmer", "Red", "Green", "Blue", "Strobe" } } })));
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Layer-Par.qxf"),
+                        sfDefinition("DTC Layer", "Par", { { "Std", { "Red", "Green", "Blue" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Layer", "Wash", "Std", "Wash", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Layer", "Par", "Std", "Par", 0, 10, 1), 1);
+        Scene *scene = new Scene(core->doc());
+        scene->setValue(sfFixture(core->doc(), "Wash")->id(), 4, 99);
+        QVERIFY(core->doc()->addFunction(scene));
+        sceneId = scene->id();
+        hash = ShowFixtures::definitionHash(core->doc()->fixtureDefCache()->fixtureDef("DTC Layer", "Wash"));
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    {
+        // here the Wash has a channel less; the Par only other names of what
+        // its channels do (the same layout)
+        SfComputer b;
+        QVERIFY(sfWrite(QDir(b.fixtures()).filePath("Wash.qxf"),
+                        sfDefinition("DTC Layer", "Wash", { { "Std", { "Dimmer", "Red", "Green", "Blue" } } })));
+        QVERIFY(sfWrite(QDir(b.fixtures()).filePath("Par.qxf"),
+                        sfDefinition("DTC Layer", "Par", { { "Std", { "Red", "Green", "Blue" } } }, QString(), "4.12.0",
+                                     QString(), "Moving Head", "Level")));
+        DtcCore *core = b.start();
+        QLCFixtureDefCache *cache = core->doc()->fixtureDefCache();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *wash = sfFixture(core->doc(), "Wash");
+        Fixture *par = sfFixture(core->doc(), "Par");
+        QVERIFY(wash != nullptr && wash->isStandIn() == false);
+        QCOMPARE(wash->channels(), 5u);
+        QCOMPARE(wash->channel(4)->name(), QString("Strobe"));
+        QVERIFY(sfIn(wash->fixtureDef()->definitionSourceFile(), ShowFixtures::folder()));
+        QVERIFY(cache->fixtureDef("DTC Layer", "Wash") == wash->fixtureDef());
+        QCOMPARE(int(qobject_cast<Scene *>(core->doc()->function(sceneId))->value(wash->id(), 4)), 99);
+        QVERIFY(par != nullptr && par->isStandIn() == false);
+        QVERIFY(sfIn(par->fixtureDef()->definitionSourceFile(), b.fixtures()));
+        QCOMPARE(core->showFixtures()->conflicts().count(), 1);
+        const QVariantMap conflict = core->showFixtures()->conflicts().first().toMap();
+        QCOMPARE(conflict.value("model").toString(), QString("Wash"));
+        QCOMPARE(conflict.value("hash").toString(), hash);
+        const QVariantMap mode = conflict.value("modes").toList().first().toMap();
+        QCOMPARE(mode.value("mode").toString(), QString("Std"));
+        QCOMPARE(mode.value("showChannels").toInt(), 5);
+        QCOMPARE(mode.value("libraryChannels").toInt(), 4);
+        QCOMPARE(mode.value("channel").toInt(), 4);
+        QVERIFY(core->showFixtures()->carried().isEmpty());
+        // saved: the show's version, as it came
+        const QString again = dir.filePath("Layout again.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        QVERIFY(fileBytes(again).contains(QString("Model=\"Wash\" Origin=\"user\" Hash=\"%1\"").arg(hash).toUtf8()));
+        // the show goes: the library's version again, read from its file
+        core->newShow();
+        QLCFixtureDef *library = cache->fixtureDef("DTC Layer", "Wash");
+        QVERIFY(library != nullptr && library->mode("Std") != nullptr);
+        QCOMPARE(int(library->mode("Std")->channels().size()), 4);
+        QVERIFY(sfIn(library->definitionSourceFile(), b.fixtures()));
+        QVERIFY(core->showFixtures()->conflicts().isEmpty());
+    }
+}
+
+void Backend_Test::unreadableDefinitionKept()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Newer.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Broken-Strobe.qxf"),
+                        sfDefinition("DTC Broken", "Strobe", { { "2ch", { "Dimmer", "Rate" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Broken", "Strobe", "2ch", "Strobe", 0, 1, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // a block of a newer format: nothing of it is used, all of it kept
+    QByteArray bytes = fileBytes(show);
+    QVERIFY(bytes.contains("<FixtureDefinitions Version=\"1\">"));
+    bytes.replace("<FixtureDefinitions Version=\"1\">", "<FixtureDefinitions Version=\"9\">");
+    QVERIFY(writeBytes(show, bytes));
+    {
+        SfComputer b;
+        DtcCore *core = b.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *strobe = sfFixture(core->doc(), "Strobe");
+        QVERIFY(strobe != nullptr && strobe->isStandIn());
+        QCOMPARE(strobe->channels(), 2u);
+        QVERIFY(core->doc()->fixtureDefCache()->fixtureDef("DTC Broken", "Strobe") == nullptr);
+        QCOMPARE(core->showFixtures()->missing().first().toMap().value("reason").toString(), QString("model"));
+        const QString again = dir.filePath("Newer again.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        const QByteArray saved = fileBytes(again);
+        QVERIFY(saved.contains("<Definition Manufacturer=\"DTC Broken\" Model=\"Strobe\""));
+        QVERIFY(saved.contains("<Channel Name=\"Rate\">"));
+        // (w1fix) in a block of its own Version again, never in this
+        // program's: its rules would read it at the next open
+        const int newer = saved.indexOf("<FixtureDefinitions Version=\"9\">");
+        QVERIFY2(newer >= 0, saved.constData());
+        const int end = saved.indexOf("</FixtureDefinitions>", newer);
+        QVERIFY(end > newer);
+        QVERIFY(saved.mid(newer, end - newer).contains("Model=\"Strobe\""));
+        QVERIFY(saved.contains("<FixtureDefinitions Version=\"1\">") == false);
+    }
+    {
+        // opened again (here or on another computer): still a stand-in
+        SfComputer c;
+        DtcCore *core = c.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(dir.filePath("Newer again.qxw"))), qPrintable(core->lastError()));
+        Fixture *strobe = sfFixture(core->doc(), "Strobe");
+        QVERIFY(strobe != nullptr && strobe->isStandIn());
+        QVERIFY(core->doc()->fixtureDefCache()->fixtureDef("DTC Broken", "Strobe") == nullptr);
+        // and a type this program reads beside it: its own block, opened as usual
+        const QString par = dir.filePath("import/DTC-Fine-Par.qxf");
+        QVERIFY(sfWrite(par, sfDefinition("DTC Fine", "Par", { { "3ch", { "Red", "Green", "Blue" } } })));
+        QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(par) }), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Fine", "Par", "3ch", "Par", 0, 101, 1), 1);
+        const QString both = dir.filePath("Newer both.qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(both)), qPrintable(core->lastError()));
+        const QByteArray bytes = fileBytes(both);
+        QCOMPARE(bytes.count("<FixtureDefinitions Version=\"9\">"), 1);
+        QCOMPARE(bytes.count("<FixtureDefinitions Version=\"1\">"), 1);
+        const int own = bytes.indexOf("<FixtureDefinitions Version=\"1\">");
+        const QByteArray ownBlock = bytes.mid(own, bytes.indexOf("</FixtureDefinitions>", own) - own);
+        QVERIFY(ownBlock.contains("Model=\"Par\""));
+        QVERIFY(ownBlock.contains("Model=\"Strobe\"") == false);
+    }
+    {
+        SfComputer d;
+        DtcCore *core = d.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(dir.filePath("Newer both.qxw"))), qPrintable(core->lastError()));
+        QVERIFY(sfFixture(core->doc(), "Strobe")->isStandIn());
+        QVERIFY(sfFixture(core->doc(), "Par")->isStandIn() == false);
+        QCOMPARE(sfFixture(core->doc(), "Par")->fixtureDef()->model(), QString("Par"));
+    }
+}
+
+/*********************************************************************
+ * Parte 2 · 1 (w1a2): how a stand-in behaves, and what happens when its
+ * definition arrives or the library changes
+ *********************************************************************/
+
+#include <QScopeGuard>
+#include "rgbplain.h"
+
+namespace
+{
+
+/** The channels of the «DTC Dark» spot: pan, tilt, dimmer, then the others */
+QStringList darkSpotChannels(int count = 26)
+{
+    QStringList channels = { "Pan", "Tilt", "Dimmer" };
+    for (int i = 4; i <= count; i++)
+        channels.append(QString("Ch %1").arg(i));
+    return channels;
+}
+
+/** The «DTC Dark» types in the user folder $fixtures: a spot of 26
+ *  channels, a blinder of one, a hazer of two, a wash of four, and a bar of
+ *  two whose name a GDTF import gave */
+bool darkLibrary(const QString &fixtures)
+{
+    const QDir dir(fixtures);
+    return sfWrite(dir.filePath("DTC-Dark-Spot.qxf"), sfDefinition("DTC Dark", "Spot", { { "Basic", darkSpotChannels() } })) &&
+           sfWrite(dir.filePath("DTC-Dark-Blinder.qxf"),
+                   sfDefinition("DTC Dark", "Blinder", { { "1ch", { "Dimmer" } } }, QString(), "4.12.0", QString(), "Dimmer")) &&
+           sfWrite(dir.filePath("DTC-Dark-Hazer.qxf"),
+                   sfDefinition("DTC Dark", "Hazer", { { "2ch", { "Haze", "Fan" } } }, QString(), "4.12.0", QString(), "Hazer")) &&
+           sfWrite(dir.filePath("DTC-Dark-Wash.qxf"),
+                   sfDefinition("DTC Dark", "Wash", { { "Std", { "Dimmer", "Red", "Green", "Blue" } } })) &&
+           sfWrite(dir.filePath("DTC-Dark-Bar-GDTF.qxf"), sfDefinition("DTC Dark", "Bar (GDTF)", { { "2ch", { "Red", "Blue" } } }));
+}
+
+/** A show saved at $path by a computer with the «DTC Dark» types ($build
+ *  patches and programs it), then without its block (a show of before):
+ *  anywhere else its fixtures of those types are stand-ins. $skipped: the
+ *  user folder can't be moved here */
+void darkShow(const QString &path, const std::function<void(DtcCore *)> &build, bool *skipped)
+{
+    SfComputer a;
+    *skipped = a.home.active() == false;
+    if (*skipped)
+        return;
+    QVERIFY(darkLibrary(a.fixtures()));
+    DtcCore *core = a.start();
+    build(core);
+    if (QTest::currentTestFailed())
+        return;
+    QVERIFY2(core->saveShow(QUrl::fromLocalFile(path)), qPrintable(core->lastError()));
+    QVERIFY(writeBytes(path, sfWithoutBlock(fileBytes(path))));
+}
+
+/** What $fxi sends on each of its channels: in the last frame, or in the
+ *  frame of the outputs in blackout now */
+QList<int> darkOut(Doc *doc, const Fixture *fxi, bool blackout = false)
+{
+    QList<int> values;
+    Universe *universe = doc->inputOutputMap()->universes().at(int(fxi->universe()));
+    for (quint32 c = 0; c < fxi->channels(); c++)
+    {
+        const int address = int(fxi->address() + c);
+        values.append(blackout ? outputAt(universe, address, true) : int(universe->finalValue(address)));
+    }
+    return values;
+}
+
+/** $value on every channel of $fxi */
+QList<int> darkAll(const Fixture *fxi, int value)
+{
+    return QList<int>(qsizetype(fxi->channels()), value);
+}
+
+Function *darkFunction(Doc *doc, const QString &name)
+{
+    for (Function *f : doc->functions())
+        if (f->name() == name)
+            return f;
+    return nullptr;
+}
+
+} // namespace
+
+void Backend_Test::standInDarkensButNeverLights()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Dark.qxw");
+    bool skipped = false;
+    darkShow(show, [](DtcCore *core) {
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Spot", "Basic", "SPOT 12", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("Generic", KGenericDimmerModel, "", "PAR 1", 0, 31, 1, 0, 1), 1);
+        const quint32 spot = sfFixture(core->doc(), "SPOT 12")->id();
+        const quint32 par = sfFixture(core->doc(), "PAR 1")->id();
+        // what the show says of the channels of its definition: one forced
+        // LTP, one that doesn't follow the dimmers
+        QVERIFY(core->doc()->updateFixtureChannelCapabilities(spot, {}, { 5 }));
+        core->patch()->setChannelOptions(spot, 6, true, false);
+        for (const QPair<QString, int> &look : { qMakePair(QString("Full"), 255), qMakePair(QString("Low"), 40) })
+        {
+            Scene *scene = new Scene(core->doc());
+            scene->setName(look.first);
+            for (quint32 c = 0; c < 26; c++)
+                scene->setValue(spot, c, uchar(look.second));
+            scene->setValue(par, 0, uchar(look.second));
+            QVERIFY(core->doc()->addFunction(scene));
+        }
+    }, &skipped);
+    if (skipped)
+        QSKIP("the user folder can't be moved in this environment");
+    if (QTest::currentTestFailed())
+        return;
+
+    // a computer without its definition
+    SfComputer b;
+    DtcCore *core = b.start();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    Doc *doc = core->doc();
+    // (its frames offline; the timer runs again for the end of the program,
+    // which stops what plays)
+    doc->masterTimer()->stop();
+    const auto restart = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    Fixture *spot = sfFixture(doc, "SPOT 12");
+    Fixture *par = sfFixture(doc, "PAR 1");
+    QVERIFY(spot != nullptr && spot->isStandIn() && spot->isDarkOnly());
+    QCOMPARE(spot->channels(), 26u);
+    QVERIFY(par != nullptr && par->isStandIn() == false && par->isDarkOnly() == false);
+    // (the options of the show kept for its definition, not used on it)
+    QCOMPARE(spot->forcedLTPChannels(), QList<int>({ 5 }));
+    QVERIFY(spot->channelFollowsDimmer(6));
+    const int parAt = int(par->address());
+    Function *full = darkFunction(doc, "Full");
+    Function *low = darkFunction(doc, "Low");
+    QVERIFY(full != nullptr && low != nullptr);
+
+    // its scene sends its values
+    full->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 3);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 255));
+    // everything that darkens takes all of it down: Blackout (its forced LTP
+    // channel too)...
+    core->setBlackout(true);
+    QCOMPARE(darkOut(doc, spot, true), darkAll(spot, 0));
+    core->setBlackout(false);
+    // ... the grand master (its channel that didn't follow the dimmers too)...
+    core->setGrandMaster(0);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 0));
+    core->setGrandMaster(255);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 255));
+    // ... the dimmer of its scene (as a group master and a SHOW fader)...
+    full->adjustAttribute(0.0, Function::Intensity);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 0));
+    full->adjustAttribute(1.0, Function::Intensity);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 255));
+    // ... the show stop holds it at 0 (its name says a light: it was lit
+    // all of it, its pan and tilt at full)...
+    core->safety()->setShowStop(true);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 0));
+    core->safety()->setShowStop(false);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 255));
+    // ... and Stop all (it waits for the timer to stop what plays)
+    doc->masterTimer()->start();
+    core->stopAll();
+    QTRY_VERIFY_WITH_TIMEOUT(full->isRunning() == false, 5000);
+    doc->masterTimer()->stop();
+    renderFrames(doc, 3);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 0));
+
+    // at 40 now: nothing else lights it
+    low->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 3);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 40));
+    QCOMPARE(finalOut(doc, parAt), 40);
+    auto still = [&](const char *what) {
+        renderFrames(doc, 2);
+        QVERIFY2(darkOut(doc, spot) == darkAll(spot, 40), what);
+    };
+    // @ FULL (the Quick panel Dimmer, the command line)
+    Programmer *programmer = core->programmer();
+    programmer->selectFixtures({ spot->id(), par->id() });
+    QCOMPARE(programmer->setDimmer(255), 1);
+    still("@ FULL");
+    QCOMPARE(finalOut(doc, parAt), 255);
+    // (no faders of it in Programar: they would do nothing)
+    QCOMPARE(programmer->channels().count(), int(par->channels()));
+    programmer->clear();
+    // the beam, Locate, Highlight
+    programmer->beamOn();
+    still("beam on");
+    QCOMPARE(finalOut(doc, parAt), 255);
+    programmer->clear();
+    programmer->locate();
+    still("locate");
+    programmer->clear();
+    programmer->setHighlight(true);
+    still("highlight");
+    QCOMPARE(finalOut(doc, parAt), 255);
+    programmer->setHighlight(false);
+    // an intensity palette (recorded on the PAR: by attributes on the others)
+    programmer->selectFixtures({ par->id() });
+    programmer->setDimmer(255);
+    const int palette = core->palettes()->record("intensity", "Full");
+    QVERIFY(palette >= 0);
+    programmer->clear();
+    programmer->selectFixtures({ spot->id(), par->id() });
+    QCOMPARE(core->palettes()->apply(palette), 1);
+    still("an intensity palette");
+    QCOMPARE(finalOut(doc, parAt), 255);
+    programmer->clear();
+    // an FX of the programmer (and the macros, made of them)
+    programmer->setFx("dimmer", QVariantMap());
+    for (int i = 0; i < 10; i++)
+        still("an FX of the programmer");
+    programmer->stopAllFx();
+    programmer->clear();
+    // Identify
+    QCOMPARE(core->patch()->identify({ spot->id(), par->id() }), 0);
+    QCOMPARE(core->patch()->identified(), QVariantList({ par->id() }));
+    still("identify");
+    core->patch()->stopIdentify();
+    // the mixer: Full, Flash, a colour, the strobe
+    LiveMixer *mixer = core->mixer();
+    mixer->set(-1, "full", true);
+    still("Full of the mixer");
+    QCOMPARE(finalOut(doc, parAt), 255);
+    mixer->set(-1, "full", false);
+    mixer->set(-1, "flash", true);
+    still("Flash of the mixer");
+    mixer->set(-1, "flash", false);
+    mixer->set(-1, "hue", 0.6);
+    still("a colour of the mixer");
+    mixer->resetColour(-1);
+    mixer->set(-1, "strobeHz", 20.0);
+    mixer->set(-1, "strobe", true);
+    for (int i = 0; i < 6; i++)
+        still("the strobe of the mixer");
+    mixer->set(-1, "strobe", false);
+    // (its dimmer and its Blackout darken it)
+    mixer->set(-1, "dimmer", 0.0);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 0));
+    mixer->reset();
+    mixer->set(-1, "blackout", true);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 0));
+    mixer->reset();
+    still("the mixer neutral");
+
+    // an FX scene, a Move FX, an RGB matrix and a curve on it and the PAR:
+    // they play on the PAR only
+    FXScene *fx = new FXScene(doc);
+    fx->setFixtures({ spot->id(), par->id() });
+    FXScene::Layer layer = FxTools::defaultLayer("dimmer");
+    layer.fixtures = { spot->id(), par->id() };
+    fx->setLayers({ layer });
+    EFX *efx = new EFX(doc);
+    QVERIFY(efx->addFixture(spot->id(), 0));
+    QVERIFY(efx->addFixture(par->id(), 0));
+    // (it takes the stand-in for a dimmer on its first channel)
+    QCOMPARE(efx->fixtures().first()->mode(), EFXFixture::Dimmer);
+    efx->setDuration(400);
+    // (the PAR first: the grid of the group is as wide as its fixtures, the
+    // heads of the stand-in after it)
+    const int group = core->patch()->createGroup("Both", { par->id(), spot->id() });
+    QVERIFY(group >= 0);
+    RGBMatrix *matrix = new RGBMatrix(doc);
+    matrix->setFixtureGroup(quint32(group));
+    // (a plain colour: no script to load)
+    matrix->setAlgorithm(new RGBPlain(doc));
+    matrix->setControlMode(RGBMatrix::ControlModeDimmer);
+    matrix->setDuration(60);
+    CurveFX *curve = new CurveFX(doc);
+    curve->setFixtures({ spot->id(), par->id() });
+    curve->setFeatures({ "dimmer #1", "dimmer #2" });
+    const QList<Function *> effects = { fx, efx, curve, matrix };
+    for (Function *f : effects)
+        QVERIFY(doc->addFunction(f));
+    for (Function *f : effects)
+    {
+        f->start(doc->masterTimer(), FunctionParent::master());
+        int parMax = 0;
+        for (int i = 0; i < 30; i++)
+        {
+            renderFrames(doc, 1);
+            QVERIFY2(darkOut(doc, spot) == darkAll(spot, 40), qPrintable(f->name()));
+            parMax = qMax(parMax, finalOut(doc, parAt));
+        }
+        QVERIFY2(parMax > 40, qPrintable(f->name()));
+        f->stop(FunctionParent::master());
+        renderFrames(doc, 3);
+    }
+    still("the effects stopped");
+
+    // new effects leave it out: alone, nothing is made
+    programmer->selectFixtures({ spot->id() });
+    QCOMPARE(core->effects()->createCurveFx("Only the spot", -1), -1);
+    programmer->selectFixtures({ spot->id(), par->id() });
+    const int made = core->effects()->createCurveFx("Both", -1);
+    QVERIFY(made >= 0);
+    QCOMPARE(qobject_cast<CurveFX *>(doc->function(quint32(made)))->fixtures(), QList<quint32>({ par->id() }));
+
+    // the show stop at 40 too: held at 0; the PAR is lit
+    core->safety()->setShowStop(true);
+    renderFrames(doc, 2);
+    QCOMPARE(darkOut(doc, spot), darkAll(spot, 0));
+    QCOMPARE(finalOut(doc, parAt), 255);
+    core->safety()->setShowStop(false);
+    still("the show stop gone");
+    low->stop(FunctionParent::master());
+    renderFrames(doc, 2);
+}
+
+void Backend_Test::standInShowStopOfItsType()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Types.qxw");
+    bool skipped = false;
+    darkShow(show, [](DtcCore *core) {
+        // a blinder whose name says nothing, a hazer, and a generic dimmer
+        // whose name says nothing either
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Blinder", "1ch", "UNIT 1", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Hazer", "2ch", "HAZE 1", 0, 2, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("Generic", KGenericDimmerModel, "", "UNIT 2", 0, 4, 1, 0, 1), 1);
+        Scene *scene = new Scene(core->doc());
+        scene->setName("Low");
+        for (const Fixture *fxi : core->doc()->fixtures())
+            for (quint32 c = 0; c < fxi->channels(); c++)
+                scene->setValue(fxi->id(), c, 40);
+        QVERIFY(core->doc()->addFunction(scene));
+    }, &skipped);
+    if (skipped)
+        QSKIP("the user folder can't be moved in this environment");
+    if (QTest::currentTestFailed())
+        return;
+
+    SfComputer b;
+    DtcCore *core = b.start();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    Doc *doc = core->doc();
+    doc->masterTimer()->stop();
+    const auto restart = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    Fixture *blinder = sfFixture(doc, "UNIT 1");
+    Fixture *haze = sfFixture(doc, "HAZE 1");
+    Fixture *other = sfFixture(doc, "UNIT 2");
+    QVERIFY(blinder != nullptr && blinder->isStandIn() && blinder->isDarkOnly() == false);
+    QVERIFY(haze != nullptr && haze->isDarkOnly());
+    QVERIFY(other != nullptr && other->isStandIn() == false);
+    QCOMPARE(blinder->typeKey(), QString("DTC Dark/Blinder/1ch"));
+
+    // what the show stop puts: the blinder lit as its type says, the hazer
+    // held dark, the generic dimmer of a name of no light left as it is
+    const QMap<quint32, SafetyManager::StopValue> values = SafetyManager::showStopValues(doc, core->patch(), 100, {});
+    QVERIFY(values.contains(blinder->universeAddress()));
+    QCOMPARE(int(values.value(blinder->universeAddress()).value), 255);
+    for (quint32 c = 0; c < haze->channels(); c++)
+    {
+        QVERIFY(values.contains(haze->universeAddress() + c));
+        QCOMPARE(int(values.value(haze->universeAddress() + c).value), 0);
+        QVERIFY(values.value(haze->universeAddress() + c).hold == false);
+    }
+    QVERIFY(values.contains(other->universeAddress()) == false);
+    Function *low = darkFunction(doc, "Low");
+    QVERIFY(low != nullptr);
+    low->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 3);
+    QCOMPARE(darkOut(doc, haze), darkAll(haze, 40));
+    core->safety()->setShowStop(true);
+    renderFrames(doc, 2);
+    QCOMPARE(finalOut(doc, int(blinder->address())), 255);
+    QCOMPARE(darkOut(doc, haze), darkAll(haze, 0));
+    QCOMPARE(finalOut(doc, int(other->address())), 40);
+    core->safety()->setShowStop(false);
+    renderFrames(doc, 2);
+
+    // one channel: a plain dimmer for @ and Identify
+    Programmer *programmer = core->programmer();
+    programmer->selectFixtures({ blinder->id(), haze->id() });
+    QCOMPARE(programmer->setDimmer(255), 1);
+    renderFrames(doc, 2);
+    QCOMPARE(finalOut(doc, int(blinder->address())), 255);
+    QCOMPARE(darkOut(doc, haze), darkAll(haze, 40));
+    programmer->clear();
+    QCOMPARE(core->patch()->identify({ blinder->id(), haze->id() }), 0);
+    QCOMPARE(core->patch()->identified(), QVariantList({ blinder->id() }));
+    core->patch()->stopIdentify();
+    low->stop(FunctionParent::master());
+    renderFrames(doc, 2);
+}
+
+void Backend_Test::standInResolutionKeepsLimits()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Limits.qxw");
+    // what the first computer had on each channel of the spot
+    QStringList modifiers;
+    QList<bool> follows;
+    QList<int> fades, htp, ltp;
+    QVariantMap options;
+    bool skipped = false;
+    darkShow(show, [&](DtcCore *core) {
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Spot", "Basic", "SPOT 1", 0, 1, 1), 1);
+        Fixture *spot = sfFixture(core->doc(), "SPOT 1");
+        const quint32 id = spot->id();
+        // the limits of its dimmer, pan and tilt; a channel that doesn't
+        // fade, one that doesn't follow the dimmers, a forced HTP and LTP
+        core->patch()->setLimits({ id }, { { "dimmerMax", 50 }, { "panMin", 10 }, { "panMax", 90 },
+                                           { "tiltMin", 20 }, { "tiltMax", 80 } });
+        core->patch()->setChannelOptions(id, 7, false, true);
+        core->patch()->setChannelOptions(id, 9, true, false);
+        QVERIFY(core->doc()->updateFixtureChannelCapabilities(id, { 0 }, { 10 }));
+        Scene *scene = new Scene(core->doc());
+        scene->setName("Look");
+        scene->setValue(id, 2, 200);
+        scene->setValue(id, 25, 77);
+        QVERIFY(core->doc()->addFunction(scene));
+        for (quint32 c = 0; c < spot->channels(); c++)
+        {
+            ChannelModifier *modifier = spot->channelModifier(c);
+            modifiers.append(modifier != nullptr ? modifier->name() : QString());
+            follows.append(spot->channelFollowsDimmer(int(c)));
+        }
+        fades = spot->excludeFadeChannels();
+        htp = spot->forcedHTPChannels();
+        ltp = spot->forcedLTPChannels();
+        options = core->patch()->fixtureOptions(id);
+    }, &skipped);
+    if (skipped)
+        QSKIP("the user folder can't be moved in this environment");
+    if (QTest::currentTestFailed())
+        return;
+    QCOMPARE(modifiers.count(), 26);
+    QVERIFY(modifiers.at(0).isEmpty() == false && modifiers.at(1).isEmpty() == false && modifiers.at(2).isEmpty() == false);
+    QCOMPARE(fades, QList<int>({ 7 }));
+    QCOMPARE(htp, QList<int>({ 0 }));
+    QCOMPARE(ltp, QList<int>({ 10 }));
+    QVERIFY(follows.at(9) == false && follows.at(8));
+
+    SfComputer b;
+    DtcCore *core = b.start();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    Doc *doc = core->doc();
+    doc->masterTimer()->stop();
+    const auto restart = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    Fixture *spot = sfFixture(doc, "SPOT 1");
+    QVERIFY(spot != nullptr && spot->isStandIn());
+    QCOMPARE(core->showFixtures()->missingCount(), 1);
+    // (meanwhile its options don't change: they are for the channels of its
+    // definition, by number; on its generic channels a dimmer limit would
+    // go on all of them)
+    core->patch()->setLimits({ spot->id() }, { { "dimmerMax", 20 } });
+    core->patch()->setChannelOptions(spot->id(), 9, false, true);
+    for (quint32 c = 0; c < spot->channels(); c++)
+    {
+        ChannelModifier *modifier = spot->channelModifier(c);
+        QCOMPARE(modifier != nullptr ? modifier->name() : QString(), modifiers.at(int(c)));
+    }
+    QCOMPARE(spot->excludeFadeChannels(), fades);
+    doc->resetModified();
+    // its definition comes (Fixtures › Import): at once, at its address
+    const QString file = dir.filePath("import/DTC-Dark-Spot.qxf");
+    QVERIFY(sfWrite(file, sfDefinition("DTC Dark", "Spot", { { "Basic", darkSpotChannels() } })));
+    QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(file) }), 1);
+    QVERIFY(spot->isStandIn() == false);
+    QVERIFY(spot->isDarkOnly() == false);
+    QCOMPARE(spot->fixtureDef()->model(), QString("Spot"));
+    QCOMPARE(spot->fixtureMode()->name(), QString("Basic"));
+    QCOMPARE(spot->channel(0)->name(), QString("Pan"));
+    QCOMPARE(spot->address(), 0u);
+    // the options of its channels by number, as the first computer had them
+    for (quint32 c = 0; c < spot->channels(); c++)
+    {
+        ChannelModifier *modifier = spot->channelModifier(c);
+        QCOMPARE(modifier != nullptr ? modifier->name() : QString(), modifiers.at(int(c)));
+        QCOMPARE(spot->channelFollowsDimmer(int(c)), follows.at(int(c)));
+    }
+    QCOMPARE(spot->excludeFadeChannels(), fades);
+    QCOMPARE(spot->forcedHTPChannels(), htp);
+    QCOMPARE(spot->forcedLTPChannels(), ltp);
+    const QVariantMap now = core->patch()->fixtureOptions(spot->id());
+    for (const char *key : { "dimmerMax", "panMin", "panMax", "tiltMin", "tiltMax" })
+        QCOMPARE(now.value(key).toInt(), options.value(key).toInt());
+    // its scene values stay on their channels; what goes out has the limit
+    Scene *scene = qobject_cast<Scene *>(darkFunction(doc, "Look"));
+    QVERIFY(scene != nullptr);
+    QCOMPARE(int(scene->value(spot->id(), 2)), 200);
+    QCOMPARE(int(scene->value(spot->id(), 25)), 77);
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 3);
+    QCOMPARE(finalOut(doc, 2), int(spot->channelModifier(2)->getValue(200)));
+    QVERIFY(finalOut(doc, 2) < 200);
+    // (the dimmer limit is on every intensity of its mode: its «Ch 26» too)
+    QVERIFY(spot->channelModifier(25) != nullptr);
+    QCOMPARE(finalOut(doc, 25), int(spot->channelModifier(25)->getValue(77)));
+    scene->stop(FunctionParent::master());
+    renderFrames(doc, 2);
+    // nothing is missing any more; the show changed
+    QCOMPARE(core->showFixtures()->missingCount(), 0);
+    QVERIFY(core->modified());
+}
+
+void Backend_Test::standInResolvedWhenDefinitionArrives()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Arrive.qxw");
+    const QString other = dir.filePath("Other.qxw");
+    bool skipped = false;
+    darkShow(show, [](DtcCore *core) {
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Spot", "Basic", "SPOT 1", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Wash", "Std", "WASH 1", 0, 41, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Bar (GDTF)", "2ch", "BAR 1", 0, 51, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Hazer", "2ch", "HAZE 1", 0, 61, 1), 1);
+    }, &skipped);
+    if (skipped)
+        QSKIP("the user folder can't be moved in this environment");
+    if (QTest::currentTestFailed())
+        return;
+    {
+        // another show, which carries the hazer
+        SfComputer c;
+        QVERIFY(darkLibrary(c.fixtures()));
+        DtcCore *core = c.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Hazer", "2ch", "HAZE 9", 0, 100, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(other)), qPrintable(core->lastError()));
+    }
+    QVERIFY(fileBytes(other).contains("Model=\"Hazer\""));
+
+    SfComputer b;
+    DtcCore *core = b.start();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    Doc *doc = core->doc();
+    Fixture *spot = sfFixture(doc, "SPOT 1");
+    Fixture *wash = sfFixture(doc, "WASH 1");
+    Fixture *bar = sfFixture(doc, "BAR 1");
+    Fixture *haze = sfFixture(doc, "HAZE 1");
+    for (const Fixture *fxi : { spot, wash, bar, haze })
+        QVERIFY(fxi != nullptr && fxi->isStandIn());
+    QCOMPARE(core->showFixtures()->missingCount(), 4);
+    // a look on the bar in the programmer (a scene being edited)
+    const QPair<quint32, quint32> barBlue(bar->id(), 1);
+    core->programmer()->loadValues({ SceneValue(bar->id(), 1, 99) });
+    QCOMPARE(int(core->programmer()->valueMap().value(barBlue)), 99);
+
+    // the library gets versions of them: the spot with a channel less in
+    // Basic, the wash without that mode, the bar without « (GDTF)»
+    const QString spotFile = dir.filePath("import/DTC-Dark-Spot.qxf");
+    const QString washFile = dir.filePath("import/DTC-Dark-Wash.qxf");
+    const QString barFile = dir.filePath("import/DTC-Dark-Bar.qxf");
+    QVERIFY(sfWrite(spotFile, sfDefinition("DTC Dark", "Spot", { { "Basic", darkSpotChannels(25) } })));
+    QVERIFY(sfWrite(washFile, sfDefinition("DTC Dark", "Wash", { { "Other", { "Dimmer", "Red", "Green", "Blue" } } })));
+    QVERIFY(sfWrite(barFile, sfDefinition("DTC Dark", "Bar", { { "2ch", { "Red", "Blue" } } })));
+    QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(spotFile), QUrl::fromLocalFile(washFile),
+                                            QUrl::fromLocalFile(barFile) }), 3);
+    // the bar has its own, under its other name
+    QVERIFY(bar->isStandIn() == false);
+    QCOMPARE(bar->fixtureDef()->model(), QString("Bar"));
+    QCOMPARE(bar->channel(1)->name(), QString("Blue"));
+    // (the programmer keeps the look on it by channel number)
+    QCOMPARE(int(core->programmer()->valueMap().value(barBlue)), 99);
+    // the others wait, and the report says why: never another count or mode
+    QVERIFY(spot->isStandIn() && wash->isStandIn());
+    QCOMPARE(spot->channels(), 26u);
+    QHash<QString, QVariantMap> rows;
+    for (const QVariant &v : core->showFixtures()->missing())
+        rows.insert(v.toMap().value("model").toString(), v.toMap());
+    QCOMPARE(rows.value("Spot").value("reason").toString(), QString("channels"));
+    QCOMPARE(rows.value("Spot").value("libraryChannels").toInt(), 25);
+    QCOMPARE(rows.value("Wash").value("reason").toString(), QString("mode"));
+
+    // the right spot, imported again over the wrong one: it has it now
+    QVERIFY(sfWrite(spotFile, sfDefinition("DTC Dark", "Spot", { { "Basic", darkSpotChannels() } })));
+    QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(spotFile) }), 1);
+    QVERIFY(spot->isStandIn() == false);
+    QCOMPARE(int(spot->fixtureMode()->channels().size()), 26);
+    QCOMPARE(spot->channel(0)->name(), QString("Pan"));
+
+    // the hazer comes with another show (Patch and scenes of another show)
+    core->importFromShow(QUrl::fromLocalFile(other), false, true);
+    QTRY_VERIFY_WITH_TIMEOUT(haze->isStandIn() == false, 3000);
+    QCOMPARE(haze->fixtureDef()->model(), QString("Hazer"));
+    QCOMPARE(haze->channel(1)->name(), QString("Fan"));
+    QCOMPARE(core->showFixtures()->missingCount(), 1);
+    QCOMPARE(core->showFixtures()->missing().first().toMap().value("model").toString(), QString("Wash"));
+}
+
+void Backend_Test::libraryChangeKeepsShowLayout()
+{
+    SfComputer a;
+    if (a.home.active() == false)
+        QSKIP("the user folder can't be moved in this environment");
+    QVERIFY(darkLibrary(a.fixtures()));
+    DtcCore *core = a.start();
+    Doc *doc = core->doc();
+    QLCFixtureDefCache *cache = doc->fixtureDefCache();
+    FixtureLibrary *library = core->library();
+    QCOMPARE(core->patch()->addFixtures("DTC Dark", "Wash", "Std", "WASH", 0, 1, 2), 2);
+    QCOMPARE(core->patch()->addFixtures("DTC Dark", "Blinder", "1ch", "BLINDER", 0, 11, 1), 1);
+    QCOMPARE(core->patch()->addFixtures("DTC Dark", "Spot", "Basic", "SPOT", 0, 21, 1), 1);
+    QCOMPARE(core->patch()->addFixtures("DTC Dark", "Hazer", "2ch", "HAZE", 0, 101, 1), 1);
+    Fixture *wash1 = sfFixture(doc, "WASH 1");
+    Fixture *wash2 = sfFixture(doc, "WASH 2");
+    Fixture *blinder = sfFixture(doc, "BLINDER");
+    Fixture *spot = sfFixture(doc, "SPOT");
+    Fixture *haze = sfFixture(doc, "HAZE");
+    for (const Fixture *fxi : { wash1, wash2, blinder, spot, haze })
+        QVERIFY(fxi != nullptr);
+    Scene *scene = new Scene(doc);
+    scene->setName("Look");
+    scene->setValue(wash1->id(), 3, 99);
+    QVERIFY(doc->addFunction(scene));
+    QLCFixtureDef *washShow = wash1->fixtureDef();
+
+    // the same layout (only the name of a range, in the editor): the
+    // library's version replaces it
+    QLCFixtureDef *blinderBefore = blinder->fixtureDef();
+    QVariantMap draft = library->loadDefinition("DTC Dark", "Blinder");
+    QVariantList channels = draft.value("channels").toList();
+    QVariantMap first = channels.first().toMap();
+    QVariantList caps = first.value("capabilities").toList();
+    QVERIFY(caps.isEmpty() == false);
+    QVariantMap cap = caps.first().toMap();
+    cap["name"] = "Level";
+    caps[0] = cap;
+    first["capabilities"] = caps;
+    channels[0] = first;
+    draft["channels"] = channels;
+    QCOMPARE(library->saveDefinition(draft), QString());
+    QVERIFY(blinder->fixtureDef() != blinderBefore);
+    QCOMPARE(blinder->fixtureDef(), cache->fixtureDef("DTC Dark", "Blinder"));
+    QCOMPARE(blinder->channel(0)->capabilities().first()->name(), QString("Level"));
+    QVERIFY(core->showFixtures()->conflicts().isEmpty());
+
+    // another layout (a channel renamed): the show keeps its version, listed
+    draft = library->loadDefinition("DTC Dark", "Wash");
+    channels = draft.value("channels").toList();
+    QVariantMap blue = channels.at(3).toMap();
+    QCOMPARE(blue.value("name").toString(), QString("Blue"));
+    blue["name"] = "Blue LED";
+    channels[3] = blue;
+    draft["channels"] = channels;
+    QCOMPARE(library->saveDefinition(draft), QString());
+    QVERIFY2(library->status().contains("keeps its own version"), qPrintable(library->status()));
+    QCOMPARE(wash1->fixtureDef(), washShow);
+    QCOMPARE(wash2->fixtureDef(), washShow);
+    QCOMPARE(cache->fixtureDef("DTC Dark", "Wash"), washShow);
+    QCOMPARE(wash1->channel(3)->name(), QString("Blue"));
+    QCOMPARE(core->showFixtures()->conflicts().count(), 1);
+    const QVariantMap conflict = core->showFixtures()->conflicts().first().toMap();
+    QCOMPARE(conflict.value("model").toString(), QString("Wash"));
+    QCOMPARE(conflict.value("fixtures").toInt(), 2);
+    QVariantMap mode = conflict.value("modes").toList().first().toMap();
+    QCOMPARE(mode.value("mode").toString(), QString("Std"));
+    QCOMPARE(mode.value("channel").toInt(), 3);
+    QCOMPARE(mode.value("showChannel").toString(), QString("Blue"));
+    QCOMPARE(mode.value("libraryChannel").toString(), QString("Blue LED"));
+    {
+        // (the file of the library has the new one)
+        QLCFixtureDef onDisk;
+        QCOMPARE(onDisk.loadXML(QDir(a.fixtures()).filePath("DTC-Dark-Wash.qxf")), QFile::NoError);
+        QCOMPARE(onDisk.channels().at(3)->name(), QString("Blue LED"));
+    }
+    // (w1fix) the editor opens the library's (the one saved), never the
+    // show's; saved again from there, the file keeps that edit
+    draft = library->loadDefinition("DTC Dark", "Wash");
+    QCOMPARE(draft.value("channels").toList().at(3).toMap().value("name").toString(), QString("Blue LED"));
+    QVERIFY(draft.value("isUser").toBool());
+    QCOMPARE(library->saveDefinition(draft), QString());
+    {
+        QLCFixtureDef onDisk;
+        QCOMPARE(onDisk.loadXML(QDir(a.fixtures()).filePath("DTC-Dark-Wash.qxf")), QFile::NoError);
+        QCOMPARE(onDisk.channels().at(3)->name(), QString("Blue LED"));
+    }
+    QCOMPARE(wash1->fixtureDef(), washShow);
+    QCOMPARE(wash1->channel(3)->name(), QString("Blue"));
+    QCOMPARE(core->showFixtures()->conflicts().count(), 1);
+    // saved: the show carries its version
+    const QString path = a.home.home.filePath("Layout.qxw");
+    QVERIFY2(core->saveShow(QUrl::fromLocalFile(path)), qPrintable(core->lastError()));
+    const QByteArray bytes = fileBytes(path);
+    QVERIFY(bytes.contains(QString("Hash=\"%1\"").arg(ShowFixtures::definitionHash(washShow)).toUtf8()));
+    QVERIFY(bytes.contains("Blue LED") == false);
+
+    // «Usar la de mi biblioteca»: by the name of the mode and its channel count
+    QVariantMap used = core->showFixtures()->useLibrary("DTC Dark", "Wash");
+    QCOMPARE(used.value("moved").toInt(), 2);
+    QCOMPARE(used.value("kept").toInt(), 0);
+    QVERIFY(wash1->fixtureDef() != washShow);
+    QCOMPARE(wash1->fixtureDef(), cache->fixtureDef("DTC Dark", "Wash"));
+    QCOMPARE(wash2->fixtureDef(), wash1->fixtureDef());
+    QCOMPARE(wash1->channel(3)->name(), QString("Blue LED"));
+    QCOMPARE(int(scene->value(wash1->id(), 3)), 99);
+    QVERIFY(core->showFixtures()->conflicts().isEmpty());
+    QVERIFY(core->showFixtures()->useLibrary("DTC Dark", "Wash").isEmpty());
+
+    // a .qxf imported over the spot's with a channel less in its mode: the
+    // show keeps its version; the library's isn't taken, though it fits there
+    QLCFixtureDef *spotShow = spot->fixtureDef();
+    const QString spotFile = a.home.home.filePath("import/DTC-Dark-Spot.qxf");
+    QVERIFY(sfWrite(spotFile, sfDefinition("DTC Dark", "Spot", { { "Basic", darkSpotChannels(25) } })));
+    QCOMPARE(library->importFiles({ QUrl::fromLocalFile(spotFile) }), 1);
+    QVERIFY2(library->status().contains("keeps its own version"), qPrintable(library->status()));
+    QCOMPARE(spot->fixtureDef(), spotShow);
+    QCOMPARE(spot->channels(), 26u);
+    QCOMPARE(core->showFixtures()->conflicts().count(), 1);
+    mode = core->showFixtures()->conflicts().first().toMap().value("modes").toList().first().toMap();
+    QCOMPARE(mode.value("showChannels").toInt(), 26);
+    QCOMPARE(mode.value("libraryChannels").toInt(), 25);
+    used = core->showFixtures()->useLibrary("DTC Dark", "Spot");
+    QCOMPARE(used.value("moved").toInt(), 0);
+    QCOMPARE(used.value("kept").toInt(), 1);
+    // (w1fix: all of them or none: nothing changed, the show's version and
+    // its row stay)
+    QVERIFY(used.value("refused").toBool());
+    QCOMPARE(used.value("mode").toString(), QString("Basic"));
+    QCOMPARE(used.value("showChannels").toInt(), 26);
+    QCOMPARE(used.value("libraryChannels").toInt(), 25);
+    QCOMPARE(spot->fixtureDef(), spotShow);
+    QCOMPARE(spot->channels(), 26u);
+    QCOMPARE(cache->fixtureDef("DTC Dark", "Spot"), spotShow);
+    QCOMPARE(int(cache->fixtureDef("DTC Dark", "Spot")->mode("Basic")->channels().size()), 26);
+    QCOMPARE(core->showFixtures()->conflicts().count(), 1);
+
+    // the show goes: the library's version again, from its file (the hazer
+    // edited with another layout: the show kept its own until then)
+    draft = library->loadDefinition("DTC Dark", "Hazer");
+    channels = draft.value("channels").toList();
+    QVariantMap fan = channels.at(1).toMap();
+    QCOMPARE(fan.value("name").toString(), QString("Fan"));
+    fan["name"] = "Fans";
+    channels[1] = fan;
+    draft["channels"] = channels;
+    QCOMPARE(library->saveDefinition(draft), QString());
+    QCOMPARE(haze->channel(1)->name(), QString("Fan"));
+    // (the spot's still listed: its library's wasn't used)
+    QCOMPARE(core->showFixtures()->conflicts().count(), 2);
+    core->newShow();
+    QCOMPARE(int(cache->fixtureDef("DTC Dark", "Spot")->mode("Basic")->channels().size()), 25);
+    QLCFixtureDef *hazer = cache->fixtureDef("DTC Dark", "Hazer");
+    QVERIFY(hazer != nullptr);
+    QCOMPARE(hazer->channels().at(1)->name(), QString("Fans"));
+    QVERIFY(core->showFixtures()->conflicts().isEmpty());
+}
+
+void Backend_Test::gdtfImportTakesShowCopyName()
+{
+    QTemporaryDir dir;
+    const QString gdtf = dir.filePath("spot.gdtf");
+    QVERIFY(writeBytes(gdtf, makeGdtf()));
+    const QString show = dir.filePath("Gdtf.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        DtcCore *core = a.start();
+        QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(gdtf) }), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(core->library()->importing() == false, 10000);
+        QVERIFY(core->doc()->fixtureDefCache()->fixtureDef("Test", "Spot GDTF") != nullptr);
+        QCOMPARE(core->patch()->addFixtures("Test", "Spot GDTF", "Standard", "Spot", 0, 1, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    QVERIFY(fileBytes(show).contains("Model=\"Spot GDTF\" Origin=\"gdtf\""));
+
+    // another computer: the show brought it
+    SfComputer b;
+    DtcCore *core = b.start();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    QLCFixtureDefCache *cache = core->doc()->fixtureDefCache();
+    Fixture *spot = sfFixture(core->doc(), "Spot");
+    QVERIFY(spot != nullptr && spot->isStandIn() == false);
+    QVERIFY(sfIn(spot->fixtureDef()->definitionSourceFile(), ShowFixtures::folder()));
+    QCOMPARE(core->showFixtures()->carried().count(), 1);
+    // the same GDTF imported here: its own name (the show's copy is no
+    // library's: no « (GDTF)» because of it), in the place of the copy
+    QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(gdtf) }), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(core->library()->importing() == false, 10000);
+    QVERIFY(cache->fixtureDef("Test", "Spot GDTF (GDTF)") == nullptr);
+    QLCFixtureDef *def = cache->fixtureDef("Test", "Spot GDTF");
+    QVERIFY(def != nullptr);
+    QVERIFY2(sfIn(def->definitionSourceFile(), FixtureLibrary::gdtfDirectory().absolutePath()),
+             qPrintable(def->definitionSourceFile()));
+    QCOMPARE(spot->fixtureDef(), def);
+    QCOMPARE(spot->fixtureMode()->name(), QString("Standard"));
+    QVERIFY(core->showFixtures()->carried().isEmpty());
+}
+
+/*********************************************************************
+ * Parte 2 · 1 (w1b): what the operator sees and does, «Fixtures de este
+ * show» and the fixtures without their definition in the Patch
+ *********************************************************************/
+
+namespace
+{
+
+/** The rows of $list (carried(), fixtures()...) by the value of $key */
+QHash<QString, QVariantMap> w1bRows(const QVariantList &list, const QString &key)
+{
+    QHash<QString, QVariantMap> rows;
+    for (const QVariant &v : list)
+        rows.insert(v.toMap().value(key).toString(), v.toMap());
+    return rows;
+}
+
+} // namespace
+
+void Backend_Test::showFixturesAddToLibrary()
+{
+    QTemporaryDir dir;
+    const QByteArray spotPicture("\x89PNG the gobo of a spot");
+    const QByteArray washPicture("\x89PNG the gobo of a wash");
+    const QString show = dir.filePath("Add.qxw");
+    const QString other = dir.filePath("Other.qxw");
+    {
+        // the computer where it was programmed: a type of the user (with a
+        // picture), a GDTF import (with its picture and its record of
+        // GDTF-Share), one of the Open Fixture Library; another show has a bar
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        const QDir fixtures(a.fixtures());
+        const QString spotGobo = a.home.home.filePath("gobos/spot.png");
+        QVERIFY(sfWrite(spotGobo, spotPicture));
+        QVERIFY(sfWrite(fixtures.filePath("DTC-Add-Spot.qxf"),
+                        sfDefinition("DTC Add", "Spot", { { "Basic", { "Dimmer", "Pan", "Tilt", "Gobo" } } }, spotGobo)));
+        const QString washGobo = FixtureLibrary::gdtfDirectory().filePath("wheels/DTC-Add-Wash/gobo.png");
+        QVERIFY(sfWrite(washGobo, washPicture));
+        QVERIFY(sfWrite(FixtureLibrary::gdtfDirectory().filePath("DTC-Add-Wash.qxf"),
+                        sfDefinition("DTC Add", "Wash", { { "Std", { "Dimmer", "Gobo" } } }, washGobo)));
+        QVERIFY(sfWrite(GdtfShare::indexFile(),
+                        "{\"version\": 1, \"fixtures\": {\"DTC-Add-Wash.qxf\": "
+                        "{\"uuid\": \"AB12-CD34\", \"rid\": 777, \"revision\": \"2.0\"}}}"));
+        QVERIFY(sfWrite(FixtureLibrary::openFixtureLibraryDirectory().filePath("dtc-add-par.qxf"),
+                        sfDefinition("DTC Add", "Par", { { "RGB", { "Red", "Green", "Blue" } } })));
+        QVERIFY(sfWrite(fixtures.filePath("DTC-Add-Bar.qxf"), sfDefinition("DTC Add", "Bar", { { "2ch", { "Red", "Blue" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(ShowFixtures::originOf(core->doc()->fixtureDefCache()->fixtureDef("DTC Add", "Par")), QString("ofl"));
+        QCOMPARE(core->patch()->addFixtures("DTC Add", "Spot", "Basic", "SPOT", 0, 1, 2), 2);
+        QCOMPARE(core->patch()->addFixtures("DTC Add", "Wash", "Std", "WASH", 0, 21, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Add", "Par", "RGB", "PAR", 0, 31, 1), 1);
+        Scene *scene = new Scene(core->doc());
+        scene->setName("Look");
+        scene->setValue(sfFixture(core->doc(), "SPOT 1")->id(), 3, 77);
+        QVERIFY(core->doc()->addFunction(scene));
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        core->newShow();
+        QCOMPARE(core->patch()->addFixtures("DTC Add", "Bar", "2ch", "BAR", 0, 101, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(other)), qPrintable(core->lastError()));
+    }
+
+    // another computer: none of them in its library, and a file of another
+    // type with the name the spot would get in the user folder
+    SfComputer b;
+    const QDir userFolder(b.fixtures());
+    const QByteArray clash = sfDefinition("DTC Other", "Thing", { { "1ch", { "Dimmer" } } });
+    QVERIFY(sfWrite(userFolder.filePath("DTC-Add-Spot.qxf"), clash));
+    DtcCore *core = b.start();
+    Doc *doc = core->doc();
+    QLCFixtureDefCache *cache = doc->fixtureDefCache();
+    ShowFixtures *report = core->showFixtures();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    QCOMPARE(report->missingCount(), 0);
+    QHash<QString, QVariantMap> rows = w1bRows(report->carried(), "model");
+    QCOMPARE(rows.count(), 3);
+    QCOMPARE(rows.value("Spot").value("origin").toString(), QString("user"));
+    QCOMPARE(rows.value("Spot").value("fixtures").toInt(), 2);
+    QCOMPARE(rows.value("Wash").value("origin").toString(), QString("gdtf"));
+    QCOMPARE(rows.value("Par").value("origin").toString(), QString("ofl"));
+    for (const QVariantMap &row : std::as_const(rows))
+        QCOMPARE(row.value("declined").toBool(), false);
+    const QString spotHash = rows.value("Spot").value("hash").toString();
+    const QString washHash = rows.value("Wash").value("hash").toString();
+    const QString parHash = rows.value("Par").value("hash").toString();
+    QCOMPARE(spotHash.size(), 40);
+
+    // «Ahora no» for the par: remembered on this computer, for that type
+    report->declineCarried({ parHash });
+    QVERIFY(ShowFixtures::declined().contains(parHash));
+    QVERIFY(w1bRows(report->carried(), "model").value("Par").value("declined").toBool());
+    QVERIFY(w1bRows(report->carried(), "model").value("Spot").value("declined").toBool() == false);
+
+    // «Añadir a mi biblioteca» for the spot and the wash
+    Fixture *spot1 = sfFixture(doc, "SPOT 1");
+    Fixture *spot2 = sfFixture(doc, "SPOT 2");
+    Fixture *wash = sfFixture(doc, "WASH");
+    QVERIFY(spot1 != nullptr && spot2 != nullptr && wash != nullptr);
+    QLCFixtureDef *spotCopy = spot1->fixtureDef();
+    QVERIFY(sfIn(spotCopy->definitionSourceFile(), ShowFixtures::folder()));
+    Scene *scene = qobject_cast<Scene *>(darkFunction(doc, "Look"));
+    QVERIFY(scene != nullptr);
+    const QVariantMap added = report->addToLibrary({ spotHash, washHash });
+    QCOMPARE(added.value("added").toInt(), 2);
+    QVERIFY2(added.value("files").toStringList().contains("DTC-Add-Spot-2.qxf"), qPrintable(added.value("files").toStringList().join(", ")));
+    QVERIFY(added.value("files").toStringList().contains("DTC-Add-Wash.qxf"));
+    // the spot: into the user folder beside the other file of its name (left
+    // as it was), its picture in pictures/ there, its file read by the engine
+    QCOMPARE(fileBytes(userFolder.filePath("DTC-Add-Spot.qxf")), clash);
+    const QString spotFile = userFolder.filePath("DTC-Add-Spot-2.qxf");
+    const QByteArray spotBytes = fileBytes(spotFile);
+    QVERIFY(spotBytes.contains("<!DOCTYPE FixtureDefinition>"));
+    QVERIFY(spotBytes.contains("dtc-picture:") == false);
+    QLCFixtureDef *spotDef = cache->fixtureDef("DTC Add", "Spot");
+    QVERIFY(spotDef != nullptr && spotDef != spotCopy);
+    QCOMPARE(QFileInfo(spotDef->definitionSourceFile()).fileName(), QString("DTC-Add-Spot-2.qxf"));
+    QCOMPARE(ShowFixtures::originOf(spotDef), QString("user"));
+    QCOMPARE(ShowFixtures::definitionHash(spotDef), spotHash);
+    // (its fixtures as they were, on the library's file now)
+    QCOMPARE(spot1->fixtureDef(), spotDef);
+    QCOMPARE(spot2->fixtureDef(), spotDef);
+    QCOMPARE(spot1->fixtureMode()->name(), QString("Basic"));
+    QCOMPARE(spot1->channels(), 4u);
+    QCOMPARE(int(scene->value(spot1->id(), 3)), 77);
+    const QString spotPictureFile = userFolder.filePath("pictures/" + sfSha1(spotPicture) + ".png");
+    QCOMPARE(fileBytes(spotPictureFile), spotPicture);
+    QCOMPARE(spot1->channel(3)->capabilities().first()->resource(0).toString(), spotPictureFile);
+    // the wash: into the GDTF folder, its picture in wheels/<its name>/, and
+    // its record of GDTF-Share (its newer revisions are looked for here too)
+    const QDir gdtf = FixtureLibrary::gdtfDirectory();
+    QLCFixtureDef *washDef = cache->fixtureDef("DTC Add", "Wash");
+    QVERIFY(washDef != nullptr);
+    QVERIFY2(sfIn(washDef->definitionSourceFile(), gdtf.absolutePath()), qPrintable(washDef->definitionSourceFile()));
+    QCOMPARE(QFileInfo(washDef->definitionSourceFile()).fileName(), QString("DTC-Add-Wash.qxf"));
+    QCOMPARE(wash->fixtureDef(), washDef);
+    const QString washPictureFile = gdtf.filePath("wheels/DTC-Add-Wash/" + sfSha1(washPicture) + ".png");
+    QCOMPARE(fileBytes(washPictureFile), washPicture);
+    QCOMPARE(wash->channel(1)->capabilities().first()->resource(0).toString(), washPictureFile);
+    const QByteArray record = fileBytes(GdtfShare::indexFile());
+    QVERIFY2(record.contains("DTC-Add-Wash.qxf") && record.contains("AB12-CD34") && record.contains("777"), record.constData());
+    // the par, declined, is still listed
+    rows = w1bRows(report->carried(), "model");
+    QCOMPARE(rows.count(), 1);
+    QVERIFY(rows.value("Par").value("declined").toBool());
+    QVERIFY(core->library()->status().isEmpty() == false);
+
+    // saved: where each one comes from now
+    const QString again = dir.filePath("Add on B.qxw");
+    QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+    const QByteArray bytes = fileBytes(again);
+    QVERIFY2(bytes.contains(QString("Model=\"Spot\" Origin=\"user\" Hash=\"%1\" File=\"DTC-Add-Spot-2.qxf\"").arg(spotHash).toUtf8()),
+             bytes.constData());
+    QVERIFY(bytes.contains(QString("Model=\"Wash\" Origin=\"gdtf\" Hash=\"%1\" File=\"DTC-Add-Wash.qxf\" "
+                                   "GdtfUuid=\"AB12-CD34\" GdtfRid=\"777\" GdtfRevision=\"2.0\"").arg(washHash).toUtf8()));
+    QVERIFY(bytes.contains(QString("Model=\"Par\" Origin=\"ofl\" Hash=\"%1\"").arg(parHash).toUtf8()));
+    QVERIFY(bytes.contains(userFolder.absolutePath().toUtf8()) == false);
+
+    // a type another show brings in the session is the show's too: listed
+    QVERIFY(core->importFromShow(QUrl::fromLocalFile(other), true, false).isEmpty() == false);
+    QVERIFY(sfFixture(doc, "BAR") != nullptr);
+    QTRY_COMPARE(report->carried().count(), 2);
+    rows = w1bRows(report->carried(), "model");
+    QCOMPARE(rows.value("Bar").value("origin").toString(), QString("user"));
+    QCOMPARE(rows.value("Bar").value("source").toString(), QString("show"));
+    QCOMPARE(rows.value("Bar").value("fixtures").toInt(), 1);
+    QCOMPARE(rows.value("Bar").value("declined").toBool(), false);
+
+    // the par where this computer has no Open Fixture Library: the user folder
+    QCOMPARE(report->addToLibrary({ parHash }).value("added").toInt(), 1);
+    QVERIFY(QFileInfo::exists(userFolder.filePath("DTC-Add-Par.qxf")));
+    QVERIFY(FixtureLibrary::openFixtureLibraryDirectory().exists() == false);
+    QCOMPARE(ShowFixtures::originOf(sfFixture(doc, "PAR")->fixtureDef()), QString("user"));
+
+    // the program again on this computer: the types are its own now, «Ahora
+    // no» still remembered
+    b.core.reset();
+    core = b.start();
+    report = core->showFixtures();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    QCOMPARE(report->missingCount(), 0);
+    QVERIFY(report->carried().isEmpty());
+    QVERIFY(report->conflicts().isEmpty());
+    QCOMPARE(report->count(), 0);
+    QVERIFY(ShowFixtures::declined().contains(parHash));
+    QCOMPARE(sfFixture(core->doc(), "SPOT 1")->fixtureDef()->definitionSourceFile(), spotFile);
+}
+
+void Backend_Test::standInsInPatchList()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("List.qxw");
+    bool skipped = false;
+    darkShow(show, [](DtcCore *core) {
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Spot", "Basic", "SPOT", 0, 1, 2), 2);
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Blinder", "1ch", "BLINDER", 0, 101, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("Generic", KGenericDimmerModel, "", "DIM", 0, 201, 2, 0, 1), 2);
+    }, &skipped);
+    if (skipped)
+        QSKIP("the user folder can't be moved in this environment");
+    if (QTest::currentTestFailed())
+        return;
+
+    // a computer without the «DTC Dark» types
+    SfComputer b;
+    DtcCore *core = b.start();
+    PatchManager *patch = core->patch();
+    ShowFixtures *report = core->showFixtures();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    QHash<QString, QVariantMap> fixtures = w1bRows(patch->fixtures(), "name");
+    // the list: the model and the mode it was saved with; of several
+    // channels it can only go dark; its mode can't be chosen (it has none)
+    const QVariantMap spot = fixtures.value("SPOT 1");
+    QVERIFY(spot.value("standIn").toBool());
+    QVERIFY(spot.value("darkOnly").toBool());
+    QCOMPARE(spot.value("manufacturer").toString(), QString("DTC Dark"));
+    QCOMPARE(spot.value("model").toString(), QString("Spot"));
+    QCOMPARE(spot.value("mode").toString(), QString("Basic"));
+    QCOMPARE(spot.value("channels").toInt(), 26);
+    QCOMPARE(spot.value("editableMode").toBool(), false);
+    QCOMPARE(spot.value("cells").toBool(), false);
+    const QVariantMap blinder = fixtures.value("BLINDER");
+    QVERIFY(blinder.value("standIn").toBool());
+    QVERIFY(blinder.value("darkOnly").toBool() == false);
+    QCOMPARE(blinder.value("model").toString(), QString("Blinder"));
+    const QVariantMap dim = fixtures.value("DIM 1");
+    QVERIFY(dim.value("standIn").toBool() == false);
+    QVERIFY(dim.value("darkOnly").toBool() == false);
+    QCOMPARE(dim.value("manufacturer").toString(), QString());
+
+    // their types (the legend of the plan, the colours): one per model they
+    // were saved with, apart from the generic dimmers
+    QHash<QString, QVariantMap> types;
+    for (const QVariant &v : patch->fixtureTypes())
+    {
+        const QVariantMap type = v.toMap();
+        types.insert(type.value("model").toString().isEmpty() ? "generic " + type.value("kind").toString()
+                                                               : type.value("model").toString(), type);
+    }
+    QVERIFY(types.value("Spot").value("standIn").toBool());
+    QCOMPARE(types.value("Spot").value("count").toInt(), 2);
+    QCOMPARE(types.value("Spot").value("manufacturer").toString(), QString("DTC Dark"));
+    QCOMPARE(spot.value("typeKey").toString(), types.value("Spot").value("key").toString());
+    QVERIFY(types.value("Blinder").value("standIn").toBool());
+    QCOMPARE(types.value("Blinder").value("count").toInt(), 1);
+    int generics = 0;
+    for (const QVariantMap &type : std::as_const(types))
+    {
+        if (type.value("model").toString().isEmpty())
+        {
+            QVERIFY(type.value("standIn").toBool() == false);
+            generics += type.value("count").toInt();
+        }
+    }
+    QCOMPARE(generics, 2);
+
+    // the report follows the patch: the blinder deleted
+    QCOMPARE(report->missingCount(), 3);
+    QCOMPARE(report->missing().count(), 2);
+    QCOMPARE(report->count(), 2);
+    patch->removeFixtures({ blinder.value("id") });
+    QTRY_COMPARE(report->missingCount(), 2);
+    QCOMPARE(report->missing().count(), 1);
+
+    // the definition of the spot comes: the list says its type again
+    const QString spotFile = dir.filePath("import/DTC-Dark-Spot.qxf");
+    QVERIFY(sfWrite(spotFile, sfDefinition("DTC Dark", "Spot", { { "Basic", darkSpotChannels() } })));
+    QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(spotFile) }), 1);
+    QCOMPARE(report->missingCount(), 0);
+    QCOMPARE(report->count(), 0);
+    fixtures = w1bRows(patch->fixtures(), "name");
+    QVERIFY(fixtures.value("SPOT 1").value("standIn").toBool() == false);
+    QVERIFY(fixtures.value("SPOT 1").value("darkOnly").toBool() == false);
+    QCOMPARE(fixtures.value("SPOT 1").value("model").toString(), QString("Spot"));
+    QCOMPARE(fixtures.value("SPOT 1").value("editableMode").toBool(), true);
+    for (const QVariant &v : patch->fixtureTypes())
+        QVERIFY(v.toMap().value("standIn").toBool() == false);
+}
+
+/*********************************************************************
+ * Parte 2 · 1 (w1fix): the fixes of the review of the item
+ *********************************************************************/
+
+void Backend_Test::useLibraryAllOrNothing()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Mix.qxw");
+    QString hash;
+    {
+        // a type used in two modes
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Mix-Spot.qxf"),
+                        sfDefinition("DTC Mix", "Spot", { { "Basic", { "Dimmer", "Pan", "Tilt" } },
+                                                          { "Ext", { "Dimmer", "Pan", "Tilt", "Gobo" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Mix", "Spot", "Basic", "BASIC", 0, 1, 2), 2);
+        QCOMPARE(core->patch()->addFixtures("DTC Mix", "Spot", "Ext", "EXT", 0, 21, 2), 2);
+        Scene *scene = new Scene(core->doc());
+        scene->setName("Look");
+        scene->setValue(sfFixture(core->doc(), "EXT 1")->id(), 3, 66);
+        QVERIFY(core->doc()->addFunction(scene));
+        hash = ShowFixtures::definitionHash(core->doc()->fixtureDefCache()->fixtureDef("DTC Mix", "Spot"));
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    const QStringList names = { "BASIC 1", "BASIC 2", "EXT 1", "EXT 2" };
+
+    // a library whose Basic has a channel renamed (the same count) and whose
+    // Ext has a channel more
+    SfComputer b;
+    QVERIFY(sfWrite(QDir(b.fixtures()).filePath("DTC-Mix-Spot.qxf"),
+                    sfDefinition("DTC Mix", "Spot", { { "Basic", { "Dimmer", "Pan", "Tilt2" } },
+                                                      { "Ext", { "Dimmer", "Pan", "Tilt", "Gobo", "Zoom" } } })));
+    DtcCore *core = b.start();
+    ShowFixtures *report = core->showFixtures();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    QLCFixtureDefCache *cache = core->doc()->fixtureDefCache();
+    QLCFixtureDef *showDef = sfFixture(core->doc(), "BASIC 1")->fixtureDef();
+    QVERIFY(sfIn(showDef->definitionSourceFile(), ShowFixtures::folder()));
+    QCOMPARE(report->conflicts().count(), 1);
+    QCOMPARE(report->conflicts().first().toMap().value("modes").toList().count(), 2);
+
+    // «Usar la de mi biblioteca»: the Ext fixtures have no mode of their
+    // channels there, so none of them moves
+    QVariantMap used = report->useLibrary("DTC Mix", "Spot");
+    QCOMPARE(used.value("moved").toInt(), 0);
+    QCOMPARE(used.value("kept").toInt(), 2);
+    QVERIFY(used.value("refused").toBool());
+    QCOMPARE(used.value("mode").toString(), QString("Ext"));
+    QCOMPARE(used.value("showChannels").toInt(), 4);
+    QCOMPARE(used.value("libraryChannels").toInt(), 5);
+    for (const QString &name : names)
+        QCOMPARE(sfFixture(core->doc(), name)->fixtureDef(), showDef);
+    QCOMPARE(cache->fixtureDef("DTC Mix", "Spot"), showDef);
+    QCOMPARE(report->conflicts().count(), 1);
+    QVERIFY(core->modified() == false);
+
+    // saved and opened again: the show's version, nothing missing
+    const QString again = dir.filePath("Mix again.qxw");
+    QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+    QVERIFY(fileBytes(again).contains(QString("Hash=\"%1\"").arg(hash).toUtf8()));
+    b.core.reset();
+    core = b.start();
+    report = core->showFixtures();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+    QCOMPARE(report->missingCount(), 0);
+    Fixture *ext = sfFixture(core->doc(), "EXT 1");
+    QVERIFY(ext != nullptr && ext->isStandIn() == false);
+    QCOMPARE(ext->channels(), 4u);
+    QCOMPARE(ext->channel(3)->name(), QString("Gobo"));
+    QCOMPARE(int(qobject_cast<Scene *>(darkFunction(core->doc(), "Look"))->value(ext->id(), 3)), 66);
+    QCOMPARE(report->conflicts().count(), 1);
+    b.core.reset();
+
+    // where every fixture has its mode with its channels: all of them move,
+    // the overlay goes, the show carries the library's from then on
+    SfComputer c;
+    QVERIFY(sfWrite(QDir(c.fixtures()).filePath("DTC-Mix-Spot.qxf"),
+                    sfDefinition("DTC Mix", "Spot", { { "Basic", { "Dimmer", "Pan", "Tilt2" } },
+                                                      { "Ext", { "Dimmer", "Pan", "Tilt", "Gobo2" } } })));
+    core = c.start();
+    report = core->showFixtures();
+    cache = core->doc()->fixtureDefCache();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    QCOMPARE(report->conflicts().count(), 1);
+    used = report->useLibrary("DTC Mix", "Spot");
+    QCOMPARE(used.value("moved").toInt(), 4);
+    QCOMPARE(used.value("kept").toInt(), 0);
+    QVERIFY(used.value("refused").toBool() == false);
+    QLCFixtureDef *library = cache->fixtureDef("DTC Mix", "Spot");
+    QVERIFY(sfIn(library->definitionSourceFile(), c.fixtures()));
+    for (const QString &name : names)
+        QCOMPARE(sfFixture(core->doc(), name)->fixtureDef(), library);
+    QVERIFY(report->conflicts().isEmpty());
+    QVERIFY(report->useLibrary("DTC Mix", "Spot").isEmpty());
+    const QString moved = dir.filePath("Mix moved.qxw");
+    QVERIFY2(core->saveShow(QUrl::fromLocalFile(moved)), qPrintable(core->lastError()));
+    const QByteArray bytes = fileBytes(moved);
+    QVERIFY(bytes.contains(QString("Hash=\"%1\"").arg(ShowFixtures::definitionHash(library)).toUtf8()));
+    QVERIFY(bytes.contains(QString("Hash=\"%1\"").arg(hash).toUtf8()) == false);
+}
+
+void Backend_Test::editorUsesLibraryVersionUnderShow()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Edit.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Edit-Wash.qxf"),
+                        sfDefinition("DTC Edit", "Wash", { { "Std", { "Dimmer", "Red", "Green", "Blue" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Edit", "Wash", "Std", "WASH", 0, 1, 2), 2);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // another computer: its own version, in a file of another name, with a
+    // channel renamed (the show keeps its own over it)
+    SfComputer b;
+    const QDir user(b.fixtures());
+    QVERIFY(sfWrite(user.filePath("Wash v2.qxf"),
+                    sfDefinition("DTC Edit", "Wash", { { "Std", { "Dimmer", "Red", "Green", "Blue LED" } } })));
+    DtcCore *core = b.start();
+    FixtureLibrary *library = core->library();
+    ShowFixtures *report = core->showFixtures();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    Fixture *wash = sfFixture(core->doc(), "WASH 1");
+    QVERIFY(wash != nullptr);
+    QLCFixtureDef *showDef = wash->fixtureDef();
+    const QString copy = showDef->definitionSourceFile();
+    QVERIFY(sfIn(copy, ShowFixtures::folder()));
+    QCOMPARE(report->conflicts().count(), 1);
+    QCOMPARE(QFileInfo(report->libraryFileOf("DTC Edit", "Wash")).fileName(), QString("Wash v2.qxf"));
+
+    // «Mis fixtures» lists it once, its file the user's
+    int listed = 0;
+    for (const QVariant &v : library->userFixtures())
+    {
+        const QVariantMap row = v.toMap();
+        if (row.value("model").toString() != QLatin1String("Wash"))
+            continue;
+        listed++;
+        QCOMPARE(QFileInfo(row.value("file").toString()).fileName(), QString("Wash v2.qxf"));
+    }
+    QCOMPARE(listed, 1);
+    // the editor opens the user's version, its own (it can be deleted)
+    QVariantMap draft = library->loadDefinition("DTC Edit", "Wash");
+    QVariantList channels = draft.value("channels").toList();
+    QCOMPARE(channels.at(3).toMap().value("name").toString(), QString("Blue LED"));
+    QVERIFY(draft.value("isUser").toBool());
+    // saved: into that file, no second one; the show keeps its own
+    QVariantMap first = channels.first().toMap();
+    first["name"] = "Master";
+    channels[0] = first;
+    draft["channels"] = channels;
+    QCOMPARE(library->saveDefinition(draft), QString());
+    QCOMPARE(user.entryList({ "*.qxf" }, QDir::Files), QStringList({ "Wash v2.qxf" }));
+    {
+        QLCFixtureDef onDisk;
+        QCOMPARE(onDisk.loadXML(user.filePath("Wash v2.qxf")), QFile::NoError);
+        QCOMPARE(onDisk.channels().at(0)->name(), QString("Master"));
+        QCOMPARE(onDisk.channels().at(3)->name(), QString("Blue LED"));
+    }
+    QCOMPARE(wash->fixtureDef(), showDef);
+    QCOMPARE(wash->channel(3)->name(), QString("Blue"));
+    QCOMPARE(report->conflicts().count(), 1);
+    QCOMPARE(library->loadDefinition("DTC Edit", "Wash").value("channels").toList().at(0).toMap().value("name").toString(),
+             QString("Master"));
+
+    // deleted: the user's file, never the copy of the show
+    QVERIFY(library->deleteUserDefinition("DTC Edit", "Wash"));
+    QVERIFY(QFileInfo::exists(user.filePath("Wash v2.qxf")) == false);
+    QVERIFY(QFileInfo::exists(copy));
+    QCOMPARE(wash->fixtureDef(), showDef);
+    // (no version of the library any more: the show brings it)
+    QVERIFY(report->conflicts().isEmpty());
+    QCOMPARE(report->carried().count(), 1);
+    QVERIFY(library->deleteUserDefinition("DTC Edit", "Wash") == false);
+    QVERIFY(QFileInfo::exists(copy));
+}
+
+void Backend_Test::carriedTypeOverlaidNotOffered()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Offered.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Vf-Spot.qxf"),
+                        sfDefinition("DTC Vf", "Spot", { { "Basic", { "Dimmer", "Pan", "Tilt" } } })));
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Vf-Bar.qxf"), sfDefinition("DTC Vf", "Bar", { { "2ch", { "Red", "Blue" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Vf", "Spot", "Basic", "SPOT", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Vf", "Bar", "2ch", "BAR", 0, 11, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    SfComputer b;
+    const QDir user(b.fixtures());
+    DtcCore *core = b.start();
+    ShowFixtures *report = core->showFixtures();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    QHash<QString, QVariantMap> rows = w1bRows(report->carried(), "model");
+    QCOMPARE(rows.count(), 2);
+    const QString spotHash = rows.value("Spot").value("hash").toString();
+    const QString barHash = rows.value("Bar").value("hash").toString();
+
+    // the library gets a newer spot meanwhile (a channel more in Basic): the
+    // show keeps its own, listed as different, no longer as brought
+    const QString import = dir.filePath("import/DTC-Vf-Spot.qxf");
+    QVERIFY(sfWrite(import, sfDefinition("DTC Vf", "Spot", { { "Basic", { "Dimmer", "Pan", "Tilt", "Zoom" } } })));
+    QCOMPARE(core->library()->importFiles({ QUrl::fromLocalFile(import) }), 1);
+    QCOMPARE(sfFixture(core->doc(), "SPOT")->channels(), 3u);
+    rows = w1bRows(report->carried(), "model");
+    QVERIFY(rows.contains("Spot") == false);
+    QVERIFY(rows.contains("Bar"));
+    QCOMPARE(report->conflicts().count(), 1);
+    // never added: no old copy beside the import (it would hide it)
+    QCOMPARE(report->addToLibrary({ spotHash }).value("added").toInt(), 0);
+    QCOMPARE(user.entryList({ "*.qxf" }, QDir::Files), QStringList({ "DTC-Vf-Spot.qxf" }));
+
+    // a file of the bar's name with another version of it (one the library
+    // got without this session reading it, as a download): not beside it
+    const QByteArray otherBar = sfDefinition("DTC Vf", "Bar", { { "2ch", { "Red", "Green" } } });
+    QVERIFY(sfWrite(user.filePath("DTC-Vf-Bar.qxf"), otherBar));
+    QCOMPARE(report->addToLibrary({ barHash }).value("added").toInt(), 0);
+    QCOMPARE(user.entryList({ "*.qxf" }, QDir::Files), QStringList({ "DTC-Vf-Bar.qxf", "DTC-Vf-Spot.qxf" }));
+    QCOMPARE(fileBytes(user.filePath("DTC-Vf-Bar.qxf")), otherBar);
+
+    // the program again on this computer: the import is the library's spot
+    b.core.reset();
+    core = b.start();
+    QLCFixtureDef *spot = core->doc()->fixtureDefCache()->fixtureDef("DTC Vf", "Spot");
+    QVERIFY(spot != nullptr && spot->mode("Basic") != nullptr);
+    QCOMPARE(int(spot->mode("Basic")->channels().size()), 4);
+}
+
+void Backend_Test::typeOfEarlierShowIsNotLibrary()
+{
+    QTemporaryDir dir;
+    const QString showA = dir.filePath("A/A.qxw");
+    const QString showB = dir.filePath("B.qxw");
+    const QString showQ = dir.filePath("Q/Q.qxw");
+    const SfModes v1 = { { "Basic", { "Dimmer", "Pan", "Tilt", "Gobo" } } };
+    const SfModes v2 = { { "Basic", { "Dimmer", "Pan", "Tilt", "Color" } } };
+    QString hashB;
+    QVERIFY(QDir().mkpath(dir.filePath("A")) && QDir().mkpath(dir.filePath("Q")));
+    // two computers, one version of the type each
+    for (int i = 0; i < 2; i++)
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Travel-Spot.qxf"), sfDefinition("DTC Travel", "Spot", i == 0 ? v1 : v2)));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Travel", "Spot", "Basic", "SPOT", 0, 1, 2), 2);
+        if (i == 1)
+            hashB = ShowFixtures::definitionHash(core->doc()->fixtureDefCache()->fixtureDef("DTC Travel", "Spot"));
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(i == 0 ? showA : showB)), qPrintable(core->lastError()));
+    }
+    // and the first one as a show of QLC+: no block, its .qxf beside it
+    QVERIFY(writeBytes(showQ, sfWithoutBlock(fileBytes(showA))));
+    QVERIFY(sfWrite(dir.filePath("Q/DTC-Travel-Spot.qxf"), sfDefinition("DTC Travel", "Spot", v1)));
+
+    // a third computer without the type opens the first show, then B
+    auto check = [&](const QString &first, const QString &source) {
+        SfComputer c;
+        DtcCore *core = c.start();
+        ShowFixtures *report = core->showFixtures();
+        QLCFixtureDefCache *cache = core->doc()->fixtureDefCache();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(first)), qPrintable(core->lastError()));
+        QCOMPARE(report->carried().count(), 1);
+        QCOMPARE(report->carried().first().toMap().value("source").toString(), source);
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(showB)), qPrintable(core->lastError()));
+        Fixture *spot = sfFixture(core->doc(), "SPOT 1");
+        QVERIFY(spot != nullptr && spot->isStandIn() == false);
+        QCOMPARE(spot->channel(3)->name(), QString("Color"));
+        // brought by the show, not different from a library this computer has
+        QVERIFY(report->conflicts().isEmpty());
+        QCOMPARE(report->carried().count(), 1);
+        const QVariantMap row = report->carried().first().toMap();
+        QCOMPARE(row.value("hash").toString(), hashB);
+        QCOMPARE(row.value("source").toString(), QString("show"));
+        QCOMPARE(row.value("origin").toString(), QString("user"));
+        QCOMPARE(row.value("fixtures").toInt(), 2);
+        // never the other show's version
+        QVERIFY(report->libraryFileOf("DTC Travel", "Spot").isEmpty());
+        QVERIFY(report->useLibrary("DTC Travel", "Spot").isEmpty());
+        QCOMPARE(spot->channel(3)->name(), QString("Color"));
+        // saved: its own
+        const QString again = dir.filePath("B again " + source + ".qxw");
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(again)), qPrintable(core->lastError()));
+        const QByteArray bytes = fileBytes(again);
+        QVERIFY(bytes.contains(QString("Hash=\"%1\"").arg(hashB).toUtf8()));
+        QVERIFY(bytes.contains("<Channel Name=\"Color\">"));
+        QVERIFY(bytes.contains("<Channel Name=\"Gobo\">") == false);
+        // the show goes: the copy of the first one again
+        core->newShow();
+        QCOMPARE(cache->fixtureDef("DTC Travel", "Spot")->channels().at(3)->name(), QString("Gobo"));
+        // opened again, and added to the library on request: its own
+        // version in the user folder, its fixtures as they are
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(showB)), qPrintable(core->lastError()));
+        QVERIFY(report->conflicts().isEmpty());
+        QCOMPARE(report->addToLibrary({ hashB }).value("added").toInt(), 1);
+        spot = sfFixture(core->doc(), "SPOT 1");
+        QVERIFY(sfIn(spot->fixtureDef()->definitionSourceFile(), c.fixtures()));
+        QCOMPARE(spot->channel(3)->name(), QString("Color"));
+        core->newShow();
+        QLCFixtureDef *def = cache->fixtureDef("DTC Travel", "Spot");
+        QVERIFY(sfIn(def->definitionSourceFile(), c.fixtures()));
+        QCOMPARE(def->channels().at(3)->name(), QString("Color"));
+    };
+    check(showA, "show");
+    if (QTest::currentTestFailed())
+        return;
+    check(showQ, "folder");
+}
+
+void Backend_Test::editorCopyOfBroughtTypeKeepsPictures()
+{
+    QTemporaryDir dir;
+    const QByteArray picture("\x89PNG the gobo of a brought spot");
+    const QString sha1 = sfSha1(picture);
+    const QString show = dir.filePath("Pic.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        const QString path = QDir(a.fixtures()).filePath("GDTF/wheels/Spot/gobo.png");
+        QVERIFY(sfWrite(path, picture));
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("GDTF/DTC-Pic-Spot.qxf"),
+                        sfDefinition("DTC Pic", "Spot", { { "Std", { "Dimmer", "Gobo" } } }, path)));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Pic", "Spot", "Std", "Spot", 0, 1, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    SfComputer b;
+    DtcCore *core = b.start();
+    FixtureLibrary *library = core->library();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    const QString extracted = ShowFixtures::folder() + "/pictures/" + sha1 + ".png";
+    QCOMPARE(fileBytes(extracted), picture);
+
+    // a copy in the editor (as «Partir de la biblioteca» makes it), saved in
+    // «Mis fixtures»: its picture with it, in the user folder
+    QVariantMap draft = library->loadDefinition("DTC Pic", "Spot");
+    draft["isUser"] = false;
+    draft["model"] = "Spot (copy)";
+    QCOMPARE(library->saveDefinition(draft), QString());
+    QLCFixtureDef *copy = core->doc()->fixtureDefCache()->fixtureDef("DTC Pic", "Spot (copy)");
+    QVERIFY(copy != nullptr);
+    const QString kept = QDir(b.fixtures()).filePath("pictures/" + sha1 + ".png");
+    QCOMPARE(copy->channels().at(1)->capabilities().first()->resource(0).toString(), kept);
+    QCOMPARE(fileBytes(kept), picture);
+
+    // the copies of the shows not used for 90 days go: the user's stays whole
+    for (const QString &folder : { ShowFixtures::folder(), ShowFixtures::folder() + "/pictures" })
+    {
+        for (const QFileInfo &info : QDir(folder).entryInfoList(QDir::Files))
+        {
+            QFile aged(info.absoluteFilePath());
+            QVERIFY(aged.open(QIODevice::ReadWrite));
+            QVERIFY(aged.setFileTime(QDateTime::currentDateTime().addDays(-91), QFileDevice::FileModificationTime));
+        }
+    }
+    ShowFixtures::cleanUp(90);
+    QVERIFY(QFileInfo::exists(extracted) == false);
+    QCOMPARE(fileBytes(kept), picture);
+
+    // a show with it carries the picture
+    core->newShow();
+    QCOMPARE(core->patch()->addFixtures("DTC Pic", "Spot (copy)", "Std", "Copy", 0, 1, 1), 1);
+    const QString withCopy = dir.filePath("Copy.qxw");
+    QVERIFY2(core->saveShow(QUrl::fromLocalFile(withCopy)), qPrintable(core->lastError()));
+    QVERIFY(fileBytes(withCopy).contains(QString("<Picture Id=\"%1\" Type=\"png\">").arg(sha1).toUtf8()));
+}
+
+void Backend_Test::standInShowStopByWords()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Words.qxw");
+    // one channel each: models whose words say nothing (a kabuki, a video
+    // trigger, a hoist, a box), and a blinder
+    const QList<QPair<QString, QString>> fixtures = { { "Kabuki Drop", "KABUKI 1" }, { "Switch Pack", "VIDEO TRIGGER 1" },
+                                                      { "Chain Hoist", "MOTOR 1" },   { "Foo Box", "UNIT 2" },
+                                                      { "Foo Box", "FRONT 1" } };
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(darkLibrary(a.fixtures()));
+        for (const char *model : { "Kabuki Drop", "Switch Pack", "Chain Hoist", "Foo Box" })
+            QVERIFY(sfWrite(QDir(a.fixtures()).filePath("Acme-" + QString(model).replace(' ', '-') + ".qxf"),
+                            sfDefinition("Acme Stage", QString(model), { { "1ch", { "Dimmer" } } }, QString(), "4.12.0",
+                                         QString(), "Dimmer")));
+        DtcCore *core = a.start();
+        int address = 1;
+        for (const auto &fixture : fixtures)
+            QCOMPARE(core->patch()->addFixtures("Acme Stage", fixture.first, "1ch", fixture.second, 0, address++, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Blinder", "1ch", "UNIT 1", 0, address++, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    QVERIFY(writeBytes(show, sfWithoutBlock(fileBytes(show))));
+
+    SfComputer b;
+    DtcCore *core = b.start();
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    Doc *doc = core->doc();
+    const QMap<quint32, SafetyManager::StopValue> values = SafetyManager::showStopValues(doc, core->patch(), 100, {});
+    for (const char *name : { "KABUKI 1", "VIDEO TRIGGER 1", "MOTOR 1", "UNIT 2" })
+    {
+        const Fixture *fxi = sfFixture(doc, name);
+        QVERIFY(fxi != nullptr && fxi->isStandIn() && fxi->isDarkOnly() == false);
+        QVERIFY2(values.contains(fxi->universeAddress()) == false, name);
+    }
+    for (const char *name : { "UNIT 1", "FRONT 1" })
+    {
+        const Fixture *fxi = sfFixture(doc, name);
+        QVERIFY(fxi != nullptr && fxi->isStandIn());
+        QVERIFY2(values.contains(fxi->universeAddress()), name);
+        QCOMPARE(int(values.value(fxi->universeAddress()).value), 255);
+    }
+}
+
+void Backend_Test::standInGdtfNameResolvedAtOpen()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Named.qxw");
+    bool skipped = false;
+    darkShow(show, [](DtcCore *core) {
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Bar (GDTF)", "2ch", "BAR 1", 0, 1, 1), 1);
+    }, &skipped);
+    if (skipped)
+        QSKIP("the user folder can't be moved in this environment");
+    if (QTest::currentTestFailed())
+        return;
+    {
+        // its library has the type under its own name, the same channels
+        SfComputer b;
+        QVERIFY(sfWrite(QDir(b.fixtures()).filePath("DTC-Dark-Bar.qxf"),
+                        sfDefinition("DTC Dark", "Bar", { { "2ch", { "Red", "Blue" } } })));
+        DtcCore *core = b.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *bar = sfFixture(core->doc(), "BAR 1");
+        QVERIFY(bar != nullptr && bar->isStandIn() == false);
+        QCOMPARE(bar->fixtureDef()->model(), QString("Bar"));
+        QCOMPARE(bar->channel(1)->name(), QString("Blue"));
+        QCOMPARE(core->showFixtures()->missingCount(), 0);
+        QVERIFY(core->modified() == false);
+    }
+    {
+        // another channel count in that mode: it waits
+        SfComputer c;
+        QVERIFY(sfWrite(QDir(c.fixtures()).filePath("DTC-Dark-Bar.qxf"),
+                        sfDefinition("DTC Dark", "Bar", { { "2ch", { "Red", "Green", "Blue" } } })));
+        DtcCore *core = c.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        Fixture *bar = sfFixture(core->doc(), "BAR 1");
+        QVERIFY(bar != nullptr && bar->isStandIn());
+        QCOMPARE(core->showFixtures()->missingCount(), 1);
+    }
+}
+
+void Backend_Test::standInOpenToastSeverity()
+{
+    QTemporaryDir dir;
+    const QString one = dir.filePath("One.qxw");
+    const QString many = dir.filePath("Many.qxw");
+    bool skipped = false;
+    darkShow(one, [](DtcCore *core) {
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Blinder", "1ch", "BLINDER", 0, 1, 2), 2);
+    }, &skipped);
+    if (skipped)
+        QSKIP("the user folder can't be moved in this environment");
+    if (QTest::currentTestFailed())
+        return;
+    darkShow(many, [](DtcCore *core) {
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Blinder", "1ch", "BLINDER", 0, 1, 1), 1);
+        QCOMPARE(core->patch()->addFixtures("DTC Dark", "Spot", "Basic", "SPOT", 0, 11, 1), 1);
+    }, &skipped);
+    if (QTest::currentTestFailed())
+        return;
+
+    SfComputer b;
+    DtcCore *core = b.start();
+    QSignalSpy told(core->showFixtures(), SIGNAL(message(QString,bool,QString)));
+    // only fixtures of one channel: dimmers meanwhile, a notice
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(one)), qPrintable(core->lastError()));
+    QTRY_COMPARE(told.count(), 1);
+    QCOMPARE(told.at(0).at(1).toBool(), false);
+    QCOMPARE(told.at(0).at(2).toString(), QString("fixtures.standIn"));
+    // one of several channels, which can only go dark: an error
+    QVERIFY2(core->openShow(QUrl::fromLocalFile(many)), qPrintable(core->lastError()));
+    QTRY_COMPARE(told.count(), 2);
+    QCOMPARE(told.at(1).at(1).toBool(), true);
+}
 
 #include "backend_test.moc"

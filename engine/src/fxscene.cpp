@@ -890,7 +890,9 @@ QString FXScene::fixtureParamOf(const Fixture *fixture, quint32 channel)
 QList<quint32> FXScene::levelDimmerChannels(const Fixture *fixture)
 {
     QList<quint32> channels;
-    if (fixture == NULL)
+    // (DMX Total Control: none on a stand-in of several channels: what they
+    // do is unknown, nothing but its scenes lights it. Fixture::isDarkOnly)
+    if (fixture == NULL || fixture->isDarkOnly())
         return channels;
     const quint32 master = channelFor(fixture, QStringLiteral("dimmer"));
     for (quint32 c = 0; c < fixture->channels(); c++)
@@ -984,7 +986,9 @@ quint32 FXScene::channelFor(const Fixture *fixture, const QString &param, quint3
 {
     if (fine != NULL)
         *fine = QLCChannel::invalid();
-    if (fixture == NULL)
+    // (DMX Total Control: none on a stand-in of several channels: no FX plays
+    // on it, nothing but its scenes lights it. Fixture::isDarkOnly)
+    if (fixture == NULL || fixture->isDarkOnly())
         return QLCChannel::invalid();
 
     // the channel of the whole fixture first (the master dimmer of a bar), then
@@ -1091,7 +1095,8 @@ static bool isEmitter(const QLCChannel *ch)
 QList<QPair<quint32, quint32>> FXScene::virtualDimmerChannels(const Fixture *fixture)
 {
     QList<QPair<quint32, quint32>> list;
-    if (fixture == NULL || channelFor(fixture, QStringLiteral("dimmer")) != QLCChannel::invalid())
+    // (none on a stand-in of several channels either)
+    if (fixture == NULL || fixture->isDarkOnly() || channelFor(fixture, QStringLiteral("dimmer")) != QLCChannel::invalid())
         return list;
 
     // the emitters the grand master dims: not the CMY, nor the ones whose

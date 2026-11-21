@@ -42,7 +42,8 @@ namespace FixtureLook
 
     /** The open white: the dimmers full, white from the colours (red,
      *  green, blue and white full; CMY, amber, UV... at 0), the shutter
-     *  open, the colour wheel open or white */
+     *  open, the colour wheel open or white. Nothing for a stand-in of
+     *  several channels (Fixture::isDarkOnly), nor showStopLight() */
     QMap<quint32, uchar> openWhite(const Fixture *fixture);
 
     /** The light of the show stop at $level (0-255): the dimmers a dimmer

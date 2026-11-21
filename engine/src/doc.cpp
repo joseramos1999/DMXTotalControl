@@ -672,9 +672,11 @@ void Doc::applyChannelCapabilities(Fixture *fixture, const QList<Universe *> &un
         Universe *universe = universes.at(int(uni));
 
         // Inform Universe of any HTP/LTP forcing
+        // DMX Total Control: not LTP on a stand-in of several channels
+        // (Fixture::isDarkOnly: Blackout and the grand master take it down)
         if (forcedHTP.contains(int(i)))
             universe->setChannelCapability(addr, channel->group(), Universe::HTP);
-        else if (forcedLTP.contains(int(i)))
+        else if (forcedLTP.contains(int(i)) && fixture->isDarkOnly() == false)
             universe->setChannelCapability(addr, channel->group(), Universe::LTP);
         else
             universe->setChannelCapability(addr, channel->group());

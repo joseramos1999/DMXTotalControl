@@ -232,7 +232,9 @@ void FadeChannel::autoDetect(const Doc *doc)
             removeFlag(FadeChannel::LTP);
             addFlag(FadeChannel::HTP);
         }
-        else if (fixture->forcedLTPChannels().contains(int(chIndex)))
+        // (DMX Total Control: never LTP on a stand-in of several channels,
+        // Fixture::isDarkOnly)
+        else if (fixture->forcedLTPChannels().contains(int(chIndex)) && fixture->isDarkOnly() == false)
         {
             removeFlag(FadeChannel::HTP);
             addFlag(FadeChannel::LTP);

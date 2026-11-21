@@ -40,13 +40,15 @@ Colonnes : case de sélection, **#** (numéro), **NOM**, **ADRESSE** (univers .
 
 - **« Grouper par fixture »** les regroupe par modèle, avec une case pour sélectionner tous ceux de chaque modèle. Un clic sur l’en-tête d’un modèle le replie (masque ses fixtures) ou le déplie.
 - Un **double-clic** sur un fixture le modifie.
+- Un fixture **sans sa définition** (venu d’un show d’un autre ordinateur, par exemple) a un avertissement orange après son nom, et dans **FIXTURE** et **MODE** le modèle et le mode avec lesquels il a été enregistré (le modèle en orange) ; survolez l’avertissement pour voir ce qu’il fait en attendant (voir [Fixtures](fixtures.md#fixtures-sans-leur-définition)). Regroupé, il est à part des autres, et le [plan](patch.md#icônes-couleurs-et-légende) le marque aussi. S’il a plusieurs canaux, **« Limites »** ne peut pas être utilisé sur lui.
+- En haut, l’étiquette **« Définitions manquantes »** (orange) ou **« Fixtures du show »** (grise ; orange si votre bibliothèque a une autre version avec d’autres canaux) apparaît quand le show a des fixtures sans leur définition, ou des types que votre bibliothèque n’a pas ou a avec d’autres canaux ; elle ouvre « Fixtures de ce show » (voir [Fixtures](fixtures.md#les-fixtures-voyagent-avec-le-show)).
 
 ## Sélectionner
 
 Les outils de la barre agissent sur la sélection :
 
 - **Clic** sélectionne ; **Ctrl+clic** ajoute ou retire ; **Maj+clic** sélectionne tous les fixtures depuis le dernier sur lequel vous avez cliqué jusqu’à celui-ci (dans ce sens, qui est l’ordre de la sélection), et **Ctrl+Maj+clic** les ajoute. **« Tout »** et **« Aucun »**. La case d’une ligne ajoute ou retire son fixture (comme Ctrl+clic) ; avec Maj, elle ajoute tous ceux depuis le dernier sur lequel vous avez cliqué.
-- **« Identifier »** : les fixtures sélectionnés clignotent en blanc pour les repérer sur scène. **« Arrêter l’identification »** l’arrête (cela s’arrête aussi quand vous quittez la page). Le bouton de chaque ligne n’identifie que ce fixture. La liste reste là où elle était. Les effets spéciaux protégés ne sont jamais identifiés (faire clignoter un CO2 le déclencherait) : un message dit combien sont restés en dehors.
+- **« Identifier »** : les fixtures sélectionnés clignotent en blanc pour les repérer sur scène. **« Arrêter l’identification »** l’arrête (cela s’arrête aussi quand vous quittez la page). Le bouton de chaque ligne n’identifie que ce fixture. La liste reste là où elle était. Les effets spéciaux protégés ne sont jamais identifiés (faire clignoter un CO2 le déclencherait), ni les fixtures de plusieurs canaux sans leur définition (on ne sait pas ce que fait chaque canal) : un message dit combien sont restés en dehors. Si tous les fixtures sélectionnés sont de ceux-là, **« Identifier »** ne peut pas être utilisé.
 - **Inverser le pan** et **inverser le tilt** (les icônes de flèches) : pour les fixtures qui en ont.
 - **« Limites »**, le bouton de la **flamme** (**« Effet spécial »**), **« Modifier »**, **« Réadresser »**, **« Renuméroter »**, **« Créer un groupe »** et **« Supprimer »** : expliqués ci-dessous.
 
@@ -242,6 +244,8 @@ Un fixture est créé par ligne de pixels, avec un groupe pour les effets de cou
 - **« Scènes d’un autre show… »** : ses scènes, assignées aux fixtures de ce show qui correspondent (par adresse et modèle, par nom ou par modèle). Elles entrent dans des groupes du même nom, avec leurs options dans le groupe (taille, phase et vitesse en direct, libération, flash, dimmer…). Un nouveau groupe apporte aussi son crossfade et son master ; un groupe qui existe déjà dans ce show garde les siens.
 - **« Patch et scènes d’un autre show… »** : les deux.
 - **« Patch d’un logiciel de visualisation (CSV)… »** : la table de fixtures qu’exporte votre logiciel de visualisation ; voir [Importer un patch d’un logiciel de visualisation](patch.md#importer-un-patch-dun-logiciel-de-visualisation).
+
+Les types de fixture que l’autre show apporte et qui ne sont pas dans votre bibliothèque viennent avec lui (le message dit combien), et ce show les garde dès lors. Un type que votre bibliothèque a avec un autre nombre de canaux dans ce mode entre comme fixture sans sa définition, avec son modèle.
 
 ## Importer un patch d’un logiciel de visualisation
 

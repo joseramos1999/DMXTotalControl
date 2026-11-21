@@ -252,6 +252,7 @@ While it is on:
 - strobes go dark (their intensities at 0, or all their channels if they have none) and lasers go to 0 on all their channels (a DMX laser is off at 0: check yours);
 - every shutter opens (no strobe; a “slow to fast” strobe channel goes to 0) and the mixer strobe stops;
 - moving heads stay where they are (pan and tilt, the fine ones too);
+- a fixture without its definition, with several channels, at 0 on all of them ([Fixtures](fixtures.md#fixtures-without-their-definition));
 - smoke, hazers, fans, bubbles, snow, other effects, gobos, prisms and zoom stay as they are, and protected effects at 0.
 
 It wins over the programmer, the grand master, Blackout (the rest stays black) and parked channels: a fixture parked off lights up too, and a parked hazer stays parked. The [limits](patch.md#limits) still count (an inverted dimmer, a maximum). Which fixtures it lights and at what level is chosen in [Options › Show stop](opciones.md#show-stop).

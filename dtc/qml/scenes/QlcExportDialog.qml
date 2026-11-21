@@ -61,7 +61,9 @@ Popup {
     function saveTo(url) {
         if (Core.saveCopyForQlc(url, chosen, { format: format, virtualConsole: consoleCheck.checked, controls: controls })) {
             const name = decodeURIComponent(url.toString().replace(/^.*\//, ""))
-            message(qsTr("Saved for QLC+: %1").arg(name), false)
+            // (and the fixture definitions QLC+ needs, beside it)
+            const note = Core.qlcCopyNote()
+            message(qsTr("Saved for QLC+: %1").arg(name) + (note.length > 0 ? " · " + note : ""), false)
         } else {
             message(Core.lastError, true)
         }

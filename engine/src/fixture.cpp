@@ -575,6 +575,10 @@ void Fixture::setChannelFollowsDimmer(int idx, bool follows)
 
 bool Fixture::channelFollowsDimmer(int idx) const
 {
+    // DMX Total Control: a stand-in of several channels, on all of them (its
+    // exceptions are for the channels of its definition: kept, not used)
+    if (isDarkOnly())
+        return true;
     const QLCChannel *ch = channel(quint32(idx));
     bool byDefault = ch != NULL && ch->group() == QLCChannel::Intensity;
     return m_dimmerSwappedIndices.contains(idx) ? !byDefault : byDefault;
@@ -796,6 +800,23 @@ void Fixture::checkAlias(int chIndex, uchar value)
 void Fixture::setFixtureDefinition(QLCFixtureDef* fixtureDef,
                                    QLCFixtureMode* fixtureMode)
 {
+    // DMX Total Control: a stand-in given the mode it stands in for (its name,
+    // its channel count: its definition is back) keeps the options of its
+    // channels by number, as the show saved them for that mode (by the names
+    // of its generic channels they would all go)
+    const bool standInBack = isStandIn() && fixtureMode != NULL && m_fixtureMode != NULL &&
+                             fixtureMode != m_fixtureMode && fixtureMode->name() == m_standInMode &&
+                             fixtureMode->channels().size() == m_fixtureMode->channels().size();
+
+    // DMX Total Control: patched as something else, a stand-in is not one any
+    // more (setStandIn() marks it again after its generic definition is set)
+    if (fixtureDef != m_fixtureDef || fixtureMode != m_fixtureMode)
+    {
+        m_standInManufacturer.clear();
+        m_standInModel.clear();
+        m_standInMode.clear();
+    }
+
     if (fixtureDef != NULL && fixtureMode != NULL)
     {
         int i, chNum;
@@ -804,7 +825,7 @@ void Fixture::setFixtureDefinition(QLCFixtureDef* fixtureDef,
 
         // DMX Total Control: the names of the channels of the previous mode
         // (the options of the channels follow them to the new one)
-        const bool modeChanged = m_fixtureMode != NULL && m_fixtureMode != fixtureMode;
+        const bool modeChanged = m_fixtureMode != NULL && m_fixtureMode != fixtureMode && standInBack == false;
         QStringList previousNames;
         if (modeChanged)
         {
@@ -1045,6 +1066,90 @@ QLCFixtureMode *Fixture::genericDimmerMode(QLCFixtureDef *def, int channels)
     def->addMode(mode);
 
     return mode;
+}
+
+/*********************************************************************
+ * DMX Total Control: stand-ins
+ *********************************************************************/
+
+namespace
+{
+/* Fixture::setStrictChannelCount(): a variable of this file (the engine is
+ * a library of its own: no static data member crosses it) */
+bool s_strictChannelCount = false;
+}
+
+bool Fixture::isStandIn() const
+{
+    return m_standInModel.isEmpty() == false;
+}
+
+QString Fixture::standInManufacturer() const
+{
+    return m_standInManufacturer;
+}
+
+QString Fixture::standInModel() const
+{
+    return m_standInModel;
+}
+
+QString Fixture::standInMode() const
+{
+    return m_standInMode;
+}
+
+void Fixture::setStandIn(const QString &manufacturer, const QString &model, const QString &mode)
+{
+    m_standInManufacturer = manufacturer;
+    m_standInModel = model;
+    m_standInMode = mode;
+    // (its mode is its own: the generic definition of its channels)
+    if (m_fixtureMode != NULL && m_fixtureDef != NULL && m_fixtureDef->manufacturer() == KXMLFixtureGeneric &&
+        m_fixtureDef->model() == KXMLFixtureGeneric && mode.isEmpty() == false)
+        m_fixtureMode->setName(mode);
+    emit changed(m_id);
+}
+
+bool Fixture::isDarkOnly() const
+{
+    return isStandIn() && channels() > 1;
+}
+
+QString Fixture::typeManufacturer() const
+{
+    if (isStandIn())
+        return m_standInManufacturer;
+    return m_fixtureDef != NULL ? m_fixtureDef->manufacturer() : QString();
+}
+
+QString Fixture::typeModel() const
+{
+    if (isStandIn())
+        return m_standInModel;
+    return m_fixtureDef != NULL ? m_fixtureDef->model() : QString();
+}
+
+QString Fixture::typeMode() const
+{
+    if (isStandIn())
+        return m_standInMode;
+    return m_fixtureMode != NULL ? m_fixtureMode->name() : QString();
+}
+
+QString Fixture::typeKey() const
+{
+    return typeManufacturer() + QLatin1Char('/') + typeModel() + QLatin1Char('/') + typeMode();
+}
+
+void Fixture::setStrictChannelCount(bool strict)
+{
+    s_strictChannelCount = strict;
+}
+
+bool Fixture::strictChannelCount()
+{
+    return s_strictChannelCount;
 }
 
 /*********************************************************************
@@ -1498,6 +1603,18 @@ bool Fixture::loadXML(QXmlStreamReader &xmlDoc, Doc *doc,
                    created instead as a backup. */
                 fixtureDef = NULL;
             }
+            else if (s_strictChannelCount && channels > 0 && quint32(fixtureMode->channels().size()) != channels)
+            {
+                // DMX Total Control: a mode with other channels than the show
+                // saved is another version of it: a stand-in of the channels
+                // saved keeps the values of the show on them, and the next
+                // fixture where it is
+                doc->appendToErrorLog(QString("Fixture mode <b>%1</b> of <b>%2</b> <b>%3</b> has %4 channels, not %5")
+                                      .arg(modeName).arg(manufacturer).arg(model)
+                                      .arg(fixtureMode->channels().size()).arg(channels));
+                fixtureDef = NULL;
+                fixtureMode = NULL;
+            }
         }
     }
 
@@ -1552,6 +1669,9 @@ bool Fixture::loadXML(QXmlStreamReader &xmlDoc, Doc *doc,
     {
         /* Otherwise set just the channel count */
         setChannels(channels);
+        // DMX Total Control: a stand-in of what the show saved (see isStandIn())
+        if (model.isEmpty() == false && model != KXMLFixtureGeneric && model != KXMLFixtureRGBPanel)
+            setStandIn(manufacturer, model, modeName);
     }
 
     setAddress(address);
@@ -1578,19 +1698,26 @@ bool Fixture::saveXML(QXmlStreamWriter *doc) const
     doc->writeStartElement(KXMLFixture);
 
     /* Manufacturer */
-    if (m_fixtureDef != NULL)
+    // DMX Total Control: a stand-in, as the show saved it (see isStandIn())
+    if (isStandIn())
+        doc->writeTextElement(KXMLQLCFixtureDefManufacturer, m_standInManufacturer);
+    else if (m_fixtureDef != NULL)
         doc->writeTextElement(KXMLQLCFixtureDefManufacturer, m_fixtureDef->manufacturer());
     else
         doc->writeTextElement(KXMLQLCFixtureDefManufacturer, KXMLFixtureGeneric);
 
     /* Model */
-    if (m_fixtureDef != NULL)
+    if (isStandIn())
+        doc->writeTextElement(KXMLQLCFixtureDefModel, m_standInModel);
+    else if (m_fixtureDef != NULL)
         doc->writeTextElement(KXMLQLCFixtureDefModel, m_fixtureDef->model());
     else
         doc->writeTextElement(KXMLQLCFixtureDefModel, KXMLFixtureGeneric);
 
     /* Fixture mode */
-    if (m_fixtureMode != NULL)
+    if (isStandIn())
+        doc->writeTextElement(KXMLQLCFixtureMode, m_standInMode);
+    else if (m_fixtureMode != NULL)
         doc->writeTextElement(KXMLQLCFixtureMode, m_fixtureMode->name());
     else
         doc->writeTextElement(KXMLQLCFixtureMode, KXMLFixtureGeneric);

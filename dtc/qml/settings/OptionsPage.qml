@@ -35,6 +35,8 @@ Item {
     signal guideWanted()
     /** A page of the manual is wanted (its name: "opciones") */
     signal helpWanted(string name)
+    /** «Fixtures of this show» is wanted (Main has the dialog) */
+    signal showFixturesWanted()
 
     readonly property var themes: [
         { code: "dark", name: qsTr("Dark") },
@@ -750,6 +752,24 @@ Item {
                                 wrapMode: Text.WordWrap
                                 text: qsTr("%1 fixture definitions available: the built-in library, the generic fixtures and your own.").arg(Core.library.definitionsCount)
                                 color: Theme.text
+                            }
+                            // Parte 2 · 1: the fixture types of the open show that
+                            // aren't simply those of the library (the dialog of
+                            // the chip of the Patch)
+                            OptionRow {
+                                readonly property var report: Core.showFixtures
+                                visible: report.count > 0
+                                label: qsTr("Fixtures of the open show")
+                                hint: [report.missingCount > 0 ? qsTr("%n fixture(s) without their definition", "", report.missingCount) : "",
+                                       report.carried.length > 0 ? qsTr("%n type(s) that aren't in your library", "", report.carried.length) : "",
+                                       report.conflicts.length > 0 ? qsTr("%n type(s) with another version in your library", "", report.conflicts.length) : ""]
+                                      .filter(t => t.length > 0).join(" · ")
+                                AppButton {
+                                    text: qsTr("See…")
+                                    iconGlyph: Theme.iconList
+                                    primary: Core.showFixtures.missingCount > 0
+                                    onClicked: page.showFixturesWanted()
+                                }
                             }
 
                             // downloaded: when, and whether it has new fixtures since

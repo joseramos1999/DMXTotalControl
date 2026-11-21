@@ -40,13 +40,15 @@ Columnas: casilla de selección, **#** (número), **NOMBRE**, **DIRECCIÓN** (un
 
 - **«Agrupar por fixture»** los agrupa por modelo, con una casilla para seleccionar todos los de cada modelo. Un clic en la cabecera de un modelo lo pliega (oculta sus fixtures) o lo despliega.
 - **Doble clic** en un fixture lo edita.
+- Un fixture **sin su definición** (por ejemplo, de un show traído de otro ordenador) lleva un aviso naranja tras el nombre, y en **FIXTURE** y **MODO** el modelo y el modo con los que se guardó (el modelo, en naranja); pasa el ratón por el aviso para ver qué hace mientras tanto (consulta [Fixtures](fixtures.md#fixtures-sin-su-definición)). Al agruparlos va aparte de los demás, y el [plano](patch.md#iconos-colores-y-leyenda) lo marca igual. Si tiene varios canales, **«Límites»** no se puede usar en él.
+- Arriba, la etiqueta **«Faltan definiciones»** (naranja) o **«Fixtures del show»** (gris; naranja si tu biblioteca tiene otra versión con otros canales) aparece cuando el show tiene fixtures sin su definición, o tipos que tu biblioteca no tiene o tiene con otros canales; abre «Fixtures de este show» (consulta [Fixtures](fixtures.md#los-fixtures-viajan-con-el-show)).
 
 ## Seleccionar
 
 Las herramientas de la barra trabajan sobre la selección:
 
 - **Clic** selecciona; **Ctrl+clic** añade o quita; **Mayús+clic** selecciona todos los fixtures desde el último que pulsaste hasta ese (en ese sentido, que es el orden de la selección), y **Ctrl+Mayús+clic** los añade. **«Todos»** y **«Ninguno»**. La casilla de una fila añade o quita su fixture (como Ctrl+clic); con Mayús, añade todos desde el último que pulsaste.
-- **«Identificar»**: los fixtures seleccionados parpadean en blanco para encontrarlos en el escenario. **«Dejar de identificar»** lo para (también se para al salir de la página). El botón de cada fila identifica solo ese fixture. La lista se queda donde estaba. Los efectos especiales protegidos nunca se identifican (parpadear un CO2 lo dispararía): un aviso dice cuántos se quedaron fuera.
+- **«Identificar»**: los fixtures seleccionados parpadean en blanco para encontrarlos en el escenario. **«Dejar de identificar»** lo para (también se para al salir de la página). El botón de cada fila identifica solo ese fixture. La lista se queda donde estaba. Los efectos especiales protegidos nunca se identifican (parpadear un CO2 lo dispararía), ni los fixtures de varios canales sin su definición (no se sabe qué hace cada canal): un aviso dice cuántos se quedaron fuera. Si todos los seleccionados son de esos, **«Identificar»** no se puede usar.
 - **Invertir pan** e **invertir tilt** (los iconos de flechas): para los fixtures que lo tienen.
 - **«Límites»**, el botón de la **llama** (**«Efecto especial»**), **«Editar»**, **«Redireccionar»**, **«Numerar»**, **«Crear grupo»** y **«Eliminar»**: se explican a continuación.
 
@@ -242,6 +244,8 @@ Se crea un fixture por línea de píxeles, un grupo para los efectos de color y 
 - **«Escenas de otro show…»**: sus escenas, asignadas a los fixtures de este show que coinciden (por dirección y modelo, por nombre o por modelo). Entran en grupos con el mismo nombre, con sus opciones en el grupo (tamaño, fase y velocidad en vivo, liberación, flash, dimmer…). Un grupo nuevo trae también su crossfade y su master; uno que ya existe en este show conserva los suyos.
 - **«Patch y escenas de otro show…»**: las dos cosas.
 - **«Patch de un programa de visualización (CSV)…»**: la tabla de fixtures que exporta tu programa de visualización; mira [Importar un patch desde un programa de visualización](patch.md#importar-un-patch-desde-un-programa-de-visualización).
+
+Los tipos de fixture que trae el otro show y que no están en tu biblioteca vienen con él (el aviso dice cuántos), y este show los guarda desde entonces. Un tipo que tu biblioteca tiene con otro número de canales en ese modo entra como fixture sin su definición, con su modelo.
 
 ## Importar un patch desde un programa de visualización
 

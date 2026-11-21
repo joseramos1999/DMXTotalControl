@@ -255,10 +255,16 @@ QVariantList PatchManager::fixtures() const
         // generic dimmers and RGB panels are built on the fly, with a
         // "Generic - Generic" definition that says nothing to the user
         bool generic = def == nullptr || (def->manufacturer() == "Generic" && def->model() == "Generic");
-        info.insert("manufacturer", generic ? QString() : def->manufacturer());
-        info.insert("model", generic ? QString() : def->model());
+        // Parte 2 · 1 (w1b): a fixture whose definition is missing (a
+        // stand-in) says the model the show saved it with, its mode is the
+        // one saved; of several channels it can only go dark (darkOnly)
+        const bool standIn = fxi->isStandIn();
+        info.insert("manufacturer", standIn ? fxi->standInManufacturer() : generic ? QString() : def->manufacturer());
+        info.insert("model", standIn ? fxi->standInModel() : generic ? QString() : def->model());
         info.insert("mode", mode != nullptr ? mode->name() : QString());
         info.insert("editableMode", generic == false);
+        info.insert("standIn", standIn);
+        info.insert("darkOnly", fxi->isDarkOnly());
 
         bool hasPan = false, hasTilt = false;
         for (quint32 c = 0; c < fxi->channels(); c++)
@@ -286,7 +292,8 @@ QVariantList PatchManager::fixtures() const
         // packs) as a row of cells; not a generic dimmer standing in for one
         // thing (a CO2 jet or a flame with two channels: a head each)
         info.insert("heads", fxi->heads());
-        info.insert("cells", fxi->heads() > 1 && !(generic && kind != QLatin1String("dimmer")));
+        // (nor a stand-in: what its heads were isn't known)
+        info.insert("cells", fxi->heads() > 1 && !(generic && kind != QLatin1String("dimmer")) && !standIn);
         info.insert("width", mode != nullptr ? mode->physical().width() : 0);
 
         bool positioned = monitor != nullptr && monitor->containsFixture(fxi->id());
@@ -1341,7 +1348,10 @@ void PatchManager::setLimits(const QVariantList &ids, const QVariantMap &limits)
     for (const QVariant &v : ids)
     {
         Fixture *fxi = m_doc->fixture(v.toUInt());
-        if (fxi == nullptr)
+        // (Parte 2 · 1: never on a stand-in of several channels: its limits
+        // are the show's, by channel number, for the channels of its
+        // definition; its generic channels would put a dimmer range on all)
+        if (fxi == nullptr || fxi->isDarkOnly())
             continue;
         QVariantMap options = fixtureOptions(fxi->id());
 
@@ -1380,7 +1390,9 @@ void PatchManager::setLimits(const QVariantList &ids, const QVariantMap &limits)
 void PatchManager::setChannelOptions(quint32 id, int channel, bool canFade, bool followsDimmer)
 {
     Fixture *fxi = m_doc->fixture(id);
-    if (fxi == nullptr || channel < 0 || quint32(channel) >= fxi->channels())
+    // (Parte 2 · 1: nor on a stand-in of several channels: its options are
+    // the show's for the channels of its definition, kept by number)
+    if (fxi == nullptr || channel < 0 || quint32(channel) >= fxi->channels() || fxi->isDarkOnly())
         return;
 
     fxi->setChannelCanFade(channel, canFade);
@@ -1430,7 +1442,10 @@ int PatchManager::identify(const QVariantList &ids)
     for (const QVariant &v : ids)
     {
         const quint32 id = v.toUInt();
-        if (m_doc->fixture(id) == nullptr || list.contains(id) || leftOut.contains(id))
+        // (Parte 2 · 1: nor a stand-in of several channels: what they do is
+        // unknown, Fixture::isDarkOnly)
+        if (m_doc->fixture(id) == nullptr || m_doc->fixture(id)->isDarkOnly() || list.contains(id) ||
+            leftOut.contains(id))
             continue;
         if (isProtected(id))
             leftOut.append(id);
@@ -1530,8 +1545,9 @@ void PatchManager::writeIdentify()
         if (fxi == nullptr)
             continue;
         // DMX Total Control: never a protected special effect (identify
-        // leaves them out; this is a second guard)
-        if (isProtected(fid))
+        // leaves them out; this is a second guard), nor a stand-in of several
+        // channels (Parte 2 · 1: identify leaves them out too)
+        if (isProtected(fid) || fxi->isDarkOnly())
         {
             for (quint32 c = 0; c < fxi->channels(); c++)
                 m_identifySource->unset(fid, c);

@@ -173,6 +173,10 @@ bool EFXFixture::isValid() const
         return false;
     else if (head().head >= fxi->heads())
         return false;
+    // DMX Total Control: never on a stand-in of several channels (what its
+    // channels do is unknown: Fixture::isDarkOnly)
+    else if (fxi->isDarkOnly())
+        return false;
     else if (m_mode == PanTilt &&
              fxi->channelNumber(QLCChannel::Pan, QLCChannel::MSB, head().head) == QLCChannel::invalid() && // Maybe a device can pan OR tilt
              fxi->channelNumber(QLCChannel::Tilt, QLCChannel::MSB, head().head) == QLCChannel::invalid())   // but not both

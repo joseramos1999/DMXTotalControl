@@ -230,6 +230,24 @@ Item {
     }
 
     signal message(string text, bool isError)
+    /** «Fixtures of this show» is wanted (its chip; Main has the dialog) */
+    signal showFixturesWanted()
+
+    /** Parte 2 · 1: what the tooltip of a fixture without its definition
+     *  (a stand-in) says: of several channels it can only go dark */
+    function standInTip(fx) {
+        return fx.darkOnly
+               ? qsTr("Its definition is missing: until it comes it can only go dark. Its scenes still send their values; the grand master, Blackout and Stop all take it down; nothing lights it up")
+               : qsTr("Its definition is missing: until it comes it works as a dimmer")
+    }
+    /** The fixtures of the selection whose limits and channel options can
+     *  be changed: not those without their definition of several channels */
+    function limitable(ids) {
+        return ids.filter(id => !fixtures.some(f => f.id === id && f.darkOnly))
+    }
+    /** Every fixture of the selection is without its definition, of several
+     *  channels: Limits does nothing on them */
+    readonly property bool selectionDarkOnly: selectedIds.length > 0 && limitable(selectedIds).length === 0
 
     // the shape tools of the plan, on the selection in its order
     function arrange(shape, options) {
@@ -247,8 +265,15 @@ Item {
      *  switches), menu-effect (a protected special effect), menu-identify
      *  (while they blink), menu-plan (from the plan, on the Spots), menu-edge
      *  (at the bottom right corner), menu-unparked (after unparking
-     *  everything, only in that run) */
+     *  everything, only in that run); show-fixtures (the dialog «Fixtures of
+     *  this show», as its chip opens it) */
     function devOpen(what) {
+        // (Parte 2 · 1) «Fixtures of this show», as its chip opens it
+        if (what === "show-fixtures") {
+            view = "list"
+            Qt.callLater(page.showFixturesWanted)
+            return
+        }
         if (what === "import") {
             Qt.callLater(() => importMenu.popupBelow(importButton))
             return
@@ -319,7 +344,7 @@ Item {
         if (what === "limits" || what === "limits-all" || what === "matrix") {
             selectedIds = what === "limits-all" ? fixtures.map(f => f.id)
                                                 : fixtures.filter(f => f.hasPan).slice(0, 1).map(f => f.id)
-            if (what !== "matrix") optionsDialog.openFor(selectedIds)
+            if (what !== "matrix") optionsDialog.openFor(limitable(selectedIds))
             else matrixDialog.open()
             return
         }
@@ -382,14 +407,20 @@ Item {
         let groups = {}
         let order = []
         for (let f of sorted) {
-            let key = f.manufacturer.length ? f.manufacturer + " — " + f.model : f.type
+            // (Parte 2 · 1: those without their definition, a group of their
+            // own, apart from those of that model that have it)
+            const title = f.manufacturer.length ? f.manufacturer + " — " + f.model : f.type
+            const key = (f.standIn ? "standIn\n" : "") + title
             if (!groups[key]) { groups[key] = []; order.push(key) }
             groups[key].push(f)
         }
         let out = []
         for (let key of order) {
             const folded = foldedTypes.indexOf(key) >= 0
-            out.push({ header: true, title: key, ids: groups[key].map(f => f.id), folded: folded })
+            const first = groups[key][0]
+            out.push({ header: true, key: key, standIn: !!first.standIn,
+                       title: first.manufacturer.length ? first.manufacturer + " — " + first.model : first.type,
+                       ids: groups[key].map(f => f.id), folded: folded })
             if (!folded) {
                 for (let f of groups[key])
                     out.push({ header: false, fixture: f })
@@ -465,6 +496,54 @@ Item {
                         ToolTip.text: qsTr("Unpark all")
                         ToolTip.visible: page.parkChipCompact && hovered
                         onClicked: Core.safety.unparkAll()
+                    }
+                }
+            }
+
+            // Parte 2 · 1: the fixture types of the show that aren't simply
+            // those of the library: fixtures without their definition
+            // (orange), else the types it brought or keeps in its own version
+            // (grey; orange when the library has another one). A click opens
+            // «Fixtures of this show»; nothing opens by itself
+            Rectangle {
+                id: showTypesChip
+                readonly property int missing: Core.showFixtures.missingCount
+                readonly property bool warn: missing > 0 || Core.showFixtures.conflicts.length > 0
+                visible: Core.showFixtures.count > 0
+                Layout.preferredWidth: showTypesRow.implicitWidth + 24
+                Layout.preferredHeight: 32
+                radius: 16
+                color: warn ? Qt.alpha(Theme.warning, showTypesMouse.containsMouse ? 0.24 : 0.14)
+                            : (showTypesMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised)
+                border.color: warn ? Qt.alpha(Theme.warning, 0.6) : Theme.border
+                MouseArea {
+                    id: showTypesMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.showFixturesWanted()
+                }
+                ToolTip.text: missing > 0
+                              ? qsTr("%n fixture(s) without their definition: until it comes, those of several channels can only go dark. Click to see them and to find it", "", missing)
+                              : qsTr("Fixture types this show brought or keeps in its own version: click to see them")
+                ToolTip.visible: showTypesMouse.containsMouse
+                ToolTip.delay: 500
+                RowLayout {
+                    id: showTypesRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    IconLabel {
+                        icon: showTypesChip.missing > 0 ? Theme.iconWarning : Theme.iconLight
+                        size: 12
+                        color: showTypesChip.warn ? Theme.readable(Theme.warning) : Theme.textDim
+                    }
+                    Text {
+                        // (how many fixtures, as the tooltip, the toast and the dialog say)
+                        text: page.parkChipCompact ? String(showTypesChip.missing > 0 ? showTypesChip.missing : Core.showFixtures.count)
+                              : showTypesChip.missing > 0 ? qsTr("Missing definitions · %n fixture(s)", "", showTypesChip.missing)
+                              : qsTr("Fixtures of the show")
+                        color: Theme.text
+                        font.pixelSize: Theme.fontSmall
                     }
                 }
             }
@@ -582,7 +661,9 @@ Item {
                     iconGlyph: Theme.iconLocate
                     highlighted: page.identifying
                     accentColor: Theme.warning
-                    enabled: page.identifying || page.selectedIds.length > 0
+                    // (not on fixtures without their definition of several
+                    // channels only: nothing would blink)
+                    enabled: page.identifying || (page.selectedIds.length > 0 && !page.selectionDarkOnly)
                     ToolTip.text: qsTr("Light up the selected fixtures in white, blinking, to find them on stage")
                     ToolTip.visible: hovered
                     ToolTip.delay: 500
@@ -604,14 +685,16 @@ Item {
                     ToolTip.visible: hovered
                     onClicked: page.invertSelection("tilt")
                 }
+                // (not on fixtures without their definition of several
+                // channels: what their channels do isn't known, Parte 2 · 1)
                 AppButton {
                     text: page.toolbarCompact ? "" : qsTr("Limits")
                     iconGlyph: Theme.iconRuler
-                    enabled: page.selectedIds.length > 0
+                    enabled: page.selectedIds.length > 0 && !page.selectionDarkOnly
                     ToolTip.text: qsTr("Dimmer, pan and tilt limits, inverted or swapped axes, and the options of each channel")
                     ToolTip.visible: hovered
                     ToolTip.delay: 500
-                    onClicked: optionsDialog.openFor(page.selectedIds)
+                    onClicked: optionsDialog.openFor(page.limitable(page.selectedIds))
                 }
                 // CO2, flames, sparks, confetti: protected, their times, a safety
                 // channel (an icon: with its text the bar didn't fit at 1440 px)
@@ -963,7 +1046,7 @@ Item {
                         delegate: Loader {
                             id: rowLoader
                             required property int index
-                            readonly property var modelData: page.rows[index] || ({ header: true, title: "", ids: [], folded: false })
+                            readonly property var modelData: page.rows[index] || ({ header: true, key: "", title: "", standIn: false, ids: [], folded: false })
                             width: table.width
                             sourceComponent: modelData.header ? headerRow : fixtureRow
 
@@ -977,7 +1060,7 @@ Item {
                                     MouseArea {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: page.foldedTypes = page.toggleFolded(page.foldedTypes, rowLoader.modelData.title)
+                                        onClicked: page.foldedTypes = page.toggleFolded(page.foldedTypes, rowLoader.modelData.key)
                                     }
                                     RowLayout {
                                         anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
@@ -996,10 +1079,19 @@ Item {
                                             size: 11
                                             color: Theme.textDim
                                         }
+                                        // (Parte 2 · 1: without their definition, in orange)
+                                        IconLabel {
+                                            visible: rowLoader.modelData.standIn
+                                            icon: Theme.iconWarning
+                                            size: 12
+                                            color: Theme.readable(Theme.warning)
+                                        }
                                         Text {
                                             Layout.fillWidth: true
-                                            text: rowLoader.modelData.title
-                                            color: Theme.text
+                                            text: rowLoader.modelData.standIn
+                                                  ? qsTr("%1 · without its definition").arg(rowLoader.modelData.title)
+                                                  : rowLoader.modelData.title
+                                            color: rowLoader.modelData.standIn ? Theme.readable(Theme.warning) : Theme.text
                                             font.weight: Font.Bold
                                             elide: Text.ElideRight
                                         }
@@ -1099,6 +1191,17 @@ Item {
                                                 ToolTip.text: qsTr("Protected from the grand master: it doesn't go down with it")
                                                 ToolTip.visible: anchorHover.hovered
                                             }
+                                            // Parte 2 · 1: its definition is missing (also in
+                                            // the narrow list, without the fixture column)
+                                            IconLabel {
+                                                visible: !!parent.parent.parent.fx.standIn
+                                                icon: Theme.iconWarning
+                                                size: 12
+                                                color: Theme.readable(Theme.warning)
+                                                HoverHandler { id: standInHover }
+                                                ToolTip.text: page.standInTip(parent.parent.parent.fx)
+                                                ToolTip.visible: standInHover.hovered
+                                            }
                                             Item { Layout.fillWidth: true }
                                         }
                                         Text {
@@ -1108,12 +1211,18 @@ Item {
                                             font.family: Theme.monoFamily
                                         }
                                         Text { Layout.preferredWidth: 60; text: parent.parent.fx.channels; color: Theme.textDim; font.family: Theme.monoFamily }
+                                        // (Parte 2 · 1: without its definition, the model
+                                        // the show saved it with, in orange)
                                         Text {
                                             Layout.fillWidth: true
                                             visible: !page.compact
                                             text: parent.parent.fx.manufacturer.length ? parent.parent.fx.manufacturer + " — " + parent.parent.fx.model : parent.parent.fx.type
-                                            color: Theme.textDim
+                                            color: parent.parent.fx.standIn ? Theme.readable(Theme.warning) : Theme.textDim
                                             elide: Text.ElideRight
+                                            HoverHandler { id: modelHover; enabled: !!parent.parent.parent.fx.standIn }
+                                            ToolTip.text: parent.parent.fx.standIn ? page.standInTip(parent.parent.fx) : ""
+                                            ToolTip.visible: modelHover.hovered && !!parent.parent.fx.standIn
+                                            ToolTip.delay: 500
                                         }
                                         Text { Layout.preferredWidth: page.compact ? 120 : 160; text: parent.parent.fx.mode; color: Theme.textDim; elide: Text.ElideRight }
                                         Row {
@@ -1145,8 +1254,10 @@ Item {
                                             iconGlyph: Theme.iconLocate
                                             accentColor: Theme.warning
                                             highlighted: Core.patch.identified.indexOf(parent.parent.fx.id) >= 0
+                                            // (one without its definition of several channels never blinks)
+                                            enabled: highlighted || !parent.parent.fx.darkOnly
                                             ToolTip.text: qsTr("Identify: blink this fixture in white"); ToolTip.visible: hovered
-                                            onClicked: page.tellNotIdentified(Core.patch.toggleIdentify(parent.parent.fx.id))
+                                            onClicked: page.tellNotIdentified(Core.patch.toggleIdentify(parent.parent.fx.id), 0)
                                         }
                                     }
                                 }
@@ -1545,13 +1656,19 @@ Item {
     }
 
     /** Identify the selection, or stop. A protected special effect (CO2,
-     *  flames...) is never identified: said */
+     *  flames...) is never identified, nor a fixture without its definition
+     *  of several channels (Parte 2 · 1): said */
     function identifySelection() {
-        tellNotIdentified(Core.patch.identify(page.identifying ? [] : page.selectedIds))
+        const dark = page.identifying ? 0 : page.selectedIds.length - limitable(page.selectedIds).length
+        tellNotIdentified(Core.patch.identify(page.identifying ? [] : page.selectedIds), dark)
     }
-    function tellNotIdentified(count) {
+    /** $count protected special effects and $dark fixtures without their
+     *  definition were left out */
+    function tellNotIdentified(count, dark) {
         if (count > 0)
             page.message(qsTr("%n protected special effect(s) not identified: they would fire", "", count), false)
+        if (dark > 0)
+            page.message(qsTr("%n fixture(s) without their definition not identified: what each channel does isn't known", "", dark), false)
     }
 
     /** The menu of a fixture (a right click on it, in the list or the plan,
@@ -1603,18 +1720,26 @@ Item {
             text: page.identifying ? qsTr("Stop identifying") : qsTr("Identify")
             glyph: Theme.iconLocate
             glyphColor: page.identifying ? Theme.readable(Theme.warning) : Theme.textDim
-            hint: page.identifying ? qsTr("%n blinking", "", Core.patch.identified.length) : ""
+            // (not on fixtures without their definition of several channels
+            // only: disabled, it says why, as Limits)
+            enabled: page.identifying || !page.selectionDarkOnly
+            hint: page.identifying ? qsTr("%n blinking", "", Core.patch.identified.length)
+                                   : enabled ? "" : qsTr("Without its definition")
             hintColor: Theme.readable(Theme.warning)
             tip: page.identifying ? "" : qsTr("Light up the selected fixtures in white, blinking, to find them on stage")
             onTriggered: page.identifySelection()
         }
 
         MenuSection { title: qsTr("Settings") }
+        // (not on fixtures without their definition of several channels:
+        // disabled, it says why)
         ActionMenuItem {
             text: qsTr("Limits…")
             glyph: Theme.iconRuler
+            enabled: !page.selectionDarkOnly
+            hint: enabled ? "" : qsTr("Without its definition")
             tip: qsTr("Dimmer, pan and tilt limits, inverted or swapped axes, and the options of each channel")
-            onTriggered: optionsDialog.openFor(page.selectedIds)
+            onTriggered: optionsDialog.openFor(page.limitable(page.selectedIds))
         }
         // CO2, flames: the shield of the list when some are protected
         ActionMenuItem {

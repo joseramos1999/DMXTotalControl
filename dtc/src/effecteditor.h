@@ -230,7 +230,8 @@ private:
     void applyDefaultPriority(Function *function) const;
     QList<quint32> selectedWithPanTilt() const;
     /** DMX Total Control: $fixtures without the protected special effects;
-     *  $leftOut: how many of them they had */
+     *  $leftOut: how many of them they had. Without the stand-ins of several
+     *  channels too (not counted: Fixture::isDarkOnly) */
     QList<quint32> withoutProtected(const QList<quint32> &fixtures, int *leftOut) const;
     /** The protected special effects of the show */
     QSet<quint32> protectedFixtures() const;

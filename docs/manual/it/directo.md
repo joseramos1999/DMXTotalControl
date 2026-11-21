@@ -252,6 +252,7 @@ Mentre è attivo:
 - gli strobo si spengono (le loro intensità a 0, o tutti i loro canali se non ne hanno) e i laser vanno a 0 su tutti i canali (un laser DMX si spegne a 0: verificalo con il tuo);
 - tutti gli shutter si aprono (senza strobo; un canale di strobo «da lento a veloce» va a 0) e lo strobo del mixer si ferma;
 - le teste mobili restano dove sono (pan e tilt, anche quelli fini);
+- una fixture senza la sua definizione, con più canali, a 0 su tutti ([Fixture](fixtures.md#fixture-senza-la-loro-definizione));
 - il fumo, gli hazer, i ventilatori, le bolle, la neve, gli altri effetti, i gobo, i prismi e lo zoom restano come sono, e gli effetti protetti a 0.
 
 Vince sul programmatore, sul grand master, sul Blackout (il resto resta al buio) e sui canali parcheggiati: una fixture parcheggiata spenta si illumina anch'essa, e un hazer parcheggiato resta parcheggiato. I [limiti](patch.md#limiti) contano ancora (un dimmer invertito, un massimo). Quali fixture illumina e a che livello si sceglie in [Opzioni › Arresto dello show](opciones.md#arresto-dello-show).

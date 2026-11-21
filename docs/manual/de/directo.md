@@ -252,6 +252,7 @@ Solange er an ist:
 - gehen die Stroboskope aus (ihre Intensitäten auf 0, oder alle ihre Kanäle, wenn sie keine haben) und die Laser auf allen Kanälen auf 0 (ein DMX-Laser ist bei 0 aus: Prüfen Sie Ihren);
 - öffnen sich alle Shutter (kein Strobe; ein Strobe-Kanal „langsam bis schnell“ geht auf 0), und das Strobe des Mischers stoppt;
 - bleiben die Moving Heads, wo sie sind (Pan und Tilt, auch die feinen);
+- geht ein Fixture ohne seine Definition mit mehreren Kanälen auf allen Kanälen auf 0 ([Fixtures](fixtures.md#fixtures-ohne-ihre-definition));
 - bleiben Nebel, Hazer, Ventilatoren, Seifenblasen, Schnee, andere Effekte, Gobos, Prismen und Zoom, wie sie sind, und die geschützten Effekte auf 0.
 
 Er gewinnt gegen den Programmer, den Grand Master, den Blackout (der Rest bleibt schwarz) und geparkte Kanäle: Ein aus geparktes Fixture leuchtet auch, und ein geparkter Hazer bleibt geparkt. Die [Grenzen](patch.md#grenzen) gelten weiter (ein invertierter Dimmer, ein Maximum). Welche Fixtures er beleuchtet und mit welchem Pegel, wählen Sie unter [Optionen › Show-Stopp](opciones.md#show-stopp).
