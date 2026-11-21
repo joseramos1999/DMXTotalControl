@@ -205,6 +205,7 @@ Item {
     }
 
     MouseArea {
+        id: blockMouse
         anchors { fill: parent; topMargin: -6 }
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -248,7 +249,7 @@ Item {
                 if (!owner.isSelected(id))
                     owner.selectOnly(id, trackId)
                 if (!redrawn)
-                    blockMenu.popup()
+                    blockMenu.popupAt(blockMouse, ev.x, ev.y)
                 return
             }
             // Ctrl and Shift select, they don't drag
@@ -340,48 +341,91 @@ Item {
     // (rebuilt in the middle of a drag: the drag is over)
     Component.onDestruction: if (mode !== "" && editor) { editor.dragging = false; editor.endGroupDrag() }
 
-    // on the selection, when the block is in it; Loop or Stretch and Lock or
-    // Unlock as this block is
-    AppMenu {
+    // on the selection, when the block is in it: the block (or how many and
+    // which) at the top. Stretched and locked are switches, as this block is
+    // (halfway when the others of the selection are not)
+    ActionMenu {
         id: blockMenu
         // (taken when it opens: a binding on every block would follow every
         // change of the selection)
         property var ids: []
         onAboutToShow: ids = editor.targets(blockItem.block.id)
-        MenuItem {
-            text: blockItem.block.stretch ? qsTr("Loop the scene in the block") : qsTr("Stretch the scene to fit the block")
-            enabled: !blockItem.audio && blockItem.block.cycle > 0
-            onTriggered: Core.timeline.setBlocks(editor.showId, editor.stretchable(blockMenu.ids), "stretch", !blockItem.block.stretch)
+        /** The blocks it acts on, worked out only while it is open */
+        readonly property var blocks: visible ? ids.map(id => editor.blockInfo(id)).filter(i => i !== null).map(i => i.block) : []
+        readonly property bool several: ids.length > 1
+        /** Of those that can stretch, how many are stretched; of all, how many are locked */
+        readonly property var stretchIds: visible ? editor.stretchable(ids) : []
+        readonly property int stretched: blocks.filter(b => b.stretch && stretchIds.indexOf(b.id) >= 0).length
+        readonly property int lockedCount: blocks.filter(b => b.locked).length
+
+        // the glyph of the type of its scene, in the colour of the block
+        MenuHeader {
+            glyph: blockMenu.several ? Theme.iconSelect : Theme.typeIcon(blockItem.block.type || "")
+            glyphColor: blockMenu.several ? Theme.textDim : blockItem.tint
+            ringColor: blockMenu.several ? Theme.border : blockItem.tint
+            title: blockMenu.several ? editor.blocksText(blockMenu.ids.length) : (blockItem.block.name || "")
+            subtitle: {
+                const b = blockMenu.blocks
+                if (!blockMenu.several)
+                    return Theme.typeLabel(blockItem.block.type || "")
+                return b.slice(0, 3).map(x => x.name).join(", ") + (b.length > 3 ? " +" + (b.length - 3) : "")
+            }
         }
-        MenuItem {
+        // (the one of this block, in its editor: the glyph of the Scenes page)
+        ActionMenuItem {
+            text: qsTr("Open the scene")
+            glyph: Theme.iconWand
+            enabled: shown && !blockItem.audio
+            onTriggered: editor.openFunction(blockItem.block.functionId)
+        }
+        MenuSection {}
+        // (Copy is a word, as in the bar below: the icon of copies is Duplicate)
+        ActionMenuItem {
             text: qsTr("Copy")
             onTriggered: editor.copy(blockMenu.ids)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Cut")
+            glyph: Theme.iconCut
             // (the blocks are drawn again: the editor is taken first)
             onTriggered: {
                 let owner = editor
                 owner.cut(blockMenu.ids)
             }
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Duplicate")
+            glyph: Theme.iconCopy
             onTriggered: editor.duplicate(blockMenu.ids)
         }
-        MenuItem {
-            text: blockItem.block.locked ? qsTr("Unlock") : qsTr("Lock")
+        MenuSection {}
+        // on: one cycle lasts the whole block; off: the scene loops in it
+        // (the ↔ of a stretched block)
+        ActionMenuItem {
+            text: qsTr("Stretch the scene to fit the block")
+            glyph: Theme.iconArrowsH
+            enabled: shown && !blockItem.audio && blockItem.block.cycle > 0
+            toggle: true
+            toggleOn: !!blockItem.block.stretch
+            toggleMixed: blockMenu.stretched > 0 && blockMenu.stretched < blockMenu.stretchIds.length
+            hint: toggleMixed ? blockMenu.stretched + "/" + blockMenu.stretchIds.length : ""
+            onTriggered: Core.timeline.setBlocks(editor.showId, editor.stretchable(blockMenu.ids), "stretch", !blockItem.block.stretch)
+        }
+        ActionMenuItem {
+            text: qsTr("Lock")
+            glyph: Theme.iconLock
+            toggle: true
+            toggleOn: !!blockItem.block.locked
+            toggleMixed: blockMenu.lockedCount > 0 && blockMenu.lockedCount < blockMenu.blocks.length
+            hint: toggleMixed ? blockMenu.lockedCount + "/" + blockMenu.blocks.length : ""
             onTriggered: Core.timeline.setBlocks(editor.showId, blockMenu.ids, "locked", !blockItem.block.locked)
         }
-        MenuItem {
-            text: qsTr("Open the scene")
-            enabled: !blockItem.audio
-            onTriggered: editor.openFunction(blockItem.block.functionId)
-        }
-        MenuSeparator {}
-        MenuItem {
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Delete")
-            enabled: editor.deletable(blockMenu.ids).length > 0
+            glyph: Theme.iconTrash
+            danger: true
+            enabled: shown && editor.deletable(blockMenu.ids).length > 0
             // (the blocks are drawn again: the editor is taken first)
             onTriggered: {
                 let owner = editor

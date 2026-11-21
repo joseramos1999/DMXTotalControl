@@ -1076,6 +1076,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>GO de una cuelist</translation>
     </message>
     <message>
+        <source>No other cuelists</source>
+        <translation>No hay otras cuelists</translation>
+    </message>
+    <message>
         <source>Go to a cue…</source>
         <translation>Ir a una cue…</translation>
     </message>
@@ -1086,6 +1090,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Start a scene</source>
         <translation>Lanzar una escena</translation>
+    </message>
+    <message>
+        <source>No scenes</source>
+        <translation>No hay escenas</translation>
     </message>
     <message>
         <source>Stop a scene</source>
@@ -1912,6 +1920,13 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>New number for cue %1</source>
         <translation>Nuevo número para la cue %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cue(s)</source>
+        <translation>
+            <numerusform>%n cue</numerusform>
+            <numerusform>%n cues</numerusform>
+        </translation>
     </message>
     <message>
         <source>Go to cue %1</source>
@@ -5501,6 +5516,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Akai APC mini → Grupos</translation>
     </message>
     <message>
+        <source>Detected</source>
+        <translation>Detectado</translation>
+    </message>
+    <message>
         <source>Akai APC mini → Playbacks</source>
         <translation>Akai APC mini → Playbacks</translation>
     </message>
@@ -6794,6 +6813,20 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Set the look of the selection and press Record: the palette keeps every value</source>
         <translation>Prepara el aspecto de la selección y pulsa Grabar: la paleta guarda todos sus valores</translation>
     </message>
+    <message numerus="yes">
+        <source>%n fixture(s)</source>
+        <translation>
+            <numerusform>%n fixture</numerusform>
+            <numerusform>%n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>used by %n scene(s)</source>
+        <translation>
+            <numerusform>usada en %n escena</numerusform>
+            <numerusform>usada en %n escenas</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Apply to the selection</source>
         <translation>Aplicar a la selección</translation>
@@ -7811,6 +7844,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Guardar la selección aquí…</translation>
     </message>
     <message>
+        <source>Selection patterns</source>
+        <translation>Patrones de selección</translation>
+    </message>
+    <message>
         <source>Select odd</source>
         <translation>Seleccionar los impares</translation>
     </message>
@@ -8495,6 +8532,13 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Holds a scene</source>
         <translation>Tiene una escena</translation>
     </message>
+    <message numerus="yes">
+        <source>%n cue(s)</source>
+        <translation>
+            <numerusform>%n cue</numerusform>
+            <numerusform>%n cues</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Assign a scene…</source>
         <translation>Asignar una escena…</translation>
@@ -8502,6 +8546,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Edit in Scenes</source>
         <translation>Editar en Escenas</translation>
+    </message>
+    <message>
+        <source>Programmer</source>
+        <translation>Programador</translation>
     </message>
     <message>
         <source>Record a new cuelist</source>
@@ -8641,6 +8689,13 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Page name</source>
         <translation>Nombre de la página</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playback(s)</source>
+        <translation>
+            <numerusform>%n playback</numerusform>
+            <numerusform>%n playbacks</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rename…</source>
@@ -12023,6 +12078,10 @@ Añádelos en la página Patch.</translation>
         <translation>Cabeza móvil</translation>
     </message>
     <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
         <source>Scanner</source>
         <translation>Escáner</translation>
     </message>
@@ -12109,20 +12168,12 @@ Añádelos en la página Patch.</translation>
 <context>
     <name>TimelineBlock</name>
     <message>
-        <source>Loop the scene in the block</source>
-        <translation>Repetir la escena en el bloque</translation>
-    </message>
-    <message>
         <source>Stretch the scene to fit the block</source>
         <translation>Estirar la escena al bloque</translation>
     </message>
     <message>
         <source>Duplicate</source>
         <translation>Duplicar</translation>
-    </message>
-    <message>
-        <source>Unlock</source>
-        <translation>Desbloquear</translation>
     </message>
     <message>
         <source>Lock</source>
@@ -12683,6 +12734,13 @@ Añádelos en la página Patch.</translation>
         <source>Master</source>
         <translation>Master</translation>
     </message>
+    <message numerus="yes">
+        <source>%n scene(s)</source>
+        <translation>
+            <numerusform>%n escena</numerusform>
+            <numerusform>%n escenas</numerusform>
+        </translation>
+    </message>
     <message>
         <source>GO (next cue)</source>
         <translation>GO (cue siguiente)</translation>
@@ -12706,6 +12764,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Edit in the programmer</source>
         <translation>Editar en el programador</translation>
+    </message>
+    <message>
+        <source>Static scenes only</source>
+        <translation>Solo escenas estáticas</translation>
     </message>
     <message>
         <source>Priority: %1</source>

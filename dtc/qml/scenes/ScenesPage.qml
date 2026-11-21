@@ -129,11 +129,12 @@ Item {
             title: qsTr("Scenes (%1)").arg(Core.functions.length)
             headerItems: [
                 AppButton {
+                    id: newButton
                     text: qsTr("New")
                     iconGlyph: Theme.iconPlus
                     primary: true
                     implicitHeight: 28
-                    onClicked: newMenu.popup()
+                    onClicked: newMenu.popupBelow(newButton, true)
                 }
             ]
 
@@ -184,16 +185,17 @@ Item {
                 }
                 Text { text: page.typeLabel(page.info.type || ""); color: Theme.textDim }
                 AppButton {
+                    id: folderButton
                     visible: !page.wide
                     flat: true
                     implicitHeight: 30
                     iconGlyph: Theme.iconFolder
                     // narrow: the icon only, the folder in the tooltip
                     text: page.width < 1300 ? "" : page.currentFolder.length ? page.currentFolder : qsTr("No folder")
-                    ToolTip.text: page.width < 1300 ? qsTr("Folder of the scene") + ": " + (page.currentFolder.length ? page.currentFolder : qsTr("No folder"))
+                    ToolTip.text: page.width < 1300 ? Theme.labelled(qsTr("Folder of the scene"), page.currentFolder.length ? page.currentFolder : qsTr("No folder"))
                                                     : qsTr("Folder of the scene")
-                    ToolTip.visible: hovered
-                    onClicked: browser.openMenuFor([page.currentId])
+                    ToolTip.visible: hovered && !browser.sceneMenuOpen
+                    onClicked: browser.openMenuFor([page.currentId], folderButton)
                 }
 
                 AppButton {
@@ -384,10 +386,14 @@ Item {
         }
     }
 
-    AppMenu {
+    /** New: a scene of each type, with the glyph of its type in the colour
+     *  the list gives it; then the imports */
+    ActionMenu {
         id: newMenu
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Static (from the programmer)")
+            glyph: Theme.typeIcon("Scene")
+            glyphColor: Theme.functionColor("Scene")
             onTriggered: {
                 // (at the default priority of new scenes, like the record dialog)
                 let id = Core.programmer.recordScene("", -1, Core.settings.defaultPriority)
@@ -396,17 +402,61 @@ Item {
                 page.created(id)
             }
         }
-        MenuItem { text: qsTr("Steps (programmer = first step)"); onTriggered: page.created(Core.effects.createSteps("")) }
-        MenuItem { text: qsTr("Cuelist (programmer = cue 1)"); onTriggered: page.created(Core.cuelists.create("", -1, Core.settings.defaultPriority)) }
-        MenuItem { text: qsTr("FX (in the programmer)"); onTriggered: page.openFx() }
-        MenuItem { text: qsTr("Colour FX (selected fixtures)"); onTriggered: page.created(Core.effects.createColourFx("")) }
-        MenuItem { text: qsTr("Mapping on the 2D plan (selected fixtures)"); onTriggered: page.created(Core.effects.createMapping("")) }
-        MenuItem { text: qsTr("Effect rack"); onTriggered: page.created(Core.effects.createRack("", [])) }
-        MenuItem { text: qsTr("Super scene (timeline with audio)"); onTriggered: page.created(Core.effects.createSuperScene("")) }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Import from a file…"); onTriggered: importDialog.start() }
+        ActionMenuItem {
+            text: qsTr("Steps (programmer = first step)")
+            glyph: Theme.typeIcon("Sequence")
+            glyphColor: Theme.functionColor("Sequence")
+            onTriggered: page.created(Core.effects.createSteps(""))
+        }
+        ActionMenuItem {
+            text: qsTr("Cuelist (programmer = cue 1)")
+            glyph: Theme.typeIcon("Cuelist")
+            glyphColor: Theme.functionColor("Cuelist")
+            onTriggered: page.created(Core.cuelists.create("", -1, Core.settings.defaultPriority))
+        }
+        ActionMenuItem {
+            text: qsTr("FX (in the programmer)")
+            glyph: Theme.typeIcon("FXScene")
+            glyphColor: Theme.functionColor("FXScene")
+            onTriggered: page.openFx()
+        }
+        ActionMenuItem {
+            text: qsTr("Colour FX (selected fixtures)")
+            glyph: Theme.typeIcon("RGBMatrix")
+            glyphColor: Theme.functionColor("RGBMatrix")
+            onTriggered: page.created(Core.effects.createColourFx(""))
+        }
+        // (a Colour FX on the plan: its type)
+        ActionMenuItem {
+            text: qsTr("Mapping on the 2D plan (selected fixtures)")
+            glyph: Theme.typeIcon("RGBMatrix")
+            glyphColor: Theme.functionColor("RGBMatrix")
+            onTriggered: page.created(Core.effects.createMapping(""))
+        }
+        ActionMenuItem {
+            text: qsTr("Effect rack")
+            glyph: Theme.typeIcon("Collection")
+            glyphColor: Theme.functionColor("Collection")
+            onTriggered: page.created(Core.effects.createRack("", []))
+        }
+        ActionMenuItem {
+            text: qsTr("Super scene (timeline with audio)")
+            glyph: Theme.typeIcon("Show")
+            glyphColor: Theme.functionColor("Show")
+            onTriggered: page.created(Core.effects.createSuperScene(""))
+        }
+        MenuSection {}
+        ActionMenuItem {
+            text: qsTr("Import from a file…")
+            glyph: Theme.iconImport
+            onTriggered: importDialog.start()
+        }
         // the chasers, sequences and Virtual Console cue lists of a QLC+ show
-        MenuItem { text: qsTr("QLC+ cue lists…"); onTriggered: qlcImport.start() }
+        ActionMenuItem {
+            text: qsTr("QLC+ cue lists…")
+            glyph: Theme.iconImport
+            onTriggered: qlcImport.start()
+        }
     }
 
     AppFileDialog {

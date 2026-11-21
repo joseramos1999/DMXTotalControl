@@ -162,7 +162,7 @@ Item {
                 text: page.narrow ? "" : qsTr("Beam on")
                 iconGlyph: Theme.iconSun
                 enabled: Core.programmer.selection.length > 0
-                ToolTip.text: (page.narrow ? qsTr("Beam on") + ": " : "") + qsTr("Dimmer full and shutter open")
+                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Beam on") : "", qsTr("Dimmer full and shutter open"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.programmer.beamOn()
@@ -176,7 +176,7 @@ Item {
                 text: page.narrow ? "" : qsTr("Centre")
                 iconGlyph: Theme.iconTarget
                 enabled: Core.programmer.selection.length > 0
-                ToolTip.text: (page.narrow ? qsTr("Centre") + ": " : "") + qsTr("Pan and tilt to the centre")
+                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Centre") : "", qsTr("Pan and tilt to the centre"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.programmer.centreBeam()
@@ -186,7 +186,7 @@ Item {
                 iconGlyph: ""
                 highlighted: Core.programmer.blind
                 accentColor: Theme.warning
-                ToolTip.text: (page.narrow ? qsTr("Blind") + ": " : "") + qsTr("Edit without sending the programmer to the lights")
+                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Blind") : "", qsTr("Edit without sending the programmer to the lights"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.programmer.blind = !Core.programmer.blind
@@ -197,7 +197,7 @@ Item {
                 text: page.narrow ? "" : qsTr("Reset all")
                 iconGlyph: Theme.iconEraser
                 enabled: page.hasContent
-                ToolTip.text: (page.narrow ? qsTr("Reset all") + ": " : "") + qsTr("Release every live edit: the scenes show again")
+                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Reset all") : "", qsTr("Release every live edit: the scenes show again"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.programmer.clear()
@@ -220,30 +220,35 @@ Item {
                     Core.programmer.selection
                     return Core.safety.canParkProgrammer()
                 }
-                ToolTip.text: (page.narrow ? qsTr("Park") + ": " : "")
-                              + qsTr("Park the values of the selected fixtures at the output, above the scenes, the grand master and Stop all; the programmer lets them go. Patch unparks them (right click)")
+                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Park") : "",
+                                             qsTr("Park the values of the selected fixtures at the output, above the scenes, the grand master and Stop all; the programmer lets them go. Patch unparks them (right click)"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.safety.parkProgrammer()
             }
             AppButton {
+                id: snapshotButton
                 text: page.narrow ? "" : qsTr("Snapshot")
                 iconGlyph: Theme.iconCopy
                 ToolTip.text: qsTr("Snapshot")
-                ToolTip.visible: page.narrow && hovered
+                ToolTip.visible: page.narrow && hovered && !snapshotMenu.visible
                 ToolTip.delay: 500
-                onClicked: snapshotMenu.popup()
+                // (near the right edge: under it, on its right edge)
+                onClicked: snapshotMenu.popupBelow(snapshotButton, true)
 
-                AppMenu {
+                ActionMenu {
                     id: snapshotMenu
                     readonly property var scenes: Core.functions.filter(f => f.type === "Scene")
-                    AppMenu {
+                    // the static scenes that exist (the FX stay out: a
+                    // static scene has none)
+                    ActionMenu {
                         id: intoScene
                         title: qsTr("Save the edits into a scene")
+                        glyph: Theme.iconSave
                         enabled: Core.programmer.hasValues && snapshotMenu.scenes.length > 0
                         Instantiator {
                             model: snapshotMenu.scenes
-                            delegate: MenuItem {
+                            delegate: ActionMenuItem {
                                 required property var modelData
                                 text: modelData.name
                                 onTriggered: Core.programmer.mergeIntoScene(modelData.id)
@@ -252,12 +257,15 @@ Item {
                             onObjectRemoved: (index, object) => intoScene.removeItem(object)
                         }
                     }
-                    MenuItem {
+                    // (the glyph of Snapshot: what the lights show now)
+                    ActionMenuItem {
                         text: qsTr("Everything on stage into a new scene…")
+                        glyph: Theme.iconCopy
                         onTriggered: recordDialog.openFor(true)
                     }
-                    MenuItem {
+                    ActionMenuItem {
                         text: qsTr("Only the edits into a new scene…")
+                        glyph: Theme.iconPen
                         // (the FX too: they make an FX scene)
                         enabled: page.hasContent
                         onTriggered: recordDialog.openFor(false, true)
@@ -298,21 +306,26 @@ Item {
                     elide: Text.ElideRight
                 }
                 AppButton {
+                    id: editUpdateButton
                     text: qsTr("Update") + " ▾"
                     iconGlyph: Theme.iconSave
                     implicitHeight: 30
                     primary: true
                     accentColor: Theme.functionColor("Cuelist")
                     enabled: page.hasContent
-                    onClicked: editUpdateMenu.popup()
-                    AppMenu {
+                    // (at the right end of the bar: under it, on its right edge)
+                    onClicked: editUpdateMenu.popupBelow(editUpdateButton, true)
+                    // both an Update, with the glyph of its button
+                    ActionMenu {
                         id: editUpdateMenu
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("Update cue %1 (the next cues follow)").arg(page.editing.number || "")
+                            glyph: Theme.iconSave
                             onTriggered: page.updateEditing(false)
                         }
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("Only this cue (the next cues keep their look)")
+                            glyph: Theme.iconSave
                             onTriggered: page.updateEditing(true)
                         }
                     }

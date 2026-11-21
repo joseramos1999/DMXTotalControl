@@ -127,6 +127,8 @@ Item {
             return "0.0"
         return (Math.floor(beats / beatsPerBar) + 1) + "." + (Math.floor(beats % beatsPerBar) + 1)
     }
+    // for the menus of the blocks: how many blocks (the text of the bar below)
+    function blocksText(count) { return qsTr("%n block(s) selected", "", count) }
     /*****************************************************************
      * The selection
      *****************************************************************/
@@ -611,17 +613,28 @@ Item {
                 onClicked: audioDialog.start()
             }
             AppButton {
+                id: staticButton
                 text: (editor.timeline.staticValues || 0) > 0 ? qsTr("Static values (%1)").arg(editor.timeline.staticValues) : qsTr("Static values")
                 iconGlyph: Theme.iconSliders
                 implicitHeight: 30
                 highlighted: (editor.timeline.staticValues || 0) > 0
-                onClicked: staticMenu.popup()
-                AppMenu {
+                onClicked: staticMenu.popupBelow(staticButton)
+                // the programmer recorded as the static values, or none
+                ActionMenu {
                     id: staticMenu
-                    MenuItem { text: qsTr("Take the values of the programmer"); onTriggered: Core.timeline.captureStatic(editor.showId) }
-                    MenuItem {
+                    // (the glyph of Program, and of this button)
+                    ActionMenuItem {
+                        text: qsTr("Take the values of the programmer")
+                        glyph: Theme.iconSliders
+                        onTriggered: Core.timeline.captureStatic(editor.showId)
+                    }
+                    MenuSection {}
+                    // (the glyph of Reset all and Take out: values cleared)
+                    ActionMenuItem {
                         text: qsTr("Clear the static values")
-                        enabled: (editor.timeline.staticValues || 0) > 0
+                        glyph: Theme.iconEraser
+                        danger: true
+                        enabled: shown && (editor.timeline.staticValues || 0) > 0
                         onTriggered: Core.timeline.clearStatic(editor.showId)
                     }
                 }

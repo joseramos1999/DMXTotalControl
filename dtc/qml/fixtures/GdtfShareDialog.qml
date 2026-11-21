@@ -263,7 +263,7 @@ Popup {
                 flat: true
                 text: dialog.share.sessionPossible && dialog.share.user.length > 0 ? dialog.share.user : qsTr("Sign in")
                 onClicked: dialog.share.sessionPossible || dialog.share.remembered
-                           ? accountMenu.popup(accountButton, 0, accountButton.height) : login.ask(false)
+                           ? accountMenu.popupBelow(accountButton) : login.ask(false)
             }
             AppButton {
                 iconGlyph: Theme.iconRefresh
@@ -754,16 +754,21 @@ Popup {
         }
     }
 
-    AppMenu {
+    // the account: sign in or out (the lock of the Sign in buttons), and
+    // forgetting the saved password last, apart
+    ActionMenu {
         id: accountMenu
-        MenuItem {
+        ActionMenuItem {
             text: dialog.share.sessionPossible ? qsTr("Sign out") : qsTr("Sign in")
+            glyph: dialog.share.sessionPossible ? Theme.iconPower : Theme.iconLock
             onTriggered: dialog.share.sessionPossible ? dialog.share.signOut(false) : login.ask(false)
         }
-        MenuItem {
+        MenuSection { shown: dialog.share.remembered }
+        ActionMenuItem {
             text: qsTr("Forget the saved password")
-            visible: dialog.share.remembered
-            height: visible ? implicitHeight : 0
+            glyph: Theme.iconTrash
+            danger: true
+            shown: dialog.share.remembered
             onTriggered: dialog.share.signOut(true)
         }
     }

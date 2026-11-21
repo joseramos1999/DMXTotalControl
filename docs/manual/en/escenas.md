@@ -161,7 +161,7 @@ A **“Timecode”** cuelist with its own clock in a block follows the timeline:
 - **Drag** a block to move it, also to another track. Drag its **edges** to change its length.
 - With a single block selected, the **handles** on the top corners are its fade in and its fade out.
 - When you lengthen a block, the scene **loops** (you see marks on each lap) or is **stretched** so that one cycle lasts the whole block. You change this in the block menu or in the bar at the bottom (“Loops” / “Stretched”).
-- **Right click**: “Loop the scene in the block” / “Stretch the scene to fit the block”, “Copy”, “Cut”, “Duplicate”, “Lock” / “Unlock”, “Open the scene” and “Delete”. On a block of the selection, the menu acts on the whole selection; “Open the scene” opens the scene of the block clicked.
+- **Right click**: “Open the scene”; “Copy”, “Cut” and “Duplicate”; the switches “Stretch the scene to fit the block” (off, the scene loops) and “Lock”; and “Delete”. On a block of the selection, the menu acts on the whole selection (a switch halfway, with how many have it, means only some of the blocks have it); “Open the scene” opens the scene of the block clicked.
 - A **double click** on a block opens its scene. **Del** (or **Backspace**) deletes the selected blocks; those on locked tracks stay. **Ctrl+D** duplicates them right after themselves: each copy on its own track.
 - The bar at the bottom shows the selected block: **Start**, **Length**, **Fade in**, **Fade out**. With several, it says how many there are. With one or several, it has **Copy**, **Cut**, **Duplicate** and **Delete**.
 

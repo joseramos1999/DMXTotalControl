@@ -187,7 +187,8 @@ Item {
                                         hoverEnabled: true
                                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                                         cursorShape: Qt.PointingHandCursor
-                                        ToolTip.visible: containsMouse
+                                        // (not over its menu: that one opens beside the pointer)
+                                        ToolTip.visible: containsMouse && !paletteMenu.visible
                                         ToolTip.delay: 700
                                         ToolTip.text: qsTr("%1 — recorded on %n fixture(s)", "", tile.modelData.fixtures).arg(tile.modelData.name)
                                                       + (tile.modelData.spread > 0 ? "\n" + qsTr("Spread over %n more fixture(s)", "", tile.modelData.spread) : "")
@@ -196,7 +197,8 @@ Item {
                                         onClicked: (mouse) => {
                                             if (mouse.button === Qt.RightButton) {
                                                 paletteMenu.palette = tile.modelData
-                                                paletteMenu.popup()
+                                                paletteMenu.kind = pool.modelData
+                                                paletteMenu.popupAt(tileMouse, mouse.x, mouse.y)
                                             } else if (!view.hasSelection) {
                                                 view.say(qsTr("Select fixtures first"))
                                             } else if (Core.palettes.apply(tile.modelData.id) === 0) {
@@ -244,55 +246,89 @@ Item {
         }
     }
 
-    AppMenu {
+    /** The menu of a palette (a right click on its tile): the palette at the
+     *  top (the glyph of its kind, its code and name, as the tile has them),
+     *  putting it on the selection, recording it again, then its name, its
+     *  number and deleting it */
+    ActionMenu {
         id: paletteMenu
         property var palette: ({})
-        MenuItem {
+        /** Its kind (an entry of view.types: its glyph and colour) */
+        property var kind: view.types[0]
+        readonly property bool recordable: (Core.palettes.recordable[palette.type] || 0) > 0
+
+        // the colour of the palette, or of its kind (the stripe of the tile)
+        MenuHeader {
+            glyph: paletteMenu.kind.icon
+            glyphColor: Theme.readable(paletteMenu.kind.color, Theme.surfaceRaised)
+            ringColor: paletteMenu.palette.color ? paletteMenu.palette.color : paletteMenu.kind.color
+            number: paletteMenu.palette.code || ""
+            title: paletteMenu.palette.name || ""
+            // (the scenes that use it change with Update and Record over it)
+            subtitle: {
+                const p = paletteMenu.palette
+                const parts = [qsTr("%n fixture(s)", "", p.fixtures || 0)]
+                if (p.scenes > 0)
+                    parts.push(qsTr("used by %n scene(s)", "", p.scenes))
+                return parts.join(" · ")
+            }
+        }
+        ActionMenuItem {
             text: qsTr("Apply to the selection")
+            glyph: Theme.iconSelect
             enabled: view.hasSelection
+            hint: enabled ? "" : qsTr("Select fixtures first")
             onTriggered: Core.palettes.apply(paletteMenu.palette.id)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Load its fixtures in the programmer")
+            glyph: Theme.iconSliders
             onTriggered: Core.palettes.load(paletteMenu.palette.id)
         }
         // a fan (two fixtures of a type at least): the fixtures it was not
         // recorded on take new places, in the order of the selection
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Spread again over the selection")
+            glyph: Theme.iconArrowsH
             enabled: view.hasSelection && paletteMenu.palette.fan === true
             onTriggered: {
                 if (Core.palettes.spreadAgain(paletteMenu.palette.id) > 0)
                     view.say(qsTr("%1 spread again over the selection: the scenes that use it changed too").arg(paletteMenu.palette.name))
             }
         }
-        MenuSeparator {}
-        MenuItem {
+        MenuSection {}
+        // (the glyph of the Update buttons of the cues)
+        ActionMenuItem {
             text: qsTr("Update with the programmer")
-            enabled: (Core.palettes.recordable[paletteMenu.palette.type] || 0) > 0
+            glyph: Theme.iconSave
+            enabled: paletteMenu.recordable
             onTriggered: {
                 if (Core.palettes.update(paletteMenu.palette.id))
                     view.say(qsTr("%1 updated: the scenes that use it changed too").arg(paletteMenu.palette.name))
             }
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Record over it")
-            enabled: (Core.palettes.recordable[paletteMenu.palette.type] || 0) > 0
+            glyph: Theme.iconRecord
+            enabled: paletteMenu.recordable
             onTriggered: {
                 if (Core.palettes.replace(paletteMenu.palette.id))
                     view.say(qsTr("%1 recorded again: the scenes that use it changed too").arg(paletteMenu.palette.name))
             }
         }
-        MenuSeparator {}
-        MenuItem {
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Rename…")
+            glyph: Theme.iconPen
             onTriggered: {
                 const id = paletteMenu.palette.id
                 prompt.ask(qsTr("Rename palette"), paletteMenu.palette.name, (name) => Core.palettes.rename(id, name))
             }
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Change its number…")
+            // (the glyph of Number… of a cue)
+            glyph: Theme.iconPen
             onTriggered: {
                 const id = paletteMenu.palette.id
                 prompt.ask(qsTr("Number of the palette"), String(paletteMenu.palette.number), (text) => {
@@ -302,8 +338,12 @@ Item {
                 })
             }
         }
-        MenuItem {
+        // (the scenes that use it keep its values)
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Delete")
+            glyph: Theme.iconTrash
+            danger: true
             onTriggered: Core.palettes.remove(paletteMenu.palette.id)
         }
     }

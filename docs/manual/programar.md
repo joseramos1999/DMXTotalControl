@@ -118,7 +118,7 @@ Si mueves la cruz, el abanico o «Centrar», o cambias la selección, el punto d
 
 ## Faders
 
-**Faders** muestra cada canal de la selección como un fader vertical, con su nombre, su grupo y su valor (0–255). El botón de la lista abre sus **presets** («Nombre (mín–máx)») y la **×** lo libera.
+**Faders** muestra cada canal de la selección como un fader vertical, con su nombre, su grupo y su valor (0–255). El botón de la lista abre sus **presets** (cada uno con su rango a la derecha; el que le da ahora el programador, marcado) y la **×** lo libera.
 
 > **Consejo:** después de hacer clic en un fader o un deslizador, las flechas ↑ ↓ lo mueven de uno en uno y RePág / AvPág de diez en diez. Doble clic lo devuelve a su valor de reposo (normalmente, cero).
 

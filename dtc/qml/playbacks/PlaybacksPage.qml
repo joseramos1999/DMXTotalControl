@@ -82,12 +82,12 @@ Item {
             const parts = what.split(":")
             const strip = stripsRepeater.itemAt(parts.length > 1 ? parseInt(parts[1]) : 0)
             switch (parts[0]) {
-            case "menu": if (strip) strip.openMenu(true); break
+            case "menu": if (strip) strip.openMenu(); break
             case "add": if (strip) strip.openAddMenu(); break
             case "assign": if (strip) strip.openAssign(); break
             case "properties": if (strip) strip.openProperties(); break
-            case "pages": pageMenu.index = Core.playbacks.currentPage; pageMenu.popup(tabsView, 0, tabsView.height); break
-            case "update": updateMenu.popup(updateButton, 0, updateButton.height); break
+            case "pages": pageMenu.openFor(Core.playbacks.currentPage); break
+            case "update": updateMenu.popupBelow(updateButton); break
             }
         }
     }
@@ -152,6 +152,7 @@ Item {
                     id: tabsRow
                     spacing: 4
                     Repeater {
+                        id: tabsRepeater
                         model: Core.playbacks.pageNames
                         delegate: AppButton {
                             required property string modelData
@@ -162,9 +163,10 @@ Item {
                             onClicked: Core.playbacks.currentPage = index
                             onDoubleClicked: if (!view.programLocked) pageMenu.rename(index)
                             MouseArea {
+                                id: tabMouse
                                 anchors.fill: parent
                                 acceptedButtons: Qt.RightButton
-                                onClicked: pageMenu.openFor(parent.index)
+                                onClicked: (ev) => pageMenu.openFor(parent.index, tabMouse, ev.x, ev.y)
                             }
                             MapTarget { target: ({ target: "playbackPage", pbPage: parent.index }) }
                         }
@@ -252,20 +254,23 @@ Item {
                 iconGlyph: Theme.iconSave
                 implicitHeight: 52
                 enabled: !view.programLocked && view.hasProgrammer && !!view.selectedInfo.isCuelist
-                onClicked: updateMenu.popup(updateButton, 0, updateButton.height)
+                onClicked: updateMenu.popupBelow(updateButton)
                 ToolTip.text: !view.selectedInfo.isCuelist ? qsTr("Select a cuelist playback first")
                             : qsTr("Merge the programmer into the cue of the selected cuelist")
-                ToolTip.visible: hovered
+                ToolTip.visible: hovered && !updateMenu.visible
                 ToolTip.delay: 400
-                AppMenu {
+                // (the glyph of the button)
+                ActionMenu {
                     id: updateMenu
-                    MenuItem {
+                    ActionMenuItem {
                         text: view.updateNumber.length ? qsTr("Update cue %1 (the next cues follow)").arg(view.updateNumber)
                                                        : qsTr("Update the cue (the next cues follow)")
+                        glyph: Theme.iconSave
                         onTriggered: Core.playbacks.updateSelected(false)
                     }
-                    MenuItem {
+                    ActionMenuItem {
                         text: qsTr("Only this cue (the next cues keep their look)")
+                        glyph: Theme.iconSave
                         onTriggered: Core.playbacks.updateSelected(true)
                     }
                 }
@@ -546,28 +551,75 @@ Item {
         dragProxy.label = label
     }
 
-    AppMenu {
+    /** The menu of a page (a right click on its tab): rename it, move it,
+     *  delete it last. With the programming screens locked, a lock on each */
+    ActionMenu {
         id: pageMenu
         property int index: -1
-        function openFor(i) { index = i; popup() }
+        readonly property string lockMark: view.programLocked ? Theme.iconLock : ""
+        /** The playbacks it holds (what deleting it clears), worked out only
+         *  while it is open */
+        readonly property int used: {
+            Core.playbacks.revision
+            if (!visible || index < 0)
+                return 0
+            let n = 0
+            // (a page has 20 playbacks at most)
+            for (let s = 0; s < 20; s++) {
+                if (Core.playbacks.functionAt(index, s) >= 0)
+                    n++
+            }
+            return n
+        }
+        /** Opens it at $x, $y of $item (a right click), else under the tab */
+        function openFor(i, item, x, y) {
+            index = i
+            if (item)
+                popupAt(item, x, y)
+            else
+                popupBelow(tabsRepeater.itemAt(i) || tabsView)
+        }
         function rename(i) {
             index = i
             prompt.ask(qsTr("Page name"), Core.playbacks.pageNames[i], (name) => Core.playbacks.renamePage(i, name))
         }
-        MenuItem { text: qsTr("Rename…"); enabled: !view.programLocked; onTriggered: pageMenu.rename(pageMenu.index) }
-        MenuItem {
+
+        // the page: its number (as the mappings name it), its name, and how
+        // many playbacks it holds
+        MenuHeader {
+            glyph: Theme.iconStepForward
+            number: String(pageMenu.index + 1)
+            title: Core.playbacks.pageNames[pageMenu.index] || ""
+            subtitle: qsTr("%n playback(s)", "", pageMenu.used)
+        }
+        ActionMenuItem {
+            text: qsTr("Rename…")
+            glyph: Theme.iconPen
+            mark: pageMenu.lockMark
+            enabled: !view.programLocked
+            onTriggered: pageMenu.rename(pageMenu.index)
+        }
+        ActionMenuItem {
             text: qsTr("Move left")
+            glyph: Theme.iconChevronLeft
+            mark: pageMenu.lockMark
             enabled: !view.programLocked && pageMenu.index > 0
             onTriggered: Core.playbacks.movePage(pageMenu.index, pageMenu.index - 1)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Move right")
+            glyph: Theme.iconChevronRight
+            mark: pageMenu.lockMark
             enabled: !view.programLocked && pageMenu.index < Core.playbacks.pageCount - 1
             onTriggered: Core.playbacks.movePage(pageMenu.index, pageMenu.index + 1)
         }
-        MenuSeparator {}
-        MenuItem {
+
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Delete page…")
+            glyph: Theme.iconTrash
+            danger: true
+            mark: pageMenu.lockMark
             enabled: !view.programLocked && Core.playbacks.pageCount > 1
             onTriggered: deleteConfirm.openFor(pageMenu.index)
         }

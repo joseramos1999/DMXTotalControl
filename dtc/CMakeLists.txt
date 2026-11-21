@@ -51,7 +51,6 @@ set(QML_FILES
     qml/components/AppButton.qml
     qml/components/AppFileDialog.qml
     qml/components/AppMenu.qml
-    qml/components/CheckMenuItem.qml
     qml/components/ActionMenu.qml
     qml/components/ActionMenuItem.qml
     qml/components/MenuHeader.qml

@@ -660,20 +660,31 @@ ApplicationWindow {
                 AppButton { iconGlyph: Theme.iconFile; flat: true; ToolTip.text: qsTr("New show (Ctrl+N)"); ToolTip.visible: hovered; onClicked: window.whenSaved(() => Core.newShow(), "new") }
                 AppButton { iconGlyph: Theme.iconOpen; flat: true; ToolTip.text: qsTr("Open (Ctrl+O)"); ToolTip.visible: hovered; onClicked: window.whenSaved(() => openDialog.start(), "open") }
                 AppButton {
+                    id: recentButton
                     text: "▾"
                     flat: true
                     enabled: Core.settings.recentShows.length > 0 || window.exampleShows.length > 0
                     ToolTip.text: qsTr("Recent shows and examples")
-                    ToolTip.visible: hovered
-                    onClicked: recentMenu.popup()
+                    // (not under the menu it opens below it)
+                    ToolTip.visible: hovered && !recentMenu.visible
+                    onClicked: recentMenu.popupBelow(recentButton)
 
-                    AppMenu {
+                    // the shows opened last (the one open now ticked, its
+                    // path beside it with the mouse on it), and the
+                    // examples in a submenu
+                    ActionMenu {
                         id: recentMenu
                         Instantiator {
                             model: Core.settings.recentShows
-                            delegate: MenuItem {
+                            delegate: ActionMenuItem {
                                 required property string modelData
                                 text: modelData.substring(modelData.lastIndexOf("/") + 1)
+                                glyph: Theme.iconFile
+                                selected: modelData === Core.fileName
+                                // (two shows of the same name in two folders; a
+                                // zero-width space after each folder: a long
+                                // path breaks there, the file name stays whole)
+                                tip: Qt.platform.os === "windows" ? modelData.replace(/\//g, "\\​") : modelData.replace(/\//g, "/​")
                                 // (a path with '#' or '%' stays a path)
                                 onTriggered: {
                                     const url = Core.localFileUrl(modelData)
@@ -683,17 +694,20 @@ ApplicationWindow {
                             onObjectAdded: (index, object) => recentMenu.insertItem(index, object)
                             onObjectRemoved: (index, object) => recentMenu.removeItem(object)
                         }
-                        MenuSeparator { visible: Core.settings.recentShows.length > 0 && window.exampleShows.length > 0 }
-                        // the example shows installed with the program
-                        AppMenu {
+                        MenuSection { shown: Core.settings.recentShows.length > 0 && window.exampleShows.length > 0 }
+                        // the example shows installed with the program (the
+                        // Examples folder next to it)
+                        ActionMenu {
                             id: examplesMenu
                             title: qsTr("Examples")
+                            glyph: Theme.iconFolder
                             enabled: window.exampleShows.length > 0
                             Instantiator {
                                 model: window.exampleShows
-                                delegate: MenuItem {
+                                delegate: ActionMenuItem {
                                     required property var modelData
                                     text: modelData.name
+                                    glyph: Theme.iconFile
                                     onTriggered: window.whenSaved(() => window.openShow(modelData.url), "open")
                                 }
                                 onObjectAdded: (index, object) => examplesMenu.insertItem(index, object)

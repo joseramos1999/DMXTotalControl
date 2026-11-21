@@ -283,37 +283,12 @@ Rectangle {
                 MapTarget { target: ({ target: "groupRelease", zoneId: column.zoneObject ? column.zoneObject.id : -1 }) }
             }
             AppButton {
+                id: zoneMenuButton
                 iconGlyph: Theme.iconGear
                 flat: true
                 visible: !column.operatorMode
-                onClicked: zoneMenu.popup()
-
-                AppMenu {
-                    id: zoneMenu
-                    MenuItem {
-                        text: qsTr("Change colour")
-                        onTriggered: {
-                            const colors = ["#3d8bfd", "#f59f00", "#2fb344", "#d63939", "#ae3ec9", "#17a2b8", "#f76707", "#74b816"]
-                            let i = colors.indexOf(column.zoneObject.color.toString())
-                            column.zoneObject.color = colors[(i + 1) % colors.length]
-                        }
-                    }
-                    MenuItem {
-                        text: qsTr("Move left")
-                        enabled: column.zoneIndex > 0
-                        onTriggered: Core.zones.moveZone(column.zoneIndex, column.zoneIndex - 1)
-                    }
-                    MenuItem {
-                        text: qsTr("Move right")
-                        enabled: column.zoneIndex < Core.zones.count - 1
-                        onTriggered: Core.zones.moveZone(column.zoneIndex, column.zoneIndex + 1)
-                    }
-                    MenuSeparator {}
-                    MenuItem {
-                        text: qsTr("Delete group")
-                        onTriggered: Core.zones.removeZone(column.zoneIndex)
-                    }
-                }
+                // (the last button of the column: the menu opens to its left)
+                onClicked: zoneMenu.popupBelow(zoneMenuButton, true)
             }
         }
 
@@ -397,6 +372,7 @@ Rectangle {
                 HoverHandler { id: cellHover }
 
                 SceneTile {
+                    id: sceneTile
                     anchors { fill: parent; margins: 3 }
                     name: tileCell.info.name
                     type: tileCell.info.type
@@ -413,14 +389,15 @@ Rectangle {
                               && Core.zones.selectedScene === tileCell.modelData
                     onPressedDown: column.zoneObject.press(tileCell.modelData)
                     onReleasedUp: column.zoneObject.unpress(tileCell.modelData)
-                    onContextRequested: {
+                    onContextRequested: (x, y) => {
                         if (column.operatorMode)
                             return
                         tileMenu.functionId = tileCell.modelData
                         tileMenu.functionType = tileCell.info.type
+                        tileMenu.functionName = tileCell.info.name
                         tileMenu.functionIndex = tileCell.index
                         tileMenu.functionPriority = tileCell.info.priority !== undefined ? tileCell.info.priority : 5
-                        tileMenu.popup()
+                        tileMenu.popupAt(sceneTile, x, y)
                     }
                 }
 
@@ -468,7 +445,8 @@ Rectangle {
                         onPositionChanged: if (drag.active) column.dragProxy.dragging = true
                         onReleased: column.dragProxy.drop()
                         ToolTip.text: qsTr("Drag to move the scene, also to another group")
-                        ToolTip.visible: containsMouse && !pressed
+                        // (not over the menu a right click on the grip opens)
+                        ToolTip.visible: containsMouse && !pressed && !tileMenu.visible
                         ToolTip.delay: 600
                         hoverEnabled: true
                     }
@@ -521,19 +499,89 @@ Rectangle {
         }
     }
 
-    AppMenu {
+    /** The menu of the group (its gear): its colour, its place among the
+     *  groups, deleting it */
+    ActionMenu {
+        id: zoneMenu
+
+        // what it acts on: the group, in its colour
+        MenuHeader {
+            glyph: Theme.iconLayers
+            glyphColor: Theme.readable(column.tint)
+            ringColor: column.tint
+            title: column.zoneObject ? column.zoneObject.name : ""
+            subtitle: {
+                const playing = column.zoneObject ? column.zoneObject.activeCount : 0
+                return qsTr("%n scene(s)", "", column.sceneIds.length)
+                       + (playing > 0 ? " · " + qsTr("%n playing", "", playing) : "")
+            }
+        }
+        // (a click gives it the next colour: the dot is the one it has)
+        ActionMenuItem {
+            text: qsTr("Change colour")
+            glyph: Theme.iconPalette
+            mark: Theme.iconCircle
+            markColor: column.tint
+            onTriggered: {
+                const colors = ["#3d8bfd", "#f59f00", "#2fb344", "#d63939", "#ae3ec9", "#17a2b8", "#f76707", "#74b816"]
+                let i = colors.indexOf(column.zoneObject.color.toString())
+                column.zoneObject.color = colors[(i + 1) % colors.length]
+            }
+        }
+        ActionMenuItem {
+            text: qsTr("Move left")
+            glyph: Theme.iconChevronLeft
+            enabled: column.zoneIndex > 0
+            onTriggered: Core.zones.moveZone(column.zoneIndex, column.zoneIndex - 1)
+        }
+        ActionMenuItem {
+            text: qsTr("Move right")
+            glyph: Theme.iconChevronRight
+            enabled: column.zoneIndex < Core.zones.count - 1
+            onTriggered: Core.zones.moveZone(column.zoneIndex, column.zoneIndex + 1)
+        }
+        MenuSection {}
+        ActionMenuItem {
+            text: qsTr("Delete group")
+            glyph: Theme.iconTrash
+            danger: true
+            onTriggered: Core.zones.removeZone(column.zoneIndex)
+        }
+    }
+
+    /** The menu of a scene of the group (a right click on its tile): the
+     *  scene at the top, a cuelist's transport, the scene's settings, and its
+     *  place in the group. The glyphs of the buttons that do the same elsewhere */
+    ActionMenu {
         id: tileMenu
         property int functionId: -1
         property string functionType: ""
+        property string functionName: ""
         property int functionIndex: -1
         property int functionPriority: 5
         readonly property bool isCuelist: functionType === "Cuelist"
+        /** What a cuelist plays (worked out only while it is open) */
+        readonly property var cue: {
+            Core.playbacks.revision
+            return visible && isCuelist ? Core.playbacks.functionStatus(functionId) : ({})
+        }
+
+        // what it acts on: the scene, with the glyph and the colour of its
+        // type (the stripe of its tile), and the cue a cuelist plays (as its tile)
+        MenuHeader {
+            glyph: Theme.typeIcon(tileMenu.functionType)
+            glyphColor: Theme.readable(Theme.functionColor(tileMenu.functionType))
+            ringColor: Theme.functionColor(tileMenu.functionType)
+            title: tileMenu.functionName
+            detail: tileMenu.cue.running && tileMenu.cue.cueNumber ? "Q " + tileMenu.cue.cueNumber : ""
+            subtitle: Theme.typeLabel(tileMenu.functionType)
+        }
 
         // a cuelist: its transport (the tile toggles it, as in a group)
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("GO (next cue)")
-            visible: tileMenu.isCuelist
-            height: visible ? implicitHeight : 0
+            glyph: Theme.iconPlay
+            shown: tileMenu.isCuelist
             // a stopped list starts in its group, as its tile does (the group
             // releases its other scenes, its master applies, the tile lights
             // and its next press releases it); a list that plays goes on
@@ -545,43 +593,48 @@ Rectangle {
                     Core.playbacks.goFunction(fid)
             }
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Back (cue before)")
-            visible: tileMenu.isCuelist
-            height: visible ? implicitHeight : 0
+            glyph: Theme.iconStepBackward
+            shown: tileMenu.isCuelist
             onTriggered: Core.playbacks.backFunction(tileMenu.functionId)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Release the cuelist")
-            visible: tileMenu.isCuelist
-            height: visible ? implicitHeight : 0
+            glyph: Theme.iconStop
+            shown: tileMenu.isCuelist
             onTriggered: Core.playbacks.releaseFunction(tileMenu.functionId)
         }
-        MenuSeparator {
-            visible: tileMenu.isCuelist
-            height: visible ? implicitHeight : 0
-        }
-        MenuItem {
+        MenuSection { shown: tileMenu.isCuelist }
+
+        ActionMenuItem {
             text: qsTr("Properties…")
+            glyph: Theme.iconGear
             onTriggered: propertiesDialog.edit(column.zoneObject, tileMenu.functionId)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Open in Scenes")
+            glyph: Theme.iconWand
             onTriggered: column.openScene(tileMenu.functionId)
         }
-        MenuItem {
+        // (a static scene only: the others say so)
+        ActionMenuItem {
             text: qsTr("Edit in the programmer")
+            glyph: Theme.iconSliders
             enabled: tileMenu.functionType === "Scene"
+            hint: enabled ? "" : qsTr("Static scenes only")
             onTriggered: column.editScene(tileMenu.functionId)
         }
-        AppMenu {
+        // the current one ticked
+        ActionMenu {
             id: priorityMenu
             title: qsTr("Priority: %1").arg(tileMenu.functionPriority)
+            glyph: Theme.iconPriority
             Instantiator {
                 model: 11
-                delegate: CheckMenuItem {
+                delegate: ActionMenuItem {
                     required property int index
-                    text: index === 5 ? qsTr("%1 (normal)").arg(index) : index
+                    text: index === 5 ? qsTr("%1 (normal)").arg(index) : String(index)
                     selected: tileMenu.functionPriority === index
                     onTriggered: Core.setFunctionPriority(tileMenu.functionId, index)
                 }
@@ -589,18 +642,26 @@ Rectangle {
                 onObjectRemoved: (index, object) => priorityMenu.removeItem(object)
             }
         }
-        MenuItem {
+
+        // its place in the group
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Move up")
+            glyph: Theme.iconChevronUp
             enabled: tileMenu.functionIndex > 0
             onTriggered: column.zoneObject.moveFunction(tileMenu.functionIndex, tileMenu.functionIndex - 1)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Move down")
+            glyph: Theme.iconChevronDown
+            enabled: tileMenu.functionIndex < column.sceneIds.length - 1
             onTriggered: column.zoneObject.moveFunction(tileMenu.functionIndex, tileMenu.functionIndex + 1)
         }
-        MenuSeparator {}
-        MenuItem {
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Remove from group")
+            glyph: Theme.iconTrash
+            danger: true
             onTriggered: column.zoneObject.removeFunction(tileMenu.functionId)
         }
     }

@@ -227,7 +227,7 @@ Panel {
         },
         AppButton {
             text: qsTr("Edit in Scenes")
-            iconGlyph: Theme.iconPen
+            iconGlyph: Theme.iconWand
             implicitHeight: 28
             flat: true
             visible: panel.hasSelection

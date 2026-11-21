@@ -387,31 +387,50 @@ Item {
                             implicitHeight: 30
                             highlighted: deviceRow.controller.length > 0
                             ToolTip.text: qsTr("A whole controller in one go: the groups or the playbacks, on an Akai APC mini, APC mini mk2 or APC40 mkII")
-                            ToolTip.visible: hovered
+                            // (not under the menu it opens below it)
+                            ToolTip.visible: hovered && !templateMenu.visible
                             ToolTip.delay: 500
-                            onClicked: templateMenu.popup(mapAllButton, 0, mapAllButton.height)
-                            AppMenu {
+                            onClicked: templateMenu.popupBelow(mapAllButton)
+                            // a controller and what it plays (the glyph of the
+                            // groups or of the playbacks); the model of this
+                            // device, when its name says it, marked
+                            ActionMenu {
                                 id: templateMenu
-                                MenuItem {
+                                ActionMenuItem {
                                     text: qsTr("Akai APC mini → Groups")
+                                    glyph: Theme.iconLayers
+                                    hint: deviceRow.controller === "apcmini" ? qsTr("Detected") : ""
+                                    hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apcmini", "groups")
                                 }
-                                MenuItem {
+                                ActionMenuItem {
                                     text: qsTr("Akai APC mini → Playbacks")
+                                    glyph: Theme.iconStepForward
+                                    hint: deviceRow.controller === "apcmini" ? qsTr("Detected") : ""
+                                    hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apcmini", "playbacks")
                                 }
-                                MenuSeparator {}
-                                MenuItem {
+                                MenuSection {}
+                                ActionMenuItem {
                                     text: qsTr("Akai APC mini mk2 → Groups")
+                                    glyph: Theme.iconLayers
+                                    hint: deviceRow.controller === "apcmini2" ? qsTr("Detected") : ""
+                                    hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apcmini2", "groups")
                                 }
-                                MenuItem {
+                                ActionMenuItem {
                                     text: qsTr("Akai APC mini mk2 → Playbacks")
+                                    glyph: Theme.iconStepForward
+                                    hint: deviceRow.controller === "apcmini2" ? qsTr("Detected") : ""
+                                    hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apcmini2", "playbacks")
                                 }
-                                MenuSeparator {}
-                                MenuItem {
+                                MenuSection {}
+                                ActionMenuItem {
                                     text: qsTr("Akai APC40 mkII → Playbacks")
+                                    glyph: Theme.iconStepForward
+                                    hint: deviceRow.controller === "apc40mk2" ? qsTr("Detected") : ""
+                                    hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apc40mk2", "playbacks")
                                 }
                             }

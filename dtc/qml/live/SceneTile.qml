@@ -53,7 +53,8 @@ Rectangle {
     /** Left button down and up: scenes react on press, flash scenes also on release */
     signal pressedDown()
     signal releasedUp()
-    signal contextRequested()
+    /** A right click at $x, $y of the tile (its menu opens there) */
+    signal contextRequested(real x, real y)
 
     radius: Theme.radius
     color: active ? fillColor : (mouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised)
@@ -166,7 +167,8 @@ Rectangle {
         property bool leftDown: false
         onPressed: (ev) => {
             if (ev.button === Qt.RightButton) {
-                tile.contextRequested()
+                // (the area fills the tile: the point is the tile's too)
+                tile.contextRequested(ev.x, ev.y)
             } else {
                 leftDown = true
                 tile.pressedDown()

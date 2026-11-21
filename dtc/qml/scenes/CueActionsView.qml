@@ -282,46 +282,60 @@ Item {
                     iconGlyph: Theme.iconPlus
                     implicitHeight: 28
                     // (under the button, its right edge on the button's)
-                    onClicked: addMenu.popup(addButton, addButton.width - addMenu.width, addButton.height)
-                    AppMenu {
+                    onClicked: addMenu.popupBelow(addButton, true)
+                    // what each action does: GO and Start play, the releases
+                    // stop; disabled, with nothing to name (the cuelist itself
+                    // is not in its list), the first of the group says why
+                    ActionMenu {
                         id: addMenu
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("GO of a cuelist")
+                            glyph: Theme.iconPlay
                             enabled: links.cuelistList.length > 0
+                            hint: enabled ? "" : qsTr("No other cuelists")
                             onTriggered: links.addAction("playbackGo", {})
                         }
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("Go to a cue…")
+                            glyph: Theme.iconPlay
                             enabled: links.cuelistList.length > 0
                             onTriggered: links.addAction("playbackGoTo", {})
                         }
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("Release a cuelist")
+                            glyph: Theme.iconStop
                             enabled: links.cuelistList.length > 0
                             onTriggered: links.addAction("playbackRelease", {})
                         }
-                        MenuSeparator {}
-                        MenuItem {
+                        MenuSection {}
+                        ActionMenuItem {
                             text: qsTr("Start a scene")
+                            glyph: Theme.iconPlay
                             enabled: links.functionList.length > 0
+                            hint: enabled ? "" : qsTr("No scenes")
                             onTriggered: links.addAction("scene", { mode: "on" })
                         }
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("Stop a scene")
+                            glyph: Theme.iconStop
                             enabled: links.functionList.length > 0
                             onTriggered: links.addAction("scene", { mode: "off" })
                         }
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("Release a group")
+                            glyph: Theme.iconStop
                             onTriggered: links.addAction("groupRelease", {})
                         }
-                        MenuItem {
+                        ActionMenuItem {
                             text: qsTr("Release all playbacks")
+                            glyph: Theme.iconStop
                             onTriggered: links.addAction("playbackReleaseAll", {})
                         }
-                        MenuSeparator {}
-                        MenuItem {
+                        MenuSection {}
+                        // (the glyph of the rhythm in the SHOW)
+                        ActionMenuItem {
                             text: qsTr("Set the BPM")
+                            glyph: Theme.iconBolt
                             onTriggered: links.addAction("bpm", {})
                         }
                     }

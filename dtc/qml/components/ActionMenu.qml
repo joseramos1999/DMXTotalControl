@@ -27,7 +27,9 @@ import DMXTotalControl
  *  each text, a switch for what is on or off). As wide as its widest entry,
  *  as AppMenu. Drawn inside the window (Popup.Item): its shadow and the
  *  notes beside its entries are never cut, and the grabs show it as it is.
- *  A right click opens it with popupAt, never with an entry under the pointer */
+ *  A right click opens it with popupAt, never with an entry under the pointer;
+ *  a button opens it under itself with popupBelow. An ActionMenu inside it is
+ *  a submenu (its title the text of the entry, its glyph before it) */
 AppMenu {
     id: menu
 
@@ -39,26 +41,45 @@ AppMenu {
     leftPadding: 0
     rightPadding: 0
 
-    // (the entries made from an Action or a submenu)
-    delegate: ActionMenuItem {}
+    /** The glyph of its entry when it is the submenu of another ActionMenu */
+    property string glyph: ""
+
+    // (the entries made from an Action or a submenu: a submenu shows its glyph)
+    delegate: ActionMenuItem {
+        glyph: subMenu && subMenu.glyph !== undefined ? subMenu.glyph : ""
+    }
 
     /** Opens it at $x, $y of $item as a context menu opens: below and to the
      *  right of the point, else above it and/or to its left, so the pointer is
      *  never on an entry when it opens (a click in place must not run one) */
     function popupAt(item, x, y) {
+        below = null
         pointAt = item.mapToItem(null, x, y)
         popup(item, x + 1, y + 1)
+        place()
+    }
+    /** Opens it under $item (a button), aligned on its left edge (on its right
+     *  edge with alignRight), else above it when there is no room below */
+    function popupBelow(item, alignRight) {
+        below = item
+        belowRight = alignRight === true
+        pointAt = item.mapToItem(null, 0, 0)
+        popup(item, 0, item.height + 2)
         place()
     }
     /** Where popupAt asked for it, in the window (-1, -1: opened with popup(),
      *  placed as usual) */
     property point pointAt: Qt.point(-1, -1)
+    /** The button popupBelow opened it under (null: popupAt or popup()) */
+    property Item below: null
+    property bool belowRight: false
     // (its size is known only once its list is laid out, and changes with
     // the entries it shows)
     onHeightChanged: if (visible) place()
     onWidthChanged: if (visible) place()
-    onClosed: pointAt = Qt.point(-1, -1)
-    /** Puts it beside pointAt, inside the window and its margins */
+    onClosed: { pointAt = Qt.point(-1, -1); below = null }
+    /** Puts it beside pointAt (or under the button of popupBelow), inside the
+     *  window and its margins */
     function place() {
         // (the window, not the overlay: that one may have no size yet the
         // first time a menu opens)
@@ -66,7 +87,22 @@ AppMenu {
         if (!win || pointAt.x < 0)
             return
         const ww = win.width, wh = win.height
-        const m = margins, w = width, h = height, px = pointAt.x, py = pointAt.y
+        const m = margins, w = width, h = height
+        if (below) {
+            const b = below.mapToItem(null, 0, 0)
+            let bx = belowRight ? b.x + below.width - w : b.x
+            let by = b.y + below.height + 2
+            // (above the button when there is no room below)
+            if (by + h > wh - m && b.y - h - 2 >= m)
+                by = b.y - h - 2
+            bx = Math.max(m, Math.min(bx, ww - m - w))
+            by = Math.max(m, Math.min(by, wh - m - h))
+            const q = parent.mapFromItem(null, bx, by)
+            x = q.x
+            y = q.y
+            return
+        }
+        const px = pointAt.x, py = pointAt.y
         let sx = px + 1, sy = py + 1
         // above the point, and/or to its left
         if (sy + h > wh - m)

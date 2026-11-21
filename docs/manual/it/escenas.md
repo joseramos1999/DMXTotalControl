@@ -161,7 +161,7 @@ Una cuelist **«Timecode»** con l'orologio proprio in un blocco segue la timeli
 - **Trascina** un blocco per spostarlo, anche su un'altra traccia. Trascina i suoi **bordi** per cambiarne la durata.
 - Con un solo blocco selezionato, le **maniglie** degli angoli superiori sono le sue dissolvenze in entrata e in uscita.
 - Quando allunghi un blocco, la scena **si ripete in ciclo** (si vedono dei segni a ogni giro) o si **allunga** perché un ciclo duri tutto il blocco. Si cambia nel menu del blocco o nella barra in basso («In ciclo» / «Allungata»).
-- **Clic destro**: «Ripeti la scena nel blocco» / «Allunga la scena per adattarla al blocco», «Copia», «Taglia», «Duplica», «Blocca» / «Sblocca», «Apri la scena» ed «Elimina». Su un blocco della selezione, il menu agisce su tutta la selezione; «Apri la scena» apre quella del blocco cliccato.
+- **Clic destro**: «Apri la scena»; «Copia», «Taglia» e «Duplica»; gli interruttori «Allunga la scena per adattarla al blocco» (spento, la scena si ripete in ciclo) e «Blocca»; ed «Elimina». Su un blocco della selezione, il menu agisce su tutta la selezione (un interruttore a metà, con quanti lo hanno, vuol dire che solo alcuni dei blocchi lo hanno); «Apri la scena» apre quella del blocco cliccato.
 - **Doppio clic** su un blocco apre la sua scena. **Canc** (o **Backspace**) elimina i blocchi selezionati; quelli delle tracce bloccate restano. **Ctrl+D** li duplica subito dopo: ogni copia sulla sua traccia.
 - La barra in basso mostra il blocco selezionato: **Inizio**, **Durata**, **Entrata**, **Uscita**. Con più blocchi, dice quanti sono. Con uno o più blocchi, ha **Copia**, **Taglia**, **Duplica** ed **Elimina**.
 

@@ -94,6 +94,8 @@ Rectangle {
     /** Lock of the programming screens: no recording or changing the playbacks */
     readonly property bool programLocked: Core.settings.lockedScreens.indexOf("program") >= 0
     readonly property bool hasProgrammer: Core.programmer.hasValues || Core.programmer.fxLayers.length > 0
+    /** The strip menu is open (the buttons under it hide their tooltips) */
+    readonly property bool menuOpen: menuLoader.item ? menuLoader.item.visible : false
 
     /* the actions of the three buttons: how they look, what they map to */
     function actionText(action) {
@@ -195,15 +197,22 @@ Rectangle {
         return beat
     }
 
-    /** The context menu (at the mouse; $below: under the name, for the keyboard and screenshots) */
-    function openMenu(below) {
+    /** The context menu: at $x, $y of $item (a right click), else under the
+     *  name (no item: for the screenshots) */
+    function openMenu(item, x, y) {
         menuLoader.active = true
-        if (below)
-            menuLoader.item.popup(strip, 6, header.y + header.height)
+        if (item && typeof item === "object")
+            menuLoader.item.popupAt(item, x, y)
         else
-            menuLoader.item.popup()
+            menuLoader.item.popupBelow(header)
     }
-    function openAddMenu() { addMenu.popup(addButton, 0, addButton.height) }
+    /** The Add menu under its button: on the right half of the window, on
+     *  the right edge of the button (else the edge of the window pushes it
+     *  under the strip on the left) */
+    function openAddMenu() {
+        const win = strip.Window.window
+        addMenu.popupBelow(addButton, !!win && addButton.mapToItem(null, addButton.width / 2, 0).x > win.width / 2)
+    }
     function openAssign() {
         if (strip.pageGone)
             return
@@ -290,16 +299,19 @@ Rectangle {
                 }
             }
         }
-        ToolTip.visible: hovered && ToolTip.text.length > 0
+        // (hidden while the strip menu is open: a right click on the button opens it)
+        property bool tipBlocked: false
+        ToolTip.visible: hovered && !tipBlocked && ToolTip.text.length > 0
         ToolTip.delay: 700
     }
 
     // right click anywhere: what can be done with the playback
     MouseArea {
+        id: menuMouse
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
         enabled: !strip.locked
-        onClicked: strip.openMenu()
+        onClicked: (ev) => strip.openMenu(menuMouse, ev.x, ev.y)
     }
 
     ColumnLayout {
@@ -367,7 +379,7 @@ Rectangle {
                     contentItem: IconLabel { icon: Theme.iconClose; size: 9; color: releaseButton.hovered ? Theme.textOn(Theme.danger) : Theme.textOnShade }
                     onClicked: Core.playbacks.release(strip.page, strip.slot)
                     ToolTip.text: qsTr("Release")
-                    ToolTip.visible: hovered
+                    ToolTip.visible: hovered && !strip.menuOpen
                     ToolTip.delay: 600
                     MapTarget { target: ({ target: "playbackRelease", pbPage: strip.page, slot: strip.slot }) }
                 }
@@ -455,18 +467,22 @@ Rectangle {
             flat: true
             onClicked: strip.openAddMenu()
             ToolTip.text: qsTr("A new cuelist from the programmer, or a scene")
-            ToolTip.visible: hovered
+            // (hidden under its menu, and under the strip menu of a right click)
+            ToolTip.visible: hovered && !addMenu.visible && !strip.menuOpen
             ToolTip.delay: 600
 
-            AppMenu {
+            // (the glyphs of Record and of the Assign button of the page)
+            ActionMenu {
                 id: addMenu
-                MenuItem {
+                ActionMenuItem {
                     text: qsTr("New cuelist from the programmer")
+                    glyph: Theme.iconRecord
                     enabled: strip.hasProgrammer
                     onTriggered: Core.playbacks.recordToSlot(strip.page, strip.slot)
                 }
-                MenuItem {
+                ActionMenuItem {
                     text: qsTr("Put a scene here…")
+                    glyph: Theme.iconList
                     onTriggered: strip.openAssign()
                 }
             }
@@ -485,6 +501,7 @@ Rectangle {
             litColor: strip.actionLit(act)
             blink: strip.actionBlink(act)
             ToolTip.text: strip.actionTip(act)
+            tipBlocked: strip.menuOpen
             onPressed: Core.playbacks.pressButton(strip.page, strip.slot, 1, true)
             onReleased: Core.playbacks.pressButton(strip.page, strip.slot, 1, false)
             onCanceled: Core.playbacks.pressButton(strip.page, strip.slot, 1, false)
@@ -505,6 +522,7 @@ Rectangle {
             litColor: strip.actionLit(act)
             blink: strip.actionBlink(act)
             ToolTip.text: strip.actionTip(act)
+            tipBlocked: strip.menuOpen
             onPressed: Core.playbacks.pressButton(strip.page, strip.slot, 2, true)
             onReleased: Core.playbacks.pressButton(strip.page, strip.slot, 2, false)
             onCanceled: Core.playbacks.pressButton(strip.page, strip.slot, 2, false)
@@ -564,6 +582,7 @@ Rectangle {
             litColor: strip.actionLit(act)
             blink: strip.actionBlink(act)
             ToolTip.text: strip.actionTip(act)
+            tipBlocked: strip.menuOpen
             onPressed: Core.playbacks.pressButton(strip.page, strip.slot, 3, true)
             onReleased: Core.playbacks.pressButton(strip.page, strip.slot, 3, false)
             onCanceled: Core.playbacks.pressButton(strip.page, strip.slot, 3, false)
@@ -648,47 +667,97 @@ Rectangle {
         id: menuLoader
         active: false
         sourceComponent: Component {
-            AppMenu {
-                MenuItem {
+            /** The menu of the playback: what it holds, the programmer
+             *  recorded on it, its properties, and clearing it last. With the
+             *  programming screens locked, a lock on what they lock */
+            ActionMenu {
+                id: stripMenu
+                readonly property string lockMark: strip.programLocked ? Theme.iconLock : ""
+
+                // the playback: its number, name and colour, the glyph of the
+                // type of what it holds (empty: the glyph of the Playbacks
+                // page), and what it holds
+                MenuHeader {
+                    glyph: strip.empty ? Theme.iconStepForward : Theme.typeIcon(strip.info.type || "")
+                    glyphColor: strip.empty ? Theme.textDim : Theme.readable(strip.tint)
+                    ringColor: strip.empty ? Theme.border : strip.tint
+                    number: String(strip.slot + 1)
+                    title: nameText.text
+                    // (the tag of the strip: SUB, CHASE...)
+                    detail: strip.empty ? "" : Theme.cuelistTag(strip.info.mode || "")
+                    subtitle: strip.empty ? ""
+                            : strip.info.isCuelist ? Theme.typeLabel(strip.info.type) + " · " + qsTr("%n cue(s)", "", strip.info.cueCount || 0)
+                            : Theme.typeLabel(strip.info.type || "")
+                }
+                ActionMenuItem {
                     text: qsTr("Assign a scene…")
+                    glyph: Theme.iconList
+                    mark: stripMenu.lockMark
                     enabled: !strip.programLocked && !strip.pageGone
                     onTriggered: strip.openAssign()
                 }
-                MenuItem {
+                // (the glyph of the Scenes page, as Open in Scenes elsewhere)
+                ActionMenuItem {
                     text: qsTr("Edit in Scenes")
+                    glyph: Theme.iconWand
                     enabled: !strip.empty
                     onTriggered: strip.openScene(strip.info.functionId)
                 }
-                MenuSeparator {}
-                MenuItem {
+
+                // recording and updating need values in the programmer: the
+                // title says when it has none
+                MenuSection {
+                    title: qsTr("Programmer")
+                    stateText: strip.hasProgrammer ? "" : qsTr("Empty")
+                }
+                ActionMenuItem {
                     text: strip.empty ? qsTr("Record a new cuelist")
                         : qsTr("Record cue %1").arg(strip.info.isCuelist ? Core.cuelists.nextNumber(strip.info.functionId, -1) : "")
+                    glyph: Theme.iconRecord
+                    mark: stripMenu.lockMark
+                    // (a scene takes no cues)
+                    hint: !strip.programLocked && !strip.empty && !strip.info.isCuelist ? qsTr("Holds a scene") : ""
                     enabled: !strip.programLocked && !strip.pageGone && strip.hasProgrammer && (strip.empty || !!strip.info.isCuelist)
                     onTriggered: Core.playbacks.recordToSlot(strip.page, strip.slot)
                 }
-                MenuItem {
+                // (the glyph of the Update buttons)
+                ActionMenuItem {
                     text: qsTr("Update the current cue (the next cues follow)")
+                    glyph: Theme.iconSave
+                    mark: stripMenu.lockMark
                     enabled: !strip.programLocked && strip.hasProgrammer && !!strip.info.isCuelist
                     onTriggered: strip.updateCue(false)
                 }
-                MenuItem {
+                ActionMenuItem {
                     text: qsTr("Update only the current cue")
+                    glyph: Theme.iconSave
+                    mark: stripMenu.lockMark
                     enabled: !strip.programLocked && strip.hasProgrammer && !!strip.info.isCuelist
                     onTriggered: strip.updateCue(true)
                 }
-                MenuSeparator {}
-                MenuItem {
+
+                MenuSection {}
+                ActionMenuItem {
                     text: qsTr("Properties…")
+                    glyph: Theme.iconGear
+                    mark: stripMenu.lockMark
                     enabled: !strip.empty && !strip.programLocked
                     onTriggered: strip.openProperties()
                 }
-                MenuItem {
+                // (the glyph of Release all)
+                ActionMenuItem {
                     text: qsTr("Release")
+                    glyph: Theme.iconStop
                     enabled: strip.running
                     onTriggered: Core.playbacks.release(strip.page, strip.slot)
                 }
-                MenuItem {
+
+                MenuSection {}
+                ActionMenuItem {
                     text: qsTr("Clear the playback")
+                    glyph: Theme.iconTrash
+                    danger: true
+                    mark: stripMenu.lockMark
                     enabled: !strip.empty && !strip.programLocked
                     onTriggered: Core.playbacks.clearSlot(strip.page, strip.slot)
                 }

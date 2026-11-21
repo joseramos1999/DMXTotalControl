@@ -118,7 +118,7 @@ Se você mover a cruz, o leque ou “Centralizar”, ou mudar a seleção, o pon
 
 ## Faders
 
-**Faders** mostra cada canal da seleção como um fader vertical, com o nome, o grupo e o valor (0–255). O botão da lista abre os **presets** dele (“Nome (mín–máx)”) e o **×** o libera.
+**Faders** mostra cada canal da seleção como um fader vertical, com o nome, o grupo e o valor (0–255). O botão da lista abre os **presets** dele (cada um com sua faixa à direita; o que o programador dá a ele agora, marcado) e o **×** o libera.
 
 > **Dica:** depois de clicar em um fader ou um controle deslizante, as setas ↑ ↓ o movem de um em um e PgUp / PgDn de dez em dez. Clique duplo o devolve ao valor de repouso (normalmente, zero).
 

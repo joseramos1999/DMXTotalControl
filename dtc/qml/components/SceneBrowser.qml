@@ -55,6 +55,8 @@ Item {
     /** "folders" or "groups" */
     property string mode: "folders"
     property string filter: ""
+    /** The scene menu is open (a button that opened it hides its tooltip) */
+    readonly property bool sceneMenuOpen: sceneMenu.visible
 
     signal sceneClicked(int id)
     signal sceneDoubleClicked(int id)
@@ -230,16 +232,19 @@ Item {
         sceneClicked(id)
     }
 
-    function openSceneMenu(id) {
+    /** The menu of the scenes for a right click on $id, at $x, $y of $item */
+    function openSceneMenu(id, item, x, y) {
         sceneMenu.ids = idsFor(id)
-        sceneMenu.popup()
+        sceneMenu.popupAt(item, x, y)
     }
-    function openSelectionMenu() { openMenuFor(selectedIds.slice()) }
-    /** The folder menu for these scenes */
-    function openMenuFor(ids) {
+    function openSelectionMenu(button) { openMenuFor(selectedIds.slice(), button, true) }
+    /** The folder menu for these scenes, under $button (on its right edge
+     *  with alignRight) */
+    function openMenuFor(ids, button, alignRight) {
         sceneMenu.ids = ids
-        sceneMenu.popup()
+        sceneMenu.popupBelow(button, alignRight)
     }
+
     function newFolderFor(ids) {
         prompt.ask(qsTr("New folder"), "", name => {
             if (ids.length)
@@ -392,13 +397,14 @@ Item {
                             font.pixelSize: Theme.fontSmall
                         }
                         AppButton {
+                            id: folderMore
                             visible: row.modelData.kind === "folder"
                             text: "⋯"
                             implicitHeight: 22
                             leftPadding: 6
                             rightPadding: 6
                             flat: true
-                            onClicked: { folderMenu.folder = row.modelData.folder; folderMenu.popup() }
+                            onClicked: { folderMenu.folder = row.modelData.folder; folderMenu.popupBelow(folderMore, true) }
                         }
                     }
                     MouseArea {
@@ -411,7 +417,7 @@ Item {
                             if (ev.button === Qt.RightButton) {
                                 if (row.modelData.kind === "folder") {
                                     folderMenu.folder = row.modelData.folder
-                                    folderMenu.popup()
+                                    folderMenu.popupAt(headerMouse, ev.x, ev.y)
                                 }
                             } else {
                                 browser.toggleSection(row.modelData.key)
@@ -496,7 +502,7 @@ Item {
                         readonly property var fn: ({ id: row.modelData.id, name: row.modelData.name, type: row.modelData.type })
                         onPressed: (ev) => {
                             if (ev.button === Qt.RightButton) {
-                                browser.openSceneMenu(row.modelData.id)
+                                browser.openSceneMenu(row.modelData.id, sceneMouse, ev.x, ev.y)
                                 return
                             }
                             if (browser.dragTarget) {
@@ -572,10 +578,11 @@ Item {
                 elide: Text.ElideRight
             }
             AppButton {
+                id: toFolderButton
                 text: qsTr("To folder…")
                 iconGlyph: Theme.iconFolder
                 implicitHeight: 26
-                onClicked: browser.openSelectionMenu()
+                onClicked: browser.openSelectionMenu(toFolderButton)
             }
             AppButton {
                 iconGlyph: Theme.iconClose
@@ -615,58 +622,92 @@ Item {
         }
     }
 
-    AppMenu {
+    /** The menu of the scenes (a right click on one, To folder…, the folder
+     *  button of the Scenes page): the scene, or how many and which, at the
+     *  top, and their folder */
+    ActionMenu {
         id: sceneMenu
         property var ids: []
-        MenuItem {
-            text: qsTr("%n scene(s)", "", sceneMenu.ids.length)
-            enabled: false
-            visible: sceneMenu.ids.length > 1
-            height: visible ? implicitHeight : 0
+        /** The scenes (Core.functions entries), worked out only while it is open */
+        readonly property var scenes: visible ? Core.functions.filter(f => ids.indexOf(f.id) >= 0) : []
+        /** A single scene, or null */
+        readonly property var one: scenes.length === 1 ? scenes[0] : null
+        /** The type all of them have ("": not the same) */
+        readonly property string oneType: scenes.length > 0 && scenes.every(f => f.type === scenes[0].type)
+                                          ? scenes[0].type : ""
+
+        // the glyph and the colour of its type, as the list has the colour
+        MenuHeader {
+            glyph: sceneMenu.oneType.length ? Theme.typeIcon(sceneMenu.oneType) : Theme.iconSelect
+            glyphColor: sceneMenu.oneType.length ? Theme.functionColor(sceneMenu.oneType) : Theme.textDim
+            ringColor: sceneMenu.oneType.length ? Theme.functionColor(sceneMenu.oneType) : Theme.border
+            title: sceneMenu.one ? sceneMenu.one.name : qsTr("%n scene(s)", "", sceneMenu.ids.length)
+            subtitle: {
+                const s = sceneMenu.scenes
+                if (sceneMenu.one)
+                    return Theme.typeLabel(sceneMenu.one.type)
+                return s.slice(0, 3).map(f => f.name).join(", ") + (s.length > 3 ? " +" + (s.length - 3) : "")
+            }
         }
-        AppMenu {
+        // the folders as the list draws them; the one they are all in, ticked
+        ActionMenu {
             id: moveMenu
             title: qsTr("Move to folder")
+            glyph: Theme.iconFolder
             Instantiator {
                 model: Core.sceneFolders
-                delegate: CheckMenuItem {
+                delegate: ActionMenuItem {
                     required property string modelData
                     text: modelData
-                    selected: {
-                        if (sceneMenu.ids.length !== 1)
-                            return false
-                        let f = (browser.functions || []).find(x => x.id === sceneMenu.ids[0])
-                        return !!f && f.folder === modelData
-                    }
+                    glyph: Theme.iconFolder
+                    glyphColor: Theme.readable(Theme.warning)
+                    selected: sceneMenu.scenes.length > 0 && sceneMenu.scenes.every(f => (f.folder || "") === modelData)
                     onTriggered: Core.setFunctionFolder(sceneMenu.ids, modelData)
                 }
                 onObjectAdded: (index, object) => moveMenu.insertItem(index, object)
                 onObjectRemoved: (index, object) => moveMenu.removeItem(object)
             }
-            MenuSeparator {}
-            MenuItem {
+            // (no folders yet: New folder… alone)
+            MenuSection { shown: Core.sceneFolders.length > 0 }
+            ActionMenuItem {
                 text: qsTr("New folder…")
+                glyph: Theme.iconFolderPlus
                 onTriggered: browser.newFolderFor(sceneMenu.ids)
             }
         }
-        MenuItem {
+        // (the glyph of Clear the selection: out of a set, nothing is lost)
+        ActionMenuItem {
             text: qsTr("Remove from its folder")
+            glyph: Theme.iconClose
             onTriggered: Core.setFunctionFolder(sceneMenu.ids, "")
         }
     }
 
-    AppMenu {
+    /** The menu of a folder (a right click on it, or its ⋯ button): the
+     *  folder and how many scenes it holds at the top */
+    ActionMenu {
         id: folderMenu
         property string folder: ""
         function rename(name) {
             prompt.ask(qsTr("Rename folder"), name, newName => Core.renameSceneFolder(name, newName))
         }
-        MenuItem {
+        // (all its scenes, not only those of a filter)
+        MenuHeader {
+            glyph: Theme.iconFolder
+            glyphColor: Theme.readable(Theme.warning)
+            title: folderMenu.folder
+            subtitle: qsTr("%n scene(s)", "", folderMenu.visible ? Core.functions.filter(f => (f.folder || "") === folderMenu.folder).length : 0)
+        }
+        ActionMenuItem {
             text: qsTr("Rename folder")
+            glyph: Theme.iconPen
             onTriggered: folderMenu.rename(folderMenu.folder)
         }
-        MenuItem {
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Delete folder (its scenes stay)")
+            glyph: Theme.iconTrash
+            danger: true
             onTriggered: Core.removeSceneFolder(folderMenu.folder)
         }
     }

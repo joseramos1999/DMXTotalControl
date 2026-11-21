@@ -118,7 +118,7 @@ Se muovi la croce, il ventaglio o «Centra», o cambi la selezione, il punto sco
 
 ## Fader
 
-**Fader** mostra ogni canale della selezione come un fader verticale, con il suo nome, il suo gruppo e il suo valore (0–255). Il tasto con l'elenco apre i suoi **preset** («Nome (min–max)») e la **×** lo rilascia.
+**Fader** mostra ogni canale della selezione come un fader verticale, con il suo nome, il suo gruppo e il suo valore (0–255). Il tasto con l'elenco apre i suoi **preset** (ognuno con il suo intervallo a destra; quello che gli dà ora il programmatore, spuntato) e la **×** lo rilascia.
 
 > **Consiglio:** dopo aver fatto clic su un fader o un cursore, le frecce ↑ ↓ lo muovono di uno in uno e PgUp / PgDn di dieci in dieci. Il doppio clic lo riporta al suo valore di riposo (di solito zero).
 

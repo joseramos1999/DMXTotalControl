@@ -1022,19 +1022,23 @@ Rectangle {
                 }
             }
             AppButton {
+                id: typeButton
                 anchors.centerIn: parent
                 width: Math.min(implicitWidth, parent.width - 10)
                 visible: view.editing && !emptyItem.fits
                 text: qsTr("What it shows") + " ▾"
                 iconGlyph: Theme.iconGrid
-                onClicked: typeMenu.popup()
-                AppMenu {
+                onClicked: typeMenu.popupBelow(typeButton)
+                // the types with the glyphs of their buttons, what it shows now ticked
+                ActionMenu {
                     id: typeMenu
                     Instantiator {
                         model: view.surface ? view.surface.sectionTypes : []
-                        delegate: MenuItem {
+                        delegate: ActionMenuItem {
                             required property var modelData
                             text: modelData.name
+                            glyph: modelData.icon
+                            selected: modelData.type === view.type
                             onTriggered: emptyItem.choose(modelData.type)
                         }
                         onObjectAdded: (index, object) => typeMenu.insertItem(index, object)

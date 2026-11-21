@@ -161,7 +161,7 @@ Una cuelist **«Timecode»** con su reloj propio en un bloque sigue la línea de
 - **Arrastra** un bloque para moverlo, también a otra pista. Arrastra sus **bordes** para cambiar su duración.
 - Con un solo bloque seleccionado, los **tiradores** de las esquinas superiores son sus fundidos de entrada y de salida.
 - Al alargar un bloque, la escena **se repite en bucle** (se ven marcas en cada vuelta) o se **estira** para que un ciclo dure todo el bloque. Se cambia en el menú del bloque o en la barra de abajo («En bucle» / «Estirada»).
-- **Clic derecho**: «Repetir la escena en el bloque» / «Estirar la escena al bloque», «Copiar», «Cortar», «Duplicar», «Bloquear» / «Desbloquear», «Abrir la escena» y «Eliminar». Sobre un bloque de la selección, el menú actúa sobre toda la selección; «Abrir la escena» abre la del bloque pulsado.
+- **Clic derecho**: «Abrir la escena»; «Copiar», «Cortar» y «Duplicar»; los interruptores «Estirar la escena al bloque» (apagado, la escena se repite en bucle) y «Bloquear»; y «Eliminar». Sobre un bloque de la selección, el menú actúa sobre toda la selección (un interruptor a medias, con cuántos lo tienen, quiere decir que solo algunos bloques lo tienen); «Abrir la escena» abre la del bloque pulsado.
 - **Doble clic** en un bloque abre su escena. **Supr** (o **Retroceso**) elimina los bloques seleccionados; los de pistas bloqueadas se quedan. **Ctrl+D** los duplica justo detrás: cada copia en su pista.
 - La barra de abajo muestra el bloque seleccionado: **Inicio**, **Duración**, **Fundido de entrada**, **Fundido de salida**. Con varios, dice cuántos hay. Con uno o con varios, tiene **Copiar**, **Cortar**, **Duplicar** y **Eliminar**.
 

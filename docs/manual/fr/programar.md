@@ -118,7 +118,7 @@ Si vous bougez la croix ou l’éventail, si vous appuyez sur « Centrer », o
 
 ## Faders
 
-**Faders** affiche chaque canal de la sélection sous forme de fader vertical, avec son nom, son groupe et sa valeur (0–255). Le bouton de liste ouvre ses **presets** (« Nom (min–max) ») et la **×** le libère.
+**Faders** affiche chaque canal de la sélection sous forme de fader vertical, avec son nom, son groupe et sa valeur (0–255). Le bouton de liste ouvre ses **presets** (chacun avec sa plage à droite ; celui que le programmeur lui donne maintenant, coché) et la **×** le libère.
 
 > **Conseil :** après avoir cliqué sur un fader ou un curseur, les flèches ↑ ↓ le bougent un par un et PgUp / PgDn dix par dix. Un double-clic le ramène à sa valeur de repos (normalement, zéro).
 

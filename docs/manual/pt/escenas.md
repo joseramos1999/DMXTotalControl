@@ -161,7 +161,7 @@ Uma cuelist **“Timecode”** com relógio próprio num bloco segue a linha do 
 - **Arraste** um bloco para movê-lo, também para outra faixa. Arraste as **bordas** dele para mudar a duração.
 - Com um só bloco selecionado, as **alças** dos cantos superiores são os fades de entrada e de saída dele.
 - Ao alongar um bloco, a cena **se repete em loop** (aparecem marcas a cada volta) ou **se estica** para que um ciclo dure o bloco inteiro. Isso se muda no menu do bloco ou na barra de baixo (“Em loop” / “Esticada”).
-- **Botão direito**: “Repetir a cena no bloco” / “Esticar a cena para caber no bloco”, “Copiar”, “Recortar”, “Duplicar”, “Bloquear” / “Desbloquear”, “Abrir a cena” e “Excluir”. Sobre um bloco da seleção, o menu age sobre a seleção inteira; “Abrir a cena” abre a do bloco clicado.
+- **Botão direito**: “Abrir a cena”; “Copiar”, “Recortar” e “Duplicar”; os interruptores “Esticar a cena para caber no bloco” (desligado, a cena se repete em loop) e “Bloquear”; e “Excluir”. Sobre um bloco da seleção, o menu age sobre a seleção inteira (um interruptor pela metade, com quantos o têm, quer dizer que só alguns dos blocos o têm); “Abrir a cena” abre a do bloco clicado.
 - **Clique duplo** em um bloco abre a cena dele. **Del** (ou **Backspace**) exclui os blocos selecionados; os de faixas bloqueadas ficam. **Ctrl+D** os duplica logo depois: cada cópia na sua faixa.
 - A barra de baixo mostra o bloco selecionado: **Início**, **Duração**, **Fade in**, **Fade out**. Com vários, diz quantos são. Com um ou vários, tem **Copiar**, **Recortar**, **Duplicar** e **Excluir**.
 

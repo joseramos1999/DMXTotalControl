@@ -24,8 +24,8 @@ import DMXTotalControl
 
 /** The top of an ActionMenu: what it acts on. A disc with a glyph (its ring
  *  in the colour of the type), a number, a title and a detail on the right
- *  (an address), and a subtitle below. Not an entry (a plain Item): the
- *  mouse and the arrow keys pass it by. A long title never widens the menu:
+ *  (an address), and a subtitle below (none: a lower header). Not an entry
+ *  (a plain Item): the mouse and the arrow keys pass it by. A long title never widens the menu:
  *  it is shortened */
 Item {
     id: header
@@ -38,8 +38,9 @@ Item {
     property string detail: ""
     property string subtitle: ""
 
-    implicitHeight: 48
-    implicitWidth: 50 + Math.min(Math.max(firstRow.implicitWidth, subtitleText.implicitWidth), 260) + 12
+    // (lower without a subtitle)
+    implicitHeight: subtitle.length > 0 ? 48 : 40
+    implicitWidth: 50 + Math.min(Math.max(firstRow.implicitWidth, subtitle.length > 0 ? subtitleText.implicitWidth : 0), 260) + 12
 
     Accessible.role: Accessible.StaticText
     Accessible.name: [number, title, detail, subtitle].filter(s => s.length > 0).join(", ")
@@ -108,6 +109,7 @@ Item {
         }
         Text {
             id: subtitleText
+            visible: header.subtitle.length > 0
             width: parent.width
             text: header.subtitle
             font.family: Theme.fontFamily

@@ -142,11 +142,11 @@
     </message>
     <message>
         <source>Definition: %1°</source>
-        <translation>Définition : %1°</translation>
+        <translation>Définition&#xa0;: %1°</translation>
     </message>
     <message>
         <source>Not in the definition: %1°</source>
-        <translation>Absente de la définition : %1°</translation>
+        <translation>Absente de la définition&#xa0;: %1°</translation>
     </message>
     <message>
         <source>Height and facing</source>
@@ -185,7 +185,7 @@
     </message>
     <message>
         <source>0°: towards the audience; it turns clockwise on the plan</source>
-        <translation>0° : vers le public ; elle tourne dans le sens horaire sur le plan</translation>
+        <translation>0°&#xa0;: vers le public&#xa0;; elle tourne dans le sens horaire sur le plan</translation>
     </message>
     <message>
         <source>Pan travel</source>
@@ -205,7 +205,7 @@
     </message>
     <message>
         <source>Facing is where the beam goes with the pan in the middle and the tilt leaning forward; the arrow on the plan shows it. If a head aims somewhere else with Follow, turn it 180° or make its pan or tilt turn the other way here (only for Follow).</source>
-        <translation>L’orientation est la direction du faisceau avec le pan au centre et le tilt penché vers l’avant ; la flèche du plan la montre. Si, avec Follow, une lyre vise ailleurs, tournez-la de 180° ou inversez ici son pan ou son tilt (seulement pour Follow).</translation>
+        <translation>L’orientation est la direction du faisceau avec le pan au centre et le tilt penché vers l’avant&#xa0;; la flèche du plan la montre. Si, avec Follow, une lyre vise ailleurs, tournez-la de 180° ou inversez ici son pan ou son tilt (seulement pour Follow).</translation>
     </message>
     <message>
         <source>Close</source>
@@ -1075,6 +1075,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>GO d’une cuelist</translation>
     </message>
     <message>
+        <source>No other cuelists</source>
+        <translation>Aucune autre cuelist</translation>
+    </message>
+    <message>
         <source>Go to a cue…</source>
         <translation>Aller à une cue…</translation>
     </message>
@@ -1085,6 +1089,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Start a scene</source>
         <translation>Lancer une scène</translation>
+    </message>
+    <message>
+        <source>No scenes</source>
+        <translation>Aucune scène</translation>
     </message>
     <message>
         <source>Stop a scene</source>
@@ -1911,6 +1919,13 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>New number for cue %1</source>
         <translation>Nouveau numéro pour la cue %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cue(s)</source>
+        <translation>
+            <numerusform>%n cue</numerusform>
+            <numerusform>%n cues</numerusform>
+        </translation>
     </message>
     <message>
         <source>Go to cue %1</source>
@@ -5500,6 +5515,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Akai APC mini → Groupes</translation>
     </message>
     <message>
+        <source>Detected</source>
+        <translation>Détecté</translation>
+    </message>
+    <message>
         <source>Akai APC mini → Playbacks</source>
         <translation>Akai APC mini → Playbacks</translation>
     </message>
@@ -6793,6 +6812,20 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Set the look of the selection and press Record: the palette keeps every value</source>
         <translation>Préparez l’aspect de la sélection et appuyez sur Enregistrer&#xa0;: la palette garde toutes les valeurs</translation>
     </message>
+    <message numerus="yes">
+        <source>%n fixture(s)</source>
+        <translation>
+            <numerusform>%n fixture</numerusform>
+            <numerusform>%n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>used by %n scene(s)</source>
+        <translation>
+            <numerusform>utilisée par %n scène</numerusform>
+            <numerusform>utilisée par %n scènes</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Apply to the selection</source>
         <translation>Appliquer à la sélection</translation>
@@ -7814,6 +7847,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Enregistrer la sélection ici…</translation>
     </message>
     <message>
+        <source>Selection patterns</source>
+        <translation>Motifs de sélection</translation>
+    </message>
+    <message>
         <source>Select odd</source>
         <translation>Sélectionner les impairs</translation>
     </message>
@@ -8202,7 +8239,7 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     </message>
     <message>
         <source>Press its button several times in a row (Live, SHOW, a mapping): a step on each beat, at that rhythm</source>
-        <translation>Appuyez plusieurs fois de suite sur son bouton (Direct, SHOW, un mappage) : un pas à chaque battement, à ce rythme</translation>
+        <translation>Appuyez plusieurs fois de suite sur son bouton (Direct, SHOW, un mappage)&#xa0;: un pas à chaque battement, à ce rythme</translation>
     </message>
     <message>
         <source>Plays</source>
@@ -8494,6 +8531,13 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Holds a scene</source>
         <translation>Contient une scène</translation>
     </message>
+    <message numerus="yes">
+        <source>%n cue(s)</source>
+        <translation>
+            <numerusform>%n cue</numerusform>
+            <numerusform>%n cues</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Assign a scene…</source>
         <translation>Assigner une scène…</translation>
@@ -8501,6 +8545,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Edit in Scenes</source>
         <translation>Modifier dans Scènes</translation>
+    </message>
+    <message>
+        <source>Programmer</source>
+        <translation>Programmeur</translation>
     </message>
     <message>
         <source>Record a new cuelist</source>
@@ -8640,6 +8688,13 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Page name</source>
         <translation>Nom de la page</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playback(s)</source>
+        <translation>
+            <numerusform>%n playback</numerusform>
+            <numerusform>%n playbacks</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rename…</source>
@@ -10044,7 +10099,7 @@ Ajoutez-en sur la page Patch.</translation>
     </message>
     <message>
         <source>Press its button several times in a row: a step (a GO) on each beat, at that rhythm</source>
-        <translation>Appuyez plusieurs fois de suite sur son bouton : un pas (un GO) à chaque battement, à ce rythme</translation>
+        <translation>Appuyez plusieurs fois de suite sur son bouton&#xa0;: un pas (un GO) à chaque battement, à ce rythme</translation>
     </message>
     <message>
         <source>Live phase</source>
@@ -10626,7 +10681,7 @@ Ajoutez-en sur la page Patch.</translation>
     </message>
     <message>
         <source>The travel covers only this part of what it drives; with From above to, it works upside down</source>
-        <translation>La course ne couvre que cette partie de ce qu’il pilote ; avec « De » au-dessus de « à », il fonctionne à l’envers</translation>
+        <translation>La course ne couvre que cette partie de ce qu’il pilote&#xa0;; avec «&#xa0;De&#xa0;» au-dessus de «&#xa0;à&#xa0;», il fonctionne à l’envers</translation>
     </message>
     <message>
         <source>Flash button: full while pressed</source>
@@ -10841,7 +10896,7 @@ Ajoutez-en sur la page Patch.</translation>
     </message>
     <message>
         <source>A fader holds it up: lower it to stop it</source>
-        <translation>Un fader la retient : descendez-le pour l’arrêter</translation>
+        <translation>Un fader la retient&#xa0;: descendez-le pour l’arrêter</translation>
     </message>
     <message>
         <source>Universe %1</source>
@@ -11011,7 +11066,7 @@ Ajoutez-en sur la page Patch.</translation>
     </message>
     <message>
         <source>Rhythm: GO and Stop</source>
-        <translation>Rythme : GO et Stop</translation>
+        <translation>Rythme&#xa0;: GO et Stop</translation>
     </message>
     <message>
         <source>Notes</source>
@@ -12022,6 +12077,10 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Lyre</translation>
     </message>
     <message>
+        <source>%1: %2</source>
+        <translation>%1&#xa0;: %2</translation>
+    </message>
+    <message>
         <source>Scanner</source>
         <translation>Scanner</translation>
     </message>
@@ -12108,20 +12167,12 @@ Ajoutez-en sur la page Patch.</translation>
 <context>
     <name>TimelineBlock</name>
     <message>
-        <source>Loop the scene in the block</source>
-        <translation>Répéter la scène dans le bloc</translation>
-    </message>
-    <message>
         <source>Stretch the scene to fit the block</source>
         <translation>Étirer la scène à la taille du bloc</translation>
     </message>
     <message>
         <source>Duplicate</source>
         <translation>Dupliquer</translation>
-    </message>
-    <message>
-        <source>Unlock</source>
-        <translation>Déverrouiller</translation>
     </message>
     <message>
         <source>Lock</source>
@@ -12515,7 +12566,7 @@ Ajoutez-en sur la page Patch.</translation>
     </message>
     <message>
         <source>Drag on the grid to open the fan: across, the pan; up and down, the tilt</source>
-        <translation>Faites glisser sur la grille pour ouvrir l’éventail : en travers, le pan ; de haut en bas, le tilt</translation>
+        <translation>Faites glisser sur la grille pour ouvrir l’éventail&#xa0;: en travers, le pan&#xa0;; de haut en bas, le tilt</translation>
     </message>
     <message>
         <source>Height of the point</source>
@@ -12523,7 +12574,7 @@ Ajoutez-en sur la page Patch.</translation>
     </message>
     <message>
         <source>Click or drag on the stage: the selected moving heads aim there. Their height and the way they face are set in Patch › 2D plan.</source>
-        <translation>Cliquez ou faites glisser sur la scène : les lyres sélectionnées visent cet endroit. Leur hauteur et leur orientation se règlent dans Patch › Plan 2D.</translation>
+        <translation>Cliquez ou faites glisser sur la scène&#xa0;: les lyres sélectionnées visent cet endroit. Leur hauteur et leur orientation se règlent dans Patch › Plan 2D.</translation>
     </message>
     <message numerus="yes">
         <source>%n moving head(s) aim at the point.</source>
@@ -12535,15 +12586,15 @@ Ajoutez-en sur la page Patch.</translation>
     <message numerus="yes">
         <source>%n can&apos;t reach it: as near as they can.</source>
         <translation>
-            <numerusform>%n ne l’atteint pas : au plus près possible.</numerusform>
-            <numerusform>%n ne l’atteignent pas : au plus près possible.</numerusform>
+            <numerusform>%n ne l’atteint pas&#xa0;: au plus près possible.</numerusform>
+            <numerusform>%n ne l’atteignent pas&#xa0;: au plus près possible.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n without pan and tilt travel in their definition: 540° and 270° are used.</source>
         <translation>
-            <numerusform>%n sans course de pan et de tilt dans sa définition : 540° et 270° sont utilisés.</numerusform>
-            <numerusform>%n sans course de pan et de tilt dans leur définition : 540° et 270° sont utilisés.</numerusform>
+            <numerusform>%n sans course de pan et de tilt dans sa définition&#xa0;: 540° et 270° sont utilisés.</numerusform>
+            <numerusform>%n sans course de pan et de tilt dans leur définition&#xa0;: 540° et 270° sont utilisés.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -12682,6 +12733,13 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Master</source>
         <translation>Master</translation>
     </message>
+    <message numerus="yes">
+        <source>%n scene(s)</source>
+        <translation>
+            <numerusform>%n scène</numerusform>
+            <numerusform>%n scènes</numerusform>
+        </translation>
+    </message>
     <message>
         <source>GO (next cue)</source>
         <translation>GO (cue suivante)</translation>
@@ -12705,6 +12763,10 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Edit in the programmer</source>
         <translation>Modifier dans le programmeur</translation>
+    </message>
+    <message>
+        <source>Static scenes only</source>
+        <translation>Scènes statiques uniquement</translation>
     </message>
     <message>
         <source>Priority: %1</source>

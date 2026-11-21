@@ -110,13 +110,15 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 2
             AppButton {
+                id: presetsButton
                 implicitHeight: 24
                 iconGlyph: Theme.iconList
                 flat: true
                 visible: root.channel.capabilities && root.channel.capabilities.length > 1
                 ToolTip.text: qsTr("Presets")
-                ToolTip.visible: hovered
-                onClicked: capMenu.popup()
+                // (not beside its menu, which leaves the pointer on the button)
+                ToolTip.visible: hovered && !capMenu.visible
+                onClicked: capMenu.popupBelow(presetsButton)
             }
             AppButton {
                 implicitHeight: 24
@@ -130,13 +132,20 @@ Rectangle {
         }
     }
 
-    AppMenu {
+    /** The presets of the channel (its capabilities): each one with its range
+     *  on the right, a colour of a wheel in its colour, and the one the
+     *  programmer gives it now ticked */
+    ActionMenu {
         id: capMenu
         Instantiator {
             model: root.channel.capabilities || []
-            delegate: MenuItem {
+            delegate: ActionMenuItem {
                 required property var modelData
-                text: modelData.name + "  (" + modelData.min + "–" + modelData.max + ")"
+                text: modelData.name
+                glyph: modelData.color ? Theme.iconCircle : ""
+                glyphColor: modelData.color ? modelData.color : Theme.textDim
+                hint: modelData.min + "–" + modelData.max
+                selected: !!root.channel.active && root.channel.value >= modelData.min && root.channel.value <= modelData.max
                 onTriggered: Core.programmer.setChannelValue(root.channel.key, modelData.min)
             }
             onObjectAdded: (index, object) => capMenu.insertItem(index, object)

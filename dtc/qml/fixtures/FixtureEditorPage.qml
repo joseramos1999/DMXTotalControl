@@ -307,7 +307,7 @@ Item {
                     Layout.fillHeight: true
                     title: qsTr("Channels (%1)").arg(page.draft.channels.length)
                     headerItems: [
-                        AppButton { text: qsTr("Add"); iconGlyph: Theme.iconPlus; flat: true; implicitHeight: 28; onClicked: addMenu.popup() }
+                        AppButton { id: addChannelButton; text: qsTr("Add"); iconGlyph: Theme.iconPlus; flat: true; implicitHeight: 28; onClicked: addMenu.popupBelow(addChannelButton, true) }
                     ]
 
                     ListView {
@@ -547,24 +547,51 @@ Item {
         }
     }
 
-    // quick add: the most common presets first, then everything
-    AppMenu {
+    /** The glyph of a group of channels (the Add menu): the one of its
+     *  attribute on the palettes, the arrows of the Patch for pan and tilt,
+     *  the bolt of the strobes */
+    function groupGlyph(group) {
+        switch (group) {
+        case "Intensity": return Theme.iconSun
+        case "Colour": return Theme.iconPalette
+        case "Pan": return Theme.iconArrowsH
+        case "Tilt": return Theme.iconArrowsV
+        case "Speed": return Theme.iconClock
+        case "Shutter": return Theme.iconBolt
+        case "Gobo": return Theme.iconShapes
+        default: return Theme.iconSliders
+        }
+    }
+    /** The dot of a colour channel on a menu: the colour of the light as it
+     *  is (amber stays orange), unless it hardly shows (white on a light
+     *  theme: grey) */
+    function dotColour(c) {
+        const k = Theme.category(c)
+        return Theme.contrast(k, Theme.surface) >= 1.8 ? k : Theme.readable(k)
+    }
+
+    // quick add: the most common presets first, then everything. Each with
+    // the glyph of its group (a colour, a dot of that colour)
+    ActionMenu {
         id: addMenu
         Instantiator {
             model: ["IntensityMasterDimmer", "IntensityRed", "IntensityGreen", "IntensityBlue", "IntensityWhite",
                     "IntensityAmber", "IntensityUV", "PositionPan", "PositionPanFine", "PositionTilt",
                     "PositionTiltFine", "ShutterStrobeSlowFast", "ColorWheel", "GoboWheel", "SpeedPanTiltFastSlow"]
-            delegate: MenuItem {
+            delegate: ActionMenuItem {
                 required property string modelData
                 readonly property int presetIdx: page.presets.findIndex(p => p.preset === modelData)
-                text: presetIdx >= 0 ? page.presets[presetIdx].name : modelData
+                readonly property var info: presetIdx >= 0 ? page.presets[presetIdx] : ({ group: "", colour: "" })
+                text: presetIdx >= 0 ? info.name : modelData
+                glyph: info.colour ? Theme.iconCircle : page.groupGlyph(info.group)
+                glyphColor: info.colour ? page.dotColour(info.colour) : Theme.textDim
                 onTriggered: page.addChannel(presetIdx)
             }
             onObjectAdded: (index, object) => addMenu.insertItem(index, object)
             onObjectRemoved: (index, object) => addMenu.removeItem(object)
         }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Custom channel"); onTriggered: page.addChannel(-1) }
+        MenuSection {}
+        ActionMenuItem { text: qsTr("Custom channel"); glyph: Theme.iconSliders; onTriggered: page.addChannel(-1) }
     }
 
     CapabilitiesDialog { id: capDialog }

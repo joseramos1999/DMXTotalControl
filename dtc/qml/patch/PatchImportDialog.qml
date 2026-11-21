@@ -362,25 +362,38 @@ Popup {
                                     }
                                 }
                                 AppButton {
+                                    id: changeButton
                                     text: qsTr("Change")
                                     iconGlyph: Theme.iconPen
                                     flat: true
                                     implicitHeight: 28
-                                    onClicked: typeMenu.popup()
-                                    AppMenu {
+                                    // (at the right end of the row)
+                                    onClicked: typeMenu.popupBelow(changeButton, true)
+                                    // what the type patches: a generic dimmer or not
+                                    // imported ticked when it is so now
+                                    ActionMenu {
                                         id: typeMenu
-                                        MenuItem { text: qsTr("Choose from the library…"); onTriggered: dialog.pick(typeRow.modelData) }
-                                        MenuItem {
+                                        ActionMenuItem {
+                                            text: qsTr("Choose from the library…")
+                                            glyph: Theme.iconSearch
+                                            onTriggered: dialog.pick(typeRow.modelData)
+                                        }
+                                        ActionMenuItem {
                                             text: qsTr("Generic dimmer")
+                                            glyph: Theme.kindIcon("dimmer")
+                                            selected: typeRow.modelData.generic && !typeRow.skipped
                                             onTriggered: dialog.choose(typeRow.modelData.key, { generic: true })
                                         }
-                                        MenuItem {
+                                        ActionMenuItem {
                                             text: qsTr("Don't import")
+                                            glyph: Theme.iconClose
+                                            selected: typeRow.skipped
                                             onTriggered: dialog.choose(typeRow.modelData.key, { skip: true })
                                         }
-                                        MenuSeparator {}
-                                        MenuItem {
+                                        MenuSection {}
+                                        ActionMenuItem {
                                             text: qsTr("Find it in the library again")
+                                            glyph: Theme.iconRefresh
                                             enabled: ["manual", "remembered", "skip"].indexOf(typeRow.modelData.status) >= 0
                                             onTriggered: dialog.choose(typeRow.modelData.key, { auto: true })
                                         }

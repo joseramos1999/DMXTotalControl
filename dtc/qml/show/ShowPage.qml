@@ -54,9 +54,9 @@ Item {
         { type: "faders", name: qsTr("Faders"), icon: Theme.iconSliders },
         { type: "group", name: qsTr("A group"), icon: Theme.iconLayers },
         { type: "groups", name: qsTr("All the groups"), icon: Theme.iconLayers },
-        { type: "playbacks", name: qsTr("Playbacks"), icon: Theme.iconSliders },
+        { type: "playbacks", name: qsTr("Playbacks"), icon: Theme.iconStepForward },
         { type: "mixer", name: qsTr("Live mixer"), icon: Theme.iconSliders },
-        { type: "clock", name: qsTr("Clock"), icon: Theme.iconCircle },
+        { type: "clock", name: qsTr("Clock"), icon: Theme.iconClock },
         { type: "timer", name: qsTr("Timer"), icon: Theme.iconPlay },
         { type: "bpm", name: qsTr("Rhythm: GO and Stop"), icon: Theme.iconBolt },
         { type: "notes", name: qsTr("Notes"), icon: Theme.iconPen },
@@ -279,6 +279,7 @@ Item {
                 spacing: 4
                 visible: Core.surface.pageCount > 1 || page.editing
                 Repeater {
+                    id: pageButtons
                     model: page.pages
                     delegate: AppButton {
                         required property var modelData
@@ -289,10 +290,11 @@ Item {
                         onClicked: page.currentPage = index
                         onDoubleClicked: if (page.editing) pageMenu.rename(index)
                         MouseArea {
+                            id: pageRightClick
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
                             enabled: page.editing
-                            onClicked: pageMenu.openFor(parent.index)
+                            onClicked: (mouse) => pageMenu.openFor(parent.index, pageRightClick, mouse.x, mouse.y)
                         }
                     }
                 }
@@ -549,28 +551,55 @@ Item {
     // for the sections: page.dragItem
     property alias dragItem: dragProxy
 
-    AppMenu {
+    /** The menu of a page (a right click on its button, editing): the page
+     *  at the top, renaming it, its place among the pages, deleting it */
+    ActionMenu {
         id: pageMenu
         property int index: -1
-        function openFor(i) { index = i; popup() }
+        /** Opens it for page $i at $x, $y of $item (the right click), else
+         *  under the button of the page */
+        function openFor(i, item, x, y) {
+            index = i
+            if (item)
+                popupAt(item, x, y)
+            else if (pageButtons.itemAt(i))
+                popupBelow(pageButtons.itemAt(i))
+        }
         function rename(i) {
             index = i
             prompt.ask(qsTr("Page name"), Core.surface.pages[i].name, (name) => Core.surface.renamePage(i, name))
         }
-        MenuItem { text: qsTr("Rename…"); onTriggered: pageMenu.rename(pageMenu.index) }
-        MenuItem {
+
+        // what it acts on: the page (no colour, no number of its own)
+        MenuHeader {
+            glyph: Theme.iconGrid
+            title: page.pages[pageMenu.index] ? page.pages[pageMenu.index].name : ""
+        }
+        ActionMenuItem {
+            text: qsTr("Rename…")
+            glyph: Theme.iconPen
+            onTriggered: pageMenu.rename(pageMenu.index)
+        }
+        ActionMenuItem {
             text: qsTr("Move left")
+            glyph: Theme.iconChevronLeft
             enabled: pageMenu.index > 0
             onTriggered: { Core.surface.movePage(pageMenu.index, pageMenu.index - 1); page.currentPage = pageMenu.index - 1 }
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Move right")
+            glyph: Theme.iconChevronRight
             enabled: pageMenu.index < Core.surface.pageCount - 1
             onTriggered: { Core.surface.movePage(pageMenu.index, pageMenu.index + 1); page.currentPage = pageMenu.index + 1 }
         }
-        MenuSeparator {}
+        MenuSection {}
         // (a page goes with everything on it, and there is no undo: asked first)
-        MenuItem { text: qsTr("Delete page…"); onTriggered: deleteConfirm.openFor(pageMenu.index) }
+        ActionMenuItem {
+            text: qsTr("Delete page…")
+            glyph: Theme.iconTrash
+            danger: true
+            onTriggered: deleteConfirm.openFor(pageMenu.index)
+        }
     }
 
     TextPrompt { id: prompt }

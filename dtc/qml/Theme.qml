@@ -288,6 +288,8 @@ QtObject {
     readonly property string iconMoon: "\uf186"
     // (protected from the grand master: an anchor, the master doesn't pull it down)
     readonly property string iconAnchor: "\uf13d"
+    // (the priority of a scene: bars from the highest, arrow-up-wide-short)
+    readonly property string iconPriority: "\uf161"
 
     /** The names of a list of Core.safety (firing, waiting), one after the other */
     function effectNames(list) {
@@ -296,6 +298,13 @@ QtObject {
     /** $s seconds as m:ss, "" below 0 (Core.safety.disarmIn: never) */
     function disarmClock(s) {
         return s < 0 ? "" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
+    }
+    /** A label before its text ("Update: Merge…"), with the colon of each
+     *  language (French: a non-breaking space before it); an empty label
+     *  gives the text alone (a tooltip that names its button only when the
+     *  button shows no text) */
+    function labelled(label, text) {
+        return label.length > 0 ? qsTr("%1: %2").arg(label).arg(text) : text
     }
 
     /** The glyph of a kind of fixture (Core.patch.fixtureKinds): each kind its own */
@@ -503,6 +512,21 @@ QtObject {
         case "Cuelist": return qsTr("Cuelist")
         case "Audio": return qsTr("Audio")
         default: return type
+        }
+    }
+    /** The glyph of a function type (its scene type), the same in every list
+     *  and menu: the one its buttons have elsewhere (Convert to steps, Convert
+     *  to a cuelist, FX, the LED matrix, the static values of a super scene) */
+    function typeIcon(type) {
+        switch (type) {
+        case "Scene": return iconSliders
+        case "Sequence": case "Chaser": return iconLayers
+        case "Cuelist": return iconList
+        case "FXScene": case "EFX": case "CurveFX": return iconWand
+        case "RGBMatrix": return iconMatrix
+        case "Collection": return iconShapes
+        case "Show": return iconClock
+        default: return iconCircle
         }
     }
 

@@ -118,7 +118,7 @@ Bewegen Sie das Fadenkreuz, den Fächer oder „Zentrieren“, oder ändern Sie 
 
 ## Fader
 
-**Fader** zeigt jeden Kanal der Auswahl als senkrechten Fader, mit Name, Gruppe und Wert (0–255). Die Listentaste öffnet seine **Presets** („Name (min–max)“), und das **×** gibt ihn frei.
+**Fader** zeigt jeden Kanal der Auswahl als senkrechten Fader, mit Name, Gruppe und Wert (0–255). Die Listentaste öffnet seine **Presets** (jedes mit seinem Bereich rechts; angehakt ist das, welches ihm der Programmer gerade gibt), und das **×** gibt ihn frei.
 
 > **Tipp:** Nachdem Sie auf einen Fader oder Schieberegler geklickt haben, bewegen ihn die Pfeiltasten ↑ ↓ um je einen Schritt und Bild↑ / Bild↓ um je zehn. Ein Doppelklick setzt ihn auf seinen Ruhewert zurück (normalerweise null).
 

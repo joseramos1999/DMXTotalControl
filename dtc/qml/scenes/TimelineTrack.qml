@@ -123,8 +123,9 @@ Item {
                     onClicked: editor.setLane(trackItem.trackId, trackItem.lane === "phase" ? "" : "phase")
                 }
                 HeaderButton {
+                    id: moreButton
                     text: "⋯"
-                    onClicked: trackMenu.popup()
+                    onClicked: trackMenu.popupBelow(moreButton)
                 }
             }
         }
@@ -141,18 +142,48 @@ Item {
             onClicked: Core.timeline.setTrack(editor.showId, trackItem.trackId, "hidden", !trackItem.hidden)
         }
 
-        AppMenu {
+        // the menu of the track (its ⋯ button): its name at the top, what
+        // clears or deletes last
+        ActionMenu {
             id: trackMenu
-            MenuItem { text: qsTr("Rename"); onTriggered: editor.renameTrack(trackItem.trackId, trackItem.track.name) }
-            MenuItem { text: qsTr("Move up"); onTriggered: Core.timeline.moveTrack(editor.showId, trackItem.trackId, -1) }
-            MenuItem { text: qsTr("Move down"); onTriggered: Core.timeline.moveTrack(editor.showId, trackItem.trackId, 1) }
-            MenuItem {
+            // (a track has no glyph of its own: lines one under the other, as
+            // the tracks are)
+            MenuHeader {
+                glyph: Theme.iconAlign
+                title: trackItem.track.name || ""
+            }
+            ActionMenuItem {
+                text: qsTr("Rename")
+                glyph: Theme.iconPen
+                onTriggered: editor.renameTrack(trackItem.trackId, trackItem.track.name)
+            }
+            ActionMenuItem {
+                text: qsTr("Move up")
+                glyph: Theme.iconChevronUp
+                onTriggered: Core.timeline.moveTrack(editor.showId, trackItem.trackId, -1)
+            }
+            ActionMenuItem {
+                text: qsTr("Move down")
+                glyph: Theme.iconChevronDown
+                onTriggered: Core.timeline.moveTrack(editor.showId, trackItem.trackId, 1)
+            }
+            MenuSection {}
+            // the open lane: which one it clears (the glyph of Reset all and
+            // Take out: values cleared)
+            ActionMenuItem {
                 text: qsTr("Clear the automation of this lane")
-                enabled: trackItem.lane !== "" && (trackItem.track[trackItem.lane] || []).length > 0
+                glyph: Theme.iconEraser
+                danger: true
+                hint: trackItem.lane === "phase" ? qsTr("Phase") : trackItem.lane === "dimmer" ? qsTr("Dimmer / volume") : ""
+                enabled: shown && trackItem.lane !== "" && (trackItem.track[trackItem.lane] || []).length > 0
                 onTriggered: Core.timeline.setAutomation(editor.showId, trackItem.trackId, trackItem.lane, [])
             }
-            MenuSeparator {}
-            MenuItem { text: qsTr("Delete the track"); onTriggered: Core.timeline.removeTrack(editor.showId, trackItem.trackId) }
+            ActionMenuItem {
+                text: qsTr("Delete the track")
+                glyph: Theme.iconTrash
+                danger: true
+                onTriggered: Core.timeline.removeTrack(editor.showId, trackItem.trackId)
+            }
         }
     }
 
@@ -191,7 +222,7 @@ Item {
                 if (ev.button === Qt.RightButton) {
                     if (!redrawn) {
                         emptyMenu.ms = owner.snap(owner.msAt(ev.x))
-                        emptyMenu.popup()
+                        emptyMenu.popupAt(emptyArea, ev.x, ev.y)
                     }
                     return
                 }
@@ -212,13 +243,20 @@ Item {
             }
             onCanceled: editor.endBand()
         }
-        AppMenu {
+        // where it was opened at the top: the track and the time of Paste here
+        ActionMenu {
             id: emptyMenu
             // where it was opened
             property int ms: 0
-            MenuItem {
+            MenuHeader {
+                glyph: Theme.iconAlign
+                title: trackItem.track.name || ""
+                detail: editor.formatTime(emptyMenu.ms)
+            }
+            ActionMenuItem {
                 text: qsTr("Paste here")
-                enabled: Core.timeline.clipboardCount > 0
+                glyph: Theme.iconPaste
+                enabled: shown && Core.timeline.clipboardCount > 0
                 // the cursor and the selected track first (the tracks are
                 // drawn again: what it needs is taken first)
                 onTriggered: {
@@ -229,8 +267,9 @@ Item {
                     owner.paste(emptyMenu.ms, trackId)
                 }
             }
-            MenuItem {
+            ActionMenuItem {
                 text: qsTr("Select all")
+                glyph: Theme.iconSelect
                 onTriggered: editor.selectAll()
             }
         }

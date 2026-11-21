@@ -231,32 +231,6 @@ Item {
 
     signal message(string text, bool isError)
 
-    /** A menu entry with a glyph before its text (the icons of the plan),
-     *  ticked when selected */
-    component IconMenuItem: CheckMenuItem {
-        id: iconItem
-        property string glyph: ""
-        // (twenty of them fit in a small window)
-        implicitHeight: 26
-        contentItem: Row {
-            leftPadding: iconItem.indicator ? iconItem.indicator.width + iconItem.spacing : 0
-            spacing: 8
-            IconLabel {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 18
-                icon: iconItem.glyph
-                size: 13
-                color: iconItem.palette.windowText
-            }
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: iconItem.text
-                font: iconItem.font
-                color: iconItem.palette.windowText
-            }
-        }
-    }
-
     // the shape tools of the plan, on the selection in its order
     function arrange(shape, options) {
         options.spacing = spacingSpin.value * 10
@@ -276,7 +250,7 @@ Item {
      *  everything, only in that run) */
     function devOpen(what) {
         if (what === "import") {
-            Qt.callLater(() => importMenu.popup(importButton, 0, importButton.height + 4))
+            Qt.callLater(() => importMenu.popupBelow(importButton))
             return
         }
         if (what === "look") {
@@ -284,7 +258,8 @@ Item {
             const types = Core.patch.fixtureTypes
             selectedIds = types.length > 0 ? types[types.length - 1].ids.slice() : []
             Qt.callLater(() => {
-                lookMenu.popup(lookButton, 0, lookButton.height + 4)
+                lookMenu.popupBelow(lookButton)
+                // (its Icon entry: after the three shapes and their separator)
                 lookMenu.currentIndex = 4
             })
             return
@@ -524,15 +499,33 @@ Item {
                 id: importButton
                 text: qsTr("Import")
                 iconGlyph: Theme.iconImport
-                onClicked: importMenu.popup()
-                AppMenu {
+                onClicked: importMenu.popupBelow(importButton)
+                // the glyphs of the Patch and Scenes pages, of both (layers),
+                // and of a table
+                ActionMenu {
                     id: importMenu
-                    MenuItem { text: qsTr("Patch of another show…"); onTriggered: { importDialog.patch = true; importDialog.scenes = false; importDialog.start() } }
-                    MenuItem { text: qsTr("Scenes of another show…"); onTriggered: { importDialog.patch = false; importDialog.scenes = true; importDialog.start() } }
-                    MenuItem { text: qsTr("Patch and scenes of another show…"); onTriggered: { importDialog.patch = true; importDialog.scenes = true; importDialog.start() } }
-                    MenuSeparator {}
+                    ActionMenuItem {
+                        text: qsTr("Patch of another show…")
+                        glyph: Theme.iconLight
+                        onTriggered: { importDialog.patch = true; importDialog.scenes = false; importDialog.start() }
+                    }
+                    ActionMenuItem {
+                        text: qsTr("Scenes of another show…")
+                        glyph: Theme.iconWand
+                        onTriggered: { importDialog.patch = false; importDialog.scenes = true; importDialog.start() }
+                    }
+                    ActionMenuItem {
+                        text: qsTr("Patch and scenes of another show…")
+                        glyph: Theme.iconLayers
+                        onTriggered: { importDialog.patch = true; importDialog.scenes = true; importDialog.start() }
+                    }
+                    MenuSection {}
                     // the fixture table a visualizer exports
-                    MenuItem { text: qsTr("Patch from a visualizer (CSV)…"); onTriggered: tableFileDialog.start() }
+                    ActionMenuItem {
+                        text: qsTr("Patch from a visualizer (CSV)…")
+                        glyph: Theme.iconTable
+                        onTriggered: tableFileDialog.start()
+                    }
                 }
             }
             AppButton {
@@ -769,7 +762,8 @@ Item {
                                         groupMenu.groupName = groupItem.modelData.name
                                         groupMenu.fixtures = groupItem.modelData.fixtures
                                         groupMenu.groupIndex = groupItem.index
-                                        groupMenu.popup()
+                                        groupMenu.selectionCount = groupItem.selections.length
+                                        groupMenu.popupAt(groupMouse, ev.x, ev.y)
                                     } else {
                                         page.clickGroup(groupItem.modelData, ev.modifiers)
                                     }
@@ -884,7 +878,8 @@ Item {
                                         if (ev.button === Qt.RightButton) {
                                             selectionMenu.selectionId = selectionRow.modelData.id
                                             selectionMenu.selectionName = selectionRow.modelData.name
-                                            selectionMenu.popup()
+                                            selectionMenu.fixtureCount = selectionRow.modelData.fixtures.length
+                                            selectionMenu.popupAt(selectionMouse, ev.x, ev.y)
                                         } else {
                                             page.clickSelection(selectionRow.modelData, ev.modifiers)
                                         }
@@ -1289,18 +1284,40 @@ Item {
                             implicitHeight: 28
                             enabled: page.selectedIds.length > 0
                             ToolTip.text: qsTr("How the selected fixtures look on the plan: their shape and their icon")
-                            ToolTip.visible: hovered
+                            ToolTip.visible: hovered && !lookMenu.visible
                             ToolTip.delay: 500
-                            onClicked: lookMenu.popup()
-                            AppMenu {
+                            onClicked: lookMenu.popupBelow(lookButton)
+                            // a choice: the shape and the icon the selected
+                            // fixtures have now ticked (none when they differ)
+                            ActionMenu {
                                 id: lookMenu
-                                MenuItem { text: qsTr("Round"); onTriggered: Core.patch.setFixtureShape(page.selectedIds, "round") }
-                                MenuItem { text: qsTr("Square"); onTriggered: Core.patch.setFixtureShape(page.selectedIds, "square") }
-                                MenuItem { text: qsTr("Rectangle"); onTriggered: Core.patch.setFixtureShape(page.selectedIds, "rectangle") }
-                                MenuSeparator {}
+                                /** The shape of the selected fixtures when they all have
+                                 *  the same, else "mixed" (worked out while it is open) */
+                                readonly property string current: {
+                                    if (!visible)
+                                        return "mixed"
+                                    const shapes = page.selectedFixtures().map(f => f.shape || "round")
+                                    return shapes.length > 0 && shapes.every(s => s === shapes[0]) ? shapes[0] : "mixed"
+                                }
+                                ActionMenuItem {
+                                    text: qsTr("Round")
+                                    selected: lookMenu.current === "round"
+                                    onTriggered: Core.patch.setFixtureShape(page.selectedIds, "round")
+                                }
+                                ActionMenuItem {
+                                    text: qsTr("Square")
+                                    selected: lookMenu.current === "square"
+                                    onTriggered: Core.patch.setFixtureShape(page.selectedIds, "square")
+                                }
+                                ActionMenuItem {
+                                    text: qsTr("Rectangle")
+                                    selected: lookMenu.current === "rectangle"
+                                    onTriggered: Core.patch.setFixtureShape(page.selectedIds, "rectangle")
+                                }
+                                MenuSection {}
                                 // the glyph of each kind of fixture: the one its
                                 // fixture and name give, or one chosen by hand
-                                AppMenu {
+                                ActionMenu {
                                     id: iconMenu
                                     title: qsTr("Icon")
                                     /** The icon chosen for the selected fixtures when they
@@ -1309,15 +1326,15 @@ Item {
                                         const icons = page.selectedFixtures().map(f => f.icon)
                                         return icons.length > 0 && icons.every(i => i === icons[0]) ? icons[0] : "mixed"
                                     }
-                                    IconMenuItem {
+                                    ActionMenuItem {
                                         text: qsTr("Automatic")
                                         selected: iconMenu.current === ""
                                         onTriggered: Core.patch.setFixtureIcon(page.selectedIds, "")
                                     }
-                                    MenuSeparator {}
+                                    MenuSection {}
                                     Instantiator {
                                         model: Core.patch.fixtureKinds
-                                        delegate: IconMenuItem {
+                                        delegate: ActionMenuItem {
                                             required property string modelData
                                             glyph: Theme.kindIcon(modelData)
                                             text: Theme.kindName(modelData)
@@ -1332,20 +1349,23 @@ Item {
                         }
                         Rectangle { width: 1; height: 28; color: Theme.border }
                         AppButton {
+                            id: arrangeButton
                             text: qsTr("Arrange")
                             iconGlyph: Theme.iconShapes
                             implicitHeight: 28
                             enabled: page.selectedIds.length > 1
-                            onClicked: shapeMenu.popup()
-                            AppMenu {
+                            onClicked: shapeMenu.popupBelow(arrangeButton)
+                            // (the arrows of the pan and tilt buttons for the way a
+                            // line goes; the grids all have the cells of a table)
+                            ActionMenu {
                                 id: shapeMenu
-                                MenuItem { text: qsTr("Line"); onTriggered: page.arrange("line", {}) }
-                                MenuItem { text: qsTr("Line, front to back"); onTriggered: page.arrange("line", { vertical: true }) }
-                                MenuItem { text: qsTr("Circle"); onTriggered: page.arrange("circle", {}) }
-                                MenuItem { text: qsTr("Grid, by rows"); onTriggered: page.arrange("grid", { order: "rows" }) }
-                                MenuItem { text: qsTr("Grid, snake"); onTriggered: page.arrange("grid", { order: "snake" }) }
-                                MenuItem { text: qsTr("Grid, by columns"); onTriggered: page.arrange("grid", { order: "columns" }) }
-                                MenuItem { text: qsTr("Grid, snake by columns"); onTriggered: page.arrange("grid", { order: "snakeColumns" }) }
+                                ActionMenuItem { text: qsTr("Line"); glyph: Theme.iconArrowsH; onTriggered: page.arrange("line", {}) }
+                                ActionMenuItem { text: qsTr("Line, front to back"); glyph: Theme.iconArrowsV; onTriggered: page.arrange("line", { vertical: true }) }
+                                ActionMenuItem { text: qsTr("Circle"); glyph: Theme.iconCircle; onTriggered: page.arrange("circle", {}) }
+                                ActionMenuItem { text: qsTr("Grid, by rows"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "rows" }) }
+                                ActionMenuItem { text: qsTr("Grid, snake"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "snake" }) }
+                                ActionMenuItem { text: qsTr("Grid, by columns"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "columns" }) }
+                                ActionMenuItem { text: qsTr("Grid, snake by columns"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "snakeColumns" }) }
                             }
                         }
                         Text { text: qsTr("Spacing (cm)"); color: Theme.textDim; font.pixelSize: Theme.fontSmall; height: 28; verticalAlignment: Text.AlignVCenter }
@@ -1363,23 +1383,26 @@ Item {
                             from: 1; to: 64; value: 4; editable: true
                         }
                         AppButton {
+                            id: alignButton
                             text: qsTr("Align")
                             iconGlyph: Theme.iconAlign
                             implicitHeight: 28
                             enabled: page.selectedIds.length > 1
-                            onClicked: alignMenu.popup()
-                            AppMenu {
+                            onClicked: alignMenu.popupBelow(alignButton)
+                            // a chevron to the side they go to (the back is the top
+                            // of the plan); the middles have none
+                            ActionMenu {
                                 id: alignMenu
-                                MenuItem { text: qsTr("Left"); onTriggered: Core.patch.align(page.selectedIds, "left") }
-                                MenuItem { text: qsTr("Centre"); onTriggered: Core.patch.align(page.selectedIds, "centerX") }
-                                MenuItem { text: qsTr("Right"); onTriggered: Core.patch.align(page.selectedIds, "right") }
-                                MenuSeparator {}
-                                MenuItem { text: qsTr("Back"); onTriggered: Core.patch.align(page.selectedIds, "top") }
-                                MenuItem { text: qsTr("Middle"); onTriggered: Core.patch.align(page.selectedIds, "centerY") }
-                                MenuItem { text: qsTr("Front"); onTriggered: Core.patch.align(page.selectedIds, "bottom") }
-                                MenuSeparator {}
-                                MenuItem { text: qsTr("Distribute across"); onTriggered: Core.patch.distribute(page.selectedIds, "horizontal") }
-                                MenuItem { text: qsTr("Distribute front to back"); onTriggered: Core.patch.distribute(page.selectedIds, "vertical") }
+                                ActionMenuItem { text: qsTr("Left"); glyph: Theme.iconChevronLeft; onTriggered: Core.patch.align(page.selectedIds, "left") }
+                                ActionMenuItem { text: qsTr("Centre"); onTriggered: Core.patch.align(page.selectedIds, "centerX") }
+                                ActionMenuItem { text: qsTr("Right"); glyph: Theme.iconChevronRight; onTriggered: Core.patch.align(page.selectedIds, "right") }
+                                MenuSection {}
+                                ActionMenuItem { text: qsTr("Back"); glyph: Theme.iconChevronUp; onTriggered: Core.patch.align(page.selectedIds, "top") }
+                                ActionMenuItem { text: qsTr("Middle"); onTriggered: Core.patch.align(page.selectedIds, "centerY") }
+                                ActionMenuItem { text: qsTr("Front"); glyph: Theme.iconChevronDown; onTriggered: Core.patch.align(page.selectedIds, "bottom") }
+                                MenuSection {}
+                                ActionMenuItem { text: qsTr("Distribute across"); glyph: Theme.iconArrowsH; onTriggered: Core.patch.distribute(page.selectedIds, "horizontal") }
+                                ActionMenuItem { text: qsTr("Distribute front to back"); glyph: Theme.iconArrowsV; onTriggered: Core.patch.distribute(page.selectedIds, "vertical") }
                             }
                         }
                         AppButton {
@@ -1443,46 +1466,82 @@ Item {
         }
     }
 
-    AppMenu {
+    /** The menu of a fixture group (a right click on it): the group at the top
+     *  (the glyph and colour of its fixtures when they are all of one kind and
+     *  type, as the fixture menu), what changes it, and the selection patterns */
+    ActionMenu {
         id: groupMenu
         property int groupId: -1
         property string groupName: ""
         property var fixtures: []
         /** Its place in the list */
         property int groupIndex: -1
+        /** How many selections it has (its row says it too) */
+        property int selectionCount: 0
 
-        MenuItem { text: qsTr("Rename"); onTriggered: prompt.ask(qsTr("Rename group"), groupMenu.groupName, (name) => Core.patch.renameGroup(groupMenu.groupId, name)) }
-        MenuItem {
+        /** Its fixtures, worked out only while it is open; all of the same kind
+         *  (its glyph), and of the same type (its colour; -1: not) */
+        readonly property var members: visible ? page.fixtures.filter(f => groupMenu.fixtures.indexOf(f.id) >= 0) : []
+        readonly property bool oneKind: members.length > 0 && members.every(f => f.kind === members[0].kind)
+        readonly property int oneType: members.length > 0 && members.every(f => f.colorIndex === members[0].colorIndex)
+                                       ? members[0].colorIndex : -1
+
+        MenuHeader {
+            glyph: groupMenu.oneKind ? Theme.kindIcon(groupMenu.members[0].kind) : Theme.iconSelect
+            glyphColor: Theme.fixtureTypeColor(groupMenu.oneType)
+            ringColor: groupMenu.oneType >= 0 ? Theme.fixtureTypeColor(groupMenu.oneType) : Theme.border
+            title: groupMenu.groupName
+            subtitle: qsTr("%n fixture(s)", "", groupMenu.fixtures.length)
+                      + (groupMenu.selectionCount > 0 ? "  ·  " + qsTr("%n selection(s)", "", groupMenu.selectionCount) : "")
+        }
+        ActionMenuItem {
+            text: qsTr("Rename")
+            glyph: Theme.iconPen
+            onTriggered: prompt.ask(qsTr("Rename group"), groupMenu.groupName, (name) => Core.patch.renameGroup(groupMenu.groupId, name))
+        }
+        ActionMenuItem {
             text: qsTr("Move up")
+            glyph: Theme.iconChevronUp
             enabled: groupMenu.groupIndex > 0
             onTriggered: Core.patch.moveGroup(groupMenu.groupIndex, groupMenu.groupIndex - 1)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Move down")
+            glyph: Theme.iconChevronDown
             enabled: groupMenu.groupIndex >= 0 && groupMenu.groupIndex < Core.patch.groups.length - 1
             onTriggered: Core.patch.moveGroup(groupMenu.groupIndex, groupMenu.groupIndex + 1)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Replace with selection")
+            glyph: Theme.iconRefresh
             enabled: page.selectedIds.length > 0
             onTriggered: Core.patch.setGroupFixtures(groupMenu.groupId, page.selectedIds)
         }
-        MenuItem {
+        // (the «+» of its row)
+        ActionMenuItem {
             text: qsTr("Save the selection here…")
+            glyph: Theme.iconPlus
             enabled: page.selectedIds.length > 0
             onTriggered: page.saveSelection(groupMenu.groupId)
         }
-        MenuSeparator {}
+
         // selection patterns, in the order of the group
-        MenuItem { text: qsTr("Select odd"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "odd") }
-        MenuItem { text: qsTr("Select even"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "even") }
-        MenuItem { text: qsTr("Select in reverse order"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "reverse") }
-        MenuItem { text: qsTr("Select the first half"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "firstHalf") }
-        MenuItem { text: qsTr("Select the second half"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "secondHalf") }
-        MenuItem { text: qsTr("Select from the ends to the middle"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "outsideIn") }
-        MenuItem { text: qsTr("Select from the middle to the ends"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "insideOut") }
-        MenuSeparator {}
-        MenuItem { text: qsTr("Delete group"); onTriggered: Core.patch.deleteGroup(groupMenu.groupId) }
+        MenuSection { title: qsTr("Selection patterns") }
+        ActionMenuItem { text: qsTr("Select odd"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "odd") }
+        ActionMenuItem { text: qsTr("Select even"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "even") }
+        ActionMenuItem { text: qsTr("Select in reverse order"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "reverse") }
+        ActionMenuItem { text: qsTr("Select the first half"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "firstHalf") }
+        ActionMenuItem { text: qsTr("Select the second half"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "secondHalf") }
+        ActionMenuItem { text: qsTr("Select from the ends to the middle"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "outsideIn") }
+        ActionMenuItem { text: qsTr("Select from the middle to the ends"); onTriggered: page.selectPattern(groupMenu.groupId, groupMenu.fixtures, "insideOut") }
+
+        MenuSection {}
+        ActionMenuItem {
+            text: qsTr("Delete group")
+            glyph: Theme.iconTrash
+            danger: true
+            onTriggered: Core.patch.deleteGroup(groupMenu.groupId)
+        }
     }
 
     /** Identify the selection, or stop. A protected special effect (CO2,
@@ -1648,13 +1707,31 @@ Item {
         }
     }
 
-    AppMenu {
+    /** The menu of a selection of a group (a right click on it): the selection
+     *  at the top, with the glyph and the count of its row */
+    ActionMenu {
         id: selectionMenu
         property int selectionId: -1
         property string selectionName: ""
+        property int fixtureCount: 0
 
-        MenuItem { text: qsTr("Rename"); onTriggered: prompt.ask(qsTr("Rename selection"), selectionMenu.selectionName, (name) => Core.patch.renameSelection(selectionMenu.selectionId, name)) }
-        MenuItem { text: qsTr("Delete selection"); onTriggered: Core.patch.removeSelection(selectionMenu.selectionId) }
+        MenuHeader {
+            glyph: Theme.iconSelect
+            title: selectionMenu.selectionName
+            subtitle: qsTr("%n fixture(s)", "", selectionMenu.fixtureCount)
+        }
+        ActionMenuItem {
+            text: qsTr("Rename")
+            glyph: Theme.iconPen
+            onTriggered: prompt.ask(qsTr("Rename selection"), selectionMenu.selectionName, (name) => Core.patch.renameSelection(selectionMenu.selectionId, name))
+        }
+        MenuSection {}
+        ActionMenuItem {
+            text: qsTr("Delete selection")
+            glyph: Theme.iconTrash
+            danger: true
+            onTriggered: Core.patch.removeSelection(selectionMenu.selectionId)
+        }
     }
 
     Popup {

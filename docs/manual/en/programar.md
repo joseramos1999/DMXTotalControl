@@ -118,7 +118,7 @@ If you move the cross, the fan or “Centre”, or change the selection, the poi
 
 ## Faders
 
-**Faders** shows each channel of the selection as a vertical fader, with its name, its group and its value (0–255). The list button opens its **presets** (“Name (min–max)”) and the **×** releases it.
+**Faders** shows each channel of the selection as a vertical fader, with its name, its group and its value (0–255). The list button opens its **presets** (each with its range on the right; the one the programmer gives it now, ticked) and the **×** releases it.
 
 > **Tip:** after you click a fader or a slider, the ↑ ↓ arrows move it one by one and PgUp / PgDn ten by ten. A double click returns it to its rest value (usually zero).
 

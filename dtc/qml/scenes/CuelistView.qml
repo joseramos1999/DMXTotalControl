@@ -440,87 +440,103 @@ Item {
                         ToolTip.delay: 500
                         onClicked: view.recordCue()
                     }
+                    // (the menus of these buttons open under them, with the
+                    // glyph of their button before each entry)
                     AppButton {
+                        id: updateButton
                         text: (tools.compact ? "" : qsTr("Update") + " ") + "▾"
                         iconGlyph: Theme.iconSave
                         implicitHeight: 30
                         enabled: view.hasProgrammer && view.current >= 0
-                        ToolTip.text: (tools.compact ? qsTr("Update") + ": " : "") + qsTr("Merge the programmer into the selected cue")
-                        ToolTip.visible: hovered
+                        ToolTip.text: Theme.labelled(tools.compact ? qsTr("Update") : "", qsTr("Merge the programmer into the selected cue"))
+                        ToolTip.visible: hovered && !updateMenu.visible
                         ToolTip.delay: 500
-                        onClicked: updateMenu.popup()
-                        AppMenu {
+                        onClicked: updateMenu.popupBelow(updateButton)
+                        ActionMenu {
                             id: updateMenu
-                            MenuItem {
+                            ActionMenuItem {
                                 text: qsTr("Update cue %1 (the next cues follow)").arg(view.currentCue.number || "")
+                                glyph: Theme.iconSave
                                 onTriggered: view.updateCue(false)
                             }
-                            MenuItem {
+                            ActionMenuItem {
                                 text: qsTr("Only this cue (the next cues keep their look)")
+                                glyph: Theme.iconSave
                                 onTriggered: view.updateCue(true)
                             }
                         }
                     }
                     AppButton {
+                        id: loadButton
                         text: (tools.compact ? "" : qsTr("Load") + " ") + "▾"
                         iconGlyph: Theme.iconSliders
                         implicitHeight: 30
                         enabled: view.current >= 0
-                        ToolTip.text: (tools.compact ? qsTr("Load") + ": " : "") + qsTr("Put the selected cue in the programmer, to see and change it (double click a cue)")
-                        ToolTip.visible: hovered
+                        ToolTip.text: Theme.labelled(tools.compact ? qsTr("Load") : "", qsTr("Put the selected cue in the programmer, to see and change it (double click a cue)"))
+                        ToolTip.visible: hovered && !loadMenu.visible
                         ToolTip.delay: 500
-                        onClicked: loadMenu.popup()
-                        AppMenu {
+                        onClicked: loadMenu.popupBelow(loadButton)
+                        ActionMenu {
                             id: loadMenu
-                            MenuItem {
+                            ActionMenuItem {
                                 text: qsTr("What the stage shows on cue %1").arg(view.currentCue.number || "")
+                                glyph: Theme.iconSliders
                                 onTriggered: view.loadCue(view.current, true)
                             }
-                            MenuItem {
+                            ActionMenuItem {
                                 text: qsTr("Only what cue %1 changes").arg(view.currentCue.number || "")
+                                glyph: Theme.iconSliders
                                 onTriggered: view.loadCue(view.current, false)
                             }
                         }
                     }
                     AppButton {
+                        id: takeOutButton
                         text: (tools.compact ? "" : qsTr("Take out") + " ") + "▾"
                         iconGlyph: Theme.iconEraser
                         implicitHeight: 30
                         enabled: view.hasProgrammer && view.current >= 0
-                        ToolTip.text: (tools.compact ? qsTr("Take out") + ": " : "") + qsTr("The channels of the programmer in the selected cue: take them out, or release them")
-                        ToolTip.visible: hovered
+                        ToolTip.text: Theme.labelled(tools.compact ? qsTr("Take out") : "", qsTr("The channels of the programmer in the selected cue: take them out, or release them"))
+                        ToolTip.visible: hovered && !takeOutMenu.visible
                         ToolTip.delay: 500
-                        onClicked: takeOutMenu.popup()
-                        AppMenu {
+                        onClicked: takeOutMenu.popupBelow(takeOutButton)
+                        // (an edit of the cue, undone with Ctrl+Z: not red)
+                        ActionMenu {
                             id: takeOutMenu
-                            MenuItem {
+                            ActionMenuItem {
                                 text: qsTr("Remove the programmer's channels from cue %1 (they track again)").arg(view.currentCue.number || "")
+                                glyph: Theme.iconEraser
                                 onTriggered: Core.cuelists.removeFromCue(view.fid, view.current)
                             }
-                            MenuItem {
+                            // (a release: the glyph of Release the cuelist)
+                            ActionMenuItem {
                                 text: qsTr("[Release] the programmer's channels in cue %1").arg(view.currentCue.number || "")
+                                glyph: Theme.iconStop
                                 onTriggered: Core.cuelists.releaseInCue(view.fid, view.current)
                             }
                         }
                     }
                     Rectangle { width: 1; height: 30; color: Theme.border }
                     AppButton {
+                        id: copyButton
                         iconGlyph: Theme.iconCopy
                         flat: true
                         implicitHeight: 30
                         enabled: view.current >= 0
                         ToolTip.text: qsTr("Copy the selected cue to the end")
-                        ToolTip.visible: hovered
+                        ToolTip.visible: hovered && !copyMenu.visible
                         ToolTip.delay: 500
-                        onClicked: copyMenu.popup()
-                        AppMenu {
+                        onClicked: copyMenu.popupBelow(copyButton)
+                        ActionMenu {
                             id: copyMenu
-                            MenuItem {
+                            ActionMenuItem {
                                 text: qsTr("Copy what cue %1 changes").arg(view.currentCue.number || "")
+                                glyph: Theme.iconCopy
                                 onTriggered: { const i = Core.cuelists.copyCue(view.fid, view.current, "", false); if (i >= 0) view.selected = [i] }
                             }
-                            MenuItem {
+                            ActionMenuItem {
                                 text: qsTr("Copy the whole look of cue %1 (block cue)").arg(view.currentCue.number || "")
+                                glyph: Theme.iconCopy
                                 onTriggered: { const i = Core.cuelists.copyCue(view.fid, view.current, "", true); if (i >= 0) view.selected = [i] }
                             }
                         }
@@ -543,8 +559,8 @@ Item {
                         flat: true
                         implicitHeight: 30
                         enabled: view.current >= 0 && view.clock >= 0
-                        ToolTip.text: (tools.compact ? qsTr("Set to the clock") + ": " : "")
-                                      + qsTr("Put the selected cue at the time of the clock")
+                        ToolTip.text: Theme.labelled(tools.compact ? qsTr("Set to the clock") : "",
+                                                     qsTr("Put the selected cue at the time of the clock"))
                         ToolTip.visible: hovered
                         ToolTip.delay: 500
                         onClicked: Core.cuelists.stampCueTime(view.fid, view.current)
@@ -692,13 +708,14 @@ Item {
                         }
 
                         MouseArea {
+                            id: rowMouse
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: (ev) => {
                                 if (ev.button === Qt.RightButton) {
                                     if (!row.isSelected)
                                         view.select(row.index, 0)
-                                    rowMenu.popup()
+                                    rowMenu.popupAt(rowMouse, ev.x, ev.y)
                                 } else {
                                     view.select(row.index, ev.modifiers)
                                 }
@@ -778,6 +795,7 @@ Item {
                                 Layout.preferredWidth: view.wTrigger; Layout.minimumWidth: view.wTrigger; Layout.maximumWidth: view.wTrigger
                                 spacing: 4
                                 AppButton {
+                                    id: triggerButton
                                     Layout.preferredWidth: 86
                                     implicitHeight: 28
                                     flat: true
@@ -785,19 +803,27 @@ Item {
                                            : row.model.trigger === "wait" ? qsTr("Wait") : qsTr("GO")) + " ▾"
                                     highlighted: row.model.trigger !== "go"
                                     accentColor: Theme.warning
-                                    onClicked: triggerMenu.popup()
-                                    AppMenu {
+                                    onClicked: triggerMenu.popupBelow(triggerButton)
+                                    // the trigger of the cue: its tick (with several
+                                    // cues selected, the one of this row)
+                                    ActionMenu {
                                         id: triggerMenu
-                                        MenuItem {
+                                        ActionMenuItem {
                                             text: qsTr("GO: waits for a GO")
+                                            glyph: Theme.iconPlay
+                                            selected: row.model.trigger === "go"
                                             onTriggered: Core.cuelists.setCueTrigger(view.fid, view.targets(row.index), "go", -1)
                                         }
-                                        MenuItem {
+                                        ActionMenuItem {
                                             text: qsTr("Follow: when the cue before has finished, plus a time")
+                                            glyph: Theme.iconStepForward
+                                            selected: row.model.trigger === "follow"
                                             onTriggered: Core.cuelists.setCueTrigger(view.fid, view.targets(row.index), "follow", -1)
                                         }
-                                        MenuItem {
+                                        ActionMenuItem {
                                             text: qsTr("Wait: a time after the GO of the cue before")
+                                            glyph: Theme.iconClock
+                                            selected: row.model.trigger === "wait"
                                             onTriggered: Core.cuelists.setCueTrigger(view.fid, view.targets(row.index), "wait", -1)
                                         }
                                     }
@@ -940,7 +966,7 @@ Item {
                                     icon: Theme.iconBolt
                                     size: 11
                                     color: Theme.warning
-                                    ToolTip.text: qsTr("%n actions when it starts", "", row.model.actions) + ": " + row.model.actionsText
+                                    ToolTip.text: Theme.labelled(qsTr("%n actions when it starts", "", row.model.actions), row.model.actionsText)
                                     ToolTip.visible: actionsHover.hovered
                                     HoverHandler { id: actionsHover }
                                 }
@@ -1099,37 +1125,80 @@ Item {
         })
     }
 
-    AppMenu {
+    /** The menu of the cues (a right click on one, which takes it first when
+     *  it isn't selected): what it acts on at the top, its GO, the
+     *  programmer, its details, and Delete last. The same glyphs as the
+     *  buttons above the cues and the marks of their rows */
+    ActionMenu {
         id: rowMenu
-        MenuItem {
+
+        /** The selected cues in the order of the list, while it is open */
+        readonly property var picked: visible ? view.selected.slice().sort((a, b) => a - b) : []
+        readonly property bool several: picked.length > 1
+
+        // what it acts on: the cue (its number and name, and its cuelist),
+        // or how many and which; the glyph of the cuelists
+        MenuHeader {
+            glyph: Theme.typeIcon("Cuelist")
+            glyphColor: Theme.functionColor("Cuelist")
+            ringColor: Theme.functionColor("Cuelist")
+            number: rowMenu.several ? "" : String(view.currentCue.number || "")
+            title: rowMenu.several ? qsTr("%n cue(s)", "", rowMenu.picked.length) : (view.currentCue.name || "")
+            subtitle: {
+                const p = rowMenu.picked
+                if (!rowMenu.several)
+                    return Theme.typeLabel("Cuelist") + " · " + (view.info.name || "")
+                return p.slice(0, 6).map(i => i < view.cues.length ? view.cues[i].number : "").join(", ")
+                       + (p.length > 6 ? " +" + (p.length - 6) : "")
+            }
+        }
+        ActionMenuItem {
             text: qsTr("Go to cue %1").arg(view.currentCue.number || "")
+            glyph: Theme.iconPlay
             onTriggered: Core.playbacks.goToFunction(view.fid, view.current)
         }
-        MenuSeparator {}
-        MenuItem {
+        MenuSection {}
+        // (the glyphs of Load and Update above the cues)
+        ActionMenuItem {
             text: qsTr("Load what the stage shows")
+            glyph: Theme.iconSliders
             onTriggered: view.loadCue(view.current, true)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Load only what it changes")
+            glyph: Theme.iconSliders
             onTriggered: view.loadCue(view.current, false)
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Update with the programmer")
+            glyph: Theme.iconSave
             enabled: view.hasProgrammer
             onTriggered: view.updateCue(false)
         }
-        MenuSeparator {}
-        MenuItem {
+        MenuSection {}
+        // (the clock and the link of the rows)
+        ActionMenuItem {
             text: qsTr("Times…")
+            glyph: Theme.iconClock
             onTriggered: { view.detailsTab = "times"; view.sheetMode = 1 }
         }
-        MenuItem {
+        ActionMenuItem {
             text: qsTr("Link and actions…")
+            glyph: Theme.iconLink
             onTriggered: { view.detailsTab = "links"; view.sheetMode = 1 }
         }
-        MenuItem { text: qsTr("Number…"); onTriggered: view.askNumber(view.current) }
-        MenuItem { text: qsTr("Delete…"); onTriggered: deleteConfirm.open() }
+        ActionMenuItem {
+            text: qsTr("Number…")
+            glyph: Theme.iconPen
+            onTriggered: view.askNumber(view.current)
+        }
+        MenuSection {}
+        ActionMenuItem {
+            text: qsTr("Delete…")
+            glyph: Theme.iconTrash
+            danger: true
+            onTriggered: deleteConfirm.open()
+        }
     }
 
     TextPrompt { id: numberPrompt }

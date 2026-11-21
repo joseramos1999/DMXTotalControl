@@ -25,12 +25,14 @@ import DMXTotalControl
 /** An entry of an ActionMenu: a glyph (the one the toolbar has for the same
  *  thing) before its text, so every text starts at the same place, and on
  *  the right what it says of the selection: a mark, a hint (a count, why it
- *  is disabled), a chip, and a switch for what is on or off (toggle:
- *  toggleOn, toggleMixed when only some have it).
+ *  is disabled), a chip, a tick for the current one of a choice (selected),
+ *  and a switch for what is on or off (toggle: toggleOn, toggleMixed when
+ *  only some have it).
  *
- *  Never checkable: a click only emits triggered, and the switch shows only
- *  toggleOn and toggleMixed, so no tick stays from the last time (see
- *  CheckMenuItem). With the mouse still on it, tip shows beside the menu.
+ *  Never checkable: a click only emits triggered, and the tick and the switch
+ *  show only selected, toggleOn and toggleMixed, so no tick stays from the
+ *  last time (a checkable entry kept it). With the mouse still on it, tip
+ *  shows beside the menu.
  *  shown: false hides it (no room, no stop of the mouse or the arrow keys);
  *  a caller that also sets enabled must include shown */
 MenuItem {
@@ -53,6 +55,9 @@ MenuItem {
     /** The hint drawn as a chip of this colour (with chipGlyph before it) */
     property color chipColor: "transparent"
     property string chipGlyph: ""
+    /** The current one of a choice (a type, a priority): a tick on the right,
+     *  in the accent colour (only shows selected: no tick stays) */
+    property bool selected: false
     /** A destructive action: red */
     property bool danger: false
     property color hoverColor: danger ? Qt.alpha(Theme.danger, 0.14) : Theme.surfaceHover
@@ -73,8 +78,8 @@ MenuItem {
     bottomPadding: 0
     spacing: 10
 
-    Accessible.checkable: toggle
-    Accessible.checked: toggle && toggleOn
+    Accessible.checkable: toggle || selected
+    Accessible.checked: (toggle && toggleOn) || selected
     Accessible.description: tip
 
     indicator: null
@@ -112,7 +117,7 @@ MenuItem {
             readonly property bool chip: item.chipColor.a > 0
             Layout.leftMargin: 12
             spacing: 6
-            visible: item.mark.length > 0 || item.hint.length > 0 || item.toggle
+            visible: item.mark.length > 0 || item.hint.length > 0 || item.toggle || item.selected
 
             IconLabel {
                 visible: item.mark.length > 0
@@ -153,6 +158,13 @@ MenuItem {
                         color: item.enabled ? Theme.text : Theme.textFaint
                     }
                 }
+            }
+            // the current one of a choice
+            IconLabel {
+                visible: item.selected
+                icon: Theme.iconCheck
+                size: 11
+                color: item.enabled ? Theme.readable(Theme.accent) : Theme.textFaint
             }
             // the switch: on, off, or halfway (only some)
             Rectangle {

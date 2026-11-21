@@ -24,7 +24,9 @@ import DMXTotalControl
 /** The title of a part of an ActionMenu, in small capitals under a line (the
  *  small form of the titles of the panels), with a state on its right (a
  *  glyph and a short text: how many are parked). Not an entry (a plain
- *  Item): the mouse and the arrow keys pass it by. shown: false hides it */
+ *  Item): the mouse and the arrow keys pass it by. shown: false hides it.
+ *  Without a title, only the line: the separator of an ActionMenu (in place
+ *  of MenuSeparator) */
 Item {
     id: section
 
@@ -36,10 +38,10 @@ Item {
 
     visible: shown
     height: shown ? implicitHeight : 0
-    implicitHeight: 28
-    implicitWidth: 24 + label.implicitWidth + (stateText.length > 0 ? 16 + stateRow.implicitWidth : 0)
+    implicitHeight: title.length > 0 ? 28 : 9
+    implicitWidth: title.length > 0 ? 24 + label.implicitWidth + (stateText.length > 0 ? 16 + stateRow.implicitWidth : 0) : 0
 
-    Accessible.role: Accessible.StaticText
+    Accessible.role: title.length > 0 ? Accessible.StaticText : Accessible.Separator
     Accessible.name: stateText.length > 0 ? title + ", " + stateText : title
 
     // (the separator of the part above)
@@ -53,6 +55,7 @@ Item {
 
     Text {
         id: label
+        visible: section.title.length > 0
         x: 12
         anchors.bottom: parent.bottom
         bottomPadding: 4

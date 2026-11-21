@@ -1075,6 +1075,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>GO einer Cuelist</translation>
     </message>
     <message>
+        <source>No other cuelists</source>
+        <translation>Keine anderen Cuelists</translation>
+    </message>
+    <message>
         <source>Go to a cue…</source>
         <translation>Zu einem Cue…</translation>
     </message>
@@ -1085,6 +1089,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Start a scene</source>
         <translation>Szene starten</translation>
+    </message>
+    <message>
+        <source>No scenes</source>
+        <translation>Keine Szenen</translation>
     </message>
     <message>
         <source>Stop a scene</source>
@@ -1911,6 +1919,13 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>New number for cue %1</source>
         <translation>Neue Nummer für Cue %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n cue(s)</source>
+        <translation>
+            <numerusform>%n Cue</numerusform>
+            <numerusform>%n Cues</numerusform>
+        </translation>
     </message>
     <message>
         <source>Go to cue %1</source>
@@ -5500,6 +5515,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Akai APC mini → Gruppen</translation>
     </message>
     <message>
+        <source>Detected</source>
+        <translation>Erkannt</translation>
+    </message>
+    <message>
         <source>Akai APC mini → Playbacks</source>
         <translation>Akai APC mini → Playbacks</translation>
     </message>
@@ -6793,6 +6812,20 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Set the look of the selection and press Record: the palette keeps every value</source>
         <translation>Bereiten Sie den Look der Auswahl vor und drücken Sie Aufnehmen: Die Palette behält alle Werte</translation>
     </message>
+    <message numerus="yes">
+        <source>%n fixture(s)</source>
+        <translation>
+            <numerusform>%n Fixture</numerusform>
+            <numerusform>%n Fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>used by %n scene(s)</source>
+        <translation>
+            <numerusform>in %n Szene verwendet</numerusform>
+            <numerusform>in %n Szenen verwendet</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Apply to the selection</source>
         <translation>Auf die Auswahl anwenden</translation>
@@ -7814,6 +7847,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Auswahl hier speichern…</translation>
     </message>
     <message>
+        <source>Selection patterns</source>
+        <translation>Auswahlmuster</translation>
+    </message>
+    <message>
         <source>Select odd</source>
         <translation>Ungerade auswählen</translation>
     </message>
@@ -8494,6 +8531,13 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Holds a scene</source>
         <translation>Enthält eine Szene</translation>
     </message>
+    <message numerus="yes">
+        <source>%n cue(s)</source>
+        <translation>
+            <numerusform>%n Cue</numerusform>
+            <numerusform>%n Cues</numerusform>
+        </translation>
+    </message>
     <message>
         <source>Assign a scene…</source>
         <translation>Szene zuweisen…</translation>
@@ -8501,6 +8545,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Edit in Scenes</source>
         <translation>Unter Szenen bearbeiten</translation>
+    </message>
+    <message>
+        <source>Programmer</source>
+        <translation>Programmer</translation>
     </message>
     <message>
         <source>Record a new cuelist</source>
@@ -8640,6 +8688,13 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Page name</source>
         <translation>Seitenname</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playback(s)</source>
+        <translation>
+            <numerusform>%n Playback</numerusform>
+            <numerusform>%n Playbacks</numerusform>
+        </translation>
     </message>
     <message>
         <source>Rename…</source>
@@ -12022,6 +12077,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Moving Head</translation>
     </message>
     <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
         <source>Scanner</source>
         <translation>Scanner</translation>
     </message>
@@ -12108,20 +12167,12 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
 <context>
     <name>TimelineBlock</name>
     <message>
-        <source>Loop the scene in the block</source>
-        <translation>Szene im Block wiederholen</translation>
-    </message>
-    <message>
         <source>Stretch the scene to fit the block</source>
         <translation>Szene auf den Block strecken</translation>
     </message>
     <message>
         <source>Duplicate</source>
         <translation>Duplizieren</translation>
-    </message>
-    <message>
-        <source>Unlock</source>
-        <translation>Entsperren</translation>
     </message>
     <message>
         <source>Lock</source>
@@ -12682,6 +12733,13 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>Master</source>
         <translation>Master</translation>
     </message>
+    <message numerus="yes">
+        <source>%n scene(s)</source>
+        <translation>
+            <numerusform>%n Szene</numerusform>
+            <numerusform>%n Szenen</numerusform>
+        </translation>
+    </message>
     <message>
         <source>GO (next cue)</source>
         <translation>GO (nächster Cue)</translation>
@@ -12705,6 +12763,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Edit in the programmer</source>
         <translation>Im Programmer bearbeiten</translation>
+    </message>
+    <message>
+        <source>Static scenes only</source>
+        <translation>Nur statische Szenen</translation>
     </message>
     <message>
         <source>Priority: %1</source>

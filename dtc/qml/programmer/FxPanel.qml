@@ -508,9 +508,8 @@ RowLayout {
                                         onClicked: (ev) => {
                                             if (ev.button === Qt.RightButton) {
                                                 if (!macro.modelData.factory) {
-                                                    macroMenu.macroId = macro.modelData.id
-                                                    macroMenu.macroName = macro.modelData.name
-                                                    macroMenu.popup()
+                                                    macroMenu.macro = macro.modelData
+                                                    macroMenu.popupAt(macroMouse, ev.x, ev.y)
                                                 }
                                                 return
                                             }
@@ -520,7 +519,8 @@ RowLayout {
                                                 panel.say(qsTr("None of the selected fixtures has what %1 moves").arg(macro.modelData.name))
                                         }
                                     }
-                                    ToolTip.visible: macroMouse.containsMouse
+                                    // (not over its menu: that one opens beside the pointer)
+                                    ToolTip.visible: macroMouse.containsMouse && !macroMenu.visible
                                     ToolTip.text: (macro.modelData.factory ? macro.modelData.name : qsTr("%1 (right click: rename or delete)").arg(macro.modelData.name))
                                                   + (macro.modelData.perFixture ? "\n" + qsTr("Saved fixture by fixture: %n fixture(s)", "", macro.modelData.fixtureCount) : "")
                                 }
@@ -554,17 +554,32 @@ RowLayout {
         }
     }
 
-    AppMenu {
+    /** The menu of one of your macros (a right click on it; the factory ones
+     *  have none): the macro at the top, in the colour of its curve, with what
+     *  it moves and the 1·2·3 of one saved fixture by fixture */
+    ActionMenu {
         id: macroMenu
-        property string macroId
-        property string macroName
-        MenuItem {
-            text: qsTr("Rename")
-            onTriggered: prompt.ask(qsTr("Name of the macro"), macroMenu.macroName, name => Core.fxMacros.rename(macroMenu.macroId, name))
+        property var macro: ({})
+
+        MenuHeader {
+            glyph: Theme.iconWand
+            glyphColor: Theme.functionColor(macroMenu.macro.panTilt ? "EFX" : "FXScene")
+            ringColor: glyphColor
+            title: macroMenu.macro.name || ""
+            detail: macroMenu.macro.perFixture ? "1·2·3" : ""
+            subtitle: (macroMenu.macro.params || []).map(key => Theme.fxParamLabel(key, "")).join(", ")
         }
-        MenuItem {
+        ActionMenuItem {
+            text: qsTr("Rename")
+            glyph: Theme.iconPen
+            onTriggered: prompt.ask(qsTr("Name of the macro"), macroMenu.macro.name, name => Core.fxMacros.rename(macroMenu.macro.id, name))
+        }
+        MenuSection {}
+        ActionMenuItem {
             text: qsTr("Delete")
-            onTriggered: Core.fxMacros.remove(macroMenu.macroId)
+            glyph: Theme.iconTrash
+            danger: true
+            onTriggered: Core.fxMacros.remove(macroMenu.macro.id)
         }
     }
     TextPrompt { id: prompt }
