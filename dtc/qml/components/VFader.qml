@@ -71,6 +71,22 @@ Slider {
         onDoubleTapped: control.userSet(control.resetValue)
     }
 
+    /** A right click on it (x, y: where, in its own coordinates): only the
+     *  left button moves it */
+    signal contextClicked(real x, real y)
+
+    // only the left button (or a touch) moves it: with a handler on it (the
+    // double tap) the slider took every button, so a right click to reach a
+    // menu, or a side button of the mouse, jumped a live level to the pointer
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons & ~Qt.LeftButton
+        onClicked: (ev) => {
+            if (ev.button === Qt.RightButton)
+                control.contextClicked(ev.x, ev.y)
+        }
+    }
+
     background: Rectangle {
         x: (control.width - width) / 2
         y: 0

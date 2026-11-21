@@ -553,6 +553,8 @@ Rectangle {
                 value: strip.crossfade ? (strip.info.xfadePos || 0) : strip.info.level !== undefined ? strip.info.level : 0
                 resetValue: value > 0.5 ? 0 : 1
                 onUserMoved: (v) => Core.playbacks.setLevel(strip.page, strip.slot, v)
+                // (a right click on it: the strip menu, as anywhere on the strip)
+                onContextClicked: (x, y) => { if (!strip.locked) strip.openMenu(fader, x, y) }
                 MapTarget {
                     target: ({ target: "playbackFader", pbPage: strip.page, slot: strip.slot })
                 }

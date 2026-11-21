@@ -66,6 +66,14 @@ Slider {
         onDoubleTapped: control.userSet(control.resetValue)
     }
 
+    // only the left button (or a touch) moves it: with a handler on it (the
+    // double tap) the slider took every button, so a right click or a side
+    // button of the mouse jumped the grand master or a live level to the pointer
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons & ~Qt.LeftButton
+    }
+
     background: Rectangle {
         x: control.horizontal ? control.leftPadding : control.leftPadding + control.availableWidth / 2 - width / 2
         y: control.horizontal ? control.topPadding + control.availableHeight / 2 - height / 2 : control.topPadding
