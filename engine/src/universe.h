@@ -253,17 +253,21 @@ public:
      *  otherwise returns false */
     bool isPatched() const;
 
-    /** Sets an input patch for this Universe, and connect to it to receive signals */
+    /** Sets an input patch for this Universe, and connect to it to receive
+     *  signals. DMX Total Control: $expectedName as in InputPatch::set() */
     bool setInputPatch(QLCIOPlugin *plugin, quint32 input,
-                       QLCInputProfile *profile = NULL);
+                       QLCInputProfile *profile = NULL,
+                       const QString &expectedName = QString());
 
     /** Add/Remove/Replace an output patch on this Universe. DMX Total
      *  Control: $expectedName as in OutputPatch::set() */
     bool setOutputPatch(QLCIOPlugin *plugin, quint32 output, int index = 0,
                         const QString &expectedName = QString());
 
-    /** Sets a feedback patch for this Universe */
-    bool setFeedbackPatch(QLCIOPlugin *plugin, quint32 output);
+    /** Sets a feedback patch for this Universe. DMX Total Control:
+     *  $expectedName as in OutputPatch::set() */
+    bool setFeedbackPatch(QLCIOPlugin *plugin, quint32 output,
+                          const QString &expectedName = QString());
 
     /** Flag that indicates if this Universe has a patched feedback line */
     bool hasFeedback() const;

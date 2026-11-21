@@ -1,0 +1,193 @@
+/*
+  DMX Total Control
+  toastqueue.js
+
+  Copyright (c) DMX Total Control contributors
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0.txt
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+*/
+
+// The messages at the bottom of the window (Main.qml showMessage): one on
+// screen at a time and none stepping on another. What comes while one is
+// read waits its turn; messages that come together show together. Plain
+// functions on a state, the time given to them (the backend test runs them)
+
+// messages that come within this many ms of each other show together, one
+// under the other
+var mergeMs = 500
+// how long the one on screen is read at least before another takes its
+// place (an error is never replaced by an information: it waits for it)
+var seenInfoMs = 1500
+var seenErrorMs = 4000
+// how long one stays when nothing else comes
+var showInfoMs = 3200
+var showErrorMs = 8000
+// waiting, at most (the oldest information goes first)
+var maxWaiting = 4
+// lines on screen together, at most
+var maxLines = 5
+
+/** A queue with nothing on screen */
+function create() {
+    return { shown: [], shownAt: 0, lastAt: 0, closesAt: 0, waiting: [] }
+}
+
+function hasError(entries) {
+    return entries.some(e => e.error)
+}
+
+/** What the toast shows: its lines, one under the other */
+function text(state) {
+    return state.shown.map(e => e.text).join("\n")
+}
+
+function isError(state) {
+    return hasError(state.shown)
+}
+
+function visible(state) {
+    return state.shown.length > 0
+}
+
+/** $entries on screen now */
+function show(state, entries, now) {
+    state.shown = entries
+    state.shownAt = now
+    state.lastAt = Math.max.apply(null, entries.map(e => e.at))
+    state.closesAt = now + (hasError(entries) ? showErrorMs : showInfoMs)
+}
+
+/** The first waiting from $index (only errors: $errorsOnly) and the ones
+ *  that came with it, out of the line */
+function takeGroup(state, index, errorsOnly) {
+    const group = state.waiting.splice(index, 1)
+    while (index < state.waiting.length && group.length < maxLines) {
+        const next = state.waiting[index]
+        if (next.at - group[group.length - 1].at >= mergeMs || (errorsOnly && !next.error))
+            break
+        group.push(state.waiting.splice(index, 1)[0])
+    }
+    return group
+}
+
+function sameEntry(a, b) {
+    return b.key.length > 0 ? a.key === b.key
+                            : a.key.length === 0 && a.text === b.text && a.error === b.error
+}
+
+/** A message: $key (may be empty) names it, a message with the same key
+ *  replaces it on screen or in the line. @return true when the screen
+ *  changed */
+function add(state, text, error, key, now) {
+    text = text === undefined || text === null ? "" : String(text)
+    if (text.length === 0)
+        return false
+    const entry = { text: text, error: !!error, key: key ? String(key) : "", at: now }
+
+    // the same message (its key) on screen: in its place
+    const onScreen = state.shown.findIndex(e => sameEntry(e, entry))
+    if (onScreen >= 0) {
+        const old = state.shown[onScreen]
+        if (old.text === entry.text && old.error === entry.error) {
+            // (again: it stays its time once more, unless others wait)
+            if (state.waiting.length === 0)
+                state.closesAt = now + (hasError(state.shown) ? showErrorMs : showInfoMs)
+            return false
+        }
+        state.shown[onScreen] = entry
+        // (one of the same key that waits is old news)
+        state.waiting = state.waiting.filter(e => !(entry.key.length > 0 && e.key === entry.key))
+        show(state, state.shown, now)
+        return true
+    }
+    // ... or waiting: in its place in the line, with the time it came first
+    // (the line stays in the order they came: one that came 500 ms after
+    // it never shows together with it)
+    const waiting = state.waiting.findIndex(e => sameEntry(e, entry))
+    if (waiting >= 0) {
+        entry.at = state.waiting[waiting].at
+        state.waiting[waiting] = entry
+        return false
+    }
+    // nothing on screen: at once
+    if (state.shown.length === 0) {
+        show(state, [entry], now)
+        return true
+    }
+    // together with the one on screen (they came at once: a show that opens)
+    if (now - state.lastAt < mergeMs && state.shown.length < maxLines && state.waiting.length === 0) {
+        const entries = state.shown.concat([entry])
+        show(state, entries, now)
+        return true
+    }
+    // it waits its turn (too many: the oldest information goes, else the
+    // oldest error)
+    state.waiting.push(entry)
+    while (state.waiting.length > maxWaiting) {
+        const info = state.waiting.findIndex(e => !e.error)
+        state.waiting.splice(info >= 0 ? info : 0, 1)
+    }
+    return tick(state, now)
+}
+
+/** The time goes on: the one on screen goes at its time, or gives its place
+ *  to the next once it was read. @return true when the screen changed */
+function tick(state, now) {
+    let changed = false
+    if (state.shown.length > 0 && now >= state.closesAt) {
+        state.shown = []
+        changed = true
+    }
+    if (state.waiting.length === 0)
+        return changed
+    if (state.shown.length === 0) {
+        show(state, takeGroup(state, 0, false), now)
+        return true
+    }
+    const seen = now - state.shownAt
+    if (hasError(state.shown)) {
+        // an error on screen: only another error takes its place
+        const error = state.waiting.findIndex(e => e.error)
+        if (error >= 0 && seen >= seenErrorMs) {
+            show(state, takeGroup(state, error, true), now)
+            return true
+        }
+    } else if (seen >= seenInfoMs) {
+        show(state, takeGroup(state, 0, false), now)
+        return true
+    }
+    return changed
+}
+
+/** Its × : the next one, if any, at once */
+function close(state, now) {
+    state.shown = []
+    tick(state, now)
+    return true
+}
+
+/** In how many ms tick() may change something; -1: nothing to wait for */
+function nextCheck(state, now) {
+    if (state.shown.length === 0)
+        return state.waiting.length > 0 ? 0 : -1
+    let at = state.closesAt
+    if (state.waiting.length > 0) {
+        if (hasError(state.shown)) {
+            if (state.waiting.some(e => e.error))
+                at = Math.min(at, state.shownAt + seenErrorMs)
+        } else {
+            at = Math.min(at, state.shownAt + seenInfoMs)
+        }
+    }
+    return Math.max(0, at - now)
+}

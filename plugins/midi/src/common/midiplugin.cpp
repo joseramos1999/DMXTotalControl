@@ -97,7 +97,9 @@ bool MidiPlugin::openOutput(quint32 output, quint32 universe)
         if (templ != NULL)
             sendSysEx(output, templ->initMessage());
     }
-    return true;
+    // DMX Total Control: whether it is open (a port another program holds
+    // doesn't open: its patch says so); open already for another patch, yes
+    return dev->isOpen();
 }
 
 void MidiPlugin::closeOutput(quint32 output, quint32 universe)

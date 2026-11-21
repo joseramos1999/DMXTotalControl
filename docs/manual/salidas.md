@@ -18,7 +18,11 @@ En la cabecera:
 
 Cada salida aparece con el nombre de su tipo y el de la interfaz o la red: «DMX USB — …», «ArtNet — …», «E1.31 — …» (E1.31 es sACN). El universo conectado se marca en verde. Para desconectarlo, elige «Sin conectar».
 
-Las interfaces DMX USB (las FTDI, como Enttec, Eurolite o DMXKing, y las serie) se detectan solas al enchufarlas o desenchufarlas con el programa abierto. Si desenchufas la de un universo, el universo espera a esa misma interfaz («Esperando a …») y vuelve a ella al enchufarla, aunque cambie de orden: nunca pasa a otra. Solo dos interfaces idénticas con el mismo número de serie (algunos clones) no se distinguen entre sí. Cuando cambian las interfaces, las salidas DMX USB abiertas se cierran y se abren un momento. Las interfaces uDMX y Peperoni conectadas con el programa abierto aparecen al reiniciarlo.
+Las interfaces DMX USB (las FTDI, como Enttec, Eurolite o DMXKing, y las serie) se detectan solas al enchufarlas o desenchufarlas con el programa abierto. Si desenchufas la de un universo, el universo espera a esa misma interfaz («Esperando a …») y vuelve a ella al enchufarla, aunque cambie de orden: nunca pasa a otra. Solo dos interfaces idénticas con el mismo número de serie (algunos clones) no se distinguen entre sí: con dos así, abre el show con las dos enchufadas. Cuando cambian las interfaces, las salidas DMX USB abiertas se cierran y se abren un momento. Las interfaces uDMX y Peperoni conectadas con el programa abierto aparecen al reiniciarlo.
+
+Las salidas Art-Net y sACN son las direcciones de red de este ordenador («ArtNet — 192.168.1.10»). Si abres un show cuya dirección no está en ninguna tarjeta de red de este ordenador (otro portátil, el cable del nodo sin conectar), el universo espera a esa dirección («Esperando a 192.168.1.10») en lugar de salir por otra tarjeta, y al guardar el show la conserva. En cuanto una tarjeta tiene esa dirección (conectas el cable, la red se la da), el universo vuelve a ella solo, en unos segundos. Una dirección que aparece con el programa abierto (otra tarjeta, una VPN) se añade al final de la lista sin mover las demás; una que desaparece sigue en la lista hasta que reinicias el programa.
+
+> **Sin probar con equipos reales:** las tarjetas de red desconectadas y vueltas a conectar, la wifi perdida, los cambios de dirección y si los nodos Art-Net y sACN vuelven a recibir cuando vuelve su dirección.
 
 La conexión se recuerda para la próxima vez que abras el programa.
 

@@ -18,8 +18,17 @@
 */
 
 #include <QTimer>
+#include <QDebug>
+
+#include <QMap>
+#include <QPair>
+
+#include <algorithm>
 
 #include "iomanager.h"
+#include "networkwatcher.h"
+#include "setupprobes.h"
+#include "sessionlog.h"
 #include "inputoutputmap.h"
 #include "outputpatch.h"
 #include "inputpatch.h"
@@ -47,12 +56,43 @@ IOManager::IOManager(Doc *doc, QObject *parent)
     connect(m_doc, SIGNAL(loaded()), this, SIGNAL(universesChanged()));
     // Hot plugged devices make the plugins reconfigure themselves
     connect(m_ioMap, SIGNAL(pluginConfigurationChanged(QString,bool)),
-            this, SLOT(slotPluginConfigurationChanged()));
+            this, SLOT(slotPluginConfigurationChanged(QString)));
+    // (the session log: what each patch was, to tell what changed when a
+    // plugin's lines change; the DMX USB interfaces there at the start)
+    connect(this, &IOManager::universesChanged, this, &IOManager::rememberPatchStates);
+    if (QLCIOPlugin *usb = m_doc->ioPluginCache()->plugin(KDmxUsbPlugin))
+    {
+        m_dmxUsbLines = usb->outputs();
+        for (const QString &line : usb->inputs())
+            if (m_dmxUsbLines.contains(line) == false)
+                m_dmxUsbLines.append(line);
+    }
     connect(m_ioMap, SIGNAL(universeWritten(quint32,QByteArray)),
             this, SLOT(slotUniverseWritten(quint32,QByteArray)));
     // an interface plugged in while the program runs (the engine connects the
     // plugins only with a setting this program doesn't have)
     HotPlugMonitor::connectListener(this);
+
+    // the network cards of the network outputs and inputs: an address a
+    // universe waits for brings it back when it comes. It looks again when
+    // the patches change (it also looks at them every few seconds: the
+    // inputs of the controllers change elsewhere)
+    m_network = new NetworkWatcher(doc, this);
+    connect(this, &IOManager::universesChanged, m_network, &NetworkWatcher::update);
+}
+
+void IOManager::markLinesByName(QLCIOPlugin *plugin, bool network)
+{
+    if (plugin == nullptr)
+        return;
+    plugin->setProperty(KPluginLinesByName, true);
+    if (network)
+        plugin->setProperty(KPluginNetworkLines, true);
+}
+
+NetworkWatcher *IOManager::network() const
+{
+    return m_network;
 }
 
 bool IOManager::tellDmxUsb(uint vid, uint pid, bool added)
@@ -123,17 +163,25 @@ QVariantList IOManager::universes() const
         OutputPatch *patch = m_ioMap->outputPatch(i);
         if (patch != nullptr && patch->lineGone())
         {
-            // its interface unplugged: it waits for it (and goes back to it)
+            // its interface unplugged (or its network address not on this
+            // computer): it waits for it (and goes back to it)
             info.insert("plugin", patch->pluginName());
             info.insert("line", -1);
             info.insert("outputName", patch->outputName());
             info.insert("waiting", true);
+            info.insert("open", false);
         }
         else if (patch != nullptr && patch->output() != QLCIOPlugin::invalidLine())
         {
             info.insert("plugin", patch->pluginName());
             info.insert("line", patch->output());
-            info.insert("outputName", patch->outputName());
+            // (a plugin whose lines are found by name: the name the patch
+            // knows, without listing the lines again: a network plugin reads
+            // every network card of the computer each time)
+            const bool byName = patch->plugin() != nullptr && patch->plugin()->property(KPluginLinesByName).toBool();
+            info.insert("outputName", byName && patch->lineName().isEmpty() == false
+                                          ? patch->lineName() : patch->outputName());
+            info.insert("open", patch->isOpen());
         }
         else
         {
@@ -275,8 +323,53 @@ void IOManager::refresh()
     // there (one that didn't answer in time, a DMXKing that was busy)
     if (QLCIOPlugin *plugin = m_doc->ioPluginCache()->plugin(KDmxUsbPlugin))
         QMetaObject::invokeMethod(plugin, "rescanWidgets");
+    // (and the network cards, when a universe uses or waits for one)
+    if (m_network->isWatching())
+        m_network->checkNow();
     emit outputsChanged();
     emit universesChanged();
+}
+
+int IOManager::useNetworkAddress(const QString &from, const QString &to)
+{
+    if (from.isEmpty() || to.isEmpty() || from == to)
+        return 0;
+
+    int moved = 0;
+    QHash<QLCIOPlugin *, QStringList> lines;
+    for (quint32 u = 0; u < m_ioMap->universesCount(); u++)
+    {
+        for (int i = 0; i < m_ioMap->outputPatchesCount(u); i++)
+        {
+            OutputPatch *patch = m_ioMap->outputPatch(u, i);
+            if (patch == nullptr || NetworkWatcher::isNetworkPlugin(patch->plugin()) == false ||
+                patch->lineName() != from)
+                continue;
+            QLCIOPlugin *plugin = patch->plugin();
+            if (lines.contains(plugin) == false)
+                lines.insert(plugin, plugin->outputs());
+            const int line = lines.value(plugin).indexOf(to);
+            if (line < 0)
+                continue;
+            // (with its settings: its Art-Net universe, its address...)
+            const QMap<QString, QVariant> parameters = patch->getPluginParameters();
+            m_ioMap->setOutputPatch(u, plugin->name(), QString(), QString(), quint32(line), false, i);
+            if (OutputPatch *now = m_ioMap->outputPatch(u, i))
+            {
+                for (auto it = parameters.constBegin(); it != parameters.constEnd(); ++it)
+                    now->setPluginParameter(it.key(), it.value());
+            }
+            moved++;
+        }
+    }
+    if (moved > 0)
+    {
+        qCInfo(lcDtc).noquote() << "network:" << moved << "output(s) moved from" << from << "to" << to;
+        saveDefaults();
+        m_doc->setModified();
+        emit universesChanged();
+    }
+    return moved;
 }
 
 void IOManager::slotUniverseWritten(quint32 universe, const QByteArray &data)
@@ -303,8 +396,177 @@ QByteArray IOManager::lastValues(int universe) const
     return data.leftJustified(512, '\0', true);
 }
 
-void IOManager::slotPluginConfigurationChanged()
+/*********************************************************************
+ * The session log
+ *********************************************************************/
+
+/** "waiting" (its line isn't there), "open", "not open" (there, it didn't open) */
+static QString patchState(bool gone, bool open)
 {
+    return gone ? QStringLiteral("waiting") : open ? QStringLiteral("open") : QStringLiteral("not open");
+}
+
+/** A line as the log says it: "ArtNet "192.168.18.75"" (its number when
+ *  its name isn't known) */
+static QString patchLine(const QString &plugin, const QString &name, quint32 line)
+{
+    return name.isEmpty() ? QStringLiteral("%1 line %2").arg(plugin).arg(line + 1)
+                          : QStringLiteral("%1 \"%2\"").arg(plugin, name);
+}
+
+/** "U1-8", "U2,5" (1-based) */
+static QString universesText(const QList<int> &universes)
+{
+    return QStringLiteral("U") + SetupProbes::universesKey(universes);
+}
+
+/** $texts with their universes, those with the same text together, in the
+ *  order they first came */
+static QString grouped(const QList<QPair<int, QString>> &texts)
+{
+    QStringList order;
+    QHash<QString, QList<int>> universes;
+    for (const auto &text : texts)
+    {
+        if (universes.contains(text.second) == false)
+            order.append(text.second);
+        universes[text.second].append(text.first);
+    }
+    QStringList parts;
+    for (const QString &text : std::as_const(order))
+        parts.append(universesText(universes.value(text)) + ' ' + text);
+    return parts.join(QStringLiteral("; "));
+}
+
+QString IOManager::summary() const
+{
+    QList<QPair<int, QString>> outputs, inputs;
+    for (quint32 u = 0; u < m_ioMap->universesCount(); u++)
+    {
+        QStringList parts;
+        for (int i = 0; i < m_ioMap->outputPatchesCount(u); i++)
+        {
+            OutputPatch *patch = m_ioMap->outputPatch(u, i);
+            if (patch == nullptr || patch->isPatched() == false)
+                continue;
+            parts.append(patchLine(patch->pluginName(), patch->lineName(), patch->output()) + ' ' +
+                         patchState(patch->lineGone(), patch->isOpen()));
+        }
+        outputs.append({ int(u), parts.isEmpty() ? QStringLiteral("none") : parts.join(QStringLiteral(" + ")) });
+
+        // a controller or a DMX input, and its LEDs (feedback)
+        InputPatch *input = m_ioMap->inputPatch(u);
+        OutputPatch *feedback = m_ioMap->feedbackPatch(u);
+        const bool hasInput = input != nullptr && input->plugin() != nullptr && input->isPatched();
+        const bool hasFeedback = feedback != nullptr && feedback->isPatched();
+        QString text;
+        if (hasInput)
+            text = patchLine(input->pluginName(), input->lineName(), input->input()) + ' ' +
+                   patchState(input->lineGone(), input->isOpen());
+        if (hasFeedback)
+        {
+            // (on the device of its input: only its state)
+            const bool same = hasInput && feedback->pluginName() == input->pluginName() &&
+                              feedback->lineName() == input->lineName();
+            text += QString(hasInput ? ", " : "") + "feedback " +
+                    (same ? QString() : patchLine(feedback->pluginName(), feedback->lineName(), feedback->output()) + ' ') +
+                    patchState(feedback->lineGone(), feedback->isOpen());
+        }
+        if (text.isEmpty() == false)
+            inputs.append({ int(u), text });
+    }
+    return QStringLiteral("outputs: %1; inputs: %2")
+            .arg(grouped(outputs), inputs.isEmpty() ? QStringLiteral("none") : grouped(inputs));
+}
+
+QHash<QString, QStringList> IOManager::patchStates() const
+{
+    QHash<QString, QStringList> states;
+    for (quint32 u = 0; u < m_ioMap->universesCount(); u++)
+    {
+        for (int i = 0; i < m_ioMap->outputPatchesCount(u); i++)
+        {
+            OutputPatch *patch = m_ioMap->outputPatch(u, i);
+            if (patch != nullptr && patch->isPatched())
+                states.insert(QStringLiteral("output|%1|%2").arg(u).arg(i),
+                              { patch->pluginName(), patchLine(patch->pluginName(), patch->lineName(), patch->output()),
+                                patchState(patch->lineGone(), patch->isOpen()) });
+        }
+        InputPatch *input = m_ioMap->inputPatch(u);
+        if (input != nullptr && input->plugin() != nullptr && input->isPatched())
+            states.insert(QStringLiteral("input|%1").arg(u),
+                          { input->pluginName(), patchLine(input->pluginName(), input->lineName(), input->input()),
+                            patchState(input->lineGone(), input->isOpen()) });
+        OutputPatch *feedback = m_ioMap->feedbackPatch(u);
+        if (feedback != nullptr && feedback->isPatched())
+            states.insert(QStringLiteral("feedback|%1").arg(u),
+                          { feedback->pluginName(), patchLine(feedback->pluginName(), feedback->lineName(), feedback->output()),
+                            patchState(feedback->lineGone(), feedback->isOpen()) });
+    }
+    return states;
+}
+
+void IOManager::rememberPatchStates()
+{
+    m_patchStates = patchStates();
+}
+
+void IOManager::tellDmxUsbChanges()
+{
+    QLCIOPlugin *plugin = m_doc->ioPluginCache()->plugin(KDmxUsbPlugin);
+    if (plugin == nullptr)
+        return;
+    QStringList lines = plugin->outputs();
+    for (const QString &line : plugin->inputs())
+        if (lines.contains(line) == false)
+            lines.append(line);
+    for (const QString &line : std::as_const(lines))
+        if (m_dmxUsbLines.contains(line) == false)
+            qCInfo(lcDtc).noquote() << "hot plug: DMX USB interface connected:" << line;
+    for (const QString &line : std::as_const(m_dmxUsbLines))
+        if (lines.contains(line) == false)
+            qCInfo(lcDtc).noquote() << "hot plug: DMX USB interface disconnected:" << line;
+    m_dmxUsbLines = lines;
+}
+
+void IOManager::slotPluginConfigurationChanged(const QString &plugin)
+{
+    if (plugin == QLatin1String(KDmxUsbPlugin))
+        tellDmxUsbChanges();
+
+    // the patches of that plugin that got their line back, lost it or can't
+    // open it (the same change of several universes on one line)
+    const QHash<QString, QStringList> now = patchStates();
+    QMap<QString, QList<int>> changes;
+    for (auto it = now.constBegin(); it != now.constEnd(); ++it)
+    {
+        const QStringList &state = it.value();
+        const QStringList before = m_patchStates.value(it.key());
+        if (state.at(0) != plugin || before.size() != 3 || before.at(1) != state.at(1) || before.at(2) == state.at(2))
+            continue;
+        const QString kind = it.key().section('|', 0, 0);
+        QString what;
+        if (state.at(2) == QLatin1String("open"))
+            what = kind + " reconnected:";
+        else if (state.at(2) == QLatin1String("waiting"))
+            what = kind + " lost its line, waiting for it:";
+        else
+            what = kind + " there but not opening:";
+        changes[what + '\n' + state.at(1)].append(it.key().section('|', 1, 1).toInt());
+    }
+    for (auto it = changes.constBegin(); it != changes.constEnd(); ++it)
+    {
+        QList<int> universes = it.value();
+        std::sort(universes.begin(), universes.end());
+        const QString what = it.key().section('\n', 0, 0);
+        const QString line = it.key().section('\n', 1);
+        if (what.contains(QLatin1String("reconnected")))
+            qCInfo(lcDtc).noquote() << what << universesText(universes) << line;
+        else
+            qCWarning(lcDtc).noquote() << what << universesText(universes) << line;
+    }
+    m_patchStates = now;
+
     emit outputsChanged();
     emit universesChanged();
 }

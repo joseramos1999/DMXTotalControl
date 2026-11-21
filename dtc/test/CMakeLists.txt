@@ -37,6 +37,7 @@ add_executable(dtc_backend_test
     ../src/scenetaps.cpp ../src/scenetaps.h
     ../src/zonemanager.cpp ../src/zonemanager.h
     ../src/iomanager.cpp ../src/iomanager.h
+    ../src/networkwatcher.cpp ../src/networkwatcher.h
     ../src/effecteditor.cpp ../src/effecteditor.h
     ../src/timelineeditor.cpp ../src/timelineeditor.h
     ../src/fxtools.cpp ../src/fxtools.h
@@ -62,6 +63,10 @@ add_executable(dtc_backend_test
     ../src/dtccore.cpp ../src/dtccore.h
     ../src/appsettings.cpp ../src/appsettings.h
     ../src/singleinstance.cpp ../src/singleinstance.h
+    # Parte 2 · 0.5: the session log
+    ../src/sessionlog.cpp ../src/sessionlog.h
+    # Parte 2 · 0.3: one list of problems
+    ../src/setupprobes.cpp ../src/setupprobes.h
 )
 
 target_include_directories(dtc_backend_test PRIVATE
@@ -105,6 +110,26 @@ set_target_properties(dtc_testmidi PROPERTIES
 add_dependencies(dtc_backend_test dtc_testmidi)
 target_compile_definitions(dtc_backend_test PRIVATE DTC_TEST_MIDI_PLUGIN="${CMAKE_CURRENT_BINARY_DIR}/testmidi")
 
+# Parte 2 · 0.2: a network plugin of the tests (Art-Net, sACN, OSC alike):
+# its lines are the names a test gives it, it opens no socket
+add_library(dtc_testnet SHARED
+    testnet/testnetplugin.cpp testnet/testnetplugin.h
+    ../../plugins/interfaces/qlcioplugin.cpp ../../plugins/interfaces/qlcioplugin.h
+)
+target_include_directories(dtc_testnet PRIVATE
+    ../../plugins/interfaces
+    ../../engine/src
+)
+target_link_libraries(dtc_testnet PRIVATE
+    Qt${QT_MAJOR_VERSION}::Core
+    Qt${QT_MAJOR_VERSION}::Gui
+)
+set_target_properties(dtc_testnet PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/testnet"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/testnet")
+add_dependencies(dtc_backend_test dtc_testnet)
+target_compile_definitions(dtc_backend_test PRIVATE DTC_TEST_NET_PLUGIN="${CMAKE_CURRENT_BINARY_DIR}/testnet")
+
 # the MIDI plugin, when it is built (an APC connected here gets its LEDs ready)
 if(TARGET midiplugin)
     target_compile_definitions(dtc_backend_test PRIVATE DTC_MIDI_PLUGIN="$<TARGET_FILE_DIR:midiplugin>")
@@ -120,6 +145,9 @@ target_link_libraries(dtc_backend_test PRIVATE
     Qt${QT_MAJOR_VERSION}::Test
     qlcplusengine
 )
+# Parte 2 · 0.4: the queue of the toasts (qml/components/toastqueue.js) runs
+# in a JavaScript engine of the test
+target_link_libraries(dtc_backend_test PRIVATE Qt${QT_MAJOR_VERSION}::Qml)
 # (GdtfShare: the saved password, DPAPI; PowerGuard: the power plan)
 if(WIN32)
     target_link_libraries(dtc_backend_test PRIVATE crypt32 powrprof)

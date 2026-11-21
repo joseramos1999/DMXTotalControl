@@ -22,11 +22,7 @@
 
 #include "oscplugin.h"
 #include "configureosc.h"
-
-bool addressCompare(const OSCIO &v1, const OSCIO &v2)
-{
-    return v1.IPAddress < v2.IPAddress;
-}
+#include "stablelines.h"
 
 OSCPlugin::~OSCPlugin()
 {
@@ -41,6 +37,10 @@ void OSCPlugin::init()
     else
         m_ifaceWaitTime = 0;
 
+    // DMX Total Control: the lines keep their numbers for the whole session
+    // (sorted the first time only; a new address goes at the end: see
+    // stablelines.h), so its patches never need to close them to find them
+    QList<OSCIO> found;
     foreach (QNetworkInterface iface, QNetworkInterface::allInterfaces())
     {
         foreach (QNetworkAddressEntry entry, iface.addressEntries())
@@ -51,24 +51,14 @@ void OSCPlugin::init()
                 OSCIO tmpIO;
                 tmpIO.IPAddress = entry.ip().toString();
                 tmpIO.controller = NULL;
-
-                bool alreadyInList = false;
-                for (int j = 0; j < m_IOmapping.count(); j++)
-                {
-                    if (m_IOmapping.at(j).IPAddress == tmpIO.IPAddress)
-                    {
-                        alreadyInList = true;
-                        break;
-                    }
-                }
-                if (alreadyInList == false)
-                {
-                    m_IOmapping.append(tmpIO);
-                }
+                found.append(tmpIO);
             }
         }
     }
-    std::sort(m_IOmapping.begin(), m_IOmapping.end(), addressCompare);
+    if (appendStableLines(m_IOmapping, found,
+                          [](const OSCIO &io) { return io.IPAddress; },
+                          [](const OSCIO &a, const OSCIO &b) { return a.IPAddress == b.IPAddress; }))
+        setProperty(KStableLinesKeepsOpenLines, true);
 }
 
 QString OSCPlugin::name() const

@@ -56,6 +56,7 @@
 #include "scenetaps.h"
 #include "cpuload.h"
 #include "iomanager.h"
+#include "sessionlog.h"
 
 #include "qlcfixturedefcache.h"
 #include "grandmaster.h"
@@ -192,6 +193,61 @@ DtcCore::DtcCore(QObject *parent)
     m_remote = new RemoteServer(this, this);
     // updates from the releases on GitHub (main() starts the check)
     m_updates = new UpdateChecker(this);
+
+    // the session log: one line with the outputs and inputs once a show is
+    // loaded and on each change (the report of a fault tells them from the
+    // last one), never twice the same; read from the patches only
+    QTimer *ioTold = new QTimer(this);
+    ioTold->setSingleShot(true);
+    ioTold->setInterval(300);
+    connect(ioTold, &QTimer::timeout, this, [this, ioTold]() {
+        if (m_doc->isClearingOrLoading())
+        {
+            ioTold->start();
+            return;
+        }
+        const QString remote = m_remote == nullptr || m_remote->running() == false
+                ? QStringLiteral("remote off")
+                : QStringLiteral("remote on, %1 phone(s)").arg(m_remote->clients());
+        const QString line = QStringLiteral("I/O: ") + m_io->summary() + QStringLiteral("; ") + remote;
+        if (line == ioTold->property("told").toString())
+            return;
+        ioTold->setProperty("told", line);
+        qCInfo(lcDtc).noquote() << line;
+    });
+    auto tellIo = [ioTold]() { ioTold->start(); };
+    connect(m_io, &IOManager::universesChanged, ioTold, tellIo);
+    connect(m_mapping, &ControlMapper::devicesChanged, ioTold, tellIo);
+    connect(m_remote, &RemoteServer::runningChanged, ioTold, tellIo);
+    connect(m_remote, &RemoteServer::clientsChanged, ioTold, tellIo);
+    // ... and what a check for updates found (the version only: never an
+    // address, never the message of the screen)
+    auto updateState = std::make_shared<int>(m_updates->state());
+    connect(m_updates, &UpdateChecker::changed, this, [this, updateState]() {
+        const int state = m_updates->state();
+        if (state == *updateState)
+            return;
+        const int before = *updateState;
+        *updateState = state;
+        switch (state)
+        {
+        case UpdateChecker::UpToDate:
+            qCInfo(lcDtc).noquote() << "update check: up to date, version" << m_updates->currentVersion();
+            break;
+        case UpdateChecker::Available:
+            qCInfo(lcDtc).noquote() << "update check: version" << m_updates->latestVersion() << "available";
+            break;
+        case UpdateChecker::Ready:
+            qCInfo(lcDtc).noquote() << "update: version" << m_updates->latestVersion() << "downloaded and verified";
+            break;
+        case UpdateChecker::Failed:
+            qCWarning(lcDtc) << (before == UpdateChecker::Downloading ? "update: the download failed"
+                                                                      : "update check failed");
+            break;
+        default:
+            break;
+        }
+    });
     // the LEDs of the known controllers (APC note offs, APC mini mk2 Session
     // mode, APC40 mkII Ableton mode), once the event loop runs
     QTimer::singleShot(0, m_mapping, &ControlMapper::initControllers);
@@ -216,6 +272,10 @@ DtcCore::DtcCore(QObject *parent)
         findRecovery();
     if (m_hasRecovery == false)
         removeRecoveries();
+    if (m_settings->sessionRunning())
+        qCInfo(lcDtc).noquote() << "the last session did not end cleanly:"
+                                << (m_hasRecovery ? "recovery copy offered, " + QFileInfo(m_pendingRecovery).fileName()
+                                                  : QStringLiteral("no recovery copy"));
     m_settings->setSessionRunning(true);
 
     // the buttons of the scenes start them (GO) each time the program starts
@@ -345,10 +405,13 @@ void DtcCore::initDoc()
 
     /* I/O plugins: DMX USB, Art-Net, E1.31, MIDI, OSC... */
     m_doc->ioPluginCache()->load(IOPluginCache::systemPluginDirectory());
-    // the DMX USB interfaces come and go (IOManager, hot plug): each universe
-    // goes back to its interface by the name of its line, never to another one
-    if (QLCIOPlugin *usb = m_doc->ioPluginCache()->plugin("DMX USB"))
-        usb->setProperty(KPluginLinesByName, true);
+    // the DMX USB interfaces come and go (IOManager, hot plug), and so do the
+    // network cards (a show opened on a computer without 192.168.18.75, a
+    // cable plugged in later: NetworkWatcher): each universe goes back to its
+    // line by its name, never to another one, and waits for it meanwhile
+    IOManager::markLinesByName(m_doc->ioPluginCache()->plugin("DMX USB"));
+    for (const char *network : { "ArtNet", "E1.31", "OSC" })
+        IOManager::markLinesByName(m_doc->ioPluginCache()->plugin(network), true);
     m_doc->audioPluginCache()->load(QLCFile::systemDirectory(AUDIOPLUGINDIR, KExtPlugin));
 
     m_doc->inputOutputMap()->loadProfiles(InputOutputMap::userProfileDirectory());
@@ -537,6 +600,8 @@ bool DtcCore::blackout() const
 
 void DtcCore::setBlackout(bool enable)
 {
+    if (enable != m_doc->inputOutputMap()->blackout())
+        qCInfo(lcDtc) << (enable ? "Blackout on" : "Blackout off");
     m_doc->inputOutputMap()->setBlackout(enable);
 }
 
@@ -621,6 +686,7 @@ void DtcCore::setPressMode(const QString &mode)
     if (wanted == SceneTaps::mode())
         return;
     SceneTaps::setMode(wanted);
+    qCInfo(lcDtc) << (wanted == SceneTaps::Go ? "the buttons of the scenes: GO" : "the buttons of the scenes: Stop");
     emit pressModeChanged();
 }
 
@@ -996,6 +1062,7 @@ void DtcCore::stopAll()
     // bring back: what the first one stopped still can be)
     if (m_stopFade->isActive())
     {
+        qCInfo(lcDtc) << "Stop all again: at once";
         const QSet<quint32> keep = keptByFaders();
         for (Universe *universe : m_doc->inputOutputMap()->claimUniverses())
             universe->cutFadeOuts(keep);
@@ -1009,6 +1076,7 @@ void DtcCore::stopAll()
         return;
     }
 
+    qCInfo(lcDtc, "Stop all (%d functions playing, fade %d ms)", runningFunctions(), m_settings->stopAllFadeMs());
     // what plays can be brought back for some seconds (Ctrl+Z, the toast)
     m_recall->take(QStringLiteral("stopAll"), false);
 
@@ -1053,6 +1121,7 @@ void DtcCore::stopAll()
 
 void DtcCore::releaseGroups()
 {
+    qCInfo(lcDtc) << "Release groups";
     // what they play can be brought back for some seconds
     m_recall->take(QStringLiteral("releaseGroups"), true);
     m_zones->stopAll();
@@ -1163,6 +1232,7 @@ void DtcCore::clearShow(bool restart)
 
 void DtcCore::newShow()
 {
+    qCInfo(lcDtc) << "new show";
     clearShow();
     emit functionsChanged();
     emit modifiedChanged();
@@ -1197,6 +1267,24 @@ bool DtcCore::openShow(const QUrl &url)
 
 bool DtcCore::loadShow(const QString &path, const QString &show)
 {
+    // the session log: how the opening went, and how long it took
+    QElapsedTimer openClock;
+    openClock.start();
+    const char *openFailure = "unreadable";
+    // (English, as all of the log: never the message of the screen, in the
+    // language of the program; the path as it is, accents too)
+    QString openDetail;
+    qCInfo(lcDtc).noquote() << "opening" << path;
+    const auto openTold = qScopeGuard([&]() {
+        if (openFailure == nullptr)
+            qCInfo(lcDtc, "opened in %lld ms: %d fixtures, %d universes, %d functions", qint64(openClock.elapsed()),
+                   int(m_doc->fixtures().count()), int(m_doc->inputOutputMap()->universesCount()),
+                   int(m_doc->functions().count()));
+        else
+            qCWarning(lcDtc).noquote().nospace() << "not opened (" << openFailure << "): " << path
+                                                 << (openDetail.isEmpty() ? QString() : " (" + openDetail + ")");
+    });
+
     QXmlStreamReader *reader = QLCFile::getXMLReader(path);
     if (reader == nullptr || reader->device() == nullptr || reader->hasError())
     {
@@ -1217,6 +1305,7 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     {
         QLCFile::releaseXMLReader(reader);
         setLastError(tr("%1 is not a show file").arg(path));
+        openFailure = "not a show file";
         return false;
     }
 
@@ -1242,6 +1331,9 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     const bool damaged = ok && reader->hasError();
     const QString damage = damaged ? tr("line %1: %2").arg(reader->lineNumber()).arg(reader->errorString())
                                    : QString();
+    // (the same for the log, in English: the reader's own text is)
+    if (damaged)
+        openDetail = QStringLiteral("line %1: %2").arg(reader->lineNumber()).arg(reader->errorString());
     QLCFile::releaseXMLReader(reader);
     // the protected special effects of the show decided (what it says
     // nothing of, by its kind) and in its universes before their first frame
@@ -1257,6 +1349,7 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     if (ok == false)
     {
         setLastError(tr("Error while loading %1").arg(path));
+        openFailure = "error while loading";
         // (what was cleared, and what was read)
         emit functionsChanged();
         emit modifiedChanged();
@@ -1290,6 +1383,7 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
 
     if (damaged)
     {
+        openFailure = "damaged: only part of it loaded";
         checkFiles();
         // what could be read stays, as an untitled show: nothing (autosave,
         // Save) writes the part over the whole file
@@ -1307,6 +1401,7 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     m_doc->resetModified();
     if (show.isEmpty() == false && isRecoveryCopy(show) == false)
         m_settings->addRecentShow(show);
+    openFailure = nullptr;
     emit functionsChanged();
     emit modifiedChanged();
     return true;
@@ -1513,13 +1608,27 @@ struct DtcCore::QlcCopy
     QList<QlcExchange::VcCueList> widgets;
 };
 
+/** Why the last writeWorkspace() (or the autosave) failed, for the session
+ *  log: English (the message of the screen is in the language of the
+ *  program) */
+static QString s_writeFailure;
+
+/** $what (English) with the error of $file: its number, and the system's
+ *  own text (in the language of Windows: the number says it in any) */
+static QString writeFailureText(const QFileDevice &file, const char *what)
+{
+    return QStringLiteral("%1, file error %2: %3").arg(QLatin1String(what)).arg(int(file.error())).arg(file.errorString());
+}
+
 bool DtcCore::writeWorkspace(const QString &path, const QlcCopy *copy)
 {
     // written aside, and put in place of the show only when all of it was
     // written (a full disk, a drive gone: the show stays as it was)
+    s_writeFailure.clear();
     QSaveFile file(path);
     if (file.open(QIODevice::WriteOnly) == false)
     {
+        s_writeFailure = writeFailureText(file, "could not open it for writing");
         setLastError(tr("Unable to write %1 (%2)").arg(path, file.errorString()));
         return false;
     }
@@ -1599,6 +1708,7 @@ bool DtcCore::writeWorkspace(const QString &path, const QlcCopy *copy)
     if (doc.hasError() || file.error() != QFileDevice::NoError)
     {
         QString error = file.errorString();
+        s_writeFailure = writeFailureText(file, "could not write all of it");
         file.cancelWriting();
         setLastError(tr("Unable to write %1 (%2)").arg(path, error));
         return false;
@@ -1606,6 +1716,7 @@ bool DtcCore::writeWorkspace(const QString &path, const QlcCopy *copy)
     // (in place of the show at once: never a moment without it)
     if (file.commit() == false)
     {
+        s_writeFailure = writeFailureText(file, "could not put it in place of the old file");
         setLastError(tr("Unable to overwrite %1 (%2)").arg(path, file.errorString()));
         return false;
     }
@@ -1649,7 +1760,11 @@ bool DtcCore::saveShow(const QUrl &url)
     }
 
     if (writeWorkspace(path) == false)
+    {
+        qCWarning(lcDtc).noquote() << "show not saved:" << path << "(" + s_writeFailure + ")";
         return false;
+    }
+    qCInfo(lcDtc).noquote() << "saved" << path;
 
     setFileName(path);
     m_doc->resetModified();
@@ -2319,11 +2434,13 @@ bool DtcCore::recoverShow()
     // (the copy stays until the show is saved or left)
     m_recoveryFile = file;
     m_doc->setModified();
+    qCInfo(lcDtc) << "recovery copy recovered";
     return true;
 }
 
 void DtcCore::discardRecovery()
 {
+    qCInfo(lcDtc) << "recovery copy discarded";
     removeRecoveries({ m_recoveryFile });
     m_hasRecovery = false;
     m_pendingRecovery.clear();
@@ -2513,9 +2630,14 @@ void DtcCore::slotAutosave()
         QSaveFile names(path + ".path");
         ok = names.open(QIODevice::WriteOnly) && names.write(m_fileName.toUtf8()) >= 0 && names.commit();
         if (ok == false)
+        {
+            s_writeFailure = writeFailureText(names, "could not write the file with the name of its show");
             setLastError(tr("Unable to write %1 (%2)").arg(names.fileName(), names.errorString()));
+        }
         else
+        {
             ok = writeWorkspace(path);
+        }
     }
 
     if (ok)
@@ -2525,10 +2647,12 @@ void DtcCore::slotAutosave()
             removeRecovery(m_recoveryFile);
         m_recoveryFile = path;
         m_lastAutosave = QTime::currentTime().toString("HH:mm");
+        qCInfo(lcDtc).noquote() << "autosaved" << QFileInfo(path).fileName();
         emit lastAutosaveChanged();
     }
     else
     {
+        qCWarning(lcDtc).noquote() << "autosave failed:" << path << "(" + s_writeFailure + ")";
         // nothing protects the show any more: the user must know
         emit autosaveFailed(m_lastError);
     }

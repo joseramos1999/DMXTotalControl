@@ -28,6 +28,8 @@
 #include "qlcinputchannel.h"
 #include "qlcioplugin.h"
 #include "inputpatch.h"
+// (DMX Total Control: KPluginLinesByName, KPluginKeepsOpenLines)
+#include "outputpatch.h"
 
 #define GRACE_MS 1
 
@@ -41,6 +43,9 @@ InputPatch::InputPatch(QObject *parent)
     , m_plugin(NULL)
     , m_pluginLine(QLCIOPlugin::invalidLine())
     , m_profile(NULL)
+    , m_lineNameIndex(0)
+    , m_lineGone(false)
+    , m_isOpen(false)
     , m_nextPageCh(USHRT_MAX)
     , m_prevPageCh(USHRT_MAX)
     , m_pageSetCh(USHRT_MAX)
@@ -53,6 +58,9 @@ InputPatch::InputPatch(quint32 inputUniverse, QObject* parent)
     , m_plugin(NULL)
     , m_pluginLine(QLCIOPlugin::invalidLine())
     , m_profile(NULL)
+    , m_lineNameIndex(0)
+    , m_lineGone(false)
+    , m_isOpen(false)
     , m_nextPageCh(USHRT_MAX)
     , m_prevPageCh(USHRT_MAX)
     , m_pageSetCh(USHRT_MAX)
@@ -61,7 +69,9 @@ InputPatch::InputPatch(quint32 inputUniverse, QObject* parent)
 
 InputPatch::~InputPatch()
 {
-    if (m_plugin != NULL)
+    // (DMX Total Control: a line gone isn't this patch's: its number may be
+    // another one's now)
+    if (m_plugin != NULL && m_lineGone == false)
         m_plugin->closeInput(m_pluginLine, m_universe);
 }
 
@@ -69,7 +79,8 @@ InputPatch::~InputPatch()
  * Properties
  *****************************************************************************/
 
-bool InputPatch::set(QLCIOPlugin* plugin, quint32 input, QLCInputProfile* profile)
+bool InputPatch::set(QLCIOPlugin* plugin, quint32 input, QLCInputProfile* profile,
+                     const QString &expectedName)
 {
     bool result = false;
 
@@ -81,12 +92,49 @@ bool InputPatch::set(QLCIOPlugin* plugin, quint32 input, QLCInputProfile* profil
     {
         disconnect(m_plugin, SIGNAL(valueChanged(quint32,quint32,quint32,uchar,QString)),
                    this, SLOT(slotValueChanged(quint32,quint32,quint32,uchar,QString)));
-        m_plugin->closeInput(m_pluginLine, m_universe);
+        // (DMX Total Control: not a line gone: its number may be another one's)
+        if (m_lineGone == false)
+            m_plugin->closeInput(m_pluginLine, m_universe);
     }
+
+    // DMX Total Control: a patch that waited for its line had its settings
+    // only kept here (setPluginParameter()): set on a line of the same
+    // plugin, it gives them to that line, as reconnect() would (else they
+    // would be lost, and Save would write none). Set on another plugin, they
+    // are not that one's settings: forgotten
+    const bool carry = m_lineGone && m_plugin != NULL && m_plugin == plugin;
+    if (m_lineGone && plugin != m_plugin)
+        m_parametersCache.clear();
 
     m_plugin = plugin;
     m_pluginLine = input;
     m_profile = profile;
+    m_lineGone = false;
+    m_isOpen = false;
+
+    // DMX Total Control: its device isn't there (a show opened before it was
+    // plugged in): it waits for it by its name, not on the line that has its
+    // number (connected: its values come once reconnect() finds it)
+    if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine() &&
+        m_plugin->property(KPluginLinesByName).toBool() &&
+        expectedName.isEmpty() == false && expectedName != KInputNone &&
+        m_plugin->inputs().contains(expectedName) == false)
+    {
+        m_lineName = expectedName;
+        m_lineNameIndex = 0;
+        m_lineGone = true;
+        connect(m_plugin, SIGNAL(valueChanged(quint32,quint32,quint32,uchar,QString)),
+                this, SLOT(slotValueChanged(quint32,quint32,quint32,uchar,QString)));
+        emit pluginNameChanged();
+        emit inputNameChanged();
+        if (m_profile != NULL)
+        {
+            setProfilePageControls();
+            emit profileNameChanged();
+        }
+        return false;
+    }
+    rememberLineName();
 
     if (m_plugin != NULL)
     {
@@ -103,11 +151,53 @@ bool InputPatch::set(QLCIOPlugin* plugin, quint32 input, QLCInputProfile* profil
         connect(m_plugin, SIGNAL(valueChanged(quint32,quint32,quint32,uchar,QString)),
                 this, SLOT(slotValueChanged(quint32,quint32,quint32,uchar,QString)));
         result = m_plugin->openInput(m_pluginLine, m_universe);
+        m_isOpen = result;
+
+        // (DMX Total Control: the settings it kept while it waited)
+        if (carry && result)
+        {
+            QMap<QString, QVariant>::iterator it = m_parametersCache.begin();
+            for (; it != m_parametersCache.end(); it++)
+                m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Input, it.key(), it.value());
+        }
 
         if (m_profile != NULL)
             setProfilePageControls();
     }
     return result;
+}
+
+void InputPatch::rememberLineName()
+{
+    m_lineName.clear();
+    m_lineNameIndex = 0;
+    if (m_plugin == NULL || m_pluginLine == QLCIOPlugin::invalidLine())
+        return;
+
+    const QStringList lines = m_plugin->inputs();
+    if (m_pluginLine >= quint32(lines.size()))
+        return;
+    m_lineName = lines.at(m_pluginLine);
+    for (quint32 i = 0; i < m_pluginLine; i++)
+    {
+        if (lines.at(i) == m_lineName)
+            m_lineNameIndex++;
+    }
+}
+
+bool InputPatch::lineGone() const
+{
+    return m_lineGone;
+}
+
+bool InputPatch::isOpen() const
+{
+    return m_isOpen;
+}
+
+QString InputPatch::lineName() const
+{
+    return m_lineName;
 }
 
 bool InputPatch::set(QLCInputProfile *profile)
@@ -129,13 +219,65 @@ bool InputPatch::reconnect()
 {
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine())
     {
-        m_plugin->closeInput(m_pluginLine, m_universe);
+        // DMX Total Control: a plugin that numbers its lines anew when it
+        // rescans: the line of this patch by its name (the same one of the
+        // lines with that name), never the one that took its number. Not
+        // there (unplugged), it waits, taking no value (as OutputPatch)
+        const bool byName = m_plugin->property(KPluginLinesByName).toBool() && m_lineName.isEmpty() == false;
+        const quint32 before = m_pluginLine;
+        bool wasGone = false;
+        if (byName)
+        {
+            const QStringList lines = m_plugin->inputs();
+            int found = -1;
+            for (int i = 0, same = 0; i < lines.size() && found < 0; i++)
+            {
+                if (lines.at(i) == m_lineName && same++ == m_lineNameIndex)
+                    found = i;
+            }
+            wasGone = m_lineGone;
+            m_lineGone = found < 0;
+            if (m_lineGone)
+            {
+                m_isOpen = false;
+                if (wasGone == false)
+                {
+                    // (what it sent before it went, not passed on yet: dropped)
+                    QMutexLocker inputBufferLocker(&m_inputBufferMutex);
+                    m_inputBuffer.clear();
+                    inputBufferLocker.unlock();
+                    emit inputNameChanged();
+                }
+                return false;
+            }
+            m_pluginLine = quint32(found);
+            if (wasGone)
+                emit inputNameChanged();
+        }
+
+        // DMX Total Control: a plugin that keeps its lines open when it
+        // rescans (KPluginKeepsOpenLines): never closed here. Still open at
+        // its number, nothing at all; at another one, only opened there
+        if (byName && m_plugin->property(KPluginKeepsOpenLines).toBool())
+        {
+            if (wasGone == false && m_isOpen)
+            {
+                if (m_pluginLine != before)
+                    m_isOpen = m_plugin->openInput(m_pluginLine, m_universe);
+                return m_isOpen;
+            }
+        }
+        else
+        {
+            m_plugin->closeInput(m_pluginLine, m_universe);
 #if defined(WIN32) || defined(Q_OS_WIN)
-        Sleep(GRACE_MS);
+            Sleep(GRACE_MS);
 #else
-        usleep(GRACE_MS * 1000);
+            usleep(GRACE_MS * 1000);
 #endif
+        }
         bool ret = m_plugin->openInput(m_pluginLine, m_universe);
+        m_isOpen = ret;
         if (ret == true)
         {
             QMap<QString, QVariant>::iterator it = m_parametersCache.begin();
@@ -144,6 +286,14 @@ bool InputPatch::reconnect()
                 qDebug() << "[InputPatch] restoring parameter:" << it.key() << it.value();
                 m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Input, it.key(), it.value());
             }
+            // (DMX Total Control: back after it was gone: the settings of
+            // its profile, which it couldn't get while it waited)
+            if (wasGone && m_profile != NULL)
+                setProfilePageControls();
+            // (one set while its device wasn't there learns the name of its
+            // line now)
+            if (m_lineName.isEmpty())
+                rememberLineName();
         }
         return ret;
     }
@@ -170,6 +320,10 @@ quint32 InputPatch::input() const
 
 QString InputPatch::inputName() const
 {
+    // (DMX Total Control: a line gone: the one it waits for, also saved with
+    // the show)
+    if (m_lineGone)
+        return m_lineName;
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine() &&
             m_pluginLine < quint32(m_plugin->inputs().count()))
         return m_plugin->inputs()[m_pluginLine];
@@ -179,6 +333,8 @@ QString InputPatch::inputName() const
 
 QString InputPatch::inputUID() const
 {
+    if (m_lineGone)
+        return QString();
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine() &&
             m_pluginLine < quint32(m_plugin->inputs().count()))
         return m_plugin->inputsUID()[m_pluginLine];
@@ -208,12 +364,16 @@ void InputPatch::setPluginParameter(QString prop, QVariant value)
 {
     qDebug() << "[InputPatch] caching parameter:" << prop << value;
     m_parametersCache[prop] = value;
-    if (m_plugin != NULL)
+    // (DMX Total Control: a line gone: it gets them when it comes back)
+    if (m_plugin != NULL && m_lineGone == false)
         m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Input, prop, value);
 }
 
 QMap<QString, QVariant> InputPatch::getPluginParameters()
 {
+    // (DMX Total Control: a line gone: the ones it will get, saved with the show)
+    if (m_lineGone)
+        return m_parametersCache;
     if (m_plugin != NULL)
         return m_plugin->getParameters(m_universe, m_pluginLine, QLCIOPlugin::Input);
 
@@ -223,6 +383,13 @@ QMap<QString, QVariant> InputPatch::getPluginParameters()
 void InputPatch::slotValueChanged(quint32 universe, quint32 input, quint32 channel,
                                   uchar value, const QString& key)
 {
+    // DMX Total Control: nothing while its line is gone (its number may be
+    // another device's now), nor while it isn't open: always connected to
+    // the map (InputOutputMap::setInputPatch), it passes values only once
+    // reconnect() opened it, as before, when only an open patch was
+    if (m_lineGone || m_isOpen == false)
+        return;
+
     // In case we have several lines connected to the same plugin, emit only
     // such values that belong to this particular patch.
     if (input == m_pluginLine)
@@ -256,7 +423,8 @@ void InputPatch::setProfilePageControls()
 {
     if (m_profile != NULL)
     {
-        if (m_plugin != NULL)
+        // (DMX Total Control: not on a line gone: reconnect() sends them)
+        if (m_plugin != NULL && m_lineGone == false)
         {
             QMap<QString, QVariant> settings = m_profile->globalSettings();
             if (settings.isEmpty() == false)

@@ -18,7 +18,11 @@ Nell'intestazione:
 
 Ogni uscita compare con il nome del suo tipo e quello dell'interfaccia o della rete: «DMX USB — …», «ArtNet — …», «E1.31 — …» (E1.31 è sACN). L'universo collegato viene segnato in verde. Per scollegarlo, scegli «Non collegato».
 
-Le interfacce DMX USB (le FTDI, come Enttec, Eurolite o DMXKing, e quelle seriali) vengono rilevate da sole quando le colleghi o le scolleghi con il programma aperto. Se scolleghi quella di un universo, l'universo attende quella stessa interfaccia («In attesa di …») e ci torna quando la ricolleghi, anche in un altro ordine: non passa mai a un'altra. Solo due interfacce identiche con lo stesso numero di serie (alcuni cloni) non si distinguono. Quando le interfacce cambiano, le uscite DMX USB aperte si chiudono e si riaprono per un attimo. Le interfacce uDMX e Peperoni collegate con il programma aperto compaiono al riavvio del programma.
+Le interfacce DMX USB (le FTDI, come Enttec, Eurolite o DMXKing, e quelle seriali) vengono rilevate da sole quando le colleghi o le scolleghi con il programma aperto. Se scolleghi quella di un universo, l'universo attende quella stessa interfaccia («In attesa di …») e ci torna quando la ricolleghi, anche in un altro ordine: non passa mai a un'altra. Solo due interfacce identiche con lo stesso numero di serie (alcuni cloni) non si distinguono: con due così, apri lo show con entrambe collegate. Quando le interfacce cambiano, le uscite DMX USB aperte si chiudono e si riaprono per un attimo. Le interfacce uDMX e Peperoni collegate con il programma aperto compaiono al riavvio del programma.
+
+Le uscite Art-Net e sACN sono gli indirizzi di rete di questo computer («ArtNet — 192.168.1.10»). Se apri uno show il cui indirizzo non è su nessuna scheda di rete di questo computer (un altro portatile, il cavo del nodo scollegato), l'universo attende quell'indirizzo («In attesa di 192.168.1.10») invece di uscire da un'altra scheda, e salvando lo show lo conserva. Appena una scheda ha quell'indirizzo (colleghi il cavo, la rete glielo assegna), l'universo ci torna da solo, in pochi secondi. Un indirizzo che compare con il programma aperto (un'altra scheda, una VPN) si aggiunge in fondo alla lista senza spostare gli altri; uno che scompare resta nella lista fino al riavvio del programma.
+
+> **Non provato con apparecchi reali:** le schede di rete scollegate e ricollegate, il Wi-Fi perso, i cambi di indirizzo e se i nodi Art-Net e sACN tornano a ricevere quando torna il loro indirizzo.
 
 Il collegamento viene ricordato per la prossima volta che apri il programma.
 

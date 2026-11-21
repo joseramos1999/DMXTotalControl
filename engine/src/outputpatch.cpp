@@ -43,6 +43,7 @@ OutputPatch::OutputPatch(QObject* parent)
     , m_universe(UINT_MAX)
     , m_lineNameIndex(0)
     , m_lineGone(false)
+    , m_isOpen(false)
     , m_paused(false)
     , m_blackout(false)
 {
@@ -55,6 +56,7 @@ OutputPatch::OutputPatch(quint32 universe, QObject* parent)
     , m_universe(universe)
     , m_lineNameIndex(0)
     , m_lineGone(false)
+    , m_isOpen(false)
     , m_paused(false)
     , m_blackout(false)
 {
@@ -76,9 +78,19 @@ bool OutputPatch::set(QLCIOPlugin* plugin, quint32 output, const QString &expect
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine() && m_lineGone == false)
         m_plugin->closeOutput(m_pluginLine, m_universe);
 
+    // DMX Total Control: a patch that waited for its line had its settings
+    // only kept here (setPluginParameter()): set on a line of the same
+    // plugin, it gives them to that line, as reconnect() would (else they
+    // would be lost, and Save would write none). Set on another plugin, they
+    // are not that one's settings: forgotten
+    const bool carry = m_lineGone && m_plugin != NULL && m_plugin == plugin;
+    if (m_lineGone && plugin != m_plugin)
+        m_parametersCache.clear();
+
     m_plugin = plugin;
     m_pluginLine = output;
     m_lineGone = false;
+    m_isOpen = false;
 
     // DMX Total Control: its interface isn't there (a show opened before it
     // was plugged in): it waits for it by its name, not on the line that
@@ -105,9 +117,17 @@ bool OutputPatch::set(QLCIOPlugin* plugin, quint32 output, const QString &expect
     }
 
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine())
-        return m_plugin->openOutput(m_pluginLine, m_universe);
+        m_isOpen = m_plugin->openOutput(m_pluginLine, m_universe);
 
-    return false;
+    // (DMX Total Control: the settings it kept while it waited)
+    if (carry && m_isOpen)
+    {
+        QMap<QString, QVariant>::iterator it = m_parametersCache.begin();
+        for (; it != m_parametersCache.end(); it++)
+            m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, it.key(), it.value());
+    }
+
+    return m_isOpen;
 }
 
 void OutputPatch::rememberLineName()
@@ -133,6 +153,16 @@ bool OutputPatch::lineGone() const
     return m_lineGone;
 }
 
+bool OutputPatch::isOpen() const
+{
+    return m_isOpen;
+}
+
+QString OutputPatch::lineName() const
+{
+    return m_lineName;
+}
+
 bool OutputPatch::reconnect()
 {
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine())
@@ -141,7 +171,10 @@ bool OutputPatch::reconnect()
         // rescans: the line of this patch by its name (the same one of the
         // lines with that name), never the one that took its number. Not
         // there (unplugged), it waits, writing nowhere
-        if (m_plugin->property(KPluginLinesByName).toBool() && m_lineName.isEmpty() == false)
+        const bool byName = m_plugin->property(KPluginLinesByName).toBool() && m_lineName.isEmpty() == false;
+        const quint32 before = m_pluginLine;
+        bool wasGone = false;
+        if (byName)
         {
             const QStringList lines = m_plugin->outputs();
             int found = -1;
@@ -150,10 +183,11 @@ bool OutputPatch::reconnect()
                 if (lines.at(i) == m_lineName && same++ == m_lineNameIndex)
                     found = i;
             }
-            const bool wasGone = m_lineGone;
+            wasGone = m_lineGone;
             m_lineGone = found < 0;
             if (m_lineGone)
             {
+                m_isOpen = false;
                 if (wasGone == false)
                     emit outputNameChanged();
                 return false;
@@ -163,13 +197,29 @@ bool OutputPatch::reconnect()
                 emit outputNameChanged();
         }
 
-        m_plugin->closeOutput(m_pluginLine, m_universe);
+        // DMX Total Control: a plugin that keeps its lines open when it
+        // rescans (KPluginKeepsOpenLines): never closed here. Still open at
+        // its number, nothing at all; at another one, only opened there
+        if (byName && m_plugin->property(KPluginKeepsOpenLines).toBool())
+        {
+            if (wasGone == false && m_isOpen)
+            {
+                if (m_pluginLine != before)
+                    m_isOpen = m_plugin->openOutput(m_pluginLine, m_universe);
+                return m_isOpen;
+            }
+        }
+        else
+        {
+            m_plugin->closeOutput(m_pluginLine, m_universe);
 #if defined(WIN32) || defined(Q_OS_WIN)
-        Sleep(GRACE_MS);
+            Sleep(GRACE_MS);
 #else
-        usleep(GRACE_MS * 1000);
+            usleep(GRACE_MS * 1000);
 #endif
+        }
         bool ret = m_plugin->openOutput(m_pluginLine, m_universe);
+        m_isOpen = ret;
         if (ret == true)
         {
             QMap<QString, QVariant>::iterator it = m_parametersCache.begin();

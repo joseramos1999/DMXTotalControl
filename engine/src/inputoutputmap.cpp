@@ -426,6 +426,16 @@ void InputOutputMap::flushInputs()
         universe->flushInput();
 }
 
+/** DMX Total Control: the line named $name among $lines: the saved $line
+ *  when it has that name (identical devices share a name: the same one as
+ *  before), else the first one, -1 for none */
+static int lineByName(const QStringList &lines, const QString &name, quint32 line)
+{
+    if (line < quint32(lines.size()) && lines.at(int(line)) == name)
+        return int(line);
+    return lines.indexOf(name);
+}
+
 bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
                                    const QString &inputUID, const QString &inputName,
                                    quint32 input, const QString &profileName)
@@ -445,7 +455,7 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
         currProfile = currInPatch->profile();
         disconnect(currInPatch, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)),
                 this, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)));
-        if (currInPatch->plugin()->capabilities() & QLCIOPlugin::Beats)
+        if (currInPatch->plugin() != NULL && (currInPatch->plugin()->capabilities() & QLCIOPlugin::Beats))
         {
             disconnect(currInPatch, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)),
                        this, SLOT(slotPluginBeat(quint32,quint32,uchar,const QString&)));
@@ -453,6 +463,9 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
     }
     InputPatch *ip = NULL;
     QLCIOPlugin *plugin = m_doc->ioPluginCache()->plugin(pluginName);
+    // DMX Total Control: the name the patch waits for when its line isn't
+    // there (InputPatch::set(), a plugin with KPluginLinesByName)
+    QString expectedName = inputName;
 
     if (plugin != NULL)
     {
@@ -460,9 +473,15 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
         // 1. Match by stable UID
         if (!inputUID.isEmpty())
             lIdx = plugin->inputsUID().indexOf(inputUID);
+        // (DMX Total Control: found by its UID: that line, also when its
+        // name changed: the patch takes its new name, it waits for nothing)
+        if (lIdx != -1)
+            expectedName.clear();
         // 2. Match by display name
+        // (DMX Total Control: the saved number first when that line has the
+        // name: the same one of identical devices)
         if (lIdx == -1 && !inputName.isEmpty())
-            lIdx = plugin->inputs().indexOf(inputName);
+            lIdx = lineByName(plugin->inputs(), inputName, input);
         // 3. Fall back to saved line number
         if (lIdx != -1)
         {
@@ -475,22 +494,22 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
         }
     }
 
-    if (m_universeArray.at(universe)->setInputPatch(
-                plugin, input, profile(profileName)) == true)
+    const bool result = m_universeArray.at(universe)->setInputPatch(
+                plugin, input, profile(profileName), expectedName);
+    // (DMX Total Control: connected also when its line didn't open, waited
+    // for or busy: its values pass once reconnect() opens it)
+    ip = m_universeArray.at(universe)->inputPatch();
+    if (ip != NULL && ip->plugin() != NULL && (result == true || ip->isPatched()))
     {
-        ip = m_universeArray.at(universe)->inputPatch();
-        if (ip != NULL)
+        connect(ip, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)),
+                this, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)));
+        if (ip->plugin()->capabilities() & QLCIOPlugin::Beats)
         {
             connect(ip, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)),
-                    this, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)));
-            if (ip->plugin()->capabilities() & QLCIOPlugin::Beats)
-            {
-                connect(ip, SIGNAL(inputValueChanged(quint32,quint32,uchar,const QString&)),
-                        this, SLOT(slotPluginBeat(quint32,quint32,uchar,const QString&)));
-            }
+                    this, SLOT(slotPluginBeat(quint32,quint32,uchar,const QString&)));
         }
     }
-    else
+    if (result == false)
     {
         return false;
     }
@@ -532,6 +551,9 @@ bool InputOutputMap::setOutputPatch(quint32 universe, const QString &pluginName,
 
     QMutexLocker locker(&m_universeMutex);
     QLCIOPlugin *plugin = m_doc->ioPluginCache()->plugin(pluginName);
+    // DMX Total Control: the name the patch waits for when its line isn't
+    // there (OutputPatch::set(), a plugin with KPluginLinesByName)
+    QString expectedName = outputName;
 
     if (plugin != NULL)
     {
@@ -539,9 +561,15 @@ bool InputOutputMap::setOutputPatch(quint32 universe, const QString &pluginName,
         // 1. Match by stable UID
         if (!outputUID.isEmpty())
             lIdx = plugin->outputsUID().indexOf(outputUID);
+        // (DMX Total Control: found by its UID: that line, also when its
+        // name changed: the patch takes its new name, it waits for nothing)
+        if (lIdx != -1)
+            expectedName.clear();
         // 2. Match by display name
+        // (DMX Total Control: the saved number first when that line has the
+        // name: the same one of identical interfaces)
         if (lIdx == -1 && !outputName.isEmpty())
-            lIdx = plugin->outputs().indexOf(outputName);
+            lIdx = lineByName(plugin->outputs(), outputName, output);
         // 3. Fall back to saved line number
         if (lIdx != -1)
         {
@@ -555,11 +583,12 @@ bool InputOutputMap::setOutputPatch(quint32 universe, const QString &pluginName,
     }
 
     // DMX Total Control: the name given goes with the patch (a plugin with
-    // KPluginLinesByName waits for that line, OutputPatch::set())
+    // KPluginLinesByName waits for that line, OutputPatch::set()), also the
+    // feedback one
     if (isFeedback == false)
-        return m_universeArray.at(universe)->setOutputPatch(plugin, output, index, outputName);
+        return m_universeArray.at(universe)->setOutputPatch(plugin, output, index, expectedName);
     else
-        return m_universeArray.at(universe)->setFeedbackPatch(plugin, output);
+        return m_universeArray.at(universe)->setFeedbackPatch(plugin, output, expectedName);
 
     return false;
 }
@@ -805,7 +834,9 @@ bool InputOutputMap::sendFeedBack(quint32 universe, quint32 channel, uchar value
 
     OutputPatch* patch = m_universeArray.at(universe)->feedbackPatch();
 
-    if (patch != NULL && patch->isPatched())
+    // (DMX Total Control: nothing while its line is gone: its number may be
+    // another device's now)
+    if (patch != NULL && patch->isPatched() && patch->lineGone() == false)
     {
         patch->plugin()->sendFeedBack(universe, patch->output(), channel, value, params);
         return true;
@@ -1345,9 +1376,15 @@ void InputOutputMap::loadDefaults()
         if (passthrough == true)
             m_universeArray.at(i)->setPassthrough(passthrough);
 
+        /* DMX Total Control: the name of its line (the number can change
+         * when devices are plugged in or out; none in older settings: by
+         * number, as before) */
+        key = QString("/inputmap/universe%1/inputname/").arg(i);
+        const QString inputName = settings.value(key).toString();
+
         /* Do the mapping */
         if (plugin != KInputNone && input != KInputNone)
-            setInputPatch(i, plugin, "", "", input.toUInt(), profileName);
+            setInputPatch(i, plugin, "", inputName, input.toUInt(), profileName);
     }
 
     /* ************************ OUTPUT *********************************** */
@@ -1378,11 +1415,15 @@ void InputOutputMap::loadDefaults()
         key = QString("/outputmap/universe%1/feedback/").arg(i);
         feedback = settings.value(key).toString();
 
+        /* DMX Total Control: the name of the feedback line too */
+        key = QString("/outputmap/universe%1/feedbackname/").arg(i);
+        const QString feedbackName = settings.value(key).toString();
+
         if (plugin != KOutputNone && output != KOutputNone)
             setOutputPatch(i, plugin, "", outputName, output.toUInt());
 
         if (fb_plugin != KOutputNone && feedback != KOutputNone)
-            setOutputPatch(i, fb_plugin, "", "", feedback.toUInt(), true);
+            setOutputPatch(i, fb_plugin, "", feedbackName, feedback.toUInt(), true);
     }
 }
 
@@ -1416,6 +1457,13 @@ void InputOutputMap::saveDefaults() const
             settings.setValue(key, inPatch->profileName());
         else
             settings.setValue(key, KInputNone);
+
+        /* DMX Total Control: the name of its line (one waited for too) */
+        key = QString("/inputmap/universe%1/inputname/").arg(i);
+        if (inPatch != NULL)
+            settings.setValue(key, inPatch->inputName());
+        else
+            settings.remove(key);
 
         /* Passthrough */
         key = QString("/inputmap/universe%1/passthrough/").arg(i);
@@ -1469,6 +1517,13 @@ void InputOutputMap::saveDefaults() const
             settings.setValue(key, QString::number(fbPatch->output()));
         else
             settings.setValue(key, KOutputNone);
+
+        /* DMX Total Control: the name of the feedback line (one waited for too) */
+        key = QString("/outputmap/universe%1/feedbackname/").arg(i);
+        if (fbPatch != NULL)
+            settings.setValue(key, fbPatch->outputName());
+        else
+            settings.remove(key);
     }
 }
 

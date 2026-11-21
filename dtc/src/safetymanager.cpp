@@ -32,6 +32,7 @@
 #include "safetymanager.h"
 #include "patchmanager.h"
 #include "appsettings.h"
+#include "sessionlog.h"
 #include "inputoutputmap.h"
 #include "channelmodifier.h"
 #include "outputlayer.h"
@@ -484,6 +485,7 @@ bool SafetyManager::arm()
     m_armed = true;
     push();
     writeLog(logTime(QDateTime::currentDateTime()) + QStringLiteral("\t\t\t\t") + tr("Special effects armed"));
+    qCInfo(lcDtc) << "special effects armed";
     restartIdle();
     m_idleTimer->start();
     slotIdleTick();
@@ -509,6 +511,7 @@ void SafetyManager::disarm(const QString &reason)
     setDisarmIn(-1);
     writeLog(logTime(QDateTime::currentDateTime()) + QStringLiteral("\t\t\t\t") +
              tr("Special effects disarmed: %1").arg(reasonText(reason)));
+    qCInfo(lcDtc).noquote() << "special effects disarmed:" << reason;
     emit armedChanged();
     emit disarmed(reason);
 }

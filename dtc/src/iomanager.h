@@ -24,8 +24,11 @@
 #include <QVariant>
 #include <QByteArray>
 #include <QHash>
+#include <QStringList>
 
 class InputOutputMap;
+class NetworkWatcher;
+class QLCIOPlugin;
 class Doc;
 
 /**
@@ -43,8 +46,29 @@ class IOManager : public QObject
 public:
     IOManager(Doc *doc, QObject *parent = nullptr);
 
-    /** [{ index, name, plugin, line, outputName }] */
+    /** The patches of $plugin find their line by its name, never the line
+     *  that took its number, and wait for it while it isn't there
+     *  (KPluginLinesByName): DMX USB, whose lines are numbered anew when an
+     *  interface comes or goes, and the network plugins ($network: Art-Net,
+     *  sACN and OSC, whose lines are the addresses of this computer; the
+     *  NetworkWatcher looks at them). Nothing for none */
+    static void markLinesByName(QLCIOPlugin *plugin, bool network = false);
+
+    /** The network cards of this computer, for the network outputs and
+     *  inputs */
+    NetworkWatcher *network() const;
+
+    /** [{ index, name, plugin, line, outputName, open; waiting: true while
+     *  its line isn't there }] */
     QVariantList universes() const;
+
+    /** The outputs and inputs in one line, for the session log (English;
+     *  from the patches only, never the lines of a plugin): universes with
+     *  the same output together. "outputs: U1-8 ArtNet "192.168.18.75"
+     *  waiting; U9 DMX USB "FT232R USB UART" open; U10 none; inputs: U1
+     *  MIDI "APC mini mk2" open, feedback open" (states: open, waiting, not
+     *  open; "inputs: none") */
+    QString summary() const;
 
     /** Every output line of every plugin: [{ plugin, line, name, key }] */
     QVariantList outputs() const;
@@ -67,8 +91,15 @@ public:
     /** "Rescan": the DMX USB plugin probes its interfaces again (one plugged
      *  in since, one that didn't answer the first time), and the lists are
      *  read again. The DMX USB lines open are closed and opened again by
-     *  their patches (a moment), each one on its interface */
+     *  their patches (a moment), each one on its interface. The network
+     *  cards are read again when a universe uses or waits for one */
     Q_INVOKABLE void refresh();
+
+    /** «Use 192.168.18.80»: every universe that outputs to the network
+     *  address $from goes to $to, the same kind of output (Art-Net, sACN,
+     *  OSC) with its settings (the card got another address). Only asked,
+     *  never by itself. @return how many outputs moved */
+    Q_INVOKABLE int useNetworkAddress(const QString &from, const QString &to);
 
     /** Last output values of a universe (512 values, after the grand master) */
     Q_INVOKABLE QVariantList channelValues(int universe) const;
@@ -98,11 +129,22 @@ public:
 private slots:
     /** A universe added or removed (a show loading: told once it is loaded) */
     void slotUniversesChanged();
-    void slotPluginConfigurationChanged();
+    /** The lines of $plugin changed (a rescan, a device plugged in or out,
+     *  a network address that came): the session log says which DMX USB
+     *  interfaces came or went, and which patches got their line back or
+     *  lost it */
+    void slotPluginConfigurationChanged(const QString &plugin);
     void slotUniverseWritten(quint32 universe, const QByteArray &data);
+    /** What each patch is now (for the next slotPluginConfigurationChanged) */
+    void rememberPatchStates();
 
 private:
     void saveDefaults();
+    /** Each patch: "output|<universe>|<index>", "input|<universe>",
+     *  "feedback|<universe>" -> { plugin, line name or number, state } */
+    QHash<QString, QStringList> patchStates() const;
+    /** The DMX USB interfaces now, against the ones known before */
+    void tellDmxUsbChanges();
     /** The DMX USB plugin told of a device ($added or removed); false
      *  without the plugin */
     bool tellDmxUsb(uint vid, uint pid, bool added);
@@ -113,6 +155,11 @@ private:
     Doc *m_doc;
     InputOutputMap *m_ioMap;
     QHash<quint32, QByteArray> m_lastValues;
+    NetworkWatcher *m_network;
+    /** For the session log: the patches, and the DMX USB interfaces, as they
+     *  were last time */
+    QHash<QString, QStringList> m_patchStates;
+    QStringList m_dmxUsbLines;
 };
 
 #endif

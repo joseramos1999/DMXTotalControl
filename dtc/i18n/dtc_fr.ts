@@ -11031,6 +11031,169 @@ Ajoutez-en sur la page Patch.</translation>
     </message>
 </context>
 <context>
+    <name>SetupProbes</name>
+    <message>
+        <source>Go to Outputs</source>
+        <translation>Aller aux Sorties</translation>
+    </message>
+    <message>
+        <source>Universe %1 has no output</source>
+        <translation>L’univers %1 n’a pas de sortie</translation>
+    </message>
+    <message>
+        <source>Universes %1 have no output</source>
+        <translation>Les univers %1 n’ont pas de sortie</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) go out through no interface.</source>
+        <translation>
+            <numerusform>%n fixture ne sort par aucune interface.</numerusform>
+            <numerusform>%n fixtures ne sortent par aucune interface.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Universe %1 waiting for %2</source>
+        <translation>Univers %1 en attente de %2</translation>
+    </message>
+    <message>
+        <source>Universes %1 waiting for %2</source>
+        <translation>Univers %1 en attente de %2</translation>
+    </message>
+    <message>
+        <source>The address %1 is on no network card of this computer: its universes go back to it by themselves when a card gets it.</source>
+        <translation>L’adresse %1 n’est sur aucune carte réseau de cet ordinateur&#xa0;: ses univers y reviennent d’eux-mêmes quand une carte l’obtient.</translation>
+    </message>
+    <message>
+        <source>%1 is not connected: its universes go back to it by themselves when it is plugged in.</source>
+        <translation>%1 n’est pas connecté&#xa0;: ses univers y reviennent d’eux-mêmes quand il est branché.</translation>
+    </message>
+    <message>
+        <source>The card has %1 now: use that address.</source>
+        <translation>La carte a maintenant %1&#xa0;: utilisez cette adresse.</translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation>Utiliser %1</translation>
+    </message>
+    <message>
+        <source>Use another address…</source>
+        <translation>Utiliser une autre adresse…</translation>
+    </message>
+    <message>
+        <source>Universe %1: %2 doesn&apos;t open</source>
+        <translation>Univers %1&#xa0;: %2 ne s’ouvre pas</translation>
+    </message>
+    <message>
+        <source>Universes %1: %2 doesn&apos;t open</source>
+        <translation>Univers %1&#xa0;: %2 ne s’ouvre pas</translation>
+    </message>
+    <message>
+        <source>%1 is there but doesn&apos;t open: another program may be using it.</source>
+        <translation>%1 est là mais ne s’ouvre pas&#xa0;: un autre programme l’utilise peut-être.</translation>
+    </message>
+    <message>
+        <source>Universe %1 without the output of the show</source>
+        <translation>Univers %1 sans la sortie du show</translation>
+    </message>
+    <message>
+        <source>Universes %1 without the output of the show</source>
+        <translation>Univers %1 sans la sortie du show</translation>
+    </message>
+    <message>
+        <source>Its output is line %1 of %2, which this computer doesn&apos;t have.</source>
+        <translation>Sa sortie est la ligne %1 de %2, que cet ordinateur n’a pas.</translation>
+    </message>
+    <message>
+        <source>The show sends it through %1, which is not installed.</source>
+        <translation>Le show l’envoie par %1, qui n’est pas installé.</translation>
+    </message>
+    <message>
+        <source>The show sends it through %1 — %2, which is not on this computer.</source>
+        <translation>Le show l’envoie par %1 — %2, qui n’est pas sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>No fixture uses them.</source>
+        <translation>Aucun fixture ne les utilise.</translation>
+    </message>
+    <message>
+        <source>Network %1 disconnected</source>
+        <translation>Réseau %1 déconnecté</translation>
+    </message>
+    <message>
+        <source>The address %1 is on no network card of this computer any more.</source>
+        <translation>L’adresse %1 n’est plus sur aucune carte réseau de cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>The network card «%1» has no connection: check its cable or the Wi-Fi.</source>
+        <translation>La carte réseau «&#xa0;%1&#xa0;» n’a pas de connexion&#xa0;: vérifiez son câble ou le Wi-Fi.</translation>
+    </message>
+    <message>
+        <source>It is the output of universe %1.</source>
+        <translation>C’est la sortie de l’univers %1.</translation>
+    </message>
+    <message>
+        <source>It is the output of universes %1.</source>
+        <translation>C’est la sortie des univers %1.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s) receive through it.</source>
+        <translation>
+            <numerusform>%n mappage reçoit par elle.</numerusform>
+            <numerusform>%n mappages reçoivent par elle.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Go to Mappings</source>
+        <translation>Aller aux Mappages</translation>
+    </message>
+    <message>
+        <source>%1 is not connected</source>
+        <translation>%1 n’est pas connecté</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s) without their controller.</source>
+        <translation>
+            <numerusform>%n mappage sans son contrôleur.</numerusform>
+            <numerusform>%n mappages sans leur contrôleur.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 is connected but not enabled</source>
+        <translation>%1 est connecté mais pas activé</translation>
+    </message>
+    <message numerus="yes">
+        <source>Its %n mapping(s) do nothing.</source>
+        <translation>
+            <numerusform>Son %n mappage ne fait rien.</numerusform>
+            <numerusform>Ses %n mappages ne font rien.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 doesn&apos;t open</source>
+        <translation>%1 ne s’ouvre pas</translation>
+    </message>
+    <message>
+        <source>Its LEDs don&apos;t open: another program may be using its output.</source>
+        <translation>Ses LED ne s’ouvrent pas&#xa0;: un autre programme utilise peut-être sa sortie.</translation>
+    </message>
+    <message>
+        <source>It is connected but doesn&apos;t open: another program may be using it.</source>
+        <translation>Il est connecté mais ne s’ouvre pas&#xa0;: un autre programme l’utilise peut-être.</translation>
+    </message>
+    <message>
+        <source>Reconnecting %1…</source>
+        <translation>Reconnexion de %1…</translation>
+    </message>
+    <message>
+        <source>Its mappings work again in a moment.</source>
+        <translation>Ses mappages fonctionnent de nouveau dans un instant.</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Activer</translation>
+    </message>
+</context>
+<context>
     <name>ShowPage</name>
     <message>
         <source>Buttons</source>

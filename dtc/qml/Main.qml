@@ -23,6 +23,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import DMXTotalControl
 import DMXTotalControl.Backend
+import "components/toastqueue.js" as ToastQueue
 
 ApplicationWindow {
     id: window
@@ -179,19 +180,37 @@ ApplicationWindow {
     /** The notice of USB selective suspend was hidden (until the next start) */
     property bool usbNoticeHidden: false
 
-    /** When the toast got its last message */
-    property double toastAt: 0
-    function showMessage(text, isError) {
-        // messages that come together (a show that opens: its parks, its
-        // special effects, its mappings on Pause) are all shown, one under
-        // the other; one that comes later replaces them
-        const together = toast.visible && Date.now() - toastAt < 500 && toast.text !== text
-        toast.text = together ? toast.text + "\n" + text : text
-        toast.isError = together ? (toast.isError || !!isError) : !!isError
-        toastAt = Date.now()
-        toast.open()
-        // (open already: its time starts again with the new message)
-        toastTimer.restart()
+    /** The toasts: the one on screen and the ones that wait their turn
+     *  (components/toastqueue.js) */
+    property var toastQueue: ToastQueue.create()
+    /** A message at the bottom of the window ($isError: red, longer). One
+     *  with the same $key (optional: a device, a problem) replaces its own,
+     *  on screen or waiting. Messages that come together (a show that
+     *  opens: its parks, its special effects, its mappings on Pause) show
+     *  together, one under the other; one that comes later waits until the
+     *  one on screen was read (1.5 s, an error 4 s; an error is never
+     *  replaced by an information), at most 4 waiting */
+    function showMessage(text, isError, key) {
+        ToastQueue.add(toastQueue, text, !!isError, key || "", Date.now())
+        updateToast()
+    }
+    /** Its ×: the next one, if any, at once */
+    function closeToast() {
+        ToastQueue.close(toastQueue, Date.now())
+        updateToast()
+    }
+    function updateToast() {
+        toast.text = ToastQueue.text(toastQueue)
+        toast.isError = ToastQueue.isError(toastQueue)
+        toast.visible = ToastQueue.visible(toastQueue)
+        // (its time, or the moment the next one may take its place)
+        const wait = ToastQueue.nextCheck(toastQueue, Date.now())
+        if (wait < 0) {
+            toastTimer.stop()
+        } else {
+            toastTimer.interval = Math.max(1, wait)
+            toastTimer.restart()
+        }
     }
 
     function saveOrAsk(then) {
@@ -1565,33 +1584,64 @@ ApplicationWindow {
         onManualWanted: helpPanel.show("primeros-pasos")
     }
 
-    Popup {
+    // The toast (showMessage), above the pages and the dialogs. It never
+    // takes a click but on its × (the faders and buttons under it stay at
+    // hand: the Flash buttons of the SHOW in a kiosk), nor the keyboard
+    // (Esc stays Stop all)
+    Rectangle {
         id: toast
 
         property string text: ""
         property bool isError: false
+        readonly property color textColor: isError ? Theme.textOn(Theme.fill(Theme.danger)) : Theme.text
 
+        parent: Overlay.overlay
+        z: 1000
+        visible: false
         x: (window.width - width) / 2
-        y: window.height - height - 90
+        // (where the toast always was: 90 px above the bottom of the pages,
+        // under the header; the overlay starts at the top of the window)
+        y: window.height - height - 90 + (window.header ? window.header.height : 0)
         // a long message (a path) wraps inside the window
-        width: Math.min(implicitWidth, window.width - 64)
-        padding: 12
-        closePolicy: Popup.NoAutoClose
-        background: Rectangle {
-            radius: Theme.radius
-            color: toast.isError ? Theme.fill(Theme.danger) : Theme.surfaceRaised
-            border.color: toast.isError ? Qt.darker(Theme.danger, 1.3) : Theme.borderStrong
-            // a click closes it (an error stays longer: it covers what is below)
-            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: toast.close() }
-        }
-        contentItem: Text {
+        width: Math.min(toastText.implicitWidth + 12 + 8 + toastClose.width + 8, window.width - 64)
+        height: Math.max(toastText.height, toastClose.height) + 24
+        radius: Theme.radius
+        color: isError ? Theme.fill(Theme.danger) : Theme.surfaceRaised
+        border.color: isError ? Qt.darker(Theme.danger, 1.3) : Theme.borderStrong
+
+        Text {
+            id: toastText
+            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+            width: toast.width - 12 - 8 - toastClose.width - 8
             text: toast.text
-            color: toast.isError ? Theme.textOn(Theme.fill(Theme.danger)) : Theme.text
+            color: toast.textColor
             font.pixelSize: Theme.fontNormal
             wrapMode: Text.Wrap
         }
-        onOpened: toastTimer.restart()
+        // its × (an error stays longer: it covers what is below)
+        Rectangle {
+            id: toastClose
+            anchors { right: parent.right; rightMargin: 8; top: parent.top; topMargin: 12 }
+            width: 22
+            height: 22
+            radius: 11
+            color: toastCloseArea.containsMouse ? Qt.alpha(toast.textColor, 0.16) : "transparent"
+            IconLabel { anchors.centerIn: parent; icon: Theme.iconClose; size: 11; color: toast.textColor }
+            MouseArea {
+                id: toastCloseArea
+                anchors { fill: parent; margins: -5 }
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: window.closeToast()
+            }
+        }
 
-        Timer { id: toastTimer; interval: toast.isError ? 8000 : 3200; onTriggered: toast.close() }
+        Timer {
+            id: toastTimer
+            onTriggered: {
+                ToastQueue.tick(window.toastQueue, Date.now())
+                window.updateToast()
+            }
+        }
     }
 }

@@ -21,6 +21,7 @@
 
 #include "safetymanager.h"
 #include "inputoutputmap.h"
+#include "sessionlog.h"
 #include "doc.h"
 
 /*********************************************************************
@@ -41,6 +42,7 @@ void SafetyManager::fadeToBlack(int ms)
     // pressed again during it: Blackout at once
     if (m_rampId != 0)
     {
+        qCInfo(lcDtc) << "fade to black again: Blackout at once";
         m_doc->inputOutputMap()->setBlackout(true);
         endRamp();
         return;
@@ -52,6 +54,7 @@ void SafetyManager::fadeToBlack(int ms)
     // the special effects first (they never fade: the gate gives them 0)
     disarm(QStringLiteral("fadeToBlack"));
     m_rampMs = quint32(qBound(fadeToBlackMinMs(), ms, fadeToBlackMaxMs()));
+    qCInfo(lcDtc, "fade to black (%u ms)", m_rampMs);
     // (a new one each time: the universes start it when its layer comes)
     m_rampId = ++m_ramps;
     if (m_rampId == 0)
@@ -65,6 +68,7 @@ void SafetyManager::slotRampDone()
 {
     // Blackout first (it ends the ramp: slotBlackoutChanged), then the light
     // full under it
+    qCInfo(lcDtc) << "fade to black done: Blackout on";
     m_doc->inputOutputMap()->setBlackout(true);
     endRamp();
 }

@@ -26,6 +26,7 @@
 
 #include "safetymanager.h"
 #include "patchmanager.h"
+#include "sessionlog.h"
 #include "qlcfixturedef.h"
 #include "fixturegroup.h"
 #include "fixturelook.h"
@@ -126,6 +127,7 @@ void SafetyManager::setShowStop(bool on)
         m_mixer->setStrobeSuppressed(on);
     writeLog(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")) +
              QStringLiteral("\t\t\t\t") + (on ? tr("Show stop on") : tr("Show stop off")));
+    qCInfo(lcDtc) << (on ? "show stop on" : "show stop off");
     // the special effects disarmed (its layer already has the show stop),
     // and they stay disarmed: arm() refuses while it lasts
     if (on && m_armed)

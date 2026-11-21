@@ -37,6 +37,9 @@
 #include <QQuickItem>
 #include <QStandardPaths>
 #include <QDir>
+#include <QScopeGuard>
+#include <QScreen>
+#include <QElapsedTimer>
 #include <qpa/qwindowsysteminterface.h>
 #include <memory>
 
@@ -60,6 +63,7 @@
 #include "zone.h"
 #include "powerguard.h"
 #include "safetymanager.h"
+#include "sessionlog.h"
 #include "qlcconfig.h"
 
 #if defined(Q_OS_WIN)
@@ -233,6 +237,10 @@ int main(int argc, char *argv[])
     parser.addOption(stopFadeOption);
     QCommandLineOption usbSuspendOption("usb-suspend", "Developer: with --grab, the power plan lets Windows suspend the USB ports (USB selective suspend). Without --grab it does nothing: the program reads this computer.");
     parser.addOption(usbSuspendOption);
+    QCommandLineOption logFolderOption("log-folder", "Developer: with --grab, write the session log into this folder (the screenshots write none: they don't hold the program's lock). Without --grab it does nothing: the program writes it in its data folder.", "folder");
+    parser.addOption(logFolderOption);
+    QCommandLineOption toastOption("toast", "Developer: with --grab, messages at the bottom of the window as the program shows them: steps separated by ';', each ms|kind|key|text (ms after start; kind i for information, e for an error; key may be empty: a message with the same key replaces its own). Without --grab it does nothing.", "steps");
+    parser.addOption(toastOption);
     QCommandLineOption pageOption("page", "Page to show at startup (0 Live, 1 Show, 2 Program, 3 Scenes, 4 Patch, 5 Fixtures, 6 Outputs, 7 Mappings, 8 Options, 9 Playbacks).", "index");
     parser.addOption(pageOption);
     parser.process(app);
@@ -264,6 +272,20 @@ int main(int argc, char *argv[])
             }
         }
     }
+
+    // DMX Total Control: the session log (<AppLocalData>/logs), written only
+    // by the program that holds the lock: a launch that hands its show over,
+    // or one that runs without the lock, logs to the debugger only (two
+    // programs would write and rotate the same folder). The screenshots, in
+    // a folder they are given
+    if (instance)
+        SessionLog::install(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                                .filePath(QStringLiteral("logs")));
+    else if (grabbing && parser.isSet(logFolderOption) && parser.isSet(grabOption))
+        SessionLog::install(parser.value(logFolderOption));
+    // ("clean exit", once everything below is torn down: the core included)
+    int exitCode = 0;
+    const auto logEnd = qScopeGuard([&exitCode]() { SessionLog::end(exitCode); });
 
     // The UI is written in English; other languages come from :/i18n
     QString language = parser.isSet(localeOption) ? parser.value(localeOption)
@@ -367,6 +389,91 @@ int main(int argc, char *argv[])
         core.io()->lookForInterfaces();
     }
 #endif
+    // DMX Total Control: the session log says how this session looks (the
+    // screens, the interface) and what happens to it now and then: a line
+    // every 10 minutes, the processor busy, the battery, the closing
+    // (the connections go with the timer, before what they read)
+    QElapsedTimer uptime;
+    uptime.start();
+    QTimer heartbeat;
+    if (SessionLog::installed())
+    {
+        QStringList screens;
+        for (const QScreen *screen : QGuiApplication::screens())
+            screens << QStringLiteral("%1x%2 at %3x").arg(screen->size().width()).arg(screen->size().height())
+                                                    .arg(screen->devicePixelRatio());
+        qCInfo(lcDtc).noquote() << QStringLiteral("screens: %1 (%2)").arg(screens.count()).arg(screens.join(QStringLiteral(", ")));
+        qCInfo(lcDtc).noquote() << QStringLiteral("interface: language %1, theme %2, scale %3 %, show mode %4")
+                                   .arg(translator.isEmpty() ? QStringLiteral("en") : translator.language(),
+                                        core.settings()->theme())
+                                   .arg(uiScale)
+                                   .arg(core.settings()->showMode() ? QStringLiteral("on") : QStringLiteral("off"));
+        // the graphics the window really got (a driver that fails falls back),
+        // once its scene graph is ready (on the thread that renders it)
+        if (window)
+            QObject::connect(window, &QQuickWindow::sceneGraphInitialized, window, [window]() {
+                const QSGRendererInterface *renderer = window->rendererInterface();
+                const QSGRendererInterface::GraphicsApi api = renderer != nullptr ? renderer->graphicsApi()
+                                                                                  : QSGRendererInterface::Unknown;
+                QString graphics;
+                switch (api)
+                {
+                case QSGRendererInterface::Software: graphics = QStringLiteral("software"); break;
+                case QSGRendererInterface::OpenGL: graphics = QStringLiteral("OpenGL"); break;
+                case QSGRendererInterface::Direct3D11: graphics = QStringLiteral("Direct3D 11"); break;
+                case QSGRendererInterface::Direct3D12: graphics = QStringLiteral("Direct3D 12"); break;
+                case QSGRendererInterface::Vulkan: graphics = QStringLiteral("Vulkan"); break;
+                default: graphics = QStringLiteral("other (%1)").arg(int(api)); break;
+                }
+                qCInfo(lcDtc).noquote() << "graphics:" << graphics;
+            }, Qt::DirectConnection);
+
+        heartbeat.setInterval(10 * 60 * 1000);
+        QObject::connect(&heartbeat, &QTimer::timeout, &heartbeat, [&core, &uptime]() {
+            const qint64 minutes = uptime.elapsed() / 60000;
+            qCInfo(lcDtc).noquote() << QStringLiteral("running for %1 h %2 min, processor %3 %, %4 functions playing")
+                                       .arg(minutes / 60).arg(minutes % 60).arg(core.cpuLoad()).arg(core.runningFunctions());
+        });
+        heartbeat.start();
+        // (the processor at 90 % or more for 10 s: once, until it is lower)
+        auto busySince = std::make_shared<qint64>(-1);
+        auto busyTold = std::make_shared<bool>(false);
+        QObject::connect(&core, &DtcCore::cpuLoadChanged, &heartbeat, [&core, &uptime, busySince, busyTold]() {
+            const int load = core.cpuLoad();
+            if (load < 90)
+            {
+                if (*busyTold)
+                    qCInfo(lcDtc, "processor at %d %%: below 90 %% again", load);
+                *busySince = -1;
+                *busyTold = false;
+                return;
+            }
+            if (*busySince < 0)
+                *busySince = uptime.elapsed();
+            if (*busyTold == false && uptime.elapsed() - *busySince >= 10000)
+            {
+                *busyTold = true;
+                qCWarning(lcDtc, "processor at %d %% for 10 s or more (%d functions playing)", load, core.runningFunctions());
+            }
+        });
+        // (the charger plugged in or out, the battery low)
+        auto power = std::make_shared<QString>();
+        auto tellPower = [&core, power]() {
+            const PowerGuard *guard = core.power();
+            const QString now = guard->hasBattery() == false ? QStringLiteral("no battery")
+                              : guard->onBattery() ? QStringLiteral("on battery%1").arg(guard->batteryLow() ? QStringLiteral(", low") : QString())
+                              : QStringLiteral("on the charger");
+            if (now == *power)
+                return;
+            *power = now;
+            qCInfo(lcDtc).noquote() << QStringLiteral("power: %1").arg(now)
+                                       + (guard->hasBattery() && guard->batteryPercent() >= 0
+                                          ? QStringLiteral(" (%1 %)").arg(guard->batteryPercent()) : QString());
+        };
+        tellPower();
+        QObject::connect(core.power(), &PowerGuard::changed, &heartbeat, tellPower);
+        QObject::connect(&app, &QCoreApplication::aboutToQuit, &core, []() { qCInfo(lcDtc, "closing"); });
+    }
     // a second launch: the window comes to the front, as it was (full
     // screen, maximized), and opens the show it was given as File > Open
     // does (the unsaved changes asked first)
@@ -663,6 +770,25 @@ int main(int argc, char *argv[])
             });
         }
     }
+    // messages at the bottom, as the program shows them (only for a
+    // screenshot): ms|kind|key|text, kind i or e
+    if (window && parser.isSet(toastOption) && parser.isSet(grabOption))
+    {
+        for (const QString &step : parser.value(toastOption).split(QLatin1Char(';'), Qt::SkipEmptyParts))
+        {
+            const QStringList parts = step.split(QLatin1Char('|'));
+            if (parts.count() < 4)
+                continue;
+            const int at = qMax(0, parts.at(0).trimmed().toInt());
+            const bool error = parts.at(1).trimmed() == QLatin1String("e");
+            const QString key = parts.at(2).trimmed();
+            const QString text = parts.mid(3).join(QLatin1Char('|'));
+            QTimer::singleShot(at, window, [window, text, error, key]() {
+                QMetaObject::invokeMethod(window, "showMessage", Q_ARG(QVariant, QVariant(text)),
+                                          Q_ARG(QVariant, QVariant(error)), Q_ARG(QVariant, QVariant(key)));
+            });
+        }
+    }
 
     if (window && parser.isSet(grabOption))
     {
@@ -707,5 +833,6 @@ int main(int argc, char *argv[])
     const int result = app.exec();
     // the update the user left for the exit
     core.updates()->runPendingInstall();
+    exitCode = result;
     return result;
 }

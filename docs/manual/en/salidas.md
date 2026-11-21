@@ -18,7 +18,11 @@ In the header:
 
 Each output appears with the name of its type and the name of the interface or of the network: “DMX USB — …”, “ArtNet — …”, “E1.31 — …” (E1.31 is sACN). The connected universe is marked in green. To disconnect it, choose “Not connected”.
 
-DMX USB interfaces (FTDI ones such as Enttec, Eurolite or DMXKing, and serial ones) are detected on their own when you plug them in or out while the program runs. If you unplug the one of a universe, the universe waits for that same interface (“Waiting for …”) and goes back to it when you plug it in, even in another order: it never moves to another one. Only two identical interfaces with the same serial number (some clones) can't be told apart. When the interfaces change, the open DMX USB outputs close and open again for a moment. uDMX and Peperoni interfaces plugged in while the program runs appear when you restart it.
+DMX USB interfaces (FTDI ones such as Enttec, Eurolite or DMXKing, and serial ones) are detected on their own when you plug them in or out while the program runs. If you unplug the one of a universe, the universe waits for that same interface (“Waiting for …”) and goes back to it when you plug it in, even in another order: it never moves to another one. Only two identical interfaces with the same serial number (some clones) can't be told apart: with two of those, open the show with both plugged in. When the interfaces change, the open DMX USB outputs close and open again for a moment. uDMX and Peperoni interfaces plugged in while the program runs appear when you restart it.
+
+Art-Net and sACN outputs are the network addresses of this computer (“ArtNet — 192.168.1.10”). If you open a show whose address is not on any network card of this computer (another laptop, the node's cable not plugged in), the universe waits for that address (“Waiting for 192.168.1.10”) instead of going out through another card, and saving the show keeps it. As soon as a card has that address (you plug the cable in, the network gives it), the universe goes back to it by itself, within a few seconds. An address that appears while the program runs (another card, a VPN) is added at the end of the list without moving the others; one that disappears stays in the list until you restart the program.
+
+> **Not tested with real equipment:** network cards unplugged and plugged in again, a lost Wi-Fi, address changes, and whether Art-Net and sACN nodes receive again when their address comes back.
 
 The connection is remembered for the next time you open the program.
 

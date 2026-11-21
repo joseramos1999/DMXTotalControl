@@ -836,7 +836,8 @@ bool Universe::isPatched() const
 }
 
 bool Universe::setInputPatch(QLCIOPlugin *plugin,
-                             quint32 input, QLCInputProfile *profile)
+                             quint32 input, QLCInputProfile *profile,
+                             const QString &expectedName)
 {
     qDebug() << "[Universe] setInputPatch - ID:" << m_id << ", plugin:" << ((plugin == NULL)?"None":plugin->name())
              << ", input:" << input << ", profile:" << ((profile == NULL)?"None":profile->name());
@@ -862,7 +863,8 @@ bool Universe::setInputPatch(QLCIOPlugin *plugin,
 
     if (m_inputPatch != NULL)
     {
-        bool result = m_inputPatch->set(plugin, input, profile);
+        // (DMX Total Control: with the name of its line)
+        bool result = m_inputPatch->set(plugin, input, profile, expectedName);
         emit inputPatchChanged();
         return result;
     }
@@ -911,7 +913,7 @@ bool Universe::setOutputPatch(QLCIOPlugin *plugin, quint32 output, int index, co
     return false;
 }
 
-bool Universe::setFeedbackPatch(QLCIOPlugin *plugin, quint32 output)
+bool Universe::setFeedbackPatch(QLCIOPlugin *plugin, quint32 output, const QString &expectedName)
 {
     qDebug() << Q_FUNC_INFO << "plugin:" << plugin << "output:" << output;
     if (m_fbPatch == NULL)
@@ -933,7 +935,8 @@ bool Universe::setFeedbackPatch(QLCIOPlugin *plugin, quint32 output)
     }
     if (m_fbPatch != NULL)
     {
-        bool result = m_fbPatch->set(plugin, output);
+        // (DMX Total Control: with the name of its line, as the outputs)
+        bool result = m_fbPatch->set(plugin, output, expectedName);
         emit hasFeedbackChanged();
         return result;
     }

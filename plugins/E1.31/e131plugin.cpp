@@ -22,11 +22,7 @@
 
 #include "e131plugin.h"
 #include "configuree131.h"
-
-bool addressCompare(const E131IO &v1, const E131IO &v2)
-{
-    return v1.address.ip().toString() < v2.address.ip().toString();
-}
+#include "stablelines.h"
 
 E131Plugin::~E131Plugin()
 {
@@ -41,6 +37,10 @@ void E131Plugin::init()
     else
         m_ifaceWaitTime = 0;
 
+    // DMX Total Control: the lines keep their numbers for the whole session
+    // (sorted the first time only; a new address goes at the end: see
+    // stablelines.h), so its patches never need to close them to find them
+    QList<E131IO> found;
     foreach (QNetworkInterface iface, QNetworkInterface::allInterfaces())
     {
         foreach (QNetworkAddressEntry entry, iface.addressEntries())
@@ -52,24 +52,14 @@ void E131Plugin::init()
                 tmpIO.iface = iface;
                 tmpIO.address = entry;
                 tmpIO.controller = NULL;
-
-                bool alreadyInList = false;
-                for (int j = 0; j < m_IOmapping.count(); j++)
-                {
-                    if (m_IOmapping.at(j).address == tmpIO.address)
-                    {
-                        alreadyInList = true;
-                        break;
-                    }
-                }
-                if (alreadyInList == false)
-                {
-                    m_IOmapping.append(tmpIO);
-                }
+                found.append(tmpIO);
             }
         }
     }
-    std::sort(m_IOmapping.begin(), m_IOmapping.end(), addressCompare);
+    if (appendStableLines(m_IOmapping, found,
+                          [](const E131IO &io) { return io.address.ip().toString(); },
+                          [](const E131IO &a, const E131IO &b) { return a.address == b.address; }))
+        setProperty(KStableLinesKeepsOpenLines, true);
 }
 
 QString E131Plugin::name() const

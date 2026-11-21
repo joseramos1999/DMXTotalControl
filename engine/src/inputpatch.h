@@ -81,9 +81,14 @@ public:
      * @param plugin A plugin to assign
      * @param input An input line within that plugin to assign
      * @param profile An input profile for a patch (NULL for none)
+     * @param expectedName DMX Total Control: the name of the line saved with
+     *        it (a show, the defaults): with a plugin with KPluginLinesByName
+     *        (outputpatch.h), a line of that name that isn't there is waited
+     *        for (lineGone()), and the line with that number isn't opened
      * @return true if successful, otherwise false
      */
-    bool set(QLCIOPlugin* plugin, quint32 input, QLCInputProfile* profile);
+    bool set(QLCIOPlugin* plugin, quint32 input, QLCInputProfile* profile,
+             const QString &expectedName = QString());
 
     /**
      * Assign an input profile to the InputPatch
@@ -126,6 +131,22 @@ public:
     /** Retrieve the map of custom parameters set to the patched plugin */
     QMap<QString, QVariant> getPluginParameters();
 
+    /** DMX Total Control: its line is gone (a plugin with KPluginLinesByName
+     *  rescanned without it, or a show opened without it): it opens nothing,
+     *  takes no value, and inputName() is the name of that line (saved with
+     *  the show, with its parameters), until reconnect() finds it */
+    bool lineGone() const;
+
+    /** DMX Total Control: the result of its last open (set(), reconnect()):
+     *  false while its line is gone, and for a line there that didn't open
+     *  (a port another program holds) */
+    bool isOpen() const;
+
+    /** DMX Total Control: the name of its line as it last saw it (the one it
+     *  waits for while it is gone), without asking the plugin: empty when it
+     *  never knew it */
+    QString lineName() const;
+
 signals:
     void inputValueChanged(quint32 inputUniverse, quint32 channel,
                            uchar value, const QString& key = 0);
@@ -147,6 +168,14 @@ private:
     QLCInputProfile* m_profile;
     /** The patch parameters cache */
     QMap<QString, QVariant>m_parametersCache;
+
+    /** DMX Total Control: the name of the line, and which one of the lines
+     *  with that name it is (identical devices), for reconnect() */
+    QString m_lineName;
+    int m_lineNameIndex;
+    bool m_lineGone;
+    bool m_isOpen;
+    void rememberLineName();
 
     /************************************************************************
      * Pages

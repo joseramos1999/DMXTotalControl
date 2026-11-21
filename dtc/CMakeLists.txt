@@ -35,6 +35,7 @@ set(SRC_FILES
     src/gdtfshare.cpp src/gdtfshare.h
     src/gdtfimporter.cpp src/gdtfimporter.h
     src/iomanager.cpp src/iomanager.h
+    src/networkwatcher.cpp src/networkwatcher.h
     src/patchmanager.cpp src/patchmanager.h src/patchplan.cpp
     src/patchimport.cpp src/patchtable.cpp src/patchtable.h src/patchkinds.cpp src/patcheffects.cpp
     src/safetymanager.cpp src/safetymanager.h src/safetyparks.cpp src/safetyshowstop.cpp src/safetyfade.cpp
@@ -43,6 +44,10 @@ set(SRC_FILES
     src/programmer.cpp src/programmer.h
     src/zone.cpp src/zone.h
     src/zonemanager.cpp src/zonemanager.h
+    # Parte 2 · 0.5: the session log
+    src/sessionlog.cpp src/sessionlog.h
+    # Parte 2 · 0.3: one list of problems (the setup check, the health pilot)
+    src/setupprobes.cpp src/setupprobes.h
 )
 
 set(QML_FILES
@@ -85,6 +90,8 @@ set(QML_FILES
     qml/components/HoldDialog.qml
     qml/components/StatusBanner.qml
     qml/components/EffectsPopup.qml
+    # Parte 2 · 0.4: the queue of the toasts (Main.qml, the backend test)
+    qml/components/toastqueue.js
     qml/live/LivePage.qml
     qml/live/ZoneColumn.qml
     qml/live/SceneTile.qml

@@ -384,6 +384,19 @@ private slots:
     void surfaceButtonStop();
     void outputPatchLinesByName();
     void ioHotPlug();
+    // Parte 2 · 0.1 «Lines found by name» and 0.2 «Network outputs» (w0a)
+    void stableNetworkLines();
+    void inputPatchLinesByName();
+    void inputPatchGuardsWhileGone();
+    void keepsOpenLinesNoReopen();
+    void patchUidMatchAdoptsNewName();
+    void feedbackPatchLinesByName();
+    void ioDefaultsKeepNames();
+    void patchIsOpen();
+    void networkShowWaitsByName();
+    void networkWatcherOnlyWhileUsed();
+    void networkWatcherNewAddress();
+    void networkWatcherRealReading();
     void remoteFaderRanges();
     void moveSpeedOfMovement();
     void pulseGoesOnWithNewShow();
@@ -1276,6 +1289,105 @@ private slots:
     // unprotected; under it, the master of its group and its scene dimmer;
     // changed while the universes run
     void grandMasterProtectedShow();
+
+    // Parte 2 · 0.4 «Toasts that don't step on each other» and 0.5 «Session
+    // log» (w0b)
+    // one on screen at a time: another waits until it was read 1.5 s (an
+    // error 4 s), at once when none shows, together within 500 ms; the
+    // same message again doesn't come twice; its × brings the next one
+    void toastQueueOneAtATime();
+    // an error on screen is never replaced by an information (it waits for
+    // its time or its ×); an error replaces an error after 4 s, passing the
+    // informations that wait
+    void toastQueueErrorsStay();
+    // the same key replaces its own message, on screen (at once) or waiting
+    // (in its place); a stale one waiting goes
+    void toastQueueKeys();
+    // at most 4 waiting: the oldest information goes first, else the oldest
+    // error; an empty message shows nothing
+    void toastQueueAtMostFour();
+    // a file per session (its name, its header); the lines in order from the
+    // GUI and from another thread, with their level, thread and category;
+    // debug only with DTC_LOG_DEBUG=1; the handler before still called;
+    // «clean exit» at the end, read back as a clean end
+    void sessionLogHandler();
+    // the same line more than 20 times in 10 s is summarised; at the
+    // «warnings only» size only warnings, at «full» nothing more
+    void sessionLogRepeatsAndCaps();
+    // who logs never waits for the writer: a full ring drops lines and
+    // says how many; at a fault the lines not written yet and the fault line
+    // are written at once
+    void sessionLogRingNeverWaits();
+    // the 20 newest sessions kept, none older than 60 days, never the one
+    // kept on purpose nor other files
+    void sessionLogRotation();
+    // how a session ended from the end of its log: a fault, clean, Windows,
+    // silent, the time of its last line (also past midnight); the last lines
+    // of a file
+    void sessionLogClassify();
+    // the events of the program in it (show opened, saved, not opened,
+    // autosaved, Stop all, Release groups, Blackout, the show stop, the fade
+    // to black, GO/Stop, a new show), never the PIN nor the GDTF-Share account
+    void sessionLogEvents();
+
+    // Parte 2 · 0.3 «One list of problems» (w0c)
+    // the shared keys (their subjects, the universes as ranges), a problem
+    // as a map, the order of a list
+    void setupProbesKeys();
+    // output.none (universes with fixtures only, one row), output.waiting,
+    // output.openFailed, output.missing (a line number this computer lacks,
+    // an output the show asked for): one row per output with its universes,
+    // grave with fixtures, a warning without; the row goes when it is fixed
+    void setupProbesOutputs();
+    // network.down: an address gone or its card without connection, one row
+    // per address with its universes and devices; never the loopback, never
+    // one a patch waits for (output.waiting), nothing before a reading;
+    // «Use 192.168.18.80» for the same card with another address
+    void setupProbesNetwork();
+    // controller.missing (gone or absent), controller.disabled,
+    // controller.openFailed (its input, its LEDs), controller.reopening;
+    // devices not enabled only when the devices were read; any device and
+    // keys never count
+    void setupProbesControllers();
+    // what can leave the computer has no path, user or computer name,
+    // address or serial number (the screen texts do name them)
+    void setupProbesPublicText();
+    // «Ocultar por ahora»: hidden until the show opens again or the
+    // environment changes (the addresses of the computer, the lines)
+    void setupProbesHidden();
+    // cheap: no plugin lists its lines (the pilot polls every second), and
+    // 2 000 fixtures, 16 universes and 500 mappings in a few milliseconds
+    void setupProbesCheap();
+
+    // Parte 2 · wave 0, the fixes of its review (w0fix)
+    // an output or input that waited for its line (a show of another
+    // computer), set by hand on a line of the same plugin, takes there the
+    // settings it kept (Art-Net universe, unicast address) and Save keeps
+    // them; set on another plugin, none of them; a line there set by hand as
+    // before
+    void waitingPatchSetByHandKeepsParameters();
+    // the log in English whatever the language of the program, and paths
+    // with accents as they are: a file that isn't a show, one that can't be
+    // read, a show that can't be saved, an autosave that fails
+    void sessionLogEnglishWithAccents();
+    // at a fault, the lines the writer took from the ring and hasn't written
+    // yet are written too (never lost)
+    void sessionLogFaultKeepsTakenLines();
+    // the log of the session before is never deleted at start, however old
+    void sessionLogKeepsPreviousSession();
+    // one line of the outputs and inputs after each change (never the same
+    // twice), the outputs that got their line back or lost it, what a check
+    // for updates found
+    void sessionLogInputsAndOutputs();
+    // a waiting message replaced by its key keeps its place and the time it
+    // came: one that came 600 ms after it never shows together with it
+    void toastQueueRefreshKeepsOrder();
+    // a show whose network address isn't on this computer: «Use 10.0.0.7»
+    // when the card it was on (an earlier start) has that address now, one
+    // click for all its universes with their settings; an address never
+    // seen here: a choice of the others that are up (the same network
+    // first), never one guessed; nothing once the address is there
+    void setupProbesWaitingAddressOffers();
 
 private:
     Doc *m_doc = nullptr;
@@ -21799,6 +21911,754 @@ void Backend_Test::ioHotPlug()
     QTest::qWait(2200);
 }
 
+/*********************************************************************
+ * Parte 2 · 0.1 «Lines found by name» and 0.2 «Network outputs: stable
+ * lines, waiting by name, NetworkWatcher» (w0a)
+ *********************************************************************/
+
+#include "inputpatch.h"
+#include "networkwatcher.h"
+#include "stablelines.h"
+
+namespace
+{
+
+/** A plugin whose input and output lines a test changes (as a rescan does)
+ *  and that notes what it is asked: "open N", "close N", "openin N",
+ *  "closein N", "param N name=value" */
+class NamedLinesPlugin final : public QLCIOPlugin
+{
+public:
+    void init() override {}
+    QString name() const override { return QStringLiteral("Named lines"); }
+    int capabilities() const override { return QLCIOPlugin::Output | QLCIOPlugin::Input; }
+    QString pluginInfo() const override { return QString(); }
+    QStringList outputs() override { return lines; }
+    QStringList inputs() override { return lines; }
+    bool openOutput(quint32 output, quint32 universe) override
+    {
+        log << QString("open %1").arg(output);
+        addToMap(universe, output, Output);
+        return opens(output);
+    }
+    void closeOutput(quint32 output, quint32 universe) override
+    {
+        log << QString("close %1").arg(output);
+        removeFromMap(universe, output, Output);
+    }
+    bool openInput(quint32 input, quint32 universe) override
+    {
+        log << QString("openin %1").arg(input);
+        addToMap(universe, input, Input);
+        return opens(input);
+    }
+    void closeInput(quint32 input, quint32 universe) override
+    {
+        log << QString("closein %1").arg(input);
+        removeFromMap(universe, input, Input);
+    }
+    void setParameter(quint32 universe, quint32 line, Capability type, QString name, QVariant value) override
+    {
+        log << QString("param %1 %2=%3").arg(line).arg(name, value.toString());
+        QLCIOPlugin::setParameter(universe, line, type, name, value);
+    }
+    /** What it was asked since the last time */
+    QStringList take()
+    {
+        const QStringList list = log;
+        log.clear();
+        return list;
+    }
+    bool opens(quint32 line) const
+    {
+        return line < quint32(lines.size()) && busy.contains(lines.at(int(line))) == false;
+    }
+    QStringList lines;
+    QStringList busy;
+    QStringList log;
+};
+
+/** The network plugin of the tests (testnet/), loaded in $core with $lines,
+ *  its lines found by name as the Art-Net, E1.31 and OSC ones (nullptr: not
+ *  built) */
+QLCIOPlugin *loadTestNet(DtcCore &core, const QStringList &lines)
+{
+    core.doc()->ioPluginCache()->load(QDir(DTC_TEST_NET_PLUGIN));
+    QLCIOPlugin *plugin = core.doc()->ioPluginCache()->plugin("Test Net");
+    if (plugin == nullptr)
+        return nullptr;
+    IOManager::markLinesByName(plugin, true);
+    plugin->setProperty("lines", lines);
+    plugin->setProperty("sent", QStringList());
+    return plugin;
+}
+
+/** What the Test Net plugin got since the last time */
+QStringList takeNetSent(QLCIOPlugin *plugin)
+{
+    const QStringList sent = plugin->property("sent").toStringList();
+    plugin->setProperty("sent", QStringList());
+    return sent;
+}
+
+/** An address of a computer for the fake reader of the NetworkWatcher */
+NetworkWatcher::Address netAddress(const QString &ip, const QString &iface, bool up = true)
+{
+    NetworkWatcher::Address address;
+    address.ip = ip;
+    address.interfaceId = iface;
+    address.interfaceName = iface.toUpper();
+    address.up = up;
+    return address;
+}
+
+/** The addresses of a fake computer, sorted as the real reading */
+NetworkWatcher::Snapshot netSnapshot(QList<NetworkWatcher::Address> list)
+{
+    std::sort(list.begin(), list.end(), [](const NetworkWatcher::Address &a, const NetworkWatcher::Address &b) {
+        return a.ip < b.ip;
+    });
+    return list;
+}
+
+} // namespace
+
+void Backend_Test::stableNetworkLines()
+{
+    // the Art-Net, E1.31 and OSC plugins read the addresses of the computer
+    // each time they list their lines: sorted the first time only, then a
+    // new address goes at the end and nothing moves (the patch keeps its
+    // number: a 169.254 address of a cable plugged into a node, sorting
+    // before an open line, used to take its number)
+    struct Io
+    {
+        QString ip;
+        int mask;
+    };
+    auto key = [](const Io &io) { return io.ip; };
+    auto same = [](const Io &a, const Io &b) { return a.ip == b.ip && a.mask == b.mask; };
+    auto ips = [](const QList<Io> &list) {
+        QStringList out;
+        for (const Io &io : list)
+            out << io.ip;
+        return out;
+    };
+
+    QList<Io> lines;
+    QVERIFY(appendStableLines(lines, QList<Io>({ { "192.168.18.75", 24 }, { "127.0.0.1", 8 }, { "10.0.0.5", 8 } }), key, same));
+    QCOMPARE(ips(lines), QStringList({ "10.0.0.5", "127.0.0.1", "192.168.18.75" }));
+
+    // later: the node's cable (169.254, sorts before the open one), a VPN
+    // (10.x); 192.168.18.75 went: it stays, at its number
+    QVERIFY(appendStableLines(lines, QList<Io>({ { "169.254.10.2", 16 }, { "127.0.0.1", 8 }, { "10.0.0.5", 8 },
+                                                 { "10.8.0.2", 24 } }), key, same) == false);
+    QCOMPARE(ips(lines), QStringList({ "10.0.0.5", "127.0.0.1", "192.168.18.75", "169.254.10.2", "10.8.0.2" }));
+    // (the same address with another mask: never a second line of that name)
+    appendStableLines(lines, QList<Io>({ { "10.0.0.5", 16 }, { "192.168.18.75", 24 } }), key, same);
+    QCOMPARE(lines.size(), 5);
+    QCOMPARE(lines.at(2).ip, QString("192.168.18.75"));
+
+    // the first time, as the plugins did: an entry twice is one line
+    QList<Io> first;
+    appendStableLines(first, QList<Io>({ { "10.0.0.5", 8 }, { "10.0.0.5", 8 } }), key, same);
+    QCOMPARE(first.size(), 1);
+}
+
+void Backend_Test::inputPatchLinesByName()
+{
+    // the input of a universe (a controller, an OSC device, a DMX input) as
+    // its output: with KPluginLinesByName it goes back to its device by the
+    // name of its line, never to the one that took its number, and waits
+    NamedLinesPlugin plugin;
+    plugin.setProperty(KPluginLinesByName, true);
+    plugin.lines = { "A", "B" };
+    InputPatch first(0u, nullptr), second(1u, nullptr);
+    QVERIFY(first.set(&plugin, 0, nullptr, "A"));
+    QVERIFY(second.set(&plugin, 1, nullptr));
+    QVERIFY(first.isOpen());
+    QCOMPARE(first.lineName(), QString("A"));
+    QCOMPARE(second.lineName(), QString("B"));
+    plugin.take();
+
+    // A unplugged: B is line 0 now (nothing closed for the one that went:
+    // its number is B's now)
+    plugin.lines = { "B" };
+    QVERIFY(first.reconnect() == false);
+    QVERIFY(first.lineGone());
+    QVERIFY(first.isOpen() == false);
+    QCOMPARE(first.inputName(), QString("A"));
+    QCOMPARE(first.inputUID(), QString());
+    QVERIFY(plugin.take().isEmpty());
+    QVERIFY(second.reconnect());
+    QCOMPARE(second.input(), 0u);
+    QCOMPARE(plugin.take(), QStringList({ "closein 0", "openin 0" }));
+
+    // what B sends on line 0 never reaches A's universe
+    QSignalSpy firstValues(&first, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    QSignalSpy secondValues(&second, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    emit plugin.valueChanged(UINT_MAX, 0, 7, 127);
+    first.flush(UINT_MAX);
+    second.flush(UINT_MAX);
+    QCOMPARE(firstValues.count(), 0);
+    QCOMPARE(secondValues.count(), 1);
+
+    // back, at another number: each one on its own again
+    plugin.lines = { "B", "A" };
+    QVERIFY(first.reconnect());
+    QVERIFY(first.lineGone() == false);
+    QCOMPARE(first.input(), 1u);
+    QCOMPARE(first.inputName(), QString("A"));
+    emit plugin.valueChanged(UINT_MAX, 1, 7, 127);
+    first.flush(UINT_MAX);
+    QCOMPARE(firstValues.count(), 1);
+
+    // identical devices (one name): the one it was among them
+    NamedLinesPlugin same;
+    same.setProperty(KPluginLinesByName, true);
+    same.lines = { "X", "X" };
+    InputPatch one(0u, nullptr), two(1u, nullptr);
+    QVERIFY(one.set(&same, 0, nullptr));
+    QVERIFY(two.set(&same, 1, nullptr));
+    same.lines = { "X" };
+    QVERIFY(one.reconnect());
+    QCOMPARE(one.input(), 0u);
+    QVERIFY(two.reconnect() == false);
+    QVERIFY(two.lineGone());
+
+    // opened with the name saved and its device not there: it waits for
+    // that one and opens nothing, whatever has its number
+    NamedLinesPlugin saved;
+    saved.setProperty(KPluginLinesByName, true);
+    saved.lines = { "Other synth" };
+    InputPatch fromShow(3u, nullptr);
+    QVERIFY(fromShow.set(&saved, 0, nullptr, "APC mini mk2") == false);
+    QVERIFY(fromShow.lineGone());
+    QCOMPARE(fromShow.inputName(), QString("APC mini mk2"));
+    QCOMPARE(fromShow.lineName(), QString("APC mini mk2"));
+    QVERIFY(saved.take().filter("openin").isEmpty());
+    saved.lines = { "Other synth", "APC mini mk2" };
+    QVERIFY(fromShow.reconnect());
+    QCOMPARE(fromShow.input(), 1u);
+    QCOMPARE(saved.take(), QStringList({ "closein 1", "openin 1" }));
+
+    // a plugin without it: by number, as always (also with a name)
+    NamedLinesPlugin plain;
+    plain.lines = { "A", "B" };
+    InputPatch byNumber(0u, nullptr);
+    QVERIFY(byNumber.set(&plain, 1, nullptr, "Z"));
+    plain.lines = { "B" };
+    QVERIFY(byNumber.reconnect() == false);
+    QVERIFY(byNumber.lineGone() == false);
+    QCOMPARE(byNumber.input(), 1u);
+}
+
+void Backend_Test::inputPatchGuardsWhileGone()
+{
+    // while its line is gone an input patch never touches the line that has
+    // its number (another device's now): no close, no parameter, no value;
+    // what it was given is kept for when it comes back and saved with the
+    // show (the MIDI channel of the APC: midichannel="16")
+    NamedLinesPlugin plugin;
+    plugin.setProperty(KPluginLinesByName, true);
+    plugin.lines = { "Other synth" };
+    auto patch = std::make_unique<InputPatch>(0u, nullptr);
+    QVERIFY(patch->set(&plugin, 0, nullptr, "APC mini mk2") == false);
+    plugin.take();
+    patch->setPluginParameter("midichannel", 16);
+    QVERIFY(plugin.take().isEmpty());
+    const QMap<QString, QVariant> cached = patch->getPluginParameters();
+    QCOMPARE(cached.keys(), QStringList({ "midichannel" }));
+    QCOMPARE(cached.value("midichannel").toInt(), 16);
+
+    // back: it gets them
+    plugin.lines = { "Other synth", "APC mini mk2" };
+    QVERIFY(patch->reconnect());
+    QCOMPARE(plugin.take(), QStringList({ "closein 1", "openin 1", "param 1 midichannel=16" }));
+    QCOMPARE(patch->getPluginParameters().value("midichannel").toInt(), 16);
+
+    // gone again: set on another line, and deleted, it closes nothing of the
+    // line that has its number
+    plugin.lines = { "Other synth" };
+    QVERIFY(patch->reconnect() == false);
+    plugin.take();
+    patch.reset();
+    QVERIFY(plugin.take().isEmpty());
+    InputPatch moved(1u, nullptr);
+    QVERIFY(moved.set(&plugin, 0, nullptr, "APC mini mk2") == false);
+    plugin.take();
+    QVERIFY(moved.set(&plugin, 0, nullptr));
+    QCOMPARE(plugin.take(), QStringList({ "openin 0" }));
+
+    // a value queued before it went, not passed on yet: dropped
+    NamedLinesPlugin queued;
+    queued.setProperty(KPluginLinesByName, true);
+    queued.lines = { "APC mini mk2" };
+    InputPatch pad(2u, nullptr);
+    QVERIFY(pad.set(&queued, 0, nullptr));
+    QSignalSpy values(&pad, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    emit queued.valueChanged(UINT_MAX, 0, 1, 127);
+    queued.lines = {};
+    QVERIFY(pad.reconnect() == false);
+    pad.flush(UINT_MAX);
+    QCOMPARE(values.count(), 0);
+}
+
+void Backend_Test::keepsOpenLinesNoReopen()
+{
+    // a plugin whose rescans keep the lines still there open, and the network
+    // plugins (their lines never change their number): a patch never closes
+    // its line to find it again. Still open at its number: nothing at all;
+    // at another number: only opened there (the plugin learns it); back, or
+    // not open: opened (and its parameters given again)
+    NamedLinesPlugin plugin;
+    plugin.setProperty(KPluginLinesByName, true);
+    plugin.setProperty(KPluginKeepsOpenLines, true);
+    plugin.lines = { "A", "B" };
+    OutputPatch out(0u);
+    InputPatch in(1u, nullptr);
+    QVERIFY(out.set(&plugin, 0));
+    QVERIFY(in.set(&plugin, 1, nullptr));
+    out.setPluginParameter("outputUni", 3);
+    plugin.take();
+
+    QVERIFY(out.reconnect());
+    QVERIFY(in.reconnect());
+    QVERIFY(plugin.take().isEmpty());
+
+    plugin.lines = { "C", "A", "B" };
+    QVERIFY(out.reconnect());
+    QVERIFY(in.reconnect());
+    QCOMPARE(out.output(), 1u);
+    QCOMPARE(in.input(), 2u);
+    QCOMPARE(plugin.take(), QStringList({ "open 1", "openin 2" }));
+
+    plugin.lines = { "C", "B" };
+    QVERIFY(out.reconnect() == false);
+    QVERIFY(out.lineGone());
+    plugin.lines = { "C", "B", "A" };
+    QVERIFY(out.reconnect());
+    QCOMPARE(plugin.take(), QStringList({ "open 2", "param 2 outputUni=3" }));
+
+    // a line there that didn't open (busy): opened again, never closed
+    plugin.busy = { "B" };
+    InputPatch busy(2u, nullptr);
+    QVERIFY(busy.set(&plugin, 1, nullptr) == false);
+    QVERIFY(busy.isOpen() == false);
+    QVERIFY(busy.lineGone() == false);
+    plugin.take();
+    plugin.busy.clear();
+    QVERIFY(busy.reconnect());
+    QVERIFY(busy.isOpen());
+    QCOMPARE(plugin.take(), QStringList({ "openin 1" }));
+
+    // without the property: closed and opened, as always
+    plugin.setProperty(KPluginKeepsOpenLines, QVariant());
+    QVERIFY(out.reconnect());
+    QVERIFY(in.reconnect());
+    QCOMPARE(plugin.take(), QStringList({ "close 2", "open 2", "param 2 outputUni=3", "closein 1", "openin 1" }));
+}
+
+void Backend_Test::patchUidMatchAdoptsNewName()
+{
+    // a line found by its UID whose name changed (a device renamed by an
+    // update of its driver): that line, and its new name; waiting happens
+    // only when neither the UID nor the name is there
+    NetworkWatcher::setReaderForTest([]() { return NetworkWatcher::Snapshot(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "Node B" });
+    QVERIFY(net != nullptr);
+    net->setProperty("uids", QStringList({ "u0", "u1" }));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+
+    QVERIFY(map->setOutputPatch(0, "Test Net", "u1", "Node A", 0));
+    OutputPatch *out = map->outputPatch(0);
+    QVERIFY(out->lineGone() == false);
+    QCOMPARE(out->output(), 1u);
+    QCOMPARE(out->lineName(), QString("Node B"));
+    QVERIFY(map->setInputPatch(1, "Test Net", "u1", "Node A", 0));
+    QVERIFY(map->inputPatch(1)->lineGone() == false);
+    QCOMPARE(map->inputPatch(1)->inputName(), QString("Node B"));
+    QVERIFY(map->setOutputPatch(1, "Test Net", "u1", "Node A", 0, true));
+    QVERIFY(map->feedbackPatch(1)->lineGone() == false);
+    QCOMPARE(map->feedbackPatch(1)->outputName(), QString("Node B"));
+
+    // neither: it waits for the name
+    QVERIFY(map->setOutputPatch(2, "Test Net", "u9", "Node A", 1) == false);
+    QVERIFY(map->outputPatch(2)->lineGone());
+    QCOMPARE(map->outputPatch(2)->outputName(), QString("Node A"));
+
+    // the saved number first when that line has the name (identical ones)
+    net->setProperty("uids", QStringList());
+    net->setProperty("lines", QStringList({ "Twin", "Twin" }));
+    QVERIFY(map->setOutputPatch(3, "Test Net", "", "Twin", 1));
+    QCOMPARE(map->outputPatch(3)->output(), 1u);
+}
+
+void Backend_Test::feedbackPatchLinesByName()
+{
+    // the feedback of a universe (the LEDs of a controller, an OSC device)
+    // waits for its line by name as its input does, and nothing is sent to
+    // the line that has its number meanwhile
+    NetworkWatcher::setReaderForTest([]() { return NetworkWatcher::Snapshot(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+
+    QVERIFY(map->setOutputPatch(2, "Test Net", "", "192.168.18.75", 1, true) == false);
+    OutputPatch *feedback = map->feedbackPatch(2);
+    QVERIFY(feedback != nullptr);
+    QVERIFY(feedback->lineGone());
+    QCOMPARE(feedback->outputName(), QString("192.168.18.75"));
+    QVERIFY(map->sendFeedBack(2, 5, 255, QVariant()) == false);
+    const QStringList none = takeNetSent(net);
+    QVERIFY2(none.filter("open").isEmpty() && none.filter("feedback").isEmpty(), qPrintable(none.join(", ")));
+
+    // there: it opens, by its name, and gets the feedback
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", "192.168.18.75" }));
+    emit net->configurationChanged();
+    QVERIFY(feedback->lineGone() == false);
+    QCOMPARE(feedback->output(), 2u);
+    QVERIFY(map->sendFeedBack(2, 5, 255, QVariant()));
+    QCOMPARE(takeNetSent(net), QStringList({ "open 2 2", "feedback 2 5 255" }));
+}
+
+void Backend_Test::ioDefaultsKeepNames()
+{
+    // the patches remembered for the next start (the settings, without a
+    // show) keep the names of the input and feedback lines too: started
+    // without that device, they wait for it, not for what has its number
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return NetworkWatcher::Snapshot(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    {
+        DtcCore core;
+        QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) != nullptr);
+        InputOutputMap *map = core.doc()->inputOutputMap();
+        QVERIFY(map->setInputPatch(0, "Test Net", "", "", 1));
+        QVERIFY(map->setOutputPatch(0, "Test Net", "", "", 1, true));
+        core.io()->setOutput(1, "Test Net", 1);
+        map->saveDefaults();
+        QSettings stored;
+        QCOMPARE(stored.value("/inputmap/universe0/inputname/").toString(), QString("10.0.0.5"));
+        QCOMPARE(stored.value("/outputmap/universe0/feedbackname/").toString(), QString("10.0.0.5"));
+        QCOMPARE(stored.value("/outputmap/universe1/outputname/").toString(), QString("10.0.0.5"));
+    }
+
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.9" });
+    QVERIFY(net != nullptr);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    map->loadDefaults();
+    QVERIFY(map->inputPatch(0) != nullptr && map->inputPatch(0)->lineGone());
+    QCOMPARE(map->inputPatch(0)->inputName(), QString("10.0.0.5"));
+    QVERIFY(map->feedbackPatch(0) != nullptr && map->feedbackPatch(0)->lineGone());
+    QVERIFY(map->outputPatch(1) != nullptr && map->outputPatch(1)->lineGone());
+    const QStringList none = takeNetSent(net);
+    QVERIFY2(none.filter(" 1 ").isEmpty(), qPrintable(none.join(", ")));
+
+    // there again: each one on it
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.9", "10.0.0.5" }));
+    emit net->configurationChanged();
+    QCOMPARE(map->inputPatch(0)->input(), 2u);
+    QCOMPARE(map->feedbackPatch(0)->output(), 2u);
+    QCOMPARE(map->outputPatch(1)->output(), 2u);
+    QVERIFY(map->inputPatch(0)->isOpen());
+
+    // settings of an older version (no names): by number, as before
+    QSettings().remove("/inputmap/universe0/inputname/");
+    QSettings().setValue("/inputmap/universe0/input/", "1");
+    map->loadDefaults();
+    QVERIFY(map->inputPatch(0)->lineGone() == false);
+    QCOMPARE(map->inputPatch(0)->input(), 1u);
+}
+
+void Backend_Test::patchIsOpen()
+{
+    // a line there that doesn't open (another program holds the port, a
+    // socket that can't be had) is told apart from one that is gone: the
+    // patch keeps the result of its last open, and Outputs gets it
+    NetworkWatcher::setReaderForTest([]() { return NetworkWatcher::Snapshot(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    net->setProperty("busy", QStringList({ "10.0.0.5" }));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    IOManager *io = core.io();
+
+    io->setOutput(0, "Test Net", 1);
+    OutputPatch *out = map->outputPatch(0);
+    QVERIFY(out->isOpen() == false);
+    QVERIFY(out->lineGone() == false);
+    QCOMPARE(io->universes().first().toMap().value("open").toBool(), false);
+    QCOMPARE(io->universes().first().toMap().value("outputName").toString(), QString("10.0.0.5"));
+    QVERIFY(map->setInputPatch(1, "Test Net", "", "10.0.0.5", 1) == false);
+    QVERIFY(map->inputPatch(1)->isOpen() == false);
+    QVERIFY(map->inputPatch(1)->lineGone() == false);
+    // (not open: what comes on its line doesn't pass, as before)
+    QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    emit net->valueChanged(1, 1, 3, 200);
+    map->flushInputs();
+    QCOMPARE(values.count(), 0);
+
+    // free again: «Rescan» (the plugin's configuration) opens them
+    net->setProperty("busy", QStringList());
+    emit net->configurationChanged();
+    QVERIFY(out->isOpen());
+    QVERIFY(map->inputPatch(1)->isOpen());
+    QCOMPARE(io->universes().first().toMap().value("open").toBool(), true);
+
+    // and the values of an input that didn't open the first time pass once
+    // it opens (it was connected all along)
+    emit net->valueChanged(1, 1, 3, 201);
+    map->flushInputs();
+    QCOMPARE(values.count(), 1);
+}
+
+void Backend_Test::networkShowWaitsByName()
+{
+    // a show made where the Art-Net node is reached through 192.168.18.75,
+    // opened on a computer without that address: its universes wait for
+    // it («Waiting for 192.168.18.75» in Outputs) instead of going to the
+    // card that has the saved number, and Save keeps it. When the card
+    // gets the address, the NetworkWatcher sees it and they come back by
+    // themselves, on its line, with their settings; nothing else is closed
+    QTemporaryDir dir;
+    const QUrl url = QUrl::fromLocalFile(dir.filePath("net.qxw"));
+    NetworkWatcher::Snapshot snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    NetworkWatcher::setReaderForTest([&snapshot]() { return snapshot; });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    {
+        DtcCore core;
+        QVERIFY(loadTestNet(core, { "127.0.0.1", "192.168.18.75" }) != nullptr);
+        InputOutputMap *map = core.doc()->inputOutputMap();
+        core.io()->setOutput(0, "Test Net", 1);
+        map->outputPatch(0)->setPluginParameter("outputUni", 3);
+        core.io()->setOutput(3, "Test Net", 0);
+        QVERIFY(map->setInputPatch(1, "Test Net", "", "", 1));
+        map->inputPatch(1)->setPluginParameter("inputUni", 5);
+        QVERIFY(core.saveShow(url));
+    }
+
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    QVERIFY(core.openShow(url));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    OutputPatch *out = map->outputPatch(0);
+    QVERIFY(out != nullptr && out->lineGone());
+    QVERIFY(out->isOpen() == false);
+    QCOMPARE(out->outputName(), QString("192.168.18.75"));
+    InputPatch *in = map->inputPatch(1);
+    QVERIFY(in != nullptr && in->lineGone());
+    QCOMPARE(in->inputName(), QString("192.168.18.75"));
+    // (never line 1, 10.0.0.5, which has the saved number; the loopback one opened)
+    QStringList sent = takeNetSent(net);
+    QVERIFY2(sent.contains("open 1 0") == false && sent.contains("openin 1 1") == false, qPrintable(sent.join(", ")));
+    QVERIFY2(sent.contains("open 0 3"), qPrintable(sent.join(", ")));
+    const QVariantMap first = core.io()->universes().first().toMap();
+    QVERIFY(first.value("waiting").toBool());
+    QCOMPARE(first.value("outputName").toString(), QString("192.168.18.75"));
+
+    // Save keeps the address and the settings
+    const QString again = dir.filePath("net again.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(again)));
+    QFile file(again);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QString xml = QString::fromUtf8(file.readAll());
+    QVERIFY2(xml.contains("<Output Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\""), qPrintable(xml));
+    QVERIFY2(xml.contains("<Input Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\""), qPrintable(xml));
+    QVERIFY(xml.contains("outputUni=\"3\""));
+    QVERIFY(xml.contains("inputUni=\"5\""));
+
+    // the watcher watches it (not the loopback), lists nothing while it isn't there
+    NetworkWatcher *watcher = core.io()->network();
+    watcher->checkNow();
+    QVERIFY(watcher->isWatching());
+    QCOMPARE(watcher->watchedAddresses(), QStringList({ "192.168.18.75" }));
+    QCOMPARE(watcher->waitingAddresses(), QStringList({ "192.168.18.75" }));
+    const int listed = net->property("listed").toInt();
+    watcher->checkNow();
+    QCOMPARE(net->property("listed").toInt(), listed);
+
+    // the cable: the card gets the address; the plugin adds it at the end
+    snapshot = netSnapshot(snapshot << netAddress("192.168.18.75", "eth1"));
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", "192.168.18.75" }));
+    QSignalSpy changed(watcher, SIGNAL(changed()));
+    watcher->checkNow();
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(net->property("listed").toInt() > listed);
+    // (told queued: never from inside its listing)
+    QVERIFY(out->lineGone());
+    QTRY_VERIFY(out->lineGone() == false);
+    QVERIFY(in->lineGone() == false);
+    QCOMPARE(out->output(), 2u);
+    QCOMPARE(in->input(), 2u);
+    QVERIFY(out->isOpen() && in->isOpen());
+    sent = takeNetSent(net);
+    QVERIFY2(sent.contains("open 2 0") && sent.contains("openin 2 1"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.contains("param 2 outputUni=3"), qPrintable(sent.join(", ")));
+    // (the open one, untouched)
+    QVERIFY2(sent.filter("close").isEmpty() && sent.contains("open 0 3") == false, qPrintable(sent.join(", ")));
+    QCOMPARE(core.io()->universes().first().toMap().value("waiting").toBool(), false);
+    QVERIFY(watcher->waitingAddresses().isEmpty());
+
+    // from now on its readings never ask the plugin for its lines
+    const int after = net->property("listed").toInt();
+    for (int i = 0; i < 3; i++)
+        watcher->checkNow();
+    QCoreApplication::processEvents();
+    QCOMPARE(net->property("listed").toInt(), after);
+
+    // the card loses its cable: the line stays (its number with it), the
+    // snapshot tells it
+    snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0"),
+                             netAddress("192.168.18.75", "eth1", false) });
+    watcher->checkNow();
+    NetworkWatcher::Address address;
+    QVERIFY(watcher->lookup("192.168.18.75", &address));
+    QVERIFY(address.up == false);
+    QCOMPARE(address.interfaceId, QString("eth1"));
+    QCOMPARE(out->output(), 2u);
+    QVERIFY(out->lineGone() == false);
+}
+
+void Backend_Test::networkWatcherOnlyWhileUsed()
+{
+    // the addresses of the computer are read only while a patch uses a
+    // network line that isn't the loopback (or waits for one), and its timer
+    // never asks a plugin for its lines (each Art-Net/E1.31/OSC listing reads
+    // every network card of the computer)
+    int readings = 0;
+    NetworkWatcher::setReaderForTest([&readings]() {
+        readings++;
+        return netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    NetworkWatcher *watcher = core.io()->network();
+    watcher->setIntervalForTest(20);
+    IOManager *io = core.io();
+
+    QTest::qWait(120);
+    QCOMPARE(readings, 0);
+    QVERIFY(watcher->isWatching() == false);
+    // the loopback: nothing to watch
+    io->setOutput(0, "Test Net", 0);
+    QTest::qWait(120);
+    QCOMPARE(readings, 0);
+
+    // a real address: read at once, then every interval
+    io->setOutput(1, "Test Net", 1);
+    QVERIFY(readings >= 1);
+    QVERIFY(watcher->isWatching());
+    QCOMPARE(watcher->watchedAddresses(), QStringList({ "10.0.0.5" }));
+    const int listed = net->property("listed").toInt();
+    QTRY_VERIFY(readings >= 4);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    QVERIFY(watcher->hasSnapshot());
+
+    // gone: no more readings
+    io->clearOutput(1);
+    QTest::qWait(60);
+    const int stopped = readings;
+    QTest::qWait(150);
+    QCOMPARE(readings, stopped);
+    QVERIFY(watcher->isWatching() == false);
+
+    // an input (an OSC device) is watched too, seen by the timer
+    QVERIFY(core.doc()->inputOutputMap()->setInputPatch(2, "Test Net", "", "10.0.0.5", 1));
+    const int withInput = net->property("listed").toInt();
+    QTRY_VERIFY(watcher->isWatching());
+    QTRY_VERIFY(readings > stopped + 2);
+    QCOMPARE(net->property("listed").toInt(), withInput);
+}
+
+void Backend_Test::networkWatcherNewAddress()
+{
+    // the card of a universe got another address from the network (DHCP):
+    // the watcher remembers the card of each address and names the new one
+    // («Use 192.168.18.80»: never used by itself); one click moves every
+    // universe of that address, with its settings
+    NetworkWatcher::Snapshot snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    NetworkWatcher::setReaderForTest([&snapshot]() { return snapshot; });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    IOManager *io = core.io();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    io->setOutput(0, "Test Net", 1);
+    io->setOutput(1, "Test Net", 1);
+    io->setOutput(2, "Test Net", 0);
+    map->outputPatch(1)->setPluginParameter("outputUni", 7);
+    NetworkWatcher *watcher = core.io()->network();
+    watcher->checkNow();
+    QCOMPARE(watcher->interfaceOf("10.0.0.5"), QString("eth0"));
+    QVERIFY(watcher->addressNowOn("10.0.0.5").isEmpty());
+
+    // another address on that card (and one of its own, 169.254, never proposed)
+    snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("169.254.3.4", "eth0"),
+                             netAddress("10.0.0.7", "eth0") });
+    QSignalSpy changed(watcher, SIGNAL(changed()));
+    watcher->checkNow();
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(watcher->lookup("10.0.0.5") == false);
+    QCOMPARE(watcher->addressNowOn("10.0.0.5"), QString("10.0.0.7"));
+    // (the line stays: nothing moved by itself)
+    QCOMPARE(map->outputPatch(0)->lineName(), QString("10.0.0.5"));
+
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", "10.0.0.7" }));
+    core.doc()->resetModified();
+    takeNetSent(net);
+    QCOMPARE(io->useNetworkAddress("10.0.0.5", "10.0.0.7"), 2);
+    QCOMPARE(map->outputPatch(0)->lineName(), QString("10.0.0.7"));
+    QCOMPARE(map->outputPatch(1)->output(), 2u);
+    QCOMPARE(map->outputPatch(1)->getPluginParameters().value("outputUni").toInt(), 7);
+    QCOMPARE(map->outputPatch(2)->lineName(), QString("127.0.0.1"));
+    QVERIFY(core.doc()->isModified());
+    QVERIFY(takeNetSent(net).contains("param 2 outputUni=7"));
+    QCOMPARE(io->useNetworkAddress("10.0.0.5", "10.0.0.7"), 0);
+
+    // an address a universe waits for is there, and its plugin doesn't list
+    // it yet: listed once, not again on each reading; «Rescan» lists again
+    QVERIFY(map->setOutputPatch(3, "Test Net", "", "10.0.0.9", 0) == false);
+    QVERIFY(map->outputPatch(3)->lineGone());
+    snapshot = netSnapshot(snapshot << netAddress("10.0.0.9", "eth1"));
+    watcher->checkNow();
+    QCoreApplication::processEvents();
+    QVERIFY(map->outputPatch(3)->lineGone());
+    const int listed = net->property("listed").toInt();
+    watcher->setIntervalForTest(10);
+    QTest::qWait(80);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", "10.0.0.7", "10.0.0.9" }));
+    io->refresh();
+    QTRY_VERIFY(map->outputPatch(3)->lineGone() == false);
+    QCOMPARE(map->outputPatch(3)->output(), 3u);
+}
+
+void Backend_Test::networkWatcherRealReading()
+{
+    // the addresses of this computer are read in a worker thread (with many
+    // virtual adapters it takes tens of ms), the result comes back to the
+    // GUI thread; nothing is opened or sent
+    NetworkWatcher::setReaderForTest({});
+    DtcCore core;
+    NetworkWatcher *watcher = core.io()->network();
+    QVERIFY(watcher->hasSnapshot() == false);
+    watcher->checkNow();
+    QVERIFY(watcher->hasSnapshot() == false);
+    QTRY_VERIFY_WITH_TIMEOUT(watcher->hasSnapshot(), 10000);
+    for (const NetworkWatcher::Address &a : watcher->snapshot())
+        QVERIFY(QHostAddress(a.ip).protocol() == QAbstractSocket::IPv4Protocol);
+}
+
 void Backend_Test::surfaceButtonStop()
 {
     // a right click on a button of the SHOW: what it plays stops, in GO as
@@ -39216,7 +40076,9 @@ void Backend_Test::interfaceTranslated()
                                                    { "remoteserver.cpp", "RemoteServer" },
                                                    { "programmer.cpp", "Programmer" },
                                                    { "effecteditor.cpp", "EffectEditor" },
-                                                   { "dtccore.cpp", "DtcCore" } });
+                                                   { "dtccore.cpp", "DtcCore" },
+                                                   // (Parte 2 · 0.3, w0fix: the problems of «Revisar» and the pilot)
+                                                   { "setupprobes.cpp", "SetupProbes" } });
     for (const auto &source : classes)
     {
         const QString code = readUtf8(QString("%1/%2").arg(DTC_SOURCES, source.first));
@@ -64279,6 +65141,1887 @@ void Backend_Test::grandMasterProtectedShow()
     QVERIFY(fromTable->protectedFromGrandMaster());
     QVERIFY(universe->channelCapabilities(119) & Universe::NoGrandMaster);
     QVERIFY((universe->channelCapabilities(100) & Universe::NoGrandMaster) == 0);
+}
+
+/*********************************************************************
+ * Parte 2 · 0.4 «Toasts that don't step on each other» and 0.5 «Session
+ * log» (w0b)
+ *********************************************************************/
+
+#include <QJSEngine>
+#include "sessionlog.h"
+
+namespace
+{
+
+/** The queue of the toasts of Main.qml (qml/components/toastqueue.js) in a
+ *  JavaScript engine, at the times a test gives */
+struct ToastQueueJs
+{
+    QJSEngine engine;
+    QJSValue state;
+    QString error;
+
+    ToastQueueJs()
+    {
+        QFile file(QStringLiteral(DTC_QML "/components/toastqueue.js"));
+        if (file.open(QIODevice::ReadOnly) == false)
+        {
+            error = file.errorString();
+            return;
+        }
+        const QJSValue result = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+        if (result.isError())
+            error = result.toString();
+        state = call("create", {});
+    }
+    QJSValue call(const char *name, const QJSValueList &args)
+    {
+        return engine.globalObject().property(QString::fromLatin1(name)).call(args);
+    }
+    void add(qint64 now, const QString &text, bool isError = false, const QString &key = QString())
+    {
+        call("add", { state, QJSValue(text), QJSValue(isError), QJSValue(key), QJSValue(double(now)) });
+    }
+    void tick(qint64 now) { call("tick", { state, QJSValue(double(now)) }); }
+    void close(qint64 now) { call("close", { state, QJSValue(double(now)) }); }
+    QString text() { return call("text", { state }).toString(); }
+    bool isError() { return call("isError", { state }).toBool(); }
+    bool visible() { return call("visible", { state }).toBool(); }
+    qint64 nextCheck(qint64 now) { return qint64(call("nextCheck", { state, QJSValue(double(now)) }).toNumber()); }
+    /** The texts that wait, in their order */
+    QStringList waiting()
+    {
+        QStringList texts;
+        const QJSValue list = state.property(QStringLiteral("waiting"));
+        const int count = list.property(QStringLiteral("length")).toInt();
+        for (int i = 0; i < count; i++)
+            texts << list.property(quint32(i)).property(QStringLiteral("text")).toString();
+        return texts;
+    }
+};
+
+/** What reached the handler before the session log (kept, not shown: the
+ *  log of the test stays short) */
+QStringList s_quietMessages;
+QtMessageHandler s_quietPrevious = nullptr;
+void quietHandler(QtMsgType, const QMessageLogContext &, const QString &message)
+{
+    s_quietMessages.append(message);
+}
+
+/** The lines of a log file */
+QStringList logFileLines(const QString &path)
+{
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly) == false)
+        return QStringList();
+    QStringList lines = QString::fromUtf8(file.readAll()).split(QStringLiteral("\r\n"));
+    if (lines.isEmpty() == false && lines.last().isEmpty())
+        lines.removeLast();
+    return lines;
+}
+
+/** The session log of a test, in a folder of its own, ended after it, the
+ *  handler of the test back */
+struct ScopedSessionLog
+{
+    QTemporaryDir dir;
+    QString file;
+
+    explicit ScopedSessionLog(const QStringList &keep = QStringList(), const QString &folder = QString())
+    {
+        s_quietMessages.clear();
+        s_quietPrevious = qInstallMessageHandler(quietHandler);
+        SessionLog::install(folder.isEmpty() ? dir.path() : folder, keep);
+        file = SessionLog::fileName();
+    }
+    ~ScopedSessionLog()
+    {
+        finish();
+        qInstallMessageHandler(s_quietPrevious);
+    }
+    void finish(int code = 0)
+    {
+        if (SessionLog::installed())
+            SessionLog::end(code);
+    }
+    QStringList lines()
+    {
+        SessionLog::flush();
+        return logFileLines(file);
+    }
+};
+
+/** The first line that ends with $text, -1 for none */
+int lineEndingWith(const QStringList &lines, const QString &text)
+{
+    for (int i = 0; i < lines.size(); i++)
+        if (lines.at(i).endsWith(text))
+            return i;
+    return -1;
+}
+
+int linesWith(const QStringList &lines, const QString &text)
+{
+    int count = 0;
+    for (const QString &line : lines)
+        count += line.contains(text) ? 1 : 0;
+    return count;
+}
+
+} // namespace
+
+void Backend_Test::toastQueueOneAtATime()
+{
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    QCOMPARE(q.nextCheck(0), qint64(-1));
+
+    // nothing on screen: at once, for 3.2 s
+    q.add(0, "Show saved");
+    QVERIFY(q.visible());
+    QCOMPARE(q.text(), QString("Show saved"));
+    QCOMPARE(q.nextCheck(0), qint64(3200));
+    // one more later: it waits until the first was read 1.5 s
+    q.add(1000, "Opened EDC");
+    QCOMPARE(q.text(), QString("Show saved"));
+    const QStringList opened({ "Opened EDC" });
+    QCOMPARE(q.waiting(), opened);
+    QCOMPARE(q.nextCheck(1000), qint64(500));
+    q.tick(1499);
+    QCOMPARE(q.text(), QString("Show saved"));
+    q.tick(1500);
+    QCOMPARE(q.text(), QString("Opened EDC"));
+    QVERIFY(q.waiting().isEmpty());
+    // ... then its own time, then nothing
+    QCOMPARE(q.nextCheck(1500), qint64(3200));
+    q.tick(4699);
+    QVERIFY(q.visible());
+    q.tick(4700);
+    QVERIFY(q.visible() == false);
+    QCOMPARE(q.nextCheck(4700), qint64(-1));
+
+    // messages that come together (a show that opens) show together
+    q.add(10000, "3 parked channels");
+    q.add(10200, "2 protected special effects");
+    q.add(10450, "Mappings on Pause");
+    const QString together("3 parked channels\n2 protected special effects\nMappings on Pause");
+    QCOMPARE(q.text(), together);
+    QVERIFY(q.waiting().isEmpty());
+    // the same one again: nothing new (on screen or waiting)
+    q.add(10600, "2 protected special effects");
+    QCOMPARE(q.text(), together);
+    QVERIFY(q.waiting().isEmpty());
+    q.add(11000, "Mapped: pad 1");
+    q.add(11100, "Mapped: pad 1");
+    QCOMPARE(q.waiting().count(), 1);
+    // its ×: the next one at once
+    q.close(11200);
+    QCOMPARE(q.text(), QString("Mapped: pad 1"));
+    QVERIFY(q.waiting().isEmpty());
+    q.close(11300);
+    QVERIFY(q.visible() == false);
+}
+
+void Backend_Test::toastQueueErrorsStay()
+{
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+
+    // an error stays 8 s; an information that comes waits for all of it
+    q.add(0, "Autosave failed: disk full", true);
+    QVERIFY(q.isError());
+    QCOMPARE(q.nextCheck(0), qint64(8000));
+    q.add(600, "Show saved");
+    q.tick(4000);
+    QCOMPARE(q.text(), QString("Autosave failed: disk full"));
+    QCOMPARE(q.nextCheck(4000), qint64(4000));
+    q.tick(7999);
+    QVERIFY(q.isError());
+    q.tick(8000);
+    QCOMPARE(q.text(), QString("Show saved"));
+    QVERIFY(q.isError() == false);
+
+    // an error after an error: once the first was read 4 s
+    q.add(20000, "Universe 1 lost its interface", true);
+    q.add(20600, "Universe 2 lost its interface", true);
+    QCOMPARE(q.nextCheck(20600), qint64(3400));
+    q.tick(23999);
+    QCOMPARE(q.text(), QString("Universe 1 lost its interface"));
+    q.tick(24000);
+    QCOMPARE(q.text(), QString("Universe 2 lost its interface"));
+    q.close(25000);
+    QVERIFY(q.visible() == false);
+
+    // an error after an information: once it was read 1.5 s
+    q.add(40000, "Opened EDC");
+    q.add(40600, "APC mini mk2 disconnected", true);
+    q.tick(41499);
+    QCOMPARE(q.text(), QString("Opened EDC"));
+    q.tick(41500);
+    QCOMPARE(q.text(), QString("APC mini mk2 disconnected"));
+    QVERIFY(q.isError());
+    q.close(42000);
+
+    // an error on screen: the next error passes the informations waiting
+    q.add(60000, "First error", true);
+    q.add(60600, "An information");
+    q.add(60700, "Second error", true);
+    q.tick(64000);
+    QCOMPARE(q.text(), QString("Second error"));
+    const QStringList information({ "An information" });
+    QCOMPARE(q.waiting(), information);
+    q.tick(71999);
+    QCOMPARE(q.text(), QString("Second error"));
+    q.tick(72000);
+    QCOMPARE(q.text(), QString("An information"));
+}
+
+void Backend_Test::toastQueueKeys()
+{
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+
+    // on screen: its own message replaces it at once (an information
+    // replaces its own error), its time starts again
+    q.add(0, "APC mini mk2 disconnected", true, "controller:apc");
+    q.add(1000, "APC mini mk2 connected again", false, "controller:apc");
+    QCOMPARE(q.text(), QString("APC mini mk2 connected again"));
+    QVERIFY(q.isError() == false);
+    QVERIFY(q.waiting().isEmpty());
+    QCOMPARE(q.nextCheck(1000), qint64(3200));
+
+    // waiting: in its place in the line
+    q.add(2000, "Opened EDC");
+    q.tick(2500);
+    QCOMPARE(q.text(), QString("Opened EDC"));
+    q.add(3100, "Running on battery", true, "battery");
+    q.add(3200, "Running on battery · Battery at 18 %", true, "battery");
+    const QStringList battery({ "Running on battery · Battery at 18 %" });
+    QCOMPARE(q.waiting(), battery);
+    q.tick(4000);
+    QCOMPARE(q.text(), QString("Running on battery · Battery at 18 %"));
+    // ... and on screen again, while another one waits
+    q.add(4600, "Show saved");
+    q.add(4700, "Running on battery · Battery at 17 %", true, "battery");
+    QCOMPARE(q.text(), QString("Running on battery · Battery at 17 %"));
+    const QStringList saved({ "Show saved" });
+    QCOMPARE(q.waiting(), saved);
+    // (its key doesn't make others the same: another key waits)
+    q.add(4800, "Universe 1 lost its interface", true, "output:dmxusb|FT232R");
+    QCOMPARE(q.waiting().count(), 2);
+}
+
+void Backend_Test::toastQueueAtMostFour()
+{
+    // an error on screen, four waiting; a fifth: the oldest information goes
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    q.add(0, "E0", true);
+    q.add(600, "I1");
+    q.add(1200, "E1", true);
+    q.add(1800, "I2");
+    q.add(2400, "I3");
+    const QStringList four({ "I1", "E1", "I2", "I3" });
+    QCOMPARE(q.waiting(), four);
+    q.add(3000, "I4");
+    const QStringList infoGone({ "E1", "I2", "I3", "I4" });
+    QCOMPARE(q.waiting(), infoGone);
+    q.add(3100, "E2", true);
+    const QStringList again({ "E1", "I3", "I4", "E2" });
+    QCOMPARE(q.waiting(), again);
+
+    // only errors waiting: the oldest error goes
+    ToastQueueJs errors;
+    errors.add(0, "E0", true);
+    errors.add(600, "E1", true);
+    errors.add(1200, "E2", true);
+    errors.add(1800, "E3", true);
+    errors.add(2400, "E4", true);
+    errors.add(3000, "E5", true);
+    const QStringList errorGone({ "E2", "E3", "E4", "E5" });
+    QCOMPARE(errors.waiting(), errorGone);
+
+    // an empty message shows nothing
+    ToastQueueJs empty;
+    empty.add(0, QString());
+    QVERIFY(empty.visible() == false);
+    QCOMPARE(empty.nextCheck(0), qint64(-1));
+}
+
+void Backend_Test::sessionLogHandler()
+{
+    QVERIFY(SessionLog::installed() == false);
+    {
+        ScopedSessionLog log;
+        QVERIFY(SessionLog::installed());
+        static const QRegularExpression name("^session-\\d{4}-\\d\\d-\\d\\d_\\d\\d-\\d\\d-\\d\\d\\.txt$");
+        QVERIFY2(name.match(QFileInfo(log.file).fileName()).hasMatch(), qPrintable(log.file));
+        QCOMPARE(QFileInfo(log.file).absolutePath(), QDir(log.dir.path()).absolutePath());
+
+        qWarning("first, from the GUI");
+        QThread *thread = QThread::create([]() { qWarning("second, from a thread"); });
+        thread->start();
+        thread->wait();
+        delete thread;
+        qInfo("third, an information");
+        qDebug("never: a debug line");
+        qCInfo(lcDtc) << "an event";
+        qCritical("a critical one");
+        qWarning("two\nlines");
+        QVERIFY(SessionLog::flush());
+        const QStringList lines = log.lines();
+
+        // its header first: the program, Qt, the system (no user, no computer name)
+        QVERIFY(lines.size() >= 4);
+        QVERIFY2(lines.at(0).contains("session log, started"), qPrintable(lines.at(0)));
+        QVERIFY2(lines.at(1).contains(QString("Qt %1").arg(qVersion())), qPrintable(lines.at(1)));
+        QVERIFY2(lines.at(2).contains("system "), qPrintable(lines.at(2)));
+        const QString user = qEnvironmentVariable("USERNAME");
+        const QString computer = qEnvironmentVariable("COMPUTERNAME");
+        for (int i = 0; i < 4; i++)
+        {
+            QVERIFY(user.length() < 3 || lines.at(i).contains(user, Qt::CaseInsensitive) == false);
+            QVERIFY(computer.length() < 3 || lines.at(i).contains(computer, Qt::CaseInsensitive) == false);
+        }
+
+        // then the lines, in order, with their level, thread and category
+        const int first = lineEndingWith(lines, "[default] first, from the GUI");
+        const int second = lineEndingWith(lines, "[default] second, from a thread");
+        const int third = lineEndingWith(lines, "[default] third, an information");
+        const int event = lineEndingWith(lines, "[dtc] an event");
+        const int critical = lineEndingWith(lines, "[default] a critical one");
+        const int two = lineEndingWith(lines, "[default] two");
+        QVERIFY2(first > 3 && second > first && third > second && event > third && critical > event && two > critical,
+                 qPrintable(lines.join('\n')));
+        QCOMPARE(lineEndingWith(lines, "never: a debug line"), -1);
+        // (a second line of a message: indented)
+        QCOMPARE(lines.value(two + 1), QString("    lines"));
+        static const QRegularExpression prefix("^\\d\\d:\\d\\d:\\d\\d\\.\\d\\d\\d ([DIWCF]) (\\S+) \\[");
+        QCOMPARE(prefix.match(lines.at(first)).captured(1), QString("W"));
+        QCOMPARE(prefix.match(lines.at(first)).captured(2), QString("G"));
+        QCOMPARE(prefix.match(lines.at(second)).captured(1), QString("W"));
+        bool number = false;
+        const qulonglong threadId = prefix.match(lines.at(second)).captured(2).toULongLong(&number);
+        QVERIFY(number && threadId > 0);
+        QCOMPARE(prefix.match(lines.at(third)).captured(1), QString("I"));
+        QCOMPARE(prefix.match(lines.at(event)).captured(1), QString("I"));
+        QCOMPARE(prefix.match(lines.at(critical)).captured(1), QString("C"));
+
+        // the handler before had them all, the debug one too
+        for (const char *message : { "first, from the GUI", "second, from a thread", "third, an information",
+                                     "never: a debug line", "an event", "a critical one" })
+            QVERIFY2(s_quietMessages.contains(QString(message)), message);
+
+        // the end: its last line, read back as a clean end; then nothing more
+        log.finish(3);
+        QVERIFY(SessionLog::installed() == false);
+        QVERIFY(SessionLog::fileName().isEmpty());
+        qWarning("after the end");
+        const QStringList all = logFileLines(log.file);
+        QVERIFY2(all.last().endsWith("[log] clean exit (code 3)"), qPrintable(all.last()));
+        QCOMPARE(linesWith(all, "after the end"), 0);
+        const SessionLog::End end = SessionLog::classifyFile(log.file, QString());
+        QCOMPARE(int(end.kind), int(SessionLog::EndClean));
+        QVERIFY(end.lastAt.isValid());
+        QVERIFY(qAbs(end.lastAt.secsTo(QDateTime::currentDateTime())) < 120);
+    }
+    QVERIFY(SessionLog::installed() == false);
+
+    // debug lines too, when asked
+    qputenv("DTC_LOG_DEBUG", "1");
+    {
+        ScopedSessionLog log;
+        qunsetenv("DTC_LOG_DEBUG");
+        qDebug("a debug line, asked for");
+        const QStringList lines = log.lines();
+        const int debug = lineEndingWith(lines, "[default] a debug line, asked for");
+        QVERIFY(debug > 0);
+        QCOMPARE(lines.at(debug).mid(13, 1), QString("D"));
+    }
+    qunsetenv("DTC_LOG_DEBUG");
+}
+
+void Backend_Test::sessionLogRepeatsAndCaps()
+{
+    // the same line 100 times: 20 of them, then how many more
+    {
+        ScopedSessionLog log;
+        for (int i = 0; i < 100; i++)
+            qWarning("the same line again");
+        qWarning("another line");
+        log.finish();
+        const QStringList lines = logFileLines(log.file);
+        int same = 0;
+        for (const QString &line : lines)
+            same += line.endsWith(" W G [default] the same line again") ? 1 : 0;
+        QCOMPARE(same, 20);
+        const int summary = lineEndingWith(lines, "[log] repeated 80 more times in 10 s: [default] the same line again");
+        QVERIFY2(summary > 0, qPrintable(lines.join('\n')));
+        QCOMPARE(lines.at(summary).mid(13, 1), QString("W"));
+        QVERIFY(lineEndingWith(lines, "[default] another line") > 0);
+    }
+
+    // the sizes: from «warnings only» no information, from «full» nothing
+    SessionLog::setLimitsForTest(6000, 9000);
+    const auto limits = qScopeGuard([]() { SessionLog::setLimitsForTest(0, 0); });
+    {
+        ScopedSessionLog log;
+        for (int i = 0; i < 60; i++)
+            qInfo("information number %d, long enough to fill the log a little faster than usual", i);
+        for (int i = 0; i < 60; i++)
+            qWarning("warning number %d, long enough to fill the log a little faster than usual", i);
+        qInfo("an information after the warnings");
+        log.finish();
+        const QStringList lines = logFileLines(log.file);
+        const int warningsOnly = lineEndingWith(lines, "[log] the log is 6000 bytes: from here only warnings and above");
+        const int full = lineEndingWith(lines, "[log] log full (9000 bytes): from here only faults");
+        QVERIFY2(warningsOnly > 0 && full > warningsOnly, qPrintable(lines.join('\n')));
+        const int infos = linesWith(lines, "information number");
+        const int warnings = linesWith(lines, "warning number");
+        QVERIFY2(infos > 30 && infos < 60, qPrintable(QString::number(infos)));
+        QVERIFY2(warnings > 5 && warnings < 60, qPrintable(QString::number(warnings)));
+        for (int i = warningsOnly; i < lines.size(); i++)
+            QVERIFY2(lines.at(i).contains("information number") == false, qPrintable(lines.at(i)));
+        for (int i = full + 1; i < lines.size() - 1; i++)
+            QVERIFY2(false, qPrintable(lines.at(i)));
+        QCOMPARE(linesWith(lines, "an information after the warnings"), 0);
+        // (the end is written whatever its size)
+        QVERIFY(lines.last().endsWith("[log] clean exit (code 0)"));
+        QVERIFY(QFileInfo(log.file).size() < 9000 + 2000);
+    }
+}
+
+void Backend_Test::sessionLogRingNeverWaits()
+{
+    ScopedSessionLog log;
+    SessionLog::setWriterPausedForTest(true);
+    const auto unpause = qScopeGuard([]() { SessionLog::setWriterPausedForTest(false); });
+    QCOMPARE(SessionLog::droppedLines(), quint64(0));
+
+    // the writer doesn't write: who logs goes on, the ring keeps 1024 lines
+    for (int i = 0; i < 1500; i++)
+        qWarning("line %d while the writer waits", i);
+    QCOMPARE(SessionLog::droppedLines(), quint64(1500 - 1024));
+    QCOMPARE(logFileLines(log.file).size(), 4);
+
+    // a fault now: what isn't written yet, then the fault line, at once
+    const QByteArray fault("07:00:00.000 F G [crash] FAULT 0xC0000005 (access violation) in the test");
+    SessionLog::writeNow(fault.constData(), int(fault.size()));
+    QStringList lines = logFileLines(log.file);
+    QCOMPARE(lines.size(), 4 + 1024 + 1);
+    QCOMPARE(lines.last(), QString::fromLatin1(fault));
+    QVERIFY2(lines.at(4).endsWith("[default] line 0 while the writer waits"), qPrintable(lines.at(4)));
+    QVERIFY2(lines.at(lines.size() - 2).endsWith("[default] line 1023 while the writer waits"),
+             qPrintable(lines.at(lines.size() - 2)));
+    QCOMPARE(int(SessionLog::classifyEnd(lines, QString()).kind), int(SessionLog::EndFault));
+
+    // the writer again: it says how many were lost
+    SessionLog::setWriterPausedForTest(false);
+    QVERIFY(SessionLog::flush());
+    lines = logFileLines(log.file);
+    QVERIFY2(lineEndingWith(lines, "[log] 476 lines lost: the log could not keep up") > 0, qPrintable(lines.last()));
+}
+
+void Backend_Test::sessionLogRotation()
+{
+    QTemporaryDir dir;
+    const QDateTime now = QDateTime::currentDateTime();
+    // 25 sessions, one a day back from yesterday, the 3 oldest more than 60
+    // days ago; one of the newest last written 61 days ago (a clock that was
+    // wrong); and files that are no session log
+    QStringList names;
+    for (int i = 0; i < 25; i++)
+    {
+        const QDateTime started = i < 22 ? now.addDays(-(i + 1)) : now.addDays(-(70 + i));
+        const QString name = "session-" + started.toString("yyyy-MM-dd_HH-mm-ss") + ".txt";
+        names.append(name);
+        QFile file(dir.filePath(name));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("10:00:00.000 I G [log] a session\r\n");
+        file.flush();
+        QVERIFY(file.setFileTime(i == 2 ? now.addDays(-61) : started.addSecs(3600), QFileDevice::FileModificationTime));
+        file.close();
+    }
+    QFile notes(dir.filePath("notes.txt"));
+    QVERIFY(notes.open(QIODevice::WriteOnly));
+    notes.close();
+    QVERIFY(QDir(dir.path()).mkpath("effects-log"));
+    const QString kept = dir.filePath(names.at(24));
+
+    SessionLog::rotate(dir.path(), 19, 60, { kept }, now);
+    QStringList left = QDir(dir.path()).entryList({ "session-*.txt" }, QDir::Files, QDir::Name | QDir::Reversed);
+    QStringList expected;
+    for (int i = 0; i < 20; i++)
+        if (i != 2)
+            expected.append(names.at(i));
+    expected.append(names.at(24));
+    QCOMPARE(left, expected);
+    QVERIFY(QFile::exists(dir.filePath("notes.txt")));
+    QVERIFY(QDir(dir.filePath("effects-log")).exists());
+
+    // a session there: 19 before it, the one kept, and it
+    {
+        ScopedSessionLog log({ kept }, dir.path());
+        QVERIFY(SessionLog::installed());
+        QCOMPARE(QFileInfo(log.file).absolutePath(), QDir(dir.path()).absolutePath());
+        left = QDir(dir.path()).entryList({ "session-*.txt" }, QDir::Files, QDir::Name | QDir::Reversed);
+        QCOMPARE(left.count(), 21);
+        QCOMPARE(left.first(), QFileInfo(log.file).fileName());
+        QVERIFY(left.contains(names.at(24)));
+    }
+}
+
+void Backend_Test::sessionLogClassify()
+{
+    const QDate day(2026, 11, 21);
+    // a fault: its line, and when
+    const QStringList faulted({ "23:40:12.345 I G [dtc] opening D:/Shows/EDC.qxw",
+                                "23:40:13.100 I G [dtc] opened in 755 ms: 158 fixtures, 4 universes, 99 functions",
+                                "23:41:07.512 F G [crash] FAULT 0xC0000005 (access violation) in qlcplusengine.dll+0x1A2B30" });
+    SessionLog::End end = SessionLog::classifyEnd(faulted, QString(), day);
+    QCOMPARE(int(end.kind), int(SessionLog::EndFault));
+    QCOMPARE(end.line, faulted.last());
+    QCOMPARE(end.lastAt, QDateTime(day, QTime(23, 41, 7, 512)));
+    // (also when Windows was ending it: the fault says more)
+    QCOMPARE(int(SessionLog::classifyEnd(faulted, "windows", day).kind), int(SessionLog::EndFault));
+    // a fault line without the usual start
+    const QStringList aborted({ "23:40:12.345 I G [dtc] opening D:/Shows/EDC.qxw", "ABORT terminate called" });
+    QCOMPARE(int(SessionLog::classifyEnd(aborted, QString(), day).kind), int(SessionLog::EndFault));
+    // a word in a message is no fault
+    const QStringList warned({ "10:00:00.000 W 4242 [default] the FAULT led of the node is on" });
+    QCOMPARE(int(SessionLog::classifyEnd(warned, QString(), day).kind), int(SessionLog::EndSilent));
+
+    // clean, past midnight (the date line): a clean end, also with Windows
+    const QStringList clean({ "23:59:59.000 I G [dtc] closing", "00:00:01.000 I G [log] date 2026-11-22",
+                              "00:00:02.250 I G [log] clean exit (code 0)" });
+    end = SessionLog::classifyEnd(clean, "windows", day);
+    QCOMPARE(int(end.kind), int(SessionLog::EndClean));
+    QCOMPARE(end.lastAt, QDateTime(QDate(2026, 11, 22), QTime(0, 0, 2, 250)));
+
+    // silent, past midnight without a date line; Windows
+    const QStringList silent({ "23:59:58.000 W 4242 [default] an engine warning",
+                               "00:10:00.000 I G [dtc] Stop all (3 functions playing, fade 0 ms)" });
+    end = SessionLog::classifyEnd(silent, QString(), day);
+    QCOMPARE(int(end.kind), int(SessionLog::EndSilent));
+    QCOMPARE(end.lastAt, QDateTime(QDate(2026, 11, 22), QTime(0, 10)));
+    QCOMPARE(int(SessionLog::classifyEnd(silent, "windows", day).kind), int(SessionLog::EndWindows));
+    // nothing
+    end = SessionLog::classifyEnd(QStringList(), QString(), day);
+    QCOMPARE(int(end.kind), int(SessionLog::EndSilent));
+    QVERIFY(end.lastAt.isValid() == false);
+
+    // the end of a big file
+    QTemporaryDir dir;
+    const QString path = dir.filePath("session-2026-11-21_10-00-00.txt");
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QByteArray data;
+        for (int i = 0; i < 5000; i++)
+            data += QByteArray("10:00:00.000 I G [dtc] line ") + QByteArray::number(i) + "\r\n";
+        data += "10:00:01.000 I G [log] clean exit (code 0)\r\n";
+        file.write(data);
+    }
+    const QStringList last({ "10:00:00.000 I G [dtc] line 4998", "10:00:00.000 I G [dtc] line 4999",
+                             "10:00:01.000 I G [log] clean exit (code 0)" });
+    QCOMPARE(SessionLog::lastLines(path, 3), last);
+    QVERIFY(SessionLog::lastLines(path, 0).isEmpty());
+    QVERIFY(SessionLog::lastLines(dir.filePath("none.txt"), 3).isEmpty());
+    end = SessionLog::classifyFile(path, QString());
+    QCOMPARE(int(end.kind), int(SessionLog::EndClean));
+    QCOMPARE(end.lastAt, QDateTime(day, QTime(10, 0, 1)));
+    // (a last line without its end)
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::Append));
+        file.write("10:00:02.000 F G [crash] FAULT 0xC0000409");
+    }
+    const QStringList unended({ "10:00:02.000 F G [crash] FAULT 0xC0000409" });
+    QCOMPARE(SessionLog::lastLines(path, 1), unended);
+}
+
+void Backend_Test::sessionLogEvents()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedSessionLog log;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Festival.qxw");
+    {
+        DtcCore core;
+        // (never in the log)
+        core.remote()->setPin("739146");
+        QSettings().setValue("gdtfShare/user", "fabien.lumiere");
+
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+        QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+        const QString notShow = dir.filePath("notes.qxw");
+        {
+            QFile file(notShow);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write("not a show");
+        }
+        QVERIFY(core.openShow(QUrl::fromLocalFile(notShow)) == false);
+        core.addSceneFolder("Edited");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        core.stopAll();
+        core.releaseGroups();
+        core.setBlackout(true);
+        // (once: it was on)
+        core.setBlackout(true);
+        core.setBlackout(false);
+        core.safety()->setShowStop(true);
+        core.safety()->setShowStop(false);
+        core.safety()->fadeToBlack(500);
+        core.safety()->fadeToBlack(500);
+        core.setBlackout(false);
+        core.setPressMode("stop");
+        core.setPressMode("go");
+        core.newShow();
+    }
+    const QStringList lines = log.lines();
+    const QString all = lines.join('\n');
+    auto has = [&lines](const QString &text) {
+        return lineEndingWith(lines, "[dtc] " + text) > 0;
+    };
+    QVERIFY2(has("opening " + path), qPrintable(all));
+    QVERIFY(has("saved " + path));
+    QCOMPARE(linesWith(lines, "[dtc] opened in "), 1);
+    QCOMPARE(linesWith(lines, "ms: 0 fixtures, "), 1);
+    QCOMPARE(linesWith(lines, "[dtc] not opened (not a show file): "), 1);
+    QCOMPARE(linesWith(lines, "[dtc] autosaved "), 1);
+    QCOMPARE(linesWith(lines, "[dtc] Stop all ("), 1);
+    QVERIFY(has("Release groups"));
+    QCOMPARE(linesWith(lines, "[dtc] Blackout on"), 1);
+    QCOMPARE(linesWith(lines, "[dtc] Blackout off"), 2);
+    QVERIFY(has("show stop on"));
+    QVERIFY(has("show stop off"));
+    QVERIFY(has("fade to black (500 ms)"));
+    QVERIFY(has("fade to black again: Blackout at once"));
+    QVERIFY(has("the buttons of the scenes: Stop"));
+    QVERIFY(has("the buttons of the scenes: GO"));
+    QVERIFY(has("new show"));
+    // never the PIN of the remote control, nor the GDTF-Share account
+    QVERIFY(all.contains("739146") == false);
+    QVERIFY(all.contains("fabien.lumiere") == false);
+}
+
+/*********************************************************************
+ * Parte 2 · 0.3 «One list of problems» (w0c)
+ *********************************************************************/
+
+#include "setupprobes.h"
+
+namespace
+{
+
+/** A one-channel dimmer of $doc at $address (0-based) of $universe */
+Fixture *probeDimmer(Doc *doc, quint32 universe, quint32 address)
+{
+    Fixture *fixture = new Fixture(doc);
+    QLCFixtureDef *def = fixture->genericDimmerDef(1);
+    fixture->setFixtureDefinition(def, fixture->genericDimmerMode(def, 1));
+    fixture->setUniverse(universe);
+    fixture->setAddress(address);
+    if (doc->addFixture(fixture) == false)
+    {
+        delete fixture;
+        return nullptr;
+    }
+    return fixture;
+}
+
+/** At least $count universes in $core */
+void probeUniverses(DtcCore &core, quint32 count)
+{
+    while (core.doc()->inputOutputMap()->universesCount() < count)
+        core.io()->addUniverse();
+}
+
+/** The problem of $key in $problems (one without a key when it isn't there) */
+SetupProblem probeFind(const QList<SetupProblem> &problems, const QString &key)
+{
+    for (const SetupProblem &problem : problems)
+    {
+        if (problem.key == key)
+            return problem;
+    }
+    return SetupProblem();
+}
+
+QStringList probeKeys(const QList<SetupProblem> &problems)
+{
+    QStringList keys;
+    for (const SetupProblem &problem : problems)
+        keys.append(problem.key);
+    return keys;
+}
+
+/** A button mapping on $device ("": any device; source "key": a key) */
+int probeMapping(ControlMapper *mapper, const QString &device, int channel, const QString &source = "midi")
+{
+    QVariantMap m({ { "target", "blackout" }, { "source", source }, { "device", device }, { "channel", channel } });
+    if (source == "key")
+        m.insert("key", QString("F%1").arg(channel));
+    if (source == "osc")
+        m.insert("key", QString("/go/%1").arg(channel));
+    return mapper->addMapping(m);
+}
+
+/** The first universe of $map without an input */
+int probeFreeInput(InputOutputMap *map)
+{
+    for (quint32 u = 0; u < map->universesCount(); u++)
+    {
+        if (map->inputPatch(u) == nullptr)
+            return int(u);
+    }
+    return -1;
+}
+
+} // namespace
+
+void Backend_Test::setupProbesKeys()
+{
+    // the subjects of the keys: the universes 1-based, in runs
+    QCOMPARE(SetupProbes::universesKey({ 6, 0, 1, 2, 3, 4 }), QString("1-5,7"));
+    QCOMPARE(SetupProbes::universesKey({ 4, 1, 4 }), QString("2,5"));
+    QCOMPARE(SetupProbes::universesKey({ 0, 1 }), QString("1,2"));
+    QCOMPARE(SetupProbes::universesText({ 7, 6, 5, 4, 3, 2, 1, 0 }), QString("1") + QChar(0x2013) + "8");
+    QCOMPARE(SetupProbes::universesText({ 1, 4 }), QString("2, 5"));
+    QVERIFY(SetupProbes::universesText({}).isEmpty());
+
+    // the keys «Revisar», the health pilot and the show file share
+    QCOMPARE(SetupProbes::outputNoneKey({ 1, 4 }), QString("output.none:2,5"));
+    QCOMPARE(SetupProbes::outputWaitingKey("ArtNet", "192.168.18.75"), QString("output.waiting:ArtNet|192.168.18.75"));
+    QCOMPARE(SetupProbes::outputOpenFailedKey("DMX USB", "Open DMX"), QString("output.openFailed:DMX USB|Open DMX"));
+    QCOMPARE(SetupProbes::outputMissingKey("ArtNet", "10.9.9.9"), QString("output.missing:ArtNet/10.9.9.9"));
+    QCOMPARE(SetupProbes::networkDownKey("192.168.18.75"), QString("network.down:192.168.18.75"));
+    const QString apc = "MIDI|APC mini mk2";
+    QCOMPARE(SetupProbes::controllerMissingKey(apc), QString("controller.missing:MIDI|APC mini mk2"));
+    QCOMPARE(SetupProbes::controllerDisabledKey(apc), QString("controller.disabled:MIDI|APC mini mk2"));
+    QCOMPARE(SetupProbes::controllerOpenFailedKey(apc), QString("controller.openFailed:MIDI|APC mini mk2"));
+    QCOMPARE(SetupProbes::controllerReopeningKey(apc), QString("controller.reopening:MIDI|APC mini mk2"));
+    QCOMPARE(SetupProbes::fixturesStandInKey("Martin", "Rush Blinder 1 WW", "Standard"),
+             QString("fixtures.standIn:Martin/Rush Blinder 1 WW/Standard"));
+    QCOMPARE(SetupProbes::fixturesNotLoadedKey(), QString("fixtures.notLoaded"));
+    QCOMPARE(SetupProbes::kindOf(SetupProbes::controllerMissingKey(apc)), QString("controller.missing"));
+    QCOMPARE(SetupProbes::kindOf(SetupProbes::outputWaitingKey("OSC", "a:b")), QString("output.waiting"));
+    QCOMPARE(SetupProbes::kindOf("fixtures.notLoaded"), QString("fixtures.notLoaded"));
+
+    // a problem as the QML gets it
+    SetupProblem problem;
+    problem.key = SetupProbes::outputNoneKey({ 2 });
+    problem.kind = SetupProbes::OutputNone;
+    problem.severity = SetupProblem::Grave;
+    problem.environment = true;
+    problem.area = SetupProbes::AreaOutputs;
+    problem.title = "T";
+    problem.detail = "D";
+    problem.publicText = "P";
+    problem.count = 4;
+    problem.target.page = "outputs";
+    problem.target.view = "universes";
+    problem.target.universes = { 2 };
+    problem.target.ids = { 7u };
+    SetupAction show;
+    show.id = "show";
+    show.text = "Go";
+    problem.actions.append(show);
+    const QVariantMap map = problem.toMap();
+    QCOMPARE(map.value("key").toString(), QString("output.none:3"));
+    QCOMPARE(map.value("kind").toString(), QString("output.none"));
+    QCOMPARE(map.value("severity").toString(), QString("grave"));
+    QCOMPARE(map.value("environment").toBool(), true);
+    QCOMPARE(map.value("ignorable").toBool(), false);
+    QCOMPARE(map.value("area").toString(), QString("outputs"));
+    QCOMPARE(map.value("count").toInt(), 4);
+    for (const char *field : { "title", "detail", "publicText" })
+        QVERIFY(map.value(field).toString().isEmpty() == false);
+    const QVariantMap target = map.value("target").toMap();
+    QCOMPARE(target.value("page").toString(), QString("outputs"));
+    QCOMPARE(target.value("view").toString(), QString("universes"));
+    QCOMPARE(target.value("universes").toList(), QVariantList({ 2 }));
+    QCOMPARE(target.value("ids").toList(), QVariantList({ 7u }));
+    QCOMPARE(target.value("functionId").toInt(), -1);
+    QCOMPARE(target.value("mappingId").toInt(), -1);
+    for (const char *field : { "device", "manufacturer", "model" })
+        QVERIFY(target.contains(field));
+    const QVariantList actions = map.value("actions").toList();
+    QCOMPARE(actions.size(), 1);
+    QCOMPARE(actions.first().toMap().value("id").toString(), QString("show"));
+    QCOMPARE(actions.first().toMap().value("text").toString(), QString("Go"));
+    QCOMPARE(SetupProblem::severityName(SetupProblem::Warning), QString("warning"));
+    QCOMPARE(SetupProblem::severityName(SetupProblem::Info), QString("info"));
+
+    // the order of a list: grave first; then outputs, network, controllers,
+    // fixtures, the others; then the first universe
+    auto make = [](const QString &key, SetupProblem::Severity severity, const QString &area, int universe) {
+        SetupProblem p;
+        p.key = key;
+        p.severity = severity;
+        p.area = area;
+        if (universe >= 0)
+            p.target.universes = { universe, universe + 4 };
+        return p;
+    };
+    QList<SetupProblem> list({ make("c", SetupProblem::Warning, "outputs", 0),
+                               make("b", SetupProblem::Grave, "controllers", -1),
+                               make("a", SetupProblem::Grave, "network", 3),
+                               make("d", SetupProblem::Grave, "outputs", 5),
+                               make("e", SetupProblem::Grave, "outputs", 1),
+                               make("f", SetupProblem::Info, "names", -1),
+                               make("g", SetupProblem::Grave, "plan", -1),
+                               make("h", SetupProblem::Grave, "fixtures", -1) });
+    SetupProbes::sort(list);
+    QCOMPARE(probeKeys(list), QStringList({ "e", "d", "a", "b", "h", "g", "c", "f" }));
+    QCOMPARE(SetupProbes::toVariantList(list).size(), 8);
+    QCOMPARE(SetupProbes::toVariantList(list).first().toMap().value("key").toString(), QString("e"));
+}
+
+void Backend_Test::setupProbesOutputs()
+{
+    // the outputs of the universes, read from their patches (never from the
+    // lines of the plugins): one row per output with its universes, grave
+    // when they have fixtures, a warning when none does
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() {
+        return netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5", "Node B" });
+    QVERIFY(net != nullptr);
+    probeUniverses(core, 8);
+    Doc *doc = core.doc();
+    InputOutputMap *map = doc->inputOutputMap();
+    IOManager *io = core.io();
+    // fixtures in universes 1, 3 (two), 4, 5, 7 and 8; none in 2 and 6
+    quint32 address = 0;
+    for (quint32 universe : { 0u, 2u, 2u, 3u, 4u, 6u, 7u })
+        QVERIFY(probeDimmer(doc, universe, address++) != nullptr);
+
+    // 1 goes out; 3 and 5 go nowhere
+    io->setOutput(0, "Test Net", 1);
+    // 4 and 6 wait for an address this computer doesn't have; 2, without
+    // fixtures, for another one
+    QVERIFY(map->setOutputPatch(3, "Test Net", "", "192.168.18.75", 1) == false);
+    QVERIFY(map->setOutputPatch(5, "Test Net", "", "192.168.18.75", 1) == false);
+    QVERIFY(map->setOutputPatch(1, "Test Net", "", "10.9.9.9", 1) == false);
+    // 7: its line is there and doesn't open (another program holds it)
+    net->setProperty("busy", QStringList({ "Node B" }));
+    io->setOutput(6, "Test Net", 2);
+    // 8: a line number the plugin doesn't have
+    map->setOutputPatch(7, "Test Net", "", "", 9);
+    QVERIFY(map->outputPatch(7) != nullptr);
+    QVERIFY(map->outputPatch(7)->lineName().isEmpty());
+
+    const int listed = net->property("listed").toInt();
+    QList<SetupProblem> problems = SetupProbes::outputs(doc);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    QCOMPARE(problems.size(), 5);
+    for (const SetupProblem &p : std::as_const(problems))
+    {
+        QVERIFY(p.environment);
+        QVERIFY(p.ignorable == false);
+        QCOMPARE(p.area, QString("outputs"));
+        QCOMPARE(p.kind, SetupProbes::kindOf(p.key));
+        QCOMPARE(p.target.page, QString("outputs"));
+        QCOMPARE(p.target.view, QString("universes"));
+        QVERIFY(p.title.isEmpty() == false && p.detail.isEmpty() == false && p.publicText.isEmpty() == false);
+        QCOMPARE(p.actions.value(0).id, QString("show"));
+    }
+
+    const SetupProblem none = probeFind(problems, "output.none:3,5");
+    QCOMPARE(none.kind, QString("output.none"));
+    QCOMPARE(none.severity, SetupProblem::Grave);
+    QCOMPARE(none.count, 3);
+    QCOMPARE(none.target.universes, QList<int>({ 2, 4 }));
+    QCOMPARE(none.title, QString("Universes 3, 5 have no output"));
+    QCOMPARE(none.publicText, QString("Universes 3, 5: no output"));
+
+    const SetupProblem waiting = probeFind(problems, "output.waiting:Test Net|192.168.18.75");
+    QCOMPARE(waiting.severity, SetupProblem::Grave);
+    QCOMPARE(waiting.count, 1);
+    QCOMPARE(waiting.target.universes, QList<int>({ 3, 5 }));
+    QCOMPARE(waiting.title, QString("Universes 4, 6 waiting for 192.168.18.75"));
+    QVERIFY2(waiting.detail.contains("network card"), qPrintable(waiting.detail));
+    QCOMPARE(waiting.publicText, QString("Universes 4, 6: output waiting (Test Net)"));
+
+    const SetupProblem idle = probeFind(problems, "output.waiting:Test Net|10.9.9.9");
+    QCOMPARE(idle.severity, SetupProblem::Warning);
+    QCOMPARE(idle.count, 0);
+    QCOMPARE(idle.target.universes, QList<int>({ 1 }));
+    QVERIFY2(idle.detail.endsWith("No fixture uses them."), qPrintable(idle.detail));
+
+    const SetupProblem busy = probeFind(problems, "output.openFailed:Test Net|Node B");
+    QCOMPARE(busy.severity, SetupProblem::Grave);
+    QCOMPARE(busy.count, 1);
+    QCOMPARE(busy.target.universes, QList<int>({ 6 }));
+    QCOMPARE(busy.title, QString("Universe 7: Node B doesn't open"));
+    QCOMPARE(busy.publicText, QString("Universe 7: output doesn't open (Test Net)"));
+
+    const SetupProblem missing = probeFind(problems, "output.missing:Test Net/#10");
+    QCOMPARE(missing.severity, SetupProblem::Grave);
+    QCOMPARE(missing.count, 1);
+    QCOMPARE(missing.target.universes, QList<int>({ 7 }));
+    QVERIFY2(missing.detail.contains("line 10 of Test Net"), qPrintable(missing.detail));
+
+    // what the show asked for and didn't get (item 6's engine record): a
+    // plugin not installed, a line of another computer. Those universes are
+    // «missing», not «no output»
+    problems = SetupProbes::outputs(doc, { { 2, "DMX USB", "Open DMX", true }, { 4, "Test Net", "10.9.9.8", false } });
+    QVERIFY(probeKeys(problems).filter("output.none").isEmpty());
+    const SetupProblem notInstalled = probeFind(problems, "output.missing:DMX USB/Open DMX");
+    QCOMPARE(notInstalled.target.universes, QList<int>({ 2 }));
+    QCOMPARE(notInstalled.count, 2);
+    QCOMPARE(notInstalled.severity, SetupProblem::Grave);
+    QVERIFY2(notInstalled.detail.contains("not installed"), qPrintable(notInstalled.detail));
+    QCOMPARE(notInstalled.publicText, QString("Universe 3: output of the show missing (DMX USB)"));
+    const SetupProblem elsewhere = probeFind(problems, "output.missing:Test Net/10.9.9.8");
+    QCOMPARE(elsewhere.target.universes, QList<int>({ 4 }));
+    QVERIFY2(elsewhere.detail.contains("10.9.9.8"), qPrintable(elsewhere.detail));
+
+    // fixed: the address comes (at the end of the lines), the line opens,
+    // the universes get an output: their rows go
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", "Node B", "192.168.18.75" }));
+    net->setProperty("busy", QStringList());
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->outputPatch(3)->lineGone() == false);
+    QTRY_VERIFY(map->outputPatch(6)->isOpen());
+    io->setOutput(2, "Test Net", 0);
+    io->setOutput(4, "Test Net", 0);
+    io->setOutput(7, "Test Net", 0);
+    QCOMPARE(probeKeys(SetupProbes::outputs(doc)), QStringList({ "output.waiting:Test Net|10.9.9.9" }));
+}
+
+void Backend_Test::setupProbesNetwork()
+{
+    // the addresses of the network outputs and inputs in a snapshot of the
+    // computer: one row per address that went (the plugin still lists it)
+    // or whose card has no connection
+    ScopedTestSettings settings;
+    const NetworkWatcher::Snapshot away = netSnapshot({ netAddress("127.0.0.1", "lo"),
+                                                        netAddress("10.0.0.5", "eth0", false) });
+    NetworkWatcher::Snapshot snapshot = away;
+    NetworkWatcher::setReaderForTest([&snapshot]() { return snapshot; });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+
+    // with the watcher's own snapshot: nothing before it read one
+    {
+        DtcCore core;
+        QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5", "192.168.18.75" }) != nullptr);
+        QVERIFY(probeDimmer(core.doc(), 0, 0) != nullptr);
+        // (straight to the engine: the watcher hasn't looked at it yet)
+        QVERIFY(core.doc()->inputOutputMap()->setOutputPatch(0, "Test Net", "", "", 2));
+        QVERIFY(core.io()->network()->hasSnapshot() == false);
+        QVERIFY(probeKeys(SetupProbes::environmentProblems(&core)).filter("network.").isEmpty());
+        core.io()->network()->checkNow();
+        QVERIFY(probeKeys(SetupProbes::environmentProblems(&core)).contains("network.down:192.168.18.75"));
+    }
+
+    snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0"),
+                             netAddress("192.168.18.75", "eth1") });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5", "192.168.18.75" });
+    QVERIFY(net != nullptr);
+    probeUniverses(core, 6);
+    Doc *doc = core.doc();
+    InputOutputMap *map = doc->inputOutputMap();
+    IOManager *io = core.io();
+    ControlMapper *mapper = core.mapping();
+    // fixtures in universes 1, 2 and 4
+    QVERIFY(probeDimmer(doc, 0, 0) != nullptr);
+    QVERIFY(probeDimmer(doc, 1, 1) != nullptr);
+    QVERIFY(probeDimmer(doc, 3, 2) != nullptr);
+    io->setOutput(0, "Test Net", 2);
+    io->setOutput(1, "Test Net", 2);
+    // 3 has no fixtures; 4 goes to the loopback (a visualizer on this laptop)
+    io->setOutput(2, "Test Net", 1);
+    io->setOutput(3, "Test Net", 0);
+    // a device that sends through 10.0.0.5, with a mapping
+    QVERIFY(map->setInputPatch(4, "Test Net", "", "", 1));
+    const int mapped = probeMapping(mapper, "Test Net|10.0.0.5", 7, "osc");
+    // 6 waits for an address this computer doesn't have
+    QVERIFY(map->setOutputPatch(5, "Test Net", "", "10.9.9.9", 1) == false);
+    NetworkWatcher *watcher = io->network();
+    watcher->checkNow();
+    const int listed = net->property("listed").toInt();
+    auto probe = [&](const NetworkWatcher::Snapshot &s) {
+        return SetupProbes::network(doc, s, SetupProbes::mappingsPerDevice(mapper), watcher);
+    };
+
+    // all there and up: nothing
+    QVERIFY(probe(snapshot).isEmpty());
+
+    // the cable of 10.0.0.5 out, 192.168.18.75 gone
+    QList<SetupProblem> problems = probe(away);
+    QCOMPARE(probeKeys(problems), QStringList({ "network.down:10.0.0.5", "network.down:192.168.18.75" }));
+    for (const SetupProblem &p : std::as_const(problems))
+    {
+        QCOMPARE(p.kind, QString("network.down"));
+        QCOMPARE(p.area, QString("network"));
+        QVERIFY(p.environment);
+        QVERIFY(p.ignorable == false);
+        QCOMPARE(p.severity, SetupProblem::Grave);
+        QCOMPARE(p.target.page, QString("outputs"));
+        QCOMPARE(p.actions.value(0).id, QString("show"));
+    }
+    const SetupProblem gone = problems.at(1);
+    QCOMPARE(gone.count, 2);
+    QCOMPARE(gone.target.universes, QList<int>({ 0, 1 }));
+    QCOMPARE(gone.title, QString("Network 192.168.18.75 disconnected"));
+    QVERIFY2(gone.detail.contains("no network card") && gone.detail.contains("universes 1, 2"), qPrintable(gone.detail));
+    QCOMPARE(gone.publicText, QString("Network address of universes 1, 2 gone (Test Net)"));
+    QCOMPARE(gone.actions.size(), 1);
+    const SetupProblem down = problems.at(0);
+    // (its universe has no fixtures; its device a mapping)
+    QCOMPARE(down.count, 1);
+    QCOMPARE(down.target.universes, QList<int>({ 2 }));
+    QVERIFY2(down.detail.contains("ETH0") && down.detail.contains("1 mapping"), qPrintable(down.detail));
+    QCOMPARE(down.publicText, QString("Network card of universe 3 without connection (Test Net)"));
+
+    // the card got another address: offered (an address of its own, 169.254,
+    // never)
+    problems = probe(netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0"),
+                                   netAddress("169.254.3.4", "eth1"), netAddress("192.168.18.80", "eth1") }));
+    QCOMPARE(probeKeys(problems), QStringList({ "network.down:192.168.18.75" }));
+    QVERIFY2(problems.first().detail.contains("192.168.18.80"), qPrintable(problems.first().detail));
+    QCOMPARE(problems.first().actions.size(), 2);
+    const SetupAction use = problems.first().actions.at(1);
+    QCOMPARE(use.id, QString("useAddress"));
+    QCOMPARE(use.value.toMap(), QVariantMap({ { "from", "192.168.18.75" }, { "to", "192.168.18.80" } }));
+    QVERIFY(use.text.contains("192.168.18.80"));
+    problems = probe(netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0"),
+                                   netAddress("169.254.3.4", "eth1") }));
+    QCOMPARE(problems.size(), 1);
+    QCOMPARE(problems.first().actions.size(), 1);
+
+    // (never a listing of the lines of the plugin)
+    QCOMPARE(net->property("listed").toInt(), listed);
+
+    // nothing depends on it: a warning (its LED goes off: the mapper lists
+    // the lines, not the probes)
+    mapper->removeMapping(mapped);
+    const int relisted = net->property("listed").toInt();
+    problems = probe(away);
+    QCOMPARE(probeFind(problems, "network.down:10.0.0.5").severity, SetupProblem::Warning);
+    QCOMPARE(probeFind(problems, "network.down:10.0.0.5").count, 0);
+
+    // the loopback is never one (not in the snapshot either); not read yet:
+    // nothing
+    QVERIFY(probe(netSnapshot({ netAddress("10.0.0.5", "eth0"), netAddress("192.168.18.75", "eth1") })).isEmpty());
+    QVERIFY(probe(NetworkWatcher::Snapshot()).isEmpty());
+
+    // the whole environment: the address a universe waits for is one row,
+    // output.waiting, not a network one
+    problems = SetupProbes::environmentProblems(&core, away);
+    const QStringList keys = probeKeys(problems);
+    QVERIFY2(keys.contains("output.waiting:Test Net|10.9.9.9"), qPrintable(keys.join(", ")));
+    QVERIFY(keys.contains("network.down:10.9.9.9") == false);
+    QCOMPARE(keys.filter("network.down").size(), 2);
+    QCOMPARE(net->property("listed").toInt(), relisted);
+}
+
+void Backend_Test::setupProbesControllers()
+{
+    // the controllers with mappings: from their patches (item 4 gives their
+    // states later); the devices that aren't enabled only when the devices
+    // were read (on demand: it lists the lines of every plugin)
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return netSnapshot({ netAddress("127.0.0.1", "lo") }); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *midi = loadTestMidi(core);
+    QVERIFY(midi != nullptr);
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "Pad", "Knob", "Spare" });
+    QVERIFY(net != nullptr);
+    probeUniverses(core, 8);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    ControlMapper *mapper = core.mapping();
+    const QString mk2 = "Test MIDI|APC mini mk2", apc40 = "Test MIDI|APC40 mkII", grid = "Test MIDI|Pad Grid 64";
+    mapper->setDeviceEnabled(mk2, true);
+    QVERIFY(mapper->universeOf(mk2) >= 0);
+    for (int i = 0; i < 3; i++)
+        probeMapping(mapper, mk2, 128 + i);
+    probeMapping(mapper, apc40, 128);
+    probeMapping(mapper, apc40, 129);
+    probeMapping(mapper, grid, 128);
+    // (any device and the keyboard: no device to miss)
+    probeMapping(mapper, QString(), 140);
+    probeMapping(mapper, QString(), 1, "key");
+    const QHash<QString, int> perDevice({ { mk2, 3 }, { apc40, 2 }, { grid, 1 } });
+    QCOMPARE(SetupProbes::mappingsPerDevice(mapper), perDevice);
+
+    // the pilot (it reads no device list): the enabled ones, all well
+    QList<SetupControllerState> states = SetupProbes::controllerStates(mapper, map);
+    QCOMPARE(states.size(), 1);
+    QCOMPARE(states.first().key, mk2);
+    QCOMPARE(states.first().name, QString("APC mini mk2"));
+    QCOMPARE(states.first().kind, QString("midi"));
+    QCOMPARE(states.first().state, QString("ok"));
+    QCOMPARE(states.first().mappings, 3);
+    QCOMPARE(states.first().universe, mapper->universeOf(mk2));
+    QVERIFY(SetupProbes::controllers(states).isEmpty());
+
+    // «Revisar» (the devices read): the APC40 is there and not enabled, the
+    // pad grid isn't there
+    const QVariantList devices = mapper->devices();
+    QList<SetupProblem> problems = SetupProbes::controllers(SetupProbes::controllerStates(mapper, map, &devices));
+    QCOMPARE(probeKeys(problems), QStringList({ "controller.disabled:Test MIDI|APC40 mkII",
+                                                "controller.missing:Test MIDI|Pad Grid 64" }));
+    for (const SetupProblem &p : std::as_const(problems))
+    {
+        QCOMPARE(p.kind, SetupProbes::kindOf(p.key));
+        QCOMPARE(p.area, QString("controllers"));
+        QVERIFY(p.environment);
+        QVERIFY(p.ignorable == false);
+        QCOMPARE(p.severity, SetupProblem::Grave);
+        QCOMPARE(p.target.page, QString("mappings"));
+        QCOMPARE(p.target.view, QString("devices"));
+        QCOMPARE(p.actions.value(0).id, QString("show"));
+    }
+    const SetupProblem disabled = problems.at(0);
+    QCOMPARE(disabled.count, 2);
+    QCOMPARE(disabled.target.device, apc40);
+    QVERIFY(disabled.target.universes.isEmpty());
+    QCOMPARE(disabled.title, QString("APC40 mkII is connected but not enabled"));
+    QCOMPARE(disabled.actions.size(), 2);
+    QCOMPARE(disabled.actions.at(1).id, QString("enable"));
+    QCOMPARE(disabled.actions.at(1).value.toString(), apc40);
+    QCOMPARE(disabled.publicText, QString("Controller not enabled (APC40 mkII)"));
+    const SetupProblem missing = problems.at(1);
+    QCOMPARE(missing.count, 1);
+    QCOMPARE(missing.title, QString("Pad Grid 64 is not connected"));
+    QCOMPARE(missing.publicText, QString("Controller not connected (MIDI)"));
+
+    // enabled and waiting for its line (a show opened without it): the pilot
+    // sees it too
+    IOManager::markLinesByName(midi);
+    const int waiting = probeFreeInput(map);
+    QVERIFY(waiting >= 0);
+    QVERIFY(map->setInputPatch(quint32(waiting), "Test MIDI", "", "Pad Grid 64", 0) == false);
+    QVERIFY(map->inputPatch(quint32(waiting))->lineGone());
+    problems = SetupProbes::controllers(SetupProbes::controllerStates(mapper, map));
+    QCOMPARE(probeKeys(problems), QStringList({ "controller.missing:Test MIDI|Pad Grid 64" }));
+    QCOMPARE(problems.first().target.universes, QList<int>({ waiting }));
+    QCOMPARE(problems.first().target.device, grid);
+
+    // there, and it doesn't open (another program holds it): its input, or
+    // its LEDs; one without mappings can't fail the show
+    net->setProperty("busy", QStringList({ "Pad", "Spare" }));
+    const int pad = probeFreeInput(map);
+    map->setInputPatch(quint32(pad), "Test Net", "", "", 1);
+    QVERIFY(map->inputPatch(quint32(pad))->isOpen() == false);
+    probeMapping(mapper, "Test Net|Pad", 3, "dmx");
+    const int knob = probeFreeInput(map);
+    QVERIFY(map->setInputPatch(quint32(knob), "Test Net", "", "", 2));
+    map->setOutputPatch(quint32(knob), "Test Net", "", "", 1, true);
+    QVERIFY(map->feedbackPatch(quint32(knob))->isOpen() == false);
+    probeMapping(mapper, "Test Net|Knob", 4, "dmx");
+    const int spare = probeFreeInput(map);
+    map->setInputPatch(quint32(spare), "Test Net", "", "", 3);
+    states = SetupProbes::controllerStates(mapper, map);
+    bool spareFailed = false;
+    for (const SetupControllerState &state : std::as_const(states))
+        spareFailed = spareFailed || (state.key == "Test Net|Spare" && state.state == "failed" && state.mappings == 0);
+    QVERIFY(spareFailed);
+    problems = SetupProbes::controllers(states);
+    const SetupProblem input = probeFind(problems, "controller.openFailed:Test Net|Pad");
+    QCOMPARE(input.severity, SetupProblem::Grave);
+    QCOMPARE(input.count, 1);
+    QCOMPARE(input.target.universes, QList<int>({ pad }));
+    QVERIFY2(input.detail.contains("doesn't open"), qPrintable(input.detail));
+    QCOMPARE(input.publicText, QString("Controller doesn't open (DMX input)"));
+    const SetupProblem leds = probeFind(problems, "controller.openFailed:Test Net|Knob");
+    QVERIFY2(leds.detail.contains("LEDs"), qPrintable(leds.detail));
+    QCOMPARE(leds.publicText, QString("Controller LEDs don't open (DMX input)"));
+    QVERIFY(probeFind(problems, "controller.openFailed:Test Net|Spare").key.isEmpty());
+
+    // being opened again (item 4's state): a warning
+    SetupControllerState again;
+    again.key = mk2;
+    again.name = "APC mini mk2";
+    again.kind = "midi";
+    again.universe = 0;
+    again.mappings = 5;
+    again.state = "reopening";
+    problems = SetupProbes::controllers({ again });
+    QCOMPARE(probeKeys(problems), QStringList({ "controller.reopening:Test MIDI|APC mini mk2" }));
+    QCOMPARE(problems.first().severity, SetupProblem::Warning);
+    QCOMPARE(problems.first().count, 5);
+    QCOMPARE(problems.first().publicText, QString("Controller reconnecting (APC mini mk2)"));
+
+    // the counts follow the mappings
+    probeMapping(mapper, apc40, 130);
+    QCOMPARE(SetupProbes::mappingsPerDevice(mapper).value(apc40), 3);
+
+    // in the whole environment, after the outputs and the network
+    problems = SetupProbes::environmentProblems(&core, netSnapshot({ netAddress("127.0.0.1", "lo") }), &devices);
+    const QStringList keys = probeKeys(problems);
+    for (const char *key : { "controller.missing:Test MIDI|Pad Grid 64", "controller.disabled:Test MIDI|APC40 mkII",
+                             "controller.openFailed:Test Net|Pad", "controller.openFailed:Test Net|Knob" })
+        QVERIFY2(keys.contains(key), qPrintable(keys.join(", ")));
+}
+
+void Backend_Test::setupProbesPublicText()
+{
+    // the texts of the screen name the lines, the devices and the addresses;
+    // what can leave the computer (the bug report, the history of the
+    // pilot) never has a path, a user or computer name, an address or a
+    // serial number
+    ScopedTestSettings settings;
+    const QString user = qEnvironmentVariable("USERNAME", qEnvironmentVariable("USER"));
+    const QString host = QSysInfo::machineHostName();
+    const QString personal = QString("%1 on %2 C:\\Users\\%1\\Documents")
+                             .arg(user.isEmpty() ? QString("someone") : user, host.isEmpty() ? QString("somewhere") : host);
+    const QString serial = "Open DMX (S/N: A1B2C3D4)";
+    NetworkWatcher::setReaderForTest([]() {
+        return netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("8.8.4.4", "eth9", false) });
+    });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "8.8.4.4", serial, personal });
+    QVERIFY(net != nullptr);
+    probeUniverses(core, 8);
+    Doc *doc = core.doc();
+    InputOutputMap *map = doc->inputOutputMap();
+    IOManager *io = core.io();
+    ControlMapper *mapper = core.mapping();
+    for (quint32 u = 0; u < 7; u++)
+        QVERIFY(probeDimmer(doc, u, u) != nullptr);
+    net->setProperty("busy", QStringList({ serial, personal }));
+    // a public address on a card without connection; an interface with a
+    // serial number waited for; lines that don't open; a line number this
+    // computer doesn't have
+    io->setOutput(0, "Test Net", 1);
+    QVERIFY(map->setOutputPatch(1, "Test Net", "", "Open DMX (S/N: Z9Y8X7W6)", 2) == false);
+    io->setOutput(2, "Test Net", 2);
+    io->setOutput(3, "Test Net", 3);
+    map->setOutputPatch(4, "Test Net", "", "", 9);
+    // a controller of that name that doesn't open; one with a serial number
+    // that isn't there
+    map->setInputPatch(7, "Test Net", "", "", 3);
+    probeMapping(mapper, "Test Net|" + personal, 1, "dmx");
+    probeMapping(mapper, "Test Net|8.8.4.4 (S/N: QWERTY12)", 2, "dmx");
+    io->network()->checkNow();
+    const QVariantList devices = mapper->devices();
+    QList<SetupProblem> problems = SetupProbes::environmentProblems(&core, io->network()->snapshot(), &devices);
+    problems += SetupProbes::outputs(doc, { { 5, "DMX USB", personal, true }, { 6, "ArtNet", "8.8.4.4", false } });
+
+    QSet<QString> kinds;
+    QString screen;
+    for (const SetupProblem &p : std::as_const(problems))
+    {
+        kinds.insert(p.kind);
+        screen += p.title + '\n' + p.detail + '\n';
+    }
+    for (const char *kind : { "output.waiting", "output.openFailed", "output.missing", "network.down",
+                              "controller.openFailed", "controller.missing" })
+        QVERIFY2(kinds.contains(kind), kind);
+    // (the screen names them)
+    for (const QString &word : { QString("A1B2C3D4"), QString("Z9Y8X7W6"), QString("QWERTY12"), QString("8.8.4.4"), personal })
+        QVERIFY2(screen.contains(word), qPrintable(word));
+
+    QStringList forbidden({ "8.8.4.4", "A1B2C3D4", "Z9Y8X7W6", "QWERTY12", "S/N", "Users", "Documents", ":\\", "\\", "/" });
+    // (the user and the computer by name, unless the name is a word of the
+    // public texts themselves)
+    const QString vocabulary = "Universes: no output waiting doesn't open of the show missing Network address card "
+                               "without connection an input gone Controller not connected enabled LEDs don't "
+                               "reconnecting Test Net DMX USB ArtNet MIDI OSC APC mini mk2 APC40 mkII input";
+    for (const QString &name : { user, host })
+    {
+        if (name.size() >= 3 && vocabulary.contains(name, Qt::CaseInsensitive) == false)
+            forbidden.append(name);
+    }
+    const QRegularExpression ipv4("\\b\\d{1,3}(\\.\\d{1,3}){3}\\b");
+    for (const SetupProblem &p : std::as_const(problems))
+    {
+        QVERIFY2(p.publicText.isEmpty() == false, qPrintable(p.key));
+        for (const QString &word : std::as_const(forbidden))
+            QVERIFY2(p.publicText.contains(word, Qt::CaseInsensitive) == false, qPrintable(p.key + " → " + p.publicText));
+        QVERIFY2(ipv4.match(p.publicText).hasMatch() == false, qPrintable(p.publicText));
+        // (English, plain: the same whatever the language of the program)
+        for (const QChar c : p.publicText)
+            QVERIFY2(c.unicode() < 128, qPrintable(p.publicText));
+    }
+}
+
+void Backend_Test::setupProbesHidden()
+{
+    // «Ocultar por ahora»: until the show opens again or the environment
+    // changes; another case of the same kind still shows
+    HiddenProblems hidden;
+    QSignalSpy changed(&hidden, SIGNAL(changed()));
+    QVERIFY(hidden.isEmpty());
+    hidden.hide("output.none:3,5");
+    hidden.hide("network.down:192.168.18.75");
+    hidden.hide("output.none:3,5");
+    hidden.hide(QString());
+    QCOMPARE(changed.count(), 2);
+    QCOMPARE(hidden.keys(), QStringList({ "network.down:192.168.18.75", "output.none:3,5" }));
+    QVERIFY(hidden.isHidden("output.none:3,5"));
+    QVERIFY(hidden.isHidden("output.none:3") == false);
+
+    auto problem = [](const QString &key) {
+        SetupProblem p;
+        p.key = key;
+        p.kind = SetupProbes::kindOf(key);
+        return p;
+    };
+    const QList<SetupProblem> list({ problem("output.none:3,5"), problem("output.none:3"),
+                                     problem("network.down:192.168.18.75"),
+                                     problem("controller.missing:MIDI|APC mini mk2") });
+    QCOMPARE(probeKeys(hidden.visible(list)), QStringList({ "output.none:3", "controller.missing:MIDI|APC mini mk2" }));
+
+    hidden.unhide("network.down:192.168.18.75");
+    hidden.unhide("network.down:192.168.18.75");
+    QCOMPARE(changed.count(), 3);
+    QCOMPARE(hidden.keys(), QStringList({ "output.none:3,5" }));
+
+    // the environment: the addresses of the computer (not whether their card
+    // is up, not their order) and the lines given
+    const QStringList lines({ "DMX USB|Open DMX", "MIDI|APC mini mk2" });
+    const NetworkWatcher::Snapshot home = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    const QString here = HiddenProblems::environmentSignature(home, lines);
+    QCOMPARE(HiddenProblems::environmentSignature(netSnapshot({ netAddress("10.0.0.5", "eth0", false),
+                                                                netAddress("127.0.0.1", "lo") }),
+                                                  { "MIDI|APC mini mk2", "DMX USB|Open DMX" }), here);
+    const QString festival = HiddenProblems::environmentSignature(
+                netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("192.168.18.75", "eth1") }), lines);
+    QVERIFY(festival != here);
+    QVERIFY(HiddenProblems::environmentSignature(home, { "DMX USB|Open DMX" }) != here);
+
+    // (the first one is only remembered)
+    hidden.setEnvironment(here);
+    hidden.setEnvironment(here);
+    QVERIFY(hidden.isHidden("output.none:3,5"));
+    QCOMPARE(changed.count(), 3);
+    hidden.setEnvironment(festival);
+    QVERIFY(hidden.isEmpty());
+    QCOMPARE(changed.count(), 4);
+
+    // the show opened again
+    hidden.hide("output.none:3,5");
+    hidden.clear();
+    QVERIFY(hidden.isEmpty());
+    QCOMPARE(changed.count(), 6);
+    hidden.clear();
+    QCOMPARE(changed.count(), 6);
+}
+
+void Backend_Test::setupProbesCheap()
+{
+    // the pilot polls every second: no plugin lists its lines, no network
+    // card is read, and a big show is a matter of milliseconds
+    ScopedTestSettings settings;
+    const NetworkWatcher::Snapshot snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0"),
+                                                            netAddress("10.0.0.6", "eth1", false) });
+    NetworkWatcher::setReaderForTest([snapshot]() { return snapshot; });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5", "10.0.0.6" });
+    QVERIFY(net != nullptr);
+    QVERIFY(loadTestMidi(core) != nullptr);
+    probeUniverses(core, 16);
+    Doc *doc = core.doc();
+    InputOutputMap *map = doc->inputOutputMap();
+    IOManager *io = core.io();
+    ControlMapper *mapper = core.mapping();
+    for (int i = 0; i < 2000; i++)
+        QVERIFY(probeDimmer(doc, quint32(i % 16), quint32(i / 16)) != nullptr);
+    for (int u = 0; u < 6; u++)
+        io->setOutput(u, "Test Net", 1);
+    // (its card without connection)
+    for (int u = 6; u < 8; u++)
+        io->setOutput(u, "Test Net", 2);
+    for (quint32 u = 8; u < 12; u++)
+        QVERIFY(map->setOutputPatch(u, "Test Net", "", QString("10.9.9.%1").arg(u), 1) == false);
+    // (12-16 without an output)
+    mapper->setDeviceEnabled("Test MIDI|APC mini mk2", true);
+    for (int i = 0; i < 500; i++)
+        probeMapping(mapper, i % 2 ? "Test MIDI|APC mini mk2" : "Test MIDI|APC40 mkII", 128 + i % 64);
+    io->network()->checkNow();
+    // (its own readings, every 3 s, are not the probes')
+    io->network()->setIntervalForTest(3600000);
+    const int listed = net->property("listed").toInt();
+    const int readings = io->network()->readingsForTest();
+
+    QList<SetupProblem> problems = SetupProbes::environmentProblems(&core, snapshot);
+    QCOMPARE(probeKeys(problems), QStringList({ "output.waiting:Test Net|10.9.9.8", "output.waiting:Test Net|10.9.9.9",
+                                                "output.waiting:Test Net|10.9.9.10", "output.waiting:Test Net|10.9.9.11",
+                                                "output.none:13-16", "network.down:10.0.0.6" }));
+    QElapsedTimer timer;
+    timer.start();
+    for (int i = 0; i < 20; i++)
+        problems = SetupProbes::environmentProblems(&core, snapshot);
+    const qint64 ms = timer.elapsed();
+    qInfo().noquote() << QString("setup probes: %1 ms a run (2000 fixtures, 16 universes, 500 mappings)")
+                         .arg(double(ms) / 20.0, 0, 'f', 2);
+    QVERIFY2(ms < 20 * 50, qPrintable(QString("%1 ms for 20 runs").arg(ms)));
+    QCOMPARE(problems.size(), 6);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    QCOMPARE(io->network()->readingsForTest(), readings);
+}
+
+/*********************************************************************
+ * Parte 2 · wave 0, the fixes of its review (w0fix)
+ *********************************************************************/
+
+#include <QTranslator>
+
+namespace
+{
+
+/** The program in another language: every text of $context it is asked for
+ *  comes back marked ("[ES] ...") */
+class MarkingTranslator : public QTranslator
+{
+public:
+    explicit MarkingTranslator(const char *context)
+        : m_context(context)
+    {
+    }
+    bool isEmpty() const override
+    {
+        return false;
+    }
+    QString translate(const char *context, const char *sourceText, const char *disambiguation = nullptr,
+                      int n = -1) const override
+    {
+        Q_UNUSED(disambiguation)
+        Q_UNUSED(n)
+        if (context == nullptr || sourceText == nullptr || qstrcmp(context, m_context) != 0)
+            return QString();
+        return QStringLiteral("[ES] ") + QString::fromUtf8(sourceText);
+    }
+
+private:
+    const char *m_context;
+};
+
+/** The text of a file, UTF-8 */
+QString w0fixRead(const QString &path)
+{
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly) == false)
+        return QString();
+    return QString::fromUtf8(file.readAll());
+}
+
+/** The first <Output> of $plugin in the XML of a show, up to the next
+ *  output or the end of its universe */
+QString w0fixSavedOutput(const QString &xml, const QString &plugin)
+{
+    const int at = int(xml.indexOf("<Output Plugin=\"" + plugin + "\""));
+    if (at < 0)
+        return QString();
+    int end = int(xml.indexOf("<Output ", at + 1));
+    const int universe = int(xml.indexOf("</Universe>", at));
+    if (end < 0 || (universe >= 0 && universe < end))
+        end = universe;
+    return end < 0 ? xml.mid(at) : xml.mid(at, end - at);
+}
+
+} // namespace
+
+void Backend_Test::waitingPatchSetByHandKeepsParameters()
+{
+    QTemporaryDir dir;
+    const QString path = dir.filePath("other computer.qxw");
+    NetworkWatcher::setReaderForTest([]() { return netSnapshot({ netAddress("127.0.0.1", "lo") }); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    {
+        // made where its nodes are reached through 192.168.18.75, unicast
+        DtcCore core;
+        QVERIFY(loadTestNet(core, { "127.0.0.1", "192.168.18.75" }) != nullptr);
+        InputOutputMap *map = core.doc()->inputOutputMap();
+        for (int u : { 0, 2 })
+        {
+            core.io()->setOutput(u, "Test Net", 1);
+            map->outputPatch(u)->setPluginParameter("outputUni", 3);
+            map->outputPatch(u)->setPluginParameter("outputIP", "2.0.0.10");
+        }
+        QVERIFY(map->setInputPatch(1, "Test Net", "", "", 1));
+        map->inputPatch(1)->setPluginParameter("inputUni", 5);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+
+    // opened on a computer without that address: they wait, their settings kept
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    QLCIOPlugin *midi = loadTestMidi(core);
+    QVERIFY(midi != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(map->universesCount() >= 4);
+    QVERIFY(map->outputPatch(0)->lineGone() && map->outputPatch(2)->lineGone() && map->inputPatch(1)->lineGone());
+    QCOMPARE(map->outputPatch(0)->getPluginParameters().value("outputUni").toString(), QString("3"));
+    takeNetSent(net);
+
+    // the card of this computer chosen by hand in Outputs: it gets them
+    core.io()->setOutput(0, "Test Net", 1);
+    OutputPatch *out = map->outputPatch(0);
+    QVERIFY(out->lineGone() == false && out->isOpen());
+    QStringList sent = takeNetSent(net);
+    QVERIFY2(sent.contains("open 1 0") && sent.contains("param 1 outputUni=3") &&
+             sent.contains("param 1 outputIP=2.0.0.10"), qPrintable(sent.join(", ")));
+    QCOMPARE(out->getPluginParameters().value("outputUni").toString(), QString("3"));
+    QCOMPARE(out->getPluginParameters().value("outputIP").toString(), QString("2.0.0.10"));
+    // ... the input too
+    QVERIFY(map->setInputPatch(1, "Test Net", "", "", 1));
+    QVERIFY(map->inputPatch(1)->isOpen());
+    sent = takeNetSent(net);
+    QVERIFY2(sent.contains("paramin 1 inputUni=5"), qPrintable(sent.join(", ")));
+    QCOMPARE(map->inputPatch(1)->getPluginParameters().value("inputUni").toString(), QString("5"));
+    // (a rescan keeps them: the line stays open)
+    emit net->configurationChanged();
+    QCOMPARE(out->getPluginParameters().value("outputUni").toString(), QString("3"));
+
+    // on another plugin: none of them (they are an Art-Net node's), not
+    // even when that plugin opens its lines again
+    core.io()->setOutput(2, "Test MIDI", 0);
+    QVERIFY(map->outputPatch(2)->lineGone() == false);
+    QCOMPARE(map->outputPatch(2)->pluginName(), QString("Test MIDI"));
+    QVERIFY(map->outputPatch(2)->getPluginParameters().contains("outputUni") == false);
+    emit midi->configurationChanged();
+    QVERIFY(map->outputPatch(2)->getPluginParameters().contains("outputUni") == false);
+    QVERIFY(map->outputPatch(2)->getPluginParameters().contains("outputIP") == false);
+
+    // Save keeps them, with the line it has now; none on the other plugin
+    const QString again = dir.filePath("here.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(again)));
+    const QString xml = w0fixRead(again);
+    const QString netOutput = w0fixSavedOutput(xml, "Test Net");
+    QVERIFY2(netOutput.contains("Name=\"10.0.0.5\"") && netOutput.contains("outputUni=\"3\"") &&
+             netOutput.contains("outputIP=\"2.0.0.10\""), qPrintable(netOutput));
+    const QString midiOutput = w0fixSavedOutput(xml, "Test MIDI");
+    QVERIFY2(midiOutput.isEmpty() == false && midiOutput.contains("outputUni") == false &&
+             midiOutput.contains("outputIP") == false, qPrintable(midiOutput));
+    QVERIFY2(xml.contains("inputUni=\"5\""), qPrintable(xml));
+
+    // a line that is there, set by hand on another one: as before (its
+    // settings stay with the line it had)
+    core.io()->setOutput(3, "Test Net", 1);
+    map->outputPatch(3)->setPluginParameter("outputUni", 7);
+    takeNetSent(net);
+    core.io()->setOutput(3, "Test Net", 0);
+    sent = takeNetSent(net);
+    QVERIFY2(sent.contains("open 0 3") && sent.filter("outputUni").isEmpty(), qPrintable(sent.join(", ")));
+}
+
+void Backend_Test::sessionLogEnglishWithAccents()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedSessionLog log;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath(QString::fromUtf8("M\u00fasica \u00d1and\u00fa"));
+    QVERIFY(QDir().mkpath(folder));
+    const QString notShow = folder + "/notas.qxw";
+    {
+        QFile file(notShow);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("not a show");
+    }
+    const QString missing = folder + QString::fromUtf8("/no est\u00e1.qxw");
+    const QString noFolder = folder + "/no such folder/show.qxw";
+    // the copy of the autosave can't be written: a folder has its name
+    const QString copy = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                         .filePath("autosave.qxw");
+    {
+        // the program in another language: its messages are, the log isn't
+        MarkingTranslator translator("DtcCore");
+        QVERIFY(QCoreApplication::installTranslator(&translator));
+        const auto untranslate = qScopeGuard([&translator]() { QCoreApplication::removeTranslator(&translator); });
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(notShow)) == false);
+        QVERIFY2(core.lastError().startsWith("[ES] "), qPrintable(core.lastError()));
+        QVERIFY(core.openShow(QUrl::fromLocalFile(missing)) == false);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(noFolder)) == false);
+        QVERIFY(QDir().mkpath(copy));
+        core.addSceneFolder("Edited");
+        QSignalSpy failed(&core, SIGNAL(autosaveFailed(QString)));
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(failed.count(), 1);
+        QVERIFY(failed.first().first().toString().startsWith("[ES] "));
+    }
+    QVERIFY(QDir(copy).removeRecursively());
+
+    const QStringList lines = log.lines();
+    const QString all = lines.join('\n');
+    QVERIFY2(lineEndingWith(lines, "[dtc] not opened (not a show file): " + notShow) > 0, qPrintable(all));
+    QVERIFY2(lineEndingWith(lines, "[dtc] not opened (unreadable): " + missing) > 0, qPrintable(all));
+    QVERIFY2(linesWith(lines, "[dtc] show not saved: " + noFolder + " (could not open it for writing, file error ") == 1,
+             qPrintable(all));
+    QVERIFY2(linesWith(lines, "[dtc] autosave failed: " + copy + " (could not open it for writing, file error ") == 1,
+             qPrintable(all));
+    // (never the texts of the screen, never a character lost)
+    for (const QString &line : lines)
+    {
+        if (line.contains("[dtc] "))
+            QVERIFY2(line.contains("[ES]") == false, qPrintable(line));
+        QVERIFY2(line.contains(QChar(0xFFFD)) == false, qPrintable(line));
+    }
+}
+
+void Backend_Test::sessionLogFaultKeepsTakenLines()
+{
+    ScopedSessionLog log;
+    const auto restore = qScopeGuard([]() {
+        SessionLog::setWriterStallForTest(-1);
+        SessionLog::setWriterPausedForTest(false);
+    });
+    // lines in the ring; the writer takes 5 of them and stops there, before
+    // it writes them (a writer the fault holds up, or starved)
+    SessionLog::setWriterStallForTest(5);
+    SessionLog::setWriterPausedForTest(true);
+    for (int i = 0; i < 10; i++)
+        qWarning("line %d before the fault", i);
+    SessionLog::setWriterPausedForTest(false);
+    QTRY_VERIFY(SessionLog::writerStalledForTest());
+
+    // the fault: every line logged before it is in the file, before its line
+    const QByteArray fault("07:00:00.000 F G [crash] FAULT 0xC0000005 (access violation) in the test");
+    SessionLog::writeNow(fault.constData(), int(fault.size()));
+    const QStringList lines = logFileLines(log.file);
+    const int at = int(lines.indexOf(QString::fromLatin1(fault)));
+    QVERIFY2(at > 0, qPrintable(lines.join('\n')));
+    for (int i = 0; i < 10; i++)
+    {
+        const int line = lineEndingWith(lines, QString("[default] line %1 before the fault").arg(i));
+        QVERIFY2(line > 0 && line < at, qPrintable(QString("line %1:\n%2").arg(i).arg(lines.join('\n'))));
+    }
+
+    // the writer again: it ends what it took (a line twice is no loss)
+    SessionLog::setWriterStallForTest(-1);
+    QVERIFY(SessionLog::flush());
+    QVERIFY(lineEndingWith(logFileLines(log.file), "[default] line 9 before the fault") > 0);
+}
+
+void Backend_Test::sessionLogKeepsPreviousSession()
+{
+    // the laptop left more than two months after a session that ended with
+    // a fault: its log stays at start (its end is still to be told); older
+    // ones go as before
+    QTemporaryDir dir;
+    const QDateTime now = QDateTime::currentDateTime();
+    const QDateTime previousStart = now.addDays(-81);
+    const QDateTime olderStart = now.addDays(-83);
+    const QString previous = dir.filePath("session-" + previousStart.toString("yyyy-MM-dd_HH-mm-ss") + ".txt");
+    const QString older = dir.filePath("session-" + olderStart.toString("yyyy-MM-dd_HH-mm-ss") + ".txt");
+    for (const auto &session : { qMakePair(previous, previousStart), qMakePair(older, olderStart) })
+    {
+        QFile file(session.first);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("20:00:00.000 I G [dtc] opening D:/Shows/EDC.qxw\r\n"
+                   "20:41:07.512 F G [crash] FAULT 0xC0000005 (access violation) in qlcplusengine.dll+0x1A2B30\r\n");
+        file.flush();
+        QVERIFY(file.setFileTime(session.second.addSecs(3600), QFileDevice::FileModificationTime));
+        file.close();
+    }
+
+    ScopedSessionLog log(QStringList(), dir.path());
+    QVERIFY(SessionLog::installed());
+    QVERIFY(QFile::exists(previous));
+    QVERIFY(QFile::exists(older) == false);
+    QCOMPARE(int(SessionLog::classifyFile(previous, QString()).kind), int(SessionLog::EndFault));
+    const QStringList left = QDir(dir.path()).entryList({ "session-*.txt" }, QDir::Files, QDir::Name);
+    QCOMPARE(left, QStringList({ QFileInfo(previous).fileName(), QFileInfo(log.file).fileName() }));
+}
+
+void Backend_Test::sessionLogInputsAndOutputs()
+{
+    ScopedSessionLog log;
+    NetworkWatcher::setReaderForTest([]() {
+        return netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    IOManager *io = core.io();
+    const int count = int(map->universesCount());
+    QVERIFY(count >= 4);
+    // a device (OSC) with its feedback in universe 4, universe 3 waiting
+    QVERIFY(map->setInputPatch(3, "Test Net", "", "", 1));
+    QVERIFY(map->setOutputPatch(3, "Test Net", "", "", 1, true));
+    QVERIFY(map->setOutputPatch(2, "Test Net", "", "192.168.18.75", 1) == false);
+    io->setOutput(0, "Test Net", 1);
+    io->setOutput(1, "Test Net", 1);
+
+    auto ioLines = [&log]() {
+        QStringList found;
+        for (const QString &line : log.lines())
+        {
+            if (line.contains("[dtc] I/O: "))
+                found.append(line.section("[dtc] ", 1));
+        }
+        return found;
+    };
+    QList<int> rest;
+    for (int u = 3; u < count; u++)
+        rest.append(u);
+    const QString first = "I/O: outputs: U1,2 Test Net \"10.0.0.5\" open; U3 Test Net \"192.168.18.75\" waiting; U" +
+                          SetupProbes::universesKey(rest) + " none; inputs: U4 Test Net \"10.0.0.5\" open, feedback open; "
+                          "remote off";
+    QTRY_VERIFY2(ioLines().contains(first), qPrintable(ioLines().join('\n')));
+
+    // nothing new: no line (a rescan, the universes told again)
+    QTest::qWait(400);
+    const int told = int(ioLines().size());
+    io->refresh();
+    io->refresh();
+    QTest::qWait(500);
+    QCOMPARE(ioLines().size(), told);
+    // (never a listing of the lines of a plugin for it)
+    const int listed = net->property("listed").toInt();
+    QTest::qWait(100);
+    QCOMPARE(net->property("listed").toInt(), listed);
+
+    // the address comes: the output got its line back
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", "192.168.18.75" }));
+    emit net->configurationChanged();
+    QTRY_VERIFY2(lineEndingWith(log.lines(), "[dtc] output reconnected: U3 Test Net \"192.168.18.75\"") > 0,
+                 qPrintable(log.lines().join('\n')));
+    QTRY_VERIFY(ioLines().last().contains("U3 Test Net \"192.168.18.75\" open"));
+
+    // lines gone: they wait (one line for the universes on the same line)
+    net->setProperty("lines", QStringList({ "127.0.0.1" }));
+    emit net->configurationChanged();
+    QStringList lines = log.lines();
+    QVERIFY2(lineEndingWith(lines, "[dtc] output lost its line, waiting for it: U1,2 Test Net \"10.0.0.5\"") > 0,
+             qPrintable(lines.join('\n')));
+    QVERIFY(lineEndingWith(lines, "[dtc] input lost its line, waiting for it: U4 Test Net \"10.0.0.5\"") > 0);
+    QVERIFY(lineEndingWith(lines, "[dtc] feedback lost its line, waiting for it: U4 Test Net \"10.0.0.5\"") > 0);
+    QCOMPARE(lines.at(lineEndingWith(lines, "[dtc] output lost its line, waiting for it: U1,2 Test Net \"10.0.0.5\"")).mid(13, 1),
+             QString("W"));
+
+    // what a check for updates found (here: nothing answers), no address
+    core.updates()->setApiUrl("http://127.0.0.1:1/latest");
+    core.updates()->check(true);
+    QTRY_VERIFY_WITH_TIMEOUT(lineEndingWith(log.lines(), "[dtc] update check failed") > 0, 10000);
+}
+
+void Backend_Test::toastQueueRefreshKeepsOrder()
+{
+    // an error on screen; K, then B 600 ms later; K again (its key): in its
+    // place, with the time it came first. After the error: K alone, then B
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    q.add(1000, "A error on screen", true);
+    q.add(1700, "K old text", false, "k1");
+    q.add(2300, "B plain info");
+    q.add(2900, "K new text", false, "k1");
+    QCOMPARE(q.waiting(), QStringList({ "K new text", "B plain info" }));
+    q.tick(9000);
+    QCOMPARE(q.text(), QString("K new text"));
+    q.tick(10500);
+    QCOMPARE(q.text(), QString("B plain info"));
+
+    // the same message again, without a key
+    ToastQueueJs plain;
+    plain.add(1000, "An error", true);
+    plain.add(1700, "B");
+    plain.add(2300, "C");
+    plain.add(2900, "B");
+    plain.tick(9000);
+    QCOMPARE(plain.text(), QString("B"));
+    plain.tick(10500);
+    QCOMPARE(plain.text(), QString("C"));
+
+    // one that came within 500 ms of the next still shows with it
+    ToastQueueJs together;
+    together.add(1000, "A error on screen", true);
+    together.add(1700, "K old text", false, "k1");
+    together.add(1900, "B plain info");
+    together.add(2900, "K new text", false, "k1");
+    together.tick(9000);
+    QCOMPARE(together.text(), QString("K new text\nB plain info"));
+}
+
+void Backend_Test::setupProbesWaitingAddressOffers()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("venue.qxw");
+    NetworkWatcher::Snapshot snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    NetworkWatcher::setReaderForTest([&snapshot]() { return snapshot; });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+
+    // at home: the nodes through the card eth0, 10.0.0.5; the card is kept
+    // for the next starts
+    {
+        DtcCore core;
+        QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) != nullptr);
+        QVERIFY(probeDimmer(core.doc(), 0, 0) != nullptr);
+        core.io()->setOutput(0, "Test Net", 1);
+        core.io()->setOutput(1, "Test Net", 1);
+        core.doc()->inputOutputMap()->outputPatch(1)->setPluginParameter("outputUni", 7);
+        core.io()->network()->checkNow();
+        QVERIFY(QSettings().value("network/cards").toStringList().contains("10.0.0.5=eth0"));
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+
+    // at the venue, the next start: its network gave eth0 10.0.0.7
+    snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.7", "eth0") });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.7" });
+    QVERIFY(net != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(map->outputPatch(0)->lineGone() && map->outputPatch(1)->lineGone());
+    NetworkWatcher *watcher = core.io()->network();
+    watcher->checkNow();
+    QCOMPARE(watcher->interfaceOf("10.0.0.5"), QString("eth0"));
+    QCOMPARE(watcher->addressNowOn("10.0.0.5"), QString("10.0.0.7"));
+    SetupProblem waiting = probeFind(SetupProbes::environmentProblems(&core), "output.waiting:Test Net|10.0.0.5");
+    QVERIFY2(waiting.key.isEmpty() == false, qPrintable(probeKeys(SetupProbes::environmentProblems(&core)).join(", ")));
+    QCOMPARE(waiting.actions.size(), 2);
+    QCOMPARE(waiting.actions.at(0).id, QString("show"));
+    QCOMPARE(waiting.actions.at(1).id, QString("useAddress"));
+    QCOMPARE(waiting.actions.at(1).value.toMap(), QVariantMap({ { "from", "10.0.0.5" }, { "to", "10.0.0.7" } }));
+    QVERIFY(waiting.actions.at(1).text.contains("10.0.0.7"));
+    QVERIFY2(waiting.detail.contains("10.0.0.7"), qPrintable(waiting.detail));
+    // (what can leave the computer names no address)
+    QVERIFY2(waiting.publicText.contains("10.0.0") == false, qPrintable(waiting.publicText));
+
+    // one click: every universe of that address, with its settings
+    takeNetSent(net);
+    QCOMPARE(core.io()->useNetworkAddress("10.0.0.5", "10.0.0.7"), 2);
+    QVERIFY(map->outputPatch(0)->lineGone() == false && map->outputPatch(0)->isOpen());
+    QCOMPARE(map->outputPatch(1)->lineName(), QString("10.0.0.7"));
+    QCOMPARE(map->outputPatch(1)->getPluginParameters().value("outputUni").toString(), QString("7"));
+    QVERIFY(takeNetSent(net).contains("param 1 outputUni=7"));
+    QVERIFY(probeKeys(SetupProbes::environmentProblems(&core)).filter("output.waiting").isEmpty());
+
+    // an address never seen on this computer (a backup laptop): the ones that
+    // are up to choose from, the same network first; never the loopback, an
+    // address of its own (169.254) or a card without connection; never one
+    // guessed
+    snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.7", "eth0"),
+                             netAddress("192.168.1.20", "wlan0"), netAddress("169.254.9.9", "eth1"),
+                             netAddress("10.0.0.9", "eth2", false), netAddress("10.0.0.12", "eth3") });
+    watcher->checkNow();
+    QVERIFY(map->setOutputPatch(2, "Test Net", "", "10.0.0.66", 1) == false);
+    waiting = probeFind(SetupProbes::environmentProblems(&core), "output.waiting:Test Net|10.0.0.66");
+    QCOMPARE(waiting.actions.size(), 2);
+    QCOMPARE(waiting.actions.at(1).id, QString("chooseAddress"));
+    const QVariantMap choice = waiting.actions.at(1).value.toMap();
+    QCOMPARE(choice.value("from").toString(), QString("10.0.0.66"));
+    QCOMPARE(choice.value("addresses").toStringList(), QStringList({ "10.0.0.12", "10.0.0.7", "192.168.1.20" }));
+    QVERIFY(waiting.detail.contains("10.0.0.12") == false);
+    // (nothing read yet: nothing offered)
+    QCOMPARE(probeFind(SetupProbes::outputs(core.doc()), "output.waiting:Test Net|10.0.0.66").actions.size(), 1);
+
+    // the address is there now: it comes back by itself, nothing to offer
+    snapshot = netSnapshot(snapshot << netAddress("10.0.0.66", "eth4"));
+    waiting = probeFind(SetupProbes::outputs(core.doc(), {}, snapshot, watcher), "output.waiting:Test Net|10.0.0.66");
+    QCOMPARE(waiting.actions.size(), 1);
 }
 
 #undef QCOMPARE_LEVEL

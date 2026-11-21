@@ -37,6 +37,14 @@ class QLCIOPlugin;
  *  took its number, and wait while it isn't there */
 #define KPluginLinesByName "linesByName"
 
+/** DMX Total Control: a plugin with KPluginLinesByName whose rescans keep
+ *  the lines still there open (and the network plugins, whose lines never
+ *  change their number in a session). Its patches never close their line
+ *  in reconnect(): a line still open at its number is not touched at all;
+ *  open at another number, it is only opened there (the plugin learns its
+ *  new number); back after it was gone, or not open, it is opened */
+#define KPluginKeepsOpenLines "keepsOpenLines"
+
 /** DMX Total Control: the plugin parameter that sends a SysEx message on
  *  a line (MIDI) at once. It is never kept: see OutputPatch::sendSysEx() */
 #define KPluginSendSysEx "DTCSendSysEx"
@@ -123,6 +131,15 @@ public:
      *  outputName() is the name of that line, until reconnect() finds it */
     bool lineGone() const;
 
+    /** DMX Total Control: the result of its last open (set(), reconnect()):
+     *  false while its line is gone, and for a line there that didn't open */
+    bool isOpen() const;
+
+    /** DMX Total Control: the name of its line as it last saw it (the one it
+     *  waits for while it is gone), without asking the plugin: empty when it
+     *  never knew it (set by number while that line wasn't there) */
+    QString lineName() const;
+
 private:
     /** The reference of the plugin associated by this Output patch */
     QLCIOPlugin* m_plugin;
@@ -138,6 +155,7 @@ private:
     QString m_lineName;
     int m_lineNameIndex;
     bool m_lineGone;
+    bool m_isOpen;
     void rememberLineName();
 
     /********************************************************************
