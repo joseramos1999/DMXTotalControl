@@ -69,6 +69,17 @@ add_executable(dtc_backend_test
     ../src/setupprobes.cpp ../src/setupprobes.h
     # Parte 2 · 1: the fixture definitions inside the show
     ../src/showfixtures.cpp ../src/showfixtures.h
+    # Parte 2 · 2 (w2a): the live snapshot and «Volver a lo que sonaba»
+    ../src/livesnapshot.cpp ../src/livesnapshot.h
+    ../src/liveresume.cpp ../src/liveresume.h
+    ../src/showsurfacelive.cpp
+    # Parte 2 · 2 (w2b): the markers, the guardian's rules, the crash
+    # filter's line, the start after an unexpected close
+    ../src/sessionguard.cpp ../src/sessionguard.h
+    ../src/crashfilter.cpp ../src/crashfilter.h
+    ../src/startupstate.cpp ../src/startupstate.h
+    # Parte 2 · 2 (w2c): «Contar el fallo», the text for GitHub
+    ../src/crashreport.cpp ../src/crashreport.h
 )
 
 target_include_directories(dtc_backend_test PRIVATE

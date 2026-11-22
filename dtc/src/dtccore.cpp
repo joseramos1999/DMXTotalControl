@@ -57,6 +57,7 @@
 #include "cpuload.h"
 #include "iomanager.h"
 #include "sessionlog.h"
+#include "sessionguard.h"
 
 #include "qlcfixturedefcache.h"
 #include "grandmaster.h"
@@ -196,14 +197,26 @@ DtcCore::DtcCore(QObject *parent)
     m_stopFade->setSingleShot(true);
     connect(m_stopFade, &QTimer::timeout, this, &DtcCore::stopFadingChanged);
     // (brought back during the fade of Stop all: the next Stop all is a new
-    // one, with its fade, not the one that stops at once)
-    connect(m_recall, &LiveRecall::recalled, this, [this]() {
+    // one, with its fade, not the one that stops at once. w2fix: «Volver a
+    // lo que sonaba» too, which relaunches without a recall)
+    connect(m_recall, &LiveRecall::relaunched, this, [this]() {
         if (m_stopFade->isActive())
         {
             m_stopFade->stop();
             emit stopFadingChanged();
         }
     });
+    // Parte 2 · 2 (w2a): what plays, kept on the disk (off until main() of
+    // the program that holds the lock turns it on), and «Volver a lo que
+    // sonaba» after an unexpected close (before the remote control: it
+    // tells the phones)
+    m_liveSnapshot = new LiveSnapshot(this, this);
+    m_liveResume = new LiveResume(this, this);
+    // (w2b: the start after a session that didn't end cleanly, and the
+    // markers of this one: opening a show, bringing back what played)
+    m_startup = new StartupState(this, this);
+    // (w2c: «Contar el fallo», the text for GitHub: nothing is ever sent)
+    m_crashReport = new CrashReport(this, this);
     m_remote = new RemoteServer(this, this);
     // updates from the releases on GitHub (main() starts the check)
     m_updates = new UpdateChecker(this);
@@ -281,16 +294,24 @@ DtcCore::DtcCore(QObject *parent)
 
     // A session that didn't end cleanly may have left the recovery copy of
     // the show it had open (its changes that weren't saved): it is offered.
-    // After a clean exit what is left there is of no use
-    if (m_settings->sessionRunning())
+    // After a clean exit what is left there goes aside (Parte 2 · 2, w2b: a
+    // copy is never deleted unasked). The session before: as main() read it
+    // (SessionGuard: the program that holds the lock writes the markers;
+    // without the lock, nothing); without it (the tests) the marker here
+    const bool legacy = SessionGuard::mode() == SessionGuard::Unset;
+    const bool unclean = legacy ? m_settings->sessionRunning() : SessionGuard::previous().unclean;
+    if (unclean)
         findRecovery();
-    if (m_hasRecovery == false)
-        removeRecoveries();
-    if (m_settings->sessionRunning())
+    // (w2fix: a launch without the lock touches nothing there: the copies
+    // are the program's that holds it, which may be offering one now)
+    if (m_hasRecovery == false && SessionGuard::mode() != SessionGuard::Off)
+        removeRecoveries(QStringList(), true);
+    if (unclean)
         qCInfo(lcDtc).noquote() << "the last session did not end cleanly:"
-                                << (m_hasRecovery ? "recovery copy offered, " + QFileInfo(m_pendingRecovery).fileName()
+                                << (m_hasRecovery ? "recovery copy offered, " + QFileInfo(m_pendingRecovery).absoluteFilePath()
                                                   : QStringLiteral("no recovery copy"));
-    m_settings->setSessionRunning(true);
+    if (legacy)
+        m_settings->setSessionRunning(true);
 
     // the buttons of the scenes start them (GO) each time the program starts
     SceneTaps::setMode(SceneTaps::Go);
@@ -320,6 +341,12 @@ DtcCore::~DtcCore()
     // (nothing looks at the steps of what is torn down)
     if (m_stepsTimer != nullptr)
         m_stepsTimer->stop();
+    // Parte 2 · 2 (w2a): no live snapshot while it closes (the last one
+    // stays until the real end, below); no offer after a crash any more
+    if (m_liveSnapshot != nullptr)
+        m_liveSnapshot->stop();
+    delete m_liveResume;
+    m_liveResume = nullptr;
 
     // everything stops before the program goes: the fixtures keep the stage
     // at rest, not the last look (most keep the last frame they got). While
@@ -378,10 +405,22 @@ DtcCore::~DtcCore()
     m_doc->inputOutputMap()->saveDefaults();
 
     // a clean exit (the show saved or not, as the user said): its recovery
-    // copy is not needed any more
-    if (m_recoveryFile.isEmpty() == false)
+    // copy is not needed any more. (Parte 2 · 2, w2b: Windows ending the
+    // session asked nothing: the copy and what played stay, for the next
+    // start as after a crash; main() ends the markers)
+    const bool windowsEnds = SessionGuard::windowsEnds();
+    // (w2fix: a launch without the lock leaves the copies alone: one of the
+    // same show is also the copy of the program that holds it)
+    if (m_recoveryFile.isEmpty() == false && windowsEnds == false && SessionGuard::mode() != SessionGuard::Off)
         removeRecovery(m_recoveryFile);
-    m_settings->setSessionRunning(false);
+    if (SessionGuard::mode() == SessionGuard::Unset)
+        m_settings->setSessionRunning(false);
+    // Parte 2 · 2 (w2a): the real end: the live snapshot goes (a clean exit
+    // offers nothing to bring back)
+    if (m_liveSnapshot != nullptr && windowsEnds == false)
+        m_liveSnapshot->end();
+    delete m_liveSnapshot;
+    m_liveSnapshot = nullptr;
 }
 
 void DtcCore::initDoc()
@@ -405,11 +444,19 @@ void DtcCore::initDoc()
     connect(m_doc->inputOutputMap(), SIGNAL(bpmNumberChanged(int)), this, SIGNAL(bpmChanged()));
     connect(m_doc->inputOutputMap(), SIGNAL(beat()), this, SIGNAL(beat()));
 
-    /* User fixtures first, so that they override system fixtures */
-    m_doc->fixtureDefCache()->load(QLCFixtureDefCache::userDefinitionDirectory());
+    /* User fixtures first, so that they override system fixtures. (Parte 2
+     * · 2, w2b: not in a safe start, after three crashes in a row while
+     * starting: neither the user's folder nor its GDTF and Open Fixture
+     * Library downloads; our generics yes. A show brings its own types) */
+    const bool userFixtures = SessionGuard::safeStart() < 2;
+    if (userFixtures)
+        m_doc->fixtureDefCache()->load(QLCFixtureDefCache::userDefinitionDirectory());
     m_doc->fixtureDefCache()->loadMap(QLCFixtureDefCache::systemDefinitionDirectory());
     m_library = new FixtureLibrary(m_doc, this);
-    m_library->loadExtraDefinitions();
+    if (userFixtures)
+        m_library->loadExtraDefinitions();
+    else if (FixtureLibrary::genericDefinitionDirectory().exists())
+        m_doc->fixtureDefCache()->load(FixtureLibrary::genericDefinitionDirectory());
 
     m_doc->modifiersCache()->load(QLCModifiersCache::systemTemplateDirectory(), true);
     m_doc->modifiersCache()->load(QLCModifiersCache::userTemplateDirectory());
@@ -1071,6 +1118,9 @@ QSet<quint32> DtcCore::keptByFaders() const
 
 void DtcCore::stopAll()
 {
+    // (w2fix: every Stop all counts, the one at once too: what «Volver a lo
+    // que sonaba» brings after its fade doesn't come after it)
+    m_stopSerial++;
     // a second Stop all while the first one fades: at once (Esc twice).
     // What fades ends now, and what started meanwhile stops (not kept to
     // bring back: what the first one stopped still can be)
@@ -1136,6 +1186,7 @@ void DtcCore::stopAll()
 void DtcCore::releaseGroups()
 {
     qCInfo(lcDtc) << "Release groups";
+    m_stopSerial++;
     // what they play can be brought back for some seconds
     m_recall->take(QStringLiteral("releaseGroups"), true);
     m_zones->stopAll();
@@ -1255,6 +1306,10 @@ void DtcCore::clearShow(bool restart)
 void DtcCore::newShow()
 {
     qCInfo(lcDtc) << "new show";
+    // (Parte 2 · 2, w2a: a crash from here on offers nothing of the show before)
+    m_liveSnapshot->invalidate(QString());
+    // (w2b: no show being opened any more)
+    m_startup->clearOpening();
     clearShow();
     emit functionsChanged();
     emit modifiedChanged();
@@ -1306,6 +1361,11 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
             qCWarning(lcDtc).noquote().nospace() << "not opened (" << openFailure << "): " << path
                                                  << (openDetail.isEmpty() ? QString() : " (" + openDetail + ")");
     });
+    // Parte 2 · 2 (w2b): the session says it opens this file until 10 s
+    // after it opened, at once when it didn't (a crash meanwhile: the next
+    // start doesn't open it by itself)
+    m_startup->openingStarted(path, show);
+    const auto openingMarker = qScopeGuard([&]() { m_startup->openingEnded(openFailure == nullptr); });
 
     QXmlStreamReader *reader = QLCFile::getXMLReader(path);
     if (reader == nullptr || reader->device() == nullptr || reader->hasError())
@@ -1334,6 +1394,10 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     // (the recovery copy opened as a file stays: it is the show now)
     if (m_recoveryFile == path)
         m_recoveryFile.clear();
+    // (Parte 2 · 2, w2a: before anything goes, a snapshot where nothing
+    // plays, of this show: a crash while it opens never offers to bring back
+    // what the show before played)
+    m_liveSnapshot->invalidate(show);
     // (the timer stays stopped: the universes are empty until it's loaded)
     clearShow(false);
     // local resources (audio, video...) are relative to the show file
@@ -1818,6 +1882,8 @@ bool DtcCore::saveShow(const QUrl &url)
         removeRecovery(m_recoveryFile);
         m_recoveryFile.clear();
     }
+    // (Parte 2 · 2, w2b: and its copies put aside after a crash)
+    m_startup->showSaved(path);
     if (m_lastAutosave.isEmpty() == false)
     {
         m_lastAutosave.clear();
@@ -2368,8 +2434,12 @@ void DtcCore::openStartupShow()
         return;
 
     QStringList recent = m_settings->recentShows();
-    if (recent.isEmpty() == false)
-        openShow(QUrl::fromLocalFile(recent.first()));
+    // Parte 2 · 2 (w2b): after an unclean end the start says which: the show
+    // of what played; none when the last one closed the program while it
+    // opened, nor in a safe start
+    const QString show = m_startup->startupShow(recent.isEmpty() ? QString() : recent.first());
+    if (show.isEmpty() == false)
+        openShow(QUrl::fromLocalFile(show));
 }
 
 /*********************************************************************
@@ -2433,7 +2503,7 @@ void DtcCore::removeRecovery(const QString &file)
     QFile::remove(file + ".path");
 }
 
-void DtcCore::removeRecoveries(const QStringList &keep)
+void DtcCore::removeRecoveries(const QStringList &keep, bool aside)
 {
     QSet<QString> kept;
     for (const QString &file : keep)
@@ -2452,8 +2522,16 @@ void DtcCore::removeRecoveries(const QStringList &keep)
             copies.append(copy);
     }
     for (const QString &copy : std::as_const(copies))
-        if (kept.contains(showKey(copy)) == false)
+    {
+        if (kept.contains(showKey(copy)))
+            continue;
+        // (Parte 2 · 2, w2b: aside, never deleted; a name without its copy
+        // is of no use)
+        if (aside && QFile::exists(copy))
+            SessionGuard::putCopyAside(copy);
+        else
             removeRecovery(copy);
+    }
 }
 
 bool DtcCore::hasRecovery() const
@@ -2487,8 +2565,8 @@ bool DtcCore::recoverShow()
     m_pendingShow.clear();
     m_pendingTime = QDateTime();
     emit hasRecoveryChanged();
-    // (older copies are of no use)
-    removeRecoveries({ file, m_recoveryFile });
+    // (older copies: aside, Parte 2 · 2, w2b)
+    removeRecoveries({ file, m_recoveryFile }, true);
 
     // the copy as the show it was: a show with a file keeps it (Save writes
     // it there) and its files are found from its folder; an untitled show
@@ -2496,8 +2574,9 @@ bool DtcCore::recoverShow()
     if (loadShow(file, show) == false)
     {
         // what could be read of a damaged copy is open, untitled and
-        // modified: the next autosave protects it
-        removeRecovery(file);
+        // modified: the next autosave protects it (w2b: the copy goes aside,
+        // never deleted)
+        SessionGuard::putCopyAside(file);
         return false;
     }
     // (the copy stays until the show is saved or left)
@@ -2510,12 +2589,33 @@ bool DtcCore::recoverShow()
 void DtcCore::discardRecovery()
 {
     qCInfo(lcDtc) << "recovery copy discarded";
-    removeRecoveries({ m_recoveryFile });
+    // (the one offered, asked; Parte 2 · 2, w2b: older ones aside)
+    if (m_hasRecovery && m_pendingRecovery.isEmpty() == false && showKey(m_pendingRecovery) != showKey(m_recoveryFile))
+        removeRecovery(m_pendingRecovery);
+    removeRecoveries({ m_recoveryFile }, true);
     m_hasRecovery = false;
     m_pendingRecovery.clear();
     m_pendingShow.clear();
     m_pendingTime = QDateTime();
     emit hasRecoveryChanged();
+}
+
+QString DtcCore::keepRecoveryAside()
+{
+    if (m_hasRecovery == false)
+        return QString();
+    const QString file = m_pendingRecovery;
+    m_hasRecovery = false;
+    m_pendingRecovery.clear();
+    m_pendingShow.clear();
+    m_pendingTime = QDateTime();
+    // (the copy of the show open now stays where it is: the autosave's)
+    const QString aside = showKey(file) == showKey(m_recoveryFile) ? QString() : SessionGuard::putCopyAside(file);
+    // (whole paths in the log: the report takes them out whole, w2fix)
+    qCInfo(lcDtc).noquote() << "recovery copy put aside:" << (aside.isEmpty() ? QStringLiteral("(not moved)")
+                                                                              : QFileInfo(aside).absoluteFilePath());
+    emit hasRecoveryChanged();
+    return aside;
 }
 
 QString DtcCore::lastAutosave() const
@@ -2716,7 +2816,8 @@ void DtcCore::slotAutosave()
             removeRecovery(m_recoveryFile);
         m_recoveryFile = path;
         m_lastAutosave = QTime::currentTime().toString("HH:mm");
-        qCInfo(lcDtc).noquote() << "autosaved" << QFileInfo(path).fileName();
+        // (its whole path: the report takes it out whole, w2fix)
+        qCInfo(lcDtc).noquote() << "autosaved" << QFileInfo(path).absoluteFilePath();
         emit lastAutosaveChanged();
     }
     else

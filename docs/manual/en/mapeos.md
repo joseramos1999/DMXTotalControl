@@ -83,7 +83,7 @@ What the mapping does. The **buttons**:
 | Release all playbacks | Like “Release all”. |
 | Arm the special effects | Arms or disarms the [protected special effects](directo.md#protected-special-effects). |
 | Show stop (hold 1 s) | Held for a second, puts the [show stop](directo.md#show-stop) on or takes it away. |
-| Bring back what was playing | For 10 s after Stop all or Release groups (in “All groups”, not in a single one), starts again what they stopped. |
+| Bring back what was playing | For 10 s after Stop all or Release groups (in “All groups”, not in a single one), starts again what they stopped; after an unexpected close, it also brings back what was playing before the close (its LED is lit while it is offered). |
 | Fade to black | Takes the light down over its **Time** (3 s by default; the list shows “Fade to black — 3 s”) and then puts Blackout on. |
 
 The **faders**:

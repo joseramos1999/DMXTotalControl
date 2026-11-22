@@ -1516,6 +1516,15 @@ QVariantMap RemoteServer::stateMessage() const
         state.insert("recall", QVariantMap({ { "available", recall->available() }, { "serial", recall->serial() },
                                              { "left", (recall->msLeft() + 999) / 1000 },
                                              { "windowMs", recall->windowMs() } }));
+    // (Parte 2 · 2, w2c) what played before an unexpected close can come
+    // back: the bar of the phone, held a second (nothing more: no show, no
+    // path, no time)
+    // (w2fix: and that it waits for the changes of the show open to be saved
+    // or left on the computer: its show would replace that one)
+    if (LiveResume *resume = m_core->liveResume())
+        state.insert("resume", QVariantMap({ { "offered", resume->offered() },
+                                             { "waitsForSave", resume->offered() && m_core->modified() &&
+                                                                   resume->replacesOpenShow() } }));
     return state;
 }
 
@@ -1530,6 +1539,9 @@ static bool mixerOf(LiveMixer *mixer, const QVariantMap &message, int &id)
 
 void RemoteServer::handleCommand(const QVariantMap &message)
 {
+    // Parte 2 · 2 (w2a): the phone is a hand: what it starts ends the offer
+    // after a crash
+    const LiveResume::HandStart byHand(m_core->liveResume(), "phone");
     ShowSurface *surface = m_core->surface();
     const QString cmd = message.value("cmd").toString();
     const int page = message.value("page").toInt();
@@ -1659,6 +1671,10 @@ void RemoteServer::handleCommand(const QVariantMap &message)
         // what Stop all stopped plays again (nothing once its window is over)
         else if (action == "recall" && m_core->recall() != nullptr)
             m_core->recall()->recall();
+        // (Parte 2 · 2, w2c) the bar of the phone held a second: what Stop all
+        // stopped first, when it can, else what played before the close
+        else if (action == "resume" && m_core->liveResume() != nullptr)
+            m_core->liveResume()->recallOrResume();
     }
     else if (cmd == "playback")
     {

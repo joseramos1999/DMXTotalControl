@@ -57,6 +57,11 @@ public:
 
     void write(MasterTimer *timer);
 
+    /** DMX Total Control: where it plays now, in ms since its start (a show
+     *  that loops: since it started again). Read under the runner mutex of
+     *  its show (Show::position) */
+    quint32 elapsedTime() const { return m_elapsedTime; }
+
 private:
     const Doc *m_doc;
 

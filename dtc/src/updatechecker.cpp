@@ -36,6 +36,7 @@
 #include <QUrl>
 
 #include "updatechecker.h"
+#include "sessionguard.h"
 #include "qlcconfig.h"
 
 // the repository of the releases ("owner/name"); CMake sets it (DTC_GITHUB_REPO)
@@ -498,8 +499,15 @@ bool UpdateChecker::installNow()
 {
     if (m_state != Ready || QFileInfo::exists(m_downloaded) == false)
         return false;
+    // (Parte 2 · 2, w2b: the installer closes the program: a clean end, no
+    // offer at the next start, and its guardian goes first: it would hold
+    // the program's file and never start it again meanwhile)
+    SessionGuard::setEndedBy(QStringLiteral("update"));
+    SessionGuard::stopGuardian();
     if (QProcess::startDetached(m_downloaded, installerArguments(true)) == false)
     {
+        SessionGuard::setEndedBy(QString());
+        SessionGuard::startGuardian();
         fail(tr("The installer could not be started"));
         return false;
     }

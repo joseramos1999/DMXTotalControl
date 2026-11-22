@@ -1539,6 +1539,12 @@ void Cuelist::setStartCue(int index)
     updateStatusLocked();
 }
 
+void Cuelist::setStartActions(bool with)
+{
+    QMutexLocker locker(&m_mutex);
+    m_startActions = with;
+}
+
 int Cuelist::nextIndex() const
 {
     QMutexLocker locker(&m_mutex);
@@ -2300,6 +2306,9 @@ void Cuelist::preRun(MasterTimer *timer)
             first.type = ActionGoTo;
             first.uid = m_startUid;
         }
+        // DMX Total Control: brought back where it was, without the actions
+        // of that cue (setStartActions)
+        first.actions = m_startActions;
         // DMX Total Control: the A/B fader: that cue fades in by hand
         if (m_startManual)
         {
@@ -2319,6 +2328,7 @@ void Cuelist::preRun(MasterTimer *timer)
         {
             first = Action();
             first.type = ActionTcSync;
+            first.actions = m_startActions;
             const int start = startIndexLocked();
             m_tcLive = false;
             if (m_tcSource == TcMtc)
@@ -2371,6 +2381,7 @@ void Cuelist::preRun(MasterTimer *timer)
         // before them: they go on from the cue the run starts on
         m_actions.prepend(first);
         m_startUid = 0;
+        m_startActions = true;
     }
     {
         QMutexLocker locker(&m_statusMutex);
@@ -3292,7 +3303,8 @@ bool Cuelist::tcActionLocked(const Action &action, const QList<Universe *> &univ
             // played), as a seek; one that starts on it fades it in
             target = action.uid != 0 ? indexOfUidLocked(action.uid) : tcPickLocked(m_tcClock);
             snap = action.snap && target != tcFirstLocked();
-            withActions = snap == false;
+            // (DMX Total Control: a list brought back where it was, none)
+            withActions = action.actions && snap == false;
             break;
         case ActionBack:
             // nothing before the first cue (nor before the clock reaches it)

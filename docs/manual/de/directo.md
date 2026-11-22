@@ -259,7 +259,7 @@ Er gewinnt gegen den Programmer, den Grand Master, den Blackout (der Rest bleibt
 
 - **Alles stoppen** (Esc) während des Show-Stopps stoppt die Funktionen darunter, und der Show-Stopp bleibt.
 - Wenn Sie ihn **aufheben**, ist die Show so, wie ihre Funktionen jetzt spielen (sie liefen darunter weiter), und das Strobe des Mischers kommt zurück. Die Effekte bleiben entschärft: Schalten Sie sie von Hand scharf; ein gehaltenes CO2 muss vorher losgelassen werden.
-- **Neu**, **Öffnen** und das Schließen des Programms heben ihn auf. Er wird nie eingeschaltet gespeichert: Lösen Sie ihn nach einem unerwarteten Beenden oder einem Neustart erneut aus.
+- **Neu**, **Öffnen** und das Schließen des Programms heben ihn auf. Er wird nie mit der Show gespeichert: Nach einem unerwarteten Beenden kommt er von selbst zurück, wenn er an war (wenn das Programm vor weniger als 10 Minuten beendet wurde und dieselbe Show geöffnet wird); lösen Sie ihn nach einem Neustart erneut aus.
 - Das Effektprotokoll der Sitzung schreibt „Show-Stopp an“ und „Show-Stopp aufgehoben“.
 
 > **Nicht mit echten Geräten getestet:** das offene Weiß und die Shutter-Werte echter Fixtures, ob ein Laser bei 0 wirklich dunkel ist, die Pause-Taste echter Tastaturen, die LEDs der APC und das Smartphone über ein echtes WLAN.
@@ -280,6 +280,8 @@ Es geht einmal, und eine Meldung sagt, was zurückkam („Zurückgeholt: 4 Szene
 
 Zurückholen **schaltet die Spezialeffekte nie scharf**: Waren sie scharf (nach „Gruppen freigeben“, das nicht entschärft, oder wenn Sie sie nach Alles stoppen wieder scharf geschaltet haben), entschärft es sie zuerst („Spezialeffekte entschärft: Zurückholen, was lief“). Was mit einem CO2 zurückkommt, wartet, bis Sie loslassen, und bleibt auf 0, auch nach erneutem Scharfschalten.
 
+Nach einem unerwarteten Beenden holen dieselbe Taste, das Pad, Strg+Z und das Smartphone zurück, was vor dem Beenden lief (siehe [Nach einem unerwarteten Beenden](directo.md#nach-einem-unerwarteten-beenden)).
+
 ### Alles stoppen mit Ausblenden
 
 Mit **„Alles stoppen mit Ausblenden“** in den [Optionen](opciones.md#sicherheit-während-der-show) (0 bis 5 s; 0, sofort, wie bisher) blendet Alles stoppen die Funktionen in dieser Zeit aus. Szenen, die SHOW-Fader halten, und geparkte Kanäle bleiben; geschützte Effekte gehen sofort aus (sie werden entschärft). Während des Ausblendens hat die Taste „Alles stoppen“ einen Streifen und sagt „Blendet aus: erneut Esc stoppt sofort“: **Erneut Esc** stoppt alles sofort, auch was Sie während des Ausblendens gestartet haben. Danach können Sie zurückholen, was das erste Esc gestoppt hat; was Sie während des Ausblendens gestartet haben, kommt nicht zurück.
@@ -295,6 +297,26 @@ Ein **„Ausblenden auf Schwarz“** (eine [SHOW-Taste](show.md#aktionen-einer-t
 - Während es ausblendet, hat die Taste „Blackout“ einen Streifen und sagt „Ausblenden auf Schwarz: am Ende kommt der Blackout (Blackout jetzt: sofort)“.
 
 > **Nicht mit echten Geräten getestet:** der Show-Modus (Akku, wach gehaltener Computer, USB-Energiesparen), Zurückholen, Alles stoppen mit Ausblenden und Ausblenden auf Schwarz wurden nicht mit echten Laptops, DMX-Interfaces, APC-LEDs oder Effektmaschinen getestet.
+
+### Nach einem unerwarteten Beenden
+
+Wird das Programm plötzlich beendet (ein Fehler, ein Stromausfall, der Task-Manager, Windows fährt herunter), sagt es beim nächsten Öffnen, wie und wann es beendet wurde, und bietet an, zurückzuholen, was lief. Die Bühne bleibt **in Ruhe**: Nichts leuchtet, bis Sie wählen, und die Spezialeffekte bleiben entschärft.
+
+- **Nach einem Fehler öffnet sich das Programm von selbst wieder**, in wenigen Sekunden, in Ruhe, und fragt. Das tut es nicht, wenn die Sitzung kürzer als 60 s war, wenn es gerade startete, eine Show öffnete, zurückholte, was lief, oder beendet wurde, wenn Windows es beendet hat oder ein Update installiert wurde, und nicht zweimal in 10 Minuten; nie nach dem Task-Manager oder einem Stromausfall. Ausgeschaltet wird es unter [Optionen](opciones.md#automatisches-speichern-und-unerwartetes-beenden) („Programm nach einem Fehler wieder öffnen“).
+- **„Das Programm wurde plötzlich beendet“** sagt, was lief („Es lief: 6 Szenen, 2 Cuelists, der Mischer und der Grand Master auf 80 %.“), mit **„Zurück zu dem, was lief“** und **„Jetzt nicht“**. Keine Taste beantwortet es, außer einer, die „Zurückholen, was lief“ zugewiesen ist (Esc bleibt Alles stoppen), und in seiner ersten halben Sekunde zählen weder ein Klick noch das Pad, eine Taste oder das Smartphone. Gab es ungespeicherte Änderungen derselben Show, ist **„Auch die ungespeicherten Änderungen wiederherstellen“** angehakt; ohne Haken wird die Kopie beiseitegelegt und nie gelöscht.
+- **Zurück kommt**, mit einer Überblendung von 1 s: die Szene jeder Gruppe mit ihren Optionen, die einzelnen Szenen und die, die die SHOW-Fader hielten (auf ihrem Pegel), die Cuelists auf ihrer Cue, die Playbacks auf ihrem Pegel, die Superszenen dort, wo sie jetzt wären, die SHOW-Uhren, die Master, der Grand Master, Blackout, der Mischer, das BPM, GO/Stop, Puls und die Seiten. Was pausiert war, kommt pausiert zurück.
+- **Nie zurück kommen**: das Scharfschalten der Spezialeffekte (sie bleiben entschärft), Szenen, die nur Spezialeffekte auslösen, einzelne Töne und Videos, Flashs und der Programmer. Die geparkten Kanäle sind die der Show, wie immer.
+- **„Jetzt nicht“** lässt das Angebot in einem blauen Balken, „Vor dem Schließen (23:41): … · Zurück zu dem, was lief (Strg+Z)“, mit **„Zurück“** und einem ×. Annehmen können es auch das Pad oder die SHOW-Taste „Zurückholen, was lief“ (leuchten, solange es angeboten wird), **Strg+Z** unter Live und in der SHOW und das [Smartphone](remoto.md#sicherheit-auf-dem-smartphone), indem Sie seinen Balken 1 s halten. Gibt es vorher etwas von einem Alles stoppen [zurückzuholen](directo.md#zurückholen-was-lief), kommt das zuerst. Muss „Zurück“ seine Show statt der geöffneten mit ungespeicherten Änderungen öffnen, fragt es zuerst „Änderungen speichern?“; vom Pad oder vom Smartphone aus kann es nicht fragen und tut nichts, bis Sie sie gespeichert oder verworfen haben. Endet das Angebot in der SHOW oder unter Live oder bei gesperrter SHOW, bleibt der Balken einige Sekunden an seinem Platz, damit die Tasten unter dem Finger nicht springen.
+- **Das Angebot endet**, wenn es genutzt wird, mit dem ×, wenn eine andere Show geöffnet oder begonnen wird, nach 30 Minuten oder wenn etwas von Hand gestartet wird (eine Szene, eine Cuelist, ein Playback oder ein SHOW-Fader, am Computer, am Smartphone, mit einer Taste oder einem MIDI-Controller). Der Show-Stopp, die geparkten Kanäle, Blackout, der Grand Master, die Master, OSC- oder DMX-Eingangs-Zuordnungen und der Timecode beenden es nicht. Was vor mehr als 12 Stunden lief, wird nicht angeboten.
+- **Der Show-Stopp** kommt, wenn er an war, von selbst zurück, wenn das Programm vor weniger als 10 Minuten beendet wurde und dieselbe Show geöffnet wird.
+- **Eine Show, die das Programm beim Öffnen beendet hat**, öffnet sich nach einem Fehler nicht von selbst wieder, auch nicht nach zwei Abbrüchen hintereinander beim Öffnen: „Das Programm wurde beim Öffnen einer Show beendet“, mit „Trotzdem öffnen“. Nach einem einzigen Stromausfall öffnet sie sich wie immer, und von Hand öffnen geht immer. Eine Wiederherstellungskopie, die es beendet hat, wird beiseitegelegt.
+- **Sicherer Start**: Nach zwei Abbrüchen hintereinander beim Starten wird die letzte Show nicht von selbst geöffnet (eine, die Sie im Explorer öffnen, öffnet sich doch); nach drei werden auch die Fixtures Ihres Ordners nicht geladen (eine Show bringt ihre eigenen weiterhin mit).
+- Nicht genutzte Wiederherstellungskopien werden beiseitegelegt, im Pfeil **▾** neben „Öffnen“, unter **„Wiederherstellungskopien“**: Jede öffnet sich als unbenannte Show (speichern Sie sie mit „Speichern unter“) oder wird mit „Kopie verwerfen“ gelöscht. Sie verschwinden, wenn ihre Show wieder gespeichert wird, oder nach 30 Tagen (höchstens 20).
+- **„Fehler melden“** bereitet einen englischen Text für ein GitHub-Issue vor, ohne Pfade, ohne Ihren Benutzernamen und den des Computers (die Namen der Interfaces und Controller stehen aber darin, und ein Name kann bleiben: Lesen Sie ihn, bevor Sie ihn veröffentlichen); das Programm sendet nichts (siehe [Optionen](opciones.md#hilfe)).
+
+> **Tipp:** Lassen Ihre DMX-Interfaces, Nodes oder Effektmaschinen wählen, was sie bei Verlust des DMX-Signals tun, stellen Sie sie auf 0 (nicht auf „Halten“): Ein Programm, das mitten in einem Schuss beendet wird, lässt einen CO2 schießen, bis es zurück ist.
+
+> **Nicht mit echten Geräten getestet:** ein echter Absturz, das Programm, das sich von selbst wieder öffnet, ein Herunterfahren oder Update von Windows mitten in der Show, „Zurück zu dem, was lief“ mit einem echten Rig und das DMX-USB-Interface, das das beendete Programm noch festhielt (es wird nach 3, 10 und 30 s erneut gesucht).
 
 ## Mischer
 

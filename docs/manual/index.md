@@ -75,7 +75,7 @@ Si el show que abres usa archivos que no están (sus sonidos, vídeos o imágene
 
 Las definiciones de los fixtures viajan dentro del show: un show traído de otro ordenador tiene sus fixtures aunque tu biblioteca no los tenga. Si falta alguna (un show guardado con una versión anterior o con QLC+), un aviso dice cuántos fixtures se han quedado sin ella, y en el Patch la etiqueta **«Faltan definiciones»** los muestra (consulta [Fixtures](fixtures.md#los-fixtures-viajan-con-el-show)).
 
-> **Consejo:** si el programa se cerró de forma inesperada con cambios sin guardar, al volver a abrirlo te ofrece «¿Recuperar el show sin guardar?», con el nombre del show y la hora de la copia. Pulsa «Recuperar» y guárdalo (un show sin título, con un nombre).
+> **Consejo:** si el programa se cerró de forma inesperada, al volver a abrirlo dice cómo se cerró y te ofrece **«Volver a lo que sonaba»** y los cambios sin guardar; el escenario se queda en reposo hasta que eliges (consulta [Tras un cierre inesperado](directo.md#tras-un-cierre-inesperado)).
 
 ## Cómo está organizado este manual
 
@@ -91,7 +91,7 @@ Empieza por **Primeros pasos** si es la primera vez. El resto de páginas explic
 8. [Fixtures](fixtures.md): la biblioteca, los fixtures que viajan con el show, el creador de fixtures, la Open Fixture Library, GDTF-Share, GDTF y tus fixtures.
 9. [Salidas](salidas.md): universos, interfaces DMX USB, Art-Net y sACN, y el monitor de niveles DMX.
 10. [Mapeos](mapeos.md): MIDI, OSC, entrada DMX y teclado, el modo Mapear y las plantillas para Akai APC.
-11. [Opciones](opciones.md): idioma, tema, tamaño, arranque, bloqueo, seguridad en el directo, autoguardado, prioridades, control remoto, biblioteca, actualizaciones.
+11. [Opciones](opciones.md): idioma, tema, tamaño, arranque, bloqueo, seguridad en el directo, autoguardado y cierres inesperados, prioridades, control remoto, biblioteca, actualizaciones.
 12. [Control remoto](remoto.md): el SHOW en el móvil o la tablet.
 13. [Atajos de teclado](atajos.md): todas las teclas y combinaciones.
 

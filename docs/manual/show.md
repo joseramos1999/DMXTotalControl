@@ -88,7 +88,7 @@ La forma más rápida de llenar una tabla es **arrastrar escenas** desde la list
 | **Ir a una cue…** | Salta a la **Cue** que elijas de esa cuelist. |
 | **Armar efectos** | Arma o desarma los [efectos especiales protegidos](directo.md#efectos-especiales-protegidos). Encendido mientras están armados. Por defecto, rojo y con una llama. |
 | **Parada de show (mantener 1 s)** | Mantenlo pulsado un segundo para poner la [parada de show](directo.md#parada-de-show), y otra vez para quitarla; mientras lo mantienes, una tira se llena en su borde inferior. Encendido mientras está puesta. Por defecto, amarillo y con una mano. |
-| **Recuperar lo que sonaba** | Durante 10 s después de «Parar todo» o «Liberar grupos» (todos los grupos, no uno solo), vuelve a lanzar lo que pararon ([Recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba)). Encendido mientras se puede. Con una flecha de deshacer. |
+| **Recuperar lo que sonaba** | Durante 10 s después de «Parar todo» o «Liberar grupos» (todos los grupos, no uno solo), vuelve a lanzar lo que pararon ([Recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba)). Tras un cierre inesperado, también vuelve a lo que sonaba antes del cierre ([Tras un cierre inesperado](directo.md#tras-un-cierre-inesperado)). Encendido mientras se puede. Con una flecha de deshacer. |
 | **Fundido a negro** | Baja la luz en su **Tiempo** (de 0,1 a 60 s; 3 s por defecto) y luego pone el Blackout ([Fundido a negro](directo.md#fundido-a-negro)). Encendido, con una tira, mientras funde. Con una luna. |
 
 Un botón traído de otra página con Alt+clic muestra «Un control de otra página» y debajo lo que hace («Hace: …»).

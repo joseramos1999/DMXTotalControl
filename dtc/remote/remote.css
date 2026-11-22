@@ -230,6 +230,14 @@ body.recall.armed #surface, body.recall.stopped #surface { top: 132px; }
 #recallText { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #recallButton { flex: none; background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 700; }
 #recallBar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--accent); }
+/* after an unexpected close (Parte 2 · 2): the same bar offers what played
+   then, its button held a second (a strip fills along its bottom), no time */
+#recallButton { position: relative; overflow: hidden; }
+#recallButton.holding::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 0;
+  background: currentColor; animation: holdFill 1s linear forwards;
+}
+#recall.resume #recallBar { display: none; }
 .dot { width: 10px; height: 10px; border-radius: 5px; background: var(--danger); display: inline-block; }
 .dot.ok { background: var(--success); }
 

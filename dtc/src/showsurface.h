@@ -21,6 +21,7 @@
 #define SHOWSURFACE_H
 
 #include <QElapsedTimer>
+#include <QJsonObject>
 #include <QObject>
 #include <QVariant>
 #include <QColor>
@@ -294,6 +295,42 @@ public:
     qint64 timerOrigin(const QString &sectionId) const;
     bool anyTimerRunning() const;
 
+    /*********************************************************************
+     * Parte 2 · 2: what the SHOW holds live (the live snapshot), and back
+     * after a crash (showsurfacelive.cpp)
+     *********************************************************************/
+    /** { page, held: [{ fid, type, name, zone (-1: of no group), level (the
+     *  level a fader gives it, when one does), speed (of its run, when a
+     *  fader gave it one), paused (on its own, not by «Pausar todo») }],
+     *  moveSpeeds: [{ group, level }] (the last one moved last),
+     *  sceneDimmers: [{ fid, type, name, dimmer }] (below 1), timers: [{
+     *  section, running, originMs (running: when it would have started had
+     *  it never paused, ms since 1970) or elapsedMs (paused) }] }, in ID
+     *  order. $epochAtClock: the wall clock (ms since 1970) of clock() 0;
+     *  the scenes of $flashes are not in held (a flash plays while pressed) */
+    QJsonObject liveState(qint64 epochAtClock, const QSet<quint32> &flashes = QSet<quint32>()) const;
+    /** $fid held up again by its fader, faded in in $fadeMs: at $level
+     *  (below 0: none) and at the $speed of its run (0: none), in its group
+     *  if it has one. False when no fader or dial of the SHOW plays it any
+     *  more (nothing would let it go) */
+    bool restoreHold(quint32 fid, qreal level, qreal speed, uint fadeMs);
+    /** The movement speed faders at their levels, in that order (the last
+     *  one moved last); a fixture group that isn't there is left out.
+     *  @return how many */
+    int restoreMoveSpeeds(const QList<QPair<int, qreal>> &levels);
+    /** A timer section counting from $elapsedMs (running) or paused at it.
+     *  False for a section that isn't a timer */
+    bool restoreTimer(const QString &sectionId, bool running, qint64 elapsedMs);
+    /** (w2fix) The Flash of a fader (flashFader(), the computer or the
+     *  phone) is held now, until its restoreLevels(): what it lifts (a scene
+     *  at full, the grand master, a master, the BPM...) plays only while it
+     *  is held, and the live snapshot writes nothing new meanwhile. One held
+     *  longer than kFaderFlashMaxMs counts no more (a release lost) */
+    bool faderFlashHeld() const;
+    static constexpr int kFaderFlashMaxMs = 120000;
+    /** Tests: that time */
+    void setFaderFlashMaxMsForTest(int ms) { m_faderFlashMaxMs = ms; }
+
     /** The pictures of the SHOW (picture sections and buttons), as saved:
      *  paths or file URLs */
     QStringList images() const;
@@ -400,6 +437,19 @@ private:
     QHash<quint32, qreal> m_levels;
     /** The scenes flash buttons hold pressed: how many buttons each */
     QHash<quint32, int> m_flashPressed;
+    /** (w2fix) The Flash of each fader held (by its targets): how many hold
+     *  it (the computer and the phone), since the first press */
+    struct FaderFlash
+    {
+        int count = 0;
+        QElapsedTimer since;
+    };
+    QHash<QString, FaderFlash> m_faderFlashes;
+    int m_faderFlashMaxMs = kFaderFlashMaxMs;
+    /** The key of a fader (its targets) */
+    static QString faderFlashKey(const QVariantMap &item);
+    void faderFlashPressed(const QVariantMap &item);
+    void faderFlashReleased(const QVariantMap &item);
     /** The level of the fader on a scene of no group as its intensity */
     void applySceneLevel(Function *f);
     /** "sceneRun" faders on scenes of no group (a group keeps the speed of

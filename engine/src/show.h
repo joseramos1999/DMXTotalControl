@@ -250,6 +250,12 @@ public:
      *  whole track: a running show forgets them (what they play stops) */
     void forgetBlock(ShowFunction *sf);
 
+    /** DMX Total Control: where it plays, in ms from its start (a show that
+     *  loops: from its last start again), into $ms. False when it doesn't
+     *  run, or when the timer thread holds its runner more than 5 ms (it is
+     *  never waited for longer) */
+    bool position(quint32 *ms);
+
 protected:
     ShowRunner *m_runner;
     QRecursiveMutex m_runnerMutex;

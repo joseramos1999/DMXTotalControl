@@ -2,7 +2,7 @@
 
 ![A página Opções](../img/opciones.png)
 
-**Opções** (F9) reúne os ajustes do programa. À esquerda ficam os ajustes gerais, a inicialização, o bloqueio, a segurança durante o show, o salvamento automático, a reprodução e o áudio; à direita, o controle remoto, a biblioteca de fixtures, as atualizações, a ajuda e “Sobre”.
+**Opções** (F9) reúne os ajustes do programa. À esquerda ficam os ajustes gerais, a inicialização, o bloqueio, a segurança durante o show, o salvamento automático e os fechamentos inesperados, a reprodução e o áudio; à direita, o controle remoto, a biblioteca de fixtures, as atualizações, a ajuda e “Sobre”.
 
 Os ajustes desta página são do computador, não do show: valem para todos os shows que você abrir. Só a parada de show (em [Segurança durante o show](opciones.md#parada-de-show)) é salva com o show.
 
@@ -69,11 +69,12 @@ Se a interface continuar parando, abra o **Gerenciador de Dispositivos** e, nas 
 
 > **Não testado com equipamento real:** as mudanças de bateria e de energia, a porcentagem da bateria, o efeito real de manter o computador acordado e a leitura da suspensão seletiva de USB.
 
-## Salvamento automático
+## Salvamento automático e fechamentos inesperados
 
 - **Salvar uma cópia de recuperação**, **A cada (minutos)**: de 1 a 60.
+- **Abrir o programa de novo após uma falha** (ativado): depois de uma falha, o programa abre de novo sozinho em poucos segundos, em repouso, e pergunta; não depois de uma sessão de menos de 60 s nem duas vezes em 10 minutos (veja [Após um fechamento inesperado](directo.md#após-um-fechamento-inesperado)).
 
-O salvamento automático não mexe no arquivo do show: a cada poucos minutos, se houver alterações não salvas, ele salva à parte uma cópia de recuperação, e o ponto **●** continua lá. Só **Salvar** grava o arquivo; a versão que havia antes do primeiro salvamento de cada sessão é mantida como `.bak`. A cópia é apagada quando você salva, quando fecha (salvando ou não) e quando abre outro show. Se o programa fechar de forma inesperada, ao abri-lo de novo ele oferece a cópia (“Recuperar o show não salvo?”) com o nome do show e a hora da cópia: ao recuperá-la, abre-se esse show com as alterações, ainda não salvas; salve-o para mantê-las. Enquanto você decide, o último show já está aberto como estava salvo (com “Abrir o último show ao iniciar”): “Descartar” o deixa assim. Na barra superior aparece a hora da última cópia (“cópia de recuperação…”); se ela falhar (um disco cheio), aparece um aviso em vermelho.
+O salvamento automático não mexe no arquivo do show: a cada poucos minutos, se houver alterações não salvas, ele salva à parte uma cópia de recuperação, e o ponto **●** continua lá. Só **Salvar** grava o arquivo; a versão que havia antes do primeiro salvamento de cada sessão é mantida como `.bak`. A cópia é apagada quando você salva, quando fecha (salvando ou não) e quando abre outro show. Se o programa fechar de forma inesperada, ao abri-lo de novo ele oferece o que estava tocando e a cópia num só aviso (“O programa fechou de repente”, com “Recuperar também as alterações não salvas”), ou só a cópia se nada estava tocando (“Recuperar o show não salvo?”): ao recuperá-la, abre-se esse show com as alterações, ainda não salvas; salve-o para mantê-las. Uma cópia que você não usa não é apagada: fica guardada à parte, em “Cópias de recuperação” (a seta **▾** ao lado de “Abrir”), até você salvar de novo o seu show ou por 30 dias. “Descartar”, em “Recuperar o show não salvo?”, a apaga. Na barra superior aparece a hora da última cópia (“cópia de recuperação…”); se ela falhar (um disco cheio), aparece um aviso em vermelho.
 
 ## Reprodução
 
@@ -143,6 +144,8 @@ Quando há uma nova versão, aparece também um aviso acima das páginas com os 
 - **Manual**: **“Abrir o manual”** abre este manual no índice. F12 ou o botão **“?”** da barra superior o abrem na página em que você está. Ele aparece no idioma do programa (espanhol, inglês, português, francês, italiano ou alemão); as capturas de tela são as da versão em espanhol.
 - **Guia de primeiros passos**: **“Iniciar o guia”** abre o guia de novo (veja [Primeiros passos](primeros-pasos.md#o-guia)).
 - **Shows de exemplo**: ficam na seta **▾** ao lado de “Abrir” da barra superior, em “Exemplos” (veja [o índice](index.md#o-guia-e-os-shows-de-exemplo)).
+- **Relatar uma falha**: **“Relatar uma falha…”** prepara um texto em inglês para uma nova issue do GitHub sobre uma sessão (a versão, o Windows, como ela fechou, as interfaces e o final do seu registro), sem caminhos, sem o seu nome de usuário nem o do computador; você o lê inteiro, copia com “Copiar” e “Abrir o GitHub” abre uma nova issue vazia. O programa não envia nada.
+- **Registros das sessões**: **“Abrir a pasta”** abre `%LOCALAPPDATA%\DMXTotalControl\DMX Total Control\logs`: um arquivo por sessão com o que o programa fez (em inglês, para quem corrigir uma falha), as últimas 20 sessões e 60 dias no máximo. Eles ficam no computador.
 
 ## Sobre
 

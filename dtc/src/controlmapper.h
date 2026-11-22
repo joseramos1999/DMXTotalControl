@@ -223,6 +223,10 @@ public:
     /** The scenes flash mappings hold pressed now: Stop all doesn't keep
      *  them to bring them back */
     QSet<quint32> flashScenes() const;
+    /** Parte 2 · 2 (w2fix): the keys of the mixers (full, strobe,
+     *  fullExclusive, blackout) a mapping in its «flash» mode holds now
+     *  ({ mixer ID, key }): the live snapshot writes them off */
+    QSet<QPair<int, QString>> heldMixerKeys() const;
     Q_INVOKABLE qreal targetLevel(const QVariantMap &target) const;
     /** The cue index a "go to a cue" target plays: by "cueUid" when it has
      *  one (a SHOW button on a cue of a cuelist: cues recorded, deleted or
@@ -480,6 +484,8 @@ private:
     QHash<int, quint32> m_flashScene;
     /** The scenes flash mappings hold pressed: how many presses each */
     QHash<quint32, int> m_flashPressed;
+    /** (w2fix) The keys of the mixers flash mappings hold: how many presses */
+    QHash<QPair<int, QString>, int> m_mixerFlashes;
     /** Pickup, by mapping ID: the last level a fader gave its target (only
      *  while the fader is still there), and where the fader was (even when
      *  it didn't drive it) */

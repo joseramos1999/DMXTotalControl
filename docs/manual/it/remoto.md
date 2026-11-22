@@ -90,7 +90,7 @@ Il controllo remoto usa lo stesso [tema](opciones.md#generale) del programma ed 
 
 - **Arma**: un tocco chiede il contrario di ciò che mostra il telefono, quindi un messaggio che arriva tardi o due volte non arma mai ciò che è appena stato disarmato. Armati, una barra rossa **«EFFETTI ARMATI»** dice cosa si attiva e ha **«Disarma»** (vedi [Effetti speciali protetti](directo.md#effetti-speciali-protetti)).
 - **Arresto dello show**: la mano della barra, o un tasto «Arresto dello show» dello SHOW, tenuti premuti un secondo. Attivo, una barra rossa **«ARRESTO DELLO SHOW»** con **«Tieni premuto per togliere»**. Un telefono che si disconnette mentre lo tiene premuto lo rilascia senza cambiare nulla, e due telefoni insieme contano come una sola pressione (vedi [Arresto dello show](directo.md#arresto-dello-show)).
-- **Recupera ciò che suonava**: dopo Ferma tutto, una barra blu con **«Recupera»** e una striscia di 10 s (un tocco nel suo primo mezzo secondo non conta).
+- **Recupera ciò che suonava**: dopo Ferma tutto, una barra blu con **«Recupera»** e una striscia di 10 s (un tocco nel suo primo mezzo secondo non conta). Dopo una chiusura inattesa, la stessa barra dice «Prima della chiusura: tornare a ciò che suonava»: tieni premuto 1 s **«Tieni premuto per tornare»** (vedi [Dopo una chiusura inattesa](directo.md#dopo-una-chiusura-inattesa)).
 - Queste barre stanno sotto la barra del controllo remoto, e la pagina si accorcia. I tasti dello SHOW «Arma effetti», «Arresto dello show», «Recupera» e «Dissolvenza al nero» funzionano dal telefono e si accendono anche lì.
 
 > **Non provato con apparecchi reali:** il controllo remoto non è stato provato su un telefono reale con un Wi-Fi che cade; solo il lato del computer e la pagina in un browser.

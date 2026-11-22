@@ -48,6 +48,9 @@ public:
      *  up to $timeout ms for it to go. Two launches at once: one of them
      *  gets the lock, the other gives it its show */
     bool start(int timeout = 0);
+    /** It holds the lock: it is the running program (Parte 2 · 2: only
+     *  that one writes the markers of the session, SessionGuard) */
+    bool holdsLock() const;
 
     /** Take no more shows (the program quits: a launch meanwhile waits for
      *  it to go). It still runs: the lock stays until it is deleted */

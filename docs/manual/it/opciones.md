@@ -2,7 +2,7 @@
 
 ![La pagina Opzioni](../img/opciones.png)
 
-**Opzioni** (F9) raccoglie le impostazioni del programma. A sinistra ci sono le impostazioni generali, l'avvio, il blocco, la sicurezza durante lo show, il salvataggio automatico, la riproduzione e l'audio; a destra, il controllo remoto, la libreria di fixture, gli aggiornamenti, l'aiuto e «Informazioni».
+**Opzioni** (F9) raccoglie le impostazioni del programma. A sinistra ci sono le impostazioni generali, l'avvio, il blocco, la sicurezza durante lo show, il salvataggio automatico e le chiusure impreviste, la riproduzione e l'audio; a destra, il controllo remoto, la libreria di fixture, gli aggiornamenti, l'aiuto e «Informazioni».
 
 Le impostazioni di questa pagina sono del computer, non dello show: valgono per tutti gli show che apri. Solo l'arresto dello show (in [Sicurezza durante lo show](opciones.md#arresto-dello-show)) si salva con lo show.
 
@@ -69,11 +69,12 @@ Se l'interfaccia continua a fermarsi, apri **Gestione dispositivi** e, nelle pro
 
 > **Non provato con apparecchi reali:** i cambi di batteria e di alimentazione, la percentuale della batteria, l'effetto reale di tenere sveglio il computer e la lettura della sospensione selettiva USB.
 
-## Salvataggio automatico
+## Salvataggio automatico e chiusure impreviste
 
 - **Salva una copia di recupero**, **Ogni (minuti)**: da 1 a 60.
+- **Riaprire il programma dopo un errore** (attivo): dopo un errore, il programma si riapre da solo in pochi secondi, a riposo, e chiede; non dopo una sessione di meno di 60 s né due volte in 10 minuti (vedi [Dopo una chiusura inattesa](directo.md#dopo-una-chiusura-inattesa)).
 
-Il salvataggio automatico non tocca il file dello show: ogni pochi minuti, se ci sono modifiche non salvate, salva a parte una copia di recupero, e il punto **●** resta. Solo **Salva** scrive il file; la versione che c'era prima del primo salvataggio di ogni sessione si conserva come `.bak`. La copia si cancella quando salvi, quando chiudi (salvando o no) e quando apri un altro show. Se il programma si chiude in modo inatteso, quando lo riapri ti propone la copia («Recuperare lo show non salvato?») con il nome dello show e l'ora della copia: recuperandola si apre quello show con le sue modifiche, ancora non salvate; salvalo per conservarle. Nel frattempo l'ultimo show è già aperto com'era salvato (con «Apri l'ultimo show all'avvio»): «Scarta» lo lascia così. Nella barra superiore si vede l'ora dell'ultima copia («copia di recupero…»); se non riesce (un disco pieno), compare un avviso in rosso.
+Il salvataggio automatico non tocca il file dello show: ogni pochi minuti, se ci sono modifiche non salvate, salva a parte una copia di recupero, e il punto **●** resta. Solo **Salva** scrive il file; la versione che c'era prima del primo salvataggio di ogni sessione si conserva come `.bak`. La copia si cancella quando salvi, quando chiudi (salvando o no) e quando apri un altro show. Se il programma si chiude in modo inatteso, quando lo riapri ti propone ciò che suonava e la copia in un solo avviso («Il programma si è chiuso di colpo», con «Recupera anche le modifiche non salvate»), o solo la copia se non suonava niente («Recuperare lo show non salvato?»): recuperandola si apre quello show con le sue modifiche, ancora non salvate; salvalo per conservarle. Una copia che non usi non si cancella: viene messa da parte, in «Copie di recupero» (la freccia **▾** accanto ad «Apri»), finché non salvi di nuovo il suo show o per 30 giorni. «Scarta», in «Recuperare lo show non salvato?», la cancella. Nella barra superiore si vede l'ora dell'ultima copia («copia di recupero…»); se non riesce (un disco pieno), compare un avviso in rosso.
 
 ## Riproduzione
 
@@ -143,6 +144,8 @@ Quando c'è una nuova versione, compare anche un avviso sopra le pagine con gli 
 - **Manuale**: **«Apri il manuale»** apre questo manuale sul suo indice. F12 o il tasto **«?»** della barra superiore lo aprono alla pagina in cui ti trovi. È nella lingua del programma (spagnolo, inglese, portoghese, francese, italiano o tedesco); le schermate sono quelle della versione spagnola.
 - **Guida ai primi passi**: **«Avvia la guida»** riapre la guida (vedi [Primi passi](primeros-pasos.md#la-guida)).
 - **Show di esempio**: si trovano nella freccia **▾** accanto ad «Apri» della barra superiore, in «Esempi» (vedi [l'indice](index.md#la-guida-e-gli-show-di-esempio)).
+- **Segnala un errore**: **«Segnala un errore…»** prepara un testo in inglese per una nuova segnalazione su GitHub su una sessione (la versione, Windows, come si è chiusa, le interfacce e la fine del suo registro), senza percorsi, senza il tuo nome utente né quello del computer; lo leggi tutto, lo copi con «Copia» e «Apri GitHub» apre una nuova segnalazione vuota. Il programma non invia niente.
+- **Registri delle sessioni**: **«Apri la cartella»** apre `%LOCALAPPDATA%\DMXTotalControl\DMX Total Control\logs`: un file per sessione con ciò che ha fatto il programma (in inglese, per chi corregge un errore), le ultime 20 sessioni e 60 giorni al massimo. Restano sul computer.
 
 ## Informazioni
 

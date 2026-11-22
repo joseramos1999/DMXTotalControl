@@ -26,7 +26,7 @@ All the keys and combinations of the program, by page. The keys you assign yours
 | **Pause** twice (within 2 s) | Puts the [show stop](directo.md#show-stop) on or takes it away, on any page, with any modifier and even while you type. A single press only warns (“Show stop: press Pause again to put it”); holding it does nothing more. It can't be assigned in Mappings; a show that already mapped it keeps it |
 | **Esc** | Stop all. In Learn mode, cancels the pending control or leaves the mode; with “Record” armed in Playbacks, disarms it; with a group isolated on the plan of Patch, ends the isolation (with a menu, a drop-down list or a window of Patch open, such as “Add fixtures”, “Edit” or “Limits”, it only closes it; a warning such as “Save changes?” doesn't close with Esc). In a window where you type a name or a number (“Create group”, “Rename”, “Renumber”…), closes it without applying anything: press Esc again to stop all |
 | **Esc** twice | During the fade of “Stop all with a fade”, stops everything at once |
-| **Ctrl+Z** | In Live and in the SHOW (not in its edit mode nor while you type), for 10 s after “Stop all” or “Release groups”: [bring back what was playing](directo.md#bring-back-what-was-playing) |
+| **Ctrl+Z** | In Live and in the SHOW (not in its edit mode nor while you type), for 10 s after “Stop all” or “Release groups”: [bring back what was playing](directo.md#bring-back-what-was-playing); after an unexpected close, while it is offered (its dialog answered): [back to what was playing](directo.md#after-an-unexpected-close) |
 | **Ctrl+→** | Next scene in each playing group |
 | **Ctrl+←** | Previous scene in each playing group |
 | **G** | BeatGO (except on the Show page) |

@@ -88,7 +88,7 @@ The fastest way to fill a table is to **drag scenes** from the list under the pr
 | **Go to a cue…** | Jumps to the **Cue** you choose in that cuelist. |
 | **Arm effects** | Arms or disarms the [protected special effects](directo.md#protected-special-effects). Lit while they are armed. By default, red with a flame. |
 | **Show stop (hold 1 s)** | Hold it for a second to put the [show stop](directo.md#show-stop) on, and again to take it away; while you hold it, a strip fills along its bottom edge. Lit while it is on. By default, yellow with a hand. |
-| **Bring back what was playing** | For 10 s after “Stop all” or “Release groups” (all the groups, not a single one), starts again what they stopped ([Bring back what was playing](directo.md#bring-back-what-was-playing)). Lit while it can. With an undo arrow. |
+| **Bring back what was playing** | For 10 s after “Stop all” or “Release groups” (all the groups, not a single one), starts again what they stopped ([Bring back what was playing](directo.md#bring-back-what-was-playing)). After an unexpected close, it also brings back what was playing before the close ([After an unexpected close](directo.md#after-an-unexpected-close)). Lit while it can. With an undo arrow. |
 | **Fade to black** | Takes the light down over its **Time** (from 0.1 to 60 s; 3 s by default) and then puts Blackout on ([Fade to black](directo.md#fade-to-black)). Lit, with a strip, while it fades. With a moon. |
 
 A button brought from another page with Alt+click shows “A control on another page” and, below that, what it does (“Does: …”).

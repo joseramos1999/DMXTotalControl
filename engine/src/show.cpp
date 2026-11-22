@@ -712,6 +712,19 @@ void Show::forgetBlock(ShowFunction *sf)
         m_runner->forgetBlock(sf);
 }
 
+bool Show::position(quint32 *ms)
+{
+    // DMX Total Control: (the timer thread plays it under this mutex: it is
+    // waited for 5 ms at most, else asked again later)
+    if (m_runnerMutex.tryLock(5) == false)
+        return false;
+    const bool running = m_runner != NULL;
+    if (running && ms != NULL)
+        *ms = m_runner->elapsedTime();
+    m_runnerMutex.unlock();
+    return running;
+}
+
 void Show::slotChildStopped(quint32 fid)
 {
     Q_UNUSED(fid);

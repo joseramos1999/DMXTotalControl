@@ -90,7 +90,7 @@ La télécommande utilise le même [thème](opciones.md#général) que le progra
 
 - **Armer** : un appui demande le contraire de ce qu’affiche le téléphone, donc un message qui arrive en retard ou deux fois n’arme jamais ce qui vient d’être désarmé. Armés, une barre rouge **« EFFETS ARMÉS »** dit ce qui se déclenche et a **« Désarmer »** (voir [Effets spéciaux protégés](directo.md#effets-spéciaux-protégés)).
 - **Arrêt du show** : la main de la barre, ou un bouton « Arrêt du show » du SHOW, maintenus une seconde. En place, une barre rouge **« ARRÊT DU SHOW »** avec **« Maintenir pour lever »**. Un téléphone qui se déconnecte pendant qu’il le maintient le relâche sans rien changer, et deux téléphones à la fois comptent comme un seul maintien (voir [Arrêt du show](directo.md#arrêt-du-show)).
-- **Ramener ce qui jouait** : après Tout arrêter, une barre bleue avec **« Ramener »** et une bande de 10 s (un appui dans sa première demi-seconde ne compte pas).
+- **Ramener ce qui jouait** : après Tout arrêter, une barre bleue avec **« Ramener »** et une bande de 10 s (un appui dans sa première demi-seconde ne compte pas). Après une fermeture inattendue, la même barre dit « Avant la fermeture : revenir à ce qui jouait » : maintenez 1 s **« Maintenir pour revenir »** (voir [Après une fermeture inattendue](directo.md#après-une-fermeture-inattendue)).
 - Ces barres se placent sous la barre de la télécommande, et la page se raccourcit. Les boutons du SHOW « Armer les effets », « Arrêt du show », « Ramener » et « Fondu au noir » fonctionnent depuis le téléphone et s’y allument aussi.
 
 > **Non testé avec du matériel réel :** la télécommande n’a pas été essayée sur un vrai téléphone avec un Wi-Fi qui coupe ; seulement le côté ordinateur et la page dans un navigateur.

@@ -57,16 +57,21 @@ public:
     /** The fade of what comes back, ms */
     static constexpr uint kRecallFadeMs = 500;
 
-    /** What played when it was stopped */
+    /** What played when it was stopped. Parte 2 · 2: what played when the
+     *  program closed unexpectedly comes back through it too (LiveResume
+     *  fills in the paused ones and where a super scene was) */
     struct Snapshot
     {
         qint64 takenAt = 0;
         QString reason;
-        /** a scene (not a cuelist) a group played */
+        /** a scene (not a cuelist) a group played; paused again once it has
+         *  faded in; from $startMs of it */
         struct ZoneScene
         {
             quint32 zone;
             quint32 fid;
+            bool paused = false;
+            quint32 startMs = 0;
         };
         QList<ZoneScene> zoneScenes;
         /** a function of no group (not a cuelist): from a button, the
@@ -76,9 +81,12 @@ public:
             quint32 fid;
             bool playback;
             qreal level;
+            bool paused = false;
+            quint32 startMs = 0;
         };
         QList<Run> functions;
-        /** a cuelist on its cue (zone -1: of no group) */
+        /** a cuelist on its cue (zone -1: of no group); $cueIndex 0 or more:
+         *  that cue instead of the one of $cueUid */
         struct List
         {
             quint32 fid;
@@ -87,6 +95,7 @@ public:
             int zone;
             bool playback;
             qreal level;
+            int cueIndex = -1;
         };
         QList<List> cuelists;
 
@@ -119,6 +128,23 @@ public:
     /** Nothing to bring back any more (a new show, the window over) */
     void clear();
 
+    /** What relaunch() brought back */
+    struct Report
+    {
+        int scenes = 0;
+        int cuelists = 0;
+    };
+    /** The one code that brings back what played: what Stop all stopped
+     *  (recall(), $fadeMs kRecallFadeMs) and, Parte 2 · 2, what played when
+     *  the program closed unexpectedly (LiveResume, 1 s). Each one faded in
+     *  in $fadeMs (a function in beats: its own fade), releasing nothing; a
+     *  cuelist on its cue; what was paused paused again once it has faded
+     *  in. What plays already, or isn't there, is left as it is. It neither
+     *  arms nor disarms: the callers disarm first */
+    Report relaunch(const Snapshot &shot, uint fadeMs);
+    /** One more at each relaunch (what started by it was nobody's hand) */
+    int relaunches() const { return m_relaunches; }
+
     /** The snapshot it would bring back (tests) */
     QVariantMap snapshot() const { return m_snapshot.toVariant(); }
     /** (tests) the window, ms */
@@ -135,6 +161,10 @@ signals:
     void message(const QString &text);
     /** What was stopped was brought back (recall()) */
     void recalled();
+    /** (w2fix) relaunch() brought something back: «Recuperar lo que sonaba»
+     *  or «Volver a lo que sonaba» (the fade of Stop all is over: the next
+     *  Stop all is a new one) */
+    void relaunched();
 
 private slots:
     void slotDocCleared();
@@ -144,6 +174,7 @@ private:
     Snapshot m_snapshot;
     bool m_available = false;
     int m_serial = 0;
+    int m_relaunches = 0;
     int m_windowMs = 10000;
     QTimer *m_window;
     QElapsedTimer m_since;

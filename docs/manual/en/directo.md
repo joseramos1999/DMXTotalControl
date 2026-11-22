@@ -259,7 +259,7 @@ It wins over the programmer, the grand master, Blackout (the rest stays black) a
 
 - **Stop all** (Esc) during the show stop stops the functions underneath, and the show stop stays.
 - When you **take it away**, the show is as its functions play now (they kept playing underneath) and the mixer strobe comes back. The effects stay disarmed: arm them by hand; a held CO2 has to be let go first.
-- **New**, **Open** and closing the program take it away. It is never saved on: after an unexpected close or a restart, put it again.
+- **New**, **Open** and closing the program take it away. It is never saved with the show: after an unexpected close it comes back by itself if it was on (if the program closed less than 10 minutes before and the same show opens); after a restart, put it again.
 - The effects log of the session writes “Show stop on” and “Show stop off”.
 
 > **Not tested with real equipment:** the open white and shutter values of real fixtures, a laser really dark at 0, the Pause key of real keyboards, the APC LEDs and the phone over a real Wi-Fi.
@@ -280,6 +280,8 @@ It works once, and a message says what came back (“Brought back: 4 scenes and 
 
 Bringing back **never arms** the special effects: if they were armed (after “Release groups”, which doesn't disarm, or when you armed them again after Stop all), it disarms them first (“Special effects disarmed: Bring back what was playing”). What comes back with a CO2 waits for you to let go and stays at 0, also after you arm again.
 
+After an unexpected close, the same button, the pad, Ctrl+Z and the phone bring back what was playing before the close (see [After an unexpected close](directo.md#after-an-unexpected-close)).
+
 ### Stop all with a fade
 
 With **“Stop all with a fade”** in [Options](opciones.md#safety-during-the-show) (from 0 to 5 s; 0, at once, as always), Stop all fades the functions out over that time. The scenes SHOW faders hold and parked channels stay; protected effects go dark at once (they are disarmed). While it fades, the “Stop all” button has a strip and says “Fading out: Esc again stops at once”: **Esc again** stops everything at once, also what you started during the fade. Afterwards you can bring back what the first Esc stopped; what you started during the fade doesn't come back.
@@ -295,6 +297,26 @@ A **“Fade to black”** (a [SHOW button](show.md#button-actions) or a [mapping
 - While it fades, the “Blackout” button has a strip and says “Fading to black: Blackout comes at its end (Blackout now: at once)”.
 
 > **Not tested with real equipment:** Show mode (the battery, keeping the computer awake, USB suspend), bringing back, Stop all with a fade and Fade to black have not been tested with real laptops, DMX interfaces, APC LEDs or effect machines.
+
+### After an unexpected close
+
+If the program closes unexpectedly (a fault, a power cut, the Task Manager, Windows shutting down), when it opens again it says how and when it closed and, if something was playing, offers to bring it back. The stage stays **at rest**: nothing lights until you choose, and the special effects stay disarmed.
+
+- **After a fault, the program opens again by itself** in a few seconds, at rest, and asks. It doesn't if the session lasted less than 60 s, if it was starting, opening a show, bringing back what was playing or closing, if Windows shut it down or an update was being installed, nor twice in 10 minutes; never after the Task Manager or a power cut. It is turned off in [Options](opciones.md#autosave-and-unexpected-closes) (“Open the program again after a fault”).
+- **“The program closed unexpectedly”** says what was playing (“It was playing: 6 scenes, 2 cuelists, the mixer and the grand master at 80 %.”) with **“Back to what was playing”** and **“Not now”**. No key answers it, except one mapped to “Bring back what was playing” (Esc is still Stop all), and in its first half second neither a click nor the pad, a key or the phone counts. If there were unsaved changes of the same show, **“Also recover the unsaved changes”** is ticked; unticked, the copy is kept aside and never deleted.
+- **What comes back**, with a 1 s fade: the scene of each group with its options, the scenes on their own and those the SHOW faders held (at their level), the cuelists on their cue, the playbacks at their level, the super scenes where they would be now, the SHOW timers, the masters, the grand master, Blackout, the mixer, the BPM, GO/Stop, Pulse and the pages. What was paused comes back paused.
+- **What never comes back**: the arming of the special effects (they stay disarmed), the scenes that only fire special effects, sounds and videos on their own, flashes and the programmer. The parked channels are those of the show, as always.
+- **“Not now”** leaves the offer in a blue bar, “Before the program closed (23:41): … · Back to what was playing (Ctrl+Z)”, with **“Back”** and a ×. The pad or the SHOW button “Bring back what was playing” (lit while it is offered), **Ctrl+Z** in Live and in the SHOW, and the [phone](remoto.md#safety-on-the-phone) holding its bar for 1 s accept it too. If there is something to [bring back](directo.md#bring-back-what-was-playing) from a Stop all first, that goes first. If “Back” has to open its show instead of the one you have open with unsaved changes, it asks “Save changes?” first; from the pad or the phone it can't ask, and it does nothing until you save or discard them. When the offer ends on the SHOW or in Live, or with the SHOW locked, the bar stays in its place for a few seconds so that the buttons don't jump under your finger.
+- **The offer ends** when it is used, with the ×, when another show is opened or started, after 30 minutes or when something is started by hand (a scene, a cuelist, a playback or a SHOW fader, from the computer, the phone, a key or a MIDI controller). The show stop, the parked channels, Blackout, the grand master, the masters, OSC or DMX input mappings and the timecode don't end it. What was playing more than 12 hours before is not offered.
+- **The show stop**, if it was on, comes back by itself if the program closed less than 10 minutes before and the same show opens.
+- **A show that closed the program while it was opening** doesn't open again by itself after a fault, nor after two unexpected closes in a row while opening it: “The program closed while opening a show”, with “Open it anyway”. After a single power cut it opens as usual, and opening it by hand always works. A recovery copy that closed it is kept aside.
+- **Safe start**: after two closes in a row while starting, the last show isn't opened by itself (one you open from the Explorer does open); after three, nor are the fixtures of your folder loaded (a show still brings its own).
+- The recovery copies that aren't used are kept aside, in the **▾** arrow next to “Open”, in **“Recovery copies”**: each one opens as an untitled show (save it with “Save as”) or is deleted with “Discard the copy”. They go when their show is saved again or after 30 days (20 at most).
+- **“Report the fault”** prepares an English text for a GitHub issue, without paths, your user name or the computer's name (it does carry the names of the interfaces and controllers, and some name may remain: read it before publishing it); the program sends nothing (see [Options](opciones.md#help)).
+
+> **Tip:** if your DMX interfaces, nodes or effect machines let you choose what they do when they lose the DMX signal, set them to 0 (not to “hold”): a program that closes in the middle of a fire leaves a CO2 firing until it is back.
+
+> **Not tested with real equipment:** a real crash, the program opening again by itself, a Windows shutdown or update in the middle of a show, “Back to what was playing” with a real rig, and the DMX USB interface still held by the closed program (it is looked for again at 3, 10 and 30 s).
 
 ## Mixer
 

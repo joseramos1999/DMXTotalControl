@@ -88,7 +88,7 @@ A forma mais rápida de preencher uma tabela é **arrastar cenas** da lista que 
 | **Ir para uma cue…** | Salta para a **Cue** que você escolher dessa cuelist. |
 | **Armar efeitos** | Arma ou desarma os [efeitos especiais protegidos](directo.md#efeitos-especiais-protegidos). Aceso enquanto estão armados. Por padrão, vermelho e com uma chama. |
 | **Parada de show (manter 1 s)** | Mantenha-o pressionado por um segundo para ativar a [parada de show](directo.md#parada-de-show), e de novo para tirá-la; enquanto você o mantém, uma faixa se enche na borda de baixo. Aceso enquanto ela está ativa. Por padrão, amarelo e com uma mão. |
-| **Recuperar o que estava tocando** | Durante 10 s depois de “Parar tudo” ou “Liberar grupos” (todos os grupos, não um só), dispara de novo o que eles pararam ([Recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando)). Aceso enquanto é possível. Com uma seta de desfazer. |
+| **Recuperar o que estava tocando** | Durante 10 s depois de “Parar tudo” ou “Liberar grupos” (todos os grupos, não um só), dispara de novo o que eles pararam ([Recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando)). Depois de um fechamento inesperado, também volta ao que estava tocando antes do fechamento ([Após um fechamento inesperado](directo.md#após-um-fechamento-inesperado)). Aceso enquanto é possível. Com uma seta de desfazer. |
 | **Fade para preto** | Desce a luz no seu **Tempo** (de 0,1 a 60 s; 3 s por padrão) e depois liga o Blackout ([Fade para preto](directo.md#fade-para-preto)). Aceso, com uma faixa, durante o fade. Com uma lua. |
 
 Um botão trazido de outra página com Alt+clique mostra “Um controle de outra página” e, embaixo, o que ele faz (“Faz: …”).

@@ -259,7 +259,7 @@ Il l’emporte sur le programmeur, le grand master, le Blackout (le reste reste 
 
 - **Tout arrêter** (Échap) pendant l’arrêt du show arrête les fonctions en dessous, et l’arrêt du show reste.
 - Quand vous le **levez**, le show est comme ses fonctions le jouent maintenant (elles ont continué en dessous) et le strobo du mixeur revient. Les effets restent désarmés : armez-les à la main ; un CO2 retenu doit d’abord être relâché.
-- **Nouveau**, **Ouvrir** et la fermeture du programme le lèvent. Il n’est jamais enregistré en place : après une fermeture inattendue ou un redémarrage, remettez-le.
+- **Nouveau**, **Ouvrir** et la fermeture du programme le lèvent. Il n’est jamais enregistré avec le show : après une fermeture inattendue, il revient tout seul s’il était mis (si le programme s’est fermé il y a moins de 10 minutes et que le même show s’ouvre) ; après un redémarrage, remettez-le.
 - Le journal des effets de la session note « Arrêt du show en place » et « Arrêt du show levé ».
 
 > **Non testé avec du matériel réel :** le blanc ouvert et les valeurs de shutter des vrais fixtures, qu’un laser soit vraiment éteint à 0, la touche Pause des vrais claviers, les LED de l’APC et le téléphone sur un vrai Wi-Fi.
@@ -280,6 +280,8 @@ Cela fonctionne une fois, et un message dit ce qui est revenu (« Ramené : 4 
 
 Ramener **n’arme jamais** les effets spéciaux : s’ils étaient armés (après « Libérer les groupes », qui ne désarme pas, ou quand vous les avez armés de nouveau après Tout arrêter), il les désarme d’abord (« Effets spéciaux désarmés : Ramener ce qui jouait »). Ce qui revient avec un CO2 attend que vous relâchiez et reste à 0, même après avoir armé de nouveau.
 
+Après une fermeture inattendue, le même bouton, le pad, Ctrl+Z et le téléphone ramènent ce qui jouait avant la fermeture (voir [Après une fermeture inattendue](directo.md#après-une-fermeture-inattendue)).
+
 ### Tout arrêter en fondu
 
 Avec **« Tout arrêter en fondu »** dans [Options](opciones.md#sécurité-pendant-le-show) (de 0 à 5 s ; 0, tout de suite, comme toujours), Tout arrêter baisse les fonctions pendant cette durée. Les scènes que retiennent les faders du SHOW et les canaux parqués restent ; les effets protégés s’éteignent tout de suite (ils sont désarmés). Pendant le fondu, le bouton « Tout arrêter » porte une bande et dit « Fondu en cours : Échap de nouveau arrête tout de suite » : **Échap de nouveau** arrête tout tout de suite, même ce que vous avez lancé pendant le fondu. Ensuite, vous pouvez ramener ce que le premier Échap a arrêté ; ce que vous avez lancé pendant le fondu ne revient pas.
@@ -295,6 +297,26 @@ Un **« Fondu au noir »** (un [bouton du SHOW](show.md#actions-dun-bouton) ou
 - Pendant le fondu, le bouton « Blackout » porte une bande et dit « Fondu au noir : le Blackout arrive à la fin (Blackout maintenant : tout de suite) ».
 
 > **Non testé avec du matériel réel :** le Mode show (la batterie, l’ordinateur éveillé, la suspension USB), Ramener, Tout arrêter en fondu et le Fondu au noir n’ont pas été testés avec de vrais portables, interfaces DMX, LED de l’APC ou machines à effets.
+
+### Après une fermeture inattendue
+
+Si le programme se ferme brusquement (une erreur, une coupure de courant, le Gestionnaire des tâches, Windows qui s’éteint), à la réouverture il dit comment et à quelle heure il s’est fermé et, si quelque chose jouait, propose de le ramener. La scène reste **au repos** : rien ne s’allume tant que vous n’avez pas choisi, et les effets spéciaux restent désarmés.
+
+- **Après une erreur, le programme se rouvre tout seul** en quelques secondes, au repos, et demande. Il ne le fait pas si la session a duré moins de 60 s, s’il démarrait, ouvrait un show, ramenait ce qui jouait ou se fermait, si Windows l’a éteint ou si une mise à jour s’installait, ni deux fois en 10 minutes ; jamais après le Gestionnaire des tâches ni une coupure de courant. Cela se désactive dans [Options](opciones.md#sauvegarde-automatique-et-fermetures-inattendues) (« Rouvrir le programme après une erreur »).
+- **« Le programme s’est fermé brusquement »** dit ce qui jouait (« Ce qui jouait : 6 scènes, 2 cuelists, le mixeur et le grand master à 80 %. ») avec **« Revenir à ce qui jouait »** et **« Pas maintenant »**. Aucune touche n’y répond, sauf une affectée à « Ramener ce qui jouait » (Échap reste Tout arrêter), et dans sa première demi-seconde ne comptent ni un clic, ni le pad, une touche ou le téléphone. S’il restait des modifications non enregistrées du même show, **« Récupérer aussi les modifications non enregistrées »** est coché ; décoché, la copie est mise de côté et n’est jamais effacée.
+- **Revient**, avec un fondu de 1 s : la scène de chaque groupe avec ses options, les scènes seules et celles que tenaient les faders du SHOW (à leur niveau), les cuelists sur leur cue, les playbacks à leur niveau, les super scènes là où elles seraient maintenant, les horloges du SHOW, les masters, le grand master, le Blackout, le mixeur, le BPM, GO/Stop, Pulsation et les pages. Ce qui était en pause revient en pause.
+- **Ne reviennent jamais** : l’armement des effets spéciaux (ils restent désarmés), les scènes qui ne déclenchent que des effets spéciaux, les sons et vidéos seuls, les flashs ni le programmeur. Les canaux parqués sont ceux du show, comme toujours.
+- **« Pas maintenant »** laisse l’offre dans une barre bleue, « Avant la fermeture (23:41) : … · Revenir à ce qui jouait (Ctrl+Z) », avec **« Revenir »** et une ×. L’acceptent aussi le pad ou le bouton du SHOW « Ramener ce qui jouait » (allumés tant qu’elle est proposée), **Ctrl+Z** dans Direct et dans le SHOW, et le [téléphone](remoto.md#sécurité-sur-le-téléphone) en maintenant sa barre 1 s. S’il y a d’abord quelque chose à [ramener](directo.md#ramener-ce-qui-jouait) d’un Tout arrêter, cela passe en premier. Si « Revenir » doit ouvrir son show à la place de celui que vous avez ouvert avec des modifications non enregistrées, il demande d’abord « Enregistrer les modifications ? » ; depuis le pad ou le téléphone, il ne peut pas le demander et ne fait rien tant que vous ne les avez pas enregistrées ou abandonnées. Quand l’offre prend fin dans le SHOW ou dans Direct, ou avec le SHOW verrouillé, la barre reste quelques secondes à sa place pour que les boutons ne sautent pas sous le doigt.
+- **L’offre prend fin** quand elle est utilisée, avec la ×, quand un autre show est ouvert ou commencé, après 30 minutes ou quand quelque chose est lancé à la main (une scène, une cuelist, un playback ou un fader du SHOW, depuis l’ordinateur, le téléphone, une touche ou un contrôleur MIDI). L’arrêt du show, les canaux parqués, le Blackout, le grand master, les masters, les assignations OSC ou d’entrée DMX et le timecode n’y mettent pas fin. Ce qui jouait il y a plus de 12 heures n’est pas proposé.
+- **L’arrêt du show**, s’il était mis, revient tout seul si le programme s’est fermé il y a moins de 10 minutes et que le même show s’ouvre.
+- **Un show qui a fermé le programme à son ouverture** ne se rouvre pas tout seul après une erreur, ni après deux fermetures de suite en l’ouvrant : « Le programme s’est fermé à l’ouverture d’un show », avec « Ouvrir quand même ». Après une seule coupure de courant, il s’ouvre comme d’habitude, et l’ouvrir à la main marche toujours. Une copie de récupération qui l’a fermé est mise de côté.
+- **Démarrage sûr** : après deux fermetures de suite au démarrage, le dernier show n’est pas ouvert tout seul (celui que vous ouvrez depuis l’Explorateur s’ouvre bien) ; après trois, les fixtures de votre dossier ne sont pas chargés non plus (un show apporte toujours les siens).
+- Les copies de récupération qui ne servent pas sont mises de côté, dans la flèche **▾** à côté d’« Ouvrir », dans **« Copies de récupération »** : chacune s’ouvre comme un show sans titre (enregistrez-la avec « Enregistrer sous ») ou s’efface avec « Abandonner la copie ». Elles partent quand leur show est enregistré de nouveau ou après 30 jours (20 au plus).
+- **« Signaler l’erreur »** prépare un texte en anglais pour un ticket GitHub, sans chemins, ni votre nom d’utilisateur, ni celui de l’ordinateur (il contient en revanche les noms des interfaces et des contrôleurs, et un nom peut rester : lisez-le avant de le publier) ; le programme n’envoie rien (voir [Options](opciones.md#aide)).
+
+> **Conseil :** si vos interfaces DMX, nœuds ou machines à effets laissent choisir ce qu’ils font quand ils perdent le signal DMX, mettez-les à 0 (pas sur « maintenir ») : un programme qui se ferme au milieu d’un tir laisse un CO2 tirer jusqu’à son retour.
+
+> **Non testé avec du matériel réel :** une vraie fermeture, le programme qui se rouvre tout seul, un arrêt ou une mise à jour de Windows au milieu du show, « Revenir à ce qui jouait » avec un vrai kit et l’interface DMX USB que le programme fermé retenait encore (elle est recherchée de nouveau à 3, 10 et 30 s).
 
 ## Mixeur
 

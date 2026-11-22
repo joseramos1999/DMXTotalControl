@@ -75,7 +75,7 @@ Se o show que você abre usa arquivos que não estão lá (os sons, vídeos ou i
 
 As definições dos fixtures viajam dentro do show: um show trazido de outro computador tem os seus fixtures mesmo que a sua biblioteca não os tenha. Se falta alguma (um show salvo com uma versão anterior ou com o QLC+), um aviso diz quantos fixtures ficaram sem ela, e no Patch a etiqueta **“Faltam definições”** os mostra (veja [Fixtures](fixtures.md#os-fixtures-viajam-com-o-show)).
 
-> **Dica:** se o programa fechou de forma inesperada com alterações não salvas, ao abri-lo de novo ele oferece “Recuperar o show não salvo?”, com o nome do show e a hora da cópia. Pressione “Recuperar” e salve-o (um show sem título, com um nome).
+> **Dica:** se o programa fechou de forma inesperada, ao abri-lo de novo ele diz como fechou e oferece **“Voltar ao que estava tocando”** e as alterações não salvas; o palco fica em repouso até você escolher (veja [Após um fechamento inesperado](directo.md#após-um-fechamento-inesperado)).
 
 ## Como este manual está organizado
 
@@ -91,7 +91,7 @@ Comece por **Primeiros passos** se é a primeira vez. As outras páginas explica
 8. [Fixtures](fixtures.md): a biblioteca, os fixtures que viajam com o show, o criador de fixtures, a Open Fixture Library, o GDTF-Share, GDTF e seus fixtures.
 9. [Saídas](salidas.md): universos, interfaces DMX USB, Art-Net e sACN, e o monitor de níveis DMX.
 10. [Mapeamentos](mapeos.md): MIDI, OSC, entrada DMX e teclado, o modo Mapear e os modelos para Akai APC.
-11. [Opções](opciones.md): idioma, tema, tamanho, inicialização, bloqueio, segurança durante o show, salvamento automático, prioridades, controle remoto, biblioteca, atualizações.
+11. [Opções](opciones.md): idioma, tema, tamanho, inicialização, bloqueio, segurança durante o show, salvamento automático e fechamentos inesperados, prioridades, controle remoto, biblioteca, atualizações.
 12. [Controle remoto](remoto.md): o SHOW no celular ou no tablet.
 13. [Atalhos de teclado](atajos.md): todas as teclas e combinações.
 

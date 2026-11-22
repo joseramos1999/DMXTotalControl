@@ -56,6 +56,8 @@ Rectangle {
         Core.safety.showStop
         Core.safety.fadingToBlack
         Core.recall.available
+        // (Parte 2 · 2: lit while what played before an unexpected close can come back)
+        Core.liveResume.offered
         // palettes are live edits of the programmer: they change with it
         Core.palettes.states
         return Core.surface.isActive(item)

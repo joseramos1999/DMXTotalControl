@@ -36,10 +36,46 @@ var showErrorMs = 8000
 var maxWaiting = 4
 // lines on screen together, at most
 var maxLines = 5
+// (w2fix) waiting while held (the dialog of the start after a crash), at
+// most: those are never dropped for the ones that come after
+var maxHeld = 12
 
 /** A queue with nothing on screen */
 function create() {
-    return { shown: [], shownAt: 0, lastAt: 0, closesAt: 0, waiting: [] }
+    return { shown: [], shownAt: 0, lastAt: 0, closesAt: 0, waiting: [], held: false }
+}
+
+/** (w2fix) Held: what comes waits (nothing shows over the dialog of the
+ *  start after a crash, nor runs its time there unread); the one on screen
+ *  already goes at its time */
+function hold(state) {
+    state.held = true
+}
+
+/** ... let go: what waited shows now, together as it came at once (the
+ *  errors first: the show that couldn't be opened before its parks).
+ *  @return true when the screen changed */
+function release(state, now) {
+    if (!state.held)
+        return false
+    state.held = false
+    const errors = state.waiting.filter(e => e.error)
+    const infos = state.waiting.filter(e => !e.error)
+    state.waiting = errors.concat(infos)
+    for (const e of state.waiting)
+        e.at = now
+    return tick(state, now)
+}
+
+/** At most maxWaiting of those that came while not held (the oldest
+ *  information goes first, else the oldest error) */
+function trim(state) {
+    while (state.waiting.filter(e => !e.kept).length > maxWaiting) {
+        let index = state.waiting.findIndex(e => !e.kept && !e.error)
+        if (index < 0)
+            index = state.waiting.findIndex(e => !e.kept)
+        state.waiting.splice(index, 1)
+    }
 }
 
 function hasError(entries) {
@@ -116,7 +152,19 @@ function add(state, text, error, key, now) {
     const waiting = state.waiting.findIndex(e => sameEntry(e, entry))
     if (waiting >= 0) {
         entry.at = state.waiting[waiting].at
+        entry.kept = state.waiting[waiting].kept
         state.waiting[waiting] = entry
+        return false
+    }
+    // (w2fix) held: it waits, kept (none dropped for the ones that come
+    // after it is let go)
+    if (state.held) {
+        entry.kept = true
+        state.waiting.push(entry)
+        while (state.waiting.length > maxHeld) {
+            const info = state.waiting.findIndex(e => !e.error)
+            state.waiting.splice(info >= 0 ? info : 0, 1)
+        }
         return false
     }
     // nothing on screen: at once
@@ -131,12 +179,9 @@ function add(state, text, error, key, now) {
         return true
     }
     // it waits its turn (too many: the oldest information goes, else the
-    // oldest error)
+    // oldest error; never one kept while held)
     state.waiting.push(entry)
-    while (state.waiting.length > maxWaiting) {
-        const info = state.waiting.findIndex(e => !e.error)
-        state.waiting.splice(info >= 0 ? info : 0, 1)
-    }
+    trim(state)
     return tick(state, now)
 }
 
@@ -148,7 +193,8 @@ function tick(state, now) {
         state.shown = []
         changed = true
     }
-    if (state.waiting.length === 0)
+    // (held: nothing new on screen)
+    if (state.waiting.length === 0 || state.held)
         return changed
     if (state.shown.length === 0) {
         show(state, takeGroup(state, 0, false), now)
@@ -178,6 +224,9 @@ function close(state, now) {
 
 /** In how many ms tick() may change something; -1: nothing to wait for */
 function nextCheck(state, now) {
+    // (held: only the one on screen, at its time)
+    if (state.held)
+        return state.shown.length > 0 ? Math.max(0, state.closesAt - now) : -1
     if (state.shown.length === 0)
         return state.waiting.length > 0 ? 0 : -1
     let at = state.closesAt

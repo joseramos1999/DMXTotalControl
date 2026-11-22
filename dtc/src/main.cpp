@@ -64,10 +64,17 @@
 #include "powerguard.h"
 #include "safetymanager.h"
 #include "sessionlog.h"
+// Parte 2 · 2 (w2b): the markers of the session, its guardian, the crash filter
+#include "sessionguard.h"
+#include "crashfilter.h"
+#include "startupstate.h"
 #include "qlcconfig.h"
+#include <QSessionManager>
+#include <QJsonDocument>
 
 #if defined(Q_OS_WIN)
 #include <QAbstractNativeEventFilter>
+#include <qt_windows.h>
 #include "hotplugmonitor.h"
 
 /** The device changes Windows sends the window (a USB device plugged in or
@@ -87,6 +94,12 @@ public:
             HotPlugMonitor::parseWinEvent(message, &handled);
             if (m_power != nullptr)
                 m_power->nativeMessage(message);
+            // (Parte 2 · 2, w2fix) how the end of the session Windows asked
+            // for went: cancelled (a program said no, the user), a close
+            // right after is a clean one; ended, it ends now
+            const MSG *msg = static_cast<const MSG *>(message);
+            if (msg != nullptr && msg->message == WM_ENDSESSION)
+                SessionGuard::endSessionAnswered(msg->wParam != FALSE);
         }
         // (Qt handles every message as always)
         return false;
@@ -101,15 +114,24 @@ private:
 
 int main(int argc, char *argv[])
 {
+    // Parte 2 · 2 (w2b): the guardian of the program that holds the lock
+    // (dmxtotalcontrol.exe --guard <pid>, started by it): a process of its
+    // own, no window, before anything else
+    if (argc >= 3 && qstrcmp(argv[1], "--guard") == 0)
+        return SessionGuard::runGuardian(argc, argv);
+
     // screenshots (--grab) leave the settings of the user alone: they use
     // their own, empty each time (the recent shows, the size, the guide...)
     bool grabbing = false;
     for (int i = 1; i < argc; i++)
         grabbing = grabbing || QByteArray(argv[i]).startsWith("--grab");
 
-    // the size of the interface (Options), before the application exists
+    // the size of the interface (Options), before the application exists.
+    // (Parte 2 · 2, w2fix: put here, the guardian is started without it: the
+    // program it starts again after a fault takes the size saved then)
     const int uiScale = grabbing ? 100 : AppSettings::savedUiScale();
-    if (uiScale != 100 && qEnvironmentVariableIsEmpty("QT_SCALE_FACTOR"))
+    const bool scaleSetHere = uiScale != 100 && qEnvironmentVariableIsEmpty("QT_SCALE_FACTOR");
+    if (scaleSetHere)
         qputenv("QT_SCALE_FACTOR", QByteArray::number(uiScale / 100.0));
 
     // QApplication rather than QGuiApplication: some I/O plugins
@@ -243,6 +265,28 @@ int main(int argc, char *argv[])
     parser.addOption(toastOption);
     QCommandLineOption pageOption("page", "Page to show at startup (0 Live, 1 Show, 2 Program, 3 Scenes, 4 Patch, 5 Fixtures, 6 Outputs, 7 Mappings, 8 Options, 9 Playbacks).", "index");
     parser.addOption(pageOption);
+    // Parte 2 · 2 (w2b): after a crash, and its developer options
+    QCommandLineOption afterFaultOption("after-fault", "Started again by its guardian after a fault (the guardian adds it: the start says what happened).");
+    parser.addOption(afterFaultOption);
+    QCommandLineOption crashOfferOption("crash-offer", "Developer: with --grab, the session before closed unexpectedly with this live snapshot (a JSON payload, format 1) of the show given: the start as it would be after it. Without --grab it does nothing.", "payload.json");
+    parser.addOption(crashOfferOption);
+    QCommandLineOption crashCopyOption("crash-copy", "Developer: with --grab and a --crash-* option, the session before also left a recovery copy of the show given. Without --grab it does nothing.");
+    parser.addOption(crashCopyOption);
+    QCommandLineOption crashOpeningOption("crash-opening", "Developer: with --grab, the session before closed while opening the show given (with --crash-copy: its recovery copy); the show is not opened. Without --grab it does nothing.");
+    parser.addOption(crashOpeningOption);
+    QCommandLineOption crashResumingOption("crash-resuming", "Developer: with --grab, the session before closed while bringing back what was playing. Without --grab it does nothing.");
+    parser.addOption(crashResumingOption);
+    QCommandLineOption crashEndOption("crash-end", "Developer: with --grab and a --crash-* option, how the session before ended: fault (the default), silent, windows, closing. Without --grab it does nothing.", "kind");
+    parser.addOption(crashEndOption);
+    QCommandLineOption crashSafeOption("crash-safe", "Developer: with --grab, a safe start of this level (1: the last show not opened, 2: nor the user's fixture folder). Without --grab it does nothing.", "level");
+    parser.addOption(crashSafeOption);
+    // (Parte 2 · 2, w2c: what the operator sees after a crash)
+    QCommandLineOption crashReportOption("crash-report", "Developer: with --grab, «Contar el fallo» open on this session log (scrubbed as it would be shown). Without --grab it does nothing.", "log.txt");
+    parser.addOption(crashReportOption);
+    QCommandLineOption crashUiOption("crash-ui", "Developer: with --grab and a --crash-* option, a step of the start after a crash: notnow (the dialog answered «Ahora no»: the bar «Antes del cierre»), nocopy (its copy unticked), report («Contar el fallo» from the dialog), copies (the copy put aside, the ▾ of Open on «Copias de recuperación»), copy (the dialog of a copy put aside), options (Options on its rows of the crashes). Without --grab it does nothing.", "step");
+    parser.addOption(crashUiOption);
+    QCommandLineOption crashAfterOption("crash-after", "Developer: only with the environment variable DTC_CRASH_TEST=1, never with --grab: a fault this many ms after start, to try the crash filter, the guardian and the start after it by hand (ms:kind, kind access, abort, throw or stack).", "ms");
+    parser.addOption(crashAfterOption);
     parser.process(app);
 
     // One program per user: a second launch (a show opened from the
@@ -273,6 +317,9 @@ int main(int argc, char *argv[])
         }
     }
 
+    // (Parte 2 · 2, w2b: what the session before left, before anything of
+    // this one is written: its log is kept)
+    const SessionGuard::Previous before = instance ? SessionGuard::readPrevious() : SessionGuard::Previous();
     // DMX Total Control: the session log (<AppLocalData>/logs), written only
     // by the program that holds the lock: a launch that hands its show over,
     // or one that runs without the lock, logs to the debugger only (two
@@ -280,12 +327,27 @@ int main(int argc, char *argv[])
     // a folder they are given
     if (instance)
         SessionLog::install(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-                                .filePath(QStringLiteral("logs")));
+                                .filePath(QStringLiteral("logs")), { before.log });
     else if (grabbing && parser.isSet(logFolderOption) && parser.isSet(grabOption))
         SessionLog::install(parser.value(logFolderOption));
     // ("clean exit", once everything below is torn down: the core included)
     int exitCode = 0;
     const auto logEnd = qScopeGuard([&exitCode]() { SessionLog::end(exitCode); });
+    // Parte 2 · 2 (w2b): the markers of this session (how it ends, what it
+    // does), only by the program that holds the lock; its crash filter and
+    // its guardian, which starts it again after a fault. A clean end clears
+    // them once the core is gone (before «clean exit»)
+    SessionGuard::begin(instance.get(), SessionLog::fileName(), parser.isSet(afterFaultOption));
+    if (SessionGuard::active())
+    {
+        CrashFilter::install();
+        if (SessionGuard::startGuardian(scaleSetHere) == false)
+            qCWarning(lcDtc) << "the guardian could not be started: no start again after a fault";
+    }
+    const auto sessionEnd = qScopeGuard([]() {
+        GuiWatchdog::stop();
+        SessionGuard::endClean();
+    });
 
     // The UI is written in English; other languages come from :/i18n
     QString language = parser.isSet(localeOption) ? parser.value(localeOption)
@@ -317,11 +379,104 @@ int main(int argc, char *argv[])
         PowerGuard::setReaderForTest([reading]() { return reading; });
     }
 
+    // (Parte 2 · 2, w2b: the developer options of the start after a crash,
+    // only for a screenshot: a session before made up, as if it had closed
+    // unexpectedly; nothing written but a recovery copy of the show given in
+    // the screenshots' own data folder)
+    const QString givenShow = parser.positionalArguments().isEmpty()
+                            ? QString() : QFileInfo(parser.positionalArguments().first()).absoluteFilePath();
+    const bool crashGrab = grabbing && parser.isSet(grabOption) &&
+                           (parser.isSet(crashOfferOption) || parser.isSet(crashOpeningOption) ||
+                            parser.isSet(crashResumingOption) || parser.isSet(crashSafeOption) ||
+                            parser.isSet(crashCopyOption) || parser.isSet(crashEndOption));
+    SessionGuard::End crashEnd;
+    if (crashGrab)
+    {
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        const QString endKind = parser.isSet(crashEndOption) ? parser.value(crashEndOption) : QStringLiteral("fault");
+        // (the copies an earlier screenshot left in their data folder: none)
+        const QDir grabData(SessionGuard::dataFolder());
+        QFile::remove(grabData.filePath(QStringLiteral("autosave.qxw")));
+        QDir(grabData.filePath(QStringLiteral("autosave"))).removeRecursively();
+        QString copy;
+        if (parser.isSet(crashCopyOption) && QFileInfo::exists(givenShow))
+        {
+            copy = DtcCore::recoveryCopyFor(givenShow);
+            QFile::remove(copy);
+            QFile::copy(givenShow, copy);
+            QFile names(copy + QStringLiteral(".path"));
+            if (names.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                names.write(givenShow.toUtf8());
+        }
+        SessionGuard::Previous made;
+        made.known = true;
+        made.unclean = true;
+        made.startedAt = now - 3LL * 3600 * 1000;
+        made.endedBy = endKind == QLatin1String("windows") ? endKind : QString();
+        made.closing = endKind == QLatin1String("closing");
+        made.resuming = parser.isSet(crashResumingOption);
+        made.starting = parser.isSet(crashSafeOption);
+        made.opening = parser.isSet(crashOpeningOption);
+        made.openingCopy = made.opening && copy.isEmpty() == false;
+        made.openingFile = made.openingCopy ? copy : givenShow;
+        made.openingShow = givenShow;
+        SessionGuard::simulate(made, parser.value(crashSafeOption).toInt());
+        crashEnd.kind = endKind == QLatin1String("closing") ? QStringLiteral("silent") : endKind;
+        crashEnd.lastAt = QDateTime::fromMSecsSinceEpoch(now - 2 * 60 * 1000);
+        if (crashEnd.kind == QLatin1String("fault"))
+        {
+            crashEnd.code = QStringLiteral("0xC0000005");
+            crashEnd.line = QStringLiteral("23:41:07.512 F G [fault] FAULT 0xC0000005 (access violation reading 0x18) "
+                                           "in qlcplusengine.dll+0x1A2B30, thread G");
+        }
+    }
+
     DtcCore core;
     // the manual in the language of the interface (English without a translation)
     core.setUiLanguage(translator.isEmpty() ? QString("") : translator.language());
     if (parser.isSet(themeOption))
         core.settings()->setThemeOverride(parser.value(themeOption));
+    // Parte 2 · 2 (w2b): the start after a session that didn't end cleanly:
+    // what is never offered again goes aside before the live snapshot reads
+    // what the session before left (what it was bringing back when it closed).
+    // (The plugins are loaded: the crash filter knows their modules)
+    if (SessionGuard::active())
+    {
+        CrashFilter::refreshModules();
+        core.startup()->start(SessionGuard::previous());
+    }
+    // Parte 2 · 2 (w2a): what plays, kept on the disk for a crash: only by
+    // the program that holds the lock (never the screenshots, never a
+    // launch without the lock), before the start-up show opens. What the
+    // session before left is read first (core.liveSnapshot()->previous())
+    if (instance)
+        core.liveSnapshot()->setEnabled(true);
+    // (w2b: which case, and which show opens at the start)
+    if (SessionGuard::active())
+    {
+        core.startup()->decide(core.liveSnapshot()->previous());
+    }
+    else if (crashGrab)
+    {
+        // (the payload as of the show given, closed two minutes ago)
+        QJsonObject shot;
+        if (parser.isSet(crashOfferOption))
+        {
+            QFile payload(parser.value(crashOfferOption));
+            if (payload.open(QIODevice::ReadOnly))
+                shot = QJsonDocument::fromJson(payload.readAll()).object();
+            if (shot.isEmpty() == false)
+            {
+                QJsonObject show = shot.value("show").toObject();
+                if (givenShow.isEmpty() == false)
+                    show.insert("path", givenShow);
+                shot.insert("show", show);
+                shot.insert("format", LiveSnapshot::kFormat);
+                shot.insert("takenAt", QDateTime::currentMSecsSinceEpoch() - 2 * 60 * 1000);
+            }
+        }
+        core.startup()->simulate(crashEnd, shot);
+    }
 
     qmlRegisterSingletonInstance(DTC_QML_BACKEND, 1, 0, "Core", &core);
     qmlRegisterUncreatableType<ZoneManager>(DTC_QML_BACKEND, 1, 0, "ZoneManager", "Owned by Core");
@@ -350,16 +505,29 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<SafetyManager>(DTC_QML_BACKEND, 1, 0, "SafetyManager", "Owned by Core");
     qmlRegisterUncreatableType<LiveRecall>(DTC_QML_BACKEND, 1, 0, "LiveRecall", "Owned by Core");
     qmlRegisterUncreatableType<ShowFixtures>(DTC_QML_BACKEND, 1, 0, "ShowFixtures", "Owned by Core");
+    // (Parte 2 · 2, w2a)
+    qmlRegisterUncreatableType<LiveSnapshot>(DTC_QML_BACKEND, 1, 0, "LiveSnapshot", "Owned by Core");
+    qmlRegisterUncreatableType<LiveResume>(DTC_QML_BACKEND, 1, 0, "LiveResume", "Owned by Core");
+    // (Parte 2 · 2, w2b)
+    qmlRegisterUncreatableType<StartupState>(DTC_QML_BACKEND, 1, 0, "StartupState", "Owned by Core");
+    // (Parte 2 · 2, w2c)
+    qmlRegisterUncreatableType<CrashReport>(DTC_QML_BACKEND, 1, 0, "CrashReport", "Owned by Core");
 
-    if (parser.positionalArguments().isEmpty() == false)
+    // (w2b: a show given is opened, also the one that closed the program
+    // while it opened: asked explicitly. The screenshot of that start leaves
+    // it closed, as the start would)
+    if (parser.positionalArguments().isEmpty() == false && (crashGrab && parser.isSet(crashOpeningOption)) == false)
     {
         QFileInfo fi(parser.positionalArguments().first());
         core.openShow(QUrl::fromLocalFile(fi.absoluteFilePath()));
     }
-    else
+    else if (crashGrab == false)
     {
         core.openStartupShow();
     }
+    // (w2b: once the start-up show is open: «Volver a lo que sonaba» offered,
+    // the show stop back by itself, the DMX USB interfaces looked for again)
+    core.startup()->afterStartupShow();
 
     // keyboard mappings work on every page
     app.installEventFilter(core.mapping());
@@ -474,6 +642,58 @@ int main(int argc, char *argv[])
         tellPower();
         QObject::connect(core.power(), &PowerGuard::changed, &heartbeat, tellPower);
         QObject::connect(&app, &QCoreApplication::aboutToQuit, &core, []() { qCInfo(lcDtc, "closing"); });
+    }
+    // Parte 2 · 2 (w2b): the markers of this session as it goes (only the
+    // program that holds the lock): started once the window shows its first
+    // frame (then the watchdog of the window), closing, Windows ending it;
+    // the modules of the crash filter now and then (plugins load late)
+    QTimer modulesTimer;
+    if (SessionGuard::active())
+    {
+        auto shown = std::make_shared<bool>(false);
+        auto connection = std::make_shared<QMetaObject::Connection>();
+        auto started = [shown, connection]() {
+            if (*shown)
+                return;
+            *shown = true;
+            QObject::disconnect(*connection);
+            SessionGuard::setStarting(false);
+            CrashFilter::refreshModules();
+            GuiWatchdog::start();
+            qCInfo(lcDtc, "started");
+        };
+        if (window)
+            *connection = QObject::connect(window, &QQuickWindow::frameSwapped, &core, started, Qt::QueuedConnection);
+        // (a window that never shows a frame, minimized: started anyway)
+        QTimer::singleShot(window ? 20000 : 0, &core, started);
+        QObject::connect(&app, &QCoreApplication::aboutToQuit, &core, []() {
+            GuiWatchdog::stop();
+            SessionGuard::setClosing();
+        });
+        QObject::connect(&app, &QGuiApplication::commitDataRequest, &core, [&core](QSessionManager &) {
+            qCInfo(lcDtc) << "Windows asks to end the session";
+            SessionGuard::windowsEnding();
+            // (it didn't: a program that said no, the user who cancelled)
+            QTimer::singleShot(30000, &core, []() {
+                if (SessionGuard::endedBy() == QLatin1String("windows"))
+                {
+                    qCInfo(lcDtc) << "Windows did not end the session";
+                    SessionGuard::setEndedBy(QString());
+                }
+            });
+        }, Qt::DirectConnection);
+        modulesTimer.setInterval(60000);
+        QObject::connect(&modulesTimer, &QTimer::timeout, &modulesTimer, []() { CrashFilter::refreshModules(); });
+        modulesTimer.start();
+    }
+    // (a fault on purpose, to try all of it by hand: never in a screenshot)
+    if (parser.isSet(crashAfterOption) && grabbing == false && qEnvironmentVariableIntValue("DTC_CRASH_TEST") == 1)
+    {
+        const QString value = parser.value(crashAfterOption);
+        const QString kind = value.section(QLatin1Char(':'), 1);
+        QTimer::singleShot(qMax(0, value.section(QLatin1Char(':'), 0, 0).toInt()), &core, [kind]() {
+            CrashFilter::crashNow(kind);
+        });
     }
     // a second launch: the window comes to the front, as it was (full
     // screen, maximized), and opens the show it was given as File > Open
@@ -616,6 +836,11 @@ int main(int argc, char *argv[])
         window->setProperty("startHelp", parser.value(helpPageOption));
     if (window && parser.isSet(pbDialogOption))
         window->setProperty("startPlaybackDialog", parser.value(pbDialogOption));
+    // (Parte 2 · 2, w2c: only for a screenshot, as --armed)
+    if (window && parser.isSet(crashReportOption) && parser.isSet(grabOption))
+        window->setProperty("startCrashReport", QFileInfo(parser.value(crashReportOption)).absoluteFilePath());
+    if (window && parser.isSet(crashUiOption) && parser.isSet(grabOption))
+        window->setProperty("startCrashStep", parser.value(crashUiOption));
     if (window && parser.isSet(pbGoOption))
     {
         const QStringList slotList = parser.value(pbGoOption).split(',', Qt::SkipEmptyParts);

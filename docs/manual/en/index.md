@@ -75,7 +75,7 @@ If the show you open uses files that are missing (its sounds, videos or images; 
 
 Fixture definitions travel inside the show: a show brought from another computer has its fixtures even if your library doesn't have them. If one is missing (a show saved with an earlier version or with QLC+), a message says how many fixtures are left without it, and in the Patch the **“Missing definitions”** label shows them (see [Fixtures](fixtures.md#fixtures-travel-with-the-show)).
 
-> **Tip:** if the program closed unexpectedly with unsaved changes, when you open it again it offers “Recover the unsaved show?”, with the name of the show and the time of the copy. Press “Recover” and save it (an untitled show, with a name).
+> **Tip:** if the program closed unexpectedly, when you open it again it says how it closed and offers **“Back to what was playing”** and the unsaved changes; the stage stays at rest until you choose (see [After an unexpected close](directo.md#after-an-unexpected-close)).
 
 ## How this manual is organised
 
@@ -91,7 +91,7 @@ Start with **First steps** if this is your first time. The other pages explain e
 8. [Fixtures](fixtures.md): the library, the fixtures that travel with the show, the fixture creator, the Open Fixture Library, GDTF-Share, GDTF and your fixtures.
 9. [Outputs](salidas.md): universes, DMX USB interfaces, Art-Net and sACN, and the DMX levels monitor.
 10. [Mappings](mapeos.md): MIDI, OSC, DMX input and keyboard, Learn mode and the templates for Akai APC.
-11. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave, priorities, remote control, library, updates.
+11. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave and unexpected closes, priorities, remote control, library, updates.
 12. [Remote control](remoto.md): the SHOW on your phone or tablet.
 13. [Keyboard shortcuts](atajos.md): all the keys and combinations.
 

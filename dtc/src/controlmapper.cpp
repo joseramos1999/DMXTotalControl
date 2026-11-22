@@ -1132,6 +1132,7 @@ void ControlMapper::clear()
     m_pressed.clear();
     m_flashScene.clear();
     m_flashPressed.clear();
+    m_mixerFlashes.clear();
     m_applied.clear();
     m_physical.clear();
     m_touch.clear();
@@ -1811,6 +1812,11 @@ static void recallLeds(QVariantMap &props)
 void ControlMapper::handleInput(const QString &source, const QString &device, quint32 channel,
                                 const QString &key, uchar value)
 {
+    // Parte 2 · 2 (w2a): a MIDI controller or a key in the hand of the
+    // operator: what it starts ends the offer after a crash (not OSC or DMX
+    // input: another program, another desk)
+    const LiveResume::HandStart byHand(m_core != nullptr ? m_core->liveResume() : nullptr,
+                                       source == "midi" ? "midi" : source == "key" ? "keyboard" : nullptr);
     QString text = source == "midi" ? describeMidi(channel)
                  : source == "osc" ? key
                  : source == "key" ? tr("Key %1").arg(key.toUpper())
@@ -2081,9 +2087,15 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
             return;
         if (target == "stopAll")
             m_core->stopAll();
-        // (what Stop all stopped: nothing when it can't any more)
+        // (what Stop all stopped: nothing when it can't any more; else, after
+        // an unexpected close, what played then: Parte 2 · 2, w2a)
         else if (target == "recoverStopped")
-            m_core->recall()->recall();
+        {
+            if (m_core->liveResume() != nullptr)
+                m_core->liveResume()->recallOrResume();
+            else
+                m_core->recall()->recall();
+        }
         // (pressed again during it: Blackout at once)
         else if (target == "fadeToBlack")
             m_core->safety()->fadeToBlack(SafetyManager::fadeToBlackTime(m));
@@ -2212,8 +2224,34 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
             { "mixerFull", "full" }, { "mixerBlackout", "blackout" }, { "mixerFlash", "flash" },
             { "mixerFlashExclusive", "flashExclusive" }, { "mixerFullExclusive", "fullExclusive" },
             { "mixerStrobe", "strobe" } };
-        mixer->set(m.value("mixerId").toInt(), keys.value(target), next);
+        const int mixerId = m.value("mixerId").toInt();
+        const QString key = keys.value(target);
+        // (Parte 2 · 2, w2fix: held in its «flash» mode it lasts while held:
+        // the live snapshot never keeps it on)
+        if (mode == "flash")
+        {
+            const QPair<int, QString> held(mixerId, key);
+            if (pressed)
+            {
+                m_mixerFlashes[held]++;
+            }
+            else
+            {
+                auto it = m_mixerFlashes.find(held);
+                if (it != m_mixerFlashes.end() && --it.value() <= 0)
+                    m_mixerFlashes.erase(it);
+            }
+        }
+        mixer->set(mixerId, key, next);
     }
+}
+
+QSet<QPair<int, QString>> ControlMapper::heldMixerKeys() const
+{
+    QSet<QPair<int, QString>> keys;
+    for (auto it = m_mixerFlashes.cbegin(); it != m_mixerFlashes.cend(); ++it)
+        keys.insert(it.key());
+    return keys;
 }
 
 void ControlMapper::applyPlaybackButton(const QVariantMap &m, bool pressed)
@@ -2323,10 +2361,12 @@ int ControlMapper::buttonState(const QVariantMap &m) const
     // (held: the "paused" LED, blinking)
     if (target == "showStop")
         return m_core->safety() == nullptr ? 0 : m_core->safety()->holding() ? 2 : m_core->safety()->showStop() ? 1 : 0;
-    // (lit while what Stop all stopped can be brought back; while the fade
-    // to black runs)
+    // (lit while what Stop all stopped can be brought back, and while what
+    // played before an unexpected close can (Parte 2 · 2, w2a); while the
+    // fade to black runs)
     if (target == "recoverStopped")
-        return m_core->recall() != nullptr && m_core->recall()->available() ? 1 : 0;
+        return (m_core->recall() != nullptr && m_core->recall()->available()) ||
+               (m_core->liveResume() != nullptr && m_core->liveResume()->offered()) ? 1 : 0;
     if (target == "fadeToBlack")
         return m_core->safety() != nullptr && m_core->safety()->fadingToBlack() ? 1 : 0;
     if (target == "pressGo" || target == "pressStop")
@@ -2959,6 +2999,7 @@ bool ControlMapper::loadXML(QXmlStreamReader &root)
     m_pressed.clear();
     m_flashScene.clear();
     m_flashPressed.clear();
+    m_mixerFlashes.clear();
     m_applied.clear();
     m_physical.clear();
     m_touch.clear();

@@ -88,6 +88,11 @@ bool SingleInstance::start(int timeout)
     return true;
 }
 
+bool SingleInstance::holdsLock() const
+{
+    return m_lock != nullptr && m_lock->isLocked();
+}
+
 void SingleInstance::stopListening()
 {
     if (m_server != nullptr)

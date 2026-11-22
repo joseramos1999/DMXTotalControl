@@ -171,9 +171,9 @@ void LiveRecall::take(const QString &reason, bool zonesOnly)
             if (f == nullptr || seen.contains(fid) || held.contains(fid) || zone->isHeld(fid) || flashes.contains(fid))
                 continue;
             if (Cuelist *cl = qobject_cast<Cuelist *>(f))
-                shot.cuelists.append({ fid, cl->status().currentUid, cl->isPaused(), int(zone->id()), false, 1.0 });
+                shot.cuelists.append({ fid, cl->status().currentUid, cl->isPaused(), int(zone->id()), false, 1.0, -1 });
             else
-                shot.zoneScenes.append({ zone->id(), fid });
+                shot.zoneScenes.append({ zone->id(), fid, false, 0 });
             seen.insert(fid);
         }
     }
@@ -194,9 +194,9 @@ void LiveRecall::take(const QString &reason, bool zonesOnly)
                 continue;
             const qreal level = playback ? playbacks->functionLevel(fid) : 1.0;
             if (Cuelist *cl = qobject_cast<Cuelist *>(f))
-                shot.cuelists.append({ fid, cl->status().currentUid, cl->isPaused(), -1, playback, level });
+                shot.cuelists.append({ fid, cl->status().currentUid, cl->isPaused(), -1, playback, level, -1 });
             else
-                shot.functions.append({ fid, playback, level });
+                shot.functions.append({ fid, playback, level, false, 0 });
             seen.insert(fid);
         }
     }
@@ -238,16 +238,28 @@ bool LiveRecall::recall()
         }
     }
 
+    const Report done = relaunch(shot, kRecallFadeMs);
+    if (done.scenes + done.cuelists > 0)
+        emit message(tr("Brought back: %1").arg(describe(done.scenes, done.cuelists)));
+    emit recalled();
+    return true;
+}
+
+LiveRecall::Report LiveRecall::relaunch(const Snapshot &shot, uint fadeMs)
+{
+    m_relaunches++;
     Doc *doc = m_core->doc();
     ZoneManager *zones = m_core->zones();
     PlaybackManager *playbacks = m_core->playbacks();
     MasterTimer *timer = doc->masterTimer();
     // (a function in beats would read the time as beats: its own fade)
-    auto fadeOf = [](const Function *f) {
-        return f->tempoType() == Function::Beats ? Function::defaultSpeed() : kRecallFadeMs;
+    auto fadeOf = [fadeMs](const Function *f) {
+        return f->tempoType() == Function::Beats ? Function::defaultSpeed() : fadeMs;
     };
-    int scenes = 0;
-    int lists = 0;
+    Report done;
+    // the paused ones are paused again once they have faded in (paused at
+    // once, they would stay dark)
+    QList<QPointer<Function>> paused;
 
     // (what plays again by now, or is gone, is left as it is)
     for (const Snapshot::ZoneScene &scene : shot.zoneScenes)
@@ -256,8 +268,10 @@ bool LiveRecall::recall()
         Function *f = doc->function(scene.fid);
         if (zone == nullptr || f == nullptr || zone->isActive(scene.fid) || zone->functionIDs().contains(scene.fid) == false)
             continue;
-        zone->recall(scene.fid, kRecallFadeMs);
-        scenes++;
+        zone->recall(scene.fid, fadeMs, scene.startMs);
+        done.scenes++;
+        if (scene.paused)
+            paused.append(f);
     }
     for (const Snapshot::Run &run : shot.functions)
     {
@@ -266,20 +280,27 @@ bool LiveRecall::recall()
             continue;
         if (run.playback)
         {
-            if (playbacks->recall(run.fid, -1, kRecallFadeMs))
-                scenes++;
-            continue;
+            if (playbacks->recall(run.fid, -1, fadeMs, run.startMs) == false)
+                continue;
         }
-        f->start(timer, FunctionParent::master(), 0, fadeOf(f));
-        scenes++;
+        else
+        {
+            f->start(timer, FunctionParent::master(), run.startMs, fadeOf(f));
+        }
+        done.scenes++;
+        if (run.paused)
+            paused.append(f);
     }
     for (const Snapshot::List &list : shot.cuelists)
     {
         Cuelist *cl = qobject_cast<Cuelist *>(doc->function(list.fid));
         if (cl == nullptr || cl->stopped() == false)
             continue;
-        // on the cue it played (one deleted since: where it starts)
-        const int index = cl->indexOfUid(list.cueUid);
+        // on the cue it played (one deleted since: where it starts). (w2fix)
+        // Without the actions of that cue: what they started is back with
+        // the rest, or was stopped on purpose; another list stays on its cue
+        const int index = list.cueIndex >= 0 && list.cueIndex < cl->cueCount() ? list.cueIndex
+                                                                               : cl->indexOfUid(list.cueUid);
         if (list.zone >= 0)
         {
             Zone *zone = zones->zoneById(quint32(list.zone));
@@ -287,36 +308,38 @@ bool LiveRecall::recall()
                 continue;
             if (index >= 0)
                 cl->setStartCue(index);
-            zone->recall(list.fid, kRecallFadeMs);
+            cl->setStartActions(false);
+            zone->recall(list.fid, fadeMs);
         }
         else if (list.playback)
         {
-            if (playbacks->recall(list.fid, index, kRecallFadeMs) == false)
+            if (playbacks->recall(list.fid, index, fadeMs, 0, false) == false)
                 continue;
         }
         else
         {
             if (index >= 0)
                 cl->setStartCue(index);
+            cl->setStartActions(false);
             cl->start(timer, FunctionParent::master(), 0, fadeOf(cl));
         }
-        lists++;
-        // paused, it is paused again once it has faded in (paused at once,
-        // it would stay dark)
+        done.cuelists++;
         if (list.paused)
-        {
-            QPointer<Cuelist> paused(cl);
-            QTimer::singleShot(int(kRecallFadeMs + 2 * MasterTimer::tick()), this, [paused]() {
-                if (paused != nullptr && paused->isRunning() && paused->stopped() == false && paused->isPaused() == false)
-                    paused->setPause(true);
-            });
-        }
+            paused.append(cl);
     }
 
-    if (scenes + lists > 0)
-        emit message(tr("Brought back: %1").arg(describe(scenes, lists)));
-    emit recalled();
-    return true;
+    if (paused.isEmpty() == false)
+    {
+        QTimer::singleShot(int(fadeMs + 2 * MasterTimer::tick()), this, [paused]() {
+            for (const QPointer<Function> &f : paused)
+            {
+                if (f != nullptr && f->isRunning() && f->stopped() == false && f->isPaused() == false)
+                    f->setPause(true);
+            }
+        });
+    }
+    emit relaunched();
+    return done;
 }
 
 void LiveRecall::clear()

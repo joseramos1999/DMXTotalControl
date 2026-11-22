@@ -259,7 +259,7 @@ Ela ganha do programador, do grand master, do Blackout (o resto fica no preto) e
 
 - **Parar tudo** (Esc) durante a parada para as funções de baixo, e a parada continua.
 - Ao **tirá-la**, o show fica como as funções dele tocam agora (continuaram tocando por baixo) e o strobo do mixer volta. Os efeitos continuam desarmados: arme-os manualmente; um CO2 segurado precisa ser solto antes.
-- **Novo**, **Abrir** e fechar o programa a tiram. Nunca é salva ativa: depois de um fechamento inesperado ou de reiniciar, ative-a de novo.
+- **Novo**, **Abrir** e fechar o programa a tiram. Nunca é salva com o show: depois de um fechamento inesperado ela volta sozinha se estava ativa (se o programa fechou há menos de 10 minutos e o mesmo show é aberto); ao reiniciar, ative-a de novo.
 - O registro dos efeitos da sessão anota “Parada de show ativada” e “Parada de show retirada”.
 
 > **Não testado com equipamento real:** o branco aberto e os valores de shutter dos fixtures reais, que um laser fique apagado em 0, a tecla Pause dos teclados reais, os LEDs da APC e o celular em um wifi real.
@@ -280,6 +280,8 @@ Funciona uma vez, e um aviso diz o que voltou (“Recuperado: 4 cenas e 1 cuelis
 
 Recuperar **nunca arma** os efeitos especiais: se estavam armados (depois de “Liberar grupos”, que não desarma, ou ao armá-los de novo depois de Parar tudo), primeiro os desarma (“Efeitos especiais desarmados: Recuperar o que estava tocando”). O que volta com um CO2 espera você soltar e fica em 0, também depois de armar de novo.
 
+Depois de um fechamento inesperado, o mesmo botão, o pad, Ctrl+Z e o celular trazem o que estava tocando antes do fechamento (veja [Após um fechamento inesperado](directo.md#após-um-fechamento-inesperado)).
+
 ### Parar tudo com fade
 
 Com **“Parar tudo com fade”** em [Opções](opciones.md#segurança-durante-o-show) (de 0 a 5 s; 0, na hora, como sempre), Parar tudo desce as funções nesse tempo. As cenas que os faders do SHOW seguram e os canais estacionados ficam; os efeitos protegidos se apagam na hora (são desarmados). Durante o fade, o botão “Parar tudo” tem uma faixa e diz “Fazendo o fade: Esc de novo para na hora”: **Esc de novo** para tudo na hora, também o que você disparou durante o fade. Depois é possível recuperar o que o primeiro Esc parou; o que você disparou durante o fade não volta.
@@ -295,6 +297,26 @@ Um **“Fade para preto”** (um [botão do SHOW](show.md#ações-de-um-botão) 
 - Durante o fade, o botão “Blackout” tem uma faixa e diz “Fade para preto: no fim vem o Blackout (Blackout agora: na hora)”.
 
 > **Não testado com equipamento real:** o Modo show (a bateria, o computador acordado, a suspensão de USB), Recuperar, Parar tudo com fade e o Fade para preto não foram testados com notebooks, interfaces DMX, LEDs da APC nem máquinas de efeitos reais.
+
+### Após um fechamento inesperado
+
+Se o programa fechar de repente (uma falha, uma queda de energia, o Gerenciador de Tarefas, o Windows desligando), ao abrir de novo ele diz como e a que horas fechou e, se algo estava tocando, oferece voltar a ele. O palco fica **em repouso**: nada acende até você escolher, e os efeitos especiais continuam desarmados.
+
+- **Depois de uma falha, o programa abre de novo sozinho** em poucos segundos, em repouso, e pergunta. Não o faz se a sessão durou menos de 60 s, se estava iniciando, abrindo um show, voltando ao que estava tocando ou fechando, se o Windows o desligou ou uma atualização estava sendo instalada, nem duas vezes em 10 minutos; nunca depois do Gerenciador de Tarefas nem de uma queda de energia. Desliga-se em [Opções](opciones.md#salvamento-automático-e-fechamentos-inesperados) (“Abrir o programa de novo após uma falha”).
+- **“O programa fechou de repente”** diz o que estava tocando (“Estava tocando: 6 cenas, 2 cuelists, o mixer e o grand master a 80 %.”) com **“Voltar ao que estava tocando”** e **“Agora não”**. Nenhuma tecla o responde, exceto uma atribuída a “Recuperar o que estava tocando” (Esc continua sendo Parar tudo), e no seu primeiro meio segundo não contam nem um clique nem o pad, uma tecla ou o celular. Se ficaram alterações não salvas do mesmo show, **“Recuperar também as alterações não salvas”** vem marcado; desmarcado, a cópia fica guardada à parte e nunca é apagada.
+- **Volta**, com um fade de 1 s: a cena de cada grupo com suas opções, as cenas avulsas e as que os faders do SHOW seguravam (no seu nível), as cuelists na sua cue, os playbacks no seu nível, as super cenas por onde estariam agora, os relógios do SHOW, os masters, o grand master, o Blackout, o mixer, o BPM, GO/Stop, Pulso e as páginas. O que estava em pausa volta em pausa.
+- **Nunca voltam**: o armado dos efeitos especiais (continuam desarmados), as cenas que só disparam efeitos especiais, os sons e vídeos avulsos, os flashes nem o programador. Os canais estacionados são os do show, como sempre.
+- **“Agora não”** deixa a oferta numa barra azul, “Antes do fechamento (23:41): … · Voltar ao que estava tocando (Ctrl+Z)”, com **“Voltar”** e um ×. Também a aceitam o pad ou o botão do SHOW “Recuperar o que estava tocando” (acesos enquanto é oferecida), **Ctrl+Z** em Ao vivo e no SHOW, e o [celular](remoto.md#segurança-no-celular) mantendo pressionada a sua barra por 1 s. Se antes houver algo para [recuperar](directo.md#recuperar-o-que-estava-tocando) de um Parar tudo, isso vem primeiro. Se “Voltar” tiver de abrir o seu show no lugar do que você tem aberto com alterações não salvas, antes pergunta “Salvar as alterações?”; pelo pad ou pelo celular não pode perguntar, e não faz nada até você salvá-las ou descartá-las. Quando a oferta acaba no SHOW ou em Ao vivo, ou com o SHOW bloqueado, a barra fica alguns segundos no seu lugar para que os botões não pulem sob o dedo.
+- **A oferta acaba** ao usá-la, com o ×, ao abrir ou iniciar outro show, aos 30 minutos ou ao disparar algo à mão (uma cena, uma cuelist, um playback ou um fader do SHOW, pelo computador, pelo celular, por uma tecla ou por um controlador MIDI). A parada de show, os canais estacionados, o Blackout, o grand master, os masters, os mapeamentos OSC ou de entrada DMX e o timecode não a acabam. O que estava tocando há mais de 12 horas não é oferecido.
+- **A parada de show**, se estava ativa, volta sozinha se o programa fechou há menos de 10 minutos e o mesmo show é aberto.
+- **Um show que fechou o programa ao ser aberto** não abre de novo sozinho depois de uma falha, nem depois de dois fechamentos seguidos ao abri-lo: “O programa fechou ao abrir um show”, com “Abrir mesmo assim”. Depois de uma única queda de energia ele abre como sempre, e abri-lo à mão sempre funciona. Uma cópia de recuperação que o fechou fica guardada à parte.
+- **Inicialização segura**: depois de dois fechamentos seguidos ao iniciar, o último show não é aberto sozinho (um que você abra pelo Explorador abre, sim); depois de três, também não são carregados os fixtures da sua pasta (um show continua trazendo os seus).
+- As cópias de recuperação que não são usadas ficam guardadas à parte, na seta **▾** ao lado de “Abrir”, em **“Cópias de recuperação”**: cada uma abre como um show sem título (salve-a com “Salvar como”) ou é apagada com “Descartar a cópia”. Elas somem quando o seu show é salvo de novo ou aos 30 dias (20 no máximo).
+- **“Relatar a falha”** prepara um texto em inglês para uma issue do GitHub, sem caminhos, sem o seu nome de usuário nem o do computador (leva, sim, os nomes das interfaces e dos controladores, e pode ficar algum nome: leia-o antes de publicá-lo); o programa não envia nada (veja [Opções](opciones.md#ajuda)).
+
+> **Dica:** se suas interfaces DMX, nodes ou máquinas de efeitos deixam escolher o que fazem ao perder o sinal DMX, coloque-os em 0 (não em “manter”): um programa que fecha no meio de um disparo deixa um CO2 disparando até ele voltar.
+
+> **Não testado com equipamento real:** um fechamento de verdade, o programa que abre de novo sozinho, um desligamento ou uma atualização do Windows no meio do show, “Voltar ao que estava tocando” com um equipamento real e a interface DMX USB que o programa fechado ainda retinha (ela é procurada de novo aos 3, 10 e 30 s).
 
 ## Mixer
 

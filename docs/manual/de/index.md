@@ -75,7 +75,7 @@ Verwendet die Show, die Sie öffnen, fehlende Dateien (ihre Sounds, Videos oder 
 
 Die Definitionen der Fixtures reisen in der Show mit: Eine Show von einem anderen Computer hat ihre Fixtures, auch wenn Ihre Bibliothek sie nicht hat. Fehlt eine (eine mit einer früheren Version oder mit QLC+ gespeicherte Show), sagt eine Meldung, wie viele Fixtures ohne sie geblieben sind, und im Patch zeigt die Kennzeichnung **„Fehlende Definitionen“** sie (siehe [Fixtures](fixtures.md#fixtures-reisen-mit-der-show)).
 
-> **Tipp:** Wurde das Programm mit ungespeicherten Änderungen unerwartet beendet, bietet es beim nächsten Start „Ungespeicherte Show wiederherstellen?“ an, mit dem Namen der Show und der Uhrzeit der Kopie. Drücken Sie „Wiederherstellen“ und speichern Sie die Show (eine unbenannte Show unter einem Namen).
+> **Tipp:** Wurde das Programm unerwartet beendet, sagt es beim nächsten Start, wie es beendet wurde, und bietet **„Zurück zu dem, was lief“** und die ungespeicherten Änderungen an; die Bühne bleibt in Ruhe, bis Sie wählen (siehe [Nach einem unerwarteten Beenden](directo.md#nach-einem-unerwarteten-beenden)).
 
 ## So ist dieses Handbuch aufgebaut
 
@@ -91,7 +91,7 @@ Beginnen Sie mit **Erste Schritte**, wenn Sie das Programm zum ersten Mal benutz
 8. [Fixtures](fixtures.md): die Bibliothek, die Fixtures, die mit der Show reisen, der Fixture-Editor, die Open Fixture Library, GDTF-Share, GDTF und Ihre Fixtures.
 9. [Ausgänge](salidas.md): Universen, DMX-USB-Interfaces, Art-Net und sACN sowie der Monitor für die DMX-Pegel.
 10. [Zuordnungen](mapeos.md): MIDI, OSC, DMX-Eingang und Tastatur, der Lernmodus und die Vorlagen für Akai APC.
-11. [Optionen](opciones.md): Sprache, Design, Größe, Start, Sperre, Sicherheit während der Show, automatisches Speichern, Prioritäten, Fernsteuerung, Bibliothek, Updates.
+11. [Optionen](opciones.md): Sprache, Design, Größe, Start, Sperre, Sicherheit während der Show, automatisches Speichern und unerwartetes Beenden, Prioritäten, Fernsteuerung, Bibliothek, Updates.
 12. [Fernsteuerung](remoto.md): die SHOW auf dem Smartphone oder Tablet.
 13. [Tastenkürzel](atajos.md): alle Tasten und Kombinationen.
 

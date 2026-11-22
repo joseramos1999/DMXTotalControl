@@ -259,7 +259,7 @@ Vince sul programmatore, sul grand master, sul Blackout (il resto resta al buio)
 
 - **Ferma tutto** (Esc) durante l'arresto ferma le funzioni sotto, e l'arresto resta.
 - Quando lo **togli**, lo show è come lo suonano ora le sue funzioni (hanno continuato sotto) e lo strobo del mixer torna. Gli effetti restano disarmati: armali a mano; un CO2 trattenuto va rilasciato prima.
-- **Nuovo**, **Apri** e la chiusura del programma lo tolgono. Non si salva mai attivo: dopo una chiusura inattesa o un riavvio, attivalo di nuovo.
+- **Nuovo**, **Apri** e la chiusura del programma lo tolgono. Non si salva mai con lo show: dopo una chiusura inattesa torna da solo se era attivo (se il programma si è chiuso meno di 10 minuti prima e si apre lo stesso show); dopo un riavvio, attivalo di nuovo.
 - Il registro degli effetti della sessione annota «Arresto dello show attivato» e «Arresto dello show tolto».
 
 > **Non provato con apparecchi reali:** il bianco aperto e i valori di shutter delle fixture reali, che un laser resti davvero spento a 0, il tasto Pausa delle tastiere reali, i LED dell'APC e il telefono su un Wi-Fi reale.
@@ -280,6 +280,8 @@ Funziona una volta, e un avviso dice cosa è tornato («Recuperato: 4 scene e 1 
 
 Recuperare **non arma mai** gli effetti speciali: se erano armati (dopo «Rilascia gruppi», che non disarma, o quando li hai armati di nuovo dopo Ferma tutto), prima li disarma («Effetti speciali disarmati: Recupera ciò che suonava»). Ciò che torna con un CO2 aspetta che tu rilasci e resta a 0, anche dopo averli armati di nuovo.
 
+Dopo una chiusura inattesa, lo stesso tasto, il pad, Ctrl+Z e il telefono riportano ciò che suonava prima della chiusura (vedi [Dopo una chiusura inattesa](directo.md#dopo-una-chiusura-inattesa)).
+
 ### Ferma tutto con dissolvenza
 
 Con **«Ferma tutto con dissolvenza»** in [Opzioni](opciones.md#sicurezza-durante-lo-show) (da 0 a 5 s; 0, subito, come sempre), Ferma tutto abbassa le funzioni in quel tempo. Le scene trattenute dai fader dello SHOW e i canali parcheggiati restano; gli effetti protetti si spengono subito (si disarmano). Durante la dissolvenza, il tasto «Ferma tutto» ha una striscia e dice «Dissolvenza in corso: Esc di nuovo ferma subito»: **Esc di nuovo** ferma tutto subito, anche ciò che hai avviato durante la dissolvenza. Dopo si può recuperare ciò che il primo Esc ha fermato; ciò che hai avviato durante la dissolvenza non torna.
@@ -295,6 +297,26 @@ Una **«Dissolvenza al nero»** (un [tasto dello SHOW](show.md#azioni-di-un-tast
 - Durante la dissolvenza, il tasto «Blackout» ha una striscia e dice «Dissolvenza al nero: alla fine arriva il Blackout (Blackout ora: subito)».
 
 > **Non provato con apparecchi reali:** la Modalità show (la batteria, il computer sveglio, la sospensione USB), Recupera, Ferma tutto con dissolvenza e la Dissolvenza al nero non sono stati provati con portatili, interfacce DMX, LED dell'APC né macchine per effetti reali.
+
+### Dopo una chiusura inattesa
+
+Se il programma si chiude di colpo (un errore, un'interruzione di corrente, Gestione attività, Windows che si spegne), quando si riapre dice come e a che ora si è chiuso e, se suonava qualcosa, propone di riportarlo. Il palco resta **a riposo**: non si accende niente finché non scegli, e gli effetti speciali restano disarmati.
+
+- **Dopo un errore, il programma si riapre da solo** in pochi secondi, a riposo, e chiede. Non lo fa se la sessione è durata meno di 60 s, se stava avviandosi, aprendo uno show, tornando a ciò che suonava o chiudendosi, se Windows l'ha spento o si stava installando un aggiornamento, né due volte in 10 minuti; mai dopo Gestione attività né un'interruzione di corrente. Si toglie in [Opzioni](opciones.md#salvataggio-automatico-e-chiusure-impreviste) («Riaprire il programma dopo un errore»).
+- **«Il programma si è chiuso di colpo»** dice cosa suonava («Suonava: 6 scene, 2 cuelist, il mixer e il grand master al 80 %.») con **«Tornare a ciò che suonava»** e **«Non ora»**. Nessun tasto lo risponde, tranne uno assegnato a «Recupera ciò che suonava» (Esc resta Ferma tutto), e nel suo primo mezzo secondo non contano né un clic né il pad, un tasto o il telefono. Se c'erano modifiche non salvate dello stesso show, **«Recupera anche le modifiche non salvate»** è spuntato; senza spunta, la copia viene messa da parte e non si cancella mai.
+- **Torna**, con una dissolvenza di 1 s: la scena di ogni gruppo con le sue opzioni, le scene sciolte e quelle che tenevano i fader dello SHOW (al loro livello), le cuelist sulla loro cue, i playback al loro livello, le super scene dove sarebbero adesso, gli orologi dello SHOW, i master, il grand master, il Blackout, il mixer, il BPM, GO/Stop, Impulso e le pagine. Ciò che era in pausa torna in pausa.
+- **Non tornano mai**: l'armamento degli effetti speciali (restano disarmati), le scene che fanno scattare solo effetti speciali, i suoni e i video sciolti, i flash né il programmatore. I canali parcheggiati sono quelli dello show, come sempre.
+- **«Non ora»** lascia l'offerta in una barra blu, «Prima della chiusura (23:41): … · Tornare a ciò che suonava (Ctrl+Z)», con **«Torna»** e una ×. La accettano anche il pad o il tasto dello SHOW «Recupera ciò che suonava» (accesi finché è proposta), **Ctrl+Z** in Live e nello SHOW, e il [telefono](remoto.md#sicurezza-sul-telefono) tenendo premuta la sua barra 1 s. Se prima c'è qualcosa da [recuperare](directo.md#recupera-ciò-che-suonava) da un Ferma tutto, quello va per primo. Se «Torna» deve aprire il suo show al posto di quello che hai aperto con modifiche non salvate, prima chiede «Salvare le modifiche?»; dal pad o dal telefono non può chiederlo e non fa niente finché non le salvi o le scarti. Quando l'offerta finisce nello SHOW o in Live, o con lo SHOW bloccato, la barra resta qualche secondo al suo posto perché i tasti non saltino sotto il dito.
+- **L'offerta finisce** quando si usa, con la ×, quando si apre o si inizia un altro show, dopo 30 minuti o quando si avvia qualcosa a mano (una scena, una cuelist, un playback o un fader dello SHOW, dal computer, dal telefono, da un tasto o da un controller MIDI). L'arresto dello show, i canali parcheggiati, il Blackout, il grand master, i master, le mappature OSC o di ingresso DMX e il timecode non la fanno finire. Ciò che suonava più di 12 ore prima non viene proposto.
+- **L'arresto dello show**, se era attivo, torna da solo se il programma si è chiuso meno di 10 minuti prima e si apre lo stesso show.
+- **Uno show che ha chiuso il programma mentre si apriva** non si riapre da solo dopo un errore, né dopo due chiusure di seguito aprendolo: «Il programma si è chiuso aprendo uno show», con «Apri comunque». Dopo una sola interruzione di corrente si apre come sempre, e aprirlo a mano funziona sempre. Una copia di recupero che l'ha chiuso viene messa da parte.
+- **Avvio sicuro**: dopo due chiusure di seguito all'avvio l'ultimo show non si apre da solo (uno che apri dall'Esplora risorse sì); dopo tre, non si caricano nemmeno le fixture della tua cartella (uno show porta sempre le sue).
+- Le copie di recupero che non si usano vengono messe da parte, nella freccia **▾** accanto ad «Apri», in **«Copie di recupero»**: ognuna si apre come uno show senza titolo (salvala con «Salva come») o si cancella con «Scarta la copia». Se ne vanno quando il loro show viene salvato di nuovo o dopo 30 giorni (20 al massimo).
+- **«Segnala l'errore»** prepara un testo in inglese per una segnalazione su GitHub, senza percorsi, senza il tuo nome utente né quello del computer (contiene però i nomi delle interfacce e dei controller, e può restare qualche nome: leggilo prima di pubblicarlo); il programma non invia niente (vedi [Opzioni](opciones.md#aiuto)).
+
+> **Consiglio:** se le tue interfacce DMX, i nodi o le macchine per effetti permettono di scegliere cosa fanno quando perdono il segnale DMX, mettili a 0 (non su «mantenere»): un programma che si chiude a metà di uno sparo lascia un CO2 che spara finché non torna.
+
+> **Non provato con apparecchi reali:** una chiusura vera, il programma che si riapre da solo, uno spegnimento o un aggiornamento di Windows a metà show, «Tornare a ciò che suonava» con un impianto reale e l'interfaccia DMX USB che il programma chiuso teneva ancora (viene cercata di nuovo a 3, 10 e 30 s).
 
 ## Mixer
 

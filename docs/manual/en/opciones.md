@@ -2,7 +2,7 @@
 
 ![The Options page](../img/opciones.png)
 
-**Options** (F9) brings together the program settings. On the left are the general settings, startup, lock, safety during the show, autosave, playback and audio; on the right, the remote control, the fixture library, updates, help and “About”.
+**Options** (F9) brings together the program settings. On the left are the general settings, startup, lock, safety during the show, autosave and unexpected closes, playback and audio; on the right, the remote control, the fixture library, updates, help and “About”.
 
 The settings on this page belong to the computer, not to the show: they apply to every show you open. Only the show stop (in [Safety during the show](opciones.md#show-stop)) is saved with the show.
 
@@ -69,11 +69,12 @@ If the interface still stops, open **Device Manager** and, in the properties of 
 
 > **Not tested with real equipment:** battery and power changes, the battery percentage, the real effect of keeping the computer awake and the reading of USB selective suspend.
 
-## Autosave
+## Autosave and unexpected closes
 
 - **Save a recovery copy**, **Every (minutes)**: from 1 to 60.
+- **Open the program again after a fault** (on): after a fault, the program opens again by itself in a few seconds, at rest, and asks; not after a session of less than 60 s nor twice in 10 minutes (see [After an unexpected close](directo.md#after-an-unexpected-close)).
 
-The autosave doesn't touch the show file: every few minutes, if there are unsaved changes, it saves a recovery copy apart, and the dot **●** stays. Only **Save** writes the file; the version there was before the first save of each session is kept as `.bak`. The copy is deleted when you save, when you close (saving or not) and when you open another show. If the program closes unexpectedly, when you open it again it offers the copy (“Recover the unsaved show?”) with the name of the show and the time of the copy: recovering it opens that show with its changes, still unsaved; save it to keep them. Meanwhile the last show is already open as it was saved (with “Open the last show at startup”): “Discard” leaves it so. The top bar shows the time of the last copy (“recovery copy …”); if it fails (a full disk), a warning appears in red.
+The autosave doesn't touch the show file: every few minutes, if there are unsaved changes, it saves a recovery copy apart, and the dot **●** stays. Only **Save** writes the file; the version there was before the first save of each session is kept as `.bak`. The copy is deleted when you save, when you close (saving or not) and when you open another show. If the program closes unexpectedly, when you open it again it offers what was playing and the copy in a single dialog (“The program closed unexpectedly”, with “Also recover the unsaved changes”), or only the copy if nothing was playing (“Recover the unsaved show?”): recovering it opens that show with its changes, still unsaved; save it to keep them. A copy you don't use isn't deleted: it is kept aside, in “Recovery copies” (the **▾** arrow next to “Open”), until you save its show again or for 30 days. “Discard”, in “Recover the unsaved show?”, deletes it. The top bar shows the time of the last copy (“recovery copy …”); if it fails (a full disk), a warning appears in red.
 
 ## Playback
 
@@ -143,6 +144,8 @@ When there is a new version, a notice also appears above the pages with the same
 - **Manual**: **“Open the manual”** opens this manual at its contents. F12 or the **“?”** button in the top bar open it on the page you are on. It opens in the language of the program (Spanish, English, Portuguese, French, Italian or German); the screenshots are those of the Spanish version.
 - **First steps guide**: **“Start the guide”** opens the guide again (see [First steps](primeros-pasos.md#the-guide)).
 - **Example shows**: they are in the **▾** arrow next to “Open” in the top bar, in “Examples” (see [the contents page](index.md#the-guide-and-the-example-shows)).
+- **Report a fault**: **“Report a fault…”** prepares an English text for a new GitHub issue about a session (the version, Windows, how it closed, the interfaces and the end of its log), without paths, your user name or the computer's name; you read it whole, copy it with “Copy”, and “Open GitHub” opens a new empty issue. The program sends nothing.
+- **Session logs**: **“Open the folder”** opens `%LOCALAPPDATA%\DMXTotalControl\DMX Total Control\logs`: one file per session with what the program did (in English, for whoever fixes a fault), the last 20 sessions and 60 days at most. They stay on the computer.
 
 ## About
 

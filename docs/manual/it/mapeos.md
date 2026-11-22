@@ -83,7 +83,7 @@ Ciò che fa la mappatura. I **tasti**:
 | Rilascia tutti i playback | Come «Rilascia tutto». |
 | Armare gli effetti speciali | Arma o disarma gli [effetti speciali protetti](directo.md#effetti-speciali-protetti). |
 | Arresto dello show (tenere premuto 1 s) | Tenuto premuto un secondo, attiva o toglie l'[arresto dello show](directo.md#arresto-dello-show). |
-| Recupera ciò che suonava | Per 10 s dopo Ferma tutto o Rilascia gruppi (in «Tutti i gruppi», non in uno solo), riavvia ciò che hanno fermato. |
+| Recupera ciò che suonava | Per 10 s dopo Ferma tutto o Rilascia gruppi (in «Tutti i gruppi», non in uno solo), riavvia ciò che hanno fermato; dopo una chiusura inattesa, riporta anche ciò che suonava prima della chiusura (il suo LED si accende finché è proposto). |
 | Dissolvenza al nero | Abbassa la luce nel suo **Tempo** (3 s per impostazione predefinita; nell'elenco si vede «Dissolvenza al nero — 3 s») e poi attiva il Blackout. |
 
 I **fader**:

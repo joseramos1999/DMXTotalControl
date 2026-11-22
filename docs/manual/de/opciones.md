@@ -2,7 +2,7 @@
 
 ![Die Seite Optionen](../img/opciones.png)
 
-**Optionen** (F9) bündelt die Einstellungen des Programms. Links stehen die allgemeinen Einstellungen, der Start, die Sperre, die Sicherheit während der Show, das automatische Speichern, die Wiedergabe und das Audio; rechts die Fernsteuerung, die Fixture-Bibliothek, die Updates, die Hilfe und „Über“.
+**Optionen** (F9) bündelt die Einstellungen des Programms. Links stehen die allgemeinen Einstellungen, der Start, die Sperre, die Sicherheit während der Show, das automatische Speichern und unerwartetes Beenden, die Wiedergabe und das Audio; rechts die Fernsteuerung, die Fixture-Bibliothek, die Updates, die Hilfe und „Über“.
 
 Die Einstellungen dieser Seite gehören zum Computer, nicht zur Show: Sie gelten für alle Shows, die Sie öffnen. Nur der Show-Stopp (unter [Sicherheit während der Show](opciones.md#show-stopp)) wird mit der Show gespeichert.
 
@@ -69,11 +69,12 @@ Stoppt das Interface weiterhin, öffnen Sie den **Geräte-Manager** und entferne
 
 > **Nicht mit echten Geräten getestet:** Akku- und Netzwechsel, der Akkustand, die echte Wirkung des Wachhaltens und das Lesen des selektiven USB-Energiesparens.
 
-## Automatisches Speichern
+## Automatisches Speichern und unerwartetes Beenden
 
 - **Wiederherstellungskopie speichern**, **Intervall (Minuten)**: von 1 bis 60.
+- **Programm nach einem Fehler wieder öffnen** (an): Nach einem Fehler öffnet sich das Programm in wenigen Sekunden von selbst wieder, in Ruhe, und fragt; nicht nach einer Sitzung unter 60 s und nicht zweimal in 10 Minuten (siehe [Nach einem unerwarteten Beenden](directo.md#nach-einem-unerwarteten-beenden)).
 
-Das automatische Speichern verändert die Show-Datei nicht: Alle paar Minuten speichert es bei ungespeicherten Änderungen eine separate Wiederherstellungskopie, und der Punkt **●** bleibt. Nur **Speichern** schreibt die Datei; die Version vor dem ersten Speichern jeder Sitzung bleibt als `.bak` erhalten. Die Kopie wird gelöscht, wenn Sie speichern, wenn Sie schließen (mit oder ohne Speichern) und wenn Sie eine andere Show öffnen. Wird das Programm unerwartet beendet, bietet es beim nächsten Start die Kopie an („Ungespeicherte Show wiederherstellen?“), mit dem Namen der Show und der Uhrzeit der Kopie: Beim Wiederherstellen öffnet sich diese Show mit ihren Änderungen, noch ungespeichert; speichern Sie sie, um sie zu behalten. Währenddessen ist die letzte Show schon so geöffnet, wie sie gespeichert war (mit „Letzte Show beim Start öffnen“): „Verwerfen“ lässt sie so. In der oberen Leiste sehen Sie die Uhrzeit der letzten Kopie („Wiederherstellungskopie …“); schlägt sie fehl (volle Festplatte), erscheint ein Hinweis in Rot.
+Das automatische Speichern verändert die Show-Datei nicht: Alle paar Minuten speichert es bei ungespeicherten Änderungen eine separate Wiederherstellungskopie, und der Punkt **●** bleibt. Nur **Speichern** schreibt die Datei; die Version vor dem ersten Speichern jeder Sitzung bleibt als `.bak` erhalten. Die Kopie wird gelöscht, wenn Sie speichern, wenn Sie schließen (mit oder ohne Speichern) und wenn Sie eine andere Show öffnen. Wird das Programm unerwartet beendet, bietet es beim nächsten Start in einem einzigen Hinweis an, was lief, und die Kopie („Das Programm wurde plötzlich beendet“, mit „Auch die ungespeicherten Änderungen wiederherstellen“), oder nur die Kopie, wenn nichts lief („Ungespeicherte Show wiederherstellen?“): Beim Wiederherstellen öffnet sich diese Show mit ihren Änderungen, noch ungespeichert; speichern Sie sie, um sie zu behalten. Eine Kopie, die Sie nicht nutzen, wird nicht gelöscht: Sie wird beiseitegelegt, unter „Wiederherstellungskopien“ (der Pfeil **▾** neben „Öffnen“), bis Sie ihre Show wieder speichern, oder 30 Tage lang. „Verwerfen“ in „Ungespeicherte Show wiederherstellen?“ löscht sie. In der oberen Leiste sehen Sie die Uhrzeit der letzten Kopie („Wiederherstellungskopie …“); schlägt sie fehl (volle Festplatte), erscheint ein Hinweis in Rot.
 
 ## Wiedergabe
 
@@ -143,6 +144,8 @@ Gibt es eine neue Version, erscheint auch ein Hinweis über den Seiten, mit dens
 - **Handbuch**: **„Handbuch öffnen“** öffnet dieses Handbuch bei seinem Inhalt. F12 oder die Taste **„?“** in der oberen Leiste öffnen es auf der Seite, auf der Sie gerade sind. Es erscheint in der Sprache des Programms (Spanisch, Englisch, Portugiesisch, Französisch, Italienisch oder Deutsch); die Screenshots stammen aus der spanischen Version.
 - **Einstiegsanleitung**: **„Anleitung starten“** öffnet die Anleitung erneut (siehe [Erste Schritte](primeros-pasos.md#die-anleitung)).
 - **Beispielshows**: Sie finden sie im Pfeil **▾** neben „Öffnen“ in der oberen Leiste, unter „Beispiele“ (siehe [den Inhalt](index.md#die-anleitung-und-die-beispielshows)).
+- **Einen Fehler melden**: **„Einen Fehler melden…“** bereitet einen englischen Text für ein neues GitHub-Issue zu einer Sitzung vor (die Version, Windows, wie sie beendet wurde, die Interfaces und das Ende ihres Protokolls), ohne Pfade, ohne Ihren Benutzernamen und den des Computers; Sie lesen ihn ganz, kopieren ihn mit „Kopieren“, und „GitHub öffnen“ öffnet ein neues leeres Issue. Das Programm sendet nichts.
+- **Sitzungsprotokolle**: **„Ordner öffnen“** öffnet `%LOCALAPPDATA%\DMXTotalControl\DMX Total Control\logs`: eine Datei pro Sitzung mit dem, was das Programm getan hat (auf Englisch, für die Person, die einen Fehler behebt), die letzten 20 Sitzungen und höchstens 60 Tage. Sie bleiben auf dem Computer.
 
 ## Über
 

@@ -54,6 +54,13 @@
 #include "scenetaps.h"
 // Parte 2 · 1: the fixture definitions inside the show
 #include "showfixtures.h"
+// Parte 2 · 2 (w2a): the live snapshot and «Volver a lo que sonaba»
+#include "livesnapshot.h"
+#include "liveresume.h"
+// Parte 2 · 2 (w2b): the start after an unexpected close
+#include "startupstate.h"
+// Parte 2 · 2 (w2c): «Contar el fallo»
+#include "crashreport.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
@@ -129,6 +136,16 @@ class DtcCore : public QObject
     /** The fixture definitions the show carries, and its fixtures without
      *  theirs (Parte 2 · 1) */
     Q_PROPERTY(ShowFixtures *showFixtures READ showFixtures CONSTANT)
+    /** What plays, kept on the disk every second when it changes (Parte 2 ·
+     *  2, w2a; on only in the program that holds the lock) */
+    Q_PROPERTY(LiveSnapshot *liveSnapshot READ liveSnapshot CONSTANT)
+    /** «Volver a lo que sonaba» after an unexpected close (Parte 2 · 2, w2a) */
+    Q_PROPERTY(LiveResume *liveResume READ liveResume CONSTANT)
+    /** The start after a session that didn't end cleanly: what it decided,
+     *  what the start-up dialogs show (Parte 2 · 2, w2b) */
+    Q_PROPERTY(StartupState *startup READ startup CONSTANT)
+    /** «Contar el fallo»: the text for GitHub, scrubbed (Parte 2 · 2, w2c) */
+    Q_PROPERTY(CrashReport *crashReport READ crashReport CONSTANT)
     /** Stop all fades the functions out now (Options): a second Stop all
      *  stops them at once */
     Q_PROPERTY(bool stopFading READ stopFading NOTIFY stopFadingChanged)
@@ -179,8 +196,18 @@ public:
     SafetyManager *safety() const;
     LiveRecall *recall() const;
     ShowFixtures *showFixtures() const;
+    // (Parte 2 · 2, w2a)
+    LiveSnapshot *liveSnapshot() const { return m_liveSnapshot; }
+    LiveResume *liveResume() const { return m_liveResume; }
+    // (Parte 2 · 2, w2b)
+    StartupState *startup() const { return m_startup; }
+    // (Parte 2 · 2, w2c)
+    CrashReport *crashReport() const { return m_crashReport; }
     bool stopFading() const;
     int stopFadeMs() const;
+    /** (w2fix) One more at every Stop all and «Liberar grupos», whatever
+     *  they stopped (what comes after a fade of «Volver» checks it) */
+    int stopSerial() const { return m_stopSerial; }
 
     QString appName() const;
     QString appVersion() const;
@@ -297,7 +324,20 @@ public:
     /** Open the recovery copy: a show that had a file keeps its file name
      *  (Save writes it), and it is modified */
     Q_INVOKABLE bool recoverShow();
+    /** «Descartar» (the copy offered is deleted: an explicit answer; older
+     *  ones go aside) */
     Q_INVOKABLE void discardRecovery();
+    /** Parte 2 · 2 (w2b): the recovery copy offered goes aside
+     *  (autosave/apartadas, «Copias de recuperación»), never deleted: until
+     *  its show is saved, or 30 days. @return where it is now, empty when
+     *  none was offered */
+    Q_INVOKABLE QString keepRecoveryAside();
+    /** The recovery copy offered and its show ("" untitled); empty: none */
+    QString pendingRecoveryFile() const { return m_hasRecovery ? m_pendingRecovery : QString(); }
+    QString pendingRecoveryShow() const { return m_hasRecovery ? m_pendingShow : QString(); }
+    /** Where the autosave puts the recovery copy of $show (the developer
+     *  options of the start make one before the core exists) */
+    static QString recoveryCopyFor(const QString &show) { return recoveryFileFor(show); }
     QString lastAutosave() const;
 
     /** Where a file dialog of $kind starts. "show" (open, save, import from
@@ -473,8 +513,11 @@ private:
     void findRecovery();
     /** Remove a recovery copy (and the file that names its show) */
     static void removeRecovery(const QString &file);
-    /** Remove every recovery copy but the ones in $keep */
-    static void removeRecoveries(const QStringList &keep = QStringList());
+    /** Remove every recovery copy but the ones in $keep ($aside: they go
+     *  aside instead, never deleted; Parte 2 · 2, w2b) */
+    static void removeRecoveries(const QStringList &keep = QStringList(), bool aside = false);
+    // (Parte 2 · 2, w2b: the start opens a copy put aside, as the show it was)
+    friend class StartupState;
 
 private:
     Doc *m_doc;
@@ -502,11 +545,19 @@ private:
     SafetyManager *m_safety = nullptr;
     LiveRecall *m_recall = nullptr;
     ShowFixtures *m_showFixtures = nullptr;
+    // (Parte 2 · 2, w2a)
+    LiveSnapshot *m_liveSnapshot = nullptr;
+    LiveResume *m_liveResume = nullptr;
+    // (Parte 2 · 2, w2b)
+    StartupState *m_startup = nullptr;
+    // (Parte 2 · 2, w2c)
+    CrashReport *m_crashReport = nullptr;
     /** What the last copy for QLC+ wrote beside it (qlcCopyNote()) */
     QString m_qlcCopyNote;
     /** Stop all with a fade: while it fades (single shot of its time) */
     QTimer *m_stopFade = nullptr;
     int m_stopFadeMs = 0;
+    int m_stopSerial = 0;
     QTimer *m_autosaveTimer;
     /** The steps of the scenes with steps that play (the beats of the FX at
      *  the BPM of the show), looked at every frame or so */

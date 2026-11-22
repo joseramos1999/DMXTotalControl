@@ -2,7 +2,7 @@
 
 ![La página Opciones](img/opciones.png)
 
-**Opciones** (F9) reúne los ajustes del programa. A la izquierda están los ajustes generales, el arranque, el bloqueo, la seguridad en el directo, el autoguardado, la reproducción y el audio; a la derecha, el control remoto, la biblioteca de fixtures, las actualizaciones, la ayuda y «Acerca de».
+**Opciones** (F9) reúne los ajustes del programa. A la izquierda están los ajustes generales, el arranque, el bloqueo, la seguridad en el directo, el autoguardado y los cierres inesperados, la reproducción y el audio; a la derecha, el control remoto, la biblioteca de fixtures, las actualizaciones, la ayuda y «Acerca de».
 
 Los ajustes de esta página son del ordenador, no del show: valen para todos los shows que abras. Solo la parada de show (en [Seguridad en el directo](opciones.md#parada-de-show)) se guarda con el show.
 
@@ -69,11 +69,12 @@ Si la interfaz se sigue parando, abre el **Administrador de dispositivos** y, en
 
 > **Sin probar con equipos reales:** los cambios de batería y de corriente, el porcentaje de batería, el efecto real de mantener el equipo despierto y la lectura de la suspensión selectiva de USB.
 
-## Autoguardado
+## Autoguardado y cierres inesperados
 
 - **Guardar una copia de recuperación**, **Cada (minutos)**: de 1 a 60.
+- **Volver a abrir el programa tras un fallo** (activado): tras un fallo, el programa se vuelve a abrir solo en unos segundos, en reposo, y pregunta; no tras una sesión de menos de 60 s ni dos veces en 10 minutos (consulta [Tras un cierre inesperado](directo.md#tras-un-cierre-inesperado)).
 
-El autoguardado no toca el archivo del show: cada pocos minutos, si hay cambios sin guardar, guarda aparte una copia de recuperación, y el punto **●** sigue ahí. Solo **Guardar** escribe el archivo; la versión que había antes del primer guardado de cada sesión se conserva como `.bak`. La copia se borra al guardar, al cerrar (guardando o no) y al abrir otro show. Si el programa se cierra de forma inesperada, al volver a abrirlo te ofrece la copia («¿Recuperar el show sin guardar?») con el nombre del show y la hora de la copia: al recuperarla se abre ese show con sus cambios, todavía sin guardar; guárdalo para conservarlos. Mientras decides, el último show ya está abierto tal como estaba guardado (con «Abrir el último show al arrancar»): «Descartar» lo deja así. En la barra superior se ve la hora de la última copia («copia de recuperación…»); si falla (un disco lleno), aparece un aviso en rojo.
+El autoguardado no toca el archivo del show: cada pocos minutos, si hay cambios sin guardar, guarda aparte una copia de recuperación, y el punto **●** sigue ahí. Solo **Guardar** escribe el archivo; la versión que había antes del primer guardado de cada sesión se conserva como `.bak`. La copia se borra al guardar, al cerrar (guardando o no) y al abrir otro show. Si el programa se cierra de forma inesperada, al volver a abrirlo te ofrece lo que sonaba y la copia en un solo aviso («El programa se cerró de golpe», con «Recuperar también los cambios sin guardar»), o solo la copia si no sonaba nada («¿Recuperar el show sin guardar?»): al recuperarla se abre ese show con sus cambios, todavía sin guardar; guárdalo para conservarlos. Una copia que no usas no se borra: se guarda aparte, en «Copias de recuperación» (la flecha **▾** junto a «Abrir»), hasta que guardas otra vez su show o 30 días. «Descartar», en «¿Recuperar el show sin guardar?», la borra. En la barra superior se ve la hora de la última copia («copia de recuperación…»); si falla (un disco lleno), aparece un aviso en rojo.
 
 ## Reproducción
 
@@ -143,6 +144,8 @@ Cuando hay una versión nueva, aparece también un aviso encima de las páginas 
 - **Manual**: **«Abrir el manual»** abre este manual en su índice. F12 o el botón **«?»** de la barra superior lo abren en la página en la que estás. Sale en el idioma del programa (español, inglés, portugués, francés, italiano o alemán); las capturas son las de la versión en español.
 - **Guía de primeros pasos**: **«Empezar la guía»** vuelve a abrir la guía (consulta [Primeros pasos](primeros-pasos.md#la-guía)).
 - **Shows de ejemplo**: están en la flecha **▾** junto a «Abrir» de la barra superior, en «Ejemplos» (consulta [el índice](index.md#la-guía-y-los-shows-de-ejemplo)).
+- **Contar un fallo**: **«Contar un fallo…»** prepara un texto en inglés para una incidencia nueva de GitHub sobre una sesión (la versión, Windows, cómo se cerró, las interfaces y el final de su registro), sin rutas, sin tu nombre de usuario ni el del equipo; lo lees entero, lo copias con «Copiar» y «Abrir GitHub» abre una incidencia nueva vacía. El programa no envía nada.
+- **Registros de las sesiones**: **«Abrir la carpeta»** abre `%LOCALAPPDATA%\DMXTotalControl\DMX Total Control\logs`: un archivo por sesión con lo que hizo el programa (en inglés, para quien arregle un fallo), las 20 últimas sesiones y 60 días como mucho. Se quedan en el ordenador.
 
 ## Acerca de
 

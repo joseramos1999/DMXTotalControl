@@ -20,7 +20,9 @@ const STRINGS = {
     fixture1: "%1 fixture", fixtures: "%1 fixtures", hz: "%1 Hz", ab: "A/B",
     arm: "Armar", armed: "ARMADOS", armedBanner: "EFECTOS ARMADOS", firing: "Disparando: %1", disarm: "Desarmar",
     showStop: "Parada de show (mantén 1 s)", showStopBanner: "PARADA DE SHOW", holdToRelease: "Mantén para quitar",
-    recallText: "Recuperar lo que sonaba", recallButton: "Recuperar"
+    recallText: "Recuperar lo que sonaba", recallButton: "Recuperar",
+    resumeText: "Antes del cierre: volver a lo que sonaba", resumeButton: "Mantén para volver",
+    resumeSaveText: "Antes del cierre: guarda o descarta primero los cambios del show en el ordenador"
   },
   en: {
     connecting: "Connecting…", offline: "No connection with DMX Total Control. Trying again…",
@@ -36,7 +38,9 @@ const STRINGS = {
     fixture1: "%1 fixture", fixtures: "%1 fixtures", hz: "%1 Hz", ab: "A/B",
     arm: "Arm", armed: "ARMED", armedBanner: "EFFECTS ARMED", firing: "Firing: %1", disarm: "Disarm",
     showStop: "Show stop (hold 1 s)", showStopBanner: "SHOW STOP", holdToRelease: "Hold to release",
-    recallText: "Bring back what was playing", recallButton: "Bring back"
+    recallText: "Bring back what was playing", recallButton: "Bring back",
+    resumeText: "Before the close: back to what was playing", resumeButton: "Hold to bring back",
+    resumeSaveText: "Before the close: first save or discard the changes of the show on the computer"
   },
   pt: {
     connecting: "Conectando…", offline: "Sem conexão com o DMX Total Control. Tentando de novo…",
@@ -52,7 +56,9 @@ const STRINGS = {
     fixture1: "%1 fixture", fixtures: "%1 fixtures", hz: "%1 Hz", ab: "A/B",
     arm: "Armar", armed: "ARMADOS", armedBanner: "EFEITOS ARMADOS", firing: "Disparando: %1", disarm: "Desarmar",
     showStop: "Parada de show (mantenha 1 s)", showStopBanner: "PARADA DE SHOW", holdToRelease: "Mantenha para tirar",
-    recallText: "Recuperar o que estava tocando", recallButton: "Recuperar"
+    recallText: "Recuperar o que estava tocando", recallButton: "Recuperar",
+    resumeText: "Antes do fechamento: voltar ao que estava tocando", resumeButton: "Mantenha para voltar",
+    resumeSaveText: "Antes do fechamento: primeiro salve ou descarte as alterações do show no computador"
   },
   fr: {
     connecting: "Connexion…", offline: "Pas de connexion avec DMX Total Control. Nouvel essai…",
@@ -68,7 +74,9 @@ const STRINGS = {
     fixture1: "%1 fixture", fixtures: "%1 fixtures", hz: "%1 Hz", ab: "A/B",
     arm: "Armer", armed: "ARMÉS", armedBanner: "EFFETS ARMÉS", firing: "Déclenchement : %1", disarm: "Désarmer",
     showStop: "Arrêt du show (maintenir 1 s)", showStopBanner: "ARRÊT DU SHOW", holdToRelease: "Maintenir pour lever",
-    recallText: "Ramener ce qui jouait", recallButton: "Ramener"
+    recallText: "Ramener ce qui jouait", recallButton: "Ramener",
+    resumeText: "Avant la fermeture : revenir à ce qui jouait", resumeButton: "Maintenir pour revenir",
+    resumeSaveText: "Avant la fermeture : enregistrez ou abandonnez d’abord les modifications du show sur l’ordinateur"
   },
   it: {
     connecting: "Connessione…", offline: "Nessuna connessione con DMX Total Control. Nuovo tentativo…",
@@ -84,7 +92,9 @@ const STRINGS = {
     fixture1: "%1 fixture", fixtures: "%1 fixture", hz: "%1 Hz", ab: "A/B",
     arm: "Arma", armed: "ARMATI", armedBanner: "EFFETTI ARMATI", firing: "In azione: %1", disarm: "Disarma",
     showStop: "Arresto dello show (tieni premuto 1 s)", showStopBanner: "ARRESTO DELLO SHOW", holdToRelease: "Tieni premuto per togliere",
-    recallText: "Recupera ciò che suonava", recallButton: "Recupera"
+    recallText: "Recupera ciò che suonava", recallButton: "Recupera",
+    resumeText: "Prima della chiusura: tornare a ciò che suonava", resumeButton: "Tieni premuto per tornare",
+    resumeSaveText: "Prima della chiusura: salva o scarta prima le modifiche dello show sul computer"
   },
   de: {
     connecting: "Verbinden…", offline: "Keine Verbindung mit DMX Total Control. Neuer Versuch…",
@@ -100,7 +110,9 @@ const STRINGS = {
     fixture1: "%1 Fixture", fixtures: "%1 Fixtures", hz: "%1 Hz", ab: "A/B",
     arm: "Scharf schalten", armed: "SCHARF", armedBanner: "EFFEKTE SCHARF", firing: "Feuert: %1", disarm: "Entschärfen",
     showStop: "Show-Stopp (1 s halten)", showStopBanner: "SHOW-STOPP", holdToRelease: "Halten zum Aufheben",
-    recallText: "Zurückholen, was lief", recallButton: "Zurückholen"
+    recallText: "Zurückholen, was lief", recallButton: "Zurückholen",
+    resumeText: "Vor dem Schließen: zurück zu dem, was lief", resumeButton: "Halten zum Zurückholen",
+    resumeSaveText: "Vor dem Schließen: zuerst die Änderungen der Show am Computer speichern oder verwerfen"
   }
 };
 // the language of the phone, if the remote has it
@@ -346,9 +358,35 @@ $("showStopText").textContent = tr("showStopBanner");
 // what Stop all stopped plays again (the computer does nothing once its
 // time is over)
 $("recallButton").addEventListener("click", () => {
+  if (resumeMode)
+    return;
   if (performance.now() - recallShownAt >= 500)
     send({ cmd: "global", action: "recall" });
 });
+// after an unexpected close, what played then (Parte 2 · 2): the same bar,
+// its button held a second (a strip fills along it); let go before, nothing
+let resumeTimer = null;
+function resumeHoldEnd() {
+  if (resumeTimer !== null) {
+    clearTimeout(resumeTimer);
+    resumeTimer = null;
+  }
+  $("recallButton").classList.remove("holding");
+}
+$("recallButton").addEventListener("pointerdown", (e) => {
+  if (!resumeMode || performance.now() - recallShownAt < 500)
+    return;
+  capture($("recallButton"), e.pointerId);
+  resumeHoldEnd();
+  $("recallButton").classList.add("holding");
+  resumeTimer = setTimeout(() => {
+    resumeTimer = null;
+    $("recallButton").classList.remove("holding");
+    send({ cmd: "global", action: "resume" });
+  }, 1000);
+});
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+  $("recallButton").addEventListener(type, resumeHoldEnd);
 $("recallButton").textContent = tr("recallButton");
 $("recallText").textContent = tr("recallText");
 $("fullscreen").addEventListener("click", () => {
@@ -1551,16 +1589,34 @@ let recallSerial = -1;
 // when its bar came (again): a tap on its button right after (a second
 // panic tap on Stop all) does nothing
 let recallShownAt = 0;
+// the bar offers what played before an unexpected close (held a second)
+let resumeMode = false;
 function updateRecall() {
   const recall = state.recall || {};
-  const shown = !!recall.available;
+  // (what Stop all stopped first: it is newer)
+  const resuming = !recall.available && !!(state.resume && state.resume.offered);
+  const shown = !!recall.available || resuming;
   $("recall").classList.toggle("hidden", !shown);
+  $("recall").classList.toggle("resume", resuming);
+  if (resuming !== resumeMode) {
+    resumeMode = resuming;
+    resumeHoldEnd();
+    $("recallButton").textContent = tr(resuming ? "resumeButton" : "recallButton");
+    // (a tap right after it came does nothing)
+    if (resuming)
+      recallShownAt = performance.now();
+  }
+  // (its show would replace the one open on the computer, which has
+  // changes: they are saved or left there first)
+  $("recallText").textContent = tr(!resuming ? "recallText"
+                                   : state.resume.waitsForSave ? "resumeSaveText" : "resumeText");
   // (the page below it gets shorter: what draws on a canvas draws again)
   if (document.body.classList.contains("recall") !== shown) {
     document.body.classList.toggle("recall", shown);
     requestAnimationFrame(() => { updaters.forEach((u) => u(state)); paintLevels(); });
   }
-  if (!shown) {
+  // (no time strip while it offers what played before the close)
+  if (!shown || resuming) {
     recallSerial = -1;
     return;
   }

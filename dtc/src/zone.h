@@ -133,8 +133,10 @@ public:
     /** A fader of the SHOW up on $fid: it plays, added to what plays (it
      *  releases nothing), and nothing else stops it (other scenes, buttons,
      *  releasing the group, Stop all) until its fader lets it go: letGo(). A
-     *  $speed above 0 is the speed of this run (setRunSpeed) */
-    void hold(quint32 fid, qreal speed = 0.0);
+     *  $speed above 0 is the speed of this run (setRunSpeed). A $fadeMs of 0
+     *  or more instead of the fade in of the group (Parte 2 · 2: back after
+     *  a crash, faded in) */
+    void hold(quint32 fid, qreal speed = 0.0, int fadeMs = -1);
     /** The fader of $fid at the bottom: it stops */
     void letGo(quint32 fid);
     /** No fader is on $fid any more: it plays on, as any other scene */
@@ -150,8 +152,9 @@ public:
 
     /** Stop all undone (LiveRecall): $fid plays again in this group, faded
      *  in in $fadeMs (a function in beats: its own fade), releasing nothing
-     *  (what played with it comes back too) */
-    void recall(quint32 fid, uint fadeMs);
+     *  (what played with it comes back too). From $startMs of it (Parte 2 ·
+     *  2: a super scene back after a crash, where it would be) */
+    void recall(quint32 fid, uint fadeMs, quint32 startMs = 0);
 
     /** Start the next/previous scene of the group, stopping the current one */
     Q_INVOKABLE void next();
@@ -180,6 +183,9 @@ public:
     void setRunSpeed(quint32 fid, qreal speed);
     /** The speed $fid plays at: that of its run, or its Live speed */
     qreal speed(quint32 fid) const;
+    /** The speed of its run a fader of the SHOW gave it (setRunSpeed), 0
+     *  when it has none (Parte 2 · 2: the live snapshot) */
+    qreal runSpeed(quint32 fid) const { return m_runSpeeds.value(fid, 0.0); }
 
     /** $level (0.0 - 1.0) as the intensity of $f through the overrides $ids
      *  it was given (adjusted; those gone with a previous run, new ones). A
@@ -219,8 +225,9 @@ private:
     /** Apply speed, phase and size to a running scene */
     void applyLiveControls(quint32 fid);
     /** start(), releasing the scenes it replaces or not ($release); a
-     *  $fadeMs of 0 or more instead of the fade in of the group */
-    void startScene(quint32 fid, bool release, int fadeMs = -1);
+     *  $fadeMs of 0 or more instead of the fade in of the group; from
+     *  $startMs of it */
+    void startScene(quint32 fid, bool release, int fadeMs = -1, quint32 startMs = 0);
     /** stop(), held or not */
     void stopScene(quint32 fid);
     /** What this group keeps of a scene it played, gone (stopped or not) */

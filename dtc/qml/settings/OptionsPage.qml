@@ -37,6 +37,9 @@ Item {
     signal helpWanted(string name)
     /** «Fixtures of this show» is wanted (Main has the dialog) */
     signal showFixturesWanted()
+    /** «Contar un fallo» is wanted, with the sessions to choose from (Main
+     *  has the dialog; Parte 2 · 2) */
+    signal crashReportWanted()
 
     readonly property var themes: [
         { code: "dark", name: qsTr("Dark") },
@@ -363,7 +366,7 @@ Item {
                             }
                         }
 
-                        SectionTitle { text: qsTr("Autosave") }
+                        SectionTitle { text: qsTr("Autosave and unexpected closes") }
                         OptionRow {
                             label: qsTr("Save a recovery copy")
                             hint: qsTr("A recovery copy of the changes, offered back after a crash. Only Save writes the show file (the version before the first save of each session is kept as .bak).")
@@ -377,6 +380,12 @@ Item {
                                 value: Core.settings.autosaveMinutes
                                 onValueModified: Core.settings.autosaveMinutes = value
                             }
+                        }
+                        // (Parte 2 · 2: the guardian reads it when the program ends by a fault)
+                        OptionRow {
+                            label: qsTr("Open the program again after a fault")
+                            hint: qsTr("In a few seconds, at rest: nothing lights until you choose “Back to what was playing”. Not after a session of less than 60 s, nor twice in 10 minutes")
+                            AppSwitch { checked: Core.startup.restartAfterFault; onToggled: Core.startup.restartAfterFault = checked }
                         }
 
                         SectionTitle { text: qsTr("Playback") }
@@ -936,6 +945,21 @@ Item {
                             OptionRow {
                                 label: qsTr("Example shows")
                                 hint: qsTr("Shows ready to open, in the ▾ menu next to Open: a small gig, a concert with moving heads, a venue with playbacks")
+                            }
+                            // (Parte 2 · 2: nothing is ever sent)
+                            OptionRow {
+                                label: qsTr("Report a fault")
+                                hint: qsTr("Prepares a text for GitHub with the version, Windows, the interfaces and the end of the log. Nothing is sent.")
+                                AppButton { text: qsTr("Report a fault…"); onClicked: page.crashReportWanted() }
+                            }
+                            OptionRow {
+                                label: qsTr("Session logs")
+                                hint: qsTr("What each session did, for whoever fixes a fault: the last 20 sessions (60 days at most), on this computer only")
+                                AppButton {
+                                    text: qsTr("Open the folder")
+                                    iconGlyph: Theme.iconFolderOpen
+                                    onClicked: Qt.openUrlExternally(Core.localFileUrl(Core.startup.logsFolder))
+                                }
                             }
                         }
                     }

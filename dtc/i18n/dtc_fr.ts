@@ -979,6 +979,263 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     </message>
 </context>
 <context>
+    <name>CrashDialog</name>
+    <message>
+        <source>Safe start: the program closed twice in a row while starting, so the last show hasn&apos;t been opened by itself</source>
+        <translation>Démarrage sûr&#xa0;: le programme s’est fermé deux fois de suite au démarrage, donc le dernier show n’a pas été ouvert tout seul</translation>
+    </message>
+    <message>
+        <source>Safe start: the program closed three times in a row while starting, so neither has the last show been opened by itself nor the fixtures of your folder been loaded</source>
+        <translation>Démarrage sûr&#xa0;: le programme s’est fermé trois fois de suite au démarrage, donc ni le dernier show n’a été ouvert tout seul, ni les fixtures de votre dossier n’ont été chargés</translation>
+    </message>
+    <message>
+        <source>%1 on %2</source>
+        <translation>%1 le %2</translation>
+    </message>
+    <message>
+        <source>Untitled show</source>
+        <translation>Show sans titre</translation>
+    </message>
+    <message>
+        <source>Last time, at %1, DMX Total Control closed because of a fault, with “%2” open.</source>
+        <translation>La dernière fois, à %1, DMX Total Control s’est fermé à cause d’une erreur, avec «&#xa0;%2&#xa0;» ouvert.</translation>
+    </message>
+    <message>
+        <source>Last time, at %1, Windows shut down with DMX Total Control open and “%2” loaded.</source>
+        <translation>La dernière fois, à %1, Windows s’est éteint avec DMX Total Control ouvert et «&#xa0;%2&#xa0;» chargé.</translation>
+    </message>
+    <message>
+        <source>Last time, at %1, DMX Total Control closed without being asked to (a power cut, the Task Manager or Windows), with “%2” open.</source>
+        <translation>La dernière fois, à %1, DMX Total Control s’est fermé sans que personne ne le ferme (une coupure de courant, le Gestionnaire des tâches ou Windows), avec «&#xa0;%2&#xa0;» ouvert.</translation>
+    </message>
+    <message>
+        <source>The program opened again by itself.</source>
+        <translation>Le programme s’est rouvert tout seul.</translation>
+    </message>
+    <message>
+        <source>Last time the program closed while opening “%1” (%2): this time it has opened</source>
+        <translation>La dernière fois, le programme s’est fermé pendant l’ouverture de «&#xa0;%1&#xa0;» (%2)&#xa0;: cette fois, il s’est ouvert</translation>
+    </message>
+    <message>
+        <source>Last time the program closed while bringing back what was playing (%1): this time it is not offered</source>
+        <translation>La dernière fois, le programme s’est fermé en ramenant ce qui jouait (%1)&#xa0;: cette fois, ce n’est pas proposé</translation>
+    </message>
+    <message>
+        <source>Last time the program closed unexpectedly while it was closing (%1)</source>
+        <translation>La dernière fois, le programme s’est fermé brusquement pendant sa fermeture (%1)</translation>
+    </message>
+    <message>
+        <source>Last time the program closed because of a fault (%1)</source>
+        <translation>La dernière fois, le programme s’est fermé à cause d’une erreur (%1)</translation>
+    </message>
+    <message>
+        <source>Last time Windows shut down with the program open (%1)</source>
+        <translation>La dernière fois, Windows s’est éteint avec le programme ouvert (%1)</translation>
+    </message>
+    <message>
+        <source>Last time the program closed unexpectedly (%1)</source>
+        <translation>La dernière fois, le programme s’est fermé brusquement (%1)</translation>
+    </message>
+    <message>
+        <source>What was playing was of an untitled show that had not been saved</source>
+        <translation>Ce qui jouait venait d’un show sans titre jamais enregistré</translation>
+    </message>
+    <message>
+        <source>The show stop was on: it is on again</source>
+        <translation>L’arrêt du show était mis&#xa0;: il est remis</translation>
+    </message>
+    <message>
+        <source>The program opened again by itself</source>
+        <translation>Le programme s’est rouvert tout seul</translation>
+    </message>
+    <message>
+        <source>The unsaved changes are kept aside: Open ▾ › Recovery copies</source>
+        <translation>Les modifications non enregistrées sont mises de côté&#xa0;: Ouvrir ▾ › Copies de récupération</translation>
+    </message>
+    <message>
+        <source>What was playing before the close is no longer offered</source>
+        <translation>Revenir à ce qui jouait avant la fermeture n’est plus proposé</translation>
+    </message>
+    <message>
+        <source>The program closed unexpectedly</source>
+        <translation>Le programme s’est fermé brusquement</translation>
+    </message>
+    <message>
+        <source>The program closed while opening a show</source>
+        <translation>Le programme s’est fermé à l’ouverture d’un show</translation>
+    </message>
+    <message>
+        <source>Recover the unsaved show?</source>
+        <translation>Récupérer le show non enregistré&#xa0;?</translation>
+    </message>
+    <message>
+        <source>It was playing: %1.</source>
+        <translation>Ce qui jouait&#xa0;: %1.</translation>
+    </message>
+    <message>
+        <source>The recovery copy was kept aside, not deleted: Open ▾ › Recovery copies</source>
+        <translation>La copie de récupération a été mise de côté, pas effacée&#xa0;: Ouvrir ▾ › Copies de récupération</translation>
+    </message>
+    <message>
+        <source>Back to what was playing opens “%1” instead of “%2”.</source>
+        <translation>Revenir à ce qui jouait ouvre «&#xa0;%1&#xa0;» au lieu de «&#xa0;%2&#xa0;».</translation>
+    </message>
+    <message>
+        <source>At %1 it was playing: %2.</source>
+        <translation>À %1, ce qui jouait&#xa0;: %2.</translation>
+    </message>
+    <message>
+        <source>The stage is at rest: nothing plays until you choose.</source>
+        <translation>La scène est au repos&#xa0;: rien ne joue tant que vous n’avez pas choisi.</translation>
+    </message>
+    <message>
+        <source>The parked channels stay parked.</source>
+        <translation>Les canaux parqués restent parqués.</translation>
+    </message>
+    <message>
+        <source>The special effects stay disarmed and never fire by themselves.</source>
+        <translation>Les effets spéciaux restent désarmés et ne se déclenchent jamais tout seuls.</translation>
+    </message>
+    <message>
+        <source>The show file has changed since then: only what is still in it comes back.</source>
+        <translation>Le fichier du show a changé depuis&#xa0;: seul ce qui s’y trouve encore revient.</translation>
+    </message>
+    <message>
+        <source>The show stop was on: it is on again.</source>
+        <translation>L’arrêt du show était mis&#xa0;: il est remis.</translation>
+    </message>
+    <message>
+        <source>Also recover the unsaved changes (copy of %1)</source>
+        <translation>Récupérer aussi les modifications non enregistrées (copie du %1)</translation>
+    </message>
+    <message>
+        <source>The copy is kept aside, not deleted: Open ▾ › Recovery copies.</source>
+        <translation>La copie est mise de côté, pas effacée&#xa0;: Ouvrir ▾ › Copies de récupération.</translation>
+    </message>
+    <message>
+        <source>Last time it closed while bringing back what was playing: this time it is not offered.</source>
+        <translation>La dernière fois, il s’est fermé en ramenant ce qui jouait&#xa0;: cette fois, ce n’est pas proposé.</translation>
+    </message>
+    <message>
+        <source>There is a recovery copy of “%1” from %2, with the changes that weren&apos;t saved.</source>
+        <translation>Une copie de récupération de «&#xa0;%1&#xa0;» du %2 est disponible, avec les modifications qui n’avaient pas été enregistrées.</translation>
+    </message>
+    <message>
+        <source>Last time, the program closed while opening the recovery copy of “%1”. The copy has been kept aside, not deleted.</source>
+        <translation>La dernière fois, le programme s’est fermé pendant l’ouverture de la copie de récupération de «&#xa0;%1&#xa0;». La copie a été mise de côté, pas effacée.</translation>
+    </message>
+    <message>
+        <source>Last time, the program closed while opening “%1”. So that it doesn&apos;t happen again at the start, it hasn&apos;t been opened by itself this time.</source>
+        <translation>La dernière fois, le programme s’est fermé pendant l’ouverture de «&#xa0;%1&#xa0;». Pour que cela ne se reproduise pas au démarrage, il n’a pas été ouvert tout seul cette fois.</translation>
+    </message>
+    <message>
+        <source>Report the fault</source>
+        <translation>Signaler l’erreur</translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation>Pas maintenant</translation>
+    </message>
+    <message>
+        <source>Back to what was playing</source>
+        <translation>Revenir à ce qui jouait</translation>
+    </message>
+    <message>
+        <source>Discard</source>
+        <translation>Abandonner</translation>
+    </message>
+    <message>
+        <source>Recover</source>
+        <translation>Récupérer</translation>
+    </message>
+    <message>
+        <source>Show recovered. Remember to save it.</source>
+        <translation>Show récupéré. Pensez à l’enregistrer.</translation>
+    </message>
+    <message>
+        <source>Open the copy anyway</source>
+        <translation>Ouvrir la copie quand même</translation>
+    </message>
+    <message>
+        <source>Open it anyway</source>
+        <translation>Ouvrir quand même</translation>
+    </message>
+    <message>
+        <source>Opened %1</source>
+        <translation>%1 ouvert</translation>
+    </message>
+    <message>
+        <source>Open the saved show</source>
+        <translation>Ouvrir le show enregistré</translation>
+    </message>
+    <message>
+        <source>The saved show isn&apos;t there</source>
+        <translation>Le show enregistré est introuvable</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+</context>
+<context>
+    <name>CrashReport</name>
+    <message>
+        <source>closed cleanly</source>
+        <translation>fermé correctement</translation>
+    </message>
+    <message>
+        <source>closed because of a fault</source>
+        <translation>fermé à cause d’une erreur</translation>
+    </message>
+    <message>
+        <source>Windows shut it down</source>
+        <translation>arrêté par Windows</translation>
+    </message>
+    <message>
+        <source>closed unexpectedly</source>
+        <translation>fermé brusquement</translation>
+    </message>
+</context>
+<context>
+    <name>CrashReportDialog</name>
+    <message>
+        <source>Report the fault</source>
+        <translation>Signaler l’erreur</translation>
+    </message>
+    <message>
+        <source>Copy this text and paste it into a new issue on GitHub. The program sends nothing. It has no paths, nor your user name, nor the computer&apos;s name: read it before publishing it.</source>
+        <translation>Copiez ce texte et collez-le dans un nouveau ticket sur GitHub. Le programme n’envoie rien. Il ne contient ni chemins, ni votre nom d’utilisateur, ni le nom de l’ordinateur&#xa0;: relisez-le avant de le publier.</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Session</translation>
+    </message>
+    <message>
+        <source>There is no log of a session before this one yet.</source>
+        <translation>Il n’y a pas encore de journal d’une session antérieure à celle-ci.</translation>
+    </message>
+    <message>
+        <source>Open the logs folder</source>
+        <translation>Ouvrir le dossier des journaux</translation>
+    </message>
+    <message>
+        <source>Open GitHub</source>
+        <translation>Ouvrir GitHub</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copier</translation>
+    </message>
+    <message>
+        <source>Copied: paste it into a new issue on GitHub</source>
+        <translation>Copié&#xa0;: collez-le dans un nouveau ticket sur GitHub</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+</context>
+<context>
     <name>CueActionsView</name>
     <message>
         <source>The next cue</source>
@@ -4589,6 +4846,73 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     </message>
 </context>
 <context>
+    <name>LiveResume</name>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
+    </message>
+    <message>
+        <source>the mixer</source>
+        <translation>le mixeur</translation>
+    </message>
+    <message>
+        <source>the grand master at %1 %</source>
+        <translation>le grand master à %1&#xa0;%</translation>
+    </message>
+    <message>
+        <source>%1, with Blackout on</source>
+        <translation>%1, avec le Blackout mis</translation>
+    </message>
+    <message>
+        <source>The recovery copy could not be opened: %1</source>
+        <translation>Impossible d’ouvrir la copie de récupération&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>“%1” is not there: what was playing can&apos;t come back</source>
+        <translation>«&#xa0;%1&#xa0;» est introuvable&#xa0;: ce qui jouait ne peut pas revenir</translation>
+    </message>
+    <message>
+        <source>Save or discard the changes of “%1” before going back to what was playing</source>
+        <translation>Enregistrez ou abandonnez les modifications de «&#xa0;%1&#xa0;» avant de revenir à ce qui jouait</translation>
+    </message>
+    <message>
+        <source>Back: %1</source>
+        <translation>De retour&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Not back: %1</source>
+        <translation>Pas revenu&#xa0;: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n scene(s) no longer in the show</source>
+        <translation>
+            <numerusform>%n scène qui n’est plus dans le show</numerusform>
+            <numerusform>%n scènes qui ne sont plus dans le show</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n special effects scene(s)</source>
+        <translation>
+            <numerusform>%n scène d’effets spéciaux</numerusform>
+            <numerusform>%n scènes d’effets spéciaux</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n sound(s) or video(s)</source>
+        <translation>
+            <numerusform>%n son ou vidéo</numerusform>
+            <numerusform>%n sons ou vidéos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n super scene(s) already over</source>
+        <translation>
+            <numerusform>%n super scène déjà terminée</numerusform>
+            <numerusform>%n super scènes déjà terminées</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>LiveTimeBar</name>
     <message>
         <source>Live time</source>
@@ -5090,6 +5414,42 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Bring back what was playing</source>
         <translation>Ramener ce qui jouait</translation>
+    </message>
+    <message>
+        <source>Recovery copies</source>
+        <translation>Copies de récupération</translation>
+    </message>
+    <message>
+        <source>Before the program closed (%1): %2</source>
+        <translation>Avant la fermeture (%1)&#xa0;: %2</translation>
+    </message>
+    <message>
+        <source>Back to what was playing (Ctrl+Z)</source>
+        <translation>Revenir à ce qui jouait (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Back to what was playing</source>
+        <translation>Revenir à ce qui jouait</translation>
+    </message>
+    <message>
+        <source>What was playing before the close is no longer offered</source>
+        <translation>Revenir à ce qui jouait avant la fermeture n’est plus proposé</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Revenir</translation>
+    </message>
+    <message>
+        <source>Report the fault</source>
+        <translation>Signaler l’erreur</translation>
+    </message>
+    <message>
+        <source>Recovery copy of “%1” opened as an untitled show: save it with Save as</source>
+        <translation>Copie de récupération de «&#xa0;%1&#xa0;» ouverte comme un show sans titre&#xa0;: enregistrez-la avec Enregistrer sous</translation>
+    </message>
+    <message>
+        <source>The recovery copy could not be opened</source>
+        <translation>Impossible d’ouvrir la copie de récupération</translation>
     </message>
 </context>
 <context>
@@ -6111,10 +6471,6 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Verrouiller…</translation>
     </message>
     <message>
-        <source>Autosave</source>
-        <translation>Sauvegarde automatique</translation>
-    </message>
-    <message>
         <source>Every (minutes)</source>
         <translation>Toutes les (minutes)</translation>
     </message>
@@ -6685,6 +7041,42 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>See…</source>
         <translation>Voir…</translation>
+    </message>
+    <message>
+        <source>Autosave and unexpected closes</source>
+        <translation>Sauvegarde automatique et fermetures inattendues</translation>
+    </message>
+    <message>
+        <source>Open the program again after a fault</source>
+        <translation>Rouvrir le programme après une erreur</translation>
+    </message>
+    <message>
+        <source>In a few seconds, at rest: nothing lights until you choose “Back to what was playing”. Not after a session of less than 60 s, nor twice in 10 minutes</source>
+        <translation>En quelques secondes, au repos&#xa0;: rien ne s’allume tant que vous n’avez pas choisi «&#xa0;Revenir à ce qui jouait&#xa0;». Pas après une session de moins de 60 s, ni deux fois en 10 minutes</translation>
+    </message>
+    <message>
+        <source>Report a fault</source>
+        <translation>Signaler une erreur</translation>
+    </message>
+    <message>
+        <source>Prepares a text for GitHub with the version, Windows, the interfaces and the end of the log. Nothing is sent.</source>
+        <translation>Prépare un texte pour GitHub avec la version, Windows, les interfaces et la fin du journal. Rien n’est envoyé.</translation>
+    </message>
+    <message>
+        <source>Report a fault…</source>
+        <translation>Signaler une erreur…</translation>
+    </message>
+    <message>
+        <source>Session logs</source>
+        <translation>Journaux des sessions</translation>
+    </message>
+    <message>
+        <source>What each session did, for whoever fixes a fault: the last 20 sessions (60 days at most), on this computer only</source>
+        <translation>Ce que chaque session a fait, pour qui corrige une erreur&#xa0;: les 20 dernières sessions (60 jours au plus), sur cet ordinateur seulement</translation>
+    </message>
+    <message>
+        <source>Open the folder</source>
+        <translation>Ouvrir le dossier</translation>
     </message>
 </context>
 <context>
@@ -9742,6 +10134,37 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Record cue %1</source>
         <translation>Enregistrer la cue %1</translation>
+    </message>
+</context>
+<context>
+    <name>RecoveryCopyDialog</name>
+    <message>
+        <source>Recovery copy of “%1”</source>
+        <translation>Copie de récupération de «&#xa0;%1&#xa0;»</translation>
+    </message>
+    <message>
+        <source>The changes that weren&apos;t saved, as they were at %1. It opens as an untitled show: save it with Save as. It stays here until its show is saved again, or 30 days.</source>
+        <translation>Les modifications qui n’avaient pas été enregistrées, telles qu’elles étaient le %1. Elle s’ouvre comme un show sans titre&#xa0;: enregistrez-le avec Enregistrer sous. Elle reste ici jusqu’au prochain enregistrement de son show, ou 30 jours.</translation>
+    </message>
+    <message>
+        <source>Discarding it deletes it for good.</source>
+        <translation>L’abandonner l’efface définitivement.</translation>
+    </message>
+    <message>
+        <source>Discard the copy</source>
+        <translation>Abandonner la copie</translation>
+    </message>
+    <message>
+        <source>Recovery copy deleted</source>
+        <translation>Copie de récupération effacée</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
     </message>
 </context>
 <context>

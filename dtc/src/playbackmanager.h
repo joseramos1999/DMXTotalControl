@@ -288,8 +288,14 @@ public:
      *  the playbacks at the level it has (never the full of a GO with its
      *  fader down), faded in in $fadeMs (a function in beats: its own fade);
      *  a cuelist from the cue $cueIndex (-1: where it starts). Nothing else
-     *  is released. @return false when it plays already or isn't there */
-    bool recall(quint32 functionId, int cueIndex, uint fadeMs);
+     *  is released. From $startMs of it (Parte 2 · 2: a super scene back
+     *  after a crash, where it would be). $withActions false (w2fix): the
+     *  cue it comes back on doesn't do its actions again. @return false
+     *  when it plays already or isn't there */
+    bool recall(quint32 functionId, int cueIndex, uint fadeMs, quint32 startMs = 0, bool withActions = true);
+    /** Parte 2 · 2, back after a crash: the level of $functionId on the
+     *  playbacks (its fader), 0.0 - 1.0, without starting or releasing it */
+    void restoreLevel(quint32 functionId, qreal level);
     /** A new show: one empty page */
     void clear();
 
@@ -409,8 +415,9 @@ private:
 
     /** Starts a function with the playbacks as parent, at its level; a
      *  cuelist from $cueIndex (-1: from where it starts); a $fadeIn of 0 or
-     *  more instead of its own fade in (its first cue) */
-    void startFunction(Function *f, int cueIndex = -1, int fadeIn = -1);
+     *  more instead of its own fade in (its first cue); from $startMs of it;
+     *  a cuelist without the actions of its first cue when not $withActions */
+    void startFunction(Function *f, int cueIndex = -1, int fadeIn = -1, quint32 startMs = 0, bool withActions = true);
     void ensureConnected(Function *f);
     /** The level it plays at: where its flash attack or decay is, else full
      *  while flashing, else its fader */

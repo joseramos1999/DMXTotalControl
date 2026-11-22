@@ -110,6 +110,12 @@ ApplicationWindow {
     onStartHelpChanged: if (startHelp.length > 0) helpPanel.show(startHelp)
     property string startPlaybackDialog: ""
     onStartPlaybackDialogChanged: { currentPage = pagePlaybacks; playbacksPage.devOpen(startPlaybackDialog) }
+    /** Developer options --crash-report and --crash-ui (Parte 2 · 2): «Contar
+     *  el fallo» on a log; a step of the start after a crash */
+    property string startCrashReport: ""
+    onStartCrashReportChanged: crashReportDialog.openFor(startCrashReport)
+    property string startCrashStep: ""
+    onStartCrashStepChanged: window.crashStep(startCrashStep)
     /** Developer option --mapping: the Mappings page with a mapping selected */
     property int startMapping: -1
     onStartMappingChanged: { mappingsPage.selectedId = startMapping; currentPage = pageMappings }
@@ -197,6 +203,16 @@ ApplicationWindow {
     /** Its ×: the next one, if any, at once */
     function closeToast() {
         ToastQueue.close(toastQueue, Date.now())
+        updateToast()
+    }
+    /** (w2fix) While the dialog of the start after a crash (or of the copy)
+     *  is answered, the messages wait; let go, they show together */
+    function holdToasts() {
+        ToastQueue.hold(toastQueue)
+        updateToast()
+    }
+    function releaseToasts() {
+        ToastQueue.release(toastQueue, Date.now())
         updateToast()
     }
     function updateToast() {
@@ -388,12 +404,22 @@ ApplicationWindow {
         // on the battery from the start (the problems of the show say more)
         tellPower()
         // (the problems of the show opened wait for the answer: the copy may
-        // replace it)
-        if (Core.hasRecovery)
+        // replace it). After a session that didn't end cleanly, the dialog of
+        // that start first (Parte 2 · 2: crashDialog tells the problems once
+        // it is answered), or its banner
+        const crashAsked = crashDialog.begin()
+        // (w2fix: the toasts of the show opened, its parks, its protected
+        // effects, wait for the answer: not under the dialog, unread)
+        if (crashAsked)
+            window.holdToasts()
+        if (!crashAsked && Core.hasRecovery) {
             recoveryDialog.open()
-        // the very first start: the first steps guide, once
-        else if (!tellOpenProblems() && !Core.settings.guideShown && !Core.settings.startShowFullScreen
-                 && Core.settings.recentShows.length === 0)
+            window.holdToasts()
+        }
+        // the very first start: the first steps guide, once (never after a
+        // start that had something to say)
+        else if (!crashAsked && !tellOpenProblems() && !Core.settings.guideShown && !Core.settings.startShowFullScreen
+                 && Core.settings.recentShows.length === 0 && Core.startup.kind === "none" && Core.startup.safeStart === 0)
             firstSteps.start()
         Core.settings.guideShown = true
     }
@@ -435,10 +461,19 @@ ApplicationWindow {
     /** Ctrl+Z brings it back on the page shown (the bar says it only then) */
     readonly property bool recallKey: !window.textFocus &&
         (window.shownPage === window.pageLive || (window.shownPage === window.pageShow && !showPage.editing))
+    // (and, after an unexpected close, what played then: once its dialog is
+    // answered, from the bar «Antes del cierre»; what Stop all stopped first)
     Shortcut {
         sequences: [StandardKey.Undo]
-        enabled: Core.recall.available && window.recallKey
-        onActivated: Core.recall.recall()
+        enabled: (Core.recall.available || (Core.liveResume.offered && !crashDialog.visible)) && window.recallKey
+        // (w2fix: what Stop all stopped first; then the bar's offer, its
+        // first 500 ms no answer, the changes of the show open asked first)
+        onActivated: {
+            if (Core.recall.available)
+                Core.liveResume.recallOrResume()
+            else if (Date.now() - window.resumeBarShownAt >= 500)
+                window.resumeBack()
+        }
     }
     Shortcut { sequence: "Space"; enabled: window.playbackKeys; autoRepeat: false; onActivated: Core.playbacks.mainGo() }
     Shortcut { sequence: "Shift+Space"; enabled: window.playbackKeys; autoRepeat: false; onActivated: Core.playbacks.mainBack() }
@@ -525,6 +560,65 @@ ApplicationWindow {
         target: Core.recall
         function onMessage(text) { window.showMessage(text) }
         function onTaken() { window.restartRecall() }
+    }
+    // (what played before an unexpected close, brought back: Parte 2 · 2)
+    Connections {
+        target: Core.liveResume
+        function onMessage(text, error) { window.showMessage(text, error) }
+    }
+    /** When the bar «Antes del cierre» came (a click right after does nothing) */
+    property double resumeBarShownAt: 0
+    /** (w2fix) «Volver a lo que sonaba» from the window (the bar, Ctrl+Z):
+     *  when it replaces the show open, which has changes, «¿Guardar
+     *  cambios?» first */
+    function resumeBack() {
+        if (Core.modified && Core.liveResume.replacesOpenShow())
+            whenSaved(() => Core.liveResume.resume(true), "open")
+        else
+            Core.liveResume.resume()
+    }
+    /** (w2fix) The bar keeps its place a moment once the offer ended (a tap
+     *  on the SHOW, in Directo, in the kiosk): the buttons under the hand
+     *  don't jump with the tap that ended it. Its text then */
+    property bool resumeBarHeld: false
+    property string resumeBarHeldText: ""
+    Timer {
+        id: resumeBarRelease
+        interval: 4000
+        onTriggered: window.resumeBarHeld = false
+    }
+    onShownPageChanged: resumeBarHeld = false
+    Connections {
+        target: Core.liveResume
+        function onEnded(reason) {
+            // (the × of the bar, the dialog: nothing to keep)
+            if (reason === "declined" || crashDialog.visible || window.resumeBarShownAt <= 0)
+                return
+            if (!(window.locked || window.shownPage === window.pageShow || window.shownPage === window.pageLive))
+                return
+            window.resumeBarHeldText = reason === "used" ? qsTr("Back to what was playing")
+                                                         : qsTr("What was playing before the close is no longer offered")
+            window.resumeBarHeld = true
+            resumeBarRelease.restart()
+        }
+    }
+    /** The developer option --crash-ui: a step of the start after a crash */
+    function crashStep(step) {
+        if (step === "copies" || step === "copy") {
+            // (the copy of the dialog kept aside, as an answer without it does)
+            crashDialog.close()
+            window.releaseToasts()
+            Core.keepRecoveryAside()
+            Core.startup.refreshAsideCopies()
+            if (step === "copy" && Core.startup.asideCopies.length > 0)
+                recoveryCopyDialog.ask(Core.startup.asideCopies[0])
+            else
+                recentMenu.popupBelow(recentButton)
+        } else if (step === "options") {
+            currentPage = pageOptions
+        } else {
+            crashDialog.devStep(step)
+        }
     }
     /** What is left of the time to bring back what Stop all stopped, 1 to 0
      *  (the strip of its bar) */
@@ -689,6 +783,7 @@ ApplicationWindow {
                     text: "▾"
                     flat: true
                     enabled: Core.settings.recentShows.length > 0 || window.exampleShows.length > 0
+                             || Core.startup.asideCopies.length > 0
                     ToolTip.text: qsTr("Recent shows and examples")
                     // (not under the menu it opens below it)
                     ToolTip.visible: hovered && !recentMenu.visible
@@ -737,6 +832,28 @@ ApplicationWindow {
                                 }
                                 onObjectAdded: (index, object) => examplesMenu.insertItem(index, object)
                                 onObjectRemoved: (index, object) => examplesMenu.removeItem(object)
+                            }
+                        }
+                        // the unsaved changes an answer after a crash didn't
+                        // use, kept aside (Parte 2 · 2): never deleted but by
+                        // «Discard the copy», the next Save of their show or
+                        // 30 days. The list is kept: the menu never reads the disk
+                        ActionMenu {
+                            id: copiesMenu
+                            title: qsTr("Recovery copies")
+                            glyph: Theme.iconUndo
+                            enabled: Core.startup.asideCopies.length > 0
+                            Instantiator {
+                                model: Core.startup.asideCopies
+                                delegate: ActionMenuItem {
+                                    required property var modelData
+                                    text: modelData.title
+                                    glyph: Theme.iconFile
+                                    hint: modelData.time ? modelData.time.toLocaleString(Qt.locale(), Locale.ShortFormat) : ""
+                                    onTriggered: recoveryCopyDialog.ask(modelData)
+                                }
+                                onObjectAdded: (index, object) => copiesMenu.insertItem(index, object)
+                                onObjectRemoved: (index, object) => copiesMenu.removeItem(object)
                             }
                         }
                     }
@@ -1313,6 +1430,49 @@ ApplicationWindow {
                     onClicked: Core.safety.disarm()
                 }
             }
+            // what played before an unexpected close (Parte 2 · 2), once its
+            // dialog is answered «Not now»: brought back with its button, the
+            // pad or the SHOW button «Bring back», Ctrl+Z or the phone, until
+            // something is started by hand, another show, 30 minutes or ×
+            StatusBanner {
+                id: resumeBar
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                // (w2fix: a moment more once it ended, in its place: resumeBarHeld)
+                visible: (Core.liveResume.offered || window.resumeBarHeld) && !crashDialog.visible
+                level: "info"
+                icon: Theme.iconUndo
+                dismissible: true
+                text: Core.liveResume.offered
+                      ? qsTr("Before the program closed (%1): %2").arg(crashDialog.clock(Core.liveResume.closedAt)).arg(Core.liveResume.summary)
+                        + "  ·  " + (window.recallKey ? qsTr("Back to what was playing (Ctrl+Z)") : qsTr("Back to what was playing"))
+                      : window.resumeBarHeldText
+                onDismissed: {
+                    if (Core.liveResume.offered)
+                        Core.liveResume.decline()
+                    window.resumeBarHeld = false
+                }
+                onVisibleChanged: {
+                    if (visible && Core.liveResume.offered) {
+                        window.resumeBarShownAt = Date.now()
+                        // (the pad, a key, the phone in its first 500 ms: no answer)
+                        Core.liveResume.markAsked()
+                    }
+                }
+                AppButton {
+                    // (kept while the bar stays: its height doesn't change)
+                    enabled: Core.liveResume.offered
+                    opacity: Core.liveResume.offered ? 1 : 0
+                    text: qsTr("Back")
+                    iconGlyph: Theme.iconUndo
+                    primary: true
+                    implicitHeight: 28
+                    focusPolicy: Qt.NoFocus
+                    // (a tap where the bar came, right after, does nothing;
+                    // w2fix: the changes of the show it replaces asked first)
+                    onClicked: if (Date.now() - window.resumeBarShownAt >= 500) window.resumeBack()
+                }
+            }
             // what Stop all (or Release groups) stopped: brought back with
             // its button, or Ctrl+Z, while its strip runs (also in the
             // kiosk). A bar above the page, never over its buttons
@@ -1336,6 +1496,33 @@ ApplicationWindow {
                     // (a second panic tap where the bar came does nothing)
                     onClicked: if (Date.now() - window.recallShownAt >= 500) Core.recall.recall()
                 }
+            }
+            // the start after a session that didn't end cleanly, when it has
+            // nothing to answer (Parte 2 · 2): how it closed; a safe start
+            StatusBanner {
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: crashDialog.notice.length > 0
+                level: Core.startup.endKind === "fault" ? "warning" : "info"
+                icon: Theme.iconWarning
+                dismissible: true
+                text: crashDialog.notice
+                onDismissed: crashDialog.notice = ""
+                AppButton {
+                    visible: !window.locked
+                    text: qsTr("Report the fault")
+                    implicitHeight: 28
+                    onClicked: crashReportDialog.openFor(Core.startup.previousLog)
+                }
+            }
+            StatusBanner {
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: crashDialog.safeNotice.length > 0
+                level: "warning"
+                dismissible: true
+                text: crashDialog.safeNotice
+                onDismissed: crashDialog.safeNotice = ""
             }
             // how the computer is during the show (on every page, also
             // locked): on the battery in show mode, until the charger is
@@ -1460,6 +1647,7 @@ ApplicationWindow {
                     onHelpWanted: (name) => helpPanel.show(name)
                     onGuideWanted: firstSteps.start()
                     onShowFixturesWanted: window.showShowFixtures()
+                    onCrashReportWanted: crashReportDialog.openChooser()
                 }
                 // (the last one: its index is pagePlaybacks)
                 PlaybacksPage {
@@ -1514,6 +1702,8 @@ ApplicationWindow {
                 open()
         }
         onMessage: (text, isError) => window.showMessage(text, isError)
+        // (w2fix: the messages that waited for the start's dialogs)
+        onClosed: window.releaseToasts()
     }
     Connections {
         target: Core
@@ -1567,12 +1757,59 @@ ApplicationWindow {
         }
     }
 
+    // the start after a session that didn't end cleanly (Parte 2 · 2): «El
+    // programa se cerró de golpe», the copy, a show that closed it while it
+    // opened; then the problems of the show, as after the copy
+    CrashDialog {
+        id: crashDialog
+        locked: window.locked
+        onMessage: (text, isError) => window.showMessage(text, isError)
+        onReportWanted: (log) => crashReportDialog.openFor(log)
+        // (w2fix: the problems of the show, then the messages that waited;
+        // with the missing files open, once it is closed)
+        onFinished: {
+            window.tellOpenProblems()
+            if (!missingFiles.opened)
+                window.releaseToasts()
+        }
+        // (w2fix: «Volver» replaces the show open, which has changes)
+        onSaveWanted: window.whenSaved(() => crashDialog.resumeAnswered(), "open")
+    }
+    // «Contar el fallo»: the text for GitHub (nothing is sent)
+    CrashReportDialog {
+        id: crashReportDialog
+        onMessage: (text, isError) => window.showMessage(text, isError)
+    }
+    // a copy kept aside (Open ▾ › Recovery copies): opened as an untitled
+    // show, once the changes of the one open are saved or left
+    RecoveryCopyDialog {
+        id: recoveryCopyDialog
+        onMessage: (text, isError) => window.showMessage(text, isError)
+        onOpenWanted: (file) => window.whenSaved(() => {
+            const title = recoveryCopyDialog.copy.title || ""
+            if (Core.startup.openAsideCopyUntitled(file))
+                window.showMessage(qsTr("Recovery copy of “%1” opened as an untitled show: save it with Save as").arg(title))
+            else
+                window.showMessage(Core.lastError.length > 0 ? Core.lastError : qsTr("The recovery copy could not be opened"), true)
+        }, "open")
+    }
+
     ConfirmPopup {
         id: recoveryDialog
         heading: qsTr("Recover the unsaved show?")
         body: qsTr("The application didn't close properly last time. There is a recovery copy of “%1” from %2, with the changes that weren't saved.")
               .arg(Core.recoveryShow).arg(Core.recoveryTime)
-        AppButton { text: qsTr("Discard"); onClicked: { Core.discardRecovery(); recoveryDialog.close(); window.tellOpenProblems() } }
+        AppButton {
+            text: qsTr("Discard")
+            onClicked: {
+                Core.discardRecovery()
+                recoveryDialog.close()
+                window.tellOpenProblems()
+                // (w2fix: the messages that waited for the answer)
+                if (!missingFiles.opened)
+                    window.releaseToasts()
+            }
+        }
         AppButton {
             text: qsTr("Recover")
             primary: true
@@ -1582,6 +1819,7 @@ ApplicationWindow {
                     window.showMessage(qsTr("Show recovered. Remember to save it."))
                 else
                     window.showMessage(Core.lastError, true)
+                window.releaseToasts()
             }
         }
     }

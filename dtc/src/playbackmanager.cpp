@@ -823,13 +823,17 @@ void PlaybackManager::ensureConnected(Function *f)
     connect(f, SIGNAL(stopped(quint32)), this, SLOT(slotFunctionStopped(quint32)), Qt::UniqueConnection);
 }
 
-void PlaybackManager::startFunction(Function *f, int cueIndex, int fadeIn)
+void PlaybackManager::startFunction(Function *f, int cueIndex, int fadeIn, quint32 startMs, bool withActions)
 {
     ensureConnected(f);
     if (Cuelist *cl = qobject_cast<Cuelist *>(f))
     {
         if (cueIndex >= 0)
             cl->setStartCue(cueIndex);
+        // (w2fix: brought back where it was: the actions of that cue were
+        // done then)
+        if (withActions == false)
+            cl->setStartActions(false);
     }
     // a function paused while it was stopping would only resume (Function::start)
     if (f->isPaused())
@@ -838,12 +842,12 @@ void PlaybackManager::startFunction(Function *f, int cueIndex, int fadeIn)
     // the level first, so its first frame isn't at full
     applyLevel(f);
     m_held.insert(f->id());
-    f->start(m_doc->masterTimer(), playbackParent(), 0, fadeIn >= 0 ? uint(fadeIn) : Function::defaultSpeed(),
+    f->start(m_doc->masterTimer(), playbackParent(), startMs, fadeIn >= 0 ? uint(fadeIn) : Function::defaultSpeed(),
              Function::defaultSpeed());
     ensurePolling();
 }
 
-bool PlaybackManager::recall(quint32 functionId, int cueIndex, uint fadeMs)
+bool PlaybackManager::recall(quint32 functionId, int cueIndex, uint fadeMs, quint32 startMs, bool withActions)
 {
     Function *f = function(functionId);
     if (f == nullptr || isPlaying(f))
@@ -854,9 +858,26 @@ bool PlaybackManager::recall(quint32 functionId, int cueIndex, uint fadeMs)
         cueIndex = -1;
     // the level it has (Stop all keeps them; one moved since is the one of
     // its fader now), and nothing released: what played with it comes back too
-    startFunction(f, cl != nullptr ? cueIndex : -1, f->tempoType() == Function::Beats ? -1 : int(fadeMs));
+    startFunction(f, cl != nullptr ? cueIndex : -1, f->tempoType() == Function::Beats ? -1 : int(fadeMs), startMs,
+                  withActions);
     bump();
     return true;
+}
+
+void PlaybackManager::restoreLevel(quint32 functionId, qreal level)
+{
+    // (Parte 2 · 2) the level of its fader as it was, before it comes back:
+    // nothing starts or stops (setLevel would start it from its fader)
+    Function *f = function(functionId);
+    if (f == nullptr || qIsFinite(level) == false)
+        return;
+    level = qBound(0.0, level, 1.0);
+    if (qFuzzyCompare(1.0 + m_levels.value(functionId, 1.0), 1.0 + level))
+        return;
+    m_levels.insert(functionId, level);
+    if (isPlaying(f) && isFlashing(functionId) == false)
+        applyLevel(f);
+    bump();
 }
 
 qreal PlaybackManager::effectiveLevel(quint32 functionId) const

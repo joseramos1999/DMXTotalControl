@@ -90,7 +90,7 @@ El remoto usa el mismo [tema](opciones.md#general) que el programa y sale en el 
 
 - **Armar**: un toque pide lo contrario de lo que ve el móvil, así que un mensaje que llega tarde o dos veces nunca arma lo que se acaba de desarmar. Armados, una barra roja **«EFECTOS ARMADOS»** dice lo que dispara y tiene **«Desarmar»** (consulta [Efectos especiales protegidos](directo.md#efectos-especiales-protegidos)).
 - **Parada de show**: la mano de la barra, o un botón «Parada de show» del SHOW, mantenidos un segundo. Puesta, una barra roja **«PARADA DE SHOW»** con **«Mantén para quitar»**. Un móvil que se desconecta mientras la mantiene la suelta sin cambiar nada, y dos móviles a la vez cuentan como una sola pulsación (consulta [Parada de show](directo.md#parada-de-show)).
-- **Recuperar lo que sonaba**: después de Parar todo, una barra azul con **«Recuperar»** y una tira de 10 s (un toque en su primer medio segundo no cuenta).
+- **Recuperar lo que sonaba**: después de Parar todo, una barra azul con **«Recuperar»** y una tira de 10 s (un toque en su primer medio segundo no cuenta). Tras un cierre inesperado, la misma barra dice «Antes del cierre: volver a lo que sonaba»: mantén pulsado 1 s **«Mantén para volver»** (consulta [Tras un cierre inesperado](directo.md#tras-un-cierre-inesperado)).
 - Estas barras van bajo la barra del remoto, y la página se acorta. Los botones del SHOW «Armar efectos», «Parada de show», «Recuperar» y «Fundido a negro» funcionan desde el móvil y se encienden también allí.
 
 > **Sin probar con equipos reales:** el remoto no se ha probado en un móvil real por una wifi con cortes; solo el lado del ordenador y la página en un navegador.

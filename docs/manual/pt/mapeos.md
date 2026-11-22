@@ -83,7 +83,7 @@ O que o mapeamento faz. Os **botões**:
 | Liberar todos os playbacks | Como “Liberar tudo”. |
 | Armar os efeitos especiais | Arma ou desarma os [efeitos especiais protegidos](directo.md#efeitos-especiais-protegidos). |
 | Parada de show (manter 1 s) | Mantido por um segundo, ativa ou tira a [parada de show](directo.md#parada-de-show). |
-| Recuperar o que estava tocando | Durante 10 s depois de Parar tudo ou Liberar grupos (em “Todos os grupos”, não em um só), dispara de novo o que eles pararam. |
+| Recuperar o que estava tocando | Durante 10 s depois de Parar tudo ou Liberar grupos (em “Todos os grupos”, não em um só), dispara de novo o que eles pararam; depois de um fechamento inesperado, também volta ao que estava tocando antes do fechamento (o seu LED acende enquanto é oferecido). |
 | Fade para preto | Desce a luz no seu **Tempo** (3 s por padrão; na lista aparece “Fade para preto — 3 s”) e depois liga o Blackout. |
 
 Os **faders**:

@@ -1518,6 +1518,240 @@ private slots:
     // one of them has several channels; of one channel, a notice
     void standInOpenToastSeverity();
 
+    /*********************************************************************
+     * Parte 2 · 2 (w2a): the live snapshot and «Volver a lo que sonaba»
+     *********************************************************************/
+    // what plays: the groups (master, live options, the paused ones),
+    // «Pausar todo», the functions and cuelists of no group (by, level, cue),
+    // the playbacks, the SHOW (held faders, movement speeds, timers on the
+    // wall clock, its page), the mixers, GM, blackout (a fade to black too),
+    // the show stop, BPM, GO/Stop; never a flash, what a flash started, the
+    // programmer or the values of the parks; armed only as information
+    void liveSnapshotContents();
+    // two slots in turn with a header, a length and a SHA-1: one cut, a
+    // wrong SHA-1 or length, a newer format, both broken: the right one or none
+    void liveSnapshotSlots();
+    // off unless turned on; written only when it changed, and once a minute
+    // anyway; a running super scene or timer doesn't change it; Stop all
+    // writes one where nothing plays (the files stay)
+    void liveSnapshotOnlyOnChange();
+    // opening another show writes, while the show before is still there, a
+    // snapshot where nothing plays of the show being opened
+    void liveSnapshotInvalidatedOnOpen();
+    // a slow disk never holds the window: ten ticks at once, the newest written
+    void liveSnapshotWriterNeverBlocks();
+    // 300 functions, 30 groups, 10 SHOW pages: built in a few ms
+    void liveSnapshotCost();
+    // while the question after a crash stands nothing is written (the
+    // snapshot of the crash stays, also when a show opens); answered, the
+    // new session writes with the next number
+    void liveSnapshotIdleKeepsCrashed();
+    // a super scene of a group: where it would have started (running) or how
+    // far it got (paused); back where it would be after the time of the
+    // close, the paused one paused where it was
+    void liveSnapshotGroupSuperScene();
+    // «Volver a lo que sonaba» in the next session: a group with its master
+    // and live options, a cuelist on its cue paused again, a playback at its
+    // level, a button's scene, a scene a fader of the SHOW holds up (Stop all
+    // doesn't stop it), GM, BPM, GO/Stop, the mixer (Full after the fade),
+    // the timer counting on; what it says; the offer used
+    void crashResumeRelaunch();
+    // never armed again; a scene of special effects only doesn't come back
+    // (said), a mixed one keeps its effect at 0, also armed, until released;
+    // Blackout on before anything starts
+    void crashResumeNeverArms();
+    // a function by its ID, type and name (the one with them when its ID is
+    // another's now), a group by its ID and name; what doesn't match is
+    // said; the show file changed since; a show that isn't there
+    void crashResumeMatching();
+    // with the recovery copy of its show: the copy (its changes) comes back,
+    // modified; without it its file (what was only in the copy is said), the
+    // copy left for the start-up
+    void crashResumeWithCopy();
+    // the offer ends by a start by hand (the computer, the phone, a MIDI
+    // controller, a key), another show, the ×, 30 minutes; «Ahora no» keeps
+    // it as the bar; the «Recuperar lo que sonaba» pad lights and accepts it;
+    // older than 12 hours, of an untitled show without its copy or with
+    // nothing that played: never made
+    void crashOfferEnds();
+    // the show stop, a park, Blackout, GM, a master, mappings of OSC and DMX
+    // input and the timecode don't end the offer
+    void crashOfferNotEndedByShowStop();
+    // the pad, the SHOW button and Ctrl+Z bring back what Stop all stopped
+    // first (Parte 1, unchanged), then what played before the close
+    void crashRecallPrecedence();
+    // the show stop back by itself when the program closed less than 10
+    // minutes before, on its show, inside the resuming marker
+    void crashShowStopReturns();
+
+    /*********************************************************************
+     * Parte 2 · 2 (w2b): the markers of the session, the guardian, the
+     * crash filter, the watchdog and the start after an unexpected close.
+     * None of them crashes anything or starts a guardian
+     *********************************************************************/
+    // only the program that holds the single-instance lock writes the
+    // markers: a launch without it (or that hands its show over) nothing;
+    // the program: running, starting, its log, process and start, opening a
+    // show (until a while after it opened, at once when it didn't, a new
+    // show), a recovery copy, resuming, closing, Windows ending it (never
+    // over an update); the core never ends it: main does, once it is gone
+    void crashMarkersOnlyWithLock();
+    // the exit code as the guardian reads it: a fault (an exception, abort,
+    // a fail-fast or stack overflow the filter can't see), killed (the Task
+    // Manager), normal; its line in the log, read back as a fault
+    void crashGuardianClassifiesExitCode();
+    // when the guardian starts the program again: a fault, a session of 60 s
+    // or more, not starting, opening, resuming nor closing, not Windows nor
+    // an update, not twice in 10 minutes, the option on
+    void sessionGuardRestart();
+    // the crash filter's line, on a made-up exception and module table: the
+    // code, what an access violation did, module+offset, the thread, the
+    // stack; cut short in a small buffer; read back as a fault
+    void crashFaultFormat();
+    // how the session before ended, from its markers and its log: clean, an
+    // update, Windows, a fault (the filter's line or the guardian's code),
+    // nobody closed it; when; from its file
+    void crashEndClassified();
+    // it closed while opening a show: that show isn't opened by itself after
+    // a fault (the start opens nothing), opened when asked (the marker set
+    // again) and when given explicitly; a recovery copy it was opening goes
+    // aside, never deleted, and can still be opened, or its saved show
+    void crashWhileOpening();
+    // a power cut while opening the show (no fault in the log): it opens as
+    // usual; the second time in a row it doesn't; a fault code the guardian
+    // saw holds it back the first time
+    void crashOpeningPowerCutStillOpens();
+    // it closed while bringing back what played: that snapshot goes aside
+    // and isn't offered, nor the show stop by itself; the copy is offered
+    void crashWhileResuming();
+    // the show of what played opens at the start, not the last of the list
+    void crashStartupShowIsSnapshotShow();
+    // two crashes in a row while starting: the last show isn't opened; three:
+    // nor the user's fixture folder; a start that showed its window ends it
+    void crashSafeStart();
+    // Windows ended the session: what played, its recovery copy and the
+    // marker stay; never started again by the guardian; «Volver» offered
+    // with the copy at the next start
+    void crashWindowsEndOffers();
+    // closed for an update: a clean end, nothing offered, no show stop back,
+    // never started again
+    void crashUpdateIsClean();
+    // a recovery copy is never deleted by an answer: «Volver» or «Ahora no»
+    // without it, the offer ended unanswered, a damaged one, one left after
+    // a clean exit: aside, listed; «Descartar» deletes the one offered only;
+    // a Save of its show deletes its copies put aside
+    void crashCopyNeverDeleted();
+    // what is put aside: 30 days at most and the 20 newest, a copy with the
+    // file that names its show, a snapshot with both of its files
+    void crashAsideKept30Days();
+    // the watchdog of the window: one line after 5 s without a beat, one when
+    // it answers again with how long; a computer that slept is no stall
+    void crashWatchdogStalls();
+    // after an unclean end the DMX USB interfaces are looked for again at 3,
+    // 10 and 30 s, only while one of their outputs waits or isn't open;
+    // never after a clean end
+    void crashDmxUsbRescans();
+    // the case of the start (pure): what played with or without the copy of
+    // its show, a copy of another show, untitled, nothing, too old, while
+    // closing, Windows, clean, an update; the show the start opens
+    void crashStartupCases();
+
+    /*********************************************************************
+     * Parte 2 · 2 (w2c): what the operator sees after an unexpected close:
+     * «Contar el fallo», the phone, the recovery copies kept aside
+     *********************************************************************/
+    // the report keeps nothing that tells who or where: paths (C:\, C:/,
+    // UNC, file:///, %VAR%), the user (in paths, in the text; a short name
+    // only as a word), the computer, the shows, e-mails, public IPv4 and
+    // IPv6 (the private ones of Art-Net and sACN stay), MAC addresses,
+    // serial numbers, the GDTF-Share account; times, versions and the rest
+    // stay as they were
+    void crashReportScrub();
+    // the report of a session from its log: the version, how it ended (the
+    // fault), how long it ran, the show in numbers, its interfaces (its last
+    // I/O line), what played, the end of its log (150 lines and 30,000
+    // characters at most), no path nor name; the sessions to choose from;
+    // GitHub's page of a new issue without a query; no network object; the
+    // health pilot's last problems when it gives them
+    void crashReportContents();
+    // the phone: whether the offer stands (nothing more), its bar held a
+    // second brings back what Stop all stopped first, then what played
+    // before the close; its texts in six languages
+    void crashRemoteResume();
+    // a copy kept aside opens as an untitled show with its changes (its
+    // show's folder for its files) and stays aside; «Descartar la copia»
+    // deletes it, never a file outside that folder
+    void crashAsideCopyOpenAndDiscard();
+
+    /*********************************************************************
+     * Parte 2 · 2 (w2fix): what the review of «Tras un cierre inesperado»
+     * found. Nothing here crashes, kills or starts a guardian
+     *********************************************************************/
+    // «Volver» never replaces a show with changes without asking: from the
+    // pad, the phone or recallOrResume() nothing happens (said, the copy of
+    // that show untouched, the offer stands); asked (resume(true)) its show
+    // opens; the show of the snapshot open with changes: at once
+    void crashResumeAsksBeforeReplacingShow();
+    // «Volver» with the copy: once it opened, no opening marker (a crash
+    // while it all comes back offers the copy again); a crash while the copy
+    // itself was opening puts it aside, said
+    void crashCopyOfferedAfterRelaunchCrash();
+    // an untitled show and its copy: «Ahora no» with it, then «Volver»
+    // brings back what played (the show open is its show)
+    void crashUntitledResumeAfterNotNow();
+    // a snapshot the session before kept held while it offered it: its age
+    // from its own time, and the show stop as that session left it (off on
+    // purpose: never back by itself; kept on: back)
+    void crashHeldSnapshotShowStop();
+    // a write of the snapshot that failed is written again at the next tick
+    void liveSnapshotRetriesFailedWrite();
+    // a show of the user saved in the data folder is never taken for a
+    // recovery copy, nor moved aside
+    void crashUserShowInDataFolderStays();
+    // the module table of the crash filter in one pass: the module of an
+    // address of this program, its size and name
+    void crashModuleTableOnePass();
+    // an end of the session Windows asked for and that was cancelled: the
+    // close by the user after it is a clean one; one that ends: Windows
+    void crashWindowsEndCancelled();
+    // the guardian is started without the size of the interface main()
+    // put, never without one the user put
+    void crashGuardianWithoutScale();
+    // a launch without the lock moves no recovery copy
+    void crashOffLaunchKeepsCopies();
+    // while the Flash of a fader of the SHOW is held nothing new is written
+    // (a blinder at full, the grand master): never latched by «Volver»; a
+    // release lost counts no more after a while
+    void crashFaderFlashNotKept();
+    // a mixer key held by a mapping in «flash» mode (strobe, Full) is
+    // written off; a toggle stays on
+    void crashMixerFlashModeOff();
+    // Stop all during the fade of «Volver» (also one that keeps nothing:
+    // only a scene of a SHOW fader came back) cancels Full and the strobe
+    void crashEscDuringResumeFade();
+    // a fader dragged with the mouse or a finger that starts its scene is a
+    // start by hand; a pointer that only passes over is not
+    void crashOfferEndsByDrag();
+    // a list brought back (Recuperar, Volver) doesn't do the actions of its
+    // cue again: a scene stopped on purpose stays stopped, another list stays
+    // on its cue; a GO by hand afterwards does them
+    void crashResumeNoCueActions();
+    // «Volver» during the fade of Stop all ends that fade: the next Stop all
+    // is a new one, with its fade and its recall
+    void crashResumeEndsStopFade();
+    // a press of the pad or a key of the mappings in the first 500 ms of the
+    // question is no answer; after them it is
+    void crashOfferGuard500ms();
+    // the report: dots in the names of shows and folders, device paths,
+    // USB instances, e-mails with accents; the shows the session's own lines
+    // name, also those this computer doesn't know
+    void crashReportScrubNames();
+    // the toasts wait while the dialog of the start is answered (none
+    // dropped), then show together, the errors first
+    void toastQueueHeldWhileAsked();
+    // no entry of the catalogues for a text the program has no more
+    void crashCataloguesNoObsolete();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -40218,6 +40452,10 @@ void Backend_Test::interfaceTranslated()
                                                    { "safetyparks.cpp", "SafetyManager" },
                                                    { "safetyshowstop.cpp", "SafetyManager" },
                                                    { "liverecall.cpp", "LiveRecall" },
+                                                   // (Parte 2 · 2, w2a: «Volver a lo que sonaba»)
+                                                   { "liveresume.cpp", "LiveResume" },
+                                                   // (Parte 2 · 2, w2c: the sessions of «Contar un fallo»)
+                                                   { "crashreport.cpp", "CrashReport" },
                                                    { "patcheffects.cpp", "PatchManager" },
                                                    { "controlmapper.cpp", "ControlMapper" },
                                                    { "remoteserver.cpp", "RemoteServer" },
@@ -69575,6 +69813,4281 @@ void Backend_Test::standInOpenToastSeverity()
     QVERIFY2(core->openShow(QUrl::fromLocalFile(many)), qPrintable(core->lastError()));
     QTRY_COMPARE(told.count(), 2);
     QCOMPARE(told.at(1).at(1).toBool(), true);
+}
+
+/*********************************************************************
+ * Parte 2 · 2 (w2a): the live snapshot and «Volver a lo que sonaba»
+ *********************************************************************/
+
+namespace
+{
+
+/** What the live snapshot of $core holds now, with the time the writer gives it */
+QJsonObject liveShot(DtcCore &core, qint64 takenAt = -1)
+{
+    QJsonObject shot = core.liveSnapshot()->build();
+    shot.insert("takenAt", takenAt >= 0 ? takenAt : QDateTime::currentMSecsSinceEpoch());
+    return shot;
+}
+
+/** The entries of a snapshot by name: of the groups, of no group, held by faders */
+QHash<QString, QJsonObject> liveEntries(const QJsonObject &shot)
+{
+    QHash<QString, QJsonObject> entries;
+    for (const QJsonValue &group : shot.value("zones").toObject().value("groups").toArray())
+        for (const QString &key : { QString("scenes"), QString("cuelists") })
+            for (const QJsonValue &v : group.toObject().value(key).toArray())
+                entries.insert(v.toObject().value("name").toString(), v.toObject());
+    for (const QString &key : { QString("functions"), QString("cuelists") })
+        for (const QJsonValue &v : shot.value(key).toArray())
+            entries.insert(v.toObject().value("name").toString(), v.toObject());
+    for (const QJsonValue &v : shot.value("surface").toObject().value("held").toArray())
+        entries.insert(v.toObject().value("name").toString(), v.toObject());
+    return entries;
+}
+
+/** Something on the computer: a key delivered to it does what it is given
+ *  (a click on a scene) */
+class LiveHandReceiver : public QObject
+{
+public:
+    std::function<void()> onKey;
+    bool event(QEvent *e) override
+    {
+        if (e->type() == QEvent::KeyPress)
+        {
+            if (onKey)
+                onKey();
+            return true;
+        }
+        return QObject::event(e);
+    }
+};
+
+/** A new page of the SHOW with one section of $type: its page and ID */
+QPair<int, QString> liveSection(ShowSurface *surface, const QString &type)
+{
+    const int page = surface->addPage(type, type);
+    return { page, surface->pages().at(page).toMap().value("root").toMap().value("id").toString() };
+}
+
+/** A super scene $name of one block of $ms: $fixture at $value */
+Show *liveSuperScene(Doc *doc, const QString &name, quint32 fixture, uchar value, quint32 ms = 60000)
+{
+    Scene *block = new Scene(doc);
+    block->setName(name + " block");
+    block->setValue(fixture, 0, value);
+    if (doc->addFunction(block) == false)
+        return nullptr;
+    Show *show = new Show(doc);
+    show->setName(name);
+    if (doc->addFunction(show) == false)
+        return nullptr;
+    Track *track = new Track(Function::invalidId(), show);
+    if (show->addTrack(track) == false)
+        return nullptr;
+    ShowFunction *sf = track->createShowFunction(block->id());
+    if (sf == nullptr)
+        return nullptr;
+    sf->setDuration(ms);
+    return show;
+}
+
+/** Where a running super scene plays, ms (-1: it doesn't play yet) */
+qint64 livePosition(Show *show)
+{
+    quint32 ms = 0;
+    return show != nullptr && show->position(&ms) ? qint64(ms) : -1;
+}
+
+} // namespace
+
+void Backend_Test::liveSnapshotContents()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ShowSurface *surface = core.surface();
+    PlaybackManager *playbacks = core.playbacks();
+    SafetyManager *safety = core.safety();
+    LiveMixer *mixer = core.mixer();
+    // off unless the program (or a test) turns it on
+    QVERIFY(core.liveSnapshot() != nullptr && core.liveSnapshot()->enabled() == false);
+    QList<quint32> par;
+    for (int i = 0; i < 8; i++)
+        par.append(patchSfx(core.patch(), doc, QString("PAR %1").arg(i + 1), i + 1));
+    const quint32 co2 = patchSfx(core.patch(), doc, "CO2 1", 61);
+    QVERIFY(core.patch()->isProtected(co2));
+
+    // a group at 80 % playing a scene with its dimmer at 50 %
+    Zone *zone = core.zones()->addZone("A");
+    zone->setMaster(0.8);
+    Scene *grouped = dimmerScene(doc, par.at(0), 101);
+    grouped->setName("Grouped");
+    zone->addFunction(grouped->id());
+    zone->setOption(grouped->id(), "dimmer", 0.5);
+    zone->start(grouped->id());
+    // a cuelist on its cue 3, paused, on a playback at 60 %
+    Cuelist *cl = new Cuelist(doc);
+    cl->setName("List");
+    cl->setFadeOutSpeed(0);
+    QVERIFY(doc->addFunction(cl));
+    for (int i = 0; i < 4; i++)
+        QCOMPARE(cl->addCue(testCue(1000 * (i + 1), { { Cuelist::Key(par.at(1), 0), uchar(10 * (i + 1)) } })), i);
+    playbacks->assign(0, 0, int(cl->id()));
+    playbacks->setLevel(0, 0, 0.6);
+    playbacks->goToFunction(int(cl->id()), 2);
+    QTRY_COMPARE_WITH_TIMEOUT(cl->status().current, 2, 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(cl->isRunning(), 3000);
+    const quint32 uid = cl->status().currentUid;
+    playbacks->pause(0, 0);
+    QVERIFY(cl->isPaused());
+    // a scene of a button of the SHOW; a flash held on the SHOW and one on a
+    // playback (what it started is no start); a scene a fader of the SHOW
+    // holds up at 40 %
+    Scene *button = dimmerScene(doc, par.at(2), 103);
+    button->setName("Button");
+    surface->press({ { "action", "scene" }, { "functionId", int(button->id()) } });
+    Scene *flash = dimmerScene(doc, par.at(3), 104);
+    flash->setName("Flash");
+    surface->press({ { "action", "scene" }, { "functionId", int(flash->id()) }, { "mode", "flash" } });
+    Scene *pbFlash = dimmerScene(doc, par.at(7), 108);
+    pbFlash->setName("Playback flash");
+    playbacks->assign(0, 1, int(pbFlash->id()));
+    playbacks->flash(0, 1, true);
+    QVERIFY(playbacks->startedByFlash(pbFlash->id()));
+    Scene *held = dimmerScene(doc, par.at(4), 105);
+    held->setName("Held");
+    surface->setLevel(holdingFader(surface, held->id()), 0.4);
+    QVERIFY(surface->holds(held->id()));
+    // a movement speed moved, a timer that runs, the SHOW on its first page
+    const QPair<int, QString> speeds = liveSection(surface, "faders");
+    surface->setItem(speeds.first, speeds.second, 0, { { "targets", QVariantList({ QVariantMap({ { "target", "moveSpeed" },
+                                                                                                 { "groupId", -1 } }) }) } });
+    surface->setLevel(surface->item(speeds.first, speeds.second, 0), 0.25);
+    const QPair<int, QString> timer = liveSection(surface, "timer");
+    surface->timerToggle(timer.second);
+    QVERIFY(surface->timerRunning(timer.second));
+    surface->setCurrentPage(0);
+    // GM 50 %, BPM 128.5, the buttons in Stop, the mixer at 70 % in a colour
+    // with its flash held; the programmer with a value; a park; armed
+    core.setGrandMaster(128);
+    doc->inputOutputMap()->setBpm(128.5);
+    core.setPressMode("stop");
+    mixer->set(-1, "dimmer", 0.7);
+    mixer->set(-1, "hue", 0.6);
+    mixer->set(-1, "flash", true);
+    core.programmer()->select(par.at(5));
+    const QVariantList channels = core.programmer()->channels();
+    QVERIFY(channels.isEmpty() == false);
+    core.programmer()->setChannelValue(channels.first().toMap().value("key").toString(), 200);
+    QVERIFY(core.programmer()->hasValues());
+    QCOMPARE(safety->parkOff({ par.at(6) }), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(sfxUniverse(doc)->sentLayerSerial(), safety->serial(), 3000);
+    QVERIFY(safety->arm());
+    QTRY_VERIFY_WITH_TIMEOUT(button->isRunning() && held->isRunning() && grouped->isRunning(), 3000);
+
+    const QJsonObject shot = core.liveSnapshot()->build();
+    QCOMPARE(shot.value("format").toInt(), 1);
+    QVERIFY(shot.contains("takenAt") == false);
+    QVERIFY(LiveSnapshot::playsSomething(shot));
+    const QJsonObject show = shot.value("show").toObject();
+    QCOMPARE(show.value("path").toString(), QString());
+    QCOMPARE(show.value("protectedCount").toInt(), 1);
+    QCOMPARE(show.value("parks").toInt(), 1);
+    QCOMPARE(show.value("modified").toBool(), true);
+    const QJsonObject output = shot.value("output").toObject();
+    QCOMPARE(output.value("grandMaster").toInt(), 128);
+    QCOMPARE(output.value("blackout").toBool(), false);
+    QCOMPARE(output.value("showStop").toBool(), false);
+    QVERIFY(output.contains("showStopAt") == false);
+    QCOMPARE(output.value("armed").toBool(), true);
+    const QJsonObject rhythm = shot.value("rhythm").toObject();
+    QCOMPARE(rhythm.value("bpm").toDouble(), 128.5);
+    QCOMPARE(rhythm.value("buttons").toString(), QString("stop"));
+    QCOMPARE(rhythm.value("pulse").toBool(), false);
+    // the group: its master, its scene with its dimmer
+    QCOMPARE(shot.value("zones").toObject().value("paused").toBool(), false);
+    const QJsonArray groups = shot.value("zones").toObject().value("groups").toArray();
+    QCOMPARE(groups.count(), 1);
+    const QJsonObject group = groups.first().toObject();
+    QCOMPARE(group.value("id").toInteger(), qint64(zone->id()));
+    QCOMPARE(group.value("name").toString(), QString("A"));
+    QCOMPARE(group.value("master").toDouble(), 0.8);
+    QCOMPARE(group.value("scenes").toArray().count(), 1);
+    QVERIFY(group.value("cuelists").toArray().isEmpty());
+    const QJsonObject scene = group.value("scenes").toArray().first().toObject();
+    QCOMPARE(scene.value("fid").toInteger(), qint64(grouped->id()));
+    QCOMPARE(scene.value("type").toString(), QString("Scene"));
+    QCOMPARE(scene.value("name").toString(), QString("Grouped"));
+    QCOMPARE(scene.value("dimmer").toDouble(), 0.5);
+    QVERIFY(scene.contains("speed") == false && scene.contains("phase") == false);
+    QCOMPARE(scene.value("paused").toBool(), false);
+    // the cuelist of its playback, on its cue, paused, at 60 %
+    const QJsonArray lists = shot.value("cuelists").toArray();
+    QCOMPARE(lists.count(), 1);
+    const QJsonObject list = lists.first().toObject();
+    QCOMPARE(list.value("fid").toInteger(), qint64(cl->id()));
+    QCOMPARE(list.value("name").toString(), QString("List"));
+    QCOMPARE(list.value("cueUid").toInteger(), qint64(uid));
+    QCOMPARE(list.value("cueNumber").toString(), QString("3"));
+    QCOMPARE(list.value("paused").toBool(), true);
+    QCOMPARE(list.value("playback").toBool(), true);
+    QCOMPARE(list.value("level").toDouble(), 0.6);
+    // the button's scene; never a flash, nor what a flash started
+    const QJsonArray functions = shot.value("functions").toArray();
+    QCOMPARE(functions.count(), 1);
+    QCOMPARE(functions.first().toObject().value("name").toString(), QString("Button"));
+    QCOMPARE(functions.first().toObject().value("by").toString(), QString("master"));
+    QCOMPARE(functions.first().toObject().value("level").toDouble(), 1.0);
+    QVERIFY(liveEntries(shot).contains("Flash") == false);
+    QVERIFY(liveEntries(shot).contains("Playback flash") == false);
+    QCOMPARE(shot.value("playbacks").toObject().value("page").toInt(), 0);
+    QCOMPARE(shot.value("playbacks").toObject().value("cueSpeed").toDouble(), 1.0);
+    // the SHOW: the held scene at 40 %, the movement speed, the timer on the
+    // wall clock, its page
+    const QJsonObject live = shot.value("surface").toObject();
+    QCOMPARE(live.value("page").toInt(), 0);
+    const QJsonArray heldList = live.value("held").toArray();
+    QCOMPARE(heldList.count(), 1);
+    QCOMPARE(heldList.first().toObject().value("name").toString(), QString("Held"));
+    QCOMPARE(heldList.first().toObject().value("zone").toInt(), -1);
+    QCOMPARE(heldList.first().toObject().value("level").toDouble(), 0.4);
+    QVERIFY(heldList.first().toObject().contains("speed") == false);
+    const QJsonArray moves = live.value("moveSpeeds").toArray();
+    QCOMPARE(moves.count(), 1);
+    QCOMPARE(moves.first().toObject().value("group").toInt(), -1);
+    QVERIFY(qAbs(moves.first().toObject().value("level").toDouble() - 0.25) < 0.01);
+    const QJsonArray timers = live.value("timers").toArray();
+    QCOMPARE(timers.count(), 1);
+    QCOMPARE(timers.first().toObject().value("section").toString(), timer.second);
+    QVERIFY(timers.first().toObject().value("running").toBool());
+    const qint64 origin = timers.first().toObject().value("originMs").toInteger();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QVERIFY2(origin <= now + 50 && origin > now - 60000, qPrintable(QString::number(now - origin)));
+    // the mixer: its dimmer and colour, never its flash
+    const QJsonArray mixers = shot.value("mixer").toArray();
+    QCOMPARE(mixers.count(), 1);
+    const QJsonObject all = mixers.first().toObject();
+    QCOMPARE(all.value("id").toInt(), -1);
+    QCOMPARE(all.value("dimmer").toDouble(), 0.7);
+    QCOMPARE(all.value("colour").toBool(), true);
+    QCOMPARE(all.value("hue").toDouble(), 0.6);
+    QVERIFY(all.contains("flash") == false && all.contains("flashExclusive") == false);
+    // nothing of the programmer, nor the values of the parks
+    const QByteArray bytes = QJsonDocument(shot).toJson(QJsonDocument::Compact);
+    QVERIFY(bytes.contains("programmer") == false);
+    QVERIFY(bytes.contains("\"value\"") == false);
+    QVERIFY(bytes.contains("park\"") == false);
+
+    // «Pausar todo»: what was paused on its own stays so, the rest plays again
+    core.zones()->setPaused(true);
+    QJsonObject paused = core.liveSnapshot()->build();
+    QVERIFY(paused.value("zones").toObject().value("paused").toBool());
+    QCOMPARE(liveEntries(paused).value("Grouped").value("paused").toBool(), false);
+    QCOMPARE(liveEntries(paused).value("Button").value("paused").toBool(), false);
+    QCOMPARE(liveEntries(paused).value("List").value("paused").toBool(), true);
+    core.zones()->setPaused(false);
+
+    // the show stop, and when it was put
+    safety->disarm();
+    safety->setShowStop(true);
+    QJsonObject stopped = core.liveSnapshot()->build();
+    QVERIFY(stopped.value("output").toObject().value("showStop").toBool());
+    QVERIFY(qAbs(stopped.value("output").toObject().value("showStopAt").toInteger() - QDateTime::currentMSecsSinceEpoch()) < 60000);
+    safety->setShowStop(false);
+    // Blackout, and a fade to black (it ends in Blackout)
+    core.setBlackout(true);
+    QVERIFY(core.liveSnapshot()->build().value("output").toObject().value("blackout").toBool());
+    core.setBlackout(false);
+    QVERIFY(core.liveSnapshot()->build().value("output").toObject().value("blackout").toBool() == false);
+    safety->fadeToBlack(60000);
+    QVERIFY(safety->fadingToBlack());
+    QVERIFY(core.liveSnapshot()->build().value("output").toObject().value("blackout").toBool());
+    core.setBlackout(true);
+    core.setBlackout(false);
+    playbacks->flash(0, 1, false);
+}
+
+void Backend_Test::liveSnapshotSlots()
+{
+    QTemporaryDir dir;
+    const QString folder = dir.path();
+    const QStringList files = LiveSnapshot::slotFiles(folder);
+    QCOMPARE(files.count(), 2);
+    QCOMPARE(QFileInfo(files.at(0)).fileName(), QString("live-a.dtc"));
+    QCOMPARE(QFileInfo(files.at(1)).fileName(), QString("live-b.dtc"));
+    auto payload = [](int n) {
+        return QJsonDocument(QJsonObject({ { "format", 1 }, { "n", n } })).toJson(QJsonDocument::Compact);
+    };
+
+    // the header: magic, format, number, length, SHA-1, then the JSON
+    const QByteArray one = LiveSnapshot::encode(1, payload(1));
+    QCOMPARE(one, "DTC-LIVE 1 1 " + QByteArray::number(payload(1).size()) + " " +
+                  QCryptographicHash::hash(payload(1), QCryptographicHash::Sha1).toHex() + "\n" + payload(1));
+    quint64 seq = 0;
+    QByteArray body;
+    QVERIFY(LiveSnapshot::decode(one, &seq, &body));
+    QCOMPARE(seq, quint64(1));
+    QCOMPARE(body, payload(1));
+
+    // written in turn, odd numbers in a, even ones in b: the highest whole one
+    for (int n = 1; n <= 5; n++)
+        QVERIFY(writeBytes(files.at(n % 2 == 1 ? 0 : 1), LiveSnapshot::encode(quint64(n), payload(n))));
+    LiveSnapshot::Read read = LiveSnapshot::read(folder);
+    QVERIFY(read.valid);
+    QCOMPARE(read.seq, quint64(5));
+    QCOMPARE(read.highestSeq, quint64(5));
+    QCOMPARE(read.snapshot.value("n").toInt(), 5);
+    QCOMPARE(read.slot, QString("live-a.dtc"));
+
+    // the newest cut halfway: the other one
+    const QByteArray five = LiveSnapshot::encode(5, payload(5));
+    QVERIFY(writeBytes(files.at(0), five.left(five.size() - 3)));
+    read = LiveSnapshot::read(folder);
+    QVERIFY(read.valid);
+    QCOMPARE(read.seq, quint64(4));
+    QCOMPARE(read.highestSeq, quint64(5));
+    QCOMPARE(read.slot, QString("live-b.dtc"));
+    // its SHA-1 wrong (a byte of the JSON changed)
+    QByteArray changed = five;
+    changed[changed.size() - 2] = '7';
+    QVERIFY(writeBytes(files.at(0), changed));
+    QCOMPARE(LiveSnapshot::read(folder).seq, quint64(4));
+    // longer than its header says
+    QVERIFY(writeBytes(files.at(0), five + " "));
+    QCOMPARE(LiveSnapshot::read(folder).seq, quint64(4));
+    // a newer format: never half-read (its number still counts)
+    QByteArray newer = five;
+    newer.replace(0, 10, "DTC-LIVE 2");
+    QVERIFY(writeBytes(files.at(0), newer));
+    read = LiveSnapshot::read(folder);
+    QCOMPARE(read.seq, quint64(4));
+    QCOMPARE(read.highestSeq, quint64(5));
+    // a whole slot of a JSON of another format
+    QVERIFY(writeBytes(files.at(0), LiveSnapshot::encode(7, QJsonDocument(QJsonObject({ { "format", 2 } })).toJson())));
+    read = LiveSnapshot::read(folder);
+    QCOMPARE(read.seq, quint64(4));
+    QCOMPARE(read.highestSeq, quint64(7));
+    // both broken: none
+    QVERIFY(writeBytes(files.at(1), "DTC-LIVE 1 4 12 0000\n{}"));
+    read = LiveSnapshot::read(folder);
+    QVERIFY(read.valid == false);
+    QVERIFY(read.snapshot.isEmpty());
+    QVERIFY(LiveSnapshot::read(dir.filePath("none")).valid == false);
+    QVERIFY(LiveSnapshot::decode("garbage", &seq, &body) == false);
+    QVERIFY(LiveSnapshot::decode(QByteArray(), &seq, &body) == false);
+}
+
+void Backend_Test::liveSnapshotOnlyOnChange()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    LiveSnapshot *live = core.liveSnapshot();
+    const QStringList files = LiveSnapshot::slotFiles(dir.path());
+    // a wall clock the test can move on
+    QElapsedTimer since;
+    since.start();
+    const qint64 base = QDateTime::currentMSecsSinceEpoch();
+    qint64 jump = 0;
+    live->setClockForTest([&]() { return base + since.elapsed() + jump; });
+    const quint32 par = patchSfx(core.patch(), doc, "PAR 1", 1);
+
+    // off: nothing
+    live->tick();
+    QVERIFY(QFile::exists(files.at(0)) == false);
+    live->setEnabled(true, dir.path());
+    QVERIFY(live->enabled());
+    QVERIFY(live->held() == false);
+    QVERIFY(live->previous().isEmpty());
+    QSignalSpy written(live, SIGNAL(written(quint64)));
+    live->tick();
+    QCOMPARE(written.count(), 1);
+    QCOMPARE(written.last().at(0).toULongLong(), quint64(1));
+    QVERIFY(live->waitForWriter());
+    QVERIFY(QFile::exists(files.at(0)));
+    QVERIFY(QFile::exists(files.at(1)) == false);
+    QCOMPARE(LiveSnapshot::read(dir.path()).seq, quint64(1));
+
+    // unchanged: nothing, until a minute went by
+    live->tick();
+    QCOMPARE(written.count(), 1);
+    jump += 30000;
+    live->tick();
+    QCOMPARE(written.count(), 1);
+    jump += 31000;
+    live->tick();
+    QCOMPARE(written.count(), 2);
+    QVERIFY(live->waitForWriter());
+    QVERIFY(QFile::exists(files.at(1)));
+    LiveSnapshot::Read read = LiveSnapshot::read(dir.path());
+    QCOMPARE(read.seq, quint64(2));
+    QVERIFY(qAbs(read.snapshot.value("takenAt").toInteger() - (base + since.elapsed() + jump)) < 2000);
+    // a change: at once
+    core.setGrandMaster(100);
+    live->tick();
+    QCOMPARE(written.count(), 3);
+
+    // a super scene that runs: where it would have started doesn't move
+    Show *intro = liveSuperScene(doc, "Intro", par, 120);
+    QVERIFY(intro != nullptr);
+    intro->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_VERIFY_WITH_TIMEOUT(livePosition(intro) > 200, 5000);
+    live->tick();
+    QTRY_COMPARE_WITH_TIMEOUT(written.count(), 4, 3000);
+    QVERIFY(live->waitForWriter());
+    const QJsonObject running = liveEntries(LiveSnapshot::read(dir.path()).snapshot).value("Intro");
+    QVERIFY(running.contains("originMs"));
+    QTest::qWait(1500);
+    live->tick();
+    QCOMPARE(written.count(), 4);
+    // nor a timer that counts
+    const QPair<int, QString> timer = liveSection(core.surface(), "timer");
+    core.surface()->timerToggle(timer.second);
+    live->tick();
+    QTRY_COMPARE_WITH_TIMEOUT(written.count(), 5, 3000);
+    QTest::qWait(1200);
+    live->tick();
+    QCOMPARE(written.count(), 5);
+
+    // Stop all: one where nothing plays (the files stay)
+    core.stopAll();
+    QTRY_VERIFY_WITH_TIMEOUT(intro->stopped() && intro->isRunning() == false, 3000);
+    live->tick();
+    QTRY_COMPARE_WITH_TIMEOUT(written.count(), 6, 3000);
+    QVERIFY(live->waitForWriter());
+    read = LiveSnapshot::read(dir.path());
+    QCOMPARE(read.seq, quint64(6));
+    QVERIFY(LiveSnapshot::playsSomething(read.snapshot) == false);
+    QVERIFY(QFile::exists(files.at(0)) && QFile::exists(files.at(1)));
+    // off: nothing more, the files stay
+    live->setEnabled(false);
+    core.setGrandMaster(50);
+    live->tick();
+    QCOMPARE(written.count(), 6);
+    QVERIFY(QFile::exists(files.at(0)) && QFile::exists(files.at(1)));
+}
+
+void Backend_Test::liveSnapshotInvalidatedOnOpen()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath("live");
+    DtcCore core;
+    Doc *doc = core.doc();
+    LiveSnapshot *live = core.liveSnapshot();
+    const quint32 par = patchSfx(core.patch(), doc, "PAR 1", 1);
+    Zone *zone = core.zones()->addZone("A");
+    Scene *scene = dimmerScene(doc, par, 101);
+    scene->setName("A1");
+    zone->addFunction(scene->id());
+    const QString showA = dir.filePath("A.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(showA)));
+    // a show B damaged halfway (it opens, then its load fails)
+    const QByteArray bytes = fileBytes(showA);
+    const QString showB = dir.filePath("B.qxw");
+    QVERIFY(writeBytes(showB, bytes.left(bytes.indexOf("<Function"))));
+
+    live->setEnabled(true, folder);
+    zone->start(scene->id());
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    QVERIFY(LiveSnapshot::playsSomething(LiveSnapshot::read(folder).snapshot));
+    // written while the show before is still there
+    int functionsAtWrite = -1;
+    connect(live, &LiveSnapshot::written, this, [&]() {
+        if (functionsAtWrite < 0)
+            functionsAtWrite = int(doc->functions().count());
+    });
+    QVERIFY(core.openShow(QUrl::fromLocalFile(showB)) == false);
+    QVERIFY(functionsAtWrite > 0);
+    const QJsonObject shot = LiveSnapshot::read(folder).snapshot;
+    QCOMPARE(shot.value("show").toObject().value("path").toString(), showB);
+    QVERIFY(LiveSnapshot::playsSomething(shot) == false);
+
+    // a new show too
+    QVERIFY(core.openShow(QUrl::fromLocalFile(showA)));
+    zone = core.zones()->zone(0);
+    zone->start(zone->functionIDs().first());
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    QVERIFY(LiveSnapshot::playsSomething(LiveSnapshot::read(folder).snapshot));
+    core.newShow();
+    const QJsonObject empty = LiveSnapshot::read(folder).snapshot;
+    QCOMPARE(empty.value("show").toObject().value("path").toString(), QString());
+    QVERIFY(LiveSnapshot::playsSomething(empty) == false);
+}
+
+void Backend_Test::liveSnapshotWriterNeverBlocks()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    LiveSnapshot *live = core.liveSnapshot();
+    live->setEnabled(true, dir.path());
+    // a disk that takes half a second for each write
+    live->setWriteDelayForTest(500);
+    QElapsedTimer clock;
+    clock.start();
+    for (int i = 0; i < 10; i++)
+    {
+        core.setGrandMaster(100 + i);
+        live->tick();
+    }
+    QVERIFY2(clock.elapsed() < 400, qPrintable(QString::number(clock.elapsed())));
+    QVERIFY(live->waitForWriter(5000));
+    // the first one, then only the newest of the rest
+    QVERIFY2(live->writesForTest() >= 1 && live->writesForTest() <= 3, qPrintable(QString::number(live->writesForTest())));
+    QCOMPARE(LiveSnapshot::read(dir.path()).snapshot.value("output").toObject().value("grandMaster").toInt(), 109);
+}
+
+void Backend_Test::liveSnapshotCost()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ShowSurface *surface = core.surface();
+    QList<quint32> par;
+    for (int i = 0; i < 30; i++)
+        par.append(patchSfx(core.patch(), doc, QString("PAR %1").arg(i + 1), i + 1));
+    // 300 functions in 30 groups, one of each playing; 10 SHOW pages
+    for (int g = 0; g < 30; g++)
+    {
+        Zone *zone = core.zones()->addZone(QString("G%1").arg(g + 1));
+        for (int s = 0; s < 10; s++)
+        {
+            Scene *scene = dimmerScene(doc, par.at(g), uchar(10 + s));
+            scene->setName(QString("G%1 S%2").arg(g + 1).arg(s + 1));
+            zone->addFunction(scene->id());
+        }
+        zone->start(zone->functionIDs().first());
+    }
+    for (int p = 0; p < 10; p++)
+    {
+        const QPair<int, QString> section = liveSection(surface, "buttons");
+        surface->fillWithGroup(section.first, section.second, core.zones()->zone(p)->id());
+    }
+    QCOMPARE(int(doc->functions().count()), 300);
+    QTRY_COMPARE_WITH_TIMEOUT(doc->masterTimer()->runningFunctions(), 30, 5000);
+    qint64 best = -1;
+    for (int i = 0; i < 5; i++)
+    {
+        QElapsedTimer clock;
+        clock.start();
+        const QJsonObject shot = core.liveSnapshot()->build();
+        const qint64 ns = clock.nsecsElapsed();
+        QCOMPARE(shot.value("zones").toObject().value("groups").toArray().count(), 30);
+        best = best < 0 ? ns : qMin(best, ns);
+    }
+    QVERIFY2(best < 5 * 1000 * 1000, qPrintable(QString("%1 us").arg(best / 1000)));
+}
+
+void Backend_Test::liveSnapshotIdleKeepsCrashed()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath("live");
+    const QString path = dir.filePath("Show.qxw");
+    quint64 crashedSeq = 0;
+    QByteArray crashedFile;
+    QString crashedSlot;
+    {
+        DtcCore core;
+        const quint32 par = patchSfx(core.patch(), core.doc(), "PAR 1", 1);
+        Zone *zone = core.zones()->addZone("A");
+        Scene *scene = dimmerScene(core.doc(), par, 101);
+        scene->setName("A1");
+        zone->addFunction(scene->id());
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+        core.liveSnapshot()->setEnabled(true, folder);
+        zone->start(scene->id());
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        const LiveSnapshot::Read read = LiveSnapshot::read(folder);
+        QVERIFY(read.valid && LiveSnapshot::playsSomething(read.snapshot));
+        crashedSeq = read.seq;
+        crashedSlot = dir.filePath("live/" + read.slot);
+        crashedFile = fileBytes(crashedSlot);
+        // the program closes unexpectedly: the files stay
+        core.liveSnapshot()->simulateCrashForTest();
+    }
+    QVERIFY(QFile::exists(crashedSlot));
+
+    DtcCore core;
+    LiveSnapshot *live = core.liveSnapshot();
+    QSignalSpy written(live, SIGNAL(written(quint64)));
+    live->setEnabled(true, folder);
+    // what it would offer: held until the question is answered
+    QVERIFY(live->held());
+    QCOMPARE(live->previousSeq(), crashedSeq);
+    QVERIFY(LiveSnapshot::playsSomething(live->previous()));
+    live->tick();
+    // (the show of the start opens meanwhile)
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    core.zones()->zone(0)->start(core.zones()->zone(0)->functionIDs().first());
+    live->tick();
+    QTest::qWait(1200);
+    QCOMPARE(written.count(), 0);
+    QCOMPARE(LiveSnapshot::read(folder).seq, crashedSeq);
+    QCOMPARE(fileBytes(crashedSlot), crashedFile);
+    // the question
+    QVERIFY(core.liveResume()->offer(live->previous()));
+    QVERIFY(live->held());
+    core.newShow();
+    QVERIFY(core.liveResume()->offered() == false);
+    // answered (another show): the new session writes on, with the next number
+    QVERIFY(live->held() == false);
+    live->tick();
+    QTRY_VERIFY_WITH_TIMEOUT(written.count() >= 1, 3000);
+    QCOMPARE(written.first().at(0).toULongLong(), crashedSeq + 1);
+    QVERIFY(live->waitForWriter());
+    QCOMPARE(LiveSnapshot::read(folder).seq, crashedSeq + 1);
+    QVERIFY(LiveSnapshot::playsSomething(LiveSnapshot::read(folder).snapshot) == false);
+    // (the snapshot of the crash, in its slot, until the next one)
+    QCOMPARE(fileBytes(crashedSlot), crashedFile);
+}
+
+void Backend_Test::liveSnapshotGroupSuperScene()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath("live");
+    const QString path = dir.filePath("Show.qxw");
+    qint64 takenAt = 0, origin = 0, halted = 0;
+    {
+        DtcCore core;
+        Doc *doc = core.doc();
+        const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+        const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+        Zone *zone = core.zones()->addZone("Shows");
+        zone->setExclusive(false);
+        Show *intro = liveSuperScene(doc, "Intro", par1, 120);
+        Show *pausedShow = liveSuperScene(doc, "Halted", par2, 130);
+        QVERIFY(intro != nullptr && pausedShow != nullptr);
+        zone->addFunction(intro->id());
+        zone->addFunction(pausedShow->id());
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+        core.liveSnapshot()->setEnabled(true, folder);
+        zone->start(intro->id());
+        zone->start(pausedShow->id());
+        // (past the fade of «Volver» and its two ticks: one paused sooner
+        // comes back paused at about 1 s, since paused while fading in it
+        // would stay dim)
+        QTRY_VERIFY_WITH_TIMEOUT(livePosition(pausedShow) >= 1500, 5000);
+        pausedShow->setPause(true);
+        QTest::qWait(100);
+        halted = livePosition(pausedShow);
+        QVERIFY(halted >= 1500);
+        QTRY_VERIFY_WITH_TIMEOUT(livePosition(intro) >= 800, 5000);
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        const QJsonObject shot = LiveSnapshot::read(folder).snapshot;
+        takenAt = shot.value("takenAt").toInteger();
+        const QHash<QString, QJsonObject> entries = liveEntries(shot);
+        // running: when it would have started; paused: how far it got
+        QVERIFY(entries.value("Intro").contains("originMs"));
+        QVERIFY(entries.value("Intro").contains("elapsedMs") == false);
+        origin = entries.value("Intro").value("originMs").toInteger();
+        QVERIFY2(qAbs((takenAt - origin) - livePosition(intro)) < 1000,
+                 qPrintable(QString("%1 %2").arg(takenAt - origin).arg(livePosition(intro))));
+        QVERIFY(entries.value("Halted").contains("originMs") == false);
+        QCOMPARE(entries.value("Halted").value("elapsedMs").toInteger(), halted);
+        QCOMPARE(entries.value("Halted").value("paused").toBool(), true);
+        core.liveSnapshot()->simulateCrashForTest();
+    }
+
+    // the next session, 5 s after the close
+    DtcCore core;
+    core.liveSnapshot()->setEnabled(true, folder);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    LiveResume *resume = core.liveResume();
+    QElapsedTimer since;
+    since.start();
+    resume->setClockForTest([&]() { return takenAt + 5000 + since.elapsed(); });
+    QVERIFY(resume->offer(core.liveSnapshot()->previous()));
+    QVERIFY(resume->resume());
+    Zone *zone = core.zones()->zone(0);
+    Show *intro = qobject_cast<Show *>(core.doc()->function(zone->functionIDs().at(0)));
+    Show *pausedShow = qobject_cast<Show *>(core.doc()->function(zone->functionIDs().at(1)));
+    QVERIFY(zone->isActive(intro->id()) && zone->isActive(pausedShow->id()));
+    // where it would be: the time of the close counted
+    QTRY_VERIFY_WITH_TIMEOUT(livePosition(intro) >= 0, 3000);
+    const qint64 expected = takenAt + 5000 + since.elapsed() - origin;
+    QVERIFY2(qAbs(livePosition(intro) - expected) < 1000,
+             qPrintable(QString("%1 %2").arg(livePosition(intro)).arg(expected)));
+    // the paused one paused again where it was, once it faded in
+    QTRY_VERIFY_WITH_TIMEOUT(pausedShow->isPaused(), 4000);
+    QTest::qWait(100);
+    QVERIFY2(qAbs(livePosition(pausedShow) - halted) < 600,
+             qPrintable(QString("%1 %2").arg(livePosition(pausedShow)).arg(halted)));
+    QVERIFY(intro->isPaused() == false);
+}
+
+void Backend_Test::crashResumeRelaunch()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath("live");
+    const QString path = dir.filePath("EDC.qxw");
+    quint32 a1 = 0, uid = 0, buttonId = 0, heldId = 0, listId = 0;
+    QPair<int, QString> faders, timer;
+    double timerBefore = 0;
+    {
+        DtcCore core;
+        Doc *doc = core.doc();
+        ShowSurface *surface = core.surface();
+        PlaybackManager *playbacks = core.playbacks();
+        QList<quint32> par;
+        for (int i = 0; i < 6; i++)
+            par.append(patchSfx(core.patch(), doc, QString("PAR %1").arg(i + 1), i + 1));
+        Zone *zone = core.zones()->addZone("A");
+        Scene *scene = dimmerScene(doc, par.at(0), 101);
+        scene->setName("A1");
+        zone->addFunction(scene->id());
+        a1 = scene->id();
+        Cuelist *cl = new Cuelist(doc);
+        cl->setName("List");
+        cl->setFadeOutSpeed(0);
+        QVERIFY(doc->addFunction(cl));
+        for (int i = 0; i < 4; i++)
+            QCOMPARE(cl->addCue(testCue(1000 * (i + 1), { { Cuelist::Key(par.at(1), 0), uchar(10 * (i + 1)) } })), i);
+        listId = cl->id();
+        playbacks->assign(0, 0, int(cl->id()));
+        Scene *button = dimmerScene(doc, par.at(2), 103);
+        button->setName("Button");
+        buttonId = button->id();
+        Scene *held = dimmerScene(doc, par.at(3), 104);
+        held->setName("Held");
+        heldId = held->id();
+        holdingFader(surface, held->id());
+        faders = { surface->pageCount() - 1, surface->pages().last().toMap().value("root").toMap().value("id").toString() };
+        timer = liveSection(surface, "timer");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+
+        // the show plays (nothing of this is saved)
+        core.liveSnapshot()->setEnabled(true, folder);
+        zone->setMaster(0.8);
+        zone->setOption(a1, "dimmer", 0.5);
+        zone->start(a1);
+        playbacks->setLevel(0, 0, 0.6);
+        playbacks->goToFunction(int(cl->id()), 2);
+        QTRY_COMPARE_WITH_TIMEOUT(cl->status().current, 2, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(cl->isRunning(), 3000);
+        uid = cl->status().currentUid;
+        playbacks->pause(0, 0);
+        surface->press({ { "action", "scene" }, { "functionId", int(button->id()) } });
+        surface->setLevel(surface->item(faders.first, faders.second, 0), 0.4);
+        surface->timerToggle(timer.second);
+        core.setGrandMaster(204);
+        doc->inputOutputMap()->setBpm(128.5);
+        core.setPressMode("stop");
+        core.mixer()->set(-1, "dimmer", 0.7);
+        core.mixer()->set(-1, "full", true);
+        QTRY_VERIFY_WITH_TIMEOUT(button->isRunning() && held->isRunning() && scene->isRunning(), 3000);
+        QTest::qWait(300);
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        timerBefore = surface->timerElapsed(timer.second);
+        core.liveSnapshot()->simulateCrashForTest();
+    }
+
+    DtcCore core;
+    Doc *doc = core.doc();
+    ShowSurface *surface = core.surface();
+    PlaybackManager *playbacks = core.playbacks();
+    LiveResume *resume = core.liveResume();
+    core.liveSnapshot()->setEnabled(true, folder);
+    const QJsonObject previous = core.liveSnapshot()->previous();
+    QVERIFY(LiveSnapshot::playsSomething(previous));
+    // the show of the start, at rest
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QCOMPARE(core.runningFunctions(), 0);
+    QVERIFY(resume->offered() == false);
+    QVERIFY(resume->offer(previous));
+    QVERIFY(resume->offered());
+    QCOMPARE(resume->showTitle(), QString("EDC"));
+    QCOMPARE(resume->summary(), QString("3 scene(s), 1 cuelist(s), the mixer and the grand master at 80 %"));
+    QVERIFY(resume->showFileChanged() == false);
+    QVERIFY(resume->wasArmed() == false);
+    QVERIFY(qAbs(resume->closedAt().toMSecsSinceEpoch() - previous.value("takenAt").toInteger()) < 1);
+    QCOMPARE(core.mapping()->targetState({ { "target", "recoverStopped" } }), 1);
+    QCOMPARE(core.runningFunctions(), 0);
+    QSignalSpy messages(resume, SIGNAL(message(QString,bool)));
+    QSignalSpy resumed(resume, SIGNAL(resumed(int,int,int)));
+
+    QVERIFY(resume->resume());
+    QVERIFY(resume->offered() == false);
+    QCOMPARE(resume->endReason(), QString("used"));
+    QCOMPARE(core.mapping()->targetState({ { "target", "recoverStopped" } }), 0);
+    // at once: GM, BPM, GO/Stop, the mixer's dimmer; the group's master and
+    // the scene's dimmer
+    QCOMPARE(core.grandMaster(), 204);
+    QCOMPARE(core.exactBpm(), 128.5);
+    QCOMPARE(core.pressMode(), QString("stop"));
+    QCOMPARE(core.mixer()->value(-1, "dimmer").toDouble(), 0.7);
+    QCOMPARE(core.mixer()->value(-1, "full").toBool(), false);
+    Zone *zone = core.zones()->zone(0);
+    QCOMPARE(zone->master(), 0.8);
+    QCOMPARE(zone->options(a1).value("dimmer").toDouble(), 0.5);
+    // the scenes, the cuelist on its cue at the level of its playback
+    QVERIFY(zone->isActive(a1));
+    Cuelist *cl = qobject_cast<Cuelist *>(doc->function(listId));
+    Function *button = doc->function(buttonId);
+    Function *held = doc->function(heldId);
+    QTRY_VERIFY_WITH_TIMEOUT(cl->isRunning() && button->isRunning() && held->isRunning(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(cl->status().currentUid, uid, 3000);
+    QVERIFY(cl->isStartedBy(PlaybackManager::playbackParent()));
+    QCOMPARE(playbacks->level(0, 0), 0.6);
+    QVERIFY(button->isStartedBy(FunctionParent::master()));
+    QVERIFY(surface->holds(heldId));
+    QVERIFY(qAbs(surface->level(surface->item(faders.first, faders.second, 0)) - 0.4) < 0.001);
+    // the timer counts on from where it was
+    QVERIFY(surface->timerRunning(timer.second));
+    QVERIFY(surface->timerElapsed(timer.second) >= timerBefore);
+    // after the fade: the cuelist paused again, the mixer's Full
+    QTRY_VERIFY_WITH_TIMEOUT(cl->isPaused(), 4000);
+    QTRY_VERIFY_WITH_TIMEOUT(core.mixer()->value(-1, "full").toBool(), 4000);
+    QVERIFY(zone->isActive(a1));
+    // what it says
+    QCOMPARE(resumed.count(), 1);
+    QCOMPARE(resumed.first().at(0).toInt(), 3);
+    QCOMPARE(resumed.first().at(1).toInt(), 1);
+    QCOMPARE(resumed.first().at(2).toInt(), 0);
+    QCOMPARE(messages.count(), 1);
+    QCOMPARE(messages.first().at(0).toString(), QString("Back: 3 scene(s) and 1 cuelist(s)"));
+    QCOMPARE(messages.first().at(1).toBool(), false);
+    QVERIFY(resume->resume() == false);
+    // what the fader holds up: Stop all doesn't stop it
+    core.stopAll();
+    QTRY_VERIFY_WITH_TIMEOUT(button->isRunning() == false, 3000);
+    QVERIFY(held->isRunning());
+    QVERIFY(surface->holds(heldId));
+    // the snapshot is written again: what plays now
+    core.liveSnapshot()->tick();
+    QVERIFY(core.liveSnapshot()->waitForWriter());
+    QVERIFY(LiveSnapshot::read(folder).seq > core.liveSnapshot()->previousSeq());
+}
+
+void Backend_Test::crashResumeNeverArms()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    SafetyManager *safety = core.safety();
+    LiveResume *resume = core.liveResume();
+    auto out = [doc](int address) { return int(doc->inputOutputMap()->universes().at(0)->finalValue(address)); };
+    const quint32 par = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 co2 = patchSfx(core.patch(), doc, "CO2 1", 61);
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "maxFireMs", 30000));
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "minWaitMs", 0));
+    // a scene of the special effects only, in its group, and a mixed one
+    Zone *zone = core.zones()->addZone("CO2");
+    Scene *fire = dimmerScene(doc, co2, 255);
+    fire->setName("FULL");
+    zone->addFunction(fire->id());
+    Scene *mixed = new Scene(doc);
+    mixed->setName("Mixed");
+    mixed->setValue(par, 0, 100);
+    mixed->setValue(co2, 0, 255);
+    QVERIFY(doc->addFunction(mixed));
+    QTemporaryDir dir;
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    QTRY_COMPARE_WITH_TIMEOUT(sfxUniverse(doc)->sentLayerSerial(), safety->serial(), 3000);
+    QVERIFY(safety->arm());
+    zone->start(fire->id());
+    core.surface()->press({ { "action", "scene" }, { "functionId", int(mixed->id()) } });
+    QTRY_COMPARE_WITH_TIMEOUT(out(60), 255, 3000);
+    QJsonObject shot = liveShot(core);
+    QVERIFY(shot.value("output").toObject().value("armed").toBool());
+    // (and Blackout was on)
+    QJsonObject output = shot.value("output").toObject();
+    output.insert("blackout", true);
+    shot.insert("output", output);
+    // the stage at rest, as after a crash
+    core.stopAll();
+    core.recall()->clear();
+    QVERIFY(safety->armed() == false);
+    QTRY_VERIFY_WITH_TIMEOUT(fire->isRunning() == false && mixed->isRunning() == false, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(out(60), 0, 3000);
+
+    QVERIFY(resume->offer(shot));
+    QVERIFY(resume->wasArmed());
+    QVERIFY(resume->hasProtected());
+    QSignalSpy messages(resume, SIGNAL(message(QString,bool)));
+    QVERIFY(resume->resume());
+    // never armed; Blackout before anything; the effects-only scene left out
+    QVERIFY(safety->armed() == false);
+    QVERIFY(core.blackout());
+    QVERIFY(zone->isActive(fire->id()) == false);
+    QVERIFY(fire->stopped());
+    QTRY_VERIFY_WITH_TIMEOUT(mixed->isRunning(), 3000);
+    QCOMPARE(messages.count(), 2);
+    QCOMPARE(messages.at(0).at(0).toString(), QString("Back: 1 scene(s)"));
+    QCOMPARE(messages.at(1).at(0).toString(), QString("Not back: 1 special effects scene(s)"));
+    core.setBlackout(false);
+    QTRY_COMPARE_WITH_TIMEOUT(out(0), 100, 3000);
+    QCOMPARE(out(60), 0);
+    QTest::qWait(300);
+    QVERIFY(fire->stopped());
+    // armed again: its effect stays at 0 until the scene lets it go
+    QTRY_COMPARE_WITH_TIMEOUT(sfxUniverse(doc)->sentLayerSerial(), safety->serial(), 3000);
+    QVERIFY(safety->arm());
+    QTest::qWait(300);
+    QCOMPARE(out(60), 0);
+    QVERIFY(safety->firing().isEmpty());
+    mixed->stop(FunctionParent::master());
+    QTRY_VERIFY_WITH_TIMEOUT(safety->waiting().isEmpty(), 3000);
+    mixed->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_COMPARE_WITH_TIMEOUT(out(60), 255, 3000);
+    safety->disarm();
+}
+
+void Backend_Test::crashResumeMatching()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Show.qxw");
+    DtcCore core;
+    Doc *doc = core.doc();
+    LiveResume *resume = core.liveResume();
+    QList<quint32> par;
+    for (int i = 0; i < 4; i++)
+        par.append(patchSfx(core.patch(), doc, QString("PAR %1").arg(i + 1), i + 1));
+    Zone *a = core.zones()->addZone("A");
+    a->setExclusive(false);
+    Zone *b = core.zones()->addZone("B");
+    Scene *same = dimmerScene(doc, par.at(0), 101);
+    same->setName("Same");
+    Scene *moved = dimmerScene(doc, par.at(1), 102);
+    moved->setName("Moved");
+    Scene *inB = dimmerScene(doc, par.at(2), 103);
+    inB->setName("In B");
+    a->addFunction(same->id());
+    a->addFunction(moved->id());
+    b->addFunction(inB->id());
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    a->start(same->id());
+    a->start(moved->id());
+    b->start(inB->id());
+    QTRY_VERIFY_WITH_TIMEOUT(same->isRunning() && moved->isRunning() && inB->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    QVERIFY(LiveResume::fileChanged(shot) == false);
+    core.stopAll();
+    core.recall()->clear();
+    QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+
+    // meanwhile (an unsaved session): «Same» deleted and its ID taken by
+    // another scene; «Moved» made again (another ID); the group B renamed
+    const quint32 sameId = same->id();
+    const quint32 movedId = moved->id();
+    core.deleteFunction(sameId);
+    Scene *impostor = new Scene(doc);
+    impostor->setName("Impostor");
+    impostor->setValue(par.at(3), 0, 104);
+    QVERIFY(doc->addFunction(impostor, sameId));
+    a->addFunction(impostor->id());
+    core.deleteFunction(movedId);
+    Scene *again = new Scene(doc);
+    again->setName("Moved");
+    again->setValue(par.at(1), 0, 102);
+    QVERIFY(doc->addFunction(again, 500));
+    QVERIFY(again->id() != movedId);
+    a->addFunction(again->id());
+    b->setName("B2");
+    // the file changed since
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    QVERIFY(LiveResume::fileChanged(shot));
+
+    QVERIFY(resume->offer(shot));
+    QVERIFY(resume->showFileChanged());
+    QSignalSpy messages(resume, SIGNAL(message(QString,bool)));
+    QVERIFY(resume->resume());
+    // only what is still there: «Moved» by its type and name
+    QVERIFY(a->isActive(again->id()));
+    QVERIFY(a->isActive(impostor->id()) == false);
+    QVERIFY(b->isActive(inB->id()) == false);
+    QCOMPARE(messages.count(), 2);
+    QCOMPARE(messages.at(0).at(0).toString(), QString("Back: 1 scene(s)"));
+    QCOMPARE(messages.at(1).at(0).toString(), QString("Not back: 2 scene(s) no longer in the show"));
+
+    // a show that isn't there: never made; with a recovery copy made, but
+    // without the copy nothing can come back
+    QJsonObject gone = shot;
+    QJsonObject show = gone.value("show").toObject();
+    show.insert("path", dir.filePath("Gone.qxw"));
+    gone.insert("show", show);
+    QCOMPARE(LiveResume::evaluate(gone, QDateTime::currentMSecsSinceEpoch()).reason, QString("missing"));
+    QVERIFY(LiveResume::fileChanged(gone));
+    QVERIFY(resume->offer(gone) == false);
+    QVERIFY(resume->offer(gone, -1, true));
+    resume->setUseCopy(false);
+    messages.clear();
+    QVERIFY(resume->resume() == false);
+    QCOMPARE(resume->endReason(), QString("missing"));
+    QCOMPARE(messages.count(), 1);
+    QCOMPARE(messages.first().at(0).toString(), QString("“Gone” is not there: what was playing can't come back"));
+    QCOMPARE(messages.first().at(1).toBool(), true);
+    QCOMPARE(core.fileName(), path);
+}
+
+void Backend_Test::crashResumeWithCopy()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath("live");
+    const QString path = dir.filePath("Show.qxw");
+    QString copy;
+    QByteArray copyBytes, copyNames;
+    QJsonObject shot;
+    {
+        DtcCore core;
+        Doc *doc = core.doc();
+        QList<quint32> par;
+        for (int i = 0; i < 2; i++)
+            par.append(patchSfx(core.patch(), doc, QString("PAR %1").arg(i + 1), i + 1));
+        Zone *zone = core.zones()->addZone("A");
+        zone->setExclusive(false);
+        Scene *saved = dimmerScene(doc, par.at(0), 101);
+        saved->setName("Saved");
+        zone->addFunction(saved->id());
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+        // a scene made after the last Save: only in the recovery copy
+        Scene *unsaved = dimmerScene(doc, par.at(1), 102);
+        unsaved->setName("Unsaved");
+        zone->addFunction(unsaved->id());
+        core.liveSnapshot()->setEnabled(true, folder);
+        zone->start(saved->id());
+        zone->start(unsaved->id());
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        copy = data.copies().first();
+        copyBytes = fileBytes(copy);
+        copyNames = fileBytes(copy + ".path");
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        shot = LiveSnapshot::read(folder).snapshot;
+        QVERIFY(shot.value("show").toObject().value("modified").toBool());
+        core.liveSnapshot()->simulateCrashForTest();
+    }
+    // the session crashed with the copy there
+    auto crash = [&]() {
+        QVERIFY(writeBytes(copy, copyBytes));
+        QVERIFY(writeBytes(copy + ".path", copyNames));
+        AppSettings().setSessionRunning(true);
+    };
+
+    // with the copy: its changes come back, the show modified
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        QVERIFY(core.modified() == false);
+        LiveResume *resume = core.liveResume();
+        QVERIFY(resume->offer(shot, -1, true));
+        QVERIFY(resume->useCopy());
+        QVERIFY(resume->resume());
+        QVERIFY(core.hasRecovery() == false);
+        QCOMPARE(core.fileName(), path);
+        QVERIFY(core.modified());
+        Zone *zone = core.zones()->zone(0);
+        QCOMPARE(zone->functionIDs().count(), 2);
+        QVERIFY(zone->isActive(zone->functionIDs().at(0)));
+        QVERIFY(zone->isActive(zone->functionIDs().at(1)));
+    }
+    // without it: its file; what was only in the copy is said, and the copy
+    // stays for the start-up to put aside
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        LiveResume *resume = core.liveResume();
+        QVERIFY(resume->offer(shot, -1, true));
+        resume->setUseCopy(false);
+        QSignalSpy messages(resume, SIGNAL(message(QString,bool)));
+        QVERIFY(resume->resume());
+        QVERIFY(core.hasRecovery());
+        Zone *zone = core.zones()->zone(0);
+        QCOMPARE(zone->functionIDs().count(), 1);
+        QVERIFY(zone->isActive(zone->functionIDs().first()));
+        QCOMPARE(messages.count(), 2);
+        QCOMPARE(messages.at(1).at(0).toString(), QString("Not back: 1 scene(s) no longer in the show"));
+        core.discardRecovery();
+    }
+    // «Ahora no» with the copy: recovered now, the offer stays as the bar
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        LiveResume *resume = core.liveResume();
+        QVERIFY(resume->offer(shot, -1, true));
+        resume->notNow();
+        QVERIFY(resume->offered());
+        QVERIFY(resume->barShown());
+        QVERIFY(core.hasRecovery() == false);
+        QVERIFY(core.modified());
+        QCOMPARE(core.zones()->zone(0)->functionIDs().count(), 2);
+        QVERIFY(resume->resume());
+        QVERIFY(core.zones()->zone(0)->isActive(core.zones()->zone(0)->functionIDs().at(1)));
+    }
+}
+
+void Backend_Test::crashOfferEnds()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Show.qxw");
+    DtcCore core;
+    Doc *doc = core.doc();
+    ControlMapper *mapper = core.mapping();
+    LiveResume *resume = core.liveResume();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+    Zone *zone = core.zones()->addZone("A");
+    zone->setExclusive(false);
+    Scene *s1 = dimmerScene(doc, par1, 101);
+    s1->setName("S1");
+    Scene *s2 = dimmerScene(doc, par2, 102);
+    s2->setName("S2");
+    zone->addFunction(s1->id());
+    zone->addFunction(s2->id());
+    const QPair<int, QString> buttons = liveSection(core.surface(), "buttons");
+    core.surface()->setItem(buttons.first, buttons.second, 0, { { "action", "scene" }, { "functionId", int(s2->id()) } });
+    const quint32 note = 128 + 60;
+    mapper->addMapping({ { "target", "scene" }, { "functionId", int(s2->id()) }, { "source", "midi" }, { "channel", note } });
+    mapper->addMapping({ { "target", "scene" }, { "functionId", int(s2->id()) }, { "source", "key" }, { "key", "q" } });
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    zone->start(s1->id());
+    QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    QCOMPARE(resume->summary(), QString());
+    QCOMPARE(LiveResume::describe(shot), QString("1 scene(s)"));
+    const QVariantMap pad({ { "target", "recoverStopped" } });
+    // the stage at rest, the offer made
+    auto offer = [&]() {
+        core.stopAll();
+        core.recall()->clear();
+        return QTest::qWaitFor([&]() { return core.runningFunctions() == 0; }, 3000) && resume->offer(shot);
+    };
+    QVERIFY(offer());
+    QVERIFY(resume->offered());
+    QCOMPARE(resume->endReason(), QString());
+    QCOMPARE(mapper->targetState(pad), 1);
+
+    // a key on the computer that starts nothing: it stands
+    LiveHandReceiver idle;
+    QKeyEvent key(QEvent::KeyPress, Qt::Key_A, Qt::NoModifier);
+    QCoreApplication::sendEvent(&idle, &key);
+    QTest::qWait(100);
+    QVERIFY(resume->offered());
+    // a click on the computer that starts a scene: it ends
+    LiveHandReceiver click;
+    click.onKey = [&]() { zone->start(s2->id()); };
+    QCoreApplication::sendEvent(&click, &key);
+    QTRY_VERIFY_WITH_TIMEOUT(resume->offered() == false, 3000);
+    QCOMPARE(resume->endReason(), QString("hand:computer"));
+    QCOMPARE(mapper->targetState(pad), 0);
+    // the phone
+    QVERIFY(offer());
+    core.remote()->handleCommand({ { "cmd", "press" }, { "page", buttons.first }, { "section", buttons.second }, { "cell", 0 } });
+    QVERIFY(zone->isActive(s2->id()));
+    QVERIFY(resume->offered() == false);
+    QCOMPARE(resume->endReason(), QString("hand:phone"));
+    core.remote()->handleCommand({ { "cmd", "release" }, { "page", buttons.first }, { "section", buttons.second }, { "cell", 0 } });
+    // a MIDI controller
+    QVERIFY(offer());
+    mapper->handleInput("midi", "MIDI|Test controller", note, QString(), 127);
+    mapper->handleInput("midi", "MIDI|Test controller", note, QString(), 0);
+    QVERIFY(zone->isActive(s2->id()));
+    QCOMPARE(resume->endReason(), QString("hand:midi"));
+    // a key of the mappings
+    QVERIFY(offer());
+    QVERIFY(mapper->keyEvent("q", true));
+    mapper->keyEvent("q", false);
+    QVERIFY(zone->isActive(s2->id()));
+    QCOMPARE(resume->endReason(), QString("hand:keyboard"));
+    // «Ahora no»: the bar; its ×
+    QVERIFY(offer());
+    resume->notNow();
+    QVERIFY(resume->offered() && resume->barShown());
+    resume->decline();
+    QVERIFY(resume->offered() == false);
+    QCOMPARE(resume->endReason(), QString("declined"));
+    // 30 minutes
+    resume->setOfferMsForTest(200);
+    QVERIFY(offer());
+    QTRY_VERIFY_WITH_TIMEOUT(resume->offered() == false, 3000);
+    QCOMPARE(resume->endReason(), QString("timeout"));
+    resume->setOfferMsForTest(LiveResume::kOfferMs);
+    // older than 12 hours, nothing that played, an untitled show without its
+    // copy, a newer format: never
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QJsonObject old = shot;
+    old.insert("takenAt", now - 13 * 3600 * 1000LL);
+    QCOMPARE(LiveResume::evaluate(old, now).reason, QString("tooOld"));
+    QVERIFY(resume->offer(old) == false);
+    // (the later of its time and the end of the log counts)
+    QVERIFY(LiveResume::evaluate(old, now, now - 11 * 3600 * 1000LL).resumable);
+    old.insert("takenAt", now - 11 * 3600 * 1000LL);
+    QVERIFY(resume->offer(old));
+    resume->decline();
+    QJsonObject nothing = liveShot(core);
+    QCOMPARE(LiveResume::evaluate(nothing, now).reason, QString("nothing"));
+    QVERIFY(resume->offer(nothing) == false);
+    QJsonObject untitled = shot;
+    QJsonObject show = untitled.value("show").toObject();
+    show.insert("path", QString());
+    untitled.insert("show", show);
+    QCOMPARE(LiveResume::evaluate(untitled, now).reason, QString("untitled"));
+    QVERIFY(LiveResume::evaluate(untitled, now, -1, true).resumable);
+    QVERIFY(resume->offer(untitled) == false);
+    QJsonObject newer = shot;
+    newer.insert("format", 2);
+    QCOMPARE(LiveResume::evaluate(newer, now).reason, QString("format"));
+    QCOMPARE(LiveResume::evaluate(QJsonObject(), now).reason, QString("none"));
+    // the pad accepts it
+    QVERIFY(offer());
+    mapper->pressTarget(pad, true);
+    mapper->pressTarget(pad, false);
+    QVERIFY(zone->isActive(s1->id()));
+    QCOMPARE(resume->endReason(), QString("used"));
+    // another show
+    QVERIFY(offer());
+    core.newShow();
+    QVERIFY(resume->offered() == false);
+    QCOMPARE(resume->endReason(), QString("show"));
+}
+
+void Backend_Test::crashOfferNotEndedByShowStop()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ControlMapper *mapper = core.mapping();
+    SafetyManager *safety = core.safety();
+    LiveResume *resume = core.liveResume();
+    QList<quint32> par;
+    for (int i = 0; i < 4; i++)
+        par.append(patchSfx(core.patch(), doc, QString("PAR %1").arg(i + 1), i + 1));
+    Zone *zone = core.zones()->addZone("A");
+    zone->setExclusive(false);
+    Scene *s1 = dimmerScene(doc, par.at(0), 101);
+    s1->setName("S1");
+    Scene *s2 = dimmerScene(doc, par.at(1), 102);
+    s2->setName("S2");
+    Scene *s3 = dimmerScene(doc, par.at(2), 103);
+    s3->setName("S3");
+    zone->addFunction(s1->id());
+    zone->addFunction(s2->id());
+    zone->addFunction(s3->id());
+    Cuelist *timecode = new Cuelist(doc);
+    timecode->setName("Timecode");
+    QVERIFY(doc->addFunction(timecode));
+    QCOMPARE(timecode->addCue(testCue(1000, { { Cuelist::Key(par.at(3), 0), uchar(50) } })), 0);
+    mapper->addMapping({ { "target", "scene" }, { "functionId", int(s2->id()) }, { "source", "osc" }, { "key", "/s2" } });
+    mapper->addMapping({ { "target", "scene" }, { "functionId", int(s3->id()) }, { "source", "dmx" }, { "channel", 5 } });
+    mapper->addMapping({ { "target", "scene" }, { "functionId", int(s1->id()) }, { "source", "midi" }, { "channel", 128 + 60 } });
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    zone->start(s1->id());
+    QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    core.stopAll();
+    core.recall()->clear();
+    QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+    QVERIFY(resume->offer(shot));
+
+    // done by hand on the computer: the show stop, a park, Blackout, the
+    // grand master, the master of a group (none starts anything)
+    {
+        const LiveResume::HandStart click(resume, "computer");
+        safety->setShowStop(true);
+    }
+    {
+        const LiveResume::HandStart click(resume, "computer");
+        safety->setShowStop(false);
+    }
+    {
+        const LiveResume::HandStart click(resume, "computer");
+        QCOMPARE(safety->parkOff({ par.at(3) }), 1);
+    }
+    {
+        const LiveResume::HandStart click(resume, "computer");
+        core.setBlackout(true);
+    }
+    {
+        const LiveResume::HandStart click(resume, "computer");
+        core.setBlackout(false);
+        core.setGrandMaster(100);
+        zone->setMaster(0.5);
+    }
+    QVERIFY(resume->offered());
+    // what an OSC message or a DMX input starts (another program, another
+    // desk), and the timecode
+    mapper->handleInput("osc", "OSC|1", 0, "/s2", 255);
+    QVERIFY(zone->isActive(s2->id()));
+    mapper->handleInput("dmx", "DMX|1", 5, QString(), 255);
+    QVERIFY(zone->isActive(s3->id()));
+    timecode->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_VERIFY_WITH_TIMEOUT(timecode->isRunning(), 3000);
+    QTest::qWait(1200);
+    QVERIFY(resume->offered());
+    QCOMPARE(resume->endReason(), QString());
+    // a MIDI controller does
+    mapper->handleInput("midi", "MIDI|1", 128 + 60, QString(), 127);
+    QVERIFY(zone->isActive(s1->id()));
+    QVERIFY(resume->offered() == false);
+    QCOMPARE(resume->endReason(), QString("hand:midi"));
+    safety->unparkAll();
+}
+
+void Backend_Test::crashRecallPrecedence()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ControlMapper *mapper = core.mapping();
+    LiveRecall *recall = core.recall();
+    LiveResume *resume = core.liveResume();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+    Zone *zone = core.zones()->addZone("A");
+    zone->setExclusive(false);
+    Scene *before = dimmerScene(doc, par1, 101);
+    before->setName("Before the close");
+    Scene *after = dimmerScene(doc, par2, 102);
+    after->setName("After");
+    zone->addFunction(before->id());
+    zone->addFunction(after->id());
+    mapper->addMapping({ { "target", "scene" }, { "functionId", int(after->id()) }, { "source", "osc" }, { "key", "/after" } });
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    zone->start(before->id());
+    QTRY_VERIFY_WITH_TIMEOUT(before->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    const QVariantMap pad({ { "target", "recoverStopped" } });
+
+    for (int way = 0; way < 2; way++)
+    {
+        core.stopAll();
+        recall->clear();
+        QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+        QVERIFY(resume->offer(shot));
+        // something started by an OSC message, then Stop all: it can be
+        // brought back (Parte 1), and the offer stands
+        mapper->handleInput("osc", "OSC|1", 0, "/after", 255);
+        mapper->handleInput("osc", "OSC|1", 0, "/after", 0);
+        QVERIFY(zone->isActive(after->id()));
+        core.stopAll();
+        QVERIFY(recall->available());
+        QVERIFY(resume->offered());
+        QTRY_VERIFY_WITH_TIMEOUT(after->isRunning() == false, 3000);
+        // first what Stop all stopped (the pad, Ctrl+Z), the offer stands
+        if (way == 0)
+            mapper->pressTarget(pad, true);
+        else
+            QVERIFY(resume->recallOrResume());
+        QVERIFY(zone->isActive(after->id()));
+        QVERIFY(zone->isActive(before->id()) == false);
+        QVERIFY(recall->available() == false);
+        QVERIFY(resume->offered());
+        QCOMPARE(mapper->targetState(pad), 1);
+        // then what played before the close (the SHOW button, Ctrl+Z)
+        if (way == 0)
+            core.surface()->press({ { "action", "recoverStopped" } });
+        else
+            QVERIFY(resume->recallOrResume());
+        QVERIFY(zone->isActive(before->id()));
+        QVERIFY(resume->offered() == false);
+        QCOMPARE(resume->endReason(), QString("used"));
+        QCOMPARE(mapper->targetState(pad), 0);
+        QVERIFY(resume->recallOrResume() == false);
+        QTRY_VERIFY_WITH_TIMEOUT(before->isRunning(), 3000);
+    }
+}
+
+void Backend_Test::crashShowStopReturns()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Show.qxw");
+    DtcCore core;
+    SafetyManager *safety = core.safety();
+    LiveResume *resume = core.liveResume();
+    patchSfx(core.patch(), core.doc(), "PAR 1", 1);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    safety->setShowStop(true);
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    const QJsonObject shot = liveShot(core, now);
+    safety->setShowStop(false);
+    QVERIFY(shot.value("output").toObject().value("showStop").toBool());
+    QVERIFY(shot.value("output").toObject().contains("showStopAt"));
+    // nothing played: no offer, but the show stop comes back by itself
+    QVERIFY(LiveSnapshot::playsSomething(shot) == false);
+    QVERIFY(LiveResume::showStopReturns(shot, now + 9 * 60000));
+    QVERIFY(LiveResume::showStopReturns(shot, now + 11 * 60000) == false);
+    // (from the end of the log, when it is later)
+    QVERIFY(LiveResume::showStopReturns(shot, now + 14 * 60000, now + 5 * 60000));
+    QJsonObject off = shot;
+    QJsonObject output = off.value("output").toObject();
+    output.insert("showStop", false);
+    off.insert("output", output);
+    QVERIFY(LiveResume::showStopReturns(off, now) == false);
+
+    QSignalSpy started(resume, SIGNAL(resumingStarted()));
+    QVERIFY(resume->showStopRestored() == false);
+    QVERIFY(resume->restoreShowStop(shot));
+    QVERIFY(safety->showStop());
+    QVERIFY(resume->showStopRestored());
+    QCOMPARE(started.count(), 1);
+    QVERIFY(resume->resuming());
+    // on already: nothing
+    QVERIFY(resume->restoreShowStop(shot) == false);
+    safety->setShowStop(false);
+    // too long ago, another show: never
+    QJsonObject old = shot;
+    old.insert("takenAt", now - 11 * 60000);
+    QVERIFY(resume->restoreShowStop(old) == false);
+    QVERIFY(resume->restoreShowStop(old, now - 9 * 60000));
+    safety->setShowStop(false);
+    QJsonObject other = shot;
+    QJsonObject show = other.value("show").toObject();
+    show.insert("path", dir.filePath("Other.qxw"));
+    other.insert("show", show);
+    QVERIFY(resume->restoreShowStop(other) == false);
+    QVERIFY(safety->showStop() == false);
+    core.newShow();
+    QVERIFY(resume->restoreShowStop(shot) == false);
+}
+
+/*********************************************************************
+ * Parte 2 · 2 (w2b): the markers of the session, the guardian, the crash
+ * filter, the watchdog and the start after an unexpected close. Nothing
+ * here crashes, kills or starts a guardian: the rules are pure functions,
+ * the markers are written by hand as a session would leave them
+ *********************************************************************/
+
+#include "sessionguard.h"
+#include "crashfilter.h"
+#include "startupstate.h"
+
+namespace
+{
+
+/** SessionGuard as nobody began it, before and after a test (its state is
+ *  the process's) */
+struct ScopedSessionGuard
+{
+    ScopedSessionGuard() { SessionGuard::resetForTest(); }
+    ~ScopedSessionGuard() { SessionGuard::resetForTest(); }
+};
+
+/** The program's single-instance lock, held by the test (a key and a file
+ *  of its own) */
+struct TestLock
+{
+    QTemporaryDir dir;
+    SingleInstance lock;
+    TestLock()
+        : lock(QStringLiteral("DTC-test-lock-%1").arg(QUuid::createUuid().toString(QUuid::Id128)),
+               dir.filePath("instance.lock"))
+    {
+        lock.start();
+    }
+};
+
+/** The markers a session left (session/<key>), those before cleared */
+void leaveMarkers(const QVariantMap &markers)
+{
+    QSettings settings;
+    settings.remove("session");
+    for (auto it = markers.cbegin(); it != markers.cend(); ++it)
+        settings.setValue("session/" + it.key(), it.value());
+    settings.sync();
+}
+
+/** A marker as it is now */
+QVariant marker(const char *key)
+{
+    return QSettings().value(QString("session/") + key);
+}
+
+/** The log of a session whose last lines were written a minute ago: $lines
+ *  ("%T": their time) */
+QString writeSessionLog(const QString &folder, const QStringList &lines)
+{
+    static int count = 0;
+    const QDateTime at = QDateTime::currentDateTime().addSecs(-60);
+    const QString file = QDir(folder).filePath(QString("session-%1_%2.txt")
+                                                   .arg(at.toString("yyyy-MM-dd_HH-mm-ss")).arg(++count));
+    QByteArray text;
+    for (QString line : lines)
+        text += line.replace("%T", at.toString("HH:mm:ss.zzz")).toUtf8() + "\r\n";
+    return writeBytes(file, text) ? file : QString();
+}
+
+/** Two PAR and a group «A» with «S1» and «S2», saved as $path */
+bool makeCrashShow(DtcCore &core, const QString &path)
+{
+    Doc *doc = core.doc();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+    Zone *zone = core.zones()->addZone("A");
+    zone->setExclusive(false);
+    Scene *s1 = dimmerScene(doc, par1, 101);
+    s1->setName("S1");
+    Scene *s2 = dimmerScene(doc, par2, 102);
+    s2->setName("S2");
+    zone->addFunction(s1->id());
+    zone->addFunction(s2->id());
+    return core.saveShow(QUrl::fromLocalFile(path));
+}
+
+/** The function $name of the open show */
+Function *crashScene(DtcCore &core, const QString &name)
+{
+    for (Function *f : core.doc()->functions())
+    {
+        if (f->name() == name)
+            return f;
+    }
+    return nullptr;
+}
+
+/** A session (nobody began it: the tests' own) that played «S1» of $path
+ *  (made first when $make) and closed unexpectedly: its live snapshot stays
+ *  in the program's folder. $showStop: the show stop was on */
+bool crashedWhilePlaying(const QString &path, bool make, bool showStop = false)
+{
+    for (const QString &slot : LiveSnapshot::slotFiles(LiveSnapshot::defaultFolder()))
+        QFile::remove(slot);
+    DtcCore core;
+    if (make ? makeCrashShow(core, path) == false : core.openShow(QUrl::fromLocalFile(path)) == false)
+        return false;
+    Function *s1 = crashScene(core, "S1");
+    if (s1 == nullptr)
+        return false;
+    core.liveSnapshot()->setEnabled(true);
+    core.zones()->zone(0)->start(s1->id());
+    if (QTest::qWaitFor([s1]() { return s1->isRunning(); }, 3000) == false)
+        return false;
+    if (showStop)
+        core.safety()->setShowStop(true);
+    core.liveSnapshot()->tick();
+    if (core.liveSnapshot()->waitForWriter() == false)
+        return false;
+    core.liveSnapshot()->simulateCrashForTest();
+    return LiveSnapshot::playsSomething(LiveSnapshot::read(LiveSnapshot::defaultFolder()).snapshot);
+}
+
+/** A recovery copy of $show with $bytes, as the autosave leaves it */
+QString leaveCopy(const QString &show, const QByteArray &bytes)
+{
+    const QString copy = DtcCore::recoveryCopyFor(show);
+    if (writeBytes(copy, bytes) == false || writeBytes(copy + ".path", show.toUtf8()) == false)
+        return QString();
+    return copy;
+}
+
+/** The start as main() makes it in the program that holds the lock, for a
+ *  core made after SessionGuard::begin: $explicitShow as given on the
+ *  command line, else the start-up show */
+void startLikeMain(DtcCore &core, const QString &explicitShow = QString())
+{
+    core.startup()->start(SessionGuard::previous());
+    core.liveSnapshot()->setEnabled(true);
+    core.startup()->decide(core.liveSnapshot()->previous());
+    if (explicitShow.isEmpty())
+        core.openStartupShow();
+    else
+        core.openShow(QUrl::fromLocalFile(explicitShow));
+    core.startup()->afterStartupShow();
+}
+
+} // namespace
+
+void Backend_Test::crashMarkersOnlyWithLock()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+    }
+    QSettings().remove("session");
+    const auto markers = []() {
+        QSettings settings;
+        settings.beginGroup("session");
+        return settings.allKeys();
+    };
+
+    // a launch without the lock (one that gives its show to the program that
+    // runs, or that runs without it after 10 s): nothing, ever
+    TestLock holder;
+    QVERIFY(holder.lock.holdsLock());
+    SingleInstance second(QStringLiteral("DTC-test-second-%1").arg(QUuid::createUuid().toString(QUuid::Id128)),
+                          holder.dir.filePath("instance.lock"));
+    QVERIFY(second.start() == false);
+    QVERIFY(second.holdsLock() == false);
+    QVERIFY(SessionGuard::begin(&second, dir.filePath("log.txt"), false) == false);
+    QCOMPARE(SessionGuard::mode(), SessionGuard::Off);
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        SessionGuard::setStarting(false);
+        SessionGuard::setResuming(true);
+        SessionGuard::setClosing();
+        SessionGuard::windowsEnding();
+        QVERIFY(SessionGuard::windowsEnds() == false);
+        // (nor a guardian)
+        QVERIFY(SessionGuard::startGuardian() == false);
+        core.newShow();
+    }
+    QCOMPARE(markers(), QStringList());
+    QVERIFY(SessionGuard::begin(nullptr, dir.filePath("log.txt"), false) == false);
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    }
+    QCOMPARE(markers(), QStringList());
+
+    // the program that holds it: its markers, written at once
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("log.txt"), true));
+    QVERIFY(SessionGuard::active());
+    QVERIFY(SessionGuard::afterFault());
+    QVERIFY(marker("running").toBool());
+    QVERIFY(marker("starting").toBool());
+    QCOMPARE(marker("log").toString(), dir.filePath("log.txt"));
+    QCOMPARE(marker("pid").toLongLong(), qint64(QCoreApplication::applicationPid()));
+    QVERIFY(qAbs(marker("startedAt").toLongLong() - QDateTime::currentMSecsSinceEpoch()) < 60000);
+    QVERIFY(marker("afterFault").toBool());
+    {
+        DtcCore core;
+        core.startup()->setOpeningHoldMsForTest(300);
+        // (the window shown)
+        SessionGuard::setStarting(false);
+        QVERIFY(marker("starting").toBool() == false);
+        // a show being opened, until a while after it opened
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        QVERIFY(marker("opening").toBool());
+        QCOMPARE(marker("openingFile").toString(), path);
+        QCOMPARE(marker("openingShow").toString(), path);
+        QVERIFY(marker("openingCopy").toBool() == false);
+        QTRY_VERIFY_WITH_TIMEOUT(marker("opening").toBool() == false, 3000);
+        // one that can't be opened: at once; a new show: at once
+        QVERIFY(core.openShow(QUrl::fromLocalFile(dir.filePath("Missing.qxw"))) == false);
+        QVERIFY(marker("opening").toBool() == false);
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        QVERIFY(marker("opening").toBool());
+        core.newShow();
+        QVERIFY(marker("opening").toBool() == false);
+        // a recovery copy: said so
+        const QString copy = leaveCopy(path, fileBytes(path));
+        QVERIFY(copy.isEmpty() == false);
+        QVERIFY(core.openShow(QUrl::fromLocalFile(copy)));
+        QVERIFY(marker("openingCopy").toBool());
+        QCOMPARE(marker("openingFile").toString(), copy);
+        // what played coming back (here the show stop by itself): the marker
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        core.safety()->setShowStop(true);
+        const QJsonObject shot = liveShot(core);
+        core.safety()->setShowStop(false);
+        QVERIFY(marker("resuming").toBool() == false);
+        QVERIFY(core.liveResume()->restoreShowStop(shot));
+        QVERIFY(marker("resuming").toBool());
+        // closing; Windows ending the session, never over an update
+        SessionGuard::setClosing();
+        QVERIFY(marker("closing").toBool());
+        SessionGuard::setEndedBy("update");
+        SessionGuard::windowsEnding();
+        QCOMPARE(marker("endedBy").toString(), QString("update"));
+        QVERIFY(SessionGuard::windowsEnds() == false);
+        SessionGuard::setEndedBy(QString());
+        QVERIFY(marker("endedBy").isValid() == false);
+        SessionGuard::windowsEnding();
+        QCOMPARE(marker("endedBy").toString(), QString("windows"));
+        QVERIFY(SessionGuard::windowsEnds());
+        SessionGuard::setEndedBy(QString());
+    }
+    // the core never ends the session itself: main does, once it is gone
+    QVERIFY(marker("running").toBool());
+    SessionGuard::endClean();
+    QVERIFY(marker("running").toBool() == false);
+}
+
+void Backend_Test::crashGuardianClassifiesExitCode()
+{
+    // the exit code of the program, as the guardian reads it once it ended
+    QCOMPARE(SessionGuard::classifyExitCode(0).kind, QString("normal"));
+    for (const quint32 code : { 0xC0000005u, 0xC00000FDu, 0xC0000374u, 0xC0000409u, 0xC000001Du, 0xC0000094u,
+                                3u, 0x40000015u, 0x80000003u, 0xE06D7363u, 0x20474343u, 0xC0001234u })
+        QVERIFY2(SessionGuard::classifyExitCode(code).kind == QLatin1String("fault"), qPrintable(SessionGuard::hex(code)));
+    for (const quint32 code : { 1u, 0xC000013Au, 0x40010004u })
+        QCOMPARE(SessionGuard::classifyExitCode(code).kind, QString("killed"));
+    for (const quint32 code : { 2u, 0xFFFFFFFFu, 0x40000000u })
+        QCOMPARE(SessionGuard::classifyExitCode(code).kind, QString("other"));
+    QCOMPARE(SessionGuard::classifyExitCode(0xC0000005).name, QString("access violation"));
+    QCOMPARE(SessionGuard::classifyExitCode(0xC00000FD).name, QString("stack overflow"));
+    QCOMPARE(SessionGuard::classifyExitCode(0xC0000409).name, QString("fail-fast or stack buffer overrun"));
+    QCOMPARE(SessionGuard::classifyExitCode(0xC0000374).name, QString("heap corruption"));
+    QCOMPARE(SessionGuard::hex(0xC0000005), QString("0xC0000005"));
+    QCOMPARE(SessionGuard::hex(1), QString("0x00000001"));
+
+    // what the guardian does with it: a fault in a long session, a line and
+    // the program again
+    SessionGuard::GuardInput in;
+    in.startedAt = 1000;
+    in.nowMs = 1000 + 3600000;
+    in.exitCode = 0xC0000005;
+    SessionGuard::GuardDecision d = SessionGuard::decideGuard(in);
+    QVERIFY(d.appendLine && d.fault && d.restart);
+    QCOMPARE(d.line, QString("ended with 0xC0000005 (access violation); started again"));
+    // a fail-fast, a stack overflow: the crash filter never sees them
+    for (const quint32 code : { 0xC0000409u, 0xC00000FDu, 0xC0000374u })
+    {
+        in.exitCode = code;
+        d = SessionGuard::decideGuard(in);
+        QVERIFY(d.appendLine && d.fault && d.restart);
+    }
+    QVERIFY(d.line.startsWith("ended with 0xC0000374 (heap corruption)"));
+    // the Task Manager: said, never started again
+    in.exitCode = 1;
+    d = SessionGuard::decideGuard(in);
+    QVERIFY(d.appendLine && d.fault == false && d.restart == false);
+    QCOMPARE(d.line, QString("ended with 0x00000001 (ended by another program, the Task Manager perhaps); "
+                             "not started again: not a fault"));
+    // a clean end (its log says it): nothing
+    in.exitCode = 0;
+    in.running = false;
+    d = SessionGuard::decideGuard(in);
+    QVERIFY(d.appendLine == false && d.restart == false);
+    // another session took the markers meanwhile: nothing
+    in.running = true;
+    in.exitCode = 0xC0000005;
+    in.sameSession = false;
+    d = SessionGuard::decideGuard(in);
+    QVERIFY(d.appendLine == false && d.restart == false);
+
+    // its line, read back at the next start as a fault (its code, its time)
+    in.sameSession = true;
+    in.exitCode = 0xC0000409;
+    d = SessionGuard::decideGuard(in);
+    SessionGuard::Previous p;
+    p.unclean = true;
+    const SessionGuard::End end = SessionGuard::classifyEnd(p, { "20:00:00.000 I G [dtc] opening EDC.qxw",
+                                                                 "20:00:01.250 F guard [guard] " + d.line },
+                                                            QDate(2026, 11, 21));
+    QCOMPARE(end.kind, QString("fault"));
+    QCOMPARE(end.code, QString("0xC0000409"));
+    QCOMPARE(end.lastAt, QDateTime(QDate(2026, 11, 21), QTime(20, 0, 1, 250)));
+}
+
+void Backend_Test::sessionGuardRestart()
+{
+    auto base = []() {
+        SessionGuard::GuardInput in;
+        in.exitCode = 0xC0000005;
+        in.startedAt = 10LL * 3600 * 1000;
+        in.nowMs = in.startedAt + 3600000;
+        return in;
+    };
+    QVERIFY(SessionGuard::decideGuard(base()).restart);
+    QCOMPARE(SessionGuard::decideGuard(base()).reason, QString("started again"));
+
+    // each rule alone keeps it closed, and says why
+    const QList<QPair<std::function<void(SessionGuard::GuardInput &)>, QString>> rules = {
+        { [](SessionGuard::GuardInput &in) { in.nowMs = in.startedAt + 59999; }, "the session lasted less than 60 s" },
+        { [](SessionGuard::GuardInput &in) { in.starting = true; }, "it was starting" },
+        { [](SessionGuard::GuardInput &in) { in.opening = true; }, "it was opening a show" },
+        { [](SessionGuard::GuardInput &in) { in.resuming = true; }, "it was bringing back what was playing" },
+        { [](SessionGuard::GuardInput &in) { in.closing = true; }, "it was closing" },
+        { [](SessionGuard::GuardInput &in) { in.endedBy = "windows"; }, "Windows ended the session" },
+        { [](SessionGuard::GuardInput &in) { in.endedBy = "update"; }, "closed for an update" },
+        { [](SessionGuard::GuardInput &in) { in.restartedAt = in.nowMs - 9 * 60000; },
+          "it was started again less than 10 minutes ago" },
+        { [](SessionGuard::GuardInput &in) { in.restartOption = false; }, "the option is off" },
+        { [](SessionGuard::GuardInput &in) { in.exitCode = 1; }, "not a fault" },
+        { [](SessionGuard::GuardInput &in) { in.exitCode = 0; }, "not a fault" },
+    };
+    for (const auto &rule : rules)
+    {
+        SessionGuard::GuardInput in = base();
+        rule.first(in);
+        const SessionGuard::GuardDecision d = SessionGuard::decideGuard(in);
+        QVERIFY2(d.restart == false, qPrintable(rule.second));
+        QVERIFY(d.appendLine);
+        QCOMPARE(d.reason, "not started again: " + rule.second);
+        QVERIFY(d.line.endsWith("; not started again: " + rule.second));
+    }
+    // the edges: 60 s exactly, the last start 10 minutes ago
+    SessionGuard::GuardInput in = base();
+    in.nowMs = in.startedAt + 60000;
+    QVERIFY(SessionGuard::decideGuard(in).restart);
+    in = base();
+    in.restartedAt = in.nowMs - 10 * 60000;
+    QVERIFY(SessionGuard::decideGuard(in).restart);
+    QCOMPARE(SessionGuard::kMinUptimeMs, qint64(60000));
+    QCOMPARE(SessionGuard::kRestartGapMs, qint64(600000));
+    // a guardian only for the program that holds the lock (never the tests)
+    QCOMPARE(SessionGuard::mode(), SessionGuard::Unset);
+    QVERIFY(SessionGuard::startGuardian() == false);
+}
+
+void Backend_Test::crashFaultFormat()
+{
+    // a made-up exception and module table (nothing crashes here)
+    CrashFilter::Module modules[2];
+    modules[0].base = 0x10000000;
+    modules[0].size = 0x200000;
+    qstrcpy(modules[0].name, "qlcplusengine.dll");
+    modules[1].base = 0x7FF600000000ULL;
+    modules[1].size = 0x100000;
+    qstrcpy(modules[1].name, "dmxtotalcontrol.exe");
+    const quint64 frames[] = { 0x101A2B30ULL, 0x7FF600001234ULL, 0x5555ULL };
+    CrashFilter::Fault fault;
+    fault.code = 0xC0000005;
+    fault.address = 0x101A2B30;
+    fault.infoCount = 2;
+    fault.info[0] = 0;
+    fault.info[1] = 0x18;
+    fault.frames = frames;
+    fault.frameCount = 3;
+    fault.gui = true;
+    fault.thread = 1234;
+    fault.hour = 23;
+    fault.minute = 41;
+    fault.second = 7;
+    fault.msec = 512;
+    char out[1024];
+    int length = CrashFilter::format(out, int(sizeof(out)), fault, modules, 2);
+    const QByteArray line(out, length);
+    QCOMPARE(line, QByteArray("23:41:07.512 F G [fault] FAULT 0xC0000005 (access violation reading 0x18) in "
+                              "qlcplusengine.dll+0x1A2B30, thread G; stack: qlcplusengine.dll+0x1A2B30 "
+                              "dmxtotalcontrol.exe+0x1234 0x5555"));
+    QCOMPARE(int(qstrlen(out)), length);
+    // writing, executing; another thread; outside every module; no stack
+    fault.info[0] = 1;
+    fault.gui = false;
+    fault.frames = nullptr;
+    fault.frameCount = 0;
+    fault.address = 0x42;
+    length = CrashFilter::format(out, int(sizeof(out)), fault, modules, 2);
+    QCOMPARE(QByteArray(out, length), QByteArray("23:41:07.512 F 1234 [fault] FAULT 0xC0000005 (access violation "
+                                                 "writing 0x18) in 0x42, thread 1234"));
+    fault.info[0] = 8;
+    length = CrashFilter::format(out, int(sizeof(out)), fault, modules, 2);
+    QVERIFY(QByteArray(out, length).contains("(access violation executing 0x18)"));
+    // another exception: its name, no address
+    fault.code = 0xC00000FD;
+    fault.infoCount = 0;
+    length = CrashFilter::format(out, int(sizeof(out)), fault, modules, 2);
+    QCOMPARE(QByteArray(out, length), QByteArray("23:41:07.512 F 1234 [fault] FAULT 0xC00000FD (stack overflow) in 0x42, "
+                                                 "thread 1234"));
+    // a buffer too small: cut, never past it, ended
+    char small[40];
+    memset(small, 'x', sizeof(small));
+    length = CrashFilter::format(small, int(sizeof(small)), fault, modules, 2);
+    QCOMPARE(length, 39);
+    QCOMPARE(small[39], '\0');
+    QCOMPARE(CrashFilter::format(nullptr, 10, fault, modules, 2), 0);
+    QCOMPARE(QString(CrashFilter::codeName(0xC0000374)), QString("heap corruption"));
+    QCOMPARE(QString(CrashFilter::codeName(0x12345678)), QString("unknown"));
+    QCOMPARE(QString(CrashFilter::codeName(0xC0009999)), QString("error status"));
+
+    // read back as how the session ended
+    const SessionLog::End end = SessionLog::classifyEnd({ "23:41:00.000 I G [dtc] opened in 12 ms",
+                                                          QString::fromLatin1(line) }, QString());
+    QCOMPARE(end.kind, SessionLog::EndFault);
+    QCOMPARE(end.line, QString::fromLatin1(line));
+    SessionGuard::Previous p;
+    p.unclean = true;
+    const SessionGuard::End e = SessionGuard::classifyEnd(p, { QString::fromLatin1(line) }, QDate(2026, 11, 21));
+    QCOMPARE(e.kind, QString("fault"));
+    QCOMPARE(e.code, QString("0xC0000005"));
+    QCOMPARE(e.lastAt, QDateTime(QDate(2026, 11, 21), QTime(23, 41, 7, 512)));
+    // (never installed in the tests)
+    QVERIFY(CrashFilter::installed() == false);
+}
+
+void Backend_Test::crashEndClassified()
+{
+    const QDate day(2026, 11, 21);
+    SessionGuard::Previous p;
+    QCOMPARE(SessionGuard::classifyEnd(p, { "20:00:00.000 I G [log] clean exit (code 0)" }, day).kind, QString("clean"));
+    p.unclean = true;
+    // nobody closed it (a power cut): when its last line was written
+    const QString opening = "20:00:00.000 I G [dtc] opening EDC.qxw";
+    SessionGuard::End e = SessionGuard::classifyEnd(p, { opening, "20:10:00.250 I G [dtc] running for 0 h 10 min" }, day);
+    QCOMPARE(e.kind, QString("silent"));
+    QVERIFY(e.code.isEmpty());
+    QCOMPARE(e.lastAt, QDateTime(day, QTime(20, 10, 0, 250)));
+    // the Task Manager: the guardian said its code, no fault
+    e = SessionGuard::classifyEnd(p, { opening, "20:10:01.000 W guard [guard] ended with 0x00000001 (ended by another "
+                                                "program, the Task Manager perhaps); not started again: not a fault" }, day);
+    QCOMPARE(e.kind, QString("silent"));
+    QCOMPARE(e.code, QString("0x00000001"));
+    // a heap corruption only the guardian saw
+    const QString guard = "20:10:01.000 F guard [guard] ended with 0xC0000374 (heap corruption); started again";
+    e = SessionGuard::classifyEnd(p, { opening, guard }, day);
+    QCOMPARE(e.kind, QString("fault"));
+    QCOMPARE(e.code, QString("0xC0000374"));
+    QCOMPARE(e.line, guard);
+    // the filter's line comes first
+    const QString fault = "20:10:00.000 F G [fault] FAULT 0xC0000005 (access violation reading 0x0) in x.dll+0x10, thread G";
+    e = SessionGuard::classifyEnd(p, { opening, fault, "20:10:01.000 F guard [guard] ended with 0xC0000005 "
+                                                        "(access violation); started again" }, day);
+    QCOMPARE(e.kind, QString("fault"));
+    QCOMPARE(e.code, QString("0xC0000005"));
+    QCOMPARE(e.line, fault);
+    e = SessionGuard::classifyEnd(p, { opening, "20:10:00.000 F G [fault] ABORT abort() was called" }, day);
+    QCOMPARE(e.kind, QString("fault"));
+    // Windows ended it (also when its log ends cleanly); an update
+    p.endedBy = "windows";
+    QCOMPARE(SessionGuard::classifyEnd(p, { opening, "20:10:00.000 I G [log] clean exit (code 0)" }, day).kind,
+             QString("windows"));
+    p.endedBy = "update";
+    QCOMPARE(SessionGuard::classifyEnd(p, { opening, fault }, day).kind, QString("update"));
+    // its file: the date from its name, past midnight
+    QTemporaryDir dir;
+    const QString log = dir.filePath("session-2026-11-21_19-58-00.txt");
+    QVERIFY(writeBytes(log, "20:00:00.000 I G [dtc] opening EDC.qxw\r\n23:59:59.000 I G [dtc] a\r\n"
+                            "00:00:01.000 I G [dtc] b\r\n"));
+    p.endedBy.clear();
+    p.log = log;
+    e = SessionGuard::readEnd(p);
+    QCOMPARE(e.kind, QString("silent"));
+    QCOMPARE(e.lastAt, QDateTime(QDate(2026, 11, 22), QTime(0, 0, 1)));
+    // a clean end before: nothing read
+    p.unclean = false;
+    QCOMPARE(SessionGuard::readEnd(p).kind, QString("clean"));
+}
+
+void Backend_Test::crashWhileOpening()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+    }
+    const QString log = writeSessionLog(dir.path(), { "%T I G [dtc] opening " + path,
+                                                      "%T F G [fault] FAULT 0xC0000005 (access violation reading 0x18) "
+                                                      "in qlcplusengine.dll+0x1A2B30, thread G" });
+    QVERIFY(log.isEmpty() == false);
+    const QVariantMap opening({ { "running", true }, { "opening", true }, { "openingFile", path },
+                                { "openingShow", path }, { "log", log } });
+    leaveMarkers(opening);
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    {
+        DtcCore core;
+        startLikeMain(core);
+        StartupState *startup = core.startup();
+        QCOMPARE(startup->kind(), QString("opening"));
+        QCOMPARE(startup->endKind(), QString("fault"));
+        QCOMPARE(startup->faultCode(), QString("0xC0000005"));
+        QVERIFY(startup->heldBack());
+        QCOMPARE(startup->openingTitle(), QString("Show"));
+        QCOMPARE(startup->openingFile(), path);
+        QVERIFY(startup->openingCopy() == false);
+        QVERIFY(startup->pending());
+        // not opened by itself, nothing offered
+        QVERIFY(core.fileName().isEmpty());
+        QVERIFY(core.liveResume()->offered() == false);
+        QVERIFY(core.liveSnapshot()->held() == false);
+        // asked: opened, the marker set again (a second crash keeps it closed)
+        QVERIFY(startup->openAnyway());
+        QCOMPARE(core.fileName(), path);
+        QVERIFY(marker("opening").toBool());
+        QCOMPARE(marker("openingFile").toString(), path);
+        QVERIFY(startup->heldBack() == false);
+        startup->dismiss();
+        QVERIFY(startup->pending() == false);
+    }
+    // given explicitly (the Explorer, the command line): always opened
+    leaveMarkers(opening);
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    {
+        DtcCore core;
+        startLikeMain(core, path);
+        QVERIFY(core.startup()->heldBack());
+        QCOMPARE(core.fileName(), path);
+    }
+
+    // a recovery copy it was opening: aside, never deleted, not offered again
+    const QString copy = leaveCopy(path, fileBytes(path));
+    QVERIFY(copy.isEmpty() == false);
+    leaveMarkers({ { "running", true }, { "opening", true }, { "openingFile", copy }, { "openingShow", path },
+                   { "openingCopy", true }, { "log", log } });
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        startLikeMain(core);
+        StartupState *startup = core.startup();
+        QCOMPARE(startup->kind(), QString("opening"));
+        QVERIFY(startup->openingCopy());
+        QVERIFY(startup->copyAside());
+        QVERIFY(startup->heldBack() == false);
+        QCOMPARE(startup->openingTitle(), QString("Show"));
+        QVERIFY(core.hasRecovery() == false);
+        QVERIFY(QFile::exists(copy) == false);
+        const QVariantList aside = startup->asideCopies();
+        QCOMPARE(aside.count(), 1);
+        const QString moved = aside.first().toMap().value("file").toString();
+        QCOMPARE(fileBytes(moved), fileBytes(path));
+        QCOMPARE(aside.first().toMap().value("show").toString(), path);
+        QCOMPARE(aside.first().toMap().value("title").toString(), QString("Show"));
+        // its show opens as usual
+        QCOMPARE(core.fileName(), path);
+        QVERIFY(core.modified() == false);
+        // «Abrir la copia de todos modos»: the copy as its show, modified; it
+        // stays aside (until its show is saved)
+        QVERIFY(startup->openAnyway());
+        QCOMPARE(core.fileName(), path);
+        QVERIFY(core.modified());
+        QVERIFY(QFile::exists(moved));
+        QVERIFY(marker("openingCopy").toBool());
+        // «Abrir el show guardado»
+        QVERIFY(startup->openSavedShow());
+        QCOMPARE(core.fileName(), path);
+        QVERIFY(core.modified() == false);
+        QVERIFY(QFile::exists(moved));
+    }
+}
+
+void Backend_Test::crashOpeningPowerCutStillOpens()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+    }
+    // a power cut while a laptop opens its show: no fault in its log
+    const QString silent = writeSessionLog(dir.path(), { "%T I G [dtc] opening " + path });
+    QVERIFY(silent.isEmpty() == false);
+    leaveMarkers({ { "running", true }, { "opening", true }, { "openingFile", path }, { "openingShow", path },
+                   { "log", silent } });
+    // (this session's log: the same, for the next start)
+    QVERIFY(SessionGuard::begin(&holder.lock, silent, false));
+    QCOMPARE(SessionGuard::openingCrashes(), 1);
+    {
+        DtcCore core;
+        startLikeMain(core);
+        StartupState *startup = core.startup();
+        QCOMPARE(startup->kind(), QString("opening"));
+        QCOMPARE(startup->endKind(), QString("silent"));
+        QVERIFY(startup->heldBack() == false);
+        // opened: the stage must not stay dark (the banner says what happened)
+        QCOMPARE(core.fileName(), path);
+        QVERIFY(startup->pending());
+    }
+    // it closed again while opening it (the session above opened it and never
+    // ended): the second time in a row, it stays closed
+    QVERIFY(marker("opening").toBool());
+    QVERIFY(marker("running").toBool());
+    QCOMPARE(marker("openingCrashes").toInt(), 1);
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    QCOMPARE(SessionGuard::openingCrashes(), 2);
+    {
+        DtcCore core;
+        startLikeMain(core);
+        QVERIFY(core.startup()->heldBack());
+        QVERIFY(core.fileName().isEmpty());
+    }
+    // a fault code the guardian saw (the filter couldn't): the first time
+    const QString guardian = writeSessionLog(dir.path(), { "%T I G [dtc] opening " + path,
+                                                           "%T F guard [guard] ended with 0xC0000409 (fail-fast or stack "
+                                                           "buffer overrun); not started again: it was opening a show" });
+    leaveMarkers({ { "running", true }, { "opening", true }, { "openingFile", path }, { "openingShow", path },
+                   { "log", guardian } });
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    QCOMPARE(SessionGuard::openingCrashes(), 1);
+    {
+        DtcCore core;
+        startLikeMain(core);
+        QCOMPARE(core.startup()->endKind(), QString("fault"));
+        QCOMPARE(core.startup()->faultCode(), QString("0xC0000409"));
+        QVERIFY(core.startup()->heldBack());
+        QVERIFY(core.fileName().isEmpty());
+    }
+    // another file opened in between: counted from one again
+    leaveMarkers({ { "running", true }, { "opening", true }, { "openingFile", dir.filePath("Other.qxw") },
+                   { "openingCrashes", 1 }, { "openingCrashesFile", path }, { "log", silent } });
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    QCOMPARE(SessionGuard::openingCrashes(), 1);
+}
+
+void Backend_Test::crashWhileResuming()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    QVERIFY(crashedWhilePlaying(path, true, true));
+    const QString copy = leaveCopy(path, fileBytes(path));
+    const QString log = writeSessionLog(dir.path(), { "%T I G [dtc] crash offer: back to what was playing" });
+    leaveMarkers({ { "running", true }, { "resuming", true }, { "log", log } });
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    DtcCore core;
+    startLikeMain(core);
+    StartupState *startup = core.startup();
+    QCOMPARE(startup->kind(), QString("resuming"));
+    QVERIFY(startup->snapshotAside());
+    QVERIFY(core.liveResume()->offered() == false);
+    QVERIFY(core.liveSnapshot()->held() == false);
+    // what it was bringing back: aside, never deleted, not in the live folder
+    const QDir aside(LiveSnapshot::defaultFolder() + "/apartadas");
+    const QStringList files = aside.entryList({ "*.dtc" }, QDir::Files);
+    QVERIFY(files.isEmpty() == false);
+    bool played = false;
+    for (const QString &name : files)
+    {
+        quint64 seq = 0;
+        QByteArray payload;
+        if (LiveSnapshot::decode(fileBytes(aside.filePath(name)), &seq, &payload))
+            played = played || LiveSnapshot::playsSomething(QJsonDocument::fromJson(payload).object());
+    }
+    QVERIFY(played);
+    QVERIFY(LiveSnapshot::playsSomething(LiveSnapshot::read(LiveSnapshot::defaultFolder()).snapshot) == false);
+    // nor the show stop by itself; the recovery copy offered as usual
+    QVERIFY(core.safety()->showStop() == false);
+    QVERIFY(core.liveResume()->showStopRestored() == false);
+    QVERIFY(core.hasRecovery());
+    QCOMPARE(core.pendingRecoveryFile(), copy);
+    QCOMPARE(core.fileName(), path);
+}
+
+void Backend_Test::crashStartupShowIsSnapshotShow()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString p = dir.filePath("P.qxw");
+    const QString q = dir.filePath("Q.qxw");
+    QVERIFY(crashedWhilePlaying(p, true));
+    // another show saved since: the last of the list
+    {
+        DtcCore core;
+        patchSfx(core.patch(), core.doc(), "PAR 1", 1);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(q)));
+    }
+    QCOMPARE(AppSettings().recentShows().first(), q);
+    leaveMarkers({ { "running", true }, { "log", writeSessionLog(dir.path(), { "%T I G [dtc] running" }) } });
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    DtcCore core;
+    startLikeMain(core);
+    QCOMPARE(core.startup()->kind(), QString("resume"));
+    QCOMPARE(core.fileName(), p);
+    QCOMPARE(core.startup()->showTitle(), QString("P"));
+    QVERIFY(core.startup()->pending());
+    QVERIFY(core.liveResume()->offered());
+    // (the snapshot of the crash stays on the disk while it is offered)
+    QVERIFY(core.liveSnapshot()->held());
+    QVERIFY(core.liveResume()->resume());
+    Function *s1 = crashScene(core, "S1");
+    QVERIFY(s1 != nullptr);
+    QVERIFY(core.zones()->zone(0)->isActive(s1->id()));
+    QVERIFY(core.liveSnapshot()->held() == false);
+}
+
+void Backend_Test::crashSafeStart()
+{
+    TempUserFolder folder;
+    if (folder.active() == false)
+        QSKIP("the user folder can't be moved in this environment");
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+        // a fixture of the user's folder
+        core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QVariantMap draft = core.library()->loadDefinition("Generic", "LED PAR RGB");
+        QVERIFY(draft.isEmpty() == false);
+        draft["manufacturer"] = "DTC Unit Test";
+        draft["model"] = "Safe PAR";
+        QCOMPARE(core.library()->saveDefinition(draft), QString());
+    }
+    auto userFixture = [](DtcCore &core) {
+        return core.doc()->fixtureDefCache()->fixtureDef("DTC Unit Test", "Safe PAR") != nullptr;
+    };
+    const QString log = writeSessionLog(dir.path(), { "%T I G [dtc] opening " + path });
+    // a crash while starting: the next start as usual
+    leaveMarkers({ { "running", true }, { "starting", true }, { "log", log } });
+    QVERIFY(SessionGuard::begin(&holder.lock, log, false));
+    QCOMPARE(SessionGuard::safeStart(), 0);
+    {
+        DtcCore core;
+        QVERIFY(userFixture(core));
+        startLikeMain(core);
+        QCOMPARE(core.fileName(), path);
+        QCOMPARE(core.startup()->safeStart(), 0);
+        QVERIFY(core.startup()->whileStarting());
+    }
+    // the second in a row (the session above never showed its window): the
+    // last show isn't opened, said so
+    QVERIFY(marker("starting").toBool());
+    QCOMPARE(marker("startingCrashes").toInt(), 1);
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, log, false));
+    QCOMPARE(SessionGuard::safeStart(), 1);
+    {
+        DtcCore core;
+        QVERIFY(userFixture(core));
+        startLikeMain(core);
+        QVERIFY(core.fileName().isEmpty());
+        QCOMPARE(core.startup()->safeStart(), 1);
+        QVERIFY(core.startup()->pending());
+    }
+    // the third: nor the user's fixture folder (a show brings its own types)
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, log, false));
+    QCOMPARE(SessionGuard::safeStart(), 2);
+    {
+        DtcCore core;
+        QVERIFY(userFixture(core) == false);
+        startLikeMain(core);
+        QVERIFY(core.fileName().isEmpty());
+        QCOMPARE(core.startup()->safeStart(), 2);
+        // (its window shown: that start went well)
+        SessionGuard::setStarting(false);
+    }
+    // a crash later in that session: the next start is a normal one
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, log, false));
+    QCOMPARE(SessionGuard::safeStart(), 0);
+    {
+        DtcCore core;
+        QVERIFY(userFixture(core));
+        startLikeMain(core);
+        QCOMPARE(core.fileName(), path);
+    }
+}
+
+void Backend_Test::crashWindowsEndOffers()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    QSettings().remove("session");
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("first.txt"), false));
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+        core.liveSnapshot()->setEnabled(true);
+        Function *s1 = crashScene(core, "S1");
+        core.zones()->zone(0)->start(s1->id());
+        QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        // changes not saved, in its recovery copy
+        QVERIFY(core.addSceneFolder("Unsaved"));
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        // Windows asks to end the session, and the program closes as told
+        SessionGuard::windowsEnding();
+        QVERIFY(SessionGuard::windowsEnds());
+    }
+    SessionGuard::endClean();
+    // what played, its copy and the marker stay, as after a crash
+    QVERIFY(marker("running").toBool());
+    QCOMPARE(marker("endedBy").toString(), QString("windows"));
+    QVERIFY(LiveSnapshot::playsSomething(LiveSnapshot::read(LiveSnapshot::defaultFolder()).snapshot));
+    QCOMPARE(data.copies().count(), 1);
+    // the guardian never starts it again after Windows, whatever the code
+    SessionGuard::GuardInput in;
+    in.endedBy = "windows";
+    in.nowMs = 3600000;
+    for (const quint32 code : { 0u, 1u, 0xC0000005u, 0xC000013Au })
+    {
+        in.exitCode = code;
+        QVERIFY(SessionGuard::decideGuard(in).restart == false);
+    }
+    // the next start: «Volver a lo que sonaba», with the changes not saved
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("second.txt"), false));
+    DtcCore core;
+    QVERIFY(core.hasRecovery());
+    startLikeMain(core);
+    QCOMPARE(core.startup()->endKind(), QString("windows"));
+    QCOMPARE(core.startup()->kind(), QString("resume"));
+    QVERIFY(core.startup()->copySameShow());
+    QVERIFY(core.liveResume()->offered());
+    QCOMPARE(core.fileName(), path);
+    QVERIFY(core.liveResume()->useCopy());
+    QVERIFY(core.liveResume()->resume());
+    QVERIFY(core.modified());
+    QVERIFY(core.sceneFolders().contains("Unsaved"));
+    QVERIFY(core.zones()->zone(0)->isActive(crashScene(core, "S1")->id()));
+}
+
+void Backend_Test::crashUpdateIsClean()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    QSettings().remove("session");
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("first.txt"), false));
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+        core.liveSnapshot()->setEnabled(true);
+        Function *s1 = crashScene(core, "S1");
+        core.zones()->zone(0)->start(s1->id());
+        QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+        core.safety()->setShowStop(true);
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        // the installer of an update starts: it closes the program (here it
+        // ends it, the way a crash would)
+        SessionGuard::setEndedBy("update");
+        core.liveSnapshot()->simulateCrashForTest();
+    }
+    QVERIFY(marker("running").toBool());
+    QVERIFY(LiveSnapshot::playsSomething(LiveSnapshot::read(LiveSnapshot::defaultFolder()).snapshot));
+    // the guardian: nothing to start again
+    SessionGuard::GuardInput in;
+    in.endedBy = "update";
+    in.nowMs = 3600000;
+    for (const quint32 code : { 1u, 0xC0000005u })
+    {
+        in.exitCode = code;
+        const SessionGuard::GuardDecision d = SessionGuard::decideGuard(in);
+        QVERIFY(d.restart == false);
+        QCOMPARE(d.reason, QString("not started again: closed for an update"));
+    }
+    // the next start: a clean one, nothing offered, no show stop back
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("second.txt"), false));
+    DtcCore core;
+    int rescans = 0;
+    core.startup()->setRescansForTest({ 10 }, [&rescans]() { rescans++; return true; }, []() {});
+    startLikeMain(core);
+    QCOMPARE(core.startup()->endKind(), QString("update"));
+    QCOMPARE(core.startup()->kind(), QString("none"));
+    QVERIFY(core.startup()->pending() == false);
+    QVERIFY(core.liveResume()->offered() == false);
+    QVERIFY(core.liveSnapshot()->held() == false);
+    QVERIFY(core.safety()->showStop() == false);
+    QVERIFY(core.liveResume()->showStopRestored() == false);
+    QCOMPARE(core.fileName(), path);
+    QTest::qWait(100);
+    QCOMPARE(rescans, 0);
+}
+
+void Backend_Test::crashCopyNeverDeleted()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    const QString log = writeSessionLog(dir.path(), { "%T I G [dtc] running" });
+    QVERIFY(crashedWhilePlaying(path, true));
+    // its changes not saved: the copy as the autosave writes it
+    QByteArray copyBytes;
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        QVERIFY(core.addSceneFolder("Unsaved"));
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        copyBytes = fileBytes(data.copies().first());
+    }
+    QVERIFY(copyBytes.contains("Unsaved"));
+    // a crash with the copy there (playing or not), and the markers it left
+    auto crash = [&](bool play, const QByteArray &bytes) {
+        // (the session that crashed: the tests' own, nobody began it)
+        SessionGuard::resetForTest();
+        if (play)
+            QVERIFY(crashedWhilePlaying(path, false));
+        else
+            for (const QString &slot : LiveSnapshot::slotFiles(LiveSnapshot::defaultFolder()))
+                QFile::remove(slot);
+        QVERIFY(leaveCopy(path, bytes).isEmpty() == false);
+        leaveMarkers({ { "running", true }, { "log", log } });
+        SessionGuard::resetForTest();
+        QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    };
+    auto started = []() {
+        auto core = std::make_unique<DtcCore>();
+        startLikeMain(*core);
+        return core;
+    };
+    int aside = 0;
+
+    // «Volver» without the changes (unticked): the show as saved comes back,
+    // the copy goes aside, listed
+    crash(true, copyBytes);
+    {
+        auto core = started();
+        QCOMPARE(core->startup()->kind(), QString("resume"));
+        QVERIFY(core->startup()->copySameShow());
+        QVERIFY(core->hasRecovery());
+        core->liveResume()->setUseCopy(false);
+        QVERIFY(core->liveResume()->resume());
+        QVERIFY(core->hasRecovery() == false);
+        QVERIFY(core->sceneFolders().contains("Unsaved") == false);
+        QVERIFY(data.copies().isEmpty());
+        QCOMPARE(SessionGuard::asideCopies().count(), ++aside);
+        const QVariantMap first = SessionGuard::asideCopies().first().toMap();
+        QCOMPARE(first.value("show").toString(), path);
+        QCOMPARE(first.value("title").toString(), QString("Show"));
+        QCOMPARE(fileBytes(first.value("file").toString()), copyBytes);
+        QCOMPARE(core->startup()->asideCopies().count(), aside);
+    }
+    // «Ahora no» without them: aside at once, the bar stays
+    crash(true, copyBytes);
+    {
+        auto core = started();
+        QSignalSpy listed(core->startup(), SIGNAL(asideCopiesChanged()));
+        core->liveResume()->setUseCopy(false);
+        core->liveResume()->notNow();
+        QVERIFY(core->liveResume()->barShown());
+        QVERIFY(core->hasRecovery() == false);
+        QCOMPARE(SessionGuard::asideCopies().count(), ++aside);
+        QCOMPARE(listed.count(), 1);
+        QVERIFY(core->liveResume()->resume());
+        QVERIFY(core->sceneFolders().contains("Unsaved") == false);
+    }
+    // the offer ended before any answer (the ×, a start by hand): aside
+    crash(true, copyBytes);
+    {
+        auto core = started();
+        QVERIFY(core->hasRecovery());
+        core->liveResume()->decline();
+        QVERIFY(core->hasRecovery() == false);
+        QCOMPARE(SessionGuard::asideCopies().count(), ++aside);
+    }
+    // with them (ticked): recovered, nothing aside
+    crash(true, copyBytes);
+    {
+        auto core = started();
+        QVERIFY(core->liveResume()->resume());
+        QVERIFY(core->sceneFolders().contains("Unsaved"));
+        QCOMPARE(SessionGuard::asideCopies().count(), aside);
+    }
+    // nothing played (the classic question): «Descartar» deletes the copy
+    // offered, asked; an older copy of another show goes aside
+    const QString other = dir.filePath("Other.qxw");
+    QVERIFY(writeBytes(other, fileBytes(path)));
+    const QString otherCopy = leaveCopy(other, copyBytes);
+    {
+        QFile file(otherCopy);
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.setFileTime(QDateTime::currentDateTime().addSecs(-3600), QFileDevice::FileModificationTime));
+    }
+    crash(false, copyBytes);
+    {
+        auto core = started();
+        QCOMPARE(core->startup()->kind(), QString("copy"));
+        QCOMPARE(core->pendingRecoveryShow(), path);
+        core->discardRecovery();
+        QVERIFY(QFile::exists(DtcCore::recoveryCopyFor(path)) == false);
+        QVERIFY(QFile::exists(otherCopy) == false);
+        QCOMPARE(SessionGuard::asideCopies().count(), ++aside);
+    }
+    // a damaged copy: what can be read opens, the copy aside
+    crash(false, copyBytes.left(copyBytes.indexOf("<DMXTotalControl>") + 40));
+    {
+        auto core = started();
+        QVERIFY(core->hasRecovery());
+        QVERIFY(core->recoverShow() == false);
+        QCOMPARE(SessionGuard::asideCopies().count(), ++aside);
+    }
+    // one left after a clean exit: aside at the next start
+    QVERIFY(leaveCopy(path, copyBytes).isEmpty() == false);
+    leaveMarkers({ { "running", false } });
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    {
+        auto core = started();
+        QVERIFY(core->hasRecovery() == false);
+        QVERIFY(data.copies().isEmpty());
+        QCOMPARE(SessionGuard::asideCopies().count(), ++aside);
+        // a Save of its show: its copies put aside go, the other show's stays
+        QVERIFY(core->saveShow());
+        QCOMPARE(SessionGuard::asideCopies().count(), 1);
+        QCOMPARE(SessionGuard::asideCopies().first().toMap().value("show").toString(), other);
+    }
+}
+
+void Backend_Test::crashAsideKept30Days()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    const qint64 base = QDateTime::currentMSecsSinceEpoch();
+    qint64 clock = base;
+    SessionGuard::setClockForTest([&clock]() { return clock; });
+    const qint64 hour = 3600LL * 1000;
+    QDir folder(SessionGuard::dataFolder() + "/autosave");
+    QVERIFY(folder.mkpath("."));
+    auto putAside = [&](int i, qint64 hoursAgo) {
+        const QString copy = folder.filePath(QString("Show %1-0123abcd.qxw").arg(i));
+        QVERIFY(writeBytes(copy, "<Workspace/>"));
+        QVERIFY(writeBytes(copy + ".path", QString("D:/Shows/Show %1.qxw").arg(i).toUtf8()));
+        clock = base - hoursAgo * hour;
+        const QString moved = SessionGuard::putCopyAside(copy);
+        QVERIFY(moved.isEmpty() == false);
+        QVERIFY(QFile::exists(moved + ".path"));
+        QVERIFY(QFile::exists(copy) == false && QFile::exists(copy + ".path") == false);
+    };
+    // 25 copies put aside a day apart, from 40 days ago
+    for (int i = 0; i < 25; i++)
+        putAside(i, (40 - i) * 24 - 12);
+    QCOMPARE(SessionGuard::asideCopies().count(), 25);
+    QCOMPARE(SessionGuard::asideCopies().first().toMap().value("title").toString(), QString("Show 24"));
+    // 30 days at most: the 10 oldest go, with the files that name their shows
+    clock = base;
+    QCOMPARE(SessionGuard::pruneAside(SessionGuard::asideCopiesFolder()), 10);
+    QCOMPARE(SessionGuard::asideCopies().count(), 15);
+    QCOMPARE(QDir(SessionGuard::asideCopiesFolder()).entryList(QDir::Files).count(), 30);
+    // and the 20 newest
+    for (int i = 25; i < 35; i++)
+        putAside(i, (35 - i) * 24 - 12);
+    clock = base;
+    QCOMPARE(SessionGuard::pruneAside(SessionGuard::asideCopiesFolder()), 5);
+    QStringList titles;
+    for (const QVariant &copy : SessionGuard::asideCopies())
+        titles.append(copy.toMap().value("title").toString());
+    QCOMPARE(titles.count(), 20);
+    QVERIFY(titles.contains("Show 34") && titles.contains("Show 15"));
+    QVERIFY(titles.contains("Show 14") == false);
+    // a snapshot put aside: its two files together
+    const QString live = SessionGuard::dataFolder() + "/live";
+    QVERIFY(QDir().mkpath(live));
+    for (int i = 0; i < 22; i++)
+    {
+        clock = base - i * hour;
+        for (const QString &slot : LiveSnapshot::slotFiles(live))
+            QVERIFY(writeBytes(slot, "DTC-LIVE"));
+        QCOMPARE(SessionGuard::putSnapshotAside(live).count(), 2);
+        QVERIFY(QFile::exists(LiveSnapshot::slotFiles(live).first()) == false);
+    }
+    clock = base;
+    QCOMPARE(SessionGuard::pruneAside(live + "/apartadas"), 2);
+    QCOMPARE(QDir(live + "/apartadas").entryList(QDir::Files).count(), 40);
+}
+
+void Backend_Test::crashWatchdogStalls()
+{
+    GuiWatchdog::State state;
+    qint64 ms = -1;
+    // it beats: nothing
+    for (qint64 now = 1000; now <= 3000; now += 1000)
+        QCOMPARE(GuiWatchdog::step(state, now, now - 100, &ms), GuiWatchdog::None);
+    // the window stops at 2900: told once, after 5 s
+    for (qint64 now = 4000; now <= 7000; now += 1000)
+        QCOMPARE(GuiWatchdog::step(state, now, 2900, &ms), GuiWatchdog::None);
+    QCOMPARE(GuiWatchdog::step(state, 8000, 2900, &ms), GuiWatchdog::Stalled);
+    QCOMPARE(ms, qint64(5100));
+    QCOMPARE(GuiWatchdog::step(state, 9000, 2900, &ms), GuiWatchdog::None);
+    QCOMPARE(ms, qint64(6100));
+    // it answers again: how long it didn't
+    QCOMPARE(GuiWatchdog::step(state, 10000, 9800, &ms), GuiWatchdog::Answers);
+    QCOMPARE(ms, qint64(6900));
+    QCOMPARE(GuiWatchdog::step(state, 11000, 10900, &ms), GuiWatchdog::None);
+    // the computer slept an hour (the watchdog too): no stall
+    QCOMPARE(GuiWatchdog::step(state, 11000 + 3600000, 10900, &ms), GuiWatchdog::None);
+    QCOMPARE(GuiWatchdog::step(state, 12000 + 3600000, 10900, &ms), GuiWatchdog::None);
+    QCOMPARE(GuiWatchdog::step(state, 13000 + 3600000, 12900 + 3600000, &ms), GuiWatchdog::None);
+    // ... and slept during a stall told: it answers, as long as it was seen
+    state = GuiWatchdog::State();
+    QCOMPARE(GuiWatchdog::step(state, 1000, 900, &ms), GuiWatchdog::None);
+    for (qint64 now = 2000; now <= 5000; now += 1000)
+        QCOMPARE(GuiWatchdog::step(state, now, 900, &ms), GuiWatchdog::None);
+    QCOMPARE(GuiWatchdog::step(state, 6000, 900, &ms), GuiWatchdog::Stalled);
+    QCOMPARE(GuiWatchdog::step(state, 6000 + 3600000, 900, &ms), GuiWatchdog::Answers);
+    QCOMPARE(ms, qint64(5100));
+    QCOMPARE(GuiWatchdog::step(state, 7000 + 3600000, 900, &ms), GuiWatchdog::None);
+    // (never running in the tests)
+    QVERIFY(GuiWatchdog::running() == false);
+    QCOMPARE(GuiWatchdog::stalls(), 0);
+}
+
+void Backend_Test::crashDmxUsbRescans()
+{
+    // which outputs want their interfaces looked for again
+    auto patch = [](const char *plugin, bool patched, bool gone, bool open) {
+        return QVariant(QVariantMap({ { "plugin", plugin }, { "patched", patched }, { "gone", gone }, { "open", open } }));
+    };
+    QVERIFY(StartupState::dmxUsbWants({ patch("DMX USB", true, true, false) }));
+    QVERIFY(StartupState::dmxUsbWants({ patch("DMX USB", true, false, false) }));
+    QVERIFY(StartupState::dmxUsbWants({ patch("DMX USB", true, false, true) }) == false);
+    QVERIFY(StartupState::dmxUsbWants({ patch("DMX USB", false, false, false) }) == false);
+    QVERIFY(StartupState::dmxUsbWants({ patch("ArtNet", true, true, false) }) == false);
+    QVERIFY(StartupState::dmxUsbWants({ patch("DMX USB", true, false, true), patch("DMX USB", true, true, false) }));
+    QCOMPARE(StartupState::kRescanMs[0], 3000);
+    QCOMPARE(StartupState::kRescanMs[1], 10000);
+    QCOMPARE(StartupState::kRescanMs[2], 30000);
+
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    TestLock holder;
+    int asked = 0, done = 0;
+    bool wants = true;
+    auto start = [&](bool unclean) {
+        leaveMarkers({ { "running", unclean } });
+        SessionGuard::resetForTest();
+        QVERIFY(SessionGuard::begin(&holder.lock, QString(), false));
+        asked = 0;
+        done = 0;
+    };
+    // after an unclean end: three times, while one wants it
+    start(true);
+    {
+        DtcCore core;
+        core.startup()->setRescansForTest({ 30, 90, 150 }, [&]() { asked++; return wants; }, [&]() { done++; });
+        startLikeMain(core);
+        QTRY_COMPARE_WITH_TIMEOUT(asked, 3, 3000);
+        QCOMPARE(done, 3);
+    }
+    // none wants it: looked at, nothing done
+    wants = false;
+    start(true);
+    {
+        DtcCore core;
+        core.startup()->setRescansForTest({ 30, 90, 150 }, [&]() { asked++; return wants; }, [&]() { done++; });
+        startLikeMain(core);
+        QTRY_COMPARE_WITH_TIMEOUT(asked, 3, 3000);
+        QCOMPARE(done, 0);
+    }
+    // after a clean end: never
+    wants = true;
+    start(false);
+    {
+        DtcCore core;
+        core.startup()->setRescansForTest({ 30, 90, 150 }, [&]() { asked++; return wants; }, [&]() { done++; });
+        startLikeMain(core);
+        QTest::qWait(300);
+        QCOMPARE(asked, 0);
+        QCOMPARE(done, 0);
+    }
+}
+
+void Backend_Test::crashStartupCases()
+{
+    QTemporaryDir dir;
+    const QString p = dir.filePath("P.qxw");
+    const QString q = dir.filePath("Q.qxw");
+    QVERIFY(writeBytes(p, "<Workspace/>") && writeBytes(q, "<Workspace/>"));
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    auto shot = [now](const QString &show, qint64 age = 60000) {
+        QJsonObject snapshot;
+        snapshot.insert("format", LiveSnapshot::kFormat);
+        snapshot.insert("takenAt", now - age);
+        snapshot.insert("show", QJsonObject({ { "path", show } }));
+        snapshot.insert("functions", QJsonArray({ QJsonObject({ { "fid", 1 }, { "type", "Scene" }, { "name", "S1" } }) }));
+        return snapshot;
+    };
+    StartupState::Input in;
+    in.previous.unclean = true;
+    in.end.kind = "silent";
+    in.nowMs = now;
+
+    // D: what played comes back; its show opens at the start
+    in.snapshot = shot(p);
+    StartupState::Decision d = StartupState::decide(in);
+    QCOMPARE(d.kind, QString("resume"));
+    QVERIFY(d.offer && d.restoreShowStop && d.rescans);
+    QCOMPARE(d.preferShow, p);
+    QVERIFY(d.copySameShow == false);
+    // with the copy of its show: in the same dialog
+    in.hasCopy = true;
+    in.copyShow = p;
+    d = StartupState::decide(in);
+    QCOMPARE(d.kind, QString("resume"));
+    QVERIFY(d.copySameShow);
+    // E: a copy of another show: the unsaved work first
+    in.copyShow = q;
+    d = StartupState::decide(in);
+    QCOMPARE(d.kind, QString("copy"));
+    QVERIFY(d.offer == false && d.restoreShowStop);
+    // untitled with the untitled copy: one dialog
+    in.snapshot = shot(QString());
+    in.copyShow = QString();
+    d = StartupState::decide(in);
+    QCOMPARE(d.kind, QString("resume"));
+    QVERIFY(d.copySameShow);
+    QVERIFY(d.preferShow.isEmpty());
+    // F: an untitled show never saved, without its copy
+    in.hasCopy = false;
+    d = StartupState::decide(in);
+    QCOMPARE(d.kind, QString("notice"));
+    QVERIFY(d.untitledLost);
+    // nothing played, older than 12 h: a notice (a copy: its question)
+    in.snapshot = QJsonObject();
+    QCOMPARE(StartupState::decide(in).kind, QString("notice"));
+    in.snapshot = shot(p, 13LL * 3600 * 1000);
+    QCOMPARE(StartupState::decide(in).kind, QString("notice"));
+    in.hasCopy = true;
+    in.copyShow = p;
+    QCOMPARE(StartupState::decide(in).kind, QString("copy"));
+    // while closing (not Windows): nothing offered
+    in.snapshot = shot(p);
+    in.previous.closing = true;
+    d = StartupState::decide(in);
+    QCOMPARE(d.kind, QString("copy"));
+    QVERIFY(d.offer == false && d.restoreShowStop == false);
+    in.hasCopy = false;
+    QCOMPARE(StartupState::decide(in).kind, QString("notice"));
+    in.end.kind = "windows";
+    QCOMPARE(StartupState::decide(in).kind, QString("resume"));
+    in.previous.closing = false;
+    // a clean end, an update: nothing (a copy left: its question)
+    in.end.kind = "update";
+    d = StartupState::decide(in);
+    QCOMPARE(d.kind, QString("none"));
+    QVERIFY(d.offer == false && d.rescans == false && d.restoreShowStop == false);
+    in.previous.unclean = false;
+    in.end.kind = "clean";
+    in.hasCopy = true;
+    QCOMPARE(StartupState::decide(in).kind, QString("copy"));
+
+    // the show the start opens
+    StartupState::Decision prefer;
+    prefer.preferShow = p;
+    QCOMPARE(StartupState::startupShow(prefer, q, QString(), 0), p);
+    QCOMPARE(StartupState::startupShow(prefer, q, QString(), 1), QString());
+    QCOMPARE(StartupState::startupShow(StartupState::Decision(), q, QString(), 0), q);
+    StartupState::Decision held;
+    held.heldBack = true;
+    QCOMPARE(StartupState::startupShow(held, p, p, 0), QString());
+    QCOMPARE(StartupState::startupShow(held, q, p, 0), q);
+}
+
+/*********************************************************************
+ * Parte 2 · 2 (w2c): what the operator sees after an unexpected close:
+ * «Contar el fallo» (a text for GitHub: nothing is sent), the phone, the
+ * recovery copies kept aside. Nothing here crashes or sends anything
+ *********************************************************************/
+
+#include "crashreport.h"
+
+namespace
+{
+
+/** A session log with $lines (CRLF, as the program writes it) */
+bool writeLog(const QString &file, const QStringList &lines)
+{
+    return writeBytes(file, (lines.join("\r\n") + "\r\n").toUtf8());
+}
+
+/** The first lines of a log, as SessionLog writes them */
+QStringList logHead(const QString &time, const QString &started)
+{
+    return { time + ".100 I G [log] DMX Total Control 1.1.2: session log, started " + started,
+             time + ".101 I G [log] program 1.1.2 (x86_64), Qt 6.11.2 (built with 6.11.2), process 4242",
+             time + ".102 I G [log] system Windows 11 Pro (kernel 10.0.26300), x86_64, 8 processors, 16.0 GB of memory",
+             time + ".103 I G [log] lines: info and above" };
+}
+
+/** What played: 3 scenes (2 in a group, 1 on its own), a cuelist, the
+ *  mixer, the grand master at 80 %, Blackout, 30 protected effects */
+QJsonObject reportShot()
+{
+    const QJsonObject scene({ { "fid", 1 }, { "type", "Scene" }, { "name", "WASH AZUL" }, { "paused", false } });
+    const QJsonObject group({ { "id", 1 }, { "name", "WASH" }, { "master", 1.0 },
+                              { "scenes", QJsonArray({ scene, scene }) }, { "cuelists", QJsonArray() } });
+    return QJsonObject({ { "format", 1 },
+                         { "show", QJsonObject({ { "path", "" }, { "protectedCount", 30 } }) },
+                         { "output", QJsonObject({ { "grandMaster", 204 }, { "blackout", true }, { "armed", false } }) },
+                         { "zones", QJsonObject({ { "paused", false }, { "groups", QJsonArray({ group }) } }) },
+                         { "functions", QJsonArray({ scene }) },
+                         { "cuelists", QJsonArray({ QJsonObject({ { "fid", 9 }, { "name", "SET 1" } }) }) },
+                         { "mixer", QJsonArray({ QJsonObject({ { "id", -1 }, { "dimmer", 0.7 } }) }) } });
+}
+
+} // namespace
+
+void Backend_Test::crashReportScrub()
+{
+    CrashReport::Context context;
+    context.users = { "Marta Lopez", "mlopez", "Al" };
+    context.computers = { "PORTATIL-MARTA" };
+    context.shows = { "EDC", "Fiesta Mayor" };
+    context.accounts = { "marta.gdtf" };
+    auto scrub = [&context](const QString &text) { return CrashReport::scrub(text, context); };
+
+    // paths, however they are written: the extension stays, the rest of the
+    // line too
+    QCOMPARE(scrub("opening C:\\Users\\Marta Lopez\\Documents\\Shows\\EDC 2026.qxw in 30 ms"),
+             QString("opening <path>.qxw in 30 ms"));
+    QCOMPARE(scrub("opening C:/Users/mlopez/Documents/EDC.qxw"), QString("opening <path>.qxw"));
+    QCOMPARE(scrub("not opened (unreadable): D:/Shows/Fiesta Mayor.qxw (line 3: x)"),
+             QString("not opened (unreadable): <path>.qxw (line 3: x)"));
+    QCOMPARE(scrub("file:///C:/Program Files/DMX Total Control/qml/Main.qml:123:5: TypeError"),
+             QString("<path>.qml:123:5: TypeError"));
+    QCOMPARE(scrub("share \\\\NAS-MARTA\\shows\\EDC.qxw saved"), QString("share <path>.qxw saved"));
+    QCOMPARE(scrub("%LOCALAPPDATA%\\DMXTotalControl\\DMX Total Control\\logs\\session-2026-11-21_20-12-03.txt"),
+             QString("<path>.txt"));
+    QCOMPARE(scrub("Unable to open \"C:/Users/Marta Lopez/AppData/Roaming/x.qxf\""), QString("Unable to open \"<path>.qxf\""));
+    QCOMPARE(scrub("folder C:\\Users\\mlopez\\Music"), QString("folder <path>"));
+    // the user: a long name anywhere (any case), a short one as a word
+    QCOMPARE(scrub("hello mlopez, MLOPEZ2 and Al but not Alberto nor ALso"),
+             QString("hello <user>, <user>2 and <user> but not Alberto nor ALso"));
+    QCOMPARE(scrub("by Marta Lopez"), QString("by <user>"));
+    // the computer, the shows (a short name as a word), the account
+    QCOMPARE(scrub("computer PORTATIL-MARTA ready"), QString("computer <computer> ready"));
+    QCOMPARE(scrub("show EDC and Fiesta Mayor, EDCX stays"), QString("show <show> and <show>, EDCX stays"));
+    QCOMPARE(scrub("account marta.gdtf signed in"), QString("account <account> signed in"));
+    QCOMPARE(scrub("mail marta.lopez@example.com now"), QString("mail <email> now"));
+    // addresses: the private ones (an Art-Net or sACN network) stay
+    const QString local = "ArtNet 192.168.18.75, 2.0.0.1, 10.1.2.3, 172.20.0.1, 169.254.3.4, 127.0.0.1, 239.255.0.1";
+    QCOMPARE(scrub(local), local);
+    QCOMPARE(scrub("public 83.45.120.7 and 8.8.8.8"), QString("public <ip> and <ip>"));
+    QCOMPARE(scrub("v6 2a02:1234:abcd::1 and fe80::1c2b:3a4d and ::1"), QString("v6 <ip> and fe80::1c2b:3a4d and ::1"));
+    QCOMPARE(scrub("v6 2001:0db8:85a3:0000:0000:8a2e:0370:7334"), QString("v6 <ip>"));
+    QCOMPARE(scrub("MAC 00:1A:2B:3C:4D:5E and 00-1a-2b-3c-4d-5e"), QString("MAC <mac> and <mac>"));
+    // the serial numbers of the interfaces
+    QCOMPARE(scrub("U1 DMX USB \"FT232R USB UART (S/N: A10KJXYZ)\" open"),
+             QString("U1 DMX USB \"FT232R USB UART (S/N: <serial>)\" open"));
+    QCOMPARE(scrub("serial number EN123456XY found"), QString("serial number <serial> found"));
+    // the rest as it was: times, versions, functions, fractions
+    const QString plain = "23:41:07.512 W G [dtc] Doc::load 1.1.2 (Qt 6.11.2, 10.0.26300) 3/4 done, 0x1A2B30";
+    QCOMPARE(scrub(plain), plain);
+    // (the characters of its marks never come from outside)
+    QCOMPARE(scrub(QString("x") + QChar(0xE000) + "1" + QChar(0xE001)), QString("x?1?"));
+
+    // this computer: its user and name, the shows it knows, the account
+    ScopedTestSettings scoped;
+    QTemporaryDir dir;
+    DtcCore core;
+    QVERIFY(writeBytes(dir.filePath("Gira Secreta.qxw"), "x"));
+    core.settings()->addRecentShow(dir.filePath("Gira Secreta.qxw"));
+    QVERIFY(core.settings()->recentShows().isEmpty() == false);
+    const QByteArray user = qgetenv("USERNAME");
+    qputenv("USERNAME", "zq-test-user");
+    const CrashReport::Context here = core.crashReport()->localContext();
+    if (user.isNull())
+        qunsetenv("USERNAME");
+    else
+        qputenv("USERNAME", user);
+    QVERIFY(here.users.contains("zq-test-user"));
+    QVERIFY(here.shows.contains("Gira Secreta"));
+    QVERIFY(QSysInfo::machineHostName().isEmpty() || here.computers.contains(QSysInfo::machineHostName()));
+    QVERIFY(here.users.contains(QString()) == false);
+}
+
+void Backend_Test::crashReportContents()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    const QString logs = dir.filePath("logs");
+    QVERIFY(QDir().mkpath(logs));
+
+    // a session that played and ended by a fault (started again by the
+    // guardian), its log full of paths, names and addresses
+    const QString faultLine = "23:24:10.512 F G [fault] FAULT 0xC0000005 (access violation reading 0x18) in "
+                              "qlcplusengine.dll+0x1A2B30, thread G; stack: qlcplusengine.dll+0x1A2B30 dmxtotalcontrol.exe+0x4455";
+    QStringList lines = logHead("20:12:03", "2026-11-21 20:12:03");
+    lines << "20:12:04.000 I G [dtc] this session: started again by the guardian after a fault"
+          << "20:12:05.000 I G [dtc] opening C:/Users/Marta Lopez/Documents/EDC.qxw"
+          << "20:12:06.000 I G [dtc] opened in 812 ms: 158 fixtures, 4 universes, 99 functions"
+          << "20:12:07.000 I G [dtc] I/O: outputs: U1 DMX USB \"FT232R USB UART (S/N: A10KJXYZ)\" open; "
+             "U2-4 ArtNet \"192.168.18.75\" open; inputs: U5 MIDI \"APC mini mk2\" open, feedback open; remote on, 1 phone(s)";
+    for (int i = 0; i < 400; i++)
+        lines << QString("20:%1:%2.000 W 1a2b [qml] file:///C:/Users/mlopez/AppData/x.qml:%3: warning %3 from PORTATIL-MARTA at 83.45.120.7")
+                 .arg(13 + i / 60, 2, 10, QChar('0')).arg(i % 60, 2, 10, QChar('0')).arg(i);
+    lines << faultLine;
+    const QString crashed = QDir(logs).filePath("session-2026-11-21_20-12-03.txt");
+    QVERIFY(writeLog(crashed, lines));
+    // and one before it that ended cleanly
+    const QString clean = QDir(logs).filePath("session-2026-11-20_18-00-00.txt");
+    QVERIFY(writeLog(clean, logHead("18:00:00", "2026-11-20 18:00:00") << "18:30:00.000 I G [log] clean exit (code 0)"));
+
+    // what its log says
+    const CrashReport::Session session = CrashReport::readSession(crashed);
+    QCOMPARE(session.version, QString("1.1.2"));
+    QCOMPARE(session.arch, QString("x86_64"));
+    QCOMPARE(session.qt, QString("6.11.2"));
+    QCOMPARE(session.endKind, QString("fault"));
+    QVERIFY(session.endLine.startsWith("FAULT 0xC0000005"));
+    QCOMPARE(session.code, QString("0xC0000005"));
+    QVERIFY(session.afterFault);
+    QCOMPARE(session.show, QString("158 fixtures, 4 universes, 99 functions"));
+    QVERIFY(session.outputs.startsWith("U1 DMX USB"));
+    QVERIFY(session.inputs.startsWith("U5 MIDI"));
+    QCOMPARE(session.remote, QString("remote on, 1 phone(s)"));
+    QCOMPARE(int(session.tail.size()), CrashReport::kMaxLines);
+    QCOMPARE(session.tail.last(), faultLine);
+    QCOMPARE(CrashReport::duration(session.started.msecsTo(session.lastAt)), QString("3 h 12 min"));
+    QCOMPARE(CrashReport::readSession(clean).endKind, QString("clean"));
+
+    // the text, from this computer (its names given)
+    DtcCore core;
+    CrashReport *report = core.crashReport();
+    report->setLogsFolderForTest(logs);
+    CrashReport::Context context;
+    context.users = { "Marta Lopez", "mlopez" };
+    context.computers = { "PORTATIL-MARTA" };
+    context.shows = { "EDC" };
+    report->setContextForTest(context);
+    const int networks = int(core.findChildren<QNetworkAccessManager *>().count());
+    const QString text = report->text(crashed);
+    // (nothing that could send it)
+    QCOMPARE(int(core.findChildren<QNetworkAccessManager *>().count()), networks);
+    QVERIFY2(text.startsWith("### DMX Total Control 1.1.2 — unexpected close\n\n**What were you doing?** (write it here)\n"),
+             qPrintable(text.left(200)));
+    QVERIFY(text.contains("\n- Version: 1.1.2 (x86_64, Qt 6.11.2), release build\n"));
+    QVERIFY(text.contains("\n- Windows: "));
+    QVERIFY(text.contains("\n- End: fault 0xC0000005 (access violation reading 0x18) in qlcplusengine.dll+0x1A2B30, thread G\n"));
+    QVERIFY(text.contains("\n- Session: 3 h 12 min; after a fault restart: yes\n"));
+    QVERIFY(text.contains("\n- Show: 158 fixtures, 4 universes, 99 functions (the show itself is not included)\n"));
+    QVERIFY(text.contains("\n- Outputs: U1 DMX USB \"FT232R USB UART (S/N: <serial>)\" open; U2-4 ArtNet \"192.168.18.75\" open\n"));
+    QVERIFY(text.contains("\n- Controllers and inputs: U5 MIDI \"APC mini mk2\" open, feedback open\n"));
+    QVERIFY(text.contains("\n- Remote control: on, 1 phone(s)\n"));
+    QVERIFY(text.contains("<details><summary>End of the log (last 150 lines)</summary>"));
+    QVERIFY(text.trimmed().endsWith("</details>"));
+    QVERIFY(text.size() <= CrashReport::kMaxChars);
+    int logLines = 0;
+    for (const QString &line : text.split('\n'))
+        logLines += line.startsWith("    ") ? 1 : 0;
+    QCOMPARE(logLines, CrashReport::kMaxLines);
+    // nothing that tells who or where
+    for (const char *word : { "Marta", "mlopez", "PORTATIL", "83.45.120.7", "A10KJXYZ", "C:/", "C:\\", "file:", "Users" })
+        QVERIFY2(text.contains(QString(word), Qt::CaseInsensitive) == false, word);
+    QVERIFY(text.contains("<path>.qml:399: warning 399 from <computer> at <ip>"));
+
+    // a log of long lines: at most 30,000 characters, the end kept
+    QStringList wide = logHead("10:00:00", "2026-11-21 10:00:00");
+    for (int i = 0; i < 300; i++)
+        wide << QString("10:%1:%2.000 W G [qml] ").arg(1 + i / 60, 2, 10, QChar('0')).arg(i % 60, 2, 10, QChar('0'))
+                + QString(400, QChar('x'));
+    wide << "10:59:00.000 I G [dtc] the very last line";
+    const QString wideLog = dir.filePath("session-2026-11-21_10-00-00.txt");
+    QVERIFY(writeLog(wideLog, wide));
+    CrashReport::Facts facts;
+    facts.version = "1.1.2";
+    facts.session = CrashReport::readSession(wideLog);
+    const QString big = CrashReport::build(facts);
+    QVERIFY(big.size() <= CrashReport::kMaxChars);
+    QVERIFY(big.contains("    10:59:00.000 I G [dtc] the very last line"));
+    QVERIFY(big.contains("(last 150 lines)") == false);
+    QVERIFY(big.contains("- End: closed without being asked to (a power cut, the Task Manager or Windows)"));
+
+    // the sessions to choose from: the newest first, how each ended
+    const QVariantList sessions = report->sessions();
+    QCOMPARE(sessions.count(), 2);
+    QCOMPARE(QFileInfo(sessions.at(0).toMap().value("file").toString()), QFileInfo(crashed));
+    QCOMPARE(sessions.at(0).toMap().value("endKind").toString(), QString("fault"));
+    QVERIFY(sessions.at(0).toMap().value("label").toString().contains("3 h 12 min"));
+    QCOMPARE(sessions.at(1).toMap().value("endKind").toString(), QString("clean"));
+    QCOMPARE(QFileInfo(report->defaultSession()), QFileInfo(crashed));
+
+    // GitHub's page of a new issue: nothing filled in
+    const QUrl issue = report->issueUrl();
+    QCOMPARE(issue.toString(), QString("https://github.com/%1/issues/new").arg(UpdateChecker::repository()));
+    QVERIFY(issue.hasQuery() == false && issue.hasFragment() == false);
+
+    // what played (English), from the snapshot the start read
+    QCOMPARE(CrashReport::liveLine(reportShot()),
+             QString("3 scenes and 1 cuelist playing, the mixer, the grand master at 80 %, Blackout on; the special effects disarmed"));
+    QCOMPARE(CrashReport::liveLine(QJsonObject()), QString());
+    SessionGuard::Previous made;
+    made.known = true;
+    made.unclean = true;
+    made.log = crashed;
+    SessionGuard::simulate(made);
+    SessionGuard::End end;
+    end.kind = "fault";
+    end.code = "0xC0000005";
+    end.line = faultLine;
+    end.lastAt = QDateTime::currentDateTime().addSecs(-120);
+    core.startup()->simulate(end, reportShot());
+    QCOMPARE(QFileInfo(report->defaultSession()), QFileInfo(crashed));
+    const QString previous = report->text();
+    QVERIFY(previous.contains("\n- Show: 158 fixtures, 4 universes, 99 functions, 30 protected special effects (the show itself is not included)\n"));
+    QVERIFY(previous.contains("\n- Live: 3 scenes and 1 cuelist playing, the mixer, the grand master at 80 %, Blackout on; "
+                              "the special effects disarmed\n"));
+
+    // the health pilot's last problems, when it gives them (scrubbed too)
+    int asked = 0;
+    report->setHistorySource([&asked](int count) {
+        asked = count;
+        return QStringList({ "Universe 1: the interface went (PORTATIL-MARTA)", "Universe 1: back" });
+    });
+    const QString withHistory = report->text(crashed);
+    QCOMPARE(asked, 10);
+    QVERIFY(withHistory.contains("\n- Health, the last problems seen:\n  - Universe 1: the interface went (<computer>)\n  - Universe 1: back\n"));
+}
+
+void Backend_Test::crashRemoteResume()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    RemoteServer *remote = core.remote();
+    LiveRecall *recall = core.recall();
+    LiveResume *resume = core.liveResume();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+    Zone *zone = core.zones()->addZone("A");
+    zone->setExclusive(false);
+    Scene *before = dimmerScene(doc, par1, 101);
+    before->setName("Before the close");
+    Scene *after = dimmerScene(doc, par2, 102);
+    after->setName("After");
+    zone->addFunction(before->id());
+    zone->addFunction(after->id());
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    zone->start(before->id());
+    QTRY_VERIFY_WITH_TIMEOUT(before->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    core.stopAll();
+    recall->clear();
+    QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+
+    // the phone knows whether it stands, nothing more (no show, no time;
+    // w2fix: and whether it waits for the changes of the show open)
+    QCOMPARE(remote->stateMessage().value("resume").toMap(),
+             QVariantMap({ { "offered", false }, { "waitsForSave", false } }));
+    QVERIFY(resume->offer(shot));
+    QCOMPARE(remote->stateMessage().value("resume").toMap(),
+             QVariantMap({ { "offered", true }, { "waitsForSave", false } }));
+
+    // what Stop all stopped first (it is newer), the offer stands
+    zone->start(after->id());
+    QTRY_VERIFY_WITH_TIMEOUT(after->isRunning(), 3000);
+    core.stopAll();
+    QVERIFY(recall->available());
+    QVERIFY(resume->offered());
+    const QVariantMap held({ { "cmd", "global" }, { "action", "resume" } });
+    remote->handleCommand(held);
+    QVERIFY(zone->isActive(after->id()));
+    QVERIFY(zone->isActive(before->id()) == false);
+    QVERIFY(recall->available() == false);
+    QVERIFY(resume->offered());
+    // then what played before the close (the phone is no start by hand there)
+    remote->handleCommand(held);
+    QVERIFY(zone->isActive(before->id()));
+    QVERIFY(resume->offered() == false);
+    QCOMPARE(resume->endReason(), QString("used"));
+    QCOMPARE(remote->stateMessage().value("resume").toMap().value("offered").toBool(), false);
+    // once used, nothing more
+    remote->handleCommand(held);
+    QVERIFY(resume->offered() == false);
+
+    // the page of the phone: the bar held a second, its texts in six languages
+    QFile script(":/remote/remote.js");
+    QVERIFY(script.open(QIODevice::ReadOnly));
+    const QString js = QString::fromUtf8(script.readAll());
+    QCOMPARE(int(js.count("resumeText: \"")), 6);
+    QCOMPARE(int(js.count("resumeButton: \"")), 6);
+    QCOMPARE(int(js.count("resumeSaveText: \"")), 6);
+    QVERIFY(js.contains(QString("Avant la fermeture") + QChar(0x00A0) + ":"));
+    QVERIFY(js.contains("action: \"resume\""));
+    QVERIFY(js.contains("}, 1000);"));
+}
+
+void Backend_Test::crashAsideCopyOpenAndDiscard()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+    }
+    // the unsaved changes of the show, kept aside by an answer without them
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        crashScene(core, "S1")->setName("S1 changed");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("changed.qxw"))));
+    }
+    QFile changed(dir.filePath("changed.qxw"));
+    QVERIFY(changed.open(QIODevice::ReadOnly));
+    const QString copy = leaveCopy(path, changed.readAll());
+    QVERIFY(copy.isEmpty() == false);
+    const QString aside = SessionGuard::putCopyAside(copy);
+    QVERIFY(aside.isEmpty() == false);
+
+    DtcCore core;
+    StartupState *startup = core.startup();
+    startup->refreshAsideCopies();
+    QCOMPARE(startup->asideCopies().count(), 1);
+    const QVariantMap entry = startup->asideCopies().first().toMap();
+    QCOMPARE(QFileInfo(entry.value("file").toString()), QFileInfo(aside));
+    QCOMPARE(entry.value("title").toString(), QString("Show"));
+
+    // opened: untitled (Save asks where), with its changes, its files from
+    // the folder of its show; it stays aside
+    QVERIFY(startup->openAsideCopyUntitled(aside));
+    QCOMPARE(core.fileName(), QString());
+    QVERIFY(core.modified());
+    QVERIFY(crashScene(core, "S1 changed") != nullptr);
+    QCOMPARE(QDir(core.doc()->workspacePath()).absolutePath(), QDir(dir.path()).absolutePath());
+    QVERIFY(QFile::exists(aside));
+    QCOMPARE(startup->asideCopies().count(), 1);
+
+    // never a file outside the copies kept aside
+    QVERIFY(startup->discardAsideCopy(path) == false);
+    QVERIFY(startup->openAsideCopyUntitled(path) == false);
+    QVERIFY(QFile::exists(path));
+    QVERIFY(startup->discardAsideCopy(QString()) == false);
+
+    // «Descartar la copia»: gone, and the file that named its show
+    QVERIFY(startup->discardAsideCopy(aside));
+    QVERIFY(QFile::exists(aside) == false);
+    QVERIFY(QFile::exists(aside + ".path") == false);
+    QVERIFY(startup->asideCopies().isEmpty());
+    QVERIFY(startup->discardAsideCopy(aside) == false);
+}
+
+/*********************************************************************
+ * Parte 2 · 2 (w2fix): what the review of «Tras un cierre inesperado»
+ * found. Nothing here crashes, kills or starts a guardian: the markers are
+ * written by hand as a session would leave them
+ *********************************************************************/
+
+#include <QProcessEnvironment>
+
+namespace
+{
+
+/** Something on the computer a pointer drags: what it does while it moves
+ *  (a fader that starts its scene) */
+class LiveDragReceiver : public QObject
+{
+public:
+    std::function<void()> onMove;
+    bool event(QEvent *e) override
+    {
+        switch (e->type())
+        {
+        case QEvent::MouseMove:
+        case QEvent::TouchUpdate:
+            if (onMove)
+                onMove();
+            return true;
+        case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonRelease:
+        case QEvent::TouchBegin:
+        case QEvent::TouchEnd:
+            return true;
+        default:
+            return QObject::event(e);
+        }
+    }
+};
+
+/** The mixer of every fixture in a snapshot (empty: neutral, not written) */
+QJsonObject allFixturesMixer(const QJsonObject &shot)
+{
+    for (const QJsonValue &value : shot.value("mixer").toArray())
+    {
+        if (value.toObject().value("id").toInt() == -1)
+            return value.toObject();
+    }
+    return QJsonObject();
+}
+
+/** An address of this program, for its module */
+void w2fixModuleAnchor()
+{
+}
+
+} // namespace
+
+void Backend_Test::crashResumeAsksBeforeReplacingShow()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString p = dir.filePath("P.qxw");
+    const QString q = dir.filePath("Q.qxw");
+    QJsonObject shot;
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, p));
+        Function *s1 = crashScene(core, "S1");
+        core.zones()->zone(0)->start(s1->id());
+        QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+        shot = liveShot(core);
+    }
+    {
+        DtcCore core;
+        patchSfx(core.patch(), core.doc(), "PAR 9", 9);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(q)));
+    }
+    const QVariantMap pad({ { "target", "recoverStopped" } });
+
+    // an untitled show built after «Ahora no», with its recovery copy: the
+    // pad, recallOrResume() (the phone, a key) and resume() do nothing
+    {
+        DtcCore core;
+        LiveResume *resume = core.liveResume();
+        QVERIFY(resume->offer(shot));
+        resume->notNow();
+        QVERIFY(core.addSceneFolder("Built after the close"));
+        QVERIFY(core.modified());
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        const QString copy = DtcCore::recoveryCopyFor(QString());
+        QVERIFY(QFile::exists(copy));
+        QVERIFY(resume->otherShowOpen());
+        QVERIFY(resume->replacesOpenShow());
+        QSignalSpy messages(resume, SIGNAL(message(QString,bool)));
+        QVERIFY(resume->resume() == false);
+        QVERIFY(resume->recallOrResume() == false);
+        core.mapping()->pressTarget(pad, true);
+        core.mapping()->pressTarget(pad, false);
+        QVERIFY(resume->offered());
+        QVERIFY(core.fileName().isEmpty());
+        QVERIFY(core.modified());
+        QVERIFY(core.sceneFolders().contains("Built after the close"));
+        QVERIFY(QFile::exists(copy));
+        QCOMPARE(messages.count(), 3);
+        QVERIFY(messages.first().at(1).toBool());
+        QVERIFY(messages.first().at(0).toString().startsWith("Save or discard the changes of"));
+        // (the phone says it waits for them)
+        QVERIFY(core.remote()->stateMessage().value("resume").toMap().value("waitsForSave").toBool());
+        // asked on the computer (saved or left): its show, what played
+        QVERIFY(resume->resume(true));
+        QCOMPARE(core.fileName(), p);
+        QVERIFY(core.zones()->zone(0)->isActive(crashScene(core, "S1")->id()));
+        QCOMPARE(resume->endReason(), QString("used"));
+    }
+    // another show given (the Explorer) with changes: the same; saved, at once
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(q)));
+        LiveResume *resume = core.liveResume();
+        QVERIFY(resume->offer(shot));
+        QVERIFY(core.addSceneFolder("Changed"));
+        QVERIFY(resume->resume() == false);
+        QCOMPARE(core.fileName(), q);
+        QVERIFY(core.modified());
+        QVERIFY(resume->offered());
+        QVERIFY(core.saveShow());
+        QVERIFY(core.modified() == false);
+        QVERIFY(core.remote()->stateMessage().value("resume").toMap().value("waitsForSave").toBool() == false);
+        QVERIFY(resume->resume());
+        QCOMPARE(core.fileName(), p);
+    }
+    // the show of the snapshot open, with changes: nothing to replace
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(p)));
+        LiveResume *resume = core.liveResume();
+        QVERIFY(resume->offer(shot));
+        QVERIFY(core.addSceneFolder("Changed"));
+        QVERIFY(resume->otherShowOpen() == false);
+        QVERIFY(resume->replacesOpenShow() == false);
+        QVERIFY(resume->resume());
+        QVERIFY(core.modified());
+        QVERIFY(core.sceneFolders().contains("Changed"));
+    }
+}
+
+void Backend_Test::crashCopyOfferedAfterRelaunchCrash()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    QVERIFY(crashedWhilePlaying(path, true));
+    // its changes not saved, in its recovery copy
+    QByteArray changed;
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        QVERIFY(core.addSceneFolder("Unsaved"));
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("changed.qxw"))));
+        changed = fileBytes(dir.filePath("changed.qxw"));
+    }
+    const QString copy = leaveCopy(path, changed);
+    QVERIFY(copy.isEmpty() == false);
+    const QString log = writeSessionLog(dir.path(), { "%T I G [dtc] running" });
+    leaveMarkers({ { "running", true }, { "log", log } });
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    {
+        DtcCore core;
+        startLikeMain(core);
+        QCOMPARE(core.startup()->kind(), QString("resume"));
+        QVERIFY(core.startup()->copySameShow());
+        QVERIFY(core.liveResume()->useCopy());
+        QVERIFY(core.liveResume()->resume());
+        QVERIFY(core.sceneFolders().contains("Unsaved"));
+        // what is coming back is covered by the resuming marker only
+        QVERIFY(marker("resuming").toBool());
+        QVERIFY(marker("opening").toBool() == false);
+        core.liveSnapshot()->simulateCrashForTest();
+    }
+    // it closed now, unexpectedly: the copy is there as it was
+    QVERIFY(writeBytes(copy, changed));
+    QVERIFY(writeBytes(copy + ".path", path.toUtf8()));
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("again.txt"), false));
+    {
+        DtcCore core;
+        startLikeMain(core);
+        QCOMPARE(core.startup()->kind(), QString("resuming"));
+        QVERIFY(core.startup()->copyAside() == false);
+        QVERIFY(core.hasRecovery());
+        QCOMPARE(core.pendingRecoveryFile(), copy);
+        QVERIFY(core.liveResume()->offered() == false);
+    }
+    // it closed while the copy itself was opening inside «Volver»: aside,
+    // and the start says so
+    QVERIFY(writeBytes(copy, changed));
+    QVERIFY(writeBytes(copy + ".path", path.toUtf8()));
+    leaveMarkers({ { "running", true }, { "resuming", true }, { "opening", true }, { "openingFile", copy },
+                   { "openingShow", path }, { "openingCopy", true }, { "log", log } });
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("third.txt"), false));
+    {
+        DtcCore core;
+        startLikeMain(core);
+        QCOMPARE(core.startup()->kind(), QString("resuming"));
+        QVERIFY(core.startup()->copyAside());
+        QVERIFY(core.hasRecovery() == false);
+        QCOMPARE(core.startup()->asideCopies().count(), 1);
+    }
+}
+
+void Backend_Test::crashUntitledResumeAfterNotNow()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QJsonObject shot;
+    const QString copy = DtcCore::recoveryCopyFor(QString());
+    QByteArray bytes;
+    {
+        DtcCore core;
+        Doc *doc = core.doc();
+        const quint32 par = patchSfx(core.patch(), doc, "PAR 1", 1);
+        Zone *zone = core.zones()->addZone("A");
+        Scene *s1 = dimmerScene(doc, par, 101);
+        s1->setName("S1");
+        zone->addFunction(s1->id());
+        zone->start(s1->id());
+        QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+        shot = liveShot(core);
+        QVERIFY(LiveResume::showPathOf(shot).isEmpty());
+        QVERIFY(core.modified());
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QVERIFY(QFile::exists(copy));
+        bytes = fileBytes(copy);
+    }
+    // the session closed unexpectedly: its copy, untitled
+    QVERIFY(writeBytes(copy, bytes));
+    AppSettings().setSessionRunning(true);
+    DtcCore core;
+    QVERIFY(core.hasRecovery());
+    QVERIFY(core.pendingRecoveryShow().isEmpty());
+    LiveResume *resume = core.liveResume();
+    QVERIFY(resume->offer(shot, -1, true));
+    // «Ahora no» with the copy: the show open is its show now
+    resume->notNow();
+    QVERIFY(resume->offered() && resume->barShown());
+    QVERIFY(core.hasRecovery() == false);
+    QVERIFY(core.fileName().isEmpty());
+    QVERIFY(resume->otherShowOpen() == false);
+    QVERIFY(resume->replacesOpenShow() == false);
+    QSignalSpy messages(resume, SIGNAL(message(QString,bool)));
+    QVERIFY(resume->resume());
+    QCOMPARE(resume->endReason(), QString("used"));
+    Function *s1 = crashScene(core, "S1");
+    QVERIFY(s1 != nullptr);
+    QVERIFY(core.zones()->zone(0)->isActive(s1->id()));
+    for (const QList<QVariant> &message : std::as_const(messages))
+        QVERIFY2(message.at(1).toBool() == false, qPrintable(message.at(0).toString()));
+}
+
+void Backend_Test::crashHeldSnapshotShowStop()
+{
+    // (pure) a snapshot older than the session before: as old as it is, the
+    // show stop of that session
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    StartupState::Input in;
+    in.previous.unclean = true;
+    in.previous.known = true;
+    in.previous.startedAt = now - 10 * 60000;
+    in.end.kind = "silent";
+    in.end.lastAt = QDateTime::fromMSecsSinceEpoch(now - 60000);
+    in.nowMs = now;
+    in.snapshot = QJsonObject({ { "format", LiveSnapshot::kFormat }, { "takenAt", now - 21 * 60000 },
+                                { "show", QJsonObject({ { "path", "D:/Shows/EDC.qxw" } }) },
+                                { "output", QJsonObject({ { "showStop", true } }) },
+                                { "functions", QJsonArray({ QJsonObject({ { "fid", 1 } }) }) } });
+    StartupState::Decision d = StartupState::decide(in);
+    QVERIFY(d.heldSnapshot);
+    QVERIFY(d.showStopOn == false);
+    in.previous.showStop = true;
+    in.previous.showStopShow = "d:/shows/edc.qxw";
+    QVERIFY(StartupState::decide(in).showStopOn);
+    in.previous.showStopShow = "D:/Shows/Other.qxw";
+    QVERIFY(StartupState::decide(in).showStopOn == false);
+    // (not held: the snapshot's own)
+    in.previous.startedAt = now - 30 * 60000;
+    d = StartupState::decide(in);
+    QVERIFY(d.heldSnapshot == false);
+    QVERIFY(d.showStopOn);
+    // (12 hours from its own time, not from the end of that session)
+    in.previous.startedAt = now - 30 * 60000;
+    in.snapshot.insert("takenAt", now - 13 * 3600 * 1000LL);
+    QVERIFY(StartupState::decide(in).why == QString("tooOld"));
+
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+    }
+    for (const bool keptOn : { false, true })
+    {
+        // session 1 plays S1 with the show stop on, and closes unexpectedly
+        SessionGuard::resetForTest();
+        QVERIFY(crashedWhilePlaying(path, false, true));
+        leaveMarkers({ { "running", true }, { "log", writeSessionLog(dir.path(), { "%T I G [dtc] one" }) } });
+        QTest::qWait(20);
+        // session 2: the offer stands, the show stop back by itself; the
+        // operator takes it off (or not), and it closes unexpectedly too
+        QVERIFY(SessionGuard::begin(&holder.lock, writeSessionLog(dir.path(), { "%T I G [dtc] two" }), false));
+        QVERIFY(marker("showStop").toBool() == false);
+        {
+            DtcCore core;
+            core.startup()->setOpeningHoldMsForTest(10);
+            startLikeMain(core);
+            QCOMPARE(core.startup()->kind(), QString("resume"));
+            QVERIFY(core.startup()->heldSnapshot() == false);
+            QVERIFY(core.liveResume()->offered());
+            QVERIFY(core.liveResume()->showStopRestored());
+            QVERIFY(core.safety()->showStop());
+            QVERIFY(marker("showStop").toBool());
+            QCOMPARE(marker("showStopShow").toString(), path);
+            if (keptOn == false)
+                core.safety()->setShowStop(false);
+            core.liveSnapshot()->tick();
+            QVERIFY(core.liveSnapshot()->held());
+            // (minutes later: the opening and resuming markers gone)
+            QTRY_VERIFY_WITH_TIMEOUT(marker("opening").toBool() == false, 3000);
+            SessionGuard::setResuming(false);
+            core.liveSnapshot()->simulateCrashForTest();
+        }
+        QCOMPARE(marker("showStop").toBool(), keptOn);
+        // session 3: the snapshot of session 1, held: the show stop as
+        // session 2 left it
+        SessionGuard::resetForTest();
+        QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("three.txt"), false));
+        DtcCore core;
+        startLikeMain(core);
+        QCOMPARE(core.startup()->kind(), QString("resume"));
+        QVERIFY(core.startup()->heldSnapshot());
+        QVERIFY(core.liveResume()->offered());
+        QCOMPARE(core.safety()->showStop(), keptOn);
+        QCOMPARE(core.liveResume()->showStopRestored(), keptOn);
+        core.safety()->setShowStop(false);
+    }
+}
+
+void Backend_Test::liveSnapshotRetriesFailedWrite()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath("live");
+    DtcCore core;
+    Doc *doc = core.doc();
+    const quint32 par = patchSfx(core.patch(), doc, "PAR 1", 1);
+    Zone *zone = core.zones()->addZone("A");
+    Scene *s1 = dimmerScene(doc, par, 101);
+    zone->addFunction(s1->id());
+    LiveSnapshot *live = core.liveSnapshot();
+    live->setEnabled(true, folder);
+    // (its own timer stopped: only the ticks of the test)
+    live->stop();
+    zone->start(s1->id());
+    QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    const LiveSnapshot::Read first = LiveSnapshot::read(folder);
+    QVERIFY(LiveSnapshot::playsSomething(first.snapshot));
+
+    // Stop all, and its write fails (an antivirus holds the file)
+    live->failNextWriteForTest();
+    core.stopAll();
+    QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    LiveSnapshot::Read now = LiveSnapshot::read(folder);
+    QCOMPARE(now.seq, first.seq);
+    QVERIFY(LiveSnapshot::playsSomething(now.snapshot));
+    // the next tick writes it again, not a minute later
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    now = LiveSnapshot::read(folder);
+    QVERIFY(now.seq > first.seq + 1);
+    QVERIFY(LiveSnapshot::playsSomething(now.snapshot) == false);
+    // (and then only when it changes again)
+    const int writes = live->writesForTest();
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    QCOMPARE(live->writesForTest(), writes);
+}
+
+void Backend_Test::crashUserShowInDataFolderStays()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString data_ = SessionGuard::dataFolder();
+    const QString mine = data_ + "/Mis shows/Gira.qxw";
+    QVERIFY(QDir().mkpath(QFileInfo(mine).absolutePath()));
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, mine));
+    }
+    // only the program's own copies are recovery copies
+    QVERIFY(SessionGuard::isRecoveryCopyFile(mine) == false);
+    QVERIFY(SessionGuard::isRecoveryCopyFile(data_ + "/Gira.qxw") == false);
+    QVERIFY(SessionGuard::isRecoveryCopyFile(data_ + "/autosave.qxw"));
+    QVERIFY(SessionGuard::isRecoveryCopyFile(data_ + "/AUTOSAVE.QXW"));
+    QVERIFY(SessionGuard::isRecoveryCopyFile(data_ + "/autosave/EDC-1a2b3c4d.qxw"));
+    QVERIFY(SessionGuard::isRecoveryCopyFile(SessionGuard::asideCopiesFolder() + "/EDC-1a2b3c4d-2026-11-21_23-41-07.qxw"));
+    QVERIFY(SessionGuard::isRecoveryCopyFile(data_ + "/autosave/EDC-1a2b3c4d.qxw.path") == false);
+    QVERIFY(SessionGuard::isRecoveryCopyFile(data_ + "/autosave/sub/EDC.qxw") == false);
+    QVERIFY(SessionGuard::isRecoveryCopyFile(QString()) == false);
+    QVERIFY(SessionGuard::putCopyAside(mine).isEmpty());
+    QVERIFY(QFile::exists(mine));
+
+    // opened: never marked as a copy
+    QSettings().remove("session");
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("first.txt"), false));
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(mine)));
+        QVERIFY(marker("opening").toBool());
+        QVERIFY(marker("openingCopy").toBool() == false);
+    }
+    // a marker that says it was a copy (older, wrong): it stays where it is
+    const QString log = writeSessionLog(dir.path(), { "%T I G [dtc] opening " + mine });
+    leaveMarkers({ { "running", true }, { "opening", true }, { "openingFile", mine }, { "openingShow", mine },
+                   { "openingCopy", true }, { "log", log } });
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("second.txt"), false));
+    {
+        DtcCore core;
+        startLikeMain(core);
+        QVERIFY(core.startup()->copyAside() == false);
+        QVERIFY(QFile::exists(mine));
+        QVERIFY(SessionGuard::asideCopies().isEmpty());
+    }
+}
+
+void Backend_Test::crashModuleTableOnePass()
+{
+#if defined(Q_OS_WIN)
+    QElapsedTimer took;
+    took.start();
+    CrashFilter::refreshModules();
+    const qint64 ms = took.elapsed();
+    QVERIFY(CrashFilter::moduleCount() > 3);
+    CrashFilter::Module module;
+    QVERIFY(CrashFilter::findModule(quint64(reinterpret_cast<quintptr>(&w2fixModuleAnchor)), &module));
+    QVERIFY(module.size > 0);
+    QVERIFY2(QByteArray(module.name).toLower().endsWith(".exe"), module.name);
+    QVERIFY(CrashFilter::findModule(0x10) == false);
+    // (one pass: a few ms, not tens of them every minute)
+    QVERIFY2(ms < 250, qPrintable(QString::number(ms)));
+#else
+    QSKIP("the crash filter is of Windows");
+#endif
+}
+
+void Backend_Test::crashWindowsEndCancelled()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    QSettings().remove("session");
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("first.txt"), false));
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+        core.liveSnapshot()->setEnabled(true);
+        Function *s1 = crashScene(core, "S1");
+        core.zones()->zone(0)->start(s1->id());
+        QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        QVERIFY(core.addSceneFolder("Discarded"));
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        // Windows asks to end the session, and the end is cancelled
+        SessionGuard::windowsEnding();
+        QVERIFY(SessionGuard::windowsEnds());
+        SessionGuard::endSessionAnswered(false);
+        QVERIFY(SessionGuard::windowsEnds() == false);
+        QVERIFY(marker("endedBy").isValid() == false);
+        // the user closes it right after, «No guardar»
+    }
+    SessionGuard::endClean();
+    QVERIFY(marker("running").toBool() == false);
+    QCOMPARE(data.copies().count(), 0);
+    QVERIFY(LiveSnapshot::read(LiveSnapshot::defaultFolder()).valid == false);
+    // an end that comes: Windows, again (also long after it asked)
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("second.txt"), false));
+    SessionGuard::endSessionAnswered(true);
+    QVERIFY(SessionGuard::windowsEnds());
+    QCOMPARE(marker("endedBy").toString(), QString("windows"));
+    // (never over an update)
+    SessionGuard::setEndedBy("update");
+    SessionGuard::endSessionAnswered(true);
+    SessionGuard::endSessionAnswered(false);
+    QCOMPARE(marker("endedBy").toString(), QString("update"));
+    SessionGuard::setEndedBy(QString());
+}
+
+void Backend_Test::crashGuardianWithoutScale()
+{
+    const QByteArray before = qgetenv("QT_SCALE_FACTOR");
+    const bool had = qEnvironmentVariableIsSet("QT_SCALE_FACTOR");
+    qputenv("QT_SCALE_FACTOR", "1.3");
+    // put by main() from Options: the guardian goes without it
+    QVERIFY(SessionGuard::guardianEnvironment(true).contains("QT_SCALE_FACTOR") == false);
+    // put by the user: kept
+    QCOMPARE(SessionGuard::guardianEnvironment(false).value("QT_SCALE_FACTOR"), QString("1.3"));
+    if (had)
+        qputenv("QT_SCALE_FACTOR", before);
+    else
+        qunsetenv("QT_SCALE_FACTOR");
+}
+
+void Backend_Test::crashOffLaunchKeepsCopies()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, path));
+    }
+    // the copy the program that holds the lock may be offering now
+    const QString copy = leaveCopy(path, fileBytes(path));
+    QVERIFY(copy.isEmpty() == false);
+    SingleInstance second(QStringLiteral("DTC-test-second-%1").arg(QUuid::createUuid().toString(QUuid::Id128)),
+                          holder.dir.filePath("instance.lock"));
+    QVERIFY(second.start() == false);
+    QVERIFY(SessionGuard::begin(&second, dir.filePath("log.txt"), false) == false);
+    QCOMPARE(SessionGuard::mode(), SessionGuard::Off);
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery() == false);
+    }
+    QVERIFY(QFile::exists(copy));
+    QVERIFY(QFile::exists(copy + ".path"));
+    QVERIFY(SessionGuard::asideCopies().isEmpty());
+}
+
+void Backend_Test::crashFaderFlashNotKept()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString folder = dir.filePath("live");
+    DtcCore core;
+    Doc *doc = core.doc();
+    ShowSurface *surface = core.surface();
+    const quint32 par = patchSfx(core.patch(), doc, "BLINDER 1", 1);
+    Scene *blinder = dimmerScene(doc, par, 255);
+    blinder->setName("BLINDER FULL");
+    const QVariantMap fader = holdingFader(surface, blinder->id());
+    const QVariantMap gm({ { "target", "grandMaster" } });
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    LiveSnapshot *live = core.liveSnapshot();
+    live->setEnabled(true, folder);
+    live->stop();
+    core.setGrandMaster(102);
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    const quint64 seq = LiveSnapshot::read(folder).seq;
+
+    // the Flash held: the blinder at full, the grand master at the top;
+    // nothing new written meanwhile
+    const QVariantList saved = surface->flashFader(fader);
+    const QVariantList savedGm = surface->flashFader(gm);
+    QTRY_VERIFY_WITH_TIMEOUT(blinder->isRunning(), 3000);
+    QCOMPARE(core.grandMaster(), 255);
+    QVERIFY(surface->faderFlashHeld());
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    QCOMPARE(LiveSnapshot::read(folder).seq, seq);
+    // (a second hand on the same fader: still held after the first lets go)
+    const QVariantList again = surface->flashFader(fader);
+    surface->restoreLevels(fader, again);
+    QVERIFY(surface->faderFlashHeld());
+    // let go: what plays now, nothing held, the grand master as it was
+    surface->restoreLevels(gm, savedGm);
+    surface->restoreLevels(fader, saved);
+    QVERIFY(surface->faderFlashHeld() == false);
+    QTRY_VERIFY_WITH_TIMEOUT(blinder->isRunning() == false, 3000);
+    // (written again as it changes: the grand master moved after it)
+    core.setGrandMaster(110);
+    live->tick();
+    QVERIFY(live->waitForWriter());
+    const LiveSnapshot::Read after = LiveSnapshot::read(folder);
+    QVERIFY(after.seq > seq);
+    QVERIFY(after.snapshot.value("surface").toObject().value("held").toArray().isEmpty());
+    QCOMPARE(after.snapshot.value("output").toObject().value("grandMaster").toInt(), 110);
+
+    // «Volver» from what was written: nothing latched at full
+    QVERIFY(core.liveResume()->offer(after.snapshot) == false);
+    // a release lost: after a while the Flash counts no more
+    surface->setFaderFlashMaxMsForTest(50);
+    const QVariantList lost = surface->flashFader(fader);
+    QVERIFY(surface->faderFlashHeld());
+    QTest::qWait(120);
+    QVERIFY(surface->faderFlashHeld() == false);
+    surface->restoreLevels(fader, lost);
+    // a new show forgets them
+    surface->setFaderFlashMaxMsForTest(ShowSurface::kFaderFlashMaxMs);
+    surface->flashFader(gm);
+    core.newShow();
+    QVERIFY(surface->faderFlashHeld() == false);
+}
+
+void Backend_Test::crashMixerFlashModeOff()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    LiveMixer *mixer = core.mixer();
+    patchSfx(core.patch(), core.doc(), "PAR 1", 1);
+    mapper->addMapping({ { "target", "mixerStrobe" }, { "mixerId", -1 }, { "source", "key" }, { "key", "s" },
+                         { "mode", "flash" } });
+    mapper->addMapping({ { "target", "mixerFull" }, { "mixerId", -1 }, { "source", "key" }, { "key", "f" },
+                         { "mode", "flash" } });
+    mapper->addMapping({ { "target", "mixerStrobe" }, { "mixerId", -1 }, { "source", "key" }, { "key", "t" },
+                         { "mode", "toggle" } });
+
+    // held: on, but written off (its release leaves it off)
+    QVERIFY(mapper->keyEvent("s", true));
+    QVERIFY(mapper->keyEvent("f", true));
+    QVERIFY(mixer->value(-1, "strobe").toBool());
+    QVERIFY(mixer->value(-1, "full").toBool());
+    QVERIFY(mapper->heldMixerKeys().contains({ -1, QString("strobe") }));
+    const QJsonObject heldMixer = allFixturesMixer(core.liveSnapshot()->build());
+    QVERIFY(heldMixer.value("strobe").toBool() == false);
+    QVERIFY(heldMixer.value("full").toBool() == false);
+    mapper->keyEvent("s", false);
+    mapper->keyEvent("f", false);
+    QVERIFY(mixer->value(-1, "strobe").toBool() == false);
+    QVERIFY(mixer->value(-1, "full").toBool() == false);
+    QVERIFY(mapper->heldMixerKeys().isEmpty());
+    // a toggle stays on until pressed again: written on
+    QVERIFY(mapper->keyEvent("t", true));
+    mapper->keyEvent("t", false);
+    QVERIFY(mixer->value(-1, "strobe").toBool());
+    QVERIFY(allFixturesMixer(core.liveSnapshot()->build()).value("strobe").toBool());
+    // (a new show: none held)
+    QVERIFY(mapper->keyEvent("f", true));
+    core.newShow();
+    QVERIFY(mapper->heldMixerKeys().isEmpty());
+}
+
+void Backend_Test::crashEscDuringResumeFade()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ShowSurface *surface = core.surface();
+    LiveResume *resume = core.liveResume();
+    LiveMixer *mixer = core.mixer();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    patchSfx(core.patch(), doc, "PAR 2", 2);
+    Scene *held = dimmerScene(doc, par1, 101);
+    held->setName("Held");
+    const QVariantMap fader = holdingFader(surface, held->id());
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    for (const char *key : { "full", "strobe" })
+    {
+        // only a scene a fader of the SHOW holds, and the mixer's Full (or
+        // strobe): what Stop all keeps to bring back is nothing
+        surface->setLevel(fader, 0.5);
+        QTRY_VERIFY_WITH_TIMEOUT(held->isRunning(), 3000);
+        mixer->set(-1, key, true);
+        const QJsonObject shot = liveShot(core);
+        QCOMPARE(shot.value("surface").toObject().value("held").toArray().count(), 1);
+        surface->setLevel(fader, 0.0);
+        mixer->set(-1, key, false);
+        QTRY_VERIFY_WITH_TIMEOUT(held->isRunning() == false, 3000);
+        core.recall()->clear();
+        QVERIFY(resume->offer(shot));
+        QVERIFY(resume->resume());
+        // Esc during its fade
+        QTest::qWait(200);
+        core.stopAll();
+        QTest::qWait(int(LiveResume::kResumeFadeMs) + 600);
+        QVERIFY2(mixer->value(-1, key).toBool() == false, key);
+        surface->setLevel(fader, 0.0);
+        QTRY_VERIFY_WITH_TIMEOUT(held->isRunning() == false, 3000);
+    }
+    // (without Esc it comes after the fade)
+    surface->setLevel(fader, 0.5);
+    QTRY_VERIFY_WITH_TIMEOUT(held->isRunning(), 3000);
+    mixer->set(-1, "full", true);
+    const QJsonObject shot = liveShot(core);
+    surface->setLevel(fader, 0.0);
+    mixer->set(-1, "full", false);
+    QTRY_VERIFY_WITH_TIMEOUT(held->isRunning() == false, 3000);
+    QVERIFY(resume->offer(shot));
+    QVERIFY(resume->resume());
+    QTRY_VERIFY_WITH_TIMEOUT(mixer->value(-1, "full").toBool(), 4000);
+    mixer->set(-1, "full", false);
+    surface->setLevel(fader, 0.0);
+}
+
+void Backend_Test::crashOfferEndsByDrag()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ShowSurface *surface = core.surface();
+    LiveResume *resume = core.liveResume();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+    Zone *zone = core.zones()->addZone("A");
+    Scene *before = dimmerScene(doc, par1, 101);
+    before->setName("Before");
+    zone->addFunction(before->id());
+    Scene *dragged = dimmerScene(doc, par2, 102);
+    dragged->setName("Dragged");
+    const QVariantMap fader = holdingFader(surface, dragged->id());
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    zone->start(before->id());
+    QTRY_VERIFY_WITH_TIMEOUT(before->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    auto offer = [&]() {
+        surface->setLevel(fader, 0.0);
+        core.stopAll();
+        core.recall()->clear();
+        return QTest::qWaitFor([&]() { return core.runningFunctions() == 0; }, 3000) && resume->offer(shot);
+    };
+    LiveDragReceiver slider;
+    qreal level = 0.0;
+    slider.onMove = [&]() {
+        level += 0.1;
+        surface->setLevel(fader, level);
+    };
+    const QPointF at(5, 5);
+
+    // the mouse: pressed (nothing starts), then moved with its button held
+    // (the scene starts during the move), then let go
+    QVERIFY(offer());
+    QMouseEvent press(QEvent::MouseButtonPress, at, at, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&slider, &press);
+    QTest::qWait(50);
+    QVERIFY(resume->offered());
+    for (int i = 0; i < 3; i++)
+    {
+        QMouseEvent move(QEvent::MouseMove, at, at, Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QCoreApplication::sendEvent(&slider, &move);
+    }
+    QMouseEvent release(QEvent::MouseButtonRelease, at, at, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&slider, &release);
+    QTRY_VERIFY_WITH_TIMEOUT(resume->offered() == false, 3000);
+    QCOMPARE(resume->endReason(), QString("hand:computer"));
+    QVERIFY(dragged->isRunning() || dragged->stopped() == false);
+
+    // a finger
+    level = 0.0;
+    QVERIFY(offer());
+    QPointingDevice *touch = QTest::createTouchDevice();
+    QTouchEvent begin(QEvent::TouchBegin, touch);
+    QCoreApplication::sendEvent(&slider, &begin);
+    QTest::qWait(50);
+    QVERIFY(resume->offered());
+    QTouchEvent update(QEvent::TouchUpdate, touch);
+    QCoreApplication::sendEvent(&slider, &update);
+    QTouchEvent end(QEvent::TouchEnd, touch);
+    QCoreApplication::sendEvent(&slider, &end);
+    QTRY_VERIFY_WITH_TIMEOUT(resume->offered() == false, 3000);
+    QCOMPARE(resume->endReason(), QString("hand:computer"));
+
+    // a pointer that only passes over (no button) while something else
+    // starts the scene: no hand
+    level = 0.0;
+    QVERIFY(offer());
+    QMouseEvent hover(QEvent::MouseMove, at, at, Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&slider, &hover);
+    QTest::qWait(100);
+    QVERIFY(dragged->isRunning() || dragged->stopped() == false);
+    QVERIFY(resume->offered());
+    resume->decline();
+    surface->setLevel(fader, 0.0);
+}
+
+void Backend_Test::crashResumeNoCueActions()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    LiveResume *resume = core.liveResume();
+    LiveRecall *recall = core.recall();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+    const quint32 par3 = patchSfx(core.patch(), doc, "PAR 3", 3);
+    // OTHER first (it comes back first), then SET, whose first cue starts
+    // STROBE HIT and sends a GO to OTHER
+    Cuelist *other = actionTestList(doc, "OTHER", par3, 3);
+    Cuelist *set = actionTestList(doc, "SET", par1, 2);
+    Scene *hit = actionTestScene(doc, "STROBE HIT", par2, 0, 200);
+    QVERIFY(other != nullptr && set != nullptr && hit != nullptr);
+    const QVariantList actions = {
+        QVariantMap({ { "target", "scene" }, { "functionId", hit->id() }, { "mode", "on" } }),
+        QVariantMap({ { "target", "playbackGo" }, { "functionId", other->id() } }) };
+    core.cuelists()->setCueActions(set->id(), 0, actions);
+    QCOMPARE(set->cueAt(0).actions.count(), 2);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    auto atRest = [&]() {
+        core.stopAll();
+        recall->clear();
+        return QTest::qWaitFor([&]() { return core.runningFunctions() == 0; }, 3000);
+    };
+
+    // played: its cue started STROBE HIT and OTHER on its first cue; the
+    // operator stopped STROBE HIT on purpose
+    set->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_VERIFY_WITH_TIMEOUT(hit->isRunning(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(other->isRunning(), 3000);
+    QCOMPARE(other->status().current, 0);
+    hit->stop(FunctionParent::master());
+    QTRY_VERIFY_WITH_TIMEOUT(hit->isRunning() == false, 3000);
+    const QJsonObject shot = liveShot(core);
+    QVERIFY(liveEntries(shot).contains("SET"));
+    QVERIFY(liveEntries(shot).contains("OTHER"));
+    QVERIFY(liveEntries(shot).contains("STROBE HIT") == false);
+
+    // «Recuperar lo que sonaba» (Parte 1) and «Volver a lo que sonaba»
+    for (int way = 0; way < 2; way++)
+    {
+        core.stopAll();
+        QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+        // (a cue doesn't do its actions twice within 200 ms)
+        QTest::qWait(250);
+        if (way == 0)
+        {
+            QVERIFY(recall->recall());
+        }
+        else
+        {
+            recall->clear();
+            QVERIFY(resume->offer(shot));
+            QVERIFY(resume->resume());
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(set->isRunning() && other->isRunning(), 3000);
+        QTest::qWait(400);
+        QVERIFY2(hit->isRunning() == false, way == 0 ? "recall" : "resume");
+        QCOMPARE(other->status().current, 0);
+    }
+    // a GO by hand afterwards does them again
+    QVERIFY(atRest());
+    QTest::qWait(250);
+    set->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_VERIFY_WITH_TIMEOUT(hit->isRunning(), 3000);
+    QVERIFY(atRest());
+}
+
+void Backend_Test::crashResumeEndsStopFade()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ControlMapper *mapper = core.mapping();
+    LiveResume *resume = core.liveResume();
+    const quint32 par1 = patchSfx(core.patch(), doc, "PAR 1", 1);
+    const quint32 par2 = patchSfx(core.patch(), doc, "PAR 2", 2);
+    Zone *zone = core.zones()->addZone("A");
+    zone->setExclusive(false);
+    Scene *before = dimmerScene(doc, par1, 101);
+    before->setName("Before the close");
+    Scene *after = dimmerScene(doc, par2, 102);
+    after->setName("After");
+    zone->addFunction(before->id());
+    zone->addFunction(after->id());
+    mapper->addMapping({ { "target", "scene" }, { "functionId", int(after->id()) }, { "source", "osc" }, { "key", "/after" } });
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    zone->start(before->id());
+    QTRY_VERIFY_WITH_TIMEOUT(before->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    core.stopAll();
+    core.recall()->clear();
+    QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+
+    // Stop all with a fade, of what an OSC message started (the offer
+    // stands), and «Volver» within that fade
+    core.settings()->setStopAllFadeMs(3000);
+    QVERIFY(resume->offer(shot));
+    mapper->handleInput("osc", "OSC|1", 0, "/after", 255);
+    mapper->handleInput("osc", "OSC|1", 0, "/after", 0);
+    QTRY_VERIFY_WITH_TIMEOUT(after->isRunning(), 3000);
+    QTest::qWait(100);
+    core.stopAll();
+    QVERIFY(core.stopFading());
+    core.recall()->clear();
+    QVERIFY(resume->offered());
+    QVERIFY(resume->resume());
+    QVERIFY(core.stopFading() == false);
+    // the next Esc: a new Stop all, with its fade and what it can bring back
+    QTRY_VERIFY_WITH_TIMEOUT(before->isRunning(), 3000);
+    QTest::qWait(100);
+    QSignalSpy taken(core.recall(), SIGNAL(taken()));
+    core.stopAll();
+    QVERIFY(core.stopFading());
+    QCOMPARE(taken.count(), 1);
+    core.settings()->setStopAllFadeMs(0);
+    core.stopAll();
+}
+
+void Backend_Test::crashOfferGuard500ms()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    LiveResume *resume = core.liveResume();
+    QVERIFY(makeCrashShow(core, dir.filePath("Show.qxw")));
+    Function *s1 = crashScene(core, "S1");
+    core.zones()->zone(0)->start(s1->id());
+    QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+    const QJsonObject shot = liveShot(core);
+    core.stopAll();
+    core.recall()->clear();
+    QTRY_COMPARE_WITH_TIMEOUT(core.runningFunctions(), 0, 3000);
+    mapper->addMapping({ { "target", "recoverStopped" }, { "source", "key" }, { "key", "r" } });
+    QVERIFY(resume->offer(shot));
+    // the dialog (or the bar) appears: a key of the mappings or the pad in
+    // its first 500 ms is no answer
+    resume->markAsked();
+    mapper->keyEvent("r", true);
+    mapper->keyEvent("r", false);
+    mapper->pressTarget({ { "target", "recoverStopped" } }, true);
+    mapper->pressTarget({ { "target", "recoverStopped" } }, false);
+    QVERIFY(resume->recallOrResume() == false);
+    QVERIFY(resume->offered());
+    QVERIFY(core.zones()->zone(0)->isActive(s1->id()) == false);
+    // after them it is
+    QTest::qWait(int(LiveResume::kAskedGuardMs) + 100);
+    mapper->keyEvent("r", true);
+    mapper->keyEvent("r", false);
+    QCOMPARE(resume->endReason(), QString("used"));
+    QVERIFY(core.zones()->zone(0)->isActive(s1->id()));
+}
+
+void Backend_Test::crashReportScrubNames()
+{
+    CrashReport::Context context;
+    context.users = { "m.lopez", "jose.ramos" };
+    context.shows = { "EDC" };
+    auto scrub = [&context](const QString &text) { return CrashReport::scrub(text, context); };
+
+    // a dot in the name of a show is no end of its path
+    QCOMPARE(scrub("opening D:/Shows/Boda 14.09 Marta.qxw"), QString("opening <path>.qxw"));
+    QCOMPARE(scrub("saved D:\\Shows\\Fiesta v1.2 final.qxw"), QString("saved <path>.qxw"));
+    QCOMPARE(scrub("not opened (unreadable): C:/Users/joser/Desktop/Concierto Ana.Torres 2026.qxw"),
+             QString("not opened (unreadable): <path>.qxw"));
+    QCOMPARE(scrub("opening D:/Shows/J.R. Gira.qxw"), QString("opening <path>.qxw"));
+    QCOMPARE(scrub("opening C:\\Users\\jose.ramos\\Documents\\Shows\\Boda 14.09 Marta.qxw"), QString("opening <path>.qxw"));
+    // ... nor of a folder; an unknown kind of file goes whole, no extension
+    QCOMPARE(scrub("fixture folder C:/Users/m.lopez"), QString("fixture folder <path>"));
+    QCOMPARE(scrub("workspace C:\\Users\\jose.ramos (3 files)"), QString("workspace <path> (3 files)"));
+    QCOMPARE(scrub("copy D:/Shows/Boda Marta.dmx made"), QString("copy <path> made"));
+    QCOMPARE(scrub("backup D:/Shows/Boda Marta.qxw.bak made"), QString("backup <path>.bak made"));
+    // device and long paths, the instance of a USB device
+    QCOMPARE(scrub("hot plug: \\\\?\\USB#VID_0403&PID_6001#A10KJXYZ#{a5dcbf10-6530-11d2-901f-00c04fb951ed} arrived"),
+             QString("hot plug: <path> arrived"));
+    QCOMPARE(scrub("\\\\?\\UNC\\NAS-MARTA\\shows\\EDC.qxw saved"), QString("<path>.qxw saved"));
+    QCOMPARE(scrub("\\\\?\\C:\\Users\\mlopez\\EDC.qxw"), QString("<path>.qxw"));
+    QCOMPARE(scrub("\"USB\\VID_0403&PID_6001\\A10KJXYZ\" open"), QString("\"USB\\VID_0403&PID_6001#<serial>\" open"));
+    QCOMPARE(scrub("MIDI USB\\VID_09E8:PID_004F\\6:1A2B3C:0:0000 found"), QString("MIDI USB\\VID_09E8:PID_004F#<serial> found"));
+    // e-mails with accents before the @; what isn't one stays
+    QCOMPARE(scrub("mail José.Ramos@correo.es and Müller@web.de"), QString("mail <email> and <email>"));
+    QCOMPARE(scrub("contact marta.lópez@x.es"), QString("contact <email>"));
+    QCOMPARE(scrub("Dimmer@Full and a@b"), QString("Dimmer@Full and a@b"));
+
+    // the shows a session's own lines name, this computer knowing none of
+    // them any more: out of the report wherever they are
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    const QString logs = dir.filePath("logs");
+    QVERIFY(QDir().mkpath(logs));
+    const QString copies = "C:/Users/x/AppData/Local/DMXTotalControl/DMX Total Control/autosave";
+    const QString longName = "Gira de verano por los festivales del norte con Marta y Ana 2026 final";
+    QStringList lines = logHead("21:00:00", "2026-11-20 21:00:00");
+    lines << "21:00:05.000 I G [dtc] opening D:/Shows/Boda 14.09 Marta Lopez.qxw"
+          << "21:05:00.000 I G [dtc] autosaved " + copies + "/Gira Secreta Ana-1a2b3c4d.qxw"
+          << "21:06:00.000 I G [dtc] recovery copy put aside: " + copies + "/apartadas/Gira Secreta Ana-1a2b3c4d-2026-11-20_21-06-00.qxw"
+          << "21:07:00.000 I G [dtc] show fixtures: picture Boda 14.09 Marta Lopez"
+          << "21:08:00.000 I G [dtc] a bare Gira Secreta Ana here"
+          << "21:09:00.000 I G [dtc] opening D:/Shows/" + longName + ".qxw"
+          << "21:10:00.000 I G [dtc] autosaved " + copies + "/" + longName.left(60) + "-0a1b2c3d.qxw"
+          << "21:11:00.000 I G [dtc] the name " + longName.left(60) + " again"
+          << "21:12:00.000 I G [dtc] autosaved " + copies + "/../autosave.qxw";
+    const QString file = QDir(logs).filePath("session-2026-11-20_21-00-00.txt");
+    QVERIFY(writeLog(file, lines));
+    const CrashReport::Session session = CrashReport::readSession(file);
+    QVERIFY(session.shows.contains("Boda 14.09 Marta Lopez"));
+    QVERIFY(session.shows.contains("Gira Secreta Ana"));
+    QVERIFY(session.shows.contains(longName));
+    // (its copy names it cut at 60 characters)
+    QVERIFY(session.shows.contains(longName.left(60).trimmed()));
+    QVERIFY(session.shows.contains("autosave") == false);
+    DtcCore core;
+    CrashReport *report = core.crashReport();
+    report->setLogsFolderForTest(logs);
+    CrashReport::Context here;
+    here.users = { "zq-nobody" };
+    report->setContextForTest(here);
+    const QString text = report->text(file);
+    for (const char *word : { "Marta", "Lopez", "Boda", "Secreta", "Gira", "festivales", "14.09" })
+        QVERIFY2(text.contains(QString(word), Qt::CaseInsensitive) == false, word);
+    QVERIFY(text.contains("show fixtures: picture <show>"));
+    QVERIFY(text.contains("a bare <show> here"));
+    QVERIFY(text.contains("autosaved <path>.qxw"));
+}
+
+void Backend_Test::toastQueueHeldWhileAsked()
+{
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    // one on screen before the dialog (the battery) stays its time
+    q.add(0, "Running on battery", true);
+    q.call("hold", { q.state });
+    QCOMPARE(q.text(), QString("Running on battery"));
+    // what the show opened says waits: nothing over the dialog
+    q.add(100, "30 fixtures of this show are protected special effects now");
+    q.add(150, "The definitions of 8 fixtures are missing", true);
+    QCOMPARE(q.text(), QString("Running on battery"));
+    QCOMPARE(q.waiting().count(), 2);
+    QCOMPARE(q.nextCheck(200), qint64(8000 - 200));
+    q.tick(9000);
+    QVERIFY(q.visible() == false);
+    QCOMPARE(q.nextCheck(9000), qint64(-1));
+    QCOMPARE(q.waiting().count(), 2);
+    // more than four: none of them dropped
+    for (int i = 0; i < 5; i++)
+        q.add(9100 + i * 600, QString("info %1").arg(i));
+    QCOMPARE(q.waiting().count(), 7);
+    // answered: together, the errors first
+    q.call("release", { q.state, QJSValue(12000.0) });
+    QVERIFY(q.visible());
+    QVERIFY(q.isError());
+    QCOMPARE(q.text(), QString("The definitions of 8 fixtures are missing\n"
+                               "30 fixtures of this show are protected special effects now\ninfo 0\ninfo 1\ninfo 2"));
+    QCOMPARE(q.waiting(), QStringList({ "info 3", "info 4" }));
+    // what comes after doesn't push them out
+    for (int i = 0; i < 6; i++)
+        q.add(12100 + i * 600, QString("later %1").arg(i));
+    QVERIFY(q.waiting().contains("info 3"));
+    QVERIFY(q.waiting().contains("info 4"));
+    QCOMPARE(q.waiting().count(), 2 + 4);
+    // (released again: nothing)
+    QVERIFY(q.call("release", { q.state, QJSValue(13000.0) }).toBool() == false);
+}
+
+void Backend_Test::crashCataloguesNoObsolete()
+{
+    // «Autoguardado» became «Autoguardado y cierres inesperados»: the old
+    // text is in no catalogue
+    for (const QString &language : QStringList({ "es", "pt", "fr", "it", "de" }))
+    {
+        QFile file(QString("%1/dtc_%2.ts").arg(DTC_I18N, language));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QString ts = QString::fromUtf8(file.readAll());
+        const int context = int(ts.indexOf("<name>OptionsPage</name>"));
+        QVERIFY(context >= 0);
+        const int end = int(ts.indexOf("</context>", context));
+        const QString options = ts.mid(context, end - context);
+        QVERIFY2(options.contains("<source>Autosave</source>") == false, qPrintable(language));
+        QVERIFY(options.contains("<source>Autosave and unexpected closes</source>"));
+    }
 }
 
 #include "backend_test.moc"

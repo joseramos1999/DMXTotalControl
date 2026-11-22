@@ -87,6 +87,9 @@ public:
      *  (not what was paused already). A new show isn't paused */
     bool paused() const;
     void setPaused(bool paused);
+    /** «Pausar todo» paused $fid (not paused on its own before: the resume
+     *  plays it again). Parte 2 · 2: the live snapshot */
+    bool pausedByAll(quint32 fid) const { return m_paused && m_pausedFunctions.contains(fid); }
 
     bool allFolded() const;
     /** Fold or unfold every group in Live (the button of the page: it folds

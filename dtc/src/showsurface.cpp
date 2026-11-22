@@ -764,6 +764,8 @@ void ShowSurface::clear()
     m_overrides.clear();
     m_levels.clear();
     m_flashPressed.clear();
+    // (Parte 2 · 2, w2fix)
+    m_faderFlashes.clear();
     // (the scenes still there at the speed they had)
     for (const quint32 fid : m_runSpeeds.keys())
         restoreRunSpeed(fid);
@@ -1332,6 +1334,8 @@ QVariantList ShowSurface::holdLevels(const QVariantMap &item) const
 
 void ShowSurface::restoreLevels(const QVariantMap &item, const QVariantList &levels)
 {
+    // (Parte 2 · 2, w2fix: the Flash of flashFader() let go)
+    faderFlashReleased(item);
     const QVariantList targets = faderTargets(item);
     for (int i = 0; i < targets.count() && i < levels.count(); i++)
     {
@@ -1370,6 +1374,8 @@ void ShowSurface::restoreLevels(const QVariantMap &item, const QVariantList &lev
 
 QVariantList ShowSurface::flashFader(const QVariantMap &item)
 {
+    // (Parte 2 · 2, w2fix: held until restoreLevels(), for the live snapshot)
+    faderFlashPressed(item);
     const QVariantList levels = holdLevels(item);
     const QVariantList targets = faderTargets(item);
     QVariantList levelled;

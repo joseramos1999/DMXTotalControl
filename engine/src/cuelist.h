@@ -470,6 +470,11 @@ public:
     void setNextCue(int index);
     /** Where the next start() begins; survives a release, used by the next start */
     void setStartCue(int index);
+    /** DMX Total Control: the next start() does the actions of the cue it
+     *  starts on ($with, the default) or not: a list brought back where it
+     *  was (what those actions started is back with the rest, or was
+     *  stopped on purpose). Used by the next start, then true again */
+    void setStartActions(bool with);
     /** The published state: written by every frame of a running list (and by
      *  setNextCue / setStartCue), so a paused or stopped list keeps its last one */
     Status status() const;
@@ -800,6 +805,9 @@ private:
     quint32 m_preselectUid;
     /** survives postRun: where the next start begins */
     quint32 m_startUid;
+    /** DMX Total Control: the next start does the actions of its cue
+     *  (setStartActions) */
+    bool m_startActions = true;
     /** the cue a release left, to resume from */
     quint32 m_lastUid;
     quint32 m_currentUid;

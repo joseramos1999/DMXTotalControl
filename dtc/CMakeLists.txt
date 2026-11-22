@@ -50,6 +50,17 @@ set(SRC_FILES
     src/setupprobes.cpp src/setupprobes.h
     # Parte 2 · 1: the fixture definitions travel inside the show
     src/showfixtures.cpp src/showfixtures.h
+    # Parte 2 · 2 (w2a): the live snapshot and «Volver a lo que sonaba»
+    src/livesnapshot.cpp src/livesnapshot.h
+    src/liveresume.cpp src/liveresume.h
+    src/showsurfacelive.cpp
+    # Parte 2 · 2 (w2b): the markers of the session, its guardian, the crash
+    # filter and the watchdog, the start after an unexpected close
+    src/sessionguard.cpp src/sessionguard.h
+    src/crashfilter.cpp src/crashfilter.h
+    src/startupstate.cpp src/startupstate.h
+    # Parte 2 · 2 (w2c): «Contar el fallo», the text for GitHub
+    src/crashreport.cpp src/crashreport.h
 )
 
 set(QML_FILES
@@ -93,6 +104,11 @@ set(QML_FILES
     qml/components/HoldDialog.qml
     qml/components/StatusBanner.qml
     qml/components/EffectsPopup.qml
+    # Parte 2 · 2 (w2c): after an unexpected close, «Contar el fallo», the
+    # recovery copies kept aside
+    qml/components/CrashDialog.qml
+    qml/components/CrashReportDialog.qml
+    qml/components/RecoveryCopyDialog.qml
     # Parte 2 · 0.4: the queue of the toasts (Main.qml, the backend test)
     qml/components/toastqueue.js
     qml/live/LivePage.qml

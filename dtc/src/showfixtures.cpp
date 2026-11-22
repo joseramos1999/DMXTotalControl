@@ -46,6 +46,7 @@
 #include "qlcexchange.h"
 #include "gdtfshare.h"
 #include "sessionlog.h"
+#include "sessionguard.h"
 
 #include "qlcfixturedefcache.h"
 #include "avolitesd4parser.h"
@@ -1072,8 +1073,11 @@ ShowFixtures::ShowFixtures(Doc *doc, QObject *parent)
     , m_doc(doc)
 {
     owners().insert(doc, this);
-    // the copies no show opened for 90 days go
-    cleanUp();
+    // the copies no show opened for 90 days go (Parte 2 · 2, w2b: not in a
+    // safe start after three crashes in a row while starting: that folder
+    // isn't looked at)
+    if (SessionGuard::safeStart() < 2)
+        cleanUp();
     // (w1b) a stand-in deleted or patched as something else, fixtures of a
     // type the show brought added: what the Patch says follows, once
     m_reportTimer = new QTimer(this);

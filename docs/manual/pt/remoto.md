@@ -90,7 +90,7 @@ O remoto usa o mesmo [tema](opciones.md#geral) que o programa e aparece no idiom
 
 - **Armar**: um toque pede o contrário do que o celular mostra, então uma mensagem que chega atrasada ou duas vezes nunca arma o que acabou de ser desarmado. Armados, uma barra vermelha **“EFEITOS ARMADOS”** diz o que dispara e tem **“Desarmar”** (veja [Efeitos especiais protegidos](directo.md#efeitos-especiais-protegidos)).
 - **Parada de show**: a mão da barra, ou um botão “Parada de show” do SHOW, mantidos por um segundo. Ativa, uma barra vermelha **“PARADA DE SHOW”** com **“Mantenha para tirar”**. Um celular que se desconecta enquanto a mantém a solta sem mudar nada, e dois celulares ao mesmo tempo contam como um só toque (veja [Parada de show](directo.md#parada-de-show)).
-- **Recuperar o que estava tocando**: depois de Parar tudo, uma barra azul com **“Recuperar”** e uma faixa de 10 s (um toque no seu primeiro meio segundo não conta).
+- **Recuperar o que estava tocando**: depois de Parar tudo, uma barra azul com **“Recuperar”** e uma faixa de 10 s (um toque no seu primeiro meio segundo não conta). Depois de um fechamento inesperado, a mesma barra diz “Antes do fechamento: voltar ao que estava tocando”: mantenha pressionado por 1 s **“Mantenha para voltar”** (veja [Após um fechamento inesperado](directo.md#após-um-fechamento-inesperado)).
 - Essas barras ficam sob a barra do remoto, e a página fica mais curta. Os botões do SHOW “Armar efeitos”, “Parada de show”, “Recuperar” e “Fade para preto” funcionam a partir do celular e acendem também nele.
 
 > **Não testado com equipamento real:** o remoto não foi testado em um celular real em um wifi com quedas; só o lado do computador e a página em um navegador.

@@ -259,7 +259,7 @@ Gana al programador, al gran master, al Blackout (lo demás se queda a negro) y 
 
 - **Parar todo** (Esc) durante la parada para las funciones de debajo, y la parada sigue.
 - Al **quitarla**, el show queda como lo tocan ahora sus funciones (siguen sonando debajo) y vuelve el estrobo del mezclador. Los efectos siguen desarmados: ármalos a mano; un CO2 sujeto tiene que soltarse antes.
-- **Nuevo**, **Abrir** y cerrar el programa la quitan. Nunca se guarda puesta: después de un cierre inesperado o de reiniciar, ponla otra vez.
+- **Nuevo**, **Abrir** y cerrar el programa la quitan. Nunca se guarda con el show: tras un cierre inesperado vuelve sola si estaba puesta (si el programa se cerró hace menos de 10 minutos y se abre el mismo show); al reiniciar, ponla otra vez.
 - El registro de los efectos de la sesión apunta «Parada de show puesta» y «Parada de show quitada».
 
 > **Sin probar con equipos reales:** el blanco abierto y los valores de shutter de los fixtures reales, que un láser quede apagado a 0, la tecla Pausa de los teclados reales, los LEDs de la APC y el móvil por una wifi real.
@@ -280,6 +280,8 @@ Funciona una vez, y un aviso dice lo que volvió («Recuperado: 4 escenas y 1 cu
 
 Recuperar **nunca arma** los efectos especiales: si estaban armados (después de «Liberar grupos», que no desarma, o al volver a armarlos tras Parar todo), primero los desarma («Efectos especiales desarmados: Recuperar lo que sonaba»). Lo que vuelve con un CO2 espera a que lo sueltes y se queda a 0, también después de armar otra vez.
 
+Tras un cierre inesperado, el mismo botón, el pad, Ctrl+Z y el móvil traen lo que sonaba antes del cierre (consulta [Tras un cierre inesperado](directo.md#tras-un-cierre-inesperado)).
+
 ### Parar todo con fundido
 
 Con **«Parar todo con fundido»** en [Opciones](opciones.md#seguridad-en-el-directo) (de 0 a 5 s; 0, al momento, como siempre), Parar todo baja las funciones en ese tiempo. Las escenas que sujetan los faders del SHOW y los canales aparcados se quedan; los efectos protegidos se apagan al momento (se desarman). Mientras funde, el botón «Parar todo» lleva una tira y dice «Fundiendo: Esc otra vez para al momento»: **Esc otra vez** lo para todo al momento, también lo que hayas lanzado durante el fundido. Después se puede recuperar lo que paró el primer Esc; lo que lanzaste durante el fundido no vuelve.
@@ -295,6 +297,26 @@ Un **«Fundido a negro»** (un [botón del SHOW](show.md#acciones-de-un-botón) 
 - Mientras funde, el botón «Blackout» lleva una tira y dice «Fundido a negro: al final llega el Blackout (Blackout ahora: al momento)».
 
 > **Sin probar con equipos reales:** el Modo show (la batería, el equipo despierto, la suspensión de USB), Recuperar, Parar todo con fundido y el Fundido a negro no se han probado con portátiles, interfaces DMX, LEDs de la APC ni máquinas de efectos reales.
+
+### Tras un cierre inesperado
+
+Si el programa se cierra de golpe (un fallo, un corte de luz, el Administrador de tareas, Windows que se apaga), al abrirse otra vez dice cómo y a qué hora se cerró y, si sonaba algo, ofrece volver a ponerlo. El escenario se queda **en reposo**: no se enciende nada hasta que eliges, y los efectos especiales siguen desarmados.
+
+- **Tras un fallo, el programa se vuelve a abrir solo** en unos segundos, en reposo, y pregunta. No lo hace si la sesión duró menos de 60 s, si estaba arrancando, abriendo un show, volviendo a lo que sonaba o cerrándose, si Windows lo apagó o se instalaba una actualización, ni dos veces en 10 minutos; nunca tras el Administrador de tareas ni un corte de luz. Se quita en [Opciones](opciones.md#autoguardado-y-cierres-inesperados) («Volver a abrir el programa tras un fallo»).
+- **«El programa se cerró de golpe»** dice lo que sonaba («Sonaba: 6 escenas, 2 cuelists, el mezclador y el gran master al 80 %.») con **«Volver a lo que sonaba»** y **«Ahora no»**. Ninguna tecla lo contesta, salvo una asignada a «Recuperar lo que sonaba» (Esc sigue siendo Parar todo), y en su primer medio segundo no cuentan ni un clic ni el pad, una tecla o el móvil. Si quedaron cambios sin guardar del mismo show, **«Recuperar también los cambios sin guardar»** está marcado; desmarcado, la copia se guarda aparte y nunca se borra.
+- **Vuelve**, con un fundido de 1 s: la escena de cada grupo con sus opciones, las escenas sueltas y las que sujetaban los faders del SHOW (a su nivel), las cuelists en su cue, los playbacks a su nivel, las super escenas por donde irían ahora, los relojes del SHOW, los masters, el gran master, el Blackout, el mezclador, el BPM, GO/Stop, Pulso y las páginas. Lo que estaba en pausa vuelve en pausa.
+- **Nunca vuelven**: el armado de los efectos especiales (siguen desarmados), las escenas que solo disparan efectos especiales, los sonidos y vídeos sueltos, los flashes ni el programador. Los canales aparcados son los del show, como siempre.
+- **«Ahora no»** deja la oferta en una barra azul, «Antes del cierre (23:41): … · Volver a lo que sonaba (Ctrl+Z)», con **«Volver»** y una ×. También la aceptan el pad o el botón del SHOW «Recuperar lo que sonaba» (encendidos mientras se ofrece), **Ctrl+Z** en Directo y en el SHOW, y el [móvil](remoto.md#seguridad-en-el-móvil) manteniendo pulsada su barra 1 s. Si antes hay algo que [recuperar](directo.md#recuperar-lo-que-sonaba) de un Parar todo, eso va primero. Si «Volver» tiene que abrir su show en lugar del que tienes abierto con cambios sin guardar, antes pregunta «¿Guardar los cambios?»; desde el pad o el móvil no puede preguntarlo y no hace nada hasta que los guardas o los descartas. Cuando la oferta se acaba en el SHOW o en Directo, o con el SHOW bloqueado, la barra se queda unos segundos en su sitio para que los botones no salten bajo el dedo.
+- **La oferta se acaba** al usarla, con la ×, al abrir o empezar otro show, a los 30 minutos o al lanzar algo a mano (una escena, una cuelist, un playback o un fader del SHOW, desde el ordenador, el móvil, una tecla o un controlador MIDI). La parada de show, los canales aparcados, el Blackout, el gran master, los masters, los mapeos OSC o de entrada DMX y el timecode no la acaban. Lo que sonaba hace más de 12 horas no se ofrece.
+- **La parada de show**, si estaba puesta, vuelve sola si el programa se cerró hace menos de 10 minutos y se abre el mismo show.
+- **Un show que cerró el programa al abrirse** no se vuelve a abrir solo tras un fallo, ni tras dos cierres seguidos al abrirlo: «El programa se cerró al abrir un show», con «Abrir de todos modos». Tras un solo corte de luz se abre como siempre, y abrirlo a mano funciona siempre. Una copia de recuperación que lo cerró se guarda aparte.
+- **Arranque seguro**: tras dos cierres seguidos al arrancar no se abre solo el último show (uno que abras desde el Explorador sí se abre); tras tres, tampoco se cargan los fixtures de tu carpeta (un show sigue trayendo los suyos).
+- Las copias de recuperación que no se usan se guardan aparte, en la flecha **▾** junto a «Abrir», en **«Copias de recuperación»**: cada una se abre como un show sin título (guárdala con «Guardar como») o se borra con «Descartar la copia». Se van al guardar otra vez su show o a los 30 días (20 como mucho).
+- **«Contar el fallo»** prepara un texto en inglés para una incidencia de GitHub, sin rutas, sin tu nombre de usuario ni el del equipo (sí lleva los nombres de las interfaces y los controladores, y puede quedar algún nombre: léelo antes de publicarlo); el programa no envía nada (consulta [Opciones](opciones.md#ayuda)).
+
+> **Consejo:** si tus interfaces DMX, nodos o máquinas de efectos dejan elegir qué hacen al perder la señal DMX, ponlos a 0 (no a «mantener»): un programa que se cierra a mitad de un disparo deja un CO2 disparando hasta que vuelve.
+
+> **Sin probar con equipos reales:** un cierre de verdad, el programa que se vuelve a abrir solo, un apagado o una actualización de Windows a mitad del show, «Volver a lo que sonaba» con un equipo real y la interfaz DMX USB que el programa cerrado aún retenía (se busca otra vez a los 3, 10 y 30 s).
 
 ## Mezclador
 

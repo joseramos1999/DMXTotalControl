@@ -83,7 +83,7 @@ Ce que fait le mappage. Les **boutons** :
 | Libérer tous les playbacks | Comme « Tout libérer ». |
 | Armer les effets spéciaux | Arme ou désarme les [effets spéciaux protégés](directo.md#effets-spéciaux-protégés). |
 | Arrêt du show (maintenir 1 s) | Maintenu une seconde, met ou lève l’[arrêt du show](directo.md#arrêt-du-show). |
-| Ramener ce qui jouait | Pendant 10 s après Tout arrêter ou Libérer les groupes (dans « Tous les groupes », pas dans un seul), relance ce qu’ils ont arrêté. |
+| Ramener ce qui jouait | Pendant 10 s après Tout arrêter ou Libérer les groupes (dans « Tous les groupes », pas dans un seul), relance ce qu’ils ont arrêté ; après une fermeture inattendue, ramène aussi ce qui jouait avant la fermeture (sa LED s’allume tant que c’est proposé). |
 | Fondu au noir | Baisse la lumière pendant sa **Durée** (3 s par défaut ; la liste affiche « Fondu au noir — 3 s »), puis active le Blackout. |
 
 Les **faders** :

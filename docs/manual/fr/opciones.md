@@ -2,7 +2,7 @@
 
 ![La page Options](../img/opciones.png)
 
-**Options** (F9) réunit les réglages du programme. À gauche se trouvent les réglages généraux, le démarrage, le verrouillage, la sécurité pendant le show, la sauvegarde automatique, la lecture et l’audio ; à droite, la télécommande, la bibliothèque de fixtures, les mises à jour, l’aide et « À propos ».
+**Options** (F9) réunit les réglages du programme. À gauche se trouvent les réglages généraux, le démarrage, le verrouillage, la sécurité pendant le show, la sauvegarde automatique et les fermetures inattendues, la lecture et l’audio ; à droite, la télécommande, la bibliothèque de fixtures, les mises à jour, l’aide et « À propos ».
 
 Les réglages de cette page appartiennent à l’ordinateur, pas au show : ils valent pour tous les shows que vous ouvrez. Seul l’arrêt du show (dans [Sécurité pendant le show](opciones.md#arrêt-du-show)) est enregistré avec le show.
 
@@ -69,11 +69,12 @@ Si l’interface s’arrête encore, ouvrez le **Gestionnaire de périphériques
 
 > **Non testé avec du matériel réel :** les changements de batterie et d’alimentation, le pourcentage de batterie, l’effet réel de garder l’ordinateur éveillé et la lecture de la suspension sélective USB.
 
-## Sauvegarde automatique
+## Sauvegarde automatique et fermetures inattendues
 
 - **Enregistrer une copie de récupération**, **Toutes les (minutes)** : de 1 à 60.
+- **Rouvrir le programme après une erreur** (activé) : après une erreur, le programme se rouvre tout seul en quelques secondes, au repos, et demande ; pas après une session de moins de 60 s ni deux fois en 10 minutes (voir [Après une fermeture inattendue](directo.md#après-une-fermeture-inattendue)).
 
-La sauvegarde automatique ne touche pas au fichier du show : toutes les quelques minutes, s’il y a des modifications non enregistrées, elle enregistre à part une copie de récupération, et le point **●** reste affiché. Seul **Enregistrer** écrit le fichier ; la version d’avant le premier enregistrement de chaque session est gardée en `.bak`. La copie est supprimée quand vous enregistrez, quand vous fermez (en enregistrant ou non) et quand vous ouvrez un autre show. Si le programme se ferme de façon inattendue, il vous propose la copie à la réouverture (« Récupérer le show non enregistré ? »), avec le nom du show et l’heure de la copie : la récupérer ouvre ce show avec ses modifications, toujours non enregistrées ; enregistrez-le pour les garder. Pendant ce temps, le dernier show est déjà ouvert tel qu’il était enregistré (avec « Ouvrir le dernier show au démarrage ») : « Abandonner » le laisse ainsi. La barre du haut affiche l’heure de la dernière copie (« copie de récupération… ») ; si elle échoue (un disque plein), un avertissement apparaît en rouge.
+La sauvegarde automatique ne touche pas au fichier du show : toutes les quelques minutes, s’il y a des modifications non enregistrées, elle enregistre à part une copie de récupération, et le point **●** reste affiché. Seul **Enregistrer** écrit le fichier ; la version d’avant le premier enregistrement de chaque session est gardée en `.bak`. La copie est supprimée quand vous enregistrez, quand vous fermez (en enregistrant ou non) et quand vous ouvrez un autre show. Si le programme se ferme de façon inattendue, il vous propose à la réouverture ce qui jouait et la copie dans un seul avis (« Le programme s’est fermé brusquement », avec « Récupérer aussi les modifications non enregistrées »), ou seulement la copie si rien ne jouait (« Récupérer le show non enregistré ? ») : la récupérer ouvre ce show avec ses modifications, toujours non enregistrées ; enregistrez-le pour les garder. Une copie que vous n’utilisez pas n’est pas effacée : elle est mise de côté, dans « Copies de récupération » (la flèche **▾** à côté d’« Ouvrir »), jusqu’à ce que vous enregistriez de nouveau son show ou pendant 30 jours. « Abandonner », dans « Récupérer le show non enregistré ? », l’efface. La barre du haut affiche l’heure de la dernière copie (« copie de récupération… ») ; si elle échoue (un disque plein), un avertissement apparaît en rouge.
 
 ## Lecture
 
@@ -143,6 +144,8 @@ Quand une nouvelle version existe, un avis apparaît aussi au-dessus des pages a
 - **Manuel** : **« Ouvrir le manuel »** ouvre ce manuel sur son sommaire. F12 ou le bouton **« ? »** de la barre du haut l’ouvrent sur la page où vous êtes. Il s’affiche dans la langue du programme (espagnol, anglais, portugais, français, italien ou allemand) ; les captures d’écran sont celles de la version espagnole.
 - **Guide de premiers pas** : **« Lancer le guide »** rouvre le guide (voir [Premiers pas](primeros-pasos.md#le-guide)).
 - **Shows d’exemple** : ils sont dans la flèche **▾** à côté d’« Ouvrir » dans la barre du haut, dans « Exemples » (voir [le sommaire](index.md#le-guide-et-les-shows-dexemple)).
+- **Signaler une erreur** : **« Signaler une erreur… »** prépare un texte en anglais pour un nouveau ticket GitHub sur une session (la version, Windows, comment elle s’est fermée, les interfaces et la fin de son journal), sans chemins, sans votre nom d’utilisateur ni celui de l’ordinateur ; vous le lisez en entier, le copiez avec « Copier » et « Ouvrir GitHub » ouvre un nouveau ticket vide. Le programme n’envoie rien.
+- **Journaux des sessions** : **« Ouvrir le dossier »** ouvre `%LOCALAPPDATA%\DMXTotalControl\DMX Total Control\logs` : un fichier par session avec ce que le programme a fait (en anglais, pour qui corrige une erreur), les 20 dernières sessions et 60 jours au plus. Ils restent sur l’ordinateur.
 
 ## À propos
 

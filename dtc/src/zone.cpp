@@ -382,12 +382,12 @@ void Zone::select(quint32 fid)
         manager->selectScene(fid);
 }
 
-void Zone::recall(quint32 fid, uint fadeMs)
+void Zone::recall(quint32 fid, uint fadeMs, quint32 startMs)
 {
-    startScene(fid, false, int(fadeMs));
+    startScene(fid, false, int(fadeMs), startMs);
 }
 
-void Zone::startScene(quint32 fid, bool release, int fadeMs)
+void Zone::startScene(quint32 fid, bool release, int fadeMs, quint32 startMs)
 {
     Function *f = m_doc->function(fid);
     if (f == nullptr || m_functions.contains(fid) == false)
@@ -434,7 +434,7 @@ void Zone::startScene(quint32 fid, bool release, int fadeMs)
     applyIntensity(fid);
     // (the crossfade of the group is ms: a sequence in beats doesn't read
     // them as beats. Without one, the function's own fades, in its tempo)
-    f->start(m_doc->masterTimer(), FunctionParent(FunctionParent::ManualVCWidget, m_id), 0, in, out,
+    f->start(m_doc->masterTimer(), FunctionParent(FunctionParent::ManualVCWidget, m_id), startMs, in, out,
              Function::defaultSpeed(), m_fadeTime >= 0 ? Function::Time : Function::Original);
 
     m_active.insert(fid);
@@ -502,7 +502,7 @@ void Zone::stopAll(bool held)
     }
 }
 
-void Zone::hold(quint32 fid, qreal speed)
+void Zone::hold(quint32 fid, qreal speed, int fadeMs)
 {
     if (m_doc->function(fid) == nullptr || m_functions.contains(fid) == false)
         return;
@@ -520,7 +520,7 @@ void Zone::hold(quint32 fid, qreal speed)
             m_runSpeeds.insert(fid, qBound(0.1, speed, 10.0));
         // added to what plays: two faders up on scenes of an exclusive group
         // would replace each other at every move, and start over
-        startScene(fid, false);
+        startScene(fid, false, fadeMs);
     }
     m_held.insert(fid);
 }

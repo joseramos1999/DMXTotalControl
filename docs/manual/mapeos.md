@@ -83,7 +83,7 @@ Lo que hace el mapeo. Los **botones**:
 | Liberar todos los playbacks | Como «Liberar todo». |
 | Armar los efectos especiales | Arma o desarma los [efectos especiales protegidos](directo.md#efectos-especiales-protegidos). |
 | Parada de show (mantener 1 s) | Mantenido un segundo, pone o quita la [parada de show](directo.md#parada-de-show). |
-| Recuperar lo que sonaba | Durante 10 s después de Parar todo o Liberar grupos (en «Todos los grupos», no en uno solo), vuelve a lanzar lo que pararon. |
+| Recuperar lo que sonaba | Durante 10 s después de Parar todo o Liberar grupos (en «Todos los grupos», no en uno solo), vuelve a lanzar lo que pararon; tras un cierre inesperado, también vuelve a lo que sonaba antes del cierre (su LED se enciende mientras se ofrece). |
 | Fundido a negro | Baja la luz en su **Tiempo** (3 s por defecto; en la lista se ve «Fundido a negro — 3 s») y luego pone el Blackout. |
 
 Los **faders**:

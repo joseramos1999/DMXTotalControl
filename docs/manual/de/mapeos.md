@@ -83,7 +83,7 @@ Was die Zuordnung tut. Die **Tasten**:
 | Alle Playbacks freigeben | Wie „Alle freigeben“. |
 | Spezialeffekte scharf schalten | Schaltet die [geschützten Spezialeffekte](directo.md#geschützte-spezialeffekte) scharf oder entschärft sie. |
 | Show-Stopp (1 s halten) | Eine Sekunde gehalten, löst den [Show-Stopp](directo.md#show-stopp) aus oder hebt ihn auf. |
-| Zurückholen, was lief | Bis 10 s nach Alles stoppen oder Gruppen freigeben (in „Alle Gruppen“, nicht in einer einzelnen) startet sie wieder, was diese gestoppt haben. |
+| Zurückholen, was lief | Bis 10 s nach Alles stoppen oder Gruppen freigeben (in „Alle Gruppen“, nicht in einer einzelnen) startet sie wieder, was diese gestoppt haben; nach einem unerwarteten Beenden holt sie auch zurück, was vor dem Beenden lief (ihre LED leuchtet, solange es angeboten wird). |
 | Ausblenden auf Schwarz | Nimmt das Licht in ihrer **Zeit** herunter (Standard 3 s; die Liste zeigt „Ausblenden auf Schwarz — 3 s“) und schaltet dann den Blackout ein. |
 
 Die **Fader**:

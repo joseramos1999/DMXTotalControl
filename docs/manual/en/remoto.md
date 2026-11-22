@@ -90,7 +90,7 @@ The remote uses the same [theme](opciones.md#general) as the program and comes u
 
 - **Arm**: a tap asks for the opposite of what the phone shows, so a message that comes late or twice never arms what was just disarmed. Armed, a red bar **“EFFECTS ARMED”** says what fires and has **“Disarm”** (see [Protected special effects](directo.md#protected-special-effects)).
 - **Show stop**: the hand in the bar, or a SHOW button “Show stop”, held for a second. Once it is on, a red bar **“SHOW STOP”** with **“Hold to release”**. A phone that disconnects while holding it lets go without changing anything, and two phones at once count as a single hold (see [Show stop](directo.md#show-stop)).
-- **Bring back what was playing**: after Stop all, a blue bar with **“Bring back”** and a 10 s strip (a tap in its first half second doesn't count).
+- **Bring back what was playing**: after Stop all, a blue bar with **“Bring back”** and a 10 s strip (a tap in its first half second doesn't count). After an unexpected close, the same bar says “Before the close: back to what was playing”: hold **“Hold to bring back”** for 1 s (see [After an unexpected close](directo.md#after-an-unexpected-close)).
 - These bars go under the bar of the remote, and the page gets shorter. The SHOW buttons “Arm effects”, “Show stop”, “Bring back” and “Fade to black” work from the phone and light up there too.
 
 > **Not tested with real equipment:** the remote has not been tried on a real phone over a Wi-Fi with drops; only the computer side and the page in a browser.

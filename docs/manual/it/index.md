@@ -75,7 +75,7 @@ Se lo show che apri usa file che mancano (i suoi suoni, video o immagini; per es
 
 Le definizioni delle fixture viaggiano dentro lo show: uno show portato da un altro computer ha le sue fixture anche se la tua libreria non le ha. Se ne manca qualcuna (uno show salvato con una versione precedente o con QLC+), un avviso dice quante fixture sono rimaste senza, e nel Patch l'etichetta **«Definizioni mancanti»** le mostra (vedi [Fixture](fixtures.md#le-fixture-viaggiano-con-lo-show)).
 
-> **Consiglio:** se il programma si è chiuso in modo inatteso con modifiche non salvate, quando lo riapri ti propone «Recuperare lo show non salvato?», con il nome dello show e l'ora della copia. Premi «Recupera» e salvalo (uno show senza titolo, con un nome).
+> **Consiglio:** se il programma si è chiuso in modo inatteso, quando lo riapri dice come si è chiuso e ti propone **«Tornare a ciò che suonava»** e le modifiche non salvate; il palco resta a riposo finché non scegli (vedi [Dopo una chiusura inattesa](directo.md#dopo-una-chiusura-inattesa)).
 
 ## Com'è organizzato questo manuale
 
@@ -91,7 +91,7 @@ Inizia da **Primi passi** se è la prima volta. Le altre pagine spiegano ogni pa
 8. [Fixture](fixtures.md): la libreria, le fixture che viaggiano con lo show, il creatore di fixture, la Open Fixture Library, GDTF-Share, GDTF e le tue fixture.
 9. [Uscite](salidas.md): universi, interfacce DMX USB, Art-Net e sACN, e il monitor dei livelli DMX.
 10. [Mappature](mapeos.md): MIDI, OSC, ingresso DMX e tastiera, la modalità Apprendi e i modelli per Akai APC.
-11. [Opzioni](opciones.md): lingua, tema, dimensione, avvio, blocco, sicurezza durante lo show, salvataggio automatico, priorità, controllo remoto, libreria, aggiornamenti.
+11. [Opzioni](opciones.md): lingua, tema, dimensione, avvio, blocco, sicurezza durante lo show, salvataggio automatico e chiusure impreviste, priorità, controllo remoto, libreria, aggiornamenti.
 12. [Controllo remoto](remoto.md): lo SHOW sul telefono o sul tablet.
 13. [Scorciatoie da tastiera](atajos.md): tutti i tasti e le combinazioni.
 
