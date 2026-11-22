@@ -1113,12 +1113,13 @@ bool GdtfShare::listFresh() const
     return last.isValid() && last.secsTo(QDateTime::currentDateTimeUtc()) < LIST_MAX_AGE;
 }
 
-void GdtfShare::load()
+void GdtfShare::load(bool fetchIfOld)
 {
     const QString file = listFile();
     if (m_list.types.isEmpty() && m_listThread == nullptr && QFileInfo::exists(file))
         readListLater({ file, QByteArray(), false, false });
-    if (listFresh() == false && sessionPossible())
+    // (Parte 2 · 6, w6fix: opened from the check, never asked by opening)
+    if (fetchIfOld && listFresh() == false && sessionPossible())
         refresh(true);
 }
 

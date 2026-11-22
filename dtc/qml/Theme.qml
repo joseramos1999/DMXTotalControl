@@ -290,6 +290,10 @@ QtObject {
     readonly property string iconAnchor: "\uf13d"
     // (the priority of a scene: bars from the highest, arrow-up-wide-short)
     readonly property string iconPriority: "\uf161"
+    // (Parte 2 \u00b7 6: \u00abRevisar\u00bb, the check of the setup: clipboard-check)
+    readonly property string iconClipboardCheck: "\uf46c"
+    // (\u00abOcultar por ahora\u00bb: eye-slash)
+    readonly property string iconEyeSlash: "\uf070"
 
     /** The names of a list of Core.safety (firing, waiting), one after the other */
     function effectNames(list) {

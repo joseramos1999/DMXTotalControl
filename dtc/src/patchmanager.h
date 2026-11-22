@@ -26,6 +26,7 @@
 #include <QPointF>
 #include <QHash>
 #include <QPair>
+#include <QSet>
 #include <QStringList>
 #include <QVariant>
 #include <functional>
@@ -41,6 +42,7 @@ class QTimer;
 class QXmlStreamReader;
 class QXmlStreamWriter;
 class QXmlStreamAttributes;
+class FixtureGroup;
 class Doc;
 
 #define KGenericDimmerModel QStringLiteral("Generic Dimmer")
@@ -162,9 +164,12 @@ public:
     /** The patch of another show (read with EffectExchange::loadShow): its
      *  fixtures at their address when it is free (else at the next free
      *  one), their fixture groups and their place in the 2D plan.
+     *  (Parte 2 · 6, w6fix: this show's fixtures never move; a copy on one
+     *  of them, or without a place, goes to a free slot; $fromOurs false, a
+     *  show of QLC+: also one at the origin or on the spot of another copy)
      *  @param copies set to the ID of the copy of each fixture, by its ID in $from
      *  @return the number of fixtures added */
-    int importFixtures(Doc *from, QHash<quint32, quint32> *copies = nullptr);
+    int importFixtures(Doc *from, QHash<quint32, quint32> *copies = nullptr, bool fromOurs = true);
     /** What the plan of that show says of the fixtures copied ($copies, as
      *  importFixtures gives them; $plan, as EffectExchange::loadShow reads
      *  it): the icon chosen for each one, and a protected special effect
@@ -208,6 +213,10 @@ public:
     QString importTableData(const QByteArray &data, const QVariantMap &options = QVariantMap());
     /** The identifier of the table fixture $id was imported from (empty: none) */
     QString importIdentifier(quint32 id) const;
+    /** Parte 2 · 6: the type of the table fixture $id was imported as, when
+     *  the import made it a generic dimmer because the library had no such
+     *  type (not a generic dimmer chosen by hand); empty: none */
+    QString importType(quint32 id) const;
 
     /*********************************************************************
      * Fixture groups
@@ -216,6 +225,10 @@ public:
      *  (new ones at the end). The place is also the number of GROUP in the
      *  command line */
     QVariantList groups() const;
+    /** (Parte 2 · 6, w6fix) A group a colour effect made for itself («CHASE
+     *  (FX)», «MAPA (FX 2D)»): it belongs to the effect, the user never sees
+     *  it (groups(), the imports, the mixer, the check of the setup) */
+    static bool isEffectGroup(const FixtureGroup *group);
 
     Q_INVOKABLE int createGroup(const QString &name, const QVariantList &fixtureIds);
     Q_INVOKABLE void deleteGroup(quint32 id);
@@ -264,8 +277,30 @@ public:
     bool shiftingStage() const { return m_shiftingStage; }
 
     Q_INVOKABLE void setFixturePosition(quint32 id, qreal x, qreal y);
-    /** Place the fixtures without a position in rows, by universe/address */
+    /** Place the fixtures without a position in rows, by universe/address
+     *  (autoLayoutPlaced()) */
     Q_INVOKABLE void autoLayout(bool all = false);
+    /** The same: the fixtures without a place, or every one with $all, in
+     *  the free slots of a grid. Fixtures that share one spot keep it
+     *  (Parte 2 · 6: put so by hand), the origin too (w6fix: the corner of
+     *  the plan is a place), unless $sharedSpots (a show without the plan of
+     *  this program: from QLC+, where they are often all on one spot, or at
+     *  the origin). @return the ids it placed, sorted */
+    QList<quint32> autoLayoutPlaced(bool all = false, bool sharedSpots = false);
+
+    /* Parte 2 · 6: the plan as the check of the setup reads it */
+    /** Groups of positioned fixtures closer than $mm to one another (by
+     *  their base item; a chain of them is one group), each sorted, by their
+     *  first id */
+    QList<QList<quint32>> fixturesOnSameSpot(qreal mm) const;
+    /** The positioned fixtures outside the stage (by their base item), sorted */
+    QList<quint32> fixturesOutsideStage() const;
+    /** Each side of the stage grows just enough (whole metres) for the
+     *  fixtures outside it: the left and the back with resizeStageSide()
+     *  (everything moves with them: each fixture keeps its place on the real
+     *  stage), the right and the front with the size. Refused past
+     *  stageMaximum() ($error says why). @return true when they all fit now */
+    bool growStageToFixtures(QString *error = nullptr);
 
     /*********************************************************************
      * Pan/tilt invert, identify
@@ -485,6 +520,9 @@ public:
     AimMount aimMount(quint32 id, bool *guessed = nullptr) const;
     /** The height of a hung head without one (mm) */
     static int defaultHeight() { return 4000; }
+    /** Parte 2 · 6: fixture $id hangs and has no height of its own (Follow
+     *  takes defaultHeight()) */
+    bool aimHeightGuessed(quint32 id) const;
 
     /*********************************************************************
      * Selections: ordered parts of a fixture group
@@ -553,6 +591,15 @@ private:
      *  these change */
     void shareOrder();
     bool isRangeFree(int universe, int address, int channels, const QList<quint32> &ignoreIds) const;
+    /** (Parte 2 · 6, w6fix) Every fixture but $placed, and those without a
+     *  spot, to the free slots of the grid, in patch order. @return the ids
+     *  it placed, sorted */
+    QList<quint32> placeOnGrid(const QSet<quint32> &placed);
+    /** (w6fix) The $copies of an import (importFixtures()) among the
+     *  fixtures of this show, which never move: see the .cpp. $before: where
+     *  this show's own fixtures were; $fromOurs: the other show is one of
+     *  this program (its plan is ours) */
+    QList<quint32> layoutCopies(const QList<quint32> &copies, const QList<QPointF> &before, bool fromOurs);
 
 private:
     /** The "Invert" modifier of the cache, created if the templates are missing */
@@ -656,6 +703,9 @@ private:
      *  a new import keeps the one chosen by hand since, unless the type's
      *  match changed */
     QHash<quint32, QString> m_importIcons;
+    /** Parte 2 · 6: the type of the table a patch import made a generic
+     *  dimmer for because the library had none (not chosen by hand) */
+    QHash<quint32, QString> m_importTypes;
     /** Follow: how each moving head hangs, when not the default */
     struct AimSetup
     {

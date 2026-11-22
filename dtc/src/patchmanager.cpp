@@ -24,8 +24,12 @@
 #include <QXmlStreamWriter>
 #include <QBuffer>
 #include <QSet>
+#include <QLineF>
 #include <QCollator>
+#include <QMap>
 #include <algorithm>
+#include <cmath>
+#include <functional>
 
 #include "patchmanager.h"
 #include "qlcfixturedefcache.h"
@@ -679,7 +683,7 @@ QString PatchManager::readdressFixtures(const QVariantList &ids, int universe, i
     return QString();
 }
 
-int PatchManager::importFixtures(Doc *from, QHash<quint32, quint32> *copies)
+int PatchManager::importFixtures(Doc *from, QHash<quint32, quint32> *copies, bool fromOurs)
 {
     QList<Fixture *> sources = from->fixtures();
     std::sort(sources.begin(), sources.end(), [](Fixture *a, Fixture *b) {
@@ -689,6 +693,17 @@ int PatchManager::importFixtures(Doc *from, QHash<quint32, quint32> *copies)
     InputOutputMap *ioMap = m_doc->inputOutputMap();
     MonitorProperties *monitor = m_doc->monitorProperties();
     QHash<quint32, quint32> fixtureMap;
+    // (Parte 2 · 6, w6fix: where this show's own fixtures are: a copy never
+    // lands on one of them)
+    QList<QPointF> before;
+    for (Fixture *own : m_doc->fixtures())
+    {
+        if (monitor->containsFixture(own->id()))
+        {
+            const QVector3D p = monitor->fixturePosition(own->id(), 0, 0);
+            before.append(QPointF(p.x(), p.y()));
+        }
+    }
     for (Fixture *src : sources)
     {
         // a copy through its XML: definition, mode, channel options, limits
@@ -763,7 +778,7 @@ int PatchManager::importFixtures(Doc *from, QHash<quint32, quint32> *copies)
     // the fixture groups, on the new fixtures (not the ones of the colour effects)
     for (FixtureGroup *src : from->fixtureGroups())
     {
-        if (src->name().endsWith(" (FX)") || src->name().endsWith(" (FX 2D)"))
+        if (isEffectGroup(src))
             continue;
         FixtureGroup *group = new FixtureGroup(m_doc);
         group->setName(src->name());
@@ -781,7 +796,9 @@ int PatchManager::importFixtures(Doc *from, QHash<quint32, quint32> *copies)
 
     if (fixtureMap.isEmpty() == false)
     {
-        autoLayout(false);
+        // (w6fix: the copies among this show's fixtures, which stay where
+        // they are; a show of QLC+ spread as at its opening)
+        layoutCopies(fixtureMap.values(), before, fromOurs);
         m_doc->setModified();
         notifyFixtures();
         emit groupsChanged();
@@ -809,7 +826,7 @@ QVariantList PatchManager::groups() const
     for (FixtureGroup *grp : std::as_const(ordered))
     {
         // the groups made for colour effects belong to them, not to the user
-        if (grp->name().endsWith(" (FX)") || grp->name().endsWith(" (FX 2D)"))
+        if (isEffectGroup(grp))
             continue;
 
         QVariantList fixtures;
@@ -823,6 +840,13 @@ QVariantList PatchManager::groups() const
         list.append(info);
     }
     return list;
+}
+
+bool PatchManager::isEffectGroup(const FixtureGroup *group)
+{
+    // (the names EffectEditor gives them: «%1 (FX)», the plan's «%1 (FX 2D)»)
+    return group != nullptr && (group->name().endsWith(QLatin1String(" (FX)")) ||
+                                group->name().endsWith(QLatin1String(" (FX 2D)")));
 }
 
 int PatchManager::createGroup(const QString &name, const QVariantList &fixtureIds)
@@ -1054,20 +1078,21 @@ void PatchManager::setFixturePosition(quint32 id, qreal x, qreal y)
 
 void PatchManager::autoLayout(bool all)
 {
+    autoLayoutPlaced(all);
+}
+
+QList<quint32> PatchManager::autoLayoutPlaced(bool all, bool sharedSpots)
+{
     MonitorProperties *monitor = m_doc->monitorProperties();
-    QSizeF stage = stageSize();
-    int perRow = qMax(1, int((stage.width() - AUTO_LAYOUT_STEP / 2) / AUTO_LAYOUT_STEP));
 
-    // fixtures are laid out in patch order, after the ones already placed
-    QList<Fixture *> fixtures = m_doc->fixtures();
-    std::sort(fixtures.begin(), fixtures.end(), [](Fixture *a, Fixture *b) {
-        return a->universeAddress() < b->universeAddress();
-    });
-
-    // A fixture counts as placed when it has its own spot: shows coming from
-    // QLC+ often have every fixture at the origin, or several on the same spot
+    // A fixture counts as placed when it has a spot on the plan.
+    // Parte 2 · 6: two on one spot stay there (put so by hand: a pair hung
+    // together); only a show without our plan, from QLC+ ($sharedSpots),
+    // spreads them: those often have every fixture on the same spot. (w6fix:
+    // and only there the origin is no place: in a show of this program a
+    // fixture dragged to the corner of the plan is at (0, 0), and stays)
     QHash<QPair<int, int>, int> spots;
-    for (Fixture *fxi : fixtures)
+    for (Fixture *fxi : m_doc->fixtures())
     {
         if (monitor->containsFixture(fxi->id()))
         {
@@ -1080,18 +1105,79 @@ void PatchManager::autoLayout(bool all)
             return false;
         QVector3D p = monitor->fixturePosition(fxi->id(), 0, 0);
         QPair<int, int> spot = qMakePair(qRound(p.x()), qRound(p.y()));
-        return spot != qMakePair(0, 0) && spots.value(spot) == 1;
+        return sharedSpots == false || (spot != qMakePair(0, 0) && spots.value(spot) == 1);
     };
 
     QSet<quint32> placed;
     if (all == false)
     {
-        for (Fixture *fxi : fixtures)
+        for (Fixture *fxi : m_doc->fixtures())
         {
             if (isPlaced(fxi))
                 placed.insert(fxi->id());
         }
     }
+    return placeOnGrid(placed);
+}
+
+QList<quint32> PatchManager::layoutCopies(const QList<quint32> &copies, const QList<QPointF> &before, bool fromOurs)
+{
+    // (Parte 2 · 6, w6fix) the copies of an import, laid out among this
+    // show's fixtures, which never move: a copy keeps the spot of the other
+    // show unless it has none, it falls on a fixture this show had there
+    // (two plans laid out on the same grid: never one on top of the other),
+    // or, from a show of QLC+ ($fromOurs false), it is at the origin or
+    // shares its spot with another copy (often all of them on one). Copies
+    // of a show of this program that share one spot among themselves keep
+    // it (a pair hung together there)
+    static const qreal sameSpotMm = 50.0;   // the «mismo punto» of the check: 5 cm
+    MonitorProperties *monitor = m_doc->monitorProperties();
+    const QSet<quint32> copied(copies.cbegin(), copies.cend());
+    QHash<QPair<int, int>, int> spots;
+    for (quint32 id : copies)
+    {
+        if (monitor->containsFixture(id))
+        {
+            const QVector3D p = monitor->fixturePosition(id, 0, 0);
+            spots[qMakePair(qRound(p.x()), qRound(p.y()))]++;
+        }
+    }
+    QSet<quint32> placed;
+    for (Fixture *fxi : m_doc->fixtures())
+    {
+        if (monitor->containsFixture(fxi->id()) == false)
+            continue;
+        if (copied.contains(fxi->id()) == false)
+        {
+            placed.insert(fxi->id());
+            continue;
+        }
+        const QVector3D p = monitor->fixturePosition(fxi->id(), 0, 0);
+        const QPair<int, int> spot = qMakePair(qRound(p.x()), qRound(p.y()));
+        if (fromOurs == false && (spot == qMakePair(0, 0) || spots.value(spot) > 1))
+            continue;
+        bool onOwn = false;
+        for (const QPointF &own : before)
+            onOwn = onOwn || QLineF(own, QPointF(p.x(), p.y())).length() < sameSpotMm;
+        if (onOwn)
+            continue;
+        placed.insert(fxi->id());
+    }
+    return placeOnGrid(placed);
+}
+
+QList<quint32> PatchManager::placeOnGrid(const QSet<quint32> &placed)
+{
+    MonitorProperties *monitor = m_doc->monitorProperties();
+    QSizeF stage = stageSize();
+    int perRow = qMax(1, int((stage.width() - AUTO_LAYOUT_STEP / 2) / AUTO_LAYOUT_STEP));
+
+    // fixtures are laid out in patch order, after the ones already placed
+    QList<Fixture *> fixtures = m_doc->fixtures();
+    std::sort(fixtures.begin(), fixtures.end(), [](Fixture *a, Fixture *b) {
+        return a->universeAddress() < b->universeAddress();
+    });
+
     // the others go to the first slots of the grid away from the ones placed
     // (after a fixture is deleted, its slot is free, not the next one)
     QList<QPointF> taken;
@@ -1113,7 +1199,7 @@ void PatchManager::autoLayout(bool all)
     };
 
     int slot = 0;
-    bool changed = false;
+    QList<quint32> laidOut;
     for (Fixture *fxi : fixtures)
     {
         if (placed.contains(fxi->id()))
@@ -1132,14 +1218,149 @@ void PatchManager::autoLayout(bool all)
         }
         monitor->setFixturePosition(fxi->id(), 0, 0, QVector3D(float(spot.x()), float(spot.y()), 0));
         taken.append(spot);
-        changed = true;
+        laidOut.append(fxi->id());
     }
 
-    if (changed)
+    if (laidOut.isEmpty() == false)
     {
         m_doc->setModified();
         notifyFixtures();
     }
+    std::sort(laidOut.begin(), laidOut.end());
+    return laidOut;
+}
+
+/*********************************************************************
+ * Parte 2 · 6: the plan as the check of the setup reads it
+ *********************************************************************/
+
+QList<QList<quint32>> PatchManager::fixturesOnSameSpot(qreal mm) const
+{
+    QList<QList<quint32>> groups;
+    if (mm <= 0)
+        return groups;
+    MonitorProperties *monitor = m_doc->monitorProperties();
+    struct Spot
+    {
+        quint32 id;
+        QPointF at;
+    };
+    QList<Spot> spots;
+    QHash<QPair<qint64, qint64>, QList<int>> cells;
+    auto cellOf = [mm](const QPointF &p) {
+        return qMakePair(qint64(std::floor(p.x() / mm)), qint64(std::floor(p.y() / mm)));
+    };
+    QList<Fixture *> fixtures = m_doc->fixtures();
+    std::sort(fixtures.begin(), fixtures.end(), [](const Fixture *a, const Fixture *b) { return a->id() < b->id(); });
+    for (const Fixture *fxi : std::as_const(fixtures))
+    {
+        if (monitor->containsFixture(fxi->id()) == false)
+            continue;
+        // (a matrix or a bar by its base item: its pixels are 100 mm apart)
+        const QVector3D p = monitor->fixturePosition(fxi->id(), 0, 0);
+        const Spot spot { fxi->id(), QPointF(p.x(), p.y()) };
+        cells[cellOf(spot.at)].append(int(spots.size()));
+        spots.append(spot);
+    }
+
+    // the ones closer than $mm, one group for a chain of them (A near B, B
+    // near C): the cell of each one and the 8 around it
+    QList<int> parent(spots.size());
+    for (int i = 0; i < parent.size(); i++)
+        parent[i] = i;
+    std::function<int(int)> root = [&parent, &root](int i) {
+        return parent[i] == i ? i : (parent[i] = root(parent[i]));
+    };
+    for (int i = 0; i < spots.size(); i++)
+    {
+        const QPair<qint64, qint64> cell = cellOf(spots.at(i).at);
+        for (qint64 dx = -1; dx <= 1; dx++)
+        {
+            for (qint64 dy = -1; dy <= 1; dy++)
+            {
+                const auto nearby = cells.constFind(qMakePair(cell.first + dx, cell.second + dy));
+                if (nearby == cells.constEnd())
+                    continue;
+                for (int j : *nearby)
+                {
+                    if (j <= i)
+                        continue;
+                    const QPointF d = spots.at(i).at - spots.at(j).at;
+                    if (std::hypot(d.x(), d.y()) < mm)
+                        parent[root(j)] = root(i);
+                }
+            }
+        }
+    }
+    QMap<int, QList<quint32>> byRoot;
+    for (int i = 0; i < spots.size(); i++)
+        byRoot[root(i)].append(spots.at(i).id);
+    for (QList<quint32> &ids : byRoot)
+    {
+        if (ids.size() < 2)
+            continue;
+        std::sort(ids.begin(), ids.end());
+        groups.append(ids);
+    }
+    std::sort(groups.begin(), groups.end(), [](const QList<quint32> &a, const QList<quint32> &b) {
+        return a.first() < b.first();
+    });
+    return groups;
+}
+
+QList<quint32> PatchManager::fixturesOutsideStage() const
+{
+    QList<quint32> ids;
+    MonitorProperties *monitor = m_doc->monitorProperties();
+    const QSizeF stage = stageSize();
+    // (half a millimetre of slack: the stage is kept in metres, a float)
+    const qreal slack = 0.5;
+    for (const Fixture *fxi : m_doc->fixtures())
+    {
+        if (monitor->containsFixture(fxi->id()) == false)
+            continue;
+        const QVector3D p = monitor->fixturePosition(fxi->id(), 0, 0);
+        if (p.x() < -slack || p.y() < -slack || p.x() > stage.width() + slack || p.y() > stage.height() + slack)
+            ids.append(fxi->id());
+    }
+    std::sort(ids.begin(), ids.end());
+    return ids;
+}
+
+bool PatchManager::growStageToFixtures(QString *error)
+{
+    const QSizeF stage = stageSize();
+    const QVariantMap room = stageRoom();
+    // each side just enough for the ones outside it, in whole metres
+    auto needed = [&room](const char *side) {
+        const qreal free = room.value(side).toDouble();
+        return free < -0.5 ? std::ceil(-free / 1000.0) * 1000.0 : 0.0;
+    };
+    const qreal left = needed("left"), right = needed("right");
+    const qreal top = needed("top"), bottom = needed("bottom");
+    if (left + right + top + bottom <= 0)
+        return true;
+    if (stage.width() + left + right > stageMaximum() + 0.5 || stage.height() + top + bottom > stageMaximum() + 0.5)
+    {
+        if (error != nullptr)
+            *error = tr("The stage would be larger than %1 m: move those fixtures onto it instead")
+                         .arg(int(stageMaximum() / 1000.0));
+        return false;
+    }
+    // (the left and the back move everything with them: the fixtures keep
+    // their place on the real stage)
+    bool done = true;
+    if (left > 0)
+        done = resizeStageSide(QStringLiteral("left"), left) && done;
+    if (right > 0)
+        done = resizeStageSide(QStringLiteral("right"), right) && done;
+    if (top > 0)
+        done = resizeStageSide(QStringLiteral("top"), top) && done;
+    if (bottom > 0)
+        done = resizeStageSide(QStringLiteral("bottom"), bottom) && done;
+    if (done == false && error != nullptr)
+        *error = tr("The stage couldn't grow on every side");
+    return done;
 }
 
 /*********************************************************************
@@ -1693,6 +1914,7 @@ void PatchManager::slotFixtureGone(quint32 id)
     m_shapes.remove(id);
     m_icons.remove(id);
     m_importIcons.remove(id);
+    m_importTypes.remove(id);
     m_aims.remove(id);
     m_importIds.remove(id);
     m_effectKinds.remove(id);
@@ -1894,6 +2116,7 @@ bool PatchManager::loadXML(QXmlStreamReader &root)
         m_shapes.clear();
         m_icons.clear();
         m_importIcons.clear();
+        m_importTypes.clear();
         m_aims.clear();
         m_importIds.clear();
         const QStringList kinds = fixtureKinds();
@@ -1919,6 +2142,10 @@ bool PatchManager::loadXML(QXmlStreamReader &root)
                 const QString importId = attrs.value("ImportId").toString().trimmed();
                 if (importId.isEmpty() == false)
                     m_importIds.insert(id, importId);
+                // (Parte 2 · 6: the table type a generic dimmer stands in for)
+                const QString importType = attrs.value("ImportType").toString().trimmed();
+                if (importType.isEmpty() == false)
+                    m_importTypes.insert(id, importType);
                 AimSetup setup;
                 bool ok = false;
                 const int height = attrs.value("Height").toInt(&ok);
@@ -2001,12 +2228,13 @@ bool PatchManager::saveXML(QXmlStreamWriter *doc) const
             effects.insert(fxi->id());
     }
     if (m_shapes.isEmpty() == false || m_aims.isEmpty() == false || m_importIds.isEmpty() == false ||
-        m_icons.isEmpty() == false || m_importIcons.isEmpty() == false || effects.isEmpty() == false)
+        m_icons.isEmpty() == false || m_importIcons.isEmpty() == false || m_importTypes.isEmpty() == false ||
+        effects.isEmpty() == false)
     {
         doc->writeStartElement(KXMLDTCPlan);
         // by fixture: the same show is the same file (a hash has no order)
         QSet<quint32> each(m_shapes.keyBegin(), m_shapes.keyEnd());
-        for (const QHash<quint32, QString> *more : { &m_icons, &m_importIcons, &m_importIds })
+        for (const QHash<quint32, QString> *more : { &m_icons, &m_importIcons, &m_importIds, &m_importTypes })
             each.unite(QSet<quint32>(more->keyBegin(), more->keyEnd()));
         each.unite(QSet<quint32>(m_aims.keyBegin(), m_aims.keyEnd()));
         each.unite(effects);
@@ -2028,6 +2256,9 @@ bool PatchManager::saveXML(QXmlStreamWriter *doc) const
             // the row of the table it came from (a patch import)
             if (m_importIds.contains(id))
                 doc->writeAttribute("ImportId", m_importIds.value(id));
+            // (Parte 2 · 6: the table type a generic dimmer stands in for)
+            if (m_importTypes.contains(id))
+                doc->writeAttribute("ImportType", m_importTypes.value(id));
             // how a moving head hangs, what isn't the default
             const AimSetup setup = m_aims.value(id);
             if (setup.height >= 0)

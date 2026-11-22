@@ -29,7 +29,7 @@ When a show opens, each definition it carries is compared with the one in your l
 - If yours has other channels, the show uses its own while it is open, because its scenes have values for those channels. Your library doesn't change.
 - If the show doesn't carry it (one saved with an earlier version or with QLC+), the `.qxf` with its name beside the show is used, as QLC+ does, but only if your library doesn't have that model; if that isn't there either, the fixture stays [without its definition](fixtures.md#fixtures-without-their-definition).
 
-None of this opens a window by itself. If definitions are missing, a message says so when the show opens. In the [Patch](patch.md#the-list), the **“Missing definitions”** (orange) or **“Fixtures of the show”** (grey; orange when your library has another version with other channels) label opens **“Fixtures of this show”**, which also opens from [Options › Fixture library](opciones.md#fixture-library). It has three parts, each only when there is something to say:
+None of this opens a window by itself. If definitions of fixtures of several channels are missing, the message of the [rig check](patch.md#checking-the-rig) says so when the show opens, before anything else; those of fixtures of one channel (and all of them, with the check switched off in Options or with the SHOW locked) are told by a message of their own. In the [Patch](patch.md#the-list), the **“Missing definitions”** (orange) or **“Fixtures of the show”** (grey; orange when your library has another version with other channels) label opens **“Fixtures of this show”**, which also opens from [Options › Fixture library](opciones.md#fixture-library). It has three parts, each only when there is something to say:
 
 - **“Missing their definition”**: the fixtures without their definition, by model and mode, and why: it isn't in your library, your version has no such mode, or your version of the mode has another number of channels. **“Search GDTF-Share…”** opens [GDTF-Share](fixtures.md#gdtf-share) with its model already typed in (it needs internet and your account), and **“Import fixture files…”** imports a `.qxf`, a `.gdtf` or a `.zip`. As soon as the definition arrives, the fixture gets it and its row goes; save the show to keep it that way.
 - **“Brought by the show”**: the types the show carries that your library doesn't have, with where they come from. **“Add to my library”** adds the ticked ones: the GDTF ones to your GDTF fixtures (with the pictures of their wheels and their GDTF-Share record, so their [newer revisions](fixtures.md#newer-revisions) show), those of the Open Fixture Library to its folder if you downloaded it, and the others to “My fixtures”. If another file already has that name, the new one is called `-2`, `-3`… The fixtures of the show stay as they are. **“Not now”** leaves them in the show only, and this computer remembers it for each type.
@@ -128,7 +128,7 @@ Once signed in, the button shows your user name. Its menu has **“Sign out”**
 
 ### Searching
 
-The GDTF-Share list is saved on the computer and works without internet. Its date is at the top (“List of…”). It is downloaded again when it is more than 20 hours old, or with **“Refresh”** (the arrows). If GDTF-Share sends an empty list, the previous one stays.
+The GDTF-Share list is saved on the computer and works without internet. Its date is at the top (“List of…”). It is downloaded again when it is more than 20 hours old (not when opened from the [rig check](patch.md#checking-the-rig): it uses the saved one), or with **“Refresh”** (the arrows). If GDTF-Share sends an empty list, the previous one stays.
 
 - Type part of the manufacturer or the name, in any order.
 - The filters: **“All”**, **“From manufacturers”** (uploaded by the manufacturer itself), **“In my library”** and **“Updates”** (those of your library with a newer revision).
@@ -152,6 +152,7 @@ A fixture of your library has a newer revision when GDTF-Share has a later revis
 
 - In GDTF-Share, **“Updates”** lists them and **“Update all”** downloads the newest revision of each one. The fixtures patched with them get it.
 - In **Options › Fixture library**, the row **“Newer revisions on GDTF-Share”** tells you how many there are, and **“Update”** opens GDTF-Share on “Updates”.
+- The [rig check](patch.md#checking-the-rig) says which fixture types of the show have a newer revision, by the saved list and without the internet; **“Check now”**, in its row, asks GDTF-Share for a new list.
 - With the saved password and **“Check for updates at startup”** on ([Options](opciones.md#updates)), the program signs in by itself once a day at startup, downloads the list and tells you if the fixtures you downloaded from GDTF-Share have newer revisions. Each revision is told once. If it can't, it says nothing.
 
 ### Convert again

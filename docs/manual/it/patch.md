@@ -9,6 +9,7 @@ Nell'intestazione scegli la vista e trovi gli strumenti per aggiungere:
 - **«Elenco»**: tutte le fixture per indirizzo.
 - **«Canali»**: i 512 canali di ogni universo, con le fixture sopra.
 - **«Pianta 2D»**: il palco visto dall'alto.
+- **«Controlla»**: il [controllo dell'impianto](patch.md#controllare-limpianto), con quanti problemi gravi (in rosso) o avvisi (in arancione) ci sono, o una spunta verde.
 - **«Importa»**, **«Matrice LED»** e **«Aggiungi fixture»**.
 - Con fixture parcheggiate, **«N parcheggiate · Togli tutto dal parcheggio»**: quante sono e il tasto per toglierle tutte dal parcheggio (vedi [Parcheggiare i canali](patch.md#parcheggiare-i-canali)).
 
@@ -98,7 +99,7 @@ Le selezioni compaiono sotto il loro gruppo. Un clic seleziona le sue fixture ne
 
 ## Pianta 2D
 
-La pianta mostra il palco visto dall'alto, con il **PUBBLICO** in basso. Serve per selezionare in Programma, per vedere ciò che esce e per gli effetti colore posizionati sulla pianta.
+La pianta mostra il palco visto dall'alto, con il **PUBBLICO** in basso. Serve per selezionare in Programma, per vedere ciò che esce e per gli effetti colore posizionati sulla pianta. All'apertura di uno show o della pianta, le fixture senza un posto sulla pianta si dispongono da sole su una griglia; quelle che condividono uno stesso punto o sono nell'angolo della pianta restano dove sono, tranne in uno show di QLC+. All'apertura dello show, il [controllo dell'impianto](patch.md#controllare-limpianto) dice quali si sono disposte da sole.
 
 Nell'intestazione della pianta:
 
@@ -240,7 +241,7 @@ Si crea una fixture per ogni riga di pixel, un gruppo per gli effetti colore e l
 
 **«Importa»** porta in questo show una parte di un altro (di DMX Total Control o di QLC+):
 
-- **«Patch di un altro show…»**: le sue fixture. Vanno agli stessi indirizzi se sono liberi; altrimenti, ai successivi. Portano la loro protezione da effetto speciale, i loro tempi, il loro canale di sicurezza e la loro icona della pianta (ciò che dice l'altro show non toglie mai la protezione a un CO2), ma non i loro canali parcheggiati.
+- **«Patch di un altro show…»**: le sue fixture. Vanno agli stessi indirizzi se sono liberi; altrimenti, ai successivi. Portano la loro protezione da effetto speciale, i loro tempi, il loro canale di sicurezza e la loro icona della pianta (ciò che dice l'altro show non toglie mai la protezione a un CO2), ma non i loro canali parcheggiati. Sulla pianta mantengono il loro posto, tranne quelle che cadrebbero su una fixture di questo show e, da uno show di QLC+, quelle che condividono un punto o sono nell'angolo: quelle vanno in un posto libero. Le fixture di questo show non si spostano.
 - **«Scene di un altro show…»**: le sue scene, assegnate alle fixture di questo show che coincidono (per indirizzo e modello, per nome o per modello). Entrano in gruppi con lo stesso nome, con le loro opzioni nel gruppo (dimensione, fase e velocità live, rilascio, flash, dimmer…). Un gruppo nuovo porta anche il suo crossfade e il suo master; uno che esiste già in questo show mantiene i suoi.
 - **«Patch e scene di un altro show…»**: entrambe le cose.
 - **«Patch da un programma di visualizzazione (CSV)…»**: la tabella di fixture che esporta il tuo programma di visualizzazione; vedi [Importare un patch da un programma di visualizzazione](patch.md#importare-un-patch-da-un-programma-di-visualizzazione).
@@ -270,3 +271,30 @@ Se progetti l’impianto in un programma di visualizzazione, esporta la sua tabe
 ## Eliminare fixture
 
 Selezionale e premi **«Elimina»**. Viene chiesto prima: i loro valori vengono rimossi da tutte le scene.
+
+## Controllare l'impianto
+
+![Il controllo dell'impianto nel Patch](../img/revisar.png)
+
+**«Controlla»**, nell'intestazione del Patch, di [Uscite](salidas.md) e di [Mappature](mapeos.md), apre accanto alla pagina il **controllo dell'impianto**: ciò che non funzionerà sul palco con questo show su questo computer. Il tasto porta quanti problemi gravi ci sono (in rosso); se non ce ne sono, quanti avvisi (in arancione), o una spunta verde. Il controllo guarda soltanto, senza internet: non cambia niente e non apre nessuna interfaccia.
+
+In alto, il pannello dice lo show e a che ora è stato controllato, con **«Controlla di nuovo»** (rilegge le schede di rete, i dispositivi e i file mancanti) e la **×**; sotto, quanti ce ne sono per ogni livello. L'elenco ha tre parti, ciascuna solo quando c'è qualcosa da dire:
+
+| Livello | Cosa guarda |
+|---|---|
+| **Gravi** | Universi con fixture senza uscita, in attesa della loro interfaccia o del loro indirizzo di rete, con un'uscita che non si apre o di un tipo che non è installato; un indirizzo di rete che non c'è più o la cui scheda non ha connessione; un controller con mappature che non c'è, non è attivato o non si apre; fixture del file che non sono state caricate (salvando si perdono, e la riga se ne va); fixture di più canali senza la loro definizione. |
+| **Avvisi** | Fixture di un canale senza la loro definizione; i LED di un controller che escono dall'uscita di un altro apparecchio (quella dello show non è su questo computer); file dello show mancanti; fixture fuori dal palco o nello stesso punto della pianta (a meno di 5 cm); dimmer generici di più canali lasciati da una tabella importata. |
+| **Informazioni** | Teste mobili senza la loro escursione di pan/tilt o la loro altezza per Follow; canali che Programma intende come un'altra cosa (un «CTC» programmato come bianco); nomi ripetuti (fixture, gruppi di fixture, scene di uno stesso gruppo di Live, gruppi di Live); fixture che la pianta ha disposto da sola all'apertura; mappature che non muovono più niente; tipi di fixture dello show con una revisione più recente su GDTF-Share. |
+
+Ogni riga dice cosa succede, quante cose riguarda e cosa fare. Un clic sulla riga, o sul suo tasto, ti porta dove si sistema: l'universo in Uscite, le fixture selezionate nell'elenco o sulla pianta, «Altezza e orientamento», il dispositivo in Mappature, la scena, la definizione in Fixture, i file mancanti o GDTF-Share. Il pannello resta aperto (si chiude quando vai allo SHOW o in Live, dove coprirebbe i tasti) e l'elenco si aggiorna da solo: sistemi qualcosa e la sua riga sparisce. Il suo **«⋯»** ha le altre azioni («Attiva» un controller, «Spegni i suoi LED», «Ingrandisci il palco», «Usa» un altro indirizzo di rete, «Fixture di questo show…», «Cerca su GDTF-Share…») e:
+
+- **«Va bene così»**, per ciò che è dello show (la pianta, Follow, i canali, i nomi, le mappature, GDTF-Share): non avvisa più in questo show, e si salva con lo show. Un altro caso (un'altra fixture in quel punto, una revisione più recente) viene segnalato. In basso, **«Segnati come corretti»** li elenca, con **«Avvisa di nuovo»**.
+- **«Nascondi per ora»**, per qualsiasi problema: finché non riapri lo show o non cambia questo computer (i suoi indirizzi di rete, le sue interfacce DMX USB o MIDI, al ritorno dalla sospensione). Non si salva mai: ciò che nascondi a casa ricompare al festival. In basso, **«Nascosti per ora»**, con **«Mostra di nuovo»**.
+
+Senza niente da dire, il pannello mostra **«Tutto in ordine»** con ciò che ha controllato («24 fixture, 2 universi con un'uscita, 1 controller collegato, 0 file mancanti»): guarda lo show e questo computer, non la luce sul palco. Con qualcosa di grave o un avviso nascosto per ora non dice «Tutto in ordine»: dice quanti sono nascosti e quanti sono gravi. Esc non chiude il pannello: resta Ferma tutto; chiudilo con la sua **×** o con «Controlla». Con le schermate bloccate, ciò che cambia lo show («Attiva», «Ingrandisci il palco», «Va bene così»…) non si può usare, e andare a una pagina bloccata chiede la password.
+
+**All'apertura di uno show**, qualche secondo dopo (quando le interfacce DMX USB hanno avuto il tempo di comparire, e dopo le domande dell'avvio), se resta qualcosa di grave, una barra lo dice nelle pagine di allestimento: «All'apertura di Festival: 2 problemi gravi · …», con prima le fixture di più canali senza la loro definizione, **«Controlla»** e la **×**; è arancione, e rossa in [Modalità show](directo.md#modalità-show). Se ne va da sola quando non resta niente di grave, con la × o all'apertura di un altro show. Nello SHOW, in Live e con lo SHOW bloccato non c'è barra, che sposterebbe i tasti sotto la tua mano: un messaggio lo dice una volta. Non avvisa per uno show nuovo né per un esempio, né se disattivi **«Controlla l'impianto all'apertura di uno show»** in [Opzioni](opciones.md#generale); il tasto continua a contare.
+
+Niente va su internet tranne **«Controlla ora»**, nella riga di GDTF-Share, che chiede un nuovo elenco quando lo premi (vedi [Revisioni più recenti](fixtures.md#revisioni-più-recenti)); la finestra di GDTF-Share che aprono le sue righe mostra l'elenco salvato. I file mancanti si cercano all'apertura dello show e con «Controlla di nuovo». Finché il programma non cercherà da solo i controller MIDI, il loro elenco è quello dell'avvio del programma: se ne colleghi uno con il programma aperto, riavvialo.
+
+> **Non provato con apparecchi reali:** le schede di rete che si scollegano, i nodi Art-Net e sACN, e controller e interfacce reali.

@@ -259,6 +259,12 @@ Item {
                             label: qsTr("Open the last show at startup")
                             AppSwitch { checked: Core.settings.openLastShow; onToggled: Core.settings.openLastShow = checked }
                         }
+                        // Parte 2 · 6: the notice of the check of the setup
+                        OptionRow {
+                            label: qsTr("Check the rig when a show opens")
+                            hint: qsTr("A few seconds after a show opens, a bar says what is grave (on the SHOW and in Live, a message). «Check» in Patch, Outputs and Mappings always lists it")
+                            AppSwitch { checked: Core.settings.checkOnOpen; onToggled: Core.settings.checkOnOpen = checked }
+                        }
 
                         // the SHOW full screen at startup, and the lock
                         SectionTitle { text: qsTr("SHOW and lock") }

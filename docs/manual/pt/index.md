@@ -9,6 +9,7 @@ Com o DMX Total Control você pode:
 - Gravar cenas estáticas, passos, FX, super cenas com linha do tempo e áudio, e cuelists com tracking.
 - Dispará-las na página Ao vivo por grupos, nos Playbacks com GO ou a partir do seu SHOW.
 - Enviar DMX por interfaces DMX USB, Art-Net ou sACN, e controlar tudo por MIDI, OSC, entrada DMX ou o teclado.
+- Revisar a montagem antes do show: saídas, rede, controladores, fixtures sem a sua definição, o plano e mais, com um clique até onde se conserta.
 
 Os shows são salvos em arquivos `.qxw`, o mesmo formato que o QLC+ usa, então você pode abrir shows feitos com o QLC+. O QLC+ não lê cuelists: para levá-las ao QLC+, salve uma cópia para o QLC+ (veja [Cenas](escenas.md#cuelists-e-qlc)). Se o programa já estiver aberto e você abrir um show pelo Explorador de Arquivos (clique duplo no arquivo), ele abre nessa mesma janela, que vem para a frente (antes pergunta pelas alterações não salvas). Se ele ainda estiver abrindo, espera até uns 30 s; se até lá não responder, avisa você numa mensagem e não abre um segundo programa: nunca há dois ao mesmo tempo enviando para a mesma interface. Se não conseguir gravar na pasta de dados dele, a mensagem diz isso.
 
@@ -73,7 +74,7 @@ Ao fechar o programa, ou ao abrir ou criar outro show, se houver alterações n�
 
 Se o show que você abre usa arquivos que não estão lá (os sons, vídeos ou imagens dele; por exemplo, um show trazido de outro computador), um aviso mostra a lista. O show funciona sem eles. Com **“Procurar em uma pasta…”** você escolhe a pasta onde eles estão: são procurados pelo nome, também nas subpastas, e o show passa a usá-los (salve-o para mantê-lo assim).
 
-As definições dos fixtures viajam dentro do show: um show trazido de outro computador tem os seus fixtures mesmo que a sua biblioteca não os tenha. Se falta alguma (um show salvo com uma versão anterior ou com o QLC+), um aviso diz quantos fixtures ficaram sem ela, e no Patch a etiqueta **“Faltam definições”** os mostra (veja [Fixtures](fixtures.md#os-fixtures-viajam-com-o-show)).
+As definições dos fixtures viajam dentro do show: um show trazido de outro computador tem os seus fixtures mesmo que a sua biblioteca não os tenha. Se falta alguma (um show salvo com uma versão anterior ou com o QLC+), um aviso diz isso ao abrir o show (o da [revisão da montagem](patch.md#revisar-a-montagem), se são de vários canais), e no Patch a etiqueta **“Faltam definições”** os mostra (veja [Fixtures](fixtures.md#os-fixtures-viajam-com-o-show)).
 
 > **Dica:** se o programa fechou de forma inesperada, ao abri-lo de novo ele diz como fechou e oferece **“Voltar ao que estava tocando”** e as alterações não salvas; o palco fica em repouso até você escolher (veja [Após um fechamento inesperado](directo.md#após-um-fechamento-inesperado)).
 
@@ -87,7 +88,7 @@ Comece por **Primeiros passos** se é a primeira vez. As outras páginas explica
 4. [Playbacks](playbacks.md): páginas de playbacks, GO, Pausa/Voltar, Flash, níveis, gravar em um playback e controladores APC.
 5. [Programar](programar.md): seleção, grupos, plano 2D, dimmer, cor, posição, features, faders, paletas, FX, leque, cego, destacar e localizar, linha de comando, gravar e atualizar.
 6. [Cenas](escenas.md): todos os tipos de cena, super cenas, cuelists com tracking, pastas, importar e exportar.
-7. [Patch](patch.md): adicionar fixtures, endereços, universos, números, grupos de fixtures, plano 2D, limites, matrizes de LED, importar de outro show, efeitos especiais protegidos e estacionar canais.
+7. [Patch](patch.md): adicionar fixtures, endereços, universos, números, grupos de fixtures, plano 2D, limites, matrizes de LED, importar de outro show, efeitos especiais protegidos, estacionar canais e revisar a montagem.
 8. [Fixtures](fixtures.md): a biblioteca, os fixtures que viajam com o show, o criador de fixtures, a Open Fixture Library, o GDTF-Share, GDTF e seus fixtures.
 9. [Saídas](salidas.md): universos, interfaces DMX USB, Art-Net e sACN, e o monitor de níveis DMX.
 10. [Mapeamentos](mapeos.md): MIDI, OSC, entrada DMX e teclado, o modo Mapear e os modelos para Akai APC.

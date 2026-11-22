@@ -189,6 +189,16 @@ public:
      *********************************************************************/
     QVariantList mappings() const;
     int revision() const;
+    /** Parte 2 · 6: the devices the mappings name ("plugin|name") and how
+     *  many mappings each has; those on any device and the keys of the
+     *  keyboard have no device to miss (not counted) */
+    QHash<QString, int> mappedDevices() const;
+    /** Parte 2 · 6: mapping $m (as mappings() gives it) drives nothing any
+     *  more: what it moved was deleted (a scene, a group, a cuelist of a
+     *  playback, a palette, a fixture group, a fader of the SHOW) */
+    bool drivesNothing(const QVariantMap &m) const;
+    /** The ids of the mappings that drive nothing (drivesNothing()), sorted */
+    QList<int> deadMappings() const;
     /** The targets that can be mapped: [{ target, kind: "button"|"fader", name, needs }] */
     Q_INVOKABLE QVariantList targets() const;
 

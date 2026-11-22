@@ -8,6 +8,7 @@ En la cabecera:
 
 - **«Universos»** / **«Niveles DMX»**: las dos vistas de la página.
 - **«Buscar de nuevo»**: vuelve a buscar las interfaces conectadas.
+- **«Revisar»**: la [revisión del montaje](patch.md#revisar-el-montaje), con cuántos problemas graves o avisos hay.
 - **«Quitar universo»** y **«Añadir universo»**.
 
 ## Conectar un universo
@@ -22,9 +23,11 @@ Las interfaces DMX USB (las FTDI, como Enttec, Eurolite o DMXKing, y las serie) 
 
 Las salidas Art-Net y sACN son las direcciones de red de este ordenador («ArtNet — 192.168.1.10»). Si abres un show cuya dirección no está en ninguna tarjeta de red de este ordenador (otro portátil, el cable del nodo sin conectar), el universo espera a esa dirección («Esperando a 192.168.1.10») en lugar de salir por otra tarjeta, y al guardar el show la conserva. En cuanto una tarjeta tiene esa dirección (conectas el cable, la red se la da), el universo vuelve a ella solo, en unos segundos. Una dirección que aparece con el programa abierto (otra tarjeta, una VPN) se añade al final de la lista sin mover las demás; una que desaparece sigue en la lista hasta que reinicias el programa.
 
+Si la salida que pedía el show no puede esperar así (un tipo de salida que no está instalado en este ordenador, o una interfaz que no se busca por su nombre), el universo se queda sin conectar o sale por la salida que tiene su número: bajo su nombre se ve en naranja qué salida pedía el show («El show: ArtNet — 192.168.1.10 (no instalado aquí)», o «(no está aquí)»), no se marca en verde y [«Revisar»](patch.md#revisar-el-montaje) lo avisa.
+
 > **Sin probar con equipos reales:** las tarjetas de red desconectadas y vueltas a conectar, la wifi perdida, los cambios de dirección y si los nodos Art-Net y sACN vuelven a recibir cuando vuelve su dirección.
 
-La conexión se recuerda para la próxima vez que abras el programa.
+La conexión se recuerda para la próxima vez que abras el programa, y se guarda con el show: la que pedía el show y no está en este ordenador se sigue guardando hasta que eliges otra.
 
 > **Consejo:** las interfaces DMX USB basadas en chips FTDI necesitan sus drivers. Si no los tienes, el instalador del programa ofrece al terminar la página para descargarlos.
 

@@ -87,6 +87,9 @@ class AppSettings : public QObject
     Q_PROPERTY(bool versionsEnabled READ versionsEnabled WRITE setVersionsEnabled NOTIFY versionsChanged)
     Q_PROPERTY(int versionsKeep READ versionsKeep WRITE setVersionsKeep NOTIFY versionsChanged)
     Q_PROPERTY(int versionsDays READ versionsDays WRITE setVersionsDays NOTIFY versionsChanged)
+    /** Parte 2 · 6: «Revisar el montaje al abrir un show» (on by default):
+     *  a show that opens with grave problems says so once it has settled */
+    Q_PROPERTY(bool checkOnOpen READ checkOnOpen WRITE setCheckOnOpen NOTIFY checkOnOpenChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -126,6 +129,9 @@ public:
     void setStartShowFullScreen(bool enable);
     bool startShowLocked() const;
     void setStartShowLocked(bool enable);
+
+    bool checkOnOpen() const;
+    void setCheckOnOpen(bool enable);
 
     QStringList lockedScreens() const;
     void setLockedScreens(const QStringList &screens);
@@ -204,6 +210,7 @@ signals:
     void guideShownChanged();
     void planLegendChanged();
     void versionsChanged();
+    void checkOnOpenChanged();
 
 private:
     QSettings m_settings;

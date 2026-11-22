@@ -45,6 +45,8 @@
 #include "scenetaps.h"
 
 #include "inputoutputmap.h"
+// (Parte 2 · 6, w6fix: the patches a show asked for, kept)
+#include "universe.h"
 #include "functionparent.h"
 #include "qlcioplugin.h"
 #include "outputpatch.h"
@@ -675,6 +677,49 @@ QString ControlMapper::deviceKeyOf(quint32 universe, QString *kind) const
     return patch->pluginName() + "|" + patch->inputName();
 }
 
+namespace
+{
+
+/** (Parte 2 · 6, w6fix) The input ($input) and the LEDs the show asked for on
+ *  $universe and didn't get, other than the device $key: that one only took
+ *  their number (InputOutputMap::unmatchedPatches()). Turning $key off keeps
+ *  them: Save writes the controller of the show as it had it («la salida que
+ *  tenía», D8), never «None» */
+QList<Universe::RequestedPatch> requestsBesides(InputOutputMap *io, quint32 universe, const QString &key, bool input)
+{
+    QList<Universe::RequestedPatch> kept;
+    Universe *uni = io->universe(universe);
+    if (uni == nullptr)
+        return kept;
+    bool inputKept = false;
+    for (const Universe::RequestedPatch &request : uni->requestedPatches())
+    {
+        const bool role = request.role == Universe::RequestedPatch::Feedback ||
+                          (input && request.role == Universe::RequestedPatch::Input);
+        if (role && request.plugin + '|' + request.name != key)
+        {
+            kept.append(request);
+            inputKept = inputKept || request.role == Universe::RequestedPatch::Input;
+        }
+    }
+    // (the device turned off is the show's own controller, found: its LEDs
+    // asked for elsewhere go with it)
+    if (input && inputKept == false)
+        kept.clear();
+    return kept;
+}
+
+void keepRequests(InputOutputMap *io, quint32 universe, const QList<Universe::RequestedPatch> &kept)
+{
+    Universe *uni = io->universe(universe);
+    if (uni == nullptr)
+        return;
+    for (const Universe::RequestedPatch &request : kept)
+        uni->setRequestedPatch(request);
+}
+
+} // namespace
+
 void ControlMapper::setDeviceEnabled(const QString &key, bool enabled)
 {
     InputOutputMap *io = m_core->doc()->inputOutputMap();
@@ -692,8 +737,12 @@ void ControlMapper::setDeviceEnabled(const QString &key, bool enabled)
             // its LEDs go off while it can still hear us
             for (const QVariantMap &m : std::as_const(m_mappings))
                 lightOff(m, key);
+            // (w6fix: the controller the show asked for there, when this one
+            // only took its number, stays asked for)
+            const QList<Universe::RequestedPatch> kept = requestsBesides(io, quint32(current), key, true);
             io->setInputPatch(quint32(current), KInputNone, QString(), QString(), QLCIOPlugin::invalidLine());
             io->setOutputPatch(quint32(current), KOutputNone, QString(), QString(), QLCIOPlugin::invalidLine(), true);
+            keepRequests(io, quint32(current), kept);
             changed = true;
         }
     }
@@ -724,6 +773,13 @@ void ControlMapper::setDeviceEnabled(const QString &key, bool enabled)
         // the LEDs, when the device can show them
         if (io->pluginOutputs(plugin).contains(name))
             setDeviceFeedback(key, true);
+        // (Parte 2 · 6, w6fix: a device enabled by hand there: what the show
+        // asked for there and didn't get goes, its LEDs too)
+        if (Universe *uni = io->universe(quint32(universe)))
+        {
+            uni->clearRequestedPatch(Universe::RequestedPatch::Input, 0);
+            uni->clearRequestedPatch(Universe::RequestedPatch::Feedback, 0);
+        }
     }
 
     io->saveDefaults();
@@ -776,7 +832,11 @@ void ControlMapper::setDeviceFeedback(const QString &key, bool enabled)
         // its LEDs go off while it can still hear us
         for (const QVariantMap &m : std::as_const(m_mappings))
             lightOff(m, key);
+        // (Parte 2 · 6, w6fix: the LEDs the show asked for there, when this
+        // device's only took their number, stay asked for)
+        const QList<Universe::RequestedPatch> kept = requestsBesides(io, quint32(universe), key, false);
         io->setOutputPatch(quint32(universe), KOutputNone, QString(), QString(), QLCIOPlugin::invalidLine(), true);
+        keepRequests(io, quint32(universe), kept);
     }
     m_sentFeedback.clear();
     io->saveDefaults();
@@ -988,6 +1048,73 @@ QVariantList ControlMapper::mappings() const
 int ControlMapper::revision() const
 {
     return m_revision;
+}
+
+QHash<QString, int> ControlMapper::mappedDevices() const
+{
+    // (Parte 2 · 6) any device, and the keys of the keyboard: no device to miss
+    QHash<QString, int> counts;
+    for (const QVariantMap &m : m_mappings)
+    {
+        const QString device = m.value("device").toString();
+        if (device.isEmpty() || m.value("source").toString() == QLatin1String("key"))
+            continue;
+        counts[device]++;
+    }
+    return counts;
+}
+
+bool ControlMapper::drivesNothing(const QVariantMap &m) const
+{
+    // (Parte 2 · 6) what describeTarget() names as gone
+    const QString target = m.value("target").toString();
+    const int functionId = m.value("functionId", -1).toInt();
+    if (target == QLatin1String("scene") || target == QLatin1String("sceneDimmer") ||
+        target == QLatin1String("sceneSpeed"))
+    {
+        // (-2: the selected scene)
+        if (functionId == SELECTED_SCENE)
+            return false;
+        return functionId < 0 || m_core->doc()->function(quint32(functionId)) == nullptr;
+    }
+    if (target == QLatin1String("sceneIndex") || target == QLatin1String("groupMaster") ||
+        target.startsWith(QLatin1String("group")))
+    {
+        const int zoneId = m.value("zoneId", ALL_GROUPS).toInt();
+        if (zoneId == ALL_GROUPS)
+            return target == QLatin1String("sceneIndex");
+        return zoneId < 0 || m_core->zones() == nullptr || m_core->zones()->zoneById(quint32(zoneId)) == nullptr;
+    }
+    if (target == QLatin1String("palette"))
+    {
+        if (m_core->palettes() == nullptr || m_core->palettes()->palette(m.value("paletteId", -1).toInt()).isEmpty())
+            return true;
+        const int groupId = m.value("groupId", -1).toInt();
+        return groupId >= 0 && m_core->doc()->fixtureGroup(quint32(groupId)) == nullptr;
+    }
+    if (target == QLatin1String("surfaceFader"))
+        return m_core->surface() == nullptr || surfacePageOf(m) < 0;
+    if (isSlotTarget(target))
+    {
+        // a playback bound to its function: that one, deleted; a slot of a
+        // page that went (-1), or a SHOW cuelist button without its cuelist
+        if (isFunctionTarget(target) && functionId >= 0)
+            return m_core->doc()->function(quint32(functionId)) == nullptr;
+        return m.value("slot", -1).toInt() < 0 && target != QLatin1String("playbackPage");
+    }
+    return false;
+}
+
+QList<int> ControlMapper::deadMappings() const
+{
+    QList<int> ids;
+    for (const QVariantMap &m : m_mappings)
+    {
+        if (drivesNothing(m))
+            ids.append(m.value("id").toInt());
+    }
+    std::sort(ids.begin(), ids.end());
+    return ids;
 }
 
 int ControlMapper::addMapping(const QVariantMap &mapping)

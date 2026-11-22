@@ -9,6 +9,7 @@ No cabeçalho você escolhe a vista e tem as ferramentas para adicionar:
 - **“Lista”**: todos os fixtures por endereço.
 - **“Canais”**: os 512 canais de cada universo, com os fixtures por cima.
 - **“Plano 2D”**: o palco visto de cima.
+- **“Revisar”**: a [revisão da montagem](patch.md#revisar-a-montagem), com quantos problemas graves (em vermelho) ou avisos (em laranja) há, ou uma marca verde.
 - **“Importar”**, **“Matriz de LED”** e **“Adicionar fixtures”**.
 - Com fixtures estacionados, **“N estacionados · Desestacionar tudo”**: quantos são e o botão para desestacionar todos (veja [Estacionar canais](patch.md#estacionar-canais)).
 
@@ -98,7 +99,7 @@ As seleções aparecem sob o grupo delas. Um clique seleciona os fixtures dela n
 
 ## Plano 2D
 
-O plano mostra o palco visto de cima, com **PÚBLICO** embaixo. Ele serve para selecionar em Programar, para ver o que sai e para os efeitos de cor posicionados no plano.
+O plano mostra o palco visto de cima, com **PÚBLICO** embaixo. Ele serve para selecionar em Programar, para ver o que sai e para os efeitos de cor posicionados no plano. Ao abrir um show ou o plano, os fixtures sem lugar nele são posicionados sozinhos numa grade; os que compartilham um mesmo ponto ou estão no canto do plano ficam onde estão, exceto num show do QLC+. Ao abrir o show, a [revisão da montagem](patch.md#revisar-a-montagem) diz quais foram posicionados sozinhos.
 
 No cabeçalho do plano:
 
@@ -240,7 +241,7 @@ Os canais estacionados são salvos com o show, na seção do DMX Total Control (
 
 **“Importar”** traz para este show parte de outro (do DMX Total Control ou do QLC+):
 
-- **“Patch de outro show…”**: os fixtures dele. Vão para os mesmos endereços se estiverem livres; se não, para os seguintes. Eles trazem a proteção de efeito especial, os tempos, o canal de segurança e o ícone do plano (o que o outro show diz nunca desprotege um CO2), mas não os canais estacionados.
+- **“Patch de outro show…”**: os fixtures dele. Vão para os mesmos endereços se estiverem livres; se não, para os seguintes. Eles trazem a proteção de efeito especial, os tempos, o canal de segurança e o ícone do plano (o que o outro show diz nunca desprotege um CO2), mas não os canais estacionados. No plano eles mantêm o seu lugar, exceto os que cairiam sobre um fixture deste show e, de um show do QLC+, os que compartilham um ponto ou estão no canto: esses vão para um lugar livre. Os fixtures deste show não se movem.
 - **“Cenas de outro show…”**: as cenas dele, atribuídas aos fixtures deste show que coincidem (por endereço e modelo, por nome ou por modelo). Entram em grupos com o mesmo nome, com as suas opções no grupo (tamanho, fase e velocidade ao vivo, liberação, flash, dimmer…). Um grupo novo traz também o seu crossfade e o seu master; um que já existe neste show mantém os seus.
 - **“Patch e cenas de outro show…”**: as duas coisas.
 - **“Patch de um programa de visualização (CSV)…”**: a tabela de fixtures que o seu programa de visualização exporta; veja [Importar um patch de um programa de visualização](patch.md#importar-um-patch-de-um-programa-de-visualização).
@@ -270,3 +271,30 @@ Se você desenha a montagem num programa de visualização, exporte a tabela de 
 ## Excluir fixtures
 
 Selecione-os e pressione **“Excluir”**. O programa pergunta antes: os valores deles são removidos de todas as cenas.
+
+## Revisar a montagem
+
+![A revisão da montagem no Patch](../img/revisar.png)
+
+**“Revisar”**, no cabeçalho do Patch, de [Saídas](salidas.md) e de [Mapeamentos](mapeos.md), abre ao lado da página a **revisão da montagem**: o que vai falhar no palco com este show neste computador. O botão mostra quantos problemas graves há (em vermelho); se não há, quantos avisos (em laranja), ou uma marca verde. A revisão só olha, sem internet: não muda nada nem abre nenhuma interface.
+
+No alto, o painel diz o show e a que horas foi revisado, com **“Revisar de novo”** (lê de novo as placas de rede, os dispositivos e os arquivos que faltam) e o **×**; embaixo, quantos há de cada nível. A lista vem em três partes, cada uma só quando há algo a dizer:
+
+| Nível | O que olha |
+|---|---|
+| **Graves** | Universos com fixtures sem saída, aguardando a sua interface ou o seu endereço de rede, com uma saída que não abre ou de um tipo que não está instalado; um endereço de rede que não está mais ou cuja placa não tem conexão; um controlador com mapeamentos que não está, não está ativado ou não abre; fixtures do arquivo que não foram carregados (ao salvar se perdem, e a linha some); fixtures de vários canais sem a sua definição. |
+| **Avisos** | Fixtures de um canal sem a sua definição; os LEDs de um controlador que saem pela saída de outro aparelho (a do show não está neste computador); arquivos do show que faltam; fixtures fora do palco ou no mesmo ponto do plano (a menos de 5 cm); dimmers genéricos de vários canais deixados por uma tabela importada. |
+| **Informação** | Moving heads sem o seu percurso de pan/tilt ou a sua altura para o Follow; canais que Programar entende como outra coisa (um “CTC” programado como branco); nomes repetidos (fixtures, grupos de fixtures, cenas de um mesmo grupo de Ao vivo, grupos de Ao vivo); fixtures que o plano posicionou sozinho ao abrir; mapeamentos que não movem mais nada; tipos de fixture do show com uma revisão mais recente no GDTF-Share. |
+
+Cada linha diz o que acontece, a quantos afeta e o que fazer. Um clique na linha, ou no seu botão, leva você aonde se conserta: o universo em Saídas, os fixtures selecionados na lista ou no plano, “Altura e orientação”, o dispositivo em Mapeamentos, a cena, a definição em Fixtures, os arquivos que faltam ou o GDTF-Share. O painel fica aberto (fecha ao ir para o SHOW ou para Ao vivo, onde cobriria os botões) e a lista se atualiza sozinha: você conserta algo e a linha some. O seu **“⋯”** tem as outras ações (“Ativar” um controlador, “Desligar os LEDs”, “Aumentar o palco”, “Usar” outro endereço de rede, “Fixtures deste show…”, “Buscar no GDTF-Share…”) e:
+
+- **“Está bom assim”**, para o que é do show (o plano, o Follow, os canais, os nomes, os mapeamentos, o GDTF-Share): não avisa mais neste show, e é salvo com ele. Outro caso (outro fixture nesse ponto, uma revisão mais recente) é avisado. Embaixo, **“Marcados como corretos”** os lista, com **“Avisar de novo”**.
+- **“Ocultar por enquanto”**, para qualquer um: até você abrir o show de novo ou este computador mudar (os seus endereços de rede, as suas interfaces DMX USB ou MIDI, ao voltar da suspensão). Nunca é salvo: o que você oculta em casa volta a aparecer no festival. Embaixo, **“Ocultos por enquanto”**, com **“Mostrar de novo”**.
+
+Sem nada a dizer, o painel mostra **“Tudo em ordem”** com o que revisou (“24 fixtures, 2 universos com saída, 1 controlador conectado, 0 arquivos faltando”): olha o show e este computador, não a luz no palco. Com algo grave ou um aviso oculto por enquanto não diz “Tudo em ordem”: diz quantos estão ocultos e quantos são graves. Esc não fecha o painel: continua sendo Parar tudo; feche-o com o seu **×** ou com “Revisar”. Com as telas bloqueadas, o que muda o show (“Ativar”, “Aumentar o palco”, “Está bom assim”…) não pode ser usado, e ir para uma página bloqueada pede a senha.
+
+**Ao abrir um show**, alguns segundos depois (quando as interfaces DMX USB tiveram tempo de aparecer, e depois das perguntas do início), se resta algo grave, uma barra diz isso nas páginas de montagem: “Ao abrir Festival: 2 problemas graves · …”, com os fixtures de vários canais sem a sua definição primeiro, **“Revisar”** e o **×**; ela é laranja, e vermelha no [Modo show](directo.md#modo-show). Some sozinha quando não resta nada grave, com o × ou ao abrir outro show. No SHOW, em Ao vivo e com o SHOW bloqueado não há barra, que moveria os botões sob a sua mão: uma mensagem diz isso uma vez. Não avisa de um show novo nem de um exemplo, nem se você desligar **“Revisar a montagem ao abrir um show”** em [Opções](opciones.md#geral); o botão continua contando.
+
+Nada sai para a internet exceto **“Verificar agora”**, na linha do GDTF-Share, que pede uma lista nova ao ser pressionado (veja [Revisões mais recentes](fixtures.md#revisões-mais-recentes)); a janela do GDTF-Share que as suas linhas abrem mostra a lista salva. Os arquivos que faltam são procurados ao abrir o show e com “Revisar de novo”. Até o programa voltar a buscar sozinho os controladores MIDI, a lista deles é a do início do programa: se você conectar um com o programa aberto, reinicie-o.
+
+> **Não testado com equipamento real:** placas de rede que se desconectam, nós Art-Net e sACN, e controladores e interfaces reais.

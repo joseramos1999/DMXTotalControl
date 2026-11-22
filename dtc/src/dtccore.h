@@ -64,6 +64,8 @@
 // Parte 2 · 3a: the versions of the show, a show of a newer version (the
 // format numbers KShowFormat, KShowSafetyFormat and their rule are there)
 #include "showversions.h"
+// Parte 2 · 6: «Revisar el montaje antes del show»
+#include "setupcheck.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
@@ -150,6 +152,9 @@ class DtcCore : public QObject
     Q_PROPERTY(StartupState *startup READ startup CONSTANT)
     /** «Contar el fallo»: the text for GitHub, scrubbed (Parte 2 · 2, w2c) */
     Q_PROPERTY(CrashReport *crashReport READ crashReport CONSTANT)
+    /** «Revisar el montaje»: what will go wrong on stage with this show on
+     *  this computer, and the notice of the opening (Parte 2 · 6) */
+    Q_PROPERTY(SetupCheck *check READ check CONSTANT)
     /** Stop all fades the functions out now (Options): a second Stop all
      *  stops them at once */
     Q_PROPERTY(bool stopFading READ stopFading NOTIFY stopFadingChanged)
@@ -249,6 +254,8 @@ public:
     StartupState *startup() const { return m_startup; }
     // (Parte 2 · 2, w2c)
     CrashReport *crashReport() const { return m_crashReport; }
+    // (Parte 2 · 6)
+    SetupCheck *check() const { return m_check; }
     bool stopFading() const;
     int stopFadeMs() const;
     /** (w2fix) One more at every Stop all and «Liberar grupos», whatever
@@ -452,6 +459,14 @@ public:
     /** Look for the missing files by their name in $folder and below: the
      *  show uses the ones found. @return how many were found */
     Q_INVOKABLE int locateMissingFiles(const QUrl &folder);
+    /** Parte 2 · 6: the files the show uses (sounds, videos, matrix and
+     *  SHOW pictures), as paths of this computer, once each (what
+     *  checkFiles() looks at; the check of the setup looks again off the
+     *  GUI thread) */
+    QStringList showFilePaths() const;
+    /** Parte 2 · 6: what such a look found missing (missingFilesChanged when
+     *  it differs) */
+    void setMissingFiles(const QStringList &missing);
 
     /** Stop every running function (panic), but what faders of the SHOW
      *  hold up. What played can be brought back for some seconds (recall).
@@ -690,6 +705,11 @@ private:
     StartupState *m_startup = nullptr;
     // (Parte 2 · 2, w2c)
     CrashReport *m_crashReport = nullptr;
+    // (Parte 2 · 6) the check of the setup; whether the show being loaded
+    // had our section (a show of QLC+ has none: its fixtures sharing one
+    // spot of the plan are spread)
+    SetupCheck *m_check = nullptr;
+    bool m_loadedDtcSection = false;
     // (Parte 2 · 3a)
     ShowVersions *m_versions = nullptr;
     /** The version open (invalid: none) */

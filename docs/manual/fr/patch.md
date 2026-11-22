@@ -9,6 +9,7 @@ Dans l’en-tête, vous choisissez la vue et vous avez les outils pour ajouter 
 - **« Liste »** : tous les fixtures par adresse.
 - **« Canaux »** : les 512 canaux de chaque univers, avec les fixtures par-dessus.
 - **« Plan 2D »** : la scène vue de dessus.
+- **« Vérifier »** : la [vérification de l’installation](patch.md#vérifier-linstallation), avec le nombre de problèmes graves (en rouge) ou d’avertissements (en orange), ou une coche verte.
 - **« Importer »**, **« Matrice LED »** et **« Ajouter des fixtures »**.
 - Avec des fixtures parqués, **« N parqués · Tout déparquer »** : combien il y en a et le bouton pour tous les déparquer (voir [Parquer des canaux](patch.md#parquer-des-canaux)).
 
@@ -98,7 +99,7 @@ Les sélections apparaissent sous leur groupe. Un clic sélectionne leurs fixtur
 
 ## Plan 2D
 
-Le plan montre la scène vue de dessus, avec le **PUBLIC** en bas. Il sert à sélectionner dans Programmer, à voir ce qui sort et pour les effets de couleur placés sur le plan.
+Le plan montre la scène vue de dessus, avec le **PUBLIC** en bas. Il sert à sélectionner dans Programmer, à voir ce qui sort et pour les effets de couleur placés sur le plan. À l’ouverture d’un show ou du plan, les fixtures sans place sur le plan sont placés tout seuls sur une grille ; ceux qui partagent un même point ou sont dans le coin du plan restent où ils sont, sauf dans un show de QLC+. À l’ouverture du show, la [vérification de l’installation](patch.md#vérifier-linstallation) dit lesquels ont été placés tout seuls.
 
 Dans l’en-tête du plan :
 
@@ -240,7 +241,7 @@ Un fixture est créé par ligne de pixels, avec un groupe pour les effets de cou
 
 **« Importer »** amène dans ce show une partie d’un autre show (de DMX Total Control ou de QLC+) :
 
-- **« Patch d’un autre show… »** : ses fixtures. Ils vont aux mêmes adresses si elles sont libres ; sinon, aux suivantes. Ils apportent leur protection d’effet spécial, leurs temps, leur canal de sécurité et leur icône du plan (ce que dit l’autre show ne déprotège jamais un CO2), mais pas leurs canaux parqués.
+- **« Patch d’un autre show… »** : ses fixtures. Ils vont aux mêmes adresses si elles sont libres ; sinon, aux suivantes. Ils apportent leur protection d’effet spécial, leurs temps, leur canal de sécurité et leur icône du plan (ce que dit l’autre show ne déprotège jamais un CO2), mais pas leurs canaux parqués. Sur le plan, ils gardent leur place, sauf ceux qui tomberaient sur un fixture de ce show et, d’un show de QLC+, ceux qui partagent un point ou sont dans le coin : ceux-là vont à une place libre. Les fixtures de ce show ne bougent pas.
 - **« Scènes d’un autre show… »** : ses scènes, assignées aux fixtures de ce show qui correspondent (par adresse et modèle, par nom ou par modèle). Elles entrent dans des groupes du même nom, avec leurs options dans le groupe (taille, phase et vitesse en direct, libération, flash, dimmer…). Un nouveau groupe apporte aussi son crossfade et son master ; un groupe qui existe déjà dans ce show garde les siens.
 - **« Patch et scènes d’un autre show… »** : les deux.
 - **« Patch d’un logiciel de visualisation (CSV)… »** : la table de fixtures qu’exporte votre logiciel de visualisation ; voir [Importer un patch d’un logiciel de visualisation](patch.md#importer-un-patch-dun-logiciel-de-visualisation).
@@ -270,3 +271,30 @@ Si vous concevez l’installation dans un logiciel de visualisation, exportez sa
 ## Supprimer des fixtures
 
 Sélectionnez-les et appuyez sur **« Supprimer »**. Le programme demande d’abord confirmation : leurs valeurs sont retirées de toutes les scènes.
+
+## Vérifier l’installation
+
+![La vérification de l’installation dans le Patch](../img/revisar.png)
+
+**« Vérifier »**, dans l’en-tête du Patch, des [Sorties](salidas.md) et des [Mappages](mapeos.md), ouvre à côté de la page la **vérification de l’installation** : ce qui va échouer sur scène avec ce show sur cet ordinateur. Le bouton porte le nombre de problèmes graves (en rouge) ; s’il n’y en a pas, le nombre d’avertissements (en orange), ou une coche verte. La vérification ne fait que regarder, sans internet : elle ne change rien et n’ouvre aucune interface.
+
+En haut, le panneau indique le show et l’heure de la vérification, avec **« Vérifier à nouveau »** (il relit les cartes réseau, les appareils et les fichiers manquants) et la **×** ; en dessous, combien il y en a de chaque niveau. La liste a trois parties, chacune seulement quand il y a quelque chose à dire :
+
+| Niveau | Ce qu’elle regarde |
+|---|---|
+| **Graves** | Des univers avec des fixtures sans sortie, en attente de leur interface ou de leur adresse réseau, avec une sortie qui ne s’ouvre pas ou d’un type qui n’est pas installé ; une adresse réseau qui n’est plus là ou dont la carte n’a pas de connexion ; un contrôleur avec des mappages qui n’est pas là, pas activé ou qui ne s’ouvre pas ; des fixtures du fichier qui n’ont pas été chargés (l’enregistrement les perd, et la ligne s’en va) ; des fixtures de plusieurs canaux sans leur définition. |
+| **Avertissements** | Des fixtures d’un canal sans leur définition ; les LED d’un contrôleur qui sortent par la sortie d’un autre appareil (celle du show n’est pas sur cet ordinateur) ; des fichiers du show manquants ; des fixtures hors de la scène ou au même point du plan (à moins de 5 cm) ; des dimmers génériques de plusieurs canaux laissés par une table importée. |
+| **Informations** | Des lyres sans leur course de pan/tilt ou leur hauteur pour Follow ; des canaux que Programmer comprend autrement (un « CTC » programmé comme du blanc) ; des noms répétés (fixtures, groupes de fixtures, scènes d’un même groupe de Direct, groupes de Direct) ; des fixtures que le plan a placés tout seuls à l’ouverture ; des mappages qui ne pilotent plus rien ; des types de fixture du show avec une révision plus récente sur GDTF-Share. |
+
+Chaque ligne dit ce qui se passe, combien cela concerne et que faire. Un clic sur la ligne, ou sur son bouton, vous amène là où cela se corrige : l’univers dans Sorties, les fixtures sélectionnés dans la liste ou sur le plan, « Hauteur et orientation », l’appareil dans Mappages, la scène, la définition dans Fixtures, les fichiers manquants ou GDTF-Share. Le panneau reste ouvert (il se ferme quand vous allez au SHOW ou en Direct, où il couvrirait les boutons) et la liste se met à jour toute seule : vous corrigez quelque chose et sa ligne disparaît. Son **« ⋯ »** a les autres actions (« Activer » un contrôleur, « Éteindre ses LED », « Agrandir la scène », « Utiliser » une autre adresse réseau, « Fixtures de ce show… », « Chercher sur GDTF-Share… ») et :
+
+- **« C’est bien ainsi »**, pour ce qui est du show (le plan, Follow, les canaux, les noms, les mappages, GDTF-Share) : plus d’avertissement dans ce show, et c’est enregistré avec lui. Un autre cas (un autre fixture à cet endroit, une révision plus récente) est signalé. En bas, **« Marqués comme corrects »** les liste, avec **« Avertir à nouveau »**.
+- **« Masquer pour l’instant »**, pour n’importe lequel : jusqu’à ce que vous rouvriez le show ou que cet ordinateur change (ses adresses réseau, ses interfaces DMX USB ou MIDI, au retour de veille). Ce n’est jamais enregistré : ce que vous masquez à la maison réapparaît au festival. En bas, **« Masqués pour l’instant »**, avec **« Afficher à nouveau »**.
+
+Sans rien à dire, le panneau affiche **« Tout est en ordre »** avec ce qui a été vérifié (« 24 fixtures, 2 univers avec une sortie, 1 contrôleur connecté, 0 fichier manquant ») : la vérification regarde le show et cet ordinateur, pas la lumière sur scène. Avec quelque chose de grave ou un avertissement masqué pour l’instant, il ne dit pas « Tout est en ordre » : il dit combien sont masqués et combien sont graves. Échap ne ferme pas le panneau : c’est toujours Tout arrêter ; fermez-le avec sa **×** ou avec « Vérifier ». Avec les écrans verrouillés, ce qui change le show (« Activer », « Agrandir la scène », « C’est bien ainsi »…) est indisponible, et aller sur une page verrouillée demande le mot de passe.
+
+**À l’ouverture d’un show**, quelques secondes après (quand les interfaces DMX USB ont eu le temps d’apparaître, et après les questions du démarrage), s’il reste quelque chose de grave, une barre le dit sur les pages de préparation : « À l’ouverture de Festival : 2 problèmes graves · … », avec les fixtures de plusieurs canaux sans leur définition en premier, **« Vérifier »** et la **×** ; elle est orange, et rouge en [Mode show](directo.md#mode-show). Elle s’en va toute seule quand plus rien de grave ne reste, avec la × ou à l’ouverture d’un autre show. Dans le SHOW, en Direct et avec le SHOW verrouillé, pas de barre, qui déplacerait les boutons sous votre main : un message le dit une fois. Elle n’avertit pas d’un nouveau show ni d’un exemple, ni si vous désactivez **« Vérifier l’installation à l’ouverture d’un show »** dans [Options](opciones.md#général) ; le bouton continue à compter.
+
+Rien ne sort vers internet sauf **« Vérifier maintenant »**, dans la ligne de GDTF-Share, qui demande une nouvelle liste quand vous appuyez dessus (voir [Révisions plus récentes](fixtures.md#révisions-plus-récentes)) ; la fenêtre de GDTF-Share qu’ouvrent ses lignes montre la liste enregistrée. Les fichiers manquants sont cherchés à l’ouverture du show et avec « Vérifier à nouveau ». Tant que le programme ne recherche pas tout seul les contrôleurs MIDI, leur liste est celle du démarrage du programme : si vous en branchez un programme ouvert, redémarrez-le.
+
+> **Non testé avec du matériel réel :** les cartes réseau qui se débranchent, les nœuds Art-Net et sACN, et les contrôleurs et interfaces réels.

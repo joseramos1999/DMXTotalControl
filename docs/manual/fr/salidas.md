@@ -8,6 +8,7 @@ Dans l’en-tête :
 
 - **« Univers »** / **« Niveaux DMX »** : les deux vues de la page.
 - **« Actualiser »** : recherche à nouveau les interfaces connectées.
+- **« Vérifier »** : la [vérification de l’installation](patch.md#vérifier-linstallation), avec le nombre de problèmes graves ou d’avertissements.
 - **« Retirer l’univers »** et **« Ajouter un univers »**.
 
 ## Connecter un univers
@@ -22,9 +23,11 @@ Les interfaces DMX USB (les FTDI, comme Enttec, Eurolite ou DMXKing, et les sér
 
 Les sorties Art-Net et sACN sont les adresses réseau de cet ordinateur (« ArtNet — 192.168.1.10 »). Si vous ouvrez un show dont l’adresse n’est sur aucune carte réseau de cet ordinateur (un autre portable, le câble du nœud débranché), l’univers attend cette adresse (« En attente de 192.168.1.10 ») au lieu de sortir par une autre carte, et l’enregistrement du show la conserve. Dès qu’une carte a cette adresse (vous branchez le câble, le réseau la lui donne), l’univers y revient tout seul, en quelques secondes. Une adresse qui apparaît programme ouvert (une autre carte, un VPN) s’ajoute à la fin de la liste sans déplacer les autres ; une adresse qui disparaît reste dans la liste jusqu’au redémarrage du programme.
 
+Si la sortie que demandait le show ne peut pas attendre ainsi (un type de sortie qui n’est pas installé sur cet ordinateur, ou une interface qui ne se cherche pas par son nom), l’univers reste non connecté ou sort par la sortie qui a son numéro : sous son nom, on voit en orange la sortie que demandait le show (« Le show : ArtNet — 192.168.1.10 (pas installé ici) », ou « (absent ici) »), il n’est pas marqué en vert et [« Vérifier »](patch.md#vérifier-linstallation) le signale.
+
 > **Non testé avec du matériel réel :** les cartes réseau débranchées puis rebranchées, le Wi-Fi perdu, les changements d’adresse et la reprise de la réception des nœuds Art-Net et sACN quand leur adresse revient.
 
-La connexion est mémorisée pour la prochaine fois que vous ouvrez le programme.
+La connexion est mémorisée pour la prochaine fois que vous ouvrez le programme, et enregistrée avec le show : celle que demandait le show et qui n’est pas sur cet ordinateur reste enregistrée jusqu’à ce que vous en choisissiez une autre.
 
 > **Conseil :** les interfaces DMX USB basées sur des puces FTDI ont besoin de leurs pilotes. Si vous ne les avez pas, l’installateur du programme propose à la fin la page pour les télécharger.
 

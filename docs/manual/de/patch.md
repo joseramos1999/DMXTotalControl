@@ -9,6 +9,7 @@ Im Kopf der Seite wählen Sie die Ansicht und finden die Werkzeuge zum Hinzufüg
 - **„Liste“**: alle Fixtures nach Adresse.
 - **„Kanäle“**: die 512 Kanäle jedes Universums, mit den Fixtures darüber.
 - **„2D-Plan“**: die Bühne von oben gesehen.
+- **„Prüfen“**: die [Rig-Prüfung](patch.md#rig-prüfen), mit der Zahl der schweren Probleme (rot) oder Warnungen (orange) oder einem grünen Haken.
 - **„Importieren“**, **„LED-Matrix“** und **„Fixtures hinzufügen“**.
 - Mit geparkten Fixtures **„N geparkt · Alle entparken“**: wie viele es sind und die Taste, um alle zu entparken (siehe [Kanäle parken](patch.md#kanäle-parken)).
 
@@ -98,7 +99,7 @@ Auswahlen erscheinen unter ihrer Gruppe. Ein Klick wählt ihre Fixtures in ihrer
 
 ## 2D-Plan
 
-Der Plan zeigt die Bühne von oben, mit **PUBLIKUM** unten. Er dient zum Auswählen unter Programmieren, zum Ansehen der Ausgabe und für Farbeffekte, die auf dem Plan platziert sind.
+Der Plan zeigt die Bühne von oben, mit **PUBLIKUM** unten. Er dient zum Auswählen unter Programmieren, zum Ansehen der Ausgabe und für Farbeffekte, die auf dem Plan platziert sind. Beim Öffnen einer Show oder des Plans werden Fixtures ohne Platz im Plan von selbst in einem Raster platziert; Fixtures, die sich denselben Punkt teilen oder in der Ecke des Plans stehen, bleiben, wo sie sind, außer in einer Show aus QLC+. Beim Öffnen der Show sagt die [Rig-Prüfung](patch.md#rig-prüfen), welche von selbst platziert wurden.
 
 Im Kopf des Plans:
 
@@ -240,7 +241,7 @@ Es entstehen ein Fixture pro Pixelzeile, eine Gruppe für die Farbeffekte und ih
 
 **„Importieren“** holt einen Teil einer anderen Show (von DMX Total Control oder QLC+) in diese:
 
-- **„Patch einer anderen Show…“**: ihre Fixtures. Sie kommen auf dieselben Adressen, wenn diese frei sind; sonst auf die nächsten. Sie bringen ihren Spezialeffekt-Schutz, ihre Zeiten, ihren Sicherheitskanal und ihr Plan-Symbol mit (was die andere Show sagt, hebt den Schutz eines CO2 nie auf), aber nicht ihre geparkten Kanäle.
+- **„Patch einer anderen Show…“**: ihre Fixtures. Sie kommen auf dieselben Adressen, wenn diese frei sind; sonst auf die nächsten. Sie bringen ihren Spezialeffekt-Schutz, ihre Zeiten, ihren Sicherheitskanal und ihr Plan-Symbol mit (was die andere Show sagt, hebt den Schutz eines CO2 nie auf), aber nicht ihre geparkten Kanäle. Im Plan behalten sie ihren Platz, außer denen, die auf einem Fixture dieser Show landen würden, und, aus einer Show von QLC+, denen, die sich einen Punkt teilen oder in der Ecke stehen: Diese kommen auf einen freien Platz. Die Fixtures dieser Show bewegen sich nicht.
 - **„Szenen einer anderen Show…“**: ihre Szenen, zugeordnet zu den passenden Fixtures dieser Show (nach Adresse und Modell, nach Name oder nach Modell). Sie kommen in Gruppen mit demselben Namen, mit ihren Optionen in der Gruppe (Live-Größe, -Phase und -Tempo, Freigabe, Flash, Dimmer…). Eine neue Gruppe bringt auch ihr Crossfade und ihren Master mit; eine, die es in dieser Show schon gibt, behält ihre eigenen.
 - **„Patch und Szenen einer anderen Show…“**: beides.
 - **„Patch aus einer Visualisierungssoftware (CSV)…“**: die Fixture-Tabelle, die Ihre Visualisierungssoftware exportiert; siehe [Einen Patch aus einer Visualisierungssoftware importieren](patch.md#einen-patch-aus-einer-visualisierungssoftware-importieren).
@@ -270,3 +271,30 @@ Wenn Sie das Rig in einer Visualisierungssoftware planen, exportieren Sie deren 
 ## Fixtures löschen
 
 Wählen Sie sie aus und drücken Sie **„Löschen“**. Vorher wird nachgefragt: Ihre Werte werden aus allen Szenen entfernt.
+
+## Rig prüfen
+
+![Die Rig-Prüfung im Patch](../img/revisar.png)
+
+**„Prüfen“** im Kopf des Patch, der [Ausgänge](salidas.md) und der [Zuordnungen](mapeos.md) öffnet neben der Seite die **Rig-Prüfung**: was mit dieser Show auf diesem Computer auf der Bühne schiefgehen wird. Die Taste zeigt die Zahl der schweren Probleme (rot); gibt es keine, die der Warnungen (orange) oder einen grünen Haken. Die Prüfung schaut nur, ohne Internet: Sie ändert nichts und öffnet kein Interface.
+
+Oben nennt der Bereich die Show und die Uhrzeit der Prüfung, mit **„Erneut prüfen“** (liest Netzwerkkarten, Geräte und fehlende Dateien neu) und dem **×**; darunter, wie viele es von jeder Stufe gibt. Die Liste hat drei Teile, jeden nur, wenn es etwas zu sagen gibt:
+
+| Stufe | Was sie prüft |
+|---|---|
+| **Schwere Probleme** | Universen mit Fixtures ohne Ausgang, die auf ihr Interface oder ihre Netzwerkadresse warten, mit einem Ausgang, der sich nicht öffnet, oder einer Ausgangsart, die nicht installiert ist; eine Netzwerkadresse, die nicht mehr da ist oder deren Karte keine Verbindung hat; ein Controller mit Zuordnungen, der nicht da ist, nicht aktiviert ist oder sich nicht öffnet; Fixtures der Datei, die nicht geladen wurden (beim Speichern gehen sie verloren, und die Zeile verschwindet); Fixtures mit mehreren Kanälen ohne ihre Definition. |
+| **Warnungen** | Fixtures mit einem Kanal ohne ihre Definition; die LEDs eines Controllers, die über den Ausgang eines anderen Geräts ausgegeben werden (der der Show ist nicht auf diesem Computer); fehlende Dateien der Show; Fixtures außerhalb der Bühne oder an derselben Stelle des Plans (weniger als 5 cm); generische Dimmer mit mehreren Kanälen aus einer importierten Tabelle. |
+| **Hinweise** | Moving Heads ohne ihren Pan/Tilt-Weg oder ihre Höhe für Follow; Kanäle, die Programmieren als etwas anderes versteht (ein „CTC“, programmiert als Weiß); doppelte Namen (Fixtures, Fixture-Gruppen, Szenen einer Live-Gruppe, Live-Gruppen); Fixtures, die der Plan beim Öffnen von selbst platziert hat; Zuordnungen, die nichts mehr bewegen; Fixture-Typen der Show mit einer neueren Revision auf GDTF-Share. |
+
+Jede Zeile sagt, was passiert, wie viele es betrifft und was zu tun ist. Ein Klick auf die Zeile oder ihre Taste bringt Sie dorthin, wo es behoben wird: zum Universum unter Ausgänge, zu den ausgewählten Fixtures in der Liste oder im Plan, zu „Höhe und Ausrichtung“, zum Gerät unter Zuordnungen, zur Szene, zur Definition unter Fixtures, zu den fehlenden Dateien oder zu GDTF-Share. Der Bereich bleibt offen (er schließt sich, wenn Sie zur SHOW oder zu Live gehen, wo er die Tasten verdecken würde) und die Liste aktualisiert sich von selbst: Sie beheben etwas und seine Zeile verschwindet. Sein **„⋯“** hat die anderen Aktionen (einen Controller „Aktivieren“, „LEDs ausschalten“, „Bühne vergrößern“, eine andere Netzwerkadresse „verwenden“, „Fixtures dieser Show…“, „In GDTF-Share suchen…“) und:
+
+- **„So ist es in Ordnung“** für das, was zur Show gehört (Plan, Follow, Kanäle, Namen, Zuordnungen, GDTF-Share): In dieser Show wird nicht mehr gewarnt, und es wird mit ihr gespeichert. Ein anderer Fall (ein weiteres Fixture an dieser Stelle, eine neuere Revision) wird gemeldet. Unten listet **„Als in Ordnung markiert“** sie auf, mit **„Wieder warnen“**.
+- **„Vorerst ausblenden“** für jedes Problem: bis Sie die Show wieder öffnen oder sich dieser Computer ändert (seine Netzwerkadressen, seine DMX-USB- oder MIDI-Interfaces, nach dem Aufwachen aus dem Ruhezustand). Es wird nie gespeichert: Was Sie zu Hause ausblenden, erscheint auf dem Festival wieder. Unten **„Vorerst ausgeblendet“**, mit **„Wieder anzeigen“**.
+
+Gibt es nichts zu sagen, zeigt der Bereich **„Alles in Ordnung“** mit dem, was geprüft wurde („24 Fixtures, 2 Universen mit Ausgang, 1 Controller verbunden, 0 fehlende Dateien“): Die Prüfung schaut auf die Show und diesen Computer, nicht auf das Licht auf der Bühne. Ist etwas Schweres oder eine Warnung vorerst ausgeblendet, sagt er nicht „Alles in Ordnung“, sondern wie viele ausgeblendet und wie viele davon schwer sind. Esc schließt den Bereich nicht: Es bleibt Alles stoppen; schließen Sie ihn mit seinem **×** oder mit „Prüfen“. Bei gesperrten Bildschirmen ist, was die Show ändert („Aktivieren“, „Bühne vergrößern“, „So ist es in Ordnung“…), nicht verfügbar, und eine gesperrte Seite fragt nach dem Passwort.
+
+**Beim Öffnen einer Show**, einige Sekunden danach (wenn die DMX-USB-Interfaces Zeit hatten zu erscheinen, und nach den Fragen beim Start), sagt eine Leiste auf den Einrichtungsseiten, wenn noch etwas Schweres bleibt: „Beim Öffnen von Festival: 2 schwere Probleme · …“, mit den Fixtures mit mehreren Kanälen ohne Definition zuerst, **„Prüfen“** und dem **×**; sie ist orange, im [Show-Modus](directo.md#show-modus) rot. Sie verschwindet von selbst, sobald nichts Schweres mehr bleibt, mit dem × oder beim Öffnen einer anderen Show. In der SHOW, in Live und bei gesperrter SHOW gibt es keine Leiste, die die Tasten unter Ihrer Hand verschieben würde: Eine Meldung sagt es einmal. Bei einer neuen Show, einem Beispiel oder wenn Sie **„Rig beim Öffnen einer Show prüfen“** in den [Optionen](opciones.md#allgemein) ausschalten, warnt sie nicht; die Taste zählt weiter.
+
+Nichts geht ins Internet außer **„Jetzt prüfen“** in der Zeile von GDTF-Share, das beim Drücken eine neue Liste anfordert (siehe [Neuere Revisionen](fixtures.md#neuere-revisionen)); das Fenster von GDTF-Share, das seine Zeilen öffnen, zeigt die gespeicherte Liste. Fehlende Dateien werden beim Öffnen der Show und mit „Erneut prüfen“ gesucht. Bis das Programm die MIDI-Controller von selbst wieder sucht, ist ihre Liste die vom Start des Programms: Schließen Sie einen bei laufendem Programm an, starten Sie es neu.
+
+> **Nicht mit echten Geräten getestet:** Netzwerkkarten, die abgezogen werden, Art-Net- und sACN-Nodes sowie echte Controller und Interfaces.

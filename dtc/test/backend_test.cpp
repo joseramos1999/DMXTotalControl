@@ -1918,6 +1918,111 @@ private slots:
     // the one running always agree (taken: opened once; not taken: never)
     void secondLaunchAnswerAtTheEdge();
 
+    /*********************************************************************
+     * Parte 2 · 6 (w6a): «Revisar el montaje antes del show»: the records
+     * of the engine, SetupCheck and its probes
+     *********************************************************************/
+    // a plugin with lines by name waits for its line: one row, no engine
+    // record beside it; a plugin not installed: one row, no «no output»
+    void setupCheckWaitingIsOneRow();
+    // a plugin without lines by name fell back to the line number: recorded
+    // and shown (with the line it is on now); its line of that name there
+    // after a change of its lines: the record goes by itself, the row too
+    void setupCheckE1ResolvedByReconnect();
+    // the live runs, the panel's readings and the settle time never ask a
+    // plugin for its lines; asked («Revisar de nuevo»), the devices are read
+    void setupCheckNoPluginCalls();
+    // «Ocultar por ahora»: out of the counts and the notice; back when the
+    // network or the devices change, after a sleep, at the next opening
+    void setupCheckHiddenBackOnNetworkChange();
+    // the notice of the opening is a fact of the show (the page decides bar
+    // or toast in Main.qml): after the settle time, never before the window,
+    // its texts and key; it goes by itself, with ×; it waits while held;
+    // none with the option off, for a new show, for an example show
+    void setupCheckNoBarOnShowPage();
+    // the names of scenes by their group of Live and their type (two
+    // «FULL» in two groups: fine); fixtures, fixture groups, groups of Live
+    void setupCheckNamesByGroup();
+    // fixtures sharing one exact spot keep it at the next opening; a show
+    // of QLC+ (without our section) spreads them, and says which it placed
+    void autoLayoutKeepsSharedSpot();
+    // Save keeps the output, the input and the feedback the show asked for
+    // and didn't get, with their settings; a choice by hand is saved as
+    // chosen; the engine part still loads in a plain Doc (QLC+)
+    void setupCheckSaveKeepsRequestedPatch();
+    // IOManager::universes(): what the show asked for, missing, and no line
+    // for one out of range (Outputs never shows it green)
+    void setupCheckOutputUnmatched();
+    // a controller missing whose universe was left with another device's
+    // input: the row says which
+    void setupCheckControllerFallback();
+    // fixtures of the file not loaded (by name), stand-ins grave with several
+    // channels and a warning with one; patched again: gone
+    void setupCheckLoadNotes();
+    // outside the stage and «Agrandar el escenario»; on the same spot under
+    // 5 cm, a chain as one row, 155 mm never
+    void setupCheckPlan();
+    // placed by themselves at this opening only
+    void setupCheckAutoPlaced();
+    // Follow: travel and height supposed; set: gone; a mirror never
+    void setupCheckFollow();
+    // channels read as something else, by the strict rule
+    void setupCheckMisread();
+    // missing files at the opening, looked for again on «Revisar de nuevo»
+    void setupCheckFiles();
+    // GDTF-Share: the saved list, only the types patched; the check never
+    // asks GDTF-Share, «Comprobar ahora» does
+    void setupCheckGdtf();
+    // mappings that drive nothing; generic dimmers of several channels a
+    // table import made
+    void setupCheckDeadMappingsAndImport();
+    // «Está bien así»: content only, saved in the show, a new case shows
+    // again, dropped at Save when gone, kept when its kind wasn't looked at
+    void setupCheckIgnore();
+    // the whole check of a big show: a few milliseconds
+    void setupCheckCost();
+
+    /*********************************************************************
+     * Parte 2 · 6 (w6fix): the findings of the review of item 6
+     *********************************************************************/
+    // the groups a colour effect makes for itself («CHASE (FX)») are never
+    // repeated names: Patch doesn't show them
+    void setupCheckEffectGroupsNoNames();
+    // a fixture of our show at the corner of the plan (0, 0) stays there at
+    // the opening and on «Plano 2D»; of a show of QLC+ it is placed
+    void autoLayoutKeepsCorner();
+    // a show of ours cut before its section (damaged) is still ours: its
+    // pair on one spot stays together
+    void autoLayoutDamagedShowIsOurs();
+    // «Patch de otro show»: this show's fixtures never move; a copy on one of
+    // them goes to a free slot; a show of QLC+ with everything on one spot or
+    // at the origin is spread; a pair of a show of ours stays together
+    void importLaysOutCopies();
+    // fixtures of the file not loaded: Save writes the file without them, the
+    // row goes (the autosave keeps it)
+    void setupCheckSaveClearsNotLoaded();
+    // a controller there whose LEDs fell back to another output: a warning,
+    // «Apagar sus LEDs», the LEDs of the show kept for Save
+    void setupCheckControllerLeds();
+    // the devices of the mappings are listed only when one isn't enabled;
+    // the settle time lists nothing again; one disabled later is «not
+    // enabled», never «not connected»
+    void setupCheckDevicesOnlyWhenNeeded();
+    // the check's advice «disable it in Mappings» (the device that took the
+    // controller's number) keeps the input and LEDs the show asked for
+    void setupCheckDisableFallbackKeepsRequest();
+    // «Usar 10.0.0.5» on a universe whose first output's plugin is missing:
+    // that one stays asked for (the request of its place in the show)
+    void setupCheckUseAddressKeepsMissingOutput();
+    // «Ocultar por ahora» emptied at a show change is told (HiddenProblems::
+    // changed), as at an environment change
+    void setupCheckHiddenToldAtShowChange();
+    // GDTF-Share's window from the check reads the saved list and asks
+    // nothing; opened elsewhere, a list over 20 h old is asked for
+    void gdtfShareSavedListOnOpen();
+    // a row marked as fine never says «mark it as fine»
+    void setupCheckFineDetail();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -2422,10 +2527,12 @@ void Backend_Test::stagePositions()
     QCOMPARE(moved.value("x").toDouble(), 1234.0);
     QCOMPARE(moved.value("y").toDouble(), 2345.0);
 
-    // fixtures stacked on the same spot (e.g. a QLC+ show) are spread again
+    // fixtures stacked on the same spot of a QLC+ show are spread again when
+    // it opens (Parte 2 · 6, w6fix: in a show of ours, the corner of the plan
+    // is a place, it stays: autoLayoutKeepsCorner)
     for (const QVariant &f : m_patch->fixtures())
         m_patch->setFixturePosition(f.toMap().value("id").toUInt(), 0, 0);
-    m_patch->autoLayout(false);
+    m_patch->autoLayoutPlaced(false, true);
     QSet<QPair<int, int>> spots;
     for (const QVariant &f : m_patch->fixtures())
         spots.insert(qMakePair(f.toMap().value("x").toInt(), f.toMap().value("y").toInt()));
@@ -40641,6 +40748,8 @@ void Backend_Test::interfaceTranslated()
                                                    { "dtccore.cpp", "DtcCore" },
                                                    // (Parte 2 · 0.3, w0fix: the problems of «Revisar» and the pilot)
                                                    { "setupprobes.cpp", "SetupProbes" },
+                                                   // (Parte 2 · 6, w6a: the notice of the opening)
+                                                   { "setupcheck.cpp", "SetupCheck" },
                                                    // (Parte 2 · 1, w1a1: the fixtures that travel with the show)
                                                    { "showfixtures.cpp", "ShowFixtures" } });
     for (const auto &source : classes)
@@ -75869,6 +75978,14 @@ void Backend_Test::showFormatFingerprint()
     core.safety()->setShowStopLevel(60);
     core.safety()->setShowStopGroups({ core.doc()->fixtureGroups().first()->id() });
     QCOMPARE(core.safety()->showStopLevel(), 60);
+    // (Parte 2 · 6, w6fix) item 6's parts that only some shows write: the
+    // type of the table a patch import made generic dimmers of (ImportType),
+    // and a problem marked «Está bien así» (<SetupCheck>)
+    const QByteArray table = fixtureTable({
+        tableRow("Nobody Fingerprint", "PRINT", "1", "481", "6ch", 6, "0m", "0m", "-1m", "uuid-fp1"),
+        tableRow("Nobody Fingerprint", "PRINT", "1", "491", "6ch", 6, "1m", "0m", "-1m", "uuid-fp2") });
+    QVERIFY2(core.patch()->importTableData(table).isEmpty() == false, qPrintable(core.patch()->lastError()));
+    QVERIFY(core.check()->ignore("fixtures.standInImport:nobody fingerprint"));
     QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
     XmlNode root;
     QString dtd;
@@ -75916,6 +76033,7 @@ void Backend_Test::showFormatFingerprint()
         "DMXTotalControl/Playbacks CurrentPage SlotsPerPage",
         "DMXTotalControl/Safety",
         "DMXTotalControl/Selections",
+        "DMXTotalControl/SetupCheck",
         "DMXTotalControl/Surface Version",
         "DMXTotalControl/Zones NextID",
         "Definition/FixtureDefinition xmlns",
@@ -75996,12 +76114,13 @@ void Backend_Test::showFormatFingerprint()
         "Palette/Fixture ID Manufacturer Mode Model",
         "Palettes/Palette Color ID Name Number Type",
         "Palettes/Refs Function",
-        "Plan/Fixture ID MaxFire MinWait Protected Safety SafetyFrom SafetyName SafetyTo Shape",
+        "Plan/Fixture ID ImportId ImportType MaxFire MinWait Protected Safety SafetyFrom SafetyName SafetyTo Shape",
         "Playbacks/Page Name",
         "Safety/Park Blackout Channel Fixture Mode Value",
         "Safety/ShowStop Groups Level",
         "Section/Item Cell action color encoder functionId groupId invert key label map max min mode paletteId step target zoneId",
         "Selections/Selection Group ID Name",
+        "SetupCheck/Ignored Key",
         "Split/Section ID cols date first fontSize groupId minutes mode playbackPage rows seconds showBack showCue showFlash "
         "text title type zoneId",
         "Split/Split ID Orientation Ratio",
@@ -77275,7 +77394,14 @@ void Backend_Test::newerSafetyBarHeldInPlace()
     QVERIFY(qml.contains("onDismissed: if (!window.barsGuarded()) window.newerFormatHidden = true"));
     QVERIFY(qml.contains("onClicked: if (!window.barsGuarded()) window.saveAs(null, window.newerSaveAsUrl())"));
     QVERIFY(qml.contains("versionBarGuarded") == false);
-    QCOMPARE(int(qml.count("window.barsGuarded()")), 5);
+    // (Parte 2 · 6, w6fix: and the × of the bar of a version newer, and the
+    // bar of the check of the setup, which can be under the × of the side
+    // panels: the time those were asked to close guards them too)
+    QVERIFY(qml.contains("onDismissed: if (!window.barsGuarded()) window.newerVersionHidden = true"));
+    QVERIFY(qml.contains("return window.barsGuarded() || Date.now() - window.checkBarShownAt < 500"));
+    QCOMPARE(int(qml.count("onAboutToHide: window.sidePanelClosedAt = Date.now()")), 2);
+    QVERIFY(qml.contains("now - sidePanelClosedAt < 500"));
+    QCOMPARE(int(qml.count("window.barsGuarded()")), 7);
 
     // the ▾ of Open: a recent show or a previous version chosen closes the
     // menus first (the show that opens rebuilds their lists, which took the
@@ -77701,6 +77827,1694 @@ void Backend_Test::secondLaunchAnswerAtTheEdge()
     QVERIFY(taken.last() == false);
     for (const QList<QVariant> &call : std::as_const(asked))
         QCOMPARE(call.at(0).toString(), show);
+}
+
+/*********************************************************************
+ * Parte 2 · 6 (w6a): «Revisar el montaje antes del show»: the records of
+ * the engine, SetupCheck and its probes
+ *********************************************************************/
+
+#include "setupcheck.h"
+
+namespace
+{
+
+/** A show file with $engine inside its <Engine>: of DMX Total Control (our
+ *  section, with $section), or of QLC+ ($qlc: without it) */
+bool w6aShow(const QString &path, const QString &engine, const QString &section = QString(), bool qlc = false)
+{
+    QString xml = QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE Workspace>\n"
+                                 "<Workspace xmlns=\"http://www.qlcplus.org/Workspace\">\n <Engine>\n");
+    xml += engine;
+    xml += QStringLiteral(" </Engine>\n");
+    if (qlc == false)
+        xml += QStringLiteral(" <DMXTotalControl>") + section + QStringLiteral("</DMXTotalControl>\n");
+    xml += QStringLiteral("</Workspace>\n");
+    return writeBytes(path, xml.toUtf8());
+}
+
+/** The universes of a show, one with each text of patches */
+QString w6aUniverses(const QStringList &patches)
+{
+    QString xml = QStringLiteral("  <InputOutputMap><BeatGenerator BeatType=\"Internal\" BPM=\"120\"/>\n");
+    for (int i = 0; i < patches.size(); i++)
+        xml += QStringLiteral("   <Universe Name=\"Universe %1\" ID=\"%2\">%3</Universe>\n").arg(i + 1).arg(i).arg(patches.at(i));
+    return xml + QStringLiteral("  </InputOutputMap>\n");
+}
+
+/** A fixture of a show: a generic dimmer, or a type the library lacks */
+QString w6aFixture(quint32 id, const QString &name, quint32 universe, quint32 address, int channels = 1,
+                   const QString &manufacturer = QStringLiteral("Generic"), const QString &model = QStringLiteral("Generic"),
+                   const QString &mode = QString())
+{
+    const QString modeText = mode.isEmpty() ? QStringLiteral("%1 Channel").arg(channels) : mode;
+    return QStringLiteral("  <Fixture><Manufacturer>%1</Manufacturer><Model>%2</Model><Mode>%3</Mode>")
+               .arg(manufacturer, model, modeText)
+           + QStringLiteral("<ID>%1</ID><Name>%2</Name><Universe>%3</Universe><Address>%4</Address>"
+                            "<Channels>%5</Channels></Fixture>\n")
+               .arg(id).arg(name).arg(universe).arg(address).arg(channels);
+}
+
+/** The keys of $problems that start with $prefix */
+QStringList w6aKeys(const QList<SetupProblem> &problems, const QString &prefix)
+{
+    QStringList keys;
+    for (const QString &key : probeKeys(problems))
+    {
+        if (key.startsWith(prefix))
+            keys.append(key);
+    }
+    return keys;
+}
+
+/** The network cards of the tests: the loopback and 10.0.0.5 */
+NetworkWatcher::Snapshot w6aHome()
+{
+    return netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+}
+
+/** A channel of a test definition */
+struct W6aChannel
+{
+    QString name;
+    QLCChannel::Group group;
+    QLCChannel::PrimaryColour colour;
+    QLCChannel::Preset preset;
+};
+
+/** A definition «Test W6a» $model in $cache with $channels in one mode
+ *  $mode ($focusType: of its physical, "Mirror" for a scanner) */
+QLCFixtureDef *w6aDefinition(QLCFixtureDefCache *cache, const QString &model, const QString &mode,
+                             const QList<W6aChannel> &channels, const QString &focusType = QString())
+{
+    QLCFixtureDef *def = new QLCFixtureDef();
+    def->setManufacturer("Test W6a");
+    def->setModel(model);
+    def->setType(QLCFixtureDef::MovingHead);
+    QLCFixtureMode *fxMode = new QLCFixtureMode(def);
+    fxMode->setName(mode);
+    quint32 index = 0;
+    for (const W6aChannel &c : channels)
+    {
+        QLCChannel *ch = new QLCChannel();
+        ch->setName(c.name);
+        ch->setGroup(c.group);
+        ch->setColour(c.colour);
+        ch->setPreset(c.preset);
+        def->addChannel(ch);
+        fxMode->insertChannel(ch, index++);
+    }
+    if (focusType.isEmpty() == false)
+    {
+        QLCPhysical physical = fxMode->physical();
+        physical.setFocusType(focusType);
+        fxMode->setPhysical(physical);
+    }
+    def->addMode(fxMode);
+    cache->addFixtureDef(def);
+    return def;
+}
+
+/** A fixture of $def (its first mode) at $address of universe 1 */
+Fixture *w6aPatch(Doc *doc, QLCFixtureDef *def, quint32 address, const QString &name)
+{
+    Fixture *fxi = new Fixture(doc);
+    fxi->setFixtureDefinition(def, def->modes().first());
+    fxi->setUniverse(0);
+    fxi->setAddress(address);
+    fxi->setName(name);
+    if (doc->addFixture(fxi) == false)
+    {
+        delete fxi;
+        return nullptr;
+    }
+    return fxi;
+}
+
+/** Fixture $id at ($x, $y) of the plan, inside the stage or not */
+void w6aPlace(Doc *doc, quint32 id, qreal x, qreal y)
+{
+    doc->monitorProperties()->setFixturePosition(id, 0, 0, QVector3D(float(x), float(y), 0));
+}
+
+QPointF w6aWhere(Doc *doc, quint32 id)
+{
+    const QVector3D p = doc->monitorProperties()->fixturePosition(id, 0, 0);
+    return QPointF(p.x(), p.y());
+}
+
+} // namespace
+
+void Backend_Test::setupCheckWaitingIsOneRow()
+{
+    // the patch that waits for its line (a plugin with lines by name) is
+    // the record: one row, never an engine record of it beside; a plugin
+    // that isn't installed: one row of what the show asked for, never «no
+    // output» for its universe too
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Waits.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\"/>",
+                                         "<Output Plugin=\"Nowhere Out\" Name=\"Node 7\" UID=\"\" Line=\"0\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0) + w6aFixture(1, "Par 2", 1, 0)));
+    DtcCore core;
+    QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(map->outputPatch(0) != nullptr && map->outputPatch(0)->lineGone());
+    QVERIFY(map->outputPatch(1) == nullptr);
+    // (the engine records only the one its patch can't say)
+    const QList<InputOutputMap::UnmatchedPatch> records = map->unmatchedPatches();
+    QCOMPARE(records.size(), 1);
+    QCOMPARE(records.first().universe, 1u);
+    QVERIFY(records.first().pluginMissing);
+
+    SetupCheck *check = core.check();
+    check->run(false);
+    const QList<SetupProblem> problems = check->allProblems();
+    QCOMPARE(w6aKeys(problems, "output."), QStringList({ "output.waiting:Test Net|192.168.18.75",
+                                                       "output.missing:Nowhere Out/Node 7" }));
+    QVERIFY(w6aKeys(problems, "network.").isEmpty());
+    QCOMPARE(check->graveCount(), 2);
+    const SetupProblem missing = probeFind(problems, "output.missing:Nowhere Out/Node 7");
+    QCOMPARE(missing.target.universes, QList<int>({ 1 }));
+    QVERIFY2(missing.detail.contains("not installed"), qPrintable(missing.detail));
+}
+
+void Backend_Test::setupCheckE1ResolvedByReconnect()
+{
+    // a plugin whose lines aren't found by name (as QLC+: by the number):
+    // the show asked for «Node X», its number is «Other node» here
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Node X.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"Node X\" UID=\"\" Line=\"1\">"
+                                         "<PluginParameters outputUni=\"4\"/></Output>" })
+                          + w6aFixture(0, "Par 1", 0, 0)));
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "Other node" });
+    QVERIFY(net != nullptr);
+    net->setProperty(KPluginLinesByName, QVariant());
+    net->setProperty(KPluginNetworkLines, QVariant());
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    OutputPatch *patch = map->outputPatch(0);
+    QVERIFY(patch != nullptr && patch->lineGone() == false);
+    QCOMPARE(patch->output(), 1u);
+    QCOMPARE(patch->lineName(), QString("Other node"));
+    QCOMPARE(map->unmatchedPatches().size(), 1);
+
+    SetupCheck *check = core.check();
+    check->run(false);
+    const SetupProblem missing = probeFind(check->allProblems(), "output.missing:Test Net/Node X");
+    QCOMPARE(missing.severity, SetupProblem::Grave);
+    QVERIFY2(missing.detail.contains("Other node"), qPrintable(missing.detail));
+    QCOMPARE(w6aKeys(check->allProblems(), "output.").size(), 1);
+    QVariantMap universe = core.io()->universes().first().toMap();
+    QVERIFY(universe.value("missing").toBool());
+    QCOMPARE(universe.value("requested").toString(), QString("Test Net — Node X"));
+    QCOMPARE(universe.value("line").toInt(), 1);
+
+    // its node on that line now (the plugin's lines changed): the record
+    // goes by itself, and its row
+    net->setProperty("lines", QStringList({ "127.0.0.1", "Node X" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->unmatchedPatches().isEmpty());
+    QVERIFY(map->outputPatch(0)->isOpen());
+    check->run(false);
+    QVERIFY(w6aKeys(check->allProblems(), "output.").isEmpty());
+    universe = core.io()->universes().first().toMap();
+    QVERIFY(universe.value("missing").toBool() == false);
+    QVERIFY(universe.contains("requested") == false);
+    const QString again = dir.filePath("Again.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(again)));
+    QVERIFY(QString::fromUtf8(fileBytes(again)).contains("<Output Plugin=\"Test Net\" Name=\"Node X\""));
+}
+
+void Backend_Test::setupCheckNoPluginCalls()
+{
+    // every Art-Net, sACN or OSC listing reads all the network cards: the
+    // check reads the patches, never a plugin's lines on a timer
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Net.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"10.0.0.5\" UID=\"\" Line=\"1\"/>",
+                                         "<Output Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0) + w6aFixture(1, "Par 2", 1, 0)));
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    SetupCheck *check = core.check();
+    check->setSettleMs(0);
+    check->windowReady();
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QTRY_VERIFY(check->openNotice());
+    QTest::qWait(50);
+    const int listed = net->property("listed").toInt();
+
+    // what it looks at changes: a run 500 ms later, from the patches
+    const QDateTime before = check->checkedAt();
+    core.patch()->setStageSize(14000, 9000);
+    QVERIFY(probeDimmer(core.doc(), 0, 40) != nullptr);
+    core.io()->setUniverseName(0, "Front");
+    QTRY_VERIFY(check->checkedAt() > before);
+    // the panel open: the cards read every 20 ms (here the watcher reads
+    // them by itself: it watches)
+    check->setNetworkIntervalForTest(20);
+    check->setPanelOpen(true);
+    QTest::qWait(250);
+    check->setPanelOpen(false);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    QVERIFY(check->openNotice());
+
+    // asked («Revisar de nuevo»): the devices of the mappings are read, only
+    // when one of them isn't enabled (w6fix: none here, no list)
+    check->run(true);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    probeMapping(core.mapping(), "Test MIDI|Pad Grid 64", 128);
+    check->run(true);
+    QVERIFY(net->property("listed").toInt() > listed);
+}
+
+void Backend_Test::setupCheckHiddenBackOnNetworkChange()
+{
+    // «Ocultar por ahora»: out of the counts and the notice, until the
+    // show opens again or the environment changes
+    ScopedTestSettings settings;
+    NetworkWatcher::Snapshot cards = w6aHome();
+    NetworkWatcher::setReaderForTest([&cards]() { return cards; });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Hidden.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0)));
+    DtcCore core;
+    QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) != nullptr);
+    SetupCheck *check = core.check();
+    check->setSettleMs(0);
+    check->windowReady();
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QTRY_VERIFY(check->openNotice());
+    const QString key = "output.waiting:Test Net|192.168.18.75";
+    QCOMPARE(check->graveCount(), 1);
+
+    check->hideForNow(key);
+    QCOMPARE(check->graveCount(), 0);
+    QVERIFY(check->openNotice() == false);
+    QCOMPARE(check->hiddenProblems().size(), 1);
+    QCOMPARE(check->hiddenProblems().first().toMap().value("key").toString(), key);
+    QVERIFY(check->isSilenced(key));
+    // (never marked for good: it depends on this computer)
+    QVERIFY(check->ignore(key) == false);
+    // the same network read again: still hidden
+    core.io()->network()->checkNow();
+    QCoreApplication::processEvents();
+    QVERIFY(check->hidden()->isHidden(key));
+
+    // another network (a card with an address of another place): back
+    cards = netSnapshot(cards << netAddress("172.16.0.9", "wlan0"));
+    core.io()->network()->checkNow();
+    QTRY_VERIFY(check->hidden()->isHidden(key) == false);
+    QTRY_COMPARE(check->graveCount(), 1);
+
+    // back from sleep
+    check->hideForNow(key);
+    QVERIFY(check->hidden()->isHidden(key));
+    emit core.power()->resumed();
+    QVERIFY(check->hidden()->isHidden(key) == false);
+
+    // a MIDI device more (its plugin's lines changed)
+    QLCIOPlugin *midi = loadTestMidi(core);
+    QVERIFY(midi != nullptr);
+    check->hideForNow(key);
+    QMetaObject::invokeMethod(midi, "configurationChanged");
+    QTRY_VERIFY(check->hidden()->isHidden(key) == false);
+
+    // the show opened again
+    check->hideForNow(key);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QVERIFY(check->hidden()->isHidden(key) == false);
+    QTRY_COMPARE(check->graveCount(), 1);
+}
+
+void Backend_Test::setupCheckNoBarOnShowPage()
+{
+    // the notice of the opening is a fact of the show: Main.qml shows it as
+    // a bar on the setup pages and as one toast on the SHOW, Live and the
+    // kiosk (never a bar there); nothing here knows a page
+    ScopedTestSettings settings;
+    NetworkWatcher::Snapshot cards = w6aHome();
+    NetworkWatcher::setReaderForTest([&cards]() { return cards; });
+    auto reset = qScopeGuard([]() {
+        NetworkWatcher::setReaderForTest({});
+        SetupCheck::setExamplesFolderForTest(QString());
+    });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("EDC test.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0)));
+    const QUrl url = QUrl::fromLocalFile(path);
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    SetupCheck *check = core.check();
+    check->setSettleMs(0);
+    QSignalSpy told(check, SIGNAL(openNoticeChanged()));
+
+    // the counts at once; the notice waits for the window
+    QVERIFY(core.openShow(url));
+    QTRY_COMPARE(check->graveCount(), 1);
+    QTest::qWait(50);
+    QVERIFY(check->openNotice() == false);
+    check->windowReady();
+    QTRY_VERIFY(check->openNotice());
+    QVERIFY2(check->openSummary().startsWith("At the opening of EDC test: 1 grave problem"), qPrintable(check->openSummary()));
+    QVERIFY2(check->openSummary().endsWith(" · Universe 1 waiting for 192.168.18.75"), qPrintable(check->openSummary()));
+    QVERIFY2(check->openToast().startsWith("At the opening of EDC test: 1 grave problem") &&
+             check->openToast().endsWith(" · check it in Patch"), qPrintable(check->openToast()));
+    const QString key = check->openNoticeKey();
+    QVERIFY(key.isEmpty() == false);
+    const int changes = int(told.count());
+    check->run(false);
+    QCOMPARE(check->openNoticeKey(), key);
+    QCOMPARE(int(told.count()), changes);
+
+    // its output comes (the cable of its card): it goes by itself
+    cards = netSnapshot(cards << netAddress("192.168.18.75", "eth1"));
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", "192.168.18.75" }));
+    core.io()->network()->checkNow();
+    QTRY_VERIFY(check->openNotice() == false);
+    QVERIFY(check->openNoticeKey().isEmpty());
+    QCOMPARE(check->graveCount(), 0);
+
+    // opened again without it: again (another key); × closes it for good
+    cards = w6aHome();
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QVERIFY(core.openShow(url));
+    QTRY_VERIFY(check->openNotice());
+    QVERIFY(check->openNoticeKey() != key);
+    check->dismissNotice();
+    QVERIFY(check->openNotice() == false);
+    check->run(false);
+    QVERIFY(check->openNotice() == false);
+    QCOMPARE(check->graveCount(), 1);
+
+    // held (the dialogs of the start): it waits for them
+    check->setHeld(true);
+    QVERIFY(core.openShow(url));
+    QTest::qWait(100);
+    QVERIFY(check->openNotice() == false);
+    check->setHeld(false);
+    QTRY_VERIFY(check->openNotice());
+
+    // «Revisar el montaje al abrir un show» off: no notice, the counts stay
+    core.settings()->setCheckOnOpen(false);
+    QVERIFY(check->openNotice() == false);
+    QVERIFY(core.openShow(url));
+    QTest::qWait(100);
+    QVERIFY(check->openNotice() == false);
+    QTRY_COMPARE(check->graveCount(), 1);
+    core.settings()->setCheckOnOpen(true);
+
+    // a new show: none
+    core.newShow();
+    QTest::qWait(100);
+    QVERIFY(check->openNotice() == false);
+
+    // an example show: none (no outputs, the user is learning)
+    QTemporaryDir examples;
+    const QString example = examples.filePath("Example.qxw");
+    QVERIFY(QFile::copy(path, example));
+    SetupCheck::setExamplesFolderForTest(examples.path());
+    QVERIFY(SetupCheck::isExampleShow(example));
+    QVERIFY(SetupCheck::isExampleShow(path) == false);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(example)));
+    QTest::qWait(100);
+    QVERIFY(check->openNotice() == false);
+    QTRY_COMPARE(check->graveCount(), 1);
+}
+
+void Backend_Test::setupCheckNamesByGroup()
+{
+    // the same name twice: the scenes of one group of Live and of one type
+    // (EDC's two «FULL» are in CO2 and in FLAME: fine)
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    Fixture *a = probeDimmer(doc, 0, 0);
+    Fixture *b = probeDimmer(doc, 0, 1);
+    Fixture *c = probeDimmer(doc, 0, 2);
+    QVERIFY(a != nullptr && b != nullptr && c != nullptr);
+    a->setName("SPOT 1");
+    b->setName("  spot  1 ");
+    c->setName("SPOT 2");
+    for (int i = 0; i < 2; i++)
+    {
+        FixtureGroup *group = new FixtureGroup(doc);
+        group->setName("Truss");
+        QVERIFY(doc->addFixtureGroup(group));
+    }
+    auto scene = [doc](const QString &name, bool fx) -> quint32 {
+        Function *f = fx ? static_cast<Function *>(new FXScene(doc)) : static_cast<Function *>(new Scene(doc));
+        f->setName(name);
+        return doc->addFunction(f) ? f->id() : Function::invalidId();
+    };
+    Zone *co2 = core.zones()->addZone("CO2");
+    Zone *flame = core.zones()->addZone("FLAME");
+    QVERIFY(co2 != nullptr && flame != nullptr);
+    co2->addFunction(scene("FULL", false));
+    flame->addFunction(scene("FULL", false));
+    const quint32 ola1 = scene("MOV CIRCULO OLA", true);
+    const quint32 ola2 = scene("MOV CIRCULO OLA", true);
+    co2->addFunction(ola1);
+    co2->addFunction(ola2);
+    // (a scene and an FX of the same name: two types)
+    co2->addFunction(scene("HIT", false));
+    co2->addFunction(scene("HIT", true));
+    // outside the groups, among themselves
+    scene("Loose", false);
+    scene("Loose", false);
+    // two groups of Live of one name
+    QVERIFY(core.zones()->addZone("flame") != nullptr);
+
+    const QList<SetupProblem> problems = SetupProbes::names(doc, core.zones());
+    QStringList keys = probeKeys(problems);
+    keys.sort();
+    QStringList expected({ "names.fixtures:spot 1", "names.groups:truss", "names.liveGroups:flame",
+                           "names.scenes:-/" + Function::typeToString(Function::SceneType) + "/loose",
+                           "names.scenes:" + QString::number(co2->id()) + "/" +
+                               Function::typeToString(Function::FXSceneType) + "/mov circulo ola" });
+    expected.sort();
+    QCOMPARE(keys, expected);
+    for (const SetupProblem &p : problems)
+    {
+        QCOMPARE(p.severity, SetupProblem::Info);
+        QCOMPARE(p.area, QString("names"));
+        QVERIFY(p.ignorable && p.environment == false);
+        QCOMPARE(p.kind, SetupProbes::kindOf(p.key));
+    }
+    const SetupProblem ola = probeFind(problems, expected.at(expected.indexOf(QRegularExpression(".*mov circulo ola"))));
+    QCOMPARE(ola.count, 2);
+    QCOMPARE(ola.target.page, QString("scenes"));
+    QCOMPARE(ola.target.functionId, int(qMin(ola1, ola2)));
+    QVERIFY2(ola.title.contains("MOV CIRCULO OLA") && ola.title.contains("CO2"), qPrintable(ola.title));
+    const SetupProblem spots = probeFind(problems, "names.fixtures:spot 1");
+    QCOMPARE(spots.target.ids, QList<quint32>({ a->id(), b->id() }));
+    QCOMPARE(spots.target.page, QString("patch"));
+
+    // in the check; one renamed: gone
+    core.check()->run(false);
+    QVERIFY(probeKeys(core.check()->allProblems()).contains("names.fixtures:spot 1"));
+    b->setName("SPOT 3");
+    QVERIFY(probeKeys(SetupProbes::names(doc, core.zones())).contains("names.fixtures:spot 1") == false);
+}
+
+void Backend_Test::autoLayoutKeepsSharedSpot()
+{
+    // an Atomic hung with its MAC, put on one spot by hand: it stays there
+    // at the next opening (the plan placed both elsewhere, silently)
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Pair.qxw");
+    quint32 a, b, c;
+    {
+        DtcCore core;
+        a = probeDimmer(core.doc(), 0, 0)->id();
+        b = probeDimmer(core.doc(), 0, 1)->id();
+        c = probeDimmer(core.doc(), 0, 2)->id();
+        core.patch()->setFixturePosition(a, 2000, 1500);
+        core.patch()->setFixturePosition(b, 2000, 1500);
+        core.patch()->setFixturePosition(c, 4000, 1500);
+        // (the «Plano 2D» click: nothing placed, nothing moved)
+        QVERIFY(core.patch()->autoLayoutPlaced(false).isEmpty());
+        QCOMPARE(w6aWhere(core.doc(), a), QPointF(2000, 1500));
+        QCOMPARE(w6aWhere(core.doc(), b), QPointF(2000, 1500));
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        QCOMPARE(w6aWhere(core.doc(), a), QPointF(2000, 1500));
+        QCOMPARE(w6aWhere(core.doc(), b), QPointF(2000, 1500));
+        QCOMPARE(w6aWhere(core.doc(), c), QPointF(4000, 1500));
+        core.check()->run(false);
+        const QList<SetupProblem> problems = core.check()->allProblems();
+        QVERIFY(probeKeys(problems).contains(QString("plan.sameSpot:%1,%2").arg(a).arg(b)));
+        QVERIFY(w6aKeys(problems, "plan.autoPlaced").isEmpty());
+    }
+
+    // the same show from QLC+ (without our section, QLC+ its Creator: w6fix,
+    // a show of ours cut before its section is still ours): spread, and said
+    QString xml = QString::fromUtf8(fileBytes(path));
+    xml.remove(QRegularExpression("<DMXTotalControl>.*</DMXTotalControl>", QRegularExpression::DotMatchesEverythingOption));
+    xml.replace(QStringLiteral("<Name>%1</Name>").arg(APPNAME), QStringLiteral("<Name>Q Light Controller Plus</Name>"));
+    QVERIFY(xml.contains("<DMXTotalControl") == false);
+    QVERIFY(xml.contains("<Name>Q Light Controller Plus</Name>"));
+    const QString qlc = dir.filePath("From QLC.qxw");
+    QVERIFY(writeBytes(qlc, xml.toUtf8()));
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(qlc)));
+    QVERIFY(w6aWhere(core.doc(), a) != w6aWhere(core.doc(), b));
+    QCOMPARE(w6aWhere(core.doc(), c), QPointF(4000, 1500));
+    core.check()->run(false);
+    const SetupProblem placed = probeFind(core.check()->allProblems(), "plan.autoPlaced");
+    QCOMPARE(placed.target.ids, QList<quint32>({ a, b }));
+    QCOMPARE(placed.severity, SetupProblem::Info);
+}
+
+void Backend_Test::setupCheckSaveKeepsRequestedPatch()
+{
+    // «la salida que tenía»: a show opened where its output, its controller
+    // and its LEDs aren't keeps them when it is saved there
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Elsewhere.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({
+        "<Output Plugin=\"Nowhere Out\" Name=\"Node 7\" UID=\"u7\" Line=\"2\">"
+        "<PluginParameters outputIP=\"2.0.0.10\" outputUni=\"3\"/></Output>",
+        "<Input Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\"><PluginParameters midichannel=\"16\"/></Input>"
+        "<Feedback Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\"><PluginParameters midichannel=\"16\"/></Feedback>",
+        "<Output Plugin=\"Test MIDI\" Name=\"Gone Node\" UID=\"\" Line=\"3\"/>" })
+        + w6aFixture(0, "Par 1", 0, 0) + w6aFixture(1, "Par 2", 2, 0)));
+    DtcCore core;
+    QVERIFY(loadTestMidi(core) != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QCOMPARE(map->unmatchedPatches().size(), 4);
+    // (here: no output in universe 1; the input and the LEDs of universe 2
+    // on the line of their number, another device; universe 3 too)
+    QVERIFY(map->outputPatch(0) == nullptr);
+    QCOMPARE(map->inputPatch(1)->lineName(), QString("APC40 mkII"));
+    QCOMPARE(map->outputPatch(2)->output(), 3u);
+
+    auto saved = [&core, &dir](const QString &name) {
+        const QString file = dir.filePath(name);
+        return core.saveShow(QUrl::fromLocalFile(file)) ? QString::fromUtf8(fileBytes(file)) : QString();
+    };
+    QString xml = saved("Saved here.qxw");
+    QVERIFY2(xml.contains("<Output Plugin=\"Nowhere Out\" Name=\"Node 7\" UID=\"u7\" Line=\"2\""), qPrintable(xml));
+    QVERIFY(xml.contains("outputIP=\"2.0.0.10\"") && xml.contains("outputUni=\"3\""));
+    QVERIFY(xml.contains("<Input Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\""));
+    QVERIFY(xml.contains("<Feedback Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\""));
+    QCOMPARE(xml.count("midichannel=\"16\""), 2);
+    QVERIFY(xml.contains("<Output Plugin=\"Test MIDI\" Name=\"Gone Node\" UID=\"\" Line=\"3\""));
+    // (never the lines they fell back on)
+    QVERIFY(xml.contains("Name=\"APC40 mkII\"") == false);
+    QVERIFY(xml.contains("Name=\"MIDIIN2 (APC mini mk2)\"") == false);
+
+    // chosen by hand in Outputs: saved as chosen
+    core.io()->setOutput(2, "Test MIDI", 0);
+    xml = saved("Chosen.qxw");
+    QVERIFY2(xml.contains("<Output Plugin=\"Test MIDI\" Name=\"APC mini mk2\""), qPrintable(xml));
+    QVERIFY(xml.contains("Name=\"Gone Node\"") == false);
+    QVERIFY(xml.contains("Name=\"Node 7\""));
+
+    // the Engine of the file still loads in a plain engine (QLC+)
+    QXmlStreamReader reader(xml.toUtf8());
+    QVERIFY(reader.readNextStartElement());
+    bool engine = false;
+    while (engine == false && reader.readNextStartElement())
+    {
+        if (reader.name() == QLatin1String("Engine"))
+            engine = true;
+        else
+            reader.skipCurrentElement();
+    }
+    QVERIFY(engine);
+    Doc plain(nullptr);
+    QVERIFY(plain.loadXML(reader));
+    QCOMPARE(plain.fixtures().size(), 2);
+    QVERIFY(plain.inputOutputMap()->universesCount() >= 3);
+
+    // the show saved here opened again: the same requests, nothing lost on
+    // the way (one program: the test plugins are one per process)
+    QVERIFY(core.openShow(QUrl::fromLocalFile(dir.filePath("Saved here.qxw"))));
+    QCOMPARE(core.doc()->inputOutputMap()->unmatchedPatches().size(), 4);
+}
+
+void Backend_Test::setupCheckOutputUnmatched()
+{
+    // what Outputs gets of each universe: the output the show asked for, and
+    // missing (asked and not there, or a line out of range: no line then,
+    // never green)
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Lines.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Nowhere Out\" Name=\"Node 7\" UID=\"\" Line=\"2\"/>",
+                                         "<Output Plugin=\"Test MIDI\" Name=\"Gone Node\" UID=\"\" Line=\"3\"/>",
+                                         "<Output Plugin=\"Test MIDI\" Name=\"\" UID=\"\" Line=\"9\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0) + w6aFixture(1, "Par 2", 1, 0) + w6aFixture(2, "Par 3", 2, 0)));
+    DtcCore core;
+    QVERIFY(loadTestMidi(core) != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    QVariantList universes = core.io()->universes();
+    QVariantMap u = universes.at(0).toMap();
+    QCOMPARE(u.value("requested").toString(), QString("Nowhere Out — Node 7"));
+    QVERIFY(u.value("requestedPluginMissing").toBool());
+    QVERIFY(u.value("missing").toBool());
+    QCOMPARE(u.value("line").toInt(), -1);
+    u = universes.at(1).toMap();
+    QCOMPARE(u.value("requested").toString(), QString("Test MIDI — Gone Node"));
+    QVERIFY(u.value("missing").toBool());
+    QCOMPARE(u.value("line").toInt(), 3);
+    QCOMPARE(u.value("outputName").toString(), QString("MIDIIN2 (APC mini mk2)"));
+    u = universes.at(2).toMap();
+    QVERIFY(u.contains("requested") == false);
+    QVERIFY(u.value("missing").toBool());
+    QCOMPARE(u.value("line").toInt(), -1);
+
+    SetupCheck *check = core.check();
+    check->run(false);
+    const QList<SetupProblem> problems = check->allProblems();
+    QCOMPARE(w6aKeys(problems, "output."), QStringList({ "output.missing:Nowhere Out/Node 7",
+                                                       "output.missing:Test MIDI/Gone Node",
+                                                       "output.missing:Test MIDI/#10" }));
+    const SetupProblem fell = probeFind(problems, "output.missing:Test MIDI/Gone Node");
+    QVERIFY2(fell.detail.contains("Gone Node") && fell.detail.contains("MIDIIN2 (APC mini mk2)"), qPrintable(fell.detail));
+    QVERIFY(w6aKeys(problems, "output.none").isEmpty());
+
+    // an output chosen in Outputs: the record goes, and its row
+    core.io()->setOutput(0, "Test MIDI", 0);
+    u = core.io()->universes().at(0).toMap();
+    QVERIFY(u.contains("requested") == false);
+    QVERIFY(u.value("missing").toBool() == false);
+    QCOMPARE(u.value("line").toInt(), 0);
+    check->run(false);
+    QVERIFY(probeKeys(check->allProblems()).contains("output.missing:Nowhere Out/Node 7") == false);
+}
+
+void Backend_Test::setupCheckControllerFallback()
+{
+    // the show's controller isn't here: its input fell back to the line of
+    // its number, another device (its LEDs would go there too)
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Pads.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Input Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"0\"/>" }),
+                    "<Mappings><Mapping id=\"1\" source=\"midi\" device=\"Test MIDI|Pad Grid 64\" channel=\"128\" target=\"blackout\"/>"
+                    "<Mapping id=\"2\" source=\"midi\" device=\"Test MIDI|Pad Grid 64\" channel=\"129\" target=\"blackout\"/></Mappings>"));
+    DtcCore core;
+    QVERIFY(loadTestMidi(core) != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    QCOMPARE(core.doc()->inputOutputMap()->inputPatch(0)->lineName(), QString("APC mini mk2"));
+    SetupCheck *check = core.check();
+    check->run(false);
+    const SetupProblem missing = probeFind(check->allProblems(), "controller.missing:Test MIDI|Pad Grid 64");
+    QCOMPARE(missing.severity, SetupProblem::Grave);
+    QCOMPARE(missing.count, 2);
+    QCOMPARE(missing.target.universes, QList<int>({ 0 }));
+    QVERIFY2(missing.detail.contains("«APC mini mk2»") && missing.detail.contains("Mappings"), qPrintable(missing.detail));
+    // (until the MIDI devices are watched: the list of the start)
+    QVERIFY2(missing.detail.contains("start of the program"), qPrintable(missing.detail));
+}
+
+void Backend_Test::setupCheckLoadNotes()
+{
+    // what the opening did to the fixtures of the file: one not created
+    // (its addresses another's), stand-ins of a type this computer lacks
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Notes.qxw");
+    QVERIFY(w6aShow(path, w6aFixture(0, "Dim A", 0, 0, 2) + w6aFixture(1, "Dim B", 0, 1, 2)
+                          + w6aFixture(2, "Ghost 1", 0, 20, 16, "Nobody", "Ghost Spot", "16ch")
+                          + w6aFixture(3, "Ghost 2", 0, 40, 16, "Nobody", "Ghost Spot", "16ch")
+                          + w6aFixture(4, "Puff", 0, 60, 1, "Nobody", "Ghost Blinder", "1ch")));
+    DtcCore core;
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    QCOMPARE(core.doc()->fixtures().size(), 4);
+    SetupCheck *check = core.check();
+    check->run(false);
+    const QList<SetupProblem> problems = check->allProblems();
+    const SetupProblem dropped = probeFind(problems, "fixtures.notLoaded");
+    QCOMPARE(dropped.severity, SetupProblem::Grave);
+    QCOMPARE(dropped.count, 1);
+    QVERIFY2(dropped.detail.contains("Dim B") && dropped.detail.contains("lost"), qPrintable(dropped.detail));
+    QVERIFY(dropped.ignorable == false);
+    const SetupProblem spots = probeFind(problems, "fixtures.standIn:Nobody/Ghost Spot/16ch");
+    QCOMPARE(spots.severity, SetupProblem::Grave);
+    QCOMPARE(spots.count, 2);
+    QCOMPARE(spots.target.ids, QList<quint32>({ 2u, 3u }));
+    QVERIFY(spots.environment && spots.ignorable == false);
+    QVERIFY2(spots.detail.contains("Ghost 1") && spots.detail.contains("only go dark"), qPrintable(spots.detail));
+    const SetupProblem puff = probeFind(problems, "fixtures.standIn:Nobody/Ghost Blinder/1ch");
+    QCOMPARE(puff.severity, SetupProblem::Warning);
+    QVERIFY2(puff.detail.contains("plain dimmers"), qPrintable(puff.detail));
+
+    // patched again where the file had it: gone
+    QVERIFY(core.doc()->deleteFixture(0));
+    Fixture *again = probeDimmer(core.doc(), 0, 1);
+    QVERIFY(again != nullptr);
+    again->setName("Dim B");
+    check->run(false);
+    QVERIFY(probeFind(check->allProblems(), "fixtures.notLoaded").key.isEmpty());
+}
+
+void Backend_Test::setupCheckPlan()
+{
+    // outside the stage; nearly on one spot (under 5 cm, a chain as one
+    // row; 51 mm and EDC's 155 mm never)
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    PatchManager *patch = core.patch();
+    patch->setStageSize(10000, 8000);
+    QList<quint32> ids;
+    for (quint32 i = 0; i < 11; i++)
+        ids.append(probeDimmer(doc, 0, i)->id());
+    const QList<QPointF> spots({ { -500, 1000 }, { 12000, 2000 }, { 3000, 3000 }, { 3049, 3000 }, { 6000, 3000 },
+                                 { 6051, 3000 }, { 2000, 6000 }, { 2040, 6000 }, { 2080, 6000 }, { 8000, 6000 },
+                                 { 8155, 6000 } });
+    for (int i = 0; i < ids.size(); i++)
+        w6aPlace(doc, ids.at(i), spots.at(i).x(), spots.at(i).y());
+    auto key = [&ids](const char *kind, std::initializer_list<int> which) {
+        QList<quint32> list;
+        for (int i : which)
+            list.append(ids.at(i));
+        return QString(kind) + ':' + SetupProbes::idsKey(list);
+    };
+    QList<SetupProblem> problems = SetupProbes::plan(patch, doc);
+    QCOMPARE(probeKeys(problems), QStringList({ key("plan.outside", { 0, 1 }), key("plan.sameSpot", { 2, 3 }),
+                                                key("plan.sameSpot", { 6, 7, 8 }) }));
+    for (const SetupProblem &p : std::as_const(problems))
+    {
+        QCOMPARE(p.severity, SetupProblem::Warning);
+        QVERIFY(p.ignorable && p.environment == false);
+        QCOMPARE(p.target.page, QString("patch"));
+        QCOMPARE(p.target.view, QString("plan"));
+    }
+    QCOMPARE(problems.at(2).count, 3);
+    QCOMPARE(problems.at(0).actions.at(1).id, QString("growStage"));
+
+    // «Agrandar el escenario»: each side just enough, in whole metres; the
+    // left moves everything with it (each fixture where it was on stage)
+    SetupCheck *check = core.check();
+    QVERIFY(check->growStageToFixtures());
+    QCOMPARE(patch->stageSize(), QSizeF(13000, 8000));
+    QCOMPARE(w6aWhere(doc, ids.at(0)), QPointF(500, 1000));
+    QCOMPARE(w6aWhere(doc, ids.at(1)), QPointF(13000, 2000));
+    QCOMPARE(w6aWhere(doc, ids.at(3)).x() - w6aWhere(doc, ids.at(2)).x(), 49.0);
+    QVERIFY(patch->fixturesOutsideStage().isEmpty());
+    QVERIFY(w6aKeys(SetupProbes::plan(patch, doc), "plan.outside").isEmpty());
+    // past 200 m: refused, with the reason
+    w6aPlace(doc, ids.at(9), 250000, 6000);
+    QVERIFY(check->growStageToFixtures() == false);
+    QVERIFY(check->lastError().isEmpty() == false);
+    QCOMPARE(patch->stageSize(), QSizeF(13000, 8000));
+}
+
+void Backend_Test::setupCheckAutoPlaced()
+{
+    // a file that doesn't say where its fixtures are: placed by the plan,
+    // said for this opening only
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Nowhere.qxw");
+    QVERIFY(w6aShow(path, w6aFixture(0, "Par 1", 0, 0) + w6aFixture(1, "Par 2", 0, 1)));
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    SetupCheck *check = core.check();
+    check->run(false);
+    const SetupProblem placed = probeFind(check->allProblems(), "plan.autoPlaced");
+    QCOMPARE(placed.target.ids, QList<quint32>({ 0u, 1u }));
+    QCOMPARE(placed.severity, SetupProblem::Info);
+    QVERIFY(placed.ignorable == false);
+    // saved: they have their place
+    const QString again = dir.filePath("Placed.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(again)));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(again)));
+    check->run(false);
+    QVERIFY(probeFind(check->allProblems(), "plan.autoPlaced").key.isEmpty());
+}
+
+void Backend_Test::setupCheckFollow()
+{
+    // the moving heads whose travel Follow supposes, and the hung ones
+    // without a height; a scanner (a mirror) never
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    const QList<W6aChannel> channels({ { "Pan", QLCChannel::Pan, QLCChannel::NoColour, QLCChannel::Custom },
+                                       { "Tilt", QLCChannel::Tilt, QLCChannel::NoColour, QLCChannel::Custom },
+                                       { "Dimmer", QLCChannel::Intensity, QLCChannel::NoColour, QLCChannel::Custom } });
+    QLCFixtureDef *head = w6aDefinition(doc->fixtureDefCache(), "Head W6", "3ch", channels);
+    QLCFixtureDef *scanner = w6aDefinition(doc->fixtureDefCache(), "Scanner W6", "3ch", channels, "Mirror");
+    Fixture *a = w6aPatch(doc, head, 0, "Head 1");
+    Fixture *b = w6aPatch(doc, head, 3, "Head 2");
+    QVERIFY(a != nullptr && b != nullptr && w6aPatch(doc, scanner, 6, "Scan 1") != nullptr);
+    QList<SetupProblem> problems = SetupProbes::follow(core.patch(), doc);
+    QCOMPARE(probeKeys(problems), QStringList({ "follow.guessed:Test W6a/Head W6/3ch" }));
+    const SetupProblem guessed = problems.first();
+    QCOMPARE(guessed.severity, SetupProblem::Info);
+    QVERIFY(guessed.ignorable);
+    QCOMPARE(guessed.count, 2);
+    QCOMPARE(guessed.target.page, QString("aim"));
+    QCOMPARE(guessed.target.ids, QList<quint32>({ a->id(), b->id() }));
+    QVERIFY2(guessed.detail.contains("540") && guessed.detail.contains("4 m"), qPrintable(guessed.detail));
+
+    // their travel given: only the height; their height too: nothing
+    const QVariantList both({ a->id(), b->id() });
+    core.patch()->setAimSetting(both, "panRange", 540);
+    core.patch()->setAimSetting(both, "tiltRange", 270);
+    problems = SetupProbes::follow(core.patch(), doc);
+    QCOMPARE(problems.size(), 1);
+    QVERIFY2(problems.first().detail.contains("540") == false, qPrintable(problems.first().detail));
+    core.patch()->setAimSetting(both, "height", 6000);
+    QVERIFY(SetupProbes::follow(core.patch(), doc).isEmpty());
+}
+
+void Backend_Test::setupCheckMisread()
+{
+    // the strict rule: a name that is only the word of a function
+    QCOMPARE(SetupProbes::strictFunction("CTC"), QString("temperature"));
+    QCOMPARE(SetupProbes::strictFunction("Color Temp"), QString("temperature"));
+    QCOMPARE(SetupProbes::strictFunction("Aura Red"), QString("red"));
+    QCOMPARE(SetupProbes::strictFunction("Pan Fine"), QString("pan"));
+    QCOMPARE(SetupProbes::strictFunction("Dimmer 16bit"), QString("dimmer"));
+    QCOMPARE(SetupProbes::strictFunction("Red 2"), QString("red"));
+    QVERIFY(SetupProbes::strictFunction("Red Laser").isEmpty());
+    QVERIFY(SetupProbes::strictFunction("Warm White").isEmpty());
+    QVERIFY(SetupProbes::strictFunction("Gobo").isEmpty());
+    QVERIFY(SetupProbes::strictFunction("Macro").isEmpty());
+
+    // «CTC» read as the white of a colour mix, «Focus» with a zoom preset;
+    // not «Aura Red» (red), «Red Laser» (two words), the others
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    QLCFixtureDef *def = w6aDefinition(doc->fixtureDefCache(), "Profile W6", "6ch", {
+        { "CTC", QLCChannel::Intensity, QLCChannel::White, QLCChannel::Custom },
+        { "Aura Red", QLCChannel::Intensity, QLCChannel::Red, QLCChannel::Custom },
+        { "Red Laser", QLCChannel::Effect, QLCChannel::NoColour, QLCChannel::Custom },
+        { "Focus", QLCChannel::Beam, QLCChannel::NoColour, QLCChannel::BeamZoomSmallBig },
+        { "Pan", QLCChannel::Pan, QLCChannel::NoColour, QLCChannel::Custom },
+        { "Dimmer", QLCChannel::Intensity, QLCChannel::NoColour, QLCChannel::Custom } });
+    QVERIFY(w6aPatch(doc, def, 0, "Profile 1") != nullptr);
+    QVERIFY(w6aPatch(doc, def, 6, "Profile 2") != nullptr);
+    const QList<SetupProblem> problems = SetupProbes::misread(doc);
+    QCOMPARE(probeKeys(problems), QStringList({ "channels.misread:Test W6a/Profile W6/6ch" }));
+    const SetupProblem misread = problems.first();
+    QCOMPARE(misread.severity, SetupProblem::Info);
+    QCOMPARE(misread.count, 2);
+    QVERIFY(misread.ignorable);
+    QVERIFY2(misread.title.contains("«CTC» is programmed as white (colour mix)") &&
+             misread.title.contains("«Focus» is programmed as zoom"), qPrintable(misread.title));
+    QVERIFY2(misread.title.contains("Aura Red") == false && misread.title.contains("Red Laser") == false,
+             qPrintable(misread.title));
+    QCOMPARE(misread.target.page, QString("fixtures"));
+    QCOMPARE(misread.target.model, QString("Profile W6"));
+}
+
+void Backend_Test::setupCheckFiles()
+{
+    // the sounds, videos and pictures that aren't there: looked for at the
+    // opening and on «Revisar de nuevo» (off the GUI thread), never by a run
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString sound = dir.filePath("gone/Intro.wav");
+    const QUrl url = QUrl::fromLocalFile(dir.filePath("Sounds.qxw"));
+    {
+        DtcCore core;
+        Audio *audio = new Audio(core.doc());
+        QVERIFY(core.doc()->addFunction(audio));
+        audio->setSourceFileName(sound);
+        QVERIFY(core.saveShow(url));
+    }
+    DtcCore core;
+    QVERIFY(core.openShow(url));
+    SetupCheck *check = core.check();
+    check->run(false);
+    const SetupProblem files = probeFind(check->allProblems(), "files.missing");
+    QCOMPARE(files.severity, SetupProblem::Warning);
+    QVERIFY(files.environment && files.ignorable == false);
+    QCOMPARE(files.count, 1);
+    QVERIFY2(files.detail.contains("Intro.wav") && files.detail.contains("Looked for at"), qPrintable(files.detail));
+    QCOMPARE(files.target.page, QString("files"));
+
+    QVERIFY(QDir().mkpath(dir.filePath("gone")));
+    QVERIFY(writeBytes(sound, "RIFF"));
+    check->run(false);
+    QVERIFY(probeKeys(check->allProblems()).contains("files.missing"));
+    check->run(true);
+    QTRY_VERIFY(core.missingFiles().isEmpty());
+    QTRY_VERIFY(probeKeys(check->allProblems()).contains("files.missing") == false);
+}
+
+void Backend_Test::setupCheckGdtf()
+{
+    // the newer revisions the saved list of GDTF-Share knows, of the types
+    // patched in the show only
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    Doc *doc = core.doc();
+    QLCFixtureDef *spot = w6aDefinition(doc->fixtureDefCache(), "Spot GDTF", "Standard",
+                                        { { "Dimmer", QLCChannel::Intensity, QLCChannel::NoColour, QLCChannel::Custom } });
+    QVERIFY(w6aPatch(doc, spot, 0, "Spot 1") != nullptr);
+    QVariantList updates({ QVariantMap({ { "manufacturer", "Test W6a" }, { "model", "Spot GDTF" }, { "rid", 12 } }),
+                           QVariantMap({ { "manufacturer", "Test W6a" }, { "model", "Wash GDTF" }, { "rid", 13 } }) });
+    const QDate day(2026, 11, 12);
+    QList<SetupProblem> problems = SetupProbes::gdtf(updates, QDateTime(day, QTime(10, 0)), doc);
+    QCOMPARE(probeKeys(problems), QStringList({ "gdtf.newer:Test W6a/Spot GDTF:12" }));
+    QCOMPARE(problems.first().severity, SetupProblem::Info);
+    QVERIFY(problems.first().ignorable);
+    QCOMPARE(problems.first().count, 1);
+    QVERIFY2(problems.first().detail.contains(QLocale().toString(day, QLocale::ShortFormat)),
+             qPrintable(problems.first().detail));
+    QCOMPARE(problems.first().actions.at(1).id, QString("checkGdtf"));
+    // a revision newer still: another key (marked fine, it shows again)
+    updates[0] = QVariantMap({ { "manufacturer", "Test W6a" }, { "model", "Spot GDTF" }, { "rid", 14 } });
+    QCOMPARE(probeKeys(SetupProbes::gdtf(updates, QDateTime(), doc)), QStringList({ "gdtf.newer:Test W6a/Spot GDTF:14" }));
+    // no list: nothing
+    QVERIFY(SetupProbes::gdtf({}, QDateTime(), doc).isEmpty());
+
+    // the check never asks GDTF-Share (an address no one answers, nothing
+    // even tried); «Comprobar ahora» asks, the sign-in first
+    GdtfShare *share = core.library()->share();
+    share->setBaseUrl("http://127.0.0.1:9");
+    QSignalSpy login(share, SIGNAL(loginNeeded()));
+    core.check()->run(true);
+    QTest::qWait(100);
+    QCOMPARE(login.count(), 0);
+    QVERIFY(share->busy() == false);
+    QCOMPARE(share->state(), int(GdtfShare::Idle));
+    core.check()->checkGdtfNow();
+    QTRY_VERIFY(login.count() > 0 || share->busy());
+    share->cancel();
+}
+
+void Backend_Test::setupCheckDeadMappingsAndImport()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    ControlMapper *mapper = core.mapping();
+    // a scene deleted, a group deleted, a palette that isn't there: they
+    // drive nothing; Blackout always does
+    Scene *look = new Scene(doc);
+    QVERIFY(doc->addFunction(look));
+    Zone *zone = core.zones()->addZone("Gone");
+    QVERIFY(zone != nullptr);
+    const int onScene = mapper->addMapping({ { "target", "scene" }, { "source", "key" }, { "key", "F1" },
+                                             { "functionId", int(look->id()) } });
+    const int onGroup = mapper->addMapping({ { "target", "groupMaster" }, { "source", "key" }, { "key", "F2" },
+                                             { "zoneId", int(zone->id()) } });
+    const int onPalette = mapper->addMapping({ { "target", "palette" }, { "source", "key" }, { "key", "F3" },
+                                               { "paletteId", 99 } });
+    const int alive = mapper->addMapping({ { "target", "blackout" }, { "source", "key" }, { "key", "F4" } });
+    QVERIFY(SetupProbes::mappings(mapper).size() == 1);
+    QVERIFY(doc->deleteFunction(look->id()));
+    core.zones()->removeZone(core.zones()->count() - 1);
+    const QList<int> dead = mapper->deadMappings();
+    QCOMPARE(dead, QList<int>({ onScene, onGroup, onPalette }));
+    QVERIFY(mapper->drivesNothing(mapper->mapping(alive)) == false);
+    QList<SetupProblem> problems = SetupProbes::mappings(mapper);
+    QCOMPARE(problems.size(), 1);
+    QCOMPARE(problems.first().count, 3);
+    QCOMPARE(problems.first().severity, SetupProblem::Info);
+    QCOMPARE(problems.first().target.mappingId, onScene);
+    // the devices of the mappings: the keys have none
+    QVERIFY(mapper->mappedDevices().isEmpty());
+
+    // a table import of a type the library hasn't got: generic dimmers; of
+    // several channels a warning, of one (a CO2 jet) nothing
+    const QByteArray csv = fixtureTable({
+        tableRow("Nobody Smoke", "SMOKE", "1", "10", "6ch", 6, "0m", "0m", "-1m", "uuid-s1"),
+        tableRow("Nobody Smoke", "SMOKE", "1", "20", "6ch", 6, "1m", "0m", "-1m", "uuid-s2"),
+        tableRow("Nobody Jet", "JET", "1", "30", "1ch", 1, "2m", "0m", "-1m", "uuid-j1") });
+    QVERIFY(core.patch()->importTableData(csv).isEmpty() == false);
+    problems = SetupProbes::importStandIns(core.patch(), doc);
+    QCOMPARE(probeKeys(problems), QStringList({ "fixtures.standInImport:nobody smoke" }));
+    QCOMPARE(problems.first().severity, SetupProblem::Warning);
+    QCOMPARE(problems.first().count, 2);
+    QVERIFY(problems.first().ignorable);
+    QVERIFY2(problems.first().title.contains("Nobody Smoke") && problems.first().title.contains("6"),
+             qPrintable(problems.first().title));
+    // (saved with the plan, read again)
+    QTemporaryDir dir;
+    const QUrl url = QUrl::fromLocalFile(dir.filePath("Table.qxw"));
+    QVERIFY(core.saveShow(url));
+    QVERIFY(fileBytes(url.toLocalFile()).contains("ImportType=\"Nobody Smoke\""));
+    DtcCore other;
+    QVERIFY(other.openShow(url));
+    QCOMPARE(probeKeys(SetupProbes::importStandIns(other.patch(), other.doc())),
+             QStringList({ "fixtures.standInImport:nobody smoke" }));
+}
+
+void Backend_Test::setupCheckIgnore()
+{
+    // «Está bien así»: the content of the show only, saved with it
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QUrl url = QUrl::fromLocalFile(dir.filePath("Marked.qxw"));
+    DtcCore core;
+    Doc *doc = core.doc();
+    const quint32 a = probeDimmer(doc, 0, 0)->id();
+    const quint32 b = probeDimmer(doc, 0, 1)->id();
+    core.patch()->setFixturePosition(a, 3000, 2000);
+    core.patch()->setFixturePosition(b, 3000, 2000);
+    SetupCheck *check = core.check();
+    check->run(false);
+    const QString pair = QString("plan.sameSpot:%1,%2").arg(a).arg(b);
+    QVERIFY(probeKeys(check->allProblems()).contains(pair));
+    doc->resetModified();
+    QVERIFY(check->ignore(pair));
+    QVERIFY(core.modified());
+    auto shownKeys = [check]() {
+        QStringList keys;
+        for (const QVariant &v : check->problems())
+            keys.append(v.toMap().value("key").toString());
+        return keys;
+    };
+    QVERIFY(shownKeys().contains(pair) == false);
+    QCOMPARE(check->ignoredProblems().size(), 1);
+    QCOMPARE(check->ignoredProblems().first().toMap().value("key").toString(), pair);
+    QCOMPARE(check->warningCount(), 0);
+    // what depends on this computer, or fails the file: never
+    QVERIFY(check->ignore("output.none:1") == false);
+    QVERIFY(check->ignore("fixtures.notLoaded") == false);
+    QVERIFY(check->ignore("controller.missing:MIDI|APC mini mk2") == false);
+
+    // saved, opened again: still fine
+    QVERIFY(core.saveShow(url));
+    QVERIFY(QString::fromUtf8(fileBytes(url.toLocalFile())).contains("<Ignored Key=\"" + pair + "\"/>"));
+    QVERIFY(core.openShow(url));
+    QCOMPARE(check->ignoredKeys(), QStringList({ pair }));
+    check->run(false);
+    QCOMPARE(check->ignoredProblems().size(), 1);
+
+    // a third one on that spot: another case, shown
+    const quint32 c = probeDimmer(doc, 0, 2)->id();
+    core.patch()->setFixturePosition(c, 3000, 2000);
+    check->run(false);
+    const QString three = QString("plan.sameSpot:%1,%2,%3").arg(a).arg(b).arg(c);
+    QVERIFY(shownKeys().contains(three));
+    QVERIFY(check->ignoredProblems().isEmpty());
+    // at Save: a key of a kind looked at that matches nothing goes; one of a
+    // kind that couldn't be (no list of GDTF-Share) stays
+    QVERIFY(check->ignore("gdtf.newer:Test/Spot:12"));
+    QVERIFY(check->ignore(three));
+    QVERIFY(core.saveShow(url));
+    const QString xml = QString::fromUtf8(fileBytes(url.toLocalFile()));
+    QVERIFY2(xml.contains("<Ignored Key=\"" + three + "\"/>"), qPrintable(xml));
+    QVERIFY(xml.contains("<Ignored Key=\"gdtf.newer:Test/Spot:12\"/>"));
+    QVERIFY(xml.contains("Key=\"" + pair + "\"") == false);
+    // (QLC+ never reads our section: the show's Engine is as before)
+    QVERIFY(xml.indexOf("<SetupCheck>") > xml.indexOf("<DMXTotalControl>"));
+
+    // a show without marks
+    core.newShow();
+    QVERIFY(check->ignoredKeys().isEmpty());
+}
+
+void Backend_Test::setupCheckCost()
+{
+    // 2000 fixtures, 16 universes, 500 mappings: well under 50 ms a run
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) != nullptr);
+    probeUniverses(core, 16);
+    Doc *doc = core.doc();
+    for (int i = 0; i < 2000; i++)
+    {
+        Fixture *fxi = probeDimmer(doc, quint32(i % 16), quint32(i / 16));
+        QVERIFY(fxi != nullptr);
+        fxi->setName(QString("Dim %1").arg(i % 1500));
+        core.patch()->setFixturePosition(fxi->id(), 100 + (i % 60) * 150, 100 + (i / 60) * 150);
+    }
+    for (int u = 0; u < 8; u++)
+        core.io()->setOutput(u, "Test Net", 1);
+    for (int i = 0; i < 500; i++)
+        probeMapping(core.mapping(), i % 2 ? "Test MIDI|APC mini mk2" : "Test MIDI|APC40 mkII", 128 + i % 64);
+    SetupCheck *check = core.check();
+    check->run(false);
+    QElapsedTimer timer;
+    timer.start();
+    for (int i = 0; i < 5; i++)
+        check->run(false);
+    const qint64 ms = timer.elapsed();
+    qInfo().noquote() << QString("setup check: %1 ms a run (2000 fixtures, 16 universes, 500 mappings)")
+                         .arg(double(ms) / 5.0, 0, 'f', 2);
+    QVERIFY2(ms < 5 * 50, qPrintable(QString("%1 ms for 5 runs").arg(ms)));
+    QVERIFY(probeKeys(check->allProblems()).contains("names.fixtures:dim 1"));
+}
+
+/*********************************************************************
+ * Parte 2 · 6 (w6fix): the findings of the review of item 6
+ *********************************************************************/
+
+namespace
+{
+
+/** $bytes of a show of ours as QLC+ saves it again: without our section,
+ *  its Creator QLC+'s */
+QByteArray w6fixAsQlc(QByteArray bytes)
+{
+    QString xml = QString::fromUtf8(bytes);
+    xml.remove(QRegularExpression("<DMXTotalControl>.*</DMXTotalControl>", QRegularExpression::DotMatchesEverythingOption));
+    xml.replace(QStringLiteral("<Name>%1</Name>").arg(APPNAME), QStringLiteral("<Name>Q Light Controller Plus</Name>"));
+    return xml.toUtf8();
+}
+
+/** The spots of the plan of the fixtures of $doc but $except, rounded */
+QList<QPoint> w6fixSpots(Doc *doc, const QSet<quint32> &except)
+{
+    QList<QPoint> spots;
+    for (Fixture *fxi : doc->fixtures())
+    {
+        if (except.contains(fxi->id()) == false)
+            spots.append(w6aWhere(doc, fxi->id()).toPoint());
+    }
+    return spots;
+}
+
+/** A show of ours at $path with dimmers at $spots (mm), each its id: 0, 1… */
+bool w6fixSaveShow(const QString &path, const QList<QPointF> &spots)
+{
+    DtcCore core;
+    for (int i = 0; i < spots.size(); i++)
+    {
+        Fixture *fxi = probeDimmer(core.doc(), 0, quint32(i));
+        if (fxi == nullptr)
+            return false;
+        core.patch()->setFixturePosition(fxi->id(), spots.at(i).x(), spots.at(i).y());
+    }
+    return core.saveShow(QUrl::fromLocalFile(path));
+}
+
+} // namespace
+
+void Backend_Test::setupCheckEffectGroupsNoNames()
+{
+    // two colour effects of one name (in two groups of Live), each with its
+    // own group «CHASE (FX)»; a plan effect «MAPA (FX 2D)» twice: never
+    // «Hay 2 grupos de fixtures»: Patch doesn't show them, nothing pairs
+    // them by name. Two «Truss» of the user: one row
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    QVERIFY(probeDimmer(doc, 0, 0) != nullptr);
+    for (const QString &name : { QString("CHASE (FX)"), QString("CHASE (FX)"), QString("MAPA (FX 2D)"),
+                                 QString("MAPA (FX 2D)"), QString("Truss"), QString("Truss") })
+    {
+        FixtureGroup *group = new FixtureGroup(doc);
+        group->setName(name);
+        QVERIFY(doc->addFixtureGroup(group));
+        QCOMPARE(PatchManager::isEffectGroup(group), name.contains("(FX"));
+    }
+    QCOMPARE(probeKeys(SetupProbes::names(doc, core.zones())), QStringList({ "names.groups:truss" }));
+    // (Patch shows only the user's)
+    QStringList shown;
+    for (const QVariant &v : core.patch()->groups())
+        shown.append(v.toMap().value("name").toString());
+    QCOMPARE(shown, QStringList({ "Truss", "Truss" }));
+    QVERIFY(PatchManager::isEffectGroup(nullptr) == false);
+}
+
+void Backend_Test::autoLayoutKeepsCorner()
+{
+    // a fixture dragged to the corner of the plan is at (0, 0): in a show of
+    // ours it stays there at the next opening and on «Plano 2D», and the
+    // check never says the file didn't give its place
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Corner.qxw");
+    QVERIFY(w6fixSaveShow(path, { { 0, 0 }, { 3000, 2000 } }));
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        QCOMPARE(w6aWhere(core.doc(), 0), QPointF(0, 0));
+        QCOMPARE(w6aWhere(core.doc(), 1), QPointF(3000, 2000));
+        // («Plano 2D», the plan of Programar)
+        core.patch()->autoLayout(false);
+        QCOMPARE(w6aWhere(core.doc(), 0), QPointF(0, 0));
+        core.check()->run(false);
+        QVERIFY(w6aKeys(core.check()->allProblems(), "plan.autoPlaced").isEmpty());
+    }
+    // the same show from QLC+ (all at the origin there, often): placed, said
+    const QString qlc = dir.filePath("Corner QLC.qxw");
+    QVERIFY(writeBytes(qlc, w6fixAsQlc(fileBytes(path))));
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(qlc)));
+    QVERIFY(w6aWhere(core.doc(), 0) != QPointF(0, 0));
+    QCOMPARE(w6aWhere(core.doc(), 1), QPointF(3000, 2000));
+    core.check()->run(false);
+    QCOMPARE(probeFind(core.check()->allProblems(), "plan.autoPlaced").target.ids, QList<quint32>({ 0u }));
+}
+
+void Backend_Test::autoLayoutDamagedShowIsOurs()
+{
+    // our show cut before its section (a copy that broke, a stick pulled):
+    // its Creator, first in the file, says it is ours: the pair it has on
+    // one spot stays together, the check never says the file didn't tell
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Pair.qxw");
+    QVERIFY(w6fixSaveShow(path, { { 2000, 1500 }, { 2000, 1500 }, { 4000, 1500 } }));
+    QByteArray bytes = fileBytes(path);
+    const qsizetype cut = bytes.indexOf("<DMXTotalControl>");
+    QVERIFY(cut > bytes.indexOf("</Engine>"));
+    QVERIFY(bytes.indexOf(QByteArray("<Name>") + APPNAME + "</Name>") < bytes.indexOf("<Engine"));
+    const QString damaged = dir.filePath("Pair cut.qxw");
+    QVERIFY(writeBytes(damaged, bytes.left(cut)));
+    DtcCore core;
+    // (damaged: opened untitled, what could be read)
+    QVERIFY(core.openShow(QUrl::fromLocalFile(damaged)) == false);
+    QCOMPARE(core.doc()->fixtures().size(), 3);
+    QCOMPARE(w6aWhere(core.doc(), 0), QPointF(2000, 1500));
+    QCOMPARE(w6aWhere(core.doc(), 1), QPointF(2000, 1500));
+    QCOMPARE(w6aWhere(core.doc(), 2), QPointF(4000, 1500));
+    core.check()->run(false);
+    const QList<SetupProblem> problems = core.check()->allProblems();
+    QVERIFY(w6aKeys(problems, "plan.autoPlaced").isEmpty());
+    QVERIFY(probeKeys(problems).contains("plan.sameSpot:0,1"));
+}
+
+void Backend_Test::importLaysOutCopies()
+{
+    // «Patch de otro show»: the copies among this show's fixtures, which
+    // never move
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+
+    // a show of QLC+: three on one spot, three at the origin: spread (none
+    // left at the origin, none on another)
+    const QString ours = dir.filePath("Source.qxw");
+    QVERIFY(w6fixSaveShow(ours, { { 2000, 1500 }, { 2000, 1500 }, { 2000, 1500 }, { 0, 0 }, { 0, 0 }, { 0, 0 } }));
+    const QString qlc = dir.filePath("Source QLC.qxw");
+    QVERIFY(writeBytes(qlc, w6fixAsQlc(fileBytes(ours))));
+    {
+        DtcCore core;
+        Fixture *own = probeDimmer(core.doc(), 1, 0);
+        QVERIFY(own != nullptr);
+        core.patch()->setFixturePosition(own->id(), 4000, 1500);
+        QVERIFY2(core.importFromShow(QUrl::fromLocalFile(qlc), true, false).isEmpty() == false, qPrintable(core.lastError()));
+        QCOMPARE(core.doc()->fixtures().size(), 7);
+        QCOMPARE(w6aWhere(core.doc(), own->id()), QPointF(4000, 1500));
+        const QList<QPoint> copies = w6fixSpots(core.doc(), { own->id() });
+        QCOMPARE(copies.size(), 6);
+        QCOMPARE(QSet<QPoint>(copies.cbegin(), copies.cend()).size(), 6);
+        QVERIFY(copies.contains(QPoint(0, 0)) == false);
+        QVERIFY(copies.contains(QPoint(4000, 1500)) == false);
+    }
+
+    // two shows of ours laid out on the same grid: the copies never on this
+    // show's fixtures, which stay where they are
+    const QString grid = dir.filePath("Grid.qxw");
+    {
+        DtcCore other;
+        QVERIFY(probeDimmer(other.doc(), 0, 0) != nullptr && probeDimmer(other.doc(), 0, 1) != nullptr);
+        QCOMPARE(other.patch()->autoLayoutPlaced(false).size(), 2);
+        QVERIFY(other.saveShow(QUrl::fromLocalFile(grid)));
+    }
+    {
+        DtcCore core;
+        const quint32 mine1 = probeDimmer(core.doc(), 1, 0)->id();
+        const quint32 mine2 = probeDimmer(core.doc(), 1, 1)->id();
+        QCOMPARE(core.patch()->autoLayoutPlaced(false).size(), 2);
+        const QPointF at1 = w6aWhere(core.doc(), mine1), at2 = w6aWhere(core.doc(), mine2);
+        QVERIFY(core.importFromShow(QUrl::fromLocalFile(grid), true, false).isEmpty() == false);
+        QCOMPARE(core.doc()->fixtures().size(), 4);
+        QCOMPARE(w6aWhere(core.doc(), mine1), at1);
+        QCOMPARE(w6aWhere(core.doc(), mine2), at2);
+        for (const QPoint &copy : w6fixSpots(core.doc(), { mine1, mine2 }))
+        {
+            QVERIFY(QLineF(copy, at1).length() >= 50 && QLineF(copy, at2).length() >= 50);
+            QVERIFY(copy != QPoint(0, 0));
+        }
+    }
+
+    // a pair of a show of ours on one spot (hung together there): together
+    const QString pair = dir.filePath("Pair.qxw");
+    QVERIFY(w6fixSaveShow(pair, { { 2000, 1500 }, { 2000, 1500 } }));
+    DtcCore core;
+    Fixture *own = probeDimmer(core.doc(), 1, 0);
+    core.patch()->setFixturePosition(own->id(), 4000, 1500);
+    QVERIFY(core.importFromShow(QUrl::fromLocalFile(pair), true, false).isEmpty() == false);
+    QCOMPARE(w6fixSpots(core.doc(), { own->id() }), QList<QPoint>({ QPoint(2000, 1500), QPoint(2000, 1500) }));
+    QCOMPARE(w6aWhere(core.doc(), own->id()), QPointF(4000, 1500));
+}
+
+void Backend_Test::setupCheckSaveClearsNotLoaded()
+{
+    // a fixture of the file its opening couldn't create: «si guardas, se
+    // pierden» until the show is saved; saved, the file has it no more and
+    // the row goes (as when it is opened again). The autosave keeps it
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Notes.qxw");
+    QVERIFY(w6aShow(path, w6aFixture(0, "Dim A", 0, 0, 2) + w6aFixture(1, "Dim B", 0, 1, 2)));
+    DtcCore core;
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    SetupCheck *check = core.check();
+    check->run(false);
+    QCOMPARE(probeFind(check->allProblems(), "fixtures.notLoaded").severity, SetupProblem::Grave);
+    const int grave = check->graveCount();
+    // the autosave writes no show file: still there
+    core.doc()->setModified();
+    QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+    check->run(false);
+    QVERIFY(probeKeys(check->allProblems()).contains("fixtures.notLoaded"));
+    // saved (over itself): gone, the count too
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    QVERIFY(fileBytes(path).contains("Dim B") == false);
+    QVERIFY(core.doc()->loadNotes().isEmpty());
+    QTRY_VERIFY(probeKeys(check->allProblems()).contains("fixtures.notLoaded") == false);
+    QCOMPARE(check->graveCount(), grave - 1);
+    // opened again: none
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    check->run(false);
+    QVERIFY(probeKeys(check->allProblems()).contains("fixtures.notLoaded") == false);
+}
+
+void Backend_Test::setupCheckControllerLeds()
+{
+    // the APC is here (its input found by name), its LEDs aren't: the show
+    // asked for «Nowhere», they fell back to the line of their number, the
+    // output of another device. A warning, «Apagar sus LEDs»; the show keeps
+    // the LEDs it asked for
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Leds.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\"/>"
+                                         "<Feedback Plugin=\"Test MIDI\" Name=\"Nowhere\" UID=\"\" Line=\"1\"/>" }),
+                    "<Mappings><Mapping id=\"1\" source=\"midi\" device=\"Test MIDI|APC mini mk2\" channel=\"128\" "
+                    "target=\"blackout\" feedback=\"0\"/></Mappings>"));
+    {
+        // (w6fix) the APC itself turned off (the show's own controller,
+        // found): its LEDs asked for elsewhere go with it, nothing of it saved
+        DtcCore off;
+        QVERIFY(loadTestMidi(off) != nullptr);
+        QVERIFY(off.openShow(QUrl::fromLocalFile(path)));
+        off.mapping()->setDeviceEnabled("Test MIDI|APC mini mk2", false);
+        const QString file = dir.filePath("Off.qxw");
+        QVERIFY(off.saveShow(QUrl::fromLocalFile(file)));
+        const QString xml = QString::fromUtf8(fileBytes(file));
+        QVERIFY2(xml.contains("Nowhere") == false && xml.contains("<Input Plugin=\"Test MIDI\"") == false, qPrintable(xml));
+    }
+    DtcCore core;
+    QVERIFY(loadTestMidi(core) != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    const OutputPatch *leds = map->feedbackPatch(0);
+    QVERIFY(leds != nullptr && leds->isOpen());
+    const QString fell = leds->lineName();
+    QVERIFY(fell.isEmpty() == false && fell != "Nowhere");
+    SetupCheck *check = core.check();
+    check->run(false);
+    const QString key = "controller.leds:Test MIDI|APC mini mk2";
+    const SetupProblem problem = probeFind(check->allProblems(), key);
+    QCOMPARE(problem.severity, SetupProblem::Warning);
+    QVERIFY(problem.environment && problem.ignorable == false);
+    QCOMPARE(problem.area, QString("controllers"));
+    QCOMPARE(problem.count, 1);
+    QVERIFY2(problem.title.contains("«" + fell + "»") && problem.detail.contains("«Nowhere»"), qPrintable(problem.title));
+    QCOMPARE(problem.actions.size(), 2);
+    QCOMPARE(problem.actions.at(1).id, QString("ledsOff"));
+    QCOMPARE(problem.actions.at(1).value.toString(), QString("Test MIDI|APC mini mk2"));
+    QVERIFY(problem.publicText.contains(fell) == false);
+    // (no other row of the controller)
+    QCOMPARE(w6aKeys(check->allProblems(), "controller."), QStringList({ key }));
+
+    // «Apagar sus LEDs»: gone; the LEDs of the show saved as it had them
+    core.mapping()->setDeviceFeedback(problem.actions.at(1).value.toString(), false);
+    QVERIFY(map->feedbackPatch(0) == nullptr);
+    check->run(false);
+    QVERIFY(w6aKeys(check->allProblems(), "controller.").isEmpty());
+    const QString saved = dir.filePath("Saved.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(saved)));
+    const QString xml = QString::fromUtf8(fileBytes(saved));
+    QVERIFY2(xml.contains("<Feedback Plugin=\"Test MIDI\" Name=\"Nowhere\""), qPrintable(xml));
+    QVERIFY(xml.contains("<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\""));
+    QVERIFY(xml.contains("Name=\"" + fell + "\"") == false);
+}
+
+void Backend_Test::setupCheckDevicesOnlyWhenNeeded()
+{
+    // ControlMapper::devices() lists the lines of every input plugin (each
+    // Art-Net, sACN or OSC listing reads all the network cards): the check
+    // asks for it only when a device of the mappings isn't enabled
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Apc.qxw");
+    // (a universe with fixtures and no output: the notice at the settle time)
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\"/>", "" })
+                          + w6aFixture(0, "Par 1", 1, 0),
+                    "<Mappings><Mapping id=\"1\" source=\"midi\" device=\"Test MIDI|APC mini mk2\" channel=\"128\" "
+                    "target=\"blackout\" feedback=\"0\"/></Mappings>"));
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr && loadTestMidi(core) != nullptr);
+    SetupCheck *check = core.check();
+    check->setSettleMs(300);
+    check->windowReady();
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    // (the opening itself gets the controllers ready: that lists them)
+    const int listed = net->property("listed").toInt();
+    // the run of the opening and the settle time: nothing listed (its only
+    // device of the mappings is enabled)
+    QTRY_VERIFY(check->checkedAt().isValid());
+    QCOMPARE(net->property("listed").toInt(), listed);
+    QTRY_VERIFY(check->openNotice());
+    QCOMPARE(net->property("listed").toInt(), listed);
+    // the panel opened («Revisar»): neither
+    check->run(false);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    QVERIFY(w6aKeys(check->allProblems(), "controller.").isEmpty());
+
+    // disabled in Mappings: «connected but not enabled» (with «Activar»),
+    // never «not connected»
+    core.mapping()->setDeviceEnabled("Test MIDI|APC mini mk2", false);
+    QTRY_VERIFY(probeKeys(check->allProblems()).contains("controller.disabled:Test MIDI|APC mini mk2"));
+    QVERIFY(probeKeys(check->allProblems()).contains("controller.missing:Test MIDI|APC mini mk2") == false);
+    QCOMPARE(probeFind(check->allProblems(), "controller.disabled:Test MIDI|APC mini mk2").actions.at(1).id, QString("enable"));
+
+    // a mapping on a device never enabled: there or not is only known by
+    // the lines of the plugins, asked for when it is needed
+    probeMapping(core.mapping(), "Test MIDI|Pad Grid 64", 129);
+    check->run(false);
+    QVERIFY(net->property("listed").toInt() > listed);
+    QVERIFY(probeKeys(check->allProblems()).contains("controller.missing:Test MIDI|Pad Grid 64"));
+    QVERIFY(probeKeys(check->allProblems()).contains("controller.disabled:Test MIDI|APC mini mk2"));
+}
+
+void Backend_Test::setupCheckDisableFallbackKeepsRequest()
+{
+    // the show's controller isn't here; its input and LEDs fell back to the
+    // line of their number, another device. The check says «disable it in
+    // Mappings»: done, the show still keeps its controller as it had it
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Pads.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({
+        "<Input Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\"><PluginParameters midichannel=\"16\"/></Input>"
+        "<Feedback Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\"><PluginParameters midichannel=\"16\"/></Feedback>" }),
+        "<Mappings><Mapping id=\"1\" source=\"midi\" device=\"Test MIDI|Pad Grid 64\" channel=\"128\" target=\"blackout\" "
+        "feedback=\"0\"/></Mappings>"));
+    auto savedAs = [&dir](DtcCore &core, const QString &name) {
+        const QString file = dir.filePath(name);
+        return core.saveShow(QUrl::fromLocalFile(file)) ? QString::fromUtf8(fileBytes(file)) : QString();
+    };
+    auto keepsController = [](const QString &xml) {
+        return xml.contains("<Input Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\"") &&
+               xml.contains("<Feedback Plugin=\"Test MIDI\" Name=\"Pad Grid 64\" UID=\"\" Line=\"1\"") &&
+               xml.count("midichannel=\"16\"") == 2;
+    };
+    {
+        DtcCore core;
+        QVERIFY(loadTestMidi(core) != nullptr);
+        QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+        InputOutputMap *map = core.doc()->inputOutputMap();
+        const QString fallback = "Test MIDI|" + map->inputPatch(0)->lineName();
+        QCOMPARE(fallback, QString("Test MIDI|APC40 mkII"));
+        core.check()->run(false);
+        QVERIFY(probeFind(core.check()->allProblems(), "controller.missing:Test MIDI|Pad Grid 64").detail.contains("left with"));
+        // the advice followed
+        QCOMPARE(core.mapping()->universeOf(fallback), 0);
+        core.mapping()->setDeviceEnabled(fallback, false);
+        QVERIFY(map->inputPatch(0) == nullptr || map->inputPatch(0)->isPatched() == false);
+        QString xml = savedAs(core, "Disabled.qxw");
+        QVERIFY2(keepsController(xml), qPrintable(xml));
+        QVERIFY(xml.contains("APC40 mkII") == false);
+        core.check()->run(false);
+        const SetupProblem missing = probeFind(core.check()->allProblems(), "controller.missing:Test MIDI|Pad Grid 64");
+        QCOMPARE(missing.severity, SetupProblem::Grave);
+        QVERIFY2(missing.detail.contains("left with") == false, qPrintable(missing.detail));
+        // another device enabled there by hand: the show's goes
+        core.mapping()->setDeviceEnabled("Test MIDI|APC mini mk2", true);
+        QCOMPARE(core.mapping()->universeOf("Test MIDI|APC mini mk2"), 0);
+        xml = savedAs(core, "Chosen.qxw");
+        QVERIFY2(xml.contains("Name=\"Pad Grid 64\"") == false, qPrintable(xml));
+        QVERIFY(xml.contains("<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\""));
+    }
+    // only its LEDs turned off: the LEDs of the show kept too
+    DtcCore core;
+    QVERIFY(loadTestMidi(core) != nullptr);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    core.mapping()->setDeviceFeedback("Test MIDI|APC40 mkII", false);
+    QVERIFY(core.doc()->inputOutputMap()->feedbackPatch(0) == nullptr);
+    const QString xml = savedAs(core, "Leds off.qxw");
+    QVERIFY2(keepsController(xml), qPrintable(xml));
+}
+
+void Backend_Test::setupCheckUseAddressKeepsMissingOutput()
+{
+    // a universe of a show of QLC+ with two outputs: the first of a plugin
+    // not installed here (no patch), the second an Art-Net-like line waiting
+    // for its address. «Usar 10.0.0.5» on the second: the first stays asked
+    // for (its row, its output saved), never dropped in its place
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Two.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Nowhere Out\" Name=\"Node 7\" UID=\"\" Line=\"2\"/>"
+                                         "<Output Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0)));
+    DtcCore core;
+    QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) != nullptr);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    SetupCheck *check = core.check();
+    check->run(false);
+    QStringList keys = w6aKeys(check->allProblems(), "output.");
+    keys.sort();
+    QCOMPARE(keys, QStringList({ "output.missing:Nowhere Out/Node 7", "output.waiting:Test Net|192.168.18.75" }));
+    QCOMPARE(core.io()->useNetworkAddress("192.168.18.75", "10.0.0.5"), 1);
+    check->run(false);
+    QCOMPARE(w6aKeys(check->allProblems(), "output."), QStringList({ "output.missing:Nowhere Out/Node 7" }));
+    const QString saved = dir.filePath("Saved.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(saved)));
+    const QString xml = QString::fromUtf8(fileBytes(saved));
+    QVERIFY2(xml.contains("<Output Plugin=\"Nowhere Out\" Name=\"Node 7\"") && xml.contains("Name=\"10.0.0.5\""), qPrintable(xml));
+    QVERIFY(xml.indexOf("Node 7") < xml.indexOf("10.0.0.5"));
+}
+
+void Backend_Test::setupCheckHiddenToldAtShowChange()
+{
+    // «Ocultar por ahora» goes with the show: told to whoever follows it
+    // (the health pilot), as when the network changes
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Hidden.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"192.168.18.75\" UID=\"\" Line=\"1\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0)));
+    DtcCore core;
+    QVERIFY(loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) != nullptr);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    SetupCheck *check = core.check();
+    check->run(false);
+    const QString key = "output.waiting:Test Net|192.168.18.75";
+    check->hideForNow(key);
+    QVERIFY(check->hidden()->isHidden(key));
+    QSignalSpy told(check->hidden(), &HiddenProblems::changed);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QVERIFY(check->hidden()->isHidden(key) == false);
+    QVERIFY(told.count() >= 1);
+    QTRY_COMPARE(check->graveCount(), 1);
+    // (nothing hidden: nothing told)
+    told.clear();
+    core.newShow();
+    QCOMPARE(told.count(), 0);
+}
+
+void Backend_Test::gdtfShareSavedListOnOpen()
+{
+    // the window of GDTF-Share opened from the check (a row, «Ver en
+    // GDTF-Share…», «Buscar en GDTF-Share…»): the list saved, read; nothing
+    // asked, also over 20 h old with a session. Elsewhere, as always: a list
+    // over 20 h old is asked for. (A server of the test, on this computer)
+    FakeGdtfShare server;
+    QVERIFY(server.listen(QHostAddress::LocalHost));
+    server.accounts.insert("ana", "secret");
+    QJsonArray items;
+    items.append(shareItem(31, "Test", "Spot", "3F2504E0-4F89-11D3-9A0C-0305E82C3301", "Manuf.", 1700000000));
+    server.listBody = shareListBody(items, 1762300000);
+    const QString file = GdtfShare::dataDirectory().filePath("list.json");
+    QVERIFY2(QFileInfo(file).absoluteFilePath().startsWith(QDir(m_home->path()).absolutePath()), qPrintable(file));
+    auto signedIn = [&server](GdtfShare *share) {
+        share->setBaseUrl(server.url());
+        share->signIn("ana", "secret");
+        return QTest::qWaitFor([share]() { return share->signedIn() && share->busy() == false; }, 5000);
+    };
+    auto ready = [](GdtfShare *share) {
+        return QTest::qWaitFor([share]() { return share->listLoading() == false && share->busy() == false; }, 5000);
+    };
+    {
+        GdtfShare first;
+        QVERIFY(signedIn(&first));
+        first.refresh(true);
+        QVERIFY(ready(&first));
+        QVERIFY(QFileInfo::exists(file));
+    }
+    {
+        QFile saved(file);
+        QVERIFY(saved.open(QIODevice::ReadWrite));
+        QVERIFY(saved.setFileTime(QDateTime::currentDateTime().addSecs(-21 * 3600), QFileDevice::FileModificationTime));
+    }
+    GdtfShare share;
+    QVERIFY(signedIn(&share));
+    server.asked.clear();
+    QSignalSpy login(&share, SIGNAL(loginNeeded()));
+    share.load(false);
+    QVERIFY(ready(&share));
+    QTest::qWait(200);
+    QVERIFY2(server.asked.isEmpty(), server.asked.isEmpty() ? "" : server.asked.first().constData());
+    QCOMPARE(login.count(), 0);
+    QCOMPARE(share.listCount(), 1);
+    QCOMPARE(share.state(), int(GdtfShare::Idle));
+    // opened elsewhere (Opciones, Añadir fixtures): asked, as before
+    share.load();
+    QVERIFY(ready(&share));
+    QCOMPARE(server.asked, QList<QByteArray>({ "GET /apis/public/getList.php" }));
+}
+
+void Backend_Test::setupCheckFineDetail()
+{
+    // «Está bien así» on two fixtures hung together: under «Marcados como
+    // correctos» the row says what it is, never to mark it as fine
+    ScopedTestSettings settings;
+    DtcCore core;
+    const quint32 a = probeDimmer(core.doc(), 0, 0)->id();
+    const quint32 b = probeDimmer(core.doc(), 0, 1)->id();
+    core.patch()->setFixturePosition(a, 3000, 2000);
+    core.patch()->setFixturePosition(b, 3000, 2000);
+    SetupCheck *check = core.check();
+    check->run(false);
+    const QString pair = QString("plan.sameSpot:%1,%2").arg(a).arg(b);
+    const SetupProblem problem = probeFind(check->allProblems(), pair);
+    QVERIFY2(problem.detail.contains("mark it as fine"), qPrintable(problem.detail));
+    QVERIFY(problem.fineDetail.isEmpty() == false && problem.fineDetail.contains("mark it as fine") == false);
+    QVERIFY(problem.detail.startsWith(problem.fineDetail));
+    QVERIFY(check->ignore(pair));
+    QCOMPARE(check->ignoredProblems().size(), 1);
+    const QVariantMap fine = check->ignoredProblems().first().toMap();
+    QCOMPARE(fine.value("detail").toString(), problem.fineDetail);
 }
 
 #include "backend_test.moc"

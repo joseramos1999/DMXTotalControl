@@ -9,6 +9,7 @@ Con DMX Total Control puoi:
 - Registrare scene statiche, passi, FX, super scene con timeline e audio, e cuelist con tracking.
 - Avviarle in Live per gruppi, nei Playback con GO o dal tuo SHOW.
 - Inviare il DMX tramite interfacce DMX USB, Art-Net o sACN, e controllare tutto da MIDI, OSC, ingresso DMX o tastiera.
+- Controllare l'impianto prima dello show: uscite, rete, controller, fixture senza la loro definizione, la pianta e altro, con un clic dove si sistema.
 
 Gli show si salvano in file `.qxw`, lo stesso formato che usa QLC+, quindi puoi aprire show fatti con QLC+. QLC+ non legge le cuelist: per portarle in QLC+, salva una copia per QLC+ (vedi [Scene](escenas.md#cuelist-e-qlc)). Se il programma è già aperto e apri uno show da Esplora file (doppio clic sul file), si apre nella stessa finestra, che passa in primo piano (prima ti chiede delle modifiche non salvate). Se si sta ancora aprendo, aspetta fino a circa 30 s; se per allora non risponde, te lo dice in un messaggio e non apre un secondo programma: non ce ne sono mai due insieme che inviano alla stessa interfaccia. Se non può scrivere nella sua cartella dei dati, il messaggio lo dice.
 
@@ -73,7 +74,7 @@ Quando chiudi il programma, o apri o crei un altro show, se ci sono modifiche no
 
 Se lo show che apri usa file che mancano (i suoi suoni, video o immagini; per esempio, uno show portato da un altro computer), compare un avviso con l'elenco. Lo show funziona senza di loro. Con **«Cerca in una cartella…»** scegli la cartella dove si trovano: vengono cercati per nome, anche nelle sottocartelle, e lo show passa a usarli (salvalo per mantenerlo così).
 
-Le definizioni delle fixture viaggiano dentro lo show: uno show portato da un altro computer ha le sue fixture anche se la tua libreria non le ha. Se ne manca qualcuna (uno show salvato con una versione precedente o con QLC+), un avviso dice quante fixture sono rimaste senza, e nel Patch l'etichetta **«Definizioni mancanti»** le mostra (vedi [Fixture](fixtures.md#le-fixture-viaggiano-con-lo-show)).
+Le definizioni delle fixture viaggiano dentro lo show: uno show portato da un altro computer ha le sue fixture anche se la tua libreria non le ha. Se ne manca qualcuna (uno show salvato con una versione precedente o con QLC+), un avviso lo dice all'apertura dello show (quello del [controllo dell'impianto](patch.md#controllare-limpianto), se sono fixture di più canali), e nel Patch l'etichetta **«Definizioni mancanti»** le mostra (vedi [Fixture](fixtures.md#le-fixture-viaggiano-con-lo-show)).
 
 > **Consiglio:** se il programma si è chiuso in modo inatteso, quando lo riapri dice come si è chiuso e ti propone **«Tornare a ciò che suonava»** e le modifiche non salvate; il palco resta a riposo finché non scegli (vedi [Dopo una chiusura inattesa](directo.md#dopo-una-chiusura-inattesa)).
 
@@ -87,7 +88,7 @@ Inizia da **Primi passi** se è la prima volta. Le altre pagine spiegano ogni pa
 4. [Playback](playbacks.md): pagine di playback, GO, Pausa/Indietro, Flash, livelli, registrare su un playback e controller APC.
 5. [Programma](programar.md): selezione, gruppi, pianta 2D, dimmer, colore, posizione, funzioni, fader, palette, FX, ventaglio, cieco, evidenziare e localizzare, riga di comando, registrare e aggiornare.
 6. [Scene](escenas.md): tutti i tipi di scena, super scene, cuelist con tracking, cartelle, importare ed esportare.
-7. [Patch](patch.md): aggiungere fixture, indirizzi, universi, numeri, gruppi di fixture, pianta 2D, limiti, matrici LED, importare da un altro show, effetti speciali protetti e parcheggio dei canali.
+7. [Patch](patch.md): aggiungere fixture, indirizzi, universi, numeri, gruppi di fixture, pianta 2D, limiti, matrici LED, importare da un altro show, effetti speciali protetti, parcheggio dei canali e controllo dell'impianto.
 8. [Fixture](fixtures.md): la libreria, le fixture che viaggiano con lo show, il creatore di fixture, la Open Fixture Library, GDTF-Share, GDTF e le tue fixture.
 9. [Uscite](salidas.md): universi, interfacce DMX USB, Art-Net e sACN, e il monitor dei livelli DMX.
 10. [Mappature](mapeos.md): MIDI, OSC, ingresso DMX e tastiera, la modalità Apprendi e i modelli per Akai APC.

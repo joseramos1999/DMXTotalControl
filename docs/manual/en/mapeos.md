@@ -4,7 +4,7 @@
 
 **Mappings** (F8) lets you control the show from outside: **MIDI** controllers, **OSC** from another application, a desk through **DMX input** or the **keyboard**. A mapping links a control of your device (a pad, a fader, a key…) with something in the program (a scene, a master, a GO…). Mappings are saved with the show.
 
-The page has three tabs, **“Mappings”**, **“Devices”** and **“Monitor”**, and the **“Learn”** button.
+The page has three tabs, **“Mappings”**, **“Devices”** and **“Monitor”**, and the **“Check”** (the [rig check](patch.md#checking-the-rig)) and **“Learn”** buttons.
 
 ## Devices
 
@@ -16,7 +16,7 @@ In **“Devices”** you see the input devices the program finds, with their typ
 
 On an Akai APC (APC mini, APC mini mk2 or APC40 mkII) with its input and feedback on, **“Get ready”** appears. It puts the controller in the mode its mappings use and sends all its LEDs again. Use it after switching the controller off and on, or after changing its mode.
 
-A mapping of a device that is not connected is kept: it works again when you connect the device.
+A mapping of a device that is not connected is kept: it works again when you connect the device. A controller with mappings that isn't connected, isn't enabled or doesn't open shows as grave in [“Check”](patch.md#checking-the-rig); if only its LEDs go out through another device's output, as a warning. Disabling the device that took its number doesn't remove it from the show: saving keeps the controller of the show.
 
 The input of a MIDI device also brings its MIDI timecode (MTC) to the [“Timecode” cuelists](escenas.md#cuelist-options) that follow it. Turning on its **“Input”** is enough; no mapping is needed.
 

@@ -8,6 +8,7 @@ Im Kopf:
 
 - **„Universen“** / **„DMX-Pegel“**: die beiden Ansichten der Seite.
 - **„Neu suchen“**: sucht erneut nach angeschlossenen Interfaces.
+- **„Prüfen“**: die [Rig-Prüfung](patch.md#rig-prüfen), mit der Zahl der schweren Probleme oder Warnungen.
 - **„Universum entfernen“** und **„Universum hinzufügen“**.
 
 ## Ein Universum verbinden
@@ -22,9 +23,11 @@ DMX-USB-Interfaces (FTDI-Interfaces wie Enttec, Eurolite oder DMXKing sowie seri
 
 Art-Net- und sACN-Ausgänge sind die Netzwerkadressen dieses Computers („ArtNet — 192.168.1.10“). Öffnen Sie eine Show, deren Adresse auf keiner Netzwerkkarte dieses Computers liegt (ein anderer Laptop, das Kabel des Nodes nicht eingesteckt), wartet das Universum auf diese Adresse („Warte auf 192.168.1.10“), statt über eine andere Karte auszugeben, und beim Speichern bleibt sie in der Show erhalten. Sobald eine Karte diese Adresse hat (Sie stecken das Kabel ein, das Netzwerk vergibt sie), kehrt das Universum innerhalb weniger Sekunden von selbst zu ihr zurück. Eine Adresse, die bei laufendem Programm erscheint (eine andere Karte, ein VPN), kommt ans Ende der Liste, ohne die anderen zu verschieben; eine, die verschwindet, bleibt bis zum Neustart des Programms in der Liste.
 
+Kann der Ausgang, den die Show verlangte, so nicht warten (eine Ausgangsart, die auf diesem Computer nicht installiert ist, oder ein Interface, das nicht nach seinem Namen gesucht wird), bleibt das Universum unverbunden oder geht über den Ausgang mit seiner Nummer hinaus: Unter seinem Namen steht in Orange, welchen Ausgang die Show verlangte („Die Show: ArtNet — 192.168.1.10 (hier nicht installiert)“ oder „(nicht hier)“), es wird nicht grün markiert und [„Prüfen“](patch.md#rig-prüfen) meldet es.
+
 > **Nicht mit echten Geräten getestet:** abgezogene und wieder eingesteckte Netzwerkkarten, verlorenes WLAN, Adressänderungen und ob Art-Net- und sACN-Nodes wieder empfangen, wenn ihre Adresse zurückkommt.
 
-Die Verbindung wird für den nächsten Programmstart gespeichert.
+Die Verbindung wird für den nächsten Programmstart gespeichert und mit der Show gespeichert: Ein Ausgang, den die Show verlangte und der nicht auf diesem Computer ist, bleibt gespeichert, bis Sie einen anderen wählen.
 
 > **Tipp:** DMX-USB-Interfaces mit FTDI-Chips brauchen deren Treiber. Haben Sie sie nicht, bietet der Installer des Programms am Ende die Seite zum Herunterladen an.
 

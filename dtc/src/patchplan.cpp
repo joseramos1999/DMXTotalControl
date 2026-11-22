@@ -405,6 +405,7 @@ void PatchManager::clearPlan()
     m_shapes.clear();
     m_icons.clear();
     m_importIcons.clear();
+    m_importTypes.clear();
     m_aims.clear();
     m_importIds.clear();
     // (until the fixtures go, each one is protected as its kind says)
@@ -460,6 +461,12 @@ AimMount PatchManager::aimMount(quint32 id, bool *guessed) const
     if (guessed != nullptr)
         *guessed = (setup.panRange <= 0 && panDefinition <= 0) || (setup.tiltRange <= 0 && tiltDefinition <= 0);
     return mount;
+}
+
+bool PatchManager::aimHeightGuessed(quint32 id) const
+{
+    const AimSetup setup = m_aims.value(id);
+    return setup.standing == false && setup.height < 0;
 }
 
 QVariantMap PatchManager::aimSettings(const QVariantList &ids) const

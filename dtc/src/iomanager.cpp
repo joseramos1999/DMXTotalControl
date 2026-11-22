@@ -150,6 +150,14 @@ QVariantList IOManager::universes() const
 {
     QVariantList list;
     const QStringList names = m_ioMap->universeNames();
+    // Parte 2 · 6: the output each universe asked for and didn't get (its
+    // plugin isn't installed, or it fell back to a line number)
+    QHash<quint32, InputOutputMap::UnmatchedPatch> asked;
+    for (const InputOutputMap::UnmatchedPatch &patch : m_ioMap->unmatchedPatches())
+    {
+        if (patch.role == InputOutputMap::UnmatchedPatch::Output && asked.contains(patch.universe) == false)
+            asked.insert(patch.universe, patch);
+    }
 
     for (quint32 i = 0; i < m_ioMap->universesCount(); i++)
     {
@@ -189,6 +197,27 @@ QVariantList IOManager::universes() const
             info.insert("line", -1);
             info.insert("outputName", QString());
         }
+        // Parte 2 · 6: what the show asked for (while it isn't there), and
+        // whether its output is missing: asked for and not there, or on a
+        // line number this computer doesn't have (then no line: never shown
+        // as going out)
+        bool missing = false;
+        if (asked.contains(i))
+        {
+            const InputOutputMap::UnmatchedPatch &patch = asked.value(i);
+            info.insert("requested", patch.name.isEmpty()
+                                         ? tr("%1 (line %2)").arg(patch.plugin).arg(patch.savedLine + 1)
+                                         : QStringLiteral("%1 — %2").arg(patch.plugin, patch.name));
+            info.insert("requestedPluginMissing", patch.pluginMissing);
+            missing = true;
+        }
+        if (patch != nullptr && patch->lineGone() == false && patch->output() != QLCIOPlugin::invalidLine() &&
+            patch->lineName().isEmpty())
+        {
+            info.insert("line", -1);
+            missing = true;
+        }
+        info.insert("missing", missing);
         list.append(info);
     }
     return list;

@@ -21,6 +21,7 @@
 #define SETUPPROBES_H
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QObject>
 #include <QHash>
 #include <QSet>
@@ -31,6 +32,8 @@
 
 class ControlMapper;
 class InputOutputMap;
+class PatchManager;
+class ZoneManager;
 class DtcCore;
 class Doc;
 
@@ -118,6 +121,9 @@ struct SetupProblem
     QString area;
     QString title;
     QString detail;
+    /** (w6fix) The detail once marked «Está bien así», when the detail says
+     *  to mark it so (empty: the detail) */
+    QString fineDetail;
     QString publicText;
     int count = 0;
     SetupTarget target;
@@ -203,17 +209,73 @@ public:
     static const char *const ControllerOpenFailed;
     /** A controller is being opened again (item 4): a warning */
     static const char *const ControllerReopening;
+    /** (w6fix) A controller there and enabled whose LEDs the show sends to an
+     *  output this computer lacks: they fell back to the line of their
+     *  number, another device's (a warning). Subject: its key */
+    static const char *const ControllerLeds;
     /** Fixtures standing in for a definition (or mode) this computer
      *  lacks (item 1). Subject "manufacturer/model/mode" */
     static const char *const FixturesStandIn;
     /** Fixtures of the file that weren't created (item 6). No subject */
     static const char *const FixturesNotLoaded;
 
+    /* Parte 2 · 6: the content of the show (and its files) */
+    /** Files of the show that aren't there (sounds, videos, pictures). No
+     *  subject */
+    static const char *const FilesMissing;
+    /** Positioned fixtures outside the stage. Subject: their ids "3,7,9" */
+    static const char *const PlanOutside;
+    /** Fixtures (nearly) on the same spot of the plan. Subject: their ids */
+    static const char *const PlanSameSpot;
+    /** Fixtures the plan placed by itself at this opening. No subject */
+    static const char *const PlanAutoPlaced;
+    /** Channels Programar reads as something else. Subject: the type
+     *  "manufacturer/model/mode" */
+    static const char *const ChannelsMisread;
+    /** Moving heads whose travel (or height) Follow supposes. Subject: the
+     *  type */
+    static const char *const FollowGuessed;
+    /** The same name twice: fixtures, fixture groups, scenes (by their
+     *  group of Live and type), groups of Live. Subject: the name, folded
+     *  ("<group>/<type>/<name>" for the scenes) */
+    static const char *const NamesFixtures;
+    static const char *const NamesGroups;
+    static const char *const NamesScenes;
+    static const char *const NamesLiveGroups;
+    /** Mappings that drive nothing (what they moved was deleted). Subject:
+     *  their ids */
+    static const char *const MappingsDead;
+    /** Fixture types of the show with a newer revision on GDTF-Share (the
+     *  saved list). Subject: "manufacturer/model:rid" of each, ',' */
+    static const char *const GdtfNewer;
+    /** Generic dimmers of several channels a table import made because the
+     *  library had no such type. Subject: the table's type */
+    static const char *const FixturesStandInImport;
+
     /** The areas, in the order of the lists */
     static const char *const AreaOutputs;
     static const char *const AreaNetwork;
     static const char *const AreaControllers;
     static const char *const AreaFixtures;
+    static const char *const AreaFiles;
+    static const char *const AreaPlan;
+    static const char *const AreaFollow;
+    static const char *const AreaChannels;
+    static const char *const AreaNames;
+    static const char *const AreaMappings;
+    static const char *const AreaGdtf;
+
+    /** «Mismo punto»: closer than this, in mm (decided: 5 cm) */
+    static constexpr qreal SameSpotMm = 50.0;
+
+    /** The kinds of the content of the show: «Está bien así» can mark them
+     *  (saved in the show). Every other kind is of this computer, or a
+     *  problem of the file that only a fix ends */
+    static bool isContentKind(const QString &kind);
+    /** $ids sorted, as the subject of a key: "3,7,9" */
+    static QString idsKey(QList<quint32> ids);
+    /** Names of fixtures for a text: the first five, then «and N more» */
+    static QString namesText(const QStringList &names);
 
     static QString key(const QString &kind, const QString &subject = QString());
     static QString outputNoneKey(const QList<int> &universes);
@@ -225,6 +287,7 @@ public:
     static QString controllerDisabledKey(const QString &deviceKey);
     static QString controllerOpenFailedKey(const QString &deviceKey);
     static QString controllerReopeningKey(const QString &deviceKey);
+    static QString controllerLedsKey(const QString &deviceKey);
     static QString fixturesStandInKey(const QString &manufacturer, const QString &model, const QString &mode);
     static QString fixturesNotLoadedKey();
     /** The kind of $key: what goes before ':' (all of it without one) */
@@ -247,7 +310,17 @@ public:
         QString name;
         /** Its plugin isn't installed */
         bool pluginMissing = false;
+        /** Its place among the outputs of the universe in the show (the
+         *  patch it fell back on: Universe::fallbackOutputPatch()) */
+        int index = 0;
+        /** The line the patch fell back on, as the patch knows it ("" none,
+         *  or a number this computer doesn't have) */
+        QString now = QString();
     };
+    /** What the show asked for and didn't get (InputOutputMap::
+     *  unmatchedPatches()), the outputs: one whose patch is on the line of
+     *  the name it asked for now, open, is not one (it came) */
+    static QList<RequestedOutput> requestedOutputs(InputOutputMap *io);
 
     /** The outputs of the universes: output.none (only universes with
      *  fixtures), output.waiting, output.openFailed, output.missing; one
@@ -290,6 +363,65 @@ public:
      *  ("gone", "absent"), controller.disabled, controller.openFailed
      *  (grave) and controller.reopening (a warning). count: its mappings */
     static QList<SetupProblem> controllers(const QList<SetupControllerState> &states);
+    /** The same, with the input patches the show asked for and didn't get
+     *  ($io's unmatchedPatches()): a controller missing whose universe was
+     *  left with the input of another device says which (its LEDs would go
+     *  there too: «disable it in Mappings»). (w6fix) And the feedback asked
+     *  for and not got: a controller "ok" with mappings whose LEDs fell back
+     *  to another output (open, of another name) is controller.leds, a
+     *  warning with «Turn its LEDs off» (ledsOff, value: its key). Only the
+     *  request and the patch's own name: no plugin is asked */
+    static QList<SetupProblem> controllers(const QList<SetupControllerState> &states, InputOutputMap *io);
+
+    /*********************************************************************
+     * The fixtures of the file, its files (Parte 2 · 6)
+     *********************************************************************/
+    /** fixtures.notLoaded: the fixtures of the file that weren't created
+     *  (Doc::loadNotes()), without the ones patched again since (a fixture
+     *  of that name at that address). Grave: saving loses them */
+    static QList<SetupProblem> notLoaded(Doc *doc);
+    /** fixtures.standIn: the fixtures standing in for a definition (or
+     *  mode) this computer lacks (Fixture::isStandIn()), one per type: grave
+     *  when one has several channels (it only goes dark), a warning when all
+     *  have one (a plain dimmer, as before) */
+    static QList<SetupProblem> standIns(Doc *doc);
+    /** files.missing: $missing (DtcCore::missingFiles()), looked at
+     *  $checkedAt. A warning: the show plays without them */
+    static QList<SetupProblem> files(const QStringList &missing, const QDateTime &checkedAt);
+
+    /*********************************************************************
+     * The content of the show (Parte 2 · 6): «Está bien así» can mark it
+     *********************************************************************/
+    /** plan.outside (one row) and plan.sameSpot (a row per group closer
+     *  than $sameSpotMm) */
+    static QList<SetupProblem> plan(PatchManager *patch, Doc *doc, qreal sameSpotMm = SameSpotMm);
+    /** plan.autoPlaced: the fixtures $ids the plan placed by itself when the
+     *  show opened (the file didn't say where they are). Information */
+    static QList<SetupProblem> autoPlaced(const QList<quint32> &ids, Doc *doc);
+    /** follow.guessed: per type, the moving heads (not mirrors) whose
+     *  pan/tilt travel Follow supposes, and the hung ones without a height */
+    static QList<SetupProblem> follow(PatchManager *patch, Doc *doc);
+    /** channels.misread: per type, the channels whose name is only a word
+     *  of one function and that Programar reads as another one (strict:
+     *  errs on silence). Information */
+    static QList<SetupProblem> misread(Doc *doc);
+    /** The word of a channel name's function, by the strict rule ("" none):
+     *  "red", "pan", "zoom", "dimmer", "temperature"… (tests) */
+    static QString strictFunction(const QString &channelName);
+    /** names.*: the same name twice, case and spaces aside: fixtures,
+     *  fixture groups, the visible scenes of one group of Live and one type,
+     *  the groups of Live. Information */
+    static QList<SetupProblem> names(Doc *doc, ZoneManager *zones);
+    /** mappings.dead: the mappings that drive nothing any more. Information */
+    static QList<SetupProblem> mappings(ControlMapper *mapper);
+    /** gdtf.newer: $updates (GdtfShare::updates(), of the list saved at
+     *  $listDate) of the types patched in the show. Never asks GDTF-Share.
+     *  Information */
+    static QList<SetupProblem> gdtf(const QVariantList &updates, const QDateTime &listDate, Doc *doc);
+    /** fixtures.standInImport: per table type, the generic dimmers of more
+     *  than one channel a patch import made because the library had no such
+     *  type (PatchManager::importType()). A warning */
+    static QList<SetupProblem> importStandIns(PatchManager *patch, Doc *doc);
 
     /** What the health pilot polls and «Revisar» lists: outputs, network
      *  and controllers, sorted (sort()). $presentDevices: as

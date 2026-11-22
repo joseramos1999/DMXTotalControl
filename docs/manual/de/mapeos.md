@@ -4,7 +4,7 @@
 
 **Zuordnungen** (F8) dient dazu, die Show von außen zu steuern: mit **MIDI**-Controllern, **OSC** aus einer anderen Anwendung, einem Pult über den **DMX-Eingang** oder der **Tastatur**. Eine Zuordnung verbindet ein Bedienelement Ihres Geräts (ein Pad, einen Fader, eine Taste…) mit etwas im Programm (einer Szene, einem Master, einem GO…). Zuordnungen werden mit der Show gespeichert.
 
-Die Seite hat drei Tabs: **„Zuordnungen“**, **„Geräte“** und **„Monitor“**, und die Taste **„Lernen“**.
+Die Seite hat drei Tabs: **„Zuordnungen“**, **„Geräte“** und **„Monitor“**, und die Tasten **„Prüfen“** (die [Rig-Prüfung](patch.md#rig-prüfen)) und **„Lernen“**.
 
 ## Geräte
 
@@ -16,7 +16,7 @@ Unter **„Geräte“** erscheinen die Eingabegeräte, die das Programm findet, 
 
 Bei einem Akai APC (APC mini, APC mini mk2 oder APC40 mkII) mit aktiviertem Eingang und Feedback erscheint **„Vorbereiten“**. Es versetzt den Controller in den Modus seiner Zuordnungen und sendet alle LEDs erneut. Verwenden Sie es nach dem Aus- und Einschalten des Controllers oder nach einem Moduswechsel.
 
-Eine Zuordnung für ein Gerät, das nicht angeschlossen ist, bleibt erhalten: Sie funktioniert wieder, sobald Sie es anschließen.
+Eine Zuordnung für ein Gerät, das nicht angeschlossen ist, bleibt erhalten: Sie funktioniert wieder, sobald Sie es anschließen. Ein Controller mit Zuordnungen, der nicht angeschlossen, nicht aktiviert ist oder sich nicht öffnet, erscheint unter [„Prüfen“](patch.md#rig-prüfen) als schweres Problem; werden nur seine LEDs über den Ausgang eines anderen Geräts ausgegeben, als Warnung. Wenn Sie das Gerät deaktivieren, das seine Nummer bekam, bleibt er in der Show: Beim Speichern wird der Controller der Show weiter gespeichert.
 
 Der Eingang eines MIDI-Geräts bringt auch seinen MIDI-Timecode (MTC) zu den [„Timecode“-Cuelists](escenas.md#optionen-der-cuelist), die ihm folgen. Es genügt, seinen **„Eingang“** zu aktivieren; eine Zuordnung ist nicht nötig.
 

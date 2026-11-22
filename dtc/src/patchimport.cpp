@@ -186,6 +186,11 @@ QString PatchManager::importIdentifier(quint32 id) const
     return m_importIds.value(id);
 }
 
+QString PatchManager::importType(quint32 id) const
+{
+    return m_importTypes.value(id);
+}
+
 void PatchManager::planTable(const QByteArray &data, const QVariantMap &options, TablePlan *plan) const
 {
     plan->table = PatchTable::read(data);
@@ -962,6 +967,12 @@ QString PatchManager::importTableData(const QByteArray &data, const QVariantMap 
             m_importIcons.remove(id);
         else
             m_importIcons.insert(id, icon);
+        // (Parte 2 · 6: a generic dimmer because the library had no such
+        // type, for the check of the setup; one chosen by hand isn't one)
+        if (type.status == QLatin1String("generic") && type.fixture.trimmed().isEmpty() == false)
+            m_importTypes.insert(id, type.fixture.trimmed());
+        else
+            m_importTypes.remove(id);
 
         if (aimableMode(plan.types.at(item.type).fxMode))
         {

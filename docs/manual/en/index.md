@@ -9,6 +9,7 @@ With DMX Total Control you can:
 - Record static scenes, steps, FX, super scenes with a timeline and audio, and cuelists with tracking.
 - Play them in Live by groups, on the Playbacks with GO or from your SHOW.
 - Send DMX out through DMX USB interfaces, Art-Net or sACN, and control everything from MIDI, OSC, DMX input or the keyboard.
+- Check the rig before the show: outputs, network, controllers, fixtures without their definition, the plan and more, with a click to where it is fixed.
 
 Shows are saved as `.qxw` files, the same format QLC+ uses, so you can open shows made with QLC+. QLC+ does not read cuelists: to take them to QLC+, save a copy for QLC+ (see [Scenes](escenas.md#cuelists-and-qlc)). If the program is already open and you open a show from the Explorer (double-click on the file), it opens in that same window, which comes to the front (it asks about the unsaved changes first). If it is still starting, it waits up to about 30 s; if it doesn't answer by then, it tells you in a message and doesn't open a second program: there are never two at once sending to the same interface. If it can't write in its data folder, the message says that.
 
@@ -73,7 +74,7 @@ When you close the program, or open or create another show, if there are unsaved
 
 If the show you open uses files that are missing (its sounds, videos or images; for example, a show brought from another computer), you are warned with the list. The show plays without them. With **“Look in a folder…”** you choose the folder where they are: they are looked for by name, also in its subfolders, and the show starts using them (save it to keep it that way).
 
-Fixture definitions travel inside the show: a show brought from another computer has its fixtures even if your library doesn't have them. If one is missing (a show saved with an earlier version or with QLC+), a message says how many fixtures are left without it, and in the Patch the **“Missing definitions”** label shows them (see [Fixtures](fixtures.md#fixtures-travel-with-the-show)).
+Fixture definitions travel inside the show: a show brought from another computer has its fixtures even if your library doesn't have them. If one is missing (a show saved with an earlier version or with QLC+), a message says so when the show opens (the one of the [rig check](patch.md#checking-the-rig), for fixtures of several channels), and in the Patch the **“Missing definitions”** label shows them (see [Fixtures](fixtures.md#fixtures-travel-with-the-show)).
 
 > **Tip:** if the program closed unexpectedly, when you open it again it says how it closed and offers **“Back to what was playing”** and the unsaved changes; the stage stays at rest until you choose (see [After an unexpected close](directo.md#after-an-unexpected-close)).
 
@@ -87,7 +88,7 @@ Start with **First steps** if this is your first time. The other pages explain e
 4. [Playbacks](playbacks.md): playback pages, GO, Pause/Back, Flash, levels, recording on a playback and APC controllers.
 5. [Program](programar.md): selection, groups, 2D plan, dimmer, colour, position, features, faders, palettes, FX, fan, blind, highlight and locate, command line, recording and updating.
 6. [Scenes](escenas.md): all the scene types, super scenes, cuelists with tracking, folders, import and export.
-7. [Patch](patch.md): adding fixtures, addresses, universes, numbers, fixture groups, 2D plan, limits, LED matrices, importing from another show, protected special effects and parking channels.
+7. [Patch](patch.md): adding fixtures, addresses, universes, numbers, fixture groups, 2D plan, limits, LED matrices, importing from another show, protected special effects, parking channels and checking the rig.
 8. [Fixtures](fixtures.md): the library, the fixtures that travel with the show, the fixture creator, the Open Fixture Library, GDTF-Share, GDTF and your fixtures.
 9. [Outputs](salidas.md): universes, DMX USB interfaces, Art-Net and sACN, and the DMX levels monitor.
 10. [Mappings](mapeos.md): MIDI, OSC, DMX input and keyboard, Learn mode and the templates for Akai APC.

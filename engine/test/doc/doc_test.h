@@ -64,6 +64,8 @@ private slots:
     void load();
     void loadWrongRoot();
     void save();
+    /* DMX Total Control: what loading did to the fixtures of the file */
+    void loadNotes();
 
 private:
     void createFixtureNode(QXmlStreamWriter &doc, quint32 id, quint32 address, quint32 channels);

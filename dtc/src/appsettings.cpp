@@ -40,6 +40,8 @@
 #define KSettingSession         QStringLiteral("session/running")
 #define KSettingStartShowFull   QStringLiteral("startup/showFullScreen")
 #define KSettingStartShowLocked QStringLiteral("startup/showLocked")
+// (Parte 2 · 6: «Revisar el montaje al abrir un show»)
+#define KSettingCheckOnOpen     QStringLiteral("startup/checkOnOpen")
 #define KSettingLockedScreens   QStringLiteral("lock/screens")
 #define KSettingLockPassword    QStringLiteral("lock/password")
 #define KSettingClearAfterRecord QStringLiteral("programmer/clearAfterRecord")
@@ -287,6 +289,19 @@ void AppSettings::setStartShowLocked(bool enable)
         return;
     m_settings.setValue(KSettingStartShowLocked, enable);
     emit startupChanged();
+}
+
+bool AppSettings::checkOnOpen() const
+{
+    return m_settings.value(KSettingCheckOnOpen, true).toBool();
+}
+
+void AppSettings::setCheckOnOpen(bool enable)
+{
+    if (enable == checkOnOpen())
+        return;
+    m_settings.setValue(KSettingCheckOnOpen, enable);
+    emit checkOnOpenChanged();
 }
 
 QStringList AppSettings::lockedScreens() const

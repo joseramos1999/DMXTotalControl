@@ -121,6 +121,10 @@ ApplicationWindow {
      *  «Previous versions» */
     property bool startVersions: false
     onStartVersionsChanged: if (startVersions) Qt.callLater(window.openVersionsMenu)
+    /** Developer option --check (Parte 2 · 6): the panel «Revisión del
+     *  montaje» open at start */
+    property bool startCheck: false
+    onStartCheckChanged: if (startCheck) Qt.callLater(window.openSetupCheck)
     /** Developer option --mapping: the Mappings page with a mapping selected */
     property int startMapping: -1
     onStartMappingChanged: { mappingsPage.selectedId = startMapping; currentPage = pageMappings }
@@ -225,6 +229,8 @@ ApplicationWindow {
         updateToast()
         // (w4a: what the show open says on a live page, after them)
         tellOpenNotice()
+        // (Parte 2 · 6: and what the check of the setup found grave)
+        tellCheckNotice()
     }
     function updateToast() {
         toast.text = ToastQueue.text(toastQueue)
@@ -350,9 +356,19 @@ ApplicationWindow {
      *  × and «Save as…» of the bar of a newer show) */
     property double newerSafetyAcknowledgedAt: 0
     property double versionBarShownAt: 0
+    /** (Parte 2 · 6, w6fix) When a side panel (the check, the manual) was
+     *  asked to close: its × is over the × of the top bar, and a click lets
+     *  the panel go through while it slides out */
+    property double sidePanelClosedAt: 0
     function barsGuarded() {
         const now = Date.now()
-        return now - newerSafetyAcknowledgedAt < 500 || now - versionBarShownAt < 500
+        return now - newerSafetyAcknowledgedAt < 500 || now - versionBarShownAt < 500 || now - sidePanelClosedAt < 500
+    }
+    /** (w6fix) When the bar of the check came (3 s after the show, by
+     *  itself: under the hand) */
+    property double checkBarShownAt: 0
+    function checkBarGuarded() {
+        return window.barsGuarded() || Date.now() - window.checkBarShownAt < 500
     }
     /** What the bars of a version open and of a show of a newer version say
      *  (w4a: the toast of a live page says the same) */
@@ -413,6 +429,194 @@ ApplicationWindow {
         else if (Core.newerShow === "version")
             window.showMessage(window.newerVersionText(), false, "openNotice.newer", false, true)
     }
+
+    /* ****************************************************************
+     * Parte 2 · 6: «Revisión del montaje antes del show» (Core.check)
+     * ****************************************************************/
+    /** Its notice when a show opens (Core.check.openNotice, 3 s after the
+     *  show and the window, after the dialogs of the start): on the setup
+     *  pages its bar (checkBar); on a live page (livePage: the SHOW, Live,
+     *  the kiosk) no bar but one toast, once per opening (openNoticeKey),
+     *  after the toasts held by those dialogs (components/opennotice.js) */
+    property var checkNotice: OpenNotice.create()
+    Connections {
+        target: Core.check
+        function onOpenNoticeChanged() {
+            if (OpenNotice.changed(window.checkNotice, Core.check.openNoticeKey))
+                checkNoticeTimer.restart()
+        }
+    }
+    Timer {
+        id: checkNoticeTimer
+        interval: 0
+        onTriggered: window.tellCheckNotice()
+    }
+    function tellCheckNotice() {
+        if (!Core.check.openNotice || !OpenNotice.take(window.checkNotice, !!window.toastQueue.held, window.livePage))
+            return
+        // (grave: as long as an error; red in show mode, as its bar)
+        window.showMessage(Core.check.openToast, Core.settings.showMode, "openNotice.check", !Core.settings.showMode)
+    }
+    // (the notice waits while the dialogs of the start are answered)
+    Binding {
+        target: Core.check
+        property: "held"
+        value: crashDialog.visible || recoveryDialog.visible || firstSteps.visible
+    }
+
+    /** The panel «Revisión del montaje» (the button «Revisar» of Patch,
+     *  Outputs and Mappings, the bar). Never in the kiosk; never with the
+     *  manual beside it */
+    function openSetupCheck() {
+        if (window.locked)
+            return
+        if (!setupCheckPanel.opened && !setupCheckPanel.visible) {
+            setupCheckPanel.open()
+            // (the devices read again, asked: never on a timer)
+            Core.check.run(false)
+        }
+    }
+    function toggleSetupCheck() {
+        if (setupCheckPanel.opened || setupCheckPanel.visible)
+            setupCheckPanel.close()
+        else
+            window.openSetupCheck()
+    }
+    /** To $page, then $then() (a locked page asks the password first, as goTo) */
+    function goToThen(page, then) {
+        const go = () => {
+            window.currentPage = page
+            if (then)
+                Qt.callLater(then)
+        }
+        if (window.pageLocked(page))
+            lockDialog.openUnlock(() => { Core.settings.lockedScreens = []; go() })
+        else
+            go()
+    }
+    /** $then() with the setup unlocked (its password asked first) */
+    function whenSetupUnlocked(then) {
+        if (window.setupLocked)
+            lockDialog.openUnlock(() => { Core.settings.lockedScreens = []; then() })
+        else
+            then()
+    }
+    /** Where a problem of the setup is fixed (one function for the check
+     *  and the pilot of item 5), by its target (SetupProbes: SetupTarget):
+     *  Outputs on its universes, the Patch on its fixtures (the list, the
+     *  plan or the groups), «Altura y orientación», Mappings on its device
+     *  or mapping, Scenes, Live, the editor of Fixtures, the missing files,
+     *  GDTF-Share on its updates. Nothing in the kiosk (no navigation there).
+     *  @return false when it has nowhere to go */
+    function showProblem(problem) {
+        const t = problem && problem.target ? problem.target : null
+        if (!t || !t.page || window.locked)
+            return false
+        const ids = t.ids || []
+        // (the plan moves its fixtures out from under the panel)
+        const cover = setupCheckPanel.opened ? setupCheckPanel.width : 0
+        switch (t.page) {
+        case "outputs":
+            window.showLevels = false
+            window.goToThen(window.pageOutputs, () => outputsPage.reveal(t.universes || []))
+            return true
+        case "patch":
+            window.goToThen(window.pagePatch, () => patchPage.reveal(ids, t.view || "list", cover))
+            return true
+        case "aim":
+            window.goToThen(window.pagePatch, () => patchPage.openAim(ids))
+            return true
+        case "mappings":
+            window.goToThen(window.pageMappings, () => {
+                if ((t.device || "").length > 0)
+                    mappingsPage.revealDevice(t.device)
+                else if (t.mappingId >= 0)
+                    mappingsPage.revealMapping(t.mappingId)
+            })
+            return true
+        case "scenes":
+            window.goToThen(window.pageScenes, () => { if (t.functionId >= 0) scenesPage.select(t.functionId) })
+            return true
+        case "live":
+            window.goToThen(window.pageLive, null)
+            return true
+        case "fixtures":
+            window.goToThen(window.pageFixtures, () => fixtureEditorPage.openDefinition(t.manufacturer, t.model))
+            return true
+        case "files":
+            window.whenSetupUnlocked(() => missingFiles.open())
+            return true
+        case "gdtf":
+            window.whenSetupUnlocked(() => window.openGdtfShare(""))
+            return true
+        }
+        return false
+    }
+    /** An action of a problem of the setup ($action: SetupAction's id, with
+     *  its $value). What changes the show or the patch waits for the setup
+     *  to be unlocked */
+    function runProblemAction(problem, action, value) {
+        switch (action) {
+        case "show":
+            window.showProblem(problem)
+            break
+        case "useAddress":
+            window.whenSetupUnlocked(() => {
+                const moved = Core.io.useNetworkAddress(value.from, value.to)
+                if (moved > 0)
+                    window.showMessage(qsTr("%n output(s) now go out by %1", "", moved).arg(value.to))
+                else
+                    window.showMessage(qsTr("No output goes out by %1 any more").arg(value.from), true)
+            })
+            break
+        case "enable":
+            window.whenSetupUnlocked(() => Core.mapping.setDeviceEnabled(value, true))
+            break
+        case "ledsOff":
+            // (w6fix: the LEDs of a controller that fell back to another
+            // device's output; the show keeps the one it asked for)
+            window.whenSetupUnlocked(() => Core.mapping.setDeviceFeedback(value, false))
+            break
+        case "showFixtures":
+            window.whenSetupUnlocked(() => window.showShowFixtures())
+            break
+        case "searchGdtf": {
+            // (the maker and the model, without the « (GDTF)» an import adds)
+            const text = ((value.manufacturer || "") + " " + (value.model || "")).replace(/ \(GDTF\)$/, "").trim()
+            window.whenSetupUnlocked(() => window.openGdtfShare(text))
+            break
+        }
+        case "growStage":
+            window.whenSetupUnlocked(() => {
+                if (!Core.check.growStageToFixtures())
+                    window.showMessage(Core.check.lastError, true)
+            })
+            break
+        case "checkGdtf":
+            // (asked by a click: a new list from GDTF-Share, signing in in its
+            // window if needed; nothing of the show is sent)
+            window.whenSetupUnlocked(() => {
+                window.openGdtfShare("")
+                Core.check.checkGdtfNow()
+            })
+            break
+        case "importTable":
+            window.goToThen(window.pagePatch, () => patchPage.importTableAgain())
+            break
+        }
+    }
+    /** GDTF-Share's window for the check: on $text, or on its updates ("") */
+    function openGdtfShare(text) {
+        checkShareLoader.active = true
+        const dialog = checkShareLoader.item
+        if (!dialog)
+            return
+        if (text.length > 0)
+            dialog.openSearch(text)
+        else
+            dialog.openUpdates()
+    }
+
     Connections {
         target: Core
         function onVersionChanged() { window.noteOpenNotice() }
@@ -673,6 +877,11 @@ ApplicationWindow {
      *  settings are on every page */
     readonly property bool livePage: window.locked || window.shownPage === window.pageShow
                                      || window.shownPage === window.pageLive
+    // (Parte 2 · 6, w6fix: the panel of the check closes there, the kiosk
+    // too: over the SHOW or Live it would cover the buttons under the
+    // operator's hand, the reason its notice is a toast there. «Revisar»
+    // opens it again on a setup page)
+    onLivePageChanged: if (livePage) setupCheckPanel.close()
     /** Ctrl+Z brings it back on the page shown (the bar says it only then) */
     readonly property bool recallKey: !window.textFocus &&
         (window.shownPage === window.pageLive || (window.shownPage === window.pageShow && !showPage.editing))
@@ -744,11 +953,20 @@ ApplicationWindow {
         target: Core
         function onAutosaveFailed(error) { window.showMessage(qsTr("Autosave failed: %1").arg(error), true) }
     }
-    // a show opened with fixtures whose definitions are missing (Parte 2 · 1;
-    // until the check of the setup at open says it with its own notice)
+    // a show opened with fixtures whose definitions are missing (Parte 2 · 1).
+    // (Parte 2 · 6: with «Check the setup when a show opens» on, its notice
+    // says it, the stand-ins first, and «Check» lists them: this toast only
+    // with it off, or with the SHOW locked. w6fix: only for stand-ins of
+    // several channels ($error: they only go dark), the grave ones the
+    // notice carries; those of one channel are a warning, never in it: their
+    // own toast says them)
     Connections {
         target: Core.showFixtures
-        function onMessage(text, error, key) { window.showMessage(text, error, key) }
+        function onMessage(text, error, key) {
+            if (key === "fixtures.standIn" && error && Core.settings.checkOnOpen && !window.locked)
+                return
+            window.showMessage(text, error, key)
+        }
     }
     // what the playbacks and the cuelist editor have to say, from any page
     Connections {
@@ -1918,7 +2136,8 @@ ApplicationWindow {
                 dismissible: true
                 wrap: true
                 text: window.newerVersionText()
-                onDismissed: window.newerVersionHidden = true
+                // (w6fix: the × of the panel of the check can be over it)
+                onDismissed: if (!window.barsGuarded()) window.newerVersionHidden = true
             }
             // the start after a session that didn't end cleanly, when it has
             // nothing to answer (Parte 2 · 2): how it closed; a safe start
@@ -1946,6 +2165,36 @@ ApplicationWindow {
                 dismissible: true
                 text: crashDialog.safeNotice
                 onDismissed: crashDialog.safeNotice = ""
+            }
+            // what the check of the setup found grave when the show opened
+            // (Parte 2 · 6): on the setup pages, below the bars of a newer
+            // show and (w6fix) below how the last session ended: it comes 3 s
+            // after the show, by itself, and pushes nothing that was there
+            // down; its buttons take no click for 500 ms after it came (the
+            // hand was on what was there). Red in show mode. It goes by
+            // itself once nothing grave is left, with ×, or with the next
+            // show. On the SHOW, Live and the kiosk no bar (it would move the
+            // buttons under the operator's hand): one toast said it there
+            // (tellCheckNotice)
+            StatusBanner {
+                id: checkBar
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: Core.check.openNotice && !window.livePage
+                level: Core.settings.showMode ? "danger" : "warning"
+                icon: Theme.iconClipboardCheck
+                dismissible: true
+                wrap: true
+                text: Core.check.openSummary
+                onVisibleChanged: if (visible) window.checkBarShownAt = Date.now()
+                onDismissed: if (!window.checkBarGuarded()) Core.check.dismissNotice()
+                AppButton {
+                    text: qsTr("Check")
+                    iconGlyph: Theme.iconClipboardCheck
+                    implicitHeight: 28
+                    focusPolicy: Qt.NoFocus
+                    onClicked: if (!window.checkBarGuarded()) window.openSetupCheck()
+                }
             }
             // how the computer is during the show (on every page, also
             // locked): on the battery in show mode, until the charger is
@@ -2060,10 +2309,16 @@ ApplicationWindow {
                     id: patchPage
                     onMessage: (text, isError) => window.showMessage(text, isError)
                     onShowFixturesWanted: window.showShowFixtures()
+                    // (Parte 2 · 6: «Revisar»)
+                    onCheckWanted: window.toggleSetupCheck()
                 }
-                FixtureEditorPage { onMessage: (text, isError) => window.showMessage(text, isError) }
-                OutputsPage { levelsView: window.showLevels }
-                MappingsPage { id: mappingsPage; onMessage: (text, isError) => window.showMessage(text, isError) }
+                FixtureEditorPage { id: fixtureEditorPage; onMessage: (text, isError) => window.showMessage(text, isError) }
+                OutputsPage { id: outputsPage; levelsView: window.showLevels; onCheckWanted: window.toggleSetupCheck() }
+                MappingsPage {
+                    id: mappingsPage
+                    onMessage: (text, isError) => window.showMessage(text, isError)
+                    onCheckWanted: window.toggleSetupCheck()
+                }
                 OptionsPage {
                     onInstallUpdate: window.installUpdate()
                     onManualWanted: helpPanel.show("index")
@@ -2348,6 +2603,34 @@ ApplicationWindow {
         id: helpPanel
         y: window.header ? window.header.height : 0
         height: window.height - y
+        // (Parte 2 · 6: never with the panel of the check)
+        onAboutToShow: setupCheckPanel.close()
+        // (w6fix: its × is over the × of the top bar: barsGuarded())
+        onAboutToHide: window.sidePanelClosedAt = Date.now()
+    }
+    // «Revisión del montaje» (Parte 2 · 6), beside the page, under the top
+    // bar as the manual (never with it): the page stays usable. It never
+    // takes the keyboard focus and Esc never closes it (Esc stays Stop all)
+    SetupCheckPanel {
+        id: setupCheckPanel
+        y: window.header ? window.header.height : 0
+        height: window.height - y
+        setupLocked: window.setupLocked
+        onAboutToShow: helpPanel.close()
+        // (w6fix: its × is over the × of the top bar, and the drawer lets a
+        // click through while it slides out: the time of the close asked,
+        // never of its end, onClosed. barsGuarded())
+        onAboutToHide: window.sidePanelClosedAt = Date.now()
+        onActionWanted: (problem, action, value) => window.runProblemAction(problem, action, value)
+        onMessage: (text, isError) => window.showMessage(text, isError)
+    }
+    // GDTF-Share for the rows of the check (made the first time it is asked).
+    // (w6fix: on the saved list: opening it asks GDTF-Share nothing, only
+    // «Comprobar ahora» and the buttons of the window itself do)
+    Loader {
+        id: checkShareLoader
+        active: false
+        sourceComponent: Component { GdtfShareDialog { savedListOnOpen: true } }
     }
     FirstStepsGuide {
         id: firstSteps

@@ -33,7 +33,53 @@ Item {
 
     property string tab: "mappings"
     signal message(string text, bool isError)
+    /** «Revisar» (Parte 2 · 6): the panel of the check of the setup (Main) */
+    signal checkWanted()
     property int selectedId: -1
+
+    /** Parte 2 · 6 (window.showProblem): the device $key in sight in
+     *  Devices, its row flashing twice; a device that isn't there: the
+     *  first of its mappings selected */
+    property string flashDevice: ""
+    property bool flashLit: false
+    property int flashSteps: 0
+    function revealDevice(key) {
+        for (let i = 0; i < deviceRows.count; i++) {
+            if (deviceRows.get(i).devKey === key) {
+                tab = "devices"
+                Qt.callLater(() => devices.positionViewAtIndex(i, ListView.Contain))
+                flashDevice = key
+                flashSteps = 4
+                flashLit = true
+                flashTimer.restart()
+                return
+            }
+        }
+        const first = Core.mapping.mappings.find(m => m.device === key)
+        if (first)
+            revealMapping(first.id)
+        else
+            tab = "devices"
+    }
+    /** A mapping selected, in sight */
+    function revealMapping(id) {
+        tab = "mappings"
+        selectedId = id
+        showSelected()
+    }
+    Timer {
+        id: flashTimer
+        interval: 260
+        repeat: true
+        onTriggered: {
+            page.flashSteps--
+            page.flashLit = page.flashSteps > 0 && page.flashSteps % 2 === 0
+            if (page.flashSteps <= 0) {
+                stop()
+                page.flashDevice = ""
+            }
+        }
+    }
     readonly property var selected: { Core.mapping.revision; return selectedId >= 0 ? Core.mapping.mapping(selectedId) : ({}) }
 
     /* The lists keep their rows: a change updates them in place. (A list given
@@ -172,6 +218,8 @@ Item {
                 AppButton { text: qsTr("Devices"); iconGlyph: Theme.iconPlug; highlighted: page.tab === "devices"; onClicked: page.tab = "devices" }
                 AppButton { text: qsTr("Monitor"); iconGlyph: Theme.iconSearch; highlighted: page.tab === "monitor"; onClicked: page.tab = "monitor" }
             }
+            // Parte 2 · 6: «Revisar», the check of the setup, with its count
+            CheckButton { onClicked: page.checkWanted() }
             AppButton {
                 text: Core.mapping.learnMode ? qsTr("Learning…") : qsTr("Learn")
                 iconGlyph: Theme.iconTarget
@@ -334,7 +382,10 @@ Item {
                     width: devices.width
                     height: 48
                     radius: Theme.radiusSmall
-                    color: Theme.surfaceRaised
+                    // (Parte 2 · 6: the device of a problem of the check, flashing)
+                    readonly property bool flashing: page.flashLit && page.flashDevice === devKey
+                    color: flashing ? Qt.alpha(Theme.warning, 0.28) : Theme.surfaceRaised
+                    border.color: flashing ? Theme.warning : "transparent"
                     RowLayout {
                         anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                         spacing: 12

@@ -4,7 +4,7 @@
 
 **Mapeos** (F8) sirve para controlar el show desde fuera: controladores **MIDI**, **OSC** desde otra aplicación, una mesa por **entrada DMX** o el **teclado**. Un mapeo une un control de tu dispositivo (un pad, un fader, una tecla…) con algo del programa (una escena, un master, un GO…). Los mapeos se guardan con el show.
 
-La página tiene tres pestañas: **«Mapeos»**, **«Dispositivos»** y **«Monitor»**, y el botón **«Aprender»**.
+La página tiene tres pestañas: **«Mapeos»**, **«Dispositivos»** y **«Monitor»**, y los botones **«Revisar»** (la [revisión del montaje](patch.md#revisar-el-montaje)) y **«Aprender»**.
 
 ## Dispositivos
 
@@ -16,7 +16,7 @@ En **«Dispositivos»** aparecen los dispositivos de entrada que el programa enc
 
 En una Akai APC (APC mini, APC mini mk2 o APC40 mkII) con la entrada y el feedback activados aparece **«Preparar»**. Pone el controlador en el modo que usan sus mapeos y le vuelve a enviar todos sus LEDs. Úsalo después de apagar y encender el controlador o de cambiarle el modo.
 
-Un mapeo de un dispositivo que no está conectado se conserva: vuelve a funcionar cuando lo conectas.
+Un mapeo de un dispositivo que no está conectado se conserva: vuelve a funcionar cuando lo conectas. Un controlador con mapeos que no está conectado, no está activado o no se abre sale como grave en [«Revisar»](patch.md#revisar-el-montaje); si solo sus LED salen por la salida de otro aparato, como aviso. Desactivar el dispositivo que se quedó con su número no lo quita del show: al guardar se sigue guardando el controlador del show.
 
 La entrada de un dispositivo MIDI también trae su timecode MIDI (MTC) a las [cuelists «Timecode»](escenas.md#opciones-de-la-cuelist) que lo siguen. Basta con activar su **«Entrada»**; no hace falta ningún mapeo.
 

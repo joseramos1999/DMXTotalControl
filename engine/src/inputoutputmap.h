@@ -436,6 +436,43 @@ public:
     quint32 outputMapping(const QString& pluginName, quint32 output) const;
 
     /*********************************************************************
+     * DMX Total Control: patches asked for and not made
+     *********************************************************************/
+public:
+    /** A patch the show (or the defaults) asked for and didn't get
+     *  (Universe::RequestedPatch): its plugin isn't installed, or a plugin
+     *  without lines found by name (KPluginLinesByName) had no line of that
+     *  name or UID and fell back to the line number. A plugin with lines by
+     *  name makes none: its patch waits for the line (lineGone()). Never one
+     *  for an empty plugin name or "None". setInputPatch() and
+     *  setOutputPatch() drop the one of their patch first (a patch set by
+     *  hand, without a name or a UID, keeps none); a configuration change
+     *  of its plugin that leaves its patch on the line asked for, open,
+     *  drops it; resetUniverses() and removing the universe too */
+    struct UnmatchedPatch
+    {
+        enum Role { Input = 0, Output = 1, Feedback = 2 };
+        quint32 universe = 0;
+        int role = Output;
+        int index = 0;
+        QString plugin;
+        QString name;
+        QString uid;
+        quint32 savedLine = UINT_MAX;
+        bool pluginMissing = false;
+        /** The plugin has a line with the saved number (the patch is on it) */
+        bool lineValid = false;
+    };
+    /** By universe, then input, outputs, feedback */
+    QList<UnmatchedPatch> unmatchedPatches() const;
+
+private:
+    /** The request of a patch set with $uid and $name: made, or dropped */
+    void noteRequest(quint32 universe, int role, int index, const QString &pluginName,
+                     QLCIOPlugin *plugin, const QString &uid, const QString &name,
+                     quint32 line, int found, const QString &profile = QString());
+
+    /*********************************************************************
      * Plugins
      *********************************************************************/
 public:

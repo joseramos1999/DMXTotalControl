@@ -259,6 +259,38 @@
     </message>
 </context>
 <context>
+    <name>CheckButton</name>
+    <message>
+        <source>Check</source>
+        <translation>Vérifier</translation>
+    </message>
+    <message>
+        <source>Check the rig: %1, %2, %3</source>
+        <translation>Vérifier l’installation&#xa0;: %1, %2, %3</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n grave</source>
+        <translation>
+            <numerusform>%n grave</numerusform>
+            <numerusform>%n graves</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n warning(s)</source>
+        <translation>
+            <numerusform>%n avertissement</numerusform>
+            <numerusform>%n avertissements</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n information</source>
+        <translation>
+            <numerusform>%n information</numerusform>
+            <numerusform>%n informations</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ColorField</name>
     <message>
         <source>Favourites</source>
@@ -4789,6 +4821,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Universe %1</source>
         <translation>Univers %1</translation>
     </message>
+    <message>
+        <source>%1 (line %2)</source>
+        <translation>%1 (ligne %2)</translation>
+    </message>
 </context>
 <context>
     <name>LibraryPicker</name>
@@ -5091,6 +5127,21 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
 </context>
 <context>
     <name>Main</name>
+    <message numerus="yes">
+        <source>%n output(s) now go out by %1</source>
+        <translation>
+            <numerusform>%n sortie passe maintenant par %1</numerusform>
+            <numerusform>%n sorties passent maintenant par %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No output goes out by %1 any more</source>
+        <translation>Plus aucune sortie ne passe par %1</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Vérifier</translation>
+    </message>
     <message numerus="yes">
         <source>The grand master doesn&apos;t lower %n fixture(s) protected from it</source>
         <translation>
@@ -6566,6 +6617,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
 <context>
     <name>OptionsPage</name>
     <message>
+        <source>Check the rig when a show opens</source>
+        <translation>Vérifier l’installation à l’ouverture d’un show</translation>
+    </message>
+    <message>
+        <source>A few seconds after a show opens, a bar says what is grave (on the SHOW and in Live, a message). «Check» in Patch, Outputs and Mappings always lists it</source>
+        <translation>Quelques secondes après l’ouverture d’un show, une barre indique ce qui est grave (dans le SHOW et en Direct, un message). «&#xa0;Vérifier&#xa0;», dans Patch, Sorties et Mappages, le liste toujours</translation>
+    </message>
+    <message>
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
@@ -7327,6 +7386,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
 </context>
 <context>
     <name>OutputsPage</name>
+    <message>
+        <source>The show: %1 (not installed here)</source>
+        <translation>Le show&#xa0;: %1 (pas installé ici)</translation>
+    </message>
+    <message>
+        <source>The show: %1 (not here)</source>
+        <translation>Le show&#xa0;: %1 (absent ici)</translation>
+    </message>
     <message>
         <source>Outputs</source>
         <translation>Sorties</translation>
@@ -8149,6 +8216,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
             <numerusform>%n fixture de ce show est maintenant un effet spécial protégé&#xa0;: %1. Il ne sort que lorsque les effets sont armés (pour le changer&#xa0;: Patch › Effet spécial)</numerusform>
             <numerusform>%n fixtures de ce show sont maintenant des effets spéciaux protégés&#xa0;: %1. Ils ne sortent que lorsque les effets sont armés (pour le changer&#xa0;: Patch › Effet spécial)</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>The stage would be larger than %1 m: move those fixtures onto it instead</source>
+        <translation>La scène dépasserait %1 m&#xa0;: ramenez plutôt ces fixtures dessus</translation>
+    </message>
+    <message>
+        <source>The stage couldn&apos;t grow on every side</source>
+        <translation>La scène n’a pas pu s’agrandir de tous les côtés</translation>
     </message>
 </context>
 <context>
@@ -11890,12 +11965,24 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Sa sortie est la ligne %1 de %2, que cet ordinateur n’a pas.</translation>
     </message>
     <message>
+        <source>Their output is line %1 of %2, which this computer doesn&apos;t have.</source>
+        <translation>Leur sortie est la ligne %1 de %2, que cet ordinateur n’a pas.</translation>
+    </message>
+    <message>
         <source>The show sends it through %1, which is not installed.</source>
         <translation>Le show l’envoie par %1, qui n’est pas installé.</translation>
     </message>
     <message>
+        <source>The show sends them through %1, which is not installed.</source>
+        <translation>Le show les envoie par %1, qui n’est pas installé.</translation>
+    </message>
+    <message>
         <source>The show sends it through %1 — %2, which is not on this computer.</source>
         <translation>Le show l’envoie par %1 — %2, qui n’est pas sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>The show sends them through %1 — %2, which is not on this computer.</source>
+        <translation>Le show les envoie par %1 — %2, qui n’est pas sur cet ordinateur.</translation>
     </message>
     <message>
         <source>No fixture uses them.</source>
@@ -11977,6 +12064,574 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Enable</source>
         <translation>Activer</translation>
+    </message>
+    <message>
+        <source>The show sends it through a line of %1 this computer doesn&apos;t have.</source>
+        <translation>Le show le fait sortir par une ligne de %1 que cet ordinateur n’a pas.</translation>
+    </message>
+    <message>
+        <source>The show sends them through a line of %1 this computer doesn&apos;t have.</source>
+        <translation>Le show les fait sortir par une ligne de %1 que cet ordinateur n’a pas.</translation>
+    </message>
+    <message>
+        <source>Now it goes out through %1 — %2: check that it is the right one.</source>
+        <translation>Il sort maintenant par %1 — %2&#xa0;: vérifiez que c’est la bonne.</translation>
+    </message>
+    <message>
+        <source>Now they go out through %1 — %2: check that it is the right one.</source>
+        <translation>Ils sortent maintenant par %1 — %2&#xa0;: vérifiez que c’est la bonne.</translation>
+    </message>
+    <message>
+        <source>Now: not connected.</source>
+        <translation>Maintenant&#xa0;: non connecté.</translation>
+    </message>
+    <message>
+        <source>The list of MIDI devices is the one of the start of the program: plug it in and start the program again.</source>
+        <translation>La liste des périphériques MIDI est celle du démarrage du programme&#xa0;: branchez-le et relancez le programme.</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>et %n de plus</numerusform>
+            <numerusform>et %n de plus</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Its universe was left with «%1»: disable it in Mappings (the LEDs would go to it too).</source>
+        <translation>Son univers est resté avec «&#xa0;%1&#xa0;»&#xa0;: désactivez-le dans Mappages (ses LED iraient aussi vers lui).</translation>
+    </message>
+    <message>
+        <source>The LEDs of %1 go out through «%2»</source>
+        <translation>Les LED de %1 sortent par «&#xa0;%2&#xa0;»</translation>
+    </message>
+    <message>
+        <source>The show sends them to «%1», which isn&apos;t on this computer: they would light another device. Turn them off; the show keeps its own output for the computer that has it.</source>
+        <translation>Le show les envoie à «&#xa0;%1&#xa0;», qui n’est pas sur cet ordinateur&#xa0;: elles allumeraient un autre appareil. Éteignez-les&#xa0;; le show garde sa propre sortie pour l’ordinateur qui l’a.</translation>
+    </message>
+    <message>
+        <source>Turn its LEDs off</source>
+        <translation>Éteindre ses LED</translation>
+    </message>
+    <message>
+        <source>(no name)</source>
+        <translation>(sans nom)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) of the file not loaded</source>
+        <translation>
+            <numerusform>%n fixture du fichier n’a pas été chargé</numerusform>
+            <numerusform>%n fixtures du fichier n’ont pas été chargés</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1: their addresses are another fixture&apos;s, or their number is missing or repeated. If you save, they are lost: patch them again, or fix the file before saving.</source>
+        <translation>
+            <numerusform>%1&#xa0;: son adresse est celle d’un autre fixture, ou son numéro manque ou se répète. Si vous enregistrez, il est perdu&#xa0;: patchez-le à nouveau ou corrigez le fichier avant d’enregistrer.</numerusform>
+            <numerusform>%1&#xa0;: leurs adresses sont celles d’un autre fixture, ou leur numéro manque ou se répète. Si vous enregistrez, ils sont perdus&#xa0;: patchez-les à nouveau ou corrigez le fichier avant d’enregistrer.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) of «%1 %2» without their definition</source>
+        <translation>
+            <numerusform>%n fixture de «&#xa0;%1 %2&#xa0;» sans sa définition</numerusform>
+            <numerusform>%n fixtures de «&#xa0;%1 %2&#xa0;» sans leur définition</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1. That definition (or its mode «%2») isn&apos;t on this computer: they only go dark (Blackout, the masters, Stop all); nothing lights them.</source>
+        <translation>%1. Cette définition (ou son mode «&#xa0;%2&#xa0;») n’est pas sur cet ordinateur&#xa0;: ils ne font que s’éteindre (Blackout, les masters, Tout arrêter)&#xa0;; rien ne les allume.</translation>
+    </message>
+    <message>
+        <source>%1. That definition (or its mode «%2») isn&apos;t on this computer: they work as plain dimmers.</source>
+        <translation>%1. Cette définition (ou son mode «&#xa0;%2&#xa0;») n’est pas sur cet ordinateur&#xa0;: ils fonctionnent comme de simples dimmers.</translation>
+    </message>
+    <message>
+        <source>See in Patch</source>
+        <translation>Voir dans le Patch</translation>
+    </message>
+    <message>
+        <source>Fixtures of this show…</source>
+        <translation>Fixtures de ce show…</translation>
+    </message>
+    <message>
+        <source>Search GDTF-Share…</source>
+        <translation>Chercher sur GDTF-Share…</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) of the show missing</source>
+        <translation>
+            <numerusform>%n fichier du show manque</numerusform>
+            <numerusform>%n fichiers du show manquent</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1. The show plays without them.</source>
+        <translation>
+            <numerusform>%1. Le show fonctionne sans lui.</numerusform>
+            <numerusform>%1. Le show fonctionne sans eux.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Looked for at %1.</source>
+        <translation>Cherchés à %1.</translation>
+    </message>
+    <message>
+        <source>Look in a folder…</source>
+        <translation>Chercher dans un dossier…</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) outside the stage</source>
+        <translation>
+            <numerusform>%n fixture hors de la scène</numerusform>
+            <numerusform>%n fixtures hors de la scène</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%1. Make the stage bigger, or move them onto it.</source>
+        <translation>
+            <numerusform>%1. Agrandissez la scène ou ramenez-le dessus.</numerusform>
+            <numerusform>%1. Agrandissez la scène ou ramenez-les dessus.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>See on the plan</source>
+        <translation>Voir sur le plan</translation>
+    </message>
+    <message>
+        <source>Make the stage bigger</source>
+        <translation>Agrandir la scène</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) on the same spot of the plan</source>
+        <translation>
+            <numerusform>%n fixture au même point du plan</numerusform>
+            <numerusform>%n fixtures au même point du plan</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1: less than %2 cm apart.</source>
+        <translation>%1&#xa0;: à moins de %2 cm.</translation>
+    </message>
+    <message>
+        <source>If they hang together, mark it as fine.</source>
+        <translation>S’ils sont accrochés ensemble, marquez-le comme correct.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) placed on the plan by themselves at the opening</source>
+        <translation>
+            <numerusform>%n fixture placé tout seul sur le plan à l’ouverture</numerusform>
+            <numerusform>%n fixtures placés tout seuls sur le plan à l’ouverture</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>The file didn&apos;t say where they are: %1. Move them to their place and save.</source>
+        <translation>
+            <numerusform>Le fichier ne disait pas où il est&#xa0;: %1. Mettez-le à sa place et enregistrez.</numerusform>
+            <numerusform>Le fichier ne disait pas où ils sont&#xa0;: %1. Mettez-les à leur place et enregistrez.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Follow doesn&apos;t know their pan/tilt travel nor their height</source>
+        <translation>Follow ne connaît ni leur course de pan/tilt ni leur hauteur</translation>
+    </message>
+    <message>
+        <source>Follow doesn&apos;t know their pan/tilt travel</source>
+        <translation>Follow ne connaît pas leur course de pan/tilt</translation>
+    </message>
+    <message>
+        <source>Follow doesn&apos;t know their height</source>
+        <translation>Follow ne connaît pas leur hauteur</translation>
+    </message>
+    <message>
+        <source>It supposes %1° × %2°, the usual one of a moving head.</source>
+        <translation>Il suppose %1° × %2°, l’habituel d’une lyre.</translation>
+    </message>
+    <message>
+        <source>It supposes they hang at %1 m.</source>
+        <translation>Il suppose qu’ils sont accrochés à %1 m.</translation>
+    </message>
+    <message>
+        <source>Set them in «Height and facing» for Follow to aim right.</source>
+        <translation>Réglez-les dans «&#xa0;Hauteur et orientation&#xa0;» pour que Follow vise juste.</translation>
+    </message>
+    <message>
+        <source>Height and facing…</source>
+        <translation>Hauteur et orientation…</translation>
+    </message>
+    <message>
+        <source>red</source>
+        <translation>rouge</translation>
+    </message>
+    <message>
+        <source>green</source>
+        <translation>vert</translation>
+    </message>
+    <message>
+        <source>blue</source>
+        <translation>bleu</translation>
+    </message>
+    <message>
+        <source>white (colour mix)</source>
+        <translation>blanc (mélange de couleur)</translation>
+    </message>
+    <message>
+        <source>amber</source>
+        <translation>ambre</translation>
+    </message>
+    <message>
+        <source>UV</source>
+        <translation>UV</translation>
+    </message>
+    <message>
+        <source>cyan</source>
+        <translation>cyan</translation>
+    </message>
+    <message>
+        <source>magenta</source>
+        <translation>magenta</translation>
+    </message>
+    <message>
+        <source>yellow</source>
+        <translation>jaune</translation>
+    </message>
+    <message>
+        <source>lime</source>
+        <translation>lime</translation>
+    </message>
+    <message>
+        <source>pan</source>
+        <translation>pan</translation>
+    </message>
+    <message>
+        <source>tilt</source>
+        <translation>tilt</translation>
+    </message>
+    <message>
+        <source>zoom</source>
+        <translation>zoom</translation>
+    </message>
+    <message>
+        <source>focus</source>
+        <translation>focus</translation>
+    </message>
+    <message>
+        <source>iris</source>
+        <translation>iris</translation>
+    </message>
+    <message>
+        <source>dimmer</source>
+        <translation>dimmer</translation>
+    </message>
+    <message>
+        <source>colour temperature</source>
+        <translation>température de couleur</translation>
+    </message>
+    <message>
+        <source>colour wheel</source>
+        <translation>roue de couleurs</translation>
+    </message>
+    <message>
+        <source>colour macro</source>
+        <translation>macro de couleur</translation>
+    </message>
+    <message>
+        <source>gobo</source>
+        <translation>gobo</translation>
+    </message>
+    <message>
+        <source>shutter</source>
+        <translation>obturateur</translation>
+    </message>
+    <message>
+        <source>prism</source>
+        <translation>prisme</translation>
+    </message>
+    <message>
+        <source>frost</source>
+        <translation>frost</translation>
+    </message>
+    <message>
+        <source>«%1» is programmed as %2</source>
+        <translation>«&#xa0;%1&#xa0;» se programme comme %2</translation>
+    </message>
+    <message>
+        <source>Palettes, FX and the Quick panel treat them as that; recorded scenes play the same. The definition can say what they are.</source>
+        <translation>Les palettes, les FX et le panneau Rapide les traitent ainsi&#xa0;; les scènes enregistrées jouent pareil. La définition peut dire ce qu’ils sont.</translation>
+    </message>
+    <message>
+        <source>See the definition</source>
+        <translation>Voir la définition</translation>
+    </message>
+    <message>
+        <source>Importing from another show or mapping by name may take one for the other.</source>
+        <translation>Importer depuis un autre show ou mapper par nom peut les confondre.</translation>
+    </message>
+    <message>
+        <source>See them</source>
+        <translation>Les voir</translation>
+    </message>
+    <message numerus="yes">
+        <source>There are %n fixtures «%1»</source>
+        <translation>
+            <numerusform>Il y a %n fixture «&#xa0;%1&#xa0;»</numerusform>
+            <numerusform>Il y a %n fixtures «&#xa0;%1&#xa0;»</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>There are %n fixture groups «%1»</source>
+        <translation>
+            <numerusform>Il y a %n groupe de fixtures «&#xa0;%1&#xa0;»</numerusform>
+            <numerusform>Il y a %n groupes de fixtures «&#xa0;%1&#xa0;»</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>There are %n scenes «%1» outside the groups</source>
+        <translation>
+            <numerusform>Il y a %n scène «&#xa0;%1&#xa0;» hors des groupes</numerusform>
+            <numerusform>Il y a %n scènes «&#xa0;%1&#xa0;» hors des groupes</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>There are %n scenes «%1» in «%2»</source>
+        <translation>
+            <numerusform>Il y a %n scène «&#xa0;%1&#xa0;» dans «&#xa0;%2&#xa0;»</numerusform>
+            <numerusform>Il y a %n scènes «&#xa0;%1&#xa0;» dans «&#xa0;%2&#xa0;»</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>There are %n groups «%1» in Live</source>
+        <translation>
+            <numerusform>Il y a %n groupe «&#xa0;%1&#xa0;» dans Direct</numerusform>
+            <numerusform>Il y a %n groupes «&#xa0;%1&#xa0;» dans Direct</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s) drive nothing any more</source>
+        <translation>
+            <numerusform>%n mappage ne fait plus rien</numerusform>
+            <numerusform>%n mappages ne font plus rien</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>What they moved was deleted. Give them another target, or delete them.</source>
+        <translation>Ce qu’ils pilotaient a été supprimé. Donnez-leur une autre cible ou supprimez-les.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture type(s) of the show have a newer revision on GDTF-Share</source>
+        <translation>
+            <numerusform>%n type de fixture du show a une révision plus récente sur GDTF-Share</numerusform>
+            <numerusform>%n types de fixture du show ont une révision plus récente sur GDTF-Share</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>By the list of %1: %2.</source>
+        <translation>D’après la liste du %1&#xa0;: %2.</translation>
+    </message>
+    <message>
+        <source>By the saved list: %1.</source>
+        <translation>D’après la liste enregistrée&#xa0;: %1.</translation>
+    </message>
+    <message>
+        <source>See on GDTF-Share…</source>
+        <translation>Voir sur GDTF-Share…</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Vérifier maintenant</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 (%n in the table): generic dimmers of %2 channels</source>
+        <translation>
+            <numerusform>%1 (%n dans le tableau)&#xa0;: dimmer générique de %2 canaux</numerusform>
+            <numerusform>%1 (%n dans le tableau)&#xa0;: dimmers génériques de %2 canaux</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The library had no such fixture when the table was imported: Program treats all their channels as dimmers. Import the table again and choose the fixture.</source>
+        <translation>La bibliothèque n’avait pas ce fixture quand le tableau a été importé&#xa0;: Programmer traite tous leurs canaux comme des dimmers. Importez le tableau à nouveau et choisissez le fixture.</translation>
+    </message>
+    <message>
+        <source>Import again…</source>
+        <translation>Importer à nouveau…</translation>
+    </message>
+</context>
+<context>
+    <name>SetupCheck</name>
+    <message numerus="yes">
+        <source>At the opening of %1: %n grave problem(s)</source>
+        <translation>
+            <numerusform>À l’ouverture de %1&#xa0;: %n problème grave</numerusform>
+            <numerusform>À l’ouverture de %1&#xa0;: %n problèmes graves</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>At the opening of %1: %n grave problem(s) · check it in Patch</source>
+        <translation>
+            <numerusform>À l’ouverture de %1&#xa0;: %n problème grave · vérifiez dans le Patch</numerusform>
+            <numerusform>À l’ouverture de %1&#xa0;: %n problèmes graves · vérifiez dans le Patch</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>SetupCheckPanel</name>
+    <message>
+        <source>Marked as fine in this show: it is saved with the show</source>
+        <translation>Marqué comme correct dans ce show&#xa0;: c’est enregistré avec le show</translation>
+    </message>
+    <message>
+        <source>Hidden until the show is opened again, or the network or the devices change</source>
+        <translation>Masqué jusqu’à la prochaine ouverture du show, ou jusqu’à ce que le réseau ou les appareils changent</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Plus</translation>
+    </message>
+    <message>
+        <source>Warn again</source>
+        <translation>Avertir à nouveau</translation>
+    </message>
+    <message>
+        <source>Show again</source>
+        <translation>Afficher à nouveau</translation>
+    </message>
+    <message>
+        <source>Rig check</source>
+        <translation>Vérification de l’installation</translation>
+    </message>
+    <message>
+        <source>checked at %1</source>
+        <translation>vérifié à %1</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Vérifier à nouveau</translation>
+    </message>
+    <message>
+        <source>Everything again now: the network cards, the devices and the missing files read again</source>
+        <translation>Tout à nouveau maintenant&#xa0;: les cartes réseau, les appareils et les fichiers manquants sont relus</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n grave</source>
+        <translation>
+            <numerusform>%n grave</numerusform>
+            <numerusform>%n graves</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n warning(s)</source>
+        <translation>
+            <numerusform>%n avertissement</numerusform>
+            <numerusform>%n avertissements</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n information</source>
+        <translation>
+            <numerusform>%n information</numerusform>
+            <numerusform>%n informations</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>All in order</source>
+        <translation>Tout est en ordre</translation>
+    </message>
+    <message numerus="yes">
+        <source>Nothing in view: %n hidden for now</source>
+        <translation>
+            <numerusform>Rien en vue&#xa0;: %n masqué pour l’instant</numerusform>
+            <numerusform>Rien en vue&#xa0;: %n masqués pour l’instant</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n of them grave: still there</source>
+        <translation>
+            <numerusform>%n est grave&#xa0;: il est toujours là</numerusform>
+            <numerusform>%n sont graves&#xa0;: ils sont toujours là</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Looked at: %1, %2, %3, %4</source>
+        <translation>Vérifié&#xa0;: %1, %2, %3, %4</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s)</source>
+        <translation>
+            <numerusform>%n fixture</numerusform>
+            <numerusform>%n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n universe(s) with an output</source>
+        <translation>
+            <numerusform>%n univers avec une sortie</numerusform>
+            <numerusform>%n univers avec une sortie</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s) connected</source>
+        <translation>
+            <numerusform>%n contrôleur connecté</numerusform>
+            <numerusform>%n contrôleurs connectés</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n missing file(s)</source>
+        <translation>
+            <numerusform>%n fichier manquant</numerusform>
+            <numerusform>%n fichiers manquants</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It looks at the show and this computer, not at the light on stage</source>
+        <translation>Elle regarde le show et cet ordinateur, pas la lumière sur scène</translation>
+    </message>
+    <message>
+        <source>Grave</source>
+        <translation>Graves</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Avertissements</translation>
+    </message>
+    <message>
+        <source>Information</source>
+        <translation>Informations</translation>
+    </message>
+    <message>
+        <source>Marked as fine (%1)</source>
+        <translation>Marqués comme corrects (%1)</translation>
+    </message>
+    <message>
+        <source>Hidden for now (%1)</source>
+        <translation>Masqués pour l’instant (%1)</translation>
+    </message>
+    <message>
+        <source>Use %1</source>
+        <translation>Utiliser %1</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>Verrouillé</translation>
+    </message>
+    <message>
+        <source>It&apos;s fine like this</source>
+        <translation>C’est bien ainsi</translation>
+    </message>
+    <message>
+        <source>Not warned again in this show (it is saved with it). Another case, as another fixture on that spot, is warned</source>
+        <translation>Plus d’avertissement dans ce show (enregistré avec lui). Un autre cas, comme un autre fixture à cet endroit, est signalé</translation>
+    </message>
+    <message>
+        <source>Hide for now</source>
+        <translation>Masquer pour l’instant</translation>
+    </message>
+    <message>
+        <source>Until the show is opened again, or the network cards or the devices of this computer change</source>
+        <translation>Jusqu’à la prochaine ouverture du show, ou jusqu’à ce que les cartes réseau ou les appareils de cet ordinateur changent</translation>
     </message>
 </context>
 <context>

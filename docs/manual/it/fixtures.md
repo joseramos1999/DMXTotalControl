@@ -29,7 +29,7 @@ All'apertura di uno show, ogni definizione che porta viene confrontata con quell
 - Se la tua ha altri canali, lo show usa la sua finché resta aperto, perché le sue scene hanno valori per quei canali. La tua libreria non cambia.
 - Se lo show non la porta (uno salvato con una versione precedente o con QLC+), si usa il `.qxf` con il suo nome che si trova accanto allo show, come fa QLC+, ma solo se la tua libreria non ha quel modello; se non c'è neanche quello, la fixture resta [senza la sua definizione](fixtures.md#fixture-senza-la-loro-definizione).
 
-Niente di tutto questo apre una finestra da solo. Se mancano definizioni, un avviso lo dice all'apertura dello show. Nel [Patch](patch.md#lelenco), l'etichetta **«Definizioni mancanti»** (arancione) o **«Fixture dello show»** (grigia; arancione se la tua libreria ha un'altra versione con altri canali) apre **«Fixture di questo show»**, che si apre anche da [Opzioni › Libreria di fixture](opciones.md#libreria-di-fixture). Ha tre parti, ciascuna solo quando c'è qualcosa da dire:
+Niente di tutto questo apre una finestra da solo. Se mancano definizioni di fixture di più canali, l'avviso del [controllo dell'impianto](patch.md#controllare-limpianto) lo dice all'apertura dello show, prima del resto; quelle di fixture di un canale (e tutte, con il controllo disattivato in Opzioni o con lo SHOW bloccato) le dice un avviso a parte. Nel [Patch](patch.md#lelenco), l'etichetta **«Definizioni mancanti»** (arancione) o **«Fixture dello show»** (grigia; arancione se la tua libreria ha un'altra versione con altri canali) apre **«Fixture di questo show»**, che si apre anche da [Opzioni › Libreria di fixture](opciones.md#libreria-di-fixture). Ha tre parti, ciascuna solo quando c'è qualcosa da dire:
 
 - **«Mancano le loro definizioni»**: le fixture senza la loro definizione, per modello e modalità, e perché: non è nella tua libreria, la tua versione non ha quella modalità, o la tua versione della modalità ha un altro numero di canali. **«Cerca su GDTF-Share…»** apre [GDTF-Share](fixtures.md#gdtf-share) con il suo modello già scritto (servono internet e il tuo account), e **«Importa file di fixture…»** importa un `.qxf`, un `.gdtf` o uno `.zip`. Appena arriva la definizione, la fixture la riceve e la sua riga sparisce; salva lo show per mantenerlo così.
 - **«Portati con lo show»**: i tipi che lo show porta e la tua libreria non ha, con la loro origine. **«Aggiungi alla mia libreria»** aggiunge quelli spuntati: quelli GDTF alle tue fixture GDTF (con le immagini delle loro ruote e il loro record di GDTF-Share, perché si vedano le loro [revisioni più recenti](fixtures.md#revisioni-più-recenti)), quelli della Open Fixture Library nella sua cartella se l'hai scaricata, e gli altri in «Le mie fixture». Se c'è già un altro file con quel nome, il nuovo si chiama `-2`, `-3`… Le fixture dello show restano come sono. **«Non ora»** li lascia solo nello show, e questo computer lo ricorda per ogni tipo.
@@ -128,7 +128,7 @@ Dopo l'accesso, il tasto mostra il tuo nome utente. Il suo menu ha **«Esci»** 
 
 ### Cercare
 
-L'elenco di GDTF-Share viene salvato sul computer e funziona senza internet. La sua data è in alto («Elenco del…»). Viene scaricato di nuovo quando ha più di 20 ore, o con **«Aggiorna l'elenco»** (le frecce). Se GDTF-Share invia un elenco vuoto, resta quello precedente.
+L'elenco di GDTF-Share viene salvato sul computer e funziona senza internet. La sua data è in alto («Elenco del…»). Viene scaricato di nuovo quando ha più di 20 ore (non quando è aperto dal [controllo dell'impianto](patch.md#controllare-limpianto): usa quello salvato), o con **«Aggiorna l'elenco»** (le frecce). Se GDTF-Share invia un elenco vuoto, resta quello precedente.
 
 - Scrivi parte del produttore o del nome, in qualsiasi ordine.
 - I filtri: **«Tutte»**, **«Dei produttori»** (caricate dal produttore stesso), **«Nella mia libreria»** e **«Aggiornamenti»** (quelle della tua libreria con una revisione più recente).
@@ -152,6 +152,7 @@ Una fixture della tua libreria ha una revisione più recente quando GDTF-Share h
 
 - In GDTF-Share, **«Aggiornamenti»** le elenca e **«Aggiorna tutte»** scarica la revisione più recente di ciascuna. Le fixture patchate con esse la ricevono.
 - In **Opzioni › Libreria di fixture**, la riga **«Revisioni più recenti su GDTF-Share»** dice quante sono, e **«Aggiorna»** apre GDTF-Share su «Aggiornamenti».
+- Il [controllo dell'impianto](patch.md#controllare-limpianto) dice quali tipi di fixture dello show hanno una revisione più recente, secondo l'elenco salvato e senza internet; **«Controlla ora»**, nella sua riga, chiede un nuovo elenco a GDTF-Share.
 - Con la password salvata e **«Cerca aggiornamenti all'avvio»** attivo ([Opzioni](opciones.md#aggiornamenti)), il programma accede da solo una volta al giorno all'avvio, scarica l'elenco e avvisa se le fixture che hai scaricato da GDTF-Share hanno revisioni più recenti. Ogni revisione viene segnalata una volta. Se non ci riesce, non dice nulla.
 
 ### Converti di nuovo

@@ -4,7 +4,7 @@
 
 **Mapeamentos** (F8) serve para controlar o show de fora: controladores **MIDI**, **OSC** a partir de outro aplicativo, uma mesa por **entrada DMX** ou o **teclado**. Um mapeamento une um controle do seu dispositivo (um pad, um fader, uma tecla…) a algo do programa (uma cena, um master, um GO…). Os mapeamentos são salvos com o show.
 
-A página tem três abas: **“Mapeamentos”**, **“Dispositivos”** e **“Monitor”**, e o botão **“Aprender”**.
+A página tem três abas: **“Mapeamentos”**, **“Dispositivos”** e **“Monitor”**, e os botões **“Revisar”** (a [revisão da montagem](patch.md#revisar-a-montagem)) e **“Aprender”**.
 
 ## Dispositivos
 
@@ -16,7 +16,7 @@ Em **“Dispositivos”** aparecem os dispositivos de entrada que o programa enc
 
 Numa Akai APC (APC mini, APC mini mk2 ou APC40 mkII) com a entrada e o feedback ativados aparece **“Preparar”**. Ele coloca o controlador no modo que os mapeamentos usam e envia de novo todos os LEDs. Use depois de desligar e ligar o controlador ou de mudar o modo dele.
 
-Um mapeamento de um dispositivo que não está conectado é mantido: ele volta a funcionar quando você conecta o dispositivo.
+Um mapeamento de um dispositivo que não está conectado é mantido: ele volta a funcionar quando você conecta o dispositivo. Um controlador com mapeamentos que não está conectado, não está ativado ou não abre aparece como grave em [“Revisar”](patch.md#revisar-a-montagem); se só os LEDs dele saem pela saída de outro aparelho, como aviso. Desativar o dispositivo que ficou com o número dele não o tira do show: ao salvar, o controlador do show continua salvo.
 
 A entrada de um dispositivo MIDI também traz o timecode MIDI (MTC) dele para as [cuelists “Timecode”](escenas.md#opções-da-cuelist) que o seguem. Basta ativar a **“Entrada”** dele; não é preciso nenhum mapeamento.
 

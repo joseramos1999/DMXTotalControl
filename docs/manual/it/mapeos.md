@@ -4,7 +4,7 @@
 
 **Mappature** (F8) serve a controllare lo show dall'esterno: controller **MIDI**, **OSC** da un'altra applicazione, una console tramite **ingresso DMX** o la **tastiera**. Una mappatura collega un controllo del tuo dispositivo (un pad, un fader, un tasto…) a qualcosa del programma (una scena, un master, un GO…). Le mappature si salvano con lo show.
 
-La pagina ha tre schede: **«Mappature»**, **«Dispositivi»** e **«Monitor»**, e il tasto **«Apprendi»**.
+La pagina ha tre schede: **«Mappature»**, **«Dispositivi»** e **«Monitor»**, e i tasti **«Controlla»** (il [controllo dell'impianto](patch.md#controllare-limpianto)) e **«Apprendi»**.
 
 ## Dispositivi
 
@@ -16,7 +16,7 @@ In **«Dispositivi»** compaiono i dispositivi di ingresso che il programma trov
 
 In un Akai APC (APC mini, APC mini mk2 o APC40 mkII) con ingresso e feedback attivati compare **«Prepara»**. Mette il controller nella modalità usata dalle sue mappature e rinvia tutti i suoi LED. Usalo dopo aver spento e riacceso il controller o dopo averne cambiato la modalità.
 
-Una mappatura di un dispositivo non collegato viene conservata: torna a funzionare quando lo colleghi.
+Una mappatura di un dispositivo non collegato viene conservata: torna a funzionare quando lo colleghi. Un controller con mappature che non è collegato, non è attivato o non si apre compare come grave in [«Controlla»](patch.md#controllare-limpianto); se solo i suoi LED escono dall'uscita di un altro apparecchio, come avviso. Disattivare il dispositivo che ha preso il suo numero non lo toglie dallo show: salvando si conserva il controller dello show.
 
 L'ingresso di un dispositivo MIDI porta anche il suo timecode MIDI (MTC) alle [cuelist «Timecode»](escenas.md#opzioni-della-cuelist) che lo seguono. Basta attivare il suo **«Ingresso»**; non serve nessuna mappatura.
 

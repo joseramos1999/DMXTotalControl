@@ -33,6 +33,10 @@ Popup {
 
     /** Opened from Add fixtures: a fixture of the library can be patched */
     property bool fromPatch: false
+    /** (Parte 2 · 6, w6fix) Opened from the check of the setup: on the list
+     *  saved, never a new one asked for by opening it (only «Comprobar
+     *  ahora» of the check, and this window's own buttons, ask GDTF-Share) */
+    property bool savedListOnOpen: false
     /** The manufacturer chosen ("" for all), and the filter: "" all,
      *  "manufacturer", "library" or "updates" (see GdtfShare::search) */
     property string manufacturer: ""
@@ -174,7 +178,7 @@ Popup {
     }
 
     onOpened: {
-        share.load()
+        share.load(!savedListOnOpen)
         // (empty, or what openSearch() asked for)
         search.text = startText
         startText = ""

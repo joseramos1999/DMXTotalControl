@@ -12,6 +12,7 @@ The settings on this page belong to the computer, not to the show: they apply to
 - **Theme**: **Dark**, **Light**, **High contrast** or **Night (dimmed)**. It changes at once. Light, for rooms with light; High contrast, for reading from a distance; Night, very dark and in red, for a dark booth without dazzling you. The [remote control](remoto.md) follows the same theme.
 - **Size of the interface**: from 80 % to 150 %, smaller for small laptops and bigger for touch screens. It is applied the next time the program starts.
 - **Open the last show at startup**.
+- **Check the rig when a show opens** (on): a few seconds after a show opens, if the [rig check](patch.md#checking-the-rig) finds something grave, a bar says so on the setup pages (on the SHOW, in Live and with the SHOW locked, a message). Off, it doesn't warn and the fixtures without their definition are told apart (those of one channel, always apart); “Check” keeps counting.
 
 > **Tip:** the Light theme works better for daytime rehearsals or outdoors; High contrast, when there is a lot of light around the screen.
 

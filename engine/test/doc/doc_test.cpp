@@ -1207,4 +1207,57 @@ void Doc_Test::createBusNode(QXmlStreamWriter &doc, quint32 id, quint32 val)
     doc.writeEndElement();
 }
 
+/* DMX Total Control: the fixtures of a file that weren't created (their
+ * addresses another's, no ID) are noted, by the names the file gives them;
+ * the next load and clearContents() forget them */
+void Doc_Test::loadNotes()
+{
+    auto engine = [](const QStringList &fixtures) {
+        QByteArray xml = "<Engine>";
+        for (const QString &fixture : fixtures)
+            xml += fixture.toUtf8();
+        xml += "</Engine>";
+        return xml;
+    };
+    auto dimmer = [](const QString &id, const QString &name, int address) {
+        return QString("<Fixture><Manufacturer>Generic</Manufacturer><Model>Generic</Model><Mode>2 Channel</Mode>"
+                       "%1<Name>%2</Name><Universe>0</Universe><Address>%3</Address><Channels>2</Channels></Fixture>")
+                .arg(id.isEmpty() ? QString() : "<ID>" + id + "</ID>", name).arg(address);
+    };
+    auto load = [this](const QByteArray &xml) {
+        QXmlStreamReader reader(xml);
+        reader.readNextStartElement();
+        return m_doc->loadXML(reader);
+    };
+
+    QVERIFY(load(engine({ dimmer("0", "Dim A", 0), dimmer("1", "Dim B", 1), dimmer("", "Dim C", 10),
+                          dimmer("2", "Dim D", 20) })));
+    QCOMPARE(m_doc->fixtures().size(), 2);
+    const QList<Doc::LoadNote> notes = m_doc->loadNotes();
+    QCOMPARE(notes.size(), 2);
+    QCOMPARE(notes.at(0).kind, Doc::LoadNote::NotCreated);
+    QCOMPARE(notes.at(0).id, quint32(1));
+    QCOMPARE(notes.at(0).name, QString("Dim B"));
+    QCOMPARE(notes.at(0).universe, quint32(0));
+    QCOMPARE(notes.at(0).address, quint32(1));
+    QCOMPARE(notes.at(1).name, QString("Dim C"));
+    QCOMPARE(notes.at(1).address, quint32(10));
+
+    // a fixture added by hand is never one
+    Fixture *fxi = new Fixture(m_doc);
+    fxi->setChannels(1);
+    fxi->setAddress(0);
+    QVERIFY(m_doc->addFixture(fxi) == false);
+    delete fxi;
+    QCOMPARE(m_doc->loadNotes().size(), 2);
+
+    m_doc->clearContents();
+    QVERIFY(m_doc->loadNotes().isEmpty());
+    QVERIFY(load(engine({ dimmer("0", "Dim A", 0), dimmer("1", "Dim B", 1) })));
+    QCOMPARE(m_doc->loadNotes().size(), 1);
+    // (the next load says only what it did)
+    QVERIFY(load(engine({ dimmer("5", "Dim E", 100) })));
+    QVERIFY(m_doc->loadNotes().isEmpty());
+}
+
 QTEST_APPLESS_MAIN(Doc_Test)

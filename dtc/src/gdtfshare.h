@@ -241,8 +241,10 @@ public:
 
     /** The browser opens (and after a sign-in): the saved list, read in the
      *  background the first time, and a new one when it is more than 20 h
-     *  old and a session is possible without asking */
-    Q_INVOKABLE void load();
+     *  old and a session is possible without asking. (Parte 2 · 6, w6fix:
+     *  $fetchIfOld false, opened from the check of the setup: the saved list
+     *  only, nothing asked of GDTF-Share) */
+    Q_INVOKABLE void load(bool fetchIfOld = true);
     /** Ask GDTF-Share for its list now, signed in if needed. $manual: the
      *  user asked; else only with a session that needs nobody, and not
      *  within 20 h of the last one */

@@ -4,7 +4,7 @@
 
 **Mappages** (F8) sert à piloter le show depuis l’extérieur : contrôleurs **MIDI**, **OSC** depuis une autre application, une console par **entrée DMX** ou le **clavier**. Un mappage relie un contrôle de votre appareil (un pad, un fader, une touche…) à un élément du programme (une scène, un master, un GO…). Les mappages sont enregistrés avec le show.
 
-La page a trois onglets : **« Mappages »**, **« Appareils »** et **« Moniteur »**, et le bouton **« Apprendre »**.
+La page a trois onglets : **« Mappages »**, **« Appareils »** et **« Moniteur »**, et les boutons **« Vérifier »** (la [vérification de l’installation](patch.md#vérifier-linstallation)) et **« Apprendre »**.
 
 ## Appareils
 
@@ -16,7 +16,7 @@ Dans **« Appareils »** apparaissent les appareils d’entrée que le program
 
 Sur une Akai APC (APC mini, APC mini mk2 ou APC40 mkII) dont l’entrée et le feedback sont activés apparaît **« Préparer »**. Ce bouton met le contrôleur dans le mode qu’utilisent ses mappages et renvoie toutes ses LED. Utilisez-le après avoir éteint et rallumé le contrôleur ou après avoir changé son mode.
 
-Le mappage d’un appareil non connecté est conservé : il fonctionne à nouveau quand vous le connectez.
+Le mappage d’un appareil non connecté est conservé : il fonctionne à nouveau quand vous le connectez. Un contrôleur avec des mappages qui n’est pas connecté, pas activé ou qui ne s’ouvre pas apparaît comme grave dans [« Vérifier »](patch.md#vérifier-linstallation) ; si seules ses LED sortent par la sortie d’un autre appareil, comme avertissement. Désactiver l’appareil qui a pris son numéro ne le retire pas du show : l’enregistrement garde le contrôleur du show.
 
 L’entrée d’un appareil MIDI amène aussi son timecode MIDI (MTC) aux [cuelists « Timecode »](escenas.md#options-de-la-cuelist) qui le suivent. Il suffit d’activer son **« Entrée »** ; aucun mappage n’est nécessaire.
 

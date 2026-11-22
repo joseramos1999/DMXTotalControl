@@ -232,6 +232,60 @@ Item {
     signal message(string text, bool isError)
     /** «Fixtures of this show» is wanted (its chip; Main has the dialog) */
     signal showFixturesWanted()
+    /** «Revisar» (Parte 2 · 6): the panel of the check of the setup (Main) */
+    signal checkWanted()
+
+    /** Parte 2 · 6 (window.showProblem): $ids in view, selected. $view:
+     *  "list" (unfolded, scrolled to the first one), "plan" (the isolation
+     *  ended if one of them is outside it, the plan moved to them when they
+     *  aren't all in sight; $cover: the pixels of its right side under the
+     *  panel of the check) or "groups" ($ids: fixture groups, the fixtures
+     *  of the first one selected, the list of the groups on it) */
+    function reveal(ids, view, cover) {
+        const wanted = Array.from(ids || [])
+        if (view === "groups") {
+            const groups = Core.patch.groups
+            const first = groups.findIndex(g => wanted.indexOf(g.id) >= 0)
+            if (first < 0)
+                return
+            // (w6fix: the list and the grid show the selection as they are,
+            // the plan isolates a group on a click: from it, the list. Never
+            // "groups" as the view: no view has that name, the body went blank)
+            if (planView)
+                page.view = "list"
+            select(groups[first].fixtures, false)
+            groupList.positionViewAtIndex(first, ListView.Contain)
+            return
+        }
+        if (view === "plan") {
+            page.view = "plan"
+            if (wanted.some(id => isLocked(id)))
+                endIsolation()
+            select(wanted, false)
+            Qt.callLater(() => stagePlan.reveal(wanted, cover || 0))
+            return
+        }
+        page.view = "list"
+        // (their types unfolded: else their rows aren't in the list)
+        const keys = rows.filter(r => r.header && r.ids.some(id => wanted.indexOf(id) >= 0)).map(r => r.key)
+        if (keys.some(k => foldedTypes.indexOf(k) >= 0))
+            foldedTypes = foldedTypes.filter(k => keys.indexOf(k) < 0)
+        select(wanted, false)
+        Qt.callLater(() => {
+            const at = rows.findIndex(r => !r.header && wanted.indexOf(r.fixture.id) >= 0)
+            if (at >= 0)
+                table.positionViewAtIndex(Math.max(0, at - 1), ListView.Beginning)
+        })
+    }
+    /** «Altura y orientación» on $ids, selected (a row of the check) */
+    function openAim(ids) {
+        select(ids, false)
+        aimDialog.openFor(page.selectedIds)
+    }
+    /** «Importar otra vez…» (a row of the check): the file of the table */
+    function importTableAgain() {
+        tableFileDialog.start()
+    }
 
     /** Parte 2 · 1: what the tooltip of a fixture without its definition
      *  (a stand-in) says: of several channels it can only go dark */
@@ -574,6 +628,11 @@ Item {
                 }
             }
 
+            // Parte 2 · 6: «Revisar», the check of the setup, with its count
+            CheckButton {
+                compact: page.parkChipCompact
+                onClicked: page.checkWanted()
+            }
             AppButton {
                 id: importButton
                 text: qsTr("Import")

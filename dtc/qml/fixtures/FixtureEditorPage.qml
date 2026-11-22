@@ -75,6 +75,19 @@ Item {
         dirty = !!changed
     }
 
+    /** Parte 2 · 6 (a row of the check of the setup): the definition of
+     *  $manufacturer $model in the editor (the changes not saved asked about
+     *  first). Saved, the corrected copy goes to the user's folder, which
+     *  comes before the library */
+    function openDefinition(manufacturer, model) {
+        const def = Core.library.loadDefinition(manufacturer || "", model || "")
+        // (not in the library: the editor stays as it is)
+        if (!def || def.model === undefined)
+            return false
+        open(() => def)
+        return true
+    }
+
     function presetIndex(preset) {
         let i = presets.findIndex(p => p.preset === preset)
         return i < 0 ? 0 : i + 1

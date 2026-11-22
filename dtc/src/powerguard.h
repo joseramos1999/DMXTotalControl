@@ -94,6 +94,10 @@ public:
     bool powerMessage(unsigned message, quintptr wParam);
     static constexpr unsigned WmPowerBroadcast = 0x0218;
     static constexpr quintptr PbtPowerStatusChange = 0x000A;
+    /** Parte 2 · 6: back from sleep (PBT_APMRESUMEAUTOMATIC, and
+     *  PBT_APMRESUMESUSPEND after a user's input): resumed() */
+    static constexpr quintptr PbtResumeAutomatic = 0x0012;
+    static constexpr quintptr PbtResumeSuspend = 0x0007;
 
     /** What the system says now (read only) */
     static Reading systemReading();
@@ -112,6 +116,8 @@ public:
 
 signals:
     void changed();
+    /** The computer came back from sleep (Parte 2 · 6) */
+    void resumed();
 
 private slots:
     void applyKeepAwake();

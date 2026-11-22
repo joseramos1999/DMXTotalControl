@@ -314,6 +314,11 @@ int main(int argc, char *argv[])
     parser.addOption(openVersionOption);
     QCommandLineOption newerShowOption("newer-show", "Developer: with --grab, the show opened as if saved by a newer DMX Total Control (VERSION:FORMAT:SAFETY, 9.0.0:99:99). Without --grab it does nothing.", "version:format:safety");
     parser.addOption(newerShowOption);
+    // (Parte 2 · 6: «Revisar el montaje»)
+    QCommandLineOption checkOption("check", "Developer: with --grab, the panel «Revisión del montaje» open at start. Without --grab it does nothing.");
+    parser.addOption(checkOption);
+    QCommandLineOption checkNoticeOption("check-notice", "Developer: with --grab, the notice of the opening of the check of the setup without its 3 s wait. Without --grab it does nothing.");
+    parser.addOption(checkNoticeOption);
     parser.process(app);
     // (w4fix: a «--grab» that isn't the option, as a show named so after
     // «--», never runs a program beside the one that holds the lock)
@@ -561,6 +566,11 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<CrashReport>(DTC_QML_BACKEND, 1, 0, "CrashReport", "Owned by Core");
     // (Parte 2 · 3a, w3a)
     qmlRegisterUncreatableType<ShowVersions>(DTC_QML_BACKEND, 1, 0, "ShowVersions", "Owned by Core");
+    // (Parte 2 · 6)
+    qmlRegisterUncreatableType<SetupCheck>(DTC_QML_BACKEND, 1, 0, "SetupCheck", "Owned by Core");
+    // (--check-notice: only for a screenshot, before the start-up show opens)
+    if (grabbing && parser.isSet(grabOption) && parser.isSet(checkNoticeOption))
+        core.check()->setSettleMs(0);
 
     // (w2b: a show given is opened, also the one that closed the program
     // while it opened: asked explicitly. The screenshot of that start leaves
@@ -625,6 +635,9 @@ int main(int argc, char *argv[])
         core.io()->lookForInterfaces();
     }
 #endif
+    // Parte 2 · 6: the check of the setup at the opening counts its 3 s from
+    // here too (the window, the DMX USB interfaces of the start looked for)
+    core.check()->windowReady();
     // DMX Total Control: the session log says how this session looks (the
     // screens, the interface) and what happens to it now and then: a line
     // every 10 minutes, the processor busy, the battery, the closing
@@ -916,6 +929,10 @@ int main(int argc, char *argv[])
     // on «Versiones anteriores» when its startVersions is set)
     if (window && parser.isSet(versionsOption) && parser.isSet(grabOption))
         window->setProperty("startVersions", true);
+    // (Parte 2 · 6: only for a screenshot; Main.qml opens the panel
+    // «Revisión del montaje» when its startCheck is set)
+    if (window && parser.isSet(checkOption) && parser.isSet(grabOption))
+        window->setProperty("startCheck", true);
     if (window && parser.isSet(pbGoOption))
     {
         const QStringList slotList = parser.value(pbGoOption).split(',', Qt::SkipEmptyParts);

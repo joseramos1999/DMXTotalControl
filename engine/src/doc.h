@@ -730,6 +730,31 @@ public:
      */
     QString errorLog() const;
 
+    /** DMX Total Control: what loading a show did to one of its fixtures
+     *  that the error log only tells in a sentence: a fixture of the file
+     *  that wasn't created (no valid ID, or Doc refused it: its addresses
+     *  are another's, or out of its universe). Its name as the file says
+     *  it. The stand-ins of a missing definition are the fixtures' own
+     *  (Fixture::isStandIn()) */
+    struct LoadNote
+    {
+        enum Kind { NotCreated };
+        Kind kind = NotCreated;
+        quint32 id = UINT_MAX;
+        QString name;
+        QString manufacturer;
+        QString model;
+        QString mode;
+        quint32 universe = 0;
+        /** In its universe, 0-based */
+        quint32 address = 0;
+    };
+    /** DMX Total Control: the notes of the last loadXML() (cleared there and
+     *  by clearContents()) */
+    QList<LoadNote> loadNotes() const;
+    void appendLoadNote(const LoadNote &note);
+    void clearLoadNotes();
+
 private:
     /**
      * Calls postLoad() for each Function after everything has been loaded
@@ -738,6 +763,8 @@ private:
     void postLoad();
 
     QString m_errorLog;
+    /** DMX Total Control: see loadNotes() */
+    QList<LoadNote> m_loadNotes;
 };
 
 /** @} */

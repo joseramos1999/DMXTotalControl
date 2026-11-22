@@ -67,6 +67,8 @@ add_executable(dtc_backend_test
     ../src/sessionlog.cpp ../src/sessionlog.h
     # Parte 2 · 0.3: one list of problems
     ../src/setupprobes.cpp ../src/setupprobes.h
+    # Parte 2 · 6: «Revisar el montaje antes del show»
+    ../src/setupcheck.cpp ../src/setupcheck.h
     # Parte 2 · 1: the fixture definitions inside the show
     ../src/showfixtures.cpp ../src/showfixtures.h
     # Parte 2 · 2 (w2a): the live snapshot and «Volver a lo que sonaba»

@@ -48,6 +48,8 @@ set(SRC_FILES
     src/sessionlog.cpp src/sessionlog.h
     # Parte 2 · 0.3: one list of problems (the setup check, the health pilot)
     src/setupprobes.cpp src/setupprobes.h
+    # Parte 2 · 6: «Revisar el montaje antes del show»
+    src/setupcheck.cpp src/setupcheck.h
     # Parte 2 · 1: the fixture definitions travel inside the show
     src/showfixtures.cpp src/showfixtures.h
     # Parte 2 · 2 (w2a): the live snapshot and «Volver a lo que sonaba»
@@ -115,6 +117,9 @@ set(QML_FILES
     qml/components/toastqueue.js
     # Parte 2 · 3a (w4a): what a show says when it opens, on the live pages
     qml/components/opennotice.js
+    # Parte 2 · 6 (w6b): «Revisar» and the panel «Revisión del montaje»
+    qml/components/CheckButton.qml
+    qml/components/SetupCheckPanel.qml
     qml/live/LivePage.qml
     qml/live/ZoneColumn.qml
     qml/live/SceneTile.qml

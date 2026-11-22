@@ -28,6 +28,37 @@ Item {
     id: page
 
     property bool levelsView: false
+    /** «Revisar» (Parte 2 · 6): the panel of the check of the setup (Main) */
+    signal checkWanted()
+
+    /** Parte 2 · 6 (window.showProblem): the universes $universes (0-based)
+     *  of a problem in sight, the first one scrolled to, their rows
+     *  flashing twice */
+    property var flashUniverses: []
+    property bool flashLit: false
+    property int flashSteps: 0
+    function reveal(universes) {
+        levelsView = false
+        flashUniverses = Array.from(universes || [])
+        if (flashUniverses.length > 0)
+            Qt.callLater(() => uniList.positionViewAtIndex(Math.min(...flashUniverses), ListView.Contain))
+        flashSteps = 4
+        flashLit = true
+        flashTimer.restart()
+    }
+    Timer {
+        id: flashTimer
+        interval: 260
+        repeat: true
+        onTriggered: {
+            page.flashSteps--
+            page.flashLit = page.flashSteps > 0 && page.flashSteps % 2 === 0
+            if (page.flashSteps <= 0) {
+                stop()
+                page.flashUniverses = []
+            }
+        }
+    }
 
     ColumnLayout {
         anchors { fill: parent; margins: 16 }
@@ -66,6 +97,8 @@ Item {
             AppButton { text: qsTr("DMX levels"); iconGlyph: Theme.iconSliders; highlighted: page.levelsView; onClicked: page.levelsView = true }
             Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 28; color: Theme.border }
             AppButton { text: qsTr("Rescan"); iconGlyph: Theme.iconRefresh; onClicked: Core.io.refresh() }
+            // Parte 2 · 6: «Revisar», the check of the setup, with its count
+            CheckButton { onClicked: page.checkWanted() }
             AppButton { text: qsTr("Remove universe"); enabled: Core.io.universes.length > 1; onClicked: removeConfirm.ask() }
             AppButton { text: qsTr("Add universe"); iconGlyph: Theme.iconPlus; primary: true; onClicked: Core.io.addUniverse() }
         }
@@ -98,11 +131,18 @@ Item {
                     delegate: Rectangle {
                         id: uniRow
                         required property var modelData
+                        /** It goes out: a line, and not one the show didn't ask
+                         *  for in place of its own (Parte 2 · 6: never green then),
+                         *  and its line opens (w6fix: a busy interface is a grave
+                         *  problem of the check, never green either) */
+                        readonly property bool goesOut: modelData.line >= 0 && !modelData.missing && modelData.open !== false
+                        /** (Parte 2 · 6) A row of a problem of the check, flashing */
+                        readonly property bool flashing: page.flashLit && page.flashUniverses.indexOf(modelData.index) >= 0
                         width: uniList.width
                         height: 64
                         radius: Theme.radiusSmall
-                        color: Theme.surfaceRaised
-                        border.color: modelData.line >= 0 ? Qt.alpha(Theme.success, 0.5) : Theme.border
+                        color: flashing ? Qt.alpha(Theme.warning, 0.28) : Theme.surfaceRaised
+                        border.color: flashing ? Theme.warning : goesOut ? Qt.alpha(Theme.success, 0.5) : Theme.border
 
                         // (its interface unplugged: it waits for it, and goes back to it)
                         readonly property var outputChoices: [{ key: "", label: qsTr("Not connected") }].concat(
@@ -115,27 +155,50 @@ Item {
 
                             Rectangle {
                                 width: 40; height: 40; radius: 8
-                                color: uniRow.modelData.line >= 0 ? Qt.alpha(Theme.success, 0.18) : Theme.background
+                                color: uniRow.goesOut ? Qt.alpha(Theme.success, 0.18) : Theme.background
                                 Text {
                                     anchors.centerIn: parent
                                     text: uniRow.modelData.index + 1
-                                    color: uniRow.modelData.line >= 0 ? Theme.success : Theme.textDim
+                                    color: uniRow.goesOut ? Theme.success : Theme.textDim
                                     font.pixelSize: Theme.fontLarge
                                     font.weight: Font.Bold
                                 }
                             }
 
-                            TextField {
-                                id: uniName
+                            ColumnLayout {
                                 Layout.preferredWidth: 200
-                                text: uniRow.modelData.name
-                                color: Theme.text
-                                selectByMouse: true
-                                background: Rectangle { color: uniName.activeFocus ? Theme.background : "transparent"; radius: 4; border.color: uniName.activeFocus ? Theme.accent : "transparent" }
-                                onEditingFinished: { Core.io.setUniverseName(uniRow.modelData.index, text); focus = false }
+                                spacing: 0
+                                TextField {
+                                    id: uniName
+                                    Layout.fillWidth: true
+                                    text: uniRow.modelData.name
+                                    color: Theme.text
+                                    selectByMouse: true
+                                    background: Rectangle { color: uniName.activeFocus ? Theme.background : "transparent"; radius: 4; border.color: uniName.activeFocus ? Theme.accent : "transparent" }
+                                    onEditingFinished: { Core.io.setUniverseName(uniRow.modelData.index, text); focus = false }
+                                }
+                                // Parte 2 · 6: the output the show asked for and
+                                // that isn't on this computer (its plugin isn't
+                                // installed, or it fell back to another line)
+                                Text {
+                                    id: requestedText
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: 6
+                                    visible: (uniRow.modelData.requested || "").length > 0
+                                    text: uniRow.modelData.requestedPluginMissing
+                                          ? qsTr("The show: %1 (not installed here)").arg(uniRow.modelData.requested || "")
+                                          : qsTr("The show: %1 (not here)").arg(uniRow.modelData.requested || "")
+                                    color: Theme.readable(Theme.warning, Theme.surfaceRaised)
+                                    font.pixelSize: Theme.fontSmall
+                                    elide: Text.ElideRight
+                                    HoverHandler { id: requestedHover }
+                                    ToolTip.text: text
+                                    ToolTip.visible: requestedHover.hovered && truncated
+                                    ToolTip.delay: 500
+                                }
                             }
 
-                            IconLabel { icon: Theme.iconPlug; color: uniRow.modelData.line >= 0 ? Theme.success : Theme.textFaint }
+                            IconLabel { icon: Theme.iconPlug; color: uniRow.goesOut ? Theme.success : Theme.textFaint }
 
                             ComboBox {
                                 id: outCombo

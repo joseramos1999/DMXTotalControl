@@ -12,6 +12,7 @@ Los ajustes de esta página son del ordenador, no del show: valen para todos los
 - **Tema**: **Oscuro**, **Claro**, **Alto contraste** o **Noche (atenuado)**. Cambia al momento. Claro, para salas con luz; Alto contraste, para leer de lejos; Noche, muy oscuro y en rojo, para una cabina a oscuras sin deslumbrarte. El [control remoto](remoto.md) sigue el mismo tema.
 - **Tamaño de la interfaz**: de 80 % a 150 %, más pequeño para portátiles pequeños y más grande para pantallas táctiles. Se aplica la próxima vez que arranque el programa.
 - **Abrir el último show al arrancar**.
+- **Revisar el montaje al abrir un show** (activado): unos segundos después de abrir un show, si la [revisión del montaje](patch.md#revisar-el-montaje) encuentra algo grave, una barra lo dice en las páginas de montaje (en el SHOW, en Directo y con el SHOW bloqueado, un aviso). Apagado, no avisa y los fixtures sin su definición se avisan aparte (los de un canal, siempre aparte); «Revisar» sigue contando.
 
 > **Consejo:** el tema Claro va mejor en ensayos de día o al aire libre; Alto contraste, cuando hay mucha luz alrededor de la pantalla.
 

@@ -339,6 +339,9 @@ DtcCore::DtcCore(QObject *parent)
     // (Options), and the battery and the USB ports are looked at (only read)
     m_power = new PowerGuard(m_settings, this);
 
+    // Parte 2 · 6: «Revisar el montaje» (after all it looks at)
+    m_check = new SetupCheck(this, this);
+
     // A session that didn't end cleanly may have left the recovery copy of
     // the show it had open (its changes that weren't saved): it is offered.
     // After a clean exit what is left there goes aside (Parte 2 · 2, w2b: a
@@ -390,6 +393,9 @@ DtcCore::~DtcCore()
     // (nothing looks at the steps of what is torn down)
     if (m_stepsTimer != nullptr)
         m_stepsTimer->stop();
+    // (Parte 2 · 6: nor the check of the setup at what goes)
+    delete m_check;
+    m_check = nullptr;
     // Parte 2 · 2 (w2a): no live snapshot while it closes (the last one
     // stays until the real end, below); no offer after a crash any more
     if (m_liveSnapshot != nullptr)
@@ -1358,6 +1364,10 @@ void DtcCore::clearShow(bool restart)
         m_missingFiles.clear();
         emit missingFilesChanged();
     }
+    // Parte 2 · 6: nothing of the check of the show that went (its marks,
+    // what was hidden, its notice)
+    if (m_check != nullptr)
+        m_check->clear();
 }
 
 void DtcCore::newShow()
@@ -1479,6 +1489,8 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     // who saved it: its root's format here, its Creator as it is read
     m_loadedCreator = ShowVersions::Creator();
     m_loadedCreator.found = true;
+    // (Parte 2 · 6: whether it has our section, as it is read)
+    m_loadedDtcSection = false;
     {
         bool known = false;
         const int format = rootAttributes.value(KXMLDTCFormat).toInt(&known);
@@ -1552,8 +1564,14 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
         m_qlcCueListCount += candidate.kind == QLatin1String("vcCueList") ? 1 : 0;
     m_cuelists->afterLoad();
 
-    // give every fixture a spot in the 2D plan (shows from QLC+ may have none)
-    m_patch->autoLayout(false);
+    // give every fixture a spot in the 2D plan (shows from QLC+ may have none).
+    // Parte 2 · 6: fixtures sharing one spot keep it, but in a show of QLC+
+    // (without our section: often all on one spot); which ones it placed,
+    // for the check of the setup. (w6fix: a show of ours cut before its
+    // section, damaged, is still ours: its Creator comes first in the file;
+    // a show saved again by QLC+ has its Creator and no section)
+    const bool ours = m_loadedDtcSection || m_loadedCreator.name == QLatin1String(APPNAME);
+    const QList<quint32> autoPlaced = m_patch->autoLayoutPlaced(false, ours == false);
     // BPM, tap tempo and beat-following scenes need a beat generator:
     // shows coming from QLC+ often have it disabled
     if (m_doc->inputOutputMap()->beatGeneratorType() == InputOutputMap::Disabled)
@@ -1565,6 +1583,8 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     {
         openFailure = "damaged: only part of it loaded";
         checkFiles();
+        // (Parte 2 · 6: what will go wrong with it on stage, at once)
+        m_check->afterLoad(autoPlaced, path);
         m_showFixtures->afterLoad();
         // what could be read stays, as an untitled show: nothing (autosave,
         // Save) writes the part over the whole file
@@ -1583,6 +1603,9 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     }
 
     checkFiles();
+    // Parte 2 · 6: what will go wrong with it on stage, at once (its notice
+    // once it has settled)
+    m_check->afterLoad(autoPlaced, path);
     // its fixtures without their definition (stand-ins), said once it is open
     m_showFixtures->afterLoad();
     // (Parte 2 · 3a: a version: untitled, with its title, its show's file
@@ -1623,7 +1646,10 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
     QString newer;
     // (w3fix: newer also without a version in its Creator)
     bool isNewer = false;
-    Doc *other = EffectExchange::loadShow(m_doc, path, &zones, &error, nullptr, &plan, &newer, &isNewer);
+    // (Parte 2 · 6, w6fix: of this program or of QLC+, for the plan of its
+    // fixtures: a show of QLC+ often has them all on one spot)
+    bool ours = false;
+    Doc *other = EffectExchange::loadShow(m_doc, path, &zones, &error, nullptr, &plan, &newer, &isNewer, &ours);
     if (other == nullptr)
     {
         setLastError(error);
@@ -1637,7 +1663,7 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
     QHash<quint32, quint32> copies;
     if (patch)
     {
-        done.append(tr("%n fixture(s)", "", m_patch->importFixtures(other, &copies)));
+        done.append(tr("%n fixture(s)", "", m_patch->importFixtures(other, &copies, ours)));
         // their icons and the protected special effects go with them (a CO2
         // protected by hand there is one here too), before any of their
         // scenes can play
@@ -1748,6 +1774,8 @@ bool DtcCore::loadWorkspace(QXmlStreamReader &reader)
         }
         else if (reader.name() == KXMLDTCSection)
         {
+            // (Parte 2 · 6: a show of this program, not one of QLC+)
+            m_loadedDtcSection = true;
             loadSection(reader);
         }
         else if (reader.name() == KXMLQLCCreator)
@@ -1809,6 +1837,9 @@ void DtcCore::loadSection(QXmlStreamReader &reader)
         // the parked channels
         else if (reader.name() == KXMLDTCSafety)
             m_safety->loadXML(reader);
+        // (Parte 2 · 6: the problems marked «Está bien así»)
+        else if (reader.name() == KXMLDTCSetupCheck)
+            m_check->loadXML(reader);
         else if (reader.name() == KXMLDTCFolders)
         {
             while (reader.readNextStartElement())
@@ -1950,6 +1981,8 @@ QByteArray DtcCore::workspaceBytes(const QlcCopy *copy, bool recoveryCopy)
     // the definitions of its fixture types (Parte 2 · 1): the show opens with
     // them on any computer (QLC+ skips our section)
     m_showFixtures->writeXML(&doc);
+    // (Parte 2 · 6: the problems marked «Está bien así»)
+    m_check->saveXML(&doc);
     doc.writeEndElement();
 
     doc.writeEndElement(); // Workspace
@@ -2128,6 +2161,21 @@ bool DtcCore::saveShowTo(QString path, bool restore)
     // (the show has a file now: no version open any more)
     setVersionOrigin(ShowVersions::Origin());
     m_doc->resetModified();
+    // (Parte 2 · 6, w6fix: the fixtures of the file its opening couldn't
+    // create aren't in the file written: «si guardas, se pierden» is past,
+    // as when it is opened again. The autosave and the copy for QLC+ don't
+    // come here: they keep them)
+    if (m_doc->loadNotes().isEmpty() == false)
+    {
+        int dropped = 0;
+        for (const Doc::LoadNote &note : m_doc->loadNotes())
+            dropped += note.kind == Doc::LoadNote::NotCreated ? 1 : 0;
+        if (dropped > 0)
+            qCInfo(lcDtc).noquote() << QStringLiteral("show saved without %1 fixture(s) of its file that weren't loaded")
+                                       .arg(dropped);
+        m_doc->clearLoadNotes();
+        m_check->schedule();
+    }
     m_settings->addRecentShow(path);
     // (it is this version's show now: the bars of a newer one go; newer
     // safety settings stay said until another show: they were dropped)
@@ -3247,36 +3295,52 @@ QStringList DtcCore::missingFiles() const
     return m_missingFiles;
 }
 
-void DtcCore::checkFiles()
+QStringList DtcCore::showFilePaths() const
 {
-    QStringList missing;
-    auto check = [&missing](const QString &name) {
+    // (Parte 2 · 6: what checkFiles() looks at, without looking)
+    QStringList paths;
+    auto add = [&paths](const QString &name) {
         const QString path = localFile(name);
-        if (path.isEmpty() == false && QFileInfo::exists(path) == false && missing.contains(path) == false)
-            missing.append(path);
+        if (path.isEmpty() == false && paths.contains(path) == false)
+            paths.append(path);
     };
 
     for (Function *f : m_doc->functions())
     {
         if (Audio *audio = qobject_cast<Audio *>(f))
-            check(audio->getSourceFileName());
+            add(audio->getSourceFileName());
         else if (Video *video = qobject_cast<Video *>(f))
-            check(video->sourceUrl());
+            add(video->sourceUrl());
         else if (RGBMatrix *matrix = qobject_cast<RGBMatrix *>(f))
         {
             QMutexLocker locker(&matrix->algorithmMutex());
             if (RGBImage *image = matrixImage(matrix))
-                check(image->filename());
+                add(image->filename());
         }
     }
     for (const QString &image : m_surface->images())
-        check(image);
+        add(image);
+    return paths;
+}
 
+void DtcCore::setMissingFiles(const QStringList &missing)
+{
     if (missing != m_missingFiles)
     {
         m_missingFiles = missing;
         emit missingFilesChanged();
     }
+}
+
+void DtcCore::checkFiles()
+{
+    QStringList missing;
+    for (const QString &path : showFilePaths())
+    {
+        if (QFileInfo::exists(path) == false)
+            missing.append(path);
+    }
+    setMissingFiles(missing);
 }
 
 int DtcCore::locateMissingFiles(const QUrl &folder)

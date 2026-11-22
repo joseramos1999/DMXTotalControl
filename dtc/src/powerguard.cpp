@@ -112,6 +112,12 @@ bool PowerGuard::nativeMessage(void *message)
 
 bool PowerGuard::powerMessage(unsigned message, quintptr wParam)
 {
+    // (Parte 2 · 6: back from sleep: what was hidden for now shows again)
+    if (message == WmPowerBroadcast && (wParam == PbtResumeAutomatic || wParam == PbtResumeSuspend))
+    {
+        QTimer::singleShot(0, this, &PowerGuard::resumed);
+        return true;
+    }
     if (message != WmPowerBroadcast || wParam != PbtPowerStatusChange)
         return false;
     // (after the message: the status has changed by then)

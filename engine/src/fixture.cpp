@@ -1411,6 +1411,20 @@ bool Fixture::loader(QXmlStreamReader &root, Doc* doc)
             /* Doc is full */
             qWarning() << Q_FUNC_INFO << "Fixture" << fxi->name()
                        << "cannot be created.";
+            // DMX Total Control: said once the show is open (its addresses
+            // are another's, or past its universe): saving loses it
+            if (doc->loadStatus() == Doc::Loading)
+            {
+                Doc::LoadNote note;
+                note.id = fxi->id();
+                note.name = fxi->name();
+                note.manufacturer = fxi->typeManufacturer();
+                note.model = fxi->typeModel();
+                note.mode = fxi->typeMode();
+                note.universe = fxi->universe();
+                note.address = fxi->address();
+                doc->appendLoadNote(note);
+            }
             delete fxi;
         }
     }
@@ -1640,6 +1654,19 @@ bool Fixture::loadXML(QXmlStreamReader &xmlDoc, Doc *doc,
     if (id == Fixture::invalidId())
     {
         qWarning() << Q_FUNC_INFO << "Fixture ID" << id << "is not allowed.";
+        // DMX Total Control: said once the show is open (by the name the
+        // file gives it: it was never set)
+        if (doc != NULL && doc->loadStatus() == Doc::Loading)
+        {
+            Doc::LoadNote note;
+            note.name = name;
+            note.manufacturer = manufacturer;
+            note.model = model;
+            note.mode = modeName;
+            note.universe = universe;
+            note.address = address;
+            doc->appendLoadNote(note);
+        }
         return false;
     }
 

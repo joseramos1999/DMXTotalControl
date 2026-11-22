@@ -341,7 +341,11 @@ void InputOutputMap::resetUniverses()
     {
         QMutexLocker locker(&m_universeMutex);
         for (int i = 0; i < m_universeArray.size(); i++)
+        {
             m_universeArray.at(i)->reset();
+            // DMX Total Control: what the show asked for goes with it
+            m_universeArray.at(i)->clearRequestedPatches();
+        }
     }
 
     /* Reset Grand Master parameters */
@@ -466,6 +470,8 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
     // DMX Total Control: the name the patch waits for when its line isn't
     // there (InputPatch::set(), a plugin with KPluginLinesByName)
     QString expectedName = inputName;
+    // (DMX Total Control: the line found by UID or name, -1 for none)
+    int found = -1;
 
     if (plugin != NULL)
     {
@@ -492,7 +498,12 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
         {
             qDebug() << "[IOMAP] !!No match found!! for input on universe" << universe << "uid:" << inputUID << "name:" << inputName;
         }
+        found = lIdx;
     }
+
+    // DMX Total Control: what the show asked for and didn't get
+    noteRequest(universe, UnmatchedPatch::Input, 0, pluginName, plugin, inputUID, inputName, input, found,
+                profileName);
 
     const bool result = m_universeArray.at(universe)->setInputPatch(
                 plugin, input, profile(profileName), expectedName);
@@ -554,6 +565,8 @@ bool InputOutputMap::setOutputPatch(quint32 universe, const QString &pluginName,
     // DMX Total Control: the name the patch waits for when its line isn't
     // there (OutputPatch::set(), a plugin with KPluginLinesByName)
     QString expectedName = outputName;
+    // (DMX Total Control: the line found by UID or name, -1 for none)
+    int found = -1;
 
     if (plugin != NULL)
     {
@@ -580,7 +593,19 @@ bool InputOutputMap::setOutputPatch(quint32 universe, const QString &pluginName,
         {
             qDebug() << "[IOMAP] !!No match found!! for output on universe" << universe << "uid:" << outputUID << "name:" << outputName;
         }
+        found = lIdx;
     }
+
+    // DMX Total Control: what the show asked for and didn't get. (Requests
+    // are kept by their place in the show; an existing patch set again, by
+    // hand or «Use 192.168.18.80», is given by its live place: its own
+    // request, never that of an output whose plugin is missing before it.
+    // Loading appends, at the place of the show)
+    int requestIndex = isFeedback ? 0 : index;
+    if (isFeedback == false && index >= 0 && index < m_universeArray.at(universe)->outputPatchesCount())
+        requestIndex = m_universeArray.at(universe)->requestIndexOfLive(index);
+    noteRequest(universe, isFeedback ? UnmatchedPatch::Feedback : UnmatchedPatch::Output, requestIndex,
+                pluginName, plugin, outputUID, outputName, output, found);
 
     // DMX Total Control: the name given goes with the patch (a plugin with
     // KPluginLinesByName waits for that line, OutputPatch::set()), also the
@@ -591,6 +616,79 @@ bool InputOutputMap::setOutputPatch(quint32 universe, const QString &pluginName,
         return m_universeArray.at(universe)->setFeedbackPatch(plugin, output, expectedName);
 
     return false;
+}
+
+/*********************************************************************
+ * DMX Total Control: patches asked for and not made
+ *********************************************************************/
+
+void InputOutputMap::noteRequest(quint32 universe, int role, int index, const QString &pluginName,
+                                 QLCIOPlugin *plugin, const QString &uid, const QString &name,
+                                 quint32 line, int found, const QString &profile)
+{
+    Universe *target = m_universeArray.at(universe);
+    target->clearRequestedPatch(role, index);
+    // (nothing asked for: a patch cleared, the defaults of an empty session)
+    if (pluginName.isEmpty() || pluginName == KOutputNone || pluginName == KInputNone ||
+        line == QLCIOPlugin::invalidLine())
+        return;
+    // ("None": what a patch on a line out of range saves as its name)
+    const QString askedName = name == KOutputNone ? QString() : name;
+    const QString askedUid = uid == KOutputNone ? QString() : uid;
+
+    Universe::RequestedPatch request;
+    if (plugin == NULL)
+    {
+        request.pluginMissing = true;
+    }
+    else
+    {
+        // found, or nothing to find it by (a line chosen by hand)
+        if (found != -1 || (askedUid.isEmpty() && askedName.isEmpty()))
+            return;
+        // a plugin with lines by name waits for it: its patch is the record
+        if (plugin->property(KPluginLinesByName).toBool() && askedName.isEmpty() == false)
+            return;
+        const qsizetype lines = role == UnmatchedPatch::Input ? plugin->inputs().size() : plugin->outputs().size();
+        request.lineValid = line < quint32(lines);
+    }
+    request.role = role;
+    request.index = index;
+    request.plugin = pluginName;
+    request.name = askedName;
+    request.uid = askedUid;
+    request.line = line;
+    request.profile = profile;
+    target->setRequestedPatch(request);
+    qDebug() << "[IOMAP] universe" << universe << "asked for" << pluginName << askedName
+             << (request.pluginMissing ? "(plugin missing)" : "(fell back to its line number)");
+}
+
+QList<InputOutputMap::UnmatchedPatch> InputOutputMap::unmatchedPatches() const
+{
+    QList<UnmatchedPatch> list;
+    for (int u = 0; u < m_universeArray.size(); u++)
+    {
+        QList<Universe::RequestedPatch> requests = m_universeArray.at(u)->requestedPatches();
+        std::sort(requests.begin(), requests.end(), [](const Universe::RequestedPatch &a, const Universe::RequestedPatch &b) {
+            return a.role != b.role ? a.role < b.role : a.index < b.index;
+        });
+        for (const Universe::RequestedPatch &request : std::as_const(requests))
+        {
+            UnmatchedPatch patch;
+            patch.universe = quint32(u);
+            patch.role = request.role;
+            patch.index = request.index;
+            patch.plugin = request.plugin;
+            patch.name = request.name;
+            patch.uid = request.uid;
+            patch.savedLine = request.line;
+            patch.pluginMissing = request.pluginMissing;
+            patch.lineValid = request.lineValid;
+            list.append(patch);
+        }
+    }
+    return list;
 }
 
 int InputOutputMap::outputPatchesCount(quint32 universe) const
@@ -875,6 +973,60 @@ void InputOutputMap::slotPluginConfigurationChanged(QLCIOPlugin* plugin)
         if (fp != NULL && fp->plugin() == plugin)
         {
             /*success = */ fp->reconnect();
+        }
+    }
+
+    // DMX Total Control: a patch asked for that is on the line it asked for
+    // now (its device came on its number), open: not missing any more
+    QStringList inputs, outputs, inputUids, outputUids;
+    bool listed = false;
+    for (int i = 0; i < m_universeArray.size(); i++)
+    {
+        Universe *universe = m_universeArray.at(i);
+        for (const Universe::RequestedPatch &request : universe->requestedPatches())
+        {
+            if (request.pluginMissing || request.plugin != plugin->name())
+                continue;
+            if (listed == false)
+            {
+                inputs = plugin->inputs();
+                outputs = plugin->outputs();
+                inputUids = plugin->inputsUID();
+                outputUids = plugin->outputsUID();
+                listed = true;
+            }
+            const bool input = request.role == UnmatchedPatch::Input;
+            quint32 line = QLCIOPlugin::invalidLine();
+            bool open = false;
+            if (input)
+            {
+                InputPatch *ip = universe->inputPatch();
+                if (ip != NULL && ip->plugin() == plugin)
+                {
+                    line = ip->input();
+                    open = ip->isOpen();
+                }
+            }
+            else
+            {
+                OutputPatch *op = request.role == UnmatchedPatch::Feedback ? universe->feedbackPatch()
+                                                                            : universe->fallbackOutputPatch(request.index);
+                if (op != NULL && op->plugin() == plugin)
+                {
+                    line = op->output();
+                    open = op->isOpen();
+                }
+            }
+            const QStringList &names = input ? inputs : outputs;
+            const QStringList &uids = input ? inputUids : outputUids;
+            const bool same = line < quint32(names.size()) &&
+                    ((request.name.isEmpty() == false && names.at(int(line)) == request.name) ||
+                     (request.uid.isEmpty() == false && line < quint32(uids.size()) && uids.at(int(line)) == request.uid));
+            if (same && open)
+            {
+                universe->clearRequestedPatch(request.role, request.index);
+                qDebug() << "[IOMAP] universe" << i << "has the line it asked for:" << plugin->name() << request.name;
+            }
         }
     }
     locker.unlock();

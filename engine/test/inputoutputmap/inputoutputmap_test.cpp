@@ -18,6 +18,9 @@
 */
 #include <QSignalSpy>
 #include <QtTest>
+// (DMX Total Control: unmatchedPatches)
+#include <QXmlStreamWriter>
+#include <QBuffer>
 
 #define private public
 #include "iopluginstub.h"
@@ -858,6 +861,158 @@ void InputOutputMap_Test::grandMaster()
 
     iom.setGrandMasterValueMode(GrandMaster::Limit);
     QVERIFY(iom.grandMasterValueMode() == GrandMaster::Limit);
+}
+
+/* DMX Total Control: the patches a show (or the defaults) asked for and
+ * didn't get: a plugin not installed, a line name that isn't there on a
+ * plugin without lines by name. Saved as asked; a patch set by hand, a
+ * plugin with lines by name (it waits) and resetUniverses() leave none */
+void InputOutputMap_Test::unmatchedPatches()
+{
+    InputOutputMap im(m_doc, 4);
+    IOPluginStub* stub = static_cast<IOPluginStub*>(m_doc->ioPluginCache()->plugins().at(0));
+    QVERIFY(stub != NULL);
+    QVERIFY(im.unmatchedPatches().isEmpty());
+
+    // found by its name: nothing
+    QVERIFY(im.setOutputPatch(0, stub->name(), "", stub->outputs().at(1), 1));
+    QVERIFY(im.unmatchedPatches().isEmpty());
+    // a plugin that isn't installed: no patch, the request kept
+    QVERIFY(im.setOutputPatch(1, "Not Installed", "uid-1", "Node 7", 2) == false);
+    QVERIFY(im.outputPatch(1) == NULL);
+    // a name the plugin doesn't have: on the line of its number (as QLC+
+    // does), the request kept; a number it doesn't have either
+    im.setOutputPatch(2, stub->name(), "", "Gone Line", 3);
+    QVERIFY(im.outputPatch(2) != NULL);
+    QCOMPARE(im.outputPatch(2)->output(), quint32(3));
+    im.setOutputPatch(3, stub->name(), "", "Gone Too", 99);
+    // the input and the feedback too
+    im.setInputPatch(0, stub->name(), "", "Gone Input", 0);
+    im.setOutputPatch(0, stub->name(), "", "Gone Feedback", 0, true);
+    // nothing asked for: never one (the defaults of an empty session)
+    im.setOutputPatch(3, "", "", "Whatever", 0, false, 1);
+
+    QList<InputOutputMap::UnmatchedPatch> list = im.unmatchedPatches();
+    QCOMPARE(list.size(), 5);
+    QCOMPARE(list.at(0).universe, quint32(0));
+    QCOMPARE(list.at(0).role, int(InputOutputMap::UnmatchedPatch::Input));
+    QCOMPARE(list.at(0).name, QString("Gone Input"));
+    QVERIFY(list.at(0).lineValid);
+    QCOMPARE(list.at(1).role, int(InputOutputMap::UnmatchedPatch::Feedback));
+    QCOMPARE(list.at(1).name, QString("Gone Feedback"));
+    QCOMPARE(list.at(2).universe, quint32(1));
+    QCOMPARE(list.at(2).role, int(InputOutputMap::UnmatchedPatch::Output));
+    QVERIFY(list.at(2).pluginMissing);
+    QCOMPARE(list.at(2).plugin, QString("Not Installed"));
+    QCOMPARE(list.at(2).name, QString("Node 7"));
+    QCOMPARE(list.at(2).uid, QString("uid-1"));
+    QCOMPARE(list.at(2).savedLine, quint32(2));
+    QCOMPARE(list.at(3).universe, quint32(2));
+    QVERIFY(list.at(3).pluginMissing == false);
+    QVERIFY(list.at(3).lineValid);
+    QCOMPARE(list.at(3).savedLine, quint32(3));
+    QCOMPARE(list.at(4).universe, quint32(3));
+    QVERIFY(list.at(4).lineValid == false);
+
+    // saved as the show asked (not the line it fell back on)
+    auto saved = [&im](quint32 universe) {
+        QBuffer buffer;
+        buffer.open(QIODevice::WriteOnly);
+        QXmlStreamWriter writer(&buffer);
+        im.universe(universe)->saveXML(&writer);
+        return QString::fromUtf8(buffer.data());
+    };
+    QString xml = saved(1);
+    QVERIFY2(xml.contains("<Output Plugin=\"Not Installed\" Name=\"Node 7\" UID=\"uid-1\" Line=\"2\""), qPrintable(xml));
+    xml = saved(2);
+    QVERIFY2(xml.contains("Name=\"Gone Line\"") && xml.contains("Line=\"3\""), qPrintable(xml));
+    xml = saved(0);
+    QVERIFY2(xml.contains("<Input Plugin=\"" + stub->name() + "\" Name=\"Gone Input\""), qPrintable(xml));
+    QVERIFY2(xml.contains("<Feedback Plugin=\"" + stub->name() + "\" Name=\"Gone Feedback\""), qPrintable(xml));
+    QVERIFY2(xml.contains("Name=\"" + stub->outputs().at(1) + "\""), qPrintable(xml));
+
+    // a line chosen by hand (no name, no UID) drops its own
+    im.setOutputPatch(2, stub->name(), "", "", 3);
+    list = im.unmatchedPatches();
+    QCOMPARE(list.size(), 4);
+    for (const InputOutputMap::UnmatchedPatch &patch : list)
+        QVERIFY(patch.universe != 2);
+
+    // a plugin with lines by name waits for the line: its patch is the record
+    stub->setProperty(KPluginLinesByName, true);
+    QVERIFY(im.setOutputPatch(3, stub->name(), "", "Waited", 0) == false);
+    QVERIFY(im.outputPatch(3)->lineGone());
+    for (const InputOutputMap::UnmatchedPatch &patch : im.unmatchedPatches())
+        QVERIFY(patch.universe != 3);
+    stub->setProperty(KPluginLinesByName, QVariant());
+
+    // the show goes
+    im.resetUniverses();
+    QVERIFY(im.unmatchedPatches().isEmpty());
+}
+
+/* DMX Total Control (w6fix): the requests are kept by their place in the
+ * show; a patch set again by hand (or «Use 10.0.0.5») is given by its live
+ * place: its own request goes, never that of another output. A plugin that
+ * isn't installed made no patch: the outputs after it are one place
+ * further in the show than live */
+void InputOutputMap_Test::unmatchedPatchesLivePlace()
+{
+    InputOutputMap im(m_doc, 4);
+    IOPluginStub* stub = static_cast<IOPluginStub*>(m_doc->ioPluginCache()->plugins().at(0));
+    QVERIFY(stub != NULL);
+    auto saved = [&im](quint32 universe) {
+        QBuffer buffer;
+        buffer.open(QIODevice::WriteOnly);
+        QXmlStreamWriter writer(&buffer);
+        im.universe(universe)->saveXML(&writer);
+        return QString::fromUtf8(buffer.data());
+    };
+
+    // (a) a missing plugin first, then a line found: set again by hand at
+    // live 0, the missing one stays asked for, at its place
+    im.setOutputPatch(0, "Not Installed", "", "Node 7", 2, false, 0);
+    QVERIFY(im.setOutputPatch(0, stub->name(), "", stub->outputs().at(1), 1, false, 1));
+    QCOMPARE(im.outputPatchesCount(0), 1);
+    QCOMPARE(im.universe(0)->requestIndexOfLive(0), 1);
+    im.setOutputPatch(0, stub->name(), "", "", 2, false, 0);
+    QCOMPARE(im.outputPatch(0, 0)->output(), quint32(2));
+    QCOMPARE(im.unmatchedPatches().size(), 1);
+    QVERIFY(im.unmatchedPatches().first().pluginMissing);
+    QString xml = saved(0);
+    const QString chosen = "Name=\"" + stub->outputs().at(2) + "\"";
+    QVERIFY2(xml.contains("Name=\"Node 7\"") && xml.contains(chosen) && xml.indexOf("Name=\"Node 7\"") < xml.indexOf(chosen),
+             qPrintable(xml));
+
+    // (b) a missing plugin, a line that fell back ("Gone Line": live 0), a
+    // line found (live 1): set again at live 1, "Gone Line" stays asked for
+    im.setOutputPatch(1, "Not Installed", "", "Node 7", 2, false, 0);
+    im.setOutputPatch(1, stub->name(), "", "Gone Line", 1, false, 1);
+    QVERIFY(im.setOutputPatch(1, stub->name(), "", stub->outputs().at(2), 2, false, 2));
+    QCOMPARE(im.outputPatchesCount(1), 2);
+    im.setOutputPatch(1, stub->name(), "", "", 3, false, 1);
+    QCOMPARE(im.outputPatch(1, 1)->output(), quint32(3));
+    int gone = 0;
+    for (const InputOutputMap::UnmatchedPatch &patch : im.unmatchedPatches())
+        gone += patch.universe == 1 && patch.name == "Gone Line" ? 1 : 0;
+    QCOMPARE(gone, 1);
+    xml = saved(1);
+    QVERIFY2(xml.contains("Name=\"Gone Line\"") && xml.contains("Name=\"Node 7\""), qPrintable(xml));
+
+    // (c) only a missing plugin: a line chosen by hand there (no patch yet)
+    // drops its request, the line saved as chosen
+    im.setOutputPatch(2, "Not Installed", "", "Node 7", 2, false, 0);
+    QCOMPARE(im.outputPatchesCount(2), 0);
+    QVERIFY(im.setOutputPatch(2, stub->name(), "", "", 1, false, 0));
+    for (const InputOutputMap::UnmatchedPatch &patch : im.unmatchedPatches())
+        QVERIFY(patch.universe != 2);
+    xml = saved(2);
+    QVERIFY2(xml.contains("Node 7") == false && xml.contains("Line=\"1\""), qPrintable(xml));
+
+    // (no request at all: the same place)
+    QCOMPARE(im.universe(3)->requestIndexOfLive(0), 0);
+    QCOMPARE(im.universe(3)->requestIndexOfLive(2), 2);
+    im.resetUniverses();
 }
 
 QTEST_APPLESS_MAIN(InputOutputMap_Test)

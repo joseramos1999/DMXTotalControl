@@ -247,6 +247,53 @@ Rectangle {
 
     function resetView() { zoom = 1; pan = Qt.point(0, 0) }
 
+    /** Parte 2 · 6 (a row of the check of the setup): the fixtures $ids in
+     *  sight. Nothing moves when they all are already; else the view goes
+     *  to the middle of their box, the zoom kept unless they don't fit (then
+     *  smaller, down to 50 %). $cover: the pixels of the right side of the
+     *  plan under something (the panel of the check) */
+    function reveal(ids, cover) {
+        // (a plan just shown isn't laid out yet: once it is)
+        if (!visible || width <= 80 || height <= 80) {
+            pendingReveal = { ids: ids, cover: cover }
+            return
+        }
+        pendingReveal = null
+        const list = (plan.fixtures || []).filter(f => ids.indexOf(f.id) >= 0 && f.positioned)
+        const room = width - Math.max(0, cover || 0)
+        if (list.length === 0 || room <= 80)
+            return
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+        for (const f of list) {
+            x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x)
+            y0 = Math.min(y0, f.y); y1 = Math.max(y1, f.y)
+        }
+        const margin = 40
+        const s = mmScale
+        if (stageX + x0 * s >= margin && stageX + x1 * s <= room - margin
+                && stageY + y0 * s >= margin && stageY + y1 * s <= height - margin)
+            return
+        fittedBeforeSides = false
+        // (px per mm the box needs to fit)
+        const need = Math.min((room - 2 * margin) / Math.max(1, x1 - x0), (height - 2 * margin) / Math.max(1, y1 - y0))
+        if (fitScale * zoom > need)
+            zoom = Math.max(0.5, Math.min(zoom, need / Math.max(1e-6, fitScale)))
+        const sc = fitScale * zoom
+        pan = Qt.point(room / 2 - (x0 + x1) / 2 * sc - leftAt(sc),
+                       height / 2 - (y0 + y1) / 2 * sc - topAt(sc))
+    }
+    /** What reveal() was asked for before the plan was laid out */
+    property var pendingReveal: null
+    function revealPending() {
+        if (pendingReveal && visible && width > 80 && height > 80) {
+            const asked = pendingReveal
+            Qt.callLater(() => plan.reveal(asked.ids, asked.cover))
+        }
+    }
+    onWidthChanged: revealPending()
+    onHeightChanged: revealPending()
+    onVisibleChanged: revealPending()
+
     // the controls of the sides: while one is under the pointer or pressed,
     // a step on a side doesn't fit the plan again (the fixtures stay where
     // they are on the screen, the control under the pointer); once they are

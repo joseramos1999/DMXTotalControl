@@ -9,6 +9,7 @@ In the header you choose the view and you have the tools to add things:
 - **“List”**: all the fixtures by address.
 - **“Channels”**: the 512 channels of each universe, with the fixtures on top.
 - **“2D plan”**: the stage seen from above.
+- **“Check”**: the [rig check](patch.md#checking-the-rig), with how many grave problems (in red) or warnings (in orange) there are, or a green tick.
 - **“Import”**, **“LED matrix”** and **“Add fixtures”**.
 - With parked fixtures, **“N parked · Unpark all”**: how many there are and the button to unpark them all (see [Parking channels](patch.md#parking-channels)).
 
@@ -98,7 +99,7 @@ Selections appear under their group. A click selects their fixtures in their ord
 
 ## 2D plan
 
-The plan shows the stage seen from above, with the **AUDIENCE** at the bottom. You use it to select in Program, to see the output and for the colour effects laid out on the plan.
+The plan shows the stage seen from above, with the **AUDIENCE** at the bottom. You use it to select in Program, to see the output and for the colour effects laid out on the plan. When a show or the plan opens, the fixtures without a place on it are placed by themselves on a grid; those that share one spot or are in the corner of the plan stay where they are, except in a show from QLC+. When the show opens, the [rig check](patch.md#checking-the-rig) says which ones were placed by themselves.
 
 In the plan header:
 
@@ -240,7 +241,7 @@ One fixture is created for each line of pixels, plus a group for the colour effe
 
 **“Import”** brings part of another show (from DMX Total Control or from QLC+) into this one:
 
-- **“Patch of another show…”**: its fixtures. They go to the same addresses if those are free; if not, to the next ones. They bring their special-effect protection, their times, their safety channel and their plan icon (what the other show says never unprotects a CO2), but not their parked channels.
+- **“Patch of another show…”**: its fixtures. They go to the same addresses if those are free; if not, to the next ones. They bring their special-effect protection, their times, their safety channel and their plan icon (what the other show says never unprotects a CO2), but not their parked channels. On the plan they keep their place, except those that would land on a fixture of this show and, from a show of QLC+, those that share a spot or are in the corner: those go to a free slot. The fixtures of this show don't move.
 - **“Scenes of another show…”**: its scenes, assigned to the fixtures of this show that match (by address and model, by name or by model). They go into groups with the same name, with their options in the group (live size, phase and speed, release, flash, dimmer…). A new group also brings its crossfade and its master; one that already exists in this show keeps its own.
 - **“Patch and scenes of another show…”**: both.
 - **“Patch from a visualizer (CSV)…”**: the fixture table your visualizer exports; see [Importing a patch from a visualizer](patch.md#importing-a-patch-from-a-visualizer).
@@ -270,3 +271,30 @@ If you design the rig in a visualizer, export its fixture table (CSV) and import
 ## Deleting fixtures
 
 Select them and press **“Delete”**. It asks first: their values are removed from all the scenes.
+
+## Checking the rig
+
+![The rig check in the Patch](../img/revisar.png)
+
+**“Check”**, in the header of the Patch, of [Outputs](salidas.md) and of [Mappings](mapeos.md), opens the **rig check** beside the page: what will go wrong on stage with this show on this computer. The button carries how many grave problems there are (in red); if there are none, how many warnings (in orange), or a green tick. The check only looks, without the internet: it changes nothing and opens no interface.
+
+At the top, the panel says the show and when it was checked, with **“Check again”** (it reads the network cards, the devices and the missing files again) and the **×**; below, how many there are of each level. The list comes in three parts, each only when it has something to say:
+
+| Level | What it looks at |
+|---|---|
+| **Grave** | Universes with fixtures without an output, waiting for their interface or their network address, with an output that doesn't open or of a kind that isn't installed; a network address that is gone or whose card has no connection; a controller with mappings that isn't there, isn't enabled or doesn't open; fixtures of the file that weren't loaded (saving loses them, and the row goes); fixtures of several channels without their definition. |
+| **Warnings** | Fixtures of one channel without their definition; the LEDs of a controller going out through another device's output (the show's isn't on this computer); files of the show that are missing; fixtures outside the stage or on the same spot of the plan (less than 5 cm apart); generic dimmers of several channels left by an imported table. |
+| **Information** | Moving heads without their pan/tilt travel or their height for Follow; channels Program reads as something else (a “CTC” programmed as white); repeated names (fixtures, fixture groups, scenes of one Live group, Live groups); fixtures the plan placed by itself at the opening; mappings that drive nothing any more; fixture types of the show with a newer revision on GDTF-Share. |
+
+Each row says what happens, how many it concerns and what to do. A click on the row, or on its button, takes you where it is fixed: the universe in Outputs, the fixtures selected in the list or on the plan, “Height and facing”, the device in Mappings, the scene, the definition in Fixtures, the missing files or GDTF-Share. The panel stays open (it closes when you go to the SHOW or to Live, where it would cover the buttons) and the list updates itself: fix something and its row goes. Its **“⋯”** has the other actions (“Enable” a controller, “Turn its LEDs off”, “Make the stage bigger”, “Use” another network address, “Fixtures of this show…”, “Search GDTF-Share…”) and:
+
+- **“It's fine like this”**, for what belongs to the show (the plan, Follow, the channels, the names, the mappings, GDTF-Share): it isn't warned again in this show, and it is saved with it. Another case (another fixture on that spot, a newer revision) is warned. Below, **“Marked as fine”** lists them, with **“Warn again”**.
+- **“Hide for now”**, for any of them: until you open the show again or this computer changes (its network addresses, its DMX USB or MIDI interfaces, back from sleep). It is never saved: what you hide at home shows again at the festival. Below, **“Hidden for now”**, with **“Show again”**.
+
+With nothing to say, the panel shows **“All in order”** with what it looked at (“24 fixtures, 2 universes with an output, 1 controller connected, 0 missing files”): it looks at the show and this computer, not at the light on stage. With something grave or a warning hidden for now it doesn't say “All in order”: it says how many are hidden and how many are grave. Esc doesn't close the panel: it is still Stop all; close it with its **×** or with “Check”. With the screens locked, what changes the show (“Enable”, “Make the stage bigger”, “It's fine like this”…) can't be used, and going to a locked page asks for the password.
+
+**When a show opens**, a few seconds later (once the DMX USB interfaces have had time to appear, and after the questions of the start), if something grave is left, a bar says so on the setup pages: “At the opening of Festival: 2 grave problem(s) · …”, with the fixtures of several channels without their definition first, **“Check”** and the **×**; it is orange, and red in [Show mode](directo.md#show-mode). It goes by itself once nothing grave is left, with the ×, or when another show opens. On the SHOW, in Live and with the SHOW locked there is no bar, which would move the buttons under your hand: a message says it once. It doesn't warn of a new show nor of an example, nor if you switch off **“Check the rig when a show opens”** in [Options](opciones.md#general); the button keeps counting.
+
+Nothing goes to the internet except **“Check now”**, in the GDTF-Share row, which asks for a new list when you press it (see [Newer revisions](fixtures.md#newer-revisions)); the GDTF-Share window its rows open shows the saved list. The missing files are looked for when the show opens and with “Check again”. Until the program looks for the MIDI controllers by itself, their list is the one of the start of the program: if you connect one while the program is open, restart it.
+
+> **Not tested with real equipment:** network cards being unplugged, Art-Net and sACN nodes, and real controllers and interfaces.

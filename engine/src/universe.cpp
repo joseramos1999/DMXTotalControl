@@ -1012,6 +1012,87 @@ void Universe::flushInput()
     m_inputPatch->flush(m_id);
 }
 
+/************************************************************************
+ * DMX Total Control: patches asked for and not made
+ ************************************************************************/
+
+Universe::RequestedPatch *Universe::requested(int role, int index)
+{
+    for (RequestedPatch &patch : m_requested)
+    {
+        if (patch.role == role && patch.index == index)
+            return &patch;
+    }
+    return NULL;
+}
+
+void Universe::setRequestedPatch(const RequestedPatch &patch)
+{
+    if (RequestedPatch *same = requested(patch.role, patch.index))
+        *same = patch;
+    else
+        m_requested.append(patch);
+}
+
+bool Universe::clearRequestedPatch(int role, int index)
+{
+    for (int i = 0; i < m_requested.size(); i++)
+    {
+        if (m_requested.at(i).role == role && m_requested.at(i).index == index)
+        {
+            m_requested.removeAt(i);
+            return true;
+        }
+    }
+    return false;
+}
+
+void Universe::clearRequestedPatches()
+{
+    m_requested.clear();
+}
+
+QList<Universe::RequestedPatch> Universe::requestedPatches() const
+{
+    return m_requested;
+}
+
+OutputPatch *Universe::fallbackOutputPatch(int index) const
+{
+    // (a plugin that isn't there made no patch: the ones after it moved up)
+    int at = index;
+    for (const RequestedPatch &patch : m_requested)
+    {
+        if (patch.role == RequestedPatch::Output && patch.pluginMissing && patch.index < index)
+            at--;
+    }
+    return outputPatch(at);
+}
+
+int Universe::requestIndexOfLive(int live) const
+{
+    // (the smallest place in the show that isn't a request without a patch
+    // and has $live of them before it)
+    auto noPatch = [this](int index) {
+        for (const RequestedPatch &patch : m_requested)
+        {
+            if (patch.role == RequestedPatch::Output && patch.pluginMissing && patch.index == index)
+                return true;
+        }
+        return false;
+    };
+    int seen = 0;
+    for (int index = 0; index <= live + m_requested.size(); index++)
+    {
+        if (noPatch(index))
+            continue;
+        if (seen == live)
+            return index;
+        seen++;
+    }
+    return live;
+}
+
 void Universe::slotInputValueChanged(quint32 universe, quint32 channel, uchar value, const QString &key)
 {
     if (m_passthrough)
@@ -1669,9 +1750,17 @@ bool Universe::loadXMLPluginParameters(QXmlStreamReader &root, PatchTagType curr
     }
 
     QXmlStreamAttributes pluginAttrs = root.attributes();
+    // DMX Total Control: a patch asked for and not made keeps them, to save
+    // them as the show had them (setRequestedPatch())
+    RequestedPatch *asked = requested(currentTag == InputPatchTag ? RequestedPatch::Input
+                                      : currentTag == FeedbackPatchTag ? RequestedPatch::Feedback
+                                                                       : RequestedPatch::Output,
+                                      currentTag == OutputPatchTag ? patchIndex : 0);
     for (int i = 0; i < pluginAttrs.count(); i++)
     {
         QXmlStreamAttribute attr = pluginAttrs.at(i);
+        if (asked != NULL)
+            asked->parameters.insert(attr.name().toString(), attr.value().toString());
         if (currentTag == InputPatchTag)
         {
             InputPatch *ip = inputPatch();
@@ -1707,19 +1796,64 @@ bool Universe::saveXML(QXmlStreamWriter *doc) const
     if (passthrough() == true)
         doc->writeAttribute(KXMLQLCUniversePassthrough, KXMLQLCTrue);
 
-    if (inputPatch() != NULL)
+    // DMX Total Control: a patch the show asked for and didn't get is saved
+    // as the show had it, in its place (not the line it fell back on): the
+    // show keeps its output for the computer that has it
+    QList<RequestedPatch> asked = m_requested;
+    auto takeAsked = [&asked](int role, int index, RequestedPatch *patch) {
+        for (int i = 0; i < asked.size(); i++)
+        {
+            if (asked.at(i).role == role && asked.at(i).index == index)
+            {
+                *patch = asked.takeAt(i);
+                return true;
+            }
+        }
+        return false;
+    };
+    auto saveAsked = [this, doc](const QString &tag, const RequestedPatch &patch) {
+        savePatchXML(doc, tag, patch.plugin, patch.name, patch.uid, patch.line, patch.profile, patch.parameters);
+    };
+    RequestedPatch patch;
+
+    if (takeAsked(RequestedPatch::Input, 0, &patch))
+        saveAsked(KXMLQLCUniverseInputPatch, patch);
+    else if (inputPatch() != NULL)
     {
         savePatchXML(doc, KXMLQLCUniverseInputPatch, inputPatch()->pluginName(),
             inputPatch()->inputName(), inputPatch()->inputUID(),
             inputPatch()->input(), inputPatch()->profileName(), inputPatch()->getPluginParameters());
     }
-    foreach (OutputPatch *op, m_outputPatchList)
+    // (in the order of the show: a request whose plugin is missing has no
+    // patch; one that fell back has the patch it fell back on)
+    int live = 0;
+    for (int index = 0; live < m_outputPatchList.count() || asked.isEmpty() == false; index++)
     {
+        if (takeAsked(RequestedPatch::Output, index, &patch))
+        {
+            saveAsked(KXMLQLCUniverseOutputPatch, patch);
+            if (patch.pluginMissing == false)
+                live++;
+            continue;
+        }
+        if (live >= m_outputPatchList.count())
+        {
+            // (the requests left: a feedback one, or past the outputs)
+            bool more = false;
+            for (const RequestedPatch &other : std::as_const(asked))
+                more = more || (other.role == RequestedPatch::Output && other.index > index);
+            if (more)
+                continue;
+            break;
+        }
+        OutputPatch *op = m_outputPatchList.at(live++);
         savePatchXML(doc, KXMLQLCUniverseOutputPatch, op->pluginName(),
             op->outputName(), op->outputUID(),
             op->output(), "", op->getPluginParameters());
     }
-    if (feedbackPatch() != NULL)
+    if (takeAsked(RequestedPatch::Feedback, 0, &patch))
+        saveAsked(KXMLQLCUniverseFeedbackPatch, patch);
+    else if (feedbackPatch() != NULL)
     {
         savePatchXML(doc, KXMLQLCUniverseFeedbackPatch, feedbackPatch()->pluginName(),
             feedbackPatch()->outputName(), feedbackPatch()->outputUID(),

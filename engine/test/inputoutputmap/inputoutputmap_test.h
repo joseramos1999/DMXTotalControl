@@ -54,6 +54,10 @@ private slots:
     void claimReleaseDumpReset();
     void blackout();
     void grandMaster();
+    /* DMX Total Control: the patches a show asked for and didn't get */
+    void unmatchedPatches();
+    /* (w6fix) a patch set again by its live place drops its own request */
+    void unmatchedPatchesLivePlace();
 
 private:
     Doc* m_doc;

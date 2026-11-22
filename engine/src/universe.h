@@ -306,6 +306,56 @@ public:
 
     void flushInput();
 
+    /************************************************************************
+     * DMX Total Control: patches asked for and not made
+     ************************************************************************/
+public:
+    /** A patch the show (or the defaults) asked for that this computer
+     *  couldn't make as asked: its plugin isn't installed (no patch at all),
+     *  or a plugin without lines found by name had no line of that name or
+     *  UID and fell back to the line number (another device, or none).
+     *  InputOutputMap keeps them (setInputPatch(), setOutputPatch()); a
+     *  patch set without a name or a UID (a choice by hand) drops its own.
+     *  Saved in its place until then (saveXML(): the show keeps the output
+     *  it had) */
+    struct RequestedPatch
+    {
+        enum Role { Input = 0, Output = 1, Feedback = 2 };
+        int role = Output;
+        /** Of the outputs: its place among them in the show (0 for the
+         *  input and the feedback) */
+        int index = 0;
+        QString plugin;
+        QString name;
+        QString uid;
+        quint32 line = UINT_MAX;
+        QString profile;
+        /** Its <PluginParameters>, as the show had them */
+        QMap<QString, QVariant> parameters;
+        bool pluginMissing = false;
+        /** The plugin has a line with that number (the patch fell back on it) */
+        bool lineValid = false;
+    };
+    /** The one of the same role and index replaced */
+    void setRequestedPatch(const RequestedPatch &patch);
+    /** @return whether there was one */
+    bool clearRequestedPatch(int role, int index);
+    void clearRequestedPatches();
+    QList<RequestedPatch> requestedPatches() const;
+    /** The live patch a request of an output fell back on: the one at its
+     *  place, counting no place for the requests whose plugin is missing
+     *  (they made no patch). Null for none */
+    OutputPatch *fallbackOutputPatch(int index) const;
+    /** The place in the show of the live output patch at $live: the other
+     *  way of fallbackOutputPatch() (the requests whose plugin is missing
+     *  made no patch: the outputs after them are one place further in the
+     *  show). The same $live without such requests */
+    int requestIndexOfLive(int live) const;
+
+private:
+    QList<RequestedPatch> m_requested;
+    RequestedPatch *requested(int role, int index);
+
 protected slots:
     /** Slot called every time an input patch sends data */
     void slotInputValueChanged(quint32 universe, quint32 channel, uchar value, const QString& key = 0);

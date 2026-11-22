@@ -197,6 +197,8 @@ void Doc::clearContents()
     m_latestPaletteId = 0;
     m_addresses.clear();
     m_addressesOverlap = false;
+    // (DMX Total Control: nothing of the show that went)
+    m_loadNotes.clear();
     m_loadStatus = Cleared;
     m_clearing = false;
 
@@ -1451,6 +1453,8 @@ MonitorProperties *Doc::monitorProperties()
 bool Doc::loadXML(QXmlStreamReader &doc, bool loadIO)
 {
     clearErrorLog();
+    // (DMX Total Control: and what it did to the fixtures of the file)
+    clearLoadNotes();
 
     if (doc.name() != KXMLQLCEngine)
     {
@@ -1624,6 +1628,23 @@ void Doc::clearErrorLog()
 QString Doc::errorLog() const
 {
     return m_errorLog;
+}
+
+/* DMX Total Control: what loading did to the fixtures of the file */
+
+QList<Doc::LoadNote> Doc::loadNotes() const
+{
+    return m_loadNotes;
+}
+
+void Doc::appendLoadNote(const LoadNote &note)
+{
+    m_loadNotes.append(note);
+}
+
+void Doc::clearLoadNotes()
+{
+    m_loadNotes.clear();
 }
 
 void Doc::postLoad()

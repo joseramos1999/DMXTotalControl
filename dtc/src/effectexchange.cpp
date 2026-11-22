@@ -32,6 +32,8 @@
 #include "effectexchange.h"
 #include "showfixtures.h"
 #include "showversions.h"
+// (Parte 2 · 6, w6fix: APPNAME, the Creator of our shows)
+#include "qlcconfig.h"
 #include "qlcexchange.h"
 
 #include "qlcfixturedefcache.h"
@@ -693,7 +695,7 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
 
 Doc *EffectExchange::loadShow(Doc *source, const QString &path, QList<ShowZone> *zones, QString *error,
                               QByteArray *virtualConsole, QHash<quint32, QXmlStreamAttributes> *plan, QString *newer,
-                              bool *isNewer)
+                              bool *isNewer, bool *ours)
 {
     if (virtualConsole != nullptr)
         virtualConsole->clear();
@@ -703,6 +705,8 @@ Doc *EffectExchange::loadShow(Doc *source, const QString &path, QList<ShowZone> 
         newer->clear();
     if (isNewer != nullptr)
         *isNewer = false;
+    if (ours != nullptr)
+        *ours = false;
     QFile file(path);
     if (file.open(QIODevice::ReadOnly) == false)
     {
@@ -711,9 +715,13 @@ Doc *EffectExchange::loadShow(Doc *source, const QString &path, QList<ShowZone> 
         return nullptr;
     }
     // (Parte 2 · 3a: saved by a newer DMX Total Control: the import says so)
-    if (newer != nullptr || isNewer != nullptr)
+    if (newer != nullptr || isNewer != nullptr || ours != nullptr)
     {
         const ShowVersions::Creator creator = ShowVersions::readCreator(file.peek(ShowVersions::kHeadBytes));
+        // (Parte 2 · 6, w6fix: saved by this program, its Creator first in
+        // the file: its plan is ours, even cut before its section)
+        if (ours != nullptr && creator.found && creator.name == QLatin1String(APPNAME))
+            *ours = true;
         if (ShowVersions::newerKind(creator).isEmpty() == false)
         {
             if (newer != nullptr)
@@ -795,6 +803,9 @@ Doc *EffectExchange::loadShow(Doc *source, const QString &path, QList<ShowZone> 
         }
         else if (reader.name() == QLatin1String("DMXTotalControl"))
         {
+            // (Parte 2 · 6, w6fix: a show of this program, its plan ours)
+            if (ours != nullptr)
+                *ours = true;
             // the groups of scenes
             while (reader.readNextStartElement())
             {

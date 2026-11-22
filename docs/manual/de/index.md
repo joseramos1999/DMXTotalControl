@@ -9,6 +9,7 @@ Mit DMX Total Control können Sie:
 - Statische Szenen, Schritte, FX, Superszenen mit Zeitleiste und Audio sowie Cuelists mit Tracking aufnehmen.
 - Sie unter Live in Gruppen starten, auf den Playbacks mit GO oder aus Ihrer SHOW.
 - DMX über DMX-USB-Interfaces, Art-Net oder sACN ausgeben und alles über MIDI, OSC, DMX-Eingang oder die Tastatur steuern.
+- Das Rig vor der Show prüfen: Ausgänge, Netzwerk, Controller, Fixtures ohne Definition, den Plan und mehr, mit einem Klick dorthin, wo es behoben wird.
 
 Shows werden in `.qxw`-Dateien gespeichert, demselben Format, das QLC+ verwendet. Sie können also mit QLC+ erstellte Shows öffnen. QLC+ liest keine Cuelists: Um sie nach QLC+ zu bringen, speichern Sie eine Kopie für QLC+ (siehe [Szenen](escenas.md#cuelists-und-qlc)). Ist das Programm schon geöffnet und öffnen Sie eine Show im Explorer (Doppelklick auf die Datei), öffnet sie sich im selben Fenster, das in den Vordergrund kommt (vorher wird nach den ungespeicherten Änderungen gefragt). Startet es noch, wartet es bis zu etwa 30 s; antwortet es bis dahin nicht, sagt es Ihnen das in einer Meldung und öffnet kein zweites Programm: Es laufen nie zwei gleichzeitig, die an dieselbe Schnittstelle senden. Kann es nicht in seinen Datenordner schreiben, sagt die Meldung das.
 
@@ -73,7 +74,7 @@ Wenn Sie das Programm schließen oder eine andere Show öffnen oder anlegen und 
 
 Verwendet die Show, die Sie öffnen, fehlende Dateien (ihre Sounds, Videos oder Bilder; zum Beispiel bei einer Show von einem anderen Computer), erscheint ein Hinweis mit der Liste. Die Show läuft ohne sie. Mit **„In einem Ordner suchen…“** wählen Sie den Ordner, in dem sie liegen: Sie werden nach ihrem Namen gesucht, auch in den Unterordnern, und die Show verwendet sie dann (speichern Sie die Show, damit das so bleibt).
 
-Die Definitionen der Fixtures reisen in der Show mit: Eine Show von einem anderen Computer hat ihre Fixtures, auch wenn Ihre Bibliothek sie nicht hat. Fehlt eine (eine mit einer früheren Version oder mit QLC+ gespeicherte Show), sagt eine Meldung, wie viele Fixtures ohne sie geblieben sind, und im Patch zeigt die Kennzeichnung **„Fehlende Definitionen“** sie (siehe [Fixtures](fixtures.md#fixtures-reisen-mit-der-show)).
+Die Definitionen der Fixtures reisen in der Show mit: Eine Show von einem anderen Computer hat ihre Fixtures, auch wenn Ihre Bibliothek sie nicht hat. Fehlt eine (eine mit einer früheren Version oder mit QLC+ gespeicherte Show), sagt es eine Meldung beim Öffnen der Show (die der [Rig-Prüfung](patch.md#rig-prüfen) bei Fixtures mit mehreren Kanälen), und im Patch zeigt die Kennzeichnung **„Fehlende Definitionen“** sie (siehe [Fixtures](fixtures.md#fixtures-reisen-mit-der-show)).
 
 > **Tipp:** Wurde das Programm unerwartet beendet, sagt es beim nächsten Start, wie es beendet wurde, und bietet **„Zurück zu dem, was lief“** und die ungespeicherten Änderungen an; die Bühne bleibt in Ruhe, bis Sie wählen (siehe [Nach einem unerwarteten Beenden](directo.md#nach-einem-unerwarteten-beenden)).
 
@@ -87,7 +88,7 @@ Beginnen Sie mit **Erste Schritte**, wenn Sie das Programm zum ersten Mal benutz
 4. [Playbacks](playbacks.md): Playback-Seiten, GO, Pause/Zurück, Flash, Pegel, Aufnehmen auf ein Playback und APC-Controller.
 5. [Programmieren](programar.md): Auswahl, Gruppen, 2D-Plan, Dimmer, Farbe, Position, Features, Fader, Paletten, FX, Fächer, Blind, Hervorheben und Lokalisieren, Befehlszeile, Aufnehmen und Aktualisieren.
 6. [Szenen](escenas.md): alle Szenentypen, Superszenen, Cuelists mit Tracking, Ordner, Import und Export.
-7. [Patch](patch.md): Fixtures hinzufügen, Adressen, Universen, Nummern, Fixture-Gruppen, 2D-Plan, Grenzen, LED-Matrizen, Import aus einer anderen Show, geschützte Spezialeffekte und Kanäle parken.
+7. [Patch](patch.md): Fixtures hinzufügen, Adressen, Universen, Nummern, Fixture-Gruppen, 2D-Plan, Grenzen, LED-Matrizen, Import aus einer anderen Show, geschützte Spezialeffekte, Kanäle parken und das Rig prüfen.
 8. [Fixtures](fixtures.md): die Bibliothek, die Fixtures, die mit der Show reisen, der Fixture-Editor, die Open Fixture Library, GDTF-Share, GDTF und Ihre Fixtures.
 9. [Ausgänge](salidas.md): Universen, DMX-USB-Interfaces, Art-Net und sACN sowie der Monitor für die DMX-Pegel.
 10. [Zuordnungen](mapeos.md): MIDI, OSC, DMX-Eingang und Tastatur, der Lernmodus und die Vorlagen für Akai APC.

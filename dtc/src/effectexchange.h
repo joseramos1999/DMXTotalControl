@@ -98,13 +98,16 @@ namespace EffectExchange
      *        program (something may be missing), empty else
      * @param isNewer (may be nullptr; w3fix) set to whether it is such a
      *        show, also when its Creator names no version
+     * @param ours (may be nullptr; Parte 2 · 6, w6fix) set to whether it is a
+     *        show of this program (its section, or its Creator: a file of
+     *        ours cut before its section is still ours), not one of QLC+
      * A previous version (a file of a versions folder) is read with the
      * folder of its show for its files, as when it is opened (Parte 2 · 3a)
      * @return the Doc, to delete, or nullptr on error
      */
     Doc *loadShow(Doc *source, const QString &path, QList<ShowZone> *zones, QString *error,
                   QByteArray *virtualConsole = nullptr, QHash<quint32, QXmlStreamAttributes> *plan = nullptr,
-                  QString *newer = nullptr, bool *isNewer = nullptr);
+                  QString *newer = nullptr, bool *isNewer = nullptr, bool *ours = nullptr);
 
     /** The longest cycle renderToSteps records (ms), and its most steps */
     constexpr uint MaxRenderCycle = 300000;
