@@ -123,6 +123,9 @@ public:
          *  "missing" (its show isn't there, without a copy), "resumable" */
         QString reason;
         QString showPath;
+        /** (Parte 2 · 3a, w3fix) A previous version was open (untitled, a
+         *  file): it, opened again as that version */
+        QString versionFile;
         bool untitled = false;
         bool showExists = false;
         /** Since the close (0 when the clocks say it is in the future) */
@@ -145,6 +148,22 @@ public:
     {
         return snapshot.value("show").toObject().value("path").toString();
     }
+    /** (Parte 2 · 3a, w3fix) The previous version open in $snapshot (its
+     *  file; untitled, so showPathOf is empty), empty for none */
+    static QString versionOf(const QJsonObject &snapshot)
+    {
+        return snapshot.value("show").toObject().value("version").toString();
+    }
+    /** (w3fix) What opens $snapshot's show again: its file, else the version
+     *  (openShow opens it as that version), empty for an untitled show */
+    static QString reopenPathOf(const QJsonObject &snapshot)
+    {
+        const QString path = showPathOf(snapshot);
+        return path.isEmpty() ? versionOf(snapshot) : path;
+    }
+    /** (w3fix) The title of $snapshot's show: «EDC», «EDC (versión …)», ""
+     *  for an untitled show */
+    static QString titleOf(const QJsonObject &snapshot);
     /** Its show file isn't as the session left it (size or time) */
     static bool fileChanged(const QJsonObject &snapshot);
     /** The show stop of $snapshot comes back by itself: it was on and the
@@ -277,6 +296,9 @@ private slots:
 
 private:
     qint64 now() const;
+    /** (w3fix) The show of $snapshot is the one open (its file, or the same
+     *  previous version open) */
+    bool isOpen(const QJsonObject &snapshot) const;
     /** What a hand started: the offer ends */
     void handStarted(const QSet<quint32> &before, int relaunches, const char *origin);
     void beginResuming();

@@ -61,6 +61,8 @@ set(SRC_FILES
     src/startupstate.cpp src/startupstate.h
     # Parte 2 · 2 (w2c): «Contar el fallo», the text for GitHub
     src/crashreport.cpp src/crashreport.h
+    # Parte 2 · 3a (w3a): the versions of the show, a show of a newer version
+    src/showversions.cpp src/showversions.h
 )
 
 set(QML_FILES

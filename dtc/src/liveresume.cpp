@@ -258,8 +258,10 @@ LiveResume::Evaluation LiveResume::evaluate(const QJsonObject &snapshot, qint64 
         return e;
     }
     e.showPath = snapshot.value("show").toObject().value("path").toString();
-    e.untitled = e.showPath.isEmpty();
-    e.showExists = e.untitled == false && QFileInfo::exists(e.showPath);
+    // (Parte 2 · 3a, w3fix: a previous version open is a file, untitled)
+    e.versionFile = e.showPath.isEmpty() ? versionOf(snapshot) : QString();
+    e.untitled = e.showPath.isEmpty() && e.versionFile.isEmpty();
+    e.showExists = e.untitled == false && QFileInfo::exists(e.showPath.isEmpty() ? e.versionFile : e.showPath);
     // (a clock put back meanwhile: it closed just now)
     e.ageMs = qMax(qint64(0), nowMs - closedOf(snapshot, closedAtMs));
     e.playsSomething = LiveSnapshot::playsSomething(snapshot);
@@ -371,8 +373,32 @@ qint64 LiveResume::now() const
 
 QString LiveResume::showTitle() const
 {
-    const QString path = m_snapshot.value("show").toObject().value("path").toString();
-    return path.isEmpty() ? QString() : QFileInfo(path).completeBaseName();
+    return titleOf(m_snapshot);
+}
+
+QString LiveResume::titleOf(const QJsonObject &snapshot)
+{
+    const QString path = showPathOf(snapshot);
+    if (path.isEmpty() == false)
+        return QFileInfo(path).completeBaseName();
+    // (w3fix) «EDC (versión 2026-11-20 18.40)», from its name (no disk)
+    const QString version = versionOf(snapshot);
+    if (version.isEmpty())
+        return QString();
+    QString show;
+    QDateTime time;
+    if (ShowVersions::isVersionFile(version, &show, &time))
+        return ShowVersions::title(show, time);
+    return QFileInfo(version).completeBaseName();
+}
+
+bool LiveResume::isOpen(const QJsonObject &snapshot) const
+{
+    const QString version = versionOf(snapshot);
+    if (version.isEmpty() == false && showPathOf(snapshot).isEmpty())
+        return m_core->isVersion() && m_core->fileName().isEmpty() &&
+               showKeyOf(m_core->versionFile()) == showKeyOf(version);
+    return sameShow(snapshot, m_core->fileName());
 }
 
 QDateTime LiveResume::closedAt() const
@@ -447,7 +473,8 @@ bool LiveResume::restoreShowStop(const QJsonObject &snapshot, qint64 closedAtMs)
     SafetyManager *safety = m_core->safety();
     if (safety == nullptr || showStopReturns(snapshot, now(), closedAtMs) == false)
         return false;
-    if (sameShow(snapshot, m_core->fileName()) == false)
+    // (w3fix: a previous version open then, open again now, too)
+    if (isOpen(snapshot) == false)
     {
         qCInfo(lcDtc) << "show stop: on when the program closed, not back: another show is open";
         return false;
@@ -542,8 +569,9 @@ bool LiveResume::otherShowOpen() const
 {
     if (m_offered == false)
         return false;
-    // (the copy of its show opened by this offer: its show, untitled or not)
-    return m_copySerial != m_showSerial && sameShow(m_snapshot, m_core->fileName()) == false;
+    // (the copy of its show opened by this offer: its show, untitled or not;
+    // w3fix: the previous version it had open, open again)
+    return m_copySerial != m_showSerial && isOpen(m_snapshot) == false;
 }
 
 bool LiveResume::replacesOpenShow() const
@@ -629,7 +657,8 @@ bool LiveResume::resume(bool changesAnswered)
     {
         m_opening++;
         const auto opened = qScopeGuard([this]() { m_opening--; });
-        const QString path = shot.value("show").toObject().value("path").toString();
+        // (w3fix: a previous version is opened again as that version)
+        const QString path = reopenPathOf(shot);
         bool loaded = false;
         if (m_useCopy && m_core->hasRecovery())
         {
@@ -646,7 +675,7 @@ bool LiveResume::resume(bool changesAnswered)
         // untitled one too)
         else if (otherShowOpen())
         {
-            const QString title = path.isEmpty() ? DtcCore::tr("Untitled show") : QFileInfo(path).completeBaseName();
+            const QString title = path.isEmpty() ? DtcCore::tr("Untitled show") : titleOf(shot);
             if (path.isEmpty() || QFileInfo::exists(path) == false || m_core->openShow(QUrl::fromLocalFile(path)) == false)
             {
                 qCWarning(lcDtc) << "crash offer: its show is not there, nothing came back";

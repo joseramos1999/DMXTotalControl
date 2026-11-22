@@ -31,6 +31,7 @@
 #include <string>
 
 #include "sessionguard.h"
+#include "showversions.h"
 #include "singleinstance.h"
 #include "crashfilter.h"
 #include "livesnapshot.h"
@@ -140,6 +141,9 @@ QString unitOf(const QString &name)
     QString unit = name;
     if (unit.endsWith(QLatin1String(".path")))
         unit.chop(5);
+    // (Parte 2 · 3a: the file that says a copy is of a version open)
+    if (unit.endsWith(QLatin1String(".version")))
+        unit.chop(8);
     if (unit.endsWith(QLatin1String("-a.dtc")) || unit.endsWith(QLatin1String("-b.dtc")))
         unit.chop(6);
     return unit;
@@ -843,6 +847,10 @@ QString SessionGuard::putCopyAside(const QString &copy)
         return QString();
     if (QFileInfo::exists(copy + QStringLiteral(".path")))
         moveFile(copy + QStringLiteral(".path"), target + QStringLiteral(".path"));
+    // (Parte 2 · 3a: a copy of a version open keeps saying so)
+    const QString version = ShowVersions::recoverySidecar(copy);
+    if (QFileInfo::exists(version))
+        moveFile(version, ShowVersions::recoverySidecar(target));
     return target;
 }
 
@@ -912,9 +920,14 @@ QVariantList SessionGuard::asideCopies()
         QVariantMap entry;
         entry.insert(QStringLiteral("file"), file.absoluteFilePath());
         entry.insert(QStringLiteral("show"), show);
-        // (the title the program gives an untitled show)
-        entry.insert(QStringLiteral("title"), show.isEmpty() ? QCoreApplication::translate("DtcCore", "Untitled show")
-                                                             : QFileInfo(show).completeBaseName());
+        // (the title the program gives an untitled show; Parte 2 · 3a: of a
+        // version open, «EDC (versión 2026-11-20 18.40)»)
+        const ShowVersions::Origin version = show.isEmpty() ? ShowVersions::readRecoverySidecar(file.absoluteFilePath())
+                                                            : ShowVersions::Origin();
+        entry.insert(QStringLiteral("versionOf"), version.show);
+        entry.insert(QStringLiteral("title"), version.isValid() ? ShowVersions::title(version.show, version.time)
+                                              : show.isEmpty() ? QCoreApplication::translate("DtcCore", "Untitled show")
+                                                               : QFileInfo(show).completeBaseName());
         entry.insert(QStringLiteral("time"), file.lastModified());
         entry.insert(QStringLiteral("asideAt"), asideTime(file));
         list.append(entry);
@@ -943,6 +956,7 @@ int SessionGuard::removeAsideCopiesOf(const QString &show)
         const QString file = entry.value(QStringLiteral("file")).toString();
         QFile::remove(file);
         QFile::remove(file + QStringLiteral(".path"));
+        QFile::remove(ShowVersions::recoverySidecar(file));
         removed++;
     }
     return removed;

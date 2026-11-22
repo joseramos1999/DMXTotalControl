@@ -180,7 +180,7 @@ The **shield** in the top bar, right after the padlock, turns **Show mode** on o
 With Show mode on, these actions ask you to hold a button for 1.5 s (“Hold to close”, “Hold to open” or “Hold to continue”), even with no unsaved changes:
 
 - closing the program (the × of the window, Alt+F4, the taskbar) and installing an update;
-- **New** and **Open** (also Ctrl+N and Ctrl+O), the recent shows, the examples and the practice show of the guide;
+- **New** and **Open** (also Ctrl+N and Ctrl+O), the recent shows, the previous versions (and “Open the current show” on their bar), the examples and the practice show of the guide;
 - opening a show from Windows Explorer.
 
 Letting go too early, **“Cancel”** or Esc cancel; Esc in that window never stops the show. Holding Space or Enter works too (the key's auto-repeat doesn't count). Then, if there are unsaved changes, “Save changes?” comes as always. When Windows shuts down or you sign out with Show mode on, the question may hold up the shutdown: close the program first.

@@ -2,7 +2,7 @@
 
 ![A página Opções](../img/opciones.png)
 
-**Opções** (F9) reúne os ajustes do programa. À esquerda ficam os ajustes gerais, a inicialização, o bloqueio, a segurança durante o show, o salvamento automático e os fechamentos inesperados, a reprodução e o áudio; à direita, o controle remoto, a biblioteca de fixtures, as atualizações, a ajuda e “Sobre”.
+**Opções** (F9) reúne os ajustes do programa. À esquerda ficam os ajustes gerais, a inicialização, o bloqueio, a segurança durante o show, o salvamento automático e os fechamentos inesperados, as versões anteriores, a reprodução e o áudio; à direita, o controle remoto, a biblioteca de fixtures, as atualizações, a ajuda e “Sobre”.
 
 Os ajustes desta página são do computador, não do show: valem para todos os shows que você abrir. Só a parada de show (em [Segurança durante o show](opciones.md#parada-de-show)) é salva com o show.
 
@@ -74,7 +74,28 @@ Se a interface continuar parando, abra o **Gerenciador de Dispositivos** e, nas 
 - **Salvar uma cópia de recuperação**, **A cada (minutos)**: de 1 a 60.
 - **Abrir o programa de novo após uma falha** (ativado): depois de uma falha, o programa abre de novo sozinho em poucos segundos, em repouso, e pergunta; não depois de uma sessão de menos de 60 s nem duas vezes em 10 minutos (veja [Após um fechamento inesperado](directo.md#após-um-fechamento-inesperado)).
 
-O salvamento automático não mexe no arquivo do show: a cada poucos minutos, se houver alterações não salvas, ele salva à parte uma cópia de recuperação, e o ponto **●** continua lá. Só **Salvar** grava o arquivo; a versão que havia antes do primeiro salvamento de cada sessão é mantida como `.bak`. A cópia é apagada quando você salva, quando fecha (salvando ou não) e quando abre outro show. Se o programa fechar de forma inesperada, ao abri-lo de novo ele oferece o que estava tocando e a cópia num só aviso (“O programa fechou de repente”, com “Recuperar também as alterações não salvas”), ou só a cópia se nada estava tocando (“Recuperar o show não salvo?”): ao recuperá-la, abre-se esse show com as alterações, ainda não salvas; salve-o para mantê-las. Uma cópia que você não usa não é apagada: fica guardada à parte, em “Cópias de recuperação” (a seta **▾** ao lado de “Abrir”), até você salvar de novo o seu show ou por 30 dias. “Descartar”, em “Recuperar o show não salvo?”, a apaga. Na barra superior aparece a hora da última cópia (“cópia de recuperação…”); se ela falhar (um disco cheio), aparece um aviso em vermelho.
+O salvamento automático não mexe no arquivo do show: a cada poucos minutos, se houver alterações não salvas, ele salva à parte uma cópia de recuperação, e o ponto **●** continua lá. Só **Salvar** grava o arquivo; a versão que havia antes do primeiro salvamento de cada sessão é mantida como `.bak`. Além disso, cada Salvar guarda o arquivo que substitui na pasta “Versões” (veja [Versões anteriores](opciones.md#versões-anteriores)). A cópia é apagada quando você salva, quando fecha (salvando ou não) e quando abre outro show. Se o programa fechar de forma inesperada, ao abri-lo de novo ele oferece o que estava tocando e a cópia num só aviso (“O programa fechou de repente”, com “Recuperar também as alterações não salvas”), ou só a cópia se nada estava tocando (“Recuperar o show não salvo?”): ao recuperá-la, abre-se esse show com as alterações, ainda não salvas; salve-o para mantê-las. Uma cópia que você não usa não é apagada: fica guardada à parte, em “Cópias de recuperação” (a seta **▾** ao lado de “Abrir”), até você salvar de novo o seu show ou por 30 dias. “Descartar”, em “Recuperar o show não salvo?”, a apaga. Na barra superior aparece a hora da última cópia (“cópia de recuperação…”); se ela falhar (um disco cheio), aparece um aviso em vermelho.
+
+## Versões anteriores
+
+Cada **Salvar** guarda o arquivo do show que substitui, tal como estava, numa pasta **“Versões”** ao lado do show, com a data e a hora em que esse arquivo foi salvo: `Versões\EDC 2026-11-21 23.15.07.qxw`. O mesmo vale para salvar por cima de outro arquivo com “Salvar como…” (o que havia é guardado, na sua própria pasta), para a cópia para o QLC+ por cima de um arquivo e para “Voltar a esta versão”. Se nada mudou, não há versão; o salvamento automático, as importações e as cópias de recuperação não fazem versões. A pasta recebe o nome no idioma do programa quando é criada (Versiones, Versions, Versões, Versioni, Versionen) e todas são lidas. O `.bak` continua como sempre.
+
+- **Guardar versões anteriores** (ligado por padrão). Desligado, não se fazem versões novas, mas as que existem continuam visíveis e podem ser abertas.
+- **Guardar as mais novas**: de 5 a 100 (20 por padrão), e **…e a mais nova de cada dia, durante (dias)**: de 0 a 365 (30 por padrão; 0, só as mais novas). No máximo 50 por show, ou o número de cima quando for maior. As que sobram são removidas ao salvar e vão para a Lixeira (se a unidade não tiver, são apagadas). Se você baixar os números, um aviso diz quantas o próximo Salvar vai remover (“No próximo Salvar, 6 versões de “EDC” serão removidas”).
+
+As versões ficam na seta **▾** ao lado de “Abrir”, em **“Versões anteriores”**, a mais nova em cima: “Hoje 18:40”, “Ontem 23:15”, “qui. 19 nov. · 21:02”, com “· 1.1.0” se outra versão do programa a salvou, e uma marca na que está aberta; no topo, antes da lista, **“Abrir a pasta de versões”**. Sem versões (um show sem título ou ainda não salvo duas vezes), a entrada aparece apagada (e, com as versões desligadas, diz isso). Abrir uma substitui o show aberto como “Abrir” (antes pergunta se salva as alterações e, com o Modo show, pede para manter um botão pressionado): ela abre sem título, como “EDC (versão 2026-11-21 23.15)”, com os sons, vídeos e imagens da pasta do show, e o arquivo do show não é tocado. Uma barra azul diz isso, com **“Voltar a esta versão”** (pergunta antes; o show que havia vira uma versão, também com as versões desligadas; se ele não está mais na sua pasta, a versão é salva lá com o nome dele), **“Salvar como…”** (na pasta do show, com esse nome) e **“Abrir o show atual”**. Um arquivo de uma pasta de versões sempre abre assim, também pelo Explorador, e nunca se salva por cima dele. Para recuperar só uma cena apagada, importe-a da versão (veja [Patch](patch.md#importar-de-outro-show)).
+
+### Um show salvo com uma versão mais nova
+
+A partir desta versão, o arquivo do show diz quais partes ele traz. Ao abrir um show salvo com uma versão mais nova do DMX Total Control, uma barra avisa:
+
+- **Azul** (pode ser ocultada): só a versão é mais nova; pode ter partes que esta não conhece.
+- **Laranja** (pode ser ocultada): traz partes que esta versão não conhece e que se perderiam ao salvar por cima; **“Salvar como…”** propõe outro nome, com o número desta versão do programa (“EDC (1.2.0)”).
+- **Vermelha**, também com o SHOW bloqueado: traz ajustes de segurança que esta versão não aplica (efeitos especiais protegidos, canais estacionados, parada de show, proteção do grand master). Atualize o programa antes do show; **“Entendi”** tira a barra. O que você salva com esta versão já não tem esses ajustes: salvar por cima (depois da pergunta) tira a barra, e salvar com outro nome a deixa e diz onde eles continuam (o arquivo de antes, ou a versão dele em “Versões anteriores”); atualizar o programa não os devolve ao show salvo.
+
+Salvar por cima de um arquivo assim (Salvar, “Salvar como…”, “Voltar a esta versão”) pergunta antes, uma vez por arquivo em cada sessão, **“Salvar por cima de “EDC”?”**: **“Salvar com outro nome…”** (propõe “EDC (1.2.0)” na mesma pasta), “Salvar por cima” (o arquivo que havia fica como versão) ou “Cancelar”. As versões do programa anteriores a esta não avisam: use a mesma versão em todos os computadores do show.
+
+> **Não testado com equipamento real:** as versões de um show numa pasta do OneDrive, de rede ou num pendrive, e a Lixeira dessas unidades.
 
 ## Reprodução
 
@@ -92,7 +113,7 @@ O salvamento automático não mexe no arquivo do show: a cada poucos minutos, se
 
 ## Shows recentes
 
-A lista dos últimos shows abertos (também na seta **▾** da barra superior). **“Limpar lista”** a apaga.
+A lista dos últimos shows abertos (também na seta **▾** da barra superior, com as [versões anteriores](opciones.md#versões-anteriores) do show aberto). **“Limpar lista”** a apaga.
 
 ## Controle remoto
 

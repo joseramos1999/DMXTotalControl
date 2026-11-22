@@ -31,6 +31,7 @@
 
 #include "effectexchange.h"
 #include "showfixtures.h"
+#include "showversions.h"
 #include "qlcexchange.h"
 
 #include "qlcfixturedefcache.h"
@@ -691,18 +692,36 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
 }
 
 Doc *EffectExchange::loadShow(Doc *source, const QString &path, QList<ShowZone> *zones, QString *error,
-                              QByteArray *virtualConsole, QHash<quint32, QXmlStreamAttributes> *plan)
+                              QByteArray *virtualConsole, QHash<quint32, QXmlStreamAttributes> *plan, QString *newer,
+                              bool *isNewer)
 {
     if (virtualConsole != nullptr)
         virtualConsole->clear();
     if (plan != nullptr)
         plan->clear();
+    if (newer != nullptr)
+        newer->clear();
+    if (isNewer != nullptr)
+        *isNewer = false;
     QFile file(path);
     if (file.open(QIODevice::ReadOnly) == false)
     {
         if (error)
             *error = QCoreApplication::translate("EffectExchange", "Unable to read %1").arg(path);
         return nullptr;
+    }
+    // (Parte 2 · 3a: saved by a newer DMX Total Control: the import says so)
+    if (newer != nullptr || isNewer != nullptr)
+    {
+        const ShowVersions::Creator creator = ShowVersions::readCreator(file.peek(ShowVersions::kHeadBytes));
+        if (ShowVersions::newerKind(creator).isEmpty() == false)
+        {
+            if (newer != nullptr)
+                *newer = creator.version;
+            // (w3fix: a Creator without its version is newer too)
+            if (isNewer != nullptr)
+                *isNewer = true;
+        }
     }
 
     QXmlStreamReader reader(&file);
@@ -717,8 +736,12 @@ Doc *EffectExchange::loadShow(Doc *source, const QString &path, QList<ShowZone> 
     // it before its fixtures are read (its block is after them in the file)
     ShowFixtures::importFromShow(source, path);
 
-    // its files (images, audio) are relative to its folder
-    Doc *tmp = newTemporary(source, QFileInfo(path).absolutePath());
+    // its files (images, audio) are relative to its folder (Parte 2 · 3a: of
+    // a previous version, to the folder of its show, as when it is opened)
+    QString versionOf;
+    const QString folder = ShowVersions::isVersionFile(path, &versionOf) ? QFileInfo(versionOf).absolutePath()
+                                                                         : QFileInfo(path).absolutePath();
+    Doc *tmp = newTemporary(source, folder);
     while (reader.readNextStartElement())
     {
         if (reader.name() == KXMLQLCEngine)

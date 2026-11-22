@@ -349,9 +349,17 @@ CrashReport::Context CrashReport::localContext() const
         show(m_core->fileName());
         for (const QString &path : m_core->settings()->recentShows())
             show(path);
+        // (Parte 2 · 3a, w3fix: a previous version open, and its show)
+        show(m_core->versionFile());
+        show(m_core->versionOf());
         if (StartupState *startup = m_core->startup())
         {
             show(LiveResume::showPathOf(startup->previousSnapshot()));
+            const QString version = LiveResume::versionOf(startup->previousSnapshot());
+            QString of;
+            show(version);
+            if (ShowVersions::isVersionFile(version, &of))
+                show(of);
             show(startup->openingFile());
             for (const QVariant &copy : startup->asideCopies())
                 show(copy.toMap().value(QStringLiteral("show")).toString());

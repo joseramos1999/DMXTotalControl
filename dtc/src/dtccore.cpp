@@ -20,6 +20,7 @@
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
 #include <QStandardPaths>
+#include <QBuffer>
 #include <QCollator>
 #include <QGuiApplication>
 #include <QClipboard>
@@ -88,6 +89,16 @@
 #include "fixture.h"
 #include "doc.h"
 
+/* Parte 2 · 3a (w3fix): what a recovery copy says the session it is of said
+ * of a newer show, on its root (the autosave writes it, never a Save: the
+ * copy itself is written by this program, 1/1 with its Creator) */
+#define KXMLDTCNewerShow          QStringLiteral("DtcNewerShow")
+#define KXMLDTCNewerVersion       QStringLiteral("DtcNewerVersion")
+#define KXMLDTCNewerSafety        QStringLiteral("DtcNewerSafety")
+#define KXMLDTCNewerFile          QStringLiteral("DtcNewerFile")
+#define KXMLDTCNewerSafetyDropped QStringLiteral("DtcNewerSafetyDropped")
+#define KXMLDTCNewerSafetyKeptIn  QStringLiteral("DtcNewerSafetyKeptIn")
+
 /** A file as one key, however its path is written (relative, '\' or '/',
  *  upper or lower case on Windows) */
 static QString showKey(const QString &path)
@@ -138,6 +149,42 @@ DtcCore::DtcCore(QObject *parent)
     // (w1a2) a definition that comes (an import, a download, the editor):
     // the stand-ins of its type get it, the report follows
     connect(m_library, &FixtureLibrary::libraryChanged, m_showFixtures, &ShowFixtures::resolveStandIns);
+
+    // Parte 2 · 3a: the versions of the show, written and listed in workers.
+    // What a Save couldn't keep is said once per show and error in a
+    // session (the show *is* saved); the first version ever, once
+    m_versions = new ShowVersions(this);
+    connect(m_versions, &ShowVersions::versionWritten, this, [this](const QString &, const QString &, int) {
+        if (m_settings->versionsTold())
+            return;
+        m_settings->setVersionsTold(true);
+        emit saveNotice(tr("Show saved · its previous version stays in «Previous versions» (the ▾ of Open)"),
+                        QStringLiteral("info"));
+    });
+    connect(m_versions, &ShowVersions::versionFailed, this,
+            [this](const QString &show, const QString &error, const QString &logError, bool forced, const QString &backup) {
+        // (w3fix) a version kept on purpose («Volver a esta versión», a
+        // confirmed «Guardar encima»: their question said the show there is
+        // kept) is always said, as an error, with the .bak this Save made
+        if (forced)
+        {
+            const QString name = QFileInfo(show).completeBaseName();
+            emit saveNotice(backup.isEmpty()
+                                ? tr("“%1” was saved, but the show it replaced couldn't be kept in «Previous versions» (%2)")
+                                      .arg(name, error)
+                                : tr("“%1” was saved, but the show it replaced couldn't be kept in «Previous versions» (%2). It is still in %3")
+                                      .arg(name, error, QDir::toNativeSeparators(backup)),
+                            QStringLiteral("error"));
+            return;
+        }
+        // (w3fix: by the failure in English, which names no file: the text
+        // on the screen names the version, whose time changes at each Save)
+        const QString told = showKey(show) + QLatin1Char('\n') + (logError.isEmpty() ? error : logError);
+        if (m_versionFailuresTold.contains(told))
+            return;
+        m_versionFailuresTold.insert(told);
+        emit saveNotice(tr("Show saved, but without its previous version: %1").arg(error), QStringLiteral("warning"));
+    });
 
     m_zones = new ZoneManager(m_doc, this);
     m_patch = new PatchManager(m_doc, this);
@@ -625,6 +672,9 @@ QString DtcCore::fileName() const
 
 QString DtcCore::showTitle() const
 {
+    // (Parte 2 · 3a: «EDC (versión 2026-11-20 18.40)», a file name too)
+    if (m_fileName.isEmpty() && m_version.isValid())
+        return ShowVersions::title(m_version.show, m_version.time);
     if (m_fileName.isEmpty())
         return tr("Untitled show");
     return QFileInfo(m_fileName).completeBaseName();
@@ -636,6 +686,7 @@ void DtcCore::setFileName(const QString &fileName)
         return;
     m_fileName = fileName;
     emit fileNameChanged();
+    followVersions();
 }
 
 bool DtcCore::modified() const
@@ -1283,6 +1334,10 @@ void DtcCore::clearShow(bool restart)
         m_doc->inputOutputMap()->startUniverses();
         m_doc->masterTimer()->start();
     }
+    // (Parte 2 · 3a: no version open, nothing newer to say)
+    setVersionOrigin(ShowVersions::Origin());
+    clearNewerShow();
+    clearSaveConfirmation();
     setFileName(QString());
     // the recovery copy of the show that goes (saved or left, as the user said)
     if (m_recoveryFile.isEmpty() == false)
@@ -1339,11 +1394,22 @@ bool DtcCore::openShow(const QUrl &url)
     QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
     if (path.isEmpty())
         return false;
+    // Parte 2 · 3a: a previous version opens as one, however it is opened
+    // (Abrir, the Explorer, the command line, the start-up show): never with
+    // a file name, never in the recent shows, never with versions of its own
+    if (ShowVersions::isVersionFile(path))
+        return openVersion(url.isLocalFile() ? url : QUrl::fromLocalFile(path));
     return loadShow(path, path);
 }
 
-bool DtcCore::loadShow(const QString &path, const QString &show)
+bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersions::Origin &asVersion)
 {
+    // Parte 2 · 3a: the version it is (an untitled recovery copy of a
+    // version open says so in the file beside it, when that isn't stale)
+    ShowVersions::Origin version = asVersion;
+    if (version.isValid() == false && show.isEmpty() && SessionGuard::isRecoveryCopyFile(path))
+        version = ShowVersions::readRecoverySidecar(path);
+
     // the session log: how the opening went, and how long it took
     QElapsedTimer openClock;
     openClock.start();
@@ -1390,6 +1456,11 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
         openFailure = "not a show file";
         return false;
     }
+    // (Parte 2 · 3a: the format it was saved in, on its root element)
+    const QXmlStreamAttributes rootAttributes = reader->attributes();
+    // (w3fix: a recovery copy, put aside or not, carries what its session
+    // said of a newer show)
+    const bool recoveryCopy = isRecoveryCopy(path) || SessionGuard::isRecoveryCopyFile(path);
 
     // (the recovery copy opened as a file stays: it is the show now)
     if (m_recoveryFile == path)
@@ -1400,8 +1471,21 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     m_liveSnapshot->invalidate(show);
     // (the timer stays stopped: the universes are empty until it's loaded)
     clearShow(false);
-    // local resources (audio, video...) are relative to the show file
-    m_doc->setWorkspacePath(QFileInfo(show.isEmpty() ? path : show).absolutePath());
+    // local resources (audio, video...) are relative to the show file (of a
+    // version: to its show's, Parte 2 · 3a, so are the .qxf beside it)
+    m_doc->setWorkspacePath(QFileInfo(version.isValid() ? version.show : show.isEmpty() ? path : show).absolutePath());
+    // who saved it: its root's format here, its Creator as it is read
+    m_loadedCreator = ShowVersions::Creator();
+    m_loadedCreator.found = true;
+    {
+        bool known = false;
+        const int format = rootAttributes.value(KXMLDTCFormat).toInt(&known);
+        if (known && format >= 1)
+            m_loadedCreator.format = format;
+        const int safety = rootAttributes.value(KXMLDTCSafetyFormat).toInt(&known);
+        if (known && safety >= 1)
+            m_loadedCreator.safetyFormat = safety;
+    }
     // the fixture definitions it carries (and the .qxf beside it) in the
     // library of this session before its fixtures are read: they find the
     // version the show was programmed with (Parte 2 · 1)
@@ -1486,6 +1570,11 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
         m_doc->setModified();
         setLastError(tr("%1 is damaged (%2): only part of it was loaded. Save it under another name to keep this part.")
                      .arg(QFileInfo(path).fileName(), damage));
+        // (Parte 2 · 3a: who saved what could be read, said too; w3fix: a
+        // recovery copy, what its session said)
+        evaluateNewerShow(path);
+        if (recoveryCopy)
+            carryNewerShow(rootAttributes);
         emit functionsChanged();
         emit modifiedChanged();
         return false;
@@ -1494,10 +1583,24 @@ bool DtcCore::loadShow(const QString &path, const QString &show)
     checkFiles();
     // its fixtures without their definition (stand-ins), said once it is open
     m_showFixtures->afterLoad();
+    // (Parte 2 · 3a: a version: untitled, with its title, its show's file
+    // never written by the autosave nor by Save)
+    if (version.isValid())
+    {
+        setVersionOrigin(version);
+        qCInfo(lcDtc).noquote() << "version opened:" << QFileInfo(path).absoluteFilePath() << "(of"
+                                << QFileInfo(version.show).absoluteFilePath() + ")";
+    }
     setFileName(show);
     m_doc->resetModified();
-    if (show.isEmpty() == false && isRecoveryCopy(show) == false)
+    if (show.isEmpty() == false && isRecoveryCopy(show) == false && ShowVersions::isVersionFile(show) == false)
         m_settings->addRecentShow(show);
+    // (Parte 2 · 3a: a show of a newer version of the program: the bars.
+    // w3fix: a recovery copy is written by this program: what its session
+    // said of a newer show is carried on its root, said again)
+    evaluateNewerShow(path);
+    if (recoveryCopy)
+        carryNewerShow(rootAttributes);
     openFailure = nullptr;
     emit functionsChanged();
     emit modifiedChanged();
@@ -1513,7 +1616,12 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
     // (the fixture types it carries that the library lacks come with it,
     // and the .qxf beside it: this show carries them from now on)
     const qsizetype definitions = m_doc->fixtureDefCache()->defs().count();
-    Doc *other = EffectExchange::loadShow(m_doc, path, &zones, &error, nullptr, &plan);
+    // (Parte 2 · 3a: a previous version can be that show; one saved by a
+    // newer version of the program may lack something: said)
+    QString newer;
+    // (w3fix: newer also without a version in its Creator)
+    bool isNewer = false;
+    Doc *other = EffectExchange::loadShow(m_doc, path, &zones, &error, nullptr, &plan, &newer, &isNewer);
     if (other == nullptr)
     {
         setLastError(error);
@@ -1609,6 +1717,10 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
     }
     if (newTypes > 0)
         done.append(tr("%n fixture type(s) that weren't in your library", "", newTypes));
+    if (newer.isEmpty() == false)
+        done.append(tr("saved with a newer version (%1): something may be missing").arg(newer));
+    else if (isNewer)
+        done.append(tr("saved with a newer version: something may be missing"));
     delete other;
 
     m_doc->setModified();
@@ -1638,8 +1750,17 @@ bool DtcCore::loadWorkspace(QXmlStreamReader &reader)
         }
         else if (reader.name() == KXMLQLCCreator)
         {
-            // (each save writes its own)
-            reader.skipCurrentElement();
+            // (each save writes its own. Parte 2 · 3a: who saved it is read,
+            // a newer DMX Total Control is said)
+            while (reader.readNextStartElement())
+            {
+                if (reader.name() == KXMLQLCCreatorName)
+                    m_loadedCreator.name = reader.readElementText().trimmed();
+                else if (reader.name() == KXMLQLCCreatorVersion)
+                    m_loadedCreator.version = reader.readElementText().trimmed();
+                else
+                    reader.skipCurrentElement();
+            }
         }
         else
         {
@@ -1723,20 +1844,14 @@ static QString writeFailureText(const QFileDevice &file, const char *what)
     return QStringLiteral("%1, file error %2: %3").arg(QLatin1String(what)).arg(int(file.error())).arg(file.errorString());
 }
 
-bool DtcCore::writeWorkspace(const QString &path, const QlcCopy *copy)
+QByteArray DtcCore::workspaceBytes(const QlcCopy *copy, bool recoveryCopy)
 {
-    // written aside, and put in place of the show only when all of it was
-    // written (a full disk, a drive gone: the show stays as it was)
-    s_writeFailure.clear();
-    QSaveFile file(path);
-    if (file.open(QIODevice::WriteOnly) == false)
-    {
-        s_writeFailure = writeFailureText(file, "could not open it for writing");
-        setLastError(tr("Unable to write %1 (%2)").arg(path, file.errorString()));
-        return false;
-    }
-
-    QXmlStreamWriter doc(&file);
+    // (Parte 2 · 3a: serialized once into memory; writeShowFile puts it on
+    // the disk, the versions compare it with the file it replaces)
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    QXmlStreamWriter doc(&buffer);
     doc.setAutoFormatting(true);
     doc.setAutoFormattingIndent(1);
 
@@ -1748,6 +1863,33 @@ bool DtcCore::writeWorkspace(const QString &path, const QlcCopy *copy)
     // (QLC+ opens a copy for it on the Virtual Console, with its Cue Lists)
     if (copy != nullptr && copy->widgets.isEmpty() == false)
         doc.writeAttribute("CurrentWindow", "VirtualConsole");
+    // Parte 2 · 3a: the format of the file (the rule to raise it: see
+    // KShowFormat). On the root: an older DMX Total Control knows before it
+    // loads, QLC+ only reads CurrentWindow here (the copy for it too)
+    doc.writeAttribute(KXMLDTCFormat, QString::number(KShowFormat));
+    doc.writeAttribute(KXMLDTCSafetyFormat, QString::number(KShowSafetyFormat));
+    // (w3fix) a recovery copy: what this session says of a newer show, so
+    // that recovered after a crash it says it again (the bars, the danger
+    // bar). Never in a show a Save writes, nor in the copy for QLC+
+    if (recoveryCopy && copy == nullptr)
+    {
+        if (m_newerShow.isEmpty() == false)
+            doc.writeAttribute(KXMLDTCNewerShow, m_newerShow);
+        if (m_newerShow.isEmpty() == false || m_newerShowSafety)
+        {
+            if (m_newerShowVersion.isEmpty() == false)
+                doc.writeAttribute(KXMLDTCNewerVersion, m_newerShowVersion);
+            if (m_newerShowFile.isEmpty() == false)
+                doc.writeAttribute(KXMLDTCNewerFile, m_newerShowFile);
+        }
+        if (m_newerShowSafety)
+            doc.writeAttribute(KXMLDTCNewerSafety, QStringLiteral("1"));
+        if (m_newerShowSafety && m_newerShowSafetyDropped)
+        {
+            doc.writeAttribute(KXMLDTCNewerSafetyDropped, QStringLiteral("1"));
+            doc.writeAttribute(KXMLDTCNewerSafetyKeptIn, m_newerShowSafetyKeptIn);
+        }
+    }
 
     doc.writeStartElement(KXMLQLCCreator);
     doc.writeTextElement(KXMLQLCCreatorName, APPNAME);
@@ -1811,7 +1953,30 @@ bool DtcCore::writeWorkspace(const QString &path, const QlcCopy *copy)
     doc.writeEndElement(); // Workspace
     doc.writeEndDocument();
 
-    if (doc.hasError() || file.error() != QFileDevice::NoError)
+    if (doc.hasError())
+        return QByteArray();
+    return bytes;
+}
+
+bool DtcCore::writeShowFile(const QString &path, const QByteArray &bytes)
+{
+    // written aside, and put in place of the show only when all of it was
+    // written (a full disk, a drive gone: the show stays as it was)
+    s_writeFailure.clear();
+    if (bytes.isEmpty())
+    {
+        s_writeFailure = QStringLiteral("the show could not be made into its file");
+        setLastError(tr("Unable to write %1 (%2)").arg(path, s_writeFailure));
+        return false;
+    }
+    QSaveFile file(path);
+    if (file.open(QIODevice::WriteOnly) == false)
+    {
+        s_writeFailure = writeFailureText(file, "could not open it for writing");
+        setLastError(tr("Unable to write %1 (%2)").arg(path, file.errorString()));
+        return false;
+    }
+    if (file.write(bytes) != bytes.size() || file.error() != QFileDevice::NoError)
     {
         QString error = file.errorString();
         s_writeFailure = writeFailureText(file, "could not write all of it");
@@ -1834,7 +1999,28 @@ bool DtcCore::saveShow(const QUrl &url)
     QString path = m_fileName;
     if (url.isEmpty() == false)
         path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    return saveShowTo(path, false);
+}
 
+/* The name «EDC (1.2.0).qxw» beside $path (this program's version), not taken */
+static QString olderVersionName(const QString &path)
+{
+    const QList<int> numbers = UpdateChecker::parseVersion(QStringLiteral(APPVERSION));
+    QStringList parts;
+    for (int number : numbers)
+        parts.append(QString::number(number));
+    const QFileInfo info(path);
+    const QString base = info.completeBaseName() + QStringLiteral(" (") + parts.join(QLatin1Char('.')) + QLatin1Char(')');
+    const QDir dir(info.absolutePath());
+    QString proposed = dir.filePath(base + KExtWorkspace);
+    for (int n = 2; QFileInfo::exists(proposed) && n < 100; n++)
+        proposed = dir.filePath(base + QStringLiteral(" (") + QString::number(n) + QLatin1Char(')') + KExtWorkspace);
+    return proposed;
+}
+
+bool DtcCore::saveShowTo(QString path, bool restore)
+{
+    clearSaveConfirmation();
     if (path.isEmpty())
     {
         setLastError(tr("No file name given"));
@@ -1842,39 +2028,113 @@ bool DtcCore::saveShow(const QUrl &url)
     }
     if (path.endsWith(KExtWorkspace, Qt::CaseInsensitive) == false)
         path += KExtWorkspace;
+    // (Parte 2 · 3a, w3fix) never over a previous version (in its folder,
+    // with its name): the work would live in a file its show's pruning may
+    // take, never in the recent shows. Nothing is written
+    if (refuseVersionTarget(path))
+        return false;
 
+    // Parte 2 · 3a, in this order: the show serialized once (its files
+    // relative to its folder)...
+    const QString workspaceBefore = m_doc->workspacePath();
     m_doc->setWorkspacePath(QFileInfo(path).absolutePath());
+    const QByteArray bytes = workspaceBytes();
 
-    // the version before the first save of this session is kept beside it
-    // as .bak, once per show (the old backup goes only once the new one is
-    // there). A show this session made has none
+    // ... the file it replaces read once (its version, its .bak, who saved
+    // it; a show too large is copied aside for its version instead)...
     const QString key = showKey(path);
-    if (m_backedUp.contains(key) == false)
+    const ShowVersions::Previous previous =
+        ShowVersions::readPrevious(path, restore || m_settings->versionsEnabled(), m_versions->language());
+
+    // ... a file saved by a newer DMX Total Control with parts this one
+    // doesn't know is never written over unasked (once per file and
+    // session; the autosave never asks: it writes a recovery copy)...
+    const ShowVersions::Creator target = ShowVersions::readCreator(previous.head);
+    const bool newerTarget = previous.exists && ShowVersions::newerKind(target) == QLatin1String("format");
+    if (newerTarget && m_overwriteConfirmed.contains(key) == false)
     {
-        m_backedUp.insert(key);
-        if (QFile::exists(path))
-        {
-            const QString backup = path + ".bak";
-            const QString fresh = backup + ".new";
-            QFile::remove(fresh);
-            if (QFile::copy(path, fresh))
-            {
-                QFile::remove(backup);
-                QFile::rename(fresh, backup);
-            }
-        }
+        ShowVersions::dropPrevious(previous);
+        m_doc->setWorkspacePath(workspaceBefore);
+        m_saveConfirmation.insert(QStringLiteral("url"), QUrl::fromLocalFile(path));
+        m_saveConfirmation.insert(QStringLiteral("path"), path);
+        m_saveConfirmation.insert(QStringLiteral("name"), QFileInfo(path).completeBaseName());
+        m_saveConfirmation.insert(QStringLiteral("version"), target.version);
+        m_saveConfirmation.insert(QStringLiteral("format"), target.format);
+        m_saveConfirmation.insert(QStringLiteral("safetyFormat"), target.safetyFormat);
+        m_saveConfirmation.insert(QStringLiteral("safety"), ShowVersions::newerSafety(target));
+        m_saveConfirmation.insert(QStringLiteral("proposed"), QUrl::fromLocalFile(olderVersionName(path)));
+        // (w3fix: a Creator without its version: said without it)
+        if (target.version.isEmpty())
+            setLastError(tr("“%1” was saved with a newer version of DMX Total Control and has parts this version doesn't know: saving over it drops them")
+                         .arg(QFileInfo(path).completeBaseName()));
+        else
+            setLastError(tr("“%1” was saved with DMX Total Control %2 and has parts this version doesn't know: saving over it drops them")
+                         .arg(QFileInfo(path).completeBaseName(), target.version));
+        qCInfo(lcDtc).noquote() << "save over a newer show waits for a confirmation:" << QFileInfo(path).absoluteFilePath()
+                                << "(saved by" << target.version + ", format" << target.format << "safety"
+                                << QString::number(target.safetyFormat) + ")";
+        emit saveConfirmationChanged();
+        return false;
     }
 
-    if (writeWorkspace(path) == false)
+    // ... the version before the first save of this session kept beside it
+    // as .bak, once per show, from those bytes. A show this session made
+    // has none...
+    const QString backup = keepBackup(key, path, previous);
+
+    // ... the show written...
+    const bool written = writeShowFile(path, bytes);
+    // Parte 2 · 3b («Copia en una segunda carpeta») hands its job over HERE,
+    // with these same $bytes (never read back from the disk) and the files
+    // that travel with the show, also when the write above failed (the copy
+    // may then be the only one): m_backup->enqueue(path, bytes, companions)
+    if (written == false)
     {
+        // (no version: the old file is still there)
+        ShowVersions::dropPrevious(previous);
         qCWarning(lcDtc).noquote() << "show not saved:" << path << "(" + s_writeFailure + ")";
         return false;
     }
     qCInfo(lcDtc).noquote() << "saved" << path;
 
+    // ... then the file it replaced, as a version, in the worker (also with
+    // the versions off for «Volver a esta versión» and a newer show written
+    // over after its question)
+    keepVersion(path, previous, bytes, restore || newerTarget, backup);
+
+    // (w3fix) newer safety settings of the show open are not in the file
+    // written: where they still are (said by the bar). Saved over the file
+    // that has them, after its question said so: the bar goes (the pilot
+    // stays red, seen: newerShowSafety until another show)
+    if (m_newerShowSafety)
+    {
+        // (the file they came from written over: they are in its version now)
+        const bool over = newerTarget && m_newerShowFile.isEmpty() == false && showKey(path) == showKey(m_newerShowFile);
+        if (over)
+            m_newerShowSafetyKeptIn.clear();
+        else if (m_newerShowSafetyDropped == false)
+            m_newerShowSafetyKeptIn = m_newerShowName;
+        m_newerShowSafetyDropped = true;
+        if (over && ShowVersions::newerSafety(target))
+            m_newerShowSafetyAcknowledged = true;
+        qCInfo(lcDtc).noquote() << "newer show: saved without its newer safety settings, still in"
+                                << (m_newerShowSafetyKeptIn.isEmpty() ? QStringLiteral("its previous version")
+                                                                      : QFileInfo(m_newerShowFile).absoluteFilePath());
+    }
+
     setFileName(path);
+    // (the show has a file now: no version open any more)
+    setVersionOrigin(ShowVersions::Origin());
     m_doc->resetModified();
     m_settings->addRecentShow(path);
+    // (it is this version's show now: the bars of a newer one go; newer
+    // safety settings stay said until another show: they were dropped)
+    if (m_newerShow.isEmpty() == false || m_newerShowVersion.isEmpty() == false || m_newerShowSafety)
+    {
+        m_newerShow.clear();
+        m_newerShowVersion.clear();
+        emit newerShowChanged();
+    }
 
     // the show is safe on disk now: its recovery copy goes
     if (m_recoveryFile.isEmpty() == false)
@@ -1890,6 +2150,308 @@ bool DtcCore::saveShow(const QUrl &url)
         emit lastAutosaveChanged();
     }
     return true;
+}
+
+void DtcCore::keepVersion(const QString &path, const ShowVersions::Previous &previous, const QByteArray &bytes,
+                          bool forced, const QString &backup)
+{
+    const bool enabled = m_settings->versionsEnabled();
+    if (previous.exists == false || (enabled == false && forced == false))
+    {
+        ShowVersions::dropPrevious(previous);
+        return;
+    }
+    // (the same bytes: nothing to keep, keepPrevious says so too)
+    if (previous.copy.isEmpty() && previous.bytes == bytes)
+        return;
+    ShowVersions::Job job;
+    job.show = QFileInfo(path).absoluteFilePath();
+    job.previous = previous;
+    // (with the versions off, a version kept on purpose prunes nothing)
+    job.prune = enabled;
+    job.keep = m_settings->versionsKeep();
+    job.days = m_settings->versionsDays();
+    job.language = m_versions->language();
+    // (w3fix: its failure said as an error, with the .bak of this Save)
+    job.forced = forced;
+    job.backup = backup;
+    m_versions->keepPreviousAsync(job, bytes);
+}
+
+QString DtcCore::keepBackup(const QString &key, const QString &path, const ShowVersions::Previous &previous)
+{
+    // (the old backup goes only once the new one is there)
+    if (m_backedUp.contains(key))
+        return QString();
+    m_backedUp.insert(key);
+    if (previous.exists == false)
+        return QString();
+    const QString backup = path + ".bak";
+    const QString fresh = backup + ".new";
+    QFile::remove(fresh);
+    bool ok = false;
+    if (previous.bytes.isEmpty() && previous.size > 0)
+    {
+        ok = QFile::copy(path, fresh);
+    }
+    else
+    {
+        QFile file(fresh);
+        ok = file.open(QIODevice::WriteOnly) && file.write(previous.bytes) == previous.bytes.size() && file.flush();
+        // (with the time of the show it keeps, as a copy has)
+        if (ok)
+            file.setFileTime(previous.time, QFileDevice::FileModificationTime);
+        file.close();
+    }
+    if (ok == false)
+    {
+        QFile::remove(fresh);
+        return QString();
+    }
+    QFile::remove(backup);
+    // (not put in place: the new one stays as it is, never lost)
+    if (QFile::rename(fresh, backup) == false)
+        return QString();
+    return backup;
+}
+
+bool DtcCore::refuseVersionTarget(const QString &path)
+{
+    QString of;
+    if (ShowVersions::isVersionFile(path, &of) == false)
+        return false;
+    setLastError(tr("“%1” is a previous version of “%2”: choose another name")
+                 .arg(QFileInfo(path).completeBaseName(), QFileInfo(of).completeBaseName()));
+    qCInfo(lcDtc).noquote() << "save into a previous version refused:" << QFileInfo(path).absoluteFilePath();
+    return true;
+}
+
+/*********************************************************************
+ * Parte 2 · 3a: the versions of the show, a show of a newer version
+ *********************************************************************/
+
+void DtcCore::setVersionOrigin(const ShowVersions::Origin &origin)
+{
+    if (origin.isValid() == false && m_version.isValid() == false)
+        return;
+    m_version = origin;
+    emit versionChanged();
+    // (its title)
+    emit fileNameChanged();
+    followVersions();
+}
+
+void DtcCore::followVersions()
+{
+    if (m_versions == nullptr)
+        return;
+    if (m_version.isValid())
+        m_versions->setShow(m_version.show, m_version.file);
+    else
+        m_versions->setShow(m_fileName);
+}
+
+bool DtcCore::openVersion(const QUrl &url)
+{
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    ShowVersions::Origin origin;
+    if (ShowVersions::isVersionFile(path, &origin.show, &origin.time) == false)
+    {
+        setLastError(tr("%1 is not a previous version of a show").arg(path));
+        return false;
+    }
+    origin.file = QFileInfo(path).absoluteFilePath();
+    origin.show = QDir::cleanPath(origin.show);
+    origin.showExists = QFileInfo::exists(origin.show);
+    return loadShow(path, QString(), origin);
+}
+
+bool DtcCore::restoreVersion()
+{
+    if (m_version.isValid() == false)
+    {
+        setLastError(tr("No previous version is open"));
+        return false;
+    }
+    // a Save over its show (whose file becomes a version first, always),
+    // with the edits made since; the guard of a newer show too
+    const ShowVersions::Origin origin = m_version;
+    if (saveShowTo(origin.show, true) == false)
+        return false;
+    qCInfo(lcDtc).noquote() << "version restored:" << QFileInfo(origin.file).absoluteFilePath() << "over"
+                            << QFileInfo(origin.show).absoluteFilePath();
+    return true;
+}
+
+bool DtcCore::openOriginal()
+{
+    if (m_version.isValid() == false)
+    {
+        setLastError(tr("No previous version is open"));
+        return false;
+    }
+    if (QFileInfo::exists(m_version.show) == false)
+    {
+        setLastError(tr("%1 is no longer there").arg(QDir::toNativeSeparators(m_version.show)));
+        return false;
+    }
+    return openShow(QUrl::fromLocalFile(m_version.show));
+}
+
+bool DtcCore::refreshVersionOrigin()
+{
+    if (m_version.isValid() == false)
+        return false;
+    // (w3fix: one look, on a click: the show may have gone since it opened)
+    const bool exists = QFileInfo::exists(m_version.show);
+    if (exists != m_version.showExists)
+    {
+        m_version.showExists = exists;
+        emit versionChanged();
+    }
+    return exists;
+}
+
+QUrl DtcCore::saveAsUrl() const
+{
+    if (m_version.isValid() == false)
+        return QUrl();
+    return QUrl::fromLocalFile(QDir(QFileInfo(m_version.show).absolutePath()).filePath(showTitle() + KExtWorkspace));
+}
+
+QString DtcCore::versionLabel() const
+{
+    return m_version.isValid() ? ShowVersions::label(m_version.time, ShowVersions::now()) : QString();
+}
+
+void DtcCore::confirmOverwrite(const QUrl &url)
+{
+    QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    if (path.isEmpty())
+        return;
+    if (path.endsWith(KExtWorkspace, Qt::CaseInsensitive) == false)
+        path += KExtWorkspace;
+    m_overwriteConfirmed.insert(showKey(path));
+    qCInfo(lcDtc).noquote() << "overwrite confirmed:" << QFileInfo(path).absoluteFilePath();
+    clearSaveConfirmation();
+}
+
+void DtcCore::acknowledgeNewerShowSafety()
+{
+    if (m_newerShowSafety == false || m_newerShowSafetyAcknowledged)
+        return;
+    // (the bar goes; newerShowSafety stays until another show: item 5's pilot)
+    m_newerShowSafetyAcknowledged = true;
+    qCInfo(lcDtc) << "newer show: its safety settings acknowledged";
+    emit newerShowChanged();
+}
+
+/* (w3fix) The name of the show file $file for a sentence: «EDC», «EDC
+ * (versión 2026-11-20 18.40)» for a previous version */
+static QString newerShowNameOf(const QString &file)
+{
+    QString show;
+    QDateTime time;
+    if (ShowVersions::isVersionFile(file, &show, &time))
+        return ShowVersions::title(show, time);
+    return QFileInfo(file).completeBaseName();
+}
+
+void DtcCore::evaluateNewerShow(const QString &file)
+{
+    const QString kind = ShowVersions::newerKind(m_loadedCreator);
+    const bool safety = ShowVersions::newerSafety(m_loadedCreator);
+    m_newerShow = kind;
+    m_newerShowVersion = kind.isEmpty() && safety == false ? QString() : m_loadedCreator.version;
+    m_newerShowSafety = safety;
+    m_newerShowSafetyAcknowledged = false;
+    // (w3fix: where they are, until a Save drops them from the show open)
+    m_newerShowFile = kind.isEmpty() && safety == false ? QString() : QFileInfo(file).absoluteFilePath();
+    m_newerShowName = m_newerShowFile.isEmpty() ? QString() : newerShowNameOf(file);
+    m_newerShowSafetyDropped = false;
+    m_newerShowSafetyKeptIn.clear();
+    if (kind.isEmpty() == false || safety)
+        qCInfo(lcDtc).noquote().nospace() << "newer show: " << QFileInfo(file).absoluteFilePath() << " saved by "
+                                             << m_loadedCreator.name << " " << m_loadedCreator.version << " (format "
+                                             << m_loadedCreator.format << ", safety " << m_loadedCreator.safetyFormat
+                                             << "; this is " << APPVERSION << ", format " << KShowFormat << ", safety "
+                                             << KShowSafetyFormat << ")";
+    emit newerShowChanged();
+}
+
+void DtcCore::clearNewerShow()
+{
+    m_loadedCreator = ShowVersions::Creator();
+    m_newerShowFile.clear();
+    m_newerShowName.clear();
+    if (m_newerShow.isEmpty() && m_newerShowVersion.isEmpty() && m_newerShowSafety == false &&
+        m_newerShowSafetyAcknowledged == false && m_newerShowSafetyDropped == false)
+        return;
+    m_newerShow.clear();
+    m_newerShowVersion.clear();
+    m_newerShowSafety = false;
+    m_newerShowSafetyAcknowledged = false;
+    m_newerShowSafetyDropped = false;
+    m_newerShowSafetyKeptIn.clear();
+    emit newerShowChanged();
+}
+
+void DtcCore::carryNewerShow(const QXmlStreamAttributes &root)
+{
+    const QString kind = root.value(KXMLDTCNewerShow).toString();
+    const bool safety = root.value(KXMLDTCNewerSafety) == QLatin1String("1");
+    if (kind.isEmpty() && safety == false)
+        return;
+    // (the stronger of what the copy's own root says and what it carries)
+    auto strength = [](const QString &which) {
+        return which == QLatin1String("format") ? 2 : which == QLatin1String("version") ? 1 : 0;
+    };
+    const QString version = root.value(KXMLDTCNewerVersion).toString();
+    if (strength(kind) > strength(m_newerShow))
+    {
+        m_newerShow = kind;
+        m_newerShowVersion = version;
+    }
+    else if (m_newerShowVersion.isEmpty())
+    {
+        m_newerShowVersion = version;
+    }
+    m_newerShowSafety = m_newerShowSafety || safety;
+    const QString file = root.value(KXMLDTCNewerFile).toString();
+    if (file.isEmpty() == false)
+    {
+        m_newerShowFile = file;
+        m_newerShowName = newerShowNameOf(file);
+    }
+    if (root.value(KXMLDTCNewerSafetyDropped) == QLatin1String("1"))
+    {
+        m_newerShowSafetyDropped = true;
+        m_newerShowSafetyKeptIn = root.value(KXMLDTCNewerSafetyKeptIn).toString();
+    }
+    qCInfo(lcDtc).noquote().nospace() << "newer show: the recovery copy says " << (kind.isEmpty() ? QStringLiteral("-") : kind)
+                                         << " " << version << (safety ? ", newer safety settings" : "")
+                                         << (m_newerShowSafetyDropped ? " (dropped at a Save)" : "") << " of "
+                                         << (file.isEmpty() ? QStringLiteral("its show") : QFileInfo(file).absoluteFilePath());
+    emit newerShowChanged();
+}
+
+void DtcCore::clearSaveConfirmation()
+{
+    if (m_saveConfirmation.isEmpty())
+        return;
+    m_saveConfirmation.clear();
+    emit saveConfirmationChanged();
+}
+
+void DtcCore::simulateNewerShow(const QString &version, int format, int safety)
+{
+    m_loadedCreator = ShowVersions::Creator();
+    m_loadedCreator.found = true;
+    m_loadedCreator.name = QStringLiteral(APPNAME);
+    m_loadedCreator.version = version;
+    m_loadedCreator.format = qMax(1, format);
+    m_loadedCreator.safetyFormat = qMax(1, safety);
+    evaluateNewerShow(m_fileName.isEmpty() ? m_version.file : m_fileName);
 }
 
 /*********************************************************************
@@ -2022,11 +2584,16 @@ bool DtcCore::saveCopyForQlc(const QUrl &url, const QVariantList &ids, const QVa
         setLastError(tr("Choose at least one cuelist"));
         return false;
     }
-    if (m_fileName.isEmpty() == false && sameFile(path, m_fileName))
+    // (w3fix: the show a version open comes from is this show too)
+    if ((m_fileName.isEmpty() == false && sameFile(path, m_fileName)) ||
+        (m_version.isValid() && sameFile(path, m_version.show)))
     {
         setLastError(tr("Choose another name: that file is this show"));
         return false;
     }
+    // (Parte 2 · 3a, w3fix: never over a previous version)
+    if (refuseVersionTarget(path))
+        return false;
     const bool sequence = options.value("format").toString() != QLatin1String("chaser");
     const bool virtualConsole = options.value("virtualConsole", true).toBool();
     // (the keys and controller buttons go on the buttons of the Cue Lists)
@@ -2135,8 +2702,22 @@ bool DtcCore::saveCopyForQlc(const QUrl &url, const QVariantList &ids, const QVa
     // the files of the show (audio, images) relative to the copy
     const QString workspace = m_doc->workspacePath();
     m_doc->setWorkspacePath(QFileInfo(path).absolutePath());
-    const bool ok = writeWorkspace(path, &copy);
+    const QByteArray bytes = workspaceBytes(&copy);
     m_doc->setWorkspacePath(workspace);
+    // (Parte 2 · 3a: a copy written over a file keeps that file as a version,
+    // as a Save does: the only way left to write over a show unprotected.
+    // w3fix: and its .bak, once per file and session, also with the versions
+    // off; a show of a newer format keeps its version on purpose)
+    const ShowVersions::Previous previous =
+        ShowVersions::readPrevious(path, m_settings->versionsEnabled(), m_versions->language());
+    const bool newerTarget = previous.exists &&
+                             ShowVersions::newerKind(ShowVersions::readCreator(previous.head)) == QLatin1String("format");
+    const QString backup = keepBackup(showKey(path), path, previous);
+    const bool ok = writeShowFile(path, bytes);
+    if (ok)
+        keepVersion(path, previous, bytes, newerTarget, backup);
+    else
+        ShowVersions::dropPrevious(previous);
 
     // QLC+ reads the definitions of the types it doesn't ship from a .qxf
     // beside the show (Parte 2 · 1): never over another file of that name
@@ -2494,6 +3075,9 @@ void DtcCore::findRecovery()
         m_pendingRecovery = copy.absoluteFilePath();
         m_pendingShow = show;
         m_pendingTime = copy.lastModified();
+        // (Parte 2 · 3a: an untitled copy of a version open says which, in the
+        // file beside it, when that is not older than the copy)
+        m_pendingVersion = show.isEmpty() ? ShowVersions::readRecoverySidecar(m_pendingRecovery) : ShowVersions::Origin();
     }
 }
 
@@ -2501,6 +3085,8 @@ void DtcCore::removeRecovery(const QString &file)
 {
     QFile::remove(file);
     QFile::remove(file + ".path");
+    // (Parte 2 · 3a: the file that says it is a version goes with it)
+    QFile::remove(ShowVersions::recoverySidecar(file));
 }
 
 void DtcCore::removeRecoveries(const QStringList &keep, bool aside)
@@ -2543,6 +3129,9 @@ QString DtcCore::recoveryShow() const
 {
     if (m_hasRecovery == false)
         return QString();
+    // (Parte 2 · 3a: «EDC (versión 2026-11-20 18.40)»)
+    if (m_pendingShow.isEmpty() && m_pendingVersion.isValid())
+        return ShowVersions::title(m_pendingVersion.show, m_pendingVersion.time);
     return m_pendingShow.isEmpty() ? tr("Untitled show") : QFileInfo(m_pendingShow).completeBaseName();
 }
 
@@ -2564,13 +3153,15 @@ bool DtcCore::recoverShow()
     m_pendingRecovery.clear();
     m_pendingShow.clear();
     m_pendingTime = QDateTime();
+    m_pendingVersion = ShowVersions::Origin();
     emit hasRecoveryChanged();
     // (older copies: aside, Parte 2 · 2, w2b)
     removeRecoveries({ file, m_recoveryFile }, true);
 
     // the copy as the show it was: a show with a file keeps it (Save writes
     // it there) and its files are found from its folder; an untitled show
-    // stays untitled. Either way it has changes to save
+    // stays untitled (Parte 2 · 3a: a version open stays that version, its
+    // files found from its show's folder). Either way it has changes to save
     if (loadShow(file, show) == false)
     {
         // what could be read of a damaged copy is open, untitled and
@@ -2597,6 +3188,7 @@ void DtcCore::discardRecovery()
     m_pendingRecovery.clear();
     m_pendingShow.clear();
     m_pendingTime = QDateTime();
+    m_pendingVersion = ShowVersions::Origin();
     emit hasRecoveryChanged();
 }
 
@@ -2609,6 +3201,7 @@ QString DtcCore::keepRecoveryAside()
     m_pendingRecovery.clear();
     m_pendingShow.clear();
     m_pendingTime = QDateTime();
+    m_pendingVersion = ShowVersions::Origin();
     // (the copy of the show open now stays where it is: the autosave's)
     const QString aside = showKey(file) == showKey(m_recoveryFile) ? QString() : SessionGuard::putCopyAside(file);
     // (whole paths in the log: the report takes them out whole, w2fix)
@@ -2782,12 +3375,40 @@ void DtcCore::slotAutosave()
     bool ok;
     if (m_fileName.isEmpty())
     {
+        // Parte 2 · 3a: a version open: the file beside the copy says which
+        // (its show, its time), written first, as the .path of a show with a
+        // file; recovered, it is that version again (its files from its
+        // show's folder). A plain untitled show: one left from before goes
+        ok = true;
+        const QString sidecar = ShowVersions::recoverySidecar(path);
+        if (m_version.isValid())
+        {
+            QString error;
+            ok = ShowVersions::writeRecoverySidecar(path, m_version, &error);
+            if (ok == false)
+            {
+                s_writeFailure = QStringLiteral("could not write the file that names its version: ") + error;
+                setLastError(tr("Unable to write %1 (%2)").arg(sidecar, error));
+            }
+        }
+        else if (QFile::exists(sidecar))
+        {
+            QFile::remove(sidecar);
+        }
         // the files of an untitled show (images, audio) are saved relative
         // to the copy, where they are found again (in memory they are absolute)
-        const QString workspace = m_doc->workspacePath();
-        m_doc->setWorkspacePath(QFileInfo(path).absolutePath());
-        ok = writeWorkspace(path);
-        m_doc->setWorkspacePath(workspace);
+        if (ok)
+        {
+            const QString workspace = m_doc->workspacePath();
+            m_doc->setWorkspacePath(QFileInfo(path).absolutePath());
+            // (w3fix: with what this session says of a newer show)
+            const QByteArray bytes = workspaceBytes(nullptr, true);
+            m_doc->setWorkspacePath(workspace);
+            ok = writeShowFile(path, bytes);
+        }
+        // (its time: never older than the copy, or it isn't trusted)
+        if (ok && m_version.isValid())
+            ShowVersions::syncRecoverySidecar(path);
     }
     else
     {
@@ -2805,7 +3426,8 @@ void DtcCore::slotAutosave()
         }
         else
         {
-            ok = writeWorkspace(path);
+            // (w3fix: with what this session says of a newer show)
+            ok = writeShowFile(path, workspaceBytes(nullptr, true));
         }
     }
 
@@ -2883,7 +3505,8 @@ QUrl DtcCore::dialogFolder(const QString &kind) const
         if (used.isEmpty() == false && QFileInfo(used).isDir())
             return QUrl::fromLocalFile(used);
     }
-    QString folder = userShowFolder(m_fileName);
+    // (Parte 2 · 3a: a version open: the folder of its show)
+    QString folder = userShowFolder(m_fileName.isEmpty() && m_version.isValid() ? m_version.show : m_fileName);
     const QStringList recent = m_settings->recentShows();
     for (int i = 0; folder.isEmpty() && i < recent.count(); i++)
         folder = userShowFolder(recent.at(i));
@@ -2975,6 +3598,8 @@ QString DtcCore::manualLanguage() const
 void DtcCore::setUiLanguage(const QString &language)
 {
     m_uiLanguage = language.isNull() ? QStringLiteral("") : language;
+    // (Parte 2 · 3a: the name of a versions folder made: «Versiones»...)
+    m_versions->setLanguage(m_uiLanguage);
 }
 
 QVariantList DtcCore::examples() const

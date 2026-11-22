@@ -2782,6 +2782,89 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
             <numerusform>%n fixture parcheggiate: QLC+ non parcheggia i canali</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Show saved · its previous version stays in «Previous versions» (the ▾ of Open)</source>
+        <translation>Show salvato · la versione precedente resta in «Versioni precedenti» (freccia ▾ di Apri)</translation>
+    </message>
+    <message>
+        <source>Show saved, but without its previous version: %1</source>
+        <translation>Show salvato, ma senza la versione precedente: %1</translation>
+    </message>
+    <message>
+        <source>saved with a newer version (%1): something may be missing</source>
+        <translation>salvato con una versione più recente (%1): potrebbe mancare qualcosa</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with DMX Total Control %2 and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» è stato salvato con DMX Total Control %2 e ha parti che questa versione non conosce: salvarlo sopra le toglie</translation>
+    </message>
+    <message>
+        <source>%1 is not a previous version of a show</source>
+        <translation>%1 non è una versione precedente di uno show</translation>
+    </message>
+    <message>
+        <source>No previous version is open</source>
+        <translation>Nessuna versione precedente è aperta</translation>
+    </message>
+    <message>
+        <source>%1 is no longer there</source>
+        <translation>%1 non c&apos;è più</translation>
+    </message>
+    <message>
+        <source>“%1” was saved, but the show it replaced couldn&apos;t be kept in «Previous versions» (%2)</source>
+        <translation>«%1» è stato salvato, ma lo show che c&apos;era non si è potuto conservare in «Versioni precedenti» (%2)</translation>
+    </message>
+    <message>
+        <source>“%1” was saved, but the show it replaced couldn&apos;t be kept in «Previous versions» (%2). It is still in %3</source>
+        <translation>«%1» è stato salvato, ma lo show che c&apos;era non si è potuto conservare in «Versioni precedenti» (%2). È ancora in %3</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with a newer version of DMX Total Control and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» è stato salvato con una versione più recente di DMX Total Control e ha parti che questa versione non conosce: salvarlo sopra le toglie</translation>
+    </message>
+    <message>
+        <source>saved with a newer version: something may be missing</source>
+        <translation>salvato con una versione più recente: potrebbe mancare qualcosa</translation>
+    </message>
+    <message>
+        <source>“%1” is a previous version of “%2”: choose another name</source>
+        <translation>«%1» è una versione precedente di «%2»: scegli un altro nome</translation>
+    </message>
+</context>
+<context>
+    <name>ShowVersions</name>
+    <message>
+        <source>The folder of %1 is not there</source>
+        <translation>La cartella di %1 non c&apos;è</translation>
+    </message>
+    <message>
+        <source>Unable to make the folder %1</source>
+        <translation>Impossibile creare la cartella %1</translation>
+    </message>
+    <message>
+        <source>Unable to copy %1</source>
+        <translation>Impossibile copiare %1</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>Impossibile scrivere %1</translation>
+    </message>
+    <message>
+        <source>Unable to write %1 (%2)</source>
+        <translation>Impossibile scrivere %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Today %1</source>
+        <translation>Oggi %1</translation>
+    </message>
+    <message>
+        <source>Yesterday %1</source>
+        <translation>Ieri %1</translation>
+    </message>
+    <message>
+        <source>%1 (version %2)</source>
+        <translation>%1 (versione %2)</translation>
+    </message>
 </context>
 <context>
     <name>EditFixtureDialog</name>
@@ -5079,8 +5162,8 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Apri (Ctrl+O)</translation>
     </message>
     <message>
-        <source>Recent shows and examples</source>
-        <translation>Show recenti ed esempi</translation>
+        <source>Recent shows, previous versions and examples</source>
+        <translation>Show recenti, versioni precedenti ed esempi</translation>
     </message>
     <message>
         <source>Examples</source>
@@ -5450,6 +5533,130 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>The recovery copy could not be opened</source>
         <translation>Impossibile aprire la copia di recupero</translation>
+    </message>
+    <message>
+        <source>Previous versions</source>
+        <translation>Versioni precedenti</translation>
+    </message>
+    <message>
+        <source>Each Save will keep the previous version here</source>
+        <translation>Ogni Salva conserverà qui la versione precedente</translation>
+    </message>
+    <message>
+        <source>Looking…</source>
+        <translation>Ricerca…</translation>
+    </message>
+    <message>
+        <source>Open the versions folder</source>
+        <translation>Apri la cartella delle versioni</translation>
+    </message>
+    <message>
+        <source>from today %1</source>
+        <translation>di oggi alle %1</translation>
+    </message>
+    <message>
+        <source>from yesterday %1</source>
+        <translation>di ieri alle %1</translation>
+    </message>
+    <message>
+        <source>from %1, %2</source>
+        <translation>del %1 alle %2</translation>
+    </message>
+    <message>
+        <source>This show has safety settings of a newer version that this one doesn&apos;t apply (special effects, parked channels, show stop, protection from the grand master): update DMX Total Control before the show</source>
+        <translation>Questo show ha impostazioni di sicurezza di una versione più recente che questa non applica (effetti speciali, canali parcheggiati, arresto dello show, protezione dal grand master): aggiorna DMX Total Control prima dello show</translation>
+    </message>
+    <message>
+        <source>Understood</source>
+        <translation>Ho capito</translation>
+    </message>
+    <message>
+        <source>Version of “%1” %2 · the show file hasn&apos;t been touched</source>
+        <translation>Versione di «%1» %2 · il file dello show non è stato toccato</translation>
+    </message>
+    <message>
+        <source>Back to this version</source>
+        <translation>Torna a questa versione</translation>
+    </message>
+    <message>
+        <source>Open the current show</source>
+        <translation>Apri lo show attuale</translation>
+    </message>
+    <message>
+        <source>“%1” is no longer in its folder</source>
+        <translation>«%1» non è più nella sua cartella</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with DMX Total Control %2 (this is %3) and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» è stato salvato con DMX Total Control %2 (questa è la %3) e ha parti che questa versione non conosce: salvarlo sopra le toglie</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with DMX Total Control %2 (this is %3): it may have parts this version doesn&apos;t know</source>
+        <translation>«%1» è stato salvato con DMX Total Control %2 (questa è la %3): può avere parti che questa versione non conosce</translation>
+    </message>
+    <message>
+        <source>Back to this version?</source>
+        <translation>Tornare a questa versione?</translation>
+    </message>
+    <message>
+        <source>“%1” becomes this version %2. The show it had is kept in «Previous versions».</source>
+        <translation>«%1» diventa questa versione %2. Lo show che c&apos;era resta in «Versioni precedenti».</translation>
+    </message>
+    <message>
+        <source>“%1” is this version again · the show it had is in «Previous versions»</source>
+        <translation>«%1» è tornato a questa versione · lo show che c&apos;era resta in «Versioni precedenti»</translation>
+    </message>
+    <message>
+        <source>Save over “%1”?</source>
+        <translation>Salvare sopra «%1»?</translation>
+    </message>
+    <message>
+        <source>It was saved with DMX Total Control %1. This version doesn&apos;t know all its parts, its safety settings among them: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>È stato salvato con DMX Total Control %1. Questa versione non conosce tutte le sue parti, tra cui le impostazioni di sicurezza: salvarlo sopra le toglie. Lo show di adesso resta in «Versioni precedenti».</translation>
+    </message>
+    <message>
+        <source>It was saved with DMX Total Control %1. This version doesn&apos;t know all its parts: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>È stato salvato con DMX Total Control %1. Questa versione non conosce tutte le sue parti: salvarlo sopra le toglie. Lo show di adesso resta in «Versioni precedenti».</translation>
+    </message>
+    <message>
+        <source>Save over it</source>
+        <translation>Salva sopra</translation>
+    </message>
+    <message>
+        <source>Save with another name…</source>
+        <translation>Salva con un altro nome…</translation>
+    </message>
+    <message>
+        <source>Previous versions are switched off (Options)</source>
+        <translation>Le versioni precedenti sono disattivate (Opzioni)</translation>
+    </message>
+    <message>
+        <source>This show was saved without the safety settings of a newer version, which this one doesn&apos;t apply (special effects, parked channels, show stop, protection from the grand master): they are only in “%1”. Updating DMX Total Control doesn&apos;t bring them back to this show</source>
+        <translation>Questo show è stato salvato senza le impostazioni di sicurezza di una versione più recente, che questa non applica (effetti speciali, canali parcheggiati, arresto dello show, protezione dal grand master): sono solo in «%1». Aggiornare DMX Total Control non le restituisce a questo show</translation>
+    </message>
+    <message>
+        <source>This show was saved without the safety settings of a newer version, which this one doesn&apos;t apply (special effects, parked channels, show stop, protection from the grand master): they are only in its previous version, in «Previous versions». Updating DMX Total Control doesn&apos;t bring them back to this show</source>
+        <translation>Questo show è stato salvato senza le impostazioni di sicurezza di una versione più recente, che questa non applica (effetti speciali, canali parcheggiati, arresto dello show, protezione dal grand master): sono solo nella sua versione precedente, in «Versioni precedenti». Aggiornare DMX Total Control non le restituisce a questo show</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with a newer version of DMX Total Control (this is %2) and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» è stato salvato con una versione più recente di DMX Total Control (questa è la %2) e ha parti che questa versione non conosce: salvarlo sopra le toglie</translation>
+    </message>
+    <message>
+        <source>“%1” is no longer in its folder: this version %2 is saved there with its name.</source>
+        <translation>«%1» non è più nella sua cartella: questa versione %2 viene salvata lì con il suo nome.</translation>
+    </message>
+    <message>
+        <source>“%1” is this version again</source>
+        <translation>«%1» è tornato a questa versione</translation>
+    </message>
+    <message>
+        <source>It was saved with a newer version of DMX Total Control. This version doesn&apos;t know all its parts, its safety settings among them: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>È stato salvato con una versione più recente di DMX Total Control. Questa versione non conosce tutte le sue parti, tra cui le impostazioni di sicurezza: salvarlo sopra le toglie. Lo show di adesso resta in «Versioni precedenti».</translation>
+    </message>
+    <message>
+        <source>It was saved with a newer version of DMX Total Control. This version doesn&apos;t know all its parts: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>È stato salvato con una versione più recente di DMX Total Control. Questa versione non conosce tutte le sue parti: salvarlo sopra le toglie. Lo show di adesso resta in «Versioni precedenti».</translation>
     </message>
 </context>
 <context>
@@ -6658,8 +6865,8 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Salva una copia di recupero</translation>
     </message>
     <message>
-        <source>A recovery copy of the changes, offered back after a crash. Only Save writes the show file (the version before the first save of each session is kept as .bak).</source>
-        <translation>Una copia di recupero delle modifiche, riproposta dopo un arresto anomalo. Solo Salva scrive il file dello show (la versione precedente al primo salvataggio di ogni sessione resta come .bak).</translation>
+        <source>A recovery copy of the changes, offered back after a crash. Only Save writes the show file: each Save keeps the file it replaces in «Previous versions» (and the one before the first save of each session as .bak).</source>
+        <translation>Una copia di recupero delle modifiche, riproposta dopo un arresto anomalo. Solo Salva scrive il file dello show: ogni Salva conserva quello che sostituisce in «Versioni precedenti» (e quello precedente al primo salvataggio di ogni sessione, come .bak).</translation>
     </message>
     <message numerus="yes">
         <source>%n fixture(s), downloaded on %1.</source>
@@ -7077,6 +7284,41 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Open the folder</source>
         <translation>Apri la cartella</translation>
+    </message>
+    <message>
+        <source>Previous versions</source>
+        <translation>Versioni precedenti</translation>
+    </message>
+    <message>
+        <source>Keep previous versions</source>
+        <translation>Conserva le versioni precedenti</translation>
+    </message>
+    <message>
+        <source>Each Save keeps the file it replaces in the folder «Versions» beside the show. Open them in Open ▾ › Previous versions</source>
+        <translation>Ogni Salva conserva il file che sostituisce nella cartella «Versioni», accanto allo show. Aprile in Apri ▾ › Versioni precedenti</translation>
+    </message>
+    <message>
+        <source>Keep the newest</source>
+        <translation>Conserva le più recenti</translation>
+    </message>
+    <message>
+        <source>Versions of each show, 5 to 100</source>
+        <translation>Versioni di ogni show, da 5 a 100</translation>
+    </message>
+    <message>
+        <source>…and the newest of each day, for (days)</source>
+        <translation>…e la più recente di ogni giorno, per (giorni)</translation>
+    </message>
+    <message>
+        <source>0 to 365 (0: only the newest). 50 at most per show, or the number above when it is higher; the others go to the Recycle Bin</source>
+        <translation>Da 0 a 365 (0: solo le più recenti). Al massimo 50 per show, o il numero sopra se è più alto; le altre vanno nel Cestino</translation>
+    </message>
+    <message numerus="yes">
+        <source>At the next Save, %n version(s) of “%1” will be removed</source>
+        <translation>
+            <numerusform>Al prossimo Salva verrà tolta %n versione di «%1»</numerusform>
+            <numerusform>Al prossimo Salva verranno tolte %n versioni di «%1»</numerusform>
+        </translation>
     </message>
 </context>
 <context>

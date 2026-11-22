@@ -28,6 +28,7 @@
 #include <functional>
 
 #include "sessionguard.h"
+#include "showversions.h"
 
 class DtcCore;
 class QTimer;
@@ -146,6 +147,9 @@ public:
         /** A recovery copy pending (DtcCore::hasRecovery), and its show */
         bool hasCopy = false;
         QString copyShow;
+        /** (Parte 2 · 3a, w3fix) ... the untitled copy of a previous version
+         *  open: that version's file (its file beside it says so) */
+        QString copyVersion;
         /** See SessionGuard::openingCrashes */
         int openingCrashes = 0;
     };
@@ -286,6 +290,9 @@ private:
     void scheduleRescans();
     /** The copy pending goes aside (D, the offer answered without it) */
     void putPendingCopyAside(const char *why);
+    /** (Parte 2 · 3a, w3fix) The untitled copy it was opening: of which
+     *  version (its file beside it, where the copy is now) */
+    void readOpeningOrigin();
 
 private:
     DtcCore *m_core;
@@ -298,6 +305,8 @@ private:
     bool m_copyAside = false;
     /** Where that copy is now */
     QString m_copyAsidePath;
+    /** (w3fix) The version that copy was of (invalid: none, a plain show) */
+    ShowVersions::Origin m_openingOrigin;
     bool m_snapshotAside = false;
     bool m_afterFault = false;
     int m_safeStart = 0;

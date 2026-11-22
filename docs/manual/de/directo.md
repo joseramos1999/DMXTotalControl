@@ -180,7 +180,7 @@ Das **Schild** in der oberen Leiste, gleich nach dem Schloss, schaltet den **Sho
 Mit eingeschaltetem Show-Modus verlangen diese Aktionen, eine Taste 1,5 s gedrückt zu halten („Halten zum Schließen“, „Halten zum Öffnen“ oder „Halten zum Fortfahren“), auch ohne ungespeicherte Änderungen:
 
 - das Programm schließen (das × des Fensters, Alt+F4, die Taskleiste) und ein Update installieren;
-- **Neu** und **Öffnen** (auch Strg+N und Strg+O), die letzten Shows, die Beispiele und die Übungsshow der Anleitung;
+- **Neu** und **Öffnen** (auch Strg+N und Strg+O), die letzten Shows, die früheren Versionen (und „Aktuelle Show öffnen“ in ihrer Leiste), die Beispiele und die Übungsshow der Anleitung;
 - eine Show aus dem Windows-Explorer öffnen.
 
 Zu frühes Loslassen, **„Abbrechen“** oder Esc brechen ab; Esc stoppt in diesem Fenster nie die Show. Leertaste oder Eingabetaste gedrückt zu halten geht auch (die Tastenwiederholung zählt nicht). Danach kommt bei ungespeicherten Änderungen wie immer „Änderungen speichern?“. Wenn Windows herunterfährt oder Sie sich bei eingeschaltetem Show-Modus abmelden, kann die Frage das Herunterfahren aufhalten: Schließen Sie das Programm vorher.

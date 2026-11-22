@@ -287,6 +287,13 @@ int main(int argc, char *argv[])
     parser.addOption(crashUiOption);
     QCommandLineOption crashAfterOption("crash-after", "Developer: only with the environment variable DTC_CRASH_TEST=1, never with --grab: a fault this many ms after start, to try the crash filter, the guardian and the start after it by hand (ms:kind, kind access, abort, throw or stack).", "ms");
     parser.addOption(crashAfterOption);
+    // (Parte 2 · 3a, w3a: the versions of the show, a show of a newer version)
+    QCommandLineOption versionsOption("versions", "Developer: with --grab, the ▾ of Open open on «Versiones anteriores». Without --grab it does nothing.");
+    parser.addOption(versionsOption);
+    QCommandLineOption openVersionOption("open-version", "Developer: with --grab, open the Nth newest previous version (from 1) of the show given. Without --grab it does nothing.", "n");
+    parser.addOption(openVersionOption);
+    QCommandLineOption newerShowOption("newer-show", "Developer: with --grab, the show opened as if saved by a newer DMX Total Control (VERSION:FORMAT:SAFETY, 9.0.0:99:99). Without --grab it does nothing.", "version:format:safety");
+    parser.addOption(newerShowOption);
     parser.process(app);
 
     // One program per user: a second launch (a show opened from the
@@ -377,6 +384,11 @@ int main(int argc, char *argv[])
             reading.batteryPercent = qBound(-1, parser.value(onBatteryOption).toInt(), 100);
         }
         PowerGuard::setReaderForTest([reading]() { return reading; });
+        // (Parte 2 · 3a, w3a: a version pruned by a screenshot is deleted in
+        // its own folder, never put in the Recycle Bin of this computer; no
+        // window of the Explorer either)
+        ShowVersions::setDiscardHook([](const QString &file) { return QFile::remove(file); });
+        ShowVersions::setOpenFolderHook([](const QString &) { return false; });
     }
 
     // (Parte 2 · 2, w2b: the developer options of the start after a crash,
@@ -512,10 +524,13 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<StartupState>(DTC_QML_BACKEND, 1, 0, "StartupState", "Owned by Core");
     // (Parte 2 · 2, w2c)
     qmlRegisterUncreatableType<CrashReport>(DTC_QML_BACKEND, 1, 0, "CrashReport", "Owned by Core");
+    // (Parte 2 · 3a, w3a)
+    qmlRegisterUncreatableType<ShowVersions>(DTC_QML_BACKEND, 1, 0, "ShowVersions", "Owned by Core");
 
     // (w2b: a show given is opened, also the one that closed the program
     // while it opened: asked explicitly. The screenshot of that start leaves
-    // it closed, as the start would)
+    // it closed, as the start would. Parte 2 · 3a: a previous version given
+    // opens as one: openShow sends it there)
     if (parser.positionalArguments().isEmpty() == false && (crashGrab && parser.isSet(crashOpeningOption)) == false)
     {
         QFileInfo fi(parser.positionalArguments().first());
@@ -524,6 +539,23 @@ int main(int argc, char *argv[])
     else if (crashGrab == false)
     {
         core.openStartupShow();
+    }
+    // (Parte 2 · 3a, w3a: only for a screenshot: a previous version of the
+    // show given opened, the show open as if a newer version had saved it)
+    if (grabbing && parser.isSet(grabOption) && parser.isSet(openVersionOption) && givenShow.isEmpty() == false)
+    {
+        const QList<ShowVersions::Entry> versions = ShowVersions::list(givenShow);
+        const int nth = parser.value(openVersionOption).toInt();
+        if (nth >= 1 && nth <= versions.count())
+            core.openVersion(QUrl::fromLocalFile(versions.at(nth - 1).file));
+        else
+            qWarning("--open-version: the show has %d previous version(s)", int(versions.count()));
+    }
+    if (grabbing && parser.isSet(grabOption) && parser.isSet(newerShowOption))
+    {
+        const QStringList parts = parser.value(newerShowOption).split(QLatin1Char(':'));
+        core.simulateNewerShow(parts.value(0), parts.value(1, QStringLiteral("1")).toInt(),
+                               parts.value(2, QStringLiteral("1")).toInt());
     }
     // (w2b: once the start-up show is open: «Volver a lo que sonaba» offered,
     // the show stop back by itself, the DMX USB interfaces looked for again)
@@ -841,6 +873,10 @@ int main(int argc, char *argv[])
         window->setProperty("startCrashReport", QFileInfo(parser.value(crashReportOption)).absoluteFilePath());
     if (window && parser.isSet(crashUiOption) && parser.isSet(grabOption))
         window->setProperty("startCrashStep", parser.value(crashUiOption));
+    // (Parte 2 · 3a, w3a: only for a screenshot; Main.qml opens the ▾ of Open
+    // on «Versiones anteriores» when its startVersions is set)
+    if (window && parser.isSet(versionsOption) && parser.isSet(grabOption))
+        window->setProperty("startVersions", true);
     if (window && parser.isSet(pbGoOption))
     {
         const QStringList slotList = parser.value(pbGoOption).split(',', Qt::SkipEmptyParts);

@@ -180,7 +180,7 @@ Lo **scudo** della barra superiore, subito dopo il lucchetto, attiva o disattiva
 Con la Modalità show attiva, queste azioni chiedono di tenere premuto un tasto per 1,5 s («Tieni premuto per chiudere», «Tieni premuto per aprire» o «Tieni premuto per continuare»), anche senza modifiche non salvate:
 
 - chiudere il programma (la × della finestra, Alt+F4, la barra delle applicazioni) e installare un aggiornamento;
-- **Nuovo** e **Apri** (anche Ctrl+N e Ctrl+O), gli show recenti, gli esempi e lo show di prova della guida;
+- **Nuovo** e **Apri** (anche Ctrl+N e Ctrl+O), gli show recenti, le versioni precedenti (e «Apri lo show attuale» della loro barra), gli esempi e lo show di prova della guida;
 - aprire uno show da Esplora file di Windows.
 
 Rilasciare prima del tempo, **«Annulla»** o Esc annullano; Esc in quella finestra non ferma mai lo show. Vale anche tenere premuto Spazio o Invio (la ripetizione del tasto non conta). Poi, se ci sono modifiche non salvate, arriva «Salvare le modifiche?» come sempre. Quando Windows si spegne o chiudi la sessione con la Modalità show attiva, la domanda può trattenere lo spegnimento: chiudi prima il programma.

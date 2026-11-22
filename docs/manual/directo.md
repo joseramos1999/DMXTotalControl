@@ -180,7 +180,7 @@ El **escudo** de la barra superior, justo después del candado, pone o quita el 
 Con el Modo show puesto, estas acciones piden mantener pulsado un botón 1,5 s («Mantén para cerrar», «Mantén para abrir» o «Mantén para seguir»), aunque no haya cambios sin guardar:
 
 - cerrar el programa (la × de la ventana, Alt+F4, la barra de tareas) e instalar una actualización;
-- **Nuevo** y **Abrir** (también Ctrl+N y Ctrl+O), los shows recientes, los ejemplos y el show de práctica de la guía;
+- **Nuevo** y **Abrir** (también Ctrl+N y Ctrl+O), los shows recientes, las versiones anteriores (y «Abrir el show actual» de su barra), los ejemplos y el show de práctica de la guía;
 - abrir un show desde el Explorador de Windows.
 
 Soltar antes de tiempo, **«Cancelar»** o Esc cancelan; Esc en esa ventana nunca para el show. También vale mantener pulsado Espacio o Intro (la repetición de la tecla no cuenta). Después, si hay cambios sin guardar, llega «¿Guardar los cambios?» como siempre. Al apagar Windows o cerrar la sesión con el Modo show puesto, la pregunta puede detener el apagado: cierra antes el programa.

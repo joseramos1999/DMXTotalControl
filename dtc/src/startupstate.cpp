@@ -106,7 +106,9 @@ StartupState::StartupState(DtcCore *core, QObject *parent)
     if (SafetyManager *safety = m_core->safety())
     {
         connect(safety, &SafetyManager::showStopChanged, this, [this, safety]() {
-            SessionGuard::setShowStop(safety->showStop(), m_core->fileName());
+            // (Parte 2 · 3a, w3fix: of a previous version open, its file)
+            SessionGuard::setShowStop(safety->showStop(), m_core->fileName().isEmpty() && m_core->isVersion()
+                                                              ? m_core->versionFile() : m_core->fileName());
         });
     }
     // (a copy recovered, discarded or put aside: older ones may have gone
@@ -170,6 +172,9 @@ StartupState::Decision StartupState::decide(const Input &in)
     d.restoreShowStop = true;
     qint64 closedAt = in.end.lastAt.isValid() ? in.end.lastAt.toMSecsSinceEpoch() : -1;
     const QString shotShow = LiveResume::showPathOf(in.snapshot);
+    // (Parte 2 · 3a, w3fix: a previous version open, untitled: its file)
+    const QString shotVersion = shotShow.isEmpty() ? LiveResume::versionOf(in.snapshot) : QString();
+    const QString shotReopen = shotShow.isEmpty() ? shotVersion : shotShow;
     // (w2fix) a snapshot older than the session before: that session held it
     // while it offered it, and closed meanwhile. It is as old as it is (not
     // as the end of that session's log), and the show stop that comes back
@@ -178,7 +183,7 @@ StartupState::Decision StartupState::decide(const Input &in)
     d.heldSnapshot = in.snapshot.isEmpty() == false && takenAt > 0 && p.startedAt > 0 && takenAt < p.startedAt;
     if (d.heldSnapshot)
     {
-        d.showStopOn = p.showStop && shotShow.isEmpty() == false && keyOf(p.showStopShow) == keyOf(shotShow);
+        d.showStopOn = p.showStop && shotReopen.isEmpty() == false && keyOf(p.showStopShow) == keyOf(shotReopen);
         closedAt = -1;
     }
     else
@@ -186,8 +191,12 @@ StartupState::Decision StartupState::decide(const Input &in)
         d.showStopOn = in.snapshot.value("output").toObject().value("showStop").toBool();
     }
     bool sameShow = false;
+    // (w3fix: the untitled copy of a previous version goes with a snapshot of
+    // that version, never with a plain untitled show's, nor the other way)
     if (in.hasCopy && in.snapshot.isEmpty() == false)
-        sameShow = shotShow.isEmpty() ? in.copyShow.isEmpty()
+        sameShow = shotVersion.isEmpty() == false ? in.copyShow.isEmpty() && in.copyVersion.isEmpty() == false &&
+                                                        keyOf(in.copyVersion) == keyOf(shotVersion)
+                 : shotShow.isEmpty() ? in.copyShow.isEmpty() && in.copyVersion.isEmpty()
                                       : in.copyShow.isEmpty() == false && keyOf(in.copyShow) == keyOf(shotShow);
     const LiveResume::Evaluation e = LiveResume::evaluate(in.snapshot, in.nowMs, closedAt, sameShow);
     d.why = e.reason;
@@ -196,8 +205,9 @@ StartupState::Decision StartupState::decide(const Input &in)
         d.kind = QStringLiteral("resume");
         d.offer = true;
         d.copySameShow = sameShow;
+        // (w3fix: a previous version opens again as that version: openShow)
         if (e.untitled == false && e.showExists)
-            d.preferShow = e.showPath;
+            d.preferShow = e.showPath.isEmpty() ? e.versionFile : e.showPath;
         return d;
     }
     // (a copy of another show: the unsaved work first, what played goes)
@@ -306,6 +316,8 @@ void StartupState::start(const SessionGuard::Previous &previous, const QString &
     const int shots = SessionGuard::pruneAside(live + QStringLiteral("/apartadas"));
     if (copies + shots > 0)
         qCInfo(lcDtc, "start: %d recovery copies and %d snapshots put aside long ago deleted", copies, shots);
+    // (Parte 2 · 3a, w3fix: the copy it was opening was of a version?)
+    readOpeningOrigin();
     emit changed();
     refreshAsideCopies();
 }
@@ -322,6 +334,7 @@ void StartupState::decide(const QJsonObject &snapshot)
     in.nowMs = SessionGuard::now();
     in.hasCopy = m_core->hasRecovery();
     in.copyShow = m_core->pendingRecoveryShow();
+    in.copyVersion = m_core->pendingRecoveryVersion();
     in.openingCrashes = SessionGuard::openingCrashes();
     m_decision = decide(in);
     if (m_previous.unclean)
@@ -383,6 +396,7 @@ void StartupState::simulate(const SessionGuard::End &end, const QJsonObject &sna
     // (nothing is moved: as if it had been)
     m_snapshotAside = SessionGuard::snapshotGoesAside(m_previous, m_end);
     m_copyAside = SessionGuard::copyGoesAside(m_previous, m_end);
+    readOpeningOrigin();
     decide(m_snapshotAside ? QJsonObject() : snapshot);
 }
 
@@ -434,9 +448,10 @@ QDateTime StartupState::closedAt() const
 
 QString StartupState::showTitle() const
 {
-    const QString path = LiveResume::showPathOf(m_snapshot);
-    if (path.isEmpty() == false)
-        return QFileInfo(path).completeBaseName();
+    // (Parte 2 · 3a, w3fix: «EDC (versión …)» for a previous version open)
+    const QString title = LiveResume::titleOf(m_snapshot);
+    if (title.isEmpty() == false)
+        return title;
     return m_previous.unclean && m_previous.opening ? openingTitle() : QString();
 }
 
@@ -446,7 +461,25 @@ QString StartupState::openingTitle() const
         return QString();
     if (m_previous.openingShow.isEmpty() == false)
         return QFileInfo(m_previous.openingShow).completeBaseName();
-    return m_previous.openingCopy ? DtcCore::tr("Untitled show") : QFileInfo(m_previous.openingFile).completeBaseName();
+    // (Parte 2 · 3a, w3fix) a previous version: «EDC (versión …)», by its
+    // name; the untitled copy of one: what its file beside it said (read at
+    // the start, where the copy is now: never the disk here)
+    if (m_previous.openingCopy)
+        return m_openingOrigin.isValid() ? ShowVersions::title(m_openingOrigin.show, m_openingOrigin.time)
+                                         : DtcCore::tr("Untitled show");
+    QString show;
+    QDateTime time;
+    if (ShowVersions::isVersionFile(m_previous.openingFile, &show, &time))
+        return ShowVersions::title(show, time);
+    return QFileInfo(m_previous.openingFile).completeBaseName();
+}
+
+void StartupState::readOpeningOrigin()
+{
+    m_openingOrigin = ShowVersions::Origin();
+    if (m_previous.opening && m_previous.openingCopy && m_previous.openingShow.isEmpty())
+        m_openingOrigin = ShowVersions::readRecoverySidecar(m_copyAsidePath.isEmpty() ? m_previous.openingFile
+                                                                                       : m_copyAsidePath);
 }
 
 QString StartupState::logsFolder() const
@@ -558,6 +591,8 @@ bool StartupState::discardAsideCopy(const QString &file)
         return false;
     const bool removed = QFile::remove(file);
     QFile::remove(file + QStringLiteral(".path"));
+    // (Parte 2 · 3a: and the file that says it is of a version open)
+    QFile::remove(ShowVersions::recoverySidecar(file));
     qCInfo(lcDtc).noquote() << (removed ? "recovery copy put aside deleted, as asked:" : "recovery copy put aside could not be deleted:")
                             << QFileInfo(file).absoluteFilePath();
     refreshAsideCopies();

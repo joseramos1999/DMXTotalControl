@@ -55,7 +55,7 @@ En bas de la barre latérale se trouvent la version du programme et le **CPU** q
 De gauche à droite :
 
 - **Le show** : son nom. Un point **●** devant indique des modifications non enregistrées ; si la sauvegarde automatique est active, l’heure de la dernière copie de récupération s’affiche aussi (« copie de récupération… »).
-- **Fichier** : « Nouveau show (Ctrl+N) », « Ouvrir (Ctrl+O) », la flèche **▾** avec les shows récents et les « Exemples », « Enregistrer (Ctrl+S) » et « Enregistrer sous… » (Ctrl+Maj+S).
+- **Fichier** : « Nouveau show (Ctrl+N) », « Ouvrir (Ctrl+O) », la flèche **▾** avec les shows récents, les versions précédentes du show, les copies de récupération et les « Exemples », « Enregistrer (Ctrl+S) » et « Enregistrer sous… » (Ctrl+Maj+S).
 - **Rythme** : **« GO »** et **« Stop »** changent ce que font les boutons des scènes (dans Direct, le SHOW, les mappages et le téléphone). Avec **GO** allumé, appuyer sur une scène la lance et les appuis suivants marquent son rythme, sans jamais l’arrêter ; avec **Stop** allumé, appuyer sur une scène l’arrête. L’un des deux est toujours allumé, et le programme démarre en **GO** ([Direct](directo.md#rythme-dune-scène-à-pas)). Chaque bouton d’une scène à pas, d’une cuelist ou d’un FX en « BPM du show » en cours (dans Direct, le SHOW, les playbacks et le téléphone) contient une **barre coupée en deux** qui allume un côté puis l’autre à chaque pas (dans un FX, à chaque battement) : vous voyez ainsi le rythme de chacune. Ensuite, **« BeatGO »** (division suivante des scènes pilotées par BeatGO, aussi avec la touche G) et **« Pulsation »**, qui écoute l’entrée audio de l’ordinateur (choisie dans [Options](opciones.md#audio)) : chaque pic qui dépasse la ligne du vumètre fait avancer les scènes pilotées par Pulsation. Faites glisser la ligne du vumètre pour changer le seuil. Le tempo du show, celui des FX et des scènes en mode BPM, se change avec un fader ou un rotatif de BPM du [SHOW](show.md) ou avec les [mappages](mapeos.md).
 - **Le cadenas** : verrouille des écrans pour que rien ne change par erreur (voir [Options](opciones.md#show-et-verrouillage)).
 - **Le bouclier** : le [Mode show](directo.md#mode-show). Activé (orange), fermer le programme ou ouvrir un autre show demande de maintenir un bouton enfoncé.
@@ -91,7 +91,7 @@ Commencez par **Premiers pas** si c’est la première fois. Les autres pages ex
 8. [Fixtures](fixtures.md) : la bibliothèque, les fixtures qui voyagent avec le show, le créateur de fixtures, l’Open Fixture Library, GDTF-Share, GDTF et vos fixtures.
 9. [Sorties](salidas.md) : univers, interfaces DMX USB, Art-Net et sACN, et le moniteur des niveaux DMX.
 10. [Mappages](mapeos.md) : MIDI, OSC, entrée DMX et clavier, le mode Mapper et les modèles pour Akai APC.
-11. [Options](opciones.md) : langue, thème, taille, démarrage, verrouillage, sécurité pendant le show, sauvegarde automatique et fermetures inattendues, priorités, télécommande, bibliothèque, mises à jour.
+11. [Options](opciones.md) : langue, thème, taille, démarrage, verrouillage, sécurité pendant le show, sauvegarde automatique et fermetures inattendues, versions précédentes, priorités, télécommande, bibliothèque, mises à jour.
 12. [Télécommande](remoto.md) : le SHOW sur le téléphone ou la tablette.
 13. [Raccourcis clavier](atajos.md) : toutes les touches et combinaisons.
 

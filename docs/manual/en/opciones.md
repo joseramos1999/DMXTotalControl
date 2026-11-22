@@ -2,7 +2,7 @@
 
 ![The Options page](../img/opciones.png)
 
-**Options** (F9) brings together the program settings. On the left are the general settings, startup, lock, safety during the show, autosave and unexpected closes, playback and audio; on the right, the remote control, the fixture library, updates, help and “About”.
+**Options** (F9) brings together the program settings. On the left are the general settings, startup, lock, safety during the show, autosave and unexpected closes, previous versions, playback and audio; on the right, the remote control, the fixture library, updates, help and “About”.
 
 The settings on this page belong to the computer, not to the show: they apply to every show you open. Only the show stop (in [Safety during the show](opciones.md#show-stop)) is saved with the show.
 
@@ -74,7 +74,28 @@ If the interface still stops, open **Device Manager** and, in the properties of 
 - **Save a recovery copy**, **Every (minutes)**: from 1 to 60.
 - **Open the program again after a fault** (on): after a fault, the program opens again by itself in a few seconds, at rest, and asks; not after a session of less than 60 s nor twice in 10 minutes (see [After an unexpected close](directo.md#after-an-unexpected-close)).
 
-The autosave doesn't touch the show file: every few minutes, if there are unsaved changes, it saves a recovery copy apart, and the dot **●** stays. Only **Save** writes the file; the version there was before the first save of each session is kept as `.bak`. The copy is deleted when you save, when you close (saving or not) and when you open another show. If the program closes unexpectedly, when you open it again it offers what was playing and the copy in a single dialog (“The program closed unexpectedly”, with “Also recover the unsaved changes”), or only the copy if nothing was playing (“Recover the unsaved show?”): recovering it opens that show with its changes, still unsaved; save it to keep them. A copy you don't use isn't deleted: it is kept aside, in “Recovery copies” (the **▾** arrow next to “Open”), until you save its show again or for 30 days. “Discard”, in “Recover the unsaved show?”, deletes it. The top bar shows the time of the last copy (“recovery copy …”); if it fails (a full disk), a warning appears in red.
+The autosave doesn't touch the show file: every few minutes, if there are unsaved changes, it saves a recovery copy apart, and the dot **●** stays. Only **Save** writes the file; the version there was before the first save of each session is kept as `.bak`. Besides, each Save keeps the file it replaces in the “Versions” folder (see [Previous versions](opciones.md#previous-versions)). The copy is deleted when you save, when you close (saving or not) and when you open another show. If the program closes unexpectedly, when you open it again it offers what was playing and the copy in a single dialog (“The program closed unexpectedly”, with “Also recover the unsaved changes”), or only the copy if nothing was playing (“Recover the unsaved show?”): recovering it opens that show with its changes, still unsaved; save it to keep them. A copy you don't use isn't deleted: it is kept aside, in “Recovery copies” (the **▾** arrow next to “Open”), until you save its show again or for 30 days. “Discard”, in “Recover the unsaved show?”, deletes it. The top bar shows the time of the last copy (“recovery copy …”); if it fails (a full disk), a warning appears in red.
+
+## Previous versions
+
+Each **Save** keeps the show file it replaces, as it was, in a **“Versions”** folder next to the show, named with the date and time that file was saved: `Versions\EDC 2026-11-21 23.15.07.qxw`. So do saving over another file with “Save as…” (the file that was there is kept, in its own folder), the copy for QLC+ over a file and “Back to this version”. If nothing changed, there is no version; the autosave, imports and recovery copies make no versions. The folder takes its name in the language of the program when it is made (Versiones, Versions, Versões, Versioni, Versionen) and all of them are read. The `.bak` stays as always.
+
+- **Keep previous versions** (on by default). Off, no new versions are made, but the ones there are can still be seen and opened.
+- **Keep the newest**: 5 to 100 (20 by default), and **…and the newest of each day, for (days)**: 0 to 365 (30 by default; 0, only the newest). 50 at most per show, or the number above when it is higher. The ones left over are removed when you save and go to the Recycle Bin (deleted if the drive has none). If you lower the numbers, a warning says how many the next Save will remove (“At the next Save, 6 versions of “EDC” will be removed”).
+
+The versions are in the **▾** arrow next to “Open”, in **“Previous versions”**, the newest at the top: “Today 18:40”, “Yesterday 23:15”, “Thu 19 Nov · 21:02”, with “· 1.1.0” if another version of the program saved it, and a tick on the one open; at the very top, before the list, **“Open the versions folder”**. Without versions (an untitled show, or one not saved twice yet), the entry is greyed out (and, with versions off, it says so). Opening one replaces the open show like “Open” (it asks to save the changes first and, in Show mode, asks you to hold a button): it opens untitled, as “EDC (version 2026-11-21 23.15)”, with the sounds, videos and pictures of the show's folder, and the show file isn't touched. A blue bar says so, with **“Back to this version”** (it asks first; the show that was there becomes a version, also with versions off; if it is no longer in its folder, the version is saved there with its name), **“Save as…”** (in the show's folder, with that name) and **“Open the current show”**. A file of a versions folder always opens this way, also from the Explorer, and is never saved over. To get back just one deleted scene, import it from the version (see [Patch](patch.md#importing-from-another-show)).
+
+### A show saved with a newer version
+
+From this version on, the show file says which parts it carries. When you open a show saved with a newer version of DMX Total Control, a bar says so:
+
+- **Blue** (can be hidden): only the version is newer; it may have parts this one doesn't know.
+- **Orange** (can be hidden): it has parts this version doesn't know, which saving over it would lose; **“Save as…”** proposes another name, with the number of this version of the program (“EDC (1.2.0)”).
+- **Red**, also with the SHOW locked: it has safety settings this version doesn't apply (protected special effects, parked channels, show stop, protection from the grand master). Update the program before the show; **“Understood”** removes the bar. What you save with this version no longer has those settings: saving over it (after the question) removes the bar, and saving it with another name keeps it and says where they still are (the file from before, or its version in “Previous versions”); updating the program doesn't bring them back to the saved show.
+
+Saving over such a file (Save, “Save as…”, “Back to this version”) asks first, once per file in each session, **“Save over “EDC”?”**: **“Save with another name…”** (it proposes “EDC (1.2.0)” in the same folder), “Save over it” (the file that was there is kept as a version) or “Cancel”. Earlier versions of the program don't warn: use the same version on every computer of the show.
+
+> **Not tested with real equipment:** the versions of a show in a OneDrive folder, on a network or on a USB stick, and the Recycle Bin of those drives.
 
 ## Playback
 
@@ -92,7 +113,7 @@ The autosave doesn't touch the show file: every few minutes, if there are unsave
 
 ## Recent shows
 
-The list of the last shows you opened (also in the **▾** arrow of the top bar). **“Clear list”** clears it.
+The list of the last shows you opened (also in the **▾** arrow of the top bar, with the [previous versions](opciones.md#previous-versions) of the open show). **“Clear list”** clears it.
 
 ## Remote control
 

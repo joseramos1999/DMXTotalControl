@@ -43,10 +43,14 @@ AppMenu {
 
     /** The glyph of its entry when it is the submenu of another ActionMenu */
     property string glyph: ""
+    /** ... and the short text on the right of that entry (why it is disabled) */
+    property string hint: ""
 
-    // (the entries made from an Action or a submenu: a submenu shows its glyph)
+    // (the entries made from an Action or a submenu: a submenu shows its
+    // glyph and its hint)
     delegate: ActionMenuItem {
         glyph: subMenu && subMenu.glyph !== undefined ? subMenu.glyph : ""
+        hint: subMenu && subMenu.hint !== undefined ? subMenu.hint : ""
     }
 
     /** Opens it at $x, $y of $item as a context menu opens: below and to the

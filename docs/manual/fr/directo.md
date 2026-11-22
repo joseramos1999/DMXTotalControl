@@ -180,7 +180,7 @@ Le **bouclier** de la barre du haut, juste après le cadenas, active ou désacti
 Avec le Mode show activé, ces actions demandent de maintenir un bouton enfoncé 1,5 s (« Maintenir pour fermer », « Maintenir pour ouvrir » ou « Maintenir pour continuer »), même sans modifications non enregistrées :
 
 - fermer le programme (la × de la fenêtre, Alt+F4, la barre des tâches) et installer une mise à jour ;
-- **Nouveau** et **Ouvrir** (aussi Ctrl+N et Ctrl+O), les shows récents, les exemples et le show d’entraînement du guide ;
+- **Nouveau** et **Ouvrir** (aussi Ctrl+N et Ctrl+O), les shows récents, les versions précédentes (et « Ouvrir le show actuel » de leur barre), les exemples et le show d’entraînement du guide ;
 - ouvrir un show depuis l’Explorateur de fichiers de Windows.
 
 Relâcher trop tôt, **« Annuler »** ou Échap annulent ; Échap dans cette fenêtre n’arrête jamais le show. Maintenir Espace ou Entrée fonctionne aussi (la répétition de la touche ne compte pas). Ensuite, s’il y a des modifications non enregistrées, « Enregistrer les modifications ? » arrive comme toujours. Quand Windows s’arrête ou que vous fermez la session avec le Mode show activé, la question peut retenir l’arrêt : fermez d’abord le programme.

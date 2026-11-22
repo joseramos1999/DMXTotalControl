@@ -41,6 +41,29 @@ Item {
      *  has the dialog; Parte 2 · 2) */
     signal crashReportWanted()
 
+    /** (Parte 2 · 3a) How many versions are kept when the page is shown:
+     *  lowering them says how many the next Save of the show open takes
+     *  away (from the last list read: no disk) */
+    property int versionsKeepShown: 20
+    property int versionsDaysShown: 30
+    function rememberVersions() {
+        versionsKeepShown = Core.settings.versionsKeep
+        versionsDaysShown = Core.settings.versionsDays
+    }
+    onVisibleChanged: if (visible) rememberVersions()
+    Component.onCompleted: rememberVersions()
+    readonly property int versionsRemoved: {
+        // (read again with the list and the show)
+        const listed = Core.versions.list.length + Core.versions.count
+        const keep = Core.settings.versionsKeep
+        const days = Core.settings.versionsDays
+        if (!Core.settings.versionsEnabled || listed < 0 || (keep >= versionsKeepShown && days >= versionsDaysShown))
+            return 0
+        const removed = Core.versions.pruneCount(keep, days)
+        // (at the limit a Save already takes the oldest away: only more counts)
+        return removed > Core.versions.pruneCount(versionsKeepShown, versionsDaysShown) ? removed : 0
+    }
+
     readonly property var themes: [
         { code: "dark", name: qsTr("Dark") },
         { code: "light", name: qsTr("Light") },
@@ -369,7 +392,7 @@ Item {
                         SectionTitle { text: qsTr("Autosave and unexpected closes") }
                         OptionRow {
                             label: qsTr("Save a recovery copy")
-                            hint: qsTr("A recovery copy of the changes, offered back after a crash. Only Save writes the show file (the version before the first save of each session is kept as .bak).")
+                            hint: qsTr("A recovery copy of the changes, offered back after a crash. Only Save writes the show file: each Save keeps the file it replaces in «Previous versions» (and the one before the first save of each session as .bak).")
                             AppSwitch { checked: Core.settings.autosaveEnabled; onToggled: Core.settings.autosaveEnabled = checked }
                         }
                         OptionRow {
@@ -386,6 +409,51 @@ Item {
                             label: qsTr("Open the program again after a fault")
                             hint: qsTr("In a few seconds, at rest: nothing lights until you choose “Back to what was playing”. Not after a session of less than 60 s, nor twice in 10 minutes")
                             AppSwitch { checked: Core.startup.restartAfterFault; onToggled: Core.startup.restartAfterFault = checked }
+                        }
+
+                        // Parte 2 · 3a: each Save keeps the file it replaces in
+                        // «Versiones» beside the show (Open ▾ › Previous versions)
+                        SectionTitle { text: qsTr("Previous versions") }
+                        OptionRow {
+                            label: qsTr("Keep previous versions")
+                            hint: qsTr("Each Save keeps the file it replaces in the folder «Versions» beside the show. Open them in Open ▾ › Previous versions")
+                            AppSwitch { checked: Core.settings.versionsEnabled; onToggled: Core.settings.versionsEnabled = checked }
+                        }
+                        OptionRow {
+                            label: qsTr("Keep the newest")
+                            hint: qsTr("Versions of each show, 5 to 100")
+                            enabled: Core.settings.versionsEnabled
+                            SpinBox {
+                                from: 5; to: 100; editable: true
+                                value: Core.settings.versionsKeep
+                                onValueModified: Core.settings.versionsKeep = value
+                            }
+                        }
+                        OptionRow {
+                            label: qsTr("…and the newest of each day, for (days)")
+                            hint: qsTr("0 to 365 (0: only the newest). 50 at most per show, or the number above when it is higher; the others go to the Recycle Bin")
+                            enabled: Core.settings.versionsEnabled
+                            SpinBox {
+                                from: 0; to: 365; editable: true
+                                value: Core.settings.versionsDays
+                                onValueModified: Core.settings.versionsDays = value
+                            }
+                        }
+                        // (lowered: what the next Save of the show open takes away)
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: page.versionsRemoved > 0
+                            spacing: 8
+                            IconLabel { icon: Theme.iconWarning; size: 13; color: Theme.readableOn(Theme.warning, Theme.surface) }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTr("At the next Save, %n version(s) of “%1” will be removed", "", page.versionsRemoved)
+                                      .arg(Core.versions.showName)
+                                color: Theme.readableOn(Theme.warning, Theme.surface)
+                                font.pixelSize: Theme.fontSmall
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.WordWrap
+                            }
                         }
 
                         SectionTitle { text: qsTr("Playback") }

@@ -2783,6 +2783,89 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>%n fixtures aparcados: QLC+ no aparca canales</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Show saved · its previous version stays in «Previous versions» (the ▾ of Open)</source>
+        <translation>Show guardado · la versión anterior queda en «Versiones anteriores» (flecha ▾ de Abrir)</translation>
+    </message>
+    <message>
+        <source>Show saved, but without its previous version: %1</source>
+        <translation>Show guardado, pero sin versión anterior: %1</translation>
+    </message>
+    <message>
+        <source>saved with a newer version (%1): something may be missing</source>
+        <translation>guardado con una versión más nueva (%1): puede faltar algo</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with DMX Total Control %2 and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» se guardó con DMX Total Control %2 y trae partes que esta versión no conoce: guardarlo encima las quita</translation>
+    </message>
+    <message>
+        <source>%1 is not a previous version of a show</source>
+        <translation>%1 no es una versión anterior de un show</translation>
+    </message>
+    <message>
+        <source>No previous version is open</source>
+        <translation>No hay ninguna versión anterior abierta</translation>
+    </message>
+    <message>
+        <source>%1 is no longer there</source>
+        <translation>%1 ya no está</translation>
+    </message>
+    <message>
+        <source>“%1” was saved, but the show it replaced couldn&apos;t be kept in «Previous versions» (%2)</source>
+        <translation>«%1» se guardó, pero el show que había no se pudo conservar en «Versiones anteriores» (%2)</translation>
+    </message>
+    <message>
+        <source>“%1” was saved, but the show it replaced couldn&apos;t be kept in «Previous versions» (%2). It is still in %3</source>
+        <translation>«%1» se guardó, pero el show que había no se pudo conservar en «Versiones anteriores» (%2). Sigue en %3</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with a newer version of DMX Total Control and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» se guardó con una versión más nueva de DMX Total Control y trae partes que esta versión no conoce: guardarlo encima las quita</translation>
+    </message>
+    <message>
+        <source>saved with a newer version: something may be missing</source>
+        <translation>guardado con una versión más nueva: puede faltar algo</translation>
+    </message>
+    <message>
+        <source>“%1” is a previous version of “%2”: choose another name</source>
+        <translation>«%1» es una versión anterior de «%2»: elige otro nombre</translation>
+    </message>
+</context>
+<context>
+    <name>ShowVersions</name>
+    <message>
+        <source>The folder of %1 is not there</source>
+        <translation>La carpeta de %1 no está</translation>
+    </message>
+    <message>
+        <source>Unable to make the folder %1</source>
+        <translation>No se puede crear la carpeta %1</translation>
+    </message>
+    <message>
+        <source>Unable to copy %1</source>
+        <translation>No se puede copiar %1</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>No se puede escribir %1</translation>
+    </message>
+    <message>
+        <source>Unable to write %1 (%2)</source>
+        <translation>No se puede escribir %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Today %1</source>
+        <translation>Hoy %1</translation>
+    </message>
+    <message>
+        <source>Yesterday %1</source>
+        <translation>Ayer %1</translation>
+    </message>
+    <message>
+        <source>%1 (version %2)</source>
+        <translation>%1 (versión %2)</translation>
+    </message>
 </context>
 <context>
     <name>EditFixtureDialog</name>
@@ -5080,8 +5163,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Abrir (Ctrl+O)</translation>
     </message>
     <message>
-        <source>Recent shows and examples</source>
-        <translation>Shows recientes y ejemplos</translation>
+        <source>Recent shows, previous versions and examples</source>
+        <translation>Shows recientes, versiones anteriores y ejemplos</translation>
     </message>
     <message>
         <source>Examples</source>
@@ -5451,6 +5534,130 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The recovery copy could not be opened</source>
         <translation>No se puede abrir la copia de recuperación</translation>
+    </message>
+    <message>
+        <source>Previous versions</source>
+        <translation>Versiones anteriores</translation>
+    </message>
+    <message>
+        <source>Each Save will keep the previous version here</source>
+        <translation>Cada Guardar conservará aquí la versión anterior</translation>
+    </message>
+    <message>
+        <source>Looking…</source>
+        <translation>Buscando…</translation>
+    </message>
+    <message>
+        <source>Open the versions folder</source>
+        <translation>Abrir la carpeta de versiones</translation>
+    </message>
+    <message>
+        <source>from today %1</source>
+        <translation>de hoy %1</translation>
+    </message>
+    <message>
+        <source>from yesterday %1</source>
+        <translation>de ayer %1</translation>
+    </message>
+    <message>
+        <source>from %1, %2</source>
+        <translation>del %1, %2</translation>
+    </message>
+    <message>
+        <source>This show has safety settings of a newer version that this one doesn&apos;t apply (special effects, parked channels, show stop, protection from the grand master): update DMX Total Control before the show</source>
+        <translation>Este show tiene ajustes de seguridad de una versión más nueva que esta no aplica (efectos especiales, canales aparcados, parada de show, protección del gran master): actualiza DMX Total Control antes del show</translation>
+    </message>
+    <message>
+        <source>Understood</source>
+        <translation>Entendido</translation>
+    </message>
+    <message>
+        <source>Version of “%1” %2 · the show file hasn&apos;t been touched</source>
+        <translation>Versión de «%1» %2 · el archivo del show no se ha tocado</translation>
+    </message>
+    <message>
+        <source>Back to this version</source>
+        <translation>Volver a esta versión</translation>
+    </message>
+    <message>
+        <source>Open the current show</source>
+        <translation>Abrir el show actual</translation>
+    </message>
+    <message>
+        <source>“%1” is no longer in its folder</source>
+        <translation>«%1» ya no está en su carpeta</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with DMX Total Control %2 (this is %3) and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» se guardó con DMX Total Control %2 (esta es la %3) y trae partes que esta versión no conoce: guardarlo encima las quita</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with DMX Total Control %2 (this is %3): it may have parts this version doesn&apos;t know</source>
+        <translation>«%1» se guardó con DMX Total Control %2 (esta es la %3): puede tener partes que esta versión no conoce</translation>
+    </message>
+    <message>
+        <source>Back to this version?</source>
+        <translation>¿Volver a esta versión?</translation>
+    </message>
+    <message>
+        <source>“%1” becomes this version %2. The show it had is kept in «Previous versions».</source>
+        <translation>«%1» pasa a ser esta versión %2. El show que había se conserva en «Versiones anteriores».</translation>
+    </message>
+    <message>
+        <source>“%1” is this version again · the show it had is in «Previous versions»</source>
+        <translation>«%1» vuelve a ser esta versión · el show que había queda en «Versiones anteriores»</translation>
+    </message>
+    <message>
+        <source>Save over “%1”?</source>
+        <translation>¿Guardar encima de «%1»?</translation>
+    </message>
+    <message>
+        <source>It was saved with DMX Total Control %1. This version doesn&apos;t know all its parts, its safety settings among them: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>Se guardó con DMX Total Control %1. Esta versión no conoce todas sus partes, entre ellas sus ajustes de seguridad: guardarlo encima las quita. El show de ahora queda en «Versiones anteriores».</translation>
+    </message>
+    <message>
+        <source>It was saved with DMX Total Control %1. This version doesn&apos;t know all its parts: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>Se guardó con DMX Total Control %1. Esta versión no conoce todas sus partes: guardarlo encima las quita. El show de ahora queda en «Versiones anteriores».</translation>
+    </message>
+    <message>
+        <source>Save over it</source>
+        <translation>Guardar encima</translation>
+    </message>
+    <message>
+        <source>Save with another name…</source>
+        <translation>Guardar con otro nombre…</translation>
+    </message>
+    <message>
+        <source>Previous versions are switched off (Options)</source>
+        <translation>Las versiones anteriores están desactivadas (Opciones)</translation>
+    </message>
+    <message>
+        <source>This show was saved without the safety settings of a newer version, which this one doesn&apos;t apply (special effects, parked channels, show stop, protection from the grand master): they are only in “%1”. Updating DMX Total Control doesn&apos;t bring them back to this show</source>
+        <translation>Este show se guardó sin los ajustes de seguridad de una versión más nueva, que esta no aplica (efectos especiales, canales aparcados, parada de show, protección del gran master): solo están en «%1». Actualizar DMX Total Control no se los devuelve a este show</translation>
+    </message>
+    <message>
+        <source>This show was saved without the safety settings of a newer version, which this one doesn&apos;t apply (special effects, parked channels, show stop, protection from the grand master): they are only in its previous version, in «Previous versions». Updating DMX Total Control doesn&apos;t bring them back to this show</source>
+        <translation>Este show se guardó sin los ajustes de seguridad de una versión más nueva, que esta no aplica (efectos especiales, canales aparcados, parada de show, protección del gran master): solo están en su versión anterior, en «Versiones anteriores». Actualizar DMX Total Control no se los devuelve a este show</translation>
+    </message>
+    <message>
+        <source>“%1” was saved with a newer version of DMX Total Control (this is %2) and has parts this version doesn&apos;t know: saving over it drops them</source>
+        <translation>«%1» se guardó con una versión más nueva de DMX Total Control (esta es la %2) y trae partes que esta versión no conoce: guardarlo encima las quita</translation>
+    </message>
+    <message>
+        <source>“%1” is no longer in its folder: this version %2 is saved there with its name.</source>
+        <translation>«%1» ya no está en su carpeta: esta versión %2 se guarda allí con su nombre.</translation>
+    </message>
+    <message>
+        <source>“%1” is this version again</source>
+        <translation>«%1» vuelve a ser esta versión</translation>
+    </message>
+    <message>
+        <source>It was saved with a newer version of DMX Total Control. This version doesn&apos;t know all its parts, its safety settings among them: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>Se guardó con una versión más nueva de DMX Total Control. Esta versión no conoce todas sus partes, entre ellas sus ajustes de seguridad: guardarlo encima las quita. El show de ahora queda en «Versiones anteriores».</translation>
+    </message>
+    <message>
+        <source>It was saved with a newer version of DMX Total Control. This version doesn&apos;t know all its parts: saving over it drops them. The show there now is kept in «Previous versions».</source>
+        <translation>Se guardó con una versión más nueva de DMX Total Control. Esta versión no conoce todas sus partes: guardarlo encima las quita. El show de ahora queda en «Versiones anteriores».</translation>
     </message>
 </context>
 <context>
@@ -6686,8 +6893,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Guardar una copia de recuperación</translation>
     </message>
     <message>
-        <source>A recovery copy of the changes, offered back after a crash. Only Save writes the show file (the version before the first save of each session is kept as .bak).</source>
-        <translation>Una copia de recuperación de los cambios, que se ofrece tras un cierre inesperado. Solo Guardar escribe el archivo del show (la versión anterior al primer guardado de cada sesión se conserva como .bak).</translation>
+        <source>A recovery copy of the changes, offered back after a crash. Only Save writes the show file: each Save keeps the file it replaces in «Previous versions» (and the one before the first save of each session as .bak).</source>
+        <translation>Una copia de recuperación de los cambios, que se ofrece tras un cierre inesperado. Solo Guardar escribe el archivo del show: cada Guardar conserva el que reemplaza en «Versiones anteriores» (y el de antes del primer guardado de cada sesión, como .bak).</translation>
     </message>
     <message numerus="yes">
         <source>%n fixture(s), downloaded on %1.</source>
@@ -7078,6 +7285,41 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Open the folder</source>
         <translation>Abrir la carpeta</translation>
+    </message>
+    <message>
+        <source>Previous versions</source>
+        <translation>Versiones anteriores</translation>
+    </message>
+    <message>
+        <source>Keep previous versions</source>
+        <translation>Guardar versiones anteriores</translation>
+    </message>
+    <message>
+        <source>Each Save keeps the file it replaces in the folder «Versions» beside the show. Open them in Open ▾ › Previous versions</source>
+        <translation>Cada Guardar conserva el archivo que reemplaza en la carpeta «Versiones», junto al show. Se abren en Abrir ▾ › Versiones anteriores</translation>
+    </message>
+    <message>
+        <source>Keep the newest</source>
+        <translation>Conservar las más nuevas</translation>
+    </message>
+    <message>
+        <source>Versions of each show, 5 to 100</source>
+        <translation>Versiones de cada show, de 5 a 100</translation>
+    </message>
+    <message>
+        <source>…and the newest of each day, for (days)</source>
+        <translation>…y la más nueva de cada día, durante (días)</translation>
+    </message>
+    <message>
+        <source>0 to 365 (0: only the newest). 50 at most per show, or the number above when it is higher; the others go to the Recycle Bin</source>
+        <translation>De 0 a 365 (0: solo las más nuevas). Como mucho 50 por show, o el número de arriba si es mayor; las demás van a la Papelera de reciclaje</translation>
+    </message>
+    <message numerus="yes">
+        <source>At the next Save, %n version(s) of “%1” will be removed</source>
+        <translation>
+            <numerusform>Al próximo Guardar se quitará %n versión de «%1»</numerusform>
+            <numerusform>Al próximo Guardar se quitarán %n versiones de «%1»</numerusform>
+        </translation>
     </message>
 </context>
 <context>

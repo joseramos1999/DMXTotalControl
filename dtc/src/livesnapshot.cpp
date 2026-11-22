@@ -566,11 +566,20 @@ QJsonObject LiveSnapshot::build()
     int protectedCount = 0;
     for (Fixture *fxi : doc->fixtures())
         protectedCount += patch != nullptr && patch->isProtected(fxi->id()) ? 1 : 0;
-    root.insert("show", QJsonObject({ { "path", path },
-                                      { "title", path.isEmpty() ? QString() : QFileInfo(path).completeBaseName() },
-                                      { "fileSize", m_fileSize }, { "fileModified", m_fileModified },
-                                      { "modified", m_core->modified() }, { "protectedCount", protectedCount },
-                                      { "parks", safety != nullptr ? safety->parkedCount() : 0 } }));
+    QJsonObject show({ { "path", path },
+                       { "title", path.isEmpty() ? QString() : QFileInfo(path).completeBaseName() },
+                       { "fileSize", m_fileSize }, { "fileModified", m_fileModified },
+                       { "modified", m_core->modified() }, { "protectedCount", protectedCount },
+                       { "parks", safety != nullptr ? safety->parkedCount() : 0 } });
+    // (Parte 2 · 3a, w3fix) a previous version open is untitled, but it is a
+    // file: after a crash it opens again as that version (its path stays
+    // empty: an untitled show is still never the same as another)
+    if (m_core->isVersion() && path.isEmpty())
+    {
+        show.insert("version", QFileInfo(m_core->versionFile()).absoluteFilePath());
+        show.insert("title", m_core->showTitle());
+    }
+    root.insert("show", show);
 
     // the output: a fade to black ends in Blackout; armed is information only
     const bool fadingToBlack = safety != nullptr && safety->fadingToBlack();

@@ -1752,6 +1752,127 @@ private slots:
     // no entry of the catalogues for a text the program has no more
     void crashCataloguesNoObsolete();
 
+    /*********************************************************************
+     * Parte 2 · 3a (w3a): the versions of the show, a show of a newer
+     * version. Pruning never reaches the Recycle Bin here (initTestCase)
+     *********************************************************************/
+    // two saves with a change: the first file in «Versiones», named after
+    // its time, its bytes, its time; the show is the second; the .bak as
+    // before; the first version ever said once; Save as over another show
+    // keeps that one in its own folder
+    void versionsKeepPreviousFile();
+    // two saves without a change: no version
+    void versionsSkipIdentical();
+    // the show can't be written: no version, the old file as it was; the
+    // versions folder can't be made: the show saved, said once
+    void versionsWrittenAfterShow();
+    // the 20 newest and the newest of each of the last 30 days stay, 50 at
+    // most; days 0: only 20; never another file
+    void versionsPruneByCountAndDay();
+    // the names of the folder by language, one there used in any language,
+    // two listed together; «EDC» never lists «EDC-lit» nor the versions of
+    // «EDC 2026-01-01 10.00.00»; « (2)» on a name taken
+    void versionsFolderNamesAndPattern();
+    // folders and names in any case
+    void versionsCaseInsensitive();
+    // the versions off: none made, those there listed, none pruned; how many
+    // the next Save would take away with other numbers
+    void versionsOffMakesNone();
+    // nothing is saved over a version (nor with its name in its folder: w3fix);
+    // another show there is a show, with versions
+    void saveIntoVersionsFolderMakesNoVersions();
+    // a show in a folder called «Versions» is a show, with versions
+    void versionsRealFolderNamedVersions();
+    // a version opens untitled, with its title, its files and the .qxf
+    // beside its show found from its show's folder, not in the recent shows,
+    // its show's file untouched, the dialogs in its show's folder
+    void openVersionIsUntitled();
+    // a file of a versions folder opens as a version however it is opened
+    // (openShow, the start-up show); imported from with its show's folder
+    void openVersionFileFromOutside();
+    // «Volver a esta versión»: the file replaced becomes a version (also
+    // with the versions off), the show the version's, its name back
+    void restoreVersion();
+    // the recovery copy of a version open names it, comes back as it, goes
+    // with its file beside it; put aside, it stays that version
+    void recoveryOfOpenedVersion();
+    // the file beside the copy is trusted only when not older than it; the
+    // autosave of a plain untitled show takes a stale one away
+    void versionSidecarNotStale();
+    // the list is read in a worker; reading it touches no file; each file's
+    // Creator read once; a file of the cloud not read
+    void versionListOffGuiThread();
+    // a request for another show drops the result of the one before
+    void listingDropsStaleResult();
+    // the copy for QLC+ written over a file keeps that file as a version
+    void qlcCopyVersionsReplacedShow();
+    // pruning in the tests deletes in their folders: never the Recycle Bin
+    void versionsPruneNeverRecycleBin();
+    // newer: a higher format, only a newer version, QLC+, « GIT»; the import
+    void newerShowWarns();
+    // newer safety settings: said until another show, «Entendido» hides it
+    void newerShowSafety();
+    // over a file of a newer format: asked once per file and session (Save,
+    // Save as, a recovered copy), the replaced file kept; the soft case and
+    // the autosave never ask
+    void newerShowSaveGuard();
+    // DtcFormat and DtcSafetyFormat on the root: 1 and 1; without them 1/1
+    void showFormatWritten();
+    // on the root, not on the DMX Total Control element (QLC+ reads only
+    // CurrentWindow there); read from the first KB
+    void newerFormatOnRoot();
+    // the names a show writes: a change fails until the list is updated
+    void showFormatFingerprint();
+    // «Hoy / Ayer / weekday / date», in es and en; the title of a version
+    void versionLabels();
+
+    /*********************************************************************
+     * Parte 2 · 3a (w3fix): the review of the versions and the newer shows
+     *********************************************************************/
+    // the version a Save writes is never pruned by that Save: named after
+    // an old time (a show copied over it), or of a day with a newer one
+    void versionsJustWrittenNeverPruned();
+    // the clock behind the versions (or versions dated ahead): nothing is
+    // pruned, Save after Save; Options says 0
+    void versionsClockBehindPrunesNothing();
+    // a failure of the versions told once per show and kind of failure,
+    // whatever the name of the version (its time changes at each Save)
+    void versionFailureToldOncePerKind();
+    // a version kept on purpose (a confirmed «Guardar encima») that fails:
+    // always said, as an error, with the .bak this Save made
+    void versionForcedFailureAlwaysSaid();
+    // a large show: each Save its own copy (two waiting for the worker keep
+    // theirs), the same content no version, a newer one copied anyway,
+    // leftovers gone
+    void versionsLargeShowOwnCopies();
+    // a versions folder that doesn't answer: at the end, the shows whose
+    // version wasn't written are named in the log
+    void versionsWritesNamedAtEnd();
+    // the copy for QLC+ over a show: its .bak with the versions off, a
+    // version of a newer one; never over the show of a version open nor
+    // over a version
+    void qlcCopyProtectsReplacedShow();
+    // a recovery copy (and a copy put aside) of a newer show says it again:
+    // the bars, the danger bar; after «Guardar encima», only the safety
+    void versionsRecoveredNewerShowWarns();
+    // newer safety settings saved without them: over their file (after its
+    // question) the bar goes, elsewhere it says where they still are
+    void newerSafetyDroppedBySave();
+    // a newer show whose Creator has no version: said without it (the bars,
+    // the question, the import)
+    void newerShowWithoutVersion();
+    // what played on a previous version open, unchanged: offered after a
+    // crash, the version opened again (never the current show), the show
+    // stop back on it; with its copy; a plain untitled copy isn't its copy
+    void liveSnapshotOfOpenVersion();
+    // a crash while opening a version (or the untitled copy of one): the
+    // start names «EDC (versión …)»
+    void crashWhileOpeningVersionTitle();
+    // «Volver a esta versión»: its show looked for again on the click
+    void restoreVersionLooksForTheShow();
+    // a warning toast: its colour, an error's times, an error still first
+    void toastQueueWarning();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -1985,10 +2106,17 @@ void Backend_Test::initTestCase()
 
     // nor the battery, the power plan or the sleep of the machine
     neutralPower();
+
+    // (Parte 2 · 3a, w3a) nor its Recycle Bin: a version a test prunes is
+    // deleted in the test's own folder (cleanupTestCase checks it)
+    ShowVersions::setDiscardHook([](const QString &file) { return QFile::remove(file); });
+    ShowVersions::setOpenFolderHook([](const QString &) { return false; });
 }
 
 void Backend_Test::cleanupTestCase()
 {
+    // (Parte 2 · 3a, w3a: no test of the whole run reached the Recycle Bin)
+    QCOMPARE(ShowVersions::recycleBinCalls(), 0);
     PowerGuard::setReaderForTest({});
     PowerGuard::setExecutionStateHookForTest({});
     MdnsResponder::setNetworkEnabled(true);
@@ -40456,6 +40584,8 @@ void Backend_Test::interfaceTranslated()
                                                    { "liveresume.cpp", "LiveResume" },
                                                    // (Parte 2 · 2, w2c: the sessions of «Contar un fallo»)
                                                    { "crashreport.cpp", "CrashReport" },
+                                                   // (Parte 2 · 3a, w3a: the versions of the show)
+                                                   { "showversions.cpp", "ShowVersions" },
                                                    { "patcheffects.cpp", "PatchManager" },
                                                    { "controlmapper.cpp", "ControlMapper" },
                                                    { "remoteserver.cpp", "RemoteServer" },
@@ -74088,6 +74218,2573 @@ void Backend_Test::crashCataloguesNoObsolete()
         QVERIFY2(options.contains("<source>Autosave</source>") == false, qPrintable(language));
         QVERIFY(options.contains("<source>Autosave and unexpected closes</source>"));
     }
+}
+
+/*********************************************************************
+ * Parte 2 · 3a (w3a): the versions of the show, a show of a newer version
+ *********************************************************************/
+
+namespace
+{
+
+/** What prunes a version in the tests (initTestCase): deleted in place */
+bool vsPlainDelete(const QString &file)
+{
+    return QFile::remove(file);
+}
+
+/** $file gets $time as its last modification */
+bool vsSetTime(const QString &file, const QDateTime &time)
+{
+    QFile handle(file);
+    return handle.open(QIODevice::ReadWrite) && handle.setFileTime(time, QFileDevice::FileModificationTime);
+}
+
+/** $a and $b are the same file, however written */
+bool vsSame(const QString &a, const QString &b)
+{
+    return QDir::cleanPath(QFileInfo(a).absoluteFilePath()).compare(QDir::cleanPath(QFileInfo(b).absoluteFilePath()),
+                                                                    Qt::CaseInsensitive) == 0;
+}
+
+/** A version of the show $show («EDC») written by hand in $folder, named
+ *  after $time, with that time */
+QString vsVersion(const QString &folder, const QString &show, const QDateTime &time, const QByteArray &bytes,
+                  int suffix = 0)
+{
+    QDir().mkpath(folder);
+    QString name = show + ' ' + time.toString("yyyy-MM-dd HH.mm.ss");
+    if (suffix > 0)
+        name += QString(" (%1)").arg(suffix);
+    const QString path = QDir(folder).filePath(name + ".qxw");
+    if (writeBytes(path, bytes) == false || vsSetTime(path, time) == false)
+        return QString();
+    return path;
+}
+
+/** A show saved in $path by a program of its own, with a scene folder
+ *  $folder: its bytes */
+QByteArray vsSaveShow(const QString &path, const QString &folder)
+{
+    DtcCore core;
+    core.addSceneFolder(folder);
+    if (core.saveShow(QUrl::fromLocalFile(path)) == false)
+        return QByteArray();
+    core.versions()->waitForWrites();
+    return fileBytes(path);
+}
+
+QString vsReplaceFirst(QString text, const QString &pattern, const QString &with)
+{
+    const QRegularExpressionMatch match = QRegularExpression(pattern).match(text);
+    if (match.hasMatch())
+        text.replace(match.capturedStart(), match.capturedLength(), with);
+    return text;
+}
+
+/** $bytes of a saved show as if $name $version had saved it, with $format
+ *  and $safety on its root */
+QByteArray vsAsSavedBy(const QByteArray &bytes, const QString &name, const QString &version, int format, int safety)
+{
+    QString text = QString::fromUtf8(bytes);
+    // (the first ones: the Creator comes first)
+    text = vsReplaceFirst(text, "<Name>[^<]*</Name>", "<Name>" + name + "</Name>");
+    text = vsReplaceFirst(text, "<Version>[^<]*</Version>", "<Version>" + version + "</Version>");
+    text = vsReplaceFirst(text, "DtcFormat=\"\\d+\"", QString("DtcFormat=\"%1\"").arg(format));
+    text = vsReplaceFirst(text, "DtcSafetyFormat=\"\\d+\"", QString("DtcSafetyFormat=\"%1\"").arg(safety));
+    return text.toUtf8();
+}
+
+/** Every element name (by its parent) of a show with the names of its
+ *  attributes, and the types of its functions */
+void vsNames(const XmlNode &node, const QString &parent, QMap<QString, QSet<QString>> &names, QSet<QString> &types)
+{
+    const QString key = parent.isEmpty() ? node.name : parent + '/' + node.name;
+    QSet<QString> &attributes = names[key];
+    for (const QXmlStreamAttribute &attribute : node.attributes)
+        attributes.insert(attribute.qualifiedName().toString());
+    if (node.name == "Function" && node.attributes.hasAttribute("Type"))
+        types.insert(node.attributes.value("Type").toString());
+    // (a fixture definition inside the show is the engine's own format,
+    // with what the library has: not ours to fingerprint)
+    if (node.name == "FixtureDefinition")
+        return;
+    for (const XmlNode &child : node.children)
+        vsNames(child, node.name, names, types);
+}
+
+} // namespace
+
+void Backend_Test::versionsKeepPreviousFile()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("EDC.qxw");
+    const QDateTime saved(QDate(2026, 11, 20), QTime(19, 9, 33));
+    QByteArray first;
+    {
+        DtcCore core;
+        core.setUiLanguage("es");
+        QSignalSpy notices(&core, SIGNAL(saveNotice(QString,QString)));
+        core.addSceneFolder("VersionA");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+        QVERIFY(core.versions()->waitForWrites());
+        // a show this session made: nothing before it to keep
+        QVERIFY(QFileInfo::exists(dir.filePath("Versiones")) == false);
+        first = fileBytes(path);
+        QVERIFY(vsSetTime(path, saved));
+
+        core.addSceneFolder("VersionB");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        // the file as it was, named after the time it was saved, with it
+        const QString version = dir.filePath("Versiones/EDC 2026-11-20 19.09.33.qxw");
+        QVERIFY2(QFile::exists(version), qPrintable(QDir(dir.filePath("Versiones")).entryList().join(", ")));
+        QCOMPARE(fileBytes(version), first);
+        QCOMPARE(QFileInfo(version).lastModified(), saved);
+        // the show is the second save
+        QVERIFY(fileBytes(path).contains("VersionB"));
+        QVERIFY(fileBytes(path) != first);
+        // (the .bak as before: none for a show this session made)
+        QVERIFY(QFile::exists(path + ".bak") == false);
+        // the first version ever made here: said once, where it is
+        QCOMPARE(notices.count(), 1);
+        QCOMPARE(notices.first().at(1).toString(), QString("info"));
+        QVERIFY(core.settings()->versionsTold());
+        // the list of the show open has it
+        QVERIFY(core.versions()->waitForListing());
+        QCOMPARE(core.versions()->count(), 1);
+        QVERIFY(vsSame(core.versions()->versionList().first().toMap().value("file").toString(), version));
+
+        core.addSceneFolder("VersionC");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(ShowVersions::list(path).count(), 2);
+        QCOMPARE(notices.count(), 1);
+
+        // Save as over another show: that one is kept, as a version of its
+        // own in its own folder (overwriting the wrong show is recoverable)
+        const QString other = dir.filePath("Otra/Otro.qxw");
+        QVERIFY(QDir().mkpath(dir.filePath("Otra")));
+        QVERIFY(writeBytes(other, first));
+        QVERIFY(vsSetTime(other, saved.addDays(-1)));
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(other)));
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(fileBytes(dir.filePath("Otra/Versiones/Otro 2026-11-19 19.09.33.qxw")), first);
+        QCOMPARE(core.fileName(), other);
+        QCOMPARE(ShowVersions::list(path).count(), 2);
+    }
+    // the next session: its .bak is the file before its first save, and that
+    // file is a version too
+    const QByteArray before = fileBytes(path);
+    {
+        DtcCore core;
+        core.setUiLanguage("es");
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        core.addSceneFolder("Next session");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(fileBytes(path + ".bak"), before);
+        const QList<ShowVersions::Entry> versions = ShowVersions::list(path);
+        QCOMPARE(versions.count(), 3);
+        QCOMPARE(fileBytes(versions.first().file), before);
+    }
+}
+
+void Backend_Test::versionsSkipIdentical()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("EDC.qxw");
+    DtcCore core;
+    core.addSceneFolder("Only");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    // Ctrl+S with nothing changed: nothing to keep
+    QVERIFY(core.saveShow());
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(ShowVersions::versionsFolders(path).isEmpty());
+    // (keepPrevious says the same of the same bytes)
+    ShowVersions::Job job;
+    job.show = path;
+    job.previous = ShowVersions::readPrevious(path, true);
+    QVERIFY(job.previous.exists);
+    QVERIFY(ShowVersions::keepPrevious(job, fileBytes(path)).file.isEmpty());
+    QVERIFY(ShowVersions::versionsFolders(path).isEmpty());
+}
+
+void Backend_Test::versionsWrittenAfterShow()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("EDC.qxw");
+    DtcCore core;
+    core.setUiLanguage("es");
+    QSignalSpy notices(&core, SIGNAL(saveNotice(QString,QString)));
+    core.addSceneFolder("VersionA");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    const QByteArray first = fileBytes(path);
+
+    // the show can't be written: no version (the old file is still there)
+    QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ReadUser));
+    core.addSceneFolder("Blocked");
+    QVERIFY(core.saveShow() == false);
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(QFileInfo::exists(dir.filePath("Versiones")) == false);
+    QCOMPARE(fileBytes(path), first);
+    QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser |
+                                        QFileDevice::WriteUser));
+
+    // the versions folder can't be made (a file has its name): the show is
+    // saved all the same, said once (a warning: it *is* saved)
+    QVERIFY(writeBytes(dir.filePath("Versiones"), "not a folder"));
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(fileBytes(path).contains("Blocked"));
+    QCOMPARE(notices.count(), 1);
+    QCOMPARE(notices.first().at(1).toString(), QString("warning"));
+    QVERIFY(notices.first().at(0).toString().contains("Versiones"));
+    // (the same error again: not said again in this session)
+    core.addSceneFolder("Again");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(fileBytes(path).contains("Again"));
+    QCOMPARE(notices.count(), 1);
+    QVERIFY(QFileInfo(dir.filePath("Versiones")).isFile());
+}
+
+void Backend_Test::versionsPruneByCountAndDay()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    QVERIFY(writeBytes(show, "the show"));
+    const QString folder = dir.filePath("Versiones");
+    const QDateTime now(QDate(2026, 11, 22), QTime(20, 0));
+    // one a day for 40 days, at noon; five more today
+    for (int d = 0; d < 40; d++)
+        QVERIFY(vsVersion(folder, "EDC", QDateTime(now.date().addDays(-d), QTime(12, 0)), "v").isEmpty() == false);
+    for (int h = 13; h <= 17; h++)
+        QVERIFY(vsVersion(folder, "EDC", QDateTime(now.date(), QTime(h, 0)), "v").isEmpty() == false);
+    // files that are not versions of it: never touched
+    const QStringList others = { QDir(folder).filePath("EDC-lit 2026-10-01 10.00.00.qxw"),
+                                 QDir(folder).filePath("notas.txt"),
+                                 QDir(folder).filePath("EDC 2026-10-01 10.00.00 copia.qxw"),
+                                 dir.filePath("EDC 2026-10-01 10.00.00.qxw") };
+    for (const QString &file : others)
+        QVERIFY(writeBytes(file, "other"));
+    QCOMPARE(ShowVersions::list(show).count(), 45);
+
+    QStringList given;
+    ShowVersions::setDiscardHook([&given](const QString &file) {
+        given.append(file);
+        return QFile::remove(file);
+    });
+    auto restore = qScopeGuard([]() { ShowVersions::setDiscardHook(vsPlainDelete); });
+    const QStringList removed = ShowVersions::prune(show, 20, 30, now);
+    QCOMPARE(removed.count(), 10);
+    QCOMPARE(given, removed);
+    // the 20 newest (today's six and the 14 days before), then the newest of
+    // each day up to 29 days ago
+    const QList<ShowVersions::Entry> left = ShowVersions::list(show);
+    QCOMPARE(left.count(), 35);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(left.at(i).time.date(), now.date());
+    QCOMPARE(left.at(6).time.date(), now.date().addDays(-1));
+    QCOMPARE(left.last().time.date(), now.date().addDays(-29));
+    for (const QString &file : removed)
+        QVERIFY2(QDateTime::fromString(QFileInfo(file).completeBaseName().mid(4), "yyyy-MM-dd HH.mm.ss").date()
+                     <= now.date().addDays(-30), qPrintable(file));
+    for (const QString &file : others)
+        QVERIFY2(QFile::exists(file), qPrintable(file));
+    // days 0: only the number
+    QCOMPARE(ShowVersions::prune(show, 20, 0, now).count(), 15);
+    QCOMPARE(ShowVersions::list(show).count(), 20);
+    for (const QString &file : others)
+        QVERIFY2(QFile::exists(file), qPrintable(file));
+
+    // 50 at most: a version a day for 100 days with 365 days kept
+    QList<ShowVersions::Entry> entries;
+    for (int d = 0; d < 100; d++)
+    {
+        ShowVersions::Entry entry;
+        entry.time = QDateTime(now.date().addDays(-d), QTime(12, 0));
+        entries.append(entry);
+    }
+    QCOMPARE(ShowVersions::toPrune(entries, 20, 365, now).count(), 50);
+    // ... or the number kept, when it is higher
+    QCOMPARE(ShowVersions::toPrune(entries, 80, 365, now).count(), 20);
+    QCOMPARE(ShowVersions::toPrune(entries, 80, 0, now).count(), 20);
+    // (the newest always stay, in their order)
+    QCOMPARE(ShowVersions::toPrune(entries, 20, 0, now).first(), 20);
+}
+
+void Backend_Test::versionsFolderNamesAndPattern()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QCOMPARE(ShowVersions::folderNames(), QStringList({ "Versiones", "Versions", QString::fromUtf8("Versões"),
+                                                        "Versioni", "Versionen" }));
+    QCOMPARE(ShowVersions::folderNameFor("es"), QString("Versiones"));
+    QCOMPARE(ShowVersions::folderNameFor("es_ES"), QString("Versiones"));
+    QCOMPARE(ShowVersions::folderNameFor("en"), QString("Versions"));
+    QCOMPARE(ShowVersions::folderNameFor("fr_FR"), QString("Versions"));
+    QCOMPARE(ShowVersions::folderNameFor("pt_BR"), QString::fromUtf8("Versões"));
+    QCOMPARE(ShowVersions::folderNameFor("it"), QString("Versioni"));
+    QCOMPARE(ShowVersions::folderNameFor("de_DE"), QString("Versionen"));
+    // (the program without a translation: English)
+    QCOMPARE(ShowVersions::folderNameFor(""), QString("Versions"));
+
+    // a «Versions» there is used under Spanish too
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    QVERIFY(QDir().mkpath(dir.filePath("Versions")));
+    QCOMPARE(QFileInfo(ShowVersions::versionsFolder(show, true, "es")).fileName(), QString("Versions"));
+    {
+        DtcCore core;
+        core.setUiLanguage("es");
+        core.addSceneFolder("VersionA");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+        core.addSceneFolder("VersionB");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+    }
+    QVERIFY(QFileInfo::exists(dir.filePath("Versiones")) == false);
+    QCOMPARE(QDir(dir.filePath("Versions")).entryList(QDir::Files).count(), 1);
+    // two known folders are listed together
+    QVERIFY(vsVersion(dir.filePath("Versionen"), "EDC", QDateTime(QDate(2026, 11, 1), QTime(10, 0)), "v").isEmpty() == false);
+    QCOMPARE(ShowVersions::versionsFolders(show).count(), 2);
+    QCOMPARE(ShowVersions::list(show).count(), 2);
+    // «EDC» never lists «EDC-lit» nor the versions of «EDC 2026-01-01 10.00.00»
+    QVERIFY(vsVersion(dir.filePath("Versions"), "EDC-lit", QDateTime(QDate(2026, 11, 2), QTime(10, 0)), "v").isEmpty() == false);
+    QVERIFY(vsVersion(dir.filePath("Versions"), "EDC 2026-01-01 10.00.00", QDateTime(QDate(2026, 11, 3), QTime(10, 0)), "v")
+                .isEmpty() == false);
+    QCOMPARE(ShowVersions::list(show).count(), 2);
+    QCOMPARE(ShowVersions::list(dir.filePath("EDC-lit.qxw")).count(), 1);
+    QCOMPARE(ShowVersions::list(dir.filePath("EDC 2026-01-01 10.00.00.qxw")).count(), 1);
+    QVERIFY(ShowVersions::isVersionName("EDC 2026-11-01 10.00.00.qxw", "EDC"));
+    QVERIFY(ShowVersions::isVersionName("EDC 2026-11-01 10.00.00 (3).qxw", "EDC"));
+    QVERIFY(ShowVersions::isVersionName("EDC-lit 2026-11-01 10.00.00.qxw", "EDC") == false);
+    QVERIFY(ShowVersions::isVersionName("EDC 2026-01-01 10.00.00 2026-11-03 10.00.00.qxw", "EDC") == false);
+    QVERIFY(ShowVersions::isVersionName("EDC 2026-11-01 10.00.qxw", "EDC") == false);
+    // which show a file is a version of: by its name, inside a versions folder
+    QString of;
+    QDateTime time;
+    int suffix = -1;
+    QVERIFY(ShowVersions::isVersionFile(dir.filePath("Versions/EDC 2026-11-01 10.00.00 (3).qxw"), &of, &time, &suffix));
+    QVERIFY(vsSame(of, show));
+    QCOMPARE(time, QDateTime(QDate(2026, 11, 1), QTime(10, 0)));
+    QCOMPARE(suffix, 3);
+    QVERIFY(ShowVersions::isVersionFile(dir.filePath("Versions/EDC 2026-01-01 10.00.00 2026-11-03 10.00.00.qxw"), &of));
+    QVERIFY(vsSame(of, dir.filePath("EDC 2026-01-01 10.00.00.qxw")));
+    QVERIFY(ShowVersions::isVersionFile(dir.filePath("EDC 2026-11-01 10.00.00.qxw")) == false);
+    QVERIFY(ShowVersions::isVersionFile(dir.filePath("Versions/notes.qxw")) == false);
+    QVERIFY(ShowVersions::isVersionFile(dir.filePath("Otra/EDC 2026-11-01 10.00.00.qxw")) == false);
+
+    // « (2)», « (3)» on a name taken (the same second)
+    ShowVersions::Job job;
+    job.show = show;
+    job.language = "es";
+    job.previous.exists = true;
+    job.previous.time = QDateTime(QDate(2026, 11, 5), QTime(8, 30, 1));
+    QStringList names;
+    for (const char *bytes : { "one", "two", "three" })
+    {
+        job.previous.bytes = bytes;
+        job.previous.size = job.previous.bytes.size();
+        const ShowVersions::Result result = ShowVersions::keepPrevious(job);
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        names.append(QFileInfo(result.file).fileName());
+        QCOMPARE(fileBytes(result.file), QByteArray(bytes));
+    }
+    QCOMPARE(names, QStringList({ "EDC 2026-11-05 08.30.01.qxw", "EDC 2026-11-05 08.30.01 (2).qxw",
+                                  "EDC 2026-11-05 08.30.01 (3).qxw" }));
+    // (the newest first: of that second, the last one)
+    QStringList ofThatSecond;
+    for (const ShowVersions::Entry &entry : ShowVersions::list(show))
+        if (entry.time == job.previous.time)
+            ofThatSecond.append(QFileInfo(entry.file).fileName());
+    QCOMPARE(ofThatSecond, QStringList({ "EDC 2026-11-05 08.30.01 (3).qxw", "EDC 2026-11-05 08.30.01 (2).qxw",
+                                         "EDC 2026-11-05 08.30.01.qxw" }));
+}
+
+void Backend_Test::versionsCaseInsensitive()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    QVERIFY(ShowVersions::isFolderName("VERSIONES"));
+    QVERIFY(ShowVersions::isFolderName("versionen"));
+    QVERIFY(ShowVersions::isFolderName(QString::fromUtf8("VERSÕES")));
+    QVERIFY(ShowVersions::isFolderName(QString::fromUtf8("Versión")) == false);
+    // a folder in other letters is the same folder: no second one made
+    QVERIFY(QDir().mkpath(dir.filePath("versiones")));
+    QCOMPARE(ShowVersions::versionsFolders(show).count(), 1);
+    QCOMPARE(QFileInfo(ShowVersions::versionsFolder(show, true, "es")).fileName(), QString("versiones"));
+    QCOMPARE(QDir(dir.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot), QStringList({ "versiones" }));
+    // the name of the show and the extension in other letters
+    QVERIFY(writeBytes(dir.filePath("versiones/edc 2026-11-20 18.40.00.QXW"), "v"));
+    QCOMPARE(ShowVersions::list(show).count(), 1);
+    QCOMPARE(ShowVersions::list(dir.filePath("Edc.qxw")).count(), 1);
+    QString of;
+    QVERIFY(ShowVersions::isVersionFile(dir.filePath("VERSIONES/edc 2026-11-20 18.40.00.QXW"), &of));
+    QVERIFY(vsSame(of, show));
+    QVERIFY(ShowVersions::isVersionName("EDC 2026-11-20 18.40.00.qxw", "edc"));
+    QVERIFY(ShowVersions::isVersionName(QString::fromUtf8("ÁREA 2026-11-20 18.40.00.qxw"), QString::fromUtf8("área")));
+}
+
+void Backend_Test::versionsOffMakesNone()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("EDC.qxw");
+    const QDateTime now(QDate(2026, 11, 22), QTime(20, 0));
+    ShowVersions::setClockForTest([now]() { return now; });
+    auto clock = qScopeGuard([]() { ShowVersions::setClockForTest({}); });
+    DtcCore core;
+    core.setUiLanguage("es");
+    core.settings()->setVersionsEnabled(false);
+    QVERIFY(core.settings()->versionsEnabled() == false);
+    core.addSceneFolder("VersionA");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    core.addSceneFolder("VersionB");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(QFileInfo::exists(dir.filePath("Versiones")) == false);
+
+    // the versions there are still listed (and opened), none pruned
+    for (int d = 1; d <= 25; d++)
+        QVERIFY(vsVersion(dir.filePath("Versiones"), "EDC", QDateTime(now.date().addDays(-d), QTime(12, 0)), "v")
+                    .isEmpty() == false);
+    core.addSceneFolder("VersionC");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(ShowVersions::list(path).count(), 25);
+    core.versions()->refresh();
+    QVERIFY(core.versions()->waitForListing());
+    QCOMPARE(core.versions()->count(), 25);
+    // Options: how many the next Save would take away with other numbers
+    // (the file it replaces is the newest then, and stays), from the list
+    QCOMPARE(core.versions()->pruneCount(20, 30), 0);
+    QCOMPARE(core.versions()->pruneCount(5, 0), 21);
+    QCOMPARE(core.versions()->pruneCount(5, 10), 16);
+    QCOMPARE(core.versions()->showName(), QString("EDC"));
+    // the settings and their limits
+    core.settings()->setVersionsKeep(2);
+    QCOMPARE(core.settings()->versionsKeep(), 5);
+    core.settings()->setVersionsKeep(500);
+    QCOMPARE(core.settings()->versionsKeep(), 100);
+    core.settings()->setVersionsDays(-3);
+    QCOMPARE(core.settings()->versionsDays(), 0);
+    core.settings()->setVersionsDays(1000);
+    QCOMPARE(core.settings()->versionsDays(), 365);
+}
+
+void Backend_Test::saveIntoVersionsFolderMakesNoVersions()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    QVERIFY(QDir().mkpath(dir.filePath("Versiones")));
+    const QString inside = dir.filePath("Versiones/EDC 2026-11-20 18.40.00.qxw");
+    // (w3fix) a previous version there: never saved over (the work would
+    // live in a file its show's pruning may take), nor a new file with the
+    // name of one. Nothing is written, the show keeps its name
+    const QDateTime when(QDate(2026, 11, 20), QTime(18, 40));
+    QVERIFY(writeBytes(inside, "the version"));
+    QVERIFY(vsSetTime(inside, when));
+    DtcCore core;
+    core.setUiLanguage("es");
+    core.addSceneFolder("VersionA");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(inside)) == false);
+    QVERIFY2(core.lastError().contains("EDC 2026-11-20 18.40.00") && core.lastError().contains("EDC"),
+             qPrintable(core.lastError()));
+    QVERIFY(core.saveNeedsConfirmation() == false);
+    QCOMPARE(fileBytes(inside), QByteArray("the version"));
+    QCOMPARE(QFileInfo(inside).lastModified(), when);
+    QVERIFY(QFile::exists(inside + ".bak") == false);
+    QVERIFY(core.fileName().isEmpty());
+    QVERIFY(core.modified());
+    const QString fresh = dir.filePath("Versiones/EDC 2026-11-21 10.00.00.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(fresh)) == false);
+    QVERIFY(QFile::exists(fresh) == false);
+    QVERIFY(core.versions()->waitForWrites());
+    // a version has no versions of its own, and is never a recent show
+    QVERIFY(QFileInfo::exists(dir.filePath("Versiones/Versiones")) == false);
+    QVERIFY(ShowVersions::versionsFolders(inside).isEmpty());
+    QVERIFY(core.settings()->recentShows().contains(inside) == false);
+    // another show in that folder is a show: its versions beside it
+    const QString real = dir.filePath("Versiones/Ensayo.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(real)));
+    core.addSceneFolder("VersionC");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(ShowVersions::list(real).count(), 1);
+    QVERIFY(vsSame(QFileInfo(ShowVersions::list(real).first().file).absolutePath(), dir.filePath("Versiones/Versiones")));
+    QVERIFY(core.settings()->recentShows().contains(real));
+}
+
+void Backend_Test::versionsRealFolderNamedVersions()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    QVERIFY(QDir().mkpath(dir.filePath("Versions")));
+    const QString show = dir.filePath("Versions/EDC.qxw");
+    QVERIFY(ShowVersions::isVersionFile(show) == false);
+    DtcCore core;
+    core.setUiLanguage("es");
+    core.addSceneFolder("VersionA");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    core.addSceneFolder("VersionB");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(ShowVersions::list(show).count(), 1);
+    QCOMPARE(QFileInfo(QFileInfo(ShowVersions::list(show).first().file).absolutePath()).fileName(), QString("Versiones"));
+    // opened, it is the show, never a version
+    core.newShow();
+    QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+    QCOMPARE(core.fileName(), show);
+    QVERIFY(core.isVersion() == false);
+    QVERIFY(core.settings()->recentShows().contains(show));
+    // and a version of it opens as a version of it
+    QVERIFY(core.openShow(QUrl::fromLocalFile(ShowVersions::list(show).first().file)));
+    QVERIFY(core.isVersion());
+    QVERIFY(vsSame(core.versionOf(), show));
+}
+
+void Backend_Test::openVersionIsUntitled()
+{
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    const QString sound = dir.filePath("Intro.wav");
+    const SfModes modes = { { "4ch", { "Red", "Green", "Blue", "White" } } };
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Version-Par.qxf"), sfDefinition("DTC Version", "Par", modes)));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Version", "Par", "4ch", "Par", 0, 1, 1), 1);
+        Audio *audio = new Audio(core->doc());
+        QVERIFY(core->doc()->addFunction(audio));
+        audio->setSourceFileName(sound);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // a show of before (its definition beside it, as the engine looks for
+    // it), and a version of it
+    QVERIFY(writeBytes(show, sfWithoutBlock(fileBytes(show))));
+    const QString beside = dir.filePath("DTC-Version-Par.qxf");
+    QVERIFY(sfWrite(beside, sfDefinition("DTC Version", "Par", modes)));
+    const QDateTime when(QDate(2026, 11, 20), QTime(18, 40));
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", when, fileBytes(show));
+    QVERIFY(version.isEmpty() == false);
+    QVERIFY(vsSetTime(show, QDateTime(QDate(2026, 11, 21), QTime(10, 0))));
+    const QByteArray showBytes = fileBytes(show);
+    const QByteArray versionBytes = fileBytes(version);
+    const QDateTime showTime = QFileInfo(show).lastModified();
+    {
+        SfComputer b;
+        DtcCore *core = b.start();
+        QVERIFY2(core->openVersion(QUrl::fromLocalFile(version)), qPrintable(core->lastError()));
+        QVERIFY(core->isVersion());
+        QVERIFY(core->fileName().isEmpty());
+        QCOMPARE(core->showTitle(), QString("EDC (version 2026-11-20 18.40)"));
+        QVERIFY(vsSame(core->versionOf(), show));
+        QVERIFY(vsSame(core->versionFile(), version));
+        QCOMPARE(core->versionTime(), when);
+        QVERIFY(core->versionLabel().isEmpty() == false);
+        QVERIFY(core->versionOriginExists());
+        QVERIFY(core->modified() == false);
+        // its files are looked for in its show's folder: the sound, the
+        // definition beside the show
+        QVERIFY(vsSame(core->doc()->workspacePath(), dir.path()));
+        Audio *audio = nullptr;
+        for (Function *f : core->doc()->functions())
+            audio = audio != nullptr ? audio : qobject_cast<Audio *>(f);
+        QVERIFY(audio != nullptr);
+        QVERIFY2(vsSame(audio->getSourceFileName(), sound), qPrintable(audio->getSourceFileName()));
+        Fixture *par = sfFixture(core->doc(), "Par");
+        QVERIFY(par != nullptr && par->isStandIn() == false);
+        QCOMPARE(QFileInfo(par->fixtureDef()->definitionSourceFile()).canonicalFilePath(),
+                 QFileInfo(beside).canonicalFilePath());
+        // never in the recent shows; the dialogs start in its show's folder
+        QVERIFY(core->settings()->recentShows().isEmpty());
+        QVERIFY(vsSame(core->dialogFolder("show").toLocalFile(), dir.path()));
+        QVERIFY(vsSame(core->saveAsUrl().toLocalFile(), dir.filePath("EDC (version 2026-11-20 18.40).qxw")));
+        QVERIFY(vsSame(core->qlcCopyUrl().toLocalFile(), dir.filePath("EDC (version 2026-11-20 18.40) (QLC+).qxw")));
+        // the versions listed are its show's, this one ticked
+        QVERIFY(core->versions()->waitForListing());
+        QCOMPARE(core->versions()->count(), 1);
+        QVERIFY(core->versions()->versionList().first().toMap().value("current").toBool());
+        QVERIFY(vsSame(core->versions()->show(), show));
+        // its show's file is never touched: not by the autosave, nor by Save
+        core->addSceneFolder("Edited");
+        QVERIFY(QMetaObject::invokeMethod(core, "slotAutosave"));
+        QVERIFY(core->saveShow() == false);
+        QVERIFY(core->versions()->waitForWrites());
+        QCOMPARE(fileBytes(show), showBytes);
+        QCOMPARE(QFileInfo(show).lastModified(), showTime);
+        QCOMPARE(fileBytes(version), versionBytes);
+        QCOMPARE(ShowVersions::list(show).count(), 1);
+        // «Abrir el show actual»
+        QVERIFY(core->openOriginal());
+        QVERIFY(core->isVersion() == false);
+        QVERIFY(vsSame(core->fileName(), show));
+    }
+}
+
+void Backend_Test::openVersionFileFromOutside()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    const QByteArray bytes = vsSaveShow(show, "VersionA");
+    QVERIFY(bytes.isEmpty() == false);
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", QDateTime(QDate(2026, 11, 20), QTime(18, 40)), bytes);
+    {
+        // File › Abrir, a double click in the Explorer (openFromOutside), the
+        // command line: openShow
+        DtcCore core;
+        const QStringList recent = core.settings()->recentShows();
+        QVERIFY2(core.openShow(QUrl::fromLocalFile(version)), qPrintable(core.lastError()));
+        QVERIFY(core.isVersion());
+        QVERIFY(core.fileName().isEmpty());
+        QCOMPARE(core.showTitle(), QString("EDC (version 2026-11-20 18.40)"));
+        QCOMPARE(core.settings()->recentShows(), recent);
+        // (a recent show of before that is a version)
+        core.settings()->addRecentShow(version);
+    }
+    {
+        // the start-up show
+        DtcCore core;
+        core.openStartupShow();
+        QVERIFY(core.isVersion());
+        QVERIFY(vsSame(core.versionFile(), version));
+    }
+    // Patch › Importar › «De otro show…»: its files from its show's folder
+    QList<EffectExchange::ShowZone> zones;
+    QString error;
+    Doc *other = EffectExchange::loadShow(m_doc, version, &zones, &error);
+    QVERIFY2(other != nullptr, qPrintable(error));
+    QVERIFY(vsSame(other->workspacePath(), dir.path()));
+    delete other;
+    other = EffectExchange::loadShow(m_doc, show, &zones, &error);
+    QVERIFY(other != nullptr);
+    QVERIFY(vsSame(other->workspacePath(), dir.path()));
+    delete other;
+    // (not a version: a message)
+    DtcCore core;
+    QVERIFY(core.openVersion(QUrl::fromLocalFile(show)) == false);
+    QVERIFY(core.lastError().isEmpty() == false);
+    QVERIFY(core.restoreVersion() == false);
+    QVERIFY(core.openOriginal() == false);
+}
+
+void Backend_Test::restoreVersion()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    DtcCore core;
+    core.setUiLanguage("es");
+    // (also with the versions off: it is the undo of the restore)
+    core.settings()->setVersionsEnabled(false);
+    core.addSceneFolder("VersionA");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    const QByteArray one = fileBytes(show);
+    core.addSceneFolder("VersionB");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(ShowVersions::list(show).isEmpty());
+    const QByteArray two = fileBytes(show);
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", QDateTime(QDate(2026, 11, 20), QTime(18, 40)), one);
+
+    QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+    QVERIFY(core.sceneFolders().contains("VersionB") == false);
+    core.addSceneFolder("VersionC");
+    QVERIFY(core.modified());
+    QVERIFY2(core.restoreVersion(), qPrintable(core.lastError()));
+    QVERIFY(core.versions()->waitForWrites());
+    // the file it replaced is a version now
+    const QList<ShowVersions::Entry> versions = ShowVersions::list(show);
+    QCOMPARE(versions.count(), 2);
+    bool kept = false;
+    for (const ShowVersions::Entry &entry : versions)
+        kept = kept || fileBytes(entry.file) == two;
+    QVERIFY(kept);
+    // the show is the version's, with what was changed since, its name back
+    QVERIFY(vsSame(core.fileName(), show));
+    QCOMPARE(core.showTitle(), QString("EDC"));
+    QVERIFY(core.isVersion() == false);
+    QVERIFY(core.modified() == false);
+    const QByteArray now = fileBytes(show);
+    QVERIFY(now.contains("VersionA") && now.contains("VersionC"));
+    QVERIFY(now.contains("VersionB") == false);
+    bool recent = false;
+    for (const QString &path : core.settings()->recentShows())
+        recent = recent || vsSame(path, show);
+    QVERIFY(recent);
+    // (the version it came from stays as it was)
+    QCOMPARE(fileBytes(version), one);
+    // its show gone meanwhile: written there as a new file
+    QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+    QVERIFY(QFile::remove(show));
+    QVERIFY(core.restoreVersion());
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(vsSame(core.fileName(), show));
+    QCOMPARE(ShowVersions::list(show).count(), 2);
+}
+
+void Backend_Test::recoveryOfOpenedVersion()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    const QByteArray bytes = vsSaveShow(show, "VersionA");
+    const QDateTime when(QDate(2026, 11, 20), QTime(18, 40));
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", when, bytes);
+    const QString title = ShowVersions::title(show, when);
+    QCOMPARE(title, QString("EDC (version 2026-11-20 18.40)"));
+    const QString copy = QDir(data.path).filePath("autosave.qxw");
+    const QString sidecar = ShowVersions::recoverySidecar(copy);
+    QByteArray copyBytes, sidecarBytes;
+    QDateTime copyTime;
+    {
+        DtcCore core;
+        QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+        core.addSceneFolder("Edited");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QVERIFY(QFile::exists(copy));
+        QVERIFY(QFile::exists(sidecar));
+        const ShowVersions::Origin origin = ShowVersions::readRecoverySidecar(copy);
+        QVERIFY(origin.isValid());
+        QVERIFY(vsSame(origin.show, show));
+        QCOMPARE(origin.time, when);
+        QVERIFY(vsSame(origin.file, version));
+        copyBytes = fileBytes(copy);
+        sidecarBytes = fileBytes(sidecar);
+        copyTime = QFileInfo(copy).lastModified();
+        QCOMPARE(fileBytes(show), bytes);
+    }
+    // a clean exit: the copy goes, and the file beside it
+    QVERIFY(QFile::exists(copy) == false);
+    QVERIFY(QFile::exists(sidecar) == false);
+    auto crash = [&]() {
+        QVERIFY(writeBytes(copy, copyBytes));
+        QVERIFY(writeBytes(sidecar, sidecarBytes));
+        QVERIFY(vsSetTime(copy, copyTime));
+        QVERIFY(vsSetTime(sidecar, copyTime));
+        AppSettings().setSessionRunning(true);
+    };
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        QCOMPARE(core.recoveryShow(), title);
+        QVERIFY2(core.recoverShow(), qPrintable(core.lastError()));
+        // that version again: untitled, its title, its show's folder, changed
+        QVERIFY(core.isVersion());
+        QVERIFY(vsSame(core.versionOf(), show));
+        QVERIFY(core.fileName().isEmpty());
+        QCOMPARE(core.showTitle(), title);
+        QVERIFY(core.modified());
+        QVERIFY(vsSame(core.doc()->workspacePath(), dir.path()));
+        QVERIFY(core.sceneFolders().contains("Edited"));
+        // the copy stays until the show is saved or left, the file beside it too
+        QVERIFY(QFile::exists(copy));
+        QVERIFY(QFile::exists(sidecar));
+        core.newShow();
+        QVERIFY(QFile::exists(copy) == false);
+        QVERIFY(QFile::exists(sidecar) == false);
+    }
+    // put aside: it still says it is that version, and opens as it
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        const QString aside = core.keepRecoveryAside();
+        QVERIFY(aside.isEmpty() == false);
+        QVERIFY(QFile::exists(ShowVersions::recoverySidecar(aside)));
+        QVERIFY(QFile::exists(sidecar) == false);
+        const QVariantList copies = SessionGuard::asideCopies();
+        QCOMPARE(copies.count(), 1);
+        QCOMPARE(copies.first().toMap().value("title").toString(), title);
+        QVERIFY(vsSame(copies.first().toMap().value("versionOf").toString(), show));
+        QVERIFY(core.startup()->openAsideCopyUntitled(aside));
+        QVERIFY(core.isVersion());
+        QVERIFY(vsSame(core.versionOf(), show));
+        QVERIFY(core.modified());
+        // «Descartar la copia»: the file beside it too
+        core.newShow();
+        QVERIFY(core.startup()->discardAsideCopy(aside));
+        QVERIFY(QFile::exists(ShowVersions::recoverySidecar(aside)) == false);
+    }
+}
+
+void Backend_Test::versionSidecarNotStale()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    const QByteArray bytes = vsSaveShow(show, "VersionA");
+    const QDateTime when(QDate(2026, 11, 20), QTime(18, 40));
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", when, bytes);
+    const QString copy = QDir(data.path).filePath("autosave.qxw");
+    const QString sidecar = ShowVersions::recoverySidecar(copy);
+    QByteArray plainCopy;
+    {
+        DtcCore core;
+        QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+        core.addSceneFolder("Edited");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        // written before the copy, then given its time
+        QCOMPARE(QFileInfo(sidecar).lastModified(), QFileInfo(copy).lastModified());
+        QVERIFY(ShowVersions::readRecoverySidecar(copy).isValid());
+        // older than its copy: not trusted
+        QVERIFY(vsSetTime(sidecar, QFileInfo(copy).lastModified().addSecs(-3600)));
+        QVERIFY(ShowVersions::readRecoverySidecar(copy).isValid() == false);
+
+        // the autosave of a plain untitled show takes one left before away
+        core.newShow();
+        QVERIFY(QFile::exists(copy) == false);
+        QVERIFY(QFile::exists(sidecar) == false);
+        ShowVersions::Origin origin;
+        origin.show = show;
+        origin.time = when;
+        origin.file = version;
+        QVERIFY(ShowVersions::writeRecoverySidecar(copy, origin));
+        core.addSceneFolder("Plain");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QVERIFY(QFile::exists(copy));
+        QVERIFY(QFile::exists(sidecar) == false);
+        plainCopy = fileBytes(copy);
+    }
+    // a crash then (with a stale file beside it): a plain untitled show
+    QVERIFY(writeBytes(copy, plainCopy));
+    ShowVersions::Origin origin;
+    origin.show = show;
+    origin.time = when;
+    origin.file = version;
+    QVERIFY(ShowVersions::writeRecoverySidecar(copy, origin));
+    QVERIFY(vsSetTime(sidecar, QFileInfo(copy).lastModified().addSecs(-600)));
+    AppSettings().setSessionRunning(true);
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        QCOMPARE(core.recoveryShow(), QString("Untitled show"));
+        QVERIFY(core.recoverShow());
+        QVERIFY(core.isVersion() == false);
+        QVERIFY(core.sceneFolders().contains("Plain"));
+    }
+    // (a file beside nothing: nothing)
+    QVERIFY(ShowVersions::readRecoverySidecar(dir.filePath("none.qxw")).isValid() == false);
+}
+
+void Backend_Test::versionListOffGuiThread()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    const QByteArray bytes = vsSaveShow(show, "VersionA");
+    const QString folder = dir.filePath("Versiones");
+    const QByteArray old = vsAsSavedBy(bytes, APPNAME, "1.1.0 GIT", 1, 1);
+    const QString mine = vsVersion(folder, "EDC", QDateTime(QDate(2026, 11, 18), QTime(10, 0)), bytes);
+    const QString older = vsVersion(folder, "EDC", QDateTime(QDate(2026, 11, 19), QTime(10, 0)), old);
+    const QString cloud = vsVersion(folder, "EDC", QDateTime(QDate(2026, 11, 20), QTime(10, 0)), old);
+    QVERIFY(mine.isEmpty() == false && older.isEmpty() == false && cloud.isEmpty() == false);
+    // a file of the cloud: its content isn't on this computer
+    ShowVersions::setPlaceholderHookForTest([cloud](const QString &file) { return vsSame(file, cloud); });
+    auto unhook = qScopeGuard([]() { ShowVersions::setPlaceholderHookForTest({}); });
+
+    const int reads = ShowVersions::creatorReadsForTest();
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+    // the list comes from the worker
+    QTRY_VERIFY_WITH_TIMEOUT(core.versions()->listed(), 10000);
+    QCOMPARE(core.versions()->count(), 3);
+    QVERIFY(core.versions()->lastListingThreadForTest() != nullptr);
+    QVERIFY(core.versions()->lastListingThreadForTest() != QThread::currentThread());
+    // each file's Creator read once, never the one of the cloud
+    QCOMPARE(ShowVersions::creatorReadsForTest() - reads, 2);
+    const QVariantList list = core.versions()->versionList();
+    QVERIFY(vsSame(list.at(0).toMap().value("file").toString(), cloud));
+    QCOMPARE(list.at(0).toMap().value("savedWith").toString(), QString());
+    QVERIFY(vsSame(list.at(1).toMap().value("file").toString(), older));
+    QCOMPARE(list.at(1).toMap().value("savedWith").toString(), QString("1.1.0"));
+    QVERIFY(vsSame(list.at(2).toMap().value("file").toString(), mine));
+    QCOMPARE(list.at(2).toMap().value("savedWith").toString(), QString());
+    QCOMPARE(list.at(2).toMap().value("time").toDateTime(), QDateTime(QDate(2026, 11, 18), QTime(10, 0)));
+    QVERIFY(list.at(2).toMap().value("label").toString().isEmpty() == false);
+    QVERIFY(vsSame(core.versions()->folder(), folder));
+
+    // reading the list touches no file
+    const int listings = ShowVersions::listingsForTest();
+    const int after = ShowVersions::creatorReadsForTest();
+    for (int i = 0; i < 100; i++)
+    {
+        QCOMPARE(core.versions()->versionList().count(), 3);
+        QCOMPARE(core.versions()->count(), 3);
+        core.versions()->pruneCount(5, 0);
+        core.versions()->folder();
+    }
+    QCOMPARE(ShowVersions::listingsForTest(), listings);
+    QCOMPARE(ShowVersions::creatorReadsForTest(), after);
+    // read again (the ▾ opens): each file known by its name, size and time
+    core.versions()->refresh();
+    QVERIFY(core.versions()->waitForListing());
+    QCOMPARE(ShowVersions::listingsForTest(), listings + 1);
+    QCOMPARE(ShowVersions::creatorReadsForTest(), after);
+    // «Abrir la carpeta de versiones» (the tests' hook: no Explorer)
+    QVERIFY(core.versions()->openFolder() == false);
+}
+
+void Backend_Test::listingDropsStaleResult()
+{
+    QTemporaryDir dir;
+    const QString a = dir.filePath("A.qxw");
+    const QString b = dir.filePath("B.qxw");
+    const QString folder = dir.filePath("Versiones");
+    QVERIFY(vsVersion(folder, "A", QDateTime(QDate(2026, 11, 20), QTime(10, 0)), "a1").isEmpty() == false);
+    QVERIFY(vsVersion(folder, "A", QDateTime(QDate(2026, 11, 21), QTime(10, 0)), "a2").isEmpty() == false);
+    QVERIFY(vsVersion(folder, "B", QDateTime(QDate(2026, 11, 20), QTime(10, 0)), "b1").isEmpty() == false);
+    ShowVersions versions;
+    QList<QPair<QString, int>> seen;
+    connect(&versions, &ShowVersions::changed, this, [&]() { seen.append({ versions.showName(), versions.count() }); });
+    // a slow folder
+    ShowVersions::setListingDelayForTest(300);
+    auto undelay = qScopeGuard([]() { ShowVersions::setListingDelayForTest(0); });
+    const int listings = ShowVersions::listingsForTest();
+    versions.setShow(a);
+    QTest::qWait(50);
+    // another show meanwhile, and asked again: one listing at a time
+    versions.setShow(b);
+    versions.refresh();
+    QVERIFY(versions.waitForListing(10000));
+    QCOMPARE(versions.showName(), QString("B"));
+    QCOMPARE(versions.count(), 1);
+    QCOMPARE(versions.droppedForTest(), 1);
+    QCOMPARE(ShowVersions::listingsForTest() - listings, 2);
+    // A's versions were never in the list
+    for (const auto &state : std::as_const(seen))
+        QVERIFY2(state.first != "A" || state.second == 0, qPrintable(state.first));
+    // an untitled show: nothing to look for
+    versions.setShow(QString());
+    QVERIFY(versions.listed());
+    QCOMPARE(versions.count(), 0);
+}
+
+void Backend_Test::qlcCopyVersionsReplacedShow()
+{
+    typedef Cuelist::Key Key;
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    core.setUiLanguage("es");
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", KGenericDimmerModel, "", "Dimmer", 0, 1, 1, 0, 1), 1);
+    Cuelist *list = new Cuelist(core.doc());
+    list->setName("Song");
+    Cuelist::Cue cue;
+    cue.number = 1000;
+    cue.values = { { Key(0, 0), 255 } };
+    QCOMPARE(list->addCue(cue), 0);
+    QVERIFY(core.doc()->addFunction(list));
+    const QString copy = dir.filePath("EDC (QLC+).qxw");
+    // the first copy: nothing there to keep
+    QVERIFY2(core.saveCopyForQlc(QUrl::fromLocalFile(copy), { list->id() }, {}), qPrintable(core.lastError()));
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(ShowVersions::list(copy).isEmpty());
+    const QByteArray first = fileBytes(copy);
+    // (the format on its root too, beside what QLC+ reads there)
+    QVERIFY(first.contains("CurrentWindow=\"VirtualConsole\" DtcFormat=\"1\" DtcSafetyFormat=\"1\""));
+    QVERIFY(vsSetTime(copy, QDateTime(QDate(2026, 11, 20), QTime(18, 40))));
+    // written over: the file it replaced is a version
+    list->setName("Song 2");
+    QVERIFY(core.saveCopyForQlc(QUrl::fromLocalFile(copy), { list->id() }, {}));
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(fileBytes(dir.filePath("Versiones/EDC (QLC+) 2026-11-20 18.40.00.qxw")), first);
+    QVERIFY(fileBytes(copy).contains("Song 2"));
+    // the show open doesn't change
+    QVERIFY(core.fileName().isEmpty());
+    QVERIFY(core.isVersion() == false);
+}
+
+void Backend_Test::versionsPruneNeverRecycleBin()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    // the hook of initTestCase: never the Recycle Bin in this process
+    QCOMPARE(ShowVersions::recycleBinCalls(), 0);
+    QVERIFY(ShowVersions::recycleBinAllowed() == false);
+
+    // a Save that prunes: the versions it takes away go through the hook,
+    // in this folder, deleted there
+    QStringList given;
+    ShowVersions::setDiscardHook([&given](const QString &file) {
+        given.append(file);
+        return QFile::remove(file);
+    });
+    auto restore = qScopeGuard([]() { ShowVersions::setDiscardHook(vsPlainDelete); });
+    const QDate today = QDate::currentDate();
+    for (int d = 2; d <= 13; d++)
+        QVERIFY(vsVersion(dir.filePath("Versiones"), "EDC", QDateTime(today.addDays(-d), QTime(12, 0)), "old").isEmpty() == false);
+    {
+        DtcCore core;
+        core.setUiLanguage("es");
+        core.settings()->setVersionsKeep(5);
+        core.settings()->setVersionsDays(0);
+        core.addSceneFolder("VersionA");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+        core.addSceneFolder("VersionB");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+    }
+    QCOMPARE(given.count(), 8);
+    for (const QString &file : std::as_const(given))
+    {
+        QVERIFY2(sfIn(file, dir.filePath("Versiones")), qPrintable(file));
+        QVERIFY(QFile::exists(file) == false);
+    }
+    QCOMPARE(ShowVersions::list(show).count(), 5);
+    QCOMPARE(ShowVersions::recycleBinCalls(), 0);
+    // without a hook, the test mode of QStandardPaths still keeps it away
+    {
+        ScopedAppData data;
+        ShowVersions::setDiscardHook({});
+        QVERIFY(ShowVersions::recycleBinAllowed() == false);
+        ShowVersions::setDiscardHook(vsPlainDelete);
+    }
+    QCOMPARE(ShowVersions::recycleBinCalls(), 0);
+}
+
+void Backend_Test::newerShowWarns()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    QVERIFY(bytes.contains("DtcFormat=\"1\""));
+    DtcCore core;
+    QSignalSpy told(&core, SIGNAL(newerShowChanged()));
+    auto opened = [&](const QString &name, const QByteArray &content) {
+        const QString path = dir.filePath(name + ".qxw");
+        return writeBytes(path, content) && core.openShow(QUrl::fromLocalFile(path));
+    };
+    // parts this version doesn't know: the strong case
+    QVERIFY(opened("Format", vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 1)));
+    QCOMPARE(core.newerShow(), QString("format"));
+    QCOMPARE(core.newerShowVersion(), QString("9.0.0"));
+    QVERIFY(core.newerShowSafety() == false);
+    QVERIFY(told.count() > 0);
+    // only its version newer: the soft case
+    QVERIFY(opened("Version", vsAsSavedBy(bytes, APPNAME, "9.0.0", 1, 1)));
+    QCOMPARE(core.newerShow(), QString("version"));
+    QCOMPARE(core.newerShowVersion(), QString("9.0.0"));
+    // a development build of a newer version (« GIT»)
+    QVERIFY(opened("Git", vsAsSavedBy(bytes, APPNAME, "9.1.0 GIT", 1, 1)));
+    QCOMPARE(core.newerShow(), QString("version"));
+    QCOMPARE(core.newerShowVersion(), QString("9.1.0 GIT"));
+    // this version, an older one, QLC+, no Creator: nothing
+    QVERIFY(opened("Same", bytes));
+    QCOMPARE(core.newerShow(), QString());
+    QCOMPARE(core.newerShowVersion(), QString());
+    QVERIFY(opened("Older", vsAsSavedBy(bytes, APPNAME, "0.9.0", 1, 1)));
+    QCOMPARE(core.newerShow(), QString());
+    QVERIFY(opened("Qlc", vsAsSavedBy(bytes, "Q Light Controller Plus", "4.14.5", 99, 99)));
+    QCOMPARE(core.newerShow(), QString());
+    QVERIFY(core.newerShowSafety() == false);
+    QVERIFY(opened("NoCreator", QString::fromUtf8(bytes).remove(QRegularExpression("<Creator>.*</Creator>",
+                                                                             QRegularExpression::DotMatchesEverythingOption))
+                                    .replace("DtcFormat=\"1\"", "DtcFormat=\"99\"").toUtf8()));
+    QCOMPARE(core.newerShow(), QString());
+    // gone with another show and with a new one
+    QVERIFY(opened("Format", vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 1)));
+    QCOMPARE(core.newerShow(), QString("format"));
+    core.newShow();
+    QCOMPARE(core.newerShow(), QString());
+    QCOMPARE(core.newerShowVersion(), QString());
+    // Patch › Importar › «De otro show…» says something may be missing
+    const QString result = core.importFromShow(QUrl::fromLocalFile(dir.filePath("Format.qxw")), false, true);
+    QVERIFY2(result.contains("saved with a newer version (9.0.0)"), qPrintable(result));
+    QVERIFY(core.importFromShow(QUrl::fromLocalFile(dir.filePath("Same.qxw")), false, true).contains("newer") == false);
+    QVERIFY(core.importFromShow(QUrl::fromLocalFile(dir.filePath("Version.qxw")), false, true).contains("(9.0.0)"));
+    // (the rule, pure)
+    ShowVersions::Creator creator;
+    creator.found = true;
+    creator.name = APPNAME;
+    creator.version = "1.3.0 GIT";
+    QCOMPARE(ShowVersions::newerKind(creator), UpdateChecker::compareVersions("1.3.0", APPVERSION) > 0 ? QString("version") : QString());
+    creator.version = APPVERSION;
+    QCOMPARE(ShowVersions::newerKind(creator), QString());
+    creator.safetyFormat = KShowSafetyFormat + 1;
+    QCOMPARE(ShowVersions::newerKind(creator), QString("format"));
+    QVERIFY(ShowVersions::newerSafety(creator));
+}
+
+void Backend_Test::newerShowSafety()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    DtcCore core;
+    auto opened = [&](const QString &name, const QByteArray &content) {
+        const QString path = dir.filePath(name + ".qxw");
+        return writeBytes(path, content) && core.openShow(QUrl::fromLocalFile(path));
+    };
+    QVERIFY(opened("Safety", vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 99)));
+    QVERIFY(core.newerShowSafety());
+    QVERIFY(core.newerShowSafetyAcknowledged() == false);
+    QCOMPARE(core.newerShow(), QString("format"));
+    // «Entendido»: the bar goes, the show still says it (the pilot stays red)
+    core.acknowledgeNewerShowSafety();
+    QVERIFY(core.newerShowSafetyAcknowledged());
+    QVERIFY(core.newerShowSafety());
+    // saved as this version's show: the bars of a newer show go, its safety
+    // settings stay said (they were dropped) until another show
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Mine.qxw"))));
+    QCOMPARE(core.newerShow(), QString());
+    QVERIFY(core.newerShowSafety());
+    QVERIFY(opened("Plain", bytes));
+    QVERIFY(core.newerShowSafety() == false);
+    QVERIFY(core.newerShowSafetyAcknowledged() == false);
+    // only the safety format higher: parts this version doesn't know too
+    QVERIFY(opened("OnlySafety", vsAsSavedBy(bytes, APPNAME, APPVERSION, 1, 2)));
+    QVERIFY(core.newerShowSafety());
+    QCOMPARE(core.newerShow(), QString("format"));
+    core.newShow();
+    QVERIFY(core.newerShowSafety() == false);
+    // (the screenshots: as if a newer version had saved the show open)
+    core.simulateNewerShow("9.0.0", 99, 99);
+    QVERIFY(core.newerShowSafety());
+    QCOMPARE(core.newerShowVersion(), QString("9.0.0"));
+    core.simulateNewerShow("9.0.0", 1, 1);
+    QCOMPARE(core.newerShow(), QString("version"));
+    QVERIFY(core.newerShowSafety() == false);
+}
+
+void Backend_Test::newerShowSaveGuard()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    const QByteArray newerBytes = vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 1);
+    const QString newer = dir.filePath("EDC.qxw");
+    QVERIFY(writeBytes(newer, newerBytes));
+    QStringList numbers;
+    for (int number : UpdateChecker::parseVersion(APPVERSION))
+        numbers.append(QString::number(number));
+    const QString proposed = dir.filePath("EDC (" + numbers.join('.') + ").qxw");
+    {
+        DtcCore core;
+        core.setUiLanguage("es");
+        QSignalSpy asked(&core, SIGNAL(saveConfirmationChanged()));
+        QVERIFY(core.openShow(QUrl::fromLocalFile(newer)));
+        core.addSceneFolder("Mine");
+        // Save over it: asked first, the file untouched
+        QVERIFY(core.saveShow() == false);
+        QVERIFY(core.saveNeedsConfirmation());
+        QVERIFY(asked.count() > 0);
+        const QVariantMap question = core.saveConfirmation();
+        QCOMPARE(question.value("name").toString(), QString("EDC"));
+        QCOMPARE(question.value("version").toString(), QString("9.0.0"));
+        QCOMPARE(question.value("format").toInt(), 99);
+        QVERIFY(question.value("safety").toBool() == false);
+        QVERIFY(vsSame(question.value("url").toUrl().toLocalFile(), newer));
+        QVERIFY(vsSame(question.value("proposed").toUrl().toLocalFile(), proposed));
+        QVERIFY(core.lastError().contains("9.0.0"));
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(fileBytes(newer), newerBytes);
+        QVERIFY(ShowVersions::list(newer).isEmpty());
+        QVERIFY(core.modified());
+        // the autosave never asks: a recovery copy, the file untouched
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        QCOMPARE(fileBytes(newer), newerBytes);
+        // «Guardar encima»: the file it replaces kept, also with the versions off
+        core.settings()->setVersionsEnabled(false);
+        core.confirmOverwrite(QUrl::fromLocalFile(newer));
+        QVERIFY(core.saveNeedsConfirmation() == false);
+        QVERIFY2(core.saveShow(), qPrintable(core.lastError()));
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(ShowVersions::list(newer).count(), 1);
+        QCOMPARE(fileBytes(ShowVersions::list(newer).first().file), newerBytes);
+        QCOMPARE(core.newerShow(), QString());
+        // asked once per file and session
+        QVERIFY(writeBytes(newer, newerBytes));
+        core.addSceneFolder("Again");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.saveNeedsConfirmation() == false);
+        core.settings()->setVersionsEnabled(true);
+        // Save as over another newer file: asked
+        const QString other = dir.filePath("Otro.qxw");
+        QVERIFY(writeBytes(other, newerBytes));
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(other)) == false);
+        QVERIFY(core.saveNeedsConfirmation());
+        QCOMPARE(fileBytes(other), newerBytes);
+        QCOMPARE(core.fileName(), newer);
+        // Save as elsewhere: nothing asked
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Nuevo.qxw"))));
+        QVERIFY(core.saveNeedsConfirmation() == false);
+        // the soft case never asks
+        const QString soft = dir.filePath("Soft.qxw");
+        QVERIFY(writeBytes(soft, vsAsSavedBy(bytes, APPNAME, "9.0.0", 1, 1)));
+        QVERIFY(core.openShow(QUrl::fromLocalFile(soft)));
+        QCOMPARE(core.newerShow(), QString("version"));
+        core.addSceneFolder("Soft");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.saveNeedsConfirmation() == false);
+    }
+    // a recovered copy of it asks too (a new session: nothing confirmed)
+    QVERIFY(writeBytes(newer, newerBytes));
+    QByteArray copyBytes, names;
+    QString copy;
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(newer)));
+        core.addSceneFolder("Recovered");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        copy = data.copies().first();
+        copyBytes = fileBytes(copy);
+        names = fileBytes(copy + ".path");
+    }
+    QVERIFY(writeBytes(copy, copyBytes));
+    QVERIFY(writeBytes(copy + ".path", names));
+    AppSettings().setSessionRunning(true);
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        QVERIFY(core.recoverShow());
+        QCOMPARE(core.fileName(), newer);
+        QVERIFY(core.saveShow() == false);
+        QVERIFY(core.saveNeedsConfirmation());
+        QCOMPARE(fileBytes(newer), newerBytes);
+    }
+    // «Volver a esta versión» over a newer show asks too
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", QDateTime(QDate(2026, 11, 20), QTime(18, 40)), bytes);
+    {
+        DtcCore core;
+        QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+        QVERIFY(core.restoreVersion() == false);
+        QVERIFY(core.saveNeedsConfirmation());
+        QVERIFY(core.isVersion());
+        QCOMPARE(fileBytes(newer), newerBytes);
+        core.confirmOverwrite(core.saveConfirmation().value("url").toUrl());
+        QVERIFY(core.restoreVersion());
+        QVERIFY(core.versions()->waitForWrites());
+        QVERIFY(vsSame(core.fileName(), newer));
+        bool kept = false;
+        for (const ShowVersions::Entry &entry : ShowVersions::list(newer))
+            kept = kept || fileBytes(entry.file) == newerBytes;
+        QVERIFY(kept);
+    }
+}
+
+void Backend_Test::showFormatWritten()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("EDC.qxw");
+    QCOMPARE(KShowFormat, 1);
+    QCOMPARE(KShowSafetyFormat, 1);
+    const QByteArray bytes = vsSaveShow(path, "VersionA");
+    QVERIFY2(bytes.contains("<Workspace xmlns=\"http://www.qlcplus.org/Workspace\" DtcFormat=\"1\" DtcSafetyFormat=\"1\">"),
+             bytes.left(300).constData());
+    const ShowVersions::Creator creator = ShowVersions::readCreator(bytes);
+    QVERIFY(creator.found);
+    QCOMPARE(creator.name, QString(APPNAME));
+    QCOMPARE(creator.version, QString(APPVERSION));
+    QCOMPARE(creator.format, 1);
+    QCOMPARE(creator.safetyFormat, 1);
+    // a show without them (1.1.2 and before, QLC+): 1 and 1
+    QByteArray without = bytes;
+    without.replace(" DtcFormat=\"1\" DtcSafetyFormat=\"1\"", "");
+    QVERIFY(without.contains("DtcFormat") == false);
+    const ShowVersions::Creator plain = ShowVersions::readCreator(without);
+    QCOMPARE(plain.format, 1);
+    QCOMPARE(plain.safetyFormat, 1);
+    const QString old = dir.filePath("Old.qxw");
+    QVERIFY(writeBytes(old, without));
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(old)));
+    QCOMPARE(core.newerShow(), QString());
+    QVERIFY(core.saveShow());
+    QVERIFY(fileBytes(old).contains("DtcFormat=\"1\" DtcSafetyFormat=\"1\""));
+    // (not a show: nothing found)
+    QVERIFY(ShowVersions::readCreator("<FixtureDefinition/>").found == false);
+    QVERIFY(ShowVersions::readCreator(QByteArray()).found == false);
+}
+
+void Backend_Test::newerFormatOnRoot()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    // the element of DMX Total Control carries none
+    QVERIFY(bytes.contains("<DMXTotalControl>"));
+    DtcCore core;
+    // there (an earlier design) they mean nothing
+    QByteArray onSection = bytes;
+    onSection.replace("<DMXTotalControl>", "<DMXTotalControl Format=\"99\" SafetyFormat=\"99\" DtcFormat=\"99\">");
+    QVERIFY(writeBytes(dir.filePath("Section.qxw"), onSection));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(dir.filePath("Section.qxw"))));
+    QCOMPARE(core.newerShow(), QString());
+    QCOMPARE(ShowVersions::readCreator(onSection).format, 1);
+    // on the root: within the first KB (what the list of versions reads)
+    const QByteArray onRoot = vsAsSavedBy(bytes, APPNAME, APPVERSION, 99, 1);
+    QVERIFY(onRoot.indexOf("DtcFormat=\"99\"") > 0 && onRoot.indexOf("DtcFormat=\"99\"") < 1024);
+    QCOMPARE(ShowVersions::readCreator(onRoot.left(1024)).format, 99);
+    QCOMPARE(ShowVersions::readCreator(onRoot.left(1024)).version, QString(APPVERSION));
+    QVERIFY(writeBytes(dir.filePath("Root.qxw"), onRoot));
+    QCOMPARE(ShowVersions::readCreatorOf(dir.filePath("Root.qxw")).format, 99);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(dir.filePath("Root.qxw"))));
+    QCOMPARE(core.newerShow(), QString("format"));
+    // a QLC+ show with CurrentWindow on its root: nothing newer, read as 1/1
+    const QByteArray qlc = vsAsSavedBy(bytes, "Q Light Controller Plus", "4.14.5", 1, 1)
+                               .replace(" DtcFormat=\"1\" DtcSafetyFormat=\"1\"", " CurrentWindow=\"VirtualConsole\"");
+    const ShowVersions::Creator creator = ShowVersions::readCreator(qlc);
+    QVERIFY(creator.found);
+    QCOMPARE(creator.name, QString("Q Light Controller Plus"));
+    QCOMPARE(creator.format, 1);
+    QCOMPARE(ShowVersions::newerKind(creator), QString());
+}
+
+void Backend_Test::showFormatFingerprint()
+{
+    ScopedTestSettings settings;
+    TempUserFolder home;
+    // (w3fix: a definition and its picture go into the user folder: only
+    // when it is the test's own)
+    if (home.active() == false)
+        QSKIP("the user folder can't be moved in this environment");
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString full = dir.filePath("Full.qxw");
+    // (w3fix) item 1's parts that only some shows write: a definition from
+    // GDTF-Share (its ids) with a wheel picture outside <app>/Gobos
+    const QString fixtures = QLCFixtureDefCache::userDefinitionDirectory().absolutePath();
+    const QString picture = QDir(fixtures).filePath("GDTF/wheels/Spot/gobo.png");
+    QVERIFY(sfWrite(picture, "\x89PNG a fingerprint picture"));
+    QVERIFY(sfWrite(QDir(fixtures).filePath("GDTF/DTC-Print-Spot.qxf"),
+                    sfDefinition("DTC Print", "Spot", { { "Std", { "Dimmer", "Gobo" } } }, picture)));
+    QVERIFY(sfWrite(GdtfShare::indexFile(), "{\"version\": 1, \"fixtures\": {\"DTC-Print-Spot.qxf\": "
+                                            "{\"uuid\": \"0A1B-2C3D\", \"rid\": 4242, \"revision\": \"1.2\"}}}"));
+    DtcCore core;
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    buildRichShow(core);
+    if (QTest::currentTestFailed())
+        return;
+    QCOMPARE(core.patch()->addFixtures("DTC Print", "Spot", "Std", "Spot", 0, 400, 1), 1);
+    // and the output safety a show keeps (Parte 1): a protected special
+    // effect with its settings (w3fix: its wait and its safety channel),
+    // parked in Blackout, a fixture protected from the grand master and
+    // the show stop's level and groups (what KShowSafetyFormat is about)
+    const quint32 co2 = patchSfx(core.patch(), core.doc(), "CO2 1", 300, 3);
+    QVERIFY(co2 != Fixture::invalidId());
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "maxFireMs", 30000));
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "minWaitMs", 2500));
+    QVERIFY2(core.patch()->setEffectSetting({ co2 }, "safetyChannel", 2), qPrintable(core.patch()->lastError()));
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "safetyTo", 200));
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "safetyFrom", 128));
+    QCOMPARE(core.safety()->parkOff({ co2 }), 1);
+    core.safety()->setParkInBlackout({ co2 }, true);
+    QVERIFY(core.safety()->parkInBlackout({ co2 }));
+    quint32 par = Fixture::invalidId();
+    for (Fixture *fxi : core.doc()->fixtures())
+        if (par == Fixture::invalidId() && fxi->name().startsWith("Par"))
+            par = fxi->id();
+    QVERIFY(par != Fixture::invalidId());
+    core.patch()->setProtectedFromGrandMaster({ par }, true);
+    QVERIFY(core.doc()->fixtureGroups().isEmpty() == false);
+    core.safety()->setShowStopLevel(60);
+    core.safety()->setShowStopGroups({ core.doc()->fixtureGroups().first()->id() });
+    QCOMPARE(core.safety()->showStopLevel(), 60);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
+    XmlNode root;
+    QString dtd;
+    QVERIFY(parseShow(fileBytes(full), root, dtd));
+    QMap<QString, QSet<QString>> names;
+    QSet<QString> types;
+    vsNames(root, QString(), names, types);
+    QStringList found;
+    for (auto it = names.cbegin(); it != names.cend(); ++it)
+    {
+        QStringList attributes = it.value().values();
+        attributes.sort();
+        found.append(attributes.isEmpty() ? it.key() : it.key() + ' ' + attributes.join(' '));
+    }
+    QStringList functionTypes = types.values();
+    functionTypes.sort();
+    found.append("Function types: " + functionTypes.join(' '));
+
+    // what a show of this format writes. A difference: update the list and,
+    // if an older version would lose it, raise KShowFormat (KShowSafetyFormat
+    // for safety data): see showversions.h
+    static const QStringList expected = {
+        "Algorithm/Animation",
+        "Algorithm/Content",
+        "Algorithm/Font",
+        "Algorithm/Offset X Y",
+        "Automation/Point Smooth Time Value",
+        "Axis/Frequency",
+        "Axis/Offset",
+        "Axis/Phase",
+        "Creator/Author",
+        "Creator/Name",
+        "Creator/Version",
+        "Cue/FxR F Param",
+        "Cue/Layer BPM Figure Fixtures Mode Param Swing SwingTilt",
+        "Cue/Note",
+        "Cue/R C F",
+        "Cue/V C F P",
+        "DMXTotalControl/FixtureDefinitions Version",
+        "DMXTotalControl/Folders",
+        "DMXTotalControl/Mappings",
+        "DMXTotalControl/Numbers",
+        "DMXTotalControl/Palettes LastId",
+        "DMXTotalControl/Plan",
+        "DMXTotalControl/Playbacks CurrentPage SlotsPerPage",
+        "DMXTotalControl/Safety",
+        "DMXTotalControl/Selections",
+        "DMXTotalControl/Surface Version",
+        "DMXTotalControl/Zones NextID",
+        "Definition/FixtureDefinition xmlns",
+        "Engine/Fixture",
+        "Engine/FixtureGroup ID",
+        "Engine/Function BoundScene Drive Hidden ID JumpTo Loops Name Path Priority Type",
+        "Engine/InputOutputMap",
+        "Engine/Monitor DisplayMode ShowLabels",
+        "Fixture/Address",
+        "Fixture/Channels",
+        "Fixture/Direction",
+        "Fixture/ExcludeFade",
+        "Fixture/Head",
+        "Fixture/Height",
+        "Fixture/ID",
+        "Fixture/Manufacturer",
+        "Fixture/Mode",
+        "Fixture/Model",
+        "Fixture/Modifier Channel Name",
+        "Fixture/Name",
+        "Fixture/ProtectedFromGrandMaster",
+        "Fixture/StartOffset",
+        "Fixture/SwapPanTilt",
+        "Fixture/Universe",
+        "Fixture/Value Capability Channel Key",
+        "Fixture/Width",
+        "FixtureDefinitions/Definition File GdtfRevision GdtfRid GdtfUuid Hash Manufacturer Model Origin",
+        "FixtureDefinitions/Picture Id Type",
+        "FixtureGroup/Head Fixture X Y",
+        "FixtureGroup/Name",
+        "FixtureGroup/Size X Y",
+        "Folders/Folder Name",
+        "Function/Algorithm Type",
+        "Function/Axis Name",
+        "Function/Color Index",
+        "Function/ControlMode",
+        "Function/Cue Block Delay DownFade Fade Name Number Skip Trigger TriggerTime Uid",
+        "Function/Cuelist AtEnd BackTime NextUid ReleaseOnNextGo ResetOnRelease Tracking",
+        "Function/Curve Duty High Low Phase Spread Wave",
+        "Function/DMXTotalControl End Loop Static",
+        "Function/DimmerControl",
+        "Function/Direction",
+        "Function/Feature",
+        "Function/Fixture",
+        "Function/FixtureGroup",
+        "Function/FixtureVal ID",
+        "Function/Height",
+        "Function/IsRelative",
+        "Function/Layer BPM Figure Fixtures Mode Param Swing SwingTilt",
+        "Function/PropagationMode",
+        "Function/Rotation",
+        "Function/RunOrder",
+        "Function/Speed Duration FadeIn FadeOut",
+        "Function/SpeedModes Duration FadeIn FadeOut",
+        "Function/StartOffset",
+        "Function/Step FadeIn FadeOut Hold Number Values",
+        "Function/TimeDivision BPM Type",
+        "Function/Track ID Name isMute",
+        "Function/Value Channel Fixture",
+        "Function/Width",
+        "InputOutputMap/BeatGenerator BPM BeatType",
+        "InputOutputMap/NetworkServer AutoStart Name Password Type",
+        "InputOutputMap/Universe ID Name",
+        "Item/Target functionId groupId target zoneId",
+        "Mappings/Mapping cell channel controller cue device feedback functionId groupId id index invert key loop max min "
+        "mixerId mode offChannel offValue onChannel onValue page paletteId pausedChannel pausedValue pbPage pickup section "
+        "slot source step target zoneId",
+        "Monitor/ChannelStyle",
+        "Monitor/Font",
+        "Monitor/FxItem ID XPos YPos ZPos ZRot",
+        "Monitor/Grid Depth Height Units Width",
+        "Monitor/StageItem",
+        "Monitor/ValueStyle",
+        "Numbers/Fixture ID Number",
+        "Page/Section ID cols first playbackPage showBack showCue showFlash title type",
+        "Page/Slot Button1 Color FaderReleases FaderStarts Function Index Label Level",
+        "Page/Split ID Orientation Ratio",
+        "Palette/Fixture ID Manufacturer Mode Model",
+        "Palettes/Palette Color ID Name Number Type",
+        "Palettes/Refs Function",
+        "Plan/Fixture ID MaxFire MinWait Protected Safety SafetyFrom SafetyName SafetyTo Shape",
+        "Playbacks/Page Name",
+        "Safety/Park Blackout Channel Fixture Mode Value",
+        "Safety/ShowStop Groups Level",
+        "Section/Item Cell action color encoder functionId groupId invert key label map max min mode paletteId step target zoneId",
+        "Selections/Selection Group ID Name",
+        "Split/Section ID cols date first fontSize groupId minutes mode playbackPage rows seconds showBack showCue showFlash "
+        "text title type zoneId",
+        "Split/Split ID Orientation Ratio",
+        "Surface/Page Name",
+        "Surface/SceneDimmer Function Value",
+        "Track/Automation Lane",
+        "Track/ShowFunction Duration FadeIn ID StartTime Stretch",
+        "Workspace DtcFormat DtcSafetyFormat xmlns",
+        "Workspace/Creator",
+        "Workspace/DMXTotalControl",
+        "Workspace/Engine",
+        "Zone/Function Dimmer FadeSpeed Flash ID Phase Protect Release Size Speed",
+        "Zones/Zone Color Exclusive Fade ID Master Name",
+        "Function types: Collection Cuelist CurveFX EFX FXScene RGBMatrix Scene Sequence Show",
+    };
+    QStringList added, gone;
+    for (const QString &line : std::as_const(found))
+        if (expected.contains(line) == false)
+            added.append(line);
+    for (const QString &line : expected)
+        if (found.contains(line) == false)
+            gone.append(line);
+    // (the whole list, to paste: one line each)
+    if (added.isEmpty() == false || gone.isEmpty() == false)
+        for (const QString &line : std::as_const(found))
+            qInfo().noquote() << "fingerprint:" << line;
+    QVERIFY2(added.isEmpty() && gone.isEmpty(),
+             qPrintable("the names a show writes changed: update the list (the lines «fingerprint:» above) and, if an "
+                        "older version would lose it, raise KShowFormat (KShowSafetyFormat for safety data).\n"
+                        "New or changed:\n  " + added.join("\n  ") + "\nGone or changed:\n  " + gone.join("\n  ")));
+}
+
+void Backend_Test::versionLabels()
+{
+    // a Sunday
+    const QDateTime now(QDate(2026, 11, 22), QTime(20, 0));
+    const QLocale en(QLocale::English, QLocale::UnitedKingdom);
+    const QLocale es(QLocale::Spanish, QLocale::Spain);
+    QCOMPARE(ShowVersions::label(QDateTime(now.date(), QTime(18, 40)), now, en), QString("Today 18:40"));
+    QCOMPARE(ShowVersions::label(QDateTime(now.date().addDays(-1), QTime(23, 15)), now, en), QString("Yesterday 23:15"));
+    const QDate thursday(2026, 11, 19);
+    const QString enWeek = ShowVersions::label(QDateTime(thursday, QTime(21, 2)), now, en);
+    QCOMPARE(enWeek, en.toString(thursday, "ddd d MMM") + QString::fromUtf8(" · 21:02"));
+    QVERIFY2(enWeek.startsWith("Thu"), qPrintable(enWeek));
+    const QString esWeek = ShowVersions::label(QDateTime(thursday, QTime(21, 2)), now, es);
+    QCOMPARE(esWeek, es.toString(thursday, "ddd d MMM") + QString::fromUtf8(" · 21:02"));
+    QVERIFY2(esWeek.startsWith("jue"), qPrintable(esWeek));
+    QVERIFY2(esWeek.contains("nov"), qPrintable(esWeek));
+    // older than the last 7 days: the date with its year
+    const QDate older(2026, 11, 12);
+    const QString esOlder = ShowVersions::label(QDateTime(older, QTime(21, 2)), now, es);
+    QCOMPARE(esOlder, es.toString(older, "d MMM yyyy") + QString::fromUtf8(" · 21:02"));
+    QVERIFY(esOlder.startsWith("12 ") && esOlder.contains("2026"));
+    const QDate week(2026, 11, 15);
+    QCOMPARE(ShowVersions::label(QDateTime(week, QTime(9, 5)), now, en),
+             en.toString(week, "d MMM yyyy") + QString::fromUtf8(" · 09:05"));
+    QCOMPARE(ShowVersions::label(QDateTime(QDate(2026, 11, 16), QTime(9, 5)), now, en).left(3), QString("Mon"));
+    // the title of a version open: a file name too (no ':')
+    QCOMPARE(ShowVersions::title("C:/Shows/EDC.qxw", QDateTime(QDate(2026, 11, 20), QTime(18, 40, 12))),
+             QString("EDC (version 2026-11-20 18.40)"));
+    // in Spanish: «Hoy», «Ayer», «versión» (the catalogue)
+    const Catalogue catalogue = readCatalogue("es");
+    const QHash<QString, CatalogueMessage> messages = catalogue.value("ShowVersions");
+    QCOMPARE(messages.value("Today %1\n").translation, QString("Hoy %1"));
+    QCOMPARE(messages.value("Yesterday %1\n").translation, QString("Ayer %1"));
+    QCOMPARE(messages.value("%1 (version %2)\n").translation, QString::fromUtf8("%1 (versión %2)"));
+}
+
+/*********************************************************************
+ * Parte 2 · 3a (w3fix): the review of the versions and the newer shows.
+ * Pruning deletes in the tests' own folders (initTestCase's hook), never
+ * the Recycle Bin
+ *********************************************************************/
+
+namespace
+{
+
+/** How many notices of $level $spy (saveNotice) got */
+int vsNotices(const QSignalSpy &spy, const QString &level)
+{
+    int count = 0;
+    for (const QList<QVariant> &args : spy)
+        count += args.at(1).toString() == level ? 1 : 0;
+    return count;
+}
+
+/** The name of a version of $show («EDC») saved at $time */
+QString vsName(const QString &show, const QDateTime &time)
+{
+    return show + ' ' + time.toString("yyyy-MM-dd HH.mm.ss") + ".qxw";
+}
+
+/** (versionsWritesNamedAtEnd) a pruning that waits until it is let go: a
+ *  versions folder that doesn't answer */
+QAtomicInt s_vsLetGo;
+bool vsHangingDiscard(const QString &file)
+{
+    while (s_vsLetGo.loadAcquire() == 0)
+        QThread::msleep(5);
+    return QFile::remove(file);
+}
+
+} // namespace
+
+void Backend_Test::versionsJustWrittenNeverPruned()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    const QDateTime now(QDate(2026, 11, 22), QTime(20, 0));
+    ShowVersions::setClockForTest([now]() { return now; });
+    auto clock = qScopeGuard([]() { ShowVersions::setClockForTest({}); });
+    {
+        QTemporaryDir dir;
+        const QString show = dir.filePath("EDC.qxw");
+        const QByteArray bytes = vsSaveShow(show, "VersionA");
+        QVERIFY(bytes.isEmpty() == false);
+        // an older show copied over it (a stick, the backup laptop): its time
+        // 40 days ago; 20 versions of today
+        const QDateTime old(now.date().addDays(-40), QTime(21, 0));
+        QVERIFY(vsSetTime(show, old));
+        const QString folder = dir.filePath("Versiones");
+        for (int i = 0; i < 20; i++)
+            QVERIFY(vsVersion(folder, "EDC", QDateTime(now.date(), QTime(0, 10).addSecs(600 * i)), "today").isEmpty() == false);
+        DtcCore core;
+        core.setUiLanguage("es");
+        QSignalSpy written(core.versions(), SIGNAL(versionWritten(QString,QString,int)));
+        QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+        core.addSceneFolder("Mine");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        // what the disk held before this Save stays, its bytes
+        const QString kept = QDir(folder).filePath(vsName("EDC", old));
+        QVERIFY2(QFile::exists(kept), qPrintable(QDir(folder).entryList().join(", ")));
+        QCOMPARE(fileBytes(kept), bytes);
+        // (the newest 20: it and 19 of today; the oldest of today went)
+        QCOMPARE(ShowVersions::list(show).count(), 20);
+        QVERIFY(QFile::exists(QDir(folder).filePath(vsName("EDC", QDateTime(now.date(), QTime(0, 10))))) == false);
+        // what is said written is there
+        QCOMPARE(written.count(), 1);
+        QVERIFY(QFile::exists(written.first().at(1).toString()));
+    }
+    {
+        // the day rule: the file of yesterday 10:00 a Save replaces stays,
+        // and never pushes out the newest of yesterday (22:00)
+        QTemporaryDir dir;
+        const QString show = dir.filePath("EDC.qxw");
+        const QByteArray bytes = vsSaveShow(show, "VersionA");
+        const QDateTime morning(now.date().addDays(-1), QTime(10, 0));
+        const QDateTime evening(now.date().addDays(-1), QTime(22, 0));
+        QVERIFY(vsSetTime(show, morning));
+        const QString folder = dir.filePath("Versiones");
+        for (int i = 0; i < 20; i++)
+            QVERIFY(vsVersion(folder, "EDC", QDateTime(now.date(), QTime(0, 10).addSecs(600 * i)), "today").isEmpty() == false);
+        QVERIFY(vsVersion(folder, "EDC", evening, "evening").isEmpty() == false);
+        DtcCore core;
+        core.setUiLanguage("es");
+        QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+        core.addSceneFolder("Mine");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(fileBytes(QDir(folder).filePath(vsName("EDC", morning))), bytes);
+        QCOMPARE(fileBytes(QDir(folder).filePath(vsName("EDC", evening))), QByteArray("evening"));
+        QCOMPARE(ShowVersions::list(show).count(), 21);
+    }
+    // (the rule, pure: the first of the list stays, the newest of its day too)
+    QList<ShowVersions::Entry> entries;
+    ShowVersions::Entry first;
+    first.time = QDateTime(now.date().addDays(-1), QTime(10, 0));
+    entries.append(first);
+    for (int i = 0; i < 25; i++)
+    {
+        ShowVersions::Entry entry;
+        entry.time = QDateTime(now.date(), QTime(19, 0)).addSecs(-60 * i);
+        entries.append(entry);
+    }
+    ShowVersions::Entry latest;
+    latest.time = QDateTime(now.date().addDays(-1), QTime(22, 0));
+    entries.append(latest);
+    const QList<int> taken = ShowVersions::toPrune(entries, 20, 30, now);
+    QCOMPARE(taken.count(), 6);
+    QVERIFY(taken.contains(0) == false);
+    QVERIFY(taken.contains(int(entries.count()) - 1) == false);
+}
+
+void Backend_Test::versionsClockBehindPrunesNothing()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    QVERIFY(vsSaveShow(show, "VersionA").isEmpty() == false);
+    // 45 versions of 2026: one a day for 40 days, five more on the last
+    const QDate last(2026, 11, 22);
+    const QString folder = dir.filePath("Versiones");
+    for (int d = 0; d < 40; d++)
+        QVERIFY(vsVersion(folder, "EDC", QDateTime(last.addDays(-d), QTime(12, 0)), "v").isEmpty() == false);
+    for (int h = 13; h <= 17; h++)
+        QVERIFY(vsVersion(folder, "EDC", QDateTime(last, QTime(h, 0)), "v").isEmpty() == false);
+    QVERIFY(vsSetTime(show, QDateTime(last, QTime(18, 0))));
+    QCOMPARE(ShowVersions::list(show).count(), 45);
+    // the laptop's clock went back to 2020 (a dead battery)
+    const QDateTime past(QDate(2020, 1, 1), QTime(10, 0));
+    ShowVersions::setClockForTest([past]() { return past; });
+    auto clock = qScopeGuard([]() { ShowVersions::setClockForTest({}); });
+    QVERIFY(ShowVersions::toPrune(ShowVersions::list(show), 20, 30, past).isEmpty());
+    DtcCore core;
+    core.setUiLanguage("es");
+    QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+    const QByteArray before = fileBytes(show);
+    core.addSceneFolder("Gig");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    // written (named after now: the file's time is ahead of it), none pruned
+    QCOMPARE(ShowVersions::list(show).count(), 46);
+    QCOMPARE(fileBytes(QDir(folder).filePath(vsName("EDC", past))), before);
+    // Save after Save: each one kept
+    core.addSceneFolder("Gig 2");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(ShowVersions::list(show).count(), 47);
+    QVERIFY(QFile::exists(QDir(folder).filePath(vsName("EDC", past))));
+    QVERIFY(QFile::exists(QDir(folder).filePath("EDC 2020-01-01 10.00.00 (2).qxw")));
+    // Options: the next Save would take none away
+    core.versions()->refresh();
+    QVERIFY(core.versions()->waitForListing());
+    QCOMPARE(core.versions()->count(), 47);
+    QCOMPARE(core.versions()->pruneCount(20, 30), 0);
+    QCOMPARE(core.versions()->pruneCount(5, 0), 0);
+    // versions dated ahead of a clock that is right (from a computer ahead):
+    // none go either; an hour ahead (a time zone) isn't the clock
+    const QDateTime right(last, QTime(20, 0));
+    QList<ShowVersions::Entry> entries;
+    for (int d = 0; d < 40; d++)
+    {
+        ShowVersions::Entry entry;
+        entry.time = QDateTime(last.addDays(-d), QTime(12, 0));
+        entries.append(entry);
+    }
+    QCOMPARE(ShowVersions::toPrune(entries, 20, 30, right).count(), 10);
+    ShowVersions::Entry ahead;
+    ahead.time = right.addDays(3);
+    entries.prepend(ahead);
+    QVERIFY(ShowVersions::toPrune(entries, 20, 30, right).isEmpty());
+    entries.first().time = right.addSecs(3600);
+    QCOMPARE(ShowVersions::toPrune(entries, 20, 30, right).count(), 10);
+    QVERIFY(ShowVersions::clockBehind(right.addSecs(ShowVersions::kClockSlackSecs + 1), right));
+    QVERIFY(ShowVersions::clockBehind(right.addSecs(ShowVersions::kClockSlackSecs), right) == false);
+}
+
+void Backend_Test::versionFailureToldOncePerKind()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    // the show's name fits, a version's (its time added) is longer than a
+    // name can be: no version, at each Save under another name
+    const QString path = dir.filePath(QString(236, 'E') + ".qxw");
+    DtcCore core;
+    core.setUiLanguage("es");
+    QSignalSpy notices(&core, SIGNAL(saveNotice(QString,QString)));
+    core.addSceneFolder("First");
+    QVERIFY2(core.saveShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    const QDateTime base(QDate(2026, 11, 21), QTime(10, 0));
+    for (int i = 0; i < 3; i++)
+    {
+        // (in the past: a time to come is now, two Saves of a second alike)
+        QVERIFY(vsSetTime(path, base.addSecs(60 * i)));
+        core.addSceneFolder(QString("Change %1").arg(i));
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        QVERIFY(fileBytes(path).contains(QString("Change %1").arg(i).toUtf8()));
+    }
+    QVERIFY(ShowVersions::list(path).isEmpty());
+    // said once (a warning: the show is saved), not at each Save
+    QCOMPARE(vsNotices(notices, "warning"), 1);
+    QCOMPARE(notices.count(), 1);
+    // another failure of that show: said too
+    QVERIFY(QDir(dir.filePath("Versiones")).removeRecursively());
+    QVERIFY(writeBytes(dir.filePath("Versiones"), "not a folder"));
+    QVERIFY(vsSetTime(path, base.addSecs(600)));
+    core.addSceneFolder("Blocked");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(vsNotices(notices, "warning"), 2);
+}
+
+void Backend_Test::versionForcedFailureAlwaysSaid()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    const QByteArray newerBytes = vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 1);
+    const QString path = dir.filePath("EDC.qxw");
+    QVERIFY(writeBytes(path, newerBytes));
+    // the versions folder can't be made: a file has its name
+    QVERIFY(writeBytes(dir.filePath("Versiones"), "not a folder"));
+    DtcCore core;
+    core.setUiLanguage("es");
+    QSignalSpy notices(&core, SIGNAL(saveNotice(QString,QString)));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    core.addSceneFolder("Over");
+    QVERIFY(core.saveShow() == false);
+    core.confirmOverwrite(QUrl::fromLocalFile(path));
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    // «Guardar encima» said the show there is kept: it couldn't be, said as
+    // an error, with the .bak this Save made of it
+    QCOMPARE(notices.count(), 1);
+    QCOMPARE(notices.last().at(1).toString(), QString("error"));
+    const QString text = notices.last().at(0).toString();
+    QVERIFY2(text.contains("EDC") && text.contains(QDir::toNativeSeparators(path + ".bak")), qPrintable(text));
+    QCOMPARE(fileBytes(path + ".bak"), newerBytes);
+    // plain Saves then: the same failure, a warning, once
+    core.addSceneFolder("Plain");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    core.addSceneFolder("Plain 2");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(vsNotices(notices, "warning"), 1);
+    // written over again by a newer version, saved over (confirmed already
+    // this session): said again, an error, without a .bak (none made now)
+    QVERIFY(writeBytes(path, newerBytes));
+    core.addSceneFolder("Again");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(vsNotices(notices, "error"), 2);
+    QVERIFY(notices.last().at(0).toString().contains(".bak") == false);
+}
+
+void Backend_Test::versionsLargeShowOwnCopies()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    // (a large show: above 64 MB; here above 16 bytes)
+    ShowVersions::setLargeShowForTest(16);
+    auto unlarge = qScopeGuard([]() { ShowVersions::setLargeShowForTest(0); });
+    QCOMPARE(ShowVersions::largeShow(), qint64(16));
+    const QString show = dir.filePath("EDC.qxw");
+    const QString folder = dir.filePath("Versiones");
+    QVERIFY(QDir().mkpath(folder));
+    // a copy left by a session that closed meanwhile: it goes
+    const QString leftover = QDir(folder).filePath(".EDC.999-1.dtcversion");
+    QVERIFY(writeBytes(leftover, "left over"));
+    const QDateTime t1(QDate(2026, 11, 20), QTime(10, 0));
+    const QDateTime t2(QDate(2026, 11, 20), QTime(10, 5));
+    QVERIFY(writeBytes(show, "content A of a large show"));
+    QVERIFY(vsSetTime(show, t1));
+    const ShowVersions::Previous first = ShowVersions::readPrevious(show, true, "es");
+    QVERIFY(first.exists && first.bytes.isEmpty() && first.copy.isEmpty() == false);
+    QVERIFY(QFile::exists(leftover) == false);
+    // the next Save before the worker took the first: a copy of its own
+    QVERIFY(writeBytes(show, "content B of a large show"));
+    QVERIFY(vsSetTime(show, t2));
+    const ShowVersions::Previous second = ShowVersions::readPrevious(show, true, "es");
+    QVERIFY(second.copy.isEmpty() == false && vsSame(second.copy, first.copy) == false);
+    QCOMPARE(fileBytes(first.copy), QByteArray("content A of a large show"));
+    ShowVersions::Job job;
+    job.show = show;
+    job.language = "es";
+    job.prune = false;
+    job.previous = first;
+    const ShowVersions::Result a = ShowVersions::keepPrevious(job, "content B of a large show");
+    QVERIFY2(a.error.isEmpty(), qPrintable(a.error));
+    QCOMPARE(QFileInfo(a.file).fileName(), vsName("EDC", t1));
+    QCOMPARE(fileBytes(a.file), QByteArray("content A of a large show"));
+    job.previous = second;
+    const ShowVersions::Result b = ShowVersions::keepPrevious(job, "content C of a large show");
+    QVERIFY2(b.error.isEmpty(), qPrintable(b.error));
+    QCOMPARE(QFileInfo(b.file).fileName(), vsName("EDC", t2));
+    QCOMPARE(fileBytes(b.file), QByteArray("content B of a large show"));
+    // one not used goes, never another one's
+    const ShowVersions::Previous third = ShowVersions::readPrevious(show, true, "es");
+    const ShowVersions::Previous fourth = ShowVersions::readPrevious(show, true, "es");
+    ShowVersions::dropPrevious(third);
+    QVERIFY(QFile::exists(third.copy) == false);
+    QVERIFY(QFile::exists(fourth.copy));
+    // the same content: no version (compared in the worker), its copy gone
+    job.previous = fourth;
+    QVERIFY(ShowVersions::keepPrevious(job, fileBytes(show)).file.isEmpty());
+    QVERIFY(QFile::exists(fourth.copy) == false);
+    QCOMPARE(ShowVersions::list(show).count(), 2);
+    QCOMPARE(QDir(folder).entryList({ "*.dtcversion" }, QDir::Files | QDir::Hidden).count(), 0);
+    // a show of a newer format is copied without being asked to (its version
+    // is kept on purpose once its question is answered)
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    const QByteArray newerBytes = vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 1);
+    QVERIFY(writeBytes(show, newerBytes));
+    const ShowVersions::Previous newer = ShowVersions::readPrevious(show, false, "es");
+    QVERIFY(newer.copy.isEmpty() == false);
+    ShowVersions::dropPrevious(newer);
+    QVERIFY(writeBytes(show, bytes));
+    QVERIFY(ShowVersions::readPrevious(show, false, "es").copy.isEmpty());
+    // through a Save with the versions off: «Guardar encima» keeps it
+    QVERIFY(writeBytes(show, newerBytes));
+    {
+        DtcCore core;
+        core.setUiLanguage("es");
+        core.settings()->setVersionsEnabled(false);
+        QSignalSpy notices(&core, SIGNAL(saveNotice(QString,QString)));
+        QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+        core.addSceneFolder("Over");
+        QVERIFY(core.saveShow() == false);
+        core.confirmOverwrite(QUrl::fromLocalFile(show));
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(vsNotices(notices, "error"), 0);
+        bool kept = false;
+        for (const ShowVersions::Entry &entry : ShowVersions::list(show))
+            kept = kept || fileBytes(entry.file) == newerBytes;
+        QVERIFY(kept);
+    }
+    QCOMPARE(QDir(folder).entryList({ "*.dtcversion" }, QDir::Files | QDir::Hidden).count(), 0);
+}
+
+void Backend_Test::versionsWritesNamedAtEnd()
+{
+    QTemporaryDir dir;
+    QVERIFY(QDir().mkpath(dir.filePath("Stick")) && QDir().mkpath(dir.filePath("Local")));
+    const QString a = dir.filePath("Stick/A.qxw");
+    const QString b = dir.filePath("Local/B.qxw");
+    QVERIFY(writeBytes(a, "a now") && writeBytes(b, "b now"));
+    // A's versions folder doesn't answer (a dying stick): its pruning waits
+    for (int d = 1; d <= 3; d++)
+        QVERIFY(vsVersion(dir.filePath("Stick/Versiones"), "A", QDateTime(QDate(2026, 11, 1), QTime(10, 0)).addDays(-d), "old")
+                    .isEmpty() == false);
+    s_vsLetGo.storeRelease(0);
+    ShowVersions::setDiscardHook(vsHangingDiscard);
+    ShowVersions::setEndWaitForTest(300);
+    auto restore = qScopeGuard([]() {
+        s_vsLetGo.storeRelease(1);
+        ShowVersions::setEndWaitForTest(0);
+    });
+    auto job = [](const QString &show, bool prune) {
+        ShowVersions::Job j;
+        j.show = show;
+        j.language = "es";
+        j.previous.exists = true;
+        j.previous.bytes = "before";
+        j.previous.size = 6;
+        j.previous.time = QDateTime(QDate(2026, 11, 2), QTime(10, 0));
+        j.prune = prune;
+        j.keep = 1;
+        j.days = 0;
+        return j;
+    };
+    const QString aVersion = dir.filePath("Stick/Versiones/A 2026-11-02 10.00.00.qxw");
+    const QString bVersion = dir.filePath("Local/Versiones/B 2026-11-02 10.00.00.qxw");
+    QStringList lines;
+    {
+        ScopedSessionLog log;
+        ShowVersions *versions = new ShowVersions;
+        versions->keepPreviousAsync(job(a, true), "after");
+        versions->keepPreviousAsync(job(b, false), "after");
+        // A's version written, its pruning waiting; B's behind it
+        QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(aVersion), 5000);
+        QTest::qWait(50);
+        QCOMPARE(versions->pendingWritesForTest(), QStringList({ a, b }));
+        // the end: left after its wait, each show named
+        QElapsedTimer clock;
+        clock.start();
+        delete versions;
+        QVERIFY(clock.elapsed() < 3000);
+        QVERIFY(QFile::exists(bVersion) == false);
+        lines = log.lines();
+        // the folder answers again: the worker goes on, B's version comes
+        s_vsLetGo.storeRelease(1);
+        QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(bVersion), 10000);
+        QTest::qWait(200);
+    }
+    ShowVersions::setDiscardHook(vsPlainDelete);
+    const QString stuck = "version not written at the end: " + QFileInfo(a).absoluteFilePath() +
+                          " (its versions folder didn't answer)";
+    const QString behind = "version not written at the end: " + QFileInfo(b).absoluteFilePath() +
+                           " (waiting behind the version of " + QFileInfo(a).absoluteFilePath() + ")";
+    QVERIFY2(linesWith(lines, stuck) == 1, qPrintable(lines.join('\n')));
+    QVERIFY2(linesWith(lines, behind) == 1, qPrintable(lines.join('\n')));
+    QCOMPARE(ShowVersions::list(a).count(), 1);
+}
+
+void Backend_Test::qlcCopyProtectsReplacedShow()
+{
+    typedef Cuelist::Key Key;
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray base = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    DtcCore core;
+    core.setUiLanguage("es");
+    core.settings()->setVersionsEnabled(false);
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", KGenericDimmerModel, "", "Dimmer", 0, 1, 1, 0, 1), 1);
+    Cuelist *list = new Cuelist(core.doc());
+    list->setName("Song");
+    Cuelist::Cue cue;
+    cue.number = 1000;
+    cue.values = { { Key(0, 0), 255 } };
+    QCOMPARE(list->addCue(cue), 0);
+    QVERIFY(core.doc()->addFunction(list));
+    // over another show, with the versions off: its .bak, no versions
+    const QString other = dir.filePath("Otro.qxw");
+    QVERIFY(writeBytes(other, base));
+    QVERIFY2(core.saveCopyForQlc(QUrl::fromLocalFile(other), { list->id() }, {}), qPrintable(core.lastError()));
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(fileBytes(other + ".bak"), base);
+    QVERIFY(QFileInfo::exists(dir.filePath("Versiones")) == false);
+    // over a show of a newer DMX Total Control: its version kept on purpose
+    const QString newer = dir.filePath("Nuevo.qxw");
+    const QByteArray newerBytes = vsAsSavedBy(base, APPNAME, "9.0.0", 99, 1);
+    QVERIFY(writeBytes(newer, newerBytes));
+    QVERIFY(core.saveCopyForQlc(QUrl::fromLocalFile(newer), { list->id() }, {}));
+    QVERIFY(core.versions()->waitForWrites());
+    QCOMPARE(ShowVersions::list(newer).count(), 1);
+    QCOMPARE(fileBytes(ShowVersions::list(newer).first().file), newerBytes);
+    // a version open: its show is this show (never written over by the
+    // copy), and a version is never written over
+    const QString show = dir.filePath("EDC.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", QDateTime(QDate(2026, 11, 20), QTime(18, 40)),
+                                      fileBytes(show));
+    QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+    quint32 song = Function::invalidId();
+    for (Function *f : core.doc()->functions())
+        if (f->name() == "Song")
+            song = f->id();
+    QVERIFY(song != Function::invalidId());
+    const QByteArray showBytes = fileBytes(show);
+    const QByteArray versionBytes = fileBytes(version);
+    QVERIFY(core.saveCopyForQlc(QUrl::fromLocalFile(show), { song }, {}) == false);
+    QVERIFY(core.lastError().isEmpty() == false);
+    QCOMPARE(fileBytes(show), showBytes);
+    QVERIFY(core.saveCopyForQlc(QUrl::fromLocalFile(version), { song }, {}) == false);
+    QVERIFY2(core.lastError().contains("EDC 2026-11-20 18.40.00"), qPrintable(core.lastError()));
+    QCOMPARE(fileBytes(version), versionBytes);
+    QVERIFY(core.versions()->waitForWrites());
+}
+
+void Backend_Test::versionsRecoveredNewerShowWarns()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    const QByteArray newerBytes = vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 99);
+    const QString newer = dir.filePath("EDC.qxw");
+    QVERIFY(writeBytes(newer, newerBytes));
+    QByteArray copyBytes, names;
+    QString copy;
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(newer)));
+        QCOMPARE(core.newerShow(), QString("format"));
+        core.addSceneFolder("Edited");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        copy = data.copies().first();
+        copyBytes = fileBytes(copy);
+        names = fileBytes(copy + ".path");
+        // the copy is this program's (1/1), with what the session says
+        QCOMPARE(ShowVersions::readCreatorOf(copy).format, 1);
+        QVERIFY(copyBytes.contains("DtcNewerShow=\"format\""));
+        QVERIFY(copyBytes.contains("DtcNewerVersion=\"9.0.0\""));
+        QVERIFY(copyBytes.contains("DtcNewerSafety=\"1\""));
+        // a real Save never writes it
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Mine.qxw"))));
+        QVERIFY(fileBytes(dir.filePath("Mine.qxw")).contains("DtcNewer") == false);
+    }
+    auto crash = [&]() {
+        QVERIFY(writeBytes(copy, copyBytes));
+        QVERIFY(writeBytes(copy + ".path", names));
+        AppSettings().setSessionRunning(true);
+    };
+    // recovered after a crash: the bars again, the danger bar not seen yet
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        QVERIFY(core.recoverShow());
+        QCOMPARE(core.fileName(), newer);
+        QCOMPARE(core.newerShow(), QString("format"));
+        QCOMPARE(core.newerShowVersion(), QString("9.0.0"));
+        QVERIFY(core.newerShowSafety());
+        QVERIFY(core.newerShowSafetyAcknowledged() == false);
+        QVERIFY(core.newerShowSafetyDropped() == false);
+    }
+    // put aside and opened from «Copias de recuperación»: the same
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        const QString aside = core.keepRecoveryAside();
+        QVERIFY(aside.isEmpty() == false);
+        QVERIFY(core.startup()->openAsideCopyUntitled(aside));
+        QCOMPARE(core.newerShow(), QString("format"));
+        QVERIFY(core.newerShowSafety());
+        core.newShow();
+        QCOMPARE(core.newerShow(), QString());
+        QVERIFY(core.startup()->openAsideCopy(aside));
+        QCOMPARE(core.newerShow(), QString("format"));
+        QVERIFY(core.newerShowSafety());
+        core.newShow();
+        QVERIFY(core.startup()->discardAsideCopy(aside));
+    }
+    // after «Guardar encima» the file is this version's: only the safety
+    // settings it dropped are said, and where they are (its version)
+    QVERIFY(writeBytes(newer, newerBytes));
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(newer)));
+        core.addSceneFolder("Over");
+        QVERIFY(core.saveShow() == false);
+        core.confirmOverwrite(QUrl::fromLocalFile(newer));
+        QVERIFY(core.saveShow());
+        QVERIFY(core.versions()->waitForWrites());
+        QCOMPARE(core.newerShow(), QString());
+        QVERIFY(core.newerShowSafety());
+        core.addSceneFolder("After");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        copy = data.copies().first();
+        copyBytes = fileBytes(copy);
+        names = fileBytes(copy + ".path");
+        QVERIFY(copyBytes.contains("DtcNewerShow") == false);
+        QVERIFY(copyBytes.contains("DtcNewerSafety=\"1\""));
+        QVERIFY(copyBytes.contains("DtcNewerSafetyDropped=\"1\""));
+    }
+    crash();
+    {
+        DtcCore core;
+        QVERIFY(core.recoverShow());
+        QCOMPARE(core.newerShow(), QString());
+        QVERIFY(core.newerShowSafety());
+        QVERIFY(core.newerShowSafetyAcknowledged() == false);
+        QVERIFY(core.newerShowSafetyDropped());
+        QCOMPARE(core.newerShowSafetyKeptIn(), QString());
+        core.newShow();
+    }
+    // the copy of a show of this version says nothing
+    {
+        DtcCore core;
+        QVERIFY(core.openShow(QUrl::fromLocalFile(dir.filePath("Base.qxw"))));
+        core.addSceneFolder("Plain");
+        QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+        QCOMPARE(data.copies().count(), 1);
+        QVERIFY(fileBytes(data.copies().first()).contains("DtcNewer") == false);
+    }
+}
+
+void Backend_Test::newerSafetyDroppedBySave()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    const QByteArray safetyBytes = vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 99);
+    const QString show = dir.filePath("EDC.qxw");
+    QVERIFY(writeBytes(show, safetyBytes));
+    DtcCore core;
+    QSignalSpy told(&core, SIGNAL(newerShowChanged()));
+    // saved with another name: the bar stays, saying they are still in «EDC»
+    QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.newerShowSafety());
+    QVERIFY(core.newerShowSafetyDropped() == false);
+    const int before = told.count();
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("EDC (1.2.0).qxw"))));
+    QVERIFY(told.count() > before);
+    QVERIFY(core.newerShowSafety());
+    QVERIFY(core.newerShowSafetyAcknowledged() == false);
+    QVERIFY(core.newerShowSafetyDropped());
+    QCOMPARE(core.newerShowSafetyKeptIn(), QString("EDC"));
+    // saved again there: still only in «EDC»
+    core.addSceneFolder("Again");
+    QVERIFY(core.saveShow());
+    QCOMPARE(core.newerShowSafetyKeptIn(), QString("EDC"));
+    // over «EDC» itself, after its question (it said so): the bar goes, the
+    // pilot stays red; they are in «EDC»'s version now
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)) == false);
+    QVERIFY(core.saveNeedsConfirmation());
+    QVERIFY(core.saveConfirmation().value("safety").toBool());
+    core.confirmOverwrite(QUrl::fromLocalFile(show));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(core.newerShowSafety());
+    QVERIFY(core.newerShowSafetyAcknowledged());
+    QVERIFY(core.newerShowSafetyDropped());
+    QCOMPARE(core.newerShowSafetyKeptIn(), QString());
+    bool kept = false;
+    for (const ShowVersions::Entry &entry : ShowVersions::list(show))
+        kept = kept || fileBytes(entry.file) == safetyBytes;
+    QVERIFY(kept);
+    // straight over it, «Entendido» never pressed: the same
+    const QString gig = dir.filePath("Gig.qxw");
+    QVERIFY(writeBytes(gig, safetyBytes));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(gig)));
+    QVERIFY(core.newerShowSafetyAcknowledged() == false);
+    core.addSceneFolder("Gig");
+    QVERIFY(core.saveShow() == false);
+    core.confirmOverwrite(QUrl::fromLocalFile(gig));
+    QVERIFY(core.saveShow());
+    QVERIFY(core.newerShowSafety());
+    QVERIFY(core.newerShowSafetyAcknowledged());
+    // a version with them, saved with another name: still in that version
+    const QDateTime when(QDate(2026, 11, 20), QTime(18, 40));
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", when, safetyBytes);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(version)));
+    QVERIFY(core.isVersion());
+    QVERIFY(core.newerShowSafety());
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Copia.qxw"))));
+    QVERIFY(core.newerShowSafetyAcknowledged() == false);
+    QCOMPARE(core.newerShowSafetyKeptIn(), ShowVersions::title(show, when));
+    // another show: nothing said
+    QVERIFY(core.openShow(QUrl::fromLocalFile(dir.filePath("Base.qxw"))));
+    QVERIFY(core.newerShowSafety() == false);
+    QVERIFY(core.newerShowSafetyAcknowledged() == false);
+    QVERIFY(core.newerShowSafetyDropped() == false);
+    QCOMPARE(core.newerShowSafetyKeptIn(), QString());
+    QVERIFY(core.versions()->waitForWrites());
+}
+
+void Backend_Test::newerShowWithoutVersion()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
+    // its Creator names DMX Total Control, without a version (edited by
+    // hand, damaged), and a newer format
+    const QString path = dir.filePath("NoVersion.qxw");
+    QVERIFY(writeBytes(path, vsAsSavedBy(bytes, APPNAME, "", 99, 1)));
+    QCOMPARE(ShowVersions::readCreatorOf(path).version, QString());
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QCOMPARE(core.newerShow(), QString("format"));
+    QCOMPARE(core.newerShowVersion(), QString());
+    // the question still comes; its reason said without a version
+    core.addSceneFolder("Mine");
+    QVERIFY(core.saveShow() == false);
+    QVERIFY(core.saveNeedsConfirmation());
+    QCOMPARE(core.saveConfirmation().value("version").toString(), QString());
+    QVERIFY2(core.lastError().contains("a newer version of DMX Total Control"), qPrintable(core.lastError()));
+    QVERIFY(core.lastError().contains("Control  ") == false);
+    // the import: something may be missing, said without a version
+    core.newShow();
+    const QString result = core.importFromShow(QUrl::fromLocalFile(path), false, true);
+    QVERIFY2(result.contains("saved with a newer version: something may be missing"), qPrintable(result));
+    QList<EffectExchange::ShowZone> zones;
+    QString error, newer;
+    bool isNewer = false;
+    Doc *other = EffectExchange::loadShow(m_doc, path, &zones, &error, nullptr, nullptr, &newer, &isNewer);
+    QVERIFY2(other != nullptr, qPrintable(error));
+    delete other;
+    QVERIFY(isNewer);
+    QVERIFY(newer.isEmpty());
+    other = EffectExchange::loadShow(m_doc, dir.filePath("Base.qxw"), &zones, &error, nullptr, nullptr, &newer, &isNewer);
+    QVERIFY(other != nullptr);
+    delete other;
+    QVERIFY(isNewer == false);
+    // (the bars and the question have their own sentences: Main.qml)
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(qml.contains("qsTr(\"“%1” was saved with a newer version of DMX Total Control (this is %2)"));
+    QVERIFY(qml.contains("qsTr(\"It was saved with a newer version of DMX Total Control. This version"));
+}
+
+void Backend_Test::liveSnapshotOfOpenVersion()
+{
+    // the decision of the start (pure)
+    {
+        QTemporaryDir dir;
+        QVERIFY(QDir().mkpath(dir.filePath("Versiones")));
+        const QString version = dir.filePath("Versiones/EDC 2026-11-20 18.40.00.qxw");
+        QVERIFY(writeBytes(version, "<Workspace/>"));
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        auto shot = [now](const QString &path, const QString &versionFile) {
+            QJsonObject snapshot;
+            snapshot.insert("format", LiveSnapshot::kFormat);
+            snapshot.insert("takenAt", now - 60000);
+            QJsonObject show({ { "path", path } });
+            if (versionFile.isEmpty() == false)
+                show.insert("version", versionFile);
+            snapshot.insert("show", show);
+            snapshot.insert("functions", QJsonArray({ QJsonObject({ { "fid", 1 }, { "type", "Scene" }, { "name", "S1" } }) }));
+            return snapshot;
+        };
+        StartupState::Input in;
+        in.previous.unclean = true;
+        in.end.kind = "silent";
+        in.nowMs = now;
+        // a version unchanged, no copy: what played comes back, the version
+        // opens (never «an untitled show never saved»)
+        in.snapshot = shot(QString(), version);
+        StartupState::Decision d = StartupState::decide(in);
+        QCOMPARE(d.kind, QString("resume"));
+        QVERIFY(d.offer);
+        QCOMPARE(d.preferShow, version);
+        QVERIFY(d.untitledLost == false);
+        QCOMPARE(LiveResume::titleOf(in.snapshot), QString("EDC (version 2026-11-20 18.40)"));
+        QCOMPARE(LiveResume::reopenPathOf(in.snapshot), version);
+        QVERIFY(LiveResume::sameShow(in.snapshot, version) == false);
+        // with its copy (the untitled copy that says it is that version)
+        in.hasCopy = true;
+        in.copyVersion = version;
+        d = StartupState::decide(in);
+        QCOMPARE(d.kind, QString("resume"));
+        QVERIFY(d.copySameShow);
+        // a plain untitled copy is not its copy, nor the other way
+        in.copyVersion.clear();
+        QCOMPARE(StartupState::decide(in).kind, QString("copy"));
+        in.snapshot = shot(QString(), QString());
+        in.copyVersion = version;
+        QCOMPARE(StartupState::decide(in).kind, QString("copy"));
+        in.copyVersion.clear();
+        QVERIFY(StartupState::decide(in).copySameShow);
+        // the version gone: a notice, not «untitled»
+        in.hasCopy = false;
+        in.snapshot = shot(QString(), dir.filePath("Versiones/EDC 2026-11-19 10.00.00.qxw"));
+        d = StartupState::decide(in);
+        QCOMPARE(d.kind, QString("notice"));
+        QCOMPARE(d.why, QString("missing"));
+        QVERIFY(d.untitledLost == false);
+    }
+    // the whole start: a session played «S1» of a version open, unchanged,
+    // the show stop on, and closed unexpectedly
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString show = dir.filePath("EDC.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, show));
+    }
+    const QDateTime when(QDate(2026, 11, 20), QTime(18, 40));
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", when, fileBytes(show));
+    QVERIFY(version.isEmpty() == false);
+    const QString title = ShowVersions::title(show, when);
+    // another show saved since: the first of the recent shows
+    const QString other = dir.filePath("Other.qxw");
+    {
+        DtcCore core;
+        patchSfx(core.patch(), core.doc(), "PAR 1", 1);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(other)));
+    }
+    QVERIFY(vsSame(AppSettings().recentShows().first(), other));
+    for (const QString &slot : LiveSnapshot::slotFiles(LiveSnapshot::defaultFolder()))
+        QFile::remove(slot);
+    {
+        DtcCore core;
+        QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+        Function *s1 = crashScene(core, "S1");
+        QVERIFY(s1 != nullptr);
+        core.liveSnapshot()->setEnabled(true);
+        core.zones()->zone(0)->start(s1->id());
+        QVERIFY(QTest::qWaitFor([s1]() { return s1->isRunning(); }, 3000));
+        core.safety()->setShowStop(true);
+        QVERIFY(core.modified() == false);
+        const QJsonObject built = core.liveSnapshot()->build();
+        QVERIFY(LiveResume::showPathOf(built).isEmpty());
+        QVERIFY(vsSame(LiveResume::versionOf(built), version));
+        QCOMPARE(built.value("show").toObject().value("title").toString(), title);
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        core.liveSnapshot()->simulateCrashForTest();
+    }
+    QVERIFY(LiveSnapshot::playsSomething(LiveSnapshot::read(LiveSnapshot::defaultFolder()).snapshot));
+    leaveMarkers({ { "running", true }, { "log", writeSessionLog(dir.path(), { "%T I G [dtc] running" }) } });
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    DtcCore core;
+    startLikeMain(core);
+    QCOMPARE(core.startup()->kind(), QString("resume"));
+    QVERIFY(core.startup()->untitledLost() == false);
+    // the version again, never the last show of the list
+    QVERIFY(core.isVersion());
+    QVERIFY(vsSame(core.versionFile(), version));
+    QVERIFY(core.fileName().isEmpty());
+    QCOMPARE(core.startup()->showTitle(), title);
+    QCOMPARE(core.liveResume()->showTitle(), title);
+    QVERIFY(core.liveResume()->offered());
+    QVERIFY(core.liveResume()->otherShowOpen() == false);
+    QVERIFY(core.liveResume()->replacesOpenShow() == false);
+    // the show stop back by itself, on the version
+    QVERIFY(core.safety()->showStop());
+    QVERIFY(core.liveResume()->showStopRestored());
+    // back: what played, nothing opened again
+    QVERIFY(core.liveResume()->resume());
+    Function *s1 = crashScene(core, "S1");
+    QVERIFY(s1 != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(s1->isRunning(), 3000);
+    QVERIFY(core.isVersion());
+    QVERIFY(vsSame(core.versionFile(), version));
+    core.safety()->setShowStop(false);
+}
+
+void Backend_Test::crashWhileOpeningVersionTitle()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    ScopedSessionGuard guard;
+    QTemporaryDir dir;
+    TestLock holder;
+    const QString show = dir.filePath("Show.qxw");
+    {
+        DtcCore core;
+        QVERIFY(makeCrashShow(core, show));
+    }
+    const QDateTime when(QDate(2026, 11, 20), QTime(18, 40));
+    const QString version = vsVersion(dir.filePath("Versiones"), "Show", when, fileBytes(show));
+    QVERIFY(version.isEmpty() == false);
+    const QString title = ShowVersions::title(show, when);
+    const QString log = writeSessionLog(dir.path(), { "%T I G [dtc] opening " + version,
+                                                      "%T F G [fault] FAULT 0xC0000005 (access violation reading 0x18) "
+                                                      "in qlcplusengine.dll+0x1A2B30, thread G" });
+    QVERIFY(log.isEmpty() == false);
+    // it closed while opening a version (untitled: no show named)
+    leaveMarkers({ { "running", true }, { "opening", true }, { "openingFile", version }, { "log", log } });
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    {
+        DtcCore core;
+        startLikeMain(core);
+        QCOMPARE(core.startup()->kind(), QString("opening"));
+        QCOMPARE(core.startup()->openingTitle(), title);
+        QCOMPARE(core.startup()->showTitle(), title);
+    }
+    // ... the untitled recovery copy of a version: put aside, it still says
+    // which version
+    const QString copy = DtcCore::recoveryCopyFor(QString());
+    QVERIFY(writeBytes(copy, fileBytes(show)));
+    ShowVersions::Origin origin;
+    origin.show = show;
+    origin.time = when;
+    origin.file = version;
+    QVERIFY(ShowVersions::writeRecoverySidecar(copy, origin));
+    const QDateTime copyTime = QDateTime::currentDateTime().addSecs(-120);
+    QVERIFY(vsSetTime(copy, copyTime));
+    QVERIFY(vsSetTime(ShowVersions::recoverySidecar(copy), copyTime));
+    leaveMarkers({ { "running", true }, { "opening", true }, { "openingFile", copy }, { "openingCopy", true }, { "log", log } });
+    SessionGuard::resetForTest();
+    QVERIFY(SessionGuard::begin(&holder.lock, dir.filePath("now.txt"), false));
+    {
+        DtcCore core;
+        QVERIFY(core.hasRecovery());
+        startLikeMain(core);
+        StartupState *startup = core.startup();
+        QVERIFY(startup->openingCopy());
+        QVERIFY(startup->copyAside());
+        QCOMPARE(startup->openingTitle(), title);
+        const QVariantList aside = startup->asideCopies();
+        QCOMPARE(aside.count(), 1);
+        QCOMPARE(aside.first().toMap().value("title").toString(), title);
+    }
+}
+
+void Backend_Test::restoreVersionLooksForTheShow()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString show = dir.filePath("EDC.qxw");
+    const QByteArray bytes = vsSaveShow(show, "VersionA");
+    const QString version = vsVersion(dir.filePath("Versiones"), "EDC", QDateTime(QDate(2026, 11, 20), QTime(18, 40)), bytes);
+    DtcCore core;
+    QVERIFY(core.refreshVersionOrigin() == false);
+    QVERIFY(core.openVersion(QUrl::fromLocalFile(version)));
+    QVERIFY(core.versionOriginExists());
+    QSignalSpy changed(&core, SIGNAL(versionChanged()));
+    QVERIFY(core.refreshVersionOrigin());
+    QCOMPARE(changed.count(), 0);
+    // the show gone since the version opened: said as it was, until looked
+    // at again (the click on «Volver a esta versión»)
+    QVERIFY(QFile::remove(show));
+    QVERIFY(core.versionOriginExists());
+    QVERIFY(core.refreshVersionOrigin() == false);
+    QVERIFY(core.versionOriginExists() == false);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(core.refreshVersionOrigin() == false);
+    QCOMPARE(changed.count(), 1);
+    // written there as a new file: nothing kept
+    QVERIFY(core.restoreVersion());
+    QVERIFY(core.versions()->waitForWrites());
+    QVERIFY(vsSame(core.fileName(), show));
+    QCOMPARE(ShowVersions::list(show).count(), 1);
+    // (the window: the question without «se conserva», the folder first in
+    // the menu, the hint with the versions off)
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(qml.contains("qsTr(\"“%1” is no longer in its folder: this version %2 is saved there with its name.\")"));
+    QVERIFY(qml.contains("Core.settings.versionsEnabled ? qsTr(\"Each Save will keep the previous version here\")"));
+    const int menu = int(qml.indexOf("id: versionsMenu"));
+    const int folder = int(qml.indexOf("qsTr(\"Open the versions folder\")", menu));
+    const int listed = int(qml.indexOf("model: Core.versions.list", menu));
+    QVERIFY(menu > 0 && folder > menu && listed > folder);
+}
+
+void Backend_Test::toastQueueWarning()
+{
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    auto warn = [](ToastQueueJs &queue, qint64 now, const QString &text, const QString &key = QString()) {
+        queue.call("add", { queue.state, QJSValue(text), QJSValue(false), QJSValue(key), QJSValue(double(now)), QJSValue(true) });
+    };
+    auto isWarning = [](ToastQueueJs &queue) { return queue.call("isWarning", { queue.state }).toBool(); };
+    // «Show saved», then its warning in its place: its colour, an error's time
+    q.add(0, "Show saved", false, "save");
+    QVERIFY(isWarning(q) == false);
+    warn(q, 100, "Show saved, but without its previous version: disk full", "save");
+    QCOMPARE(q.text(), QString("Show saved, but without its previous version: disk full"));
+    QVERIFY(isWarning(q));
+    QVERIFY(q.isError() == false);
+    QCOMPARE(q.nextCheck(100), qint64(8000));
+    // an information that comes after it waits until it was read 4 s
+    q.add(1000, "Opened EDC");
+    QCOMPARE(q.nextCheck(1000), qint64(3100));
+    q.tick(4099);
+    QVERIFY(isWarning(q));
+    q.tick(4100);
+    QCOMPARE(q.text(), QString("Opened EDC"));
+    QVERIFY(isWarning(q) == false);
+    // an error on screen: a warning waits for it, as an information does
+    ToastQueueJs e;
+    e.add(0, "Universe 1 lost its interface", true);
+    warn(e, 600, "A warning");
+    e.tick(4000);
+    QCOMPARE(e.text(), QString("Universe 1 lost its interface"));
+    e.tick(8000);
+    QCOMPARE(e.text(), QString("A warning"));
+    QVERIFY(isWarning(e));
+    // an error and a warning together: the error's colour
+    ToastQueueJs both;
+    warn(both, 0, "W");
+    both.add(100, "E", true);
+    QCOMPARE(both.text(), QString("W\nE"));
+    QVERIFY(both.isError());
+    QVERIFY(isWarning(both) == false);
+    // (the calls of before, without it: informations)
+    ToastQueueJs plain;
+    plain.add(0, "Opened EDC");
+    QVERIFY(isWarning(plain) == false);
+    QCOMPARE(plain.nextCheck(0), qint64(3200));
 }
 
 #include "backend_test.moc"

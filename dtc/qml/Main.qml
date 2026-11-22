@@ -116,6 +116,10 @@ ApplicationWindow {
     onStartCrashReportChanged: crashReportDialog.openFor(startCrashReport)
     property string startCrashStep: ""
     onStartCrashStepChanged: window.crashStep(startCrashStep)
+    /** Developer option --versions (Parte 2 · 3a): the ▾ of Open open on
+     *  «Previous versions» */
+    property bool startVersions: false
+    onStartVersionsChanged: if (startVersions) Qt.callLater(window.openVersionsMenu)
     /** Developer option --mapping: the Mappings page with a mapping selected */
     property int startMapping: -1
     onStartMappingChanged: { mappingsPage.selectedId = startMapping; currentPage = pageMappings }
@@ -195,9 +199,11 @@ ApplicationWindow {
      *  opens: its parks, its special effects, its mappings on Pause) show
      *  together, one under the other; one that comes later waits until the
      *  one on screen was read (1.5 s, an error 4 s; an error is never
-     *  replaced by an information), at most 4 waiting */
-    function showMessage(text, isError, key) {
-        ToastQueue.add(toastQueue, text, !!isError, key || "", Date.now())
+     *  replaced by an information), at most 4 waiting. $isWarning (w3fix):
+     *  the warning colour, as long as an error (the show saved without its
+     *  previous version) */
+    function showMessage(text, isError, key, isWarning) {
+        ToastQueue.add(toastQueue, text, !!isError, key || "", Date.now(), !!isWarning)
         updateToast()
     }
     /** Its ×: the next one, if any, at once */
@@ -218,6 +224,7 @@ ApplicationWindow {
     function updateToast() {
         toast.text = ToastQueue.text(toastQueue)
         toast.isError = ToastQueue.isError(toastQueue)
+        toast.isWarning = ToastQueue.isWarning(toastQueue)
         toast.visible = ToastQueue.visible(toastQueue)
         // (its time, or the moment the next one may take its place)
         const wait = ToastQueue.nextCheck(toastQueue, Date.now())
@@ -229,16 +236,52 @@ ApplicationWindow {
         }
     }
 
+    /** Save (Ctrl+S, the button, «Save» of «Save changes?»); an untitled
+     *  show (a version open too) goes through Save as */
     function saveOrAsk(then) {
-        if (Core.fileName.length === 0) {
-            saveDialog.then = then || null
-            saveDialog.start()
-        } else if (Core.saveShow()) {
-            showMessage(qsTr("Show saved"))
+        if (Core.fileName.length === 0)
+            saveAs(then)
+        else
+            runSave(() => Core.saveShow(), then)
+    }
+    /** Parte 2 · 3a: every Save goes here ($attempt: Core.saveShow(...),
+     *  Core.restoreVersion(); $then: what comes after it; $done: what the
+     *  message says). Over a file a newer DMX Total Control saved with parts
+     *  this one doesn't know it asks first («Save over “EDC”?»), and the same
+     *  Save is done again once confirmed */
+    function runSave(attempt, then, done) {
+        if (attempt()) {
+            // (key "save": the note of its previous version takes its place)
+            showMessage(done || qsTr("Show saved"), false, "save")
             if (then) then()
-        } else {
-            showMessage(Core.lastError, true)
+            return true
         }
+        if (Core.saveNeedsConfirmation)
+            overwriteDialog.ask(attempt, then, done)
+        else
+            showMessage(Core.lastError, true)
+        return false
+    }
+    /** Save as (Ctrl+Shift+S, its button, an untitled show). A version open:
+     *  in its show's folder with its title («EDC (versión …)»); $proposed:
+     *  that file instead (another name for a show of a newer version) */
+    function saveAs(then, proposed) {
+        saveDialog.then = then || null
+        const url = proposed !== undefined && proposed !== null && proposed.toString().length > 0
+                  ? proposed : Core.saveAsUrl()
+        const text = url.toString()
+        if (text.length === 0) {
+            // (a name proposed before is not proposed again)
+            if (saveDialog.proposing)
+                saveDialog.selectedFile = ""
+            saveDialog.proposing = false
+            saveDialog.start()
+            return
+        }
+        saveDialog.proposing = true
+        saveDialog.selectedFile = url
+        saveDialog.currentFolder = text.substring(0, text.lastIndexOf("/"))
+        saveDialog.open()
     }
 
     function openShow(url) {
@@ -246,6 +289,95 @@ ApplicationWindow {
             showMessage(qsTr("Opened %1").arg(Core.showTitle) + qlcCueListsHint())
         else
             showMessage(Core.lastError, true)
+    }
+    /** Parte 2 · 3a: a previous version (Open ▾ › Previous versions): it
+     *  replaces the show open, untitled; its show's file is never touched */
+    function openVersion(url) {
+        if (Core.openVersion(url))
+            showMessage(qsTr("Opened %1").arg(Core.showTitle))
+        else
+            showMessage(Core.lastError, true)
+    }
+    /** «Open the current show»: the show the version open comes from */
+    function openOriginal() {
+        whenSaved(() => {
+            if (Core.openOriginal())
+                showMessage(qsTr("Opened %1").arg(Core.showTitle) + qlcCueListsHint())
+            else
+                showMessage(Core.lastError, true)
+        }, "open")
+    }
+    /** The name of the show the version open comes from («EDC») */
+    function versionShowName() {
+        const path = Core.versionOf
+        return path.substring(path.lastIndexOf("/") + 1).replace(/\.qxw$/i, "")
+    }
+    /** When a version was saved, as said in a sentence: «de ayer 23:15» */
+    function versionWhen(time) {
+        if (!time || isNaN(time.getTime()))
+            return ""
+        const hm = time.toLocaleTimeString(Qt.locale(), "HH:mm")
+        const day = new Date(time.getFullYear(), time.getMonth(), time.getDate())
+        const now = new Date()
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        const days = Math.round((today.getTime() - day.getTime()) / 86400000)
+        if (days === 0)
+            return qsTr("from today %1").arg(hm)
+        if (days === 1)
+            return qsTr("from yesterday %1").arg(hm)
+        return qsTr("from %1, %2").arg(time.toLocaleDateString(Qt.locale(), "d MMM yyyy")).arg(hm)
+    }
+    /** The show open saved by a newer version: another name proposed for it
+     *  beside it, «EDC (1.2.0).qxw» (the warning bar's Save as) */
+    function newerSaveAsUrl() {
+        if (Core.fileName.length === 0)
+            return Core.saveAsUrl()
+        const numbers = String(Core.appVersion).match(/\d+(\.\d+)*/)
+        const base = Core.fileName.replace(/\.qxw$/i, "")
+        return Core.localFileUrl(base + " (" + (numbers ? numbers[0] : Core.appVersion) + ").qxw")
+    }
+    /** The bars of a show of a newer version hidden (×), until another show */
+    property bool newerVersionHidden: false
+    property bool newerFormatHidden: false
+    /** (w3fix) When «Understood» hid the danger bar, and when the version
+     *  bar came: for 500 ms after either, its buttons (now where the hand
+     *  was) don't take the second tap of a quick double tap */
+    property double newerSafetyAcknowledgedAt: 0
+    property double versionBarShownAt: 0
+    function versionBarGuarded() {
+        const now = Date.now()
+        return now - newerSafetyAcknowledgedAt < 500 || now - versionBarShownAt < 500
+    }
+    Connections {
+        target: Core
+        function onNewerShowChanged() {
+            if (Core.newerShow === "") {
+                window.newerVersionHidden = false
+                window.newerFormatHidden = false
+            }
+        }
+        // the note of a Save (Parte 2 · 3a): its previous version couldn't be
+        // kept (warning, once per show and error; w3fix: in its colour, and
+        // red when it was kept on purpose: a restore, «Save over it»), or
+        // where the first one is. In the place of «Show saved»
+        function onSaveNotice(text, level) {
+            window.showMessage(text, level === "error", "save", level === "warning")
+        }
+    }
+    /** Developer option --versions: the ▾ of Open, on «Previous versions»
+     *  (the submenu opens on a click, as offscreen) */
+    function openVersionsMenu() {
+        Core.versions.refresh()
+        recentMenu.popupBelow(recentButton)
+        Qt.callLater(() => {
+            for (let i = 0; i < recentMenu.count; i++) {
+                const item = recentMenu.itemAt(i)
+                if (item && item.subMenu === versionsMenu) {
+                    item.triggered()
+                    break
+                }
+            }
+        })
     }
 
     /** A QLC+ show with cue lists and no cuelists: where they become cuelists */
@@ -428,7 +560,7 @@ ApplicationWindow {
      * Keyboard shortcuts
      * ****************************************************************/
     Shortcut { sequences: [StandardKey.Save]; enabled: !window.locked; onActivated: window.saveOrAsk() }
-    Shortcut { sequences: [StandardKey.SaveAs]; enabled: !window.locked && !window.setupLocked; onActivated: saveDialog.start() }
+    Shortcut { sequences: [StandardKey.SaveAs]; enabled: !window.locked && !window.setupLocked; onActivated: window.saveAs() }
     Shortcut { sequences: [StandardKey.Open]; enabled: !window.locked && !window.setupLocked; onActivated: window.whenSaved(() => openDialog.start(), "open") }
     Shortcut { sequences: [StandardKey.New]; enabled: !window.locked && !window.setupLocked; onActivated: window.whenSaved(() => Core.newShow(), "new") }
     Shortcut { sequence: "F1"; enabled: !window.locked; onActivated: window.currentPage = window.pageLive }
@@ -695,15 +827,16 @@ ApplicationWindow {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "qxw"
         nameFilters: [qsTr("Show files (*.qxw)")]
+        /** (Parte 2 · 3a) It was opened on a name proposed (saveAs) */
+        property bool proposing: false
         onAccepted: {
-            if (Core.saveShow(selectedFile)) {
-                window.showMessage(qsTr("Show saved"))
-                if (then) then()
-            } else {
-                window.showMessage(Core.lastError, true)
-            }
+            // (over a show of a newer version it may ask first: runSave)
+            const url = selectedFile
+            const after = then
             then = null
+            window.runSave(() => Core.saveShow(url), after)
         }
+        onRejected: then = null
     }
 
     /* ****************************************************************
@@ -783,15 +916,20 @@ ApplicationWindow {
                     text: "▾"
                     flat: true
                     enabled: Core.settings.recentShows.length > 0 || window.exampleShows.length > 0
-                             || Core.startup.asideCopies.length > 0
-                    ToolTip.text: qsTr("Recent shows and examples")
+                             || Core.startup.asideCopies.length > 0 || Core.versions.count > 0
+                    ToolTip.text: qsTr("Recent shows, previous versions and examples")
                     // (not under the menu it opens below it)
                     ToolTip.visible: hovered && !recentMenu.visible
-                    onClicked: recentMenu.popupBelow(recentButton)
+                    // (the versions read again in the background: the menu
+                    // shows the last list until the new one comes)
+                    onClicked: {
+                        Core.versions.refresh()
+                        recentMenu.popupBelow(recentButton)
+                    }
 
                     // the shows opened last (the one open now ticked, its
-                    // path beside it with the mouse on it), and the
-                    // examples in a submenu
+                    // path beside it with the mouse on it), the previous
+                    // versions of the show and the examples in submenus
                     ActionMenu {
                         id: recentMenu
                         Instantiator {
@@ -814,24 +952,57 @@ ApplicationWindow {
                             onObjectAdded: (index, object) => recentMenu.insertItem(index, object)
                             onObjectRemoved: (index, object) => recentMenu.removeItem(object)
                         }
-                        MenuSection { shown: Core.settings.recentShows.length > 0 && window.exampleShows.length > 0 }
-                        // the example shows installed with the program (the
-                        // Examples folder next to it)
+                        MenuSection { shown: Core.settings.recentShows.length > 0 }
+                        // the previous versions of the show open (Parte 2 ·
+                        // 3a: each Save keeps the file it replaces, in
+                        // «Versiones» beside the show), the newest first, the
+                        // one open ticked. The list is the last one read in
+                        // the background: the menu never reads the disk
                         ActionMenu {
-                            id: examplesMenu
-                            title: qsTr("Examples")
-                            glyph: Theme.iconFolder
-                            enabled: window.exampleShows.length > 0
+                            id: versionsMenu
+                            readonly property bool none: Core.versions.listed && Core.versions.count === 0
+                            title: qsTr("Previous versions")
+                            glyph: Theme.iconClock
+                            enabled: !none
+                            // (w3fix: with the versions off, no Save keeps one)
+                            hint: none ? (Core.settings.versionsEnabled ? qsTr("Each Save will keep the previous version here")
+                                                                        : qsTr("Previous versions are switched off (Options)"))
+                                       : ""
+                            // (w3fix) the folder first: with many versions the
+                            // list is taller than the window, and scrolls
+                            ActionMenuItem {
+                                text: qsTr("Open the versions folder")
+                                glyph: Theme.iconFolderOpen
+                                enabled: Core.versions.folder.length > 0
+                                onTriggered: Core.versions.openFolder()
+                            }
+                            MenuSection {}
+                            // (until the first list of this show comes)
+                            ActionMenuItem {
+                                shown: !Core.versions.listed
+                                enabled: false
+                                text: qsTr("Looking…")
+                                glyph: Theme.iconSearch
+                            }
                             Instantiator {
-                                model: window.exampleShows
+                                model: Core.versions.list
                                 delegate: ActionMenuItem {
                                     required property var modelData
-                                    text: modelData.name
+                                    // «Ayer 23:15 · 1.1.0»: saved by another version
+                                    text: modelData.label + (modelData.savedWith.length > 0 ? " · " + modelData.savedWith : "")
                                     glyph: Theme.iconFile
-                                    onTriggered: window.whenSaved(() => window.openShow(modelData.url), "open")
+                                    selected: modelData.current
+                                    tip: modelData.name
+                                    // (the changes of the show open asked first; in
+                                    // show mode the button held, as Open)
+                                    onTriggered: {
+                                        const url = modelData.url
+                                        window.whenSaved(() => window.openVersion(url), "open")
+                                    }
                                 }
-                                onObjectAdded: (index, object) => examplesMenu.insertItem(index, object)
-                                onObjectRemoved: (index, object) => examplesMenu.removeItem(object)
+                                // (after the folder, its section and «Looking…»)
+                                onObjectAdded: (index, object) => versionsMenu.insertItem(index + 3, object)
+                                onObjectRemoved: (index, object) => versionsMenu.removeItem(object)
                             }
                         }
                         // the unsaved changes an answer after a crash didn't
@@ -856,6 +1027,25 @@ ApplicationWindow {
                                 onObjectRemoved: (index, object) => copiesMenu.removeItem(object)
                             }
                         }
+                        // the example shows installed with the program (the
+                        // Examples folder next to it)
+                        ActionMenu {
+                            id: examplesMenu
+                            title: qsTr("Examples")
+                            glyph: Theme.iconFolder
+                            enabled: window.exampleShows.length > 0
+                            Instantiator {
+                                model: window.exampleShows
+                                delegate: ActionMenuItem {
+                                    required property var modelData
+                                    text: modelData.name
+                                    glyph: Theme.iconFile
+                                    onTriggered: window.whenSaved(() => window.openShow(modelData.url), "open")
+                                }
+                                onObjectAdded: (index, object) => examplesMenu.insertItem(index, object)
+                                onObjectRemoved: (index, object) => examplesMenu.removeItem(object)
+                            }
+                        }
                     }
                 }
                 AppButton { iconGlyph: Theme.iconSave; flat: true; ToolTip.text: qsTr("Save (Ctrl+S)"); ToolTip.visible: hovered; onClicked: window.saveOrAsk() }
@@ -866,7 +1056,7 @@ ApplicationWindow {
                     ToolTip.text: qsTr("Save as… (Ctrl+Shift+S)")
                     ToolTip.visible: hovered
                     ToolTip.delay: window.compactBar ? 0 : 500
-                    onClicked: saveDialog.start()
+                    onClicked: window.saveAs()
                 }
             }
 
@@ -1430,6 +1620,37 @@ ApplicationWindow {
                     onClicked: Core.safety.disarm()
                 }
             }
+            // a show with safety settings of a newer DMX Total Control, which
+            // this one doesn't apply (Parte 2 · 3a): with the banners of the
+            // safety, also in the locked SHOW, until «Understood» (then the
+            // bar goes; newerShowSafety stays until another show: the pilot
+            // of the health keeps it red, seen)
+            StatusBanner {
+                id: newerSafetyBar
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: Core.newerShowSafety && !Core.newerShowSafetyAcknowledged
+                level: "danger"
+                icon: Theme.iconShield
+                // (read whole: what to do is at its end. w3fix: once the show
+                // was saved without them, where they still are: updating
+                // the program doesn't bring them back to the file saved)
+                wrap: true
+                text: !Core.newerShowSafetyDropped
+                      ? qsTr("This show has safety settings of a newer version that this one doesn't apply (special effects, parked channels, show stop, protection from the grand master): update DMX Total Control before the show")
+                      : Core.newerShowSafetyKeptIn.length > 0
+                        ? qsTr("This show was saved without the safety settings of a newer version, which this one doesn't apply (special effects, parked channels, show stop, protection from the grand master): they are only in “%1”. Updating DMX Total Control doesn't bring them back to this show").arg(Core.newerShowSafetyKeptIn)
+                        : qsTr("This show was saved without the safety settings of a newer version, which this one doesn't apply (special effects, parked channels, show stop, protection from the grand master): they are only in its previous version, in «Previous versions». Updating DMX Total Control doesn't bring them back to this show")
+                AppButton {
+                    text: qsTr("Understood")
+                    implicitHeight: 28
+                    focusPolicy: Qt.NoFocus
+                    onClicked: {
+                        window.newerSafetyAcknowledgedAt = Date.now()
+                        Core.acknowledgeNewerShowSafety()
+                    }
+                }
+            }
             // what played before an unexpected close (Parte 2 · 2), once its
             // dialog is answered «Not now»: brought back with its button, the
             // pad or the SHOW button «Bring back», Ctrl+Z or the phone, until
@@ -1496,6 +1717,100 @@ ApplicationWindow {
                     // (a second panic tap where the bar came does nothing)
                     onClicked: if (Date.now() - window.recallShownAt >= 500) Core.recall.recall()
                 }
+            }
+            // a previous version open (Parte 2 · 3a), untitled: its show's
+            // file untouched. Back to it (a Save over the show, asked first),
+            // saved with another name, or the show itself. Not in the locked
+            // SHOW; with the setup locked, only said
+            StatusBanner {
+                id: versionBar
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: Core.isVersion && !window.locked
+                level: "info"
+                icon: Theme.iconClock
+                wrap: true
+                text: qsTr("Version of “%1” %2 · the show file hasn't been touched")
+                      .arg(window.versionShowName()).arg(window.versionWhen(Core.versionTime))
+                onVisibleChanged: if (visible) window.versionBarShownAt = Date.now()
+                AppButton {
+                    text: qsTr("Back to this version")
+                    iconGlyph: Theme.iconUndo
+                    primary: true
+                    implicitHeight: 28
+                    focusPolicy: Qt.NoFocus
+                    enabled: !window.setupLocked
+                    // (w3fix: the show looked for again, for what the
+                    // question says: kept, or written there as a new file)
+                    onClicked: {
+                        if (window.versionBarGuarded())
+                            return
+                        Core.refreshVersionOrigin()
+                        restoreDialog.open()
+                    }
+                }
+                AppButton {
+                    text: qsTr("Save as…")
+                    implicitHeight: 28
+                    focusPolicy: Qt.NoFocus
+                    enabled: !window.setupLocked
+                    onClicked: if (!window.versionBarGuarded()) window.saveAs()
+                }
+                // (disabled when the show is gone: why, with the mouse on it)
+                Item {
+                    implicitWidth: openCurrentButton.implicitWidth
+                    implicitHeight: openCurrentButton.implicitHeight
+                    AppButton {
+                        id: openCurrentButton
+                        anchors.fill: parent
+                        text: qsTr("Open the current show")
+                        implicitHeight: 28
+                        focusPolicy: Qt.NoFocus
+                        enabled: Core.versionOriginExists && !window.setupLocked
+                        onClicked: if (!window.versionBarGuarded()) window.openOriginal()
+                    }
+                    HoverHandler { id: openCurrentHover }
+                    ToolTip.visible: openCurrentHover.hovered && !Core.versionOriginExists
+                    ToolTip.text: qsTr("“%1” is no longer in its folder").arg(window.versionShowName())
+                }
+            }
+            // a show saved by a newer DMX Total Control (Parte 2 · 3a): with
+            // parts this one doesn't know (saving over it drops them: Save as
+            // proposes another name), or only of a newer version. Hidden (×)
+            // until another show; not in the locked SHOW
+            StatusBanner {
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: Core.newerShow === "format" && !window.newerFormatHidden && !window.locked
+                level: "warning"
+                dismissible: true
+                wrap: true
+                // (w3fix: a Creator without its version: said without it)
+                text: Core.newerShowVersion.length > 0
+                      ? qsTr("“%1” was saved with DMX Total Control %2 (this is %3) and has parts this version doesn't know: saving over it drops them")
+                        .arg(Core.showTitle).arg(Core.newerShowVersion).arg(Core.appVersion)
+                      : qsTr("“%1” was saved with a newer version of DMX Total Control (this is %2) and has parts this version doesn't know: saving over it drops them")
+                        .arg(Core.showTitle).arg(Core.appVersion)
+                onDismissed: window.newerFormatHidden = true
+                AppButton {
+                    text: qsTr("Save as…")
+                    implicitHeight: 28
+                    focusPolicy: Qt.NoFocus
+                    enabled: !window.setupLocked
+                    onClicked: window.saveAs(null, window.newerSaveAsUrl())
+                }
+            }
+            StatusBanner {
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: Core.newerShow === "version" && !window.newerVersionHidden && !window.locked
+                level: "info"
+                icon: Theme.iconFile
+                dismissible: true
+                wrap: true
+                text: qsTr("“%1” was saved with DMX Total Control %2 (this is %3): it may have parts this version doesn't know")
+                      .arg(Core.showTitle).arg(Core.newerShowVersion).arg(Core.appVersion)
+                onDismissed: window.newerVersionHidden = true
             }
             // the start after a session that didn't end cleanly, when it has
             // nothing to answer (Parte 2 · 2): how it closed; a safe start
@@ -1757,6 +2072,97 @@ ApplicationWindow {
         }
     }
 
+    // «Back to this version» (Parte 2 · 3a): a Save over its show, whose file
+    // becomes a version first (also with the versions off). Nothing that
+    // plays changes. Esc stays Stop all (it never closes it)
+    ConfirmPopup {
+        id: restoreDialog
+        heading: qsTr("Back to this version?")
+        // (w3fix: its show gone since it opened, nothing is kept: it is
+        // written there as a new file. Looked for when the bar's button is
+        // clicked)
+        body: Core.versionOriginExists
+              ? qsTr("“%1” becomes this version %2. The show it had is kept in «Previous versions».")
+                .arg(window.versionShowName()).arg(window.versionWhen(Core.versionTime))
+              : qsTr("“%1” is no longer in its folder: this version %2 is saved there with its name.")
+                .arg(window.versionShowName()).arg(window.versionWhen(Core.versionTime))
+        AppButton { text: qsTr("Cancel"); onClicked: restoreDialog.close() }
+        AppButton {
+            text: qsTr("Back to this version")
+            primary: true
+            onClicked: {
+                restoreDialog.close()
+                const name = window.versionShowName()
+                window.runSave(() => Core.restoreVersion(), null,
+                               Core.versionOriginExists
+                               ? qsTr("“%1” is this version again · the show it had is in «Previous versions»").arg(name)
+                               : qsTr("“%1” is this version again").arg(name))
+            }
+        }
+    }
+
+    // A Save over a file a newer DMX Total Control saved with parts this one
+    // doesn't know (Parte 2 · 3a: asked once per file and session, from every
+    // Save: Ctrl+S, the button, «Save changes?», Save as, «Back to this
+    // version»). Another name is the first answer; «Save over it» keeps the
+    // file it replaces as a version, and does the same Save again
+    ConfirmPopup {
+        id: overwriteDialog
+        /** The Save that asked, what came after it and its message */
+        property var attempt: null
+        property var then: null
+        property string done: ""
+        /** Core.saveConfirmation when it asked */
+        property var confirmation: ({})
+        function ask(attempt, then, done) {
+            overwriteDialog.attempt = attempt
+            overwriteDialog.then = then || null
+            overwriteDialog.done = done || ""
+            overwriteDialog.confirmation = Core.saveConfirmation
+            open()
+        }
+        function forget() {
+            attempt = null
+            then = null
+            done = ""
+        }
+        width: 560
+        heading: qsTr("Save over “%1”?").arg(confirmation.name || "")
+        // (w3fix: a Creator without its version: said without it)
+        body: (confirmation.version || "").length === 0
+              ? (confirmation.safety
+                 ? qsTr("It was saved with a newer version of DMX Total Control. This version doesn't know all its parts, its safety settings among them: saving over it drops them. The show there now is kept in «Previous versions».")
+                 : qsTr("It was saved with a newer version of DMX Total Control. This version doesn't know all its parts: saving over it drops them. The show there now is kept in «Previous versions»."))
+              : (confirmation.safety
+                 ? qsTr("It was saved with DMX Total Control %1. This version doesn't know all its parts, its safety settings among them: saving over it drops them. The show there now is kept in «Previous versions».")
+                 : qsTr("It was saved with DMX Total Control %1. This version doesn't know all its parts: saving over it drops them. The show there now is kept in «Previous versions»."))
+                .arg(confirmation.version)
+        AppButton { text: qsTr("Cancel"); onClicked: { overwriteDialog.close(); overwriteDialog.forget() } }
+        AppButton {
+            text: qsTr("Save over it")
+            onClicked: {
+                const attempt = overwriteDialog.attempt
+                const then = overwriteDialog.then
+                const done = overwriteDialog.done
+                overwriteDialog.close()
+                overwriteDialog.forget()
+                Core.confirmOverwrite(overwriteDialog.confirmation.url)
+                if (attempt)
+                    window.runSave(attempt, then, done)
+            }
+        }
+        AppButton {
+            text: qsTr("Save with another name…")
+            primary: true
+            onClicked: {
+                const then = overwriteDialog.then
+                overwriteDialog.close()
+                overwriteDialog.forget()
+                window.saveAs(then, overwriteDialog.confirmation.proposed)
+            }
+        }
+    }
+
     // the start after a session that didn't end cleanly (Parte 2 · 2): «El
     // programa se cerró de golpe», the copy, a show that closed it while it
     // opened; then the problems of the show, as after the copy
@@ -1855,7 +2261,10 @@ ApplicationWindow {
 
         property string text: ""
         property bool isError: false
-        readonly property color textColor: isError ? Theme.textOn(Theme.fill(Theme.danger)) : Theme.text
+        // (Parte 2 · 3a, w3fix: a warning, its own colour: the show is saved)
+        property bool isWarning: false
+        readonly property color textColor: isError ? Theme.textOn(Theme.fill(Theme.danger))
+                                         : isWarning ? Theme.textOn(Theme.fill(Theme.warning)) : Theme.text
 
         parent: Overlay.overlay
         z: 1000
@@ -1868,8 +2277,8 @@ ApplicationWindow {
         width: Math.min(toastText.implicitWidth + 12 + 8 + toastClose.width + 8, window.width - 64)
         height: Math.max(toastText.height, toastClose.height) + 24
         radius: Theme.radius
-        color: isError ? Theme.fill(Theme.danger) : Theme.surfaceRaised
-        border.color: isError ? Qt.darker(Theme.danger, 1.3) : Theme.borderStrong
+        color: isError ? Theme.fill(Theme.danger) : isWarning ? Theme.fill(Theme.warning) : Theme.surfaceRaised
+        border.color: isError ? Qt.darker(Theme.danger, 1.3) : isWarning ? Qt.darker(Theme.warning, 1.3) : Theme.borderStrong
 
         Text {
             id: toastText

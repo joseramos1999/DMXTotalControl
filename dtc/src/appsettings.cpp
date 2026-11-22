@@ -53,6 +53,11 @@
 #define KSettingShowMode        QStringLiteral("live/showMode")
 #define KSettingAutoDisarm      QStringLiteral("safety/autoDisarmMinutes")
 #define KSettingStopAllFade     QStringLiteral("live/stopAllFadeMs")
+// (Parte 2 · 3a: the versions of the shows)
+#define KSettingVersions        QStringLiteral("versions/enabled")
+#define KSettingVersionsKeep    QStringLiteral("versions/keep")
+#define KSettingVersionsDays    QStringLiteral("versions/days")
+#define KSettingVersionsTold    QStringLiteral("versions/told")
 
 #define MAX_RECENT_SHOWS 8
 
@@ -422,6 +427,68 @@ void AppSettings::setStopAllFadeMs(int ms)
         return;
     m_settings.setValue(KSettingStopAllFade, ms);
     emit liveSafetyChanged();
+}
+
+/*********************************************************************
+ * The versions of the shows (Parte 2 · 3a)
+ *********************************************************************/
+
+bool AppSettings::versionsEnabled() const
+{
+    return m_settings.value(KSettingVersions, true).toBool();
+}
+
+void AppSettings::setVersionsEnabled(bool enable)
+{
+    if (enable == versionsEnabled())
+        return;
+    m_settings.setValue(KSettingVersions, enable);
+    emit versionsChanged();
+}
+
+int AppSettings::versionsKeep() const
+{
+    // (a value out of range, from an edited registry: the nearest one)
+    bool ok = false;
+    const int count = m_settings.value(KSettingVersionsKeep, 20).toInt(&ok);
+    return ok ? qBound(5, count, 100) : 20;
+}
+
+void AppSettings::setVersionsKeep(int count)
+{
+    count = qBound(5, count, 100);
+    if (count == versionsKeep())
+        return;
+    m_settings.setValue(KSettingVersionsKeep, count);
+    emit versionsChanged();
+}
+
+int AppSettings::versionsDays() const
+{
+    bool ok = false;
+    const int days = m_settings.value(KSettingVersionsDays, 30).toInt(&ok);
+    return ok ? qBound(0, days, 365) : 30;
+}
+
+void AppSettings::setVersionsDays(int days)
+{
+    days = qBound(0, days, 365);
+    if (days == versionsDays())
+        return;
+    m_settings.setValue(KSettingVersionsDays, days);
+    emit versionsChanged();
+}
+
+bool AppSettings::versionsTold() const
+{
+    return m_settings.value(KSettingVersionsTold, false).toBool();
+}
+
+void AppSettings::setVersionsTold(bool told)
+{
+    if (told == versionsTold())
+        return;
+    m_settings.setValue(KSettingVersionsTold, told);
 }
 
 /*********************************************************************

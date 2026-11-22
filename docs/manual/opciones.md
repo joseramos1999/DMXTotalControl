@@ -2,7 +2,7 @@
 
 ![La página Opciones](img/opciones.png)
 
-**Opciones** (F9) reúne los ajustes del programa. A la izquierda están los ajustes generales, el arranque, el bloqueo, la seguridad en el directo, el autoguardado y los cierres inesperados, la reproducción y el audio; a la derecha, el control remoto, la biblioteca de fixtures, las actualizaciones, la ayuda y «Acerca de».
+**Opciones** (F9) reúne los ajustes del programa. A la izquierda están los ajustes generales, el arranque, el bloqueo, la seguridad en el directo, el autoguardado y los cierres inesperados, las versiones anteriores, la reproducción y el audio; a la derecha, el control remoto, la biblioteca de fixtures, las actualizaciones, la ayuda y «Acerca de».
 
 Los ajustes de esta página son del ordenador, no del show: valen para todos los shows que abras. Solo la parada de show (en [Seguridad en el directo](opciones.md#parada-de-show)) se guarda con el show.
 
@@ -74,7 +74,28 @@ Si la interfaz se sigue parando, abre el **Administrador de dispositivos** y, en
 - **Guardar una copia de recuperación**, **Cada (minutos)**: de 1 a 60.
 - **Volver a abrir el programa tras un fallo** (activado): tras un fallo, el programa se vuelve a abrir solo en unos segundos, en reposo, y pregunta; no tras una sesión de menos de 60 s ni dos veces en 10 minutos (consulta [Tras un cierre inesperado](directo.md#tras-un-cierre-inesperado)).
 
-El autoguardado no toca el archivo del show: cada pocos minutos, si hay cambios sin guardar, guarda aparte una copia de recuperación, y el punto **●** sigue ahí. Solo **Guardar** escribe el archivo; la versión que había antes del primer guardado de cada sesión se conserva como `.bak`. La copia se borra al guardar, al cerrar (guardando o no) y al abrir otro show. Si el programa se cierra de forma inesperada, al volver a abrirlo te ofrece lo que sonaba y la copia en un solo aviso («El programa se cerró de golpe», con «Recuperar también los cambios sin guardar»), o solo la copia si no sonaba nada («¿Recuperar el show sin guardar?»): al recuperarla se abre ese show con sus cambios, todavía sin guardar; guárdalo para conservarlos. Una copia que no usas no se borra: se guarda aparte, en «Copias de recuperación» (la flecha **▾** junto a «Abrir»), hasta que guardas otra vez su show o 30 días. «Descartar», en «¿Recuperar el show sin guardar?», la borra. En la barra superior se ve la hora de la última copia («copia de recuperación…»); si falla (un disco lleno), aparece un aviso en rojo.
+El autoguardado no toca el archivo del show: cada pocos minutos, si hay cambios sin guardar, guarda aparte una copia de recuperación, y el punto **●** sigue ahí. Solo **Guardar** escribe el archivo; la versión que había antes del primer guardado de cada sesión se conserva como `.bak`. Además, cada Guardar conserva el archivo que reemplaza en la carpeta «Versiones» (consulta [Versiones anteriores](opciones.md#versiones-anteriores)). La copia se borra al guardar, al cerrar (guardando o no) y al abrir otro show. Si el programa se cierra de forma inesperada, al volver a abrirlo te ofrece lo que sonaba y la copia en un solo aviso («El programa se cerró de golpe», con «Recuperar también los cambios sin guardar»), o solo la copia si no sonaba nada («¿Recuperar el show sin guardar?»): al recuperarla se abre ese show con sus cambios, todavía sin guardar; guárdalo para conservarlos. Una copia que no usas no se borra: se guarda aparte, en «Copias de recuperación» (la flecha **▾** junto a «Abrir»), hasta que guardas otra vez su show o 30 días. «Descartar», en «¿Recuperar el show sin guardar?», la borra. En la barra superior se ve la hora de la última copia («copia de recuperación…»); si falla (un disco lleno), aparece un aviso en rojo.
+
+## Versiones anteriores
+
+Cada **Guardar** conserva el archivo del show que reemplaza, tal como estaba, en una carpeta **«Versiones»** junto al show, con la fecha y la hora en que se guardó ese archivo: `Versiones\EDC 2026-11-21 23.15.07.qxw`. También al guardar encima de otro archivo con «Guardar como…» (se conserva el que había, en su propia carpeta), al hacer la copia para QLC+ encima de un archivo y con «Volver a esta versión». Si nada cambió, no hay versión; el autoguardado, las importaciones y las copias de recuperación no hacen versiones. La carpeta toma el nombre en el idioma del programa al crearla (Versiones, Versions, Versões, Versioni, Versionen) y se leen todas. El `.bak` sigue como siempre.
+
+- **Guardar versiones anteriores** (activado por defecto). Desactivado, no se hacen versiones nuevas, pero las que hay se siguen viendo y abriendo.
+- **Conservar las más nuevas**: de 5 a 100 (20 por defecto), y **…y la más nueva de cada día, durante (días)**: de 0 a 365 (30 por defecto; 0, solo las más nuevas). Como mucho 50 por show, o el número de arriba si es mayor. Las que sobran se quitan al guardar y van a la Papelera de reciclaje (si la unidad no tiene, se borran). Si bajas los números, un aviso dice cuántas quitará el próximo Guardar («Al próximo Guardar se quitarán 6 versiones de “EDC”»).
+
+Las versiones están en la flecha **▾** junto a «Abrir», en **«Versiones anteriores»**, la más nueva arriba: «Hoy 18:40», «Ayer 23:15», «jue 19 nov · 21:02», con «· 1.1.0» si la guardó otra versión del programa, y una marca en la abierta; arriba de todo, antes de la lista, **«Abrir la carpeta de versiones»**. Sin versiones (un show sin título o que aún no se guardó dos veces), la entrada sale apagada (y, con las versiones desactivadas, lo dice). Abrir una sustituye al show abierto como «Abrir» (antes pregunta si guardar los cambios y, con el Modo show, pide mantener pulsado): se abre sin título, como «EDC (versión 2026-11-21 23.15)», con los sonidos, vídeos e imágenes de la carpeta del show, y el archivo del show no se toca. Una barra azul lo dice, con **«Volver a esta versión»** (pregunta antes; el show que había pasa a ser una versión, también con las versiones desactivadas; si ya no está en su carpeta, la versión se guarda allí con su nombre), **«Guardar como…»** (en la carpeta del show, con ese nombre) y **«Abrir el show actual»**. Un archivo de una carpeta de versiones se abre siempre así, también desde el Explorador, y nunca se guarda encima de él. Para recuperar solo una escena borrada, impórtala de la versión (consulta [Patch](patch.md#importar-de-otro-show)).
+
+### Un show guardado con una versión más nueva
+
+Desde esta versión, el archivo del show dice qué partes lleva. Al abrir un show guardado con una versión más nueva de DMX Total Control, una barra lo dice:
+
+- **Azul** (se puede ocultar): solo la versión es más nueva; puede tener partes que esta no conoce.
+- **Naranja** (se puede ocultar): trae partes que esta versión no conoce y que se perderían al guardar encima; **«Guardar como…»** propone otro nombre, con el número de esta versión del programa («EDC (1.2.0)»).
+- **Roja**, también con el SHOW bloqueado: trae ajustes de seguridad que esta versión no aplica (efectos especiales protegidos, canales aparcados, parada de show, protección del gran master). Actualiza el programa antes del show; **«Entendido»** quita la barra. Lo que guardes con esta versión ya no lleva esos ajustes: guardarlo encima (después de la pregunta) quita la barra, y guardarlo con otro nombre la deja y dice dónde siguen (el archivo de antes, o su versión en «Versiones anteriores»); actualizar el programa no los devuelve al show guardado.
+
+Guardar encima de un archivo así (Guardar, «Guardar como…», «Volver a esta versión») pregunta antes, una vez por archivo en cada sesión, **«¿Guardar encima de “EDC”?»**: **«Guardar con otro nombre…»** (propone «EDC (1.2.0)» en la misma carpeta), «Guardar encima» (el archivo que había queda como versión) o «Cancelar». Las versiones del programa anteriores a esta no avisan: usa la misma versión en todos los ordenadores del show.
+
+> **Sin probar con equipos reales:** las versiones de un show en una carpeta de OneDrive, de red o en un USB, y la Papelera de reciclaje de esas unidades.
 
 ## Reproducción
 
@@ -92,7 +113,7 @@ El autoguardado no toca el archivo del show: cada pocos minutos, si hay cambios 
 
 ## Shows recientes
 
-La lista de los últimos shows abiertos (también en la flecha **▾** de la barra superior). **«Vaciar lista»** la borra.
+La lista de los últimos shows abiertos (también en la flecha **▾** de la barra superior, con las [versiones anteriores](opciones.md#versiones-anteriores) del show abierto). **«Vaciar lista»** la borra.
 
 ## Control remoto
 

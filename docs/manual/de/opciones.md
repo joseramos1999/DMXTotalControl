@@ -2,7 +2,7 @@
 
 ![Die Seite Optionen](../img/opciones.png)
 
-**Optionen** (F9) bündelt die Einstellungen des Programms. Links stehen die allgemeinen Einstellungen, der Start, die Sperre, die Sicherheit während der Show, das automatische Speichern und unerwartetes Beenden, die Wiedergabe und das Audio; rechts die Fernsteuerung, die Fixture-Bibliothek, die Updates, die Hilfe und „Über“.
+**Optionen** (F9) bündelt die Einstellungen des Programms. Links stehen die allgemeinen Einstellungen, der Start, die Sperre, die Sicherheit während der Show, das automatische Speichern und unerwartetes Beenden, die früheren Versionen, die Wiedergabe und das Audio; rechts die Fernsteuerung, die Fixture-Bibliothek, die Updates, die Hilfe und „Über“.
 
 Die Einstellungen dieser Seite gehören zum Computer, nicht zur Show: Sie gelten für alle Shows, die Sie öffnen. Nur der Show-Stopp (unter [Sicherheit während der Show](opciones.md#show-stopp)) wird mit der Show gespeichert.
 
@@ -74,7 +74,28 @@ Stoppt das Interface weiterhin, öffnen Sie den **Geräte-Manager** und entferne
 - **Wiederherstellungskopie speichern**, **Intervall (Minuten)**: von 1 bis 60.
 - **Programm nach einem Fehler wieder öffnen** (an): Nach einem Fehler öffnet sich das Programm in wenigen Sekunden von selbst wieder, in Ruhe, und fragt; nicht nach einer Sitzung unter 60 s und nicht zweimal in 10 Minuten (siehe [Nach einem unerwarteten Beenden](directo.md#nach-einem-unerwarteten-beenden)).
 
-Das automatische Speichern verändert die Show-Datei nicht: Alle paar Minuten speichert es bei ungespeicherten Änderungen eine separate Wiederherstellungskopie, und der Punkt **●** bleibt. Nur **Speichern** schreibt die Datei; die Version vor dem ersten Speichern jeder Sitzung bleibt als `.bak` erhalten. Die Kopie wird gelöscht, wenn Sie speichern, wenn Sie schließen (mit oder ohne Speichern) und wenn Sie eine andere Show öffnen. Wird das Programm unerwartet beendet, bietet es beim nächsten Start in einem einzigen Hinweis an, was lief, und die Kopie („Das Programm wurde plötzlich beendet“, mit „Auch die ungespeicherten Änderungen wiederherstellen“), oder nur die Kopie, wenn nichts lief („Ungespeicherte Show wiederherstellen?“): Beim Wiederherstellen öffnet sich diese Show mit ihren Änderungen, noch ungespeichert; speichern Sie sie, um sie zu behalten. Eine Kopie, die Sie nicht nutzen, wird nicht gelöscht: Sie wird beiseitegelegt, unter „Wiederherstellungskopien“ (der Pfeil **▾** neben „Öffnen“), bis Sie ihre Show wieder speichern, oder 30 Tage lang. „Verwerfen“ in „Ungespeicherte Show wiederherstellen?“ löscht sie. In der oberen Leiste sehen Sie die Uhrzeit der letzten Kopie („Wiederherstellungskopie …“); schlägt sie fehl (volle Festplatte), erscheint ein Hinweis in Rot.
+Das automatische Speichern verändert die Show-Datei nicht: Alle paar Minuten speichert es bei ungespeicherten Änderungen eine separate Wiederherstellungskopie, und der Punkt **●** bleibt. Nur **Speichern** schreibt die Datei; die Version vor dem ersten Speichern jeder Sitzung bleibt als `.bak` erhalten. Außerdem bewahrt jedes Speichern die ersetzte Datei im Ordner „Versionen“ auf (siehe [Frühere Versionen](opciones.md#frühere-versionen)). Die Kopie wird gelöscht, wenn Sie speichern, wenn Sie schließen (mit oder ohne Speichern) und wenn Sie eine andere Show öffnen. Wird das Programm unerwartet beendet, bietet es beim nächsten Start in einem einzigen Hinweis an, was lief, und die Kopie („Das Programm wurde plötzlich beendet“, mit „Auch die ungespeicherten Änderungen wiederherstellen“), oder nur die Kopie, wenn nichts lief („Ungespeicherte Show wiederherstellen?“): Beim Wiederherstellen öffnet sich diese Show mit ihren Änderungen, noch ungespeichert; speichern Sie sie, um sie zu behalten. Eine Kopie, die Sie nicht nutzen, wird nicht gelöscht: Sie wird beiseitegelegt, unter „Wiederherstellungskopien“ (der Pfeil **▾** neben „Öffnen“), bis Sie ihre Show wieder speichern, oder 30 Tage lang. „Verwerfen“ in „Ungespeicherte Show wiederherstellen?“ löscht sie. In der oberen Leiste sehen Sie die Uhrzeit der letzten Kopie („Wiederherstellungskopie …“); schlägt sie fehl (volle Festplatte), erscheint ein Hinweis in Rot.
+
+## Frühere Versionen
+
+Jedes **Speichern** bewahrt die ersetzte Show-Datei, so wie sie war, in einem Ordner **„Versionen“** neben der Show auf, mit Datum und Uhrzeit, zu der diese Datei gespeichert wurde: `Versionen\EDC 2026-11-21 23.15.07.qxw`. Ebenso das Speichern über eine andere Datei mit „Speichern unter…“ (die vorhandene bleibt erhalten, in ihrem eigenen Ordner), die Kopie für QLC+ über eine Datei und „Zu dieser Version zurück“. Hat sich nichts geändert, entsteht keine Version; das automatische Speichern, Importe und Wiederherstellungskopien erzeugen keine Versionen. Der Ordner erhält beim Anlegen den Namen in der Sprache des Programms (Versiones, Versions, Versões, Versioni, Versionen), und alle werden gelesen. Die `.bak` bleibt wie immer.
+
+- **Frühere Versionen aufbewahren** (standardmäßig an). Ist es aus, entstehen keine neuen Versionen; die vorhandenen sind aber weiter zu sehen und zu öffnen.
+- **Die neuesten aufbewahren**: 5 bis 100 (Standard 20), und **…und die neueste jedes Tages, für (Tage)**: 0 bis 365 (Standard 30; 0, nur die neuesten). Höchstens 50 pro Show, oder die Zahl darüber, wenn sie höher ist. Überzählige werden beim Speichern entfernt und kommen in den Papierkorb (gelöscht, wenn das Laufwerk keinen hat). Senken Sie die Zahlen, sagt ein Hinweis, wie viele das nächste Speichern entfernt („Beim nächsten Speichern werden 6 Versionen von „EDC“ entfernt“).
+
+Die Versionen sind im Pfeil **▾** neben „Öffnen“, unter **„Frühere Versionen“**, die neueste oben: „Heute 18:40“, „Gestern 23:15“, „Do. 19 Nov. · 21:02“, mit „· 1.1.0“, wenn eine andere Version des Programms sie gespeichert hat, und einem Haken an der geöffneten; ganz oben, vor der Liste, **„Versionsordner öffnen“**. Ohne Versionen (eine Show ohne Titel oder noch nicht zweimal gespeichert) ist der Eintrag ausgegraut (und bei ausgeschalteten Versionen sagt er das). Das Öffnen einer Version ersetzt die offene Show wie „Öffnen“ (vorher wird gefragt, ob die Änderungen gespeichert werden sollen, und im Show-Modus muss eine Taste gedrückt gehalten werden): Sie öffnet sich ohne Titel, als „EDC (Version 2026-11-21 23.15)“, mit den Sounds, Videos und Bildern des Show-Ordners, und die Show-Datei wird nicht angerührt. Eine blaue Leiste sagt es, mit **„Zu dieser Version zurück“** (fragt vorher; die bisherige Show wird zu einer Version, auch bei ausgeschalteten Versionen; ist sie nicht mehr in ihrem Ordner, wird die Version dort unter ihrem Namen gespeichert), **„Speichern unter…“** (im Show-Ordner, mit diesem Namen) und **„Aktuelle Show öffnen“**. Eine Datei eines Versionsordners öffnet sich immer so, auch aus dem Explorer, und wird nie überschrieben. Um nur eine gelöschte Szene zurückzuholen, importieren Sie sie aus der Version (siehe [Patch](patch.md#aus-einer-anderen-show-importieren)).
+
+### Mit einer neueren Version gespeicherte Shows
+
+Ab dieser Version sagt die Show-Datei, welche Teile sie enthält. Öffnen Sie eine Show, die mit einer neueren Version von DMX Total Control gespeichert wurde, sagt es eine Leiste:
+
+- **Blau** (ausblendbar): Nur die Version ist neuer; die Show kann Teile haben, die diese nicht kennt.
+- **Orange** (ausblendbar): Die Show hat Teile, die diese Version nicht kennt und die beim Darüberspeichern verloren gingen; **„Speichern unter…“** schlägt einen anderen Namen mit der Nummer dieser Programmversion vor („EDC (1.2.0)“).
+- **Rot**, auch bei gesperrter SHOW: Die Show hat Sicherheitseinstellungen, die diese Version nicht anwendet (geschützte Spezialeffekte, geparkte Kanäle, Show-Stopp, Schutz vor dem Grand Master). Aktualisieren Sie das Programm vor der Show; **„Verstanden“** entfernt die Leiste. Was Sie mit dieser Version speichern, hat diese Einstellungen nicht mehr: Darüberspeichern (nach der Frage) entfernt die Leiste, Speichern unter anderem Namen lässt sie stehen und sagt, wo sie noch sind (die Datei von vorher oder ihre Version unter „Frühere Versionen“); ein Update des Programms bringt sie nicht in die gespeicherte Show zurück.
+
+Das Speichern über eine solche Datei (Speichern, „Speichern unter…“, „Zu dieser Version zurück“) fragt vorher, einmal pro Datei und Sitzung, **„Über „EDC“ speichern?“**: **„Unter anderem Namen speichern…“** (schlägt „EDC (1.2.0)“ im selben Ordner vor), „Darüber speichern“ (die vorhandene Datei bleibt als Version) oder „Abbrechen“. Frühere Versionen des Programms warnen nicht: Verwenden Sie dieselbe Version auf allen Computern der Show.
+
+> **Nicht mit echten Geräten getestet:** die Versionen einer Show in einem OneDrive-Ordner, im Netzwerk oder auf einem USB-Stick, und der Papierkorb dieser Laufwerke.
 
 ## Wiedergabe
 
@@ -92,7 +113,7 @@ Das automatische Speichern verändert die Show-Datei nicht: Alle paar Minuten sp
 
 ## Letzte Shows
 
-Die Liste der zuletzt geöffneten Shows (auch im Pfeil **▾** in der oberen Leiste). **„Liste leeren“** löscht sie.
+Die Liste der zuletzt geöffneten Shows (auch im Pfeil **▾** in der oberen Leiste, mit den [früheren Versionen](opciones.md#frühere-versionen) der offenen Show). **„Liste leeren“** löscht sie.
 
 ## Fernsteuerung
 

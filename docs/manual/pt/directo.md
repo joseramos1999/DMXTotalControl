@@ -180,7 +180,7 @@ O **escudo** da barra superior, logo depois do cadeado, liga ou desliga o **Modo
 Com o Modo show ligado, estas ações pedem para manter um botão pressionado por 1,5 s (“Mantenha para fechar”, “Mantenha para abrir” ou “Mantenha para continuar”), mesmo sem alterações não salvas:
 
 - fechar o programa (o × da janela, Alt+F4, a barra de tarefas) e instalar uma atualização;
-- **Novo** e **Abrir** (também Ctrl+N e Ctrl+O), os shows recentes, os exemplos e o show de prática do guia;
+- **Novo** e **Abrir** (também Ctrl+N e Ctrl+O), os shows recentes, as versões anteriores (e “Abrir o show atual” da sua barra), os exemplos e o show de prática do guia;
 - abrir um show pelo Explorador de Arquivos do Windows.
 
 Soltar antes da hora, **“Cancelar”** ou Esc cancelam; Esc nessa janela nunca para o show. Também vale manter Espaço ou Enter pressionados (a repetição da tecla não conta). Depois, se houver alterações não salvas, vem “Salvar as alterações?” como sempre. Ao desligar o Windows ou sair da sessão com o Modo show ligado, a pergunta pode segurar o desligamento: feche o programa antes.

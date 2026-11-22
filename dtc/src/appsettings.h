@@ -80,6 +80,13 @@ class AppSettings : public QObject
     /** Stop all fades the functions out in this many ms (0-5000; 0: at once,
      *  as always). A second Stop all during the fade stops at once */
     Q_PROPERTY(int stopAllFadeMs READ stopAllFadeMs WRITE setStopAllFadeMs NOTIFY liveSafetyChanged)
+    /** Parte 2 · 3a: each Save keeps the file it replaces as a version (on
+     *  by default); of each show the newest versionsKeep (5-100, 20) and the
+     *  newest of each day of the last versionsDays days (0-365, 30; 0: only
+     *  the number) stay, 50 at most (or versionsKeep when it is higher) */
+    Q_PROPERTY(bool versionsEnabled READ versionsEnabled WRITE setVersionsEnabled NOTIFY versionsChanged)
+    Q_PROPERTY(int versionsKeep READ versionsKeep WRITE setVersionsKeep NOTIFY versionsChanged)
+    Q_PROPERTY(int versionsDays READ versionsDays WRITE setVersionsDays NOTIFY versionsChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -143,6 +150,16 @@ public:
     int stopAllFadeMs() const;
     void setStopAllFadeMs(int ms);
 
+    bool versionsEnabled() const;
+    void setVersionsEnabled(bool enable);
+    int versionsKeep() const;
+    void setVersionsKeep(int count);
+    int versionsDays() const;
+    void setVersionsDays(int days);
+    /** The first version made on this computer was said (where it is) */
+    bool versionsTold() const;
+    void setVersionsTold(bool told);
+
     QString theme() const;
     void setTheme(const QString &theme);
     /** A theme for this run only, not saved (the developer screenshots) */
@@ -186,6 +203,7 @@ signals:
     void uiScaleChanged();
     void guideShownChanged();
     void planLegendChanged();
+    void versionsChanged();
 
 private:
     QSettings m_settings;

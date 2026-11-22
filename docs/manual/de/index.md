@@ -55,7 +55,7 @@ Unten in der Seitenleiste stehen die Programmversion und die **CPU**-Auslastung 
 Von links nach rechts:
 
 - **Die Show**: ihr Name. Ein Punkt **●** davor zeigt ungespeicherte Änderungen an; ist das automatische Speichern aktiv, sehen Sie auch die Uhrzeit der letzten Wiederherstellungskopie („Wiederherstellungskopie …“).
-- **Datei**: „Neue Show (Strg+N)“, „Öffnen (Strg+O)“, der Pfeil **▾** mit den letzten Shows und „Beispiele“, „Speichern (Strg+S)“ und „Speichern unter…“ (Strg+Umschalt+S).
+- **Datei**: „Neue Show (Strg+N)“, „Öffnen (Strg+O)“, der Pfeil **▾** mit den letzten Shows, den früheren Versionen der Show, den Wiederherstellungskopien und „Beispiele“, „Speichern (Strg+S)“ und „Speichern unter…“ (Strg+Umschalt+S).
 - **Rhythmus**: **„GO“** und **„Stop“** ändern, was die Szenentasten tun (unter Live, in der SHOW, in den Zuordnungen und auf dem Smartphone). Mit **GO** an startet ein Druck auf eine Szene diese, und die folgenden Drücke geben ihren Rhythmus vor, ohne sie je zu stoppen; mit **Stop** an stoppt ein Druck auf eine Szene diese. Eine der beiden ist immer an, und das Programm startet in **GO** ([Live](directo.md#rhythmus-einer-szene-mit-schritten)). Jede Taste einer laufenden Szene mit Schritten, Cuelist oder FX auf „BPM der Show“ (unter Live, in der SHOW, auf den Playbacks und auf dem Smartphone) enthält einen **zweigeteilten Balken**, der bei jedem Schritt (bei einem FX bei jedem Schlag) erst die eine, dann die andere Hälfte aufleuchten lässt: So sehen Sie den Rhythmus jeder einzelnen. Danach kommen **„BeatGO“** (nächste Unterteilung der Szenen, die mit BeatGO laufen, auch mit der Taste G) und **„Puls“**, der den Audioeingang des Computers abhört (auswählbar unter [Optionen](opciones.md#audio)): Jede Spitze, die die Linie des Pegelmessers überschreitet, bewegt die Szenen, die mit Puls laufen. Ziehen Sie die Linie des Pegelmessers, um die Schwelle zu ändern. Das Tempo der Show, also das der FX und der Szenen im BPM-Modus, ändern Sie mit einem BPM-Fader oder -Drehregler der [SHOW](show.md) oder mit den [Zuordnungen](mapeos.md).
 - **Das Schloss**: sperrt Bildschirme, damit sich nichts versehentlich ändert (siehe [Optionen](opciones.md#show-und-sperre)).
 - **Das Schild**: der [Show-Modus](directo.md#show-modus). Eingeschaltet (orange) muss zum Schließen des Programms oder Öffnen einer anderen Show eine Taste gedrückt gehalten werden.
@@ -91,7 +91,7 @@ Beginnen Sie mit **Erste Schritte**, wenn Sie das Programm zum ersten Mal benutz
 8. [Fixtures](fixtures.md): die Bibliothek, die Fixtures, die mit der Show reisen, der Fixture-Editor, die Open Fixture Library, GDTF-Share, GDTF und Ihre Fixtures.
 9. [Ausgänge](salidas.md): Universen, DMX-USB-Interfaces, Art-Net und sACN sowie der Monitor für die DMX-Pegel.
 10. [Zuordnungen](mapeos.md): MIDI, OSC, DMX-Eingang und Tastatur, der Lernmodus und die Vorlagen für Akai APC.
-11. [Optionen](opciones.md): Sprache, Design, Größe, Start, Sperre, Sicherheit während der Show, automatisches Speichern und unerwartetes Beenden, Prioritäten, Fernsteuerung, Bibliothek, Updates.
+11. [Optionen](opciones.md): Sprache, Design, Größe, Start, Sperre, Sicherheit während der Show, automatisches Speichern und unerwartetes Beenden, frühere Versionen, Prioritäten, Fernsteuerung, Bibliothek, Updates.
 12. [Fernsteuerung](remoto.md): die SHOW auf dem Smartphone oder Tablet.
 13. [Tastenkürzel](atajos.md): alle Tasten und Kombinationen.
 

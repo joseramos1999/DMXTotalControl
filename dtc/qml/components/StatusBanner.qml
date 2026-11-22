@@ -43,12 +43,15 @@ Rectangle {
     default property alias actions: actionRow.data
     /** A strip along its bottom edge, 0 to 1 (a hold that runs); -1: none */
     property real progress: -1
+    /** A long text that must be read whole goes on to more lines (at most
+     *  three) instead of being cut */
+    property bool wrap: false
 
     readonly property bool solid: level === "danger"
     readonly property color tone: level === "danger" ? Theme.danger : level === "warning" ? Theme.warning : Theme.accent
     readonly property color textColor: solid ? Theme.textOn(Theme.fill(Theme.danger)) : Theme.text
 
-    implicitHeight: big ? 54 : 38
+    implicitHeight: big ? 54 : wrap ? Math.max(38, bannerText.implicitHeight + 16) : 38
     color: solid ? Theme.fill(Theme.danger) : Qt.alpha(tone, 0.18)
     Rectangle { width: parent.width; height: 1; anchors.bottom: parent.bottom; color: banner.solid ? Qt.darker(Theme.danger, 1.3) : banner.tone }
     Rectangle {
@@ -69,11 +72,14 @@ Rectangle {
             color: banner.solid ? banner.textColor : Theme.readable(banner.tone, Theme.background)
         }
         Text {
+            id: bannerText
             Layout.fillWidth: true
             text: banner.text
             color: banner.textColor
             font.pixelSize: banner.big ? Theme.fontLarge : Theme.fontNormal
             font.weight: banner.big || banner.solid ? Font.Bold : Font.DemiBold
+            wrapMode: banner.wrap ? Text.WordWrap : Text.NoWrap
+            maximumLineCount: banner.wrap ? 3 : 1
             elide: Text.ElideRight
         }
         Row {

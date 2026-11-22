@@ -61,9 +61,13 @@
 #include "startupstate.h"
 // Parte 2 · 2 (w2c): «Contar el fallo»
 #include "crashreport.h"
+// Parte 2 · 3a: the versions of the show, a show of a newer version (the
+// format numbers KShowFormat, KShowSafetyFormat and their rule are there)
+#include "showversions.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
+class QXmlStreamAttributes;
 class QTimer;
 class Function;
 class Doc;
@@ -166,6 +170,48 @@ class DtcCore : public QObject
     /** The cue lists of the QLC+ Virtual Console of the show, when it was
      *  opened (see qlcCueLists): they can become cuelists */
     Q_PROPERTY(int qlcCueListCount READ qlcCueListCount NOTIFY fileNameChanged)
+
+    /* Parte 2 · 3a: the versions of the show */
+    /** The versions of the show open (Abrir ▾ › «Versiones anteriores») */
+    Q_PROPERTY(ShowVersions *versions READ versions CONSTANT)
+    /** A previous version of a show is open (untitled; its show's file
+     *  untouched): of which show (versionOf, its path), its file, its time
+     *  and the label of that time («Ayer 23:15»); versionOriginExists: that
+     *  show was there when it opened («Abrir el show actual») */
+    Q_PROPERTY(bool isVersion READ isVersion NOTIFY versionChanged)
+    Q_PROPERTY(QString versionOf READ versionOf NOTIFY versionChanged)
+    Q_PROPERTY(QString versionFile READ versionFile NOTIFY versionChanged)
+    Q_PROPERTY(QDateTime versionTime READ versionTime NOTIFY versionChanged)
+    Q_PROPERTY(QString versionLabel READ versionLabel NOTIFY versionChanged)
+    Q_PROPERTY(bool versionOriginExists READ versionOriginExists NOTIFY versionChanged)
+    /** The show open was saved by a newer DMX Total Control: "format" (it
+     *  has parts this version doesn't know: the warning bar), "version"
+     *  (only its version is newer: the soft bar), "" (not newer, or not a
+     *  show of DMX Total Control). newerShowVersion: that version («1.3.0»).
+     *  They go with another show, and at a Save (it is this version's then) */
+    Q_PROPERTY(QString newerShow READ newerShow NOTIFY newerShowChanged)
+    Q_PROPERTY(QString newerShowVersion READ newerShowVersion NOTIFY newerShowChanged)
+    /** ... and its safety settings are newer (DtcSafetyFormat): the danger
+     *  bar, also in the locked SHOW. It stays until another show is opened
+     *  or made (item 5's pilot stays red with it); after «Entendido»
+     *  (acknowledgeNewerShowSafety) the bar goes: newerShowSafetyAcknowledged */
+    Q_PROPERTY(bool newerShowSafety READ newerShowSafety NOTIFY newerShowChanged)
+    Q_PROPERTY(bool newerShowSafetyAcknowledged READ newerShowSafetyAcknowledged NOTIFY newerShowChanged)
+    /** (w3fix) The show open was saved since (it doesn't have them): they
+     *  are only in newerShowSafetyKeptIn («EDC», «EDC (versión …)»), or in
+     *  «Versiones anteriores» when it is empty (the file that had them was
+     *  saved over: its version). A Save over that file after its question
+     *  also hides the bar (newerShowSafetyAcknowledged) */
+    Q_PROPERTY(bool newerShowSafetyDropped READ newerShowSafetyDropped NOTIFY newerShowChanged)
+    Q_PROPERTY(QString newerShowSafetyKeptIn READ newerShowSafetyKeptIn NOTIFY newerShowChanged)
+    /** The last Save (saveShow, restoreVersion) didn't write: the file it
+     *  would replace was saved by a newer DMX Total Control with parts this
+     *  one doesn't know. saveConfirmation: { url, path, name («EDC»),
+     *  version, format, safetyFormat, safety (its safety is newer too),
+     *  proposed (the url of «EDC (1.2.0).qxw» beside it) }. Asked once per
+     *  file and session: confirmOverwrite, then the same Save again */
+    Q_PROPERTY(bool saveNeedsConfirmation READ saveNeedsConfirmation NOTIFY saveConfirmationChanged)
+    Q_PROPERTY(QVariantMap saveConfirmation READ saveConfirmation NOTIFY saveConfirmationChanged)
 
 public:
     explicit DtcCore(QObject *parent = nullptr);
@@ -318,6 +364,53 @@ public:
     /** Open the last show of the previous session, if the settings ask for it */
     void openStartupShow();
 
+    /*********************************************************************
+     * Parte 2 · 3a: the versions of the show, a show of a newer version
+     *********************************************************************/
+    ShowVersions *versions() const { return m_versions; }
+    /** Open the previous version $url (a file of a versions folder; openShow
+     *  sends them here, however they are opened): it replaces the show open,
+     *  untitled, its files looked for in its show's folder, its title «EDC
+     *  (versión 2026-11-20 18.40)», never in the recent shows. Its show's
+     *  file is never touched */
+    Q_INVOKABLE bool openVersion(const QUrl &url);
+    /** «Volver a esta versión»: the version open (with its changes) is saved
+     *  over its show, whose file becomes a version first (always, also with
+     *  the versions off); the show is that file again. Asks first over a
+     *  show of a newer version (saveNeedsConfirmation) */
+    Q_INVOKABLE bool restoreVersion();
+    /** «Abrir el show actual»: the show the version open comes from */
+    Q_INVOKABLE bool openOriginal();
+    /** Where Save as starts with a version open: «EDC (versión …).qxw» in
+     *  its show's folder (an empty url for another show) */
+    Q_INVOKABLE QUrl saveAsUrl() const;
+    bool isVersion() const { return m_version.isValid(); }
+    QString versionOf() const { return m_version.show; }
+    QString versionFile() const { return m_version.file; }
+    QDateTime versionTime() const { return m_version.time; }
+    QString versionLabel() const;
+    bool versionOriginExists() const { return m_version.showExists; }
+    /** «Guardar encima»: $url may be written over this session although a
+     *  newer version saved it (its file becomes a version, also with the
+     *  versions off). The Save is then done again */
+    Q_INVOKABLE void confirmOverwrite(const QUrl &url);
+    /** «Entendido» on the danger bar of a show with newer safety settings */
+    Q_INVOKABLE void acknowledgeNewerShowSafety();
+    QString newerShow() const { return m_newerShow; }
+    QString newerShowVersion() const { return m_newerShowVersion; }
+    bool newerShowSafety() const { return m_newerShowSafety; }
+    bool newerShowSafetyAcknowledged() const { return m_newerShowSafetyAcknowledged; }
+    bool newerShowSafetyDropped() const { return m_newerShowSafetyDropped; }
+    QString newerShowSafetyKeptIn() const { return m_newerShowSafetyKeptIn; }
+    /** (w3fix) «Volver a esta versión» was clicked: is the show of the
+     *  version open still there (versionOriginExists, looked at again) */
+    Q_INVOKABLE bool refreshVersionOrigin();
+    bool saveNeedsConfirmation() const { return m_saveConfirmation.isEmpty() == false; }
+    QVariantMap saveConfirmation() const { return m_saveConfirmation; }
+    /** (the screenshots, --newer-show) The show open as if saved by $version
+     *  with $format and $safety */
+    void simulateNewerShow(const QString &version, int format, int safety);
+
     bool hasRecovery() const;
     QString recoveryShow() const;
     QString recoveryTime() const;
@@ -335,6 +428,8 @@ public:
     /** The recovery copy offered and its show ("" untitled); empty: none */
     QString pendingRecoveryFile() const { return m_hasRecovery ? m_pendingRecovery : QString(); }
     QString pendingRecoveryShow() const { return m_hasRecovery ? m_pendingShow : QString(); }
+    /** (Parte 2 · 3a, w3fix) ... of a version open: that version's file */
+    QString pendingRecoveryVersion() const { return m_hasRecovery ? m_pendingVersion.file : QString(); }
     /** Where the autosave puts the recovery copy of $show (the developer
      *  options of the start make one before the core exists) */
     static QString recoveryCopyFor(const QString &show) { return recoveryFileFor(show); }
@@ -454,6 +549,15 @@ signals:
     /** An autosave couldn't write the show: nothing protects it */
     void autosaveFailed(const QString &error);
     void stopFadingChanged();
+    /* Parte 2 · 3a */
+    void versionChanged();
+    void newerShowChanged();
+    void saveConfirmationChanged();
+    /** After a Save, for the bottom of the window: $level "warning" (the
+     *  show was saved, but its previous version couldn't be kept: once per
+     *  show and error in a session) or "info" (the first version ever made
+     *  on this computer: where it is) */
+    void saveNotice(const QString &text, const QString &level);
 
 private slots:
     void slotStepsTick();
@@ -491,8 +595,39 @@ private:
     void setLastError(const QString &error);
     /** What a copy for QLC+ writes in place of the show (saveCopyForQlc) */
     struct QlcCopy;
-    /** Write the show to $path; with $copy, the copy for QLC+ instead */
-    bool writeWorkspace(const QString &path, const QlcCopy *copy = nullptr);
+    /** The show as its file (with $copy, the copy for QLC+ instead), its
+     *  files named relative to the workspace folder; empty on an error.
+     *  $recoveryCopy (the autosave, w3fix): with what this session says of
+     *  a newer show on its root */
+    QByteArray workspaceBytes(const QlcCopy *copy = nullptr, bool recoveryCopy = false);
+    /** $bytes written to $path whole or not at all (QSaveFile): the file
+     *  there stays as it was until all of it is written (lastError) */
+    bool writeShowFile(const QString &path, const QByteArray &bytes);
+    /** Save to $path (Parte 2 · 3a, in this order: the show serialized once,
+     *  the file it replaces read once, the guard of a newer show, the .bak,
+     *  the show written, then its previous version in the worker). $restore:
+     *  «Volver a esta versión» (the version is kept with the versions off) */
+    bool saveShowTo(QString path, bool restore);
+    /** Keep $previous, the file the Save of $path replaced by $bytes, as a
+     *  version ($forced: also with the versions off; $backup: the .bak this
+     *  Save made of it) */
+    void keepVersion(const QString &path, const ShowVersions::Previous &previous, const QByteArray &bytes,
+                     bool forced, const QString &backup = QString());
+    /** (w3fix) $previous, the file at $path ($key) a write replaces, kept as
+     *  .bak beside it once per file and session. @return the .bak made now */
+    QString keepBackup(const QString &key, const QString &path, const ShowVersions::Previous &previous);
+    /** (w3fix) $path is a previous version: refused (lastError) */
+    bool refuseVersionTarget(const QString &path);
+    /** (w3fix) What a recovery copy carries on its $root of a newer show */
+    void carryNewerShow(const QXmlStreamAttributes &root);
+    /** The version open (an invalid one: none) */
+    void setVersionOrigin(const ShowVersions::Origin &origin);
+    /** Core.versions follows the show open (the one a version comes from) */
+    void followVersions();
+    /** Who saved the show just loaded: newerShow... */
+    void evaluateNewerShow(const QString &file);
+    void clearNewerShow();
+    void clearSaveConfirmation();
     /** The sections of QLC+ a copy for QLC+ writes: the Virtual Console with
      *  the Cue Lists of $copy */
     QList<QByteArray> qlcSections(const QlcCopy &copy) const;
@@ -501,8 +636,11 @@ private:
     QList<Cuelist *> qlcOrder(const QVariantList &ids) const;
     /** Open $file as the show $show (its file name; empty: untitled). The
      *  files it names are relative to the folder of $show (of $file when
-     *  untitled) */
-    bool loadShow(const QString &file, const QString &show);
+     *  untitled). Parte 2 · 3a: as the version $version (untitled, the
+     *  files relative to the folder of its show); an untitled recovery copy
+     *  whose file beside it says it is a version: as that version */
+    bool loadShow(const QString &file, const QString &show,
+                  const ShowVersions::Origin &version = ShowVersions::Origin());
     /** The recovery copy of the show open (see recoveryFileFor()) */
     QString recoveryFilePath() const;
     /** Where the autosave puts the recovery copy of $show: autosave.qxw for
@@ -552,6 +690,31 @@ private:
     StartupState *m_startup = nullptr;
     // (Parte 2 · 2, w2c)
     CrashReport *m_crashReport = nullptr;
+    // (Parte 2 · 3a)
+    ShowVersions *m_versions = nullptr;
+    /** The version open (invalid: none) */
+    ShowVersions::Origin m_version;
+    /** Who saved the show being loaded (its Creator, its root's format) */
+    ShowVersions::Creator m_loadedCreator;
+    QString m_newerShow;
+    QString m_newerShowVersion;
+    bool m_newerShowSafety = false;
+    bool m_newerShowSafetyAcknowledged = false;
+    /** (w3fix) The file newer things were read from (the show, the version,
+     *  what a recovery copy names) and its name for a sentence */
+    QString m_newerShowFile;
+    QString m_newerShowName;
+    /** (w3fix) See newerShowSafetyDropped */
+    bool m_newerShowSafetyDropped = false;
+    QString m_newerShowSafetyKeptIn;
+    QVariantMap m_saveConfirmation;
+    /** The files (showKey) that may be saved over this session although a
+     *  newer version saved them */
+    QSet<QString> m_overwriteConfirmed;
+    /** The failures of a version told this session (show and error) */
+    QSet<QString> m_versionFailuresTold;
+    /** The recovery copy offered is of a version (its file beside it) */
+    ShowVersions::Origin m_pendingVersion;
     /** What the last copy for QLC+ wrote beside it (qlcCopyNote()) */
     QString m_qlcCopyNote;
     /** Stop all with a fade: while it fades (single shot of its time) */

@@ -2,7 +2,7 @@
 
 ![La pagina Opzioni](../img/opciones.png)
 
-**Opzioni** (F9) raccoglie le impostazioni del programma. A sinistra ci sono le impostazioni generali, l'avvio, il blocco, la sicurezza durante lo show, il salvataggio automatico e le chiusure impreviste, la riproduzione e l'audio; a destra, il controllo remoto, la libreria di fixture, gli aggiornamenti, l'aiuto e «Informazioni».
+**Opzioni** (F9) raccoglie le impostazioni del programma. A sinistra ci sono le impostazioni generali, l'avvio, il blocco, la sicurezza durante lo show, il salvataggio automatico e le chiusure impreviste, le versioni precedenti, la riproduzione e l'audio; a destra, il controllo remoto, la libreria di fixture, gli aggiornamenti, l'aiuto e «Informazioni».
 
 Le impostazioni di questa pagina sono del computer, non dello show: valgono per tutti gli show che apri. Solo l'arresto dello show (in [Sicurezza durante lo show](opciones.md#arresto-dello-show)) si salva con lo show.
 
@@ -74,7 +74,28 @@ Se l'interfaccia continua a fermarsi, apri **Gestione dispositivi** e, nelle pro
 - **Salva una copia di recupero**, **Ogni (minuti)**: da 1 a 60.
 - **Riaprire il programma dopo un errore** (attivo): dopo un errore, il programma si riapre da solo in pochi secondi, a riposo, e chiede; non dopo una sessione di meno di 60 s né due volte in 10 minuti (vedi [Dopo una chiusura inattesa](directo.md#dopo-una-chiusura-inattesa)).
 
-Il salvataggio automatico non tocca il file dello show: ogni pochi minuti, se ci sono modifiche non salvate, salva a parte una copia di recupero, e il punto **●** resta. Solo **Salva** scrive il file; la versione che c'era prima del primo salvataggio di ogni sessione si conserva come `.bak`. La copia si cancella quando salvi, quando chiudi (salvando o no) e quando apri un altro show. Se il programma si chiude in modo inatteso, quando lo riapri ti propone ciò che suonava e la copia in un solo avviso («Il programma si è chiuso di colpo», con «Recupera anche le modifiche non salvate»), o solo la copia se non suonava niente («Recuperare lo show non salvato?»): recuperandola si apre quello show con le sue modifiche, ancora non salvate; salvalo per conservarle. Una copia che non usi non si cancella: viene messa da parte, in «Copie di recupero» (la freccia **▾** accanto ad «Apri»), finché non salvi di nuovo il suo show o per 30 giorni. «Scarta», in «Recuperare lo show non salvato?», la cancella. Nella barra superiore si vede l'ora dell'ultima copia («copia di recupero…»); se non riesce (un disco pieno), compare un avviso in rosso.
+Il salvataggio automatico non tocca il file dello show: ogni pochi minuti, se ci sono modifiche non salvate, salva a parte una copia di recupero, e il punto **●** resta. Solo **Salva** scrive il file; la versione che c'era prima del primo salvataggio di ogni sessione si conserva come `.bak`. Inoltre, ogni Salva conserva il file che sostituisce nella cartella «Versioni» (vedi [Versioni precedenti](opciones.md#versioni-precedenti)). La copia si cancella quando salvi, quando chiudi (salvando o no) e quando apri un altro show. Se il programma si chiude in modo inatteso, quando lo riapri ti propone ciò che suonava e la copia in un solo avviso («Il programma si è chiuso di colpo», con «Recupera anche le modifiche non salvate»), o solo la copia se non suonava niente («Recuperare lo show non salvato?»): recuperandola si apre quello show con le sue modifiche, ancora non salvate; salvalo per conservarle. Una copia che non usi non si cancella: viene messa da parte, in «Copie di recupero» (la freccia **▾** accanto ad «Apri»), finché non salvi di nuovo il suo show o per 30 giorni. «Scarta», in «Recuperare lo show non salvato?», la cancella. Nella barra superiore si vede l'ora dell'ultima copia («copia di recupero…»); se non riesce (un disco pieno), compare un avviso in rosso.
+
+## Versioni precedenti
+
+Ogni **Salva** conserva il file dello show che sostituisce, così com'era, in una cartella **«Versioni»** accanto allo show, con la data e l'ora in cui quel file è stato salvato: `Versioni\EDC 2026-11-21 23.15.07.qxw`. Lo stesso vale per salvare sopra un altro file con «Salva come…» (quello che c'era si conserva, nella sua cartella), per la copia per QLC+ sopra un file e per «Torna a questa versione». Se non è cambiato niente, non c'è versione; il salvataggio automatico, le importazioni e le copie di recupero non fanno versioni. La cartella prende il nome nella lingua del programma quando viene creata (Versiones, Versions, Versões, Versioni, Versionen) e si leggono tutte. Il `.bak` resta come sempre.
+
+- **Conserva le versioni precedenti** (attivo per impostazione predefinita). Disattivato, non si fanno versioni nuove, ma quelle che ci sono si vedono e si aprono ancora.
+- **Conserva le più recenti**: da 5 a 100 (20 per impostazione predefinita), e **…e la più recente di ogni giorno, per (giorni)**: da 0 a 365 (30 per impostazione predefinita; 0, solo le più recenti). Al massimo 50 per show, o il numero sopra se è più alto. Quelle in più si tolgono al salvataggio e vanno nel Cestino (se l'unità non ce l'ha, si cancellano). Se abbassi i numeri, un avviso dice quante ne toglierà il prossimo Salva («Al prossimo Salva verranno tolte 6 versioni di «EDC»»).
+
+Le versioni sono nella freccia **▾** accanto ad «Apri», in **«Versioni precedenti»**, la più recente in alto: «Oggi 18:40», «Ieri 23:15», «gio 19 nov · 21:02», con «· 1.1.0» se l'ha salvata un'altra versione del programma, e un segno su quella aperta; in cima, prima dell'elenco, **«Apri la cartella delle versioni»**. Senza versioni (uno show senza titolo o non ancora salvato due volte), la voce è spenta (e, con le versioni disattivate, lo dice). Aprirne una sostituisce lo show aperto come «Apri» (prima chiede se salvare le modifiche e, con la Modalità show, di tenere premuto un tasto): si apre senza titolo, come «EDC (versione 2026-11-21 23.15)», con i suoni, i video e le immagini della cartella dello show, e il file dello show non si tocca. Una barra blu lo dice, con **«Torna a questa versione»** (chiede prima; lo show che c'era diventa una versione, anche con le versioni disattivate; se non è più nella sua cartella, la versione viene salvata lì con il suo nome), **«Salva come…»** (nella cartella dello show, con quel nome) e **«Apri lo show attuale»**. Un file di una cartella di versioni si apre sempre così, anche da Esplora file, e non ci si salva mai sopra. Per recuperare solo una scena cancellata, importala dalla versione (vedi [Patch](patch.md#importare-da-un-altro-show)).
+
+### Uno show salvato con una versione più recente
+
+Da questa versione, il file dello show dice quali parti contiene. Quando apri uno show salvato con una versione più recente di DMX Total Control, una barra lo dice:
+
+- **Blu** (si può nascondere): solo la versione è più recente; può avere parti che questa non conosce.
+- **Arancione** (si può nascondere): contiene parti che questa versione non conosce e che si perderebbero salvandoci sopra; **«Salva come…»** propone un altro nome, con il numero di questa versione del programma («EDC (1.2.0)»).
+- **Rossa**, anche con lo SHOW bloccato: contiene impostazioni di sicurezza che questa versione non applica (effetti speciali protetti, canali parcheggiati, arresto dello show, protezione dal grand master). Aggiorna il programma prima dello show; **«Ho capito»** toglie la barra. Quello che salvi con questa versione non ha più quelle impostazioni: salvarlo sopra (dopo la domanda) toglie la barra, e salvarlo con un altro nome la lascia e dice dove sono ancora (il file di prima, o la sua versione in «Versioni precedenti»); aggiornare il programma non le restituisce allo show salvato.
+
+Salvare sopra un file così (Salva, «Salva come…», «Torna a questa versione») chiede prima, una volta per file in ogni sessione, **«Salvare sopra «EDC»?»**: **«Salva con un altro nome…»** (propone «EDC (1.2.0)» nella stessa cartella), «Salva sopra» (il file che c'era resta come versione) o «Annulla». Le versioni del programma precedenti a questa non avvisano: usa la stessa versione su tutti i computer dello show.
+
+> **Non provato con apparecchi reali:** le versioni di uno show in una cartella di OneDrive, di rete o su una chiavetta USB, e il Cestino di quelle unità.
 
 ## Riproduzione
 
@@ -92,7 +113,7 @@ Il salvataggio automatico non tocca il file dello show: ogni pochi minuti, se ci
 
 ## Show recenti
 
-L'elenco degli ultimi show aperti (anche nella freccia **▾** della barra superiore). **«Svuota elenco»** lo cancella.
+L'elenco degli ultimi show aperti (anche nella freccia **▾** della barra superiore, con le [versioni precedenti](opciones.md#versioni-precedenti) dello show aperto). **«Svuota elenco»** lo cancella.
 
 ## Controllo remoto
 
