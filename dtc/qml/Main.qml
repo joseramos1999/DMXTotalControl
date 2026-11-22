@@ -24,6 +24,7 @@ import QtQuick.Dialogs
 import DMXTotalControl
 import DMXTotalControl.Backend
 import "components/toastqueue.js" as ToastQueue
+import "components/opennotice.js" as OpenNotice
 
 ApplicationWindow {
     id: window
@@ -201,9 +202,11 @@ ApplicationWindow {
      *  one on screen was read (1.5 s, an error 4 s; an error is never
      *  replaced by an information), at most 4 waiting. $isWarning (w3fix):
      *  the warning colour, as long as an error (the show saved without its
-     *  previous version) */
-    function showMessage(text, isError, key, isWarning) {
-        ToastQueue.add(toastQueue, text, !!isError, key || "", Date.now(), !!isWarning)
+     *  previous version). $isLong (w4fix): an information as long as an
+     *  error, in its colour (what a show says once when it opens on a live
+     *  page, never said again there) */
+    function showMessage(text, isError, key, isWarning, isLong) {
+        ToastQueue.add(toastQueue, text, !!isError, key || "", Date.now(), !!isWarning, !!isLong)
         updateToast()
     }
     /** Its ×: the next one, if any, at once */
@@ -220,6 +223,8 @@ ApplicationWindow {
     function releaseToasts() {
         ToastQueue.release(toastQueue, Date.now())
         updateToast()
+        // (w4a: what the show open says on a live page, after them)
+        tellOpenNotice()
     }
     function updateToast() {
         toast.text = ToastQueue.text(toastQueue)
@@ -341,20 +346,86 @@ ApplicationWindow {
     property bool newerFormatHidden: false
     /** (w3fix) When «Understood» hid the danger bar, and when the version
      *  bar came: for 500 ms after either, its buttons (now where the hand
-     *  was) don't take the second tap of a quick double tap */
+     *  was) don't take the second tap of a quick double tap (w4fix: nor the
+     *  × and «Save as…» of the bar of a newer show) */
     property double newerSafetyAcknowledgedAt: 0
     property double versionBarShownAt: 0
-    function versionBarGuarded() {
+    function barsGuarded() {
         const now = Date.now()
         return now - newerSafetyAcknowledgedAt < 500 || now - versionBarShownAt < 500
     }
+    /** What the bars of a version open and of a show of a newer version say
+     *  (w4a: the toast of a live page says the same) */
+    function versionText() {
+        return qsTr("Version of “%1” %2 · the show file hasn't been touched")
+               .arg(window.versionShowName()).arg(window.versionWhen(Core.versionTime))
+    }
+    function newerFormatText() {
+        // (w3fix: a Creator without its version: said without it)
+        return Core.newerShowVersion.length > 0
+               ? qsTr("“%1” was saved with DMX Total Control %2 (this is %3) and has parts this version doesn't know: saving over it drops them")
+                 .arg(Core.showTitle).arg(Core.newerShowVersion).arg(Core.appVersion)
+               : qsTr("“%1” was saved with a newer version of DMX Total Control (this is %2) and has parts this version doesn't know: saving over it drops them")
+                 .arg(Core.showTitle).arg(Core.appVersion)
+    }
+    function newerVersionText() {
+        return qsTr("“%1” was saved with DMX Total Control %2 (this is %3): it may have parts this version doesn't know")
+               .arg(Core.showTitle).arg(Core.newerShowVersion).arg(Core.appVersion)
+    }
+    /** (w4a) What the show open says by itself when it opens (a version
+     *  open, a show of a newer version; components/opennotice.js): its bar
+     *  on the setup pages; on a live page (livePage) no bar but one toast,
+     *  once, when it opens there (not at each change of page), after the
+     *  dialogs of the start. The red bar of newer safety settings is not
+     *  one of them: on every page */
+    property var openNotice: OpenNotice.create()
+    /** What names it ("" nothing): the version open, the newer show */
+    function openNoticeKey() {
+        const parts = []
+        if (Core.isVersion)
+            parts.push("version:" + Core.versionFile)
+        if (Core.newerShow.length > 0)
+            parts.push(Core.newerShow + ":" + Core.newerShowVersion)
+        return parts.join("|")
+    }
+    function noteOpenNotice() {
+        if (OpenNotice.changed(window.openNotice, window.openNoticeKey()))
+            openNoticeTimer.restart()
+    }
+    // (said once the show is open: what it says when it has settled, never
+    // a state on its way, as a Save that drops a version and then its newer
+    // show; after «Opened …», with it)
+    Timer {
+        id: openNoticeTimer
+        interval: 0
+        onTriggered: window.tellOpenNotice()
+    }
+    function tellOpenNotice() {
+        if (!OpenNotice.take(window.openNotice, !!window.toastQueue.held, window.livePage))
+            return
+        // (w4fix: said once there, so read as long as a warning, in the
+        // colour of an information)
+        if (Core.isVersion)
+            window.showMessage(window.versionText() + " · " + qsTr("its buttons («Back to this version»…) are in its bar on every page but the SHOW and Live"),
+                               false, "openNotice.version", false, true)
+        if (Core.newerShow === "format")
+            window.showMessage(window.newerFormatText(), false, "openNotice.newer", true)
+        else if (Core.newerShow === "version")
+            window.showMessage(window.newerVersionText(), false, "openNotice.newer", false, true)
+    }
     Connections {
         target: Core
+        function onVersionChanged() { window.noteOpenNotice() }
         function onNewerShowChanged() {
             if (Core.newerShow === "") {
                 window.newerVersionHidden = false
                 window.newerFormatHidden = false
             }
+            // (w4fix: another show, or one with its own newer safety
+            // settings: the red bar held for the one before goes)
+            if (!Core.newerShowSafety || !Core.newerShowSafetyAcknowledged)
+                window.newerSafetyBarHeld = false
+            window.noteOpenNotice()
         }
         // the note of a Save (Parte 2 · 3a): its previous version couldn't be
         // kept (warning, once per show and error; w3fix: in its colour, and
@@ -554,6 +625,9 @@ ApplicationWindow {
                  && Core.settings.recentShows.length === 0 && Core.startup.kind === "none" && Core.startup.safeStart === 0)
             firstSteps.start()
         Core.settings.guideShown = true
+        // (w4a: the show opened before the window, a version or of a newer
+        // version: on a live page its toast, after those dialogs)
+        noteOpenNotice()
     }
 
     /* ****************************************************************
@@ -590,6 +664,15 @@ ApplicationWindow {
     // seconds: Ctrl+Z in Live and in the SHOW (not while it is edited: there
     // Ctrl+Z may undo an edit one day), never while typing
     readonly property int shownPage: window.locked ? window.pageShow : window.currentPage
+    /** (Parte 2, w4a) The live pages: the SHOW, Live and the kiosk (the
+     *  locked SHOW). There a bar that comes moves the buttons under the
+     *  operator's hand: what a show says when it opens is a toast there, and
+     *  its bar is only on the setup pages (every other page, Playbacks too).
+     *  The one test of it: item 6's notice at open (the check of the setup)
+     *  must use it too. Part 1's danger bars and the red bar of newer safety
+     *  settings are on every page */
+    readonly property bool livePage: window.locked || window.shownPage === window.pageShow
+                                     || window.shownPage === window.pageLive
     /** Ctrl+Z brings it back on the page shown (the bar says it only then) */
     readonly property bool recallKey: !window.textFocus &&
         (window.shownPage === window.pageLive || (window.shownPage === window.pageShow && !showPage.editing))
@@ -719,14 +802,28 @@ ApplicationWindow {
         interval: 4000
         onTriggered: window.resumeBarHeld = false
     }
-    onShownPageChanged: resumeBarHeld = false
+    /** (w4fix) The red bar of newer safety settings keeps its place a
+     *  moment after «Understood», «Understood» hidden (on every page): what
+     *  is under it (the SHOW's «Lock», Live's «New group», the × and «Save
+     *  as…» of the bar of a newer show, «Back» of «Antes del cierre») never
+     *  takes the second tap of a quick double tap */
+    property bool newerSafetyBarHeld: false
+    Timer {
+        id: newerSafetyBarRelease
+        interval: 1500
+        onTriggered: window.newerSafetyBarHeld = false
+    }
+    onShownPageChanged: {
+        resumeBarHeld = false
+        newerSafetyBarHeld = false
+    }
     Connections {
         target: Core.liveResume
         function onEnded(reason) {
             // (the × of the bar, the dialog: nothing to keep)
             if (reason === "declined" || crashDialog.visible || window.resumeBarShownAt <= 0)
                 return
-            if (!(window.locked || window.shownPage === window.pageShow || window.shownPage === window.pageLive))
+            if (!window.livePage)
                 return
             window.resumeBarHeldText = reason === "used" ? qsTr("Back to what was playing")
                                                          : qsTr("What was playing before the close is no longer offered")
@@ -944,8 +1041,12 @@ ApplicationWindow {
                                 // path breaks there, the file name stays whole)
                                 tip: Qt.platform.os === "windows" ? modelData.replace(/\//g, "\\​") : modelData.replace(/\//g, "/​")
                                 // (a path with '#' or '%' stays a path)
+                                // (w4fix: the menu closed first: the show that
+                                // opens reorders the list, which takes this
+                                // entry out before the menu would close)
                                 onTriggered: {
                                     const url = Core.localFileUrl(modelData)
+                                    recentMenu.dismiss()
                                     window.whenSaved(() => window.openShow(url), "open")
                                 }
                             }
@@ -995,8 +1096,12 @@ ApplicationWindow {
                                     tip: modelData.name
                                     // (the changes of the show open asked first; in
                                     // show mode the button held, as Open)
+                                    // (w4fix: both menus closed first: the list
+                                    // read again takes this entry out before
+                                    // they would close)
                                     onTriggered: {
                                         const url = modelData.url
+                                        versionsMenu.dismiss()
                                         window.whenSaved(() => window.openVersion(url), "open")
                                     }
                                 }
@@ -1629,7 +1734,8 @@ ApplicationWindow {
                 id: newerSafetyBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
-                visible: Core.newerShowSafety && !Core.newerShowSafetyAcknowledged
+                // (w4fix: a moment more after «Understood», in its place)
+                visible: (Core.newerShowSafety && !Core.newerShowSafetyAcknowledged) || window.newerSafetyBarHeld
                 level: "danger"
                 icon: Theme.iconShield
                 // (read whole: what to do is at its end. w3fix: once the show
@@ -1645,8 +1751,13 @@ ApplicationWindow {
                     text: qsTr("Understood")
                     implicitHeight: 28
                     focusPolicy: Qt.NoFocus
+                    // (kept while the bar is held: its height doesn't change)
+                    enabled: !window.newerSafetyBarHeld
+                    opacity: window.newerSafetyBarHeld ? 0 : 1
                     onClicked: {
                         window.newerSafetyAcknowledgedAt = Date.now()
+                        window.newerSafetyBarHeld = true
+                        newerSafetyBarRelease.restart()
                         Core.acknowledgeNewerShowSafety()
                     }
                 }
@@ -1720,18 +1831,19 @@ ApplicationWindow {
             }
             // a previous version open (Parte 2 · 3a), untitled: its show's
             // file untouched. Back to it (a Save over the show, asked first),
-            // saved with another name, or the show itself. Not in the locked
-            // SHOW; with the setup locked, only said
+            // saved with another name, or the show itself. Only on the setup
+            // pages (w4a: on the SHOW, Live and the kiosk a toast said it when
+            // it opened); with the setup locked, only said
             StatusBanner {
                 id: versionBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
-                visible: Core.isVersion && !window.locked
+                visible: Core.isVersion && !window.livePage
                 level: "info"
                 icon: Theme.iconClock
                 wrap: true
-                text: qsTr("Version of “%1” %2 · the show file hasn't been touched")
-                      .arg(window.versionShowName()).arg(window.versionWhen(Core.versionTime))
+                text: window.versionText()
+                // (also when it comes with a change of page: the 500 ms guard)
                 onVisibleChanged: if (visible) window.versionBarShownAt = Date.now()
                 AppButton {
                     text: qsTr("Back to this version")
@@ -1743,7 +1855,7 @@ ApplicationWindow {
                     // (w3fix: the show looked for again, for what the
                     // question says: kept, or written there as a new file)
                     onClicked: {
-                        if (window.versionBarGuarded())
+                        if (window.barsGuarded())
                             return
                         Core.refreshVersionOrigin()
                         restoreDialog.open()
@@ -1754,7 +1866,7 @@ ApplicationWindow {
                     implicitHeight: 28
                     focusPolicy: Qt.NoFocus
                     enabled: !window.setupLocked
-                    onClicked: if (!window.versionBarGuarded()) window.saveAs()
+                    onClicked: if (!window.barsGuarded()) window.saveAs()
                 }
                 // (disabled when the show is gone: why, with the mouse on it)
                 Item {
@@ -1767,7 +1879,7 @@ ApplicationWindow {
                         implicitHeight: 28
                         focusPolicy: Qt.NoFocus
                         enabled: Core.versionOriginExists && !window.setupLocked
-                        onClicked: if (!window.versionBarGuarded()) window.openOriginal()
+                        onClicked: if (!window.barsGuarded()) window.openOriginal()
                     }
                     HoverHandler { id: openCurrentHover }
                     ToolTip.visible: openCurrentHover.hovered && !Core.versionOriginExists
@@ -1777,39 +1889,35 @@ ApplicationWindow {
             // a show saved by a newer DMX Total Control (Parte 2 · 3a): with
             // parts this one doesn't know (saving over it drops them: Save as
             // proposes another name), or only of a newer version. Hidden (×)
-            // until another show; not in the locked SHOW
+            // until another show; only on the setup pages (w4a: on the SHOW,
+            // Live and the kiosk a toast said it when it opened)
             StatusBanner {
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
-                visible: Core.newerShow === "format" && !window.newerFormatHidden && !window.locked
+                visible: Core.newerShow === "format" && !window.newerFormatHidden && !window.livePage
                 level: "warning"
                 dismissible: true
                 wrap: true
-                // (w3fix: a Creator without its version: said without it)
-                text: Core.newerShowVersion.length > 0
-                      ? qsTr("“%1” was saved with DMX Total Control %2 (this is %3) and has parts this version doesn't know: saving over it drops them")
-                        .arg(Core.showTitle).arg(Core.newerShowVersion).arg(Core.appVersion)
-                      : qsTr("“%1” was saved with a newer version of DMX Total Control (this is %2) and has parts this version doesn't know: saving over it drops them")
-                        .arg(Core.showTitle).arg(Core.appVersion)
-                onDismissed: window.newerFormatHidden = true
+                text: window.newerFormatText()
+                // (w4fix: right under the red bar, the 500 ms guard too)
+                onDismissed: if (!window.barsGuarded()) window.newerFormatHidden = true
                 AppButton {
                     text: qsTr("Save as…")
                     implicitHeight: 28
                     focusPolicy: Qt.NoFocus
                     enabled: !window.setupLocked
-                    onClicked: window.saveAs(null, window.newerSaveAsUrl())
+                    onClicked: if (!window.barsGuarded()) window.saveAs(null, window.newerSaveAsUrl())
                 }
             }
             StatusBanner {
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
-                visible: Core.newerShow === "version" && !window.newerVersionHidden && !window.locked
+                visible: Core.newerShow === "version" && !window.newerVersionHidden && !window.livePage
                 level: "info"
                 icon: Theme.iconFile
                 dismissible: true
                 wrap: true
-                text: qsTr("“%1” was saved with DMX Total Control %2 (this is %3): it may have parts this version doesn't know")
-                      .arg(Core.showTitle).arg(Core.newerShowVersion).arg(Core.appVersion)
+                text: window.newerVersionText()
                 onDismissed: window.newerVersionHidden = true
             }
             // the start after a session that didn't end cleanly, when it has

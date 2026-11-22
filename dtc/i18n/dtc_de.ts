@@ -5575,6 +5575,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Version von „%1“ %2 · die Show-Datei wurde nicht angerührt</translation>
     </message>
     <message>
+        <source>its buttons («Back to this version»…) are in its bar on every page but the SHOW and Live</source>
+        <translation>ihre Tasten („Zu dieser Version zurück“…) sind in ihrer Leiste, auf allen Seiten außer SHOW und Live</translation>
+    </message>
+    <message>
         <source>Back to this version</source>
         <translation>Zu dieser Version zurück</translation>
     </message>
@@ -12440,6 +12444,17 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Touch</source>
         <translation>Touch</translation>
+    </message>
+</context>
+<context>
+    <name>SingleInstance</name>
+    <message>
+        <source>DMX Total Control is already starting or is not responding. Wait a moment and try again; if it stays like this, close it from the Task Manager.</source>
+        <translation>DMX Total Control wird bereits geöffnet oder reagiert nicht. Warten Sie einen Moment und versuchen Sie es erneut; wenn es so bleibt, beenden Sie es im Task-Manager.</translation>
+    </message>
+    <message>
+        <source>DMX Total Control can&apos;t start: it can&apos;t write in its data folder (%1). Check that this folder exists and can be written, then try again.</source>
+        <translation>DMX Total Control kann nicht starten: Es kann nicht in seinen Datenordner schreiben (%1). Prüfen Sie, ob dieser Ordner existiert und beschreibbar ist, und versuchen Sie es erneut.</translation>
     </message>
 </context>
 <context>

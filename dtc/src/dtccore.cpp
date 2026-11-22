@@ -350,7 +350,9 @@ DtcCore::DtcCore(QObject *parent)
     if (unclean)
         findRecovery();
     // (w2fix: a launch without the lock touches nothing there: the copies
-    // are the program's that holds it, which may be offering one now)
+    // are the program's that holds it, which may be offering one now. w4b:
+    // Off is a screenshot (w4fix: a run with --grab itself), or a test; no
+    // real launch runs without the lock)
     if (m_hasRecovery == false && SessionGuard::mode() != SessionGuard::Off)
         removeRecoveries(QStringList(), true);
     if (unclean)
@@ -456,8 +458,8 @@ DtcCore::~DtcCore()
     // session asked nothing: the copy and what played stay, for the next
     // start as after a crash; main() ends the markers)
     const bool windowsEnds = SessionGuard::windowsEnds();
-    // (w2fix: a launch without the lock leaves the copies alone: one of the
-    // same show is also the copy of the program that holds it)
+    // (w2fix: a launch without the lock, Off, leaves the copies alone: one
+    // of the same show is also the copy of the program that holds it)
     if (m_recoveryFile.isEmpty() == false && windowsEnds == false && SessionGuard::mode() != SessionGuard::Off)
         removeRecovery(m_recoveryFile);
     if (SessionGuard::mode() == SessionGuard::Unset)

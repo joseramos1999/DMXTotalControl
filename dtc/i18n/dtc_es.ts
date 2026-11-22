@@ -5576,6 +5576,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Versión de «%1» %2 · el archivo del show no se ha tocado</translation>
     </message>
     <message>
+        <source>its buttons («Back to this version»…) are in its bar on every page but the SHOW and Live</source>
+        <translation>sus botones («Volver a esta versión»…) están en su barra, en todas las páginas menos el SHOW y Directo</translation>
+    </message>
+    <message>
         <source>Back to this version</source>
         <translation>Volver a esta versión</translation>
     </message>
@@ -12441,6 +12445,17 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Touch</source>
         <translation>Touch</translation>
+    </message>
+</context>
+<context>
+    <name>SingleInstance</name>
+    <message>
+        <source>DMX Total Control is already starting or is not responding. Wait a moment and try again; if it stays like this, close it from the Task Manager.</source>
+        <translation>DMX Total Control ya se está abriendo o no responde. Espera un momento y vuelve a intentarlo; si sigue igual, ciérralo desde el Administrador de tareas.</translation>
+    </message>
+    <message>
+        <source>DMX Total Control can&apos;t start: it can&apos;t write in its data folder (%1). Check that this folder exists and can be written, then try again.</source>
+        <translation>DMX Total Control no puede arrancar: no puede escribir en su carpeta de datos (%1). Comprueba que esa carpeta existe y se puede escribir, y vuelve a intentarlo.</translation>
     </message>
 </context>
 <context>

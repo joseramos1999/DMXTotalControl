@@ -10,7 +10,7 @@ Con DMX Total Control puoi:
 - Avviarle in Live per gruppi, nei Playback con GO o dal tuo SHOW.
 - Inviare il DMX tramite interfacce DMX USB, Art-Net o sACN, e controllare tutto da MIDI, OSC, ingresso DMX o tastiera.
 
-Gli show si salvano in file `.qxw`, lo stesso formato che usa QLC+, quindi puoi aprire show fatti con QLC+. QLC+ non legge le cuelist: per portarle in QLC+, salva una copia per QLC+ (vedi [Scene](escenas.md#cuelist-e-qlc)). Se il programma è già aperto e apri uno show da Esplora file (doppio clic sul file), si apre nella stessa finestra, che passa in primo piano (prima ti chiede delle modifiche non salvate).
+Gli show si salvano in file `.qxw`, lo stesso formato che usa QLC+, quindi puoi aprire show fatti con QLC+. QLC+ non legge le cuelist: per portarle in QLC+, salva una copia per QLC+ (vedi [Scene](escenas.md#cuelist-e-qlc)). Se il programma è già aperto e apri uno show da Esplora file (doppio clic sul file), si apre nella stessa finestra, che passa in primo piano (prima ti chiede delle modifiche non salvate). Se si sta ancora aprendo, aspetta fino a circa 30 s; se per allora non risponde, te lo dice in un messaggio e non apre un secondo programma: non ce ne sono mai due insieme che inviano alla stessa interfaccia. Se non può scrivere nella sua cartella dei dati, il messaggio lo dice.
 
 ## Come aprire questo manuale
 

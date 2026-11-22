@@ -89,9 +89,15 @@ function hasWarning(entries) {
     return entries.some(e => e.warning)
 }
 
+/** (w4fix) A long information (what a show says once when it opens on a
+ *  live page): its colour, as long on screen and read as a warning */
+function hasLong(entries) {
+    return entries.some(e => e.long)
+}
+
 /** How long $entries stay, and are read before the next one */
 function longer(entries) {
-    return hasError(entries) || hasWarning(entries)
+    return hasError(entries) || hasWarning(entries) || hasLong(entries)
 }
 
 /** What the toast shows: its lines, one under the other */
@@ -136,22 +142,25 @@ function takeGroup(state, index, errorsOnly) {
 function sameEntry(a, b) {
     return b.key.length > 0 ? a.key === b.key
                             : a.key.length === 0 && a.text === b.text && a.error === b.error && a.warning === b.warning
+                              && a.long === b.long
 }
 
 /** A message: $key (may be empty) names it, a message with the same key
  *  replaces it on screen or in the line; $warning (optional, w3fix): a
- *  warning. @return true when the screen changed */
-function add(state, text, error, key, now, warning) {
+ *  warning; $long (optional, w4fix): an information as long as a warning.
+ *  @return true when the screen changed */
+function add(state, text, error, key, now, warning, long) {
     text = text === undefined || text === null ? "" : String(text)
     if (text.length === 0)
         return false
-    const entry = { text: text, error: !!error, warning: !error && !!warning, key: key ? String(key) : "", at: now }
+    const entry = { text: text, error: !!error, warning: !error && !!warning, long: !error && !!long,
+                    key: key ? String(key) : "", at: now }
 
     // the same message (its key) on screen: in its place
     const onScreen = state.shown.findIndex(e => sameEntry(e, entry))
     if (onScreen >= 0) {
         const old = state.shown[onScreen]
-        if (old.text === entry.text && old.error === entry.error && old.warning === entry.warning) {
+        if (old.text === entry.text && old.error === entry.error && old.warning === entry.warning && old.long === entry.long) {
             // (again: it stays its time once more, unless others wait)
             if (state.waiting.length === 0)
                 state.closesAt = now + (longer(state.shown) ? showErrorMs : showInfoMs)
@@ -225,8 +234,9 @@ function tick(state, now) {
             show(state, takeGroup(state, error, true), now)
             return true
         }
-    } else if (seen >= (hasWarning(state.shown) ? seenErrorMs : seenInfoMs)) {
-        // (w3fix: a warning is read as long as an error)
+    } else if (seen >= (longer(state.shown) ? seenErrorMs : seenInfoMs)) {
+        // (w3fix: a warning is read as long as an error; w4fix: a long
+        // information too)
         show(state, takeGroup(state, 0, false), now)
         return true
     }
@@ -253,7 +263,7 @@ function nextCheck(state, now) {
             if (state.waiting.some(e => e.error))
                 at = Math.min(at, state.shownAt + seenErrorMs)
         } else {
-            at = Math.min(at, state.shownAt + (hasWarning(state.shown) ? seenErrorMs : seenInfoMs))
+            at = Math.min(at, state.shownAt + (longer(state.shown) ? seenErrorMs : seenInfoMs))
         }
     }
     return Math.max(0, at - now)

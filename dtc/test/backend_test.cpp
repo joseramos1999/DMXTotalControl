@@ -33,6 +33,7 @@
 #include <QTcpSocket>
 #include <QTcpServer>
 #include <QLocalSocket>
+#include <QLocalServer>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -1753,6 +1754,18 @@ private slots:
     void crashCataloguesNoObsolete();
 
     /*********************************************************************
+     * Parte 2 · 2 (w4b) «El segundo espera y cede»: a second launch never
+     * runs without the single-instance lock
+     *********************************************************************/
+    // the step of a launch: runs only with the lock; hands over and quits;
+    // tries again for about 30 s; then a box, never for --after-fault
+    void secondLaunchDecision();
+    // two SingleInstance on one lock file: the one running busy, the launch
+    // waits and gives up without the lock (its show not opened later); busy
+    // for a while, it hands over once; a lock freed in time is taken
+    void secondLaunchNeverWithoutLock();
+
+    /*********************************************************************
      * Parte 2 · 3a (w3a): the versions of the show, a show of a newer
      * version. Pruning never reaches the Recycle Bin here (initTestCase)
      *********************************************************************/
@@ -1872,6 +1885,38 @@ private slots:
     void restoreVersionLooksForTheShow();
     // a warning toast: its colour, an error's times, an error still first
     void toastQueueWarning();
+
+    // Parte 2 · 3a (w4a): the bars of a version open and of a newer show
+    // only on the setup pages; on the SHOW, Live and the kiosk one toast,
+    // once, when it opens there, after the dialogs of the start (the queue
+    // held), never again at a change of page
+    void openNoticeOnceOnLivePage();
+    // ... and the window: one test of the live pages, the bars hidden there,
+    // the red bar of newer safety settings on every page
+    void openNoticeBarsOnSetupPages();
+
+    /*********************************************************************
+     * Parte 2 · w4fix: what the review of w4a and w4b found
+     *********************************************************************/
+    // the red bar keeps its place a moment after «Understood» (a double tap
+    // never reaches «Lock», «New group» or the bar of a newer show); the ×
+    // and «Save as…» of that bar guarded; the menus of Open close on a choice
+    void newerSafetyBarHeldInPlace();
+    // a long information: an information's colour, a warning's times
+    void toastQueueLongInformation();
+    // a lock file nobody holds (empty, zeros, this very process) is taken;
+    // one that can't be made says so; a holder still there never loses it
+    void secondLaunchDeadLock();
+    // a launch whose line was read but that gave up waiting (the one running
+    // busy right after it accepted it): its show never opens; one that went
+    // with the answer: once; the step of a lock that can't be made
+    void secondLaunchGaveUpNeverOpened();
+    // a launch accepted just before the program quits: no answer, it waits
+    // for the lock and runs once that one has gone; --grab only as itself
+    void secondLaunchWhileQuitting();
+    // the answer written around the end of the launch's wait: the launch and
+    // the one running always agree (taken: opened once; not taken: never)
+    void secondLaunchAnswerAtTheEdge();
 
 private:
     Doc *m_doc = nullptr;
@@ -40586,6 +40631,8 @@ void Backend_Test::interfaceTranslated()
                                                    { "crashreport.cpp", "CrashReport" },
                                                    // (Parte 2 · 3a, w3a: the versions of the show)
                                                    { "showversions.cpp", "ShowVersions" },
+                                                   // (Parte 2 · 2, w4b: the box of a launch that gave up)
+                                                   { "singleinstance.cpp", "SingleInstance" },
                                                    { "patcheffects.cpp", "PatchManager" },
                                                    { "controlmapper.cpp", "ControlMapper" },
                                                    { "remoteserver.cpp", "RemoteServer" },
@@ -71573,7 +71620,8 @@ void Backend_Test::crashMarkersOnlyWithLock()
     };
 
     // a launch without the lock (one that gives its show to the program that
-    // runs, or that runs without it after 10 s): nothing, ever
+    // runs; w4b: none runs without it any more, but a core made anyway
+    // writes nothing either): nothing, ever
     TestLock holder;
     QVERIFY(holder.lock.holdsLock());
     SingleInstance second(QStringLiteral("DTC-test-second-%1").arg(QUuid::createUuid().toString(QUuid::Id128)),
@@ -73682,6 +73730,214 @@ void Backend_Test::crashOffLaunchKeepsCopies()
     QVERIFY(QFile::exists(copy));
     QVERIFY(QFile::exists(copy + ".path"));
     QVERIFY(SessionGuard::asideCopies().isEmpty());
+}
+
+/*********************************************************************
+ * Parte 2 · 2 (w4b) «El segundo espera y cede»: a second launch never
+ * runs without the single-instance lock
+ *********************************************************************/
+
+void Backend_Test::secondLaunchDecision()
+{
+    using S = SingleInstance;
+    // about 30 s in all: the program running may be starting (its core,
+    // the plugins, its show)
+    QCOMPARE(int(S::kLaunchWaitMs), 30000);
+    // with the lock it runs, whatever else (one freed late is taken too)
+    QCOMPARE(S::decideLaunch(false, true, 0, false), S::Run);
+    QCOMPARE(S::decideLaunch(false, true, 45000, true), S::Run);
+    // its show taken: it goes without a word, the guardian's launch too
+    QCOMPARE(S::decideLaunch(true, false, 10, false), S::HandedOver);
+    QCOMPARE(S::decideLaunch(true, false, 29000, true), S::HandedOver);
+    QCOMPARE(S::decideLaunch(true, false, 31000, false), S::HandedOver);
+    // neither, within the wait: again
+    QCOMPARE(S::decideLaunch(false, false, 0, false), S::TryAgain);
+    QCOMPARE(S::decideLaunch(false, false, 29999, true), S::TryAgain);
+    // the wait over: a box for the operator who opened it, none for the
+    // launch the guardian started after a fault (nobody may be there)
+    QCOMPARE(S::decideLaunch(false, false, 30000, false), S::GiveUp);
+    QCOMPARE(S::decideLaunch(false, false, 30000, true), S::GiveUpQuietly);
+    QCOMPARE(S::decideLaunch(false, false, 3600000, true), S::GiveUpQuietly);
+    // (a wait of its own)
+    QCOMPARE(S::decideLaunch(false, false, 1499, false, 1500), S::TryAgain);
+    QCOMPARE(S::decideLaunch(false, false, 1500, false, 1500), S::GiveUp);
+    // every case: it runs only with the lock, a show taken is a quiet end,
+    // never a box after a fault nor before the wait is over
+    for (const bool handed : { false, true })
+    {
+        for (const bool lock : { false, true })
+        {
+            for (const bool fault : { false, true })
+            {
+                for (const qint64 ms : { qint64(0), qint64(1), qint64(15000), qint64(29999), qint64(30000),
+                                         qint64(30001), qint64(3600000) })
+                {
+                    const S::LaunchStep step = S::decideLaunch(handed, lock, ms, fault);
+                    const QByteArray what = QString("handed %1, lock %2, fault %3, %4 ms")
+                                            .arg(int(handed)).arg(int(lock)).arg(int(fault)).arg(ms).toUtf8();
+                    QVERIFY2((step == S::Run) == lock, what.constData());
+                    QVERIFY2(lock || handed == false || step == S::HandedOver, what.constData());
+                    QVERIFY2(fault == false || step != S::GiveUp, what.constData());
+                    QVERIFY2(ms >= S::kLaunchWaitMs || (step != S::GiveUp && step != S::GiveUpQuietly), what.constData());
+                }
+            }
+        }
+    }
+}
+
+namespace
+{
+
+/** A launch of the program as main() makes it: another process, here
+ *  another thread with a SingleInstance of its own on the lock file of
+ *  the test. One that runs keeps the lock, busy (it reads nothing), until
+ *  it is let go */
+struct TestLaunch
+{
+    struct Result
+    {
+        std::atomic<bool> done { false };
+        std::atomic<bool> letGo { false };
+        SingleInstance::LaunchStep step = SingleInstance::TryAgain;
+        bool heldLock = false;
+        qint64 tookMs = -1;
+    };
+    std::shared_ptr<Result> result = std::make_shared<Result>();
+    std::unique_ptr<QThread> thread;
+
+    TestLaunch(const QString &key, const QString &lockFile, const QString &file, bool afterFault, int waitMs)
+    {
+        const std::shared_ptr<Result> r = result;
+        thread.reset(QThread::create([r, key, lockFile, file, afterFault, waitMs]() {
+            QElapsedTimer clock;
+            clock.start();
+            SingleInstance launch(key, lockFile);
+            r->step = launch.startOrHandOver(file, afterFault, waitMs);
+            r->tookMs = clock.elapsed();
+            r->heldLock = launch.holdsLock();
+            r->done = true;
+            QElapsedTimer held;
+            held.start();
+            while (r->step == SingleInstance::Run && r->letGo == false && held.elapsed() < 30000)
+                QThread::msleep(10);
+        }));
+        thread->start();
+    }
+    ~TestLaunch()
+    {
+        result->letGo = true;
+        thread->wait(60000);
+    }
+    /** It decided, this thread running its events meanwhile ($events: the
+     *  program running here answers) or busy (it reads nothing) */
+    bool decided(bool events, int ms = 60000)
+    {
+        QElapsedTimer clock;
+        clock.start();
+        while (result->done == false && clock.elapsed() < ms)
+        {
+            if (events)
+                QTest::qWait(10);
+            else
+                QThread::msleep(10);
+        }
+        return result->done;
+    }
+};
+
+} // namespace
+
+void Backend_Test::secondLaunchNeverWithoutLock()
+{
+    // never the program's own lock: a key and a file of the test
+    QTemporaryDir dir;
+    const QString key = QStringLiteral("DTC-test-launch-%1").arg(QUuid::createUuid().toString(QUuid::Id128));
+    const QString lockFile = dir.filePath("instance.lock");
+    const QString show = dir.filePath("EDC.qxw");
+
+    // two launches at once, nothing running: one takes the lock and runs;
+    // the other, with that one busy starting, gives up without it
+    {
+        TestLaunch a(key, lockFile, show, false, 1500);
+        TestLaunch b(key, lockFile, show, false, 1500);
+        QVERIFY(a.decided(false));
+        QVERIFY(b.decided(false));
+        const bool aRuns = a.result->step == SingleInstance::Run;
+        QVERIFY(aRuns != (b.result->step == SingleInstance::Run));
+        const TestLaunch &runs = aRuns ? a : b;
+        const TestLaunch &other = aRuns ? b : a;
+        QVERIFY(runs.result->heldLock);
+        QCOMPARE(other.result->step, SingleInstance::GiveUp);
+        QVERIFY(other.result->heldLock == false);
+        QVERIFY(other.result->tookMs >= 1500);
+    }
+
+    // the program running, busy starting (this thread runs no events): a
+    // launch waits, then gives up without the lock; the guardian's quietly
+    auto holder = std::make_unique<SingleInstance>(key, lockFile);
+    QVERIFY(holder->start());
+    QSignalSpy asked(holder.get(), &SingleInstance::activationRequested);
+    {
+        TestLaunch launch(key, lockFile, show, false, 1500);
+        QVERIFY(launch.decided(false));
+        QCOMPARE(launch.result->step, SingleInstance::GiveUp);
+        QVERIFY(launch.result->heldLock == false);
+        QVERIFY(launch.result->tookMs >= 1500);
+        QVERIFY(launch.result->tookMs < 15000);
+    }
+    {
+        TestLaunch fault(key, lockFile, QString(), true, 1200);
+        QVERIFY(fault.decided(false));
+        QCOMPARE(fault.result->step, SingleInstance::GiveUpQuietly);
+        QVERIFY(fault.result->heldLock == false);
+    }
+    // free again, it opens nothing of the launches that gave up
+    QTest::qWait(1000);
+    QCOMPARE(asked.count(), 0);
+    QVERIFY(holder->holdsLock());
+
+    // busy for a while, then free: the launch hands its show over, once
+    {
+        TestLaunch launch(key, lockFile, show, false, 8000);
+        QThread::msleep(1500);
+        QVERIFY(launch.decided(true));
+        QCOMPARE(launch.result->step, SingleInstance::HandedOver);
+        QVERIFY(launch.result->heldLock == false);
+        QTRY_COMPARE_WITH_TIMEOUT(asked.count(), 1, 3000);
+        QCOMPARE(asked.at(0).at(0).toString(), show);
+    }
+    // the launch the guardian starts after a fault, the operator's program
+    // there first: just the window, and it goes
+    {
+        TestLaunch fault(key, lockFile, QString(), true, 8000);
+        QVERIFY(fault.decided(true));
+        QCOMPARE(fault.result->step, SingleInstance::HandedOver);
+        QVERIFY(fault.result->heldLock == false);
+        QTRY_COMPARE_WITH_TIMEOUT(asked.count(), 2, 3000);
+        QCOMPARE(asked.at(1).at(0).toString(), QString());
+    }
+    QTest::qWait(300);
+    QCOMPARE(asked.count(), 2);
+
+    // the one running quits (it takes no more shows, it keeps its lock until
+    // it has gone): the launch waits, takes the lock freed in time and runs
+    holder->stopListening();
+    {
+        TestLaunch launch(key, lockFile, show, false, 10000);
+        QTest::qWait(800);
+        QVERIFY(launch.result->done == false);
+        holder.reset();
+        QVERIFY(launch.decided(true));
+        QCOMPARE(launch.result->step, SingleInstance::Run);
+        QVERIFY(launch.result->heldLock);
+        QVERIFY(launch.result->tookMs < 10000);
+        // it is the program now: no other one runs
+        SingleInstance third(key, lockFile);
+        QVERIFY(third.start() == false);
+    }
+    // (gone: the lock is free again)
+    SingleInstance next(key, lockFile);
+    QVERIFY(next.start());
 }
 
 void Backend_Test::crashFaderFlashNotKept()
@@ -76785,6 +77041,666 @@ void Backend_Test::toastQueueWarning()
     plain.add(0, "Opened EDC");
     QVERIFY(isWarning(plain) == false);
     QCOMPARE(plain.nextCheck(0), qint64(3200));
+}
+
+/*********************************************************************
+ * Parte 2 · 3a (w4a): the bars of a show that opens, only on the setup
+ * pages; on the live pages one toast (qml/components/opennotice.js)
+ *********************************************************************/
+
+namespace
+{
+
+/** What a show says when it opens (qml/components/opennotice.js) in a
+ *  JavaScript engine */
+struct OpenNoticeJs
+{
+    QJSEngine engine;
+    QJSValue state;
+    QString error;
+
+    OpenNoticeJs()
+    {
+        QFile file(QStringLiteral(DTC_QML "/components/opennotice.js"));
+        if (file.open(QIODevice::ReadOnly) == false)
+        {
+            error = file.errorString();
+            return;
+        }
+        const QJSValue result = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+        if (result.isError())
+            error = result.toString();
+        state = call("create", {});
+    }
+    QJSValue call(const char *name, const QJSValueList &args)
+    {
+        return engine.globalObject().property(QString::fromLatin1(name)).call(args);
+    }
+    /** What the show open says is $key now: true when one waits to be said */
+    bool changed(const QString &key) { return call("changed", { state, QJSValue(key) }).toBool(); }
+    /** Its moment ($held: the toasts wait; $live: a live page): true when
+     *  its toast is shown now */
+    bool take(bool held, bool live) { return call("take", { state, QJSValue(held), QJSValue(live) }).toBool(); }
+};
+
+/** The line of $text that holds $what ("" for none) */
+QString lineWith(const QString &text, const QString &what)
+{
+    const int at = int(text.indexOf(what));
+    if (at < 0)
+        return QString();
+    const int start = int(text.lastIndexOf('\n', at)) + 1;
+    const int end = int(text.indexOf('\n', at));
+    return text.mid(start, (end < 0 ? int(text.size()) : end) - start).trimmed();
+}
+
+} // namespace
+
+void Backend_Test::openNoticeOnceOnLivePage()
+{
+    const QString versionA("version:C:/Shows/Versiones/EDC 2026-11-21 23.15.00.qxw");
+    const QString versionB("version:C:/Shows/Versiones/EDC 2026-11-20 18.40.00.qxw");
+    OpenNoticeJs n;
+    QVERIFY2(n.error.isEmpty(), qPrintable(n.error));
+    // a show that says nothing: nothing
+    QVERIFY(n.changed("") == false);
+    QVERIFY(n.take(false, true) == false);
+
+    // a version opens on the SHOW (or Live, the kiosk): its toast, once;
+    // the changes of page after it say nothing (on Patch its bar is there)
+    QVERIFY(n.changed(versionA));
+    QVERIFY(n.take(false, true));
+    QVERIFY(n.take(false, true) == false);
+    QVERIFY(n.take(false, false) == false);
+    QVERIFY(n.take(false, true) == false);
+    // the same again (its show looked for again, a bar hidden): nothing new
+    QVERIFY(n.changed(versionA) == false);
+    QVERIFY(n.take(false, true) == false);
+    // opened again (the show before goes first: ""), or another version
+    // opened over it: said again
+    QVERIFY(n.changed("") == false);
+    QVERIFY(n.changed(versionA));
+    QVERIFY(n.take(false, true));
+    QVERIFY(n.changed(versionB));
+    QVERIFY(n.take(false, true));
+
+    // opened on a setup page: no toast (its bar), nor later on the SHOW
+    QVERIFY(n.changed("") == false);
+    QVERIFY(n.changed("format:9.0.0"));
+    QVERIFY(n.take(false, false) == false);
+    QVERIFY(n.take(false, true) == false);
+
+    // at the start, behind the dialog after a crash (the toasts held): it
+    // waits, and is said once they are let go
+    QVERIFY(n.changed("") == false);
+    QVERIFY(n.changed(versionA + "|format:9.0.0"));
+    QVERIFY(n.take(true, true) == false);
+    QVERIFY(n.take(true, true) == false);
+    QVERIFY(n.take(false, true));
+    QVERIFY(n.take(false, true) == false);
+    // ... and when the answer opened a show that says nothing: nothing
+    QVERIFY(n.changed("") == false);
+    QVERIFY(n.changed(versionB));
+    QVERIFY(n.take(true, true) == false);
+    QVERIFY(n.changed("") == false);
+    QVERIFY(n.take(false, true) == false);
+
+    // a Save of a version saved by a newer version: the version goes, then
+    // the newer show (one after the other, in one go): nothing to say
+    QVERIFY(n.changed(versionA + "|format:9.0.0"));
+    QVERIFY(n.take(false, true));
+    n.changed("format:9.0.0");
+    QVERIFY(n.changed("") == false);
+    QVERIFY(n.take(false, true) == false);
+
+    // with the queue of the toasts: held behind the dialog, the toasts of
+    // the show (its parks) and then this one, shown together once let go
+    OpenNoticeJs start;
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    q.call("hold", { q.state });
+    q.add(0, "2 fixtures parked: HAZER, Spot 3 (Patch)");
+    QVERIFY(start.changed(versionA));
+    QVERIFY(start.take(q.state.property("held").toBool(), true) == false);
+    QVERIFY(q.visible() == false);
+    q.call("release", { q.state, QJSValue(5000.0) });
+    QVERIFY(start.take(q.state.property("held").toBool(), true));
+    q.add(5000, "Version of “EDC” from yesterday 23:15 · the show file hasn't been touched", false, "openNotice.version");
+    QCOMPARE(q.text(), QString("2 fixtures parked: HAZER, Spot 3 (Patch)\n"
+                               "Version of “EDC” from yesterday 23:15 · the show file hasn't been touched"));
+}
+
+void Backend_Test::openNoticeBarsOnSetupPages()
+{
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(qml.isEmpty() == false);
+    // one test of the live pages: the SHOW, Live and the kiosk (the locked
+    // SHOW); Playbacks and the other pages are setup pages
+    QCOMPARE(int(qml.count("readonly property bool livePage:")), 1);
+    const int at = int(qml.indexOf("readonly property bool livePage:"));
+    const QString definition = qml.mid(at, qml.indexOf("/**", at) - at);
+    QVERIFY2(definition.contains("window.locked") && definition.contains("window.shownPage === window.pageShow")
+             && definition.contains("window.shownPage === window.pageLive"), qPrintable(definition));
+    QVERIFY(definition.contains("pagePlaybacks") == false);
+    QVERIFY(definition.contains("editing") == false);
+
+    // the bar of a version open and the two of a newer show: only there
+    QCOMPARE(lineWith(qml, "visible: Core.isVersion"), QString("visible: Core.isVersion && !window.livePage"));
+    QCOMPARE(lineWith(qml, "visible: Core.newerShow === \"format\""),
+             QString("visible: Core.newerShow === \"format\" && !window.newerFormatHidden && !window.livePage"));
+    QCOMPARE(lineWith(qml, "visible: Core.newerShow === \"version\""),
+             QString("visible: Core.newerShow === \"version\" && !window.newerVersionHidden && !window.livePage"));
+    // the red one of newer safety settings: on every page, also locked
+    // (w4fix: and a moment more after «Understood», in its place)
+    QCOMPARE(lineWith(qml, "visible: (Core.newerShowSafety"),
+             QString("visible: (Core.newerShowSafety && !Core.newerShowSafetyAcknowledged) || window.newerSafetyBarHeld"));
+    // the guard of 500 ms of its buttons, also when it comes with a page
+    QVERIFY(qml.contains("onVisibleChanged: if (visible) window.versionBarShownAt = Date.now()"));
+
+    // the toast says what the bars say, on a live page, after the dialogs
+    // of the start (the toasts let go), and for the show the start opened
+    QVERIFY(qml.contains("text: window.versionText()"));
+    QVERIFY(qml.contains("text: window.newerFormatText()"));
+    QVERIFY(qml.contains("text: window.newerVersionText()"));
+    QVERIFY(qml.contains("OpenNotice.take(window.openNotice, !!window.toastQueue.held, window.livePage)"));
+    QVERIFY(qml.contains("window.showMessage(window.versionText() + \" · \""));
+    QVERIFY(qml.contains("window.showMessage(window.newerFormatText(), false, \"openNotice.newer\", true)"));
+    // (w4fix: said once there, read as long as a warning, in its colour)
+    QVERIFY(qml.contains("false, \"openNotice.version\", false, true)"));
+    QVERIFY(qml.contains("window.showMessage(window.newerVersionText(), false, \"openNotice.newer\", false, true)"));
+    const int release = int(qml.indexOf("function releaseToasts()"));
+    QVERIFY(release > 0);
+    QVERIFY(qml.mid(release, qml.indexOf("\n    }", release) - release).contains("tellOpenNotice()"));
+    // (the start of the window: its Component.onCompleted)
+    const int completed = int(qml.indexOf("// the SHOW full screen at startup, locked as a kiosk"));
+    QVERIFY(completed > 0);
+    QVERIFY(qml.mid(completed, qml.indexOf("\n    }", completed) - completed).contains("noteOpenNotice()"));
+    QVERIFY(qml.contains("function onVersionChanged() { window.noteOpenNotice() }"));
+    // (decided once the show has settled: a Save that drops a version and
+    // then its newer show passes through a state with a notice)
+    const int note = int(qml.indexOf("function noteOpenNotice()"));
+    QVERIFY(note > 0);
+    QVERIFY(qml.mid(note, qml.indexOf("\n    }", note) - note).contains("openNoticeTimer.restart()"));
+}
+
+/*********************************************************************
+ * Parte 2 · w4fix: what the review of w4a (the bars of a show that opens)
+ * and w4b (the second launch) found
+ *********************************************************************/
+
+void Backend_Test::newerSafetyBarHeldInPlace()
+{
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(qml.isEmpty() == false);
+    // «Understood» holds the red bar in its place a moment, on every page
+    // (on the SHOW «Lock» and in Live «New group» are right under it; on a
+    // setup page the × and «Save as…» of the bar of a newer show), hidden
+    // and disabled meanwhile: the second tap of a double tap does nothing
+    const int bar = int(qml.indexOf("id: newerSafetyBar"));
+    QVERIFY(bar > 0);
+    const int understood = int(qml.indexOf("text: qsTr(\"Understood\")", bar));
+    QVERIFY(understood > bar);
+    const QString button = qml.mid(understood, qml.indexOf("\n                }", understood) - understood);
+    QVERIFY2(button.contains("enabled: !window.newerSafetyBarHeld"), qPrintable(button));
+    QVERIFY(button.contains("opacity: window.newerSafetyBarHeld ? 0 : 1"));
+    QVERIFY(button.contains("newerSafetyBarRelease.restart()"));
+    QVERIFY(button.contains("livePage") == false);
+    // (held before the acknowledgement: the bar never goes in between)
+    const int held = int(button.indexOf("window.newerSafetyBarHeld = true"));
+    QVERIFY(held > 0);
+    QVERIFY(held < button.indexOf("Core.acknowledgeNewerShowSafety()"));
+    QVERIFY(button.contains("window.newerSafetyAcknowledgedAt = Date.now()"));
+    // let go by its timer (longer than a double tap, short), by a change of
+    // page, by another show (or one with safety settings of its own)
+    const int timer = int(qml.indexOf("id: newerSafetyBarRelease"));
+    QVERIFY(timer > 0);
+    const QString release = qml.mid(timer, qml.indexOf("}", timer) - timer);
+    QVERIFY(release.contains("onTriggered: window.newerSafetyBarHeld = false"));
+    const QRegularExpressionMatch interval = QRegularExpression("interval: (\\d+)").match(release);
+    QVERIFY(interval.hasMatch());
+    QVERIFY(interval.captured(1).toInt() >= 1000 && interval.captured(1).toInt() <= 2000);
+    QCOMPARE(int(qml.count("onShownPageChanged")), 1);
+    const int page = int(qml.indexOf("onShownPageChanged: {"));
+    QVERIFY(page > 0);
+    const QString pageBlock = qml.mid(page, qml.indexOf("}", page) - page);
+    QVERIFY(pageBlock.contains("resumeBarHeld = false") && pageBlock.contains("newerSafetyBarHeld = false"));
+    const int newer = int(qml.indexOf("function onNewerShowChanged()"));
+    QVERIFY(newer > 0);
+    const QString newerBlock = qml.mid(newer, qml.indexOf("\n        }", newer) - newer);
+    QVERIFY2(newerBlock.contains("if (!Core.newerShowSafety || !Core.newerShowSafetyAcknowledged)\n")
+             || newerBlock.contains("if (!Core.newerShowSafety || !Core.newerShowSafetyAcknowledged)\r\n"), qPrintable(newerBlock));
+    QVERIFY(newerBlock.contains("window.newerSafetyBarHeld = false"));
+    // the bar of a newer show, right under it: its × and «Save as…» guarded
+    // 500 ms as the buttons of the version bar
+    QVERIFY(qml.contains("onDismissed: if (!window.barsGuarded()) window.newerFormatHidden = true"));
+    QVERIFY(qml.contains("onClicked: if (!window.barsGuarded()) window.saveAs(null, window.newerSaveAsUrl())"));
+    QVERIFY(qml.contains("versionBarGuarded") == false);
+    QCOMPARE(int(qml.count("window.barsGuarded()")), 5);
+
+    // the ▾ of Open: a recent show or a previous version chosen closes the
+    // menus first (the show that opens rebuilds their lists, which took the
+    // entry out before the menu could close)
+    const int recent = int(qml.indexOf("id: recentMenu"));
+    const int versions = int(qml.indexOf("id: versionsMenu"));
+    QVERIFY(recent > 0 && versions > recent);
+    const int recentDismiss = int(qml.indexOf("recentMenu.dismiss()", recent));
+    QVERIFY(recentDismiss > recent && recentDismiss < versions);
+    QVERIFY(recentDismiss < qml.indexOf("window.whenSaved(() => window.openShow(url), \"open\")", recent));
+    const int listed = int(qml.indexOf("model: Core.versions.list", versions));
+    const int versionDismiss = int(qml.indexOf("versionsMenu.dismiss()", listed));
+    QVERIFY(listed > versions && versionDismiss > listed);
+    QVERIFY(versionDismiss < qml.indexOf("window.whenSaved(() => window.openVersion(url), \"open\")", listed));
+}
+
+void Backend_Test::toastQueueLongInformation()
+{
+    auto addLong = [](ToastQueueJs &queue, qint64 now, const QString &text, const QString &key = QString()) {
+        queue.call("add", { queue.state, QJSValue(text), QJSValue(false), QJSValue(key), QJSValue(double(now)),
+                            QJSValue(false), QJSValue(true) });
+    };
+    auto isWarning = [](ToastQueueJs &queue) { return queue.call("isWarning", { queue.state }).toBool(); };
+    const QString version("Version of “EDC” from yesterday 23:15 · the show file hasn't been touched · its buttons…");
+
+    // what a version says once on a live page: an information's colour,
+    // as long as a warning (8 s, not 3.2 s)
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    addLong(q, 0, version, "openNotice.version");
+    QVERIFY(q.visible());
+    QVERIFY(q.isError() == false);
+    QVERIFY(isWarning(q) == false);
+    QCOMPARE(q.nextCheck(0), qint64(8000));
+    // an information after it waits until it was read 4 s, not 1.5 s
+    q.add(1000, "Opened EDC");
+    QCOMPARE(q.nextCheck(1000), qint64(3000));
+    q.tick(1600);
+    QCOMPARE(q.text(), version);
+    q.tick(3999);
+    QCOMPARE(q.text(), version);
+    q.tick(4000);
+    QCOMPARE(q.text(), QString("Opened EDC"));
+    QCOMPARE(q.nextCheck(4000), qint64(3200));
+
+    // merged with the lines the show said with it (its parks): all of them
+    // the time of the long one, in the colour of an information
+    ToastQueueJs m;
+    m.add(0, "2 fixtures parked: HAZER, Spot 3 (Patch)");
+    addLong(m, 100, version, "openNotice.version");
+    QCOMPARE(m.text(), QString("2 fixtures parked: HAZER, Spot 3 (Patch)\n") + version);
+    QVERIFY(isWarning(m) == false);
+    QCOMPARE(m.nextCheck(100), qint64(8000));
+    m.tick(8099);
+    QVERIFY(m.visible());
+    m.tick(8100);
+    QVERIFY(m.visible() == false);
+
+    // an error still takes its place once it was read 4 s, in red
+    ToastQueueJs e;
+    addLong(e, 0, version);
+    e.add(1000, "Universe 1 lost its interface", true);
+    e.tick(3999);
+    QCOMPARE(e.text(), version);
+    e.tick(4000);
+    QCOMPARE(e.text(), QString("Universe 1 lost its interface"));
+    QVERIFY(e.isError());
+
+    // the same long one again: one line, its time once more
+    ToastQueueJs again;
+    addLong(again, 0, "Same");
+    addLong(again, 3000, "Same");
+    QCOMPARE(again.text(), QString("Same"));
+    QCOMPARE(again.nextCheck(3000), qint64(8000));
+    // (an error with the flag is an error: red, its times)
+    ToastQueueJs red;
+    red.call("add", { red.state, QJSValue("E"), QJSValue(true), QJSValue(QString()), QJSValue(0.0), QJSValue(false), QJSValue(true) });
+    QVERIFY(red.isError());
+    QCOMPARE(red.nextCheck(0), qint64(8000));
+}
+
+void Backend_Test::secondLaunchDeadLock()
+{
+    using S = SingleInstance;
+    // the step: a lock file that can't be made is said as that once the
+    // wait is over; never a box after a fault; with the lock it runs, a show
+    // taken goes quietly, as always
+    QCOMPARE(S::decideLaunch(false, false, 30000, false, S::kLaunchWaitMs, true), S::GiveUpCannotLock);
+    QCOMPARE(S::decideLaunch(false, false, 30000, true, S::kLaunchWaitMs, true), S::GiveUpQuietly);
+    QCOMPARE(S::decideLaunch(false, false, 29999, false, S::kLaunchWaitMs, true), S::TryAgain);
+    QCOMPARE(S::decideLaunch(false, true, 30000, false, S::kLaunchWaitMs, true), S::Run);
+    QCOMPARE(S::decideLaunch(true, false, 30000, false, S::kLaunchWaitMs, true), S::HandedOver);
+    QCOMPARE(S::decideLaunch(false, false, 30000, false, S::kLaunchWaitMs, false), S::GiveUp);
+    // ... in its own words, with the folder, never «already starting»
+    const QString text = S::cannotLockText("C:/Users/u/AppData/Local/DMXTotalControl/DMX Total Control");
+    QVERIFY(text != S::stillStartingText());
+    QVERIFY2(text.contains(QDir::toNativeSeparators("C:/Users/u/AppData/Local/DMXTotalControl/DMX Total Control")), qPrintable(text));
+    QVERIFY(text.contains("Task Manager") == false);
+
+    QTemporaryDir dir;
+    const QString key = QStringLiteral("DTC-test-dead-%1").arg(QUuid::createUuid().toString(QUuid::Id128));
+    const QString lockFile = dir.filePath("instance.lock");
+    auto leave = [&lockFile](const QByteArray &bytes) {
+        QFile file(lockFile);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QCOMPARE(file.write(bytes), qint64(bytes.size()));
+        file.close();
+    };
+
+    // a lock left empty (a power cut between its creation and its data):
+    // nobody answers, it is removed and taken; this one is the program then
+    leave(QByteArray());
+    {
+        SingleInstance launch(key, lockFile);
+        QCOMPARE(launch.startOrHandOver(dir.filePath("EDC.qxw"), false, 1500), S::Run);
+        QVERIFY(launch.holdsLock());
+        // (and a lock someone holds is never removed: here this very
+        // process, which the lock names, as the program's own lock)
+        SingleInstance other(key, lockFile);
+        QCOMPARE(other.startOrHandOver(QString(), false, 1200), S::GiveUp);
+        QVERIFY(other.holdsLock() == false);
+        QVERIFY(launch.holdsLock());
+        QVERIFY(QFile::exists(lockFile));
+    }
+    QVERIFY(QFile::exists(lockFile) == false);
+    // zeros (what a disk can leave after a power cut); the guardian's launch too
+    leave(QByteArray(40, '\0'));
+    {
+        SingleInstance launch(key, lockFile);
+        QCOMPARE(launch.startOrHandOver(QString(), true, 1500), S::Run);
+        QVERIFY(launch.holdsLock());
+    }
+    // a lock left naming this very process (a process number given again):
+    // QLockFile sees a process that runs; nobody holds it: taken
+    QByteArray own;
+    {
+        QLockFile real(lockFile);
+        real.setStaleLockTime(0);
+        QVERIFY(real.tryLock(0));
+        QFile file(lockFile);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        own = file.readAll();
+        file.close();
+        real.unlock();
+    }
+    QVERIFY(own.startsWith(QByteArray::number(QCoreApplication::applicationPid()) + '\n'));
+    leave(own);
+    {
+        QLockFile plain(lockFile);
+        plain.setStaleLockTime(0);
+        QVERIFY(plain.tryLock(0) == false);
+        QCOMPARE(plain.error(), QLockFile::LockFailedError);
+        SingleInstance launch(key, lockFile);
+        QCOMPARE(launch.startOrHandOver(QString(), false, 1500), S::Run);
+        QVERIFY(launch.holdsLock());
+    }
+
+    // a lock file that can't be made at all (its folder is a file): said as
+    // that, not «already starting»; quietly for the guardian's launch
+    const QString blocked = dir.filePath("blocked");
+    {
+        QFile file(blocked);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("x");
+    }
+    const QString impossible = blocked + "/instance.lock";
+    const QString otherKey = key + "-blocked";
+    {
+        SingleInstance launch(otherKey, impossible);
+        QCOMPARE(launch.startOrHandOver(QString(), false, 1200), S::GiveUpCannotLock);
+        QVERIFY(launch.holdsLock() == false);
+        QCOMPARE(launch.lockFolder(), QFileInfo(impossible).absolutePath());
+        SingleInstance fault(otherKey, impossible);
+        QCOMPARE(fault.startOrHandOver(QString(), true, 1200), S::GiveUpQuietly);
+    }
+    QVERIFY(QFileInfo(blocked).isFile());
+}
+
+namespace
+{
+
+/** A launch written by hand (another thread), the way sendToRunning
+ *  speaks: connect, then (once let go) its line, then the answer read or
+ *  not, «gave up» said or not, and it goes */
+struct HandLaunch
+{
+    std::atomic<bool> connected { false };
+    std::atomic<bool> go { false };
+    std::atomic<bool> lineTaken { false };
+    std::atomic<bool> done { false };
+    QByteArray answer;
+    std::unique_ptr<QThread> thread;
+
+    HandLaunch(const QString &key, const QString &file, bool readAnswer, bool sayGaveUp)
+    {
+        thread.reset(QThread::create([this, key, file, readAnswer, sayGaveUp]() {
+            QLocalSocket socket;
+            socket.connectToServer(key);
+            connected = socket.waitForConnected(3000);
+            QElapsedTimer clock;
+            clock.start();
+            while (go == false && clock.elapsed() < 20000)
+                QThread::msleep(5);
+            socket.write(QByteArray("DTC-OPEN\t") + file.toUtf8() + '\n');
+            while (socket.bytesToWrite() > 0 && socket.state() == QLocalSocket::ConnectedState && clock.elapsed() < 20000)
+                socket.waitForBytesWritten(1000);
+            lineTaken = socket.bytesToWrite() == 0;
+            if (readAnswer)
+            {
+                while (answer.contains('\n') == false && socket.state() == QLocalSocket::ConnectedState
+                       && clock.elapsed() < 20000)
+                {
+                    socket.waitForReadyRead(100);
+                    answer += socket.readAll();
+                }
+            }
+            if (sayGaveUp)
+            {
+                socket.write("DTC-GAVE-UP\n");
+                while (socket.bytesToWrite() > 0 && socket.state() == QLocalSocket::ConnectedState && clock.elapsed() < 20000)
+                    socket.waitForBytesWritten(1000);
+            }
+            socket.disconnectFromServer();
+            if (socket.state() != QLocalSocket::UnconnectedState)
+                socket.waitForDisconnected(1000);
+            done = true;
+        }));
+        thread->start();
+    }
+    ~HandLaunch()
+    {
+        go = true;
+        thread->wait(30000);
+    }
+};
+
+} // namespace
+
+void Backend_Test::secondLaunchGaveUpNeverOpened()
+{
+    QTemporaryDir dir;
+    const QString key = QStringLiteral("DTC-test-gaveup-%1").arg(QUuid::createUuid().toString(QUuid::Id128));
+    const QString lockFile = dir.filePath("instance.lock");
+    const QString show = dir.filePath("EDC.qxw");
+    auto holder = std::make_unique<SingleInstance>(key, lockFile);
+    QVERIFY(holder->start());
+    QSignalSpy asked(holder.get(), &SingleInstance::activationRequested);
+    QLocalServer *server = holder->findChild<QLocalServer *>();
+    QVERIFY(server != nullptr);
+    auto accepted = [server]() { return server->findChildren<QLocalSocket *>().size(); };
+
+    // the answer reached the launch in the very moment it gave up: it says
+    // so before it goes, and nothing opens (the review measured it: the one
+    // running acted for a launch that had said «not taken»)
+    {
+        HandLaunch launch(key, show, true, true);
+        QTRY_VERIFY_WITH_TIMEOUT(launch.connected && accepted() == 1, 3000);
+        launch.go = true;
+        QTRY_VERIFY_WITH_TIMEOUT(launch.done, 5000);
+        QCOMPARE(launch.answer, QByteArray("OK\n"));
+        QTest::qWait(300);
+        QCOMPARE(asked.count(), 0);
+    }
+    // its line read, the one running busy right after: the launch gives up
+    // (says so) before any answer: nothing, and no answer either
+    {
+        HandLaunch launch(key, show, false, true);
+        QTRY_VERIFY_WITH_TIMEOUT(launch.connected && accepted() == 1, 3000);
+        launch.go = true;
+        // (busy: no events while the launch says its line and gives up)
+        QElapsedTimer busy;
+        busy.start();
+        while (launch.done == false && busy.elapsed() < 5000)
+            QThread::msleep(5);
+        QVERIFY(launch.done);
+        QVERIFY(launch.lineTaken);
+        QTest::qWait(300);
+        QCOMPARE(asked.count(), 0);
+    }
+    // gone with its answer (this version's launch, and one of before): once
+    {
+        HandLaunch launch(key, show, true, false);
+        QTRY_VERIFY_WITH_TIMEOUT(launch.connected && accepted() == 1, 3000);
+        launch.go = true;
+        QTRY_VERIFY_WITH_TIMEOUT(launch.done, 5000);
+        QCOMPARE(launch.answer, QByteArray("OK\n"));
+        QTRY_COMPARE_WITH_TIMEOUT(asked.count(), 1, 3000);
+        QCOMPARE(asked.at(0).at(0).toString(), show);
+    }
+    QTest::qWait(300);
+    QCOMPARE(asked.count(), 1);
+
+    // the real launch, the one running accepting it and busy right after,
+    // past the launch's wait: its show never opens later (if its line was
+    // read with the accept, it was answered and handed over: once)
+    bool slept = false;
+    const QMetaObject::Connection busy = QObject::connect(server, &QLocalServer::newConnection, holder.get(), [&slept]() {
+        if (slept)
+            return;
+        slept = true;
+        QThread::msleep(2500);
+    });
+    {
+        TestLaunch launch(key, lockFile, show, false, 1500);
+        QVERIFY(launch.decided(true));
+        QVERIFY(slept);
+        QVERIFY(launch.result->heldLock == false);
+        const bool handed = launch.result->step == SingleInstance::HandedOver;
+        QVERIFY(handed || launch.result->step == SingleInstance::GiveUp);
+        QTest::qWait(1000);
+        QCOMPARE(asked.count(), handed ? 2 : 1);
+    }
+    QObject::disconnect(busy);
+    // (free again: a launch is answered as always)
+    {
+        TestLaunch launch(key, lockFile, QString(), false, 3000);
+        QVERIFY(launch.decided(true));
+        QCOMPARE(launch.result->step, SingleInstance::HandedOver);
+        QTRY_VERIFY_WITH_TIMEOUT(asked.count() >= 2 && asked.last().at(0).toString().isEmpty(), 3000);
+    }
+}
+
+void Backend_Test::secondLaunchWhileQuitting()
+{
+    QTemporaryDir dir;
+    const QString key = QStringLiteral("DTC-test-quitting-%1").arg(QUuid::createUuid().toString(QUuid::Id128));
+    const QString lockFile = dir.filePath("instance.lock");
+    const QString show = dir.filePath("EDC.qxw");
+    auto holder = std::make_unique<SingleInstance>(key, lockFile);
+    QVERIFY(holder->start());
+    QSignalSpy asked(holder.get(), &SingleInstance::activationRequested);
+    QLocalServer *server = holder->findChild<QLocalServer *>();
+    QVERIFY(server != nullptr);
+    // the program quits right after it accepted a launch (aboutToQuit), and
+    // still runs events a while as it tears down (the output let go): the
+    // launch gets no answer, waits for the lock, and runs once it has gone
+    SingleInstance *quitting = holder.get();
+    bool quit = false;
+    QObject::connect(server, &QLocalServer::newConnection, quitting, [quitting, &quit]() {
+        if (quit)
+            return;
+        quit = true;
+        quitting->stopListening();
+    });
+    {
+        TestLaunch launch(key, lockFile, show, false, 10000);
+        QTest::qWait(1200);
+        QVERIFY(quit);
+        QVERIFY(launch.result->done == false);
+        QCOMPARE(asked.count(), 0);
+        holder.reset();
+        QVERIFY(launch.decided(true));
+        QCOMPARE(launch.result->step, SingleInstance::Run);
+        QVERIFY(launch.result->heldLock);
+        QCOMPARE(asked.count(), 0);
+    }
+
+    // only --grab itself makes a screenshot run (beside the program, without
+    // the lock): --grab-after alone is a normal launch; a «--grab» that
+    // isn't the option quits before anything
+    const QString mainCpp = readUtf8(DTC_SOURCES "/main.cpp");
+    QVERIFY(mainCpp.isEmpty() == false);
+    QVERIFY(mainCpp.contains("grabbing = grabbing || qstrcmp(argv[i], \"--grab\") == 0 || QByteArray(argv[i]).startsWith(\"--grab=\");"));
+    QVERIFY(mainCpp.contains("startsWith(\"--grab\")") == false);
+    const int check = int(mainCpp.indexOf("if (grabbing && parser.isSet(grabOption) == false)"));
+    QVERIFY(check > mainCpp.indexOf("parser.process(app);"));
+    QVERIFY(check < mainCpp.indexOf("std::unique_ptr<SingleInstance> instance;"));
+}
+
+void Backend_Test::secondLaunchAnswerAtTheEdge()
+{
+    QTemporaryDir dir;
+    const QString key = QStringLiteral("DTC-test-edge-%1").arg(QUuid::createUuid().toString(QUuid::Id128));
+    const QString lockFile = dir.filePath("instance.lock");
+    const QString show = dir.filePath("EDC.qxw");
+    auto holder = std::make_unique<SingleInstance>(key, lockFile);
+    QVERIFY(holder->start());
+    QSignalSpy asked(holder.get(), &SingleInstance::activationRequested);
+    QLocalServer *server = holder->findChild<QLocalServer *>();
+    QVERIFY(server != nullptr);
+    // the one running busy from its accept for $busy ms: its answer is
+    // written then, around the end of the launch's wait (300 + 100 ms). The
+    // review measured it: a launch that said «not taken» had its show opened
+    int busy = 0;
+    bool slept = true;
+    const QMetaObject::Connection sleeping = QObject::connect(server, &QLocalServer::newConnection, holder.get(),
+                                                              [&busy, &slept]() {
+        if (slept)
+            return;
+        slept = true;
+        QThread::msleep(quint64(busy));
+    });
+    int opened = 0;
+    QList<bool> taken;
+    for (const int ms : { 0, 340, 355, 370, 385, 395, 405, 415, 425, 440, 460, 900 })
+    {
+        busy = ms;
+        slept = false;
+        std::atomic<bool> done { false };
+        std::atomic<bool> handed { false };
+        std::unique_ptr<QThread> launch(QThread::create([&key, &show, &done, &handed]() {
+            handed = SingleInstance::sendToRunning(key, show, 300, 100);
+            done = true;
+        }));
+        launch->start();
+        QTRY_VERIFY_WITH_TIMEOUT(done, 5000);
+        QVERIFY(launch->wait(5000));
+        const QByteArray what = QString("busy %1 ms: %2, opened %3 before")
+                                .arg(ms).arg(handed ? "taken" : "not taken").arg(opened).toUtf8();
+        // taken: opened once, as it goes; not taken: never, also later
+        if (handed)
+            QTRY_VERIFY2_WITH_TIMEOUT(asked.count() == opened + 1, what.constData(), 3000);
+        else
+            QTest::qWait(400);
+        QVERIFY2(asked.count() == opened + (handed ? 1 : 0), what.constData());
+        opened = int(asked.count());
+        taken.append(handed);
+    }
+    QObject::disconnect(sleeping);
+    // (answered at once: taken; long after the wait: not, its line and its
+    // «gave up» read together)
+    QVERIFY(taken.first());
+    QVERIFY(taken.last() == false);
+    for (const QList<QVariant> &call : std::as_const(asked))
+        QCOMPARE(call.at(0).toString(), show);
 }
 
 #include "backend_test.moc"

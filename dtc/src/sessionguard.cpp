@@ -272,7 +272,8 @@ bool SessionGuard::begin(const SingleInstance *lock, const QString &logFile, boo
     State &s = state();
     if (lock == nullptr || lock->holdsLock() == false)
     {
-        // (a launch without the lock: the program that holds it writes them)
+        // (a screenshot, or a test without the lock: the program that holds
+        // it writes them. w4b: no real launch runs without it any more)
         s.mode = Off;
         s.previous = Previous();
         s.safeStart = 0;

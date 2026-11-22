@@ -113,6 +113,8 @@ set(QML_FILES
     qml/components/RecoveryCopyDialog.qml
     # Parte 2 · 0.4: the queue of the toasts (Main.qml, the backend test)
     qml/components/toastqueue.js
+    # Parte 2 · 3a (w4a): what a show says when it opens, on the live pages
+    qml/components/opennotice.js
     qml/live/LivePage.qml
     qml/live/ZoneColumn.qml
     qml/live/SceneTile.qml

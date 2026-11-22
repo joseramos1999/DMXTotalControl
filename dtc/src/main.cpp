@@ -71,6 +71,9 @@
 #include "qlcconfig.h"
 #include <QSessionManager>
 #include <QJsonDocument>
+#if !defined(Q_OS_WIN)
+#include <QMessageBox>
+#endif
 
 #if defined(Q_OS_WIN)
 #include <QAbstractNativeEventFilter>
@@ -110,6 +113,20 @@ private:
 };
 #endif
 
+/** Parte 2 · 2 (w4b): a launch that could neither hand its show over nor
+ *  take the lock says so in a small box of the system ($text, in the
+ *  language of the program), above the window of the one that starts */
+static void tellStillStarting(const QString &text)
+{
+#if defined(Q_OS_WIN)
+    const QString title = QStringLiteral(APPNAME);
+    MessageBoxW(nullptr, reinterpret_cast<const wchar_t *>(text.utf16()), reinterpret_cast<const wchar_t *>(title.utf16()),
+                MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST);
+#else
+    QMessageBox::information(nullptr, QStringLiteral(APPNAME), text);
+#endif
+}
+
 #define DTC_QML_BACKEND "DMXTotalControl.Backend"
 
 int main(int argc, char *argv[])
@@ -121,10 +138,13 @@ int main(int argc, char *argv[])
         return SessionGuard::runGuardian(argc, argv);
 
     // screenshots (--grab) leave the settings of the user alone: they use
-    // their own, empty each time (the recent shows, the size, the guide...)
+    // their own, empty each time (the recent shows, the size, the guide...).
+    // (w4fix: only --grab itself, «--grab FILE» or «--grab=FILE»: --grab-after
+    // alone is a normal launch, through the single instance; without --grab
+    // it does nothing)
     bool grabbing = false;
     for (int i = 1; i < argc; i++)
-        grabbing = grabbing || QByteArray(argv[i]).startsWith("--grab");
+        grabbing = grabbing || qstrcmp(argv[i], "--grab") == 0 || QByteArray(argv[i]).startsWith("--grab=");
 
     // the size of the interface (Options), before the application exists.
     // (Parte 2 · 2, w2fix: put here, the guardian is started without it: the
@@ -295,32 +315,57 @@ int main(int argc, char *argv[])
     QCommandLineOption newerShowOption("newer-show", "Developer: with --grab, the show opened as if saved by a newer DMX Total Control (VERSION:FORMAT:SAFETY, 9.0.0:99:99). Without --grab it does nothing.", "version:format:safety");
     parser.addOption(newerShowOption);
     parser.process(app);
+    // (w4fix: a «--grab» that isn't the option, as a show named so after
+    // «--», never runs a program beside the one that holds the lock)
+    if (grabbing && parser.isSet(grabOption) == false)
+    {
+        qWarning("--grab needs the file of the screenshot");
+        return 2;
+    }
+
+    // The UI is written in English; other languages come from :/i18n.
+    // (Parte 2 · 2, w4b: before the single instance below, whose box speaks
+    // the language of the program; only read here, nothing written)
+    QString language = parser.isSet(localeOption) ? parser.value(localeOption)
+                                                   : QSettings().value("ui/language").toString();
+    QLocale locale = language.isEmpty() ? QLocale() : QLocale(language);
+    // dates and numbers in the language of the app, not the one of the system
+    if (language.isEmpty() == false)
+        QLocale::setDefault(locale);
+    QTranslator translator;
+    if (translator.load(locale, "dtc", "_", ":/i18n"))
+        app.installTranslator(&translator);
 
     // One program per user: a second launch (a show opened from the
     // Explorer) gives its show to the one that runs, which comes to the
     // front and opens it, and quits. Not for screenshots (--grab): they run
     // beside the program, with settings and recovery copies of their own.
-    // Any other run shares those with the program, so it is the program
+    // Any other run shares those with the program, so it is the program.
+    // Parte 2 · 2 (w4b) «El segundo espera y cede»: a launch never runs
+    // without the lock. The one running may still be starting (it reads
+    // nothing yet), quitting or gone: this one tries again for about 30 s,
+    // and runs if the lock is freed meanwhile. Else it says so and goes,
+    // having touched nothing (no log, no markers, no settings, no outputs,
+    // no recovery copies); the launch the guardian started after a fault
+    // (--after-fault) without a box: nobody may be there to close it
     std::unique_ptr<SingleInstance> instance;
     if (grabbing == false)
     {
         const QString file = parser.positionalArguments().isEmpty()
                            ? QString() : QFileInfo(parser.positionalArguments().first()).absoluteFilePath();
-        const QString key = SingleInstance::defaultKey();
-        instance = std::make_unique<SingleInstance>(key, QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-                                                             .filePath(QStringLiteral("instance.lock")));
-        if (instance->start() == false)
+        instance = std::make_unique<SingleInstance>(SingleInstance::defaultKey(),
+                                                    QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                                                        .filePath(QStringLiteral("instance.lock")));
+        const SingleInstance::LaunchStep step = instance->startOrHandOver(file, parser.isSet(afterFaultOption));
+        if (step == SingleInstance::HandedOver || step == SingleInstance::GiveUpQuietly)
+            return 0;
+        if (step != SingleInstance::Run)
         {
-            if (SingleInstance::sendToRunning(key, file))
-                return 0;
-            // the one there doesn't take it: it is quitting, or it crashed
-            // and the system still holds it. This one runs once it has gone,
-            // or as it can after a while
-            if (instance->start(10000) == false)
-            {
-                qWarning("Another instance runs, but it doesn't answer");
-                instance.reset();
-            }
+            // (w4fix: a lock file that can't be made is said as that)
+            tellStillStarting(step == SingleInstance::GiveUpCannotLock
+                              ? SingleInstance::cannotLockText(instance->lockFolder())
+                              : SingleInstance::stillStartingText());
+            return 1;
         }
     }
 
@@ -328,10 +373,11 @@ int main(int argc, char *argv[])
     // this one is written: its log is kept)
     const SessionGuard::Previous before = instance ? SessionGuard::readPrevious() : SessionGuard::Previous();
     // DMX Total Control: the session log (<AppLocalData>/logs), written only
-    // by the program that holds the lock: a launch that hands its show over,
-    // or one that runs without the lock, logs to the debugger only (two
-    // programs would write and rotate the same folder). The screenshots, in
-    // a folder they are given
+    // by the program that holds the lock: a launch that hands its show over
+    // or gives up (w4b: no launch runs without the lock any more) logs to
+    // the debugger only (two programs would write and rotate the same
+    // folder). The screenshots, in a folder they are given. (Here instance
+    // is null only for a screenshot: w4fix, a run with --grab itself)
     if (instance)
         SessionLog::install(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
                                 .filePath(QStringLiteral("logs")), { before.log });
@@ -355,17 +401,6 @@ int main(int argc, char *argv[])
         GuiWatchdog::stop();
         SessionGuard::endClean();
     });
-
-    // The UI is written in English; other languages come from :/i18n
-    QString language = parser.isSet(localeOption) ? parser.value(localeOption)
-                                                   : QSettings().value("ui/language").toString();
-    QLocale locale = language.isEmpty() ? QLocale() : QLocale(language);
-    // dates and numbers in the language of the app, not the one of the system
-    if (language.isEmpty() == false)
-        QLocale::setDefault(locale);
-    QTranslator translator;
-    if (translator.load(locale, "dtc", "_", ":/i18n"))
-        app.installTranslator(&translator);
 
     QQuickStyle::setStyle("Basic");
 
@@ -458,8 +493,8 @@ int main(int argc, char *argv[])
         core.startup()->start(SessionGuard::previous());
     }
     // Parte 2 · 2 (w2a): what plays, kept on the disk for a crash: only by
-    // the program that holds the lock (never the screenshots, never a
-    // launch without the lock), before the start-up show opens. What the
+    // the program that holds the lock (never the screenshots: w4b, no other
+    // launch gets here without it), before the start-up show opens. What the
     // session before left is read first (core.liveSnapshot()->previous())
     if (instance)
         core.liveSnapshot()->setEnabled(true);
@@ -732,6 +767,10 @@ int main(int argc, char *argv[])
     // does (the unsaved changes asked first)
     if (window && instance)
         QObject::connect(instance.get(), &SingleInstance::activationRequested, window, [window](const QString &file) {
+            // (w4b: said in the session log of this program, the one that
+            // holds the lock; the launch writes nothing)
+            qCInfo(lcDtc) << (file.isEmpty() ? "a second launch asked for the window"
+                                             : "a second launch handed over its show");
             if (window->windowStates() & Qt::WindowMinimized)
                 window->setWindowStates(window->windowStates() & ~Qt::WindowMinimized);
             window->raise();

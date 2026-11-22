@@ -49,9 +49,10 @@ class QProcessEnvironment;
  * - session/restartedAt: when the guardian last started the program again.
  *
  * Only the program that holds the single-instance lock writes them
- * (begin()): never a launch that hands its show over, one that runs without
- * the lock, nor the screenshots. Without begin() (the tests) DtcCore keeps
- * the old marker session/running by itself.
+ * (begin()): never a launch that hands its show over or gives up (w4b: no
+ * launch runs without the lock any more, SingleInstance::startOrHandOver),
+ * nor the screenshots. Without begin() (the tests) DtcCore keeps the old
+ * marker session/running by itself.
  *
  * The guardian («dmxtotalcontrol.exe --guard <pid>», started by that
  * program; no window, never in the screenshots nor the tests) waits for the
@@ -72,7 +73,8 @@ class SessionGuard
 public:
     /** Unset: nobody began (the tests: DtcCore keeps session/running by
      *  itself). Active: the program that holds the lock writes the markers.
-     *  Off: a launch without the lock or a screenshot, nothing is written.
+     *  Off: a screenshot (or a test whose lock isn't held: w4b, no real
+     *  launch runs without the lock any more), nothing is written.
      *  Simulated: the developer options of the screenshots, a session before
      *  made up, nothing written */
     enum Mode { Unset, Active, Off, Simulated };

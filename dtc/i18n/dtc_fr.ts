@@ -5575,6 +5575,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Version de «&#xa0;%1&#xa0;» %2 · le fichier du show n’a pas été touché</translation>
     </message>
     <message>
+        <source>its buttons («Back to this version»…) are in its bar on every page but the SHOW and Live</source>
+        <translation>ses boutons («&#xa0;Revenir à cette version&#xa0;»…) sont dans sa barre, sur toutes les pages sauf le SHOW et Direct</translation>
+    </message>
+    <message>
         <source>Back to this version</source>
         <translation>Revenir à cette version</translation>
     </message>
@@ -12440,6 +12444,17 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Touch</source>
         <translation>Tactile</translation>
+    </message>
+</context>
+<context>
+    <name>SingleInstance</name>
+    <message>
+        <source>DMX Total Control is already starting or is not responding. Wait a moment and try again; if it stays like this, close it from the Task Manager.</source>
+        <translation>DMX Total Control est déjà en train de s’ouvrir ou ne répond pas. Attendez un instant et réessayez&#xa0;; si rien ne change, fermez-le depuis le Gestionnaire des tâches.</translation>
+    </message>
+    <message>
+        <source>DMX Total Control can&apos;t start: it can&apos;t write in its data folder (%1). Check that this folder exists and can be written, then try again.</source>
+        <translation>DMX Total Control ne peut pas démarrer&#xa0;: il ne peut pas écrire dans son dossier de données (%1). Vérifiez que ce dossier existe et qu’on peut y écrire, puis réessayez.</translation>
     </message>
 </context>
 <context>
