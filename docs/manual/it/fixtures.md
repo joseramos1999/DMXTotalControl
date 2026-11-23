@@ -152,7 +152,7 @@ Una fixture della tua libreria ha una revisione più recente quando GDTF-Share h
 
 - In GDTF-Share, **«Aggiornamenti»** le elenca e **«Aggiorna tutte»** scarica la revisione più recente di ciascuna. Le fixture patchate con esse la ricevono.
 - In **Opzioni › Libreria di fixture**, la riga **«Revisioni più recenti su GDTF-Share»** dice quante sono, e **«Aggiorna»** apre GDTF-Share su «Aggiornamenti».
-- Il [controllo dell'impianto](patch.md#controllare-limpianto) dice quali tipi di fixture dello show hanno una revisione più recente, secondo l'elenco salvato e senza internet; **«Controlla ora»**, nella sua riga, chiede un nuovo elenco a GDTF-Share.
+- Il [controllo dell'impianto](patch.md#controllare-limpianto) dice quali tipi di fixture dello show hanno una revisione più recente, secondo l'elenco salvato e senza internet; **«Chiedi ora a GDTF-Share»**, nella sua riga, chiede un nuovo elenco a GDTF-Share.
 - Con la password salvata e **«Cerca aggiornamenti all'avvio»** attivo ([Opzioni](opciones.md#aggiornamenti)), il programma accede da solo una volta al giorno all'avvio, scarica l'elenco e avvisa se le fixture che hai scaricato da GDTF-Share hanno revisioni più recenti. Ogni revisione viene segnalata una volta. Se non ci riesce, non dice nulla.
 
 ### Converti di nuovo

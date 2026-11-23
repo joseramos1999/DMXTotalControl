@@ -556,6 +556,17 @@ public slots:
     void tick();
 
 public:
+    /** DMX Total Control: health counters (the health pilot). The frames
+     *  dropped by tick() (the universe was still busy with the last one)
+     *  and the live frames its thread made (run(), never renderFrame).
+     *  Monotonic, any thread */
+    quint64 droppedFrames() const { return m_droppedFrames.load(std::memory_order_relaxed); }
+    quint64 framesDone() const { return m_framesDone.load(std::memory_order_relaxed); }
+private:
+    std::atomic<quint64> m_droppedFrames { 0 };
+    std::atomic<quint64> m_framesDone { 0 };
+
+public:
     /** DMX Total Control: process the faders now, without the universe thread (offline rendering) */
     void renderFrame(uint elapsedMs);
 

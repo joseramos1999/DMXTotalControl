@@ -81,6 +81,40 @@ ApplicationWindow {
     /** Narrower still (towards the minimum width) with the button of the
      *  special effects: the running count goes and the grand master is shorter */
     readonly property bool tightBar: width < 1200
+    /** (Parte 2 · 5) The health pilot, on the logo and the title of the top
+     *  bar (Core.health): "ok" (a green dot), "warning" (amber), "error"
+     *  (the red of the danger banners) */
+    readonly property string healthLevel: Core.health.level
+    readonly property color pilotFill: healthLevel === "error" ? Theme.fill(Theme.danger)
+                                     : healthLevel === "warning" ? Qt.alpha(Theme.warning, 0.18) : "transparent"
+    readonly property color pilotText: healthLevel === "error" ? Theme.textOn(Theme.fill(Theme.danger))
+                                     : Theme.readableOn(Theme.warning, Theme.surface)
+    /** (Parte 2 · 5) The width of the title column: the normal title's (the
+     *  name of the program, the line of the show), with some room by bar
+     *  mode for what the pilot says in its place. Never the pilot's own
+     *  text: the file buttons never move when it speaks. (w5fix) With the
+     *  SHOW locked there are no file buttons: their room too, where the
+     *  operator reads the pilot */
+    readonly property int titleRoom: Math.ceil(Math.max(appNameMetrics.advanceWidth, showLine.implicitWidth,
+                                                        tightBar ? 110 : narrowBar ? 150 : compactBar ? 180 : 220)
+                                               + (locked ? fileButtons.implicitWidth + barRow.spacing : 0))
+    TextMetrics {
+        id: appNameMetrics
+        text: Core.appName
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontNormal
+        font.weight: Font.Bold
+    }
+    /** The pilot flashes three times on a new problem or a level up (never
+     *  a blinking that goes on: a dark venue) */
+    property real pilotFlash: 1
+    property int pilotSerial: -1
+    SequentialAnimation {
+        id: pilotFlashRun
+        loops: 3
+        NumberAnimation { target: window; property: "pilotFlash"; to: 0.35; duration: 200 }
+        NumberAnimation { target: window; property: "pilotFlash"; to: 1; duration: 200 }
+    }
     /** Developer option --scene: open the Scenes page on this scene */
     property int startScene: -1
     onStartSceneChanged: if (startScene >= 0) { scenesPage.select(startScene); currentPage = pageScenes }
@@ -549,8 +583,28 @@ ApplicationWindow {
         case "gdtf":
             window.whenSetupUnlocked(() => window.openGdtfShare(""))
             return true
+        case "options":
+            // (Parte 2 · 5: the health pilot's autosave, remote control and
+            // second copy, with their section in sight, flashing)
+            window.goToThen(window.pageOptions, () => optionsPage.reveal(t.view || ""))
+            return true
         }
         return false
+    }
+    /** (Parte 2 · 5) A button of the health pilot's list: where its problem
+     *  is fixed. In the kiosk (held a second there) one unlock first: the
+     *  locked SHOW and the locked screens together, the password once */
+    function openHealthProblem(problem) {
+        healthPopup.close()
+        if (window.locked) {
+            lockDialog.openUnlock(() => {
+                Core.settings.lockedScreens = []
+                window.locked = false
+                window.showProblem(problem)
+            })
+            return
+        }
+        window.showProblem(problem)
     }
     /** An action of a problem of the setup ($action: SetupAction's id, with
      *  its $value). What changes the show or the patch waits for the setup
@@ -832,6 +886,8 @@ ApplicationWindow {
         // (w4a: the show opened before the window, a version or of a newer
         // version: on a live page its toast, after those dialogs)
         noteOpenNotice()
+        // (Parte 2 · 5: what the health pilot says already doesn't flash)
+        pilotSerial = Core.health.serial
     }
 
     /* ****************************************************************
@@ -938,7 +994,32 @@ ApplicationWindow {
             else if (Core.mapping.learnMode) Core.mapping.learnMode = false
             else if (playbacksPage.recordArmed) playbacksPage.recordArmed = false
             else if (window.currentPage === window.pagePatch && patchPage.isolatedGroupId >= 0) patchPage.endIsolation()
-            else Core.stopAll()
+            else {
+                // (Parte 2 · 5: the list of the health pilot, opened when
+                // something is wrong, never takes Esc: it stops all and the
+                // list closes, in the same press)
+                healthPopup.close()
+                Core.stopAll()
+            }
+        }
+    }
+    // (Parte 2 · 5) The health pilot: a red toast when a problem becomes an
+    // error, «Resuelto: …» when it ends (never for warnings, nor for what
+    // the sources tell themselves, nor for what was missing when the show
+    // opened: Core.health only signals the ones to tell). It flashes three
+    // times on a new problem or a level up
+    Connections {
+        target: Core.health
+        function onProblemRaised(text, detail, key) {
+            window.showMessage(detail.length > 0 ? text + " · " + detail : text, true, "health:" + key)
+        }
+        function onProblemResolved(text, key) {
+            window.showMessage(qsTr("Resolved: %1").arg(text), false, "health:" + key)
+        }
+        function onChanged() {
+            if (window.pilotSerial >= 0 && Core.health.serial > window.pilotSerial && Core.health.level !== "ok")
+                pilotFlashRun.restart()
+            window.pilotSerial = Core.health.serial
         }
     }
     Connections {
@@ -1167,38 +1248,133 @@ ApplicationWindow {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         }
 
+        // (Parte 2 · 5) the health pilot behind the logo and the title: an
+        // amber tint with its edge for a warning, the red of the danger
+        // banners for an error, nothing while all is well
+        Rectangle {
+            id: pilotBack
+            x: barRow.x + pilotLogo.x - 6
+            y: (parent.height - height) / 2
+            width: titleColumn.x + titleColumn.width - pilotLogo.x + 12
+            height: 46
+            radius: Theme.radiusSmall
+            visible: window.healthLevel !== "ok"
+            color: window.pilotFill
+            border.width: window.healthLevel === "warning" ? 1 : 0
+            border.color: Theme.warning
+            opacity: window.pilotFlash
+        }
+
         RowLayout {
+            id: barRow
             anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
             // (a narrow window: closer, so Stop all stays in sight)
             spacing: window.narrowBar ? 6 : 10
 
-            // brand: the icon of the application
-            Image {
+            // brand: the icon of the application, with the health pilot on
+            // its corner (Parte 2 · 5): a green dot while all is well, amber
+            // for a warning, a warning sign on red for an error
+            Item {
+                id: pilotLogo
                 Layout.preferredWidth: 32
                 Layout.preferredHeight: 32
-                source: "qrc:/icons/dtc-64.png"
-                sourceSize: Qt.size(64, 64)
-                smooth: true
-                mipmap: true
-                // (dimmed at night, as the colours of the lights)
-                opacity: Theme.lightLevel
+                opacity: window.pilotFlash
+                Image {
+                    anchors.fill: parent
+                    source: "qrc:/icons/dtc-64.png"
+                    sourceSize: Qt.size(64, 64)
+                    smooth: true
+                    mipmap: true
+                    // (dimmed at night, as the colours of the lights; the
+                    // dot and the sign of the pilot are not)
+                    opacity: Theme.lightLevel
+                }
+                Rectangle {
+                    visible: window.healthLevel !== "error"
+                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: -3; bottomMargin: -3 }
+                    width: 12
+                    height: 12
+                    radius: 6
+                    color: window.healthLevel === "warning" ? Theme.warning : Theme.success
+                    border.width: 2
+                    border.color: Theme.surface
+                }
+                Rectangle {
+                    visible: window.healthLevel === "error"
+                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: -4; bottomMargin: -4 }
+                    width: 16
+                    height: 16
+                    radius: 8
+                    color: Theme.fill(Theme.danger)
+                    border.width: 1
+                    border.color: window.pilotText
+                    IconLabel {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -1
+                        icon: Theme.iconWarning
+                        size: 8
+                        color: window.pilotText
+                    }
+                }
             }
-            // the show title gives way first when the bar is short
+            // the show title gives way first when the bar is short. (Parte 2
+            // · 5) Its first line is the health pilot's: the name of the
+            // program while all is well, else what is wrong (the newest of
+            // the worst; «+N» the others, never shortened). Its width is never
+            // the pilot's text (titleRoom): the file buttons never move; with
+            // the SHOW locked it takes their room too
             ColumnLayout {
+                id: titleColumn
                 Layout.rightMargin: 12
                 Layout.fillWidth: true
                 Layout.minimumWidth: 90
-                Layout.maximumWidth: implicitWidth
+                Layout.preferredWidth: window.titleRoom
+                Layout.maximumWidth: window.titleRoom
                 spacing: 0
-                Text {
+                Item {
                     Layout.fillWidth: true
-                    text: Core.appName
-                    font.pixelSize: Theme.fontNormal
-                    font.weight: Font.Bold
-                    color: Theme.text
-                    elide: Text.ElideRight
+                    implicitHeight: appNameText.implicitHeight
+                    Text {
+                        id: appNameText
+                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                        visible: window.healthLevel === "ok"
+                        text: Core.appName
+                        font.pixelSize: Theme.fontNormal
+                        font.weight: Font.Bold
+                        color: Theme.text
+                        elide: Text.ElideRight
+                    }
+                    RowLayout {
+                        anchors.fill: parent
+                        visible: window.healthLevel !== "ok"
+                        opacity: window.pilotFlash
+                        spacing: 4
+                        IconLabel {
+                            visible: window.healthLevel === "warning"
+                            icon: Theme.iconWarning
+                            size: 11
+                            color: window.pilotText
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: Core.health.summary
+                            font.pixelSize: Theme.fontNormal
+                            font.weight: Font.Bold
+                            color: window.pilotText
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            visible: Core.health.count > 1
+                            Layout.minimumWidth: implicitWidth
+                            text: "+" + (Core.health.count - 1)
+                            font.pixelSize: Theme.fontNormal
+                            font.weight: Font.Bold
+                            color: window.pilotText
+                        }
+                    }
                 }
                 RowLayout {
+                    id: showLine
                     Layout.fillWidth: true
                     spacing: 0
                     // the show mode, before the show
@@ -1207,20 +1383,24 @@ ApplicationWindow {
                         text: qsTr("Show mode") + " · "
                         font.pixelSize: Theme.fontSmall
                         font.weight: Font.Bold
-                        color: Theme.readableOn(Theme.warning, Theme.surface)
+                        color: window.healthLevel === "error" ? window.pilotText : Theme.readableOn(Theme.warning, Theme.surface)
                     }
                     Text {
                         Layout.fillWidth: true
                         text: (Core.modified ? "● " : "") + Core.showTitle
                               + (Core.lastAutosave.length ? "  ·  " + qsTr("recovery copy %1").arg(Core.lastAutosave) : "")
                         font.pixelSize: Theme.fontSmall
-                        color: Core.modified ? Theme.warning : Theme.textDim
+                        // (on the red of an error: the text of the red)
+                        color: window.healthLevel === "error" ? window.pilotText
+                                                              : Core.modified ? Theme.warning : Theme.textDim
                         elide: Text.ElideRight
                     }
                 }
             }
 
             Row {
+                // (its room goes to the title in the kiosk: titleRoom)
+                id: fileButtons
                 visible: !window.locked
                 spacing: 2
                 enabled: !window.setupLocked
@@ -1795,6 +1975,37 @@ ApplicationWindow {
                 }
             }
         }
+
+        // (Parte 2 · 5) over the logo and the title, the health pilot: a
+        // click opens its list (also in the kiosk), the pointer its lines;
+        // learn mode maps a pad to it (Alt+click: a button of the SHOW)
+        Item {
+            id: pilotArea
+            x: pilotBack.x
+            y: pilotBack.y
+            width: pilotBack.width
+            height: pilotBack.height
+            HoverHandler { id: pilotHover; cursorShape: Qt.PointingHandCursor }
+            ToolTip.text: healthPopup.tipText()
+            ToolTip.visible: pilotHover.hovered && !healthPopup.visible
+            ToolTip.delay: 500
+            MouseArea {
+                anchors.fill: parent
+                // (a press on it while its list is open closes the list:
+                // the list's own close on a press outside, not again open)
+                property bool wasOpen: false
+                onPressed: wasOpen = healthPopup.opened || Date.now() - healthPopup.closedAt < 300
+                onClicked: if (!wasOpen) healthPopup.open()
+            }
+            MapTarget { target: ({ target: "health" }) }
+            HealthPopup {
+                id: healthPopup
+                x: 0
+                y: parent.height + 4
+                locked: window.locked
+                onProblemWanted: (problem) => window.openHealthProblem(problem)
+            }
+        }
     }
 
     /* ****************************************************************
@@ -1866,7 +2077,9 @@ ApplicationWindow {
                 font.weight: Core.cpuLoad >= 70 ? Font.Bold : Font.Normal
                 HoverHandler { id: cpuHover }
                 ToolTip.visible: cpuHover.hovered
+                // (Parte 2 · 5: and the whole computer, all its programs)
                 ToolTip.text: qsTr("Processor used by DMX Total Control (all the cores of the computer). Above 70 % the output may lose its pace: close other programs or stop some effects.")
+                              + (Core.systemCpuLoad >= 0 ? "\n" + qsTr("The whole computer: %1 %").arg(Core.systemCpuLoad) : "")
             }
             Text {
                 id: versionText
@@ -2320,6 +2533,7 @@ ApplicationWindow {
                     onCheckWanted: window.toggleSetupCheck()
                 }
                 OptionsPage {
+                    id: optionsPage
                     onInstallUpdate: window.installUpdate()
                     onManualWanted: helpPanel.show("index")
                     onHelpWanted: (name) => helpPanel.show(name)

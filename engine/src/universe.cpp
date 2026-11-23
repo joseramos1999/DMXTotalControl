@@ -406,6 +406,10 @@ void Universe::tick()
     // Keep at most one pending tick to avoid queueing stale work when running late.
     if (m_semaphore.available() == 0)
         m_semaphore.release(1);
+    // DMX Total Control: health counters: the last wake wasn't taken yet,
+    // this frame is dropped
+    else
+        m_droppedFrames.fetch_add(1, std::memory_order_relaxed);
 }
 
 void Universe::processFaders(uint elapsedMs, bool live)
@@ -527,6 +531,9 @@ void Universe::run()
             elapsedMs = 1;
 
         processFaders(elapsedMs, true);
+        // DMX Total Control: health counters: a live frame (never the
+        // offline render, renderFrame)
+        m_framesDone.fetch_add(1, std::memory_order_relaxed);
     }
 
     qDebug() << "Universe thread stopped" << id();

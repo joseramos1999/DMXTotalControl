@@ -59,6 +59,7 @@ Si abres el remoto con el código QR o con una dirección numérica, el móvil c
 Arriba está la barra del remoto:
 
 - El **nombre del show** y las **pestañas** de las páginas del SHOW. El móvil recuerda la última página que abriste. En un móvil estrecho el nombre se acorta, y solo se oculta si las pestañas no tendrían sitio (en un show con efectos especiales, cuyo botón de armar va en la barra).
+- El **estado del ordenador** (un triángulo con un número): solo cuando el [piloto de salud](directo.md#piloto-de-salud) ve algo, en naranja (avisos) o en rojo (errores), con cuántos problemas hay; parpadea tres veces con un error nuevo. Un toque muestra la lista «Estado del ordenador», con la hora y un texto corto de cada problema (sin números ni direcciones; los cinco primeros, y cuántos más hay), y «Arréglalo en el ordenador.»; un toque fuera la cierra. Mientras todo va bien no se ve.
 - Un **punto** que indica si hay conexión con el ordenador.
 - **BO**: blackout.
 - **Armar** (con una llama): solo si el show tiene efectos especiales protegidos; en rojo, «ARMADOS», con los efectos armados. En un móvil en vertical (480 px de ancho o menos) muestra solo la llama.

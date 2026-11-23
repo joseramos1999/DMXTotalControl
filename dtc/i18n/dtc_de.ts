@@ -269,7 +269,7 @@
         <translation>Rig prüfen: %1, %2, %3</translation>
     </message>
     <message numerus="yes">
-        <source>%n grave</source>
+        <source>%n serious</source>
         <translation>
             <numerusform>%n schweres Problem</numerusform>
             <numerusform>%n schwere Probleme</numerusform>
@@ -283,7 +283,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n information</source>
+        <source>%n note(s)</source>
         <translation>
             <numerusform>%n Hinweis</numerusform>
             <numerusform>%n Hinweise</numerusform>
@@ -717,6 +717,42 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
 </context>
 <context>
     <name>ControlMapper</name>
+    <message>
+        <source>Live health</source>
+        <translation>Live-Zustand</translation>
+    </message>
+    <message>
+        <source>New error</source>
+        <translation>Neuer Fehler</translation>
+    </message>
+    <message>
+        <source>All well</source>
+        <translation>Alles in Ordnung</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Warnung</translation>
+    </message>
+    <message>
+        <source>Error seen</source>
+        <translation>Fehler gesehen</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>An</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>Pausiert</translation>
+    </message>
+    <message>
+        <source>Fading</source>
+        <translation>Beim Überblenden</translation>
+    </message>
     <message>
         <source>Play a scene</source>
         <translation>Szene starten</translation>
@@ -4778,6 +4814,360 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     </message>
 </context>
 <context>
+    <name>HealthMonitor</name>
+    <message>
+        <source>%1 without interface</source>
+        <translation>%1 ohne Schnittstelle</translation>
+    </message>
+    <message>
+        <source>%1: the interface doesn&apos;t open</source>
+        <translation>%1: Die Schnittstelle lässt sich nicht öffnen</translation>
+    </message>
+    <message>
+        <source>Network disconnected</source>
+        <translation>Netzwerk getrennt</translation>
+    </message>
+    <message>
+        <source>%1 disconnected</source>
+        <translation>%1 getrennt</translation>
+    </message>
+    <message>
+        <source>Controller disconnected</source>
+        <translation>Controller getrennt</translation>
+    </message>
+    <message>
+        <source>Controller doesn&apos;t open</source>
+        <translation>Controller lässt sich nicht öffnen</translation>
+    </message>
+    <message>
+        <source>Reconnecting a controller…</source>
+        <translation>Ein Controller wird neu verbunden…</translation>
+    </message>
+    <message>
+        <source>The output stands still</source>
+        <translation>Die Ausgabe steht still</translation>
+    </message>
+    <message>
+        <source>The timer of the output has not ticked for %1 s.</source>
+        <translation>Der Takt der Ausgabe steht seit %1 s still.</translation>
+    </message>
+    <message>
+        <source>Universe %1 has produced no frames for %2 s.</source>
+        <translation>Universum %1 erzeugt seit %2 s keine Frames.</translation>
+    </message>
+    <message>
+        <source>Save the show and start the program again.</source>
+        <translation>Speichern Sie die Show und starten Sie das Programm neu.</translation>
+    </message>
+    <message>
+        <source>The timer of the output didn&apos;t start.</source>
+        <translation>Der Takt der Ausgabe ist nicht gestartet.</translation>
+    </message>
+    <message>
+        <source>A problem on the computer</source>
+        <translation>Ein Problem am Computer</translation>
+    </message>
+    <message>
+        <source>Second copy pending</source>
+        <translation>Zweite Kopie ausstehend</translation>
+    </message>
+    <message>
+        <source>Late frames</source>
+        <translation>Verspätete Frames</translation>
+    </message>
+    <message>
+        <source>%1 of %2 in the last 5 s</source>
+        <translation>%1 von %2 in den letzten 5 s</translation>
+    </message>
+    <message>
+        <source>the output stood still %1 s at %2</source>
+        <translation>die Ausgabe stand um %2 %1 s still</translation>
+    </message>
+    <message>
+        <source>Close other programs or stop some effects.</source>
+        <translation>Schließen Sie andere Programme oder stoppen Sie einige Effekte.</translation>
+    </message>
+    <message>
+        <source>DMX Total Control %1 % · the whole computer %2 %.</source>
+        <translation>DMX Total Control %1 % · der ganze Computer %2 %.</translation>
+    </message>
+    <message>
+        <source>CPU at %1 %</source>
+        <translation>CPU bei %1 %</translation>
+    </message>
+    <message>
+        <source>CPU at its limit</source>
+        <translation>CPU am Limit</translation>
+    </message>
+    <message>
+        <source>Battery at %1 %</source>
+        <translation>Akku bei %1 %</translation>
+    </message>
+    <message>
+        <source>On battery</source>
+        <translation>Im Akkubetrieb</translation>
+    </message>
+    <message>
+        <source>Battery low</source>
+        <translation>Akku schwach</translation>
+    </message>
+    <message>
+        <source>Plug in the charger.</source>
+        <translation>Schließen Sie das Ladegerät an.</translation>
+    </message>
+    <message>
+        <source>Phone without network</source>
+        <translation>Smartphone ohne Netzwerk</translation>
+    </message>
+    <message>
+        <source>The remote control has no network: the phones can&apos;t reach it.</source>
+        <translation>Die Fernsteuerung hat kein Netzwerk: Die Smartphones erreichen sie nicht.</translation>
+    </message>
+    <message>
+        <source>Remote control stopped</source>
+        <translation>Fernsteuerung gestoppt</translation>
+    </message>
+    <message>
+        <source>Autosave failed</source>
+        <translation>Automatisches Speichern fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>At %1: %2</source>
+        <translation>Um %1: %2</translation>
+    </message>
+    <message>
+        <source>The changes not saved are not protected: save the show (Ctrl+S).</source>
+        <translation>Die nicht gespeicherten Änderungen sind nicht geschützt: Speichern Sie die Show (Strg+S).</translation>
+    </message>
+    <message>
+        <source>Safety settings not applied</source>
+        <translation>Sicherheit nicht angewendet</translation>
+    </message>
+    <message>
+        <source>This show was saved by a newer version with safety settings this one doesn&apos;t apply. Open it with that version.</source>
+        <translation>Diese Show wurde von einer neueren Version mit Sicherheitseinstellungen gespeichert, die diese nicht anwendet. Öffnen Sie sie mit jener Version.</translation>
+    </message>
+    <message>
+        <source>Previous version not kept</source>
+        <translation>Vorherige Version nicht behalten</translation>
+    </message>
+    <message>
+        <source>The show was saved, but its previous version couldn&apos;t be kept: %1</source>
+        <translation>Die Show wurde gespeichert, aber ihre vorherige Version konnte nicht behalten werden: %1</translation>
+    </message>
+    <message>
+        <source>No live snapshot</source>
+        <translation>Kein Live-Abbild</translation>
+    </message>
+    <message>
+        <source>What plays can&apos;t be kept on the disk: after an unexpected close it couldn&apos;t come back. Check the free space of the disk.</source>
+        <translation>Was läuft, kann nicht auf dem Datenträger gesichert werden: Nach einem unerwarteten Schließen könnte es nicht zurückkommen. Prüfen Sie den freien Speicherplatz.</translation>
+    </message>
+    <message>
+        <source>The screen froze %1 s</source>
+        <translation>Der Bildschirm stand %1 s still</translation>
+    </message>
+    <message>
+        <source>%1 universes</source>
+        <translation>%1 Universen</translation>
+    </message>
+    <message>
+        <source>Universe %1</source>
+        <translation>Universum %1</translation>
+    </message>
+    <message>
+        <source>Universes %1 and %2</source>
+        <translation>Universen %1 und %2</translation>
+    </message>
+    <message>
+        <source>Universes %1, %2 and %3</source>
+        <translation>Universen %1, %2 und %3</translation>
+    </message>
+</context>
+<context>
+    <name>HealthPopup</name>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 Min.</translation>
+    </message>
+    <message>
+        <source>%1 h %2 min</source>
+        <translation>%1 Std. %2 Min.</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>since %1 (%2)</source>
+        <translation>seit %1 (%2)</translation>
+    </message>
+    <message>
+        <source>since %1</source>
+        <translation>seit %1</translation>
+    </message>
+    <message>
+        <source>missing when the show opened</source>
+        <translation>fehlte schon beim Öffnen der Show</translation>
+    </message>
+    <message>
+        <source>Unlock and open Outputs</source>
+        <translation>Entsperren und Ausgänge öffnen</translation>
+    </message>
+    <message>
+        <source>Open Outputs</source>
+        <translation>Ausgänge öffnen</translation>
+    </message>
+    <message>
+        <source>Unlock and open Mappings</source>
+        <translation>Entsperren und Zuordnungen öffnen</translation>
+    </message>
+    <message>
+        <source>Open Mappings</source>
+        <translation>Zuordnungen öffnen</translation>
+    </message>
+    <message>
+        <source>Unlock and open Options</source>
+        <translation>Entsperren und Optionen öffnen</translation>
+    </message>
+    <message>
+        <source>Open Options</source>
+        <translation>Optionen öffnen</translation>
+    </message>
+    <message>
+        <source>still on</source>
+        <translation>dauert an</translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <translation>%1 und %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n universe(s) with their interface</source>
+        <translation>
+            <numerusform>%n Universum mit seiner Schnittstelle</numerusform>
+            <numerusform>%n Universen mit ihrer Schnittstelle</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s) (%1)</source>
+        <translation>
+            <numerusform>%n Controller (%1)</numerusform>
+            <numerusform>%n Controller (%1)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n controller(s)</source>
+        <translation>
+            <numerusform>%n Controller</numerusform>
+            <numerusform>%n Controller</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n network(s) (%1)</source>
+        <translation>
+            <numerusform>%n Netzwerk (%1)</numerusform>
+            <numerusform>%n Netzwerke (%1)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n network(s)</source>
+        <translation>
+            <numerusform>%n Netzwerk</numerusform>
+            <numerusform>%n Netzwerke</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>the CPU</source>
+        <translation>die CPU</translation>
+    </message>
+    <message>
+        <source>the CPU (%1 % · computer %2 %)</source>
+        <translation>die CPU (%1 % · Computer %2 %)</translation>
+    </message>
+    <message>
+        <source>the CPU (%1 %)</source>
+        <translation>die CPU (%1 %)</translation>
+    </message>
+    <message>
+        <source>the frames</source>
+        <translation>die Frames</translation>
+    </message>
+    <message>
+        <source>the frames (none late in the last minute)</source>
+        <translation>die Frames (keiner verspätet in der letzten Minute)</translation>
+    </message>
+    <message numerus="yes">
+        <source>the frames (%n late in the last minute)</source>
+        <translation>
+            <numerusform>die Frames (%n verspätet in der letzten Minute)</numerusform>
+            <numerusform>die Frames (%n verspätet in der letzten Minute)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Watching: %1.</source>
+        <translation>Überwacht: %1.</translation>
+    </message>
+    <message>
+        <source>Autosave: %1.</source>
+        <translation>Automatisches Speichern: %1.</translation>
+    </message>
+    <message>
+        <source>All in order · watching %1</source>
+        <translation>Alles in Ordnung · überwacht: %1</translation>
+    </message>
+    <message>
+        <source>%1 · since %2</source>
+        <translation>%1 · seit %2</translation>
+    </message>
+    <message>
+        <source>Live health</source>
+        <translation>Live-Zustand</translation>
+    </message>
+    <message>
+        <source>%1, %2</source>
+        <translation>%1, %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n error(s)</source>
+        <translation>
+            <numerusform>%n Fehler</numerusform>
+            <numerusform>%n Fehler</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n warning(s)</source>
+        <translation>
+            <numerusform>%n Warnung</numerusform>
+            <numerusform>%n Warnungen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>All in order</source>
+        <translation>Alles in Ordnung</translation>
+    </message>
+    <message>
+        <source>All in order.</source>
+        <translation>Alles in Ordnung.</translation>
+    </message>
+    <message>
+        <source>Now</source>
+        <translation>Jetzt</translation>
+    </message>
+    <message>
+        <source>Hold a second to unlock</source>
+        <translation>Halten Sie eine Sekunde, um zu entsperren</translation>
+    </message>
+    <message>
+        <source>Last problems</source>
+        <translation>Letzte Probleme</translation>
+    </message>
+    <message>
+        <source>No problem in this session</source>
+        <translation>Kein Problem in dieser Sitzung</translation>
+    </message>
+</context>
+<context>
     <name>HelpPanel</name>
     <message>
         <source>Back</source>
@@ -5334,6 +5724,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Processor used by DMX Total Control (all the cores of the computer). Above 70 % the output may lose its pace: close other programs or stop some effects.</source>
         <translation>Von DMX Total Control genutzter Prozessor (alle Kerne des Computers). Über 70 % kann die Ausgabe aus dem Takt geraten: Schließen Sie andere Programme oder stoppen Sie einige Effekte.</translation>
+    </message>
+    <message>
+        <source>The whole computer: %1 %</source>
+        <translation>Der ganze Computer: %1 %</translation>
+    </message>
+    <message>
+        <source>Resolved: %1</source>
+        <translation>Behoben: %1</translation>
     </message>
     <message>
         <source>Learn mode: click a purple control (Shift+click still uses it)</source>
@@ -6017,18 +6415,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Beliebiger Controller (Zahlen)</translation>
     </message>
     <message>
-        <source>On</source>
-        <translation>An</translation>
-    </message>
-    <message>
-        <source>Paused</source>
-        <translation>Pausiert</translation>
-    </message>
-    <message>
-        <source>Fading</source>
-        <translation>Beim Überblenden</translation>
-    </message>
-    <message>
         <source>Own colour while fading</source>
         <translation>Eigene Farbe beim Überblenden</translation>
     </message>
@@ -6621,7 +7007,7 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Rig beim Öffnen einer Show prüfen</translation>
     </message>
     <message>
-        <source>A few seconds after a show opens, a bar says what is grave (on the SHOW and in Live, a message). «Check» in Patch, Outputs and Mappings always lists it</source>
+        <source>A few seconds after a show opens, a bar says what is serious (on the SHOW and in Live, a message). «Check» in Patch, Outputs and Mappings always lists it</source>
         <translation>Einige Sekunden nach dem Öffnen einer Show zeigt eine Leiste, was schwerwiegend ist (in der SHOW und in Live eine Meldung). „Prüfen“ in Patch, Ausgänge und Zuordnungen listet es immer auf</translation>
     </message>
     <message>
@@ -7393,6 +7779,18 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>The show: %1 (not here)</source>
         <translation>Die Show: %1 (nicht hier)</translation>
+    </message>
+    <message>
+        <source>The network %1 isn&apos;t there</source>
+        <translation>Das Netzwerk %1 ist nicht da</translation>
+    </message>
+    <message>
+        <source>The interface doesn&apos;t open</source>
+        <translation>Die Schnittstelle öffnet sich nicht</translation>
+    </message>
+    <message>
+        <source>The interface isn&apos;t connected</source>
+        <translation>Die Schnittstelle ist nicht verbunden</translation>
     </message>
     <message>
         <source>Outputs</source>
@@ -12246,13 +12644,19 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>It supposes %1° × %2°, the usual one of a moving head.</source>
         <translation>Es nimmt %1° × %2° an, das Übliche eines Moving Heads.</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <source>It supposes they hang at %1 m.</source>
-        <translation>Es nimmt an, dass sie auf %1 m hängen.</translation>
+        <translation>
+            <numerusform>Es nimmt an, dass es auf %1 m hängt.</numerusform>
+            <numerusform>Es nimmt an, dass sie auf %1 m hängen.</numerusform>
+        </translation>
     </message>
-    <message>
+    <message numerus="yes">
         <source>Set them in «Height and facing» for Follow to aim right.</source>
-        <translation>Stellen Sie sie unter „Höhe und Ausrichtung“ ein, damit Follow richtig zielt.</translation>
+        <translation>
+            <numerusform>Stellen Sie es unter „Höhe und Ausrichtung“ ein, damit Follow richtig zielt.</numerusform>
+            <numerusform>Stellen Sie sie unter „Höhe und Ausrichtung“ ein, damit Follow richtig zielt.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Height and facing…</source>
@@ -12436,8 +12840,8 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Auf GDTF-Share zeigen…</translation>
     </message>
     <message>
-        <source>Check now</source>
-        <translation>Jetzt prüfen</translation>
+        <source>Ask GDTF-Share now</source>
+        <translation>GDTF-Share jetzt abfragen</translation>
     </message>
     <message numerus="yes">
         <source>%1 (%n in the table): generic dimmers of %2 channels</source>
@@ -12458,14 +12862,14 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
 <context>
     <name>SetupCheck</name>
     <message numerus="yes">
-        <source>At the opening of %1: %n grave problem(s)</source>
+        <source>At the opening of %1: %n serious problem(s)</source>
         <translation>
             <numerusform>Beim Öffnen von %1: %n schweres Problem</numerusform>
             <numerusform>Beim Öffnen von %1: %n schwere Probleme</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>At the opening of %1: %n grave problem(s) · check it in Patch</source>
+        <source>At the opening of %1: %n serious problem(s) · check it in Patch</source>
         <translation>
             <numerusform>Beim Öffnen von %1: %n schweres Problem · in Patch prüfen</numerusform>
             <numerusform>Beim Öffnen von %1: %n schwere Probleme · in Patch prüfen</numerusform>
@@ -12515,7 +12919,7 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Schließen</translation>
     </message>
     <message numerus="yes">
-        <source>%n grave</source>
+        <source>%n serious</source>
         <translation>
             <numerusform>%n schweres Problem</numerusform>
             <numerusform>%n schwere Probleme</numerusform>
@@ -12529,7 +12933,7 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n information</source>
+        <source>%n note(s)</source>
         <translation>
             <numerusform>%n Hinweis</numerusform>
             <numerusform>%n Hinweise</numerusform>
@@ -12547,7 +12951,7 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n of them grave: still there</source>
+        <source>%n of them serious: still there</source>
         <translation>
             <numerusform>%n davon ist ein schweres Problem: Es besteht weiter</numerusform>
             <numerusform>%n davon sind schwere Probleme: Sie bestehen weiter</numerusform>
@@ -12590,7 +12994,7 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Sie prüft die Show und diesen Computer, nicht das Licht auf der Bühne</translation>
     </message>
     <message>
-        <source>Grave</source>
+        <source>Serious</source>
         <translation>Schwere Probleme</translation>
     </message>
     <message>
@@ -12598,7 +13002,7 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Warnungen</translation>
     </message>
     <message>
-        <source>Information</source>
+        <source>Notes</source>
         <translation>Hinweise</translation>
     </message>
     <message>

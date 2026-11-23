@@ -84,6 +84,8 @@ add_executable(dtc_backend_test
     ../src/crashreport.cpp ../src/crashreport.h
     # Parte 2 · 3a (w3a): the versions of the show, a show of a newer version
     ../src/showversions.cpp ../src/showversions.h
+    # Parte 2 · 5: «Piloto de salud del directo»
+    ../src/healthmonitor.cpp ../src/healthmonitor.h
 )
 
 target_include_directories(dtc_backend_test PRIVATE

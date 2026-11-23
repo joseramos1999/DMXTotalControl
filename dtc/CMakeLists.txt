@@ -65,6 +65,8 @@ set(SRC_FILES
     src/crashreport.cpp src/crashreport.h
     # Parte 2 · 3a (w3a): the versions of the show, a show of a newer version
     src/showversions.cpp src/showversions.h
+    # Parte 2 · 5: «Piloto de salud del directo»
+    src/healthmonitor.cpp src/healthmonitor.h
 )
 
 set(QML_FILES
@@ -120,6 +122,8 @@ set(QML_FILES
     # Parte 2 · 6 (w6b): «Revisar» and the panel «Revisión del montaje»
     qml/components/CheckButton.qml
     qml/components/SetupCheckPanel.qml
+    # Parte 2 · 5 (w5b): «Estado del directo», under the health pilot
+    qml/components/HealthPopup.qml
     qml/live/LivePage.qml
     qml/live/ZoneColumn.qml
     qml/live/SceneTile.qml

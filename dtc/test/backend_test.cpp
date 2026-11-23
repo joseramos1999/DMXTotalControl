@@ -2023,6 +2023,128 @@ private slots:
     // a row marked as fine never says «mark it as fine»
     void setupCheckFineDetail();
 
+    /*********************************************************************
+     * Parte 2 · 5 (w5a): «Piloto de salud del directo»: the counters of the
+     * engine, HealthMonitor and its sources, the pad, the phone
+     *********************************************************************/
+    // a gap of two periods or more misses periods; the timer queue's 31.2 ms never
+    void masterTimerMissedPeriods();
+    // only live ticks count (an offline one never); start() forgets the last
+    // tick (the time stopped is no gap) and counts itself
+    void masterTimerLiveTicksOnly();
+    // a tick while the last wake waits drops a frame; the offline render is
+    // no frame done, the thread's frames are
+    void universeDroppedFrames();
+    // a tick that finds the universes held by the GUI skips a frame
+    void ioMapSkippedFrames();
+    // the whole computer's processor: busy and in all; the core's load
+    void cpuSystemTimes();
+    // ok, warning, error; the newest of the worst first; errors before warnings
+    void healthLevels();
+    // shorter than the enter delay never shows; a dip shorter than the leave
+    // delay never clears; an error goes down after its own rule; back within
+    // 10 s: the same history line, no second toast
+    void healthNoFlicker();
+    // an output waiting for its line (a hot plug): red with fixtures, amber
+    // without, one problem per line, cleared at once with its duration
+    void healthOutputWaiting();
+    // the network cards from the watcher's snapshot: gone in two readings,
+    // no cable, another address; the loopback and nothing watched never read
+    void healthNetwork();
+    // frames lost and gaps: 2 % a warning, 10 % or 500 ms an error, 15 quiet
+    // seconds clear it, the graces, the frequency
+    void healthTiming();
+    // 6 s high is a warning, 10 s low clears it, never an error
+    void healthCpu();
+    // the ticks still while the timer runs; a universe's frames still while
+    // the ticks move
+    void healthEngine();
+    // amber, its path only in the detail; the next copy, a Save, a new show
+    // and the autosave off clear it
+    void healthAutosave();
+    // on battery amber; 15 % or show mode red; the charger clears it
+    void healthBattery();
+    // from the patches (until item 4), and item 4's states through the seam
+    void healthControllers();
+    // later parts: at once, replaced by its key, cleared
+    void healthReport();
+    // 50 lines, newest first, the highest level, across shows; the report's
+    // lines public only
+    void healthHistory();
+    // the pad: 0/1/2/3, a press is «enterado», a new problem not seen; its
+    // LEDs learnt (never Part 1's colours); the editor's states; saved
+    void healthTarget();
+    // the phone's block: level, serial, five short texts, errors first; no
+    // path, no address, no live number
+    void healthRemoteState();
+    // the watchdog's stalls: history only
+    void healthGuiStall();
+    // missing since the show opened: amber, no toast; lost later: red;
+    // «Ocultar por ahora» quiets the amber, never a red loss
+    void healthSinceOpenIsAmber();
+    // an output there that doesn't open
+    void healthOpenFailed();
+    // a stall in progress feeds the gap; the output not advancing at 2 s; a
+    // stall is one problem and one toast (the engine's takes the late
+    // frames' place); a freeze under 2 s is late frames; a sleep is nothing,
+    // also looked at before the first tick after the resume
+    void healthStallWhileTicking();
+    // gathering and its timer never ask a plugin for its lines
+    void healthNoNetworkPluginCalls();
+    // one toast per cause; none for what tells itself, nor for warnings; a
+    // flap: none again
+    void healthNoDuplicateToasts();
+    // the pad and the popup mark errors and warnings seen; a new one or a
+    // level up is not
+    void healthWarningsSeen();
+
+    /*********************************************************************
+     * Parte 2 · 5 (w5fix): the review of the health pilot
+     *********************************************************************/
+    // a controller with mappings not there when the show opened (a MIDI
+    // port isn't waited for by name): amber from the input the show asked
+    // for, no toast, «Ocultar por ahora»; never on Salidas
+    void healthControllerAbsentAtOpening();
+    // the opening's amber: a red loss stays red when a show opens again; back
+    // and lost again after the opening is red; the window has a bound
+    void healthOpeningWindow();
+    // an amber one hidden for now neither flashes the pilot nor the phone
+    void healthHiddenNoFlash();
+    // the second copy and report(): their texts stay on this screen; the
+    // phone and the bug report get what has nothing private
+    void healthSeamTextsPrivate();
+
+    /*********************************************************************
+     * Parte 2 · 5 (w5b): what the operator sees of the health pilot (the
+     * top bar, its list, the phone) and the words of item 6's check
+     *********************************************************************/
+    // the title column takes the width of the normal title (and a room by
+    // bar mode), never the pilot's text: the file buttons never move; «+N»
+    // is never shortened
+    void healthTopBarWidthStable();
+    // the list never takes the keyboard nor closes on Esc; Esc stops all and
+    // closes it in the same press; in the kiosk its buttons are held a
+    // second and unlock once
+    void healthPopupKeepsEsc();
+    // the phone's button (hidden while all is well), its list (read-only,
+    // built as text) and its words in six languages
+    void healthPhonePage();
+    // the check says «serious» and «notes» in English (the catalogues keep
+    // their words); the action that asks GDTF-Share names it; the details of
+    // Follow have plural forms
+    void setupCheckWording();
+
+    /*********************************************************************
+     * Parte 2 · 5 (w5pad): the health pad made by hand
+     *********************************************************************/
+    // made in Mappings, retargeted or with its source learnt, on the RGB pads
+    // of both controllers: a new error blinks, a seen one is solid with the
+    // colour of the new one (a press makes it so); a way or a colour picked
+    // wins; the learnt pad, Part 1's and the other targets as they were; saved
+    // and loaded the same; the first APC mini and any other controller as
+    // before; the SHOW button follows the pilot
+    void healthPadByHand();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -40751,7 +40873,9 @@ void Backend_Test::interfaceTranslated()
                                                    // (Parte 2 · 6, w6a: the notice of the opening)
                                                    { "setupcheck.cpp", "SetupCheck" },
                                                    // (Parte 2 · 1, w1a1: the fixtures that travel with the show)
-                                                   { "showfixtures.cpp", "ShowFixtures" } });
+                                                   { "showfixtures.cpp", "ShowFixtures" },
+                                                   // (Parte 2 · 5, w5a: the health pilot)
+                                                   { "healthmonitor.cpp", "HealthMonitor" } });
     for (const auto &source : classes)
     {
         const QString code = readUtf8(QString("%1/%2").arg(DTC_SOURCES, source.first));
@@ -78194,9 +78318,10 @@ void Backend_Test::setupCheckNoBarOnShowPage()
     QVERIFY(check->openNotice() == false);
     check->windowReady();
     QTRY_VERIFY(check->openNotice());
-    QVERIFY2(check->openSummary().startsWith("At the opening of EDC test: 1 grave problem"), qPrintable(check->openSummary()));
+    // (w5b: «serious», the English word of the severity)
+    QVERIFY2(check->openSummary().startsWith("At the opening of EDC test: 1 serious problem"), qPrintable(check->openSummary()));
     QVERIFY2(check->openSummary().endsWith(" · Universe 1 waiting for 192.168.18.75"), qPrintable(check->openSummary()));
-    QVERIFY2(check->openToast().startsWith("At the opening of EDC test: 1 grave problem") &&
+    QVERIFY2(check->openToast().startsWith("At the opening of EDC test: 1 serious problem") &&
              check->openToast().endsWith(" · check it in Patch"), qPrintable(check->openToast()));
     const QString key = check->openNoticeKey();
     QVERIFY(key.isEmpty() == false);
@@ -79515,6 +79640,2757 @@ void Backend_Test::setupCheckFineDetail()
     QCOMPARE(check->ignoredProblems().size(), 1);
     const QVariantMap fine = check->ignoredProblems().first().toMap();
     QCOMPARE(fine.value("detail").toString(), problem.fineDetail);
+}
+
+/*********************************************************************
+ * Parte 2 · 5 (w5a): «Piloto de salud del directo»
+ *********************************************************************/
+
+#include "healthmonitor.h"
+
+namespace
+{
+
+/** Readings of a calm computer: the timer ticks ($ticks done), nothing
+ *  late, the processor idle, nothing else wrong */
+HealthMonitor::Readings healthCalm(quint64 ticks)
+{
+    HealthMonitor::Readings r;
+    r.environmentRead = true;
+    r.ticking = true;
+    r.ticksDone = ticks;
+    r.timerStarts = 1;
+    r.frequency = 50;
+    r.longestGapMs = 20;
+    r.msSinceLastTick = 5;
+    r.processCpu = 5;
+    r.systemCpu = 10;
+    return r;
+}
+
+/** The keys of the problems now, in their order */
+QStringList healthKeys(const HealthMonitor *health)
+{
+    QStringList keys;
+    for (const QVariant &v : health->problems())
+        keys.append(v.toMap().value("key").toString());
+    return keys;
+}
+
+/** The problem of $key now (empty: none) */
+QVariantMap healthProblem(const HealthMonitor *health, const QString &key)
+{
+    for (const QVariant &v : health->problems())
+    {
+        if (v.toMap().value("key").toString() == key)
+            return v.toMap();
+    }
+    return QVariantMap();
+}
+
+/** An output waiting for its line, as SetupProbes::outputs() says it */
+SetupProblem healthOutput(const QList<int> &universes, bool grave, const QString &line = QStringLiteral("Node A"))
+{
+    SetupProblem p;
+    p.kind = SetupProbes::OutputWaiting;
+    p.key = SetupProbes::outputWaitingKey("Test Net", line);
+    p.severity = grave ? SetupProblem::Grave : SetupProblem::Warning;
+    p.environment = true;
+    p.area = SetupProbes::AreaOutputs;
+    p.title = "Universe waiting for " + line;
+    p.detail = line + " is not connected: its universes go back to it by themselves when it is plugged in.";
+    p.publicText = "Universe 1: output waiting (Test Net)";
+    p.target.page = "outputs";
+    p.target.view = "universes";
+    p.target.universes = universes;
+    return p;
+}
+
+/** The clock of the test driving a monitor (healthDriven) */
+qint64 *s_healthClock = nullptr;
+
+/** The monitor of $core driven by the test: its timer stopped, the clock
+ *  of the test ($t, ms; declared before the core: it outlives it), the
+ *  processor idle */
+HealthMonitor *healthDriven(DtcCore &core, qint64 *t)
+{
+    HealthMonitor *health = core.health();
+    health->stop();
+    health->setClockForTest([t]() { return *t; });
+    health->setCpuReaderForTest([]() { return qMakePair(5, 10); });
+    s_healthClock = t;
+    return health;
+}
+
+/** A judgement at $t (the clock of the test goes there) of the real
+ *  environment of the core (its patches, its watcher, its power), with a
+ *  calm engine: the master timer of the test ticks in real time while the
+ *  clock of the test jumps */
+void healthStep(HealthMonitor *health, qint64 t, quint64 *ticks)
+{
+    if (s_healthClock != nullptr)
+        *s_healthClock = t;
+    HealthMonitor::Readings r = health->gather();
+    const HealthMonitor::Readings calm = healthCalm(*ticks += 50);
+    r.ticking = calm.ticking;
+    r.ticksDone = calm.ticksDone;
+    r.lateTicks = 0;
+    r.skippedFrames = 0;
+    r.longestGapMs = calm.longestGapMs;
+    r.msSinceLastTick = calm.msSinceLastTick;
+    r.timerStarts = calm.timerStarts;
+    r.frequency = calm.frequency;
+    r.universes.clear();
+    r.reconfigured = false;
+    health->evaluate(r, t);
+}
+
+/** The JSON of $map, for what must never be in it */
+QString healthJson(const QVariantMap &map)
+{
+    return QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(map)).toJson(QJsonDocument::Compact));
+}
+
+} // namespace
+
+void Backend_Test::masterTimerMissedPeriods()
+{
+    // gapNs / periodNs - 1 from two periods on: the timer queue fires on the
+    // 15.6 ms clock, a 20 ms tick normally comes after 15.6 or 31.2 ms
+    const qint64 ms = 1000000;
+    const qint64 period = 20 * ms;
+    QCOMPARE(MasterTimer::missedPeriods(19 * ms, period), quint64(0));
+    QCOMPARE(MasterTimer::missedPeriods(31200000, period), quint64(0));
+    QCOMPARE(MasterTimer::missedPeriods(39 * ms, period), quint64(0));
+    QCOMPARE(MasterTimer::missedPeriods(40 * ms, period), quint64(1));
+    QCOMPARE(MasterTimer::missedPeriods(100 * ms, period), quint64(4));
+    QCOMPARE(MasterTimer::missedPeriods(0, period), quint64(0));
+    QCOMPARE(MasterTimer::missedPeriods(-5 * ms, period), quint64(0));
+    QCOMPARE(MasterTimer::missedPeriods(100 * ms, 0), quint64(0));
+}
+
+void Backend_Test::masterTimerLiveTicksOnly()
+{
+    MasterTimer *timer = m_doc->masterTimer();
+    QVERIFY(timer->isTicking() == false);
+    const quint64 starts = timer->startCount();
+
+    // an offline tick: a tick done, never a live one
+    const quint64 done = timer->ticksDone();
+    timer->renderTick();
+    QCOMPARE(timer->ticksDone(), done + 1);
+    QCOMPARE(timer->msSinceLastTick(), qint64(-1));
+    QCOMPARE(timer->lateTicks(), quint64(0));
+    QCOMPARE(timer->takeLongestGapMs(), qint64(0));
+
+    // live: each start counted; stopped, the time since its last tick grows
+    // (w5fix: a start that ticks, a stop: never «didn't start»)
+    QVERIFY(timer->startFailed() == false);
+    timer->start();
+    QCOMPARE(timer->startCount(), starts + 1);
+    QVERIFY(timer->startFailed() == false);
+    QTRY_VERIFY(timer->ticksDone() >= done + 5);
+    QVERIFY(timer->msSinceLastTick() >= 0);
+    timer->stop();
+    QVERIFY(timer->startFailed() == false);
+    const quint64 late = timer->lateTicks();
+    QTest::qWait(300);
+    QVERIFY(timer->msSinceLastTick() >= 250);
+    timer->takeLongestGapMs();
+
+    // started again: the pause is no gap (14 periods it never counts)
+    timer->start();
+    QVERIFY(timer->msSinceLastTick() < 100);
+    const quint64 again = timer->ticksDone();
+    QTRY_VERIFY(timer->ticksDone() >= again + 3);
+    timer->stop();
+    QCOMPARE(timer->startCount(), starts + 2);
+    // (a busy machine may miss a few periods of its own)
+    QVERIFY2(timer->lateTicks() - late < 10, qPrintable(QString::number(timer->lateTicks() - late)));
+    QVERIFY(timer->takeLongestGapMs() < 280);
+    // an offline tick while stopped: the counters stay
+    const quint64 lateNow = timer->lateTicks();
+    timer->renderTick();
+    QCOMPARE(timer->lateTicks(), lateNow);
+}
+
+void Backend_Test::universeDroppedFrames()
+{
+    GrandMaster gm;
+    Universe universe(0, &gm);
+    QCOMPARE(universe.droppedFrames(), quint64(0));
+    QCOMPARE(universe.framesDone(), quint64(0));
+    // no thread takes the wakes: the first one waits, the next ones drop
+    universe.tick();
+    QCOMPARE(universe.droppedFrames(), quint64(0));
+    universe.tick();
+    QCOMPARE(universe.droppedFrames(), quint64(1));
+    universe.tick();
+    QCOMPARE(universe.droppedFrames(), quint64(2));
+    // the offline render is no live frame
+    universe.renderFrame(20);
+    QCOMPARE(universe.framesDone(), quint64(0));
+    // its thread takes the wake waiting: a frame done
+    universe.start();
+    QTRY_COMPARE(universe.framesDone(), quint64(1));
+    universe.tick();
+    QTRY_COMPARE(universe.framesDone(), quint64(2));
+    QCOMPARE(universe.droppedFrames(), quint64(2));
+}
+
+void Backend_Test::ioMapSkippedFrames()
+{
+    // (the Doc of the test: its timer doesn't tick)
+    InputOutputMap *map = m_doc->inputOutputMap();
+    QVERIFY(m_doc->masterTimer()->isTicking() == false);
+    const quint64 before = map->skippedFrames();
+    map->claimUniverses();
+    QVERIFY(QMetaObject::invokeMethod(map, "slotMasterTimerTick", Qt::DirectConnection));
+    QCOMPARE(map->skippedFrames(), before + 1);
+    map->releaseUniverses(false);
+    QVERIFY(QMetaObject::invokeMethod(map, "slotMasterTimerTick", Qt::DirectConnection));
+    QCOMPARE(map->skippedFrames(), before + 1);
+}
+
+void Backend_Test::cpuSystemTimes()
+{
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
+    qint64 busy = -1, total = -1;
+    QVERIFY(systemCpuTimes(&busy, &total));
+    QVERIFY(total > 0);
+    QVERIFY(busy >= 0 && busy <= total);
+#endif
+    ScopedTestSettings settings;
+    DtcCore core;
+    QVERIFY(core.systemCpuLoad() >= -1 && core.systemCpuLoad() <= 100);
+#if defined(Q_OS_WIN) || defined(Q_OS_LINUX)
+    // (busy a moment: the clock of the system moves on)
+    QElapsedTimer clock;
+    clock.start();
+    volatile quint64 spin = 0;
+    while (clock.elapsed() < 60)
+        spin = spin + 1;
+    QVERIFY(QMetaObject::invokeMethod(&core, "slotCpuTick"));
+    QVERIFY2(core.systemCpuLoad() >= 0 && core.systemCpuLoad() <= 100, qPrintable(QString::number(core.systemCpuLoad())));
+#endif
+}
+
+void Backend_Test::healthLevels()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    quint64 ticks = 0;
+
+    // nothing wrong
+    t = 10000;
+    HealthMonitor::Readings r = healthCalm(ticks += 50);
+    health->evaluate(r, t);
+    QCOMPARE(health->level(), QString("ok"));
+    QCOMPARE(health->count(), 0);
+    QVERIFY(health->summary().isEmpty());
+    QCOMPARE(health->padState(), 0);
+    QVERIFY(health->universeProblems().isEmpty());
+
+    // a warning: on battery (no delay of its own)
+    t = 11000;
+    r = healthCalm(ticks += 50);
+    r.onBattery = true;
+    r.batteryPercent = 60;
+    health->evaluate(r, t);
+    QCOMPARE(health->level(), QString("warning"));
+    QCOMPARE(health->summary(), QString("On battery"));
+    QCOMPARE(health->count(), 1);
+    QCOMPARE(health->padState(), 2);
+
+    // an error: a universe with fixtures without its interface (after 1 s)
+    t = 12000;
+    r.ticksDone = ticks += 50;
+    r.environment = { healthOutput({ 0 }, true) };
+    health->evaluate(r, t);
+    QCOMPARE(health->count(), 1);
+    t = 13000;
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t);
+    QCOMPARE(health->level(), QString("error"));
+    QCOMPARE(health->count(), 2);
+    QCOMPARE(health->summary(), QString("Universe 1 without interface"));
+    QCOMPARE(healthKeys(health), QStringList({ "output.waiting:Test Net|Node A", "battery" }));
+    const QVariantMap error = health->problems().first().toMap();
+    QCOMPARE(error.value("level").toString(), QString("error"));
+    QCOMPARE(error.value("source").toString(), QString("outputs"));
+    QCOMPARE(error.value("page").toString(), QString("outputs"));
+    QCOMPARE(error.value("target").toMap().value("page").toString(), QString("outputs"));
+    QCOMPARE(error.value("target").toMap().value("universes").toList(), QVariantList({ 0 }));
+    QVERIFY(error.value("seen").toBool() == false);
+    QVERIFY(error.value("sinceOpen").toBool() == false);
+    QCOMPARE(error.value("since").toString().size(), 5);
+    QVERIFY(error.value("sinceMs").toLongLong() > 0);
+    QCOMPARE(health->universeProblems().value("0").toMap().value("level").toString(), QString("error"));
+    QCOMPARE(health->padState(), 1);
+    QCOMPARE(raised.count(), 1);
+    QCOMPARE(raised.first().at(0).toString(), QString("Universe 1 without interface"));
+
+    // a second error: the newest of the worst level first, the warning last
+    t = 14000;
+    r.ticksDone = ticks += 50;
+    r.environment.append(healthOutput({ 1, 2 }, true, "Node B"));
+    health->evaluate(r, t);
+    t = 15000;
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t);
+    QCOMPARE(health->count(), 3);
+    QCOMPARE(health->summary(), QString("Universes 2 and 3 without interface"));
+    QCOMPARE(healthKeys(health).last(), QString("battery"));
+    QCOMPARE(health->unseen(), 3);
+
+    // seen: errors, all seen
+    health->markSeen();
+    QCOMPARE(health->padState(), 3);
+    QCOMPARE(health->unseen(), 0);
+
+    // all well again
+    t = 16000;
+    health->evaluate(healthCalm(ticks += 50), t);
+    QCOMPARE(health->level(), QString("ok"));
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(health->padState(), 0);
+}
+
+void Backend_Test::healthNoFlicker()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    QSignalSpy resolved(health, &HealthMonitor::problemResolved);
+    quint64 ticks = 0;
+    quint64 late = 0;
+    auto step = [&](qint64 at, const QList<SetupProblem> &environment, int cpu = 5, int lost = 0, qint64 gap = 20) {
+        t = at;
+        late += quint64(lost);
+        HealthMonitor::Readings r = healthCalm(ticks += 50);
+        r.environment = environment;
+        r.processCpu = cpu;
+        r.lateTicks = late;
+        r.longestGapMs = gap;
+        health->evaluate(r, t);
+    };
+    const QList<SetupProblem> lost({ healthOutput({ 0 }, true) });
+
+    // shorter than its enter delay (1 s): never shown
+    step(10000, lost);
+    step(10500, {});
+    step(11500, {});
+    QCOMPARE(health->count(), 0);
+    QVERIFY(health->history().isEmpty());
+
+    // the CPU: a dip shorter than its leave delay (10 s) never clears it
+    for (qint64 at = 20000; at <= 26000; at += 1000)
+        step(at, {}, 80);
+    QCOMPARE(healthKeys(health), QStringList({ "cpu" }));
+    for (qint64 at = 27000; at <= 35000; at += 1000)
+        step(at, {}, 20);
+    step(36000, {}, 80);
+    QCOMPARE(healthKeys(health), QStringList({ "cpu" }));
+    QCOMPARE(health->history().size(), 1);
+    for (qint64 at = 37000; at <= 46000; at += 1000)
+        step(at, {}, 20);
+    QCOMPARE(healthKeys(health), QStringList({ "cpu" }));
+    step(47000, {}, 20);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(health->history().first().toMap().value("running").toBool(), false);
+
+    // an error goes down by its own rule: a gap of the output, then late
+    // frames of a warning's level: the error until the gap is out of the
+    // last 15 s, then a warning
+    step(60000, {}, 5, 0, 600);
+    QCOMPARE(healthProblem(health, "timing").value("level").toString(), QString("error"));
+    for (qint64 at = 61000; at <= 74000; at += 1000)
+        step(at, {}, 5, 1);
+    QCOMPARE(healthProblem(health, "timing").value("level").toString(), QString("error"));
+    step(75000, {}, 5, 1);
+    QCOMPARE(healthProblem(health, "timing").value("level").toString(), QString("warning"));
+    for (qint64 at = 76000; at <= 92000; at += 1000)
+        step(at, {});
+    QVERIFY(healthProblem(health, "timing").isEmpty());
+
+    // (w5fix) the end of the late frames is told once they didn't come back
+    // for 10 s
+    step(103000, {});
+    QVERIFY(resolved.isEmpty() == false);
+    QCOMPARE(resolved.last().at(0).toString(), QString("Late frames"));
+
+    // back within 10 s: the same history line, no second toast, and no
+    // «Resuelto» before it really ended (told for the flap, it would come
+    // back with nothing said)
+    const int lines = int(health->history().size());
+    const int toasts = int(raised.count());
+    const int ends = int(resolved.count());
+    step(110000, lost);
+    step(111000, lost);
+    QCOMPARE(raised.count(), toasts + 1);
+    step(112000, {});
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(resolved.count(), ends);
+    step(115000, lost);
+    step(116000, lost);
+    QCOMPARE(health->count(), 1);
+    QCOMPARE(raised.count(), toasts + 1);
+    QCOMPARE(health->history().size(), lines + 1);
+    QVERIFY(health->history().first().toMap().value("running").toBool());
+    QCOMPARE(resolved.count(), ends);
+    step(117000, {});
+    step(127000, {});
+    QCOMPARE(resolved.count(), ends);
+    // once, when it really ended (10 s without coming back)
+    step(128000, {});
+    QCOMPARE(resolved.count(), ends + 1);
+    QCOMPARE(resolved.last().at(0).toString(), QString("Universe 1 without interface"));
+    step(129000, {});
+    QCOMPARE(resolved.count(), ends + 1);
+    // more than 10 s later: a new one
+    step(140000, lost);
+    step(141000, lost);
+    QCOMPARE(raised.count(), toasts + 2);
+    QCOMPARE(health->history().size(), lines + 2);
+}
+
+void Backend_Test::healthOutputWaiting()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "Node A", "Node B" });
+    QVERIFY(net != nullptr);
+    probeUniverses(core, 3);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(probeDimmer(core.doc(), 0, 0) != nullptr);
+    core.io()->setOutput(0, "Test Net", 1);
+    core.io()->setOutput(1, "Test Net", 2);
+    QVERIFY(map->outputPatch(0)->isOpen() && map->outputPatch(1)->isOpen());
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    QSignalSpy resolved(health, &HealthMonitor::problemResolved);
+    quint64 ticks = 0;
+    healthStep(health, 10000, &ticks);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(health->watching().value("universes").toInt(), 2);
+
+    // Node A goes (a hot plug): universe 1, with a fixture, waits for it
+    net->setProperty("lines", QStringList({ "127.0.0.1", "Node B" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->outputPatch(0)->lineGone());
+    QVERIFY(map->outputPatch(1)->lineGone() == false);
+    healthStep(health, 11000, &ticks);
+    QCOMPARE(health->count(), 0);
+    healthStep(health, 12000, &ticks);
+    const QString a = "output.waiting:Test Net|Node A";
+    QCOMPARE(healthKeys(health), QStringList({ a }));
+    QVariantMap problem = healthProblem(health, a);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("text").toString(), QString("Universe 1 without interface"));
+    QVERIFY2(problem.value("detail").toString().contains("Node A"), qPrintable(problem.value("detail").toString()));
+    QCOMPARE(problem.value("publicText").toString(), QString("Universe 1: output waiting (Test Net)"));
+    QCOMPARE(health->universeProblems().value("0").toMap().value("key").toString(), a);
+    QCOMPARE(raised.count(), 1);
+    QCOMPARE(health->watching().value("universes").toInt(), 1);
+
+    // Node B goes too: universe 2, without fixtures, a warning
+    net->setProperty("lines", QStringList({ "127.0.0.1" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->outputPatch(1)->lineGone());
+    healthStep(health, 13000, &ticks);
+    healthStep(health, 14000, &ticks);
+    const QString b = "output.waiting:Test Net|Node B";
+    QCOMPARE(healthKeys(health), QStringList({ a, b }));
+    QCOMPARE(healthProblem(health, b).value("level").toString(), QString("warning"));
+    QCOMPARE(healthProblem(health, b).value("text").toString(), QString("Universe 2 without interface"));
+    QCOMPARE(raised.count(), 1);
+
+    // two universes on one line: one problem that names both
+    QVERIFY(map->setOutputPatch(2, "Test Net", "", "Node A", 1) == false);
+    healthStep(health, 15000, &ticks);
+    QCOMPARE(healthKeys(health), QStringList({ a, b }));
+    QCOMPARE(healthProblem(health, a).value("text").toString(), QString("Universes 1 and 3 without interface"));
+    QCOMPARE(raised.count(), 1);
+
+    // the line back: cleared at once, its history with its duration
+    net->setProperty("lines", QStringList({ "127.0.0.1", "Node A" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->outputPatch(0)->lineGone() == false && map->outputPatch(0)->isOpen());
+    healthStep(health, 16000, &ticks);
+    QCOMPARE(healthKeys(health), QStringList({ b }));
+    // (w5fix: «Resuelto» once it didn't come back for 10 s)
+    QCOMPARE(resolved.count(), 0);
+    QVariantMap line;
+    for (const QVariant &v : health->history())
+    {
+        if (v.toMap().value("key").toString() == a)
+            line = v.toMap();
+    }
+    QCOMPARE(line.value("running").toBool(), false);
+    QCOMPARE(line.value("level").toString(), QString("error"));
+    QCOMPARE(line.value("durationMs").toLongLong(), qint64(5000));
+
+    // a rescan that closes and reopens within one call: never seen
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QCoreApplication::processEvents();
+    healthStep(health, 17000, &ticks);
+    healthStep(health, 18000, &ticks);
+    QCOMPARE(healthKeys(health), QStringList({ b }));
+    QCOMPARE(raised.count(), 1);
+    // (w5fix) the end of universe 1's, once: 10 s without coming back
+    healthStep(health, 27000, &ticks);
+    QCOMPARE(resolved.count(), 1);
+    QCOMPARE(resolved.first().at(0).toString(), QString("Universes 1 and 3 without interface"));
+    QCOMPARE(resolved.first().at(1).toString(), a);
+}
+
+void Backend_Test::healthNetwork()
+{
+    ScopedTestSettings settings;
+    const NetworkWatcher::Snapshot home = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+    const NetworkWatcher::Snapshot gone = netSnapshot({ netAddress("127.0.0.1", "lo") });
+    NetworkWatcher::Snapshot cards = home;
+    int reads = 0;
+    NetworkWatcher::setReaderForTest([&cards, &reads]() {
+        reads++;
+        return cards;
+    });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    qint64 t = 0;
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    NetworkWatcher *watcher = core.io()->network();
+    HealthMonitor *health = healthDriven(core, &t);
+    quint64 ticks = 0;
+
+    // the loopback only: nothing watched, nothing read
+    core.io()->setOutput(0, "Test Net", 0);
+    QCoreApplication::processEvents();
+    for (int i = 0; i < 5; i++)
+        healthStep(health, 10000 + i * 1000, &ticks);
+    QCOMPARE(reads, 0);
+    QVERIFY(watcher->isWatching() == false);
+    QCOMPARE(health->count(), 0);
+
+    // a universe with a fixture on 10.0.0.5: watched
+    QVERIFY(probeDimmer(core.doc(), 0, 0) != nullptr);
+    core.io()->setOutput(0, "Test Net", 1);
+    QTRY_VERIFY(watcher->isWatching());
+    QTRY_VERIFY(watcher->hasSnapshot());
+    QVERIFY(reads > 0);
+    healthStep(health, 20000, &ticks);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(health->watching().value("networks").toStringList(), QStringList({ "10.0.0.5" }));
+
+    // gone in one reading: nothing
+    const QString key = "network.down:10.0.0.5";
+    cards = gone;
+    watcher->checkNow();
+    for (qint64 at = 21000; at <= 23000; at += 1000)
+        healthStep(health, at, &ticks);
+    cards = home;
+    watcher->checkNow();
+    healthStep(health, 24000, &ticks);
+    QCOMPARE(health->count(), 0);
+    QVERIFY(health->history().isEmpty());
+
+    // gone in two readings (3 s apart): an error
+    cards = gone;
+    watcher->checkNow();
+    for (qint64 at = 30000; at <= 32000; at += 1000)
+        healthStep(health, at, &ticks);
+    watcher->checkNow();
+    healthStep(health, 33000, &ticks);
+    QCOMPARE(health->count(), 0);
+    healthStep(health, 34000, &ticks);
+    QCOMPARE(healthKeys(health), QStringList({ key }));
+    QVariantMap problem = healthProblem(health, key);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("source").toString(), QString("network"));
+    QCOMPARE(problem.value("text").toString(), QString("Network 10.0.0.5 disconnected"));
+    QVERIFY2(problem.value("detail").toString().contains("no network card"), qPrintable(problem.value("detail").toString()));
+    QCOMPARE(problem.value("target").toMap().value("page").toString(), QString("outputs"));
+    // (the phone: no address)
+    const QString phone = healthJson(health->remoteState());
+    QVERIFY2(phone.contains("Network disconnected") && phone.contains("10.0.0.5") == false, qPrintable(phone));
+    QVERIFY(problem.value("publicText").toString().contains("10.0.0.5") == false);
+
+    // back: cleared at once
+    cards = home;
+    watcher->checkNow();
+    healthStep(health, 35000, &ticks);
+    QCOMPARE(health->count(), 0);
+
+    // its card without a connection: an error too
+    cards = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0", false) });
+    watcher->checkNow();
+    for (qint64 at = 40000; at <= 44000; at += 1000)
+        healthStep(health, at, &ticks);
+    problem = healthProblem(health, key);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QVERIFY2(problem.value("detail").toString().contains("has no connection"), qPrintable(problem.value("detail").toString()));
+
+    // the same card with another address now (the network gave it one): the
+    // detail names it (never used by itself)
+    cards = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.77", "eth0") });
+    watcher->checkNow();
+    healthStep(health, 45000, &ticks);
+    problem = healthProblem(health, key);
+    QVERIFY2(problem.value("detail").toString().contains("10.0.0.77"), qPrintable(problem.value("detail").toString()));
+    QCOMPARE(core.doc()->inputOutputMap()->outputPatch(0)->lineName(), QString("10.0.0.5"));
+}
+
+void Backend_Test::healthTiming()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    quint64 ticks = 0, late = 0, starts = 1;
+    auto step = [&](qint64 at, int lost, qint64 gap = 20, int frequency = 50, bool reconfigured = false) {
+        t = at;
+        late += quint64(lost);
+        HealthMonitor::Readings r = healthCalm(ticks += quint64(frequency));
+        r.lateTicks = late;
+        r.longestGapMs = gap;
+        r.frequency = frequency;
+        r.timerStarts = starts;
+        r.reconfigured = reconfigured;
+        health->evaluate(r, t);
+    };
+    auto timing = [&]() { return healthProblem(health, "timing").value("level").toString(); };
+
+    // (the first seconds: the program and the timer just started)
+    for (qint64 at = 10000; at <= 13000; at += 1000)
+        step(at, 0);
+    QVERIFY(timing().isEmpty());
+
+    // 4 lost in 5 s: nothing; 5: a warning; 25: an error
+    step(14000, 4);
+    QVERIFY(timing().isEmpty());
+    step(15000, 1);
+    QCOMPARE(timing(), QString("warning"));
+    QCOMPARE(healthProblem(health, "timing").value("text").toString(), QString("Late frames"));
+    QVERIFY2(healthProblem(health, "timing").value("detail").toString().startsWith("5 of 250 in the last 5 s"),
+             qPrintable(healthProblem(health, "timing").value("detail").toString()));
+    step(16000, 20);
+    QCOMPARE(timing(), QString("error"));
+    QCOMPARE(healthProblem(health, "timing").value("publicText").toString(), QString("Late frames (10 %)"));
+
+    // quiet: a warning once the last 15 s are under the error's thresholds,
+    // nothing after 15 quiet seconds
+    for (qint64 at = 17000; at <= 28000; at += 1000)
+        step(at, 0);
+    QCOMPARE(timing(), QString("error"));
+    step(29000, 0);
+    QCOMPARE(timing(), QString("warning"));
+    step(30000, 0);
+    QCOMPARE(timing(), QString("warning"));
+    step(31000, 0);
+    QVERIFY(timing().isEmpty());
+
+    // one gap of 600 ms: an error
+    step(40000, 0, 600);
+    QCOMPARE(timing(), QString("error"));
+    // (the number in the language of the program, as the rest of the screen)
+    QVERIFY2(healthProblem(health, "timing").value("detail").toString()
+             .contains("stood still " + QLocale().toString(0.6, 'f', 1) + " s"),
+             qPrintable(healthProblem(health, "timing").value("detail").toString()));
+    QCOMPARE(healthProblem(health, "timing").value("publicText").toString(), QString("The output stood still 0.6 s"));
+    for (qint64 at = 41000; at <= 55000; at += 1000)
+        step(at, 0);
+    QVERIFY(timing().isEmpty());
+
+    // the first 3 s after the timer starts (a show opened): not judged
+    starts = 2;
+    step(60000, 10);
+    step(61000, 10);
+    step(62000, 10);
+    step(63000, 0);
+    QVERIFY(timing().isEmpty());
+    // nor the 3 s after a plugin changed its lines (a hot plug)
+    step(70000, 10, 20, 50, true);
+    step(71000, 10);
+    step(72000, 10);
+    step(73000, 0);
+    QVERIFY(timing().isEmpty());
+
+    // 25 Hz: 2 % and 10 % of 125 frames
+    step(80000, 2, 20, 25);
+    QVERIFY(timing().isEmpty());
+    step(81000, 1, 20, 25);
+    QCOMPARE(timing(), QString("warning"));
+    step(82000, 10, 20, 25);
+    QCOMPARE(timing(), QString("error"));
+}
+
+void Backend_Test::healthCpu()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    quint64 ticks = 0;
+    bool error = false;
+    auto step = [&](qint64 at, int process, int system) {
+        t = at;
+        HealthMonitor::Readings r = healthCalm(ticks += 50);
+        r.processCpu = process;
+        r.systemCpu = system;
+        health->evaluate(r, t);
+        error = error || health->level() == QLatin1String("error");
+    };
+    auto cpu = [&]() { return healthProblem(health, "cpu"); };
+
+    // this program at 75 %: 4 s nothing, 6 s a warning
+    for (qint64 at = 10000; at <= 15000; at += 1000)
+        step(at, 75, 20);
+    QVERIFY(cpu().isEmpty());
+    step(16000, 75, 20);
+    QCOMPARE(cpu().value("level").toString(), QString("warning"));
+    QCOMPARE(cpu().value("text").toString(), QString("CPU at 75 %"));
+    QVERIFY2(cpu().value("detail").toString().startsWith("DMX Total Control 75 % · the whole computer 20 %."),
+             qPrintable(cpu().value("detail").toString()));
+    QCOMPARE(cpu().value("page").toString(), QString());
+    // (the phone: no number)
+    QVERIFY(healthJson(health->remoteState()).contains("CPU at its limit"));
+
+    // 62 % for 12 s: still a warning (not under 60 %)
+    for (qint64 at = 17000; at <= 28000; at += 1000)
+        step(at, 62, 20);
+    QCOMPARE(cpu().value("level").toString(), QString("warning"));
+    QCOMPARE(cpu().value("text").toString(), QString("CPU at 62 %"));
+
+    // under 60 % and 85 % for 9 s: still; 10 s: cleared
+    for (qint64 at = 29000; at <= 38000; at += 1000)
+        step(at, 50, 80);
+    QVERIFY(cpu().isEmpty() == false);
+    step(39000, 50, 80);
+    QVERIFY(cpu().isEmpty());
+
+    // the whole computer at 96 % for 6 s (another program): a warning
+    for (qint64 at = 50000; at <= 56000; at += 1000)
+        step(at, 10, 96);
+    QCOMPARE(cpu().value("level").toString(), QString("warning"));
+    QCOMPARE(cpu().value("text").toString(), QString("CPU at 96 %"));
+
+    // never an error, however long
+    for (qint64 at = 57000; at <= 90000; at += 1000)
+        step(at, 100, 100);
+    QCOMPARE(cpu().value("level").toString(), QString("warning"));
+    QVERIFY(error == false);
+}
+
+void Backend_Test::healthEngine()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    auto step = [&](qint64 at, quint64 ticks, bool ticking = true, const QList<HealthMonitor::UniverseReading> &universes = {}) {
+        t = at;
+        HealthMonitor::Readings r = healthCalm(ticks);
+        r.ticking = ticking;
+        r.universes = universes;
+        health->evaluate(r, t);
+    };
+    auto engine = [&]() { return healthProblem(health, "engine"); };
+
+    // the timer started and its ticks still: the output doesn't advance (2 s)
+    step(10000, 100);
+    step(11000, 100);
+    QVERIFY(engine().isEmpty());
+    step(12000, 100);
+    QCOMPARE(engine().value("level").toString(), QString("error"));
+    QCOMPARE(engine().value("text").toString(), QString("The output stands still"));
+    QVERIFY2(engine().value("detail").toString().startsWith("The timer of the output has not ticked for 2 s."),
+             qPrintable(engine().value("detail").toString()));
+    QCOMPARE(raised.count(), 1);
+    // ticking again: cleared at once
+    step(13000, 150);
+    QVERIFY(engine().isEmpty());
+
+    // not ticking (stopped): never
+    for (qint64 at = 14000; at <= 20000; at += 1000)
+        step(at, 150, false);
+    QVERIFY(engine().isEmpty());
+
+    // a started universe whose frames stand while the ticks move
+    auto universes = [](quint64 first, quint64 second) {
+        HealthMonitor::UniverseReading a, b;
+        a.index = 0;
+        a.running = true;
+        a.framesDone = first;
+        b.index = 1;
+        b.running = true;
+        b.framesDone = second;
+        return QList<HealthMonitor::UniverseReading>({ a, b });
+    };
+    step(30000, 1000, true, universes(10, 100));
+    step(31000, 1050, true, universes(10, 150));
+    QVERIFY(engine().isEmpty());
+    step(32000, 1100, true, universes(10, 200));
+    QCOMPARE(engine().value("level").toString(), QString("error"));
+    QVERIFY2(engine().value("detail").toString().startsWith("Universe 1 has produced no frames for 2 s."),
+             qPrintable(engine().value("detail").toString()));
+    QCOMPARE(engine().value("publicText").toString(), QString("A universe stopped producing frames"));
+    // its frames again: cleared
+    step(33000, 1150, true, universes(60, 250));
+    QVERIFY(engine().isEmpty());
+    // (a universe not running: never)
+    QList<HealthMonitor::UniverseReading> idle = universes(5, 5);
+    idle[0].running = false;
+    idle[1].running = false;
+    for (qint64 at = 34000; at <= 40000; at += 1000)
+        step(at, 1150 + quint64(at - 33000) / 20, true, idle);
+    QVERIFY(engine().isEmpty());
+
+    // (w5fix) a start that didn't make the timer tick (the timer's own flag,
+    // never set by a stop): at once, its toast once
+    QSignalSpy resolved(health, &HealthMonitor::problemResolved);
+    HealthMonitor::Readings dead = healthCalm(1500);
+    dead.ticking = false;
+    dead.timerStartFailed = true;
+    const int before = int(raised.count());
+    health->evaluate(dead, t = 50000);
+    const int toasts = int(raised.count());
+    QCOMPARE(toasts, before + 1);
+    health->evaluate(dead, t = 51000);
+    QCOMPARE(engine().value("level").toString(), QString("error"));
+    QCOMPARE(engine().value("text").toString(), QString("The output stands still"));
+    QVERIFY2(engine().value("detail").toString().startsWith("The timer of the output didn't start."),
+             qPrintable(engine().value("detail").toString()));
+    QCOMPARE(engine().value("publicText").toString(), QString("The output timer did not start"));
+    QCOMPARE(raised.last().at(0).toString(), QString("The output stands still"));
+    QCOMPARE(raised.count(), toasts);
+    // a start that ticks: cleared, «Resuelto» once
+    const int ends = int(resolved.count());
+    for (qint64 at = 53000; at <= 65000; at += 1000)
+        step(at, 1500 + quint64(at - 52000) / 20);
+    QVERIFY(engine().isEmpty());
+    QCOMPARE(resolved.count(), ends + 1);
+    QCOMPARE(resolved.last().at(0).toString(), QString("The output stands still"));
+}
+
+void Backend_Test::healthAutosave()
+{
+    ScopedTestSettings settings;
+    ScopedAppData appData;
+    QTemporaryDir dir;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    quint64 ticks = 0;
+    const QString folder = QDir(dir.path()).filePath("Recovery folder");
+    const QString error = QString("Unable to write %1 (disk full)").arg(QDir(folder).filePath("autosave.qxw"));
+
+    // a failure: amber, its path in the detail only
+    emit core.autosaveFailed(error);
+    healthStep(health, 10000, &ticks);
+    QVariantMap problem = healthProblem(health, "autosave");
+    QCOMPARE(problem.value("level").toString(), QString("warning"));
+    QCOMPARE(problem.value("text").toString(), QString("Autosave failed"));
+    QVERIFY2(problem.value("detail").toString().contains(folder), qPrintable(problem.value("detail").toString()));
+    QVERIFY(problem.value("detail").toString().contains("save the show (Ctrl+S)"));
+    QCOMPARE(problem.value("publicText").toString(), QString("Autosave failed"));
+    QCOMPARE(problem.value("page").toString(), QString("options"));
+    QCOMPARE(problem.value("target").toMap().value("page").toString(), QString("options"));
+    QVERIFY(healthJson(health->remoteState()).contains("Recovery folder") == false);
+    QVERIFY(health->historyForReport(10).join('\n').contains("Recovery folder") == false);
+    // (its own red toast told it)
+    QCOMPARE(raised.count(), 0);
+
+    // the next good copy clears it
+    QVERIFY(probeDimmer(core.doc(), 0, 0) != nullptr);
+    QVERIFY(core.modified());
+    QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+    QVERIFY(core.lastAutosave().isEmpty() == false);
+    healthStep(health, 11000, &ticks);
+    QVERIFY(healthProblem(health, "autosave").isEmpty());
+
+    // so does a Save
+    emit core.autosaveFailed(error);
+    healthStep(health, 12000, &ticks);
+    QVERIFY(healthProblem(health, "autosave").isEmpty() == false);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(dir.filePath("Show.qxw"))));
+    healthStep(health, 13000, &ticks);
+    QVERIFY(healthProblem(health, "autosave").isEmpty());
+
+    // a new show
+    emit core.autosaveFailed(error);
+    healthStep(health, 14000, &ticks);
+    QVERIFY(healthProblem(health, "autosave").isEmpty() == false);
+    core.newShow();
+    healthStep(health, 15000, &ticks);
+    QVERIFY(healthProblem(health, "autosave").isEmpty());
+
+    // the autosave turned off
+    core.settings()->setAutosaveEnabled(true);
+    emit core.autosaveFailed(error);
+    healthStep(health, 16000, &ticks);
+    QVERIFY(healthProblem(health, "autosave").isEmpty() == false);
+    core.settings()->setAutosaveEnabled(false);
+    healthStep(health, 17000, &ticks);
+    QVERIFY(healthProblem(health, "autosave").isEmpty());
+    QCOMPARE(raised.count(), 0);
+}
+
+void Backend_Test::healthBattery()
+{
+    ScopedTestSettings settings;
+    auto restore = qScopeGuard([]() { neutralPower(); });
+    PowerGuard::Reading reading;
+    reading.hasBattery = true;
+    reading.onBattery = true;
+    reading.batteryPercent = 60;
+    reading.usbSuspendAc = 0;
+    reading.usbSuspendDc = 0;
+    PowerGuard::setReaderForTest([&reading]() { return reading; });
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    quint64 ticks = 0;
+
+    // on battery: amber
+    core.power()->refresh();
+    healthStep(health, 10000, &ticks);
+    QVariantMap problem = healthProblem(health, "battery");
+    QCOMPARE(problem.value("level").toString(), QString("warning"));
+    QCOMPARE(problem.value("text").toString(), QString("On battery"));
+    QCOMPARE(problem.value("detail").toString(), QString("Plug in the charger."));
+
+    // at 15 %: red, the phone without its number
+    reading.batteryPercent = 15;
+    core.power()->refresh();
+    healthStep(health, 11000, &ticks);
+    problem = healthProblem(health, "battery");
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("text").toString(), QString("Battery at 15 %"));
+    const QVariantList items = health->remoteState().value("items").toList();
+    QCOMPARE(items.size(), 1);
+    QCOMPARE(items.first().toMap().value("text").toString(), QString("Battery low"));
+
+    // in show mode: red
+    reading.batteryPercent = 60;
+    core.power()->refresh();
+    core.settings()->setShowMode(true);
+    healthStep(health, 12000, &ticks);
+    QCOMPARE(healthProblem(health, "battery").value("level").toString(), QString("error"));
+    core.settings()->setShowMode(false);
+
+    // the charger: cleared
+    reading.onBattery = false;
+    core.power()->refresh();
+    healthStep(health, 13000, &ticks);
+    QVERIFY(healthProblem(health, "battery").isEmpty());
+    // (Part 1's bar and the toast of the window tell the battery)
+    QCOMPARE(raised.count(), 0);
+}
+
+void Backend_Test::healthControllers()
+{
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return netSnapshot({ netAddress("127.0.0.1", "lo") }); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    qint64 t = 0;
+    DtcCore core;
+    QLCIOPlugin *midi = loadTestMidi(core);
+    QVERIFY(midi != nullptr);
+    probeUniverses(core, 4);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    ControlMapper *mapper = core.mapping();
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    quint64 ticks = 0;
+
+    // from the patches (until item 4): an enabled device with mappings that
+    // waits for its line. (w5fix: a MIDI plugin whose lines are found by
+    // their name is item 4's; today's MIDI plugin, which never waits:
+    // healthControllerAbsentAtOpening)
+    IOManager::markLinesByName(midi);
+    const QString grid = "Test MIDI|Pad Grid 64";
+    probeMapping(mapper, grid, 128);
+    probeMapping(mapper, grid, 129);
+    const int waiting = probeFreeInput(map);
+    QVERIFY(waiting >= 0);
+    QVERIFY(map->setInputPatch(quint32(waiting), "Test MIDI", "", "Pad Grid 64", 0) == false);
+    // (a device without mappings, one not enabled, mappings on any device:
+    // nothing)
+    mapper->setDeviceEnabled("Test MIDI|APC40 mkII", true);
+    probeMapping(mapper, "Test MIDI|APC mini mk2", 128);
+    probeMapping(mapper, QString(), 140);
+    healthStep(health, 10000, &ticks);
+    healthStep(health, 11000, &ticks);
+    QCOMPARE(health->count(), 0);
+    healthStep(health, 12000, &ticks);
+    const QString missing = "controller.missing:" + grid;
+    QCOMPARE(healthKeys(health), QStringList({ missing }));
+    QVariantMap problem = healthProblem(health, missing);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("source").toString(), QString("controllers"));
+    QCOMPARE(problem.value("text").toString(), QString("Pad Grid 64 disconnected"));
+    QCOMPARE(problem.value("page").toString(), QString("mappings"));
+    QCOMPARE(problem.value("target").toMap().value("device").toString(), grid);
+    QVERIFY2(problem.value("detail").toString().startsWith("2 mapping"), qPrintable(problem.value("detail").toString()));
+    QVERIFY(healthJson(health->remoteState()).contains("Controller disconnected"));
+    QVERIFY(health->watching().value("controllers").toStringList().contains("Pad Grid 64"));
+    // (w5fix) its input universe's output is no problem: Salidas never
+    // marks it for a controller (its target still knows it)
+    QCOMPARE(problem.value("target").toMap().value("universes").toList(), QVariantList({ waiting }));
+    QVERIFY(health->universeProblems().isEmpty());
+
+    // item 4's states, through the seam: reopening a warning at once
+    QVariantList states;
+    health->setDeviceStatesSource([&states]() { return states; });
+    auto state = [](const QString &name, const QString &what, int mappings, qint64 since = -1) {
+        QVariantMap s({ { "key", "Test MIDI|" + name }, { "name", name }, { "kind", "midi" }, { "mappings", mappings },
+                        { "universe", 0 }, { "state", what }, { "reason", what == "failed" ? "input" : "" } });
+        if (since > 0)
+            s.insert("since", since);
+        return s;
+    };
+    const QString apc = "Test MIDI|APC mini mk2";
+    states = { state("APC mini mk2", "reopening", 5) };
+    healthStep(health, 20000, &ticks);
+    QCOMPARE(healthKeys(health), QStringList({ "controller.reopening:" + apc }));
+    problem = healthProblem(health, "controller.reopening:" + apc);
+    QCOMPARE(problem.value("level").toString(), QString("warning"));
+    QCOMPARE(problem.value("text").toString(), QString("Reconnecting APC mini mk2…"));
+    QVERIFY(health->universeProblems().isEmpty());
+
+    // back but not opening: an error after 2 s, with its reason
+    states = { state("APC mini mk2", "failed", 5) };
+    healthStep(health, 21000, &ticks);
+    QVERIFY(healthProblem(health, "controller.openFailed:" + apc).isEmpty());
+    healthStep(health, 23000, &ticks);
+    problem = healthProblem(health, "controller.openFailed:" + apc);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("text").toString(), QString("APC mini mk2 doesn't open"));
+    QVERIFY2(problem.value("detail").toString().contains("another program"), qPrintable(problem.value("detail").toString()));
+    QVERIFY(health->universeProblems().isEmpty());
+    // (w5fix) item 4 may name it "openFailed": the same, never dropped
+    QVariantMap openFailed = state("APC mini mk2", "openFailed", 5);
+    openFailed.insert("reason", "input");
+    states = { openFailed };
+    healthStep(health, 24000, &ticks);
+    QCOMPARE(healthProblem(health, "controller.openFailed:" + apc).value("level").toString(), QString("error"));
+    // («Revisar» too: its probe takes both names)
+    SetupControllerState asItem4;
+    asItem4.key = apc;
+    asItem4.name = "APC mini mk2";
+    asItem4.kind = "midi";
+    asItem4.universe = 0;
+    asItem4.mappings = 5;
+    asItem4.state = "openFailed";
+    QCOMPARE(probeKeys(SetupProbes::controllers({ asItem4 })), QStringList({ "controller.openFailed:" + apc }));
+
+    // gone for 30 s already (item 4 says since when): at once, since then
+    const qint64 since = QDateTime::currentMSecsSinceEpoch() - 30000;
+    states = { state("APC mini mk2", "gone", 5, since) };
+    healthStep(health, 30000, &ticks);
+    problem = healthProblem(health, "controller.missing:" + apc);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("text").toString(), QString("APC mini mk2 disconnected"));
+    QVERIFY(qAbs(problem.value("sinceMs").toLongLong() - since) < 2000);
+    QVERIFY(healthJson(health->remoteState()).contains("APC mini mk2 disconnected"));
+    QVERIFY(health->universeProblems().isEmpty());
+
+    // without mappings, or not enabled: nothing
+    states = { state("APC mini mk2", "gone", 0), state("Pad Grid 64", "disabled", 3) };
+    healthStep(health, 31000, &ticks);
+    QCOMPARE(health->count(), 0);
+    // (item 4 tells a controller that goes and comes back: no toast here)
+    QCOMPARE(raised.count(), 0);
+}
+
+void Backend_Test::healthReport()
+{
+    ScopedTestSettings settings;
+    qint64 t = 10000;
+    DtcCore core;
+    // (no live output here: the counters of a stopped timer say nothing)
+    core.doc()->masterTimer()->stop();
+    HealthMonitor *health = healthDriven(core, &t);
+
+    // at once, with its level and its page
+    health->report("tempo", "warning", "Tempo source lost", "The MIDI clock stopped.", "options", "Tempo source lost");
+    QVariantMap problem = healthProblem(health, "report:tempo");
+    QCOMPARE(problem.value("level").toString(), QString("warning"));
+    QCOMPARE(problem.value("source").toString(), QString("report"));
+    QCOMPARE(problem.value("text").toString(), QString("Tempo source lost"));
+    QCOMPARE(problem.value("detail").toString(), QString("The MIDI clock stopped."));
+    QCOMPARE(problem.value("page").toString(), QString("options"));
+    QCOMPARE(problem.value("target").toMap().value("page").toString(), QString("options"));
+    QCOMPARE(problem.value("publicText").toString(), QString("Tempo source lost"));
+
+    // the same key replaces it
+    t = 11000;
+    health->report("tempo", "error", "Tempo source gone", QString(), QString(), QString());
+    QCOMPARE(health->count(), 1);
+    problem = healthProblem(health, "report:tempo");
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("text").toString(), QString("Tempo source gone"));
+    QCOMPARE(health->history().size(), 1);
+
+    // cleared
+    t = 12000;
+    health->clearReport("tempo");
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(health->history().size(), 1);
+    QCOMPARE(health->history().first().toMap().value("running").toBool(), false);
+    QCOMPARE(health->history().first().toMap().value("level").toString(), QString("error"));
+}
+
+void Backend_Test::healthHistory()
+{
+    ScopedTestSettings settings;
+    qint64 t = 10000;
+    DtcCore core;
+    core.doc()->masterTimer()->stop();
+    HealthMonitor *health = healthDriven(core, &t);
+
+    // 50 at most, the newest first
+    for (int i = 0; i < 60; i++)
+    {
+        t += 1000;
+        health->report(QString("k%1").arg(i), "warning", QString("Problem %1").arg(i), QString(), QString(),
+                       QString("Problem %1").arg(i));
+        t += 1000;
+        health->clearReport(QString("k%1").arg(i));
+    }
+    QCOMPARE(health->history().size(), HealthMonitor::HistorySize);
+    QCOMPARE(health->history().first().toMap().value("text").toString(), QString("Problem 59"));
+    QCOMPARE(health->history().last().toMap().value("text").toString(), QString("Problem 10"));
+
+    // the highest level it reached
+    t += 20000;
+    health->report("x", "warning", "Up and down", QString(), QString(), QString("Up and down"));
+    t += 1000;
+    health->report("x", "error", "Up and down", QString(), QString(), QString("Up and down"));
+    t += 1000;
+    health->report("x", "warning", "Up and down", QString(), QString(), QString("Up and down"));
+    QCOMPARE(healthProblem(health, "report:x").value("level").toString(), QString("warning"));
+    QCOMPARE(health->history().first().toMap().value("level").toString(), QString("error"));
+    t += 1000;
+    health->clearReport("x");
+
+    // it is of the computer, not of the show
+    core.newShow();
+    QCOMPARE(health->history().size(), HealthMonitor::HistorySize);
+
+    // for «Contar el fallo»: the public texts only, never an address or a path
+    emit core.autosaveFailed("Unable to write C:/Users/someone/AppData/Local/DMXTotalControl/autosave.qxw (disk full)");
+    SetupProblem network;
+    network.kind = SetupProbes::NetworkDown;
+    network.key = SetupProbes::networkDownKey("10.0.0.5");
+    network.severity = SetupProblem::Grave;
+    network.environment = true;
+    network.title = "Network 10.0.0.5 disconnected";
+    network.detail = "The address 10.0.0.5 is on no network card of this computer any more.";
+    network.publicText = "Network address of universe 1 gone (Test Net)";
+    network.target.page = "outputs";
+    network.target.universes = { 0 };
+    quint64 ticks = 0;
+    for (int i = 0; i < 5; i++)
+    {
+        t += 1000;
+        HealthMonitor::Readings r = healthCalm(ticks += 50);
+        r.environment = { network };
+        health->evaluate(r, t);
+    }
+    QVERIFY(healthProblem(health, network.key).isEmpty() == false);
+    QVERIFY(healthProblem(health, "autosave").isEmpty() == false);
+    const QStringList report = health->historyForReport(10);
+    QCOMPARE(report.size(), 10);
+    const QString text = report.join('\n');
+    QVERIFY2(text.contains("Network address of universe 1 gone (Test Net) · still on"), qPrintable(text));
+    QVERIFY2(text.contains("warning · Autosave failed"), qPrintable(text));
+    for (const char *never : { "10.0.0.5", "C:/", "someone", "autosave.qxw", "disk full" })
+        QVERIFY2(text.contains(never) == false, never);
+
+    // «Contar el fallo» appends them (its last ten lines)
+    QTemporaryDir logs;
+    core.crashReport()->setLogsFolderForTest(logs.path());
+    const QString issue = core.crashReport()->text(QDir(logs.path()).filePath("session-none.txt"));
+    QVERIFY2(issue.contains("- Health, the last problems seen:"), qPrintable(issue));
+    QVERIFY2(issue.contains("Network address of universe 1 gone (Test Net) · still on"), qPrintable(issue));
+    QVERIFY2(issue.contains("10.0.0.5") == false && issue.contains("someone") == false, qPrintable(issue));
+}
+
+void Backend_Test::healthTarget()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    ControlMapper *mapper = core.mapping();
+    quint64 ticks = 0;
+    const QVariantMap target({ { "target", "health" } });
+
+    // a button target, «Estado del directo»
+    QVERIFY(mapper->isButton("health"));
+    bool listed = false;
+    for (const QVariant &v : mapper->targets())
+        listed = listed || (v.toMap().value("target") == QVariant("health") && v.toMap().value("kind") == QVariant("button") &&
+                            v.toMap().value("name") == QVariant("Live health"));
+    QVERIFY(listed);
+    QCOMPARE(mapper->targetState(target), 0);
+
+    // only warnings: 2; an error not seen: 1
+    HealthMonitor::Readings r = healthCalm(ticks += 50);
+    r.onBattery = true;
+    health->evaluate(r, t = 10000);
+    QCOMPARE(mapper->targetState(target), 2);
+    r.ticksDone = ticks += 50;
+    r.environment = { healthOutput({ 0 }, true) };
+    health->evaluate(r, t = 11000);
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 12000);
+    QCOMPARE(mapper->targetState(target), 1);
+    // the SHOW button of the target is lit while there is a problem
+    const QVariantMap button({ { "action", "map" }, { "map", target } });
+    QVERIFY(core.surface()->isActive(button));
+
+    // a press, any mode: «enterado» (1 -> 3)
+    mapper->pressTarget(target, true);
+    mapper->pressTarget(target, false);
+    QCOMPARE(mapper->targetState(target), 3);
+    QVERIFY(core.surface()->isActive(button));
+    // a new problem: not seen (-> 1)
+    r.ticksDone = ticks += 50;
+    r.environment.append(healthOutput({ 1 }, true, "Node B"));
+    health->evaluate(r, t = 13000);
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 14000);
+    QCOMPARE(mapper->targetState(target), 1);
+    health->evaluate(healthCalm(ticks += 50), t = 15000);
+    QCOMPARE(mapper->targetState(target), 0);
+    QVERIFY(core.surface()->isActive(button) == false);
+
+    // learnt: colours of its own, never Part 1's (the arming red, the show
+    // stop red blinking, the recall yellow pulsing)
+    auto learn = [&](const QVariantMap &what, const QString &device, quint32 channel) {
+        mapper->startLearn(what);
+        mapper->handleInput("midi", device, channel, QString(), 254);
+        mapper->handleInput("midi", device, channel, QString(), 0);
+        return mapper->mappings().last().toMap();
+    };
+    auto leds = [](const QVariantMap &m) {
+        return QList<int>({ m.value("onValue").toInt(), m.value("onChannel").toInt(), m.value("pausedValue").toInt(),
+                            m.value("pausedChannel").toInt(), m.value("fadeValue").toInt(), m.value("fadeChannel").toInt(),
+                            m.value("offValue").toInt(), m.value("offChannel").toInt() });
+    };
+    const quint32 note = 128;
+    mapper->setLearnMode(true);
+    const QVariantMap mk2 = learn(target, "MIDI|APC mini mk2", note + 5);
+    QCOMPARE(mk2.value("target").toString(), QString("health"));
+    QCOMPARE(leds(mk2), QList<int>({ 53, 14, 9, 7, 53, 7, 0, 0 }));
+    QCOMPARE(leds(learn(target, "MIDI|APC40 mkII", note + 32)), QList<int>({ 53, 14, 9, 1, 53, 1, 0, 0 }));
+    QCOMPARE(leds(learn(target, "MIDI|APC MINI", note + 5)), QList<int>({ 4, 0, 6, 0, 3, 0, 0, 0 }));
+    // (w5led) a button with one LED (1 on, 2 blinking), as a pad: «Error
+    // nuevo» blinking, «Aviso» and «Error visto» on. A round button of the
+    // mk2 (100) and of the first APC mini (82), the Clip Stop of the APC40
+    // mkII (52, on the MIDI channel of its track: 3)
+    const QList<int> oneLed({ 2, 0, 1, 0, 1, 0, 0, 0 });
+    const QVariantMap round = learn(target, "MIDI|APC mini mk2", note + 100);
+    QCOMPARE(leds(round), oneLed);
+    const QVariantMap firstRound = learn(target, "MIDI|APC MINI", note + 82);
+    QCOMPARE(leds(firstRound), oneLed);
+    const QVariantMap clipStop = learn(target, "MIDI|APC40 mkII", (2u << 12) | (note + 52));
+    QCOMPARE(leds(clipStop), oneLed);
+    // (not a note, a fader: its own LED as before, the fourth state as on)
+    QCOMPARE(leds(learn(target, "MIDI|APC mini mk2", 48)), QList<int>({ 1, 0, 2, 0, 1, 0, 0, 0 }));
+    // (any other controller: the plain defaults, the fourth state as on.
+    // w5pad: without a colour of its own, -1, that of «Error nuevo»: the
+    // same LED, and it follows a colour picked later)
+    QCOMPARE(leds(learn(target, "MIDI|Some keyboard", note + 5)), QList<int>({ 127, 0, 64, 0, -1, 0, 0, 0 }));
+    const QVariantMap armed = learn(QVariantMap({ { "target", "armEffects" } }), "MIDI|APC mini mk2", note + 6);
+    const QVariantMap recall = learn(QVariantMap({ { "target", "recoverStopped" } }), "MIDI|APC mini mk2", note + 7);
+    mapper->setLearnMode(false);
+    for (int colour : { mk2.value("onValue").toInt(), mk2.value("pausedValue").toInt(), mk2.value("fadeValue").toInt() })
+    {
+        QVERIFY(colour != armed.value("onValue").toInt());
+        QVERIFY(colour != recall.value("onValue").toInt());
+    }
+
+    // its LED: an error not seen blinks magenta; seen: magenta at full.
+    // (More than 10 s after: a new problem, not the one seen, back)
+    const QVariantMap learnt = mapper->mapping(mk2.value("id").toInt());
+    r = healthCalm(ticks += 50);
+    r.environment = { healthOutput({ 0 }, true) };
+    health->evaluate(r, t = 30000);
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 31000);
+    QCOMPARE(mapper->targetState(target), 1);
+    QCOMPARE(mapper->feedbackMessages(learnt).first().first >> 12, quint32(13));
+    health->markSeen();
+    QCOMPARE(mapper->feedbackMessages(learnt).first().first >> 12, quint32(6));
+    QCOMPARE(mapper->feedbackMessages(learnt).first().first & 0x0FFF, note + 5);
+
+    // (w5fix) made by hand, or retargeted, on an RGB pad without channels of
+    // its own: «Error seen» solid, never the pulsing of a scene's fade (the
+    // seen error would pulse). (w5pad) «New error» blinking, as learnt: see
+    // healthPadByHand
+    QVariantMap hand({ { "target", "health" }, { "source", "midi" }, { "device", "MIDI|APC mini mk2" },
+                       { "channel", int(note + 5) }, { "controller", "apcmini2" }, { "onValue", 53 }, { "fadeValue", 53 } });
+    QCOMPARE(ControlMapper::defaultLedChannel(hand, "fade"), 7);
+    QCOMPARE(ControlMapper::defaultLedChannel(hand, "on"), 14);
+    QVariantMap clip = hand;
+    clip.insert("device", "MIDI|APC40 mkII");
+    clip.insert("controller", "apc40mk2");
+    clip.insert("channel", int(note + 32));
+    QCOMPARE(ControlMapper::defaultLedChannel(clip, "fade"), 0);
+    // (a scene's fade still pulses)
+    QVariantMap scene = hand;
+    scene.insert("target", "scene");
+    QCOMPARE(ControlMapper::defaultLedChannel(scene, "fade"), 10);
+    // its messages, the error seen: solid, never on channel 10
+    QCOMPARE(mapper->targetState(target), 3);
+    for (const QVariantMap &pad : { hand, clip })
+    {
+        for (const auto &message : mapper->feedbackMessages(pad))
+            QVERIFY2((message.first >> 12) != 9, qPrintable(pad.value("controller").toString()));
+    }
+    QCOMPARE(mapper->feedbackMessages(hand).first().first >> 12, quint32(6));
+    QCOMPARE(mapper->feedbackMessages(clip).last().first >> 12, quint32(0));
+
+    // (w5led) the learnt buttons with one LED: the MIDI value each state
+    // sends, on the note and the MIDI channel of the button. Seen: on (1); a
+    // new error: blinking (2); a press on it: seen, on; all well: dark;
+    // only warnings: on
+    auto oneLedLit = [mapper](const QVariantMap &m) {
+        const auto messages = mapper->feedbackMessages(mapper->mapping(m.value("id").toInt()));
+        if (messages.size() != 1 || messages.first().first != m.value("channel").toUInt())
+            return -1;
+        return messages.first().second / 2;
+    };
+    auto oneLedLook = [&]() {
+        return QList<int>({ oneLedLit(round), oneLedLit(firstRound), oneLedLit(clipStop) });
+    };
+    QCOMPARE(oneLedLook(), QList<int>({ 1, 1, 1 }));
+    r.ticksDone = ticks += 50;
+    r.environment.append(healthOutput({ 1 }, true, "Node B"));
+    health->evaluate(r, t = 32000);
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 33000);
+    QCOMPARE(mapper->targetState(target), 1);
+    QCOMPARE(oneLedLook(), QList<int>({ 2, 2, 2 }));
+    mapper->handleInput("midi", "MIDI|APC mini mk2", note + 100, QString(), 254);
+    mapper->handleInput("midi", "MIDI|APC mini mk2", note + 100, QString(), 0);
+    QCOMPARE(mapper->targetState(target), 3);
+    QCOMPARE(oneLedLook(), QList<int>({ 1, 1, 1 }));
+    health->evaluate(healthCalm(ticks += 50), t = 34000);
+    QCOMPARE(mapper->targetState(target), 0);
+    QCOMPARE(oneLedLook(), QList<int>({ 0, 0, 0 }));
+    r = healthCalm(ticks += 50);
+    r.onBattery = true;
+    health->evaluate(r, t = 35000);
+    QCOMPARE(mapper->targetState(target), 2);
+    QCOMPARE(oneLedLook(), QList<int>({ 1, 1, 1 }));
+
+    // the LED states for the editor
+    QVariantList states = mapper->ledStates("health");
+    QStringList names;
+    for (const QVariant &v : states)
+        names.append(v.toMap().value("key").toString() + "=" + v.toMap().value("name").toString());
+    QCOMPARE(names, QStringList({ "on=New error", "off=All well", "paused=Warning", "fade=Error seen" }));
+    QCOMPARE(mapper->ledStates("scene").size(), 4);
+    QVERIFY(mapper->ledStates("scene").last().toMap().value("optional").toBool());
+    QCOMPARE(mapper->ledStates("blackout").size(), 3);
+    QVERIFY(ControlMapper::hasFourthState("health"));
+    QVERIFY(ControlMapper::hasFourthState("scene"));
+    QVERIFY(ControlMapper::hasFourthState("blackout") == false);
+
+    // saved and loaded with the show
+    const QString path = dir.filePath("Pad.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    core.newShow();
+    QVERIFY(mapper->mappings().isEmpty());
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QVariantMap loaded;
+    for (const QVariant &v : mapper->mappings())
+    {
+        if (v.toMap().value("id").toInt() == mk2.value("id").toInt())
+            loaded = v.toMap();
+    }
+    QCOMPARE(loaded.value("target").toString(), QString("health"));
+    QCOMPARE(leds(loaded), QList<int>({ 53, 14, 9, 7, 53, 7, 0, 0 }));
+}
+
+void Backend_Test::healthRemoteState()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    RemoteServer *remote = core.remote();
+    quint64 ticks = 0;
+
+    QVariantMap state = remote->stateMessage().value("health").toMap();
+    QCOMPARE(state.value("level").toString(), QString("ok"));
+    QCOMPARE(state.value("serial").toInt(), 0);
+    QVERIFY(state.value("items").toList().isEmpty());
+    // (w5fix: how many there are, all of them)
+    QVERIFY(state.contains("count"));
+    QCOMPARE(state.value("count").toInt(), 0);
+
+    // seven problems: two errors, five warnings (the autosave with its path,
+    // the CPU, an address)
+    emit core.autosaveFailed(QString("Unable to write %1 (disk full)").arg(dir.filePath("Hidden place/autosave.qxw")));
+    SetupProblem network = healthOutput({ 3 }, false);
+    network.kind = SetupProbes::NetworkDown;
+    network.key = SetupProbes::networkDownKey("10.0.0.5");
+    network.title = "Network 10.0.0.5 disconnected";
+    network.detail = "The address 10.0.0.5 is on no network card of this computer any more.";
+    for (qint64 at = 10000; at <= 17000; at += 1000)
+    {
+        HealthMonitor::Readings r = healthCalm(ticks += 50);
+        r.environment = { healthOutput({ 0 }, true), healthOutput({ 1 }, true, "Node B"), network };
+        r.onBattery = true;
+        r.liveSnapshotFailed = true;
+        r.processCpu = 90;
+        health->evaluate(r, t = at);
+    }
+    QCOMPARE(health->count(), 7);
+    state = remote->stateMessage().value("health").toMap();
+    QCOMPARE(state.value("level").toString(), QString("error"));
+    QVERIFY(state.value("serial").toInt() >= 7);
+    const QVariantList items = state.value("items").toList();
+    QCOMPARE(items.size(), 5);
+    // (w5fix) the phone says seven, as the computer's «+6»: the list five
+    QCOMPARE(state.value("count").toInt(), 7);
+    QCOMPARE(items.at(0).toMap().value("level").toString(), QString("error"));
+    QCOMPARE(items.at(1).toMap().value("level").toString(), QString("error"));
+    QCOMPARE(items.at(2).toMap().value("level").toString(), QString("warning"));
+    QStringList texts;
+    for (const QVariant &v : items)
+    {
+        const QVariantMap item = v.toMap();
+        QCOMPARE(QStringList(item.keys()), QStringList({ "level", "since", "text" }));
+        QCOMPARE(item.value("since").toString().size(), 5);
+        texts.append(item.value("text").toString());
+    }
+    // (the newest warning first: the CPU, without its number)
+    QCOMPARE(texts.at(2), QString("CPU at its limit"));
+    QCOMPARE(texts.at(3), QString("Network disconnected"));
+    const QString json = healthJson(state);
+    for (const char *never : { "Hidden place", "autosave.qxw", "10.0.0.5", "%", "detail", "Node A" })
+        QVERIFY2(json.contains(never) == false, qPrintable(json));
+}
+
+void Backend_Test::healthGuiStall()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    quint64 ticks = 0;
+
+    // a stall the watchdog measured: one line ended, never a problem now
+    HealthMonitor::Readings r = healthCalm(ticks += 50);
+    r.guiStalls = 1;
+    r.guiLastStallMs = 2300;
+    health->evaluate(r, t = 10000);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(health->level(), QString("ok"));
+    QCOMPARE(health->history().size(), 1);
+    QVariantMap line = health->history().first().toMap();
+    QCOMPARE(line.value("text").toString(), "The screen froze " + QLocale().toString(2.3, 'f', 1) + " s");
+    QCOMPARE(line.value("level").toString(), QString("warning"));
+    QCOMPARE(line.value("running").toBool(), false);
+    QCOMPARE(line.value("durationMs").toLongLong(), qint64(2300));
+    // (the same one again: no second line)
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 11000);
+    QCOMPARE(health->history().size(), 1);
+
+    // told, its end not measured yet: after 5 s, the watchdog's 5 s
+    r.ticksDone = ticks += 50;
+    r.guiStalls = 2;
+    health->evaluate(r, t = 12000);
+    QCOMPARE(health->history().size(), 1);
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 17000);
+    QCOMPARE(health->history().size(), 2);
+    QCOMPARE(health->history().first().toMap().value("text").toString(),
+             "The screen froze " + QLocale().toString(5.0, 'f', 1) + " s");
+    QVERIFY(health->historyForReport(5).join('\n').contains("The window froze 2.3 s"));
+    QCOMPARE(health->count(), 0);
+}
+
+void Backend_Test::healthSinceOpenIsAmber()
+{
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Open.qxw");
+    QVERIFY(w6aShow(path, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"Node X\" UID=\"\" Line=\"1\"/>",
+                                         "<Output Plugin=\"Test Net\" Name=\"Node B\" UID=\"\" Line=\"2\"/>" })
+                          + w6aFixture(0, "Par 1", 0, 0) + w6aFixture(1, "Par 2", 1, 0)));
+    qint64 t = 0;
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "Node A", "Node B" });
+    QVERIFY(net != nullptr);
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    SetupCheck *check = core.check();
+    check->setSettleMs(0);
+    check->windowReady();
+    quint64 ticks = 0;
+
+    // opened without Node X: missing since the opening (the notice of the
+    // opening tells it): amber, no toast
+    t = 10000;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(map->outputPatch(0)->lineGone());
+    QVERIFY(map->outputPatch(1)->isOpen());
+    QTRY_VERIFY(check->settling() == false);
+    healthStep(health, 10000, &ticks);
+    healthStep(health, 11000, &ticks);
+    const QString x = "output.waiting:Test Net|Node X";
+    QVariantMap problem = healthProblem(health, x);
+    QCOMPARE(problem.value("level").toString(), QString("warning"));
+    QVERIFY(problem.value("sinceOpen").toBool());
+    QCOMPARE(health->level(), QString("warning"));
+    QCOMPARE(raised.count(), 0);
+
+    // lost during the session: red, with its toast
+    healthStep(health, 20000, &ticks);
+    net->setProperty("lines", QStringList({ "127.0.0.1", "Node A" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->outputPatch(1)->lineGone());
+    healthStep(health, 21000, &ticks);
+    healthStep(health, 22000, &ticks);
+    const QString b = "output.waiting:Test Net|Node B";
+    problem = healthProblem(health, b);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QVERIFY(problem.value("sinceOpen").toBool() == false);
+    QCOMPARE(raised.count(), 1);
+
+    // «Ocultar por ahora»: the amber of its key quiet, never a red loss
+    check->hideForNow(x);
+    QVERIFY(healthKeys(health).contains(x) == false);
+    check->hideForNow(b);
+    QVERIFY(healthKeys(health).contains(b));
+    healthStep(health, 23000, &ticks);
+    QCOMPARE(healthKeys(health), QStringList({ b }));
+
+    // Node X comes, then goes: a loss of this session, red
+    net->setProperty("lines", QStringList({ "127.0.0.1", "Node A", "Node X" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->outputPatch(0)->lineGone() == false);
+    healthStep(health, 30000, &ticks);
+    net->setProperty("lines", QStringList({ "127.0.0.1", "Node A" }));
+    QMetaObject::invokeMethod(net, "configurationChanged");
+    QTRY_VERIFY(map->outputPatch(0)->lineGone());
+    healthStep(health, 45000, &ticks);
+    healthStep(health, 46000, &ticks);
+    problem = healthProblem(health, x);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QVERIFY(problem.value("sinceOpen").toBool() == false);
+    QCOMPARE(raised.count(), 2);
+}
+
+void Backend_Test::healthOpenFailed()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "Node A", "Node B" });
+    QVERIFY(net != nullptr);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(probeDimmer(core.doc(), 0, 0) != nullptr);
+    // its line is there and doesn't open (another program holds it)
+    net->setProperty("busy", QStringList({ "Node B" }));
+    core.io()->setOutput(0, "Test Net", 2);
+    QVERIFY(map->outputPatch(0) != nullptr && map->outputPatch(0)->lineGone() == false);
+    QVERIFY(map->outputPatch(0)->isOpen() == false);
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    quint64 ticks = 0;
+    healthStep(health, 10000, &ticks);
+    QCOMPARE(health->count(), 0);
+    healthStep(health, 11000, &ticks);
+    const QString key = "output.openFailed:Test Net|Node B";
+    QCOMPARE(healthKeys(health), QStringList({ key }));
+    const QVariantMap problem = healthProblem(health, key);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("text").toString(), QString("Universe 1: the interface doesn't open"));
+    QVERIFY2(problem.value("detail").toString().contains("another program"), qPrintable(problem.value("detail").toString()));
+    QCOMPARE(raised.count(), 1);
+    QCOMPARE(raised.first().at(1).toString(), QString("Node B is there but doesn't open: another program may be using it."));
+
+    // free again, patched again: cleared
+    net->setProperty("busy", QStringList());
+    core.io()->setOutput(0, "Test Net", 2);
+    QVERIFY(map->outputPatch(0)->isOpen());
+    healthStep(health, 12000, &ticks);
+    QCOMPARE(health->count(), 0);
+}
+
+void Backend_Test::healthStallWhileTicking()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    QSignalSpy resolved(health, &HealthMonitor::problemResolved);
+    quint64 ticks = 0;
+    quint64 late = 0;
+    // (w5fix: the counters as the engine counts them. A reading: $done
+    // ticks, the last one $sinceTick ms ago, the longest gap since the last
+    // reading $gap ms and $missed periods more)
+    auto step = [&](qint64 at, quint64 done, qint64 sinceTick, qint64 gap = 20, quint64 missed = 0,
+                    const QList<HealthMonitor::UniverseReading> &universes = {}) {
+        t = at;
+        late += missed;
+        HealthMonitor::Readings r = healthCalm(done);
+        r.msSinceLastTick = sinceTick;
+        r.longestGapMs = gap;
+        r.lateTicks = late;
+        r.universes = universes;
+        health->evaluate(r, t);
+    };
+    auto missed = [](qint64 ms) { return MasterTimer::missedPeriods(ms * 1000000, 20000000); };
+    auto level = [&](const QString &key) { return healthProblem(health, key).value("level").toString(); };
+    for (qint64 at = 10000; at <= 14000; at += 1000)
+        step(at, ticks += 50, 5);
+    QCOMPARE(health->count(), 0);
+
+    // the ticks stand 3 s: a stall in progress feeds the gap (late frames, an
+    // error from 500 ms, its toast) ...
+    step(15000, ticks, 1000);
+    QCOMPARE(level("timing"), QString("error"));
+    QVERIFY(healthProblem(health, "engine").isEmpty());
+    QCOMPARE(raised.count(), 1);
+    // ... the output not advancing at 2 s: one problem, the engine's, its
+    // toast in the place of the late frames' (the same toast key)
+    step(16000, ticks, 2000);
+    QCOMPARE(healthKeys(health), QStringList({ "engine" }));
+    QCOMPARE(raised.count(), 2);
+    QCOMPARE(raised.at(1).at(0).toString(), QString("The output stands still"));
+    QCOMPARE(raised.at(1).at(2).toString(), raised.at(0).at(2).toString());
+    // ticking again: the stall's own gap and periods are no late frames
+    step(17000, ticks += 50, 5, 3000, missed(3000));
+    QCOMPARE(health->count(), 0);
+    for (qint64 at = 18000; at <= 26000; at += 1000)
+        step(at, ticks += 50, 5);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(resolved.count(), 0);
+    // one «Resuelto», the engine's, once it didn't come back for 10 s; none
+    // for the late frames: they moved to it
+    for (qint64 at = 27000; at <= 45000; at += 1000)
+        step(at, ticks += 50, 5);
+    QCOMPARE(resolved.count(), 1);
+    QCOMPARE(resolved.first().at(0).toString(), QString("The output stands still"));
+    QCOMPARE(raised.count(), 2);
+
+    // a stall shorter than the engine's 2 s: late frames, red while it lasts
+    // and after
+    for (qint64 at = 46000; at <= 49000; at += 1000)
+        step(at, ticks += 50, 5);
+    step(50000, ticks, 1000);
+    QCOMPARE(level("timing"), QString("error"));
+    step(51000, ticks += 50, 5, 1200, missed(1200));
+    QCOMPARE(healthKeys(health), QStringList({ "timing" }));
+    QCOMPARE(raised.count(), 3);
+    for (qint64 at = 52000; at <= 79000; at += 1000)
+        step(at, ticks += 50, 5);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(resolved.count(), 2);
+
+    // a universe stalls while the ticks move: its thread doesn't take its
+    // wakes, it drops a frame at every tick from the first one
+    auto universes = [](quint64 stalledFrames, quint64 dropped, quint64 frames) {
+        HealthMonitor::UniverseReading a, b;
+        a.index = 0;
+        a.running = true;
+        a.framesDone = stalledFrames;
+        a.droppedFrames = dropped;
+        b.index = 1;
+        b.running = true;
+        b.framesDone = frames;
+        return QList<HealthMonitor::UniverseReading>({ a, b });
+    };
+    step(80000, ticks += 50, 5, 20, 0, universes(10, 0, 100));
+    // (its first second: late frames, as a freeze shorter than 2 s)
+    step(81000, ticks += 50, 5, 20, 0, universes(10, 49, 150));
+    QCOMPARE(level("timing"), QString("error"));
+    QCOMPARE(raised.count(), 4);
+    // the engine says it: one problem, not two; what it dropped then is out
+    // of the frames lost
+    step(82000, ticks += 50, 5, 20, 0, universes(10, 99, 200));
+    QCOMPARE(healthKeys(health), QStringList({ "engine" }));
+    QCOMPARE(raised.count(), 5);
+    QCOMPARE(raised.at(4).at(2).toString(), raised.at(3).at(2).toString());
+    step(83000, ticks += 50, 5, 20, 0, universes(10, 149, 250));
+    step(84000, ticks += 50, 5, 20, 0, universes(10, 199, 300));
+    QCOMPARE(healthKeys(health), QStringList({ "engine" }));
+    // its frames again (half a second ago): what it dropped until then is of
+    // its stall
+    step(85000, ticks += 50, 5, 20, 0, universes(35, 224, 350));
+    QCOMPARE(health->count(), 0);
+    for (qint64 at = 86000; at <= 110000; at += 1000)
+        step(at, ticks += 50, 5, 20, 0, universes(35 + quint64(at - 85000) / 20, 224, 350 + quint64(at - 85000) / 20));
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(resolved.count(), 3);
+    QCOMPARE(resolved.last().at(0).toString(), QString("The output stands still"));
+
+    // a universe that stands still 1.2 s: late frames, red
+    step(111000, ticks += 50, 5, 20, 0, universes(1300, 224, 1650));
+    step(112000, ticks += 50, 5, 20, 0, universes(1300, 273, 1700));
+    step(113000, ticks += 50, 5, 20, 0, universes(1340, 284, 1750));
+    QCOMPARE(healthKeys(health), QStringList({ "timing" }));
+    QCOMPARE(level("timing"), QString("error"));
+    for (qint64 at = 114000; at <= 140000; at += 1000)
+        step(at, ticks += 50, 5, 20, 0, universes(1340 + quint64(at - 113000) / 20, 284, 1750 + quint64(at - 113000) / 20));
+    QCOMPARE(health->count(), 0);
+    const int toasts = int(raised.count());
+    const int ends = int(resolved.count());
+
+    // the computer slept: the pilot didn't look for a while. Its first look
+    // may come before the timer's first tick after the resume: the last tick
+    // 40 s ago, no gap measured yet. Then the tick, 40 s after the last one.
+    // Neither the output stood still nor late frames
+    HealthMonitor::Readings asleep = healthCalm(ticks);
+    asleep.msSinceLastTick = 40000;
+    health->evaluate(asleep, t = 175000);
+    QVERIFY(healthProblem(health, "engine").isEmpty());
+    QVERIFY(healthProblem(health, "timing").isEmpty());
+    HealthMonitor::Readings back = healthCalm(ticks += 50);
+    back.longestGapMs = 40000;
+    back.lateTicks = late += missed(40000);
+    health->evaluate(back, t = 176000);
+    QVERIFY(healthProblem(health, "engine").isEmpty());
+    QVERIFY(healthProblem(health, "timing").isEmpty());
+    for (qint64 at = 177000; at <= 195000; at += 1000)
+        step(at, ticks += 50, 5);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(raised.count(), toasts);
+    QCOMPARE(resolved.count(), ends);
+
+    // a real stall of more than half a minute, looked at every second: the
+    // engine's from 2 s to its end, never «Resuelto» in the middle (the time
+    // since the last tick is no sleep while the pilot looks)
+    for (qint64 at = 196000; at <= 232000; at += 1000)
+    {
+        step(at, ticks, at - 195000);
+        if (at >= 197000)
+            QCOMPARE(healthKeys(health), QStringList({ "engine" }));
+    }
+    QCOMPARE(raised.count(), toasts + 2);
+    QCOMPARE(resolved.count(), ends);
+    step(233000, ticks += 50, 5, 37990, missed(37990));
+    QCOMPARE(health->count(), 0);
+    for (qint64 at = 234000; at <= 260000; at += 1000)
+        step(at, ticks += 50, 5);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(resolved.count(), ends + 1);
+    QCOMPARE(raised.count(), toasts + 2);
+}
+
+void Backend_Test::healthNoNetworkPluginCalls()
+{
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(probeDimmer(core.doc(), 0, 0) != nullptr);
+    QVERIFY(probeDimmer(core.doc(), 1, 0) != nullptr);
+    core.io()->setOutput(0, "Test Net", 1);
+    QVERIFY(map->setOutputPatch(1, "Test Net", "", "192.168.18.75", 1) == false);
+    // (a device of the mappings on the network too)
+    map->setInputPatch(2, "Test Net", "", "", 1);
+    probeMapping(core.mapping(), "Test Net|10.0.0.5", 3, "dmx");
+    QCoreApplication::processEvents();
+    const int listed = net->property("listed").toInt();
+
+    // gathered and judged many times, and its own timer: never a plugin's
+    // lines (each Art-Net, sACN or OSC listing reads every network card)
+    HealthMonitor *health = core.health();
+    for (int i = 0; i < 30; i++)
+        health->tick();
+    QTest::qWait(1200);
+    QCOMPARE(net->property("listed").toInt(), listed);
+    // (what it watches comes from the patches)
+    QVERIFY(health->watching().value("networks").toStringList().contains("10.0.0.5"));
+    QCOMPARE(health->watching().value("universes").toInt(), 1);
+}
+
+void Backend_Test::healthNoDuplicateToasts()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    QSignalSpy resolved(health, &HealthMonitor::problemResolved);
+    quint64 ticks = 0;
+    HealthMonitor::Readings r = healthCalm(0);
+    auto step = [&](qint64 at) {
+        t = at;
+        r.ticksDone = ticks += 50;
+        health->evaluate(r, t);
+    };
+
+    // two universes on one interface: one problem, one toast
+    r.environment = { healthOutput({ 0, 1 }, true) };
+    step(10000);
+    step(11000);
+    QCOMPARE(health->count(), 1);
+    QCOMPARE(raised.count(), 1);
+    QCOMPARE(raised.first().at(0).toString(), QString("Universes 1 and 2 without interface"));
+    QCOMPARE(raised.first().at(2).toString(), QString("output.waiting:Test Net|Node A"));
+
+    // what tells itself: a controller (item 4), the battery (Part 1), the
+    // newer show (its bar), the autosave (its toast): no toast of the pilot
+    SetupProblem controller;
+    controller.kind = SetupProbes::ControllerMissing;
+    controller.key = SetupProbes::controllerMissingKey("Test MIDI|Pad");
+    controller.severity = SetupProblem::Grave;
+    controller.environment = true;
+    controller.title = "Pad is not connected";
+    controller.target.page = "mappings";
+    controller.target.device = "Test MIDI|Pad";
+    r.environment.append(controller);
+    r.onBattery = true;
+    r.batteryLow = true;
+    r.batteryPercent = 10;
+    r.newerSafety = true;
+    emit core.autosaveFailed("disk full");
+    for (qint64 at = 12000; at <= 15000; at += 1000)
+        step(at);
+    QCOMPARE(health->count(), 5);
+    QCOMPARE(health->level(), QString("error"));
+    QCOMPARE(raised.count(), 1);
+    // (the newer show: seen from the start)
+    QVERIFY(healthProblem(health, "newerSafety").value("seen").toBool());
+    // warnings never
+    r.liveSnapshotFailed = true;
+    step(16000);
+    QCOMPARE(raised.count(), 1);
+
+    // a flap: no second toast, one «Resuelto» (w5fix: once it really ended,
+    // 10 s without coming back)
+    const SetupProblem output = r.environment.takeFirst();
+    step(17000);
+    QCOMPARE(resolved.count(), 0);
+    r.environment.prepend(output);
+    step(20000);
+    step(21000);
+    QCOMPARE(raised.count(), 1);
+    r.environment.removeFirst();
+    step(22000);
+    QCOMPARE(resolved.count(), 0);
+
+    // the end of what tells itself: no «Resuelto» of the pilot either
+    r = healthCalm(ticks);
+    core.newShow();
+    step(30000);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(resolved.count(), 0);
+    step(33000);
+    step(45000);
+    QCOMPARE(resolved.count(), 1);
+    QCOMPARE(resolved.first().at(0).toString(), QString("Universes 1 and 2 without interface"));
+    QCOMPARE(raised.count(), 1);
+}
+
+void Backend_Test::healthWarningsSeen()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    quint64 ticks = 0;
+    HealthMonitor::Readings r = healthCalm(0);
+    auto step = [&](qint64 at) {
+        t = at;
+        r.ticksDone = ticks += 50;
+        health->evaluate(r, t);
+    };
+
+    // a warning: not seen; the popup (or the pad) marks it seen
+    r.onBattery = true;
+    step(10000);
+    QCOMPARE(health->unseen(), 1);
+    const int serial = health->serial();
+    QVERIFY(serial > 0);
+    QVERIFY(healthProblem(health, "battery").value("seen").toBool() == false);
+    health->markSeen();
+    QCOMPARE(health->unseen(), 0);
+    QVERIFY(healthProblem(health, "battery").value("seen").toBool());
+    QCOMPARE(health->padState(), 2);
+    QCOMPARE(health->serial(), serial);
+
+    // a new warning: only that one not seen
+    r.liveSnapshotFailed = true;
+    step(11000);
+    QCOMPARE(health->unseen(), 1);
+    QVERIFY(healthProblem(health, "battery").value("seen").toBool());
+    QVERIFY(healthProblem(health, "liveSnapshot").value("seen").toBool() == false);
+    QCOMPARE(health->serial(), serial + 1);
+    // the pad does the same
+    core.mapping()->pressTarget(QVariantMap({ { "target", "health" } }), true);
+    QCOMPARE(health->unseen(), 0);
+
+    // a warning that goes up: not seen again
+    r.batteryLow = true;
+    r.batteryPercent = 12;
+    step(12000);
+    QCOMPARE(healthProblem(health, "battery").value("level").toString(), QString("error"));
+    QVERIFY(healthProblem(health, "battery").value("seen").toBool() == false);
+    QCOMPARE(health->padState(), 1);
+    QCOMPARE(health->serial(), serial + 2);
+    health->markSeen();
+    QCOMPARE(health->padState(), 3);
+}
+
+/*********************************************************************
+ * Parte 2 · 5 (w5fix): the review of the health pilot
+ *********************************************************************/
+
+void Backend_Test::healthControllerAbsentAtOpening()
+{
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return netSnapshot({ netAddress("127.0.0.1", "lo") }); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    qint64 t = 0;
+    DtcCore core;
+    QLCIOPlugin *midi = loadTestMidi(core);
+    QVERIFY(midi != nullptr);
+    // (the MIDI plugin as the program has it: a port isn't found by its name,
+    // one that isn't there takes the line of its number, it never waits)
+    const QVariant byName = midi->property(KPluginLinesByName);
+    midi->setProperty(KPluginLinesByName, false);
+    auto restore = qScopeGuard([midi, byName]() { midi->setProperty(KPluginLinesByName, byName); });
+    probeUniverses(core, 2);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    ControlMapper *mapper = core.mapping();
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    quint64 ticks = 0;
+
+    // a show that asks for «Pad Grid 64», with mappings on it, opened where
+    // it isn't: its input took the line of its number, another device's
+    const QString grid = "Test MIDI|Pad Grid 64";
+    probeMapping(mapper, grid, 128);
+    probeMapping(mapper, grid, 129);
+    probeMapping(mapper, grid, 130);
+    core.check()->afterLoad(QList<quint32>(), QString());
+    map->setInputPatch(0, "Test MIDI", "", "Pad Grid 64", 0);
+    QVERIFY(map->inputPatch(0) != nullptr && map->inputPatch(0)->lineGone() == false);
+    QCOMPARE(map->inputPatch(0)->lineName(), QString("APC mini mk2"));
+    bool asked = false;
+    for (const InputOutputMap::UnmatchedPatch &patch : map->unmatchedPatches())
+        asked = asked || (patch.role == InputOutputMap::UnmatchedPatch::Input && patch.name == "Pad Grid 64");
+    QVERIFY(asked);
+    QVERIFY(core.check()->settling());
+
+    // missing since the show opened: amber after its 2 s, no toast, the key
+    // «Revisar» uses
+    healthStep(health, 10000, &ticks);
+    healthStep(health, 11000, &ticks);
+    QCOMPARE(health->count(), 0);
+    healthStep(health, 12000, &ticks);
+    const QString key = "controller.missing:" + grid;
+    QCOMPARE(healthKeys(health), QStringList({ key }));
+    const QVariantMap problem = healthProblem(health, key);
+    QCOMPARE(problem.value("level").toString(), QString("warning"));
+    QVERIFY(problem.value("sinceOpen").toBool());
+    QCOMPARE(problem.value("source").toString(), QString("controllers"));
+    QCOMPARE(problem.value("text").toString(), QString("Pad Grid 64 disconnected"));
+    QCOMPARE(problem.value("target").toMap().value("device").toString(), grid);
+    QVERIFY2(problem.value("detail").toString().startsWith("3 mapping"), qPrintable(problem.value("detail").toString()));
+    QVERIFY2(problem.value("detail").toString().contains("start the program again"),
+             qPrintable(problem.value("detail").toString()));
+    QCOMPARE(raised.count(), 0);
+    // (never on Salidas: universe 1 sends its output; not watched)
+    QVERIFY(health->universeProblems().isEmpty());
+    QVERIFY(health->watching().value("controllers").toStringList().contains("Pad Grid 64") == false);
+    // the same key as «Revisar»'s: «Ocultar por ahora» quiets it
+    core.check()->hideForNow(key);
+    QVERIFY(healthKeys(health).contains(key) == false);
+    healthStep(health, 13000, &ticks);
+    QCOMPARE(health->count(), 0);
+    QCOMPARE(raised.count(), 0);
+
+    // enabled where it is (another device): its input asked for and got,
+    // nothing any more
+    map->setInputPatch(0, "Test MIDI", "", "APC40 mkII", 1);
+    healthStep(health, 14000, &ticks);
+    QVERIFY(healthProblem(health, key).isEmpty());
+}
+
+void Backend_Test::healthOpeningWindow()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, &HealthMonitor::problemRaised);
+    quint64 ticks = 0;
+    HealthMonitor::Readings r = healthCalm(0);
+    // (a judgement at $at; $opening: the check of a show's opening waits)
+    auto step = [&](qint64 at, bool opening) {
+        t = at;
+        r.ticksDone = ticks += 50;
+        r.openSettling = opening;
+        health->evaluate(r, t);
+    };
+    auto level = [&](const QString &key) { return healthProblem(health, key).value("level").toString(); };
+    auto sinceOpen = [&](const QString &key) { return healthProblem(health, key).value("sinceOpen").toBool(); };
+
+    // missing when the show opened: amber, no toast. Back after the opening
+    // and lost again within 10 s: a loss of the session, red, its toast (the
+    // same history line)
+    const SetupProblem a = healthOutput({ 0 }, true);
+    r.environment = { a };
+    step(10000, true);
+    step(11000, true);
+    QCOMPARE(level(a.key), QString("warning"));
+    QVERIFY(sinceOpen(a.key));
+    step(12000, false);
+    r.environment = {};
+    step(13000, false);
+    QVERIFY(level(a.key).isEmpty());
+    r.environment = { a };
+    step(18000, false);
+    step(19000, false);
+    QCOMPARE(level(a.key), QString("error"));
+    QVERIFY(sinceOpen(a.key) == false);
+    QCOMPARE(raised.count(), 1);
+    int lines = 0;
+    for (const QVariant &v : health->history())
+        lines += v.toMap().value("key").toString() == a.key ? 1 : 0;
+    QCOMPARE(lines, 1);
+
+    // gone while the show opened, back just after: still of the opening
+    r.environment = {};
+    step(20000, false);
+    const SetupProblem b = healthOutput({ 1 }, true, "Node B");
+    r.environment = { b };
+    for (qint64 at = 40000; at <= 48000; at += 1000)
+        step(at, true);
+    QCOMPARE(level(b.key), QString("warning"));
+    r.environment = {};
+    step(49000, true);
+    r.environment = { b };
+    step(51000, false);
+    step(52000, false);
+    QCOMPARE(level(b.key), QString("warning"));
+    QVERIFY(sinceOpen(b.key));
+    QCOMPARE(raised.count(), 1);
+
+    // the check of the opening held for long (the dialogs of the start, the
+    // guide of the first steps): what is lost after OpenBoundMs is lost in
+    // the session, red
+    r.environment = {};
+    step(60000, false);
+    for (qint64 at = 61000; at <= 75000; at += 1000)
+        step(at, true);
+    const SetupProblem c = healthOutput({ 2 }, true, "Node C");
+    r.environment = { c };
+    step(76000, true);
+    step(77000, true);
+    QCOMPARE(level(c.key), QString("error"));
+    QVERIFY(sinceOpen(c.key) == false);
+    QCOMPARE(raised.count(), 2);
+
+    // a red loss of the session, a show opened again while it is still
+    // missing: red, never «of the opening», never quieted; one amber without
+    // fixtures that the new show makes grave: amber, no toast
+    const SetupProblem e = healthOutput({ 3 }, false, "Node E");
+    r.environment = { c, e };
+    step(78000, false);
+    step(79000, false);
+    QCOMPARE(level(e.key), QString("warning"));
+    QVERIFY(sinceOpen(e.key) == false);
+    health->showCleared();
+    r.environment = { c, healthOutput({ 3 }, true, "Node E") };
+    step(80000, true);
+    step(81000, true);
+    QCOMPARE(level(c.key), QString("error"));
+    QVERIFY(sinceOpen(c.key) == false);
+    QCOMPARE(level(e.key), QString("warning"));
+    QVERIFY(sinceOpen(e.key));
+    QCOMPARE(raised.count(), 2);
+    r.hidden = { c.key, e.key };
+    step(82000, true);
+    QVERIFY(healthKeys(health).contains(c.key));
+    QVERIFY(healthKeys(health).contains(e.key) == false);
+    QCOMPARE(health->level(), QString("error"));
+}
+
+void Backend_Test::healthHiddenNoFlash()
+{
+    ScopedTestSettings settings;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    quint64 ticks = 0;
+    HealthMonitor::Readings r = healthCalm(0);
+    auto step = [&](qint64 at) {
+        t = at;
+        r.ticksDone = ticks += 50;
+        health->evaluate(r, t);
+    };
+
+    // a red loss, seen
+    const SetupProblem a = healthOutput({ 0 }, true);
+    r.environment = { a };
+    step(10000);
+    step(11000);
+    health->markSeen();
+    QCOMPARE(health->padState(), 3);
+    // an amber one hidden for now («Ocultar por ahora» in «Revisar»): quiet
+    const SetupProblem h = healthOutput({ 2 }, false, "Node H");
+    r.hidden = { h.key };
+    const int serial = health->serial();
+    r.environment = { a, h };
+    step(12000);
+    step(13000);
+    QCOMPARE(healthKeys(health), QStringList({ a.key }));
+    QCOMPARE(health->serial(), serial);
+
+    // gone longer than 10 s, back, still hidden: neither the pilot nor the
+    // phone flash, nothing they show changes
+    QSignalSpy changed(health, &HealthMonitor::changed);
+    r.environment = { a };
+    for (qint64 at = 14000; at <= 26000; at += 1000)
+        step(at);
+    r.environment = { a, h };
+    step(27000);
+    step(28000);
+    QCOMPARE(health->serial(), serial);
+    QCOMPARE(changed.count(), 0);
+    QCOMPARE(health->padState(), 3);
+    QCOMPARE(health->remoteState().value("serial").toInt(), serial);
+
+    // a new amber one, not hidden: it flashes
+    r.environment.append(healthOutput({ 3 }, false, "Node J"));
+    step(29000);
+    step(30000);
+    QCOMPARE(health->serial(), serial + 1);
+    QVERIFY(changed.count() > 0);
+}
+
+void Backend_Test::healthSeamTextsPrivate()
+{
+    ScopedTestSettings settings;
+    qint64 t = 10000;
+    DtcCore core;
+    // (no live output here: the counters of a stopped timer say nothing)
+    core.doc()->masterTimer()->stop();
+    HealthMonitor *health = healthDriven(core, &t);
+
+    // the second copy (3b) names its folder; a later part's report names a
+    // share of the network: on this screen only
+    QVariantMap backup({ { "state", "waiting" }, { "text", "Second copy pending: E:\\Copias is missing" },
+                         { "detail", "The folder E:\\Copias of the second copy isn't there." } });
+    health->setBackupSource([&backup]() { return backup; });
+    health->report("share", "warning", "Folder \\\\192.168.1.20\\Shows not answering", "\\\\192.168.1.20\\Shows", "options");
+    const QVariantMap copy = healthProblem(health, "backup");
+    QCOMPARE(copy.value("level").toString(), QString("warning"));
+    QVERIFY(copy.value("text").toString().contains("E:\\Copias"));
+    QCOMPARE(copy.value("target").toMap().value("view").toString(), QString("backup"));
+    QVERIFY(healthProblem(health, "report:share").value("text").toString().contains("192.168.1.20"));
+    // what leaves the computer: never their text
+    const QString phone = healthJson(health->remoteState());
+    for (const char *never : { "E:", "Copias", "192.168", "Shows" })
+        QVERIFY2(phone.contains(never) == false, qPrintable(phone));
+    QVERIFY2(phone.contains("Second copy pending") && phone.contains("A problem on the computer"), qPrintable(phone));
+    const QString report = health->historyForReport(10).join('\n');
+    for (const char *never : { "E:", "Copias", "192.168", "Shows" })
+        QVERIFY2(report.contains(never) == false, qPrintable(report));
+    QVERIFY2(report.contains("Second copy pending"), qPrintable(report));
+
+    // what the seam says the phone may see, it sees
+    backup.insert("remoteText", "Second copy: folder missing");
+    health->tick();
+    QVERIFY(healthJson(health->remoteState()).contains("Second copy: folder missing"));
+    health->report("share", "warning", "Folder \\\\192.168.1.20\\Shows not answering", QString(), "options",
+                   "Shared folder not answering", "Shared folder not answering");
+    QVERIFY(healthJson(health->remoteState()).contains("Shared folder not answering"));
+    // a copy off, or copying: no problem
+    backup.insert("state", "copying");
+    health->tick();
+    QVERIFY(healthProblem(health, "backup").isEmpty());
+    backup.insert("state", "off");
+    health->tick();
+    QVERIFY(healthProblem(health, "backup").isEmpty());
+
+    // (Options with its section in sight: the autosave's and the remote's
+    // targets say which)
+    emit core.autosaveFailed("disk full");
+    health->tick();
+    QCOMPARE(healthProblem(health, "autosave").value("target").toMap().value("view").toString(), QString("autosave"));
+}
+
+/*********************************************************************
+ * Parte 2 · 5 (w5b): the health pilot as the operator sees it (the top
+ * bar, its list, the phone), and the words of item 6's check
+ *********************************************************************/
+
+/** The text of $code from $from up to $until (both found after it), "" when
+ *  $from isn't there */
+static QString codeBetween(const QString &code, const QString &from, const QString &until)
+{
+    const qsizetype at = code.indexOf(from);
+    if (at < 0)
+        return QString();
+    const qsizetype end = code.indexOf(until, at + from.size());
+    return end < 0 ? code.mid(at) : code.mid(at, end - at);
+}
+
+void Backend_Test::healthTopBarWidthStable()
+{
+    // (the tests have no Qt Quick: the rule as Main.qml writes it; the grabs
+    // at 1100, 1440 and 1920 px show the file buttons in their place, the
+    // pilot green, amber or red)
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(qml.isEmpty() == false);
+
+    // the room of the title: the name of the program, the line of the show
+    // and the bar mode; nothing the pilot says
+    const QString room = codeBetween(qml, "readonly property int titleRoom:", "TextMetrics");
+    QVERIFY2(room.contains("appNameMetrics.advanceWidth") && room.contains("showLine.implicitWidth"), qPrintable(room));
+    QVERIFY2(room.contains("tightBar") && room.contains("narrowBar") && room.contains("compactBar"), qPrintable(room));
+    for (const char *never : { "health", "summary", "count", "pilot" })
+        QVERIFY2(room.contains(never, Qt::CaseInsensitive) == false, qPrintable(room));
+    QVERIFY(codeBetween(qml, "id: appNameMetrics", "}").contains("text: Core.appName"));
+    // (w5fix) the kiosk has no file buttons: their room goes to the title,
+    // where the operator reads the pilot (still never its text)
+    QVERIFY2(room.contains("locked ? fileButtons.implicitWidth + barRow.spacing : 0"), qPrintable(room));
+    QVERIFY(codeBetween(qml, "id: fileButtons", "AppButton").contains("visible: !window.locked"));
+
+    // the title column takes it as its width, whatever the pilot says
+    const QString column = codeBetween(qml, "id: titleColumn", "Item {");
+    QVERIFY2(column.contains("Layout.preferredWidth: window.titleRoom"), qPrintable(column));
+    QVERIFY2(column.contains("Layout.maximumWidth: window.titleRoom"), qPrintable(column));
+    QVERIFY2(column.contains("Layout.minimumWidth: 90"), qPrintable(column));
+    QVERIFY2(column.contains("implicitWidth") == false, qPrintable(column));
+
+    // the pilot's text is shortened in it; «+N» is a label of its own that
+    // never is
+    QVERIFY(codeBetween(qml, "text: Core.health.summary", "}").contains("elide: Text.ElideRight"));
+    const QString more = codeBetween(qml, "visible: Core.health.count > 1", "}");
+    QVERIFY2(more.contains("Layout.minimumWidth: implicitWidth") && more.contains("elide") == false, qPrintable(more));
+    QVERIFY(more.contains("\"+\" + (Core.health.count - 1)"));
+    // (its tint and its area follow the logo and the title, never size them)
+    QVERIFY(codeBetween(qml, "id: pilotBack", "}").contains("titleColumn.x + titleColumn.width - pilotLogo.x"));
+    const QString area = codeBetween(qml, "id: pilotArea", "MouseArea");
+    QVERIFY2(area.contains("width: pilotBack.width") && area.contains("x: pilotBack.x"), qPrintable(area));
+    // learn mode maps a pad to it
+    QVERIFY(codeBetween(qml, "id: pilotArea", "HealthPopup {").contains("MapTarget { target: ({ target: \"health\" }) }"));
+    // (w5fix) and its SHOW button (Alt+click) follows it on the computer:
+    // only that button's binding reads the pilot
+    const QString surface = readUtf8(DTC_QML "/show/SurfaceButton.qml");
+    const QString active = codeBetween(surface, "readonly property bool active:", "function label()");
+    QVERIFY2(active.contains("item.map.target === \"health\")") && active.contains("Core.health.level"), qPrintable(active));
+    QVERIFY(active.indexOf("Core.health.level") < active.indexOf("return Core.surface.isActive(item)"));
+}
+
+void Backend_Test::healthPopupKeepsEsc()
+{
+    const QString popup = readUtf8(DTC_QML "/components/HealthPopup.qml");
+    QVERIFY(popup.isEmpty() == false);
+    // never the keyboard, never closed by Esc: only a press outside it
+    QVERIFY(popup.contains("closePolicy: Popup.CloseOnPressOutside"));
+    QVERIFY(popup.contains("CloseOnEscape") == false);
+    QVERIFY(popup.contains("CloseOnPressOutside |") == false && popup.contains("| Popup.") == false);
+    QVERIFY(popup.contains("focus: false"));
+    QVERIFY(popup.contains("modal: false"));
+    QVERIFY(popup.contains("forceActiveFocus") == false);
+    // opening it marks the problems seen (the pad stops blinking)
+    QVERIFY(codeBetween(popup, "onAboutToShow:", "}").contains("Core.health.markSeen()"));
+    // the kiosk: its buttons held a second, never with the keyboard
+    const QString hold = codeBetween(popup, "HoldButton {", "ToolTip.text");
+    QVERIFY2(hold.contains("holdMs: 1000") && hold.contains("focusPolicy: Qt.NoFocus"), qPrintable(hold));
+    QVERIFY2(hold.contains("popup.locked") && hold.contains("popup.problemWanted("), qPrintable(hold));
+    QVERIFY(codeBetween(popup, "AppButton {", "HoldButton {").contains("!popup.locked"));
+
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    // Esc stays Stop all; with the list open, it stops all and closes it in
+    // the same press
+    const QString esc = codeBetween(qml, "sequence: \"Esc\"", "Connections {");
+    QVERIFY(esc.contains("context: Qt.ApplicationShortcut"));
+    const qsizetype close = esc.indexOf("healthPopup.close()");
+    QVERIFY2(close > 0 && esc.indexOf("Core.stopAll()", close) > close, qPrintable(esc));
+    // the kiosk: one unlock (the SHOW and the locked screens, the password
+    // once), then where it is fixed
+    const QString open = codeBetween(qml, "function openHealthProblem(problem)", "Connections {");
+    QVERIFY2(open.contains("lockDialog.openUnlock(") && open.contains("Core.settings.lockedScreens = []"), qPrintable(open));
+    QVERIFY(open.indexOf("healthPopup.close()") < open.indexOf("lockDialog.openUnlock("));
+    QVERIFY(open.indexOf("window.locked = false") > 0);
+    QVERIFY(open.indexOf("window.locked = false") < open.indexOf("window.showProblem(problem)"));
+    // (Options: the autosave, the remote control, the second copy)
+    QVERIFY(codeBetween(qml, "function showProblem(problem)", "function runProblemAction").contains("case \"options\":"));
+    // (w5fix) with their section in sight, flashing; the autosave's failure
+    // said there too
+    QVERIFY(codeBetween(qml, "case \"options\":", "return true").contains("optionsPage.reveal(t.view || \"\")"));
+    const QString options = readUtf8(DTC_QML "/settings/OptionsPage.qml");
+    QVERIFY(options.contains("function reveal(section)"));
+    QVERIFY(options.contains("SectionTitle { id: autosaveTitle;"));
+    QVERIFY(options.contains("Core.health.problems.find(p => p.source === \"autosave\")"));
+    // (w5fix) the rows of «Now» by their key, kept in place when only their
+    // words change: a held «Unlock and open …» never starts again
+    QVERIFY(popup.contains("ListModel { id: rows }"));
+    QVERIFY2(codeBetween(popup, "Repeater {", "delegate:").contains("model: rows"), qPrintable(codeBetween(popup, "Repeater {", "delegate:")));
+    QVERIFY(popup.contains("model: popup.problems") == false);
+    QVERIFY(codeBetween(popup, "function syncRows()", "Connections {").contains("rows.move("));
+    QVERIFY(popup.contains("readonly property var modelData: popup.byKey[key]"));
+    // the toasts: the error by its key, «Resuelto» an information
+    const QString toasts = codeBetween(qml, "function onProblemRaised(text, detail, key)", "function onChanged()");
+    QVERIFY2(toasts.contains("\"health:\" + key") && toasts.contains("qsTr(\"Resolved: %1\")"), qPrintable(toasts));
+    QVERIFY(toasts.contains("text, true, \"health:\" + key") || toasts.contains(": text, true, \"health:\" + key"));
+}
+
+void Backend_Test::healthPhonePage()
+{
+    // (the page as the program serves it)
+    auto page = [](const QString &name) {
+        QFile file(":/remote/" + name);
+        return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
+    };
+    const QString html = page("index.html");
+    const QString js = page("remote.js");
+    const QString css = page("remote.css");
+    QVERIFY(html.isEmpty() == false && js.isEmpty() == false && css.isEmpty() == false);
+    // its button in the bar, before the dot of the connection, hidden while
+    // all is well; its list, read-only, an overlay
+    const qsizetype button = html.indexOf("<button id=\"health\" class=\"tool hidden\">");
+    QVERIFY(button > 0);
+    QVERIFY(button < html.indexOf("id=\"status\""));
+    QVERIFY(html.contains("<div id=\"healthList\" class=\"overlay hidden\">"));
+    // its words in the six languages (French: a no-break space before «:»)
+    QCOMPARE(int(js.count("healthTitle: \"")), 6);
+    QCOMPARE(int(js.count("healthFix: \"")), 6);
+    QCOMPARE(int(js.count("healthCount: \"")), 6);
+    // (w5fix) how many there are, all of them; «and 2 more» under the five
+    QCOMPARE(int(js.count("healthMore: \"")), 6);
+    QVERIFY(js.contains("healthMore: \"y %1 más\""));
+    QVERIFY(js.contains("healthFix: \"Arréglalo en el ordenador.\""));
+    QVERIFY(js.contains(QString("Problèmes") + QChar(0x00A0) + ":"));
+    // hidden while all is well, three flashes on a new error only, the list
+    // as text (never markup: its texts come from the computer)
+    const QString update = codeBetween(js, "function updateHealth()", "$(\"health\").addEventListener");
+    QVERIFY2(update.contains("level !== \"ok\"") && update.contains("classList.toggle(\"hidden\", !shown)"), qPrintable(update));
+    QVERIFY(update.contains("serial > healthSerial && level === \"error\""));
+    QVERIFY(update.contains("innerHTML") == false);
+    QVERIFY(update.contains("health.count") && update.contains("tr(\"healthMore\")"));
+    QVERIFY(update.contains("String(items.length)") == false);
+    QVERIFY(js.contains("updateHealth();"));
+    QVERIFY(css.contains("animation: healthFlash 0.4s ease-in-out 3"));
+}
+
+void Backend_Test::setupCheckWording()
+{
+    // (w5b, decided by the user) the English of the check says «serious» and
+    // «notes», never «grave» nor «information» as a severity; the
+    // catalogues keep their words (the Spanish «graves», «información»)
+    static const QRegularExpression severity("\\b(grave|information)\\b", QRegularExpression::CaseInsensitiveOption);
+    const QList<QPair<QString, QString>> files({ { DTC_QML "/components/CheckButton.qml", "qsTr" },
+                                                 { DTC_QML "/components/SetupCheckPanel.qml", "qsTr" },
+                                                 { DTC_SOURCES "/setupcheck.cpp", "tr" },
+                                                 { DTC_SOURCES "/setupprobes.cpp", "tr" } });
+    QStringList wrong;
+    for (const auto &file : files)
+    {
+        const QString code = readUtf8(file.first);
+        QVERIFY2(code.isEmpty() == false, qPrintable(file.first));
+        for (const TrCall &call : trCalls(code, file.second, QString()))
+        {
+            if (severity.match(call.source).hasMatch())
+                wrong.append(QString("%1:%2 \"%3\"").arg(QFileInfo(file.first).fileName()).arg(call.line).arg(call.source));
+        }
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
+    QVERIFY(readUtf8(DTC_QML "/settings/OptionsPage.qml").contains("a bar says what is serious"));
+
+    const Catalogue spanish = readCatalogue("es");
+    QCOMPARE(spanish.value("SetupCheckPanel").value("Serious\n").translation, QString("Graves"));
+    QCOMPARE(spanish.value("SetupCheckPanel").value("Notes\n").translation, QString("Información"));
+    QCOMPARE(spanish.value("CheckButton").value("%n serious\n").translation, QString("%n grave|%n graves"));
+    QCOMPARE(spanish.value("CheckButton").value("%n note(s)\n").translation, QString("%n de información|%n de información"));
+    QVERIFY(spanish.value("SetupCheck").value("At the opening of %1: %n serious problem(s)\n").translation.contains("graves"));
+
+    // the action that asks GDTF-Share names it (never taken for «Check
+    // again»), in English, French, Italian and German; «Comprobar ahora»
+    QVERIFY(readUtf8(DTC_SOURCES "/setupprobes.cpp").contains("tr(\"Ask GDTF-Share now\")"));
+    QCOMPARE(spanish.value("SetupProbes").value("Ask GDTF-Share now\n").translation, QString("Comprobar ahora"));
+    for (const QString &language : { QString("fr"), QString("it"), QString("de") })
+    {
+        const QString action = readCatalogue(language).value("SetupProbes").value("Ask GDTF-Share now\n").translation;
+        QVERIFY2(action.contains("GDTF-Share"), qPrintable(language + ": " + action));
+    }
+
+    // the details of Follow by their number: one fixture, «cuelga», «ponlo»
+    const CatalogueMessage hang = spanish.value("SetupProbes").value("It supposes they hang at %1 m.\n");
+    QVERIFY(hang.numerus);
+    QCOMPARE(hang.translation, QString("Supone que cuelga a %1 m.|Supone que cuelgan a %1 m."));
+    const CatalogueMessage set = spanish.value("SetupProbes").value("Set them in «Height and facing» for Follow to aim right.\n");
+    QVERIFY(set.numerus);
+    QVERIFY2(set.translation.startsWith("Ponlo en ") && set.translation.contains("|Ponlos en "), qPrintable(set.translation));
+}
+
+/*********************************************************************
+ * Parte 2 · 5 (w5pad): the health pad made by hand
+ *********************************************************************/
+
+void Backend_Test::healthPadByHand()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    qint64 t = 0;
+    DtcCore core;
+    HealthMonitor *health = healthDriven(core, &t);
+    ControlMapper *mapper = core.mapping();
+    quint64 ticks = 0;
+    const QVariantMap target({ { "target", "health" } });
+    const QVariantMap showButton({ { "action", "map" }, { "map", target } });
+    const quint32 note = 128;
+    const QString mk2Device("MIDI|APC mini mk2");
+    const QString apc40Device("MIDI|APC40 mkII");
+    typedef QPair<int, int> Lit;
+    typedef QList<Lit> LitList;
+    auto dmx = [](int midi) { return midi == 127 ? 255 : midi * 2; };
+    auto leds = [](const QVariantMap &m) {
+        return QList<int>({ m.value("onValue").toInt(), m.value("onChannel").toInt(), m.value("pausedValue").toInt(),
+                            m.value("pausedChannel").toInt(), m.value("fadeValue", -1).toInt(), m.value("fadeChannel").toInt(),
+                            m.value("offValue").toInt(), m.value("offChannel").toInt() });
+    };
+    // what the LED of a mapping gets now: (MIDI channel 1-16, value) each
+    auto lit = [mapper](int id) {
+        LitList list;
+        for (const auto &message : mapper->feedbackMessages(mapper->mapping(id)))
+            list.append(Lit(int(message.first >> 12) + 1, message.second));
+        return list;
+    };
+    auto learn = [mapper](const QVariantMap &what, const QString &device, quint32 channel) {
+        mapper->startLearn(what);
+        mapper->handleInput("midi", device, channel, QString(), 254);
+        mapper->handleInput("midi", device, channel, QString(), 0);
+        return mapper->mappings().last().toMap().value("id").toInt();
+    };
+
+    // made in Mappings as the editor does («Añadir», a scene; its control
+    // typed, «LEDs de»; then «Controla»): its LEDs as a new mapping has them
+    const int made = mapper->addMapping({ { "target", "scene" } });
+    mapper->updateMapping(made, { { "device", mk2Device }, { "channel", int(note + 5) }, { "controller", "apcmini2" } });
+    mapper->updateMapping(made, { { "target", "health" } });
+    QCOMPARE(leds(mapper->mapping(made)), QList<int>({ 127, 0, 64, 0, -1, 0, 0, 0 }));
+    // («Error nuevo» blinking, «Error visto» solid; the others as any pad)
+    QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(made), "on"), 14);
+    QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(made), "fade"), 7);
+    QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(made), "off"), 1);
+    QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(made), "paused"), 1);
+    // a colour picked for «Error nuevo» (a swatch): «Error visto» has it too
+    QCOMPARE(ControlMapper::ledValue(mapper->mapping(made), "fade"), 127);
+    mapper->updateMapping(made, { { "onValue", 53 } });
+    QCOMPARE(ControlMapper::ledValue(mapper->mapping(made), "on"), 53);
+    QCOMPARE(ControlMapper::ledValue(mapper->mapping(made), "fade"), 53);
+
+    // made a health mapping at once (a copy, a script): nothing copied for
+    // «Error visto» (it would load over the saved on colour)
+    const int clip = mapper->addMapping({ { "target", "health" }, { "device", apc40Device }, { "channel", int(note + 32) },
+                                          { "controller", "apc40mk2" }, { "onValue", 53 } });
+    QCOMPARE(leds(mapper->mapping(clip)), QList<int>({ 53, 0, 64, 0, -1, 0, 0, 0 }));
+    QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(clip), "on"), 14);
+    QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(clip), "fade"), 0);
+
+    // its source learnt: the LEDs stay as they were (no colours of the pilot)
+    const int sourced = mapper->addMapping({ { "target", "scene" } });
+    mapper->updateMapping(sourced, { { "target", "health" } });
+    mapper->learnSource(sourced);
+    mapper->handleInput("midi", mk2Device, note + 14, QString(), 254);
+    mapper->handleInput("midi", mk2Device, note + 14, QString(), 0);
+    QCOMPARE(mapper->mapping(sourced).value("controller").toString(), QString("apcmini2"));
+    QCOMPARE(leds(mapper->mapping(sourced)), QList<int>({ 127, 0, 64, 0, -1, 0, 0, 0 }));
+    QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(sourced), "on"), 14);
+
+    // pads learnt for a scene, then retargeted: their colours stay, «Error
+    // nuevo» and «Error visto» light the pilot's way (a scene's on full or
+    // solid, its fades pulsing, are not what they say). Part 1's and the
+    // pilot's own, learnt
+    mapper->setLearnMode(true);
+    const QVariantMap sceneTarget({ { "target", "scene" }, { "functionId", -1 } });
+    const int padMk2 = learn(sceneTarget, mk2Device, note + 6);
+    const int padApc40 = learn(sceneTarget, apc40Device, note + 33);
+    const int armed = learn(QVariantMap({ { "target", "armEffects" } }), mk2Device, note + 7);
+    const int held = learn(QVariantMap({ { "target", "showStop" } }), mk2Device, note + 8);
+    const int recall = learn(QVariantMap({ { "target", "recoverStopped" } }), mk2Device, note + 9);
+    const int learnt = learn(target, mk2Device, note + 10);
+    mapper->setLearnMode(false);
+    QCOMPARE(leds(mapper->mapping(padMk2)), QList<int>({ 21, 7, 21, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(padApc40)), QList<int>({ 21, 1, 21, 10, -1, 0, 0, 0 }));
+    mapper->updateMapping(padMk2, { { "fadeValue", 45 }, { "fadeChannel", 10 } });
+    mapper->updateMapping(padMk2, { { "target", "health" } });
+    mapper->updateMapping(padApc40, { { "target", "health" } });
+    QCOMPARE(leds(mapper->mapping(padMk2)), QList<int>({ 21, 0, 21, 10, 45, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(padApc40)), QList<int>({ 21, 0, 21, 10, -1, 0, 0, 0 }));
+    // (Part 1's and the pilot's, as they always were learnt)
+    QCOMPARE(leds(mapper->mapping(armed)), QList<int>({ 5, 7, 5, 7, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(held)), QList<int>({ 5, 7, 5, 14, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(recall)), QList<int>({ 13, 10, 13, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(learnt)), QList<int>({ 53, 14, 9, 7, 53, 7, 0, 0 }));
+    // (picked again in the list, the learnt pad keeps its ways)
+    mapper->updateMapping(learnt, { { "target", "health" } });
+    QCOMPARE(leds(mapper->mapping(learnt)), QList<int>({ 53, 14, 9, 7, 53, 7, 0, 0 }));
+    // a way given with the new target wins; another target keeps the ways
+    const int given = mapper->addMapping({ { "target", "blackout" }, { "device", mk2Device }, { "channel", int(note + 11) },
+                                           { "controller", "apcmini2" }, { "onValue", 21 }, { "onChannel", 7 } });
+    mapper->updateMapping(given, { { "target", "health" }, { "onChannel", 10 } });
+    QCOMPARE(mapper->mapping(given).value("onChannel").toInt(), 10);
+    mapper->updateMapping(given, { { "target", "armEffects" } });
+    QCOMPARE(mapper->mapping(given).value("onChannel").toInt(), 10);
+    mapper->updateMapping(given, { { "target", "scene" } });
+    QCOMPARE(mapper->mapping(given).value("onChannel").toInt(), 10);
+
+    // (w5pfix) Part 1's pads retargeted: «Aviso» keeps the way it lit,
+    // unless that is now the way of «Error nuevo» (the show stop's held
+    // blink) or of «Error visto» (the arming's solid): then it pulses (10),
+    // and the three states never look the same. The recall pad (and the
+    // scene pads above: padApc40 keeps its 10) keep theirs; a way given with
+    // the new target wins
+    mapper->setLearnMode(true);
+    const int armedMk2 = learn(QVariantMap({ { "target", "armEffects" } }), mk2Device, note + 15);
+    const int heldMk2 = learn(QVariantMap({ { "target", "showStop" } }), mk2Device, note + 16);
+    const int recallMk2 = learn(QVariantMap({ { "target", "recoverStopped" } }), mk2Device, note + 17);
+    const int armedApc40 = learn(QVariantMap({ { "target", "armEffects" } }), apc40Device, note + 34);
+    const int heldApc40 = learn(QVariantMap({ { "target", "showStop" } }), apc40Device, note + 35);
+    const int recallApc40 = learn(QVariantMap({ { "target", "recoverStopped" } }), apc40Device, note + 36);
+    const int keptApc40 = learn(QVariantMap({ { "target", "showStop" } }), apc40Device, note + 37);
+    mapper->setLearnMode(false);
+    QCOMPARE(leds(mapper->mapping(armedMk2)), QList<int>({ 5, 7, 5, 7, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(heldMk2)), QList<int>({ 5, 7, 5, 14, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(armedApc40)), QList<int>({ 5, 1, 5, 1, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(heldApc40)), QList<int>({ 5, 1, 5, 14, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(recallApc40)), QList<int>({ 13, 10, 13, 10, -1, 0, 0, 0 }));
+    for (int id : { armedMk2, heldMk2, recallMk2, armedApc40, heldApc40, recallApc40 })
+        mapper->updateMapping(id, target);
+    mapper->updateMapping(keptApc40, { { "target", "health" }, { "pausedChannel", 14 } });
+    QCOMPARE(leds(mapper->mapping(armedMk2)), QList<int>({ 5, 0, 5, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(heldMk2)), QList<int>({ 5, 0, 5, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(recallMk2)), QList<int>({ 13, 0, 13, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(armedApc40)), QList<int>({ 5, 0, 5, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(heldApc40)), QList<int>({ 5, 0, 5, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(recallApc40)), QList<int>({ 13, 0, 13, 10, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(keptApc40)), QList<int>({ 5, 0, 5, 14, -1, 0, 0, 0 }));
+    QCOMPARE(leds(mapper->mapping(padApc40)), QList<int>({ 21, 0, 21, 10, -1, 0, 0, 0 }));
+    // (picked again: nothing moves)
+    mapper->updateMapping(armedMk2, target);
+    QCOMPARE(leds(mapper->mapping(armedMk2)), QList<int>({ 5, 0, 5, 10, -1, 0, 0, 0 }));
+    // what each one shows in «Error nuevo», «Aviso» and «Error visto»
+    const QList<int> retargeted({ armedMk2, heldMk2, recallMk2, armedApc40, heldApc40, recallApc40, padMk2, padApc40 });
+    QMap<int, QList<LitList>> looks;
+
+    // every other target lights as it did: on full (solid), off and paused
+    // dim (solid), fades pulsing; a scene without its fade colour has none
+    for (const QString &kind : { QString("scene"), QString("blackout"), QString("armEffects"), QString("showStop"),
+                                 QString("recoverStopped"), QString("fadeToBlack") })
+    {
+        QVariantMap pad = mapper->mapping(made);
+        pad.insert("target", kind);
+        QVariantMap clipPad = mapper->mapping(clip);
+        clipPad.insert("target", kind);
+        QCOMPARE(ControlMapper::defaultLedChannel(pad, "on"), 7);
+        QCOMPARE(ControlMapper::defaultLedChannel(pad, "off"), 1);
+        QCOMPARE(ControlMapper::defaultLedChannel(pad, "paused"), 1);
+        QCOMPARE(ControlMapper::defaultLedChannel(pad, "fade"), 10);
+        for (const char *state : { "on", "off", "paused" })
+            QCOMPARE(ControlMapper::defaultLedChannel(clipPad, state), 0);
+        QCOMPARE(ControlMapper::defaultLedChannel(clipPad, "fade"), 10);
+        QCOMPARE(ControlMapper::ledValue(pad, "fade"), -1);
+        QCOMPARE(ControlMapper::ledValue(pad, "on"), 53);
+    }
+
+    // the first APC mini and any other controller: their colours are the
+    // numbers of the mapping (blinking is a number of its own); «Error
+    // visto» without its own shows as «Error nuevo», as before
+    const int first = mapper->addMapping({ { "target", "scene" } });
+    mapper->updateMapping(first, { { "device", "MIDI|APC MINI" }, { "channel", int(note + 12) }, { "controller", "apcmini" } });
+    mapper->updateMapping(first, { { "target", "health" }, { "onValue", 4 } });
+    const int other = mapper->addMapping({ { "target", "health" }, { "device", "MIDI|Some keyboard" }, { "channel", int(note + 13) },
+                                           { "onValue", 100 }, { "onChannel", 3 } });
+    QCOMPARE(leds(mapper->mapping(first)), QList<int>({ 4, 0, 64, 0, -1, 0, 0, 0 }));
+    for (const char *state : { "on", "off", "paused", "fade" })
+    {
+        QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(first), state), 0);
+        QCOMPARE(ControlMapper::defaultLedChannel(mapper->mapping(other), state), 0);
+    }
+    QCOMPARE(ControlMapper::ledValue(mapper->mapping(first), "fade"), 4);
+    QCOMPARE(ControlMapper::ledValue(mapper->mapping(other), "fade"), 100);
+
+    // all well: dark
+    QCOMPARE(mapper->targetState(target), 0);
+    QCOMPARE(lit(made), LitList({ Lit(1, 0) }));
+
+    // an error not seen: blinking with the colour of «Error nuevo»
+    HealthMonitor::Readings r = healthCalm(ticks += 50);
+    r.environment = { healthOutput({ 0 }, true) };
+    health->evaluate(r, t = 10000);
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 11000);
+    QCOMPARE(mapper->targetState(target), 1);
+    QVERIFY(core.surface()->isActive(showButton));
+    QCOMPARE(lit(made), LitList({ Lit(14, dmx(53)) }));
+    QCOMPARE(lit(sourced), LitList({ Lit(14, dmx(127)) }));
+    QCOMPARE(lit(padMk2), LitList({ Lit(14, dmx(21)) }));
+    // (the APC40 mkII: dark on channel 1, the colour on the blinking one)
+    QCOMPARE(lit(clip), LitList({ Lit(1, 0), Lit(14, dmx(53)) }));
+    QCOMPARE(lit(padApc40), LitList({ Lit(1, 0), Lit(14, dmx(21)) }));
+    QCOMPARE(lit(learnt), LitList({ Lit(14, dmx(53)) }));
+    QCOMPARE(lit(first), LitList({ Lit(1, dmx(4)) }));
+    QCOMPARE(lit(other), LitList({ Lit(3, dmx(100)) }));
+    // (w5pfix: Part 1's retargeted pads blink in their colour too)
+    QCOMPARE(lit(armedMk2), LitList({ Lit(14, dmx(5)) }));
+    QCOMPARE(lit(heldMk2), LitList({ Lit(14, dmx(5)) }));
+    QCOMPARE(lit(heldApc40), LitList({ Lit(1, 0), Lit(14, dmx(5)) }));
+    QCOMPARE(lit(keptApc40), LitList({ Lit(1, 0), Lit(14, dmx(5)) }));
+    for (int id : retargeted)
+        looks[id].append(lit(id));
+    // a way picked wins: solid
+    mapper->updateMapping(made, { { "onChannel", 7 } });
+    QCOMPARE(lit(made), LitList({ Lit(7, dmx(53)) }));
+    mapper->updateMapping(made, { { "onChannel", 0 } });
+    QCOMPARE(lit(made), LitList({ Lit(14, dmx(53)) }));
+    mapper->updateMapping(clip, { { "onChannel", 1 } });
+    QCOMPARE(lit(clip).last(), Lit(1, dmx(53)));
+    mapper->updateMapping(clip, { { "onChannel", 0 } });
+    QCOMPARE(lit(clip).last(), Lit(14, dmx(53)));
+
+    // a press on the pad: seen, solid with the colour of «Error nuevo»
+    mapper->handleInput("midi", mk2Device, note + 5, QString(), 254);
+    mapper->handleInput("midi", mk2Device, note + 5, QString(), 0);
+    QCOMPARE(mapper->targetState(target), 3);
+    QVERIFY(core.surface()->isActive(showButton));
+    QCOMPARE(lit(made), LitList({ Lit(7, dmx(53)) }));
+    QCOMPARE(lit(sourced), LitList({ Lit(7, dmx(127)) }));
+    // (the colour it kept from the scene, solid: never pulsing)
+    QCOMPARE(lit(padMk2), LitList({ Lit(7, dmx(45)) }));
+    // (the APC40 mkII: the colour on the blinking channel too, so the blink
+    // stops, then solid on channel 1; never on a pulsing channel)
+    QCOMPARE(lit(clip), LitList({ Lit(14, dmx(53)), Lit(1, dmx(53)) }));
+    QCOMPARE(lit(padApc40).last(), Lit(1, dmx(21)));
+    QVERIFY(lit(padApc40).contains(Lit(14, dmx(21))));
+    QCOMPARE(lit(learnt), LitList({ Lit(7, dmx(53)) }));
+    QCOMPARE(lit(first), LitList({ Lit(1, dmx(4)) }));
+    QCOMPARE(lit(other), LitList({ Lit(3, dmx(100)) }));
+    // (w5pfix: Part 1's retargeted pads solid in their colour; the APC40
+    // mkII's second colours too, its «Aviso» pulsing among them)
+    QCOMPARE(lit(armedMk2), LitList({ Lit(7, dmx(5)) }));
+    QCOMPARE(lit(heldMk2), LitList({ Lit(7, dmx(5)) }));
+    QCOMPARE(lit(armedApc40), LitList({ Lit(14, dmx(5)), Lit(10, dmx(5)), Lit(1, dmx(5)) }));
+    QCOMPARE(lit(heldApc40), LitList({ Lit(14, dmx(5)), Lit(10, dmx(5)), Lit(1, dmx(5)) }));
+    for (int id : retargeted)
+        looks[id].append(lit(id));
+    // a colour and a way picked for «Error visto» win
+    mapper->updateMapping(made, { { "fadeValue", 9 } });
+    QCOMPARE(ControlMapper::ledValue(mapper->mapping(made), "fade"), 9);
+    QCOMPARE(lit(made), LitList({ Lit(7, dmx(9)) }));
+    mapper->updateMapping(made, { { "fadeChannel", 10 } });
+    QCOMPARE(lit(made), LitList({ Lit(10, dmx(9)) }));
+    mapper->updateMapping(made, { { "fadeValue", -1 }, { "fadeChannel", 0 } });
+    QCOMPARE(lit(made), LitList({ Lit(7, dmx(53)) }));
+    mapper->updateMapping(first, { { "fadeValue", 3 } });
+    QCOMPARE(lit(first), LitList({ Lit(1, dmx(3)) }));
+    mapper->updateMapping(first, { { "fadeValue", -1 } });
+
+    // saved with the show: nothing for «Error visto» without its own colour
+    // (as item 5 saved it), and loaded the same
+    QBuffer buffer;
+    buffer.open(QIODevice::WriteOnly);
+    {
+        QXmlStreamWriter writer(&buffer);
+        mapper->saveXML(&writer);
+    }
+    buffer.close();
+    QXmlStreamReader reader(buffer.data());
+    int found = 0;
+    while (reader.atEnd() == false)
+    {
+        reader.readNext();
+        if (reader.isStartElement() && reader.attributes().value("id").toInt() == made)
+        {
+            QVERIFY(reader.attributes().hasAttribute("fadeValue") == false);
+            QVERIFY(reader.attributes().hasAttribute("fadeChannel") == false);
+            found++;
+        }
+    }
+    QCOMPARE(found, 1);
+    QMap<int, QList<int>> before;
+    for (int id : { made, clip, sourced, padMk2, padApc40, learnt, armed, held, recall, first, other, armedMk2, heldMk2,
+                    recallMk2, armedApc40, heldApc40, recallApc40, keptApc40 })
+        before.insert(id, leds(mapper->mapping(id)));
+    const QString path = dir.filePath("ByHand.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    core.newShow();
+    QVERIFY(mapper->mappings().isEmpty());
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    for (auto it = before.cbegin(); it != before.cend(); ++it)
+        QCOMPARE(leds(mapper->mapping(it.key())), it.value());
+    // a new problem: blinking again; seen: solid
+    r.ticksDone = ticks += 50;
+    r.environment.append(healthOutput({ 1 }, true, "Node B"));
+    health->evaluate(r, t = 40000);
+    r.ticksDone = ticks += 50;
+    health->evaluate(r, t = 41000);
+    QCOMPARE(mapper->targetState(target), 1);
+    QCOMPARE(lit(made), LitList({ Lit(14, dmx(53)) }));
+    QCOMPARE(lit(clip).last(), Lit(14, dmx(53)));
+    QCOMPARE(lit(padMk2), LitList({ Lit(14, dmx(21)) }));
+    QCOMPARE(lit(first), LitList({ Lit(1, dmx(4)) }));
+    health->markSeen();
+    QCOMPARE(mapper->targetState(target), 3);
+    QCOMPARE(lit(made), LitList({ Lit(7, dmx(53)) }));
+    QCOMPARE(lit(clip), LitList({ Lit(14, dmx(53)), Lit(1, dmx(53)) }));
+    QCOMPARE(lit(padMk2), LitList({ Lit(7, dmx(45)) }));
+    QCOMPARE(lit(learnt), LitList({ Lit(7, dmx(53)) }));
+    QCOMPARE(lit(first), LitList({ Lit(1, dmx(4)) }));
+
+    // (w5pfix) only warnings, «Aviso»: pulsing where the old target lit it
+    // like «Error nuevo» or «Error visto»; as it was everywhere else (a
+    // made pad dim, a way given kept), also after loading
+    r = healthCalm(ticks += 50);
+    r.onBattery = true;
+    health->evaluate(r, t = 42000);
+    QCOMPARE(mapper->targetState(target), 2);
+    QCOMPARE(lit(made), LitList({ Lit(1, dmx(64)) }));
+    QCOMPARE(lit(armedMk2), LitList({ Lit(10, dmx(5)) }));
+    QCOMPARE(lit(heldMk2), LitList({ Lit(10, dmx(5)) }));
+    QCOMPARE(lit(recallMk2), LitList({ Lit(10, dmx(13)) }));
+    QCOMPARE(lit(armedApc40), LitList({ Lit(1, 0), Lit(10, dmx(5)) }));
+    QCOMPARE(lit(heldApc40), LitList({ Lit(1, 0), Lit(10, dmx(5)) }));
+    QCOMPARE(lit(keptApc40), LitList({ Lit(1, 0), Lit(14, dmx(5)) }));
+    QCOMPARE(lit(padMk2), LitList({ Lit(10, dmx(21)) }));
+    // (the three states of each retargeted pad: never two alike)
+    for (int id : retargeted)
+    {
+        looks[id].append(lit(id));
+        const QList<LitList> three = looks.value(id);
+        QCOMPARE(three.count(), 3);
+        QVERIFY2(three.at(0) != three.at(1) && three.at(1) != three.at(2) && three.at(0) != three.at(2),
+                 qPrintable(QString("mapping %1").arg(id)));
+    }
 }
 
 #include "backend_test.moc"

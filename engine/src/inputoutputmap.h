@@ -22,6 +22,7 @@
 
 #include <QSharedPointer>
 #include <QPointer>
+#include <atomic>
 #include <QObject>
 #include <QMutex>
 #include <QDir>
@@ -285,6 +286,14 @@ private slots:
      *  universe writes its frame, in its own thread. Not through the event
      *  loop of the GUI, so the output goes on while the GUI is busy */
     void slotMasterTimerTick();
+
+    /* DMX Total Control: health counters (the health pilot) */
+public:
+    /** The frames no universe got: a tick found the universes held by the
+     *  GUI (a refresh, a reconnect). Monotonic, any thread */
+    quint64 skippedFrames() const { return m_skippedFrames.load(std::memory_order_relaxed); }
+private:
+    std::atomic<quint64> m_skippedFrames { 0 };
 
 private:
     /** The values of all universes */

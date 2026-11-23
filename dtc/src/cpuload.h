@@ -28,4 +28,10 @@
  *  near and far on Windows) */
 qint64 processCpuTime();
 
+/** The processor time of the whole computer so far, all its cores
+ *  together: busy (not idle) and in all, in milliseconds (Windows
+ *  GetSystemTimes; /proc/stat elsewhere). Two readings give the load of
+ *  the computer between them. False where it can't be known */
+bool systemCpuTimes(qint64 *busyMs, qint64 *totalMs);
+
 #endif

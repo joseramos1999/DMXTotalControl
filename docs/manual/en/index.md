@@ -49,12 +49,15 @@ The window has three parts: the top bar, the sidebar with the pages, and the pag
 
 **F11** puts the window in full screen or returns it to its size. If a page is locked, it shows a padlock in the sidebar and asks for the password when you open it, if there is one (see [Options](opciones.md#show-and-lock)).
 
-At the bottom of the sidebar are the program version and the **CPU** it uses (“CPU 12 %”, all the computer's cores together). Above 70 % it turns orange, and above 90 %, red: the output can lose its timing. Close other programs or stop some effects.
+At the bottom of the sidebar are the program version and the **CPU** it uses (“CPU 12 %”, all the computer's cores together). From 70 % it turns orange, and from 90 %, red: the output can lose its timing. Close other programs or stop some effects. With the mouse over it, it also says how much the whole computer uses. The [health pilot](directo.md#health-pilot) warns when the CPU stays high or frames come late, also with the SHOW locked, when the sidebar isn't shown.
 
 ### The top bar
 
+![The top bar with the health pilot: all well, and an error](../img/piloto.png)
+
 From left to right:
 
+- **The health pilot**: the program's icon has a green dot while all is well. If something fails, the program's name is replaced by what is wrong, in orange (a warning) or on a red background (an error), also with the SHOW locked. Click it to see the list and open the page where it is fixed (see [Health pilot](directo.md#health-pilot)).
 - **The show**: its name. A dot **●** in front warns you that there are unsaved changes; if autosave is on, you also see the time of the last recovery copy (“recovery copy …”).
 - **File**: “New show (Ctrl+N)”, “Open (Ctrl+O)”, the **▾** arrow with the recent shows, the previous versions of the show, the recovery copies and the “Examples”, “Save (Ctrl+S)” and “Save as…” (Ctrl+Shift+S).
 - **Rhythm**: **“GO”** and **“Stop”** change what the scene buttons do (in Live, the SHOW, the mappings and the phone). With **GO** on, pressing a scene plays it and the next presses mark its rhythm, without ever stopping it; with **Stop** on, pressing a scene stops it. One of the two is always on, and the program starts in **GO** ([Live](directo.md#rhythm-of-a-scene-with-steps)). Each button of a playing scene with steps, cuelist or FX at “BPM of the show” (in Live, the SHOW, the playbacks and the phone) holds a **bar split in two** that lights one side and then the other on each step (on an FX, on each beat): this way you see the rhythm of each one. Next come **“BeatGO”** (next division of the scenes driven by BeatGO, also with the G key) and **“Pulse”**, which listens to the audio input of the computer (chosen in [Options](opciones.md#audio)): each peak that crosses the line of the meter moves the scenes driven by Pulse. Drag the line of the meter to change the threshold. The show tempo, used by the FX and by the scenes in BPM mode, is changed with a BPM fader or dial in the [SHOW](show.md) or with the [mappings](mapeos.md).
@@ -68,7 +71,7 @@ From left to right:
 - **“Stop all”** (Esc): stops everything that is playing. The programmer is not cleared. The scenes a raised SHOW fader holds go on: only lowering that fader stops them. It also disarms the special effects, and for 10 s you can [bring back what was playing](directo.md#bring-back-what-was-playing).
 - **“?”**: opens this manual (F12).
 
-In a narrow window or on a small screen, the bar becomes compact: the show name is cut short, “Save as…” becomes an icon, “N running” keeps only the number and, in the narrowest ones, “Blackout” and “Stop all” keep only their icon (with special effects in the show, “Arm effects” too, below 1450 px wide). Hover over an icon to see what it is. If everything looks too small or too big, change the **Size of the interface** in [Options](opciones.md#general).
+In a narrow window or on a small screen, the bar becomes compact: the show name is cut short (and what the health pilot says, which with the SHOW locked also takes the room of the file buttons: with the mouse over it you read it whole), “Save as…” becomes an icon, “N running” keeps only the number and, in the narrowest ones, “Blackout” and “Stop all” keep only their icon (with special effects in the show, “Arm effects” too, below 1450 px wide). Hover over an icon to see what it is. If everything looks too small or too big, change the **Size of the interface** in [Options](opciones.md#general).
 
 When you close the program, or open or create another show, if there are unsaved changes it asks “Save changes?” with “Cancel”, “Don't save” and “Save”; with [Show mode](directo.md#show-mode) on, you first have to hold a button. When it closes, the program disarms the special effects, lets go of the parked channels, stops every scene, the playbacks and the programmer, and lets the outputs send the stage at rest: many fixtures keep the last thing they received.
 

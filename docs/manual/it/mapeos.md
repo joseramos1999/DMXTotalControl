@@ -16,7 +16,7 @@ In **«Dispositivi»** compaiono i dispositivi di ingresso che il programma trov
 
 In un Akai APC (APC mini, APC mini mk2 o APC40 mkII) con ingresso e feedback attivati compare **«Prepara»**. Mette il controller nella modalità usata dalle sue mappature e rinvia tutti i suoi LED. Usalo dopo aver spento e riacceso il controller o dopo averne cambiato la modalità.
 
-Una mappatura di un dispositivo non collegato viene conservata: torna a funzionare quando lo colleghi. Un controller con mappature che non è collegato, non è attivato o non si apre compare come grave in [«Controlla»](patch.md#controllare-limpianto); se solo i suoi LED escono dall'uscita di un altro apparecchio, come avviso. Disattivare il dispositivo che ha preso il suo numero non lo toglie dallo show: salvando si conserva il controller dello show.
+Una mappatura di un dispositivo non collegato viene conservata: torna a funzionare quando lo colleghi. Un controller con mappature che non è collegato, non è attivato o non si apre compare come grave in [«Controlla»](patch.md#controllare-limpianto); se solo i suoi LED escono dall'uscita di un altro apparecchio, come avviso. Disattivare il dispositivo che ha preso il suo numero non lo toglie dallo show: salvando si conserva il controller dello show. La [spia di salute](directo.md#spia-di-salute) dice anche quale controller con mappature non c'è o non si apre, appena il programma lo vede: l'elenco dei dispositivi MIDI si legge all'avvio, quindi oggi lo vede all'apertura di uno show senza di esso, non quando lo scolleghi con il programma aperto.
 
 L'ingresso di un dispositivo MIDI porta anche il suo timecode MIDI (MTC) alle [cuelist «Timecode»](escenas.md#opzioni-della-cuelist) che lo seguono. Basta attivare il suo **«Ingresso»**; non serve nessuna mappatura.
 
@@ -39,7 +39,7 @@ Un controllo del programma può avere più mappature (per esempio, un pad di un 
 
 ### Cosa si può mappare
 
-- **Barra superiore**: GO, Stop, BeatGO, grand master, Blackout, Ferma tutto e «Arma effetti».
+- **Barra superiore**: la [spia di salute](directo.md#spia-di-salute), GO, Stop, BeatGO, grand master, Blackout, Ferma tutto e «Arma effetti».
 - **Live**: ogni scena, ◀ ▶, Pausa e Rilascia gruppi dell'intestazione, e in ogni gruppo il suo rilascio, precedente, successiva e master.
 - **Mixer**: in ogni striscia, il dimmer, la tonalità, la saturazione, lo strobo e la sua velocità, e i tasti Full, Blackout, Flash, Flash escl. e Full escl.
 - **Programma**: le palette.
@@ -85,6 +85,7 @@ Ciò che fa la mappatura. I **tasti**:
 | Arresto dello show (tenere premuto 1 s) | Tenuto premuto un secondo, attiva o toglie l'[arresto dello show](directo.md#arresto-dello-show). |
 | Recupera ciò che suonava | Per 10 s dopo Ferma tutto o Rilascia gruppi (in «Tutti i gruppi», non in uno solo), riavvia ciò che hanno fermato; dopo una chiusura inattesa, riporta anche ciò che suonava prima della chiusura (il suo LED si accende finché è proposto). |
 | Dissolvenza al nero | Abbassa la luce nel suo **Tempo** (3 s per impostazione predefinita; nell'elenco si vede «Dissolvenza al nero — 3 s») e poi attiva il Blackout. |
+| Stato del live | Dice che hai visto i problemi della [spia di salute](directo.md#spia-di-salute): il suo pad smette di lampeggiare. Non cambia nient'altro, e le azioni delle cue non lo premono mai. |
 
 I **fader**:
 
@@ -154,6 +155,8 @@ Per i LED dei tasti MIDI:
 **«In dissolvenza»** (in «Avvia una scena» e «Scena N di un gruppo»): attiva **«Colore proprio durante la dissolvenza»** e il tasto mostra quel colore mentre la scena entra con la sua dissolvenza e mentre esce con la sua. In una cuelist, lo mostra mentre la sua cue fa la dissolvenza. Altrimenti, in entrata il tasto si accende come «Acceso» e in uscita come «Spento». Una scena in pausa o in attesa si accende come «In pausa».
 
 Quando apprendi un pad di una Akai APC: **«Armare gli effetti speciali»** si accende in rosso finché sono armati e resta spento altrimenti (rosso al 100 % sull'APC mini mk2); **«Arresto dello show»**, in rosso finché è attivo e in rosso lampeggiante mentre lo tieni premuto; **«Recupera ciò che suonava»**, in giallo finché si può (pulsante sull'APC mini mk2 e sull'APC40 mkII); **«Dissolvenza al nero»** si accende durante la dissolvenza. I tasti con un solo LED si accendono come sempre (l'arresto dello show lampeggia mentre lo tieni premuto). Non provato sui controller.
+
+**«Stato del live»** ha quattro stati: **«Nuovo errore»**, **«Tutto a posto»**, **«Avviso»** e **«Errore visto»** (questo sempre con il suo colore: non ha interruttore). Quando lo apprendi su un pad di una APC mini mk2 o di una APC40 mkII: magenta lampeggiante con un errore nuovo, magenta con un errore visto, arancione con soli avvisi e spento quando è tutto a posto (un pad verde acceso vuol dire «in esecuzione» nei modelli). Su un pad di una delle due fatto a mano (scegliendolo in **«Controlla»** della mappatura, anche su un pad che controllava altro), se non scegli nulla «Nuovo errore» si accende in **«Lampeggiante»** e «Errore visto» in **«Pieno»** (**«Fisso»** sulla APC40 mkII) con il colore di «Nuovo errore» (o quello di «In dissolvenza», se lo portava da una scena) se non ne scegli un altro; ciò che scegli nelle sue righe prevale. Un pad che controllava altro tiene i suoi colori e il modo in cui si accende «Avviso», a meno che così non sembri «Nuovo errore» o «Errore visto»: allora «Avviso» passa a **«Pulsante»**; se era verde, scegli altri colori, perché un verde acceso vuol dire «in esecuzione». La APC mini di prima generazione non ha altri colori: rosso lampeggiante con un errore nuovo, rosso con uno visto e giallo lampeggiante con gli avvisi; tienilo lontano dal pad di «Armare gli effetti speciali». Su un pad della APC mini di prima generazione fatto a mano, lampeggiare è solo un campione in più (quelli segnati con «~», come «Rosso, lampeggiante»), e su un altro controller solo un numero in più: ogni stato si accende con il campione o il numero che ha, e «Errore visto», senza uno suo, come «Nuovo errore». Premerlo vale come «visto»: i problemi di adesso, anche gli avvisi, risultano visti e il pad smette di lampeggiare; uno nuovo lo fa lampeggiare di nuovo. Il pad di un controller scollegato non può mostrare niente. Non provato sui controller.
 
 I LED del controller si spengono quando chiudi il programma, quando elimini una mappatura o la sposti su un altro controllo, quando apri un altro show o quando disattivi il dispositivo o il suo feedback.
 

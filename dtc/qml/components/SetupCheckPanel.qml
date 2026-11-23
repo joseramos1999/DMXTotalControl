@@ -379,7 +379,7 @@ Drawer {
             Layout.bottomMargin: 4
             spacing: 6
             CountChip {
-                label: qsTr("%n grave", "", Core.check.graveCount)
+                label: qsTr("%n serious", "", Core.check.graveCount)
                 tint: Theme.danger
                 lit: Core.check.graveCount > 0
             }
@@ -389,7 +389,7 @@ Drawer {
                 lit: Core.check.warningCount > 0
             }
             CountChip {
-                label: qsTr("%n information", "", Core.check.infoCount)
+                label: qsTr("%n note(s)", "", Core.check.infoCount)
                 tint: Theme.accent
                 lit: Core.check.infoCount > 0
             }
@@ -448,7 +448,7 @@ Drawer {
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
                         visible: panel.hiddenGrave > 0
-                        text: qsTr("%n of them grave: still there", "", panel.hiddenGrave)
+                        text: qsTr("%n of them serious: still there", "", panel.hiddenGrave)
                         color: Theme.readable(Theme.danger, Theme.surface)
                         font.weight: Font.DemiBold
                     }
@@ -476,9 +476,9 @@ Drawer {
 
                 // grave, warnings, information: each part only with rows
                 Repeater {
-                    model: [{ severity: "grave", title: qsTr("Grave") },
+                    model: [{ severity: "grave", title: qsTr("Serious") },
                             { severity: "warning", title: qsTr("Warnings") },
-                            { severity: "info", title: qsTr("Information") }]
+                            { severity: "info", title: qsTr("Notes") }]
                     delegate: ColumnLayout {
                         id: part
                         required property var modelData

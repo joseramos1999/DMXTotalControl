@@ -61,6 +61,13 @@ Item {
         else
             tab = "devices"
     }
+    /** Parte 2 · 5: what the health pilot says of the device $key now
+     *  (Core.health.problems: gone, not opening, being opened again), or
+     *  null; window.showProblem brings its row in sight (revealDevice) */
+    function healthOf(key) {
+        const found = Core.health.problems.find(p => p.target && p.target.device === key)
+        return found !== undefined ? found : null
+    }
     /** A mapping selected, in sight */
     function revealMapping(id) {
         tab = "mappings"
@@ -379,13 +386,16 @@ Item {
                     required property string controller
                     // (what the template asks about)
                     readonly property var device: ({ key: devKey, name: devName, enabled: inputOn })
+                    // (Parte 2 · 5: what the health pilot says of it now)
+                    readonly property var health: page.healthOf(devKey)
+                    readonly property color healthTint: health && health.level === "error" ? Theme.danger : Theme.warning
                     width: devices.width
-                    height: 48
+                    height: health ? 62 : 48
                     radius: Theme.radiusSmall
                     // (Parte 2 · 6: the device of a problem of the check, flashing)
                     readonly property bool flashing: page.flashLit && page.flashDevice === devKey
                     color: flashing ? Qt.alpha(Theme.warning, 0.28) : Theme.surfaceRaised
-                    border.color: flashing ? Theme.warning : "transparent"
+                    border.color: flashing ? Theme.warning : health ? healthTint : "transparent"
                     RowLayout {
                         anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                         spacing: 12
@@ -411,6 +421,15 @@ Item {
                                       (deviceRow.inputOn ? "  ·  " + qsTr("universe %1").arg(deviceRow.universe + 1) : "")
                                 color: Theme.textFaint
                                 font.pixelSize: Theme.fontSmall
+                            }
+                            Text {
+                                width: parent.width
+                                visible: !!deviceRow.health
+                                text: deviceRow.health ? deviceRow.health.text : ""
+                                color: Theme.readable(deviceRow.healthTint, Theme.surfaceRaised)
+                                font.pixelSize: Theme.fontSmall
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
                             }
                         }
                         // a known controller back in its mode, with all its

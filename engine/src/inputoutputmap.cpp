@@ -328,7 +328,11 @@ void InputOutputMap::slotMasterTimerTick()
     // the channels), this frame is skipped rather than waiting for it: the
     // universes write the next one, with the real time in between
     if (m_universeMutex.tryLock() == false)
+    {
+        // DMX Total Control: health counters: a frame no universe got
+        m_skippedFrames.fetch_add(1, std::memory_order_relaxed);
         return;
+    }
 
     for (Universe *universe : std::as_const(m_universeArray))
         universe->tick();

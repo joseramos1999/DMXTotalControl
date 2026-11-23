@@ -8,7 +8,7 @@ In the header:
 
 - **“Universes”** / **“DMX levels”**: the two views of the page.
 - **“Rescan”**: looks for the connected interfaces again.
-- **“Check”**: the [rig check](patch.md#checking-the-rig), with how many grave problems or warnings there are.
+- **“Check”**: the [rig check](patch.md#checking-the-rig), with how many serious problems or warnings there are.
 - **“Remove universe”** and **“Add universe”**.
 
 ## Connecting a universe
@@ -19,9 +19,11 @@ In the header:
 
 Each output appears with the name of its type and the name of the interface or of the network: “DMX USB — …”, “ArtNet — …”, “E1.31 — …” (E1.31 is sACN). The connected universe is marked in green. To disconnect it, choose “Not connected”.
 
-DMX USB interfaces (FTDI ones such as Enttec, Eurolite or DMXKing, and serial ones) are detected on their own when you plug them in or out while the program runs. If you unplug the one of a universe, the universe waits for that same interface (“Waiting for …”) and goes back to it when you plug it in, even in another order: it never moves to another one. Only two identical interfaces with the same serial number (some clones) can't be told apart: with two of those, open the show with both plugged in. When the interfaces change, the open DMX USB outputs close and open again for a moment. uDMX and Peperoni interfaces plugged in while the program runs appear when you restart it.
+DMX USB interfaces (FTDI ones such as Enttec, Eurolite or DMXKing, and serial ones) are detected on their own when you plug them in or out while the program runs. If you unplug the one of a universe, the universe waits for that same interface (“Waiting for …”) and goes back to it when you plug it in, even in another order: it never moves to another one. Only two identical interfaces with the same serial number (some clones) can't be told apart: with two of those, open the show with both plugged in. When the interfaces change, the open DMX USB outputs close and open again for a moment. uDMX and Peperoni interfaces plugged in while the program runs appear when you restart it. The [health pilot](directo.md#health-pilot) turns red (“Universe 1 without interface”) until it comes back (orange if the universe has no fixtures or it was already missing when the show opened).
 
 Art-Net and sACN outputs are the network addresses of this computer (“ArtNet — 192.168.1.10”). If you open a show whose address is not on any network card of this computer (another laptop, the node's cable not plugged in), the universe waits for that address (“Waiting for 192.168.1.10”) instead of going out through another card, and saving the show keeps it. As soon as a card has that address (you plug the cable in, the network gives it), the universe goes back to it by itself, within a few seconds. An address that appears while the program runs (another card, a VPN) is added at the end of the list without moving the others; one that disappears stays in the list until you restart the program.
+
+If the network card of an Art-Net or sACN output loses its connection or disappears during the show (the cable comes out, the Wi-Fi drops), the [health pilot](directo.md#health-pilot) warns within a few seconds; if the card comes back with another address, choose that output. A row with a problem of the pilot never shows green: its border turns red (orange without fixtures) and under its name it says what is wrong (“The interface isn't connected”, “The interface doesn't open”, “The network 192.168.1.10 isn't there”).
 
 If the output the show asked for can't wait like that (a kind of output that isn't installed on this computer, or an interface that isn't looked for by its name), the universe stays not connected or goes out through the output that has its number: under its name you see in orange which output the show asked for (“The show: ArtNet — 192.168.1.10 (not installed here)”, or “(not here)”), it isn't marked green and [“Check”](patch.md#checking-the-rig) warns of it.
 

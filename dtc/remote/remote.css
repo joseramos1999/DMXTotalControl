@@ -240,6 +240,23 @@ body.recall.armed #surface, body.recall.stopped #surface { top: 132px; }
 #recall.resume #recallBar { display: none; }
 .dot { width: 10px; height: 10px; border-radius: 5px; background: var(--danger); display: inline-block; }
 .dot.ok { background: var(--success); }
+/* the health pilot of the computer (Parte 2 · 5): hidden while all is well;
+   amber or red with how many problems; three flashes on a new error. Its
+   list: read-only, the problems are fixed on the computer */
+#health { font-weight: 700; white-space: nowrap; }
+#health .icon { margin-right: 6px; }
+#health.warning { background: var(--warning); border-color: var(--warning); color: var(--on-tint); }
+#health.error { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+#health.flash { animation: healthFlash 0.4s ease-in-out 3; }
+@keyframes healthFlash { 50% { opacity: 0.35; } }
+#healthBox { text-align: left; max-width: min(92vw, 520px); }
+#healthBox .boxTitle { text-align: center; }
+.healthItem { display: flex; gap: 8px; align-items: baseline; font-weight: 600; }
+.healthItem .icon { flex: none; }
+.healthItem.isError .icon { color: var(--danger); }
+.healthItem.isWarning .icon { color: var(--warning); }
+.healthMore { color: var(--dim); }
+#healthFix { color: var(--dim); text-align: center; margin-top: 4px; }
 
 #surface {
   position: absolute;

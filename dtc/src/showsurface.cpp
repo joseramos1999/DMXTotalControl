@@ -1091,7 +1091,9 @@ bool ShowSurface::isActive(const QVariantMap &item) const
         const QVariantMap target = item.value("map").toMap();
         const QString kind = target.value("target").toString();
         const int state = m_core->mapping()->targetState(target);
-        return kind.startsWith("playback") && kind != "playbackGoTo" ? state >= 1 : state == 1;
+        // (Parte 2 · 5: the health pilot is lit while there is a problem,
+        // seen or not: 1, 2, 3)
+        return (kind.startsWith("playback") && kind != "playbackGoTo") || kind == "health" ? state >= 1 : state == 1;
     }
     if (action == "palette")
         return m_core != nullptr && m_core->mapping()->targetState(paletteTarget(item)) == 1;

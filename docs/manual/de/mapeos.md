@@ -16,7 +16,7 @@ Unter **„Geräte“** erscheinen die Eingabegeräte, die das Programm findet, 
 
 Bei einem Akai APC (APC mini, APC mini mk2 oder APC40 mkII) mit aktiviertem Eingang und Feedback erscheint **„Vorbereiten“**. Es versetzt den Controller in den Modus seiner Zuordnungen und sendet alle LEDs erneut. Verwenden Sie es nach dem Aus- und Einschalten des Controllers oder nach einem Moduswechsel.
 
-Eine Zuordnung für ein Gerät, das nicht angeschlossen ist, bleibt erhalten: Sie funktioniert wieder, sobald Sie es anschließen. Ein Controller mit Zuordnungen, der nicht angeschlossen, nicht aktiviert ist oder sich nicht öffnet, erscheint unter [„Prüfen“](patch.md#rig-prüfen) als schweres Problem; werden nur seine LEDs über den Ausgang eines anderen Geräts ausgegeben, als Warnung. Wenn Sie das Gerät deaktivieren, das seine Nummer bekam, bleibt er in der Show: Beim Speichern wird der Controller der Show weiter gespeichert.
+Eine Zuordnung für ein Gerät, das nicht angeschlossen ist, bleibt erhalten: Sie funktioniert wieder, sobald Sie es anschließen. Ein Controller mit Zuordnungen, der nicht angeschlossen, nicht aktiviert ist oder sich nicht öffnet, erscheint unter [„Prüfen“](patch.md#rig-prüfen) als schweres Problem; werden nur seine LEDs über den Ausgang eines anderen Geräts ausgegeben, als Warnung. Wenn Sie das Gerät deaktivieren, das seine Nummer bekam, bleibt er in der Show: Beim Speichern wird der Controller der Show weiter gespeichert. Die [Zustandsanzeige](directo.md#zustandsanzeige) zeigt auch, welcher Controller mit Zuordnungen nicht da ist oder sich nicht öffnen lässt, sobald das Programm es sieht: Die Liste der MIDI-Geräte wird beim Start gelesen, daher sieht sie ihn heute beim Öffnen einer Show ohne ihn, nicht wenn Sie ihn bei laufendem Programm abziehen.
 
 Der Eingang eines MIDI-Geräts bringt auch seinen MIDI-Timecode (MTC) zu den [„Timecode“-Cuelists](escenas.md#optionen-der-cuelist), die ihm folgen. Es genügt, seinen **„Eingang“** zu aktivieren; eine Zuordnung ist nicht nötig.
 
@@ -39,7 +39,7 @@ Ein Bedienelement des Programms kann mehrere Zuordnungen haben (zum Beispiel ein
 
 ### Was sich zuordnen lässt
 
-- **Obere Leiste**: GO, Stop, BeatGO, Grand Master, Blackout, Alles stoppen und „Effekte scharf schalten“.
+- **Obere Leiste**: die [Zustandsanzeige](directo.md#zustandsanzeige), GO, Stop, BeatGO, Grand Master, Blackout, Alles stoppen und „Effekte scharf schalten“.
 - **Live**: jede Szene, ◀ ▶, Pause und Gruppen freigeben im Kopf, und in jeder Gruppe Freigeben, vorherige, nächste und Master.
 - **Mischer**: in jedem Kanalzug der Dimmer, der Farbton, die Sättigung, das Stroboskop und sein Tempo, sowie die Tasten Voll, Blackout, Flash, Flash exkl. und Voll exkl.
 - **Programmieren**: die Paletten.
@@ -85,6 +85,7 @@ Was die Zuordnung tut. Die **Tasten**:
 | Show-Stopp (1 s halten) | Eine Sekunde gehalten, löst den [Show-Stopp](directo.md#show-stopp) aus oder hebt ihn auf. |
 | Zurückholen, was lief | Bis 10 s nach Alles stoppen oder Gruppen freigeben (in „Alle Gruppen“, nicht in einer einzelnen) startet sie wieder, was diese gestoppt haben; nach einem unerwarteten Beenden holt sie auch zurück, was vor dem Beenden lief (ihre LED leuchtet, solange es angeboten wird). |
 | Ausblenden auf Schwarz | Nimmt das Licht in ihrer **Zeit** herunter (Standard 3 s; die Liste zeigt „Ausblenden auf Schwarz — 3 s“) und schaltet dann den Blackout ein. |
+| Live-Zustand | Meldet, dass Sie die Probleme der [Zustandsanzeige](directo.md#zustandsanzeige) gesehen haben: Ihr Pad hört auf zu blinken. Sonst ändert es nichts, und die Aktionen der Cues drücken es nie. |
 
 Die **Fader**:
 
@@ -154,6 +155,8 @@ Für die LEDs der MIDI-Tasten:
 **„Beim Überblenden“** (bei „Szene starten“ und „Szene N einer Gruppe“): Schalten Sie **„Eigene Farbe beim Überblenden“** ein, dann zeigt die Taste diese Farbe, solange die Szene mit ihrer Überblendung einsetzt und solange sie mit ihrer ausblendet. Bei einer Cuelist zeigt sie die Farbe, solange ihre Cue überblendet. Ohne diese Option zeigt die Einblendung die Farbe von „An“ und die Ausblendung die von „Aus“. Eine pausierte oder wartende Szene leuchtet wie „Pausiert“.
 
 Beim Lernen eines Pads einer Akai APC: **„Spezialeffekte scharf schalten“** leuchtet rot, solange sie scharf sind, sonst dunkel (rot mit 100 % auf der APC mini mk2); **„Show-Stopp“** rot, solange er an ist, und rot blinkend, während Sie halten; **„Zurückholen, was lief“** gelb, solange es geht (pulsierend auf der APC mini mk2 und der APC40 mkII); **„Ausblenden auf Schwarz“** leuchtet, solange es ausblendet. Tasten mit nur einer LED leuchten wie gewohnt (der Show-Stopp blinkt, während Sie halten). Nicht an den Controllern getestet.
+
+**„Live-Zustand“** hat vier Zustände: **„Neuer Fehler“**, **„Alles in Ordnung“**, **„Warnung“** und **„Fehler gesehen“** (dieser immer mit seiner Farbe: Er hat keinen Schalter). Beim Lernen auf einem Pad einer APC mini mk2 oder einer APC40 mkII: Magenta blinkend bei einem neuen Fehler, Magenta bei einem gesehenen Fehler, Orange nur bei Warnungen und dunkel, wenn alles in Ordnung ist (ein grün leuchtendes Pad bedeutet in den Vorlagen „läuft“). Bei einem von Hand angelegten Pad einer der beiden (unter **„Steuert“** gewählt, auch bei einem Pad, das vorher etwas anderes steuerte) leuchtet ohne Auswahl „Neuer Fehler“ **„Blinkend“** und „Fehler gesehen“ **„Voll“** (bei der APC40 mkII **„Dauerhaft“**) in der Farbe von „Neuer Fehler“ (oder der von „Beim Überblenden“, wenn es sie von einer Szene mitbrachte), solange Sie keine andere wählen; was Sie in seinen Zeilen wählen, hat Vorrang. Ein Pad, das vorher etwas anderes steuerte, behält seine Farben und die Leuchtart von „Warnung“, es sei denn, „Warnung“ sähe dann aus wie „Neuer Fehler“ oder „Fehler gesehen“: Dann leuchtet „Warnung“ **„Pulsierend“**; war es grün, wählen Sie andere Farben, denn grün leuchtend bedeutet „läuft“. Die APC mini der ersten Generation hat keine weiteren Farben: Rot blinkend bei einem neuen Fehler, Rot bei einem gesehenen und Gelb blinkend bei Warnungen; legen Sie es weit weg vom Pad für „Spezialeffekte scharf schalten“. Bei einem von Hand angelegten Pad der APC mini der ersten Generation ist Blinken nur ein weiteres Farbfeld (die mit „~“, etwa „Rot, blinkend“), auf einem anderen Controller nur eine weitere Zahl: Jeder Zustand leuchtet mit dem Farbfeld oder der Zahl, die er hat, und „Fehler gesehen“ ohne eigenen Wert wie „Neuer Fehler“. Ein Druck darauf heißt „verstanden“: Die aktuellen Probleme, auch die Warnungen, gelten als gesehen, und das Pad hört auf zu blinken; ein neues lässt es wieder blinken. Das Pad eines abgezogenen Controllers kann nichts zeigen. Nicht an den Controllern getestet.
 
 Die LEDs des Controllers gehen aus, wenn Sie das Programm schließen, eine Zuordnung löschen oder einem anderen Bedienelement zuweisen, eine andere Show öffnen oder das Gerät oder sein Feedback deaktivieren.
 

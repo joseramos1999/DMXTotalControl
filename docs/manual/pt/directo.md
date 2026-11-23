@@ -169,7 +169,7 @@ Quando um [fader do SHOW](show.md#faders) a dispara, ela não libera nada, seja 
 
 ## Segurança durante o show
 
-Para que um erro ou uma falha do computador não estrague o show: o [Modo show](directo.md#modo-show), os [efeitos especiais protegidos](directo.md#efeitos-especiais-protegidos), os [canais estacionados](directo.md#canais-estacionados), a [parada de show](directo.md#parada-de-show), [recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando), [parar tudo com fade](directo.md#parar-tudo-com-fade) e o [fade para preto](directo.md#fade-para-preto). Os ajustes deles estão em [Opções › Segurança durante o show](opciones.md#segurança-durante-o-show).
+Para que um erro ou uma falha do computador não estrague o show: o [Modo show](directo.md#modo-show), o [piloto de saúde](directo.md#piloto-de-saúde), os [efeitos especiais protegidos](directo.md#efeitos-especiais-protegidos), os [canais estacionados](directo.md#canais-estacionados), a [parada de show](directo.md#parada-de-show), [recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando), [parar tudo com fade](directo.md#parar-tudo-com-fade) e o [fade para preto](directo.md#fade-para-preto). Os ajustes deles estão em [Opções › Segurança durante o show](opciones.md#segurança-durante-o-show).
 
 > **Importante:** o computador nunca deve ser a única segurança de uma máquina de CO2, de chamas, de faíscas frias ou de confete. Configure as máquinas e os nós DMX para que se desliguem se perderem o sinal DMX (não para que mantenham o último valor), instale uma parada de emergência ou um botão de homem morto por hardware onde a máquina precisar e siga as normas do local e as instruções do fabricante. Se o programa travar ou o computador desligar, nenhum software consegue cortar um disparo: só o equipamento.
 
@@ -188,6 +188,49 @@ Soltar antes da hora, **“Cancelar”** ou Esc cancelam; Esc nessa janela nunca
 No Modo show, se o notebook passa para a bateria, uma barra vermelha “Funcionando na bateria: conecte o carregador” aparece em todas as páginas (também bloqueado e em tela cheia) até o carregador voltar; com 20 % ou menos, acrescenta “Bateria em N %”. A bateria é verificada a cada 30 s e a cada aviso de energia do Windows. Sem o Modo show, um aviso diz isso uma vez (e outra quando ficar pouca), e [Opções](opciones.md#segurança-durante-o-show) mostra.
 
 Se o plano de energia do Windows tem a suspensão seletiva de USB ligada, ao iniciar uma barra azul avisa que a interface DMX pode parar, com **“Como desligá-la”** (abre [Suspensão seletiva de USB](opciones.md#suspensão-seletiva-de-usb)) e um × que a oculta até a próxima inicialização. O programa só lê esses ajustes do Windows: nunca os muda.
+
+### Piloto de saúde
+
+![A lista do piloto de saúde](../img/piloto-lista.png)
+
+O **piloto de saúde** é o ícone do programa, à esquerda da barra superior: vigia o computador e as suas conexões durante o show, em todas as páginas, também com o SHOW bloqueado, e no [celular](remoto.md#o-que-aparece). Ele só olha: nunca reconecta, reabre nem para nada.
+
+- **Tudo certo**: um ponto verde no canto do ícone.
+- **Um aviso** (laranja): um risco; nada se perdeu ainda. O nome do programa é trocado pelo que está acontecendo, em laranja.
+- **Um erro** (vermelho): algo que o público vê ou que você não controla, perdido durante a sessão. O ícone e o que está acontecendo ficam sobre fundo vermelho, como as barras de segurança.
+
+Com vários problemas, ele diz o mais recente dos mais graves, e “+N” os outros. Com um problema novo, ou um que passa de aviso a erro, pisca três vezes; nunca fica piscando sem parar. Com o mouse em cima, uma linha por problema (“Universo 1 sem interface · desde 22:41”).
+
+O que ele vigia, cada coisa com a sua espera, para não dar alarmes falsos:
+
+- **Saídas**: um universo que aguarda a sua interface, ou cuja interface está lá mas não abre (“Universo 1 sem interface”, “Universo 1: a interface não abre”), após 1 s. Vermelho se o universo tem fixtures; laranja se não.
+- **Rede**: a placa de rede de uma saída Art-Net ou sACN, ou de uma entrada OSC com mapeamentos, que fica sem conexão ou desaparece (“Rede 192.168.1.10 desconectada”), após uns 4 s. O endereço 127.0.0.1 não é vigiado.
+- **Controladores**: um controlador ativado com mapeamentos que não está ou não abre. A lista de dispositivos MIDI é lida ao iniciar o programa: hoje ele o vê ao abrir um show sem ele, não ao desconectá-lo com o programa aberto.
+- **Quadros atrasados**: perder 2 % dos quadros em 5 s é um aviso; 10 %, ou a saída parada meio segundo, um erro. Some após 15 s tranquilos. Não é avaliado nos segundos depois de iniciar, de abrir um show ou de conectar ou desconectar uma interface, nem ao voltar da suspensão.
+- **CPU**: este programa a partir de 70 %, ou o computador inteiro a partir de 95 %, durante 6 s é um aviso (nunca um erro: os quadros atrasados é que são); some após 10 s abaixo de 60 % e de 85 %.
+- **A saída não avança**: o relógio da saída ou um universo parados 2 s, ou o relógio que não chega a iniciar. É um erro: salve o show e reinicie o programa.
+- **Falha no salvamento automático**: laranja até a próxima cópia boa, até você salvar, abrir outro show ou desligar o salvamento automático.
+- **Bateria**: na bateria, laranja; com 20 % ou menos, ou com o Modo show, vermelho.
+- **Controle remoto**: sem rede (se teve rede, ou um celular, nesta sessão) ou parado por um erro, após 10 s.
+- E o que dizem outras partes do programa: um show com ajustes de segurança de uma versão mais nova, depois de “Entendi” (vermelho, já visto); uma versão anterior que não pôde ser guardada, e a foto do ao vivo que não pode ser gravada.
+
+O que já faltava ao abrir o show aparece em **laranja** e sem mensagem, porque a [revisão da montagem](patch.md#revisar-a-montagem) já o conta: o seu aviso ao abrir (se estiver ativado em [Opções](opciones.md#geral)) e a lista de “Revisar”. Só é vermelho o que se perde durante a sessão, e continua vermelho se você abrir um show de novo enquanto falta. “Ocultar por enquanto”, em “Revisar”, cala o laranja desse problema, nunca um vermelho.
+
+Um problema que vira erro dá uma mensagem vermelha embaixo com o que está acontecendo e, quando some, outra: “Resolvido: …”, uns 10 s depois, se não voltou. Os avisos (laranja) não dão mensagem, nem o que já avisa por conta própria (o salvamento automático, a bateria, os controladores, um show de uma versão mais nova, as versões). Um problema que some e volta em menos de 10 s é o mesmo: não avisa de novo. Uma saída que para é um só problema: “A saída não avança” ocupa o lugar da mensagem de “Quadros atrasados”.
+
+Clique no piloto para abrir **“Estado do ao vivo”**:
+
+- **“Agora”**: cada problema com o seu detalhe, desde quando e um botão para a página onde se resolve: **“Abrir Saídas”** (com o seu universo à vista), **“Abrir Mapeamentos”** (com o seu dispositivo) ou **“Abrir Opções”** (com a sua seção à vista). A CPU, os quadros, a bateria e a saída que não avança não têm página: o detalhe diz o que fazer.
+- Sem problemas: “Tudo em ordem.” e o que ele vigia (os universos com a sua interface, os controladores, as redes, a CPU e os quadros, e a hora do último salvamento automático).
+- **“Últimos problemas”**: os dez últimos da sessão, o mais recente primeiro, com a hora e quanto duraram (“continua” se não acabou). São mantidos ao abrir outro show e não são salvos; também vão, sem endereços nem caminhos, para o texto de [“Relatar a falha”](directo.md#após-um-fechamento-inesperado).
+
+Abrir a lista marca os problemas como vistos. A lista nunca pega o teclado: **Esc** para tudo como sempre e a fecha no mesmo toque; um clique fora dela também a fecha.
+
+Com o SHOW bloqueado, o piloto e a sua lista são os mesmos, e os botões dizem **“Desbloquear e abrir …”**: mantenha-os pressionados um segundo, como o botão “Desbloquear” do SHOW. Se houver senha, ela é pedida em uma janela para digitá-la (Esc a fecha). Desbloqueia ao mesmo tempo o SHOW e as telas bloqueadas e leva à página.
+
+No celular é um botão da barra do remoto (veja [Controle remoto](remoto.md#o-que-aparece)). Um pad de um controlador também pode mostrá-lo: mapeie **“Estado do ao vivo”** (no modo Mapear, clique no piloto e pressione o pad; veja [Feedback](mapeos.md#feedback)). Alt+clique no piloto o leva ao SHOW, como um botão que acende enquanto há um problema.
+
+> **Não testado com equipamento real:** desconectar de verdade uma interface DMX USB, um controlador ou o cabo de rede, perder o Wi-Fi, um notebook na bateria e as cores do pad. Ainda não detecta uma interface que continua conectada mas para de enviar.
 
 ### Efeitos especiais protegidos
 

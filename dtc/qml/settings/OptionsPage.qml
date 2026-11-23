@@ -81,6 +81,50 @@ Item {
         { code: "de_DE", name: "Deutsch" }
     ]
 
+    /** (Parte 2 · 5, w5fix) «Abrir Opciones» of the health pilot: the
+     *  section of $section ("autosave", "remote"; another one, "": the top)
+     *  scrolled into sight, flashing twice, as the rows of Outputs */
+    property string flashSection: ""
+    property bool flashLit: false
+    property int flashSteps: 0
+    function reveal(section) {
+        flashSection = section === "autosave" || section === "remote" ? section : ""
+        // (a frame later: the page was just made current, laid out then)
+        revealTimer.restart()
+    }
+    Timer {
+        id: revealTimer
+        interval: 60
+        onTriggered: {
+            const target = page.flashSection === "autosave" ? autosaveTitle
+                         : page.flashSection === "remote" ? remotePanel : null
+            const flick = optionsScroll.contentItem
+            if (target && flick && flick.contentItem) {
+                const y = target.mapToItem(flick.contentItem, 0, 0).y
+                flick.contentY = Math.max(0, Math.min(y - 8, flick.contentHeight - flick.height))
+            }
+            page.flashSteps = 4
+            page.flashLit = target !== null
+            flashTimer.restart()
+        }
+    }
+    Timer {
+        id: flashTimer
+        interval: 260
+        repeat: true
+        onTriggered: {
+            page.flashSteps--
+            page.flashLit = page.flashSteps > 0 && page.flashSteps % 2 === 0
+            if (page.flashSteps <= 0) {
+                stop()
+                page.flashSection = ""
+            }
+        }
+    }
+    /** (Parte 2 · 5) The health pilot's autosave failure now (null: none):
+     *  its text and detail, this screen only */
+    readonly property var autosaveProblem: Core.health.problems.find(p => p.source === "autosave") || null
+
     component SectionTitle: Text {
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
@@ -201,6 +245,7 @@ Item {
         }
 
         ScrollView {
+            id: optionsScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
@@ -215,6 +260,19 @@ Item {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
                     Layout.preferredHeight: appColumn.implicitHeight + 24
+
+                    // (Parte 2 · 5, w5fix) the autosave section flashing,
+                    // behind its rows (reveal())
+                    Rectangle {
+                        x: 4
+                        y: appColumn.y + autosaveTitle.y
+                        width: parent.width - 8
+                        height: autosaveEnd.y + autosaveEnd.height - autosaveTitle.y + 8
+                        radius: Theme.radiusSmall
+                        visible: page.flashLit && page.flashSection === "autosave"
+                        color: Qt.alpha(Theme.warning, 0.28)
+                        border.color: Theme.warning
+                    }
 
                     ColumnLayout {
                         id: appColumn
@@ -262,7 +320,7 @@ Item {
                         // Parte 2 · 6: the notice of the check of the setup
                         OptionRow {
                             label: qsTr("Check the rig when a show opens")
-                            hint: qsTr("A few seconds after a show opens, a bar says what is grave (on the SHOW and in Live, a message). «Check» in Patch, Outputs and Mappings always lists it")
+                            hint: qsTr("A few seconds after a show opens, a bar says what is serious (on the SHOW and in Live, a message). «Check» in Patch, Outputs and Mappings always lists it")
                             AppSwitch { checked: Core.settings.checkOnOpen; onToggled: Core.settings.checkOnOpen = checked }
                         }
 
@@ -395,7 +453,29 @@ Item {
                             }
                         }
 
-                        SectionTitle { text: qsTr("Autosave and unexpected closes") }
+                        SectionTitle { id: autosaveTitle; text: qsTr("Autosave and unexpected closes") }
+                        // (Parte 2 · 5, w5fix) the last autosave failed: the
+                        // health pilot's line, here too (the switch alone
+                        // looks fine)
+                        RowLayout {
+                            Layout.fillWidth: true
+                            visible: page.autosaveProblem !== null
+                            spacing: 8
+                            IconLabel {
+                                Layout.alignment: Qt.AlignTop
+                                icon: Theme.iconWarning
+                                size: 13
+                                color: Theme.readableOn(Theme.warning, Theme.surface)
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: page.autosaveProblem ? page.autosaveProblem.text + " · " + page.autosaveProblem.detail : ""
+                                color: Theme.readableOn(Theme.warning, Theme.surface)
+                                font.pixelSize: Theme.fontSmall
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.WordWrap
+                            }
+                        }
                         OptionRow {
                             label: qsTr("Save a recovery copy")
                             hint: qsTr("A recovery copy of the changes, offered back after a crash. Only Save writes the show file: each Save keeps the file it replaces in «Previous versions» (and the one before the first save of each session as .bak).")
@@ -412,6 +492,7 @@ Item {
                         }
                         // (Parte 2 · 2: the guardian reads it when the program ends by a fault)
                         OptionRow {
+                            id: autosaveEnd
                             label: qsTr("Open the program again after a fault")
                             hint: qsTr("In a few seconds, at rest: nothing lights until you choose “Back to what was playing”. Not after a session of less than 60 s, nor twice in 10 minutes")
                             AppSwitch { checked: Core.startup.restartAfterFault; onToggled: Core.startup.restartAfterFault = checked }
@@ -570,6 +651,16 @@ Item {
                             // (read here: it follows the PIN too, which goes in the code)
                             void Core.remote.pin
                             return qrAddress.length ? Core.remote.shareUrl(qrAddress) : ""
+                        }
+
+                        // (Parte 2 · 5, w5fix) flashing for the health pilot
+                        // (reveal())
+                        Rectangle {
+                            anchors { fill: parent; margins: 4 }
+                            radius: Theme.radiusSmall
+                            visible: page.flashLit && page.flashSection === "remote"
+                            color: Qt.alpha(Theme.warning, 0.28)
+                            border.color: Theme.warning
                         }
 
                         ColumnLayout {

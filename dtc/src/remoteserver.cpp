@@ -1525,6 +1525,12 @@ QVariantMap RemoteServer::stateMessage() const
         state.insert("resume", QVariantMap({ { "offered", resume->offered() },
                                              { "waitsForSave", resume->offered() && m_core->modified() &&
                                                                    resume->replacesOpenShow() } }));
+    // (Parte 2 · 5) the health pilot: its level, its serial (a new problem:
+    // the button flashes) and five short texts at most, errors first. No
+    // live number (the state isn't sent again every 2 s), never a detail,
+    // never a path, an address or a device's own name
+    if (HealthMonitor *health = m_core->health())
+        state.insert("health", health->remoteState());
     return state;
 }
 

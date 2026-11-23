@@ -52,9 +52,9 @@ AppButton {
     rightPadding: (compact ? 8 : 12) + badge.width + 6
 
     ToolTip.text: qsTr("Check the rig: %1, %2, %3")
-                  .arg(qsTr("%n grave", "", grave))
+                  .arg(qsTr("%n serious", "", grave))
                   .arg(qsTr("%n warning(s)", "", warnings))
-                  .arg(qsTr("%n information", "", infos))
+                  .arg(qsTr("%n note(s)", "", infos))
     ToolTip.visible: hovered
     ToolTip.delay: 500
 

@@ -84,6 +84,9 @@ Flickable {
         : [qsTr("Solid"), qsTr("Pulsing"), qsTr("Blinking")]
     // the scenes: their LED can have a colour of its own while they fade in or out
     readonly property bool fadeTarget: ["scene", "sceneIndex"].indexOf(mapping.target || "scene") >= 0
+    /** (Parte 2 · 5) Its target, for the states of its LED: a string, so
+     *  a change of a colour doesn't make the rows again under the click */
+    readonly property string ledTarget: mapping.target || "scene"
 
     // the playbacks: their pages (one more past the last, for a mapping made before the page)
     function pageChoices(follows, shown) {
@@ -544,20 +547,21 @@ Flickable {
                 }
             }
             Repeater {
-                model: editor.ledsVisible ? [
-                    { key: "on", name: qsTr("On") },
-                    { key: "off", name: qsTr("Off") },
-                    { key: "paused", name: qsTr("Paused") }
-                ].concat(editor.fadeTarget ? [{ key: "fade", name: qsTr("Fading") }] : []) : []
+                // (the states of its target, with their names: Parte 2 · 5,
+                // the health pad has four of its own, the fourth always with
+                // its colour; a scene's fades only when switched on)
+                model: editor.ledsVisible ? Core.mapping.ledStates(editor.ledTarget) : []
                 delegate: ColumnLayout {
                     id: ledRow
                     required property var modelData
-                    readonly property int current: editor.mapping[modelData.key + "Value"] !== undefined ? editor.mapping[modelData.key + "Value"] : 0
+                    // its colour (w5pad: «Error visto» of the health pad without its own, that of «Error nuevo»)
+                    readonly property int current: Core.mapping.ledValue(editor.mapping, modelData.key)
                     readonly property int channel: editor.mapping[modelData.key + "Channel"] || 0
-                    // what it lights with: its own channel, else the default of the state (APC mini mk2: on full, off dim, fading pulsing)
+                    // what it lights with: its own channel, else the default of the state (APC mini mk2: on full, off dim,
+                    // fading pulsing; the health pad: «Error nuevo» blinking, «Error visto» solid)
                     readonly property int shownChannel: channel !== 0 ? channel : (Core.mapping.defaultLedChannel(editor.mapping, modelData.key) || 1)
                     // the fades have a colour only when it is switched on (else on, then off)
-                    readonly property bool fade: modelData.key === "fade"
+                    readonly property bool fade: !!modelData.optional
                     readonly property bool own: !fade || (editor.mapping.fadeValue !== undefined && editor.mapping.fadeValue >= 0)
                     Layout.fillWidth: true
                     spacing: 3

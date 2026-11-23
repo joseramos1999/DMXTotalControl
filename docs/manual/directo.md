@@ -169,7 +169,7 @@ Cuando la lanza un [fader del SHOW](show.md#faders), no libera nada, sea cual se
 
 ## Seguridad en el directo
 
-Para que un error o un fallo del ordenador no estropee el show: el [Modo show](directo.md#modo-show), los [efectos especiales protegidos](directo.md#efectos-especiales-protegidos), los [canales aparcados](directo.md#canales-aparcados), la [parada de show](directo.md#parada-de-show), [recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba), [parar todo con fundido](directo.md#parar-todo-con-fundido) y el [fundido a negro](directo.md#fundido-a-negro). Sus ajustes están en [Opciones › Seguridad en el directo](opciones.md#seguridad-en-el-directo).
+Para que un error o un fallo del ordenador no estropee el show: el [Modo show](directo.md#modo-show), el [piloto de salud](directo.md#piloto-de-salud), los [efectos especiales protegidos](directo.md#efectos-especiales-protegidos), los [canales aparcados](directo.md#canales-aparcados), la [parada de show](directo.md#parada-de-show), [recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba), [parar todo con fundido](directo.md#parar-todo-con-fundido) y el [fundido a negro](directo.md#fundido-a-negro). Sus ajustes están en [Opciones › Seguridad en el directo](opciones.md#seguridad-en-el-directo).
 
 > **Importante:** el ordenador nunca debe ser la única seguridad de una máquina de CO2, de llamas, de chispas frías o de confeti. Configura las máquinas y los nodos DMX para que se apaguen si pierden la señal DMX (no para que mantengan el último valor), pon una parada de emergencia o un pulsador de hombre muerto por hardware donde la máquina lo necesite y sigue las normas del lugar y las instrucciones del fabricante. Si el programa se cuelga o el ordenador se apaga, ningún software puede cortar un disparo: solo lo corta el equipo.
 
@@ -188,6 +188,49 @@ Soltar antes de tiempo, **«Cancelar»** o Esc cancelan; Esc en esa ventana nunc
 Con el Modo show, si el portátil pasa a batería, una barra roja «Funcionando con batería: conecta el cargador» sale en todas las páginas (también bloqueado y a pantalla completa) hasta que vuelve el cargador; con un 20 % o menos añade «Batería al N %». La batería se mira cada 30 s y con cada aviso de energía de Windows. Sin el Modo show, un aviso lo dice una vez (y otra al quedar poca), y [Opciones](opciones.md#seguridad-en-el-directo) lo muestra.
 
 Si el plan de energía de Windows tiene puesta la suspensión selectiva de USB, al arrancar una barra azul avisa de que la interfaz DMX puede pararse, con **«Cómo quitarla»** (abre [Suspensión selectiva de USB](opciones.md#suspensión-selectiva-de-usb)) y una × que la oculta hasta el próximo arranque. El programa solo lee estos ajustes de Windows: nunca los cambia.
+
+### Piloto de salud
+
+![La lista del piloto de salud](img/piloto-lista.png)
+
+El **piloto de salud** es el icono del programa, a la izquierda de la barra superior: vigila el ordenador y sus conexiones durante el show, en todas las páginas, también con el SHOW bloqueado, y en el [móvil](remoto.md#qué-se-ve). Solo mira: nunca reconecta, reabre ni para nada.
+
+- **Todo bien**: un punto verde en la esquina del icono.
+- **Un aviso** (naranja): un riesgo; todavía no se pierde nada. El nombre del programa se cambia por lo que pasa, en naranja.
+- **Un error** (rojo): algo que el público ve o que no controlas, perdido durante la sesión. El icono y lo que pasa van sobre fondo rojo, como las barras de seguridad.
+
+Con varios problemas dice el más nuevo de los más graves, y «+N» los demás. Con un problema nuevo, o uno que pasa de aviso a error, parpadea tres veces; nunca parpadea sin parar. Con el ratón encima, una línea por problema («Universo 1 sin interfaz · desde 22:41»).
+
+Qué vigila, cada cosa con su espera para no dar falsas alarmas:
+
+- **Salidas**: un universo que espera a su interfaz, o cuya interfaz está pero no se abre («Universo 1 sin interfaz», «Universo 1: la interfaz no se abre»), tras 1 s. Rojo si el universo tiene fixtures; naranja si no.
+- **Red**: la tarjeta de red de una salida Art-Net o sACN, o de una entrada OSC con mapeos, que se queda sin conexión o desaparece («Red 192.168.1.10 desconectada»), tras unos 4 s. La dirección 127.0.0.1 no se vigila.
+- **Controladores**: un controlador activado con mapeos que no está o no se abre. La lista de dispositivos MIDI se lee al arrancar el programa: hoy lo ve al abrir un show sin él, no al desenchufarlo con el programa abierto.
+- **Fotogramas con retraso**: perder el 2 % de los fotogramas en 5 s es un aviso; el 10 %, o la salida parada medio segundo, un error. Se quita tras 15 s tranquilos. No se juzga en los segundos después de arrancar, de abrir un show o de enchufar o desenchufar una interfaz, ni al volver de la suspensión.
+- **CPU**: este programa desde el 70 %, o todo el ordenador desde el 95 %, durante 6 s es un aviso (nunca un error: lo son los fotogramas con retraso); se quita tras 10 s por debajo del 60 % y del 85 %.
+- **La salida no avanza**: el reloj de la salida o un universo parados 2 s, o el reloj que no llega a arrancar. Es un error: guarda el show y reinicia el programa.
+- **Autoguardado fallido**: naranja hasta la siguiente copia buena, hasta que guardas, abres otro show o quitas el autoguardado.
+- **Batería**: en batería, naranja; con el 20 % o menos, o con el Modo show, rojo.
+- **Control remoto**: sin red (si la tuvo, o hubo un móvil, en esta sesión) o parado por un error, tras 10 s.
+- Y lo que dicen otras partes del programa: un show con ajustes de seguridad de una versión más nueva, tras «Entendido» (rojo, ya visto); una versión anterior que no se pudo conservar, y la foto del directo que no se puede escribir.
+
+Lo que ya faltaba al abrir el show sale en **naranja** y sin aviso, porque ya lo cuenta la [revisión del montaje](patch.md#revisar-el-montaje): su aviso al abrir (si está activado en [Opciones](opciones.md#general)) y la lista de «Revisar». Solo es rojo lo que se pierde durante la sesión, y sigue rojo si vuelves a abrir un show mientras falta. «Ocultar por ahora», en «Revisar», calla el naranja de ese problema, nunca un rojo.
+
+Un problema que pasa a error da un aviso rojo abajo con lo que pasa y, cuando se quita, otro: «Resuelto: …», unos 10 s después, si no ha vuelto. Los avisos (naranja) no dan aviso, ni lo que ya avisa por su cuenta (el autoguardado, la batería, los controladores, un show de una versión más nueva, las versiones). Un problema que se va y vuelve en menos de 10 s es el mismo: no avisa otra vez. Una salida que se para es un solo problema: «La salida no avanza» ocupa el sitio del aviso de «Fotogramas con retraso».
+
+Haz clic en el piloto para abrir **«Estado del directo»**:
+
+- **«Ahora»**: cada problema con su detalle, desde cuándo y un botón a la página donde se arregla: **«Abrir Salidas»** (con su universo a la vista), **«Abrir Mapeos»** (con su dispositivo) o **«Abrir Opciones»** (con su apartado a la vista). La CPU, los fotogramas, la batería y la salida que no avanza no tienen página: su detalle dice qué hacer.
+- Sin problemas: «Todo en orden.» y lo que vigila (los universos con su interfaz, los controladores, las redes, la CPU y los fotogramas, y la hora del último autoguardado).
+- **«Últimos problemas»**: los diez últimos de la sesión, el más nuevo primero, con su hora y cuánto duraron («sigue» si no ha acabado). Se conservan al abrir otro show y no se guardan; también van, sin direcciones ni rutas, al texto de [«Contar el fallo»](directo.md#tras-un-cierre-inesperado).
+
+Abrir la lista marca los problemas como vistos. La lista nunca toma el teclado: **Esc** para todo igual y la cierra en la misma pulsación; un clic fuera de ella también la cierra.
+
+Con el SHOW bloqueado, el piloto y su lista son los mismos, y sus botones dicen **«Desbloquear y abrir …»**: mantenlos pulsados un segundo, como el botón «Desbloquear» del SHOW. Si hay contraseña, se pide en una ventana para escribirla (Esc la cierra). Desbloquea a la vez el SHOW y las pantallas bloqueadas y lleva a la página.
+
+En el móvil es un botón de la barra del remoto (consulta [Control remoto](remoto.md#qué-se-ve)). Un pad de un controlador también puede mostrarlo: mapea **«Estado del directo»** (en el modo Mapear, haz clic en el piloto y pulsa el pad; consulta [Feedback](mapeos.md#feedback)). Alt+clic en el piloto lo lleva al SHOW, como un botón que se enciende mientras hay un problema.
+
+> **Sin probar con equipos reales:** desenchufar de verdad una interfaz DMX USB, un controlador o el cable de red, perder la wifi, un portátil en batería y los colores del pad. Todavía no detecta una interfaz que sigue conectada pero deja de enviar.
 
 ### Efectos especiales protegidos
 

@@ -169,7 +169,7 @@ When a [SHOW fader](show.md#faders) plays it, it releases nothing, whatever its 
 
 ## Safety during the show
 
-So that a mistake or a failure of the computer doesn't spoil the show: [Show mode](directo.md#show-mode), [protected special effects](directo.md#protected-special-effects), [parked channels](directo.md#parked-channels), the [show stop](directo.md#show-stop), [bring back what was playing](directo.md#bring-back-what-was-playing), [stop all with a fade](directo.md#stop-all-with-a-fade) and [fade to black](directo.md#fade-to-black). Their settings are in [Options › Safety during the show](opciones.md#safety-during-the-show).
+So that a mistake or a failure of the computer doesn't spoil the show: [Show mode](directo.md#show-mode), the [health pilot](directo.md#health-pilot), [protected special effects](directo.md#protected-special-effects), [parked channels](directo.md#parked-channels), the [show stop](directo.md#show-stop), [bring back what was playing](directo.md#bring-back-what-was-playing), [stop all with a fade](directo.md#stop-all-with-a-fade) and [fade to black](directo.md#fade-to-black). Their settings are in [Options › Safety during the show](opciones.md#safety-during-the-show).
 
 > **Important:** the computer must never be the only safety of a CO2, flame, cold spark or confetti machine. Set the machines and the DMX nodes to switch off when they lose the DMX signal (not to hold the last value), fit a hardware emergency stop or dead-man switch where the machine needs one, and follow the rules of the venue and the instructions of the manufacturer. If the program hangs or the computer goes off, no software can cut a fire: only the equipment can.
 
@@ -188,6 +188,49 @@ Letting go too early, **“Cancel”** or Esc cancel; Esc in that window never s
 In Show mode, if the laptop goes onto its battery, a red bar “Running on battery: plug in the charger” shows on every page (also locked and in full screen) until the charger is back; at 20 % or less it adds “Battery at N %”. The battery is checked every 30 s and on each power message of Windows. Without Show mode, a message says it once (and again when it gets low), and [Options](opciones.md#safety-during-the-show) shows it.
 
 If the Windows power plan has USB selective suspend on, at startup a blue bar warns that the DMX interface may stop, with **“How to turn it off”** (it opens [USB selective suspend](opciones.md#usb-selective-suspend)) and a × that hides it until the next start. The program only reads these Windows settings: it never changes them.
+
+### Health pilot
+
+![The list of the health pilot](../img/piloto-lista.png)
+
+The **health pilot** is the program's icon, at the left of the top bar: it watches the computer and its connections during the show, on every page, also with the SHOW locked, and on the [phone](remoto.md#what-you-see). It only looks: it never reconnects, reopens or stops anything.
+
+- **All well**: a green dot on the corner of the icon.
+- **A warning** (orange): a risk; nothing is lost yet. The program's name is replaced by what is wrong, in orange.
+- **An error** (red): something the audience sees or you don't control, lost during the session. The icon and what is wrong are on a red background, like the safety bars.
+
+With several problems it says the newest of the worst, and “+N” the others. With a new problem, or one that goes from warning to error, it flashes three times; it never blinks on and on. With the mouse over it, one line per problem (“Universe 1 without interface · since 22:41”).
+
+What it watches, each with its own wait so there are no false alarms:
+
+- **Outputs**: a universe waiting for its interface, or whose interface is there but doesn't open (“Universe 1 without interface”, “Universe 1: the interface doesn't open”), after 1 s. Red if the universe has fixtures; orange if not.
+- **Network**: the network card of an Art-Net or sACN output, or of an OSC input with mappings, that loses its connection or disappears (“Network 192.168.1.10 disconnected”), after about 4 s. The address 127.0.0.1 isn't watched.
+- **Controllers**: an enabled controller with mappings that isn't there or doesn't open. The list of MIDI devices is read when the program starts: today it sees it when a show opens without it, not when you unplug it with the program open.
+- **Late frames**: losing 2 % of the frames in 5 s is a warning; 10 %, or the output standing still for half a second, an error. It goes after 15 quiet seconds. It isn't judged in the seconds after starting, opening a show or plugging or unplugging an interface, nor when coming back from sleep.
+- **CPU**: this program from 70 %, or the whole computer from 95 %, for 6 s is a warning (never an error: late frames are); it goes after 10 s below 60 % and 85 %.
+- **The output stands still**: the output's timer or a universe stopped for 2 s, or the timer that doesn't start. It is an error: save the show and start the program again.
+- **Autosave failed**: orange until the next good copy, until you save, open another show or turn the autosave off.
+- **Battery**: on battery, orange; at 20 % or less, or with Show mode, red.
+- **Remote control**: without a network (if it had one, or a phone, in this session) or stopped by an error, after 10 s.
+- And what other parts of the program say: a show with safety settings of a newer version, after “Understood” (red, already seen); a previous version that couldn't be kept, and the live snapshot that can't be written.
+
+What was already missing when the show opened shows in **orange** and without a message, because the [rig check](patch.md#checking-the-rig) already tells it: its notice at the opening (if it is on in [Options](opciones.md#general)) and the list of “Check”. Only what is lost during the session is red, and it stays red if you open a show again while it is missing. “Hide for now”, in “Check”, quiets the orange of that problem, never a red one.
+
+A problem that becomes an error gives a red message at the bottom with what is wrong and, when it goes, another: “Resolved: …”, about 10 s later, if it didn't come back. Warnings (orange) give no message, nor does what already tells itself (the autosave, the battery, the controllers, a show of a newer version, the versions). A problem that goes and comes back within 10 s is the same one: it doesn't tell again. An output that stops is one problem: “The output stands still” takes the place of the message of “Late frames”.
+
+Click the pilot to open **“Live health”**:
+
+- **“Now”**: each problem with its detail, since when, and a button to the page where it is fixed: **“Open Outputs”** (with its universe in sight), **“Open Mappings”** (with its device) or **“Open Options”** (with its section in sight). The CPU, the frames, the battery and the output that stands still have no page: their detail says what to do.
+- Without problems: “All in order.” and what it watches (the universes with their interface, the controllers, the networks, the CPU and the frames, and the time of the last autosave).
+- **“Last problems”**: the last ten of the session, the newest first, with their time and how long they lasted (“still on” if it hasn't ended). They are kept when another show opens and aren't saved; they also go, without addresses or paths, into the text of [“Report the fault”](directo.md#after-an-unexpected-close).
+
+Opening the list marks the problems as seen. The list never takes the keyboard: **Esc** stops all as always and closes it in the same press; a click outside it also closes it.
+
+With the SHOW locked, the pilot and its list are the same, and their buttons say **“Unlock and open …”**: hold them a second, like the SHOW's “Unlock” button. If there is a password, it is asked in a window to type it (Esc closes it). It unlocks the SHOW and the locked screens at once and takes you to the page.
+
+On the phone it is a button of the remote's bar (see [Remote control](remoto.md#what-you-see)). A pad of a controller can show it too: map **“Live health”** (in Learn mode, click the pilot and press the pad; see [Feedback](mapeos.md#feedback)). Alt+click on the pilot takes it to the SHOW, as a button that lights while there is a problem.
+
+> **Not tested with real equipment:** really unplugging a DMX USB interface, a controller or the network cable, losing the Wi-Fi, a laptop on battery and the pad colours. An interface that stays connected but stops sending isn't detected yet.
 
 ### Protected special effects
 

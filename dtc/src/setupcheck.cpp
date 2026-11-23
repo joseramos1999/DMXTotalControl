@@ -346,7 +346,9 @@ QList<SetupProblem> SetupCheck::probe() const
     const NetworkWatcher *watcher = m_core->io() != nullptr ? m_core->io()->network() : nullptr;
     const NetworkWatcher::Snapshot cards = snapshot();
 
-    // the environment: outputs, network, controllers (as the pilot)
+    // the environment: outputs, network, controllers (the probes of the
+    // pilot; here also the outputs the show asked for, the devices of the
+    // mappings read on demand and the input requests, $io)
     list += SetupProbes::outputs(doc, SetupProbes::requestedOutputs(io), cards, watcher);
     list += SetupProbes::network(doc, cards, SetupProbes::mappingsPerDevice(mapper), watcher);
     QList<SetupControllerState> states = SetupProbes::controllerStates(mapper, io, &m_devices);
@@ -559,13 +561,13 @@ void SetupCheck::setOpenNotice(bool on)
         const QList<SetupProblem> grave = graveShown(m_all, m_hidden, m_ignored);
         const int count = int(grave.size());
         const QString show = m_core->showTitle();
-        QStringList parts({ tr("At the opening of %1: %n grave problem(s)", "", count).arg(show) });
+        QStringList parts({ tr("At the opening of %1: %n serious problem(s)", "", count).arg(show) });
         for (int i = 0; i < count && i < 2; i++)
             parts.append(grave.at(i).title);
         summary = parts.join(QStringLiteral(" · "));
         if (count > 2)
             summary += ' ' + SetupProbes::tr("and %n more", "", count - 2);
-        toast = tr("At the opening of %1: %n grave problem(s) · check it in Patch", "", count).arg(show);
+        toast = tr("At the opening of %1: %n serious problem(s) · check it in Patch", "", count).arg(show);
         key = QStringLiteral("check:%1").arg(m_generation);
     }
     if (on == m_openNotice && summary == m_openSummary && toast == m_openToast && key == m_openNoticeKey)
@@ -655,6 +657,8 @@ void SetupCheck::settle()
     {
         m_notice = Notice::Done;
     }
+    // (Parte 2 · 5: the health pilot, what was missing at the opening)
+    emit settled();
 }
 
 void SetupCheck::dismissNotice()

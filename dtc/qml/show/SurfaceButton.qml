@@ -60,6 +60,10 @@ Rectangle {
         Core.liveResume.offered
         // palettes are live edits of the programmer: they change with it
         Core.palettes.states
+        // (Parte 2 · 5: a button of the health pilot, lit while there is a
+        // problem: it follows the pilot, only that button reads it)
+        if (item.action === "map" && item.map && item.map.target === "health")
+            Core.health.level
         return Core.surface.isActive(item)
     }
 

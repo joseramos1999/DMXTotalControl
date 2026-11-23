@@ -16,7 +16,7 @@ Dans **« Appareils »** apparaissent les appareils d’entrée que le program
 
 Sur une Akai APC (APC mini, APC mini mk2 ou APC40 mkII) dont l’entrée et le feedback sont activés apparaît **« Préparer »**. Ce bouton met le contrôleur dans le mode qu’utilisent ses mappages et renvoie toutes ses LED. Utilisez-le après avoir éteint et rallumé le contrôleur ou après avoir changé son mode.
 
-Le mappage d’un appareil non connecté est conservé : il fonctionne à nouveau quand vous le connectez. Un contrôleur avec des mappages qui n’est pas connecté, pas activé ou qui ne s’ouvre pas apparaît comme grave dans [« Vérifier »](patch.md#vérifier-linstallation) ; si seules ses LED sortent par la sortie d’un autre appareil, comme avertissement. Désactiver l’appareil qui a pris son numéro ne le retire pas du show : l’enregistrement garde le contrôleur du show.
+Le mappage d’un appareil non connecté est conservé : il fonctionne à nouveau quand vous le connectez. Un contrôleur avec des mappages qui n’est pas connecté, pas activé ou qui ne s’ouvre pas apparaît comme grave dans [« Vérifier »](patch.md#vérifier-linstallation) ; si seules ses LED sortent par la sortie d’un autre appareil, comme avertissement. Désactiver l’appareil qui a pris son numéro ne le retire pas du show : l’enregistrement garde le contrôleur du show. Le [témoin de santé](directo.md#témoin-de-santé) indique aussi quel contrôleur avec des mappages n’est pas là ou ne s’ouvre pas, dès que le programme le voit : la liste des appareils MIDI est lue au démarrage, donc aujourd’hui il le voit à l’ouverture d’un show sans lui, pas quand vous le débranchez programme ouvert.
 
 L’entrée d’un appareil MIDI amène aussi son timecode MIDI (MTC) aux [cuelists « Timecode »](escenas.md#options-de-la-cuelist) qui le suivent. Il suffit d’activer son **« Entrée »** ; aucun mappage n’est nécessaire.
 
@@ -39,7 +39,7 @@ Un contrôle du programme peut avoir plusieurs mappages (par exemple, un pad d�
 
 ### Ce qui peut être mappé
 
-- **Barre du haut** : GO, Stop, BeatGO, grand master, Blackout, Tout arrêter et « Armer les effets ».
+- **Barre du haut** : le [témoin de santé](directo.md#témoin-de-santé), GO, Stop, BeatGO, grand master, Blackout, Tout arrêter et « Armer les effets ».
 - **Direct** : chaque scène, ◀ ▶, Pause et Libérer les groupes de l’en-tête, et dans chaque groupe sa libération, précédent, suivant et master.
 - **Mixeur** : sur chaque bande, le dimmer, la teinte, la saturation, le stroboscope et sa vitesse, et les boutons Full, Blackout, Flash, Flash excl. et Full excl.
 - **Programmer** : les palettes.
@@ -85,6 +85,7 @@ Ce que fait le mappage. Les **boutons** :
 | Arrêt du show (maintenir 1 s) | Maintenu une seconde, met ou lève l’[arrêt du show](directo.md#arrêt-du-show). |
 | Ramener ce qui jouait | Pendant 10 s après Tout arrêter ou Libérer les groupes (dans « Tous les groupes », pas dans un seul), relance ce qu’ils ont arrêté ; après une fermeture inattendue, ramène aussi ce qui jouait avant la fermeture (sa LED s’allume tant que c’est proposé). |
 | Fondu au noir | Baisse la lumière pendant sa **Durée** (3 s par défaut ; la liste affiche « Fondu au noir — 3 s »), puis active le Blackout. |
+| État du direct | Indique que vous avez vu les problèmes du [témoin de santé](directo.md#témoin-de-santé) : son pad cesse de clignoter. Ne change rien d’autre, et les actions des cues ne l’appuient jamais. |
 
 Les **faders** :
 
@@ -154,6 +155,8 @@ Pour les LED des boutons MIDI :
 **« En fondu »** (sur « Lancer une scène » et « Scène N d’un groupe ») : activez **« Couleur propre pendant le fondu »** et le bouton prend cette couleur pendant que la scène entre avec son fondu et pendant qu’elle sort avec le sien. Sur une cuelist, il la prend pendant le fondu de sa cue. Sinon, à l’entrée il s’allume comme « Activé » et à la sortie comme « Désactivé ». Une scène en pause ou en attente s’allume comme « En pause ».
 
 Quand vous apprenez un pad d’une Akai APC : **« Armer les effets spéciaux »** s’allume en rouge tant qu’ils sont armés et reste éteint sinon (rouge à 100 % sur l’APC mini mk2) ; **« Arrêt du show »**, en rouge tant qu’il est en place et en rouge clignotant pendant que vous le maintenez ; **« Ramener ce qui jouait »**, en jaune tant que c’est possible (pulsant sur l’APC mini mk2 et l’APC40 mkII) ; **« Fondu au noir »** s’allume pendant le fondu. Les boutons à une seule LED s’allument comme d’habitude (l’arrêt du show clignote pendant que vous le maintenez). Non testé sur les contrôleurs.
+
+**« État du direct »** a quatre états : **« Nouvelle erreur »**, **« Tout va bien »**, **« Avertissement »** et **« Erreur vue »** (celui-ci toujours avec sa couleur : il n’a pas d’interrupteur). Quand vous l’apprenez sur un pad d’une APC mini mk2 ou d’une APC40 mkII : magenta clignotant avec une nouvelle erreur, magenta avec une erreur vue, orange avec seulement des avertissements et éteint quand tout va bien (un pad vert allumé veut dire « en cours » dans les modèles). Sur un pad de l’une des deux fait à la main (en le choisissant dans **« Pilote »**, aussi sur un pad qui pilotait autre chose), sans rien choisir, « Nouvelle erreur » s’allume en **« Clignotant »** et « Erreur vue » en **« Plein »** (**« Fixe »** sur l’APC40 mkII) avec la couleur de « Nouvelle erreur » (ou celle de « En fondu », s’il l’apportait d’une scène) si vous n’en choisissez pas une autre ; ce que vous choisissez dans ses lignes l’emporte. Un pad qui pilotait autre chose garde ses couleurs et la façon dont s’allume « Avertissement », sauf si elle le confond avec « Nouvelle erreur » ou « Erreur vue » : « Avertissement » passe alors en **« Pulsé »** ; s’il était vert, choisissez d’autres couleurs, car un vert allumé veut dire « en cours ». L’APC mini de première génération n’a pas d’autres couleurs : rouge clignotant avec une nouvelle erreur, rouge avec une erreur vue et jaune clignotant avec des avertissements ; placez-le loin du pad de « Armer les effets spéciaux ». Sur un pad de l’APC mini de première génération fait à la main, clignoter n’est qu’un échantillon de plus (ceux marqués « ~ », comme « Rouge, clignotant »), et sur un autre contrôleur, qu’un numéro de plus : chaque état s’allume avec l’échantillon ou le numéro qu’il a, et « Erreur vue », sans le sien, comme « Nouvelle erreur ». L’appuyer veut dire « compris » : les problèmes actuels, avertissements compris, sont vus et le pad cesse de clignoter ; un nouveau le refait clignoter. Le pad d’un contrôleur débranché ne peut rien afficher. Non testé sur les contrôleurs.
 
 Les LED du contrôleur s’éteignent quand vous fermez le programme, quand vous effacez un mappage ou le déplacez vers un autre contrôle, quand vous ouvrez un autre show ou quand vous désactivez l’appareil ou son feedback.
 

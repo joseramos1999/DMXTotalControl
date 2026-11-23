@@ -86,6 +86,8 @@ MasterTimer::MasterTimer(Doc* doc)
     m_timecodeClock.start();
     // DMX Total Control: the real time of the beat clock
     m_beatClock.start();
+    // DMX Total Control: health counters (the gaps between the live ticks)
+    m_healthClock.start();
 
     QSettings settings;
     QVariant var = settings.value(MASTERTIMER_FREQUENCY);
@@ -109,12 +111,21 @@ void MasterTimer::start()
     Q_ASSERT(d_ptr != NULL);
     // DMX Total Control: the beat clock goes on from its first tick
     m_beatTickAt = -1;
+    // DMX Total Control: health counters: the time stopped is no gap (a show
+    // load stops and starts the timer), and each start is counted
+    m_lastTickNs.store(-1, std::memory_order_relaxed);
+    m_starts.fetch_add(1, std::memory_order_relaxed);
     d_ptr->start();
+    // DMX Total Control: health counters: a start that didn't make it tick
+    // (the system timer refused) leaves only a warning in the log otherwise
+    m_startFailed.store(d_ptr->isRunning() == false, std::memory_order_relaxed);
 }
 
 void MasterTimer::stop()
 {
     Q_ASSERT(d_ptr != NULL);
+    // DMX Total Control: health counters: stopped on purpose, no failure
+    m_startFailed.store(false, std::memory_order_relaxed);
     stopAllFunctions();
     d_ptr->stop();
 
@@ -134,6 +145,10 @@ void MasterTimer::timerTick(bool wakeUniverses)
 #ifdef DEBUG_MASTERTIMER
     qDebug() << "[MasterTimer] *********** tick:" << ticksCount++ << "**********";
 #endif
+
+    // DMX Total Control: health counters, the live ticks only
+    if (wakeUniverses)
+        countLiveTick();
 
     // DMX Total Control: the beats come from the beat clock (it kept whole ms
     // a beat: 468 ms at 128 BPM, which the FX at that BPM left behind)
@@ -677,4 +692,67 @@ void MasterTimer::advanceBeatClock(bool offline)
 void MasterTimer::renderTick()
 {
     timerTick(false);
+}
+
+/*****************************************************************************
+ * DMX Total Control: health counters
+ *****************************************************************************/
+
+quint64 MasterTimer::missedPeriods(qint64 gapNs, qint64 periodNs)
+{
+    // (two periods, not one and a half: the timer queue fires on the 15.6 ms
+    // clock of the system, a 20 ms tick comes after 15.6 or 31.2 ms)
+    if (periodNs <= 0 || gapNs < 2 * periodNs)
+        return 0;
+    return quint64(gapNs / periodNs - 1);
+}
+
+void MasterTimer::countLiveTick()
+{
+    const qint64 now = m_healthClock.nsecsElapsed();
+    const qint64 last = m_lastTickNs.exchange(now, std::memory_order_relaxed);
+    if (last < 0)
+        return;
+    const qint64 gap = now - last;
+    const quint64 missed = missedPeriods(gap, qint64(s_tick) * 1000000);
+    if (missed > 0)
+        m_lateTicks.fetch_add(missed, std::memory_order_relaxed);
+    qint64 longest = m_longestGapNs.load(std::memory_order_relaxed);
+    while (gap > longest &&
+           m_longestGapNs.compare_exchange_weak(longest, gap, std::memory_order_relaxed) == false)
+    {
+    }
+}
+
+quint64 MasterTimer::lateTicks() const
+{
+    return m_lateTicks.load(std::memory_order_relaxed);
+}
+
+qint64 MasterTimer::takeLongestGapMs()
+{
+    return m_longestGapNs.exchange(0, std::memory_order_relaxed) / 1000000;
+}
+
+quint64 MasterTimer::ticksDone() const
+{
+    return m_ticksDone.load(std::memory_order_relaxed);
+}
+
+qint64 MasterTimer::msSinceLastTick() const
+{
+    const qint64 last = m_lastTickNs.load(std::memory_order_relaxed);
+    if (last < 0)
+        return -1;
+    return qMax(qint64(0), m_healthClock.nsecsElapsed() - last) / 1000000;
+}
+
+quint64 MasterTimer::startCount() const
+{
+    return m_starts.load(std::memory_order_relaxed);
+}
+
+bool MasterTimer::startFailed() const
+{
+    return m_startFailed.load(std::memory_order_relaxed);
 }

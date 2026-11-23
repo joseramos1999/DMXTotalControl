@@ -22,7 +22,9 @@ const STRINGS = {
     showStop: "Parada de show (mantén 1 s)", showStopBanner: "PARADA DE SHOW", holdToRelease: "Mantén para quitar",
     recallText: "Recuperar lo que sonaba", recallButton: "Recuperar",
     resumeText: "Antes del cierre: volver a lo que sonaba", resumeButton: "Mantén para volver",
-    resumeSaveText: "Antes del cierre: guarda o descarta primero los cambios del show en el ordenador"
+    resumeSaveText: "Antes del cierre: guarda o descarta primero los cambios del show en el ordenador",
+    healthTitle: "Estado del ordenador", healthFix: "Arréglalo en el ordenador.", healthCount: "Problemas: %1",
+    healthMore: "y %1 más"
   },
   en: {
     connecting: "Connecting…", offline: "No connection with DMX Total Control. Trying again…",
@@ -40,7 +42,9 @@ const STRINGS = {
     showStop: "Show stop (hold 1 s)", showStopBanner: "SHOW STOP", holdToRelease: "Hold to release",
     recallText: "Bring back what was playing", recallButton: "Bring back",
     resumeText: "Before the close: back to what was playing", resumeButton: "Hold to bring back",
-    resumeSaveText: "Before the close: first save or discard the changes of the show on the computer"
+    resumeSaveText: "Before the close: first save or discard the changes of the show on the computer",
+    healthTitle: "Computer status", healthFix: "Fix it on the computer.", healthCount: "Problems: %1",
+    healthMore: "and %1 more"
   },
   pt: {
     connecting: "Conectando…", offline: "Sem conexão com o DMX Total Control. Tentando de novo…",
@@ -58,7 +62,9 @@ const STRINGS = {
     showStop: "Parada de show (mantenha 1 s)", showStopBanner: "PARADA DE SHOW", holdToRelease: "Mantenha para tirar",
     recallText: "Recuperar o que estava tocando", recallButton: "Recuperar",
     resumeText: "Antes do fechamento: voltar ao que estava tocando", resumeButton: "Mantenha para voltar",
-    resumeSaveText: "Antes do fechamento: primeiro salve ou descarte as alterações do show no computador"
+    resumeSaveText: "Antes do fechamento: primeiro salve ou descarte as alterações do show no computador",
+    healthTitle: "Estado do computador", healthFix: "Corrija no computador.", healthCount: "Problemas: %1",
+    healthMore: "e mais %1"
   },
   fr: {
     connecting: "Connexion…", offline: "Pas de connexion avec DMX Total Control. Nouvel essai…",
@@ -76,7 +82,9 @@ const STRINGS = {
     showStop: "Arrêt du show (maintenir 1 s)", showStopBanner: "ARRÊT DU SHOW", holdToRelease: "Maintenir pour lever",
     recallText: "Ramener ce qui jouait", recallButton: "Ramener",
     resumeText: "Avant la fermeture : revenir à ce qui jouait", resumeButton: "Maintenir pour revenir",
-    resumeSaveText: "Avant la fermeture : enregistrez ou abandonnez d’abord les modifications du show sur l’ordinateur"
+    resumeSaveText: "Avant la fermeture : enregistrez ou abandonnez d’abord les modifications du show sur l’ordinateur",
+    healthTitle: "État de l’ordinateur", healthFix: "Corrigez-le sur l’ordinateur.", healthCount: "Problèmes : %1",
+    healthMore: "et %1 de plus"
   },
   it: {
     connecting: "Connessione…", offline: "Nessuna connessione con DMX Total Control. Nuovo tentativo…",
@@ -94,7 +102,9 @@ const STRINGS = {
     showStop: "Arresto dello show (tieni premuto 1 s)", showStopBanner: "ARRESTO DELLO SHOW", holdToRelease: "Tieni premuto per togliere",
     recallText: "Recupera ciò che suonava", recallButton: "Recupera",
     resumeText: "Prima della chiusura: tornare a ciò che suonava", resumeButton: "Tieni premuto per tornare",
-    resumeSaveText: "Prima della chiusura: salva o scarta prima le modifiche dello show sul computer"
+    resumeSaveText: "Prima della chiusura: salva o scarta prima le modifiche dello show sul computer",
+    healthTitle: "Stato del computer", healthFix: "Correggilo sul computer.", healthCount: "Problemi: %1",
+    healthMore: "e altri %1"
   },
   de: {
     connecting: "Verbinden…", offline: "Keine Verbindung mit DMX Total Control. Neuer Versuch…",
@@ -112,7 +122,9 @@ const STRINGS = {
     showStop: "Show-Stopp (1 s halten)", showStopBanner: "SHOW-STOPP", holdToRelease: "Halten zum Aufheben",
     recallText: "Zurückholen, was lief", recallButton: "Zurückholen",
     resumeText: "Vor dem Schließen: zurück zu dem, was lief", resumeButton: "Halten zum Zurückholen",
-    resumeSaveText: "Vor dem Schließen: zuerst die Änderungen der Show am Computer speichern oder verwerfen"
+    resumeSaveText: "Vor dem Schließen: zuerst die Änderungen der Show am Computer speichern oder verwerfen",
+    healthTitle: "Zustand des Computers", healthFix: "Beheben Sie es am Computer.", healthCount: "Probleme: %1",
+    healthMore: "und %1 weitere"
   }
 };
 // the language of the phone, if the remote has it
@@ -1633,13 +1645,67 @@ function updateRecall() {
   bar.style.width = "0%";
 }
 
+/* the health pilot of the computer (Parte 2 · 5): a button in the bar,
+   hidden while all is well (the green dot of the connection stays the only
+   dot), amber or red with how many problems; a tap shows them, read-only
+   (they are fixed on the computer), a tap outside closes them; a new error
+   flashes it three times. Short texts only: no numbers, no paths */
+let healthSerial = -1;
+function updateHealth() {
+  const health = state.health || {};
+  const level = health.level || "ok";
+  const items = health.items || [];
+  // (all of them, as the «+N» of the computer: the list has five at most)
+  const count = Math.max(health.count || 0, items.length);
+  const shown = level !== "ok" && items.length > 0;
+  const button = $("health");
+  button.classList.toggle("hidden", !shown);
+  button.classList.toggle("error", level === "error");
+  button.classList.toggle("warning", level === "warning");
+  $("healthCount").textContent = shown ? String(count) : "";
+  button.title = tr("healthCount").replace("%1", count);
+  // (a new error: three flashes, as on the computer)
+  const serial = health.serial || 0;
+  if (healthSerial >= 0 && serial > healthSerial && level === "error") {
+    button.classList.remove("flash");
+    void button.offsetWidth;
+    button.classList.add("flash");
+  }
+  healthSerial = serial;
+  const list = $("healthItems");
+  list.textContent = "";
+  for (const item of items) {
+    // (its level on its sign; never the class "error" of the PIN's text)
+    const line = el("div", "healthItem " + (item.level === "error" ? "isError" : "isWarning"));
+    line.appendChild(el("span", "icon", ""));
+    line.appendChild(el("span", "", (item.since ? item.since + " · " : "") + (item.text || "")));
+    list.appendChild(line);
+  }
+  // (more than the five listed: how many more, the computer has them all)
+  if (count > items.length)
+    list.appendChild(el("div", "healthMore", tr("healthMore").replace("%1", count - items.length)));
+  if (!shown)
+    $("healthList").classList.add("hidden");
+}
+$("health").addEventListener("click", () => {
+  if (state && state.health && state.health.level !== "ok")
+    $("healthList").classList.remove("hidden");
+});
+// (a tap outside the box closes it; inside, nothing: it is read-only)
+$("healthList").addEventListener("click", (e) => {
+  if (!$("healthBox").contains(e.target))
+    $("healthList").classList.add("hidden");
+});
+$("healthTitle").textContent = tr("healthTitle");
+$("healthFix").textContent = tr("healthFix");
+
 /* the name of the show in the bar says which show the phone drives: it
    stays, shorter on a narrow phone, unless the pages would have no room
    left (the arm button of a show with special effects on a narrow phone) */
 let titleFitFor = "";
 function fitTitle() {
-  const key = window.innerWidth + "|" + $("arm").classList.contains("hidden") + "|" + $("title").textContent +
-              "|" + $("pages").scrollWidth;
+  const key = window.innerWidth + "|" + $("arm").classList.contains("hidden") + "|" + $("health").classList.contains("hidden") +
+              "|" + $("title").textContent + "|" + $("pages").scrollWidth;
   if (key === titleFitFor)
     return;
   titleFitFor = key;
@@ -1653,6 +1719,7 @@ function update() {
   $("blackout").classList.toggle("on", !!state.blackout);
   updateSafety();
   updateRecall();
+  updateHealth();
   fitTitle();
   updaters.forEach((u) => u(state));
   // (a page that follows the computer: its flashes are another playback's now)

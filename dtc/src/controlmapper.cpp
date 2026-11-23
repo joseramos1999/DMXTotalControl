@@ -899,6 +899,8 @@ QVariantList ControlMapper::targets() const
         // Blackout: pressed again during it, Blackout at once)
         << t("recoverStopped", "button", tr("Bring back what was playing"), "")
         << t("fadeToBlack", "button", tr("Fade to black"), "time")
+        // (Parte 2 · 5: the health pilot, its LED; a press: «enterado»)
+        << t("health", "button", tr("Live health"), "")
         << t("pauseAll", "button", tr("Pause all"), "")
         << t("tap", "button", tr("Tap tempo"), "")
         << t("beatgo", "button", tr("BeatGO"), "")
@@ -1004,6 +1006,10 @@ QVariantMap ControlMapper::defaultsFor(const QString &target) const
     // then off as always
     m.insert("fadeValue", -1);
     m.insert("fadeChannel", 0);
+    // (Parte 2 · 5, w5pad: the health pad's fourth state, «Error visto»,
+    // without a colour of its own (-1) takes that of «Error nuevo», whatever
+    // it becomes: see ledValue. A copy of the 127 here would come back when
+    // a show saved without one loads, in place of the on colour)
     m.insert("controller", QString());
     if (target == "palette")
     {
@@ -1146,6 +1152,9 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
                 break;
             }
         }
+        // (Parte 2 · 5, w5pad: made the pad of the health pilot here)
+        const bool becomesHealth = props.value("target").toString() == QLatin1String("health") &&
+                                   m.value("target").toString() != QLatin1String("health");
         // a new target brings the modes of its kind
         if (props.contains("target") && isButton(props.value("target").toString()) != isButton(m.value("target").toString()))
             m.insert("mode", isButton(props.value("target").toString()) ? "toggle" : "absolute");
@@ -1180,6 +1189,37 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
         for (auto it = props.cbegin(); it != props.cend(); ++it)
             if (it.key() != "id")
                 m.insert(it.key(), it.value());
+        // (Parte 2 · 5, w5pad) an RGB pad that becomes the health pad keeps
+        // its colours, but «Error nuevo» and «Error visto» light the pilot's
+        // way again, blinking and solid (defaultLedChannel), unless given
+        // here: how they lit for the old target (a scene's on full, its fades
+        // pulsing) is not what they say now
+        if (becomesHealth && isRgbPad(m))
+        {
+            for (const char *key : { "onChannel", "fadeChannel" })
+                if (props.contains(key) == false)
+                    m.insert(key, 0);
+            // (w5pfix) «Aviso» keeps the way it lit, unless that is now the
+            // way of «Error nuevo» or «Error visto» (the held blink of a show
+            // stop pad, the solid of an arming one): then it pulses (10, on
+            // both controllers), so the three never look the same
+            if (props.contains("pausedChannel") == false)
+            {
+                auto look = [&m](const QString &state) {
+                    int c = m.value(state + "Channel").toInt();
+                    if (c == 0)
+                        c = defaultLedChannel(m, state);
+                    // (0 and 1, the channel of the control: the same)
+                    return qMakePair(ledValue(m, state), qMax(1, c));
+                };
+                const QPair<int, int> paused = look("paused");
+                const QPair<int, int> fresh = look("on");
+                const QPair<int, int> seen = look("fade");
+                const QPair<int, int> pulsing(paused.first, 10);
+                if ((paused == fresh || paused == seen) && pulsing != fresh && pulsing != seen)
+                    m.insert("pausedChannel", 10);
+            }
+        }
         normalizeMapping(m);
         m_sentFeedback.remove(id);
         // a fader that picks up starts again (a motorised one is sent again)
@@ -1936,6 +1976,81 @@ static void recallLeds(QVariantMap &props)
     props.insert("offChannel", 0);
 }
 
+/** Parte 2 · 5: the LEDs of the health pad, learnt on a known controller:
+ *  dark when all is well (a lit green pad is «playing» in the templates),
+ *  an error not seen yet ("on"), only warnings ("paused"), errors all seen
+ *  ("fade"). Never the colours of Part 1 (the arming red, the show stop red
+ *  blinking, the recall yellow pulsing): on the RGB pads of the APC mini mk2
+ *  and the APC40 mkII magenta blinking, orange, magenta; the first APC mini
+ *  has three colours only: red blinking, yellow blinking, red (keep it away
+ *  from the arm pad). The other buttons of these three controllers have one
+ *  LED, 1 on and 2 blinking (controllerDefaults; on the APC40 mkII only Clip
+ *  Stop blinks, its other single LEDs just light): blinking, on, on, as a
+ *  pad (w5led). A control that is not a note (a fader, a knob): as
+ *  controllerDefaults gave it, the fourth state as on. (Not tried on the
+ *  controllers) */
+static void healthLeds(QVariantMap &props)
+{
+    const QString controller = props.value("controller").toString();
+    const quint32 channel = props.value("channel").toUInt();
+    const int code = int(channel & 0x0FFF);
+    const bool miniPad = controller == "apcmini" && props.value("source").toString() == "midi" &&
+                         (channel >> 12) == 0 && code >= 128 && code <= 128 + 63;
+    // (the palette of the mk2 and the APC40 mkII: 53 magenta, 9 orange)
+    if (controller == "apcmini2" && ControlMapper::isRgbPad(props))
+    {
+        // full brightness 7, blinking 14
+        props.insert("onValue", 53);
+        props.insert("onChannel", 14);
+        props.insert("pausedValue", 9);
+        props.insert("pausedChannel", 7);
+        props.insert("fadeValue", 53);
+        props.insert("fadeChannel", 7);
+    }
+    else if (controller == "apc40mk2" && ControlMapper::isRgbPad(props))
+    {
+        // solid on the channel of the control (1), blinking 14
+        props.insert("onValue", 53);
+        props.insert("onChannel", 14);
+        props.insert("pausedValue", 9);
+        props.insert("pausedChannel", 1);
+        props.insert("fadeValue", 53);
+        props.insert("fadeChannel", 1);
+    }
+    else if (miniPad)
+    {
+        // 3 red, 4 red blinking, 6 yellow blinking
+        props.insert("onValue", 4);
+        props.insert("onChannel", 0);
+        props.insert("pausedValue", 6);
+        props.insert("pausedChannel", 0);
+        props.insert("fadeValue", 3);
+        props.insert("fadeChannel", 0);
+    }
+    else if ((controller == "apcmini" || controller == "apcmini2" || controller == "apc40mk2") &&
+             props.value("source").toString() == "midi" && code >= 128 && code <= 255)
+    {
+        // a button with one LED (no colour, no way of its own on a channel):
+        // an error not seen blinks (2) where the button can blink, only
+        // warnings and errors all seen on
+        props.insert("onValue", 2);
+        props.insert("onChannel", 0);
+        props.insert("pausedValue", 1);
+        props.insert("pausedChannel", 0);
+        props.insert("fadeValue", 1);
+        props.insert("fadeChannel", 0);
+    }
+    else
+    {
+        // (not a note: as controllerDefaults gave it)
+        props.insert("fadeValue", props.value("onValue", 127));
+        props.insert("fadeChannel", props.value("onChannel", 0));
+        return;
+    }
+    props.insert("offValue", 0);
+    props.insert("offChannel", 0);
+}
+
 void ControlMapper::handleInput(const QString &source, const QString &device, quint32 channel,
                                 const QString &key, uchar value)
 {
@@ -1978,6 +2093,9 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
         // Stop all undone: yellow, pulsing, while it can be brought back
         if (learning == "recoverStopped" && known.contains("onValue"))
             recallLeds(props);
+        // (Parte 2 · 5) the health pilot: colours of its own
+        if (learning == "health" && known.contains("onValue"))
+            healthLeds(props);
 
         int id = m_learnSourceOf;
         if (id >= 0)
@@ -2202,6 +2320,14 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
     {
         if (m_core->safety() != nullptr)
             m_core->safety()->holdShowStop(pressed);
+        return;
+    }
+    // (Parte 2 · 5) the health pad, in any mode: «enterado», the problems
+    // now are seen (the blinking stops); it never changes anything else
+    if (target == "health")
+    {
+        if (pressed && m_core->health() != nullptr)
+            m_core->health()->markSeen();
         return;
     }
 
@@ -2496,6 +2622,10 @@ int ControlMapper::buttonState(const QVariantMap &m) const
                (m_core->liveResume() != nullptr && m_core->liveResume()->offered()) ? 1 : 0;
     if (target == "fadeToBlack")
         return m_core->safety() != nullptr && m_core->safety()->fadingToBlack() ? 1 : 0;
+    // (Parte 2 · 5) the health pilot: 0 all well, 1 an error not seen, 2
+    // only warnings, 3 errors all seen
+    if (target == "health")
+        return m_core->health() != nullptr ? m_core->health()->padState() : 0;
     if (target == "pressGo" || target == "pressStop")
         return m_core->pressMode() == (target == "pressGo" ? "go" : "stop") ? 1 : 0;
     if (target == "pauseAll")
@@ -2778,9 +2908,27 @@ int ControlMapper::defaultLedChannel(const QVariantMap &mapping, const QString &
     // mkII: solid on the channel of the control (1), 10 pulsing
     if (isRgbPad(mapping) == false)
         return 0;
-    if (mapping.value("controller").toString() == "apc40mk2")
+    const bool apc40 = mapping.value("controller").toString() == "apc40mk2";
+    // (Parte 2 · 5, w5pad) the health pilot's pad made by hand lights as one
+    // learnt from the pilot: «Error nuevo» blinking (14, both controllers);
+    // «Error visto», the calm one, solid as any «on» (w5fix), never the
+    // pulsing of a scene's fade
+    if (mapping.value("target").toString() == QLatin1String("health") &&
+        (state == QLatin1String("on") || state == QLatin1String("fade")))
+        return state == QLatin1String("on") ? 14 : apc40 ? 0 : 7;
+    if (apc40)
         return state == "fade" ? 10 : 0;
     return state == "on" ? 7 : state == "fade" ? 10 : 1;
+}
+
+int ControlMapper::ledValue(const QVariantMap &mapping, const QString &state)
+{
+    // (Parte 2 · 5, w5pad) «Error visto» of the health pad without a colour
+    // of its own: the colour of «Error nuevo» (picked later too)
+    if (state == QLatin1String("fade") && mapping.value("target").toString() == QLatin1String("health") &&
+        mapping.value("fadeValue", -1).toInt() < 0)
+        return mapping.value("onValue").toInt();
+    return mapping.value(state + "Value").toInt();
 }
 
 QList<QPair<quint32, int>> ControlMapper::ledMessages(const QVariantMap &m, int value, quint32 channel,
@@ -2803,8 +2951,12 @@ QList<QPair<quint32, int>> ControlMapper::ledMessages(const QVariantMap &m, int 
     for (const QString &key : { QStringLiteral("on"), QStringLiteral("off"), QStringLiteral("paused"),
                                 QStringLiteral("fade") })
     {
-        // (the fades only on a scene with a colour of its own for them)
-        if (key == "fade" && (isFadeTarget(m.value("target").toString()) == false || m.value("fadeValue", -1).toInt() < 0))
+        // (the fades only on a scene with a colour of its own for them;
+        // Parte 2 · 5: the fourth state of the health pad too, w5pad: always,
+        // with the colour of «Error nuevo» when it has none of its own)
+        const QString target = m.value("target").toString();
+        if (key == "fade" && (hasFourthState(target) == false ||
+                              (target != QLatin1String("health") && m.value("fadeValue", -1).toInt() < 0)))
             continue;
         int c = m.value(key + "Channel").toInt();
         if (c == 0)
@@ -2829,6 +2981,30 @@ QList<QPair<quint32, int>> ControlMapper::ledMessages(const QVariantMap &m, int 
 bool ControlMapper::isFadeTarget(const QString &target)
 {
     return target == "scene" || target == "sceneIndex";
+}
+
+bool ControlMapper::hasFourthState(const QString &target)
+{
+    // the fades of a scene (with a colour of its own for them), «Error visto»
+    // of the health pad (Parte 2 · 5)
+    return isFadeTarget(target) || target == "health";
+}
+
+QVariantList ControlMapper::ledStates(const QString &target) const
+{
+    auto state = [](const QString &key, const QString &name, bool optional = false) {
+        return QVariantMap({ { "key", key }, { "name", name }, { "optional", optional } });
+    };
+    // (Parte 2 · 5: the health pad has four states of its own; its fourth
+    // always has its colour)
+    if (target == "health")
+        return QVariantList({ state("on", tr("New error")), state("off", tr("All well")),
+                              state("paused", tr("Warning")), state("fade", tr("Error seen")) });
+    QVariantList states({ state("on", tr("On")), state("off", tr("Off")), state("paused", tr("Paused")) });
+    // (a scene: a colour of its own while it fades, switched on or not)
+    if (isFadeTarget(target))
+        states.append(state("fade", tr("Fading"), true));
+    return states;
 }
 
 qint64 ControlMapper::fadeTimeMs(const Function *f, uint fade) const
@@ -2902,6 +3078,12 @@ void ControlMapper::trackFades()
 int ControlMapper::ledState(const QVariantMap &m) const
 {
     const int state = buttonState(m);
+    // (Parte 2 · 5) the health pad gives its fourth state itself (not a
+    // fade). Without a colour of its own: on an RGB pad, that of «Error
+    // nuevo», solid (w5pad: ledValue, defaultLedChannel); on any other
+    // button, where blinking is a value of its own, shown as on
+    if (m.value("target").toString() == QLatin1String("health"))
+        return state == 3 && m.value("fadeValue", -1).toInt() < 0 && isRgbPad(m) == false ? 1 : state;
     if (isFadeTarget(m.value("target").toString()) == false || m.value("fadeValue", -1).toInt() < 0)
         return state;
     // (paused and waiting win over the fade)
@@ -2927,7 +3109,7 @@ void ControlMapper::feedbackOf(const QVariantMap &m, int &value, quint32 &channe
         int state = ledState(m);
         QString key = state == 1 ? "on" : state == 2 ? "paused" : state == 3 ? "fade" : "off";
         // no scene there: the LED is off
-        int midi = state < 0 ? 0 : m.value(key + "Value").toInt();
+        int midi = state < 0 ? 0 : ledValue(m, key);
         if (state >= 0)
         {
             stateChannel = qBound(0, m.value(key + "Channel").toInt(), 16);
@@ -3356,7 +3538,9 @@ void ControlMapper::slotCueActions(quint32 functionId, quint32 cueUid)
             continue;
         // a cue never arms the special effects, holds the show stop, brings
         // back what Stop all stopped nor fades to black (a show edited by hand)
-        if (kind == "armEffects" || kind == "showStop" || kind == "recoverStopped" || kind == "fadeToBlack")
+        // (Parte 2 · 5: nor says the problems of the health pilot were seen)
+        if (kind == "armEffects" || kind == "showStop" || kind == "recoverStopped" || kind == "fadeToBlack" ||
+            kind == "health")
             continue;
         if ((kind == "playbackGo" || kind == "playbackGoTo") && fid >= 0)
         {

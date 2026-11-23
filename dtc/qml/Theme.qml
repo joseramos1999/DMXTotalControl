@@ -294,6 +294,8 @@ QtObject {
     readonly property string iconClipboardCheck: "\uf46c"
     // (\u00abOcultar por ahora\u00bb: eye-slash)
     readonly property string iconEyeSlash: "\uf070"
+    // (Parte 2 \u00b7 5: \u00abEstado del directo\u00bb, the health pilot: heart-pulse)
+    readonly property string iconHeartPulse: "\uf21e"
 
     /** The names of a list of Core.safety (firing, waiting), one after the other */
     function effectNames(list) {

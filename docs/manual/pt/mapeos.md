@@ -16,7 +16,7 @@ Em **“Dispositivos”** aparecem os dispositivos de entrada que o programa enc
 
 Numa Akai APC (APC mini, APC mini mk2 ou APC40 mkII) com a entrada e o feedback ativados aparece **“Preparar”**. Ele coloca o controlador no modo que os mapeamentos usam e envia de novo todos os LEDs. Use depois de desligar e ligar o controlador ou de mudar o modo dele.
 
-Um mapeamento de um dispositivo que não está conectado é mantido: ele volta a funcionar quando você conecta o dispositivo. Um controlador com mapeamentos que não está conectado, não está ativado ou não abre aparece como grave em [“Revisar”](patch.md#revisar-a-montagem); se só os LEDs dele saem pela saída de outro aparelho, como aviso. Desativar o dispositivo que ficou com o número dele não o tira do show: ao salvar, o controlador do show continua salvo.
+Um mapeamento de um dispositivo que não está conectado é mantido: ele volta a funcionar quando você conecta o dispositivo. Um controlador com mapeamentos que não está conectado, não está ativado ou não abre aparece como grave em [“Revisar”](patch.md#revisar-a-montagem); se só os LEDs dele saem pela saída de outro aparelho, como aviso. Desativar o dispositivo que ficou com o número dele não o tira do show: ao salvar, o controlador do show continua salvo. O [piloto de saúde](directo.md#piloto-de-saúde) também diz qual controlador com mapeamentos não está ou não abre, assim que o programa o vê: a lista de dispositivos MIDI é lida ao iniciar, então hoje ele o vê ao abrir um show sem ele, não ao desconectá-lo com o programa aberto.
 
 A entrada de um dispositivo MIDI também traz o timecode MIDI (MTC) dele para as [cuelists “Timecode”](escenas.md#opções-da-cuelist) que o seguem. Basta ativar a **“Entrada”** dele; não é preciso nenhum mapeamento.
 
@@ -39,7 +39,7 @@ Um controle do programa pode ter vários mapeamentos (por exemplo, um pad de um 
 
 ### O que pode ser mapeado
 
-- **Barra superior**: GO, Stop, BeatGO, grand master, Blackout, Parar tudo e “Armar efeitos”.
+- **Barra superior**: o [piloto de saúde](directo.md#piloto-de-saúde), GO, Stop, BeatGO, grand master, Blackout, Parar tudo e “Armar efeitos”.
 - **Ao vivo**: cada cena, ◀ ▶, Pausar e Liberar grupos do cabeçalho, e em cada grupo o liberar, o anterior, o próximo e o master.
 - **Mixer**: em cada tira, o dimmer, o matiz, a saturação, o strobo e sua velocidade, e os botões Full, Blackout, Flash, Flash excl. e Full excl.
 - **Programar**: as paletas.
@@ -85,6 +85,7 @@ O que o mapeamento faz. Os **botões**:
 | Parada de show (manter 1 s) | Mantido por um segundo, ativa ou tira a [parada de show](directo.md#parada-de-show). |
 | Recuperar o que estava tocando | Durante 10 s depois de Parar tudo ou Liberar grupos (em “Todos os grupos”, não em um só), dispara de novo o que eles pararam; depois de um fechamento inesperado, também volta ao que estava tocando antes do fechamento (o seu LED acende enquanto é oferecido). |
 | Fade para preto | Desce a luz no seu **Tempo** (3 s por padrão; na lista aparece “Fade para preto — 3 s”) e depois liga o Blackout. |
+| Estado do ao vivo | Diz que você viu os problemas do [piloto de saúde](directo.md#piloto-de-saúde): o pad para de piscar. Não muda mais nada, e as ações das cues nunca o pressionam. |
 
 Os **faders**:
 
@@ -154,6 +155,8 @@ Para os LEDs dos botões MIDI:
 **“Em fade”** (em “Disparar uma cena” e “Cena N de um grupo”): ative **“Cor própria durante o fade”** e o botão mostra essa cor enquanto a cena entra com o fade dela e enquanto sai com o seu. Em uma cuelist, mostra enquanto a cue dela faz o fade. Sem ela, ao entrar o botão fica como “Ligado” e ao sair como “Desligado”. Uma cena em pausa ou esperando fica como “Em pausa”.
 
 Ao aprender um pad de uma Akai APC: **“Armar os efeitos especiais”** acende em vermelho enquanto estão armados e fica apagado senão (vermelho a 100 % na APC mini mk2); **“Parada de show”**, em vermelho enquanto está ativa e em vermelho piscando enquanto você a mantém; **“Recuperar o que estava tocando”**, em amarelo enquanto é possível (pulsando na APC mini mk2 e na APC40 mkII); **“Fade para preto”** acende durante o fade. Os botões de um só LED acendem como sempre (a parada de show pisca enquanto você a mantém). Não foi testado nos controladores.
+
+**“Estado do ao vivo”** tem quatro estados: **“Erro novo”**, **“Tudo certo”**, **“Aviso”** e **“Erro visto”** (este, sempre com a sua cor: não tem interruptor). Ao aprendê-lo em um pad de uma APC mini mk2 ou de uma APC40 mkII: magenta piscando com um erro novo, magenta com um erro visto, laranja só com avisos e apagado com tudo certo (um pad verde aceso é “tocando” nos modelos). Em um pad de uma das duas feito à mão (escolhendo-o em **“Controla”**, também em um pad que controlava outra coisa), sem escolher nada, “Erro novo” acende em **“Piscando”** e “Erro visto” em **“Máximo”** (**“Fixo”** na APC40 mkII) com a cor de “Erro novo” (ou a de “Em fade”, se ele a trazia de uma cena) se você não escolher outra; o que você escolher nas linhas dele prevalece. Um pad que controlava outra coisa fica com as suas cores e com o jeito de acender de “Aviso”, a menos que assim ele fique igual a “Erro novo” ou a “Erro visto”: nesse caso “Aviso” passa para **“Pulsando”**; se ele era verde, escolha outras cores, porque verde aceso é “tocando”. A APC mini de primeira geração não tem mais cores: vermelho piscando com um erro novo, vermelho com um visto e amarelo piscando com avisos; deixe-o longe do pad de “Armar os efeitos especiais”. Em um pad da APC mini de primeira geração feito à mão, piscar é só mais uma amostra (as marcadas com “~”, como “Vermelho, piscando”), e em outro controlador, só mais um número: cada estado acende com a amostra ou o número que tiver, e “Erro visto”, sem um próprio, como “Erro novo”. Pressioná-lo vale como “entendido”: os problemas de agora, também os avisos, ficam vistos e o pad para de piscar; um novo o faz piscar de novo. O pad de um controlador desconectado não pode mostrar nada. Não foi testado nos controladores.
 
 Os LEDs do controlador se apagam ao fechar o programa, ao apagar um mapeamento ou movê-lo para outro controle, ao abrir outro show ou ao desativar o dispositivo ou o feedback dele.
 

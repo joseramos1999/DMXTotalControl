@@ -59,6 +59,7 @@ Se apri il remoto con il codice QR o con un indirizzo numerico, il telefono cont
 In alto c'è la barra del controllo remoto:
 
 - Il **nome dello show** e le **schede** delle pagine dello SHOW. Il telefono ricorda l'ultima pagina che hai aperto. Su un telefono stretto il nome si accorcia, e si nasconde solo se le schede non avrebbero spazio (in uno show con effetti speciali, il cui tasto per armare è nella barra).
+- Lo **stato del computer** (un triangolo con un numero): solo quando la [spia di salute](directo.md#spia-di-salute) vede qualcosa, in arancione (avvisi) o in rosso (errori), con quanti problemi ci sono; lampeggia tre volte con un errore nuovo. Un tocco mostra l'elenco «Stato del computer», con l'ora e un testo breve di ogni problema (senza numeri né indirizzi; i primi cinque, e quanti altri ce ne sono), e «Correggilo sul computer.»; un tocco fuori lo chiude. Finché tutto va bene non si vede.
 - Un **punto** che indica se c'è connessione con il computer.
 - **BO**: blackout.
 - **Arma** (con una fiamma): solo se lo show ha effetti speciali protetti; in rosso, «ARMATI», con gli effetti armati. Su un telefono in verticale (480 px di larghezza o meno) mostra solo la fiamma.

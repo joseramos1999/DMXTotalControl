@@ -169,7 +169,7 @@ Startet ein [Fader des SHOW](show.md#fader) sie, gibt sie nichts frei, egal in w
 
 ## Sicherheit während der Show
 
-Damit ein Fehler oder ein Ausfall des Computers die Show nicht verdirbt: der [Show-Modus](directo.md#show-modus), die [geschützten Spezialeffekte](directo.md#geschützte-spezialeffekte), die [geparkten Kanäle](directo.md#geparkte-kanäle), der [Show-Stopp](directo.md#show-stopp), [Zurückholen, was lief](directo.md#zurückholen-was-lief), [Alles stoppen mit Ausblenden](directo.md#alles-stoppen-mit-ausblenden) und das [Ausblenden auf Schwarz](directo.md#ausblenden-auf-schwarz). Ihre Einstellungen stehen unter [Optionen › Sicherheit während der Show](opciones.md#sicherheit-während-der-show).
+Damit ein Fehler oder ein Ausfall des Computers die Show nicht verdirbt: der [Show-Modus](directo.md#show-modus), die [Zustandsanzeige](directo.md#zustandsanzeige), die [geschützten Spezialeffekte](directo.md#geschützte-spezialeffekte), die [geparkten Kanäle](directo.md#geparkte-kanäle), der [Show-Stopp](directo.md#show-stopp), [Zurückholen, was lief](directo.md#zurückholen-was-lief), [Alles stoppen mit Ausblenden](directo.md#alles-stoppen-mit-ausblenden) und das [Ausblenden auf Schwarz](directo.md#ausblenden-auf-schwarz). Ihre Einstellungen stehen unter [Optionen › Sicherheit während der Show](opciones.md#sicherheit-während-der-show).
 
 > **Wichtig:** Der Computer darf nie die einzige Sicherheit einer CO2-, Flammen-, Kaltfunken- oder Konfettimaschine sein. Stellen Sie die Maschinen und die DMX-Nodes so ein, dass sie sich bei Verlust des DMX-Signals abschalten (und nicht den letzten Wert halten), sehen Sie einen Not-Aus oder einen Totmannschalter in Hardware vor, wo die Maschine einen braucht, und halten Sie sich an die Vorschriften des Ortes und die Anweisungen des Herstellers. Hängt das Programm oder geht der Computer aus, kann keine Software eine Auslösung abschalten: Das kann nur die Technik.
 
@@ -188,6 +188,49 @@ Zu frühes Loslassen, **„Abbrechen“** oder Esc brechen ab; Esc stoppt in die
 Wechselt der Laptop im Show-Modus auf den Akku, erscheint auf allen Seiten (auch gesperrt und im Vollbild) ein roter Balken „Akkubetrieb: Schließen Sie das Ladegerät an“, bis das Ladegerät wieder dran ist; bei 20 % oder weniger kommt „Akku bei N %“ dazu. Der Akku wird alle 30 s und bei jeder Energiemeldung von Windows geprüft. Ohne Show-Modus sagt es eine Meldung einmal (und noch einmal, wenn er fast leer ist), und die [Optionen](opciones.md#sicherheit-während-der-show) zeigen es an.
 
 Hat der Windows-Energiesparplan das selektive USB-Energiesparen eingeschaltet, warnt beim Start ein blauer Balken, dass das DMX-Interface stoppen kann, mit **„So schalten Sie es aus“** (öffnet [Selektives USB-Energiesparen](opciones.md#selektives-usb-energiesparen)) und einem ×, das ihn bis zum nächsten Start ausblendet. Das Programm liest diese Windows-Einstellungen nur: Es ändert sie nie.
+
+### Zustandsanzeige
+
+![Die Liste der Zustandsanzeige](../img/piloto-lista.png)
+
+Die **Zustandsanzeige** ist das Programmsymbol links in der oberen Leiste: Sie überwacht den Computer und seine Verbindungen während der Show, auf jeder Seite, auch bei gesperrter SHOW, und auf dem [Smartphone](remoto.md#was-sie-sehen). Sie schaut nur zu: Sie verbindet nichts neu, öffnet nichts erneut und stoppt nichts.
+
+- **Alles in Ordnung**: ein grüner Punkt an der Ecke des Symbols.
+- **Eine Warnung** (orange): ein Risiko; noch ist nichts verloren. Der Programmname wird durch das ersetzt, was los ist, in Orange.
+- **Ein Fehler** (rot): etwas, das das Publikum sieht oder das Sie nicht steuern, während der Sitzung verloren. Das Symbol und was los ist stehen auf rotem Grund, wie die Sicherheitsleisten.
+
+Bei mehreren Problemen zeigt sie das neueste der schwersten, und „+N“ die anderen. Bei einem neuen Problem, oder einem, das von Warnung zu Fehler wird, blinkt sie dreimal; sie blinkt nie ohne Ende. Mit der Maus darüber eine Zeile pro Problem („Universum 1 ohne Schnittstelle · seit 22:41“).
+
+Was sie überwacht, jedes mit seiner Wartezeit, damit es keine Fehlalarme gibt:
+
+- **Ausgänge**: ein Universum, das auf seine Schnittstelle wartet oder dessen Schnittstelle da ist, sich aber nicht öffnen lässt („Universum 1 ohne Schnittstelle“, „Universum 1: Die Schnittstelle lässt sich nicht öffnen“), nach 1 s. Rot, wenn das Universum Fixtures hat; sonst orange.
+- **Netzwerk**: die Netzwerkkarte eines Art-Net- oder sACN-Ausgangs oder eines OSC-Eingangs mit Zuordnungen, die ihre Verbindung verliert oder verschwindet („Netzwerk 192.168.1.10 getrennt“), nach etwa 4 s. Die Adresse 127.0.0.1 wird nicht überwacht.
+- **Controller**: ein aktivierter Controller mit Zuordnungen, der nicht da ist oder sich nicht öffnen lässt. Die Liste der MIDI-Geräte wird beim Programmstart gelesen: Heute sieht sie ihn, wenn eine Show ohne ihn geöffnet wird, nicht wenn Sie ihn bei laufendem Programm abziehen.
+- **Verspätete Frames**: 2 % der Frames in 5 s zu verlieren ist eine Warnung; 10 % oder eine halbe Sekunde stehende Ausgabe ein Fehler. Es verschwindet nach 15 ruhigen Sekunden. Nicht bewertet wird in den Sekunden nach dem Start, nach dem Öffnen einer Show und nach dem Ein- oder Abstecken einer Schnittstelle, ebenso nach dem Aufwachen aus dem Ruhezustand.
+- **CPU**: dieses Programm ab 70 % oder der ganze Computer ab 95 % für 6 s ist eine Warnung (nie ein Fehler: Das sind die verspäteten Frames); es verschwindet nach 10 s unter 60 % und 85 %.
+- **Die Ausgabe steht still**: der Takt der Ausgabe oder ein Universum steht 2 s still, oder der Takt startet gar nicht. Das ist ein Fehler: Speichern Sie die Show und starten Sie das Programm neu.
+- **Automatisches Speichern fehlgeschlagen**: orange bis zur nächsten guten Kopie, bis Sie speichern, eine andere Show öffnen oder das automatische Speichern ausschalten.
+- **Akku**: im Akkubetrieb orange; bei 20 % oder weniger oder im Show-Modus rot.
+- **Fernsteuerung**: ohne Netzwerk (wenn sie in dieser Sitzung eines oder ein Smartphone hatte) oder durch einen Fehler gestoppt, nach 10 s.
+- Und was andere Teile des Programms melden: eine Show mit Sicherheitseinstellungen einer neueren Version nach „Verstanden“ (rot, schon gesehen); eine frühere Version, die nicht behalten werden konnte, und der Live-Schnappschuss, der nicht geschrieben werden kann.
+
+Was beim Öffnen der Show schon fehlte, erscheint **orange** und ohne Meldung, weil die [Rig-Prüfung](patch.md#rig-prüfen) es schon sagt: ihr Hinweis beim Öffnen (wenn er in den [Optionen](opciones.md#allgemein) eingeschaltet ist) und die Liste von „Prüfen“. Rot ist nur, was während der Sitzung verloren geht, und es bleibt rot, wenn Sie eine Show erneut öffnen, solange es fehlt. „Vorerst ausblenden“ in „Prüfen“ bringt das Orange dieses Problems zum Schweigen, nie ein Rot.
+
+Ein Problem, das zum Fehler wird, gibt unten eine rote Meldung mit dem, was los ist, und wenn es verschwindet, eine weitere: „Behoben: …“, etwa 10 s später, wenn es nicht zurückkam. Warnungen (orange) geben keine Meldung, ebenso wenig das, was sich selbst meldet (das automatische Speichern, der Akku, die Controller, eine Show einer neueren Version, die Versionen). Ein Problem, das verschwindet und innerhalb von 10 s zurückkommt, ist dasselbe: Es meldet sich nicht noch einmal. Eine Ausgabe, die stehen bleibt, ist ein einziges Problem: „Die Ausgabe steht still“ tritt an die Stelle der Meldung „Verspätete Frames“.
+
+Klicken Sie auf die Zustandsanzeige, um **„Live-Zustand“** zu öffnen:
+
+- **„Jetzt“**: jedes Problem mit seinem Detail, seit wann, und eine Schaltfläche zur Seite, auf der es behoben wird: **„Ausgänge öffnen“** (mit seinem Universum im Blick), **„Zuordnungen öffnen“** (mit seinem Gerät) oder **„Optionen öffnen“** (mit seinem Abschnitt im Blick). Die CPU, die Frames, der Akku und die stillstehende Ausgabe haben keine Seite: Ihr Detail sagt, was zu tun ist.
+- Ohne Probleme: „Alles in Ordnung.“ und was sie überwacht (die Universen mit ihrer Schnittstelle, die Controller, die Netzwerke, die CPU und die Frames, und die Uhrzeit des letzten automatischen Speicherns).
+- **„Letzte Probleme“**: die letzten zehn der Sitzung, das neueste zuerst, mit Uhrzeit und Dauer („dauert an“, wenn es nicht vorbei ist). Sie bleiben beim Öffnen einer anderen Show erhalten und werden nicht gespeichert; ohne Adressen und Pfade kommen sie auch in den Text von [„Fehler melden“](directo.md#nach-einem-unerwarteten-beenden).
+
+Das Öffnen der Liste markiert die Probleme als gesehen. Die Liste nimmt nie die Tastatur: **Esc** stoppt alles wie immer und schließt sie mit demselben Druck; ein Klick daneben schließt sie auch.
+
+Bei gesperrter SHOW sind die Zustandsanzeige und ihre Liste dieselben, und ihre Schaltflächen heißen **„Entsperren und … öffnen“**: Halten Sie sie eine Sekunde gedrückt, wie die Schaltfläche „Entsperren“ der SHOW. Gibt es ein Passwort, wird es in einem Fenster zum Eintippen abgefragt (Esc schließt es). Es entsperrt die SHOW und die gesperrten Bildschirme zugleich und führt zur Seite.
+
+Auf dem Smartphone ist es eine Schaltfläche in der Leiste der Fernsteuerung (siehe [Fernsteuerung](remoto.md#was-sie-sehen)). Auch ein Pad eines Controllers kann sie zeigen: Ordnen Sie **„Live-Zustand“** zu (im Lernmodus auf die Zustandsanzeige klicken und das Pad drücken; siehe [Feedback](mapeos.md#feedback)). Alt+Klick auf die Zustandsanzeige bringt sie in die SHOW, als Schaltfläche, die leuchtet, solange es ein Problem gibt.
+
+> **Nicht mit echten Geräten getestet:** das echte Abziehen einer DMX-USB-Schnittstelle, eines Controllers oder des Netzwerkkabels, verlorenes WLAN, ein Laptop im Akkubetrieb und die Farben des Pads. Eine Schnittstelle, die verbunden bleibt, aber nicht mehr sendet, wird noch nicht erkannt.
 
 ### Geschützte Spezialeffekte
 

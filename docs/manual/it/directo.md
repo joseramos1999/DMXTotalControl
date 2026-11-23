@@ -169,7 +169,7 @@ Quando la avvia un [fader dello SHOW](show.md#fader), non rilascia niente, qualu
 
 ## Sicurezza durante lo show
 
-Perché un errore o un guasto del computer non rovini lo show: la [Modalità show](directo.md#modalità-show), gli [effetti speciali protetti](directo.md#effetti-speciali-protetti), i [canali parcheggiati](directo.md#canali-parcheggiati), l'[arresto dello show](directo.md#arresto-dello-show), [recupera ciò che suonava](directo.md#recupera-ciò-che-suonava), [ferma tutto con dissolvenza](directo.md#ferma-tutto-con-dissolvenza) e la [dissolvenza al nero](directo.md#dissolvenza-al-nero). Le loro impostazioni sono in [Opzioni › Sicurezza durante lo show](opciones.md#sicurezza-durante-lo-show).
+Perché un errore o un guasto del computer non rovini lo show: la [Modalità show](directo.md#modalità-show), la [spia di salute](directo.md#spia-di-salute), gli [effetti speciali protetti](directo.md#effetti-speciali-protetti), i [canali parcheggiati](directo.md#canali-parcheggiati), l'[arresto dello show](directo.md#arresto-dello-show), [recupera ciò che suonava](directo.md#recupera-ciò-che-suonava), [ferma tutto con dissolvenza](directo.md#ferma-tutto-con-dissolvenza) e la [dissolvenza al nero](directo.md#dissolvenza-al-nero). Le loro impostazioni sono in [Opzioni › Sicurezza durante lo show](opciones.md#sicurezza-durante-lo-show).
 
 > **Importante:** il computer non deve mai essere l'unica sicurezza di una macchina di CO2, di fiamme, di scintille fredde o di coriandoli. Imposta le macchine e i nodi DMX perché si spengano se perdono il segnale DMX (e non perché mantengano l'ultimo valore), metti un arresto di emergenza o un pulsante a uomo morto hardware dove la macchina ne ha bisogno e segui le regole del luogo e le istruzioni del produttore. Se il programma si blocca o il computer si spegne, nessun software può interrompere un'attivazione: solo l'impianto può farlo.
 
@@ -188,6 +188,49 @@ Rilasciare prima del tempo, **«Annulla»** o Esc annullano; Esc in quella fines
 In Modalità show, se il portatile passa alla batteria, una barra rossa «A batteria: collega il caricatore» compare in tutte le pagine (anche bloccato e a schermo intero) finché non torna il caricatore; al 20 % o meno aggiunge «Batteria al N %». La batteria si controlla ogni 30 s e a ogni avviso di alimentazione di Windows. Senza la Modalità show, un avviso lo dice una volta (e un'altra quando è quasi scarica), e [Opzioni](opciones.md#sicurezza-durante-lo-show) lo mostra.
 
 Se la combinazione per il risparmio di energia di Windows ha attiva la sospensione selettiva USB, all'avvio una barra blu avvisa che l'interfaccia DMX può fermarsi, con **«Come disattivarla»** (apre [Sospensione selettiva USB](opciones.md#sospensione-selettiva-usb)) e una × che la nasconde fino al prossimo avvio. Il programma legge soltanto queste impostazioni di Windows: non le cambia mai.
+
+### Spia di salute
+
+![L'elenco della spia di salute](../img/piloto-lista.png)
+
+La **spia di salute** è l'icona del programma, a sinistra della barra superiore: sorveglia il computer e le sue connessioni durante lo show, in tutte le pagine, anche con lo SHOW bloccato, e sul [telefono](remoto.md#cosa-si-vede). Guarda soltanto: non riconnette, non riapre e non ferma mai niente.
+
+- **Tutto a posto**: un punto verde nell'angolo dell'icona.
+- **Un avviso** (arancione): un rischio; non si è ancora perso niente. Il nome del programma viene sostituito da ciò che succede, in arancione.
+- **Un errore** (rosso): qualcosa che il pubblico vede o che non controlli, perso durante la sessione. L'icona e ciò che succede sono su sfondo rosso, come le barre di sicurezza.
+
+Con più problemi dice il più recente dei più gravi, e «+N» gli altri. Con un problema nuovo, o uno che passa da avviso a errore, lampeggia tre volte; non lampeggia mai senza sosta. Con il mouse sopra, una riga per problema («Universo 1 senza interfaccia · dalle 22:41»).
+
+Cosa sorveglia, ogni cosa con la sua attesa, per non dare falsi allarmi:
+
+- **Uscite**: un universo che attende la sua interfaccia, o la cui interfaccia c'è ma non si apre («Universo 1 senza interfaccia», «Universo 1: l'interfaccia non si apre»), dopo 1 s. Rosso se l'universo ha fixture; arancione se no.
+- **Rete**: la scheda di rete di un'uscita Art-Net o sACN, o di un ingresso OSC con mappature, che resta senza connessione o scompare («Rete 192.168.1.10 scollegata»), dopo circa 4 s. L'indirizzo 127.0.0.1 non è sorvegliato.
+- **Controller**: un controller attivato con mappature che non c'è o non si apre. L'elenco dei dispositivi MIDI si legge all'avvio del programma: oggi lo vede all'apertura di uno show senza di esso, non quando lo scolleghi con il programma aperto.
+- **Fotogrammi in ritardo**: perdere il 2 % dei fotogrammi in 5 s è un avviso; il 10 %, o l'uscita ferma mezzo secondo, un errore. Sparisce dopo 15 s tranquilli. Non si valuta nei secondi dopo l'avvio, l'apertura di uno show o il collegamento o scollegamento di un'interfaccia, né al ritorno dalla sospensione.
+- **CPU**: questo programma dal 70 %, o tutto il computer dal 95 %, per 6 s è un avviso (mai un errore: lo sono i fotogrammi in ritardo); sparisce dopo 10 s sotto il 60 % e l'85 %.
+- **L'uscita non avanza**: l'orologio dell'uscita o un universo fermi 2 s, o l'orologio che non parte. È un errore: salva lo show e riavvia il programma.
+- **Salvataggio automatico non riuscito**: arancione fino alla prossima copia buona, finché non salvi, apri un altro show o disattivi il salvataggio automatico.
+- **Batteria**: a batteria, arancione; al 20 % o meno, o con la Modalità show, rosso.
+- **Controllo remoto**: senza rete (se l'ha avuta, o c'è stato un telefono, in questa sessione) o fermato da un errore, dopo 10 s.
+- E ciò che dicono altre parti del programma: uno show con impostazioni di sicurezza di una versione più recente, dopo «Ho capito» (rosso, già visto); una versione precedente che non si è potuta conservare, e la foto del live che non si può scrivere.
+
+Ciò che mancava già all'apertura dello show appare in **arancione** e senza messaggio, perché il [controllo dell'impianto](patch.md#controllare-limpianto) lo dice già: il suo avviso all'apertura (se è attivo in [Opzioni](opciones.md#generale)) e l'elenco di «Controlla». È rosso solo ciò che si perde durante la sessione, e resta rosso se riapri uno show mentre manca. «Nascondi per ora», in «Controlla», zittisce l'arancione di quel problema, mai un rosso.
+
+Un problema che diventa errore dà un messaggio rosso in basso con ciò che succede e, quando sparisce, un altro: «Risolto: …», circa 10 s dopo, se non è tornato. Gli avvisi (arancione) non danno messaggi, né ciò che avvisa già da sé (il salvataggio automatico, la batteria, i controller, uno show di una versione più recente, le versioni). Un problema che se ne va e torna entro 10 s è lo stesso: non avvisa di nuovo. Un'uscita che si ferma è un solo problema: «L'uscita non avanza» prende il posto del messaggio di «Fotogrammi in ritardo».
+
+Clicca la spia per aprire **«Stato del live»**:
+
+- **«Ora»**: ogni problema con il suo dettaglio, da quando e un pulsante verso la pagina dove si risolve: **«Apri Uscite»** (con il suo universo in vista), **«Apri Mappature»** (con il suo dispositivo) o **«Apri Opzioni»** (con la sua sezione in vista). La CPU, i fotogrammi, la batteria e l'uscita che non avanza non hanno pagina: il loro dettaglio dice cosa fare.
+- Senza problemi: «Tutto in ordine.» e ciò che sorveglia (gli universi con la loro interfaccia, i controller, le reti, la CPU e i fotogrammi, e l'ora dell'ultimo salvataggio automatico).
+- **«Ultimi problemi»**: gli ultimi dieci della sessione, il più recente per primo, con la loro ora e quanto sono durati («ancora in corso» se non è finito). Si conservano all'apertura di un altro show e non si salvano; vanno anche, senza indirizzi né percorsi, nel testo di [«Segnala l'errore»](directo.md#dopo-una-chiusura-inattesa).
+
+Aprire l'elenco segna i problemi come visti. L'elenco non prende mai la tastiera: **Esc** ferma tutto come sempre e lo chiude nella stessa pressione; anche un clic fuori lo chiude.
+
+Con lo SHOW bloccato, la spia e il suo elenco sono gli stessi, e i loro pulsanti dicono **«Sblocca e apri …»**: tienili premuti un secondo, come il pulsante «Sblocca» dello SHOW. Se c'è una password, viene chiesta in una finestra per scriverla (Esc la chiude). Sblocca insieme lo SHOW e le schermate bloccate e porta alla pagina.
+
+Sul telefono è un pulsante della barra del remoto (vedi [Controllo remoto](remoto.md#cosa-si-vede)). Anche un pad di un controller può mostrarla: mappa **«Stato del live»** (nella Modalità Apprendi, clicca la spia e premi il pad; vedi [Feedback](mapeos.md#feedback)). Alt+clic sulla spia la porta nello SHOW, come un pulsante che si accende finché c'è un problema.
+
+> **Non provato con apparecchi reali:** scollegare davvero un'interfaccia DMX USB, un controller o il cavo di rete, perdere il Wi-Fi, un portatile a batteria e i colori del pad. Un'interfaccia che resta collegata ma smette di inviare non si rileva ancora.
 
 ### Effetti speciali protetti
 

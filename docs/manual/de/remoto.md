@@ -59,6 +59,7 @@ Der Router kann dem Computer von einem Tag auf den anderen eine andere Adresse g
 Oben ist die Leiste der Fernsteuerung:
 
 - Der **Name der Show** und die **Tabs** der SHOW-Seiten. Das Smartphone merkt sich die zuletzt geöffnete Seite. Auf einem schmalen Smartphone wird der Name kürzer und verschwindet nur, wenn die Tabs keinen Platz hätten (in einer Show mit Spezialeffekten, deren Scharfschalt-Taste in der Leiste steht).
+- Der **Zustand des Computers** (ein Dreieck mit einer Zahl): nur, wenn die [Zustandsanzeige](directo.md#zustandsanzeige) etwas sieht, in Orange (Warnungen) oder Rot (Fehler), mit der Zahl der Probleme; bei einem neuen Fehler blinkt er dreimal. Ein Tippen zeigt die Liste „Zustand des Computers“ mit der Uhrzeit und einem kurzen Text zu jedem Problem (ohne Zahlen oder Adressen; die ersten fünf und wie viele weitere es gibt) und „Beheben Sie es am Computer.“; ein Tippen daneben schließt sie. Solange alles in Ordnung ist, ist er nicht zu sehen.
 - Ein **Punkt**, der anzeigt, ob eine Verbindung zum Computer besteht.
 - **BO**: Blackout.
 - **Scharf schalten** (mit einer Flamme): nur, wenn die Show geschützte Spezialeffekte hat; rot, „SCHARF“, bei scharf geschalteten Effekten. Auf einem hochkant gehaltenen Smartphone (480 px Breite oder weniger) zeigt sie nur die Flamme.

@@ -169,7 +169,7 @@ Quand un [fader du SHOW](show.md#faders) la lance, elle ne libère rien, quel qu
 
 ## Sécurité pendant le show
 
-Pour qu’une erreur ou une panne de l’ordinateur ne gâche pas le show : le [Mode show](directo.md#mode-show), les [effets spéciaux protégés](directo.md#effets-spéciaux-protégés), les [canaux parqués](directo.md#canaux-parqués), l’[arrêt du show](directo.md#arrêt-du-show), [ramener ce qui jouait](directo.md#ramener-ce-qui-jouait), [tout arrêter en fondu](directo.md#tout-arrêter-en-fondu) et le [fondu au noir](directo.md#fondu-au-noir). Leurs réglages sont dans [Options › Sécurité pendant le show](opciones.md#sécurité-pendant-le-show).
+Pour qu’une erreur ou une panne de l’ordinateur ne gâche pas le show : le [Mode show](directo.md#mode-show), le [témoin de santé](directo.md#témoin-de-santé), les [effets spéciaux protégés](directo.md#effets-spéciaux-protégés), les [canaux parqués](directo.md#canaux-parqués), l’[arrêt du show](directo.md#arrêt-du-show), [ramener ce qui jouait](directo.md#ramener-ce-qui-jouait), [tout arrêter en fondu](directo.md#tout-arrêter-en-fondu) et le [fondu au noir](directo.md#fondu-au-noir). Leurs réglages sont dans [Options › Sécurité pendant le show](opciones.md#sécurité-pendant-le-show).
 
 > **Important :** l’ordinateur ne doit jamais être la seule sécurité d’une machine à CO2, à flammes, à étincelles froides ou à confettis. Réglez les machines et les nœuds DMX pour qu’ils s’éteignent s’ils perdent le signal DMX (et non pour qu’ils gardent la dernière valeur), installez un arrêt d’urgence ou un bouton homme mort matériel là où la machine en a besoin, et suivez les règles du lieu et les instructions du fabricant. Si le programme se bloque ou si l’ordinateur s’éteint, aucun logiciel ne peut couper un déclenchement : seul le matériel le peut.
 
@@ -188,6 +188,49 @@ Relâcher trop tôt, **« Annuler »** ou Échap annulent ; Échap dans cette
 En Mode show, si le portable passe sur batterie, une barre rouge « Sur batterie : branchez le chargeur » s’affiche sur toutes les pages (aussi verrouillé et en plein écran) jusqu’au retour du chargeur ; à 20 % ou moins, elle ajoute « Batterie à N % ». La batterie est vérifiée toutes les 30 s et à chaque message d’alimentation de Windows. Sans le Mode show, un message le dit une fois (et une autre quand elle devient faible), et [Options](opciones.md#sécurité-pendant-le-show) l’affiche.
 
 Si le mode de gestion de l’alimentation de Windows a la suspension sélective USB activée, au démarrage une barre bleue avertit que l’interface DMX peut s’arrêter, avec **« Comment la désactiver »** (elle ouvre [Suspension sélective USB](opciones.md#suspension-sélective-usb)) et une × qui la masque jusqu’au prochain démarrage. Le programme ne fait que lire ces réglages de Windows : il ne les change jamais.
+
+### Témoin de santé
+
+![La liste du témoin de santé](../img/piloto-lista.png)
+
+Le **témoin de santé** est l’icône du programme, à gauche de la barre du haut : il surveille l’ordinateur et ses connexions pendant le show, sur toutes les pages, aussi avec le SHOW verrouillé, et sur le [téléphone](remoto.md#ce-qui-saffiche). Il ne fait que regarder : il ne reconnecte, ne rouvre et n’arrête jamais rien.
+
+- **Tout va bien** : un point vert dans le coin de l’icône.
+- **Un avertissement** (orange) : un risque ; rien n’est encore perdu. Le nom du programme est remplacé par ce qui se passe, en orange.
+- **Une erreur** (rouge) : quelque chose que le public voit ou que vous ne contrôlez pas, perdu pendant la session. L’icône et ce qui se passe sont sur fond rouge, comme les barres de sécurité.
+
+Avec plusieurs problèmes, il indique le plus récent des plus graves, et « +N » les autres. Avec un nouveau problème, ou un qui passe d’avertissement à erreur, il clignote trois fois ; il ne clignote jamais sans arrêt. Avec la souris dessus, une ligne par problème (« Univers 1 sans interface · depuis 22:41 »).
+
+Ce qu’il surveille, chaque chose avec son attente, pour ne pas donner de fausses alertes :
+
+- **Sorties** : un univers qui attend son interface, ou dont l’interface est là mais ne s’ouvre pas (« Univers 1 sans interface », « Univers 1 : l’interface ne s’ouvre pas »), après 1 s. Rouge si l’univers a des fixtures ; orange sinon.
+- **Réseau** : la carte réseau d’une sortie Art-Net ou sACN, ou d’une entrée OSC avec des mappages, qui perd sa connexion ou disparaît (« Réseau 192.168.1.10 déconnecté »), après environ 4 s. L’adresse 127.0.0.1 n’est pas surveillée.
+- **Contrôleurs** : un contrôleur activé avec des mappages qui n’est pas là ou ne s’ouvre pas. La liste des appareils MIDI est lue au démarrage du programme : aujourd’hui, il le voit à l’ouverture d’un show sans lui, pas quand vous le débranchez programme ouvert.
+- **Trames en retard** : perdre 2 % des trames en 5 s est un avertissement ; 10 %, ou la sortie arrêtée une demi-seconde, une erreur. Cela disparaît après 15 s calmes. Rien n’est jugé dans les secondes qui suivent le démarrage, l’ouverture d’un show ou le branchement ou débranchement d’une interface, ni au retour de veille.
+- **CPU** : ce programme dès 70 %, ou tout l’ordinateur dès 95 %, pendant 6 s est un avertissement (jamais une erreur : ce sont les trames en retard) ; cela disparaît après 10 s sous 60 % et 85 %.
+- **La sortie n’avance pas** : l’horloge de la sortie ou un univers arrêtés 2 s, ou l’horloge qui ne démarre pas. C’est une erreur : enregistrez le show et redémarrez le programme.
+- **Échec de la sauvegarde automatique** : orange jusqu’à la prochaine bonne copie, jusqu’à ce que vous enregistriez, ouvriez un autre show ou désactiviez la sauvegarde automatique.
+- **Batterie** : sur batterie, orange ; à 20 % ou moins, ou avec le Mode show, rouge.
+- **Télécommande** : sans réseau (si elle en a eu un, ou un téléphone, dans cette session) ou arrêtée par une erreur, après 10 s.
+- Et ce que disent d’autres parties du programme : un show avec des réglages de sécurité d’une version plus récente, après « Compris » (rouge, déjà vu) ; une version précédente qui n’a pas pu être conservée, et la photo du direct qui ne peut pas être écrite.
+
+Ce qui manquait déjà à l’ouverture du show s’affiche en **orange** et sans message, car la [vérification de l’installation](patch.md#vérifier-linstallation) le dit déjà : son avis à l’ouverture (s’il est activé dans [Options](opciones.md#général)) et la liste de « Vérifier ». Seul ce qui se perd pendant la session est rouge, et il reste rouge si vous ouvrez de nouveau un show tant qu’il manque. « Masquer pour l’instant », dans « Vérifier », fait taire l’orange de ce problème, jamais un rouge.
+
+Un problème qui devient une erreur donne un message rouge en bas avec ce qui se passe et, quand il disparaît, un autre : « Résolu : … », environ 10 s plus tard, s’il n’est pas revenu. Les avertissements (orange) ne donnent pas de message, ni ce qui prévient déjà de lui-même (la sauvegarde automatique, la batterie, les contrôleurs, un show d’une version plus récente, les versions). Un problème qui part et revient en moins de 10 s est le même : il ne prévient pas à nouveau. Une sortie qui s’arrête est un seul problème : « La sortie n’avance pas » prend la place du message des « Trames en retard ».
+
+Cliquez sur le témoin pour ouvrir **« État du direct »** :
+
+- **« Maintenant »** : chaque problème avec son détail, depuis quand et un bouton vers la page où il se corrige : **« Ouvrir Sorties »** (avec son univers en vue), **« Ouvrir Mappages »** (avec son appareil) ou **« Ouvrir Options »** (avec sa section en vue). Le CPU, les trames, la batterie et la sortie qui n’avance pas n’ont pas de page : leur détail dit quoi faire.
+- Sans problème : « Tout est en ordre. » et ce qu’il surveille (les univers avec leur interface, les contrôleurs, les réseaux, le processeur et les trames, et l’heure de la dernière sauvegarde automatique).
+- **« Derniers problèmes »** : les dix derniers de la session, le plus récent en premier, avec leur heure et leur durée (« toujours en cours » s’il n’est pas fini). Ils sont conservés à l’ouverture d’un autre show et ne sont pas enregistrés ; ils vont aussi, sans adresses ni chemins, dans le texte de [« Signaler l’erreur »](directo.md#après-une-fermeture-inattendue).
+
+Ouvrir la liste marque les problèmes comme vus. La liste ne prend jamais le clavier : **Échap** arrête tout comme toujours et la ferme du même appui ; un clic en dehors la ferme aussi.
+
+Avec le SHOW verrouillé, le témoin et sa liste sont les mêmes, et leurs boutons disent **« Déverrouiller et ouvrir … »** : maintenez-les une seconde, comme le bouton « Déverrouiller » du SHOW. S’il y a un mot de passe, il est demandé dans une fenêtre pour le saisir (Échap la ferme). Cela déverrouille à la fois le SHOW et les écrans verrouillés et mène à la page.
+
+Sur le téléphone, c’est un bouton de la barre de la télécommande (voir [Télécommande](remoto.md#ce-qui-saffiche)). Un pad d’un contrôleur peut aussi l’afficher : mappez **« État du direct »** (en mode Mapper, cliquez sur le témoin et appuyez sur le pad ; voir [Feedback](mapeos.md#feedback)). Alt+clic sur le témoin l’ajoute au SHOW, comme un bouton qui s’allume tant qu’il y a un problème.
+
+> **Non testé avec du matériel réel :** débrancher vraiment une interface DMX USB, un contrôleur ou le câble réseau, perdre le Wi-Fi, un portable sur batterie et les couleurs du pad. Une interface qui reste connectée mais n’envoie plus rien n’est pas encore détectée.
 
 ### Effets spéciaux protégés
 

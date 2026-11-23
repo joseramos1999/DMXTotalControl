@@ -319,6 +319,9 @@ int main(int argc, char *argv[])
     parser.addOption(checkOption);
     QCommandLineOption checkNoticeOption("check-notice", "Developer: with --grab, the notice of the opening of the check of the setup without its 3 s wait. Without --grab it does nothing.");
     parser.addOption(checkNoticeOption);
+    // (Parte 2 · 5: «Piloto de salud del directo»)
+    QCommandLineOption healthOption("health", "Developer: with --grab, show these problems on the health pilot (output, network, controller, timing, cpu, engine, autosave, battery, remote; each :error or :warning, e.g. output:error,cpu:warning). Without --grab it does nothing.", "list");
+    parser.addOption(healthOption);
     parser.process(app);
     // (w4fix: a «--grab» that isn't the option, as a show named so after
     // «--», never runs a program beside the one that holds the lock)
@@ -568,6 +571,8 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<ShowVersions>(DTC_QML_BACKEND, 1, 0, "ShowVersions", "Owned by Core");
     // (Parte 2 · 6)
     qmlRegisterUncreatableType<SetupCheck>(DTC_QML_BACKEND, 1, 0, "SetupCheck", "Owned by Core");
+    // (Parte 2 · 5)
+    qmlRegisterUncreatableType<HealthMonitor>(DTC_QML_BACKEND, 1, 0, "HealthMonitor", "Owned by Core");
     // (--check-notice: only for a screenshot, before the start-up show opens)
     if (grabbing && parser.isSet(grabOption) && parser.isSet(checkNoticeOption))
         core.check()->setSettleMs(0);
@@ -602,6 +607,10 @@ int main(int argc, char *argv[])
         core.simulateNewerShow(parts.value(0), parts.value(1, QStringLiteral("1")).toInt(),
                                parts.value(2, QStringLiteral("1")).toInt());
     }
+    // (Parte 2 · 5: only for a screenshot: problems on the health pilot, as
+    // their sources say them)
+    if (grabbing && parser.isSet(grabOption) && parser.isSet(healthOption))
+        core.health()->simulate(parser.value(healthOption));
     // (w2b: once the start-up show is open: «Volver a lo que sonaba» offered,
     // the show stop back by itself, the DMX USB interfaces looked for again)
     core.startup()->afterStartupShow();

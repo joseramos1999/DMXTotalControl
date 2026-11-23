@@ -16,7 +16,7 @@ In **“Devices”** you see the input devices the program finds, with their typ
 
 On an Akai APC (APC mini, APC mini mk2 or APC40 mkII) with its input and feedback on, **“Get ready”** appears. It puts the controller in the mode its mappings use and sends all its LEDs again. Use it after switching the controller off and on, or after changing its mode.
 
-A mapping of a device that is not connected is kept: it works again when you connect the device. A controller with mappings that isn't connected, isn't enabled or doesn't open shows as grave in [“Check”](patch.md#checking-the-rig); if only its LEDs go out through another device's output, as a warning. Disabling the device that took its number doesn't remove it from the show: saving keeps the controller of the show.
+A mapping of a device that is not connected is kept: it works again when you connect the device. A controller with mappings that isn't connected, isn't enabled or doesn't open shows as serious in [“Check”](patch.md#checking-the-rig); if only its LEDs go out through another device's output, as a warning. Disabling the device that took its number doesn't remove it from the show: saving keeps the controller of the show. The [health pilot](directo.md#health-pilot) also says which controller with mappings isn't there or doesn't open, as soon as the program sees it: the list of MIDI devices is read at the start, so today it sees it when a show opens without it, not when you unplug it with the program open.
 
 The input of a MIDI device also brings its MIDI timecode (MTC) to the [“Timecode” cuelists](escenas.md#cuelist-options) that follow it. Turning on its **“Input”** is enough; no mapping is needed.
 
@@ -39,7 +39,7 @@ A control of the program can have several mappings (for example, a pad of a cont
 
 ### What can be mapped
 
-- **Top bar**: GO, Stop, BeatGO, grand master, Blackout, Stop all and “Arm effects”.
+- **Top bar**: the [health pilot](directo.md#health-pilot), GO, Stop, BeatGO, grand master, Blackout, Stop all and “Arm effects”.
 - **Live**: each scene, ◀ ▶, Pause and Release groups in the header, and on each group its release, previous, next and master.
 - **Mixer**: on each strip, the dimmer, the hue, the saturation, the strobe and its speed, and the Full, Blackout, Flash, Flash excl. and Full excl. buttons.
 - **Program**: the palettes.
@@ -85,6 +85,7 @@ What the mapping does. The **buttons**:
 | Show stop (hold 1 s) | Held for a second, puts the [show stop](directo.md#show-stop) on or takes it away. |
 | Bring back what was playing | For 10 s after Stop all or Release groups (in “All groups”, not in a single one), starts again what they stopped; after an unexpected close, it also brings back what was playing before the close (its LED is lit while it is offered). |
 | Fade to black | Takes the light down over its **Time** (3 s by default; the list shows “Fade to black — 3 s”) and then puts Blackout on. |
+| Live health | Says you have seen the problems of the [health pilot](directo.md#health-pilot): its pad stops blinking. It changes nothing else, and the actions of the cues never press it. |
 
 The **faders**:
 
@@ -154,6 +155,8 @@ For the LEDs of MIDI buttons:
 **“Fading”** (on “Play a scene” and “Scene N of a group”): switch on **“Own colour while fading”** and the button shows that colour while the scene fades in and while it fades out. On a cuelist, it shows while its cue fades. Without it, the fade in shows as “On” and the fade out as “Off”. A scene that is paused or waiting shows as “Paused”.
 
 When you learn a pad of an Akai APC: **“Arm the special effects”** lights red while they are armed and dark otherwise (red at 100 % on the APC mini mk2); **“Show stop”**, red while it is on and red blinking while you hold it; **“Bring back what was playing”**, yellow while it can (pulsing on the APC mini mk2 and the APC40 mkII); **“Fade to black”** lights while it fades. Buttons with a single LED light as usual (the show stop blinks while you hold it). Not tried on the controllers.
+
+**“Live health”** has four states: **“New error”**, **“All well”**, **“Warning”** and **“Error seen”** (this one always with its colour: it has no switch). When you learn it on a pad of an APC mini mk2 or an APC40 mkII: magenta blinking with a new error, magenta with an error seen, orange with only warnings and dark when all is well (a lit green pad means “playing” in the templates). On a pad of either one made by hand (chosen in **“Drives”**, also on a pad that drove something else), if you choose nothing, “New error” lights **“Blinking”** and “Error seen” **“Full”** (**“Solid”** on the APC40 mkII) with the colour of “New error” (or that of “Fading”, if it brought one from a scene) unless you choose another; what you choose in its rows wins. A pad that drove something else keeps its colours and the way “Warning” lights, unless that would look the same as “New error” or “Error seen”: then “Warning” turns **“Pulsing”**; if it was green, choose other colours, because a lit green means “playing”. The first-generation APC mini has no other colours: red blinking with a new error, red with one seen and yellow blinking with warnings; keep it away from the pad of “Arm the special effects”. On a pad of the first-generation APC mini made by hand, blinking is just another swatch (the ones marked “~”, such as “Red, blinking”), and on another controller just another number: each state lights with the swatch or the number it has, and “Error seen”, without one of its own, like “New error”. Pressing it means “got it”: the problems now, warnings too, are seen and the pad stops blinking; a new one makes it blink again. The pad of a controller that is unplugged can't show anything. Not tried on the controllers.
 
 The controller LEDs turn off when you close the program, delete a mapping or move it to another control, open another show or turn off the device or its feedback.
 

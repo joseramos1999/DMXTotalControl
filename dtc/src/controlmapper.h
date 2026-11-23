@@ -73,7 +73,8 @@ class Zone;
  *             the screen), so nothing jumps
  *   feedback: send the state back; onValue, offValue, pausedValue (0-127),
  *             and on the scenes fadeValue while they fade in or out (-1: no
- *             colour of its own, the fade in shows on and the fade out off).
+ *             colour of its own, the fade in shows on and the fade out off;
+ *             on the health pad «Error visto», -1: that of «Error nuevo»).
  *             An absolute fader (a motorised one) is not pushed while the
  *             hand moves it: once it has been still for a moment, it is only
  *             moved when its target ended somewhere else (slotFeedback)
@@ -268,8 +269,23 @@ public:
      *  "<state>Channel" is 0). 0: the channel of the control. The RGB pads of
      *  the APC mini mk2 light "on" full (7), "off" and "paused" dim (1) and
      *  "fade" pulsing (10); those of the APC40 mkII are solid (0), "fade"
-     *  pulsing (10) */
+     *  pulsing (10). (Parte 2 · 5, w5pad) The health pad lights as one
+     *  learnt from the pilot: "on" («Error nuevo») blinking (14) on both,
+     *  "fade" («Error visto», the calm state) solid, as any "on" */
     Q_INVOKABLE static int defaultLedChannel(const QVariantMap &mapping, const QString &state);
+    /** (Parte 2 · 5, w5pad) The value (the colour) a state of the LED of a
+     *  button lights with: its "<state>Value"; «Error visto» of the health
+     *  pad without one of its own (fadeValue -1) has that of «Error nuevo» */
+    Q_INVOKABLE static int ledValue(const QVariantMap &mapping, const QString &state);
+    /** (Parte 2 · 5) The LED of $target has a fourth state ("fade"): the
+     *  fades of a scene (when it has a colour of its own for them) and «Error
+     *  visto» of the health pad ("health", always with its colour) */
+    Q_INVOKABLE static bool hasFourthState(const QString &target);
+    /** (Parte 2 · 5) The LED states of $target for the editor: [{ key ("on",
+     *  "off", "paused", "fade"), name, optional (a scene's fade: switched on
+     *  or not) }]. The health pad: «Error nuevo», «Todo bien», «Aviso»,
+     *  «Error visto» */
+    Q_INVOKABLE QVariantList ledStates(const QString &target) const;
     /** The messages that show what feedbackOf() gives ($value on $channel,
      *  $stateChannel) on the device: [(QLC+ channel, value)]. One, except on
      *  an RGB pad of the APC40 mkII, where MIDI channel 1 sets the colour and
@@ -426,7 +442,9 @@ private:
     /** The same for the playback targets (-1 dark: an empty slot, no such cue or page) */
     int playbackState(const QVariantMap &m) const;
     /** What the LED of a button shows: buttonState(), or 3 while a scene
-     *  fades in or out, for a mapping with a colour of its own for it */
+     *  fades in or out, for a mapping with a colour of its own for it. The
+     *  health pad's 3 («Error visto»): always on an RGB pad, elsewhere only
+     *  with a colour of its own (else 1) */
     int ledState(const QVariantMap &m) const;
     /** The targets on a scene, whose LED can show its fades */
     static bool isFadeTarget(const QString &target);

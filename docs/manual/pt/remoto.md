@@ -59,6 +59,7 @@ Se você abrir o remoto com o código QR ou com um endereço numérico, o celula
 No topo fica a barra do remoto:
 
 - O **nome do show** e as **abas** das páginas do SHOW. O celular lembra a última página que você abriu. Em um celular estreito o nome fica mais curto, e só some se as abas não tiverem espaço (em um show com efeitos especiais, cujo botão de armar fica na barra).
+- O **estado do computador** (um triângulo com um número): só quando o [piloto de saúde](directo.md#piloto-de-saúde) vê algo, em laranja (avisos) ou em vermelho (erros), com quantos problemas há; pisca três vezes com um erro novo. Um toque mostra a lista “Estado do computador”, com a hora e um texto curto de cada problema (sem números nem endereços; os cinco primeiros, e quantos mais há), e “Corrija no computador.”; um toque fora a fecha. Enquanto tudo vai bem não aparece.
 - Um **ponto** que indica se há conexão com o computador.
 - **BO**: blackout.
 - **Armar** (com uma chama): só se o show tem efeitos especiais protegidos; em vermelho, “ARMADOS”, com os efeitos armados. Em um celular na vertical (480 px de largura ou menos) mostra só a chama.

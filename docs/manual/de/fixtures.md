@@ -152,7 +152,7 @@ Ein Fixture Ihrer Bibliothek hat eine neuere Revision, wenn GDTF-Share eine spä
 
 - In GDTF-Share listet **„Aktualisierungen“** sie auf, und **„Alle aktualisieren“** lädt die neueste Revision jedes Fixtures herunter. Die damit gepatchten Fixtures erhalten sie.
 - Unter **Optionen › Fixture-Bibliothek** zeigt die Zeile **„Neuere Revisionen auf GDTF-Share“**, wie viele es sind, und **„Aktualisieren“** öffnet GDTF-Share mit „Aktualisierungen“.
-- Die [Rig-Prüfung](patch.md#rig-prüfen) sagt, welche Fixture-Typen der Show eine neuere Revision haben, nach der gespeicherten Liste und ohne Internet; **„Jetzt prüfen“** in ihrer Zeile fordert eine neue Liste bei GDTF-Share an.
+- Die [Rig-Prüfung](patch.md#rig-prüfen) sagt, welche Fixture-Typen der Show eine neuere Revision haben, nach der gespeicherten Liste und ohne Internet; **„GDTF-Share jetzt abfragen“** in ihrer Zeile fordert eine neue Liste bei GDTF-Share an.
 - Mit gespeichertem Passwort und eingeschaltetem **„Beim Start nach Updates suchen“** ([Optionen](opciones.md#updates)) meldet sich das Programm einmal täglich beim Start selbst an, lädt die Liste herunter und zeigt, ob die von GDTF-Share heruntergeladenen Fixtures neuere Revisionen haben. Jede Revision wird einmal gemeldet. Klappt es nicht, meldet es nichts.
 
 ### Erneut konvertieren

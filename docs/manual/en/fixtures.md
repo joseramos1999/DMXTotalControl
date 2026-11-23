@@ -152,7 +152,7 @@ A fixture of your library has a newer revision when GDTF-Share has a later revis
 
 - In GDTF-Share, **“Updates”** lists them and **“Update all”** downloads the newest revision of each one. The fixtures patched with them get it.
 - In **Options › Fixture library**, the row **“Newer revisions on GDTF-Share”** tells you how many there are, and **“Update”** opens GDTF-Share on “Updates”.
-- The [rig check](patch.md#checking-the-rig) says which fixture types of the show have a newer revision, by the saved list and without the internet; **“Check now”**, in its row, asks GDTF-Share for a new list.
+- The [rig check](patch.md#checking-the-rig) says which fixture types of the show have a newer revision, by the saved list and without the internet; **“Ask GDTF-Share now”**, in its row, asks GDTF-Share for a new list.
 - With the saved password and **“Check for updates at startup”** on ([Options](opciones.md#updates)), the program signs in by itself once a day at startup, downloads the list and tells you if the fixtures you downloaded from GDTF-Share have newer revisions. Each revision is told once. If it can't, it says nothing.
 
 ### Convert again

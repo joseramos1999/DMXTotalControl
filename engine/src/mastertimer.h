@@ -194,6 +194,47 @@ private:
     std::atomic<qint64> m_timecodeAt;
     QElapsedTimer m_timecodeClock;
 
+    /*********************************************************************
+     * DMX Total Control: health counters. Read by the health pilot in the
+     * GUI thread; written by the timer thread in its live ticks only (an
+     * offline tick, renderTick, never counts). Relaxed atomics, no lock
+     *********************************************************************/
+public:
+    /** The tick periods of $periodNs a gap of $gapNs between two ticks
+     *  missed: gapNs / periodNs - 1 from two periods on, else 0 (the timer
+     *  queue fires on the 15.6 ms clock: a 20 ms tick normally comes after
+     *  15.6 or 31.2 ms, which never counts) */
+    static quint64 missedPeriods(qint64 gapNs, qint64 periodNs);
+    /** The periods missed by the live ticks since the timer was made */
+    quint64 lateTicks() const;
+    /** The longest gap between two live ticks since the last call, ms (it
+     *  starts again from 0) */
+    qint64 takeLongestGapMs();
+    /** The ticks done, live and offline (the counter of releaseFunction) */
+    quint64 ticksDone() const;
+    /** How long ago the last live tick began, ms; -1: none since start() */
+    qint64 msSinceLastTick() const;
+    /** How many times start() was called (the pilot gives each start 3 s) */
+    quint64 startCount() const;
+    /** The last start() didn't make it tick (the system timer refused);
+     *  stop() and a start that ticks clear it. A stop never sets it: a
+     *  timer stopped on purpose is no failure */
+    bool startFailed() const;
+
+private:
+    /** A live tick begins (the timer thread; timer-queue callbacks may
+     *  overlap: only atomics) */
+    void countLiveTick();
+
+    QElapsedTimer m_healthClock;
+    std::atomic<quint64> m_lateTicks { 0 };
+    std::atomic<qint64> m_longestGapNs { 0 };
+    /** When the last live tick began (ns of m_healthClock); -1: none since start() */
+    std::atomic<qint64> m_lastTickNs { -1 };
+    std::atomic<quint64> m_starts { 0 };
+    /** (start() and stop() only, the GUI thread) */
+    std::atomic<bool> m_startFailed { false };
+
     /*************************************************************************
      * DMX Sources
      *************************************************************************/

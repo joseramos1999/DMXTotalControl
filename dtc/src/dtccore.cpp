@@ -342,6 +342,16 @@ DtcCore::DtcCore(QObject *parent)
     // Parte 2 · 6: «Revisar el montaje» (after all it looks at)
     m_check = new SetupCheck(this, this);
 
+    // Parte 2 · 5: the health pilot, after all it reads (the outputs, the
+    // mappings, the power, the remote, the check of the opening); «Contar el
+    // fallo» tells its last problems (their public texts)
+    m_health = new HealthMonitor(this, this);
+    m_crashReport->setHistorySource([this](int count) {
+        return m_health != nullptr ? m_health->historyForReport(count) : QStringList();
+    });
+    // (the pad of the pilot follows it at once, not on the next feedback tick)
+    connect(m_health, SIGNAL(changed()), m_mapping, SLOT(slotFeedback()));
+
     // A session that didn't end cleanly may have left the recovery copy of
     // the show it had open (its changes that weren't saved): it is offered.
     // After a clean exit what is left there goes aside (Parte 2 · 2, w2b: a
@@ -379,6 +389,9 @@ DtcCore::DtcCore(QObject *parent)
     m_cpuTimer->setInterval(2000);
     connect(m_cpuTimer, SIGNAL(timeout()), this, SLOT(slotCpuTick()));
     m_cpuTime = processCpuTime();
+    // (Parte 2 · 5: and the whole computer's, for the health pilot)
+    if (systemCpuTimes(&m_systemBusyMs, &m_systemTotalMs) == false)
+        m_systemBusyMs = m_systemTotalMs = -1;
     m_cpuClock.start();
     m_cpuTimer->start();
 
@@ -393,6 +406,11 @@ DtcCore::~DtcCore()
     // (nothing looks at the steps of what is torn down)
     if (m_stepsTimer != nullptr)
         m_stepsTimer->stop();
+    // (Parte 2 · 5: nor the health pilot, with the autosave: a show that goes
+    // is not a problem of the live show)
+    if (m_health != nullptr)
+        m_health->stop();
+    m_autosaveTimer->stop();
     // (Parte 2 · 6: nor the check of the setup at what goes)
     delete m_check;
     m_check = nullptr;
@@ -417,6 +435,10 @@ DtcCore::~DtcCore()
     // the remote control first: it reads everything
     delete m_remote;
     m_remote = nullptr;
+    // (Parte 2 · 5: then the health pilot the remote read, before the
+    // mappings whose pad shows it)
+    delete m_health;
+    m_health = nullptr;
     // (what Stop all stopped: nothing to bring back)
     delete m_recall;
     m_recall = nullptr;
@@ -863,9 +885,21 @@ void DtcCore::slotCpuTick()
         load = qBound(0, int(qRound64(100.0 * qreal(time - m_cpuTime) / qreal(elapsed) / cores)), 100);
     }
     m_cpuTime = time;
-    if (load != m_cpuLoad)
+    // Parte 2 · 5: the whole computer (another program, a visualizer, takes
+    // the processor too), from the same two readings
+    int system = -1;
+    qint64 busy = -1, total = -1;
+    if (systemCpuTimes(&busy, &total))
+    {
+        if (m_systemTotalMs >= 0 && total > m_systemTotalMs)
+            system = qBound(0, int(qRound64(100.0 * qreal(busy - m_systemBusyMs) / qreal(total - m_systemTotalMs))), 100);
+        m_systemBusyMs = busy;
+        m_systemTotalMs = total;
+    }
+    if (load != m_cpuLoad || system != m_systemCpuLoad)
     {
         m_cpuLoad = load;
+        m_systemCpuLoad = system;
         emit cpuLoadChanged();
     }
 }
@@ -1368,6 +1402,10 @@ void DtcCore::clearShow(bool restart)
     // what was hidden, its notice)
     if (m_check != nullptr)
         m_check->clear();
+    // (Parte 2 · 5: nor the autosave or version failures of the health
+    // pilot; its history stays: it is of the computer)
+    if (m_health != nullptr)
+        m_health->showCleared();
 }
 
 void DtcCore::newShow()
@@ -2199,6 +2237,8 @@ bool DtcCore::saveShowTo(QString path, bool restore)
         m_lastAutosave.clear();
         emit lastAutosaveChanged();
     }
+    // (Parte 2 · 5: the show is safe on disk: the health pilot)
+    emit saved(path);
     return true;
 }
 

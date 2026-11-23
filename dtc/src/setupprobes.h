@@ -157,8 +157,9 @@ struct SetupControllerState
     int mappings = 0;
     /** "ok"; "gone" (enabled, its line isn't there: it waits for it);
      *  "reopening" (item 4: it is being opened again); "failed" (there, but
-     *  it doesn't open); "disabled" (there, not enabled); "absent" (not
-     *  enabled and not there) */
+     *  it doesn't open; "openFailed" is the same, as item 4's
+     *  deviceStates() may name it); "disabled" (there, not enabled);
+     *  "absent" (not enabled and not there) */
     QString state;
     /** With "failed": "input" (its input doesn't open) or "leds" (its
      *  input does, its LED output doesn't) */
@@ -423,9 +424,12 @@ public:
      *  type (PatchManager::importType()). A warning */
     static QList<SetupProblem> importStandIns(PatchManager *patch, Doc *doc);
 
-    /** What the health pilot polls and «Revisar» lists: outputs, network
-     *  and controllers, sorted (sort()). $presentDevices: as
-     *  controllerStates() (the pilot gives none) */
+    /** The environment part of «Revisar» (outputs, network and controllers,
+     *  sorted: sort()), for the tests: SetupCheck::probe() builds its own
+     *  list with the requested outputs and $io, and the health pilot calls
+     *  outputs() without the requested outputs, network() and the
+     *  one-argument controllers() itself (HealthMonitor::gather()).
+     *  $presentDevices: as controllerStates() */
     static QList<SetupProblem> environmentProblems(DtcCore *core, const NetworkWatcher::Snapshot &snapshot,
                                                    const QVariantList *presentDevices = nullptr);
     /** The same with the snapshot of the core's NetworkWatcher (none read

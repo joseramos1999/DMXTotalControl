@@ -59,6 +59,22 @@ Item {
             }
         }
     }
+    /** Parte 2 · 5: what the health pilot says of a universe's output, on
+     *  its row ($problem: Core.health.universeProblems' { level, text, key }) */
+    function healthText(problem) {
+        if (!problem)
+            return ""
+        const key = problem.key || ""
+        if (key.startsWith("network.") || key === "report:network") {
+            const ip = (key.match(/\d{1,3}(\.\d{1,3}){3}/) || (problem.text || "").match(/\d{1,3}(\.\d{1,3}){3}/) || [""])[0]
+            return ip.length > 0 ? qsTr("The network %1 isn't there").arg(ip) : problem.text
+        }
+        if (key.startsWith("output.openFailed"))
+            return qsTr("The interface doesn't open")
+        if (key.startsWith("output.waiting") || key === "report:output")
+            return qsTr("The interface isn't connected")
+        return problem.text || ""
+    }
 
     ColumnLayout {
         anchors { fill: parent; margins: 16 }
@@ -135,14 +151,20 @@ Item {
                          *  for in place of its own (Parte 2 · 6: never green then),
                          *  and its line opens (w6fix: a busy interface is a grave
                          *  problem of the check, never green either) */
-                        readonly property bool goesOut: modelData.line >= 0 && !modelData.missing && modelData.open !== false
+                        readonly property bool goesOut: modelData.line >= 0 && !modelData.missing && modelData.open !== false && !health
                         /** (Parte 2 · 6) A row of a problem of the check, flashing */
                         readonly property bool flashing: page.flashLit && page.flashUniverses.indexOf(modelData.index) >= 0
+                        /** (Parte 2 · 5) What the health pilot says of its
+                         *  output now (its interface, its network): red (amber
+                         *  without fixtures), never green */
+                        readonly property var health: Core.health.universeProblems[String(modelData.index)] || null
+                        readonly property color healthTint: health && health.level === "error" ? Theme.danger : Theme.warning
                         width: uniList.width
-                        height: 64
+                        height: Math.max(64, uniContent.implicitHeight + 14)
                         radius: Theme.radiusSmall
                         color: flashing ? Qt.alpha(Theme.warning, 0.28) : Theme.surfaceRaised
-                        border.color: flashing ? Theme.warning : goesOut ? Qt.alpha(Theme.success, 0.5) : Theme.border
+                        border.color: flashing ? Theme.warning : health ? healthTint : goesOut ? Qt.alpha(Theme.success, 0.5) : Theme.border
+                        border.width: health && !flashing ? 2 : 1
 
                         // (its interface unplugged: it waits for it, and goes back to it)
                         readonly property var outputChoices: [{ key: "", label: qsTr("Not connected") }].concat(
@@ -150,6 +172,7 @@ Item {
                             Core.io.outputs.map(o => ({ key: o.key, label: o.plugin + " — " + o.name })))
 
                         RowLayout {
+                            id: uniContent
                             anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
                             spacing: 14
 
@@ -194,6 +217,23 @@ Item {
                                     HoverHandler { id: requestedHover }
                                     ToolTip.text: text
                                     ToolTip.visible: requestedHover.hovered && truncated
+                                    ToolTip.delay: 500
+                                }
+                                // Parte 2 · 5: what the health pilot says of
+                                // its output now («La red 192.168.1.10 no está»)
+                                Text {
+                                    id: healthLine
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: 6
+                                    visible: !!uniRow.health
+                                    text: page.healthText(uniRow.health)
+                                    color: Theme.readable(uniRow.healthTint, Theme.surfaceRaised)
+                                    font.pixelSize: Theme.fontSmall
+                                    font.weight: Font.DemiBold
+                                    elide: Text.ElideRight
+                                    HoverHandler { id: healthHover }
+                                    ToolTip.text: text
+                                    ToolTip.visible: healthHover.hovered && truncated
                                     ToolTip.delay: 500
                                 }
                             }

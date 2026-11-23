@@ -66,6 +66,8 @@
 #include "showversions.h"
 // Parte 2 · 6: «Revisar el montaje antes del show»
 #include "setupcheck.h"
+// Parte 2 · 5: «Piloto de salud del directo»
+#include "healthmonitor.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
@@ -108,6 +110,9 @@ class DtcCore : public QObject
     /** The processor this application uses, in percent of the whole machine
      *  (all of its cores), looked at every two seconds. -1: unknown */
     Q_PROPERTY(int cpuLoad READ cpuLoad NOTIFY cpuLoadChanged)
+    /** (Parte 2 · 5) The processor of the whole computer, all its programs,
+     *  in percent (0-100), looked at with cpuLoad. -1: unknown */
+    Q_PROPERTY(int systemCpuLoad READ systemCpuLoad NOTIFY cpuLoadChanged)
     Q_PROPERTY(QVariantList functions READ functions NOTIFY functionsChanged)
     Q_PROPERTY(QStringList sceneFolders READ sceneFolders NOTIFY functionsChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
@@ -155,6 +160,9 @@ class DtcCore : public QObject
     /** «Revisar el montaje»: what will go wrong on stage with this show on
      *  this computer, and the notice of the opening (Parte 2 · 6) */
     Q_PROPERTY(SetupCheck *check READ check CONSTANT)
+    /** The health pilot: what is wrong with the computer and its
+     *  connections now, its history (Parte 2 · 5) */
+    Q_PROPERTY(HealthMonitor *health READ health CONSTANT)
     /** Stop all fades the functions out now (Options): a second Stop all
      *  stops them at once */
     Q_PROPERTY(bool stopFading READ stopFading NOTIFY stopFadingChanged)
@@ -256,6 +264,8 @@ public:
     CrashReport *crashReport() const { return m_crashReport; }
     // (Parte 2 · 6)
     SetupCheck *check() const { return m_check; }
+    // (Parte 2 · 5)
+    HealthMonitor *health() const { return m_health; }
     bool stopFading() const;
     int stopFadeMs() const;
     /** (w2fix) One more at every Stop all and «Liberar grupos», whatever
@@ -303,6 +313,7 @@ public:
     Q_INVOKABLE int stepOf(quint32 id) const;
     int stepsRevision() const;
     int cpuLoad() const;
+    int systemCpuLoad() const { return m_systemCpuLoad; }
     /** The same for every one: ID -> step (the remote) */
     QHash<quint32, int> steps() const;
 
@@ -563,6 +574,9 @@ signals:
     void missingFilesChanged();
     /** An autosave couldn't write the show: nothing protects it */
     void autosaveFailed(const QString &error);
+    /** (Parte 2 · 5) A Save wrote the show to $path (saveShow, Save as,
+     *  «Volver a esta versión»): the health pilot's autosave problem goes */
+    void saved(const QString &path);
     void stopFadingChanged();
     /* Parte 2 · 3a */
     void versionChanged();
@@ -710,6 +724,12 @@ private:
     // spot of the plan are spread)
     SetupCheck *m_check = nullptr;
     bool m_loadedDtcSection = false;
+    // (Parte 2 · 5) the health pilot, after what it reads; the processor of
+    // the whole computer (systemCpuTimes, its last reading)
+    HealthMonitor *m_health = nullptr;
+    qint64 m_systemBusyMs = -1;
+    qint64 m_systemTotalMs = -1;
+    int m_systemCpuLoad = -1;
     // (Parte 2 · 3a)
     ShowVersions *m_versions = nullptr;
     /** The version open (invalid: none) */

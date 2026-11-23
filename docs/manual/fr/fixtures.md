@@ -152,7 +152,7 @@ Un fixture de votre bibliothèque a une révision plus récente quand GDTF-Share
 
 - Dans GDTF-Share, **« Mises à jour »** les liste et **« Tout mettre à jour »** télécharge la révision la plus récente de chacun. Les fixtures patchés avec eux la reçoivent.
 - Dans **Options › Bibliothèque de fixtures**, la ligne **« Révisions plus récentes sur GDTF-Share »** indique combien il y en a, et **« Mettre à jour »** ouvre GDTF-Share sur « Mises à jour ».
-- La [vérification de l’installation](patch.md#vérifier-linstallation) dit quels types de fixture du show ont une révision plus récente, d’après la liste enregistrée et sans internet ; **« Vérifier maintenant »**, dans sa ligne, demande une nouvelle liste à GDTF-Share.
+- La [vérification de l’installation](patch.md#vérifier-linstallation) dit quels types de fixture du show ont une révision plus récente, d’après la liste enregistrée et sans internet ; **« Interroger GDTF-Share maintenant »**, dans sa ligne, demande une nouvelle liste à GDTF-Share.
 - Avec le mot de passe enregistré et **« Rechercher les mises à jour au démarrage »** activé ([Options](opciones.md#mises-à-jour)), le programme se connecte tout seul une fois par jour au démarrage, télécharge la liste et signale si les fixtures que vous avez téléchargés depuis GDTF-Share ont des révisions plus récentes. Chaque révision est signalée une fois. S’il n’y arrive pas, il ne dit rien.
 
 ### Convertir à nouveau

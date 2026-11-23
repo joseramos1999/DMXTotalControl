@@ -904,7 +904,9 @@ QList<SetupProblem> SetupProbes::controllers(const QList<SetupControllerState> &
             problem.detail = tr("Its %n mapping(s) do nothing.", "", state.mappings);
             problem.publicText = QString("Controller not enabled (%1)").arg(model);
         }
-        else if (state.state == QLatin1String("failed"))
+        // (Parte 2 · 5, w5fix: item 4's deviceStates() may name it
+        // "openFailed": the same state, never dropped without a word)
+        else if (state.state == QLatin1String("failed") || state.state == QLatin1String("openFailed"))
         {
             problem = environmentProblem(ControllerOpenFailed, controllerOpenFailedKey(state.key), AreaControllers);
             problem.severity = SetupProblem::Grave;
@@ -1383,9 +1385,10 @@ QList<SetupProblem> SetupProbes::follow(PatchManager *patch, Doc *doc)
         QStringList detail;
         if (type.travel)
             detail.append(tr("It supposes %1° × %2°, the usual one of a moving head.").arg(540).arg(270));
+        // (Parte 2 · 5, w5b: by their number: one fixture, «cuelga», «ponlo»)
         if (type.height)
-            detail.append(tr("It supposes they hang at %1 m.").arg(PatchManager::defaultHeight() / 1000));
-        detail.append(tr("Set them in «Height and facing» for Follow to aim right."));
+            detail.append(tr("It supposes they hang at %1 m.", "", count).arg(PatchManager::defaultHeight() / 1000));
+        detail.append(tr("Set them in «Height and facing» for Follow to aim right.", "", count));
         problem.detail = detail.join(' ');
         problem.publicText = QString("%1 moving head(s) without their travel or height for Follow").arg(count);
         problem.target.page = QStringLiteral("aim");
@@ -1752,7 +1755,8 @@ QList<SetupProblem> SetupProbes::gdtf(const QVariantList &updates, const QDateTi
     problem.publicText = QString("%1 fixture type(s) with a newer revision on GDTF-Share").arg(count);
     problem.target.page = QStringLiteral("gdtf");
     problem.actions.append(action(QStringLiteral("show"), tr("See on GDTF-Share…")));
-    problem.actions.append(action(QStringLiteral("checkGdtf"), tr("Check now")));
+    // (w5b: it names GDTF-Share, never taken for «Revisar de nuevo»)
+    problem.actions.append(action(QStringLiteral("checkGdtf"), tr("Ask GDTF-Share now")));
     problems.append(problem);
     return problems;
 }

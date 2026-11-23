@@ -59,6 +59,7 @@ If you open the remote with the QR code or a numeric address, the phone checks i
 At the top is the remote bar:
 
 - The **show name** and the **tabs** of the SHOW pages. The phone remembers the last page you opened. On a narrow phone the name gets shorter, and it only hides when the tabs would have no room (in a show with special effects, whose arm button is in the bar).
+- The **computer status** (a triangle with a number): only when the [health pilot](directo.md#health-pilot) sees something, in orange (warnings) or red (errors), with how many problems there are; it flashes three times with a new error. A tap shows the list “Computer status”, with the time and a short text of each problem (no numbers or addresses; the first five, and how many more there are), and “Fix it on the computer.”; a tap outside closes it. While all is well it doesn't show.
 - A **dot** that shows whether there is a connection with the computer.
 - **BO**: blackout.
 - **Arm** (with a flame): only when the show has protected special effects; red, “ARMED”, with the effects armed. On a phone held upright (480 px wide or less) it shows only the flame.

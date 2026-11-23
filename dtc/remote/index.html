@@ -24,6 +24,7 @@
     <div id="title">DMX Total Control</div>
     <nav id="pages"></nav>
     <div id="tools">
+      <button id="health" class="tool hidden"><span class="icon">&#xf071;</span><span id="healthCount"></span></button>
       <span id="status" class="dot" title=""></span>
       <button id="arm" class="tool hidden"><span class="icon">&#xf06d;</span><span id="armLabel"></span></button>
       <button id="showStop" class="tool icon">&#xf256;</button>
@@ -45,6 +46,13 @@
     </form>
   </div>
   <div id="offline" class="overlay hidden"><div class="box" id="offlineText"></div></div>
+  <div id="healthList" class="overlay hidden">
+    <div class="box" id="healthBox">
+      <div class="boxTitle" id="healthTitle"></div>
+      <div id="healthItems"></div>
+      <div id="healthFix"></div>
+    </div>
+  </div>
 
   <script src="remote.js"></script>
 </body>

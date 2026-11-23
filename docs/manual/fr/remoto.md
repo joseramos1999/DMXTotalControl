@@ -59,6 +59,7 @@ Si vous ouvrez la télécommande avec le code QR ou une adresse numérique, le t
 En haut se trouve la barre de la télécommande :
 
 - Le **nom du show** et les **onglets** des pages du SHOW. Le téléphone se souvient de la dernière page ouverte. Sur un téléphone étroit, le nom se raccourcit, et il ne se masque que si les onglets n’auraient pas de place (dans un show avec des effets spéciaux, dont le bouton d’armement est dans la barre).
+- L’**état de l’ordinateur** (un triangle avec un nombre) : seulement quand le [témoin de santé](directo.md#témoin-de-santé) voit quelque chose, en orange (avertissements) ou en rouge (erreurs), avec le nombre de problèmes ; il clignote trois fois avec une nouvelle erreur. Un appui affiche la liste « État de l’ordinateur », avec l’heure et un texte court de chaque problème (sans chiffres ni adresses ; les cinq premiers, et combien d’autres il y a), et « Corrigez-le sur l’ordinateur. » ; un appui en dehors la ferme. Tant que tout va bien, il ne s’affiche pas.
 - Un **point** qui indique si la connexion avec l’ordinateur est établie.
 - **BO** : blackout.
 - **Armer** (avec une flamme) : seulement si le show a des effets spéciaux protégés ; en rouge, « ARMÉS », avec les effets armés. Sur un téléphone tenu à la verticale (480 px de large ou moins), il n’affiche que la flamme.

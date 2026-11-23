@@ -174,6 +174,9 @@ public:
     /** The settle time, ms (3000; the tests and --check-notice: 0) */
     void setSettleMs(int ms);
     int settleMs() const;
+    /** (Parte 2 · 5) A show was opened and its check hasn't settled yet:
+     *  the health pilot keeps what is missing then amber (settled() ends it) */
+    bool settling() const { return m_notice == Notice::Waiting; }
     /** Tests: this snapshot instead of the NetworkWatcher's (and no reading
      *  of the cards); an empty one takes the watcher's again */
     void setNetworkSnapshot(const NetworkWatcher::Snapshot &snapshot);
@@ -195,6 +198,9 @@ public:
 signals:
     void changed();
     void openNoticeChanged();
+    /** (Parte 2 · 5) The check of an opening settled (with its notice or
+     *  without one): what it found is what was missing at the opening */
+    void settled();
     void heldChanged();
     void panelOpenChanged();
     void lastErrorChanged();

@@ -49,12 +49,15 @@ A janela tem três partes: a barra superior, a barra lateral com as páginas e a
 
 **F11** coloca a janela em tela cheia ou a devolve ao seu tamanho. Se uma página está bloqueada, ela tem um cadeado na barra lateral e, ao abri-la, a senha é pedida, se houver (veja [Opções](opciones.md#show-e-bloqueio)).
 
-Na parte de baixo da barra lateral ficam a versão do programa e a **CPU** que ele usa (“CPU 12 %”, de todos os núcleos do computador juntos). Acima de 70 % ela fica laranja e, acima de 90 %, vermelha: a saída pode perder o ritmo. Feche outros programas ou pare alguns efeitos.
+Na parte de baixo da barra lateral ficam a versão do programa e a **CPU** que ele usa (“CPU 12 %”, de todos os núcleos do computador juntos). A partir de 70 % ela fica laranja e, a partir de 90 %, vermelha: a saída pode perder o ritmo. Feche outros programas ou pare alguns efeitos. Com o mouse em cima, ela diz também quanto usa o computador inteiro. O [piloto de saúde](directo.md#piloto-de-saúde) avisa quando a CPU continua alta ou os quadros chegam atrasados, também com o SHOW bloqueado, quando a barra lateral não aparece.
 
 ### A barra superior
 
+![A barra superior com o piloto de saúde: tudo certo, e um erro](../img/piloto.png)
+
 Da esquerda para a direita:
 
+- **O piloto de saúde**: o ícone do programa leva um ponto verde enquanto tudo vai bem. Se algo falha, o nome do programa é trocado pelo que está acontecendo, em laranja (um aviso) ou sobre fundo vermelho (um erro), também com o SHOW bloqueado. Clique para ver a lista e abrir a página onde se resolve (veja [Piloto de saúde](directo.md#piloto-de-saúde)).
 - **O show**: o nome dele. Um ponto **●** na frente avisa que há alterações não salvas; se o salvamento automático estiver ativo, também aparece a hora da última cópia de recuperação (“cópia de recuperação…”).
 - **Arquivo**: “Novo show (Ctrl+N)”, “Abrir (Ctrl+O)”, a seta **▾** com os shows recentes, as versões anteriores do show, as cópias de recuperação e os “Exemplos”, “Salvar (Ctrl+S)” e “Salvar como…” (Ctrl+Shift+S).
 - **Ritmo**: **“GO”** e **“Stop”** mudam o que os botões das cenas fazem (na página Ao vivo, no SHOW, nos mapeamentos e no celular). Com **GO** ligado, tocar uma cena a dispara e os toques seguintes marcam o ritmo dela, sem nunca pará-la; com **Stop** ligado, tocar uma cena a para. Sempre há um dos dois ligado, e o programa inicia em **GO** ([Ao vivo](directo.md#ritmo-de-uma-cena-com-passos)). Cada botão de uma cena com passos, de uma cuelist ou de um FX em “BPM do show” que está rodando (na página Ao vivo, no SHOW, nos playbacks e no celular) tem dentro uma **barra dividida em duas** que acende um lado e depois o outro a cada passo (em um FX, a cada batida): assim você vê o ritmo de cada uma. Depois, **“BeatGO”** (próxima divisão das cenas comandadas pelo BeatGO, também com a tecla G) e **“Pulso”**, que escuta a entrada de áudio do computador (escolhida em [Opções](opciones.md#áudio)): cada pico que passa a linha do medidor avança as cenas comandadas pelo Pulso. Arraste a linha do medidor para mudar o limiar. O tempo do show, o dos FX e das cenas em modo BPM, é alterado com um fader ou um dial de BPM do [SHOW](show.md) ou com os [mapeamentos](mapeos.md).
@@ -68,7 +71,7 @@ Da esquerda para a direita:
 - **“Parar tudo”** (Esc): para tudo o que está rodando. O programador não é limpo. As cenas que um fader do SHOW levantado segura continuam: só descer esse fader as para. Também desarma os efeitos especiais, e durante 10 s é possível [recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando).
 - **“?”**: abre este manual (F12).
 
-Em uma janela estreita ou uma tela pequena, a barra fica compacta: o nome do show é cortado, “Salvar como…” vira um ícone, “N rodando” fica só no número e, nas mais estreitas, “Blackout” e “Parar tudo” ficam só com o ícone (com efeitos especiais no show, também “Armar efeitos”, abaixo de 1450 px de largura). Passe o mouse sobre um ícone para ver o que ele é. Se tudo parecer pequeno ou grande, mude o **Tamanho da interface** em [Opções](opciones.md#geral).
+Em uma janela estreita ou uma tela pequena, a barra fica compacta: o nome do show é cortado (e o que o piloto de saúde diz, que com o SHOW bloqueado ocupa também o lugar dos botões de arquivo: com o mouse em cima se lê inteiro), “Salvar como…” vira um ícone, “N rodando” fica só no número e, nas mais estreitas, “Blackout” e “Parar tudo” ficam só com o ícone (com efeitos especiais no show, também “Armar efeitos”, abaixo de 1450 px de largura). Passe o mouse sobre um ícone para ver o que ele é. Se tudo parecer pequeno ou grande, mude o **Tamanho da interface** em [Opções](opciones.md#geral).
 
 Ao fechar o programa, ou ao abrir ou criar outro show, se houver alterações não salvas aparece a pergunta “Salvar as alterações?” com “Cancelar”, “Não salvar” e “Salvar”; com o [Modo show](directo.md#modo-show) ligado, antes é preciso manter um botão pressionado. Ao fechar, o programa desarma os efeitos especiais, solta os canais estacionados, para todas as cenas, os playbacks e o programador, e deixa as saídas enviarem o palco em repouso: muitos aparelhos ficam com o último sinal que receberam.
 
