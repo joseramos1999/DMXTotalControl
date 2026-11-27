@@ -35,7 +35,10 @@ ApplicationWindow {
     minimumHeight: 680
     visible: true
     color: Theme.background
+    // (Parte 2 · prueba, w7: a test copy, --profile, says so in its title and
+    // after the version, never mistaken for the program)
     title: (Core.modified ? "● " : "") + Core.showTitle + " — " + Core.appName
+           + (Core.testCopy ? " " + qsTr("(test)") : "")
 
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontNormal
@@ -2084,7 +2087,7 @@ ApplicationWindow {
                     { text: qsTr("Options"), icon: Theme.iconGear, key: "F9", page: window.pageOptions }
                 ]
                 // a short window: shorter buttons, so the version stays in sight
-                readonly property real buttonHeight: Math.max(48, Math.min(66, (navRail.height - 56) / entries.length - spacing))
+                readonly property real buttonHeight: Math.max(48, Math.min(66, (navRail.height - 56 - versionText.extraHeight) / entries.length - spacing))
 
                 Repeater {
                     model: navColumn.entries
@@ -2129,8 +2132,18 @@ ApplicationWindow {
                 id: versionText
                 anchors { bottom: parent.bottom; bottomMargin: 10; horizontalCenter: parent.horizontalCenter }
                 text: "v" + Core.appVersion
+                      // (w7: a test copy, «· prueba» in the warning colour; on
+                      // a line of its own when the rail is too narrow)
+                      + (Core.testCopy ? " <font color=\"" + Theme.readableOn(Theme.warning, Theme.background)
+                                         + "\">·&nbsp;" + qsTr("test") + "</font>" : "")
+                textFormat: Core.testCopy ? Text.StyledText : Text.PlainText
+                width: Core.testCopy ? Math.min(implicitWidth, navRail.width - 8) : implicitWidth
+                wrapMode: Core.testCopy ? Text.Wrap : Text.NoWrap
+                horizontalAlignment: Text.AlignHCenter
                 color: Theme.textFaint
                 font.pixelSize: 10
+                // (the room of the buttons above: a second line is taken from it)
+                readonly property real extraHeight: Core.testCopy && lineCount > 1 ? height - height / lineCount : 0
             }
 
             Rectangle {

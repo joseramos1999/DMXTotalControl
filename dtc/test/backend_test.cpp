@@ -2268,6 +2268,52 @@ private slots:
     // computer, never «error 0x0»
     void backupPublicErrorCode();
 
+    /*********************************************************************
+     * Parte 2 · prueba (w7): a test copy with folders of its own
+     * (--profile): what it writes on its own, all under its folder
+     *********************************************************************/
+    // the folder of --profile in the arguments: «--profile X», «--profile=X»,
+    // relative or with a trailing separator; none without its folder, or
+    // after «--»; the guardian finds it in its own arguments
+    void profileArgumentsRead();
+    // the folders of a profile, all under it (settings, data, user,
+    // documents, temp, the environment of Qt's caches and the temporary
+    // files); without a profile the normal places, no environment. The lock
+    // of the single instance is the normal one, profile or not; the
+    // guardian and the program it starts again get the profile
+    void profileFoldersUnderTheRoot();
+    // a profile in use in this process (given back after it): the settings
+    // as INI files under it (also the size of the interface read before the
+    // application); every data folder (session logs, crash markers' copies
+    // aside, live snapshots, the fixtures of the shows, the effects log,
+    // the recovery copies), Documents, the QLC+ user folders, Qt's caches
+    // and the temporary files under it; the lock the normal one; a core
+    // says it is a test copy
+    void profileInUse();
+    // main() takes the profile before any setting and the application; the
+    // lock and the session log through the helper; a screenshot of a test
+    // copy keeps its settings; the guardian takes it before its markers and
+    // gives it to the program it starts again
+    void profileStartAndGuardian();
+    // no file of the program but the helper names a writable location of
+    // the user (QStandardPaths, the home), but for the reads of a short
+    // list; no QSettings of the program, the engine or the plugins names a
+    // format, a scope or an organization (they follow a test copy's INI)
+    void profilePathsGoThroughTheHelper();
+    // «(prueba)» in the title and «· prueba» after the version, only for a
+    // test copy, translated in every language
+    void profileMarkerTranslated();
+    // a test copy never updates the installed program: no check of its own
+    // at the start, no download, no installer (now or at the exit), and it
+    // says why, in every language; a check the user asks for still answers
+    void profileNeverUpdates();
+    // a normal run started from a test copy (the program an installer starts
+    // again, a program the copy opened) gives back the environment it
+    // inherited: none of the copy's folders, the user's TMP and TEMP (kept
+    // by the copy, also when its guardian starts it again); without one,
+    // nothing is touched
+    void profileEnvironmentNotPassedOn();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -84675,6 +84721,633 @@ void Backend_Test::backupPublicErrorCode()
     QCOMPARE(core.backup()->state(), QString("failing"));
     QCOMPARE(core.backup()->healthReading().value("publicText").toString(),
              QString("Second copy failing: a file could not be read or written"));
+}
+
+/*********************************************************************
+ * Parte 2 · prueba (w7): a test copy with folders of its own (--profile)
+ *********************************************************************/
+
+#include "dtcpaths.h"
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#include <stdlib.h>
+#endif
+
+namespace
+{
+
+/** A variable of the environment, as DtcPaths sets it: the C runtime's copy
+ *  (qEnvironmentVariable) and Windows' own (GetTempPath); a null value
+ *  removes it */
+void w7SetVariable(const QString &name, const QString &value)
+{
+#ifdef Q_OS_WIN
+    _wputenv(reinterpret_cast<const wchar_t *>((name + '=' + value).utf16()));
+    SetEnvironmentVariableW(reinterpret_cast<const wchar_t *>(name.utf16()),
+                            value.isNull() ? nullptr : reinterpret_cast<const wchar_t *>(value.utf16()));
+#else
+    if (value.isNull())
+        qunsetenv(name.toLatin1().constData());
+    else
+        qputenv(name.toLatin1().constData(), value.toLocal8Bit());
+#endif
+}
+
+/** A profile in use for one test (DtcPaths::useProfile), in a folder of its
+ *  own (with a space and a letter outside ASCII, as a folder of the user
+ *  may have); all it changes in the process is given back after it: the
+ *  format and the paths of the settings, the environment */
+struct W7ScopedProfile
+{
+    QTemporaryDir dir;
+    QString root;
+    QSettings::Format format;
+    QString userIni;
+    QString systemIni;
+    QList<QPair<QString, QString>> variables;
+
+    /** Where the INI files of $scope go (QSettings has no getter: the
+     *  folder of the file of an organization) */
+    static QString iniPath(QSettings::Scope scope)
+    {
+        // (<path>/w7org/w7app.ini: two folders up, by its name: none exists)
+        const QString file = QSettings(QSettings::IniFormat, scope, "w7org", "w7app").fileName();
+        return QFileInfo(QFileInfo(file).absolutePath()).absolutePath();
+    }
+
+    W7ScopedProfile()
+        : format(QSettings::defaultFormat())
+        , userIni(iniPath(QSettings::UserScope))
+        , systemIni(iniPath(QSettings::SystemScope))
+    {
+        root = QDir::cleanPath(dir.path() + QString::fromUtf8("/perfil de prueba \xc3\xb1"));
+        QStringList names({ "QSG_RHI_PIPELINE_CACHE_LOAD", "DTC_NORMAL_TMP", "DTC_NORMAL_TEMP" });
+        for (const auto &variable : DtcPaths::environmentFor(root))
+            names.append(variable.first);
+        for (const QString &name : std::as_const(names))
+            variables.append({ name, qEnvironmentVariableIsSet(name.toLatin1().constData())
+                                     ? qEnvironmentVariable(name.toLatin1().constData()) : QString() });
+        DtcPaths::useProfile(root);
+    }
+    ~W7ScopedProfile()
+    {
+        DtcPaths::useProfile(QString());
+        QSettings::setDefaultFormat(format);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, userIni);
+        QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, systemIni);
+        for (const auto &variable : std::as_const(variables))
+            w7SetVariable(variable.first, variable.second);
+    }
+};
+
+/** $path is in $root */
+bool w7Under(const QString &path, const QString &root)
+{
+    return path.isEmpty() == false && QDir::cleanPath(path).startsWith(root + '/', Qt::CaseInsensitive);
+}
+
+} // namespace
+
+void Backend_Test::profileArgumentsRead()
+{
+    const QString folder("C:/Pruebas DTC/perfil");
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe" })), QString());
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--profile", folder })), folder);
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--profile=C:\\Pruebas DTC\\perfil\\" })), folder);
+    // (relative: from the folder it starts in)
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--profile", "perfil" })),
+             QDir::cleanPath(QDir::currentPath() + "/perfil"));
+    // among the other options and the show
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--page", "4", "--profile", folder, "EDC.qxw" })), folder);
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--grab", "a.png", "--grab-after", "3000",
+                                                          "--profile", folder })), folder);
+    // without its folder, or after «--» (a show so named): none
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--profile" })), QString());
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--profile=" })), QString());
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--profile", "  " })), QString());
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "dmxtotalcontrol.exe", "--", "--profile", folder })), QString());
+    // (the program itself is never the option)
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList({ "--profile", folder })), QString());
+    // the guardian finds it in its own arguments, the program it starts again too
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList("dmxtotalcontrol.exe") + DtcPaths::guardianArgumentsFor(4242, folder)), folder);
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList("dmxtotalcontrol.exe") + DtcPaths::restartArgumentsFor(folder)), folder);
+    QCOMPARE(DtcPaths::profileFromArguments(QStringList("dmxtotalcontrol.exe") + DtcPaths::guardianArgumentsFor(4242, QString())), QString());
+}
+
+void Backend_Test::profileFoldersUnderTheRoot()
+{
+    const QString root("C:/Pruebas DTC/perfil");
+    const QString normal("C:/Users/someone/AppData/Local/DMXTotalControl/DMX Total Control");
+    const QString documents("C:/Users/someone/Documents");
+    QCOMPARE(DtcPaths::settingsFolderFor(root), root + "/settings");
+    QCOMPARE(DtcPaths::dataFolderFor(root, normal), root + "/data");
+    QCOMPARE(DtcPaths::documentsFolderFor(root, documents), root + "/documents");
+    QCOMPARE(DtcPaths::userFolderFor(root), root + "/user");
+    QCOMPARE(DtcPaths::tempFolderFor(root), root + "/temp");
+    // a normal run: the normal places, nothing of a profile
+    QCOMPARE(DtcPaths::dataFolderFor(QString(), normal), normal);
+    QCOMPARE(DtcPaths::documentsFolderFor(QString(), documents), documents);
+    QVERIFY(DtcPaths::settingsFolderFor(QString()).isEmpty());
+    QVERIFY(DtcPaths::userFolderFor(QString()).isEmpty());
+    QVERIFY(DtcPaths::tempFolderFor(QString()).isEmpty());
+    QVERIFY(DtcPaths::environmentFor(QString()).isEmpty());
+
+    // the environment: the QLC+ user folders, Qt's caches, the temporary
+    // files, all under the profile
+    QStringList names;
+    for (const auto &variable : DtcPaths::environmentFor(root))
+    {
+        names.append(variable.first);
+        if (variable.first == "QT_DISABLE_SHADER_DISK_CACHE")
+            QCOMPARE(variable.second, QString("1"));
+        else
+            QVERIFY2(w7Under(variable.second, root), qPrintable(variable.first + "=" + variable.second));
+    }
+    QCOMPARE(names, QStringList({ "DTC_USER_FOLDER", "QML_DISK_CACHE_PATH", "QSG_RHI_PIPELINE_CACHE_SAVE",
+                                  "QT_DISABLE_SHADER_DISK_CACHE", "TMP", "TEMP" }));
+    // (the pipeline cache is loaded once it was saved: not before, a warning of Qt)
+    QTemporaryDir dir;
+    const QString saved = dir.path() + "/perfil";
+    QVERIFY(QDir().mkpath(saved + "/data/cache"));
+    QVERIFY(writeBytes(saved + "/data/cache/qtpipelinecache", "cache"));
+    QStringList savedNames;
+    for (const auto &variable : DtcPaths::environmentFor(saved))
+    {
+        savedNames.append(variable.first);
+        if (variable.first == "QSG_RHI_PIPELINE_CACHE_LOAD")
+            QCOMPARE(variable.second, saved + "/data/cache/qtpipelinecache");
+    }
+    QVERIFY(savedNames.contains("QSG_RHI_PIPELINE_CACHE_LOAD"));
+
+    // the lock of the single instance: the normal one, profile or not (a
+    // test copy and the program never run at the same time)
+    QCOMPARE(DtcPaths::lockFileFor(root, normal), normal + "/instance.lock");
+    QCOMPARE(DtcPaths::lockFileFor(QString(), normal), normal + "/instance.lock");
+
+    // the guardian, and the program it starts again: with the profile
+    QCOMPARE(DtcPaths::guardianArgumentsFor(4242, root),
+             QStringList({ "--guard", "4242", "--profile", QDir::toNativeSeparators(root) }));
+    QCOMPARE(DtcPaths::guardianArgumentsFor(4242, QString()), QStringList({ "--guard", "4242" }));
+    QCOMPARE(DtcPaths::restartArgumentsFor(root), QStringList({ "--after-fault", "--profile", QDir::toNativeSeparators(root) }));
+    QCOMPARE(DtcPaths::restartArgumentsFor(QString()), QStringList({ "--after-fault" }));
+}
+
+void Backend_Test::profileInUse()
+{
+    QVERIFY(DtcPaths::profile().isEmpty());
+    const QString normalData = DtcPaths::normalDataFolder();
+    QVERIFY(normalData.isEmpty() == false);
+    QCOMPARE(DtcPaths::dataFolder(), normalData);
+    const QString normalLock = DtcPaths::lockFile();
+    QCOMPARE(normalLock, normalData + "/instance.lock");
+    const QSettings::Format formatBefore = QSettings::defaultFormat();
+    const QString userIniBefore = W7ScopedProfile::iniPath(QSettings::UserScope);
+    const QString systemIniBefore = W7ScopedProfile::iniPath(QSettings::SystemScope);
+    const QString tempBefore = QDir::tempPath();
+    const QString userFolderBefore = qEnvironmentVariable("DTC_USER_FOLDER");
+    QString root;
+    {
+        W7ScopedProfile profile;
+        QVERIFY(profile.dir.isValid());
+        root = profile.root;
+        QCOMPARE(DtcPaths::profile(), root);
+        for (const char *folder : { "settings", "data", "user", "documents", "temp" })
+            QVERIFY2(QFileInfo(root + '/' + folder).isDir(), folder);
+
+        // the settings: INI files under the profile, for the QSettings of
+        // the program, the engine and the plugins (checked before a value is
+        // written: never into the registry)
+        QCOMPARE(QSettings::defaultFormat(), QSettings::IniFormat);
+        QCOMPARE(W7ScopedProfile::iniPath(QSettings::UserScope), root + "/settings");
+        QCOMPARE(W7ScopedProfile::iniPath(QSettings::SystemScope), root + "/settings/system");
+        {
+            const QString organization = QCoreApplication::organizationName();
+            const auto back = qScopeGuard([organization]() { QCoreApplication::setOrganizationName(organization); });
+            QCoreApplication::setOrganizationName(QString("DMXTotalControlProfileTest-%1").arg(QCoreApplication::applicationPid()));
+            QSettings settings;
+            QVERIFY2(settings.fileName().startsWith(root + "/settings/"), qPrintable(settings.fileName()));
+            QVERIFY(settings.fileName().endsWith(".ini"));
+            settings.setValue("w7/written", 7);
+            settings.sync();
+            QCOMPARE(settings.status(), QSettings::NoError);
+            QVERIFY(QFileInfo::exists(settings.fileName()));
+            QCOMPARE(QSettings().value("w7/written").toInt(), 7);
+        }
+        // (the size of the interface, which main() reads before the
+        // application and its names exist: from the INI of the profile)
+        const QString ini = root + "/settings/DMXTotalControl/" + QString(APPNAME) + ".ini";
+        QVERIFY(QDir().mkpath(QFileInfo(ini).absolutePath()));
+        QVERIFY(writeBytes(ini, "[ui]\nscale=125\n"));
+        QCOMPARE(AppSettings::savedUiScale(), 125);
+
+        // the data folder and all that goes in it: the session logs, the
+        // copies the crash markers put aside, the live snapshots, the
+        // fixtures of the shows, the effects log, the recovery copies (the
+        // second copy's records and spool are in it too: m_appData)
+        QCOMPARE(DtcPaths::dataFolder(), root + "/data");
+        QCOMPARE(DtcPaths::logsFolder(), root + "/data/logs");
+        QCOMPARE(SessionGuard::dataFolder(), root + "/data");
+        QVERIFY2(w7Under(SessionGuard::asideCopiesFolder(), root + "/data"), qPrintable(SessionGuard::asideCopiesFolder()));
+        QCOMPARE(LiveSnapshot::defaultFolder(), root + "/data/live");
+        QCOMPARE(ShowFixtures::folder(), root + "/data/show-fixtures");
+        QCOMPARE(SafetyManager::effectsLogFolder(), root + "/data/effects-log");
+        const QString copy = DtcCore::recoveryCopyFor(QDir(profile.dir.path()).filePath("Shows/EDC.qxw"));
+        QVERIFY2(w7Under(copy, root + "/data"), qPrintable(copy));
+        // Documents (the shows folder of the dialogs)
+        QCOMPARE(DtcPaths::documentsFolder(), root + "/documents");
+        // the QLC+ user folders: the user fixture folder, the input profiles
+        const QString fixtures = QLCFixtureDefCache::userDefinitionDirectory().absolutePath();
+        QCOMPARE(fixtures, root + "/user/" + QString(USERFIXTUREDIR));
+        QVERIFY2(w7Under(InputOutputMap::userProfileDirectory().absolutePath(), root + "/user"),
+                 qPrintable(InputOutputMap::userProfileDirectory().absolutePath()));
+        // Qt's caches and the temporary files
+        QVERIFY(w7Under(qEnvironmentVariable("QML_DISK_CACHE_PATH"), root + "/data"));
+        QVERIFY(w7Under(qEnvironmentVariable("QSG_RHI_PIPELINE_CACHE_SAVE"), root + "/data"));
+        QCOMPARE(qEnvironmentVariable("QT_DISABLE_SHADER_DISK_CACHE"), QString("1"));
+        QCOMPARE(QDir::cleanPath(QDir::tempPath()).toCaseFolded(), (root + "/temp").toCaseFolded());
+        {
+            QTemporaryFile file;
+            QVERIFY(file.open());
+            QVERIFY2(w7Under(file.fileName(), root + "/temp"), qPrintable(file.fileName()));
+        }
+        // the lock: the normal one, never in the profile
+        QCOMPARE(DtcPaths::lockFile(), normalLock);
+        QVERIFY(w7Under(DtcPaths::lockFile(), root) == false);
+        // the guardian and the program it starts again: with the profile
+        QCOMPARE(DtcPaths::guardianArguments(42), QStringList({ "--guard", "42", "--profile", QDir::toNativeSeparators(root) }));
+        QCOMPARE(DtcPaths::restartArguments(), QStringList({ "--after-fault", "--profile", QDir::toNativeSeparators(root) }));
+
+        // a core of a test copy says so (the title, the version), and keeps
+        // its shows folder in the profile
+        {
+            DtcCore core;
+            QVERIFY(core.testCopy());
+            QCOMPARE(core.property("testCopy").toBool(), true);
+            QCOMPARE(core.showsFolder(), root + "/documents/DMXTotalControl");
+        }
+    }
+    // all of it given back
+    QVERIFY(DtcPaths::profile().isEmpty());
+    QCOMPARE(QSettings::defaultFormat(), formatBefore);
+    QCOMPARE(W7ScopedProfile::iniPath(QSettings::UserScope), userIniBefore);
+    QCOMPARE(W7ScopedProfile::iniPath(QSettings::SystemScope), systemIniBefore);
+    QCOMPARE(DtcPaths::dataFolder(), normalData);
+    QCOMPARE(DtcPaths::lockFile(), normalLock);
+    QCOMPARE(QDir::tempPath(), tempBefore);
+    QCOMPARE(qEnvironmentVariable("DTC_USER_FOLDER"), userFolderBefore);
+    QCOMPARE(QLCFixtureDefCache::userDefinitionDirectory().absolutePath(),
+             QDir::cleanPath(qEnvironmentVariable("USERPROFILE") + "/" + QString(USERFIXTUREDIR)));
+    QVERIFY(QFileInfo::exists(root) == false);
+}
+
+void Backend_Test::profileStartAndGuardian()
+{
+    const QString main = readUtf8(QString(DTC_SOURCES) + "/main.cpp").remove('\r');
+    const int body = int(main.indexOf("int main(int argc, char *argv[])"));
+    const int use = int(main.indexOf("DtcPaths::useProfile(DtcPaths::profileFromArguments(argc, argv));", body));
+    QVERIFY(body > 0);
+    QVERIFY(use > body);
+    // the guardian before it (it takes the profile of its own arguments)
+    const int guardian = int(main.indexOf("return SessionGuard::runGuardian(argc, argv);", body));
+    QVERIFY(guardian > body && guardian < use);
+    // before any setting is read and before the application
+    for (const char *later : { "QSettings", "savedUiScale()", "QApplication app(", "setOrganizationName(" })
+    {
+        const int at = int(main.indexOf(later, body));
+        QVERIFY2(at > use, later);
+    }
+    // the lock the normal one, the session log in the data folder
+    QVERIFY(main.contains("std::make_unique<SingleInstance>(SingleInstance::defaultKey(), DtcPaths::lockFile());"));
+    QVERIFY(main.contains("SessionLog::install(DtcPaths::logsFolder(), { before.log });"));
+    // a screenshot of a test copy keeps its settings (a second one reads them)
+    QVERIFY(main.contains("        if (testCopy == false)\n            QSettings().clear();\n"));
+    QCOMPARE(main.count("QSettings().clear()"), 1);
+    // the option is a developer option, as the others
+    QVERIFY(main.contains("QCommandLineOption profileOption(\"profile\", \"Developer: a test copy: "));
+    QVERIFY(main.contains("parser.addOption(profileOption);"));
+
+    // the guardian: the profile of its arguments before its markers are
+    // read, before its application; started with it, starts with it
+    const QString guard = readUtf8(QString(DTC_SOURCES) + "/sessionguard.cpp").remove('\r');
+    const int run = int(guard.indexOf("int SessionGuard::runGuardian(int argc, char *argv[])"));
+    const int useInGuard = int(guard.indexOf("DtcPaths::useProfile(DtcPaths::profileFromArguments(argc, argv));", run));
+    QVERIFY(run > 0);
+    QVERIFY(useInGuard > run);
+    QVERIFY(guard.indexOf("QCoreApplication app(argc, argv);", run) > useInGuard);
+    QVERIFY(guard.indexOf("QSettings before;", run) > useInGuard);
+    QVERIFY(guard.contains("QProcess::startDetached(program, DtcPaths::restartArguments());"));
+    QVERIFY(guard.contains("guardian.setArguments(DtcPaths::guardianArguments(pid));"));
+    // (no other way to start them)
+    QCOMPARE(guard.count("QStringLiteral(\"--after-fault\")"), 0);
+    QCOMPARE(guard.count("QStringLiteral(\"--guard\")"), 0);
+    QCOMPARE(guard.count("startDetached("), 2);
+}
+
+void Backend_Test::profilePathsGoThroughTheHelper()
+{
+    // the locations of QStandardPaths where a program writes for the user,
+    // and the home of the user: only the helper names them
+    const QRegularExpression location("QStandardPaths::(AppLocalDataLocation|AppDataLocation|AppConfigLocation|CacheLocation|"
+                                      "GenericDataLocation|GenericConfigLocation|GenericCacheLocation|DocumentsLocation|"
+                                      "ConfigLocation|DataLocation|HomeLocation|DesktopLocation|DownloadLocation|"
+                                      "PicturesLocation|MusicLocation|MoviesLocation|RuntimeLocation|StateLocation|"
+                                      "GenericStateLocation|TempLocation)\\b");
+    const QRegularExpression home("QDir::home(Path)?\\s*\\(|\"(USERPROFILE|UserProfile|HOME|APPDATA|LOCALAPPDATA)\"");
+    // what may stay, and why
+    const QSet<QString> allowed({
+        // the Open Fixture Library download while it is unpacked, removed at
+        // once: a temporary file (a test copy moves TMP into its folder)
+        "fixturelibrary.cpp: QStandardPaths::TempLocation",
+        // the user fixtures of QLC+ (its own folder), read to import them
+        "fixturelibrary.cpp: QDir::homePath(",
+        // the home of the user, read to take it out of a crash report
+        "crashreport.cpp: \"USERPROFILE\"",
+        "crashreport.cpp: \"HOME\"",
+    });
+    QStringList found;
+    int files = 0;
+    QDirIterator sources(DTC_SOURCES, { "*.cpp", "*.h" }, QDir::Files, QDirIterator::Subdirectories);
+    while (sources.hasNext())
+    {
+        const QString path = sources.next();
+        const QString name = QFileInfo(path).fileName();
+        if (name == "dtcpaths.cpp")
+            continue;
+        files++;
+        const QString code = readUtf8(path);
+        for (const QRegularExpression *pattern : { &location, &home })
+        {
+            QRegularExpressionMatchIterator matches = pattern->globalMatch(code);
+            while (matches.hasNext())
+            {
+                const QString hit = name + ": " + matches.next().captured(0);
+                if (allowed.contains(hit) == false)
+                    found.append(hit);
+            }
+        }
+    }
+    QVERIFY(files > 100);
+    QVERIFY2(found.isEmpty(), qPrintable(found.join('\n')));
+
+    // every QSettings of the program, the engine and the plugins follows
+    // the format of the settings (a test copy: its INI files): none names a
+    // format, a scope or an organization of its own. Only the size of the
+    // interface, read before the application has its names, names its
+    // organization, in that format
+    const QRegularExpression construction("[^\\n]*\\bQSettings(\\s+\\w+)?\\s*\\((?!\\s*\\))[^\\n]*|[^\\n]*NativeFormat[^\\n]*");
+    const QSet<QString> named({
+        "appsettings.cpp: QSettings settings(QSettings::defaultFormat(), QSettings::UserScope, "
+        "QStringLiteral(\"DMXTotalControl\"), QStringLiteral(APPNAME));",
+    });
+    QStringList explicitSettings;
+    int scanned = 0;
+    for (const QString &folder : { QString(DTC_SOURCES), QString(DTC_SOURCES) + "/../../engine/src",
+                                   QString(DTC_SOURCES) + "/../../engine/audio/src", QString(DTC_SOURCES) + "/../../plugins" })
+    {
+        QDirIterator it(QDir::cleanPath(folder), { "*.cpp", "*.h" }, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext())
+        {
+            const QString path = it.next();
+            // (the tests of the plugins are not the program)
+            if (QDir(QDir::cleanPath(folder)).relativeFilePath(path).split('/').contains("test"))
+                continue;
+            scanned++;
+            QRegularExpressionMatchIterator matches = construction.globalMatch(readUtf8(path).remove('\r'));
+            while (matches.hasNext())
+            {
+                const QString line = matches.next().captured(0).trimmed();
+                if (line.startsWith("//") || line.startsWith("*") || line.startsWith("/*"))
+                    continue;
+                const QString hit = QFileInfo(path).fileName() + ": " + line;
+                if (named.contains(hit) == false)
+                    explicitSettings.append(hit);
+            }
+        }
+    }
+    QVERIFY(scanned > 400);
+    QVERIFY2(explicitSettings.isEmpty(), qPrintable(explicitSettings.join('\n')));
+}
+
+void Backend_Test::profileMarkerTranslated()
+{
+    // a normal run (the tests): no marker
+    QVERIFY(DtcPaths::profile().isEmpty());
+    {
+        DtcCore core;
+        QCOMPARE(core.testCopy(), false);
+        QCOMPARE(core.property("testCopy").toBool(), false);
+    }
+
+    const QString qml = readUtf8(QString(DTC_QML) + "/Main.qml").remove('\r');
+    // the title: « (prueba)» after the name of the program
+    QVERIFY(qml.contains("title: (Core.modified ? \"● \" : \"\") + Core.showTitle + \" — \" + Core.appName\n"
+                         "           + (Core.testCopy ? \" \" + qsTr(\"(test)\") : \"\")\n"));
+    // after the version: «· prueba» in the warning colour (a no-break space:
+    // on a line of its own, whole, when the rail is too narrow)
+    const int version = int(qml.indexOf("id: versionText"));
+    QVERIFY(version > 0);
+    const QString versionText = qml.mid(version, qml.indexOf("\n            }", version) - version);
+    QVERIFY(versionText.contains("text: \"v\" + Core.appVersion\n"));
+    QVERIFY(versionText.contains("+ (Core.testCopy ? \" <font color=\\\"\" + Theme.readableOn(Theme.warning, Theme.background)"));
+    QVERIFY(versionText.contains("+ \"\\\">·&nbsp;\" + qsTr(\"test\") + \"</font>\" : \"\")"));
+    QVERIFY(versionText.contains("textFormat: Core.testCopy ? Text.StyledText : Text.PlainText"));
+    // (nothing else of the interface reads it)
+    QCOMPARE(qml.count("Core.testCopy") - versionText.count("Core.testCopy"), 1);
+    QDirIterator others(DTC_QML, { "*.qml" }, QDir::Files, QDirIterator::Subdirectories);
+    while (others.hasNext())
+    {
+        const QString path = others.next();
+        if (QFileInfo(path).fileName() != "Main.qml")
+            QVERIFY2(readUtf8(path).contains("testCopy") == false, qPrintable(path));
+    }
+
+    // translated in every language
+    const QHash<QString, QPair<QString, QString>> expected({
+        { "es", { QString("(prueba)"), QString("prueba") } },
+        { "pt", { QString("(teste)"), QString("teste") } },
+        { "fr", { QString("(test)"), QString("test") } },
+        { "it", { QString("(prova)"), QString("prova") } },
+        { "de", { QString("(Test)"), QString("Test") } },
+    });
+    for (auto it = expected.constBegin(); it != expected.constEnd(); ++it)
+    {
+        const QHash<QString, CatalogueMessage> main = readCatalogue(it.key()).value("Main");
+        const CatalogueMessage title = main.value("(test)\n");
+        const CatalogueMessage after = main.value("test\n");
+        QVERIFY2(title.translated && after.translated, qPrintable(it.key()));
+        QCOMPARE(title.translation, it.value().first);
+        QCOMPARE(after.translation, it.value().second);
+    }
+
+    // and never in the manual: the developer options are not for the user
+    QDirIterator manual(QString(DTC_SOURCES) + "/../../docs/manual", { "*.md" }, QDir::Files, QDirIterator::Subdirectories);
+    int pages = 0;
+    while (manual.hasNext())
+    {
+        const QString path = manual.next();
+        pages++;
+        const QString text = readUtf8(path);
+        QVERIFY2(text.contains("--profile") == false && text.contains("--grab") == false, qPrintable(path));
+    }
+    QVERIFY(pages > 20);
+}
+
+void Backend_Test::profileNeverUpdates()
+{
+    // a test copy never updates: the installer would update the installed
+    // program (not the copy) and start it again with the copy's environment.
+    // A local server plays GitHub, with a newer release
+    ScopedTestSettings settings;
+    const QString refused("A test copy doesn't install updates (update the installed program)");
+    FakeGitHub github;
+    QVERIFY(github.listen(QHostAddress::LocalHost));
+    const QByteArray installer = QByteArray("MZ fake installer ") + QByteArray(1000, 'x');
+    const QString hash = QString::fromLatin1(QCryptographicHash::hash(installer, QCryptographicHash::Sha256).toHex());
+    const QJsonObject asset({ { "name", "DMXTotalControl-Setup-99.0.0.exe" },
+                              { "browser_download_url", QString::fromLatin1(github.url("/setup.exe")) },
+                              { "size", double(installer.size()) }, { "digest", "sha256:" + hash } });
+    const QJsonObject latest({ { "tag_name", "v99.0.0" }, { "prerelease", false }, { "draft", false }, { "body", "Notes" },
+                               { "html_url", "https://github.com/joseramos1999/DMXTotalControl/releases/tag/v99.0.0" },
+                               { "assets", QJsonArray({ asset }) } });
+    github.answers.insert("/latest", { 200, "application/json", QJsonDocument(latest).toJson() });
+    github.answers.insert("/setup.exe", { 200, "application/octet-stream", installer });
+
+    // a normal run: the check of the start is planned (never made here: the
+    // checker is gone before its 5 s, and it would ask a closed port)
+    {
+        UpdateChecker normal;
+        normal.setApiUrl("http://127.0.0.1:1/latest");
+        QVERIFY(normal.checkOnStartup());
+    }
+
+    QTemporaryDir downloads;
+    QVERIFY(downloads.isValid());
+    {
+        W7ScopedProfile profile;
+        UpdateChecker updates;
+        updates.setApiUrl(QString::fromLatin1(github.url("/latest")));
+        updates.setDownloadDir(downloads.path());
+        // none of its own at the start
+        QVERIFY(updates.checkOnStartup() == false);
+        // asked by the user: it says there is one
+        updates.check(true);
+        QTRY_COMPARE_WITH_TIMEOUT(updates.state(), int(UpdateChecker::Available), 5000);
+        QCOMPARE(updates.latestVersion(), QString("99.0.0"));
+        QVERIFY(updates.installable());
+        // but never downloads it, and says why
+        updates.download();
+        QCOMPARE(updates.state(), int(UpdateChecker::Failed));
+        QCOMPARE(updates.error(), refused);
+        QCOMPARE(QDir(downloads.path()).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).count(), 0);
+        QVERIFY(github.asked.contains(QByteArray("/setup.exe")) == false);
+        // nor runs an installer (it says why before anything else)
+        UpdateChecker other;
+        QVERIFY(other.installNow() == false);
+        QCOMPARE(other.state(), int(UpdateChecker::Failed));
+        QCOMPARE(other.error(), refused);
+    }
+
+    // nor one left for the exit: refused before anything starts (and no
+    // other way to start an installer)
+    const QString code = readUtf8(QString(DTC_SOURCES) + "/updatechecker.cpp").remove('\r');
+    const int pending = int(code.indexOf("void UpdateChecker::runPendingInstall()\n{\n"));
+    QVERIFY(pending > 0);
+    const int guard = int(code.indexOf("    if (DtcPaths::profile().isEmpty() == false)\n    {\n"
+                                       "        m_installOnExit = false;\n        return;\n    }\n", pending));
+    const int start = int(code.indexOf("QProcess::startDetached(", pending));
+    QVERIFY(guard > pending);
+    QVERIFY(start > guard);
+    QCOMPARE(code.count("QProcess::startDetached("), 2);
+
+    // the reason, in every language
+    const QHash<QString, QString> expected({
+        { "es", QString("Una copia de prueba no instala actualizaciones (actualiza el programa instalado)") },
+        { "pt", QString("Uma cópia de teste não instala atualizações (atualize o programa instalado)") },
+        { "fr", QString("Une copie de test n’installe pas de mises à jour (mettez à jour le programme installé)") },
+        { "it", QString("Una copia di prova non installa aggiornamenti (aggiorna il programma installato)") },
+        { "de", QString("Eine Testkopie installiert keine Updates (aktualisieren Sie das installierte Programm)") },
+    });
+    for (auto it = expected.constBegin(); it != expected.constEnd(); ++it)
+    {
+        const CatalogueMessage message = readCatalogue(it.key()).value("UpdateChecker").value(refused + "\n");
+        QVERIFY2(message.translated, qPrintable(it.key()));
+        QCOMPARE(message.translation, it.value());
+    }
+}
+
+void Backend_Test::profileEnvironmentNotPassedOn()
+{
+    // what a profile sets besides TMP and TEMP, and where it keeps the
+    // user's TMP and TEMP
+    const QStringList names({ "DTC_USER_FOLDER", "QML_DISK_CACHE_PATH", "QSG_RHI_PIPELINE_CACHE_SAVE",
+                              "QSG_RHI_PIPELINE_CACHE_LOAD", "QT_DISABLE_SHADER_DISK_CACHE", "DTC_NORMAL_TMP", "DTC_NORMAL_TEMP" });
+    auto isSet = [](const QString &name) { return qEnvironmentVariableIsSet(name.toLatin1().constData()); };
+    auto value = [&isSet](const QString &name) { return isSet(name) ? qEnvironmentVariable(name.toLatin1().constData()) : QString(); };
+    QHash<QString, QString> before;
+    for (const QString &name : names)
+        before.insert(name, value(name));
+    QVERIFY(isSet("DTC_USER_FOLDER") == false);
+    const QString tmp = qEnvironmentVariable("TMP");
+    const QString temp = qEnvironmentVariable("TEMP");
+    QVERIFY(tmp.isEmpty() == false && temp.isEmpty() == false);
+    const QString tempPath = QDir::tempPath();
+    const QString userFixtures = QLCFixtureDefCache::userDefinitionDirectory().absolutePath();
+    {
+        W7ScopedProfile profile;
+        const QString root = profile.root;
+        // the copy keeps the user's TMP and TEMP
+        QVERIFY(w7Under(qEnvironmentVariable("TMP"), root));
+        QCOMPARE(qEnvironmentVariable("DTC_NORMAL_TMP"), tmp);
+        QCOMPARE(qEnvironmentVariable("DTC_NORMAL_TEMP"), temp);
+        // started again by its guardian (with the environment it set, and its
+        // pipeline cache saved): still the user's, not its own
+        QVERIFY(QDir().mkpath(root + "/data/cache"));
+        QVERIFY(writeBytes(root + "/data/cache/qtpipelinecache", "cache"));
+        DtcPaths::useProfile(root);
+        QCOMPARE(qEnvironmentVariable("DTC_NORMAL_TMP"), tmp);
+        QCOMPARE(qEnvironmentVariable("DTC_NORMAL_TEMP"), temp);
+        for (const auto &variable : DtcPaths::environmentFor(root))
+            QVERIFY2(isSet(variable.first), qPrintable(variable.first));
+        QVERIFY(isSet("QSG_RHI_PIPELINE_CACHE_LOAD"));
+
+        // a normal run with that environment (the program an installer
+        // starts again from a test copy): none of it is left
+        DtcPaths::useProfile(QString());
+        QVERIFY(DtcPaths::profile().isEmpty());
+        for (const QString &name : names)
+            QVERIFY2(isSet(name) == false, qPrintable(name));
+        QCOMPARE(qEnvironmentVariable("TMP"), tmp);
+        QCOMPARE(qEnvironmentVariable("TEMP"), temp);
+        QCOMPARE(QDir::tempPath(), tempPath);
+        QCOMPARE(QLCFixtureDefCache::userDefinitionDirectory().absolutePath(), userFixtures);
+#ifdef Q_OS_WIN
+        // (Windows' own copy too, the one the programs it starts get)
+        std::vector<wchar_t> buffer(32768);
+        for (const QString &name : names)
+        {
+            SetLastError(0);
+            const DWORD length = GetEnvironmentVariableW(reinterpret_cast<const wchar_t *>(name.utf16()), buffer.data(), DWORD(buffer.size()));
+            QVERIFY2(length == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND, qPrintable(name));
+        }
+        const DWORD length = GetEnvironmentVariableW(L"TMP", buffer.data(), DWORD(buffer.size()));
+        QCOMPARE(QString::fromWCharArray(buffer.data(), int(length)), tmp);
+#endif
+    }
+    // a normal run of its own: nothing is touched, a variable of Qt set by
+    // hand stays
+    {
+        const QString shader = value("QT_DISABLE_SHADER_DISK_CACHE");
+        const auto back = qScopeGuard([shader]() { w7SetVariable("QT_DISABLE_SHADER_DISK_CACHE", shader); });
+        w7SetVariable("QT_DISABLE_SHADER_DISK_CACHE", "1");
+        DtcPaths::useProfile(QString());
+        QCOMPARE(qEnvironmentVariable("QT_DISABLE_SHADER_DISK_CACHE"), QString("1"));
+        QCOMPARE(qEnvironmentVariable("TMP"), tmp);
+    }
+    // all of it as it was
+    for (const QString &name : names)
+        QCOMPARE(value(name), before.value(name));
+    QCOMPARE(qEnvironmentVariable("TMP"), tmp);
+    QCOMPARE(QDir::tempPath(), tempPath);
 }
 
 #include "backend_test.moc"

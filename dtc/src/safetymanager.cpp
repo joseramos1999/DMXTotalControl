@@ -33,6 +33,7 @@
 #include "patchmanager.h"
 #include "appsettings.h"
 #include "sessionlog.h"
+#include "dtcpaths.h"
 #include "inputoutputmap.h"
 #include "channelmodifier.h"
 #include "outputlayer.h"
@@ -780,9 +781,14 @@ int SafetyManager::revision() const
  * The log of the session
  *********************************************************************/
 
+QString SafetyManager::effectsLogFolder()
+{
+    return DtcPaths::dataFolder() + QStringLiteral("/effects-log");
+}
+
 static QString logFolder()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/effects-log");
+    return SafetyManager::effectsLogFolder();
 }
 
 QString SafetyManager::logFile() const

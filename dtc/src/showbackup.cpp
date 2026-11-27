@@ -46,6 +46,7 @@
 #include "appsettings.h"
 #include "showversions.h"
 #include "sessionlog.h"
+#include "dtcpaths.h"
 
 #if defined(Q_OS_WIN)
 #include <qt_windows.h>
@@ -2332,7 +2333,8 @@ ShowBackup::ShowBackup(AppSettings *settings, QObject *parent)
     , m_shared(std::make_shared<BackupShared>())
 {
     m_shared->receiver = this;
-    m_appData = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    // (w7: its records and spool in the data folder, or a test copy's own)
+    m_appData = DtcPaths::dataFolder();
 
     // a copy that runs: «la carpeta no responde» after 20 s without moving
     m_watch = new QTimer(this);

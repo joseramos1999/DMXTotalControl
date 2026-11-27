@@ -47,6 +47,7 @@
 #include "gdtfshare.h"
 #include "sessionlog.h"
 #include "sessionguard.h"
+#include "dtcpaths.h"
 
 #include "qlcfixturedefcache.h"
 #include "avolitesd4parser.h"
@@ -1112,7 +1113,8 @@ ShowFixtures *ShowFixtures::of(const Doc *doc)
 
 QString ShowFixtures::folder()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/show-fixtures");
+    // (w7: in the data folder, or a test copy's own)
+    return DtcPaths::dataFolder() + QStringLiteral("/show-fixtures");
 }
 
 void ShowFixtures::cleanUp(int days)

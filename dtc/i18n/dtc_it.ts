@@ -5651,6 +5651,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
 </context>
 <context>
     <name>Main</name>
+    <message>
+        <source>(test)</source>
+        <translation>(prova)</translation>
+    </message>
+    <message>
+        <source>test</source>
+        <translation>prova</translation>
+    </message>
     <message numerus="yes">
         <source>%n output(s) now go out by %1</source>
         <translation>
@@ -15005,6 +15013,10 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>The installer could not be started</source>
         <translation>Impossibile avviare il programma di installazione</translation>
+    </message>
+    <message>
+        <source>A test copy doesn&apos;t install updates (update the installed program)</source>
+        <translation>Una copia di prova non installa aggiornamenti (aggiorna il programma installato)</translation>
     </message>
 </context>
 <context>

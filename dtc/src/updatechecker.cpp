@@ -38,6 +38,7 @@
 #include "updatechecker.h"
 #include "sessionguard.h"
 #include "qlcconfig.h"
+#include "dtcpaths.h"
 
 // the repository of the releases ("owner/name"); CMake sets it (DTC_GITHUB_REPO)
 #ifndef DTC_UPDATE_REPO
@@ -360,15 +361,19 @@ void UpdateChecker::finishCheck(QNetworkReply *reply)
     setState(m_release ? Available : UpToDate);
 }
 
-void UpdateChecker::checkOnStartup()
+bool UpdateChecker::checkOnStartup()
 {
+    // (w7: a test copy never looks for one on its own, see refuseInTestCopy())
+    if (DtcPaths::profile().isEmpty() == false)
+        return false;
     if (autoCheck() == false)
-        return;
+        return false;
     const QDateTime last = QDateTime::fromString(QSettings().value(KSettingLastCheck).toString(), Qt::ISODate);
     if (last.isValid() && last.secsTo(QDateTime::currentDateTimeUtc()) < 20 * 3600)
-        return;
+        return false;
     // after the start, when the show is open
     QTimer::singleShot(5000, this, [this]() { check(false); });
+    return true;
 }
 
 void UpdateChecker::dismiss()
@@ -405,6 +410,8 @@ void UpdateChecker::download()
     if (installable() == false || m_state == Downloading || m_state == Checking)
         return;
     if (m_state == Ready && QFileInfo::exists(m_downloaded))
+        return;
+    if (refuseInTestCopy())
         return;
 
     QDir().mkpath(QFileInfo(targetPath()).absolutePath());
@@ -495,8 +502,21 @@ QStringList UpdateChecker::installerArguments(bool relaunch) const
     return args;
 }
 
+bool UpdateChecker::refuseInTestCopy()
+{
+    // (Parte 2 · prueba, w7: a test copy, --profile, never installs one: the
+    // installer updates the installed program, not the copy, and starts it
+    // again with the environment of the copy, its folders)
+    if (DtcPaths::profile().isEmpty())
+        return false;
+    fail(tr("A test copy doesn't install updates (update the installed program)"));
+    return true;
+}
+
 bool UpdateChecker::installNow()
 {
+    if (refuseInTestCopy())
+        return false;
     if (m_state != Ready || QFileInfo::exists(m_downloaded) == false)
         return false;
     // (Parte 2 · 2, w2b: the installer closes the program: a clean end, no
@@ -527,6 +547,12 @@ void UpdateChecker::setInstallOnExit(bool on)
 
 void UpdateChecker::runPendingInstall()
 {
+    // (a test copy: never, see refuseInTestCopy())
+    if (DtcPaths::profile().isEmpty() == false)
+    {
+        m_installOnExit = false;
+        return;
+    }
     if (m_installOnExit && QFileInfo::exists(m_downloaded))
         QProcess::startDetached(m_downloaded, installerArguments(false));
     m_installOnExit = false;

@@ -5652,6 +5652,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
 </context>
 <context>
     <name>Main</name>
+    <message>
+        <source>(test)</source>
+        <translation>(prueba)</translation>
+    </message>
+    <message>
+        <source>test</source>
+        <translation>prueba</translation>
+    </message>
     <message numerus="yes">
         <source>%n output(s) now go out by %1</source>
         <translation>
@@ -15006,6 +15014,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>The installer could not be started</source>
         <translation>No se ha podido iniciar el instalador</translation>
+    </message>
+    <message>
+        <source>A test copy doesn&apos;t install updates (update the installed program)</source>
+        <translation>Una copia de prueba no instala actualizaciones (actualiza el programa instalado)</translation>
     </message>
 </context>
 <context>

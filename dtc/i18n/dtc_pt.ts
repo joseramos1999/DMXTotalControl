@@ -5651,6 +5651,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
 </context>
 <context>
     <name>Main</name>
+    <message>
+        <source>(test)</source>
+        <translation>(teste)</translation>
+    </message>
+    <message>
+        <source>test</source>
+        <translation>teste</translation>
+    </message>
     <message numerus="yes">
         <source>%n output(s) now go out by %1</source>
         <translation>
@@ -15005,6 +15013,10 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>The installer could not be started</source>
         <translation>Não foi possível iniciar o instalador</translation>
+    </message>
+    <message>
+        <source>A test copy doesn&apos;t install updates (update the installed program)</source>
+        <translation>Uma cópia de teste não instala atualizações (atualize o programa instalado)</translation>
     </message>
 </context>
 <context>

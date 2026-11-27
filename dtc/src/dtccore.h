@@ -95,6 +95,8 @@ class DtcCore : public QObject
 
     Q_PROPERTY(QString appName READ appName CONSTANT)
     Q_PROPERTY(QString appVersion READ appVersion CONSTANT)
+    /** (Parte 2 · prueba, w7) A test copy (--profile): its window says so */
+    Q_PROPERTY(bool testCopy READ testCopy CONSTANT)
     Q_PROPERTY(QString fileName READ fileName NOTIFY fileNameChanged)
     Q_PROPERTY(QString showTitle READ showTitle NOTIFY fileNameChanged)
     Q_PROPERTY(bool modified READ modified NOTIFY modifiedChanged)
@@ -281,6 +283,7 @@ public:
 
     QString appName() const;
     QString appVersion() const;
+    bool testCopy() const;
 
     QString fileName() const;
     QString showTitle() const;

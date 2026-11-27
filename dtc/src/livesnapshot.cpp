@@ -44,6 +44,7 @@
 #include "livemixer.h"
 #include "sessionlog.h"
 #include "dtccore.h"
+#include "dtcpaths.h"
 #include "zone.h"
 
 #include "qlcconfig.h"
@@ -256,7 +257,8 @@ QString cueNumberOf(Cuelist *cl, int index)
 
 QString LiveSnapshot::defaultFolder()
 {
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath(QStringLiteral("live"));
+    // (w7: in the data folder, or a test copy's own)
+    return QDir(DtcPaths::dataFolder()).filePath(QStringLiteral("live"));
 }
 
 QStringList LiveSnapshot::slotFiles(const QString &folder)

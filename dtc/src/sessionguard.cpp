@@ -36,6 +36,7 @@
 #include "crashfilter.h"
 #include "livesnapshot.h"
 #include "sessionlog.h"
+#include "dtcpaths.h"
 #include "qlcconfig.h"
 
 #if defined(Q_OS_WIN)
@@ -650,6 +651,10 @@ int SessionGuard::runGuardian(int argc, char *argv[])
     if (process == nullptr)
         return 3;
 
+    // (Parte 2 · prueba, w7: the guardian of a test copy is given its
+    // --profile: the markers in its settings, the program started again
+    // with it. Before any QSettings)
+    DtcPaths::useProfile(DtcPaths::profileFromArguments(argc, argv));
     QCoreApplication app(argc, argv);
     QCoreApplication::setOrganizationName(QStringLiteral("DMXTotalControl"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("dmxtotalcontrol.org"));
@@ -740,8 +745,9 @@ int SessionGuard::runGuardian(int argc, char *argv[])
         after.setValue(QLatin1String(KRestartedAt), in.nowMs);
         after.sync();
         // the program and that option only: never the show (the start-up
-        // decides it, and a show that crashed it while opening stays closed)
-        QProcess::startDetached(program, { QStringLiteral("--after-fault") });
+        // decides it, and a show that crashed it while opening stays closed).
+        // (w7: a test copy with its --profile)
+        QProcess::startDetached(program, DtcPaths::restartArguments());
     }
     return 0;
 #else
@@ -772,7 +778,8 @@ bool SessionGuard::startGuardian(bool scaleSetHere)
     s.guardStop = CreateEventW(nullptr, TRUE, FALSE, guardEventName(pid).c_str());
     QProcess guardian;
     guardian.setProgram(QCoreApplication::applicationFilePath());
-    guardian.setArguments({ QStringLiteral("--guard"), QString::number(pid) });
+    // (w7: a test copy's guardian with its --profile)
+    guardian.setArguments(DtcPaths::guardianArguments(pid));
     guardian.setProcessEnvironment(guardianEnvironment(scaleSetHere));
     const bool started = guardian.startDetached();
     if (started == false && s.guardStop != nullptr)
@@ -807,7 +814,8 @@ void SessionGuard::stopGuardian()
 
 QString SessionGuard::dataFolder()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    // (w7: or a test copy's own)
+    return DtcPaths::dataFolder();
 }
 
 QString SessionGuard::asideCopiesFolder()

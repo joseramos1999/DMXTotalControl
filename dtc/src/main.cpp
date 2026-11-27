@@ -68,6 +68,8 @@
 #include "sessionguard.h"
 #include "crashfilter.h"
 #include "startupstate.h"
+// Parte 2 · prueba (w7): a test copy with folders of its own (--profile)
+#include "dtcpaths.h"
 #include "qlcconfig.h"
 #include <QSessionManager>
 #include <QJsonDocument>
@@ -142,6 +144,16 @@ int main(int argc, char *argv[])
     if (argc >= 3 && qstrcmp(argv[1], "--guard") == 0)
         return SessionGuard::runGuardian(argc, argv);
 
+    // Parte 2 · prueba (w7): a test copy (--profile <folder>) writes all it
+    // writes on its own in that folder: settings (INI files, the crash
+    // markers too), session logs, recovery copies, live snapshots, the
+    // records of the second copy, the user fixture folder, Qt's caches, the
+    // temporary files (DtcPaths). Only the files picked in a dialog go
+    // elsewhere. First thing: before any setting is read (the size of the
+    // interface, just below) and before the application exists
+    DtcPaths::useProfile(DtcPaths::profileFromArguments(argc, argv));
+    const bool testCopy = DtcPaths::profile().isEmpty() == false;
+
     // screenshots (--grab) leave the settings of the user alone: they use
     // their own, empty each time (the recent shows, the size, the guide...).
     // (w4fix: only --grab itself, «--grab FILE» or «--grab=FILE»: --grab-after
@@ -170,7 +182,10 @@ int main(int argc, char *argv[])
     if (grabbing)
     {
         QApplication::setOrganizationName("DMXTotalControlGrab");
-        QSettings().clear();
+        // (w7: a screenshot of a test copy keeps the settings of its folder,
+        // from one run to the next; without --profile they are cleared)
+        if (testCopy == false)
+            QSettings().clear();
         QSettings().setValue("ui/guideShown", true);
     }
 
@@ -332,6 +347,9 @@ int main(int argc, char *argv[])
     parser.addOption(backupFolderOption);
     QCommandLineOption backupStateOption("backup-state", "Developer: with --grab, the second copy shown in this state (waiting, failing, copying, ok), nothing copied. Without --grab it does nothing.", "state");
     parser.addOption(backupStateOption);
+    // (Parte 2 · prueba, w7: read at the very start, see DtcPaths)
+    QCommandLineOption profileOption("profile", "Developer: a test copy: everything the program writes on its own (the settings, as INI files, the session logs, the crash markers, the recovery copies, the live snapshots, the records of the second copy, the user fixture folder, the caches, the temporary files) goes into this folder; only the files picked in a dialog go elsewhere. The window says it is a test. The single-instance lock stays the normal one: a test copy never runs beside the program. With --grab the screenshot uses this folder too and keeps its settings.", "folder");
+    parser.addOption(profileOption);
     parser.process(app);
     // (w4fix: a «--grab» that isn't the option, as a show named so after
     // «--», never runs a program beside the one that holds the lock)
@@ -371,9 +389,13 @@ int main(int argc, char *argv[])
     {
         const QString file = parser.positionalArguments().isEmpty()
                            ? QString() : QFileInfo(parser.positionalArguments().first()).absoluteFilePath();
-        instance = std::make_unique<SingleInstance>(SingleInstance::defaultKey(),
-                                                    QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-                                                        .filePath(QStringLiteral("instance.lock")));
+        // (Parte 2 · prueba, w7: the lock is always the normal one, in the
+        // data folder of the user, also for a test copy (--profile): the
+        // test copy and the program never run at the same time, which would
+        // both open the DMX interfaces; a second launch of either gives its
+        // show to the one that runs, as always. Only the lock: the rest of
+        // a test copy is in its own folder)
+        instance = std::make_unique<SingleInstance>(SingleInstance::defaultKey(), DtcPaths::lockFile());
         const SingleInstance::LaunchStep step = instance->startOrHandOver(file, parser.isSet(afterFaultOption));
         if (step == SingleInstance::HandedOver || step == SingleInstance::GiveUpQuietly)
             return 0;
@@ -397,10 +419,12 @@ int main(int argc, char *argv[])
     // folder). The screenshots, in a folder they are given. (Here instance
     // is null only for a screenshot: w4fix, a run with --grab itself)
     if (instance)
-        SessionLog::install(QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-                                .filePath(QStringLiteral("logs")), { before.log });
+        SessionLog::install(DtcPaths::logsFolder(), { before.log });
     else if (grabbing && parser.isSet(logFolderOption) && parser.isSet(grabOption))
         SessionLog::install(parser.value(logFolderOption));
+    // (w7: the log of a test copy says so, without its folder)
+    if (testCopy)
+        qCInfo(lcDtc, "a test copy (--profile): settings, logs, recovery copies and user folders of its own");
     // ("clean exit", once everything below is torn down: the core included)
     int exitCode = 0;
     const auto logEnd = qScopeGuard([&exitCode]() { SessionLog::end(exitCode); });
@@ -645,6 +669,11 @@ int main(int argc, char *argv[])
         core.settings()->setShowMode(true);
 
     QQmlApplicationEngine engine;
+    // (w7: a test copy's QML storage, if any were used, in its own folder:
+    // else in the data folder of the user. Its QML disk cache and Qt Quick's
+    // pipeline cache follow the environment DtcPaths set)
+    if (testCopy)
+        engine.setOfflineStoragePath(QDir(DtcPaths::dataFolder()).filePath(QStringLiteral("QML/OfflineStorage")));
     // Qt.uiLanguage: the language of the interface ("en" without a translation)
     engine.setUiLanguage(translator.isEmpty() ? QStringLiteral("en") : translator.language());
     // Prefer the deployed QML modules: some Qt builds (e.g. MSYS2) also
@@ -1154,6 +1183,9 @@ int main(int argc, char *argv[])
                     file.write((UiAudit::run(window).join('\n') + '\n').toUtf8());
             }
             window->grabWindow().save(grabFile);
+            // (w7: the title, which the screenshot of the window has not:
+            // a test copy says «(prueba)» there)
+            qInfo("grab: window title \"%s\"", qUtf8Printable(window->title()));
             QCoreApplication::quit();
         });
     }

@@ -69,6 +69,8 @@ set(SRC_FILES
     src/healthmonitor.cpp src/healthmonitor.h
     # Parte 2 · 3b: «Copia en una segunda carpeta»
     src/showbackup.cpp src/showbackup.h
+    # Parte 2 · prueba (w7): where it writes on its own, a test copy (--profile)
+    src/dtcpaths.cpp src/dtcpaths.h
 )
 
 set(QML_FILES

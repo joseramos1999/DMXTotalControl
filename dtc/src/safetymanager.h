@@ -159,6 +159,9 @@ public:
     Q_INVOKABLE QString reasonText(const QString &reason) const;
     /** The folder of the logs, in the file manager of the system */
     Q_INVOKABLE void openLog();
+    /** (Parte 2 · prueba, w7) The folder of the logs: in the data folder,
+     *  or a test copy's own */
+    static QString effectsLogFolder();
 
     /** A new layer for every universe, from the patch as it is now, given
      *  to them at once (their next frame) */

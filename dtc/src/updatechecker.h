@@ -128,9 +128,11 @@ public:
     Q_INVOKABLE void openPage();
 
     /** At startup: a check when automatic checks are on and the last one is
-     *  older than a day, a few seconds after start */
-    void checkOnStartup();
-    /** After the event loop: the installer the user left for the exit */
+     *  older than a day, a few seconds after start; never in a test copy
+     *  (--profile). @return a check was planned */
+    bool checkOnStartup();
+    /** After the event loop: the installer the user left for the exit (never
+     *  in a test copy) */
     void runPendingInstall();
 
     /** The downloaded installer, once verified */
@@ -168,6 +170,9 @@ signals:
 private:
     void setState(State state);
     void fail(const QString &message);
+    /** A test copy (--profile) never downloads nor runs an installer: it
+     *  would update the installed program. @return refused (and it says so) */
+    bool refuseInTestCopy();
     void finishCheck(QNetworkReply *reply);
     void finishDownload(QNetworkReply *reply);
     QString apiUrl() const;

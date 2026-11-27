@@ -657,8 +657,10 @@ void AppSettings::setUiScale(int percent)
 
 int AppSettings::savedUiScale()
 {
-    // (main reads it before the application, and its names, exist)
-    QSettings settings(QStringLiteral("DMXTotalControl"), QStringLiteral(APPNAME));
+    // (main reads it before the application, and its names, exist. Parte 2 ·
+    // prueba, w7: in the format of the settings, the INI files of a test
+    // copy, set before this: that constructor alone is always the registry)
+    QSettings settings(QSettings::defaultFormat(), QSettings::UserScope, QStringLiteral("DMXTotalControl"), QStringLiteral(APPNAME));
     return qBound(80, settings.value(KSettingUiScale, 100).toInt(), 150);
 }
 

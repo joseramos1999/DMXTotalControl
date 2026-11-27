@@ -59,6 +59,8 @@
 #include "iomanager.h"
 #include "sessionlog.h"
 #include "sessionguard.h"
+// Parte 2 · prueba (w7): the folders of a test copy (--profile)
+#include "dtcpaths.h"
 
 #include "qlcfixturedefcache.h"
 #include "grandmaster.h"
@@ -114,7 +116,8 @@ static QString showKey(const QString &path)
 /** Where the autosave keeps its recovery copies */
 static QString recoveryFolder()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    // (w7: the data folder, or a test copy's own)
+    return DtcPaths::dataFolder();
 }
 
 /** A recovery copy of the autosave: not a show of the user (nor one of the
@@ -713,6 +716,11 @@ QString DtcCore::appName() const
 QString DtcCore::appVersion() const
 {
     return QString(APPVERSION);
+}
+
+bool DtcCore::testCopy() const
+{
+    return DtcPaths::profile().isEmpty() == false;
 }
 
 QString DtcCore::fileName() const
@@ -3687,7 +3695,7 @@ void DtcCore::dialogUsed(const QString &kind, const QUrl &file)
 QString DtcCore::showsFolder() const
 {
     const QString folder = m_showsFolder.isEmpty()
-                         ? QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath("DMXTotalControl")
+                         ? QDir(DtcPaths::documentsFolder()).filePath("DMXTotalControl")
                          : m_showsFolder;
     QDir().mkpath(folder);
     return folder;

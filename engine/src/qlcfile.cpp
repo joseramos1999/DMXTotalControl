@@ -209,6 +209,16 @@ QDir QLCFile::userDirectory(QString path, QString fallBackPath, QStringList exte
     Q_UNUSED(fallBackPath)
     QDir dir;
 
+    // DMX Total Control: a test copy (--profile) keeps these folders in its
+    // own folder, the variable DTC_USER_FOLDER it sets (read at call time,
+    // as UserProfile below: the MIDI plugin builds its own copy of this file)
+    const QString profileHome = qEnvironmentVariable("DTC_USER_FOLDER");
+    if (profileHome.isEmpty() == false)
+    {
+        dir.setPath(QString("%1/%2").arg(QDir::fromNativeSeparators(profileHome), path));
+    }
+    else
+    {
 #if defined(Q_WS_X11) || defined(Q_OS_LINUX)
     // If the current user is root, return the system fixture dir.
     // Otherwise return a path under user's home dir.
@@ -232,6 +242,7 @@ QDir QLCFile::userDirectory(QString path, QString fallBackPath, QStringList exte
         home = QDir::homePath();
     dir.setPath(QString("%1/%2").arg(QDir::fromNativeSeparators(home), path));
 #endif
+    }
 
     // Ensure the directory exists
     if (dir.exists() == false)
