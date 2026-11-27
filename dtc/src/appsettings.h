@@ -90,6 +90,12 @@ class AppSettings : public QObject
     /** Parte 2 · 6: «Revisar el montaje al abrir un show» (on by default):
      *  a show that opens with grave problems says so once it has settled */
     Q_PROPERTY(bool checkOnOpen READ checkOnOpen WRITE setCheckOnOpen NOTIFY checkOnOpenChanged)
+    /** Parte 2 · 3b: «Copiar también en otra carpeta» (off by default): each
+     *  Save copies the show into backupFolder (Core.backup.chooseFolder
+     *  sets it), with its sounds, videos and pictures (backupMedia, on) */
+    Q_PROPERTY(bool backupEnabled READ backupEnabled WRITE setBackupEnabled NOTIFY backupChanged)
+    Q_PROPERTY(QString backupFolder READ backupFolder NOTIFY backupChanged)
+    Q_PROPERTY(bool backupMedia READ backupMedia WRITE setBackupMedia NOTIFY backupChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -166,6 +172,26 @@ public:
     bool versionsTold() const;
     void setVersionsTold(bool told);
 
+    /* Parte 2 · 3b: the second folder */
+    bool backupEnabled() const;
+    void setBackupEnabled(bool enable);
+    /** The folder as chosen ('/'); a new one forgets what its volume was */
+    QString backupFolder() const;
+    void setBackupFolder(const QString &folder);
+    /** What it was on (the worker looked): the identity of its volume
+     *  («\\?\Volume{…}\»; empty: a network path, or not known), its label,
+     *  the folder below its root */
+    QString backupVolume() const;
+    QString backupLabel() const;
+    QString backupRelative() const;
+    void setBackupIdentity(const QString &volume, const QString &label, const QString &relative);
+    bool backupMedia() const;
+    void setBackupMedia(bool enable);
+    /** The shows whose copy isn't done (on the disk at once: a crash, a
+     *  plug pulled); no signal */
+    QStringList backupPending() const;
+    void setBackupPending(const QStringList &shows);
+
     QString theme() const;
     void setTheme(const QString &theme);
     /** A theme for this run only, not saved (the developer screenshots) */
@@ -211,6 +237,7 @@ signals:
     void planLegendChanged();
     void versionsChanged();
     void checkOnOpenChanged();
+    void backupChanged();
 
 private:
     QSettings m_settings;

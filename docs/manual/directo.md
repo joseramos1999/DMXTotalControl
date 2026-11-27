@@ -212,11 +212,11 @@ Qué vigila, cada cosa con su espera para no dar falsas alarmas:
 - **Autoguardado fallido**: naranja hasta la siguiente copia buena, hasta que guardas, abres otro show o quitas el autoguardado.
 - **Batería**: en batería, naranja; con el 20 % o menos, o con el Modo show, rojo.
 - **Control remoto**: sin red (si la tuvo, o hubo un móvil, en esta sesión) o parado por un error, tras 10 s.
-- Y lo que dicen otras partes del programa: un show con ajustes de seguridad de una versión más nueva, tras «Entendido» (rojo, ya visto); una versión anterior que no se pudo conservar, y la foto del directo que no se puede escribir.
+- Y lo que dicen otras partes del programa: un show con ajustes de seguridad de una versión más nueva, tras «Entendido» (rojo, ya visto); una versión anterior que no se pudo conservar; la [segunda copia](opciones.md#segunda-copia) que espera a su carpeta («Segunda copia pendiente»), falla («La segunda copia falla») o no responde («La segunda carpeta no responde»), y una copia cambiada en otro ordenador que se apartó («Una copia cambiada en otro ordenador se guardó aparte»), en naranja; y la foto del directo que no se puede escribir.
 
 Lo que ya faltaba al abrir el show sale en **naranja** y sin aviso, porque ya lo cuenta la [revisión del montaje](patch.md#revisar-el-montaje): su aviso al abrir (si está activado en [Opciones](opciones.md#general)) y la lista de «Revisar». Solo es rojo lo que se pierde durante la sesión, y sigue rojo si vuelves a abrir un show mientras falta. «Ocultar por ahora», en «Revisar», calla el naranja de ese problema, nunca un rojo.
 
-Un problema que pasa a error da un aviso rojo abajo con lo que pasa y, cuando se quita, otro: «Resuelto: …», unos 10 s después, si no ha vuelto. Los avisos (naranja) no dan aviso, ni lo que ya avisa por su cuenta (el autoguardado, la batería, los controladores, un show de una versión más nueva, las versiones). Un problema que se va y vuelve en menos de 10 s es el mismo: no avisa otra vez. Una salida que se para es un solo problema: «La salida no avanza» ocupa el sitio del aviso de «Fotogramas con retraso».
+Un problema que pasa a error da un aviso rojo abajo con lo que pasa y, cuando se quita, otro: «Resuelto: …», unos 10 s después, si no ha vuelto. Los avisos (naranja) no dan aviso, ni lo que ya avisa por su cuenta (el autoguardado, la batería, los controladores, un show de una versión más nueva, las versiones, la segunda copia). Un problema que se va y vuelve en menos de 10 s es el mismo: no avisa otra vez. Una salida que se para es un solo problema: «La salida no avanza» ocupa el sitio del aviso de «Fotogramas con retraso».
 
 Haz clic en el piloto para abrir **«Estado del directo»**:
 

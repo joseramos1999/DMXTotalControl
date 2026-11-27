@@ -212,11 +212,11 @@ O que ele vigia, cada coisa com a sua espera, para não dar alarmes falsos:
 - **Falha no salvamento automático**: laranja até a próxima cópia boa, até você salvar, abrir outro show ou desligar o salvamento automático.
 - **Bateria**: na bateria, laranja; com 20 % ou menos, ou com o Modo show, vermelho.
 - **Controle remoto**: sem rede (se teve rede, ou um celular, nesta sessão) ou parado por um erro, após 10 s.
-- E o que dizem outras partes do programa: um show com ajustes de segurança de uma versão mais nova, depois de “Entendi” (vermelho, já visto); uma versão anterior que não pôde ser guardada, e a foto do ao vivo que não pode ser gravada.
+- E o que dizem outras partes do programa: um show com ajustes de segurança de uma versão mais nova, depois de “Entendi” (vermelho, já visto); uma versão anterior que não pôde ser guardada; a [segunda cópia](opciones.md#segunda-cópia) que espera pela sua pasta (“Segunda cópia pendente”), falha (“A segunda cópia está falhando”) ou não responde (“A segunda pasta não responde”), e uma cópia alterada em outro computador que foi posta de lado (“Uma cópia alterada em outro computador foi mantida à parte”), em laranja; e a foto do ao vivo que não pode ser gravada.
 
 O que já faltava ao abrir o show aparece em **laranja** e sem mensagem, porque a [revisão da montagem](patch.md#revisar-a-montagem) já o conta: o seu aviso ao abrir (se estiver ativado em [Opções](opciones.md#geral)) e a lista de “Revisar”. Só é vermelho o que se perde durante a sessão, e continua vermelho se você abrir um show de novo enquanto falta. “Ocultar por enquanto”, em “Revisar”, cala o laranja desse problema, nunca um vermelho.
 
-Um problema que vira erro dá uma mensagem vermelha embaixo com o que está acontecendo e, quando some, outra: “Resolvido: …”, uns 10 s depois, se não voltou. Os avisos (laranja) não dão mensagem, nem o que já avisa por conta própria (o salvamento automático, a bateria, os controladores, um show de uma versão mais nova, as versões). Um problema que some e volta em menos de 10 s é o mesmo: não avisa de novo. Uma saída que para é um só problema: “A saída não avança” ocupa o lugar da mensagem de “Quadros atrasados”.
+Um problema que vira erro dá uma mensagem vermelha embaixo com o que está acontecendo e, quando some, outra: “Resolvido: …”, uns 10 s depois, se não voltou. Os avisos (laranja) não dão mensagem, nem o que já avisa por conta própria (o salvamento automático, a bateria, os controladores, um show de uma versão mais nova, as versões, a segunda cópia). Um problema que some e volta em menos de 10 s é o mesmo: não avisa de novo. Uma saída que para é um só problema: “A saída não avança” ocupa o lugar da mensagem de “Quadros atrasados”.
 
 Clique no piloto para abrir **“Estado do ao vivo”**:
 

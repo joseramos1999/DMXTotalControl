@@ -58,7 +58,7 @@ At the bottom of the sidebar are the program version and the **CPU** it uses (�
 From left to right:
 
 - **The health pilot**: the program's icon has a green dot while all is well. If something fails, the program's name is replaced by what is wrong, in orange (a warning) or on a red background (an error), also with the SHOW locked. Click it to see the list and open the page where it is fixed (see [Health pilot](directo.md#health-pilot)).
-- **The show**: its name. A dot **●** in front warns you that there are unsaved changes; if autosave is on, you also see the time of the last recovery copy (“recovery copy …”).
+- **The show**: its name. A dot **●** in front warns you that there are unsaved changes; if autosave is on, you also see the time of the last recovery copy (“recovery copy …”). With the [second copy](opciones.md#second-copy), **“· no second copy”** in orange says the last Save isn't in its folder yet (the stick isn't plugged in); the pilot says it too.
 - **File**: “New show (Ctrl+N)”, “Open (Ctrl+O)”, the **▾** arrow with the recent shows, the previous versions of the show, the recovery copies and the “Examples”, “Save (Ctrl+S)” and “Save as…” (Ctrl+Shift+S).
 - **Rhythm**: **“GO”** and **“Stop”** change what the scene buttons do (in Live, the SHOW, the mappings and the phone). With **GO** on, pressing a scene plays it and the next presses mark its rhythm, without ever stopping it; with **Stop** on, pressing a scene stops it. One of the two is always on, and the program starts in **GO** ([Live](directo.md#rhythm-of-a-scene-with-steps)). Each button of a playing scene with steps, cuelist or FX at “BPM of the show” (in Live, the SHOW, the playbacks and the phone) holds a **bar split in two** that lights one side and then the other on each step (on an FX, on each beat): this way you see the rhythm of each one. Next come **“BeatGO”** (next division of the scenes driven by BeatGO, also with the G key) and **“Pulse”**, which listens to the audio input of the computer (chosen in [Options](opciones.md#audio)): each peak that crosses the line of the meter moves the scenes driven by Pulse. Drag the line of the meter to change the threshold. The show tempo, used by the FX and by the scenes in BPM mode, is changed with a BPM fader or dial in the [SHOW](show.md) or with the [mappings](mapeos.md).
 - **The padlock**: locks screens so that nothing changes by mistake (see [Options](opciones.md#show-and-lock)).
@@ -95,7 +95,7 @@ Start with **First steps** if this is your first time. The other pages explain e
 8. [Fixtures](fixtures.md): the library, the fixtures that travel with the show, the fixture creator, the Open Fixture Library, GDTF-Share, GDTF and your fixtures.
 9. [Outputs](salidas.md): universes, DMX USB interfaces, Art-Net and sACN, and the DMX levels monitor.
 10. [Mappings](mapeos.md): MIDI, OSC, DMX input and keyboard, Learn mode and the templates for Akai APC.
-11. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave and unexpected closes, previous versions, priorities, remote control, library, updates.
+11. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave and unexpected closes, versions and second copy, priorities, remote control, library, updates.
 12. [Remote control](remoto.md): the SHOW on your phone or tablet.
 13. [Keyboard shortcuts](atajos.md): all the keys and combinations.
 

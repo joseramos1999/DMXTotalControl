@@ -212,11 +212,11 @@ What it watches, each with its own wait so there are no false alarms:
 - **Autosave failed**: orange until the next good copy, until you save, open another show or turn the autosave off.
 - **Battery**: on battery, orange; at 20 % or less, or with Show mode, red.
 - **Remote control**: without a network (if it had one, or a phone, in this session) or stopped by an error, after 10 s.
-- And what other parts of the program say: a show with safety settings of a newer version, after “Understood” (red, already seen); a previous version that couldn't be kept, and the live snapshot that can't be written.
+- And what other parts of the program say: a show with safety settings of a newer version, after “Understood” (red, already seen); a previous version that couldn't be kept; the [second copy](opciones.md#second-copy) waiting for its folder (“Second copy pending”), failing (“The second copy fails”) or not answering (“The second folder isn't answering”), and a copy changed on another computer that was kept aside (“A copy changed on another computer was kept aside”), in orange; and the live snapshot that can't be written.
 
 What was already missing when the show opened shows in **orange** and without a message, because the [rig check](patch.md#checking-the-rig) already tells it: its notice at the opening (if it is on in [Options](opciones.md#general)) and the list of “Check”. Only what is lost during the session is red, and it stays red if you open a show again while it is missing. “Hide for now”, in “Check”, quiets the orange of that problem, never a red one.
 
-A problem that becomes an error gives a red message at the bottom with what is wrong and, when it goes, another: “Resolved: …”, about 10 s later, if it didn't come back. Warnings (orange) give no message, nor does what already tells itself (the autosave, the battery, the controllers, a show of a newer version, the versions). A problem that goes and comes back within 10 s is the same one: it doesn't tell again. An output that stops is one problem: “The output stands still” takes the place of the message of “Late frames”.
+A problem that becomes an error gives a red message at the bottom with what is wrong and, when it goes, another: “Resolved: …”, about 10 s later, if it didn't come back. Warnings (orange) give no message, nor does what already tells itself (the autosave, the battery, the controllers, a show of a newer version, the versions, the second copy). A problem that goes and comes back within 10 s is the same one: it doesn't tell again. An output that stops is one problem: “The output stands still” takes the place of the message of “Late frames”.
 
 Click the pilot to open **“Live health”**:
 

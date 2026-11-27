@@ -50,8 +50,31 @@ Item {
         versionsKeepShown = Core.settings.versionsKeep
         versionsDaysShown = Core.settings.versionsDays
     }
-    onVisibleChanged: if (visible) rememberVersions()
+    onVisibleChanged: if (visible) {
+        rememberVersions()
+        // (3b: the files of the show open, by where they are: strings only)
+        Core.backup.refreshOutsideFiles()
+        // (w6fix: why «Elegir…» refused a folder was for that moment)
+        page.backupRefusal = ""
+    }
     Component.onCompleted: rememberVersions()
+
+    /** (Parte 2 · 3b) Why «Elegir…» refused the folder chosen last (Core.backup
+     *  says it); empty: taken, or nothing chosen yet */
+    property string backupRefusal: ""
+    /** The state of the second copy (Core.backup.state), and its colour on
+     *  this page: amber waiting or not answering, red failing. The page
+     *  never looks at that folder itself: only Core.backup's worker does */
+    readonly property string backupState: Core.backup.state
+    readonly property bool backupProblem: backupState === "waiting" || backupState === "failing" || Core.backup.notResponding
+    readonly property color backupColor: backupState === "failing" ? Theme.readable(Theme.danger, Theme.surface)
+                                       : backupProblem ? Theme.readableOn(Theme.warning, Theme.surface)
+                                       : backupState === "ok" && Core.backup.lastCopy.show !== undefined ? Theme.readable(Theme.success, Theme.surface)
+                                       : Theme.textDim
+    /** The first names of $names, «…» after them when there are more */
+    function someNames(names) {
+        return names.slice(0, 4).join(", ") + (names.length > 4 ? ", …" : "")
+    }
     readonly property int versionsRemoved: {
         // (read again with the list and the show)
         const listed = Core.versions.list.length + Core.versions.count
@@ -82,13 +105,14 @@ Item {
     ]
 
     /** (Parte 2 · 5, w5fix) «Abrir Opciones» of the health pilot: the
-     *  section of $section ("autosave", "remote"; another one, "": the top)
-     *  scrolled into sight, flashing twice, as the rows of Outputs */
+     *  section of $section ("autosave", "remote", (3b) "backup": the second
+     *  copy; another one, "": the top) scrolled into sight, flashing twice,
+     *  as the rows of Outputs */
     property string flashSection: ""
     property bool flashLit: false
     property int flashSteps: 0
     function reveal(section) {
-        flashSection = section === "autosave" || section === "remote" ? section : ""
+        flashSection = section === "autosave" || section === "remote" || section === "backup" ? section : ""
         // (a frame later: the page was just made current, laid out then)
         revealTimer.restart()
     }
@@ -96,9 +120,14 @@ Item {
         id: revealTimer
         interval: 60
         onTriggered: {
-            const target = page.flashSection === "autosave" ? autosaveTitle
-                         : page.flashSection === "remote" ? remotePanel : null
             const flick = optionsScroll.contentItem
+            // (the second copy: with the title of its section when the whole
+            // section fits on the screen)
+            const backupTarget = flick && backupSection.y + backupSection.height - versionsTitle.y + 16 <= flick.height
+                                 ? versionsTitle : backupSection
+            const target = page.flashSection === "autosave" ? autosaveTitle
+                         : page.flashSection === "remote" ? remotePanel
+                         : page.flashSection === "backup" ? backupTarget : null
             if (target && flick && flick.contentItem) {
                 const y = target.mapToItem(flick.contentItem, 0, 0).y
                 flick.contentY = Math.max(0, Math.min(y - 8, flick.contentHeight - flick.height))
@@ -232,6 +261,15 @@ Item {
         nameFilters: [qsTr("Fixture definitions (*.qxf *.gdtf *.zip)"), qsTr("All files (*)")]
         onAccepted: Core.library.importFiles(selectedFiles)
     }
+    // (Parte 2 · 3b) «Elegir…» of the second copy. It doesn't start in that
+    // folder: the window never looks at it (a stick that hangs, a share of
+    // the backup laptop asleep). Refused (the folder of the show, a versions
+    // folder): why, under its row
+    FolderDialog {
+        id: backupFolderDialog
+        title: qsTr("Folder of the second copy")
+        onAccepted: page.backupRefusal = Core.backup.chooseFolder(selectedFolder)
+    }
 
     ColumnLayout {
         anchors { fill: parent; margins: 16 }
@@ -270,6 +308,17 @@ Item {
                         height: autosaveEnd.y + autosaveEnd.height - autosaveTitle.y + 8
                         radius: Theme.radiusSmall
                         visible: page.flashLit && page.flashSection === "autosave"
+                        color: Qt.alpha(Theme.warning, 0.28)
+                        border.color: Theme.warning
+                    }
+                    // (Parte 2 · 3b) the second copy flashing, for the pilot
+                    Rectangle {
+                        x: 4
+                        y: appColumn.y + backupSection.y - 6
+                        width: parent.width - 8
+                        height: backupSection.height + 12
+                        radius: Theme.radiusSmall
+                        visible: page.flashLit && page.flashSection === "backup"
                         color: Qt.alpha(Theme.warning, 0.28)
                         border.color: Theme.warning
                     }
@@ -499,8 +548,9 @@ Item {
                         }
 
                         // Parte 2 · 3a: each Save keeps the file it replaces in
-                        // «Versiones» beside the show (Open ▾ › Previous versions)
-                        SectionTitle { text: qsTr("Previous versions") }
+                        // «Versiones» beside the show (Open ▾ › Previous versions);
+                        // 3b: and copies the show into a second folder (below)
+                        SectionTitle { id: versionsTitle; text: qsTr("Versions and second copy") }
                         OptionRow {
                             label: qsTr("Keep previous versions")
                             hint: qsTr("Each Save keeps the file it replaces in the folder «Versions» beside the show. Open them in Open ▾ › Previous versions")
@@ -540,6 +590,186 @@ Item {
                                 font.pixelSize: Theme.fontSmall
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        // Parte 2 · 3b (w6b): each Save also copies the show,
+                        // one way, into a second folder (a USB stick, the
+                        // backup laptop). What it says comes from Core.backup:
+                        // this page never looks at that folder (a stick that
+                        // hangs, a share asleep would stall the window). The
+                        // pilot's «Abrir Opciones» lands here (reveal("backup"))
+                        ColumnLayout {
+                            id: backupSection
+                            Layout.fillWidth: true
+                            spacing: 12
+                            Column {
+                                Layout.fillWidth: true
+                                Layout.topMargin: 4
+                                spacing: 2
+                                Text {
+                                    text: qsTr("Second copy")
+                                    color: Theme.text
+                                    font.pixelSize: Theme.fontNormal
+                                    font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: qsTr("Each Save also copies the show to another folder: a USB stick, or a shared folder of the backup laptop. It is a one-way copy: what changes there never comes back here, and a copy changed on another computer is kept aside, never written over. The previous versions stay on this computer")
+                                    color: Theme.textFaint
+                                    font.pixelSize: Theme.fontSmall
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                            OptionRow {
+                                label: qsTr("Also copy to another folder")
+                                hint: qsTr("Into a folder named as the show's folder. It never holds the program up: when the folder isn't there or doesn't answer, the copy is made when it's back")
+                                AppSwitch {
+                                    checked: Core.settings.backupEnabled
+                                    onToggled: {
+                                        Core.settings.backupEnabled = checked
+                                        // (w6fix: off, a refusal of before says nothing)
+                                        if (!checked)
+                                            page.backupRefusal = ""
+                                        // (on, without a folder yet: which one)
+                                        if (checked && Core.backup.folder.length === 0)
+                                            backupFolderDialog.open()
+                                    }
+                                }
+                            }
+                            OptionRow {
+                                label: qsTr("Folder of the copy")
+                                // «E:\DTC (USB «KINGSTON»)»: where it was found
+                                // last, else as chosen (no disk: Core.backup)
+                                hint: Core.backup.folderLabel.length > 0 ? Core.backup.folderLabel : qsTr("None chosen")
+                                enabled: Core.settings.backupEnabled
+                                AppButton {
+                                    text: qsTr("Choose…")
+                                    iconGlyph: Theme.iconFolderOpen
+                                    onClicked: backupFolderDialog.open()
+                                }
+                            }
+                            // (refused: the folder of the show open, a versions folder)
+                            RowLayout {
+                                Layout.fillWidth: true
+                                visible: Core.settings.backupEnabled && page.backupRefusal.length > 0
+                                spacing: 8
+                                IconLabel {
+                                    Layout.alignment: Qt.AlignTop
+                                    icon: Theme.iconWarning
+                                    size: 13
+                                    color: Theme.readableOn(Theme.warning, Theme.surface)
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: page.backupRefusal
+                                    color: Theme.readableOn(Theme.warning, Theme.surface)
+                                    font.pixelSize: Theme.fontSmall
+                                    font.weight: Font.DemiBold
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                            OptionRow {
+                                label: qsTr("Also copy sounds, videos and pictures")
+                                hint: qsTr("Those inside the show's folder, when they are missing there or have changed. In show mode only the show file: the rest with «Copy now» or when show mode ends")
+                                enabled: Core.settings.backupEnabled
+                                AppSwitch { checked: Core.settings.backupMedia; onToggled: Core.settings.backupMedia = checked }
+                            }
+                            // the state: the last copy, copying (%), waiting,
+                            // failing, not answering; and «Copiar ahora».
+                            // (w6fix) Always shown: switched off, «Desactivada»,
+                            // greyed with its button
+                            RowLayout {
+                                Layout.fillWidth: true
+                                enabled: Core.settings.backupEnabled
+                                spacing: 8
+                                IconLabel {
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: 1
+                                    icon: page.backupProblem || (page.backupState === "off" && Core.settings.backupEnabled)
+                                          ? Theme.iconWarning
+                                          : page.backupState === "ok" && Core.backup.lastCopy.show !== undefined ? Theme.iconCheck
+                                          : Theme.iconCopy
+                                    size: 13
+                                    color: page.backupState === "off" && Core.settings.backupEnabled ? Theme.readableOn(Theme.warning, Theme.surface)
+                                                                                                    : page.backupColor
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: Core.backup.statusText
+                                        color: page.backupState === "off" && Core.settings.backupEnabled ? Theme.readableOn(Theme.warning, Theme.surface)
+                                                                                                        : page.backupColor
+                                        font.pixelSize: Theme.fontSmall
+                                        font.weight: page.backupProblem ? Font.DemiBold : Font.Normal
+                                        wrapMode: Text.WordWrap
+                                    }
+                                    ProgressBar {
+                                        Layout.fillWidth: true
+                                        visible: page.backupState === "copying" && !Core.backup.notResponding
+                                        value: Math.max(0, Core.backup.progress)
+                                        indeterminate: Core.backup.progress < 0
+                                    }
+                                }
+                                AppButton {
+                                    Layout.alignment: Qt.AlignTop
+                                    text: qsTr("Copy now")
+                                    iconGlyph: Theme.iconCopy
+                                    // (something to copy: what waits, or the show open)
+                                    enabled: Core.backup.folder.length > 0 && page.backupState !== "inside"
+                                             && page.backupState !== "copying"
+                                             && (Core.backup.pending > 0 || Core.fileName.length > 0)
+                                    onClicked: Core.backup.copyNow()
+                                }
+                            }
+                            // what doesn't go with it: the files of the show
+                            // elsewhere, and the SHOW's pictures (kept by their
+                            // whole path)
+                            RowLayout {
+                                id: backupOutside
+                                readonly property var files: Core.backup.outsideFiles.files || []
+                                Layout.fillWidth: true
+                                visible: Core.settings.backupEnabled && files.length > 0
+                                spacing: 8
+                                IconLabel {
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: 1
+                                    icon: Theme.iconWarning
+                                    size: 13
+                                    color: Theme.readableOn(Theme.warning, Theme.surface)
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: qsTr("%n file(s) of the show are outside its folder and aren't copied: %1", "", backupOutside.files.length)
+                                          .arg(page.someNames(backupOutside.files))
+                                    color: Theme.textDim
+                                    font.pixelSize: Theme.fontSmall
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                            RowLayout {
+                                id: backupPictures
+                                readonly property var files: Core.backup.outsideFiles.pictures || []
+                                Layout.fillWidth: true
+                                visible: Core.settings.backupEnabled && files.length > 0
+                                spacing: 8
+                                IconLabel {
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: 1
+                                    icon: Theme.iconWarning
+                                    size: 13
+                                    color: Theme.readableOn(Theme.warning, Theme.surface)
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: qsTr("The SHOW keeps its pictures by their whole path: they won't be seen on another computer if the folder changes (%1)")
+                                          .arg(page.someNames(backupPictures.files))
+                                    color: Theme.textDim
+                                    font.pixelSize: Theme.fontSmall
+                                    wrapMode: Text.WordWrap
+                                }
                             }
                         }
 

@@ -2935,6 +2935,140 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     </message>
 </context>
 <context>
+    <name>ShowBackup</name>
+    <message>
+        <source>changed on another computer</source>
+        <translation>auf einem anderen Computer geändert</translation>
+    </message>
+    <message>
+        <source>Choose a folder</source>
+        <translation>Wählen Sie einen Ordner</translation>
+    </message>
+    <message>
+        <source>That is the folder of the show open (or one inside it): choose a folder on another drive</source>
+        <translation>Das ist der Ordner der geöffneten Show (oder einer darin): Wählen Sie einen Ordner auf einem anderen Laufwerk</translation>
+    </message>
+    <message>
+        <source>That is a folder of previous versions: choose another one</source>
+        <translation>Das ist ein Ordner mit früheren Versionen: Wählen Sie einen anderen</translation>
+    </message>
+    <message>
+        <source>%1 couldn&apos;t be saved, but there is a copy in %2</source>
+        <translation>%1 konnte nicht gespeichert werden, aber es gibt eine Kopie in %2</translation>
+    </message>
+    <message>
+        <source>Copy made in %1</source>
+        <translation>Kopie erstellt in %1</translation>
+    </message>
+    <message>
+        <source>The drive «%1» is there without the folder %2: choose the folder again in Options</source>
+        <translation>Das Laufwerk „%1“ ist da, aber ohne den Ordner %2: Wählen Sie den Ordner in den Optionen erneut</translation>
+    </message>
+    <message numerus="yes">
+        <source>“%1” and %n more file(s) had changed in the second folder (another computer saved them): they are kept aside, with «%2» in their names</source>
+        <translation>
+            <numerusform>„%1“ und %n weitere Datei wurden im zweiten Ordner geändert (ein anderer Computer hat sie gespeichert): Sie werden getrennt aufbewahrt, mit „%2“ im Namen</numerusform>
+            <numerusform>„%1“ und %n weitere Dateien wurden im zweiten Ordner geändert (ein anderer Computer hat sie gespeichert): Sie werden getrennt aufbewahrt, mit „%2“ im Namen</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>A copy changed on another computer was kept aside</source>
+        <translation>Eine auf einem anderen Computer geänderte Kopie wurde beiseitegelegt</translation>
+    </message>
+    <message>
+        <source>“%1” had changed in the second folder (another computer saved it): it is kept as «%2»</source>
+        <translation>„%1“ wurde im zweiten Ordner geändert (ein anderer Computer hat es gespeichert): Es wird als „%2“ aufbewahrt</translation>
+    </message>
+    <message>
+        <source>%1 («%2»)</source>
+        <translation>%1 („%2“)</translation>
+    </message>
+    <message>
+        <source>The drive «%1» is there without the folder %2: choose the folder again</source>
+        <translation>Das Laufwerk „%1“ ist da, aber ohne den Ordner %2: Wählen Sie den Ordner erneut</translation>
+    </message>
+    <message>
+        <source>The second folder isn&apos;t there (%1): the copy is made when it&apos;s back</source>
+        <translation>Der zweite Ordner ist nicht da (%1): Die Kopie wird gemacht, sobald er wieder da ist</translation>
+    </message>
+    <message>
+        <source>the drive is full</source>
+        <translation>das Laufwerk ist voll</translation>
+    </message>
+    <message>
+        <source>the drive is write-protected</source>
+        <translation>das Laufwerk ist schreibgeschützt</translation>
+    </message>
+    <message>
+        <source>access denied</source>
+        <translation>Zugriff verweigert</translation>
+    </message>
+    <message>
+        <source>another program has it open</source>
+        <translation>ein anderes Programm hat sie geöffnet</translation>
+    </message>
+    <message>
+        <source>it is larger than 4 GB, more than this drive (FAT32) can keep</source>
+        <translation>sie ist größer als 4 GB, mehr als dieses Laufwerk (FAT32) speichern kann</translation>
+    </message>
+    <message>
+        <source>the show couldn&apos;t be read</source>
+        <translation>die Show konnte nicht gelesen werden</translation>
+    </message>
+    <message>
+        <source>%1 couldn&apos;t be copied to %2: %3</source>
+        <translation>%1 konnte nicht nach %2 kopiert werden: %3</translation>
+    </message>
+    <message>
+        <source>Choose the folder of the copy</source>
+        <translation>Wählen Sie den Ordner der Kopie</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Copying “%1”: the folder isn&apos;t answering (since %2)</source>
+        <translation>„%1“ wird kopiert: Der Ordner antwortet nicht (seit %2)</translation>
+    </message>
+    <message>
+        <source>Copying “%1”…</source>
+        <translation>„%1“ wird kopiert…</translation>
+    </message>
+    <message>
+        <source>Copying “%1” · %2 (%3 %)</source>
+        <translation>„%1“ wird kopiert · %2 (%3 %)</translation>
+    </message>
+    <message>
+        <source>This show is inside the second folder: it isn&apos;t copied</source>
+        <translation>Diese Show liegt im zweiten Ordner: Sie wird nicht kopiert</translation>
+    </message>
+    <message>
+        <source>Each Save copies the show there</source>
+        <translation>Jedes Speichern kopiert die Show dorthin</translation>
+    </message>
+    <message>
+        <source>Last copy: “%1” at %2 · its sounds, videos and pictures, if changed, when show mode ends</source>
+        <translation>Letzte Kopie: „%1“ um %2 · ihre Sounds, Videos und Bilder, falls geändert, wenn der Show-Modus endet</translation>
+    </message>
+    <message>
+        <source>Last copy: “%1” at %2</source>
+        <translation>Letzte Kopie: „%1“ um %2</translation>
+    </message>
+    <message>
+        <source>Second copy pending</source>
+        <translation>Zweite Kopie ausstehend</translation>
+    </message>
+    <message>
+        <source>The second copy fails</source>
+        <translation>Die zweite Kopie schlägt fehl</translation>
+    </message>
+    <message>
+        <source>The second folder isn&apos;t answering</source>
+        <translation>Der zweite Ordner antwortet nicht</translation>
+    </message>
+</context>
+<context>
     <name>EditFixtureDialog</name>
     <message>
         <source>Edit fixture</source>
@@ -5595,6 +5729,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Wiederherstellungskopie %1</translation>
     </message>
     <message>
+        <source>no second copy</source>
+        <translation>ohne zweite Kopie</translation>
+    </message>
+    <message>
         <source>New show (Ctrl+N)</source>
         <translation>Neue Show (Strg+N)</translation>
     </message>
@@ -7735,8 +7873,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Ordner öffnen</translation>
     </message>
     <message>
-        <source>Previous versions</source>
-        <translation>Frühere Versionen</translation>
+        <source>Versions and second copy</source>
+        <translation>Versionen und zweite Kopie</translation>
     </message>
     <message>
         <source>Keep previous versions</source>
@@ -7768,6 +7906,61 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
             <numerusform>Beim nächsten Speichern wird %n Version von „%1“ entfernt</numerusform>
             <numerusform>Beim nächsten Speichern werden %n Versionen von „%1“ entfernt</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Folder of the second copy</source>
+        <translation>Ordner der zweiten Kopie</translation>
+    </message>
+    <message>
+        <source>Second copy</source>
+        <translation>Zweite Kopie</translation>
+    </message>
+    <message>
+        <source>Each Save also copies the show to another folder: a USB stick, or a shared folder of the backup laptop. It is a one-way copy: what changes there never comes back here, and a copy changed on another computer is kept aside, never written over. The previous versions stay on this computer</source>
+        <translation>Jedes Speichern kopiert die Show auch in einen anderen Ordner: einen USB-Stick oder einen freigegebenen Ordner des Ersatz-Laptops. Es ist eine Kopie in eine Richtung: Was sich dort ändert, kommt nie hierher zurück, und eine auf einem anderen Computer geänderte Kopie wird beiseitegelegt, nie überschrieben. Die früheren Versionen bleiben auf diesem Computer</translation>
+    </message>
+    <message>
+        <source>Also copy to another folder</source>
+        <translation>Auch in einen anderen Ordner kopieren</translation>
+    </message>
+    <message>
+        <source>Into a folder named as the show&apos;s folder. It never holds the program up: when the folder isn&apos;t there or doesn&apos;t answer, the copy is made when it&apos;s back</source>
+        <translation>In einen Ordner mit dem Namen des Show-Ordners. Das Programm wird nie aufgehalten: Ist der Ordner nicht da oder antwortet er nicht, wird die Kopie gemacht, sobald er wieder da ist</translation>
+    </message>
+    <message>
+        <source>Folder of the copy</source>
+        <translation>Ordner der Kopie</translation>
+    </message>
+    <message>
+        <source>None chosen</source>
+        <translation>Keiner gewählt</translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation>Wählen…</translation>
+    </message>
+    <message>
+        <source>Also copy sounds, videos and pictures</source>
+        <translation>Auch Sounds, Videos und Bilder kopieren</translation>
+    </message>
+    <message>
+        <source>Those inside the show&apos;s folder, when they are missing there or have changed. In show mode only the show file: the rest with «Copy now» or when show mode ends</source>
+        <translation>Die im Ordner der Show, wenn sie dort fehlen oder sich geändert haben. Im Show-Modus nur die Show-Datei: der Rest mit „Jetzt kopieren“ oder wenn der Show-Modus endet</translation>
+    </message>
+    <message>
+        <source>Copy now</source>
+        <translation>Jetzt kopieren</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) of the show are outside its folder and aren&apos;t copied: %1</source>
+        <translation>
+            <numerusform>%n Datei der Show liegt außerhalb ihres Ordners und wird nicht kopiert: %1</numerusform>
+            <numerusform>%n Dateien der Show liegen außerhalb ihres Ordners und werden nicht kopiert: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
+        <translation>Die SHOW speichert ihre Bilder mit dem vollständigen Pfad: Auf einem anderen Computer sind sie nicht zu sehen, wenn sich der Ordner ändert (%1)</translation>
     </message>
 </context>
 <context>

@@ -60,6 +60,14 @@
 #define KSettingVersionsKeep    QStringLiteral("versions/keep")
 #define KSettingVersionsDays    QStringLiteral("versions/days")
 #define KSettingVersionsTold    QStringLiteral("versions/told")
+// (Parte 2 · 3b: the second folder)
+#define KSettingBackup          QStringLiteral("backup/enabled")
+#define KSettingBackupFolder    QStringLiteral("backup/folder")
+#define KSettingBackupVolume    QStringLiteral("backup/volume")
+#define KSettingBackupLabel     QStringLiteral("backup/label")
+#define KSettingBackupRelative  QStringLiteral("backup/relative")
+#define KSettingBackupMedia     QStringLiteral("backup/media")
+#define KSettingBackupPending   QStringLiteral("backup/pending")
 
 #define MAX_RECENT_SHOWS 8
 
@@ -504,6 +512,95 @@ void AppSettings::setVersionsTold(bool told)
     if (told == versionsTold())
         return;
     m_settings.setValue(KSettingVersionsTold, told);
+}
+
+/*********************************************************************
+ * The second folder (Parte 2 · 3b)
+ *********************************************************************/
+
+bool AppSettings::backupEnabled() const
+{
+    return m_settings.value(KSettingBackup, false).toBool();
+}
+
+void AppSettings::setBackupEnabled(bool enable)
+{
+    if (enable == backupEnabled())
+        return;
+    m_settings.setValue(KSettingBackup, enable);
+    emit backupChanged();
+}
+
+QString AppSettings::backupFolder() const
+{
+    return m_settings.value(KSettingBackupFolder).toString();
+}
+
+void AppSettings::setBackupFolder(const QString &folder)
+{
+    if (folder == backupFolder())
+        return;
+    m_settings.setValue(KSettingBackupFolder, folder);
+    // (what the folder before was on is not this one's)
+    m_settings.remove(KSettingBackupVolume);
+    m_settings.remove(KSettingBackupLabel);
+    m_settings.remove(KSettingBackupRelative);
+    emit backupChanged();
+}
+
+QString AppSettings::backupVolume() const
+{
+    return m_settings.value(KSettingBackupVolume).toString();
+}
+
+QString AppSettings::backupLabel() const
+{
+    return m_settings.value(KSettingBackupLabel).toString();
+}
+
+QString AppSettings::backupRelative() const
+{
+    return m_settings.value(KSettingBackupRelative).toString();
+}
+
+void AppSettings::setBackupIdentity(const QString &volume, const QString &label, const QString &relative)
+{
+    if (volume == backupVolume() && label == backupLabel() && relative == backupRelative())
+        return;
+    m_settings.setValue(KSettingBackupVolume, volume);
+    m_settings.setValue(KSettingBackupLabel, label);
+    m_settings.setValue(KSettingBackupRelative, relative);
+    emit backupChanged();
+}
+
+bool AppSettings::backupMedia() const
+{
+    return m_settings.value(KSettingBackupMedia, true).toBool();
+}
+
+void AppSettings::setBackupMedia(bool enable)
+{
+    if (enable == backupMedia())
+        return;
+    m_settings.setValue(KSettingBackupMedia, enable);
+    emit backupChanged();
+}
+
+QStringList AppSettings::backupPending() const
+{
+    return m_settings.value(KSettingBackupPending).toStringList();
+}
+
+void AppSettings::setBackupPending(const QStringList &shows)
+{
+    if (shows == backupPending())
+        return;
+    if (shows.isEmpty())
+        m_settings.remove(KSettingBackupPending);
+    else
+        m_settings.setValue(KSettingBackupPending, shows);
+    // (on the disk now: a crash or a plug pulled keeps it)
+    m_settings.sync();
 }
 
 /*********************************************************************

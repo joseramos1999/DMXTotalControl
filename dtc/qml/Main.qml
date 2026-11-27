@@ -693,6 +693,17 @@ ApplicationWindow {
             window.showMessage(text, level === "error", "save", level === "warning")
         }
     }
+    // Parte 2 · 3b: what the copy in the second folder says (the folder
+    // missing at a Save, once per show: w6fix, under «Show saved», never in
+    // the place of the note of the versions; a failure, red, once per error;
+    // «Copia hecha en …»; the copies another computer changed, kept aside:
+    // one message per copy). Its key says which replaces which
+    Connections {
+        target: Core.backup
+        function onNotice(text, level, key) {
+            window.showMessage(text, level === "error", key, level === "warning")
+        }
+    }
     /** Developer option --versions: the ▾ of Open, on «Previous versions»
      *  (the submenu opens on a click, as offscreen) */
     function openVersionsMenu() {
@@ -1373,26 +1384,59 @@ ApplicationWindow {
                         }
                     }
                 }
-                RowLayout {
-                    id: showLine
+                // (Parte 2 · 3b, w6b) the line of the show and, after it, «·
+                // sin segunda copia» in the warning colour while the last Save
+                // has no copy in the second folder (Core.backup.showPending).
+                // Outside showLine: the room of the title (titleRoom) never
+                // counts it, so the file buttons never move. Placed by hand,
+                // not by a layout: its width follows the column's, which a
+                // layout inside the column can't follow without rearranging it
+                Item {
                     Layout.fillWidth: true
-                    spacing: 0
-                    // the show mode, before the show
-                    Text {
-                        visible: Core.settings.showMode
-                        text: qsTr("Show mode") + " · "
-                        font.pixelSize: Theme.fontSmall
-                        font.weight: Font.Bold
-                        color: window.healthLevel === "error" ? window.pilotText : Theme.readableOn(Theme.warning, Theme.surface)
+                    implicitHeight: showLine.implicitHeight
+                    RowLayout {
+                        id: showLine
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, parent.width - (backupTag.visible ? backupTag.width : 0))
+                        spacing: 0
+                        // the show mode, before the show
+                        Text {
+                            id: showModeText
+                            visible: Core.settings.showMode
+                            text: qsTr("Show mode") + " · "
+                            font.pixelSize: Theme.fontSmall
+                            font.weight: Font.Bold
+                            color: window.healthLevel === "error" ? window.pilotText : Theme.readableOn(Theme.warning, Theme.surface)
+                        }
+                        Text {
+                            id: showNameText
+                            Layout.fillWidth: true
+                            text: (Core.modified ? "● " : "") + Core.showTitle
+                                  + (Core.lastAutosave.length ? "  ·  " + qsTr("recovery copy %1").arg(Core.lastAutosave) : "")
+                            font.pixelSize: Theme.fontSmall
+                            // (on the red of an error: the text of the red)
+                            color: window.healthLevel === "error" ? window.pilotText
+                                                                  : Core.modified ? Theme.warning : Theme.textDim
+                            elide: Text.ElideRight
+                        }
                     }
                     Text {
-                        Layout.fillWidth: true
-                        text: (Core.modified ? "● " : "") + Core.showTitle
-                              + (Core.lastAutosave.length ? "  ·  " + qsTr("recovery copy %1").arg(Core.lastAutosave) : "")
+                        id: backupTag
+                        // its width: what the name leaves, or 45 % of the room
+                        // after the show mode (the name is shortened for it),
+                        // never more: nothing goes over the file buttons. Too
+                        // short to be read (a narrow bar in show mode): not
+                        // shown; the pilot says it
+                        readonly property real room: parent.width - (showModeText.visible ? showModeText.implicitWidth : 0)
+                        readonly property real fits: Math.max(0, Math.min(implicitWidth, Math.max(room - showNameText.implicitWidth, room * 0.45)))
+                        x: showLine.width
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: fits
+                        visible: Core.backup.showPending && fits >= 48
+                        text: "  ·  " + qsTr("no second copy")
                         font.pixelSize: Theme.fontSmall
-                        // (on the red of an error: the text of the red)
-                        color: window.healthLevel === "error" ? window.pilotText
-                                                              : Core.modified ? Theme.warning : Theme.textDim
+                        font.weight: Font.DemiBold
+                        color: window.healthLevel === "error" ? window.pilotText : Theme.readableOn(Theme.warning, Theme.surface)
                         elide: Text.ElideRight
                     }
                 }

@@ -82,11 +82,13 @@
 
 /** The device changes Windows sends the window (a USB device plugged in or
  *  out), on to the hot plug monitor: the DMX USB interfaces (IOManager);
- *  and the power changes (the charger plugged in or out) to PowerGuard */
+ *  and the power changes (the charger plugged in or out) to PowerGuard.
+ *  Parte 2 · 3b: and the volumes that arrive (a USB stick) to the second
+ *  copy, which tries again what waits (the USB handling stays as it was) */
 class HotPlugFilter final : public QAbstractNativeEventFilter
 {
 public:
-    explicit HotPlugFilter(PowerGuard *power) : m_power(power) {}
+    HotPlugFilter(PowerGuard *power, ShowBackup *backup) : m_power(power), m_backup(backup) {}
 
     bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override
     {
@@ -97,6 +99,8 @@ public:
             HotPlugMonitor::parseWinEvent(message, &handled);
             if (m_power != nullptr)
                 m_power->nativeMessage(message);
+            if (m_backup != nullptr)
+                m_backup->nativeMessage(message);
             // (Parte 2 · 2, w2fix) how the end of the session Windows asked
             // for went: cancelled (a program said no, the user), a close
             // right after is a clean one; ended, it ends now
@@ -110,6 +114,7 @@ public:
 
 private:
     PowerGuard *m_power;
+    ShowBackup *m_backup;
 };
 #endif
 
@@ -322,6 +327,11 @@ int main(int argc, char *argv[])
     // (Parte 2 · 5: «Piloto de salud del directo»)
     QCommandLineOption healthOption("health", "Developer: with --grab, show these problems on the health pilot (output, network, controller, timing, cpu, engine, autosave, battery, remote; each :error or :warning, e.g. output:error,cpu:warning). Without --grab it does nothing.", "list");
     parser.addOption(healthOption);
+    // (Parte 2 · 3b: «Copia en una segunda carpeta»)
+    QCommandLineOption backupFolderOption("backup-folder", "Developer: with --grab, the second copy on, into this folder (the screenshots' own settings). Without --grab it does nothing.", "folder");
+    parser.addOption(backupFolderOption);
+    QCommandLineOption backupStateOption("backup-state", "Developer: with --grab, the second copy shown in this state (waiting, failing, copying, ok), nothing copied. Without --grab it does nothing.", "state");
+    parser.addOption(backupStateOption);
     parser.process(app);
     // (w4fix: a «--grab» that isn't the option, as a show named so after
     // «--», never runs a program beside the one that holds the lock)
@@ -573,6 +583,8 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<SetupCheck>(DTC_QML_BACKEND, 1, 0, "SetupCheck", "Owned by Core");
     // (Parte 2 · 5)
     qmlRegisterUncreatableType<HealthMonitor>(DTC_QML_BACKEND, 1, 0, "HealthMonitor", "Owned by Core");
+    // (Parte 2 · 3b)
+    qmlRegisterUncreatableType<ShowBackup>(DTC_QML_BACKEND, 1, 0, "ShowBackup", "Owned by Core");
     // (--check-notice: only for a screenshot, before the start-up show opens)
     if (grabbing && parser.isSet(grabOption) && parser.isSet(checkNoticeOption))
         core.check()->setSettleMs(0);
@@ -611,6 +623,17 @@ int main(int argc, char *argv[])
     // their sources say them)
     if (grabbing && parser.isSet(grabOption) && parser.isSet(healthOption))
         core.health()->simulate(parser.value(healthOption));
+    // (Parte 2 · 3b: only for a screenshot, in its own settings: the second
+    // copy on into the folder given; a state shown, nothing copied)
+    if (grabbing && parser.isSet(grabOption) && parser.isSet(backupFolderOption))
+    {
+        core.settings()->setBackupEnabled(true);
+        const QString refused = core.backup()->chooseFolder(QUrl::fromLocalFile(parser.value(backupFolderOption)));
+        if (refused.isEmpty() == false)
+            qWarning("--backup-folder: %s", qPrintable(refused));
+    }
+    if (grabbing && parser.isSet(grabOption) && parser.isSet(backupStateOption))
+        core.backup()->simulate(parser.value(backupStateOption));
     // (w2b: once the start-up show is open: «Volver a lo que sonaba» offered,
     // the show stop back by itself, the DMX USB interfaces looked for again)
     core.startup()->afterStartupShow();
@@ -635,7 +658,7 @@ int main(int argc, char *argv[])
                            qobject_cast<QQuickWindow *>(engine.rootObjects().first());
 #if defined(Q_OS_WIN)
     // the window is told of the USB devices plugged in or out
-    HotPlugFilter hotPlugFilter(core.power());
+    HotPlugFilter hotPlugFilter(core.power(), core.backup());
     if (window)
     {
         app.installNativeEventFilter(&hotPlugFilter);

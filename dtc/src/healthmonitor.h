@@ -237,7 +237,9 @@ public:
          *  text and detail (this screen only: they may name the folder),
          *  remoteText (the phone) and publicText (the bug report, the session
          *  log): these two leave the computer, never a path, an address, a
-         *  user or computer name, a serial number }; empty: none */
+         *  user or computer name, a serial number; (w6fix) aside: the same
+         *  four of the copies kept aside (another computer had changed
+         *  them), a problem of its own whatever the state }; empty: none */
         QVariantMap backup;
 
         /* the opening of the show */

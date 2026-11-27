@@ -2936,6 +2936,140 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
 </context>
 <context>
+    <name>ShowBackup</name>
+    <message>
+        <source>changed on another computer</source>
+        <translation>cambiado en otro ordenador</translation>
+    </message>
+    <message>
+        <source>Choose a folder</source>
+        <translation>Elige una carpeta</translation>
+    </message>
+    <message>
+        <source>That is the folder of the show open (or one inside it): choose a folder on another drive</source>
+        <translation>Es la carpeta del show abierto (o una dentro de ella): elige una carpeta en otra unidad</translation>
+    </message>
+    <message>
+        <source>That is a folder of previous versions: choose another one</source>
+        <translation>Es una carpeta de versiones anteriores: elige otra</translation>
+    </message>
+    <message>
+        <source>%1 couldn&apos;t be saved, but there is a copy in %2</source>
+        <translation>No se pudo guardar %1, pero hay una copia en %2</translation>
+    </message>
+    <message>
+        <source>Copy made in %1</source>
+        <translation>Copia hecha en %1</translation>
+    </message>
+    <message>
+        <source>The drive «%1» is there without the folder %2: choose the folder again in Options</source>
+        <translation>La unidad «%1» está, pero sin la carpeta %2: vuelve a elegir la carpeta en Opciones</translation>
+    </message>
+    <message numerus="yes">
+        <source>“%1” and %n more file(s) had changed in the second folder (another computer saved them): they are kept aside, with «%2» in their names</source>
+        <translation>
+            <numerusform>“%1” y %n archivo más habían cambiado en la segunda carpeta (los guardó otro ordenador): se conservan aparte, con «%2» en el nombre</numerusform>
+            <numerusform>“%1” y %n archivos más habían cambiado en la segunda carpeta (los guardó otro ordenador): se conservan aparte, con «%2» en el nombre</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>A copy changed on another computer was kept aside</source>
+        <translation>Una copia cambiada en otro ordenador se guardó aparte</translation>
+    </message>
+    <message>
+        <source>“%1” had changed in the second folder (another computer saved it): it is kept as «%2»</source>
+        <translation>“%1” había cambiado en la segunda carpeta (lo guardó otro ordenador): se conserva como «%2»</translation>
+    </message>
+    <message>
+        <source>%1 («%2»)</source>
+        <translation>%1 («%2»)</translation>
+    </message>
+    <message>
+        <source>The drive «%1» is there without the folder %2: choose the folder again</source>
+        <translation>La unidad «%1» está, pero sin la carpeta %2: vuelve a elegir la carpeta</translation>
+    </message>
+    <message>
+        <source>The second folder isn&apos;t there (%1): the copy is made when it&apos;s back</source>
+        <translation>La segunda carpeta no está (%1): se copiará al volver</translation>
+    </message>
+    <message>
+        <source>the drive is full</source>
+        <translation>la unidad está llena</translation>
+    </message>
+    <message>
+        <source>the drive is write-protected</source>
+        <translation>la unidad está protegida contra escritura</translation>
+    </message>
+    <message>
+        <source>access denied</source>
+        <translation>acceso denegado</translation>
+    </message>
+    <message>
+        <source>another program has it open</source>
+        <translation>otro programa lo tiene abierto</translation>
+    </message>
+    <message>
+        <source>it is larger than 4 GB, more than this drive (FAT32) can keep</source>
+        <translation>pasa de 4 GB, más de lo que esta unidad (FAT32) puede guardar</translation>
+    </message>
+    <message>
+        <source>the show couldn&apos;t be read</source>
+        <translation>no se pudo leer el show</translation>
+    </message>
+    <message>
+        <source>%1 couldn&apos;t be copied to %2: %3</source>
+        <translation>No se pudo copiar %1 en %2: %3</translation>
+    </message>
+    <message>
+        <source>Choose the folder of the copy</source>
+        <translation>Elige la carpeta de la copia</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivada</translation>
+    </message>
+    <message>
+        <source>Copying “%1”: the folder isn&apos;t answering (since %2)</source>
+        <translation>Copiando “%1”: la carpeta no responde (desde las %2)</translation>
+    </message>
+    <message>
+        <source>Copying “%1”…</source>
+        <translation>Copiando “%1”…</translation>
+    </message>
+    <message>
+        <source>Copying “%1” · %2 (%3 %)</source>
+        <translation>Copiando “%1” · %2 (%3 %)</translation>
+    </message>
+    <message>
+        <source>This show is inside the second folder: it isn&apos;t copied</source>
+        <translation>Este show está dentro de la segunda carpeta: no se copia</translation>
+    </message>
+    <message>
+        <source>Each Save copies the show there</source>
+        <translation>Cada Guardar copia el show allí</translation>
+    </message>
+    <message>
+        <source>Last copy: “%1” at %2 · its sounds, videos and pictures, if changed, when show mode ends</source>
+        <translation>Última copia: “%1” a las %2 · sus sonidos, vídeos e imágenes, si cambiaron, al terminar el modo show</translation>
+    </message>
+    <message>
+        <source>Last copy: “%1” at %2</source>
+        <translation>Última copia: “%1” a las %2</translation>
+    </message>
+    <message>
+        <source>Second copy pending</source>
+        <translation>Segunda copia pendiente</translation>
+    </message>
+    <message>
+        <source>The second copy fails</source>
+        <translation>La segunda copia falla</translation>
+    </message>
+    <message>
+        <source>The second folder isn&apos;t answering</source>
+        <translation>La segunda carpeta no responde</translation>
+    </message>
+</context>
+<context>
     <name>EditFixtureDialog</name>
     <message>
         <source>Edit fixture</source>
@@ -5596,6 +5730,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>copia de recuperación %1</translation>
     </message>
     <message>
+        <source>no second copy</source>
+        <translation>sin segunda copia</translation>
+    </message>
+    <message>
         <source>New show (Ctrl+N)</source>
         <translation>Nuevo show (Ctrl+N)</translation>
     </message>
@@ -7736,8 +7874,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Abrir la carpeta</translation>
     </message>
     <message>
-        <source>Previous versions</source>
-        <translation>Versiones anteriores</translation>
+        <source>Versions and second copy</source>
+        <translation>Versiones y segunda copia</translation>
     </message>
     <message>
         <source>Keep previous versions</source>
@@ -7769,6 +7907,61 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>Al próximo Guardar se quitará %n versión de «%1»</numerusform>
             <numerusform>Al próximo Guardar se quitarán %n versiones de «%1»</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Folder of the second copy</source>
+        <translation>Carpeta de la segunda copia</translation>
+    </message>
+    <message>
+        <source>Second copy</source>
+        <translation>Segunda copia</translation>
+    </message>
+    <message>
+        <source>Each Save also copies the show to another folder: a USB stick, or a shared folder of the backup laptop. It is a one-way copy: what changes there never comes back here, and a copy changed on another computer is kept aside, never written over. The previous versions stay on this computer</source>
+        <translation>Cada Guardar copia también el show en otra carpeta: un USB o una carpeta compartida del portátil de reserva. Es una copia de ida: lo que cambie allí nunca vuelve aquí, y una copia que cambió en otro ordenador se aparta, nunca se escribe encima. Las versiones anteriores se quedan en este ordenador</translation>
+    </message>
+    <message>
+        <source>Also copy to another folder</source>
+        <translation>Copiar también en otra carpeta</translation>
+    </message>
+    <message>
+        <source>Into a folder named as the show&apos;s folder. It never holds the program up: when the folder isn&apos;t there or doesn&apos;t answer, the copy is made when it&apos;s back</source>
+        <translation>En una carpeta con el nombre de la carpeta del show. Nunca detiene el programa: si la carpeta no está o no responde, la copia se hace cuando vuelve</translation>
+    </message>
+    <message>
+        <source>Folder of the copy</source>
+        <translation>Carpeta de la copia</translation>
+    </message>
+    <message>
+        <source>None chosen</source>
+        <translation>Ninguna elegida</translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation>Elegir…</translation>
+    </message>
+    <message>
+        <source>Also copy sounds, videos and pictures</source>
+        <translation>Copiar también sonidos, vídeos e imágenes</translation>
+    </message>
+    <message>
+        <source>Those inside the show&apos;s folder, when they are missing there or have changed. In show mode only the show file: the rest with «Copy now» or when show mode ends</source>
+        <translation>Los que están dentro de la carpeta del show, si allí faltan o cambiaron. En Modo show, solo el archivo del show: lo demás, con «Copiar ahora» o al quitar el Modo show</translation>
+    </message>
+    <message>
+        <source>Copy now</source>
+        <translation>Copiar ahora</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) of the show are outside its folder and aren&apos;t copied: %1</source>
+        <translation>
+            <numerusform>%n archivo del show está fuera de su carpeta y no se copia: %1</numerusform>
+            <numerusform>%n archivos del show están fuera de su carpeta y no se copian: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
+        <translation>El SHOW guarda sus imágenes con su ruta completa: no se verán en otro ordenador si la carpeta cambia (%1)</translation>
     </message>
 </context>
 <context>

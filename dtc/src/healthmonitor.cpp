@@ -1187,6 +1187,30 @@ void HealthMonitor::otherCandidates(const Readings &r, qint64 now, QList<Candida
         c.selfTold = true;
         out.append(c);
     }
+    // (Parte 2 · 3b, w6fix) a copy another computer had changed, kept aside
+    // in the second folder: its toast said it; here until another show is
+    // opened (a problem of its own: a copy waiting at the same time is
+    // listed too)
+    const QVariantMap aside = r.backup.value("aside").toMap();
+    if (aside.value("text").toString().isEmpty() == false)
+    {
+        Candidate c;
+        c.key = QStringLiteral("backup.aside");
+        c.source = QStringLiteral("backup");
+        c.level = Warning;
+        c.text = aside.value("text").toString();
+        c.remoteText = aside.value("remoteText").toString();
+        if (c.remoteText.isEmpty())
+            c.remoteText = c.text;
+        c.detail = aside.value("detail").toString();
+        c.publicText = aside.value("publicText").toString();
+        if (c.publicText.isEmpty())
+            c.publicText = QStringLiteral("Second copy: a file changed elsewhere was kept aside");
+        c.page = QStringLiteral("options");
+        c.target = QVariantMap({ { "page", c.page }, { "view", "backup" } });
+        c.selfTold = true;
+        out.append(c);
+    }
 
     // what later parts report
     for (const Candidate &c : std::as_const(m_reports))

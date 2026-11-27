@@ -2145,6 +2145,129 @@ private slots:
     // before; the SHOW button follows the pilot
     void healthPadByHand();
 
+    /*********************************************************************
+     * Parte 2 · 3b (w6a): «Copia en una segunda carpeta». The USB sticks are
+     * temporary folders in a table of volumes of the tests; a slow or hung
+     * device is the delay hook; a full one the fail hook
+     *********************************************************************/
+    // off: no thread; on: its volume recorded by the worker; after a Save the
+    // copy has the bytes the Save wrote, a sound below the show's folder too
+    // (its time kept); a picture elsewhere counted, not copied; a second Save
+    // doesn't copy the unchanged sound again; quiet; never the autosave
+    void backupCopiesShowAndCompanions();
+    // the stick pulled out: Save returns at once, «waiting», pending kept,
+    // one message; a volume that arrives tries again (only the volume's
+    // message, several are one); a drive without the folder: it is never made
+    void backupMissingFolderDoesntBlock();
+    // a slow folder: three Saves return at once, the copy ends with the third,
+    // written twice at most; «no responde» after its time, nothing cancelled
+    void backupSlowDestinationCoalesces();
+    // closing with a copy running: 3 s at most, it stays pending; a hung
+    // device is left and ends by itself, writing nothing
+    void backupShutdownBound();
+    // a Save that couldn't write: the second folder has its bytes, and says so
+    void backupAfterFailedSave();
+    // a write that fails halfway leaves the previous copy whole; its .dtcpart
+    // goes then, or at the next copy
+    void backupAtomicReplace();
+    // by its volume (another letter), its label only where the folder is, a
+    // network path as it is; the show's folder and a versions folder refused
+    void backupFindsVolumeByIdentity();
+    // a copy another computer saved over since is renamed aside, never
+    // written over (the show and a sound)
+    void backupNeverClobbersForeignChange();
+    // a show that lives in the second folder (or below it): no copy
+    void backupSkipsShowInsideSecondFolder();
+    // by where the files are: «Shows2» is not «Shows», any case, no «..»; a
+    // SHOW picture inside the folder copied
+    void backupByLocation();
+    // FAT: rename aside; the newest whole .dtcold/.dtcpart put back when the
+    // copy is missing, never deleted
+    void backupFatPromotesComplete();
+    // a failed Save with the folder missing: its bytes spooled and copied
+    // from the spool at the next start; a later good Save replaces the spool
+    void backupSpoolAfterFailedSave();
+    // in show mode only the show file; its media with «Copiar ahora» or at
+    // the end of show mode
+    void backupShowModeOnlyShowFile();
+    // the pilot's problem: amber, no toast of its own; its folder on this
+    // screen only, never on the phone nor in the report
+    void backupHealthProblemPrivate();
+    // the worker starts only when it is on or a copy waits; switched off, the
+    // copies that wait are forgotten
+    void backupWorkerOnlyWhenOn();
+
+    /*********************************************************************
+     * Parte 2 · 3b (w6b): the second copy as the operator sees it (Options,
+     * the title row, the pilot's «Abrir Opciones») and the manual
+     *********************************************************************/
+    // the title row: «· sin segunda copia» outside the room of the title (the
+    // file buttons never move) and never wider than the column; Options: the
+    // switch, the folder (its dialog never opens on the second folder), the
+    // media switch, the state, «Copiar ahora», the files that don't travel,
+    // the pilot's «Abrir Opciones» on it; a state shown for a screenshot
+    // keeps its text when the worker answers
+    void backupOptionsAndTitleRow();
+    // the manual names Options and the title row as the program does, in the
+    // six languages; its section keeps the anchor of «Versiones anteriores»
+    void backupManualNamesTheOptions();
+
+    /*********************************************************************
+     * Parte 2 · 3b (w6fix): what the review found in the second copy
+     *********************************************************************/
+    // FAT keeps local times: after a change of summer time (or of zone) the
+    // copies read shifted by whole quarters of an hour. Still this
+    // computer's: no copy kept aside, no message, no sound copied again; a
+    // show of the same size changed elsewhere, and a sound shifted on exFAT
+    // (which keeps its zone), are still kept aside
+    void backupFatSummerTimeIsOurs();
+    // a file over 4 GB: on exFAT it is written (no limit there); on FAT32 it
+    // is refused before anything is written, and the files after it go; a
+    // file open elsewhere fails alone too; a full drive stops them all. The
+    // copy fails, named, kept, without a path in what leaves the computer
+    void backupLargeFileAlone();
+    // show mode switched on while the media are copied: they stop between
+    // two chunks (the copy there as it was, nothing half written), wait for
+    // its end and are said to wait «if changed»; then they go
+    void backupShowModeStopsMedia();
+    // the same folder chosen again (a new stick at the letter of the one
+    // lost, the folder made on it): what it is on is looked at again, the
+    // copy goes there; chosen while off, nothing looked at
+    void backupSameFolderAgain();
+    // a write the drive ends by itself (aborted, without our cancel): a
+    // failure, said once, tried again at its time, never in a loop; also a
+    // show file of another copy during its media, which go on
+    void backupAbortedIsFailure();
+    // paths over 260 characters (a deep folder, a name kept aside): copied,
+    // never «the folder isn't there»
+    void backupLongPaths();
+    // a newer Save that failed keeps its spool: an older copy that ends, or
+    // fails, never removes it nor writes over it; the next start copies it
+    void backupSpoolKeptForNewerSave();
+    // what this computer wrote is remembered per destination: back to a
+    // folder, two sticks of one label in turns: nothing kept aside; a copy
+    // changed elsewhere meanwhile still is
+    void backupRemembersEachDestination();
+    // the folder missing at a Save: its message with a key of its own,
+    // under «Show saved» or the note of the versions, never in their place
+    void backupMissingNoticeOwnKey();
+    // copies kept aside: one message for one copy, and the pilot (amber, no
+    // toast of its own, nothing private leaves) until another show is
+    // opened; a copy waiting at the same time is listed too
+    void backupAsideOnThePilot();
+    // Options: a refusal of «Elegir…» goes when it is switched off or shown
+    // again; switched off, the state line says so, greyed
+    void backupOptionsOffAndRefusal();
+    // a drive slower than the rate of the media: a Save during them has its
+    // show file first; closing right after a Save, too
+    void backupSlowDriveShowFirst();
+    // a show that lives in the second folder makes no job: its drive
+    // missing, a failed Save, «Copiar ahora»: no message, nothing pending
+    void backupInsideNoJob();
+    // the failure the program doesn't name: its code in what leaves the
+    // computer, never «error 0x0»
+    void backupPublicErrorCode();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -2391,12 +2514,20 @@ void Backend_Test::initTestCase()
     // deleted in the test's own folder (cleanupTestCase checks it)
     ShowVersions::setDiscardHook([](const QString &file) { return QFile::remove(file); });
     ShowVersions::setOpenFolderHook([](const QString &) { return false; });
+
+    // (Parte 2 · 3b, w6a) nor its volumes: the second copy of any core of
+    // the run finds its USB sticks in a table of the tests (empty but in
+    // the tests of the second copy), never this computer's drives
+    ShowBackup::setVolumesForTest({});
 }
 
 void Backend_Test::cleanupTestCase()
 {
     // (Parte 2 · 3a, w3a: no test of the whole run reached the Recycle Bin)
     QCOMPARE(ShowVersions::recycleBinCalls(), 0);
+    // (Parte 2 · 3b, w6a: nor a drive of this computer; no copy left running)
+    QCOMPARE(ShowBackup::systemVolumeCallsForTest(), 0);
+    QCOMPARE(ShowBackup::liveWorkersForTest(), 0);
     PowerGuard::setReaderForTest({});
     PowerGuard::setExecutionStateHookForTest({});
     MdnsResponder::setNetworkEnabled(true);
@@ -40914,7 +41045,9 @@ void Backend_Test::interfaceTranslated()
                                                    // (Parte 2 · 1, w1a1: the fixtures that travel with the show)
                                                    { "showfixtures.cpp", "ShowFixtures" },
                                                    // (Parte 2 · 5, w5a: the health pilot)
-                                                   { "healthmonitor.cpp", "HealthMonitor" } });
+                                                   { "healthmonitor.cpp", "HealthMonitor" },
+                                                   // (Parte 2 · 3b, w6a: the second copy)
+                                                   { "showbackup.cpp", "ShowBackup" } });
     for (const auto &source : classes)
     {
         const QString code = readUtf8(QString("%1/%2").arg(DTC_SOURCES, source.first));
@@ -82430,6 +82563,2118 @@ void Backend_Test::healthPadByHand()
         QVERIFY2(three.at(0) != three.at(1) && three.at(1) != three.at(2) && three.at(0) != three.at(2),
                  qPrintable(QString("mapping %1").arg(id)));
     }
+}
+
+/*********************************************************************
+ * Parte 2 · 3b (w6a): «Copia en una segunda carpeta»
+ *********************************************************************/
+
+namespace
+{
+
+/** The hooks of the second copy as a test found them: no delay, no failure,
+ *  no counter, the table of volumes empty (never this computer's) */
+struct ScopedBackupHooks
+{
+    ScopedBackupHooks()
+    {
+        ShowBackup::resetTestHooks();
+        ShowBackup::setVolumesForTest({});
+    }
+    ~ScopedBackupHooks()
+    {
+        ShowBackup::resetTestHooks();
+        ShowBackup::setVolumesForTest({});
+    }
+};
+
+const char *const kBackupStickGuid = "\\\\?\\Volume{0b5e0001-7e57-4a1e-9d1c-000000000001}\\";
+
+/** A USB stick of a test: the folder $root is the root of its volume */
+ShowBackup::Volume backupStick(const QString &root, const QString &label = QStringLiteral("KINGSTON"),
+                               const QString &fileSystem = QStringLiteral("NTFS"),
+                               const QString &guid = QString::fromLatin1(kBackupStickGuid))
+{
+    ShowBackup::Volume volume;
+    volume.guid = guid;
+    volume.label = label;
+    volume.root = QDir::cleanPath(root);
+    volume.fileSystem = fileSystem;
+    volume.removable = true;
+    return volume;
+}
+
+/** The same stick pulled out (not mounted) */
+ShowBackup::Volume backupPulled(const QString &root)
+{
+    ShowBackup::Volume volume = backupStick(root);
+    volume.root.clear();
+    return volume;
+}
+
+QByteArray backupRead(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+bool backupWrite(const QString &path, const QByteArray &bytes)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(bytes) == bytes.size();
+}
+
+bool backupTouch(const QString &path, const QDateTime &time)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadWrite) && file.setFileTime(time, QFileDevice::FileModificationTime);
+}
+
+/** A change of the show (a scene named $name): its next Save has other bytes */
+void backupChange(DtcCore &core, const QString &name)
+{
+    Scene *scene = new Scene(core.doc());
+    scene->setName(name);
+    core.doc()->addFunction(scene);
+}
+
+/** The second copy on into $folder, its volume looked at by the worker */
+bool backupInto(DtcCore &core, const QString &folder)
+{
+    core.settings()->setBackupEnabled(true);
+    if (core.backup()->chooseFolder(QUrl::fromLocalFile(folder)).isEmpty() == false)
+        return false;
+    return core.backup()->waitForIdleForTest(5000);
+}
+
+/** The texts of the notices of $spy (ShowBackup::notice) with $key */
+QStringList backupNotices(const QSignalSpy &spy, const QString &key)
+{
+    QStringList texts;
+    for (const QList<QVariant> &args : spy)
+    {
+        if (args.at(2).toString() == key)
+            texts.append(args.at(0).toString());
+    }
+    return texts;
+}
+
+/** The spooled shows of the data folder $data (their bytes) */
+QList<QByteArray> backupSpools(const QString &data)
+{
+    QList<QByteArray> spools;
+    const QDir folder(data + "/backup/pending");
+    for (const QString &name : folder.entryList({ "*.qxw" }, QDir::Files))
+        spools.append(backupRead(folder.filePath(name)));
+    return spools;
+}
+
+} // namespace
+
+void Backend_Test::backupCopiesShowAndCompanions()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QAtomicInt shows, media;
+    ShowBackup::setCopyCounterForTest(&shows, &media);
+    const QString folder = dir.filePath("Docs/DMXTotalControl");
+    const QString sound = folder + "/sounds/Intro.wav";
+    const QString logo = dir.filePath("Other/Logo.png");
+    QVERIFY(backupWrite(sound, QByteArray(3000, 'a')));
+    QVERIFY(backupWrite(logo, QByteArray(500, 'b')));
+    QVERIFY(backupTouch(sound, QDateTime::currentDateTime().addDays(-3)));
+    const QString show = folder + "/EDC.qxw";
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    Audio *audio = new Audio(core.doc());
+    QVERIFY(core.doc()->addFunction(audio));
+    audio->setSourceFileName(sound);
+    RGBMatrix *matrix = new RGBMatrix(core.doc());
+    RGBImage *image = new RGBImage(core.doc());
+    image->setFilename(logo);
+    matrix->setAlgorithm(image);
+    QVERIFY(core.doc()->addFunction(matrix));
+    // off: a Save copies nothing, no thread
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QCOMPARE(core.backup()->state(), QString("off"));
+    QVERIFY(core.backup()->workerStartedForTest() == false);
+
+    // on: what the folder is on, recorded by the worker
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QCOMPARE(core.settings()->backupVolume(), QString::fromLatin1(kBackupStickGuid));
+    QCOMPARE(core.settings()->backupLabel(), QString("KINGSTON"));
+    QCOMPARE(core.settings()->backupRelative(), QString("DTC"));
+    QCOMPARE(core.backup()->folderLabel(), QString("%1 («KINGSTON»)").arg(QDir::toNativeSeparators(stick + "/DTC")));
+
+    backupChange(core, "Uno");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    // into <folder>/<name of the show's folder>: the bytes the Save wrote
+    const QString copy = stick + "/DTC/DMXTotalControl/EDC.qxw";
+    QCOMPARE(backupRead(copy), backupRead(show));
+    const QString copiedSound = stick + "/DTC/DMXTotalControl/sounds/Intro.wav";
+    QCOMPARE(backupRead(copiedSound), backupRead(sound));
+    QVERIFY(qAbs(QFileInfo(copiedSound).lastModified().msecsTo(QFileInfo(sound).lastModified())) <= 2000);
+    QCOMPARE(shows.loadRelaxed(), 1);
+    QCOMPARE(media.loadRelaxed(), 1);
+    QCOMPARE(core.backup()->lastCopy().value("show").toString(), QString("EDC"));
+    QCOMPARE(core.backup()->lastCopy().value("file").toString(), QDir::toNativeSeparators(copy));
+    QVERIFY(core.backup()->statusText().contains("EDC"));
+    // the picture elsewhere: counted, not copied anywhere
+    QCOMPARE(core.backup()->outsideFiles().value("count").toInt(), 1);
+    QCOMPARE(core.backup()->outsideFiles().value("files").toStringList(), QStringList({ "Logo.png" }));
+    QCOMPARE(core.backup()->outsideFiles().value("copied").toInt(), 1);
+    QCOMPARE(QDir(stick + "/DTC").entryList(QDir::AllEntries | QDir::NoDotAndDotDot), QStringList({ "DMXTotalControl" }));
+    QVERIFY(core.settings()->backupPending().isEmpty());
+    QVERIFY(core.backup()->showPending() == false);
+    QVERIFY(core.backup()->healthReading().value("text").toString().isEmpty());
+    // quiet while all goes well
+    QCOMPARE(notices.count(), 0);
+
+    // a second Save: the show again, the sound that didn't change not; the
+    // versions stay on this computer, nothing left beside the copy
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QCOMPARE(shows.loadRelaxed(), 2);
+    QCOMPARE(media.loadRelaxed(), 1);
+    QCOMPARE(QDir(stick + "/DTC/DMXTotalControl").entryList(QDir::AllEntries | QDir::NoDotAndDotDot),
+             QStringList({ "EDC.qxw", "sounds" }));
+    // (the copy never is one of the recent shows)
+    for (const QString &recent : core.settings()->recentShows())
+        QVERIFY2(recent.startsWith(stick, Qt::CaseInsensitive) == false, qPrintable(recent));
+
+    // the autosave makes no copy
+    backupChange(core, "Tres");
+    QVERIFY(QMetaObject::invokeMethod(&core, "slotAutosave"));
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QCOMPARE(shows.loadRelaxed(), 2);
+    QVERIFY(backupRead(copy).contains("Tres") == false);
+}
+
+void Backend_Test::backupMissingFolderDoesntBlock()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Docs/Shows")));
+    const QString show = dir.filePath("Docs/Shows/EDC.qxw");
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+    const QString native = QDir::toNativeSeparators(stick + "/DTC");
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+
+    // the stick pulled out: Save returns at once, the copy waits
+    ShowBackup::setVolumesForTest({ backupPulled(stick) });
+    backupChange(core, "Uno");
+    QElapsedTimer clock;
+    clock.start();
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY2(clock.elapsed() < 200, qPrintable(QString::number(clock.elapsed())));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("waiting"));
+    QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+    QCOMPARE(QSettings().value("backup/pending").toStringList(), QStringList({ QDir::cleanPath(show) }));
+    QVERIFY(core.backup()->showPending());
+    QCOMPARE(core.backup()->pending(), 1);
+    // (the pilot says since when)
+    QCOMPARE(core.backup()->problem(), QString("Second copy pending"));
+    QVERIFY(core.backup()->statusText().contains(native));
+    // one message (w6fix: with a key of its own, under «Show saved», never in
+    // the place of the note of the versions the same Save may give)
+    QCOMPARE(backupNotices(notices, "save"), QStringList());
+    QCOMPARE(backupNotices(notices, "backup"),
+             QStringList({ QString("The second folder isn't there (%1): the copy is made when it's back").arg(native) }));
+    QCOMPARE(notices.at(0).at(1).toString(), QString("info"));
+    // a second Save: not said again
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(notices.count(), 1);
+    QVERIFY(QFileInfo::exists(copy) == false);
+
+    // the stick back: its volume arriving tries again (its device interface
+    // comes too: not that one; several messages, one retry)
+    QVERIFY(core.backup()->deviceMessage(0x0219, 0x8000, 5) == false);
+    QVERIFY(core.backup()->deviceMessage(0x0219, 0x8004, 2) == false);
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(core.backup()->deviceMessage(0x0219, 0x8000, 2));
+    QVERIFY(core.backup()->deviceMessage(0x0219, 0x8000, 2));
+    QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("ok"), 10000);
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QVERIFY(core.settings()->backupPending().isEmpty());
+    QVERIFY(core.backup()->showPending() == false);
+    QCOMPARE(backupNotices(notices, "backup").mid(1), QStringList({ QString("Copy made in %1").arg(native) }));
+    // (nothing waits: a volume is nothing to do)
+    QVERIFY(core.backup()->deviceMessage(0x0219, 0x8000, 2) == false);
+
+    // the drive there without the folder: it waits, the folder is never made
+    // by the copy; made, «Copiar ahora»: done
+    QVERIFY(QDir(stick + "/DTC").removeRecursively());
+    backupChange(core, "Tres");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("waiting"));
+    QVERIFY(QFileInfo::exists(stick + "/DTC") == false);
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    core.backup()->copyNow();
+    QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("ok"), 10000);
+    QCOMPARE(backupRead(copy), backupRead(show));
+}
+
+void Backend_Test::backupSlowDestinationCoalesces()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+
+    DtcCore core;
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QAtomicInt shows, media;
+    ShowBackup::setCopyCounterForTest(&shows, &media);
+    // a slow folder: each file waits 1.5 s
+    ShowBackup::setDelayForTest(1500);
+    QElapsedTimer clock;
+    backupChange(core, "Save 1");
+    clock.start();
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY2(clock.elapsed() < 200, qPrintable(QString::number(clock.elapsed())));
+    QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("copying"), 5000);
+    for (const char *name : { "Save 2", "Save 3" })
+    {
+        backupChange(core, name);
+        clock.restart();
+        QVERIFY(core.saveShow());
+        QVERIFY2(clock.elapsed() < 200, qPrintable(QString::number(clock.elapsed())));
+    }
+    QVERIFY(core.backup()->waitForIdleForTest(15000));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    // the third Save's bytes; the second never written (a job not started)
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QVERIFY(backupRead(copy).contains("Save 3"));
+    QVERIFY2(shows.loadRelaxed() <= 2, qPrintable(QString::number(shows.loadRelaxed())));
+    QVERIFY(core.settings()->backupPending().isEmpty());
+
+    // a folder that doesn't answer: amber after its time, nothing cancelled
+    ShowBackup::setTimingForTest(60000, 300);
+    ShowBackup::setDelayForTest(2500);
+    backupChange(core, "Save 4");
+    QVERIFY(core.saveShow());
+    QTRY_VERIFY_WITH_TIMEOUT(core.backup()->notResponding(), 5000);
+    QCOMPARE(core.backup()->state(), QString("copying"));
+    QCOMPARE(core.backup()->problem(), QString("The second folder isn't answering"));
+    QVERIFY(core.backup()->showPending());
+    QCOMPARE(core.backup()->healthReading().value("state").toString(), QString("notResponding"));
+    QVERIFY(core.backup()->statusText().contains("the folder isn't answering"));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QVERIFY(core.backup()->notResponding() == false);
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    QVERIFY(backupRead(copy).contains("Save 4"));
+}
+
+void Backend_Test::backupShutdownBound()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+    QByteArray first;
+    {
+        DtcCore core;
+        QVERIFY(backupInto(core, stick + "/DTC"));
+        backupChange(core, "Uno");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        first = backupRead(copy);
+        QVERIFY(first.contains("Uno"));
+
+        // closing with a copy running (a slow stick): 3 s at most, it stays
+        // pending for the next start
+        ShowBackup::setDelayForTest(5000);
+        backupChange(core, "Dos");
+        QVERIFY(core.saveShow());
+        QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("copying"), 5000);
+        QElapsedTimer clock;
+        clock.start();
+        QVERIFY(core.backup()->shutdown(3000));
+        QVERIFY2(clock.elapsed() < 3500, qPrintable(QString::number(clock.elapsed())));
+        QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+        QCOMPARE(ShowBackup::liveWorkersForTest(), 0);
+        QCOMPARE(backupRead(copy), first);
+        // (closed: no new copy)
+        backupChange(core, "Tres");
+        QVERIFY(core.saveShow());
+        QCOMPARE(core.backup()->pending(), 1);
+    }
+
+    // a hung device that cancelling doesn't wake: left after its bound, it
+    // ends by itself and writes nothing more
+    ShowBackup::setDelayForTest(2500, true);
+    DtcCore core;
+    QVERIFY(core.backup()->workerStartedForTest());
+    QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("copying"), 5000);
+    QElapsedTimer clock;
+    clock.start();
+    QVERIFY(core.backup()->shutdown(500) == false);
+    QVERIFY2(clock.elapsed() < 1500, qPrintable(QString::number(clock.elapsed())));
+    QCOMPARE(ShowBackup::liveWorkersForTest(), 1);
+    QTRY_COMPARE_WITH_TIMEOUT(ShowBackup::liveWorkersForTest(), 0, 10000);
+    QCOMPARE(backupRead(copy), first);
+    QVERIFY(QFileInfo::exists(copy + ".dtcpart") == false);
+    QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+}
+
+void Backend_Test::backupAfterFailedSave()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    // the show was on a stick that is gone: its Save can't write
+    const QString show = dir.filePath("Gone/EDC.qxw");
+    backupChange(core, "Solo en la copia");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)) == false);
+    QVERIFY(QFileInfo::exists(show) == false);
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    // the second folder has the bytes of that Save
+    const QString copy = stick + "/DTC/Gone/EDC.qxw";
+    const QByteArray bytes = backupRead(copy);
+    QVERIFY(bytes.contains("Solo en la copia"));
+    QVERIFY(bytes.trimmed().endsWith("</Workspace>"));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    // and it says so, after the red error of the Save
+    QCOMPARE(backupNotices(notices, "backup.saved"),
+             QStringList({ QString("EDC.qxw couldn't be saved, but there is a copy in %1").arg(QDir::toNativeSeparators(copy)) }));
+    QCOMPARE(notices.last().at(1).toString(), QString("warning"));
+    // (done: nothing waits, nothing spooled)
+    QVERIFY(core.settings()->backupPending().isEmpty());
+    QVERIFY(backupSpools(data.path).isEmpty());
+}
+
+void Backend_Test::backupAtomicReplace()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    backupChange(core, "Uno");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    const QByteArray first = backupRead(copy);
+    QVERIFY(first.contains("Uno"));
+
+    // the stick full halfway: the previous copy whole, its .dtcpart gone
+    ShowBackup::setFailAfterBytesForTest(100);
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QCOMPARE(backupRead(copy), first);
+    QVERIFY(QFileInfo::exists(copy + ".dtcpart") == false);
+    const QString error = QString("EDC.qxw couldn't be copied to %1: the drive is full").arg(QDir::toNativeSeparators(stick + "/DTC"));
+    QCOMPARE(core.backup()->statusText(), error);
+    QCOMPARE(core.backup()->problem(), QString("The second copy fails"));
+    QVERIFY(core.backup()->showPending());
+    QCOMPARE(backupNotices(notices, "backup"), QStringList({ error }));
+    QCOMPARE(notices.last().at(1).toString(), QString("error"));
+    QCOMPARE(core.backup()->healthReading().value("publicText").toString(), QString("Second copy failing: the drive is full"));
+
+    // pulled out halfway: its .dtcpart stays there, the copy whole; the
+    // same failure isn't said twice
+    ShowBackup::setFailAfterBytesForTest(100, true);
+    backupChange(core, "Tres");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QVERIFY(QFileInfo::exists(copy + ".dtcpart"));
+    QCOMPARE(QFileInfo(copy + ".dtcpart").size(), qint64(100));
+    QCOMPARE(backupRead(copy), first);
+    QCOMPARE(backupNotices(notices, "backup").size(), 1);
+
+    // the next copy: the last Save, the leftover gone
+    ShowBackup::setFailAfterBytesForTest(-1);
+    core.backup()->copyNow();
+    QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("ok"), 10000);
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QVERIFY(backupRead(copy).contains("Tres"));
+    QVERIFY(QFileInfo::exists(copy + ".dtcpart") == false);
+    QVERIFY(core.settings()->backupPending().isEmpty());
+}
+
+void Backend_Test::backupFindsVolumeByIdentity()
+{
+    // the pure part: where the recorded folder is now
+    const QString guidA = "\\\\?\\Volume{0b5e0001-7e57-4a1e-9d1c-00000000000a}\\";
+    const QString guidB = "\\\\?\\Volume{0b5e0001-7e57-4a1e-9d1c-00000000000b}\\";
+    int calls = 0;
+    QStringList folders;
+    QHash<QString, QStringList> mounts;
+    QList<ShowBackup::Volume> volumes;
+    ShowBackup::VolumeLookup lookup;
+    lookup.mountPoints = [&](const QString &guid) {
+        calls++;
+        return mounts.value(guid);
+    };
+    lookup.volumes = [&]() {
+        calls++;
+        return volumes;
+    };
+    lookup.isFolder = [&](const QString &folder) { return folders.contains(folder); };
+    ShowBackup::Recorded recorded;
+    recorded.folder = "E:/DTC";
+    recorded.volume = guidA;
+    recorded.label = "KINGSTON";
+    recorded.relative = "DTC";
+    // the stick that was E: is F: now
+    mounts.insert(guidA, { "F:/" });
+    folders = QStringList({ "F:/DTC" });
+    ShowBackup::Destination where = ShowBackup::resolveDestination(recorded, lookup);
+    QCOMPARE(where.path, QString("F:/DTC"));
+    QCOMPARE(where.reason, QString());
+    QVERIFY(where.volume.isEmpty());
+    // there without the folder: never made
+    folders.clear();
+    where = ShowBackup::resolveDestination(recorded, lookup);
+    QCOMPARE(where.path, QString());
+    QCOMPARE(where.reason, QString("folderMissing"));
+    // not mounted: a drive of its label on which the folder is (a stick
+    // formatted again): that one, with its identity
+    mounts.clear();
+    volumes = { backupStick("G:/", "kingston", "FAT32", guidB) };
+    folders = QStringList({ "G:/DTC" });
+    where = ShowBackup::resolveDestination(recorded, lookup);
+    QCOMPARE(where.path, QString("G:/DTC"));
+    QCOMPARE(where.volume, guidB);
+    // ... one without the folder is never written to: choose it again
+    folders.clear();
+    where = ShowBackup::resolveDestination(recorded, lookup);
+    QCOMPARE(where.path, QString());
+    QCOMPARE(where.reason, QString("chooseAgain"));
+    QCOMPARE(where.label, QString("kingston"));
+    // none: not there
+    volumes.clear();
+    QCOMPARE(ShowBackup::resolveDestination(recorded, lookup).reason, QString("notMounted"));
+    // a network path: as it is, no volume asked
+    calls = 0;
+    ShowBackup::Recorded share;
+    share.folder = "//portatil-reserva/shows";
+    QCOMPARE(ShowBackup::resolveDestination(share, lookup).path, QString("//portatil-reserva/shows"));
+    QCOMPARE(calls, 0);
+    QCOMPARE(ShowBackup::resolveDestination(ShowBackup::Recorded(), lookup).reason, QString("noFolder"));
+
+    // a stick that changes letter: its copies follow it
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString e = dir.filePath("E");
+    const QString f = dir.filePath("F");
+    QVERIFY(QDir().mkpath(e + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(e) });
+    const QString showFolder = dir.filePath("Docs/Shows");
+    QVERIFY(QDir().mkpath(showFolder));
+    const QString show = showFolder + "/EDC.qxw";
+    DtcCore core;
+    QVERIFY(backupInto(core, e + "/DTC"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(e + "/DTC/Shows/EDC.qxw"), backupRead(show));
+    QVERIFY(QDir().rename(e, f));
+    ShowBackup::setVolumesForTest({ backupStick(f) });
+    backupChange(core, "Otra letra");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    QCOMPARE(backupRead(f + "/DTC/Shows/EDC.qxw"), backupRead(show));
+    QCOMPARE(core.backup()->folderLabel(), QString("%1 («KINGSTON»)").arg(QDir::toNativeSeparators(f + "/DTC")));
+    // (the folder as chosen stays as it was)
+    QCOMPARE(core.settings()->backupFolder(), QDir::cleanPath(e + "/DTC"));
+    // a stick of its label without the folder: never written to
+    QVERIFY(QDir(f + "/DTC").removeRecursively());
+    ShowBackup::Volume other = backupStick(f, "KINGSTON", "FAT32", guidB);
+    ShowBackup::setVolumesForTest({ backupPulled(e), other });
+    backupChange(core, "Sin carpeta");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("waiting"));
+    QVERIFY(core.backup()->statusText().contains("choose the folder again"));
+    QVERIFY(QFileInfo::exists(f + "/DTC") == false);
+
+    // refused: the folder of the show open, one inside it, a versions folder
+    const QString before = core.settings()->backupFolder();
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(showFolder)).isEmpty() == false);
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(showFolder.toUpper() + "/Sonidos")).isEmpty() == false);
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(dir.filePath("Otra/Versiones"))).isEmpty() == false);
+    QCOMPARE(core.settings()->backupFolder(), before);
+    // (a folder whose name only begins like the show's is another one)
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(showFolder + "2")).isEmpty());
+}
+
+void Backend_Test::backupNeverClobbersForeignChange()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QString sound = folder + "/Intro.wav";
+    QVERIFY(backupWrite(sound, QByteArray(2000, 'a')));
+    const QString show = folder + "/EDC.qxw";
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+    const QString copiedSound = stick + "/DTC/Shows/Intro.wav";
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    Audio *audio = new Audio(core.doc());
+    QVERIFY(core.doc()->addFunction(audio));
+    audio->setSourceFileName(sound);
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+
+    // the backup laptop saved over the copy since: kept aside, never written
+    // over, and said
+    const QByteArray laptop("<?xml version=\"1.0\"?><Workspace>laptop</Workspace>");
+    QVERIFY(backupWrite(copy, laptop));
+    const QDateTime changed(QDate(2026, 11, 21), QTime(19, 9, 30));
+    QVERIFY(backupTouch(copy, changed));
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    const QString asideName = "EDC (changed on another computer 2026-11-21 19.09).qxw";
+    QCOMPARE(backupRead(stick + "/DTC/Shows/" + asideName), laptop);
+    QCOMPARE(backupNotices(notices, "backup.foreign"),
+             QStringList({ QString("“EDC.qxw” had changed in the second folder (another computer saved it): it is kept as «%1»")
+                           .arg(asideName) }));
+    QCOMPARE(notices.last().at(1).toString(), QString("warning"));
+    // its own copy is written over as always
+    backupChange(core, "Tres");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(QDir(stick + "/DTC/Shows").entryList({ "*.qxw" }, QDir::Files).size(), 2);
+    QCOMPARE(backupNotices(notices, "backup.foreign").size(), 1);
+
+    // a sound changed there: kept aside too, the show's own one copied
+    QVERIFY(backupWrite(copiedSound, QByteArray(10, 'z')));
+    QVERIFY(backupTouch(copiedSound, changed));
+    QVERIFY(backupWrite(sound, QByteArray(2500, 'c')));
+    backupChange(core, "Cuatro");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copiedSound), backupRead(sound));
+    QCOMPARE(backupRead(stick + "/DTC/Shows/Intro (changed on another computer 2026-11-21 19.09).wav"), QByteArray(10, 'z'));
+    QCOMPARE(backupNotices(notices, "backup.foreign").size(), 2);
+
+    // (a name taken: the next one)
+    const QStringList taken({ "E:/a/EDC (words 2026-11-21 19.09).qxw", "E:/a/EDC (words 2026-11-21 19.09) (2).qxw" });
+    QCOMPARE(ShowBackup::asideName("E:/a/EDC.qxw", changed, "words", [&taken](const QString &p) { return taken.contains(p); }),
+             QString("E:/a/EDC (words 2026-11-21 19.09) (3).qxw"));
+}
+
+void Backend_Test::backupSkipsShowInsideSecondFolder()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC/Shows"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QAtomicInt shows, media;
+    ShowBackup::setCopyCounterForTest(&shows, &media);
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    // the show lives in the second folder: its copy would be itself
+    const QString show = stick + "/DTC/Shows/EDC.qxw";
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("inside"));
+    QCOMPARE(core.backup()->statusText(), QString("This show is inside the second folder: it isn't copied"));
+    QCOMPARE(shows.loadRelaxed(), 0);
+    QVERIFY(core.settings()->backupPending().isEmpty());
+    QVERIFY(core.backup()->showPending() == false);
+    QCOMPARE(core.backup()->healthReading().value("state").toString(), QString("ok"));
+    QCOMPARE(QDir(stick + "/DTC/Shows").entryList(QDir::Files), QStringList({ "EDC.qxw" }));
+    QCOMPARE(notices.count(), 0);
+
+    // a second folder above the show's folder (looked at per copy, by the
+    // real paths): no copy either
+    QVERIFY(QDir().mkpath(dir.filePath("Docs/DMXTotalControl")));
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(dir.filePath("Docs"))).isEmpty());
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    const QString local = dir.filePath("Docs/DMXTotalControl/EDC.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(local)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("inside"));
+    QCOMPARE(shows.loadRelaxed(), 0);
+    QCOMPARE(QDir(dir.filePath("Docs/DMXTotalControl")).entryList({ "*.dtcpart", "*.dtcold" }, QDir::Files), QStringList());
+    QVERIFY(backupRead(local).trimmed().endsWith("</Workspace>"));
+}
+
+void Backend_Test::backupByLocation()
+{
+    // by the components of the path, any case, never climbing out
+    QCOMPARE(ShowBackup::relativeUnder("C:/a/Shows2/x.wav", "C:/a/Shows"), QString());
+    QCOMPARE(ShowBackup::relativeUnder("c:/A/shows/Sub/x.wav", "C:/a/Shows"), QString("Sub/x.wav"));
+    QCOMPARE(ShowBackup::relativeUnder("C:\\a\\Shows\\x.wav", "C:/a/Shows/"), QString("x.wav"));
+    QCOMPARE(ShowBackup::relativeUnder("C:/a/Shows/../Shows2/x.wav", "C:/a/Shows"), QString());
+    QCOMPARE(ShowBackup::relativeUnder("C:/a/Shows", "C:/a/Shows"), QString());
+    QCOMPARE(ShowBackup::relativeUnder("E:/EDC.qxw", "E:/"), QString("EDC.qxw"));
+    QCOMPARE(ShowBackup::showFolderName("E:/EDC.qxw"), QString("Shows"));
+    QCOMPARE(ShowBackup::showFolderName("C:/Users/x/Documents/DMXTotalControl/EDC.qxw"), QString("DMXTotalControl"));
+
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QString beside = dir.filePath("Shows2/Song.wav");
+    const QString climbing = dir.filePath("Shows2/x.wav");
+    const QString inCaps = dir.filePath("Shows/sounds/b.wav");
+    const QString picture = dir.filePath("Shows/img/Fondo.png");
+    for (const QString &file : { beside, climbing, inCaps, picture })
+        QVERIFY(backupWrite(file, QFileInfo(file).fileName().toUtf8()));
+
+    DtcCore core;
+    const QList<QString> sources({ beside, dir.filePath("Shows/../Shows2/x.wav"), dir.filePath("shows/SOUNDS/b.wav") });
+    for (const QString &source : sources)
+    {
+        Audio *audio = new Audio(core.doc());
+        QVERIFY(core.doc()->addFunction(audio));
+        audio->setSourceFileName(source);
+    }
+    // (the SHOW keeps its pictures by their whole path, as a file URL)
+    ShowSurface *surface = core.surface();
+    const int page = surface->addPage("Fondo");
+    const QString root = surface->pages().at(page).toMap().value("root").toMap().value("id").toString();
+    surface->updateSection(page, root, { { "type", "image" }, { "image", QUrl::fromLocalFile(picture).toString() } });
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(folder + "/EDC.qxw")));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+
+    const QString copy = stick + "/DTC/Shows";
+    QCOMPARE(backupRead(copy + "/img/Fondo.png"), QByteArray("Fondo.png"));
+    QCOMPARE(backupRead(copy + "/sounds/b.wav"), QByteArray("b.wav"));
+    // «Shows2» is not «Shows»: not copied, not into the show's folder there
+    QVERIFY(QFileInfo::exists(copy + "/Song.wav") == false);
+    QVERIFY(QFileInfo::exists(copy + "/x.wav") == false);
+    QVERIFY(QFileInfo::exists(stick + "/DTC/Shows2") == false);
+    QCOMPARE(QDir(stick + "/DTC").entryList(QDir::AllEntries | QDir::NoDotAndDotDot), QStringList({ "Shows" }));
+    // what Options says
+    const QVariantMap outside = core.backup()->outsideFiles();
+    QCOMPARE(outside.value("count").toInt(), 2);
+    QCOMPARE(outside.value("copied").toInt(), 2);
+    QStringList names = outside.value("files").toStringList();
+    names.sort();
+    QCOMPARE(names, QStringList({ "Song.wav", "x.wav" }));
+    QCOMPARE(outside.value("pictures").toStringList(), QStringList({ "Fondo.png" }));
+}
+
+void Backend_Test::backupFatPromotesComplete()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick, "KINGSTON", "FAT32") });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+    const QString there = stick + "/DTC/Shows";
+
+    DtcCore core;
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    backupChange(core, "Uno");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    // (FAT: rename aside, nothing left beside it)
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QCOMPARE(QDir(there).entryList(QDir::Files), QStringList({ "EDC.qxw" }));
+    const QByteArray whole = backupRead(copy);
+
+    // the stick pulled out while the copy was put in place: the old one
+    // aside whole, the new one half written, the copy gone. The whole one
+    // goes back in its place (the next write fails here: it stays)
+    QVERIFY(QFile::rename(copy, copy + ".dtcold"));
+    QVERIFY(backupWrite(copy + ".dtcpart", whole.left(whole.size() / 2)));
+    ShowBackup::setFailAfterBytesForTest(0);
+    backupChange(core, "Tres");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QCOMPARE(backupRead(copy), whole);
+    QVERIFY(QFileInfo::exists(copy + ".dtcold") == false);
+    QVERIFY(QFileInfo::exists(copy + ".dtcpart") == false);
+
+    // a whole .dtcpart newer than the .dtcold: the newest one, the other
+    // never deleted by it
+    QVERIFY(QFile::rename(copy, copy + ".dtcold"));
+    QVERIFY(backupTouch(copy + ".dtcold", QDateTime::currentDateTime().addSecs(-3600)));
+    QByteArray newer = whole;
+    newer.insert(newer.lastIndexOf("</Workspace>"), "<!-- newer -->");
+    QVERIFY(backupWrite(copy + ".dtcpart", newer));
+    backupChange(core, "Cuatro");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), newer);
+    QCOMPARE(backupRead(copy + ".dtcold"), whole);
+    // (put back, it is this computer's copy: not kept aside as a change)
+    QCOMPARE(QDir(there).entryList({ "*.qxw" }, QDir::Files), QStringList({ "EDC.qxw" }));
+
+    // the next copy: in its place, nothing left beside it
+    ShowBackup::setFailAfterBytesForTest(-1);
+    core.backup()->copyNow();
+    QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("ok"), 10000);
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QCOMPARE(QDir(there).entryList(QDir::Files), QStringList({ "EDC.qxw" }));
+}
+
+void Backend_Test::backupSpoolAfterFailedSave()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    // (its folder isn't there: the Save fails)
+    const QString show = dir.filePath("Gone/EDC.qxw");
+    const QString copy = stick + "/DTC/Gone/EDC.qxw";
+    {
+        DtcCore core;
+        QVERIFY(backupInto(core, stick + "/DTC"));
+        ShowBackup::setVolumesForTest({ backupPulled(stick) });
+        backupChange(core, "Spooled");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)) == false);
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(core.backup()->state(), QString("waiting"));
+        // its bytes are nowhere else: spooled
+        const QList<QByteArray> spools = backupSpools(data.path);
+        QCOMPARE(spools.size(), 1);
+        QVERIFY(spools.first().contains("Spooled"));
+        QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+    }
+
+    // the next start, the stick back: the copy from the spool
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    {
+        DtcCore core;
+        QVERIFY(core.backup()->workerStartedForTest());
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QVERIFY(backupRead(copy).contains("Spooled"));
+        QVERIFY(core.settings()->backupPending().isEmpty());
+        QVERIFY(backupSpools(data.path).isEmpty());
+    }
+
+    // a later Save that writes replaces the spool of one that couldn't
+    {
+        DtcCore core;
+        ShowBackup::setVolumesForTest({ backupPulled(stick) });
+        backupChange(core, "Failed one");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)) == false);
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QVERIFY(backupSpools(data.path).value(0).contains("Failed one"));
+        QVERIFY(QDir().mkpath(dir.filePath("Gone")));
+        backupChange(core, "Good one");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        for (const QByteArray &spool : backupSpools(data.path))
+            QVERIFY(spool.contains("Good one"));
+        QCOMPARE(core.backup()->state(), QString("waiting"));
+    }
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    DtcCore core;
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QVERIFY(backupRead(copy).contains("Good one"));
+}
+
+void Backend_Test::backupShowModeOnlyShowFile()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QString sound = folder + "/Intro.wav";
+    QVERIFY(backupWrite(sound, QByteArray(4000, 'a')));
+    const QString show = folder + "/EDC.qxw";
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+    const QString copiedSound = stick + "/DTC/Shows/Intro.wav";
+
+    DtcCore core;
+    Audio *audio = new Audio(core.doc());
+    QVERIFY(core.doc()->addFunction(audio));
+    audio->setSourceFileName(sound);
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    core.settings()->setShowMode(true);
+    // in show mode: the show file only
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QVERIFY(QFileInfo::exists(copiedSound) == false);
+    QVERIFY(core.backup()->mediaWaiting());
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    QVERIFY(core.backup()->statusText().contains("when show mode ends"));
+    QVERIFY(core.backup()->showPending() == false);
+    QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+    // «Copiar ahora»: the media too
+    core.backup()->copyNow();
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(copiedSound), 10000);
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QCOMPARE(backupRead(copiedSound), backupRead(sound));
+    QVERIFY(core.backup()->mediaWaiting() == false);
+    QVERIFY(core.settings()->backupPending().isEmpty());
+
+    // a sound changed: the show file now, the sound at the end of show mode
+    QVERIFY(backupWrite(sound, QByteArray(5000, 'b')));
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QCOMPARE(backupRead(copiedSound), QByteArray(4000, 'a'));
+    core.settings()->setShowMode(false);
+    QTRY_COMPARE_WITH_TIMEOUT(backupRead(copiedSound), backupRead(sound), 10000);
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QVERIFY(core.backup()->mediaWaiting() == false);
+    QVERIFY(core.settings()->backupPending().isEmpty());
+}
+
+void Backend_Test::backupHealthProblemPrivate()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    // (a path with names in it: they never leave the computer)
+    const QString stick = dir.filePath("Usuario Privado/E");
+    const QString chosen = stick + "/Copias de Jose";
+    QVERIFY(QDir().mkpath(chosen));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+
+    qint64 t = 10000;
+    DtcCore core;
+    core.doc()->masterTimer()->stop();
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, SIGNAL(problemRaised(QString,QString,QString)));
+    QVERIFY(backupInto(core, chosen));
+    ShowBackup::setVolumesForTest({ backupPulled(stick) });
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("waiting"));
+    health->tick();
+    t += 1000;
+    health->tick();
+
+    // amber, on this screen with its folder, leading to Options
+    const QVariantMap problem = healthProblem(health, "backup");
+    QCOMPARE(problem.value("level").toString(), QString("warning"));
+    QCOMPARE(problem.value("text").toString(), QString("Second copy pending"));
+    QVERIFY(problem.value("since").toString().isEmpty() == false);
+    QVERIFY(problem.value("detail").toString().contains(QDir::toNativeSeparators(chosen)));
+    QCOMPARE(problem.value("target").toMap().value("page").toString(), QString("options"));
+    QCOMPARE(problem.value("target").toMap().value("view").toString(), QString("backup"));
+    // never its own toast (the copy says it)
+    QCOMPARE(raised.count(), 0);
+    // what leaves the computer: no folder, no name, no path
+    const QStringList never({ "Usuario", "Privado", "Copias", "Jose", ":\\", ":/", QDir::home().dirName(),
+                              QFileInfo(dir.path()).fileName() });
+    const QString phone = healthJson(health->remoteState());
+    for (const QString &word : never)
+        QVERIFY2(phone.contains(word) == false, qPrintable(word + ": " + phone));
+    QVERIFY2(phone.contains("Second copy pending"), qPrintable(phone));
+    QString report = health->historyForReport(10).join('\n');
+    for (const QString &word : never)
+        QVERIFY2(report.contains(word) == false, qPrintable(word + ": " + report));
+    QVERIFY2(report.contains("Second copy pending"), qPrintable(report));
+
+    // failing: why, without a path
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    ShowBackup::setFailAfterBytesForTest(10);
+    core.backup()->copyNow();
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    t += 1000;
+    health->tick();
+    QCOMPARE(healthProblem(health, "backup").value("text").toString(), QString("The second copy fails"));
+    QCOMPARE(core.backup()->healthReading().value("publicText").toString(), QString("Second copy failing: the drive is full"));
+    for (const QString &word : never)
+        QVERIFY(healthJson(health->remoteState()).contains(word) == false);
+    QCOMPARE(raised.count(), 0);
+
+    // done: no problem
+    ShowBackup::setFailAfterBytesForTest(-1);
+    core.backup()->copyNow();
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    t += 1000;
+    health->tick();
+    t += 15000;
+    health->tick();
+    QVERIFY(healthProblem(health, "backup").isEmpty());
+    report = health->historyForReport(10).join('\n');
+    for (const QString &word : never)
+        QVERIFY2(report.contains(word) == false, qPrintable(word + ": " + report));
+}
+
+void Backend_Test::backupWorkerOnlyWhenOn()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+    {
+        DtcCore core;
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+        QVERIFY(core.backup()->workerStartedForTest() == false);
+        // on without a folder: still nothing
+        core.settings()->setBackupEnabled(true);
+        QVERIFY(core.backup()->workerStartedForTest() == false);
+        QCOMPARE(core.backup()->state(), QString("off"));
+        QCOMPARE(core.backup()->statusText(), QString("Choose the folder of the copy"));
+        // a folder chosen while off: kept, nothing looked at
+        core.settings()->setBackupEnabled(false);
+        QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(stick + "/DTC")).isEmpty());
+        QVERIFY(core.backup()->workerStartedForTest() == false);
+        QCOMPARE(core.backup()->statusText(), QString("Off"));
+        // on: the worker looks at what it is on
+        core.settings()->setBackupEnabled(true);
+        QVERIFY(core.backup()->workerStartedForTest());
+        QVERIFY(core.backup()->waitForIdleForTest(5000));
+        QCOMPARE(core.settings()->backupVolume(), QString::fromLatin1(kBackupStickGuid));
+
+        // switched off with a copy waiting: forgotten (the show is in its file)
+        ShowBackup::setVolumesForTest({ backupPulled(stick) });
+        backupChange(core, "Uno");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(core.backup()->pending(), 1);
+        core.settings()->setBackupEnabled(false);
+        QCOMPARE(core.backup()->pending(), 0);
+        QVERIFY(core.settings()->backupPending().isEmpty());
+        QCOMPARE(core.backup()->state(), QString("off"));
+        QVERIFY(core.backup()->showPending() == false);
+        QCOMPARE(QDir(data.path + "/backup/pending").entryList(QDir::Files), QStringList());
+    }
+
+    // the next start, on, with a copy of the last session: the worker at once
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    {
+        AppSettings saved;
+        saved.setBackupEnabled(true);
+        saved.setBackupPending({ QDir::cleanPath(show) });
+    }
+    {
+        DtcCore core;
+        QVERIFY(core.backup()->workerStartedForTest());
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(backupRead(copy), backupRead(show));
+        QVERIFY(core.settings()->backupPending().isEmpty());
+    }
+    // on, nothing waits: no thread until a Save
+    DtcCore core;
+    QVERIFY(core.backup()->workerStartedForTest() == false);
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->workerStartedForTest());
+}
+
+/*********************************************************************
+ * Parte 2 · 3b (w6b): the second copy as the operator sees it (Options,
+ * the title row, the pilot's «Abrir Opciones») and the manual
+ *********************************************************************/
+
+void Backend_Test::backupOptionsAndTitleRow()
+{
+    // (the tests have no Qt Quick: the rules as the QML writes them; the
+    // grabs at 1100 and 1440 px show the file buttons in their place, with
+    // «· sin segunda copia» and without it)
+    const QString main = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(main.isEmpty() == false);
+    // the room of the title never counts it: the file buttons never move
+    const QString room = codeBetween(main, "readonly property int titleRoom:", "TextMetrics");
+    QVERIFY2(room.contains("showLine.implicitWidth") && room.contains("backup", Qt::CaseInsensitive) == false,
+             qPrintable(room));
+    // placed by hand after the line of the show, which makes room for it;
+    // never wider than its text nor the column, not shown when too short
+    // (a layout inside the column would rearrange it again and again)
+    const QString line = codeBetween(main, "id: showLine", "id: showModeText");
+    QVERIFY2(line.contains("width: Math.min(implicitWidth, parent.width - (backupTag.visible ? backupTag.width : 0))"),
+             qPrintable(line));
+    const QString tag = codeBetween(main, "id: backupTag", "}");
+    QVERIFY2(tag.contains("visible: Core.backup.showPending && fits >= 48"), qPrintable(tag));
+    QVERIFY2(tag.contains("Math.min(implicitWidth") && tag.contains("room * 0.45") && tag.contains("x: showLine.width"),
+             qPrintable(tag));
+    QVERIFY2(tag.contains("Layout.") == false && tag.contains("qsTr(\"no second copy\")"), qPrintable(tag));
+    // the pilot's «Abrir Opciones» of the second copy: Options on its section
+    QVERIFY(codeBetween(main, "case \"options\":", "return true").contains("optionsPage.reveal(t.view || \"\")"));
+    const QString health = readUtf8(QString("%1/healthmonitor.cpp").arg(DTC_SOURCES));
+    QVERIFY(codeBetween(health, "c.key = QStringLiteral(\"backup\");", "out.append(c);").contains("{ \"view\", \"backup\" }"));
+
+    const QString options = readUtf8(DTC_QML "/settings/OptionsPage.qml");
+    QVERIFY(options.isEmpty() == false);
+    const QString reveal = codeBetween(options, "function reveal(section)", "Timer {");
+    QVERIFY2(reveal.contains("section === \"backup\""), qPrintable(reveal));
+    QVERIFY(codeBetween(options, "id: revealTimer", "flashTimer.restart()").contains("page.flashSection === \"backup\" ? backupTarget"));
+    QVERIFY(options.contains("visible: page.flashLit && page.flashSection === \"backup\""));
+    // «Elegir…»: its dialog never starts in the second folder (the window
+    // never looks at it: a stick that hangs, a share asleep); what it
+    // refuses is said under its row
+    const QString dialog = codeBetween(options, "id: backupFolderDialog", "}");
+    QVERIFY2(dialog.contains("page.backupRefusal = Core.backup.chooseFolder(selectedFolder)"), qPrintable(dialog));
+    QVERIFY2(dialog.contains("currentFolder") == false, qPrintable(dialog));
+    const QString section = codeBetween(options, "id: backupSection", "SectionTitle { text: qsTr(\"Playback\") }");
+    for (const char *wanted : { "checked: Core.settings.backupEnabled", "Core.settings.backupEnabled = checked",
+                                "checked: Core.settings.backupMedia", "Core.settings.backupMedia = checked",
+                                "Core.backup.folderLabel", "text: Core.backup.statusText", "Core.backup.copyNow()",
+                                "Core.backup.outsideFiles.files", "Core.backup.outsideFiles.pictures",
+                                "qsTr(\"Copy now\")", "qsTr(\"Choose…\")", "backupFolderDialog.open()" })
+        QVERIFY2(section.contains(QString::fromUtf8(wanted)), wanted);
+    // the files of the show again each time Options is shown (strings only)
+    QVERIFY(codeBetween(options, "onVisibleChanged:", "Component.onCompleted").contains("Core.backup.refreshOutsideFiles()"));
+
+    // a state shown for a screenshot (--backup-state, after --backup-folder)
+    // keeps its text when the worker answers: it has no job of its own
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    DtcCore core;
+    core.settings()->setBackupEnabled(true);
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(stick + "/DTC")).isEmpty());
+    // (before the worker's answer comes: it is applied after)
+    core.backup()->simulate("failing");
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QCOMPARE(core.settings()->backupVolume(), QString::fromLatin1(kBackupStickGuid));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QVERIFY2(core.backup()->statusText().contains(QDir::toNativeSeparators(stick + "/DTC")),
+             qPrintable(core.backup()->statusText()));
+    QVERIFY(core.backup()->healthReading().value("detail").toString().isEmpty() == false);
+    QVERIFY(core.backup()->showPending());
+}
+
+void Backend_Test::backupManualNamesTheOptions()
+{
+    // the manual names each control as the interface shows it, in each
+    // language (the catalogue's translation; English is the original of the
+    // interface): Options, the title row, the pilot's list
+    using Label = QPair<QString, QString>;
+    const QList<Label> options({ { "OptionsPage", "Versions and second copy" }, { "OptionsPage", "Second copy" },
+                                 { "OptionsPage", "Also copy to another folder" }, { "OptionsPage", "Folder of the copy" },
+                                 { "OptionsPage", "Choose…" }, { "OptionsPage", "Also copy sounds, videos and pictures" },
+                                 { "OptionsPage", "Copy now" }, { "HealthPopup", "Open Options" },
+                                 { "ShowBackup", "Second copy pending" } });
+    // (w6fix: the pilot's three texts of the second copy, and the copies
+    // kept aside)
+    const QList<QPair<QString, QList<Label>>> pages({ { "opciones", options },
+                                                     { "index", { { "Main", "no second copy" } } },
+                                                     { "directo", { { "ShowBackup", "Second copy pending" },
+                                                                    { "ShowBackup", "The second copy fails" },
+                                                                    { "ShowBackup", "The second folder isn't answering" },
+                                                                    { "ShowBackup", "A copy changed on another computer was kept aside" } } } });
+    QStringList wrong;
+    for (const QString &language : QStringList({ "es", "en", "pt", "fr", "it", "de" }))
+    {
+        const Catalogue catalogue = language == "en" ? Catalogue() : readCatalogue(language);
+        QVERIFY2(language == "en" || catalogue.isEmpty() == false, qPrintable(language));
+        for (const auto &page : pages)
+        {
+            const QString path = language == "es" ? QString(":/manual/%1.md").arg(page.first)
+                                                  : QString(":/manual/%1/%2.md").arg(language, page.first);
+            const QString text = manualLines(path).join('\n');
+            QVERIFY2(text.isEmpty() == false, qPrintable(path));
+            for (const Label &label : page.second)
+            {
+                const QString name = language == "en" ? label.second
+                                                      : catalogue.value(label.first).value(label.second + '\n').translation;
+                QVERIFY2(name.isEmpty() == false, qPrintable(QString("%1 [%2] %3").arg(language, label.first, label.second)));
+                if (text.contains(name) == false)
+                    wrong.append(QString("%1: \"%2\" (%3) is not named").arg(path, name, label.second));
+            }
+        }
+    }
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join('\n')));
+
+    // its section: «Versiones y segunda copia», with «Versiones anteriores»
+    // (whose anchor other pages link to) and then «Segunda copia», which
+    // says what isn't tested with real equipment
+    const QList<QStringList> headings({
+        { ":/manual/", "## Versiones y segunda copia", "### Versiones anteriores", "### Segunda copia" },
+        { ":/manual/en/", "## Versions and second copy", "### Previous versions", "### Second copy" },
+        { ":/manual/pt/", "## Versões e segunda cópia", "### Versões anteriores", "### Segunda cópia" },
+        { ":/manual/fr/", "## Versions et seconde copie", "### Versions précédentes", "### Seconde copie" },
+        { ":/manual/it/", "## Versioni e seconda copia", "### Versioni precedenti", "### Seconda copia" },
+        { ":/manual/de/", "## Versionen und zweite Kopie", "### Frühere Versionen", "### Zweite Kopie" } });
+    for (const QStringList &folder : headings)
+    {
+        const QStringList lines = manualLines(folder.at(0) + "opciones.md");
+        const qsizetype section = lines.indexOf(folder.at(1));
+        const qsizetype versions = lines.indexOf(folder.at(2));
+        const qsizetype copy = lines.indexOf(folder.at(3));
+        QVERIFY2(section > 0 && versions > section && copy > versions, qPrintable(folder.at(0)));
+        bool untested = false;
+        for (qsizetype i = copy + 1; i < lines.count() && lines.at(i).startsWith('#') == false; i++)
+            untested = untested || lines.at(i).startsWith("> **");
+        QVERIFY2(untested, qPrintable(folder.at(0)));
+    }
+}
+
+/*********************************************************************
+ * Parte 2 · 3b (w6fix): what the review found in the second copy
+ *********************************************************************/
+
+namespace
+{
+
+const char *const kBackupOtherGuid = "\\\\?\\Volume{0b5e0001-7e57-4a1e-9d1c-0000000000b2}\\";
+
+/** The files of $folder (names, in order) */
+QStringList backupFiles(const QString &folder)
+{
+    return QDir(folder).entryList(QDir::Files, QDir::Name);
+}
+
+/** The time of $path moved by $seconds (what FAT reads after a change of
+ *  summer time) */
+bool backupShift(const QString &path, qint64 seconds)
+{
+    return backupTouch(path, QFileInfo(path).lastModified().addSecs(seconds));
+}
+
+/** The files of $folder kept aside (another computer had changed them) */
+QStringList backupAsides(const QString &folder)
+{
+    QStringList names;
+    for (const QString &name : backupFiles(folder))
+    {
+        if (name.contains("(changed on another computer "))
+            names.append(name);
+    }
+    return names;
+}
+
+/** The data folder $data has one spool, of $bytes */
+bool backupSpoolIs(const QString &data, const QByteArray &bytes)
+{
+    const QList<QByteArray> spools = backupSpools(data);
+    return spools.size() == 1 && spools.first() == bytes;
+}
+
+/** A sound of the show in $core (an Audio function of $file) */
+void backupSound(DtcCore &core, const QString &file)
+{
+    Audio *audio = new Audio(core.doc());
+    core.doc()->addFunction(audio);
+    audio->setSourceFileName(file);
+}
+
+} // namespace
+
+void Backend_Test::backupFatSummerTimeIsOurs()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick, "KINGSTON", "FAT32") });
+    QAtomicInt shows, media;
+    ShowBackup::setCopyCounterForTest(&shows, &media);
+    const QString folder = dir.filePath("Shows");
+    const QString sound = folder + "/Intro.wav";
+    QVERIFY(backupWrite(sound, QByteArray(3000, 'a')));
+    const QString show = folder + "/EDC.qxw";
+    const QString there = stick + "/DTC/Shows";
+    const QString copy = there + "/EDC.qxw";
+    const QString copiedSound = there + "/Intro.wav";
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    backupSound(core, sound);
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copiedSound), backupRead(sound));
+    QCOMPARE(media.loadRelaxed(), 1);
+
+    // a change of summer time (both ways), a trip to a zone 5 h 30 away: FAT
+    // keeps local times, every time of the stick reads shifted. They are
+    // still this computer's copies: nothing kept aside, no message, the
+    // sound not copied again
+    for (const int shift : { 3600, -3600, 19800 })
+    {
+        QVERIFY(backupShift(copy, shift));
+        QVERIFY(backupShift(copiedSound, shift));
+        backupChange(core, QString("Shift %1").arg(shift));
+        QVERIFY(core.saveShow());
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(core.backup()->state(), QString("ok"));
+        QCOMPARE(backupRead(copy), backupRead(show));
+        QCOMPARE(backupFiles(there), QStringList({ "EDC.qxw", "Intro.wav" }));
+        QCOMPARE(backupNotices(notices, "backup.foreign"), QStringList());
+        QCOMPARE(media.loadRelaxed(), 1);
+    }
+    // (read as it is now: the next Save the same)
+    backupChange(core, "Again");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(media.loadRelaxed(), 1);
+    QCOMPARE(notices.count(), 0);
+
+    // a show another computer saved there, of the same size, shifted too:
+    // kept aside (its bytes say it)
+    QByteArray other = backupRead(copy);
+    const qsizetype at = other.indexOf("Again");
+    QVERIFY(at > 0);
+    other[at] = 'X';
+    QVERIFY(backupWrite(copy, other));
+    QVERIFY(backupShift(copy, 3600));
+    backupChange(core, "After the laptop");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    const QStringList asides = backupAsides(there);
+    QCOMPARE(asides.size(), 1);
+    QCOMPARE(backupRead(there + "/" + asides.first()), other);
+    QCOMPARE(backupNotices(notices, "backup.foreign").size(), 1);
+    QCOMPARE(media.loadRelaxed(), 1);
+
+    // exFAT keeps the zone of its times: a sound that reads an hour apart
+    // there was changed there (kept aside, copied again)
+    ShowBackup::setVolumesForTest({ backupStick(stick, "KINGSTON", "exFAT") });
+    QVERIFY(backupShift(copiedSound, 3600));
+    backupChange(core, "exFAT");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copiedSound), backupRead(sound));
+    QCOMPARE(backupAsides(there).size(), 2);
+    QCOMPARE(backupNotices(notices, "backup.foreign").size(), 2);
+    QCOMPARE(media.loadRelaxed(), 2);
+}
+
+void Backend_Test::backupLargeFileAlone()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick, "KINGSTON", "exFAT") });
+    const QString folder = dir.filePath("Shows");
+    const QString big = folder + "/videos/Big.mov";
+    const QString small = folder + "/videos/Small.mov";
+    const QString logo = folder + "/img/Logo.png";
+    QVERIFY(QDir().mkpath(folder + "/videos"));
+    // (4 GB and one byte that take no room on the disk of the test)
+    if (ShowBackup::makeLargeFileForTest(big, Q_INT64_C(4294967297)) == false)
+        QSKIP("no sparse file in the temporary folder");
+    QCOMPARE(QFileInfo(big).size(), Q_INT64_C(4294967297));
+    QVERIFY(backupWrite(small, QByteArray(1024, 's')));
+    QVERIFY(backupWrite(logo, QByteArray(300, 'l')));
+    const QString show = folder + "/EDC.qxw";
+    const QByteArray bytes("<?xml version=\"1.0\"?><Workspace>EDC</Workspace>");
+    const QString there = stick + "/DTC/Shows";
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+
+    // exFAT keeps files over 4 GB: it is written (and here another program
+    // has it open there: that file alone fails, the others go)
+    ShowBackup::setFailAfterBytesForTest(4096);
+    ShowBackup::setFailKindForTest("inUse", 32, "Big.mov");
+    core.backup()->enqueue(show, bytes, { big, small, logo });
+    QVERIFY(core.backup()->waitForIdleForTest(20000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QString status = core.backup()->statusText();
+    QVERIFY2(status.startsWith("Big.mov couldn't be copied") && status.contains("another program has it open"),
+             qPrintable(status));
+    QVERIFY2(status.contains("4 GB") == false, qPrintable(status));
+    QCOMPARE(backupRead(there + "/EDC.qxw"), bytes);
+    QCOMPARE(backupFiles(there + "/videos"), QStringList({ "Small.mov" }));
+    QCOMPARE(backupRead(there + "/videos/Small.mov"), backupRead(small));
+    QCOMPARE(backupRead(there + "/img/Logo.png"), backupRead(logo));
+    QCOMPARE(core.backup()->pending(), 1);
+    QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+    QCOMPARE(backupNotices(notices, "backup"), QStringList({ status }));
+
+    // FAT32 keeps 4 GB at most: refused before anything is written there;
+    // the files after it go; the copy fails, named, kept
+    ShowBackup::setFailAfterBytesForTest(-1);
+    ShowBackup::setFailKindForTest("full");
+    ShowBackup::setVolumesForTest({ backupStick(stick, "KINGSTON", "FAT32") });
+    QVERIFY(QDir(there + "/videos").removeRecursively());
+    QVERIFY(QDir(there + "/img").removeRecursively());
+    core.backup()->copyNow();
+    QVERIFY(core.backup()->waitForIdleForTest(20000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    status = core.backup()->statusText();
+    QVERIFY2(status.startsWith("Big.mov couldn't be copied") && status.contains("larger than 4 GB"), qPrintable(status));
+    QCOMPARE(backupFiles(there + "/videos"), QStringList({ "Small.mov" }));
+    QCOMPARE(backupRead(there + "/img/Logo.png"), backupRead(logo));
+    QCOMPARE(core.backup()->pending(), 1);
+    QCOMPARE(core.backup()->problem(), QString("The second copy fails"));
+    const QVariantMap reading = core.backup()->healthReading();
+    QCOMPARE(reading.value("publicText").toString(), QString("Second copy failing: larger than 4 GB on FAT32"));
+    for (const char *key : { "publicText", "remoteText" })
+    {
+        const QString text = reading.value(key).toString();
+        QVERIFY2(text.contains('/') == false && text.contains('\\') == false && text.contains("Big") == false, qPrintable(text));
+    }
+
+    // a full drive stops them all: the files after it aren't tried
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir(there + "/videos").removeRecursively());
+    QVERIFY(QDir(there + "/img").removeRecursively());
+    ShowBackup::setFailAfterBytesForTest(100);
+    ShowBackup::setFailKindForTest("full", 112, "Small.mov");
+    core.backup()->enqueue(show, bytes + " ", { small, logo });
+    QVERIFY(core.backup()->waitForIdleForTest(20000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QVERIFY2(core.backup()->statusText().contains("Small.mov") && core.backup()->statusText().contains("the drive is full"),
+             qPrintable(core.backup()->statusText()));
+    QVERIFY(QFileInfo::exists(there + "/videos/Small.mov") == false);
+    QVERIFY(QFileInfo::exists(there + "/img/Logo.png") == false);
+}
+
+void Backend_Test::backupShowModeStopsMedia()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QStringList sounds({ folder + "/sounds/A.wav", folder + "/sounds/B.wav", folder + "/sounds/C.wav" });
+    for (const QString &sound : sounds)
+        QVERIFY(backupWrite(sound, QFileInfo(sound).fileName().toUtf8().repeated(500)));
+    const QString show = folder + "/EDC.qxw";
+    const QString there = stick + "/DTC/Shows";
+
+    DtcCore core;
+    for (const QString &sound : sounds)
+        backupSound(core, sound);
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    // a slow stick: each file waits 1.5 s
+    ShowBackup::setDelayForTest(1500);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    // the show file there, its media start: show mode comes on
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(there + "/EDC.qxw"), 10000);
+    core.settings()->setShowMode(true);
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    // they stopped between two chunks: not all there, nothing half written;
+    // they wait, and are said to wait as what they are
+    const QStringList copied = backupFiles(there + "/sounds");
+    QVERIFY2(copied.size() < sounds.size(), qPrintable(copied.join(", ")));
+    for (const QString &name : copied)
+        QVERIFY2(name.endsWith(".wav"), qPrintable(name));
+    QVERIFY(core.backup()->mediaWaiting());
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+    QVERIFY2(core.backup()->statusText().endsWith("· its sounds, videos and pictures, if changed, when show mode ends"),
+             qPrintable(core.backup()->statusText()));
+    // the end of show mode: they go
+    core.settings()->setShowMode(false);
+    QTRY_COMPARE_WITH_TIMEOUT(backupFiles(there + "/sounds"), QStringList({ "A.wav", "B.wav", "C.wav" }), 15000);
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    for (const QString &sound : sounds)
+        QCOMPARE(backupRead(there + "/sounds/" + QFileInfo(sound).fileName()), backupRead(sound));
+    QVERIFY(core.backup()->mediaWaiting() == false);
+    QVERIFY(core.settings()->backupPending().isEmpty());
+}
+
+void Backend_Test::backupSameFolderAgain()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString root = dir.filePath("E");
+    QVERIFY(QDir().mkpath(root + "/DTC"));
+    const QString guidA = QString::fromLatin1(kBackupStickGuid);
+    const QString guidB = QString::fromLatin1(kBackupOtherGuid);
+    ShowBackup::setVolumesForTest({ backupStick(root, "KINGSTON", "NTFS", guidA) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString copy = root + "/DTC/Shows/EDC.qxw";
+    {
+        DtcCore core;
+        QVERIFY(backupInto(core, root + "/DTC"));
+        QCOMPARE(core.settings()->backupVolume(), guidA);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(backupRead(copy), backupRead(show));
+
+        // the stick lost; a new one (another name) at its letter, the folder
+        // made on it: the copy waits for the one lost
+        QVERIFY(QDir(root + "/DTC").removeRecursively());
+        QVERIFY(QDir().mkpath(root + "/DTC"));
+        ShowBackup::setVolumesForTest({ backupStick(root, "SANDISK", "NTFS", guidB) });
+        backupChange(core, "New stick");
+        QVERIFY(core.saveShow());
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(core.backup()->state(), QString("waiting"));
+        QVERIFY(QFileInfo::exists(copy) == false);
+
+        // «Elegir…» on the same folder: this is the folder now
+        QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(root + "/DTC")).isEmpty());
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(core.settings()->backupVolume(), guidB);
+        QCOMPARE(core.settings()->backupLabel(), QString("SANDISK"));
+        QCOMPARE(core.backup()->state(), QString("ok"));
+        QCOMPARE(backupRead(copy), backupRead(show));
+        QVERIFY(core.settings()->backupPending().isEmpty());
+        QCOMPARE(core.backup()->folderLabel(), QString("%1 («SANDISK»)").arg(QDir::toNativeSeparators(root + "/DTC")));
+    }
+    // chosen again while it is off: nothing looked at
+    {
+        AppSettings saved;
+        saved.setBackupEnabled(false);
+    }
+    DtcCore core;
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(root + "/DTC")).isEmpty());
+    QVERIFY(core.backup()->chooseFolder(QUrl::fromLocalFile(root + "/DTC")).isEmpty());
+    QVERIFY(core.backup()->workerStartedForTest() == false);
+    QCOMPARE(core.backup()->state(), QString("off"));
+}
+
+void Backend_Test::backupAbortedIsFailure()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QString sound = folder + "/Long.wav";
+    QVERIFY(backupWrite(sound, QByteArray(3 * 1024 * 1024, 'w')));
+    const QString first = folder + "/EDC.qxw";
+    const QString second = folder + "/Otro.qxw";
+    const QString there = stick + "/DTC/Shows";
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    // (tried again every 400 ms here; 60 s in a show)
+    ShowBackup::setTimingForTest(400, 20000);
+    // the drive ends the write by itself (ERROR_OPERATION_ABORTED), nobody
+    // closing: a failure, said once
+    ShowBackup::setFailAfterBytesForTest(0);
+    ShowBackup::setFailKindForTest("cancelled", 995);
+    core.backup()->enqueue(first, "<?xml version=\"1.0\"?><Workspace>uno</Workspace>", {});
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QCOMPARE(core.backup()->problem(), QString("The second copy fails"));
+    QCOMPARE(core.backup()->healthReading().value("state").toString(), QString("failing"));
+    QCOMPARE(core.backup()->healthReading().value("publicText").toString(), QString("Second copy failing: error 0x3e3"));
+    QCOMPARE(backupNotices(notices, "backup").size(), 1);
+    QCOMPARE(notices.last().at(1).toString(), QString("error"));
+    // tried again at its time, never in a loop
+    QSignalSpy changes(core.backup(), SIGNAL(changed()));
+    QTest::qWait(2000);
+    QVERIFY2(changes.count() < 40, qPrintable(QString::number(changes.count())));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QCOMPARE(backupNotices(notices, "backup").size(), 1);
+
+    // the show file of another copy, written during the media of this one,
+    // ends so: the media go on, that copy fails
+    ShowBackup::setFailKindForTest("cancelled", 995, "Otro.qxw");
+    ShowBackup::setChunkDelayForTest(300);
+    core.backup()->enqueue(first, "<?xml version=\"1.0\"?><Workspace>dos</Workspace>", { sound });
+    QTRY_VERIFY_WITH_TIMEOUT(backupRead(there + "/EDC.qxw").contains("dos"), 5000);
+    core.backup()->enqueue(second, "<?xml version=\"1.0\"?><Workspace>otro</Workspace>", {});
+    QTRY_COMPARE_WITH_TIMEOUT(backupRead(there + "/Long.wav"), backupRead(sound), 10000);
+    QVERIFY(core.backup()->waitForIdleForTest(5000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QVERIFY(QFileInfo::exists(there + "/Otro.qxw") == false);
+    QCOMPARE(core.backup()->pending(), 1);
+    QElapsedTimer clock;
+    clock.start();
+    QVERIFY(core.backup()->shutdown(3000));
+    QVERIFY2(clock.elapsed() < 2000, qPrintable(QString::number(clock.elapsed())));
+}
+
+void Backend_Test::backupLongPaths()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    // a second folder deep on the stick, 230 characters: the copies below it
+    // (their .dtcpart, a name kept aside) pass the 260 of a path
+    const int deep = 230 - int(stick.size()) - 5;
+    if (deep < 10 || deep > 200)
+        QSKIP("the temporary folder is too long or too short for this test");
+    const QString second = stick + "/" + QString(deep, 'd') + "/DTC";
+    QCOMPARE(second.size(), qsizetype(230));
+    QVERIFY(QDir().mkpath(second));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QString sound = folder + "/sounds/Intro.wav";
+    QVERIFY(backupWrite(sound, QByteArray(2000, 'a')));
+    const QString show = folder + "/EDC.qxw";
+    const QString there = second + "/Shows";
+    QVERIFY((there + "/sounds/Intro.wav.dtcpart").size() > 260);
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    backupSound(core, sound);
+    QVERIFY(backupInto(core, second));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    QCOMPARE(backupRead(there + "/EDC.qxw"), backupRead(show));
+    QCOMPARE(backupRead(there + "/sounds/Intro.wav"), backupRead(sound));
+    QCOMPARE(backupFiles(there + "/sounds"), QStringList({ "Intro.wav" }));
+    QCOMPARE(notices.count(), 0);
+
+    // another computer saved there: the name it is kept as is longer still
+    const QByteArray laptop("<?xml version=\"1.0\"?><Workspace>laptop</Workspace>");
+    QVERIFY(backupWrite(there + "/EDC.qxw", laptop));
+    QVERIFY(backupTouch(there + "/EDC.qxw", QDateTime(QDate(2026, 11, 21), QTime(19, 9, 30))));
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("ok"));
+    const QString aside = there + "/EDC (changed on another computer 2026-11-21 19.09).qxw";
+    QVERIFY(aside.size() > 260);
+    QCOMPARE(backupRead(aside), laptop);
+    QCOMPARE(backupRead(there + "/EDC.qxw"), backupRead(show));
+    QCOMPARE(backupNotices(notices, "backup.foreign").size(), 1);
+    // (never «the folder isn't there»)
+    QCOMPARE(backupNotices(notices, "backup"), QStringList());
+    QVERIFY(core.settings()->backupPending().isEmpty());
+}
+
+void Backend_Test::backupSpoolKeptForNewerSave()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+    const QByteArray save1("<?xml version=\"1.0\"?><Workspace>save 1 (on the disk)</Workspace>");
+    const QByteArray save2("<?xml version=\"1.0\"?><Workspace>save 2 (its Save failed)</Workspace>");
+    QVERIFY(backupWrite(show, save1));
+    {
+        DtcCore core;
+        QVERIFY(backupInto(core, stick + "/DTC"));
+        // a slow stick: Save 1 is being copied, Save 2 fails (spooled)
+        ShowBackup::setDelayForTest(1500);
+        core.backup()->enqueue(show, save1, {});
+        QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("copying"), 5000);
+        core.backup()->enqueue(show, save2, {}, true);
+        QVERIFY(backupSpoolIs(data.path, save2));
+        // the copy of Save 1 ends: the spool of Save 2 stays
+        QTRY_COMPARE_WITH_TIMEOUT(backupRead(copy), save1, 5000);
+        QTest::qWait(200);
+        QVERIFY(backupSpoolIs(data.path, save2));
+        // closed before Save 2 is copied
+        QVERIFY(core.backup()->shutdown(1000));
+        QCOMPARE(core.settings()->backupPending(), QStringList({ QDir::cleanPath(show) }));
+        QVERIFY(backupSpoolIs(data.path, save2));
+    }
+    ShowBackup::setDelayForTest(0);
+    {
+        // the next start: Save 2's bytes, from the spool
+        DtcCore core;
+        QVERIFY(core.backup()->waitForIdleForTest(10000));
+        QCOMPARE(backupRead(copy), save2);
+        QVERIFY(core.settings()->backupPending().isEmpty());
+        QVERIFY(backupSpools(data.path).isEmpty());
+    }
+
+    // the other way round: the copy of an older Save fails while the spool
+    // of a newer one is there: never written over by it
+    const QByteArray save3("<?xml version=\"1.0\"?><Workspace>save 3 (on the disk)</Workspace>");
+    const QByteArray save4("<?xml version=\"1.0\"?><Workspace>save 4 (its Save failed)</Workspace>");
+    QVERIFY(backupWrite(show, save3));
+    {
+        DtcCore core;
+        ShowBackup::setDelayForTest(1500);
+        ShowBackup::setFailAfterBytesForTest(1);
+        QElapsedTimer clock;
+        clock.start();
+        core.backup()->enqueue(show, save3, {});
+        QTRY_COMPARE_WITH_TIMEOUT(core.backup()->state(), QString("copying"), 5000);
+        core.backup()->enqueue(show, save4, {}, true);
+        // (Save 3 fails at 1.5 s; Save 4 is then in its own 1.5 s)
+        while (clock.elapsed() < 2400)
+        {
+            QVERIFY2(backupSpoolIs(data.path, save4), qPrintable(QString::number(clock.elapsed())));
+            QTest::qWait(50);
+        }
+        QVERIFY(core.backup()->shutdown(1000));
+        QVERIFY(backupSpoolIs(data.path, save4));
+    }
+    ShowBackup::setDelayForTest(0);
+    ShowBackup::setFailAfterBytesForTest(-1);
+    DtcCore core;
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupRead(copy), save4);
+}
+
+void Backend_Test::backupRemembersEachDestination()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC1"));
+    QVERIFY(QDir().mkpath(stick + "/DTC2"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    const QString one = stick + "/DTC1/Shows";
+    const QString two = stick + "/DTC2/Shows";
+
+    DtcCore core;
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    auto saveInto = [&](const QString &folder, const QString &change) {
+        if (core.backup()->chooseFolder(QUrl::fromLocalFile(folder)).isEmpty() == false ||
+            core.backup()->waitForIdleForTest(5000) == false)
+            return false;
+        backupChange(core, change);
+        return core.saveShow(QUrl::fromLocalFile(show)) && core.backup()->waitForIdleForTest(10000);
+    };
+    core.settings()->setBackupEnabled(true);
+    // one folder, another, the first again: each keeps what this computer
+    // wrote there, nothing kept aside
+    QVERIFY(saveInto(stick + "/DTC1", "Uno"));
+    QVERIFY(saveInto(stick + "/DTC2", "Dos"));
+    QCOMPARE(backupRead(two + "/EDC.qxw"), backupRead(show));
+    QVERIFY(saveInto(stick + "/DTC1", "Tres"));
+    QCOMPARE(backupRead(one + "/EDC.qxw"), backupRead(show));
+    QCOMPARE(backupFiles(one), QStringList({ "EDC.qxw" }));
+    QCOMPARE(backupNotices(notices, "backup.foreign"), QStringList());
+
+    // a copy another computer changed meanwhile: kept aside as always
+    QVERIFY(backupWrite(two + "/EDC.qxw", "<?xml version=\"1.0\"?><Workspace>laptop</Workspace>"));
+    QVERIFY(saveInto(stick + "/DTC2", "Cuatro"));
+    QCOMPARE(backupAsides(two).size(), 1);
+    QCOMPARE(backupNotices(notices, "backup.foreign").size(), 1);
+
+    // two sticks of one name in turns, the folder on both (found by the
+    // name): each one its own
+    const QString guidA = QString::fromLatin1(kBackupStickGuid);
+    const QString guidB = QString::fromLatin1(kBackupOtherGuid);
+    const QString s1 = dir.filePath("S1");
+    const QString s2 = dir.filePath("S2");
+    QVERIFY(QDir().mkpath(s1 + "/DTC"));
+    QVERIFY(QDir().mkpath(s2 + "/DTC"));
+    ShowBackup::Volume gone = backupStick(s2, "KINGSTON", "NTFS", guidB);
+    gone.root.clear();
+    ShowBackup::setVolumesForTest({ backupStick(s1, "KINGSTON", "NTFS", guidA), gone });
+    QVERIFY(saveInto(s1 + "/DTC", "Cinco"));
+    QCOMPARE(core.settings()->backupVolume(), guidA);
+    ShowBackup::setVolumesForTest({ backupPulled(s1), backupStick(s2, "KINGSTON", "NTFS", guidB) });
+    backupChange(core, "Seis");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.settings()->backupVolume(), guidB);
+    QCOMPARE(backupRead(s2 + "/DTC/Shows/EDC.qxw"), backupRead(show));
+    ShowBackup::setVolumesForTest({ backupStick(s1, "KINGSTON", "NTFS", guidA), gone });
+    backupChange(core, "Siete");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.settings()->backupVolume(), guidA);
+    QCOMPARE(backupRead(s1 + "/DTC/Shows/EDC.qxw"), backupRead(show));
+    QCOMPARE(backupAsides(s1 + "/DTC/Shows"), QStringList());
+    QCOMPARE(backupNotices(notices, "backup.foreign").size(), 1);
+}
+
+void Backend_Test::backupMissingNoticeOwnKey()
+{
+    // the queue of the toasts: a note of the Save («Show saved», the note of
+    // the versions, its warning, its error) and the folder missing 50 ms
+    // later: both on screen, all their time
+    const QString missing("The second folder isn't there (E:\\DTC): the copy is made when it's back");
+    struct Note
+    {
+        QString text;
+        bool error;
+        bool warning;
+        qint64 stays;
+    };
+    const QList<Note> notes({ { "Show saved", false, false, 3200 },
+                              { "Show saved · its previous version stays in «Previous versions» (the ▾ of Open)", false, false, 3200 },
+                              { "Show saved, but without its previous version: the disk is full", false, true, 8000 },
+                              { "“EDC” was saved, but the show it replaced couldn't be kept in «Previous versions» (disk full)", true,
+                                false, 8000 } });
+    for (const Note &note : notes)
+    {
+        ToastQueueJs q;
+        QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+        q.call("add", { q.state, QJSValue(note.text), QJSValue(note.error), QJSValue(QStringLiteral("save")), QJSValue(0.0),
+                        QJSValue(note.warning) });
+        q.add(50, missing, false, "backup");
+        const QString both = note.text + "\n" + missing;
+        QCOMPARE(q.text(), both);
+        q.tick(note.stays - 100);
+        QCOMPARE(q.text(), both);
+        QCOMPARE(q.isError(), note.error);
+    }
+
+    // where they come from: a Save over a show (the first version: its
+    // note) with the folder missing. The note of the Save goes with «save»
+    // (Main.qml), the copy's with its own key
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+    DtcCore core;
+    QSignalSpy saveNotes(&core, SIGNAL(saveNotice(QString,QString)));
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    ShowBackup::setVolumesForTest({ backupPulled(stick) });
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QTRY_VERIFY_WITH_TIMEOUT(saveNotes.count() >= 1, 5000);
+    QCOMPARE(backupNotices(notices, "backup"),
+             QStringList({ QString("The second folder isn't there (%1): the copy is made when it's back")
+                               .arg(QDir::toNativeSeparators(stick + "/DTC")) }));
+    QCOMPARE(backupNotices(notices, "save"), QStringList());
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(codeBetween(qml, "function onSaveNotice(text, level)", "}").contains("\"save\""));
+    QVERIFY(codeBetween(qml, "function onNotice(text, level, key)", "}").contains("window.showMessage(text, level === \"error\", key,"));
+}
+
+void Backend_Test::backupAsideOnThePilot()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    // (a path with names in it: they never leave the computer)
+    const QString stick = dir.filePath("Usuario Privado/E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QString sound = folder + "/Intro.wav";
+    QVERIFY(backupWrite(sound, QByteArray(2000, 'a')));
+    const QString show = folder + "/EDC.qxw";
+    const QString there = stick + "/DTC/Shows";
+
+    qint64 t = 10000;
+    DtcCore core;
+    core.doc()->masterTimer()->stop();
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy raised(health, SIGNAL(problemRaised(QString,QString,QString)));
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    backupSound(core, sound);
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+
+    // the backup laptop saved the show there and changed the sound: one
+    // copy keeps both aside, with one message that grows (the show first)
+    const QDateTime changed(QDate(2026, 11, 21), QTime(19, 9, 30));
+    QVERIFY(backupWrite(there + "/EDC.qxw", "<?xml version=\"1.0\"?><Workspace>laptop</Workspace>"));
+    QVERIFY(backupWrite(there + "/Intro.wav", QByteArray(10, 'z')));
+    QVERIFY(backupTouch(there + "/EDC.qxw", changed));
+    QVERIFY(backupTouch(there + "/Intro.wav", changed));
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(backupAsides(there).size(), 2);
+    const QStringList foreign = backupNotices(notices, "backup.foreign");
+    QCOMPARE(foreign.size(), 2);
+    QCOMPARE(foreign.first(), QString("“EDC.qxw” had changed in the second folder (another computer saved it): it is kept as "
+                                      "«EDC (changed on another computer 2026-11-21 19.09).qxw»"));
+    QCOMPARE(foreign.last(), QString("“EDC.qxw” and 1 more file(s) had changed in the second folder (another computer saved them): "
+                                     "they are kept aside, with «changed on another computer» in their names"));
+    // (on the queue of the toasts: in its place, the same key)
+    ToastQueueJs q;
+    q.call("add", { q.state, QJSValue(foreign.first()), QJSValue(false), QJSValue(QStringLiteral("backup.foreign")),
+                    QJSValue(0.0), QJSValue(true) });
+    q.call("add", { q.state, QJSValue(foreign.last()), QJSValue(false), QJSValue(QStringLiteral("backup.foreign")),
+                    QJSValue(20.0), QJSValue(true) });
+    QCOMPARE(q.text(), foreign.last());
+
+    // the pilot keeps it: amber, no toast of its own, leading to Options
+    health->tick();
+    t += 1000;
+    health->tick();
+    const QVariantMap aside = healthProblem(health, "backup.aside");
+    QCOMPARE(aside.value("level").toString(), QString("warning"));
+    QCOMPARE(aside.value("text").toString(), QString("A copy changed on another computer was kept aside"));
+    QVERIFY2(aside.value("detail").toString().contains("“EDC.qxw” and 1 more file(s)"), qPrintable(aside.value("detail").toString()));
+    QCOMPARE(aside.value("target").toMap().value("page").toString(), QString("options"));
+    QCOMPARE(aside.value("target").toMap().value("view").toString(), QString("backup"));
+    QVERIFY(healthProblem(health, "backup").isEmpty());
+    QCOMPARE(raised.count(), 0);
+    // what leaves the computer: no folder, no name of a file, no path
+    const QStringList never({ "Usuario", "Privado", ":\\", ":/", "Intro", "EDC (", QFileInfo(dir.path()).fileName() });
+    const QString phone = healthJson(health->remoteState());
+    for (const QString &word : never)
+        QVERIFY2(phone.contains(word) == false, qPrintable(word + ": " + phone));
+    QVERIFY2(phone.contains("A copy changed on another computer was kept aside"), qPrintable(phone));
+    const QString report = health->historyForReport(10).join('\n');
+    for (const QString &word : never)
+        QVERIFY2(report.contains(word) == false, qPrintable(word + ": " + report));
+    QVERIFY2(report.contains("Second copy: a file changed elsewhere was kept aside"), qPrintable(report));
+
+    // a copy waiting at the same time: both listed
+    ShowBackup::setVolumesForTest({ backupPulled(stick) });
+    backupChange(core, "Tres");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("waiting"));
+    t += 1000;
+    health->tick();
+    QVERIFY(healthProblem(health, "backup").isEmpty() == false);
+    QVERIFY(healthProblem(health, "backup.aside").isEmpty() == false);
+    QCOMPARE(raised.count(), 0);
+
+    // another show opened: no longer the pilot's
+    core.newShow();
+    t += 1000;
+    health->tick();
+    QVERIFY(healthProblem(health, "backup.aside").isEmpty());
+    QVERIFY(core.backup()->healthReading().contains("aside") == false);
+}
+
+void Backend_Test::backupOptionsOffAndRefusal()
+{
+    // (the tests have no Qt Quick: the rules as OptionsPage.qml writes them)
+    const QString options = readUtf8(DTC_QML "/settings/OptionsPage.qml");
+    QVERIFY(options.isEmpty() == false);
+    const QString section = codeBetween(options, "id: backupSection", "SectionTitle { text: qsTr(\"Playback\") }");
+    QVERIFY(section.isEmpty() == false);
+    // the refusal of «Elegir…»: only while it is on; gone when it is switched
+    // off, and when Options is shown again
+    QVERIFY2(section.contains("visible: Core.settings.backupEnabled && page.backupRefusal.length > 0"), qPrintable(section));
+    const QString toggled = codeBetween(section, "Core.settings.backupEnabled = checked", "backupFolderDialog.open()");
+    QVERIFY2(toggled.contains("if (!checked)") && toggled.contains("page.backupRefusal = \"\""), qPrintable(toggled));
+    QVERIFY(codeBetween(options, "onVisibleChanged:", "Component.onCompleted").contains("page.backupRefusal = \"\""));
+    // the state line always there: switched off, «Off» (greyed, with «Copiar
+    // ahora»), in the warning colour only for «choose the folder»
+    const QString state = codeBetween(section, "// the state: the last copy", "qsTr(\"Copy now\")");
+    QVERIFY2(state.contains("enabled: Core.settings.backupEnabled") && state.contains("visible: Core.settings.backupEnabled") == false,
+             qPrintable(state));
+    QVERIFY2(state.contains("page.backupState === \"off\" && Core.settings.backupEnabled ? Theme.readableOn(Theme.warning"),
+             qPrintable(state));
+    QVERIFY(state.contains("page.backupState === \"off\" ? Theme.readableOn") == false);
+
+    // what it says then
+    ScopedTestSettings settings;
+    DtcCore core;
+    QCOMPARE(core.backup()->state(), QString("off"));
+    QCOMPARE(core.backup()->statusText(), QString("Off"));
+}
+
+void Backend_Test::backupSlowDriveShowFirst()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    const QString folder = dir.filePath("Shows");
+    const QString sound = folder + "/sounds/Loop.wav";
+    QVERIFY(backupWrite(sound, QByteArray(12 * 1024 * 1024, 'v')));
+    const QString show = folder + "/EDC.qxw";
+    const QString copy = stick + "/DTC/Shows/EDC.qxw";
+
+    DtcCore core;
+    backupSound(core, sound);
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QAtomicInt shows, media;
+    ShowBackup::setCopyCounterForTest(&shows, &media);
+    // a stick slower than the rate of the media: 300 ms for each 1 MB
+    ShowBackup::setChunkDelayForTest(300);
+    backupChange(core, "Save 1");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(copy) && core.backup()->state() == QLatin1String("copying"), 5000);
+    // a Save during its media: its show file first
+    backupChange(core, "Save 2");
+    QVERIFY(core.saveShow());
+    QTRY_VERIFY_WITH_TIMEOUT(backupRead(copy).contains("Save 2"), 2000);
+    QCOMPARE(media.loadRelaxed(), 0);
+    QCOMPARE(backupRead(copy), backupRead(show));
+    // closing right after a Save: its show file in the moment it has
+    backupChange(core, "Save 3");
+    QVERIFY(core.saveShow());
+    QVERIFY(core.backup()->shutdown(3000));
+    QCOMPARE(backupRead(copy), backupRead(show));
+    QVERIFY(backupRead(copy).contains("Save 3"));
+}
+
+void Backend_Test::backupInsideNoJob()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC/Shows"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QAtomicInt shows, media;
+    ShowBackup::setCopyCounterForTest(&shows, &media);
+    // the show lives on the stick, in the second folder
+    const QString show = stick + "/DTC/Shows/EDC.qxw";
+
+    qint64 t = 10000;
+    DtcCore core;
+    core.doc()->masterTimer()->stop();
+    HealthMonitor *health = healthDriven(core, &t);
+    QSignalSpy notices(core.backup(), SIGNAL(notice(QString,QString,QString)));
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("inside"));
+
+    // the stick pulled out (in the table): a Save of it makes no job; nor
+    // a Save of it that failed, nor «Copiar ahora»
+    ShowBackup::setVolumesForTest({ backupPulled(stick) });
+    backupChange(core, "Dos");
+    QVERIFY(core.saveShow());
+    core.backup()->enqueue(show, "<?xml version=\"1.0\"?><Workspace>failed</Workspace>", {}, true);
+    core.backup()->copyNow();
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("inside"));
+    QCOMPARE(core.backup()->statusText(), QString("This show is inside the second folder: it isn't copied"));
+    QCOMPARE(notices.count(), 0);
+    QCOMPARE(core.backup()->pending(), 0);
+    QVERIFY(core.settings()->backupPending().isEmpty());
+    QVERIFY(core.backup()->showPending() == false);
+    QCOMPARE(QDir(data.path + "/backup/pending").entryList(QDir::Files), QStringList());
+    health->tick();
+    t += 1000;
+    health->tick();
+    QVERIFY(healthProblem(health, "backup").isEmpty());
+    QCOMPARE(core.backup()->healthReading().value("state").toString(), QString("ok"));
+    QCOMPARE(shows.loadRelaxed(), 0);
+}
+
+void Backend_Test::backupPublicErrorCode()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    ScopedBackupHooks hooks;
+    QTemporaryDir dir;
+    const QString stick = dir.filePath("E");
+    QVERIFY(QDir().mkpath(stick + "/DTC"));
+    ShowBackup::setVolumesForTest({ backupStick(stick) });
+    QVERIFY(QDir().mkpath(dir.filePath("Shows")));
+    const QString show = dir.filePath("Shows/EDC.qxw");
+
+    DtcCore core;
+    QVERIFY(backupInto(core, stick + "/DTC"));
+    // a failure the program has no words for (ERROR_CRC): its code, no path
+    ShowBackup::setFailAfterBytesForTest(10);
+    ShowBackup::setFailKindForTest("other", 0x17);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QCOMPARE(core.backup()->healthReading().value("publicText").toString(), QString("Second copy failing: error 0x17"));
+    // one without a code: in words, never «error 0x0»
+    ShowBackup::setFailKindForTest("other", 0);
+    core.backup()->copyNow();
+    QVERIFY(core.backup()->waitForIdleForTest(10000));
+    QCOMPARE(core.backup()->state(), QString("failing"));
+    QCOMPARE(core.backup()->healthReading().value("publicText").toString(),
+             QString("Second copy failing: a file could not be read or written"));
 }
 
 #include "backend_test.moc"

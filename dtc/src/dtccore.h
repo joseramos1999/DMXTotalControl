@@ -68,6 +68,8 @@
 #include "setupcheck.h"
 // Parte 2 · 5: «Piloto de salud del directo»
 #include "healthmonitor.h"
+// Parte 2 · 3b: «Copia en una segunda carpeta»
+#include "showbackup.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
@@ -163,6 +165,9 @@ class DtcCore : public QObject
     /** The health pilot: what is wrong with the computer and its
      *  connections now, its history (Parte 2 · 5) */
     Q_PROPERTY(HealthMonitor *health READ health CONSTANT)
+    /** The copy of each Save in a second folder (a USB stick, the backup
+     *  laptop), its state (Parte 2 · 3b) */
+    Q_PROPERTY(ShowBackup *backup READ backup CONSTANT)
     /** Stop all fades the functions out now (Options): a second Stop all
      *  stops them at once */
     Q_PROPERTY(bool stopFading READ stopFading NOTIFY stopFadingChanged)
@@ -266,6 +271,8 @@ public:
     SetupCheck *check() const { return m_check; }
     // (Parte 2 · 5)
     HealthMonitor *health() const { return m_health; }
+    // (Parte 2 · 3b)
+    ShowBackup *backup() const { return m_backup; }
     bool stopFading() const;
     int stopFadeMs() const;
     /** (w2fix) One more at every Stop all and «Liberar grupos», whatever
@@ -730,6 +737,8 @@ private:
     qint64 m_systemBusyMs = -1;
     qint64 m_systemTotalMs = -1;
     int m_systemCpuLoad = -1;
+    // (Parte 2 · 3b) the second copy of each Save
+    ShowBackup *m_backup = nullptr;
     // (Parte 2 · 3a)
     ShowVersions *m_versions = nullptr;
     /** The version open (invalid: none) */

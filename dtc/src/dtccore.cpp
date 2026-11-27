@@ -126,6 +126,10 @@ static bool isRecoveryCopy(const QString &path)
     return parent == folder || parent == folder + "/autosave";
 }
 
+/** Parte 2 · 3b: the files of the show open for its copy in the second
+ *  folder, by where they are (below showFilePaths()) */
+static ShowBackup::ShowFiles backupFilesOf(const DtcCore *core, const QString &show);
+
 DtcCore::DtcCore(QObject *parent)
     : QObject(parent)
     , m_doc(nullptr)
@@ -339,6 +343,13 @@ DtcCore::DtcCore(QObject *parent)
     // (Options), and the battery and the USB ports are looked at (only read)
     m_power = new PowerGuard(m_settings, this);
 
+    // Parte 2 · 3b: each Save also copied into a second folder, in its
+    // worker (started only when it is on, or a copy of the last session
+    // waits). The files it takes: those of the show under its folder
+    m_backup = new ShowBackup(m_settings, this);
+    m_backup->setFilesSource([this](const QString &show) { return backupFilesOf(this, show); });
+    connect(this, &DtcCore::fileNameChanged, m_backup, [this]() { m_backup->setCurrentShow(m_fileName); });
+
     // Parte 2 · 6: «Revisar el montaje» (after all it looks at)
     m_check = new SetupCheck(this, this);
 
@@ -349,6 +360,9 @@ DtcCore::DtcCore(QObject *parent)
     m_crashReport->setHistorySource([this](int count) {
         return m_health != nullptr ? m_health->historyForReport(count) : QStringList();
     });
+    // (Parte 2 · 3b: the second copy waiting or failing; its texts for the
+    // phone and the report name no folder)
+    m_health->setBackupSource([this]() { return m_backup != nullptr ? m_backup->healthReading() : QVariantMap(); });
     // (the pad of the pilot follows it at once, not on the next feedback tick)
     connect(m_health, SIGNAL(changed()), m_mapping, SLOT(slotFeedback()));
 
@@ -480,6 +494,12 @@ DtcCore::~DtcCore()
 
     m_doc->masterTimer()->stop();
     m_doc->inputOutputMap()->saveDefaults();
+
+    // Parte 2 · 3b: the copy in the second folder that runs: no new one, a
+    // show file being written gets its moment, then it is cancelled; 3 s at
+    // most (a hung stick: its thread is left). What isn't done stays in
+    // backup/pending, for the next start
+    m_backup->shutdown(3000);
 
     // a clean exit (the show saved or not, as the user said): its recovery
     // copy is not needed any more. (Parte 2 · 2, w2b: Windows ending the
@@ -2157,10 +2177,13 @@ bool DtcCore::saveShowTo(QString path, bool restore)
 
     // ... the show written...
     const bool written = writeShowFile(path, bytes);
-    // Parte 2 · 3b («Copia en una segunda carpeta») hands its job over HERE,
-    // with these same $bytes (never read back from the disk) and the files
-    // that travel with the show, also when the write above failed (the copy
-    // may then be the only one): m_backup->enqueue(path, bytes, companions)
+    // Parte 2 · 3b («Copia en una segunda carpeta»): its job, with these same
+    // $bytes (never read back from the disk) and the files of the show under
+    // its folder (the fixture definitions are inside the show), also when
+    // the write above failed (the copy may then be the only one). Never the
+    // autosave (it doesn't come here). Returns at once: the worker copies
+    if (bytes.isEmpty() == false && m_backup->active())
+        m_backup->enqueue(path, bytes, backupFilesOf(this, path).companions, written == false);
     if (written == false)
     {
         // (no version: the old file is still there)
@@ -3361,6 +3384,37 @@ QStringList DtcCore::showFilePaths() const
     for (const QString &image : m_surface->images())
         add(image);
     return paths;
+}
+
+static ShowBackup::ShowFiles backupFilesOf(const DtcCore *core, const QString &show)
+{
+    // by where each file is: below the show's folder (any case, never «..»)
+    // it is copied, whatever form the show keeps it in (the SHOW keeps its
+    // pictures by their whole path); elsewhere it is counted. Strings only:
+    // nothing here looks at the disk
+    ShowBackup::ShowFiles files;
+    files.show = show;
+    if (show.isEmpty() || core->surface() == nullptr)
+        return files;
+    const QString folder = QDir::cleanPath(QFileInfo(show).absolutePath());
+    QSet<QString> pictures;
+    for (const QString &image : core->surface()->images())
+    {
+        const QString path = localFile(image);
+        if (path.isEmpty() == false)
+            pictures.insert(showKey(QDir(folder).absoluteFilePath(path)));
+    }
+    for (const QString &name : core->showFilePaths())
+    {
+        const QString path = QDir::cleanPath(QDir(folder).absoluteFilePath(name));
+        if (ShowBackup::relativeUnder(path, folder).isEmpty())
+            files.outside.append(path);
+        else
+            files.companions.append(path);
+        if (pictures.contains(showKey(path)))
+            files.pictures.append(path);
+    }
+    return files;
 }
 
 void DtcCore::setMissingFiles(const QStringList &missing)

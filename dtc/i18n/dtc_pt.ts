@@ -2935,6 +2935,140 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     </message>
 </context>
 <context>
+    <name>ShowBackup</name>
+    <message>
+        <source>changed on another computer</source>
+        <translation>alterado em outro computador</translation>
+    </message>
+    <message>
+        <source>Choose a folder</source>
+        <translation>Escolha uma pasta</translation>
+    </message>
+    <message>
+        <source>That is the folder of the show open (or one inside it): choose a folder on another drive</source>
+        <translation>É a pasta do show aberto (ou uma dentro dela): escolha uma pasta em outra unidade</translation>
+    </message>
+    <message>
+        <source>That is a folder of previous versions: choose another one</source>
+        <translation>É uma pasta de versões anteriores: escolha outra</translation>
+    </message>
+    <message>
+        <source>%1 couldn&apos;t be saved, but there is a copy in %2</source>
+        <translation>Não foi possível salvar %1, mas há uma cópia em %2</translation>
+    </message>
+    <message>
+        <source>Copy made in %1</source>
+        <translation>Cópia feita em %1</translation>
+    </message>
+    <message>
+        <source>The drive «%1» is there without the folder %2: choose the folder again in Options</source>
+        <translation>A unidade “%1” está conectada, mas sem a pasta %2: escolha a pasta de novo em Opções</translation>
+    </message>
+    <message numerus="yes">
+        <source>“%1” and %n more file(s) had changed in the second folder (another computer saved them): they are kept aside, with «%2» in their names</source>
+        <translation>
+            <numerusform>“%1” e mais %n arquivo tinham mudado na segunda pasta (outro computador os salvou): foram mantidos à parte, com “%2” no nome</numerusform>
+            <numerusform>“%1” e mais %n arquivos tinham mudado na segunda pasta (outro computador os salvou): foram mantidos à parte, com “%2” no nome</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>A copy changed on another computer was kept aside</source>
+        <translation>Uma cópia alterada em outro computador foi mantida à parte</translation>
+    </message>
+    <message>
+        <source>“%1” had changed in the second folder (another computer saved it): it is kept as «%2»</source>
+        <translation>“%1” tinha mudado na segunda pasta (outro computador o salvou): foi mantido como “%2”</translation>
+    </message>
+    <message>
+        <source>%1 («%2»)</source>
+        <translation>%1 (“%2”)</translation>
+    </message>
+    <message>
+        <source>The drive «%1» is there without the folder %2: choose the folder again</source>
+        <translation>A unidade “%1” está conectada, mas sem a pasta %2: escolha a pasta de novo</translation>
+    </message>
+    <message>
+        <source>The second folder isn&apos;t there (%1): the copy is made when it&apos;s back</source>
+        <translation>A segunda pasta não está disponível (%1): a cópia será feita quando ela voltar</translation>
+    </message>
+    <message>
+        <source>the drive is full</source>
+        <translation>a unidade está cheia</translation>
+    </message>
+    <message>
+        <source>the drive is write-protected</source>
+        <translation>a unidade está protegida contra gravação</translation>
+    </message>
+    <message>
+        <source>access denied</source>
+        <translation>acesso negado</translation>
+    </message>
+    <message>
+        <source>another program has it open</source>
+        <translation>outro programa o está usando</translation>
+    </message>
+    <message>
+        <source>it is larger than 4 GB, more than this drive (FAT32) can keep</source>
+        <translation>tem mais de 4 GB, mais do que esta unidade (FAT32) pode guardar</translation>
+    </message>
+    <message>
+        <source>the show couldn&apos;t be read</source>
+        <translation>não foi possível ler o show</translation>
+    </message>
+    <message>
+        <source>%1 couldn&apos;t be copied to %2: %3</source>
+        <translation>Não foi possível copiar %1 para %2: %3</translation>
+    </message>
+    <message>
+        <source>Choose the folder of the copy</source>
+        <translation>Escolha a pasta da cópia</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desativada</translation>
+    </message>
+    <message>
+        <source>Copying “%1”: the folder isn&apos;t answering (since %2)</source>
+        <translation>Copiando “%1”: a pasta não responde (desde %2)</translation>
+    </message>
+    <message>
+        <source>Copying “%1”…</source>
+        <translation>Copiando “%1”…</translation>
+    </message>
+    <message>
+        <source>Copying “%1” · %2 (%3 %)</source>
+        <translation>Copiando “%1” · %2 (%3 %)</translation>
+    </message>
+    <message>
+        <source>This show is inside the second folder: it isn&apos;t copied</source>
+        <translation>Este show está dentro da segunda pasta: não é copiado</translation>
+    </message>
+    <message>
+        <source>Each Save copies the show there</source>
+        <translation>Cada Salvar copia o show para lá</translation>
+    </message>
+    <message>
+        <source>Last copy: “%1” at %2 · its sounds, videos and pictures, if changed, when show mode ends</source>
+        <translation>Última cópia: “%1” às %2 · seus sons, vídeos e imagens, se mudaram, quando o modo show terminar</translation>
+    </message>
+    <message>
+        <source>Last copy: “%1” at %2</source>
+        <translation>Última cópia: “%1” às %2</translation>
+    </message>
+    <message>
+        <source>Second copy pending</source>
+        <translation>Segunda cópia pendente</translation>
+    </message>
+    <message>
+        <source>The second copy fails</source>
+        <translation>A segunda cópia está falhando</translation>
+    </message>
+    <message>
+        <source>The second folder isn&apos;t answering</source>
+        <translation>A segunda pasta não responde</translation>
+    </message>
+</context>
+<context>
     <name>EditFixtureDialog</name>
     <message>
         <source>Edit fixture</source>
@@ -5595,6 +5729,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>cópia de recuperação %1</translation>
     </message>
     <message>
+        <source>no second copy</source>
+        <translation>sem segunda cópia</translation>
+    </message>
+    <message>
         <source>New show (Ctrl+N)</source>
         <translation>Novo show (Ctrl+N)</translation>
     </message>
@@ -7735,8 +7873,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Abrir a pasta</translation>
     </message>
     <message>
-        <source>Previous versions</source>
-        <translation>Versões anteriores</translation>
+        <source>Versions and second copy</source>
+        <translation>Versões e segunda cópia</translation>
     </message>
     <message>
         <source>Keep previous versions</source>
@@ -7768,6 +7906,61 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
             <numerusform>No próximo Salvar, %n versão de “%1” será removida</numerusform>
             <numerusform>No próximo Salvar, %n versões de “%1” serão removidas</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Folder of the second copy</source>
+        <translation>Pasta da segunda cópia</translation>
+    </message>
+    <message>
+        <source>Second copy</source>
+        <translation>Segunda cópia</translation>
+    </message>
+    <message>
+        <source>Each Save also copies the show to another folder: a USB stick, or a shared folder of the backup laptop. It is a one-way copy: what changes there never comes back here, and a copy changed on another computer is kept aside, never written over. The previous versions stay on this computer</source>
+        <translation>Cada Salvar também copia o show para outra pasta: um pendrive ou uma pasta compartilhada do notebook reserva. É uma cópia só de ida: o que muda lá nunca volta para cá, e uma cópia alterada em outro computador é posta de lado, nunca sobrescrita. As versões anteriores ficam neste computador</translation>
+    </message>
+    <message>
+        <source>Also copy to another folder</source>
+        <translation>Copiar também para outra pasta</translation>
+    </message>
+    <message>
+        <source>Into a folder named as the show&apos;s folder. It never holds the program up: when the folder isn&apos;t there or doesn&apos;t answer, the copy is made when it&apos;s back</source>
+        <translation>Para uma pasta com o nome da pasta do show. Nunca trava o programa: se a pasta não está disponível ou não responde, a cópia é feita quando ela voltar</translation>
+    </message>
+    <message>
+        <source>Folder of the copy</source>
+        <translation>Pasta da cópia</translation>
+    </message>
+    <message>
+        <source>None chosen</source>
+        <translation>Nenhuma escolhida</translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation>Escolher…</translation>
+    </message>
+    <message>
+        <source>Also copy sounds, videos and pictures</source>
+        <translation>Copiar também sons, vídeos e imagens</translation>
+    </message>
+    <message>
+        <source>Those inside the show&apos;s folder, when they are missing there or have changed. In show mode only the show file: the rest with «Copy now» or when show mode ends</source>
+        <translation>Os que estão dentro da pasta do show, quando faltam lá ou mudaram. No modo show, só o arquivo do show: o resto com “Copiar agora” ou quando o modo show terminar</translation>
+    </message>
+    <message>
+        <source>Copy now</source>
+        <translation>Copiar agora</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) of the show are outside its folder and aren&apos;t copied: %1</source>
+        <translation>
+            <numerusform>%n arquivo do show está fora da sua pasta e não é copiado: %1</numerusform>
+            <numerusform>%n arquivos do show estão fora da sua pasta e não são copiados: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
+        <translation>O SHOW guarda as suas imagens pelo caminho completo: elas não serão vistas em outro computador se a pasta mudar (%1)</translation>
     </message>
 </context>
 <context>
