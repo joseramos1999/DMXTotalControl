@@ -2185,9 +2185,10 @@ struct ScopedTestSettings
     }
 };
 
-/** The tests that use fixed network ports (the OSC plugin, the remote
- *  server) run one at a time across test processes, when several copies of
- *  the suite run at once on one computer */
+/** The tests that use fixed network ports (the remote server; w6osc: the
+ *  OSC controllers are the plugin of the tests now, no port) run one at a
+ *  time across test processes, when several copies of the suite run at once
+ *  on one computer */
 struct ScopedPortLock
 {
     QLockFile lock;
@@ -2378,6 +2379,13 @@ void Backend_Test::initTestCase()
 
     // nor the battery, the power plan or the sleep of the machine
     neutralPower();
+
+    // (w6osc) nor its I/O plugins: every DtcCore loads the ones of the folder
+    // next to the program (Plugins), which next to the test holds none. The
+    // tests load their own (Test Net, Test OSC, Test MIDI) and the Loopback
+    const QStringList programPlugins = IOPluginCache::systemPluginDirectory().entryList();
+    QVERIFY2(programPlugins.isEmpty(), qPrintable(IOPluginCache::systemPluginDirectory().absolutePath() + ": " +
+                                                  programPlugins.join(", ")));
 
     // (Parte 2 · 3a, w3a) nor its Recycle Bin: a version a test prunes is
     // deleted in the test's own folder (cleanupTestCase checks it)
@@ -3124,14 +3132,83 @@ void Backend_Test::sceneFolders()
     QVERIFY(core.sceneFolders().isEmpty());
 }
 
+/* (w6osc) The OSC controllers of the tests: the network plugin of the tests
+ * built under the name "Test OSC" (testnet/, folder testosc/), never the real
+ * OSC plugin and its sockets. It notes what it would send ("osc <universe>
+ * <line> <value> <path>"), read here as an OSC controller that listens to
+ * the feedback of a universe (on the port 9000 + the universe) gets it */
+
+/** The OSC plugin of the tests, loaded in $doc, with the lines $lines (as the
+ *  OSC plugin lists the addresses of this computer). nullptr: not built */
+static QLCIOPlugin *loadTestOsc(Doc *doc, const QStringList &lines = { "127.0.0.1" })
+{
+    doc->ioPluginCache()->load(QDir(DTC_TEST_OSC_PLUGIN));
+    QLCIOPlugin *plugin = doc->ioPluginCache()->plugin("Test OSC");
+    if (plugin == nullptr)
+        return nullptr;
+    plugin->setProperty("lines", lines);
+    plugin->setProperty("sent", QStringList());
+    return plugin;
+}
+
+/** What an OSC controller listening to the feedback of $universe gets from
+ *  that plugin: the last value of each path, 0 to 1 as the OSC plugin sends
+ *  it. What the plugin got until it went (with the Doc that loaded it) is
+ *  read too */
+class OscListener
+{
+public:
+    OscListener(QLCIOPlugin *plugin, int universe)
+        : m_plugin(plugin)
+        , m_universe(universe)
+    {
+        m_gone = QObject::connect(plugin, &QObject::destroyed, [this](QObject *gone) {
+            read(gone->property("sent").toStringList());
+            m_plugin = nullptr;
+        });
+    }
+    ~OscListener()
+    {
+        QObject::disconnect(m_gone);
+    }
+    Q_DISABLE_COPY(OscListener)
+
+    /** The last value of $path that arrived (-1: none) */
+    float valueOf(const QString &path)
+    {
+        if (m_plugin != nullptr)
+        {
+            read(m_plugin->property("sent").toStringList());
+            m_plugin->setProperty("sent", QStringList());
+        }
+        return received.value(path, -1);
+    }
+
+    /** path -> the last value that arrived */
+    QHash<QString, float> received;
+
+private:
+    void read(const QStringList &sent)
+    {
+        for (const QString &note : sent)
+            if (note.section(' ', 0, 0) == "osc" && note.section(' ', 1, 1).toInt() == m_universe)
+                received.insert(note.section(' ', 4), note.section(' ', 3, 3).toInt() / 255.0f);
+    }
+
+    QLCIOPlugin *m_plugin;
+    const int m_universe;
+    QMetaObject::Connection m_gone;
+};
+
 void Backend_Test::feedbackLightsOff()
 {
-    ScopedPortLock ports;
     // the LEDs of a controller don't stay lit when the application closes,
     // nor when their mapping goes away: an OSC device with feedback,
-    // listened to here
+    // listened to here (w6osc: the OSC plugin of the tests)
     DtcCore *core = new DtcCore;
-    core->doc()->ioPluginCache()->load(QDir(DTC_OSC_PLUGIN));
+    auto release = qScopeGuard([&core]() { delete core; });
+    QLCIOPlugin *osc = loadTestOsc(core->doc());
+    QVERIFY(osc != nullptr);
     ControlMapper *mapper = core->mapping();
     auto findDevice = [&](const QString &key) {
         for (const QVariant &v : mapper->devices())
@@ -3144,37 +3221,14 @@ void Backend_Test::feedbackLightsOff()
         return QVariantMap();
     };
     QString device = findDevice(QString()).value("key").toString();
-    if (device.isEmpty())
-    {
-        delete core;
-        QSKIP("the OSC plugin has no 127.0.0.1 line here");
-    }
+    QVERIFY(device.isEmpty() == false);
     mapper->setDeviceEnabled(device, true);
     QVariantMap d = findDevice(device);
     QVERIFY(d.value("feedback").toBool());
 
-    QUdpSocket listener;
-    QVERIFY(listener.bind(QHostAddress::LocalHost, quint16(9000 + d.value("universe").toInt())));
     // the OSC messages that arrive: path -> last value
-    QHash<QString, float> received;
-    auto receive = [&]() {
-        while (listener.hasPendingDatagrams())
-        {
-            QByteArray packet(int(listener.pendingDatagramSize()), 0);
-            listener.readDatagram(packet.data(), packet.size());
-            QString path = QString::fromLatin1(packet.constData());
-            if (packet.size() < 4)
-                continue;
-            QByteArray last = packet.right(4);
-            quint32 bits = (quint32(uchar(last[0])) << 24) | (quint32(uchar(last[1])) << 16) |
-                           (quint32(uchar(last[2])) << 8) | quint32(uchar(last[3]));
-            float value;
-            memcpy(&value, &bits, 4);
-            received.insert(path, value);
-        }
-        return received;
-    };
-    auto valueOf = [&](const QString &path) { receive(); return received.value(path, -1); };
+    OscListener listener(osc, d.value("universe").toInt());
+    auto valueOf = [&](const QString &path) { return listener.valueOf(path); };
 
     QCOMPARE(core->patch()->addFixtures("Generic", KGenericDimmerModel, "", "Dimmer", 0, 1, 1, 0, 2), 1);
     quint32 dimmer = core->doc()->fixtures().first()->id();
@@ -3204,10 +3258,11 @@ void Backend_Test::feedbackLightsOff()
     QTRY_COMPARE_WITH_TIMEOUT(valueOf("/b"), 0.0f, 3000);
 
     // closing: the LEDs go off, the fader stays
-    received.clear();
+    listener.received.clear();
     delete core;
+    core = nullptr;
     QTRY_COMPARE_WITH_TIMEOUT(valueOf("/a"), 0.0f, 3000);
-    QCOMPARE(received.contains("/gm"), false);
+    QCOMPARE(listener.received.contains("/gm"), false);
 }
 
 void Backend_Test::ledDefaultChannels()
@@ -7216,7 +7271,6 @@ void Backend_Test::showFaders()
  *  network card for every DMX input over the network */
 void Backend_Test::devicesControllersFirst()
 {
-    ScopedPortLock ports;
     auto device = [](const QString &plugin, const QString &name, const QString &kind, bool enabled) {
         return QVariant(QVariantMap({ { "key", plugin + "|" + name }, { "plugin", plugin }, { "name", name },
                                       { "kind", kind }, { "enabled", enabled } }));
@@ -7250,20 +7304,22 @@ void Backend_Test::devicesControllersFirst()
     QCOMPARE(sorted.first().toMap().value("enabled").toBool(), true);
     QCOMPARE(sorted.first().toMap().value("plugin").toString(), QString("MIDI"));
 
-    // the list of the core, from real plugins (none next to the test: they
-    // are loaded here, the DMX ones first): the controllers come first, and
-    // each device says its group
+    // the list of the core, from plugins (none next to the test: they are
+    // loaded here, the DMX ones first; w6osc: the OSC plugin of the tests,
+    // with two addresses): the controllers come first, and each device says
+    // its group
     DtcCore core;
     core.doc()->ioPluginCache()->load(QDir(DTC_LOOPBACK_PLUGIN));
-    core.doc()->ioPluginCache()->load(QDir(DTC_OSC_PLUGIN));
-    QCOMPARE(core.doc()->inputOutputMap()->inputPluginNames(), QStringList({ "Loopback", "OSC" }));
+    QVERIFY(loadTestOsc(core.doc(), { "127.0.0.1", "192.168.1.10" }) != nullptr);
+    QCOMPARE(core.doc()->inputOutputMap()->inputPluginNames(), QStringList({ "Loopback", "Test OSC" }));
     const QVariantList devices = core.mapping()->devices();
     int lastOsc = -1, firstLoopback = -1;
     for (int i = 0; i < devices.count(); i++)
     {
         const QVariantMap d = devices.at(i).toMap();
-        if (d.value("plugin").toString() == "OSC")
+        if (d.value("plugin").toString() == "Test OSC")
         {
+            QCOMPARE(d.value("kind").toString(), QString("osc"));
             QCOMPARE(d.value("group").toString(), QString("controllers"));
             lastOsc = i;
         }
@@ -7275,7 +7331,7 @@ void Backend_Test::devicesControllersFirst()
                 firstLoopback = i;
         }
     }
-    QVERIFY2(lastOsc >= 0 && firstLoopback >= 0 && lastOsc < firstLoopback,
+    QVERIFY2(lastOsc == 1 && firstLoopback >= 0 && lastOsc < firstLoopback,
              qPrintable(QString("last OSC %1, first Loopback %2").arg(lastOsc).arg(firstLoopback)));
 }
 
@@ -20338,7 +20394,6 @@ void Backend_Test::removeUniverseInUse()
 
 void Backend_Test::devicesFollowShowAndUniverses()
 {
-    ScopedPortLock ports;
     // opening a show adds each universe before it reads its name and its
     // patches: the Outputs page and the devices are read again once it is
     // loaded (the last universe showed its default name and no device)
@@ -20360,9 +20415,11 @@ void Backend_Test::devicesFollowShowAndUniverses()
         QCOMPARE(universes.last().toMap().value("name").toString(), QString("Fondo"));
     }
 
-    // a controller: an OSC device with feedback, listened to here
+    // a controller: an OSC device with feedback, listened to here (w6osc:
+    // the OSC plugin of the tests)
     DtcCore core;
-    core.doc()->ioPluginCache()->load(QDir(DTC_OSC_PLUGIN));
+    QLCIOPlugin *osc = loadTestOsc(core.doc());
+    QVERIFY(osc != nullptr);
     ControlMapper *mapper = core.mapping();
     IOManager *io = core.io();
     InputOutputMap *ioMap = core.doc()->inputOutputMap();
@@ -20377,8 +20434,7 @@ void Backend_Test::devicesFollowShowAndUniverses()
         return QVariantMap();
     };
     const QString device = findDevice(QString()).value("key").toString();
-    if (device.isEmpty())
-        QSKIP("the OSC plugin has no 127.0.0.1 line here");
+    QVERIFY(device.isEmpty() == false);
     const QString plugin = device.section('|', 0, 0);
     const QString name = device.section('|', 1);
 
@@ -20436,25 +20492,8 @@ void Backend_Test::devicesFollowShowAndUniverses()
     QVERIFY(findDevice(device).value("feedback").toBool());
     QCOMPARE(io->universeUse(1).value("devices").toStringList(), QStringList({ name }));
 
-    QUdpSocket listener;
-    QVERIFY(listener.bind(QHostAddress::LocalHost, quint16(9000 + 1)));
-    QHash<QString, float> received;
-    auto valueOf = [&](const QString &path) {
-        while (listener.hasPendingDatagrams())
-        {
-            QByteArray packet(int(listener.pendingDatagramSize()), 0);
-            listener.readDatagram(packet.data(), packet.size());
-            if (packet.size() < 4)
-                continue;
-            QByteArray last = packet.right(4);
-            quint32 bits = (quint32(uchar(last[0])) << 24) | (quint32(uchar(last[1])) << 16) |
-                           (quint32(uchar(last[2])) << 8) | quint32(uchar(last[3]));
-            float value;
-            memcpy(&value, &bits, 4);
-            received.insert(QString::fromLatin1(packet.constData()), value);
-        }
-        return received.value(path, -1);
-    };
+    OscListener listener(osc, 1);
+    auto valueOf = [&](const QString &path) { return listener.valueOf(path); };
     mapper->addMapping({ { "target", "blackout" }, { "source", "osc" }, { "device", device }, { "key", "/bo" } });
     // From above To, an inverted range: its feedback follows the fader as it
     // drives the target (the grand master at 20 % is the top of this one)
@@ -20465,7 +20504,7 @@ void Backend_Test::devicesFollowShowAndUniverses()
     QTRY_VERIFY_WITH_TIMEOUT(valueOf("/bo") > 0.9f && valueOf("/gm") > 0.9f, 3000);
     core.setGrandMaster(204);
     QTRY_VERIFY_WITH_TIMEOUT(valueOf("/gm") < 0.1f, 3000);
-    received.clear();
+    listener.received.clear();
     QVERIFY(io->removeLastUniverse());
     QTRY_COMPARE_WITH_TIMEOUT(valueOf("/bo"), 0.0f, 3000);
     QVERIFY(findDevice(device).value("enabled").toBool() == false);
@@ -34799,14 +34838,14 @@ void Backend_Test::sameValueLeavesShowUnmodified()
     io->clearOutput(0);
     QVERIFY(doc->isModified() == false);
 
-    // an output and a controller: OSC to this machine
-    doc->ioPluginCache()->load(QDir(DTC_OSC_PLUGIN));
+    // an output and a controller: OSC to this machine (w6osc: the OSC plugin
+    // of the tests)
+    QVERIFY(loadTestOsc(doc) != nullptr);
     QVariantMap output;
     for (const QVariant &v : io->outputs())
         if (v.toMap().value("name").toString() == "127.0.0.1")
             output = v.toMap();
-    if (output.isEmpty())
-        QSKIP("the OSC plugin has no 127.0.0.1 line here");
+    QVERIFY(output.isEmpty() == false);
     const QString plugin = output.value("plugin").toString();
     const int line = output.value("line").toInt();
     io->setOutput(0, plugin, line);

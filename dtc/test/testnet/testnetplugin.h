@@ -38,8 +38,16 @@
  *     "open <line> <universe>" / "close <line> <universe>"     an output
  *     "openin <line> <universe>" / "closein <line> <universe>" an input
  *     "feedback <line> <channel> <value>"
+ *     "osc <universe> <line> <value> <path>"                   a feedback with an OSC path
+ *                                                              (its parameter, a string: what
+ *                                                              the OSC plugin sends, to the port
+ *                                                              of the universe)
  *     "param <line> <name>=<value>"                            an output parameter
  *     "paramin <line> <name>=<value>"                          an input parameter
+ *
+ * (w6osc) Built twice: "Test Net", and "Test OSC" (DTC_TEST_OSC, folder
+ * testosc/): an OSC device to the mappings, whose kind comes from the name of
+ * the plugin, so that no test loads the real OSC plugin and its sockets.
  */
 class TestNetPlugin final : public QLCIOPlugin
 {

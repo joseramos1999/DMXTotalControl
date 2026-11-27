@@ -101,7 +101,7 @@ target_compile_definitions(dtc_backend_test PRIVATE
     DTC_SYSTEM_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../../resources/fixtures"
     DTC_RGB_SCRIPTS="${CMAKE_CURRENT_SOURCE_DIR}/../../resources/rgbscripts"
     DTC_AUDIO_PLUGINS="${CMAKE_BINARY_DIR}/engine/audio/plugins/sndfile"
-    DTC_OSC_PLUGIN="${CMAKE_BINARY_DIR}/plugins/osc"
+    # (w6osc: no real OSC plugin here: Test OSC, below)
     DTC_LOOPBACK_PLUGIN="${CMAKE_BINARY_DIR}/plugins/loopback/src"
     DTC_ICONS="${CMAKE_CURRENT_SOURCE_DIR}/../icons"
     # the interface and its catalogues (interfaceTranslated)
@@ -148,6 +148,28 @@ set_target_properties(dtc_testnet PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/testnet")
 add_dependencies(dtc_backend_test dtc_testnet)
 target_compile_definitions(dtc_backend_test PRIVATE DTC_TEST_NET_PLUGIN="${CMAKE_CURRENT_BINARY_DIR}/testnet")
+
+# (w6osc) the same plugin named "Test OSC": the OSC controllers of the tests
+# (a device is OSC to the mappings when its plugin's name says so), with no
+# socket and never the real OSC plugin; in a folder of its own too
+add_library(dtc_testosc SHARED
+    testnet/testnetplugin.cpp testnet/testnetplugin.h
+    ../../plugins/interfaces/qlcioplugin.cpp ../../plugins/interfaces/qlcioplugin.h
+)
+target_compile_definitions(dtc_testosc PRIVATE DTC_TEST_OSC)
+target_include_directories(dtc_testosc PRIVATE
+    ../../plugins/interfaces
+    ../../engine/src
+)
+target_link_libraries(dtc_testosc PRIVATE
+    Qt${QT_MAJOR_VERSION}::Core
+    Qt${QT_MAJOR_VERSION}::Gui
+)
+set_target_properties(dtc_testosc PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/testosc"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/testosc")
+add_dependencies(dtc_backend_test dtc_testosc)
+target_compile_definitions(dtc_backend_test PRIVATE DTC_TEST_OSC_PLUGIN="${CMAKE_CURRENT_BINARY_DIR}/testosc")
 
 # the MIDI plugin, when it is built (an APC connected here gets its LEDs ready)
 if(TARGET midiplugin)

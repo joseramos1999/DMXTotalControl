@@ -31,7 +31,12 @@ void TestNetPlugin::init()
 
 QString TestNetPlugin::name() const
 {
+#ifdef DTC_TEST_OSC
+    // (w6osc: an OSC plugin to the mappings: its name says OSC)
+    return QStringLiteral("Test OSC");
+#else
     return QStringLiteral("Test Net");
+#endif
 }
 
 int TestNetPlugin::capabilities() const
@@ -134,8 +139,13 @@ QStringList TestNetPlugin::inputsUID()
 void TestNetPlugin::sendFeedBack(quint32 universe, quint32 output, quint32 channel, uchar value,
                                  const QVariant &params)
 {
-    Q_UNUSED(universe)
-    Q_UNUSED(params)
+    // (w6osc) an OSC path, as the OSC plugin takes it: the message it sends
+    // to the port of the universe (the channel is only the hash of the path)
+    if (params.userType() == QMetaType::QString)
+    {
+        note(QString("osc %1 %2 %3 %4").arg(universe).arg(output).arg(value).arg(params.toString()));
+        return;
+    }
     note(QString("feedback %1 %2 %3").arg(output).arg(channel).arg(value));
 }
 
