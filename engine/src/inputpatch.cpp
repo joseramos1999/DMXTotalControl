@@ -46,6 +46,7 @@ InputPatch::InputPatch(QObject *parent)
     , m_lineNameIndex(0)
     , m_lineGone(false)
     , m_isOpen(false)
+    , m_onAlias(false)
     , m_nextPageCh(USHRT_MAX)
     , m_prevPageCh(USHRT_MAX)
     , m_pageSetCh(USHRT_MAX)
@@ -61,6 +62,7 @@ InputPatch::InputPatch(quint32 inputUniverse, QObject* parent)
     , m_lineNameIndex(0)
     , m_lineGone(false)
     , m_isOpen(false)
+    , m_onAlias(false)
     , m_nextPageCh(USHRT_MAX)
     , m_prevPageCh(USHRT_MAX)
     , m_pageSetCh(USHRT_MAX)
@@ -111,6 +113,9 @@ bool InputPatch::set(QLCIOPlugin* plugin, quint32 input, QLCInputProfile* profil
     m_profile = profile;
     m_lineGone = false;
     m_isOpen = false;
+    // (DMX Total Control: a line set anew is its own line)
+    m_lineAlias.clear();
+    m_onAlias = false;
 
     // DMX Total Control: its device isn't there (a show opened before it was
     // plugged in): it waits for it by its name, not on the line that has its
@@ -200,6 +205,34 @@ QString InputPatch::lineName() const
     return m_lineName;
 }
 
+void InputPatch::setLineAlias(const QString &name)
+{
+    m_lineAlias = name;
+}
+
+QString InputPatch::lineAlias() const
+{
+    return m_onAlias && m_lineGone == false ? m_lineAlias : QString();
+}
+
+bool InputPatch::reopen()
+{
+    if (m_plugin == NULL || m_pluginLine == QLCIOPlugin::invalidLine() || m_lineGone || m_isOpen == false)
+        return m_isOpen;
+    m_plugin->closeInput(m_pluginLine, m_universe);
+    m_isOpen = m_plugin->openInput(m_pluginLine, m_universe);
+    if (m_isOpen)
+    {
+        // (a port closed forgets what it was given)
+        QMap<QString, QVariant>::iterator it = m_parametersCache.begin();
+        for (; it != m_parametersCache.end(); it++)
+            m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Input, it.key(), it.value());
+        if (m_profile != NULL)
+            setProfilePageControls();
+    }
+    return m_isOpen;
+}
+
 bool InputPatch::set(QLCInputProfile *profile)
 {
     if (m_plugin == NULL || m_pluginLine == QLCIOPlugin::invalidLine())
@@ -226,6 +259,9 @@ bool InputPatch::reconnect()
         const bool byName = m_plugin->property(KPluginLinesByName).toBool() && m_lineName.isEmpty() == false;
         const quint32 before = m_pluginLine;
         bool wasGone = false;
+        // (DMX Total Control: from the line of another name to its own one,
+        // or the other way: another device, not a number that changed)
+        bool switched = false;
         if (byName)
         {
             const QStringList lines = m_plugin->inputs();
@@ -235,6 +271,25 @@ bool InputPatch::reconnect()
                 if (lines.at(i) == m_lineName && same++ == m_lineNameIndex)
                     found = i;
             }
+            // DMX Total Control: its own line isn't there: the one it may use
+            // as its own (setLineAlias()); its own line, there again, wins and
+            // the other one is closed (at its number now)
+            bool onAlias = false;
+            if (found < 0 && m_lineAlias.isEmpty() == false)
+            {
+                found = int(lines.indexOf(m_lineAlias));
+                onAlias = found >= 0;
+            }
+            if (found >= 0 && onAlias == false && m_lineAlias.isEmpty() == false)
+            {
+                // (its own line again: the other one is not its own any more)
+                const int alias = int(lines.indexOf(m_lineAlias));
+                if (m_onAlias && m_lineGone == false && alias >= 0)
+                    m_plugin->closeInput(quint32(alias), m_universe);
+                m_lineAlias.clear();
+            }
+            switched = found >= 0 && m_lineGone == false && onAlias != m_onAlias;
+            m_onAlias = onAlias;
             wasGone = m_lineGone;
             m_lineGone = found < 0;
             if (m_lineGone)
@@ -251,16 +306,17 @@ bool InputPatch::reconnect()
                 return false;
             }
             m_pluginLine = quint32(found);
-            if (wasGone)
+            if (wasGone || switched)
                 emit inputNameChanged();
         }
 
         // DMX Total Control: a plugin that keeps its lines open when it
         // rescans (KPluginKeepsOpenLines): never closed here. Still open at
         // its number, nothing at all; at another one, only opened there
+        // (another device, its own line or the alias: opened)
         if (byName && m_plugin->property(KPluginKeepsOpenLines).toBool())
         {
-            if (wasGone == false && m_isOpen)
+            if (wasGone == false && m_isOpen && switched == false)
             {
                 if (m_pluginLine != before)
                     m_isOpen = m_plugin->openInput(m_pluginLine, m_universe);
@@ -321,8 +377,8 @@ quint32 InputPatch::input() const
 QString InputPatch::inputName() const
 {
     // (DMX Total Control: a line gone: the one it waits for, also saved with
-    // the show)
-    if (m_lineGone)
+    // the show; and while it uses another line as its own, setLineAlias())
+    if (m_lineGone || m_onAlias)
         return m_lineName;
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine() &&
             m_pluginLine < quint32(m_plugin->inputs().count()))
@@ -333,7 +389,7 @@ QString InputPatch::inputName() const
 
 QString InputPatch::inputUID() const
 {
-    if (m_lineGone)
+    if (m_lineGone || m_onAlias)
         return QString();
     if (m_plugin != NULL && m_pluginLine != QLCIOPlugin::invalidLine() &&
             m_pluginLine < quint32(m_plugin->inputs().count()))

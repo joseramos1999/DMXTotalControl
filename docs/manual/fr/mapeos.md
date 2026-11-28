@@ -10,15 +10,29 @@ La page a trois onglets : **« Mappages »**, **« Appareils »** et **« 
 
 Dans **« Appareils »** apparaissent les appareils d’entrée que le programme trouve, avec leur type (MIDI, OSC ou DMX), leur nom et l’univers qu’ils utilisent. Les contrôleurs (MIDI et OSC) et les appareils que vous utilisez déjà viennent d’abord, sous **« Contrôleurs et appareils utilisés »** ; ensuite, sous **« Entrées DMX : interfaces et réseau »**, les autres entrées DMX, avec une ligne par carte réseau.
 
-1. Branchez le contrôleur et, s’il n’apparaît pas, appuyez sur **« Rechercher à nouveau »**.
+1. Branchez le contrôleur : il apparaît tout seul (sinon, appuyez sur **« Rechercher à nouveau »**).
 2. Activez son **« Entrée »**.
 3. Si l’appareil a une sortie, activez **« Feedback (LED) »** pour que le programme allume ses LED ou bouge ses faders motorisés.
 
-Sur une Akai APC (APC mini, APC mini mk2 ou APC40 mkII) dont l’entrée et le feedback sont activés apparaît **« Préparer »**. Ce bouton met le contrôleur dans le mode qu’utilisent ses mappages et renvoie toutes ses LED. Utilisez-le après avoir éteint et rallumé le contrôleur ou après avoir changé son mode.
+Sur une Akai APC (APC mini, APC mini mk2 ou APC40 mkII) dont l’entrée et le feedback sont activés apparaît **« Préparer »**. Ce bouton met le contrôleur dans le mode qu’utilisent ses mappages et renvoie toutes ses LED. Quand vous le rebranchez, cela se fait tout seul ; utilisez-le si ses LED ne sont pas correctes ou après avoir changé son mode.
 
-Le mappage d’un appareil non connecté est conservé : il fonctionne à nouveau quand vous le connectez. Un contrôleur avec des mappages qui n’est pas connecté, pas activé ou qui ne s’ouvre pas apparaît comme grave dans [« Vérifier »](patch.md#vérifier-linstallation) ; si seules ses LED sortent par la sortie d’un autre appareil, comme avertissement. Désactiver l’appareil qui a pris son numéro ne le retire pas du show : l’enregistrement garde le contrôleur du show. Le [témoin de santé](directo.md#témoin-de-santé) indique aussi quel contrôleur avec des mappages n’est pas là ou ne s’ouvre pas, dès que le programme le voit : la liste des appareils MIDI est lue au démarrage, donc aujourd’hui il le voit à l’ouverture d’un show sans lui, pas quand vous le débranchez programme ouvert.
+Le mappage d’un appareil non connecté est conservé et fonctionne à nouveau quand vous le connectez (voir [Si un contrôleur est débranché](mapeos.md#si-un-contrôleur-est-débranché)). Un contrôleur avec des mappages qui n’est pas connecté, pas activé ou qui ne s’ouvre pas apparaît comme grave dans [« Vérifier »](patch.md#vérifier-linstallation) ; si seules ses LED sortent par la sortie d’un autre appareil, comme avertissement. Désactiver l’appareil qui a pris son numéro ne le retire pas du show : l’enregistrement garde le contrôleur du show.
 
 L’entrée d’un appareil MIDI amène aussi son timecode MIDI (MTC) aux [cuelists « Timecode »](escenas.md#options-de-la-cuelist) qui le suivent. Il suffit d’activer son **« Entrée »** ; aucun mappage n’est nécessaire.
+
+### Si un contrôleur est débranché
+
+Si vous débranchez un contrôleur MIDI activé programme ouvert (ou si son câble se détache, ou si un hub USB n’est plus alimenté), sa ligne dans « Appareils » reste, avec son univers et ses mappages, et indique en orange **« En attente de branchement »**. Ce que vous teniez appuyé dessus est relâché, comme si vous leviez le doigt : un flash s’éteint, un tir d’effet spécial s’arrête et un arrêt de show que vous mainteniez ne se met pas (un arrêt déjà mis reste mis). Les faders restent où ils étaient et les effets spéciaux armés restent armés. Un message rouge le dit (« APC mini mk2 a été déconnecté. Ce qu’il tenait appuyé a été relâché ; ses mappages reviennent d’eux-mêmes quand il est rebranché. ») et, s’il a des mappages, le [témoin de santé](directo.md#témoin-de-santé) reste rouge jusqu’à son retour. Pendant ce temps, rien ne lui est envoyé, ni à un autre appareil à sa place.
+
+Quand vous le rebranchez, le programme l’ouvre tout seul en une ou deux secondes et lui renvoie toutes ses LED ; une Akai APC revient aussi à son mode : « APC mini mk2 reconnecté : son mode et ses LED, prêts ». Un fader avec « Reprendre le fader » que vous avez bougé pendant qu’il était débranché ne fait rien sauter : il doit d’abord passer par sa valeur. Si seule son entrée revient, il fonctionne et indique **« LED : en attente de branchement »** jusqu’au retour de sa sortie. Les autres appareils MIDI ne sont pas touchés : ni quand vous débranchez ou branchez celui-ci, ni quand vous branchez ou débranchez une interface DMX USB.
+
+Un show ouvert sans son contrôleur l’attend : il n’utilise jamais un autre appareil MIDI à sa place, il le dit (« APC mini mk2 n’est pas connecté : ses mappages fonctionneront dès qu’il sera branché » ; s’il a des mappages et que « Vérifier l’installation à l’ouverture d’un show » est activé, c’est l’avis de la vérification qui le dit) et, à l’enregistrement, il garde son nom. Il fonctionne dès que vous le branchez.
+
+Si, à son retour, Windows lui donne le nom d’un deuxième appareil identique (« 2- APC mini mk2 »), le programme l’utilise comme le sien et le dit (« APC mini mk2 connecté en tant que « 2- APC mini mk2 » ») ; le show continue d’enregistrer son nom. S’il revient sous un tout autre nom, sa ligne attend : appuyez sur **« Utiliser un autre… »** et choisissez l’appareil ; son univers et tous ses mappages passent à celui-ci (le show change). Deux contrôleurs qui ont exactement le même nom ne se distinguent pas : si vous en débranchez un, l’autre peut prendre sa place jusqu’à son retour.
+
+Un contrôleur branché qui ne s’ouvre pas (un autre programme l’utilise) apparaît en rouge, **« Ne s’ouvre pas : un autre programme l’utilise peut-être »**, avec un message : fermez ce programme et le contrôleur s’ouvre tout seul en quelques secondes. **« Rechercher à nouveau »** cherche ceux qui manquent et, de plus, ferme et rouvre un instant les contrôleurs branchés et leur renvoie leur mode et leurs LED, au cas où l’un d’eux ne répondrait plus ; au retour de veille, le programme le fait tout seul. Un nouveau contrôleur que le show n’utilise pas apparaît tout seul dans la liste ; si c’est une Akai APC ou s’il a des mappages dans ce show, une barre le dit, **« Nouveau contrôleur MIDI : … »**, avec **« Activer »** (avec le SHOW verrouillé, sans le bouton). Il ne s’active jamais tout seul.
+
+> **Non testé avec du matériel réel :** seulement que Windows voit une APC mini mk2 débranchée puis rebranchée sur le même port USB. Restent à tester : le programme avec elle, un autre port USB, la débrancher et la rebrancher très vite, le retour de veille, un autre programme qui l’utilise, deux contrôleurs identiques, l’APC40 mkII et les pads MIDI Bluetooth.
 
 ## Mode Mapper
 
@@ -185,7 +199,7 @@ Les mappages de clavier fonctionnent sur n’importe quelle page et ont la prior
 
 **→ Playbacks** (APC40 mkII) : chaque piste est un playback 1-8 de la page actuelle : son fader, GO sur le bouton de piste, Pause/Retour sur S, Flash sur l’armement d’enregistrement, sélectionner et libérer, et ses 5 premières cues sur les clips (vert : en cours ; vert pulsé : la suivante ; bleu atténué : les autres). Les boutons de scène vont aux pages 1-5, les boutons de banque changent la page et le groupe, et Play et Record sont GO et Retour du playback sélectionné. Les potentiomètres device sont les faders des playbacks 9-16 et les potentiomètres de piste, les masters des premiers groupes.
 
-L’APC mini mk2 passe d’elle-même en mode Session, et l’APC40 mkII en mode Ableton : au démarrage du programme, à l’ouverture d’un show, quand vous activez son feedback et avec « Tout mapper ». En mode Note ou Batterie, les pads de la mk2 n’atteignent pas les mappages.
+L’APC mini mk2 passe d’elle-même en mode Session, et l’APC40 mkII en mode Ableton : au démarrage du programme, à l’ouverture d’un show, quand vous activez son feedback, quand vous la rebranchez et avec « Tout mapper ». En mode Note ou Batterie, les pads de la mk2 n’atteignent pas les mappages.
 
 > **Conseil :** après « Tout mapper », chaque contrôle apparaît comme un mappage normal dans la liste : vous pouvez changer n’importe lequel, ou l’effacer, sans toucher aux autres.
 

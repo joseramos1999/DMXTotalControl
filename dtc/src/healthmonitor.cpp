@@ -435,44 +435,47 @@ void HealthMonitor::tick()
 QList<SetupControllerState> HealthMonitor::controllerStates(const QHash<QString, int> &mappings,
                                                             QHash<QString, qint64> *since) const
 {
-    // Item 4 («Los controladores MIDI se reconectan solos») sets the source
-    // (ControlMapper::deviceStates()): the devices that went, the ones being
-    // opened again, with when. Until then, the patches (an unplugged MIDI
-    // controller isn't seen at runtime on Windows: its port list is read at
-    // the start)
-    if (m_deviceStates)
-    {
-        QList<SetupControllerState> states;
-        for (const QVariant &v : m_deviceStates())
-        {
-            const QVariantMap d = v.toMap();
-            SetupControllerState state;
-            state.key = d.value("key").toString();
-            state.name = d.value("name").toString();
-            if (state.name.isEmpty())
-                state.name = state.key.section('|', 1);
-            state.kind = d.value("kind").toString();
-            state.universe = d.value("universe", -1).toInt();
-            state.mappings = d.value("mappings").toInt();
-            state.state = d.value("state").toString();
-            state.reason = d.value("reason").toString();
-            const qint64 at = d.value("since", -1).toLongLong();
-            if (since != nullptr && at > 0)
-                since->insert(state.key, at);
-            states.append(state);
-        }
-        return states;
-    }
+    // Item 4 («Los controladores MIDI se reconectan solos»): the states of
+    // the enabled controllers as ControlMapper::deviceStates() gives them,
+    // the source «Revisar» reads too (the devices that went, those that don't
+    // open, with since when; from the patches only). A test may give another
+    // source (setDeviceStatesSource())
     if (m_core == nullptr || m_core->doc() == nullptr)
         return QList<SetupControllerState>();
+    QList<SetupControllerState> states;
+    const QVariantList source = m_deviceStates ? m_deviceStates()
+                              : m_core->mapping() != nullptr ? m_core->mapping()->deviceStates()
+                                                             : QVariantList();
+    for (const QVariant &v : source)
+    {
+        const QVariantMap d = v.toMap();
+        SetupControllerState state;
+        state.key = d.value("key").toString();
+        state.name = d.value("name").toString();
+        if (state.name.isEmpty())
+            state.name = state.key.section('|', 1);
+        state.kind = d.value("kind").toString();
+        state.universe = d.value("universe", -1).toInt();
+        // (the mappings of each device as the probes count them)
+        state.mappings = m_deviceStates ? d.value("mappings").toInt() : mappings.value(state.key);
+        state.state = d.value("state").toString();
+        state.reason = d.value("reason").toString();
+        state.watched = d.value("watched").toBool();
+        const qint64 at = d.value("since", -1).toLongLong();
+        if (since != nullptr && at > 0)
+            since->insert(state.key, at);
+        states.append(state);
+    }
+    if (m_deviceStates)
+        return states;
     InputOutputMap *io = m_core->doc()->inputOutputMap();
-    QList<SetupControllerState> states = SetupProbes::controllerStates(m_core->mapping(), io);
 
     // (w5fix) a controller with mappings that wasn't there when the show
-    // opened: a MIDI port isn't found by its name (it never waits), its input
-    // took the line of its number or none. The record of the input the show
-    // asked for and didn't get says it (InputOutputMap::unmatchedPatches():
-    // the records only, no plugin is asked): "absent", the key «Revisar» uses
+    // opened, of a plugin whose ports aren't found by their name (it never
+    // waits): its input took the line of its number or none. The record of
+    // the input the show asked for and didn't get says it
+    // (InputOutputMap::unmatchedPatches(): the records only, no plugin is
+    // asked): "absent", the key «Revisar» uses
     QSet<QString> listed;
     for (const SetupControllerState &state : std::as_const(states))
         listed.insert(state.key);

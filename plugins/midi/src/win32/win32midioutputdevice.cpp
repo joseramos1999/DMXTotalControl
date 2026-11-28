@@ -21,6 +21,9 @@
 
 #include "win32midioutputdevice.h"
 #include "midiprotocol.h"
+// (DMX Total Control: winmm through its table; the name of a port)
+#include "win32midiapi.h"
+#include "win32midienumeratorprivate.h"
 
 Win32MidiOutputDevice::Win32MidiOutputDevice(const QVariant& uid, const QString& name, UINT id,
                                              QObject* parent)
@@ -28,6 +31,8 @@ Win32MidiOutputDevice::Win32MidiOutputDevice(const QVariant& uid, const QString&
     , m_id(id)
     , m_handle(NULL)
     , m_universe(MAX_MIDI_DMX_CHANNELS, char(0))
+    , m_lost(false)
+    , m_closing(false)
 {
     qDebug() << Q_FUNC_INFO;
 }
@@ -35,16 +40,35 @@ Win32MidiOutputDevice::Win32MidiOutputDevice(const QVariant& uid, const QString&
 Win32MidiOutputDevice::~Win32MidiOutputDevice()
 {
     qDebug() << Q_FUNC_INFO;
+    // DMX Total Control: never deleted open (MidiEnumeratorPrivate closes it
+    // first, and keeps it when that fails)
+    close();
+    qDeleteAll(m_held);
 }
 
 bool Win32MidiOutputDevice::open()
 {
     qDebug() << Q_FUNC_INFO;
 
+    // (DMX Total Control: also one whose close failed: it never opens again)
     if (m_handle != NULL)
         return false;
 
-    MMRESULT result = midiOutOpen(&m_handle, m_id, 0, 0, 0);
+    m_closing = false;
+    m_lost = false;
+
+    // DMX Total Control: its number may be another port's now (a port came
+    // or went before it, not looked at yet): only the port of its name is
+    // opened (never the LEDs of a controller to another device); the plugin
+    // is asked to look again (it gives it its number)
+    if (MidiEnumeratorPrivate::extractOutputName(m_id) != name())
+    {
+        qWarning() << Q_FUNC_INFO << "another port has the number of" << name() << "now:" << m_id;
+        emit lost();
+        return false;
+    }
+
+    MMRESULT result = win32MidiApi().outOpen(&m_handle, m_id, 0, 0, 0);
     if (result != MMSYSERR_NOERROR)
     {
         qWarning() << Q_FUNC_INFO << "Unable to open MIDI output device with id:" << m_id
@@ -52,6 +76,9 @@ bool Win32MidiOutputDevice::open()
         m_handle = NULL;
         return false;
     }
+    // DMX Total Control: the path of its device now (another one later
+    // under the same name: the port came back, this handle is dead)
+    m_interface = win32MidiInterface(false, m_id);
     return true;
 }
 
@@ -62,19 +89,86 @@ void Win32MidiOutputDevice::close()
     if (m_handle == NULL)
         return;
 
-    MMRESULT result = midiOutClose(m_handle);
+    const Win32MidiApi &api = win32MidiApi();
+    m_closing = true;
+
+    // DMX Total Control: a SysEx message winmm didn't give back: it is asked
+    // for it (a reset), else the port can't close
+    if (m_held.isEmpty() == false)
+    {
+        api.outReset(m_handle);
+        for (int i = m_held.size() - 1; i >= 0; i--)
+        {
+            if (api.outUnprepareHeader(m_handle, &m_held.at(i)->header, sizeof(MIDIHDR)) == MMSYSERR_NOERROR)
+                delete m_held.takeAt(i);
+        }
+    }
+
+    MMRESULT result = api.outClose(m_handle);
     if (result != MMSYSERR_NOERROR)
+    {
         qWarning() << Q_FUNC_INFO << "Unable to close MIDI output with id:" << m_id
                    << "name:" << name() << ":" << result;
+        // DMX Total Control: (a port whose device went may refuse it) winmm
+        // may still read its messages: it keeps them, and is never deleted
+        // while so (closeFailed())
+        return;
+    }
     m_handle = NULL;
+    m_interface.clear();
+    // (closed: winmm has given everything back)
+    qDeleteAll(m_held);
+    m_held.clear();
 }
 
 bool Win32MidiOutputDevice::isOpen() const
 {
-    if (m_handle != NULL)
+    // (DMX Total Control: one whose close failed is not open)
+    if (m_handle != NULL && m_closing == false)
         return true;
     else
         return false;
+}
+
+/****************************************************************************
+ * DMX Total Control: ports that come and go while the program runs
+ ****************************************************************************/
+
+UINT Win32MidiOutputDevice::id() const
+{
+    return m_id;
+}
+
+void Win32MidiOutputDevice::setId(UINT id)
+{
+    m_id = id;
+}
+
+bool Win32MidiOutputDevice::isLost() const
+{
+    return m_lost.load() || closeFailed();
+}
+
+bool Win32MidiOutputDevice::closeFailed() const
+{
+    return m_handle != NULL && m_closing;
+}
+
+QString Win32MidiOutputDevice::openedInterface() const
+{
+    return m_interface;
+}
+
+int Win32MidiOutputDevice::heldMessages() const
+{
+    return m_held.size();
+}
+
+void Win32MidiOutputDevice::markLost()
+{
+    // (once: the plugin is told, to look again)
+    if (m_lost.exchange(true) == false)
+        emit lost();
 }
 
 void Win32MidiOutputDevice::writeChannel(ushort channel, uchar value)
@@ -99,7 +193,8 @@ void Win32MidiOutputDevice::writeChannel(ushort channel, uchar value)
 
 void Win32MidiOutputDevice::writeUniverse(const QByteArray& universe)
 {
-    if (isOpen() == false)
+    // (DMX Total Control: nothing more to a port lost)
+    if (isOpen() == false || m_lost)
         return;
 
     for (BYTE channel = 0; channel < MAX_MIDI_DMX_CHANNELS &&
@@ -145,7 +240,8 @@ void Win32MidiOutputDevice::writeUniverse(const QByteArray& universe)
 
 void Win32MidiOutputDevice::writeFeedback(uchar cmd, uchar data1, uchar data2)
 {
-    if (isOpen() == false)
+    // (DMX Total Control: nothing more to a port lost)
+    if (isOpen() == false || m_lost)
         return;
 
     sendData(cmd, data1, data2);
@@ -165,7 +261,10 @@ void Win32MidiOutputDevice::sendData(BYTE command, BYTE channel, BYTE value)
     msg.bData[3] = 0;
 
     /* Push the message out */
-    midiOutShortMsg(m_handle, msg.dwData);
+    // (DMX Total Control: refused on a dead handle: the port is lost, see
+    // isLost(); busy a moment: only this message is not sent)
+    if (win32MidiDeadHandle(win32MidiApi().outShortMsg(m_handle, msg.dwData)))
+        markLost();
 }
 
 void Win32MidiOutputDevice::writeSysEx(QByteArray message)
@@ -173,34 +272,64 @@ void Win32MidiOutputDevice::writeSysEx(QByteArray message)
     if (message.isEmpty())
         return;
 
-    if (isOpen() == false)
+    // (DMX Total Control: nothing more to a port lost)
+    if (isOpen() == false || m_lost)
         return;
 
-    MIDIHDR midiHdr;
+    const Win32MidiApi &api = win32MidiApi();
+
+    // DMX Total Control: the header and the bytes live on their own, not on
+    // this stack: winmm may keep them (below)
+    HeldSysEx *held = new HeldSysEx;
+    held->data = message;
+    ZeroMemory(&held->header, sizeof(MIDIHDR));
 
     /* Store pointer in MIDIHDR */
-    midiHdr.lpData = (LPSTR)message.data();
+    held->header.lpData = (LPSTR)held->data.data();
 
     /* Store its size in the MIDIHDR */
-    midiHdr.dwBufferLength = message.length();
+    held->header.dwBufferLength = held->data.length();
 
     /* Flags must be set to 0 */
-    midiHdr.dwFlags = 0;
+    held->header.dwFlags = 0;
 
     UINT err;
     /* Prepare the buffer and MIDIHDR */
-    err = midiOutPrepareHeader(m_handle,  &midiHdr, sizeof(MIDIHDR));
-    if (!err)
+    err = api.outPrepareHeader(m_handle, &held->header, sizeof(MIDIHDR));
+    if (err)
     {
-        /* Output the SysEx message */
-        err = midiOutLongMsg(m_handle, &midiHdr, sizeof(MIDIHDR));
-        if (err)
-            qDebug() << "Error while sending SysEx message";
-
-        /* Unprepare the buffer and MIDIHDR */
-        while (MIDIERR_STILLPLAYING == midiOutUnprepareHeader(m_handle, &midiHdr, sizeof(MIDIHDR)))
-        {
-            /* Should put a delay in here rather than a busy-wait */
-        }
+        delete held;
+        return;
     }
+
+    /* Output the SysEx message */
+    err = api.outLongMsg(m_handle, &held->header, sizeof(MIDIHDR));
+    if (err)
+    {
+        qDebug() << "Error while sending SysEx message";
+        // (DMX Total Control: refused on a dead handle: the port is lost)
+        if (win32MidiDeadHandle(err))
+            markLost();
+    }
+
+    /* Unprepare the buffer and MIDIHDR */
+    // DMX Total Control: winmm gives it back once sent: waited for 200 ms
+    // at most (a device that went can keep it forever: this is the thread
+    // of the interface), then a reset and once more. Still not given back,
+    // its bytes stay alive until the port closes (winmm may read them yet)
+    MMRESULT unprepared = api.outUnprepareHeader(m_handle, &held->header, sizeof(MIDIHDR));
+    for (int i = 0; unprepared == MIDIERR_STILLPLAYING && i < 200; i++)
+    {
+        api.sleep(1);
+        unprepared = api.outUnprepareHeader(m_handle, &held->header, sizeof(MIDIHDR));
+    }
+    if (unprepared == MIDIERR_STILLPLAYING)
+    {
+        api.outReset(m_handle);
+        unprepared = api.outUnprepareHeader(m_handle, &held->header, sizeof(MIDIHDR));
+    }
+    if (unprepared == MMSYSERR_NOERROR)
+        delete held;
+    else
+        m_held.append(held);
 }

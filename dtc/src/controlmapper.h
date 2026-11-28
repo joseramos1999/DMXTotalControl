@@ -108,8 +108,27 @@ public:
     /*********************************************************************
      * Devices
      *********************************************************************/
-    /** [{ key, plugin, name, kind, enabled, feedback, canFeedback, universe, group }] */
+    /** [{ key, plugin, name, kind, enabled, feedback, canFeedback, universe,
+     *  group, controller }], the lines of the input plugins now; Parte 2 · 4:
+     *  with waiting (an enabled device whose port isn't there: a row of its
+     *  own, after its plugin's lines), ledsWaiting (its input is there, its
+     *  LED output isn't), openFailed (there, its input or its LEDs don't
+     *  open; reason "input" or "leds") and alias (the port it uses as its own,
+     *  «2- APC mini mk2», or ""; that port has no row of its own). Lists the
+     *  lines of every plugin: on demand, never on a timer */
     QVariantList devices() const;
+    /** Parte 2 · 4: what each enabled device is doing now, from the patches
+     *  only (never a plugin's lines: the health pilot reads it every second,
+     *  «Revisar» on demand): [{ key, plugin, name, kind, universe, mappings,
+     *  controller, state ("ok", "gone": it waits for its port, "failed": it
+     *  is there and doesn't open), reason ("input" or "leds" with "failed"),
+     *  waiting, ledsWaiting, openFailed, alias, since (ms since 1970 of its
+     *  last change in this session, -1: none), watched (its plugin finds its
+     *  ports by itself while the program runs) }] */
+    QVariantList deviceStates() const;
+    /** Parte 2 · 4: whether the plugin $plugin finds new ports by itself
+     *  while the program runs (the MIDI one on Windows, MidiWatcher) */
+    bool findsPortsByItself(const QString &plugin) const;
     /** The devices in the order of the page: first the controllers (MIDI,
      *  OSC) and every device enabled (group "controllers"), then the other
      *  DMX inputs, a line for each network card (group "dmx"). The rest of
@@ -117,7 +136,32 @@ public:
     static QVariantList sortDevices(const QVariantList &devices);
     Q_INVOKABLE void setDeviceEnabled(const QString &key, bool enabled);
     Q_INVOKABLE void setDeviceFeedback(const QString &key, bool enabled);
-    Q_INVOKABLE void refreshDevices();
+    /** «Buscar de nuevo»: the MIDI ports are really looked at again (the
+     *  ports there stay open; one there that didn't open is tried again),
+     *  then the ports of the MIDI controllers enabled and open are closed
+     *  and opened again at their numbers now (a handle that died with its
+     *  name still there: after a sleep, a hub that lost power) and get
+     *  their mode and all their LEDs again. «Devices searched again» when
+     *  nothing changed (else the changes speak). @return whether the ports
+     *  changed */
+    Q_INVOKABLE bool refreshDevices();
+    /** Parte 2 · 4: after a show was read, the controllers its patches found
+     *  by their UID on a port whose name changed (InputOutputMap::
+     *  takeInputRenames(): the universe takes the new name, its mappings
+     *  still named the old one): their mappings go to the new name, said
+     *  («The mappings of %1 go to %2»). @return how many controllers (the
+     *  show then changed) */
+    int adoptRenamedDevices();
+    /** Parte 2 · 4 «Usar otro…» (D4): the controller $oldKey (waiting: it
+     *  came back with another name) becomes $newKey, a device there and not
+     *  in use: its universe (input and LEDs, with their settings) and every
+     *  mapping of it go to $newKey; the show is modified; it gets ready.
+     *  @return whether it moved */
+    Q_INVOKABLE bool reassignDevice(const QString &oldKey, const QString &newKey);
+    /** The devices $key («Usar otro…») can move to: of its kind, there, not
+     *  enabled nor used by another one; as devices() gives them. Lists the
+     *  lines of the plugins: on demand */
+    Q_INVOKABLE QVariantList reassignCandidates(const QString &key) const;
 
     /** The kind of controller of a device, from its name: "apcmini" (Akai
      *  APC mini), "apcmini2" (APC mini mk2), "apc40mk2" (APC40 mkII) or "".
@@ -183,6 +227,19 @@ public slots:
      * are all sent again.
      */
     void initControllers();
+    /** Parte 2 · 4: after a show opened (DtcCore::loadShow): one message, a
+     *  line for each MIDI controller enabled that waits for its port (three,
+     *  then «and N more»); with «Revisar el montaje al abrir» on, only those
+     *  without mappings (its notice lists the others). Nothing when none */
+    void tellWaitingDevices();
+    /** Parte 2 · 4: the computer is back from sleep: a moment later, its MIDI
+     *  controllers opened again and ready again, as «Buscar de nuevo» does
+     *  (a handle that died while its name stayed listed), without a word
+     *  when nothing changed */
+    void afterResume();
+    /** Parte 2 · 4: the 3 s look of the MIDI ports opened a port that didn't
+     *  open (MidiWatcher::portsRetried()): what changed is said */
+    void slotPortsRetried();
 
 public:
     /*********************************************************************
@@ -379,8 +436,24 @@ signals:
     void activityChanged();
     /** A mapping was learnt (for a message in the UI) */
     void learnt(const QString &description);
-    /** Something to tell the user (a show opened with mappings on Pause) */
-    void message(const QString &text);
+    /** Something to tell the user (a show opened with mappings on Pause: an
+     *  error; Parte 2 · 4: the controllers a show opened without, the
+     *  mappings moved to another device, «Devices searched again»: not) */
+    void message(const QString &text, bool isError = true);
+    /** Parte 2 · 4: a controller enabled changed ($key "plugin|name", $name
+     *  as Mapeos shows it): $state "gone" (unplugged: what it held was let
+     *  go, $released buttons), "back" (plugged in again: its mode and its
+     *  LEDs sent), "alias" (back under another name Windows gave it, used as
+     *  its own), "busy" (there and it doesn't open: another program may hold
+     *  it; told once). $text: the message to show, in the language of the
+     *  program (an error for "gone" and "busy"). The toasts of one device
+     *  replace each other (key: the device) */
+    void controllerChanged(const QString &name, const QString &state, int released,
+                           const QString &key, const QString &text);
+    /** Parte 2 · 4 (D3): a MIDI device plugged in that the show doesn't use
+     *  and may want: a known controller, or one its mappings name. Never a
+     *  port a controller that waits takes as its own («2- APC mini mk2») */
+    void newController(const QString &key, const QString &name);
 
 private slots:
     void slotInputValueChanged(quint32 universe, quint32 channel, uchar value, const QString &key);
@@ -397,6 +470,10 @@ private slots:
     void slotZonesAboutToBeRemoved(const QModelIndex &parent, int first, int last);
     /** The SHOW faders mapped follow their pages */
     void slotSurfacePagesChanged();
+    /** Parte 2 · 4: the lines of plugin $plugin changed (its patches found
+     *  their lines again): for a MIDI plugin, the controllers that went, came
+     *  back, don't open, took another name; the new ports worth offering */
+    void slotPluginConfigurationChanged(const QString &plugin);
     /** What the mappings drive was renamed (a scene, group, palette...):
      *  their descriptions (targetText) are read again, once for a burst */
     void slotNamesChanged();
@@ -472,10 +549,63 @@ private:
      *  where its target is (then it is done with) */
     bool motorStays(int id, int value, qint64 now);
 
-    /** Send a feedback value of a mapping to its device(s), or only to $onlyDevice */
-    void sendToDevices(const QVariantMap &m, quint32 channel, int value, const QString &onlyDevice = QString());
+    /** Send a feedback value of a mapping to its device(s), or only to
+     *  $onlyDevice ($enabled: enabledDevices(), read once for many messages) */
+    void sendToDevices(const QVariantMap &m, quint32 channel, int value, const QString &onlyDevice = QString(),
+                       const QList<QVariantMap> *enabled = nullptr);
     /** Turn off the LED of a button mapping (motorised faders stay where they are) */
     void lightOff(const QVariantMap &m, const QString &onlyDevice = QString());
+
+    /*********************************************************************
+     * Parte 2 · 4: controllers that come and go
+     *********************************************************************/
+    /** The enabled devices, from the patches only (no plugin's lines), one
+     *  per key (its first universe): { key, plugin, name, kind, enabled,
+     *  universe, feedback, controller, waiting, ledsWaiting, openFailed,
+     *  reason, alias } */
+    QList<QVariantMap> enabledDevices() const;
+    /** "ok", "gone", "ledsWaiting", "failed" of a device of enabledDevices() */
+    static QString statusOf(const QVariantMap &device);
+    /** What the enabled devices are now, without telling anything (the
+     *  start, a show opened, a device enabled) */
+    void rebuildPresence();
+    /** A device of enabledDevices() whose state may have changed: told */
+    void transition(const QVariantMap &device, const QString &alias);
+    /** The buttons of $key (and of any device of its kind) held now are let
+     *  go of. @return how many */
+    int releaseHeld(const QString &key);
+    /** Its LEDs are all sent again on the next tick (and those of the
+     *  mappings on any device of its kind) */
+    void resendLeds(const QString &key);
+    /** Its faders with pickup (and those on any device of its kind) meet
+     *  their target again */
+    void resetPickup(const QString &key);
+    /** D4 «la reconoce sola»: a controller of $plugin that waits, whose port
+     *  came under the name Windows gives a second one («2- APC mini mk2»),
+     *  the only one of that name, used by no one: it takes that port as its
+     *  own (its name kept, its mappings untouched). @return key -> alias */
+    QHash<QString, QString> lookForAliases(const QString &plugin);
+    /** A port of $plugin named $port that a controller that waits could take
+     *  as its own, or takes */
+    bool isAliasPort(const QString &plugin, const QString &port, const QList<QVariantMap> &devices) const;
+    /** The input and LED ports of the device $device (of enabledDevices(),
+     *  there and open) closed and opened again by their patches, their
+     *  settings given again: a handle that died with its name still there.
+     *  Only for a plugin that keeps its ports open when it looks again (the
+     *  others close and open them at each look) */
+    void reopenPorts(const QVariantMap &device);
+    /** The device $device (of enabledDevices()) ready again, as one that
+     *  comes back: its mode (a known controller), all its LEDs on the next
+     *  tick and once more m_ledResendMs later */
+    void readyAgain(const QVariantMap &device);
+    /** «Buscar de nuevo» ($tell: «Devices searched again» when nothing
+     *  changed), and back from sleep: the MIDI ports looked at first (their
+     *  numbers fresh), then the MIDI controllers that were and are still
+     *  there and open closed and opened again and ready again (a handle
+     *  that died with its name still listed: their mode and their LEDs
+     *  too); one that doesn't open again is said. @return whether the ports
+     *  changed */
+    bool lookAgain(bool tell);
 
 private:
     DtcCore *m_core;
@@ -552,6 +682,35 @@ private:
     bool pauseMapped() const;
     /** The mappings on Pause, said once (a show opened with them) */
     void tellPauseKey();
+
+    /** Parte 2 · 4: what each enabled device was at the last look (statusOf())
+     *  and since when (ms since 1970, -1 unknown), and the port of another
+     *  name it used as its own (its alias, "" its own port): only a change
+     *  is told */
+    struct Presence
+    {
+        QString status;
+        qint64 since = -1;
+        QString alias;
+    };
+    QHash<QString, Presence> m_presence;
+    /** The devices whose input went (their messages, maybe queued before,
+     *  are dropped until they are back) */
+    QSet<QString> m_gone;
+    /** The input ports of each MIDI plugin at the last look (new ones are
+     *  offered: newController) */
+    QHash<QString, QStringList> m_midiInputs;
+    /** The second LED resend after a controller came back (ms) */
+    int m_ledResendMs;
+    /** After the computer is back from sleep, the wait before its MIDI
+     *  controllers are opened again (ms) */
+    int m_resumeLookMs;
+
+public:
+    /** Tests: the second LED resend after a controller came back (1000 ms) */
+    void setLedResendMsForTests(int ms);
+    /** Tests: the wait after the computer is back from sleep (2500 ms) */
+    void setResumeLookMsForTests(int ms);
 };
 
 #endif

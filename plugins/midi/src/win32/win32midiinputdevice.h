@@ -45,6 +45,40 @@ public:
      *  back for the next one, unless the device closes */
     void processSysExBuffer(HMIDIIN handle, MIDIHDR* header, bool complete);
 
+    /*********************************************************************
+     * DMX Total Control: ports that come and go while the program runs
+     *********************************************************************/
+public:
+    /** Its winmm ID: the ports are numbered anew when one comes or goes,
+     *  an open handle stays good (the ID is used by the next open()) */
+    UINT id() const;
+    void setId(UINT id);
+
+    /** Its port was lost while open (winmm closed it: MIM_CLOSE; Windows
+     *  said its device went: markLost()), or it couldn't be closed: the port
+     *  counts as gone at the next look, and comes back as a new one. One
+     *  invalid message (MIM_ERROR) is not a loss */
+    bool isLost() const;
+    /** Its last close() failed, or a callback of winmm was still running
+     *  when it ended: winmm may still call it (never deleted while so; not
+     *  open, and it doesn't open again) */
+    bool closeFailed() const;
+    /** The device-interface path of its port when it opened (empty: closed,
+     *  or not told) */
+    QString openedInterface() const;
+
+    /** (the MIDI thread, MidiInProc; markLost() also the plugin, when
+     *  Windows says the device of its port went) */
+    bool isClosing() const;
+    void markLost();
+    void enterCallback();
+    void leaveCallback();
+
+signals:
+    /** Its port was lost while open (in the thread that saw it), or an
+     *  open found another port at its number: the plugin looks again */
+    void lost();
+
 private:
     UINT m_id;
     HMIDIIN m_handle;
@@ -57,6 +91,12 @@ private:
     MIDIHDR m_sysExHeaders[SysExBuffers];
     char m_sysExData[SysExBuffers][SysExSize];
     std::atomic<bool> m_closing;
+
+    /** DMX Total Control: lost (isLost()), the callbacks running now (the
+     *  MIDI thread), the path it opened on */
+    std::atomic<bool> m_lost;
+    std::atomic<int> m_inCallback;
+    QString m_interface;
 };
 
 #endif

@@ -37,6 +37,18 @@ public:
 
     void rescan();
 
+    /** DMX Total Control: compares the ports there now with the devices,
+     *  and makes the lists again keeping the devices still there as they
+     *  are (open or not) when something changed, or $force. Emits nothing.
+     *  Windows only (MidiPlugin::rescanIfChanged calls it there): whether
+     *  the lists changed */
+    bool rescanIfChanged(bool force);
+    /** DMX Total Control: Windows says the device of the device-interface
+     *  path $path went: the ports open on it are lost now (they count as
+     *  gone at the next rescanIfChanged()). Windows only (MidiPlugin calls
+     *  it there): how many */
+    int markInterfaceLost(const QString &path);
+
     QList <MidiOutputDevice*> outputDevices() const;
     QList <MidiInputDevice*> inputDevices() const;
 
@@ -45,6 +57,8 @@ public:
 
 signals:
     void configurationChanged();
+    /** DMX Total Control: a device lost its port while open (Windows) */
+    void deviceLost();
 
 private:
     MidiEnumeratorPrivate* d_ptr;

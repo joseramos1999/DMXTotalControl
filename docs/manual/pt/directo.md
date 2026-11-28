@@ -205,7 +205,7 @@ O que ele vigia, cada coisa com a sua espera, para não dar alarmes falsos:
 
 - **Saídas**: um universo que aguarda a sua interface, ou cuja interface está lá mas não abre (“Universo 1 sem interface”, “Universo 1: a interface não abre”), após 1 s. Vermelho se o universo tem fixtures; laranja se não.
 - **Rede**: a placa de rede de uma saída Art-Net ou sACN, ou de uma entrada OSC com mapeamentos, que fica sem conexão ou desaparece (“Rede 192.168.1.10 desconectada”), após uns 4 s. O endereço 127.0.0.1 não é vigiado.
-- **Controladores**: um controlador ativado com mapeamentos que não está ou não abre. A lista de dispositivos MIDI é lida ao iniciar o programa: hoje ele o vê ao abrir um show sem ele, não ao desconectá-lo com o programa aberto.
+- **Controladores**: um controlador ativado com mapeamentos que é desconectado (“APC mini mk2 desconectado”) ou que está mas não abre, depois de 2 s, até voltar (veja [Se um controlador for desconectado](mapeos.md#se-um-controlador-for-desconectado)).
 - **Quadros atrasados**: perder 2 % dos quadros em 5 s é um aviso; 10 %, ou a saída parada meio segundo, um erro. Some após 15 s tranquilos. Não é avaliado nos segundos depois de iniciar, de abrir um show ou de conectar ou desconectar uma interface, nem ao voltar da suspensão.
 - **CPU**: este programa a partir de 70 %, ou o computador inteiro a partir de 95 %, durante 6 s é um aviso (nunca um erro: os quadros atrasados é que são); some após 10 s abaixo de 60 % e de 85 %.
 - **A saída não avança**: o relógio da saída ou um universo parados 2 s, ou o relógio que não chega a iniciar. É um erro: salve o show e reinicie o programa.

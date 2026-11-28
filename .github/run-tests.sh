@@ -1,9 +1,9 @@
 #!/bin/bash
 #
 # DMX Total Control - the tests of the application (build/ already built):
-# the groups (zone) and the backend. The engine suites inherited from
-# upstream are not run here: 8 of them only pass on Linux (paths, fonts,
-# a test plugin).
+# the groups (zone), the backend, and the Windows MIDI plugin's own code on
+# a fake winmm (midiwin). The engine suites inherited from upstream are not
+# run here: 8 of them only pass on Linux (paths, fonts, a test plugin).
 #
 # Licensed under the Apache License, Version 2.0
 
@@ -13,7 +13,7 @@ export QT_QPA_PLATFORM=offscreen
 cd "$SRCDIR/build/dtc/test" || exit 1
 
 result=0
-for suite in dtc_zone_test dtc_backend_test; do
+for suite in dtc_zone_test dtc_backend_test dtc_midiwin_test; do
     echo "::group::$suite"
     ./$suite.exe -maxwarnings 0 -o "$suite.txt,txt"
     code=$?

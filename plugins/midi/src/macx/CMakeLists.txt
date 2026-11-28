@@ -35,6 +35,8 @@ target_sources(${module_name} PRIVATE
     ../common/${module_name}.cpp ../common/${module_name}.h
     ../common/midiprotocol.cpp ../common/midiprotocol.h
     ../common/mtcdecoder.cpp ../common/mtcdecoder.h
+    # DMX Total Control: the MIDI ports matched by name when they come and go
+    ../common/midilinematch.cpp ../common/midilinematch.h
     ../common/miditemplate.cpp ../common/miditemplate.h
     coremidienumerator.cpp
     coremidienumeratorprivate.h

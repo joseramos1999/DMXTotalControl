@@ -475,11 +475,20 @@ public:
     /** By universe, then input, outputs, feedback */
     QList<UnmatchedPatch> unmatchedPatches() const;
 
+    /** The input patches set (since the last call) on a line found by its
+     *  UID whose name is not the one asked for (a driver that names the
+     *  same device anew): universe -> the name asked for. The patch takes
+     *  the new name; who knows the device by its old one (the mappings of a
+     *  controller) can follow it. Emptied by the call */
+    QMap<quint32, QString> takeInputRenames();
+
 private:
     /** The request of a patch set with $uid and $name: made, or dropped */
     void noteRequest(quint32 universe, int role, int index, const QString &pluginName,
                      QLCIOPlugin *plugin, const QString &uid, const QString &name,
                      quint32 line, int found, const QString &profile = QString());
+    /** (see takeInputRenames()) */
+    QMap<quint32, QString> m_inputRenames;
 
     /*********************************************************************
      * Plugins

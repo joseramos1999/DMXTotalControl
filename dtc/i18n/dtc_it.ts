@@ -1045,6 +1045,49 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>Key PAUSE (instead of the show stop)</source>
         <translation>Tasto PAUSA (al posto dell’arresto dello show)</translation>
     </message>
+    <message>
+        <source>%1 connected as «%2»</source>
+        <translation>%1 collegato come «%2»</translation>
+    </message>
+    <message>
+        <source>Devices searched again</source>
+        <translation>Dispositivi cercati di nuovo</translation>
+    </message>
+    <message>
+        <source>The mappings of %1 go to %2</source>
+        <translation>Le mappature di %1 passano a %2</translation>
+    </message>
+    <message>
+        <source>%1 is not connected: its mappings will work once it is plugged in</source>
+        <translation>%1 non è collegato: le sue mappature funzioneranno appena viene collegato</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>e altri %n</numerusform>
+            <numerusform>e altri %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 was disconnected. What it held was let go of; its mappings come back by themselves when it is plugged in again.</source>
+        <translation>%1 si è scollegato. Ciò che teneva premuto è stato rilasciato; le sue mappature tornano da sole quando lo ricolleghi.</translation>
+    </message>
+    <message>
+        <source>%1 was disconnected. Its mappings come back by themselves when it is plugged in again.</source>
+        <translation>%1 si è scollegato. Le sue mappature tornano da sole quando lo ricolleghi.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but doesn&apos;t open (is another program using it?)</source>
+        <translation>%1 è collegato ma non si apre (lo sta usando un altro programma?)</translation>
+    </message>
+    <message>
+        <source>%1 connected again: its mode and its LEDs, ready</source>
+        <translation>%1 ricollegato: la sua modalità e i suoi LED, pronti</translation>
+    </message>
+    <message>
+        <source>%1 connected again</source>
+        <translation>%1 ricollegato</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -6257,6 +6300,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>It was saved with a newer version of DMX Total Control. This version doesn&apos;t know all its parts: saving over it drops them. The show there now is kept in «Previous versions».</source>
         <translation>È stato salvato con una versione più recente di DMX Total Control. Questa versione non conosce tutte le sue parti: salvarlo sopra le toglie. Lo show di adesso resta in «Versioni precedenti».</translation>
     </message>
+    <message>
+        <source>New MIDI controller: %1</source>
+        <translation>Nuovo controller MIDI: %1</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Attiva</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -6692,10 +6743,6 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Prepara</translation>
     </message>
     <message>
-        <source>Puts the controller in the mode its mappings use (Session mode on an APC mini mk2, Ableton mode on an APC40 mkII) and sends all its LEDs again. Use it after switching the controller off and on, or after changing its mode.</source>
-        <translation>Mette il controller nella modalità usata dalle mappature (Session su un APC mini mk2, Ableton su un APC40 mkII) e rinvia tutti i LED. Usalo dopo averlo spento e riacceso o dopo averne cambiato la modalità.</translation>
-    </message>
-    <message>
         <source>%1 is ready</source>
         <translation>%1 è pronto</translation>
     </message>
@@ -6738,10 +6785,6 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Feedback (LEDs)</source>
         <translation>Feedback (LED)</translation>
-    </message>
-    <message>
-        <source>No input devices found. Connect a MIDI controller (or a DMX interface with an input) and press “Search again”.</source>
-        <translation>Nessun dispositivo di ingresso trovato. Collega un controller MIDI (o un&apos;interfaccia DMX con ingresso) e premi «Cerca di nuovo».</translation>
     </message>
     <message>
         <source>Messages in and out</source>
@@ -6793,6 +6836,46 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
             <numerusform>%n controllo mappato</numerusform>
             <numerusform>%n controlli mappati</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Waiting for it to be connected</source>
+        <translation>In attesa che venga collegato</translation>
+    </message>
+    <message>
+        <source>Its LEDs can&apos;t be opened: another program may be using them</source>
+        <translation>I suoi LED non si aprono: forse un altro programma li sta usando</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be opened: another program may be using it</source>
+        <translation>Non si apre: forse un altro programma lo sta usando</translation>
+    </message>
+    <message>
+        <source>LEDs: waiting for them to be connected</source>
+        <translation>LED: in attesa che venga collegato</translation>
+    </message>
+    <message>
+        <source>Connected as «%1»</source>
+        <translation>Collegato come «%1»</translation>
+    </message>
+    <message>
+        <source>Use another…</source>
+        <translation>Usa un altro…</translation>
+    </message>
+    <message>
+        <source>If it came back with another name: its universe and all its mappings go to the device you choose</source>
+        <translation>Se è tornato con un altro nome: il suo universo e tutte le sue mappature passano al dispositivo che scegli</translation>
+    </message>
+    <message>
+        <source>Puts the controller in the mode its mappings use and sends all its LEDs again. When it is plugged in again this is done by itself; use it if its LEDs are not right or after changing its mode.</source>
+        <translation>Mette il controller nella modalità usata dalle mappature e rinvia tutti i LED. Quando lo ricolleghi lo fa da solo; usalo se i LED non sono giusti o dopo averne cambiato la modalità.</translation>
+    </message>
+    <message>
+        <source>No input devices found. Connect a MIDI controller (or a DMX interface with an input): it appears by itself (if it doesn&apos;t, press “Search again”).</source>
+        <translation>Nessun dispositivo di ingresso trovato. Collega un controller MIDI (o un&apos;interfaccia DMX con ingresso): compare da solo (se no, premi «Cerca di nuovo»).</translation>
+    </message>
+    <message>
+        <source>No other device connected</source>
+        <translation>Nessun altro dispositivo collegato</translation>
     </message>
 </context>
 <context>

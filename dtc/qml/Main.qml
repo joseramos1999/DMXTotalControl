@@ -25,6 +25,7 @@ import DMXTotalControl
 import DMXTotalControl.Backend
 import "components/toastqueue.js" as ToastQueue
 import "components/opennotice.js" as OpenNotice
+import "components/devicetoasts.js" as DeviceToasts
 
 ApplicationWindow {
     id: window
@@ -1039,8 +1040,77 @@ ApplicationWindow {
     Connections {
         target: Core.mapping
         function onLearnt(description) { window.showMessage(qsTr("Mapped: %1").arg(description)) }
-        // (a show opened with mappings on the Pause key, the show stop's now)
-        function onMessage(text) { window.showMessage(text, true) }
+        // (a show opened with mappings on the Pause key, the show stop's now:
+        // an error; Parte 2 · 4: the controllers a show opened without, the
+        // mappings moved to another device, «Devices searched again»: not)
+        function onMessage(text, isError) { window.showMessage(text, isError) }
+        // Parte 2 · 4: a controller unplugged (red, with what it held let go
+        // of), back, back under another name, there and not opening (red):
+        // one message per device at a time
+        function onControllerChanged(name, state, released, key, text) {
+            window.tellController(key, text, state === "gone" || state === "busy")
+        }
+        // (D3) a MIDI controller plugged in that the show may want: its bar
+        function onNewController(key, name) { window.offerController(key, name) }
+        // (its bar goes once it is enabled, or unplugged again)
+        function onDevicesChanged() {
+            if (window.newControllerKey.length === 0)
+                return
+            const device = Core.mapping.devices.find(d => d.key === window.newControllerKey)
+            if (!device || device.enabled)
+                window.dropControllerOffer()
+        }
+    }
+    /* ****************************************************************
+     * Parte 2 · 4: «Los controladores MIDI se reconectan solos»
+     * ****************************************************************/
+    /** What each controller said last (components/devicetoasts.js): a flaky
+     *  cable says at most one thing per device every 5 s, the last state
+     *  winning; while its message is on screen, the new one takes its place */
+    property var deviceToasts: DeviceToasts.create()
+    function tellController(key, text, isError) {
+        const toastKey = "controller:" + key
+        const now = Date.now()
+        const message = DeviceToasts.add(window.deviceToasts, key, text, isError, now,
+                                         ToastQueue.has(window.toastQueue, toastKey))
+        if (message)
+            window.showMessage(message.text, message.error, toastKey)
+        window.scheduleControllerToasts()
+    }
+    function scheduleControllerToasts() {
+        const wait = DeviceToasts.nextCheck(window.deviceToasts, Date.now())
+        if (wait < 0) {
+            controllerToastTimer.stop()
+        } else {
+            controllerToastTimer.interval = Math.max(1, wait)
+            controllerToastTimer.restart()
+        }
+    }
+    Timer {
+        id: controllerToastTimer
+        onTriggered: {
+            for (const message of DeviceToasts.due(window.deviceToasts, Date.now()))
+                window.showMessage(message.text, message.error, "controller:" + message.key)
+            window.scheduleControllerToasts()
+        }
+    }
+    /** (D3) A MIDI controller plugged in that the show doesn't use and may
+     *  want (a known controller, or one its mappings name): its bar, one at a
+     *  time (the latest), until «Enable», ×, or the device enabled (Mappings)
+     *  or unplugged again */
+    property string newControllerKey: ""
+    property string newControllerName: ""
+    /** When its bar came: «Enable» takes no click for 500 ms (the hand was
+     *  on what was there) */
+    property double newControllerShownAt: 0
+    function offerController(key, name) {
+        window.newControllerKey = key
+        window.newControllerName = name
+        window.newControllerShownAt = Date.now()
+    }
+    function dropControllerOffer() {
+        window.newControllerKey = ""
+        window.newControllerName = ""
     }
     // nothing protects the show when the autosave fails (a full disk, a
     // read-only file): the user must know
@@ -2464,6 +2534,39 @@ ApplicationWindow {
                     implicitHeight: 28
                     focusPolicy: Qt.NoFocus
                     onClicked: if (!window.checkBarGuarded()) window.openSetupCheck()
+                }
+            }
+            // a MIDI controller plugged in that the show doesn't use and may
+            // want (Parte 2 · 4, D3): the last of the bars, on every page.
+            // «Enable» turns on its input and its LEDs, as Mappings ›
+            // Devices does (the show changes: with the setup locked, its
+            // password first); with the SHOW locked the bar only says it.
+            // Never enabled by itself
+            StatusBanner {
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                visible: window.newControllerKey.length > 0
+                level: "info"
+                icon: Theme.iconPlug
+                dismissible: true
+                text: qsTr("New MIDI controller: %1").arg(window.newControllerName)
+                onDismissed: window.dropControllerOffer()
+                AppButton {
+                    visible: !window.locked
+                    text: qsTr("Enable")
+                    iconGlyph: Theme.iconPlug
+                    primary: true
+                    implicitHeight: 28
+                    focusPolicy: Qt.NoFocus
+                    onClicked: {
+                        if (window.barsGuarded() || Date.now() - window.newControllerShownAt < 500)
+                            return
+                        const key = window.newControllerKey
+                        window.whenSetupUnlocked(() => {
+                            Core.mapping.setDeviceEnabled(key, true)
+                            window.dropControllerOffer()
+                        })
+                    }
                 }
             }
             // how the computer is during the show (on every page, also

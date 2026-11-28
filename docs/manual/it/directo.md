@@ -205,7 +205,7 @@ Cosa sorveglia, ogni cosa con la sua attesa, per non dare falsi allarmi:
 
 - **Uscite**: un universo che attende la sua interfaccia, o la cui interfaccia c'è ma non si apre («Universo 1 senza interfaccia», «Universo 1: l'interfaccia non si apre»), dopo 1 s. Rosso se l'universo ha fixture; arancione se no.
 - **Rete**: la scheda di rete di un'uscita Art-Net o sACN, o di un ingresso OSC con mappature, che resta senza connessione o scompare («Rete 192.168.1.10 scollegata»), dopo circa 4 s. L'indirizzo 127.0.0.1 non è sorvegliato.
-- **Controller**: un controller attivato con mappature che non c'è o non si apre. L'elenco dei dispositivi MIDI si legge all'avvio del programma: oggi lo vede all'apertura di uno show senza di esso, non quando lo scolleghi con il programma aperto.
+- **Controller**: un controller attivato con mappature che si scollega («APC mini mk2 scollegato») o che c'è ma non si apre, dopo 2 s, finché non torna (vedi [Se un controller si scollega](mapeos.md#se-un-controller-si-scollega)).
 - **Fotogrammi in ritardo**: perdere il 2 % dei fotogrammi in 5 s è un avviso; il 10 %, o l'uscita ferma mezzo secondo, un errore. Sparisce dopo 15 s tranquilli. Non si valuta nei secondi dopo l'avvio, l'apertura di uno show o il collegamento o scollegamento di un'interfaccia, né al ritorno dalla sospensione.
 - **CPU**: questo programma dal 70 %, o tutto il computer dal 95 %, per 6 s è un avviso (mai un errore: lo sono i fotogrammi in ritardo); sparisce dopo 10 s sotto il 60 % e l'85 %.
 - **L'uscita non avanza**: l'orologio dell'uscita o un universo fermi 2 s, o l'orologio che non parte. È un errore: salva lo show e riavvia il programma.

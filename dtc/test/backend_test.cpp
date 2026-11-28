@@ -2314,6 +2314,138 @@ private slots:
     // nothing is touched
     void profileEnvironmentNotPassedOn();
 
+    /*********************************************************************
+     * Parte 2 · MIDI (w8): «Los controladores MIDI se reconectan solos»,
+     * the plugin and the engine (the Windows plugin's own code on a fake
+     * winmm is dtc_midiwin_test, dtc/test/midiwin)
+     *********************************************************************/
+    // the ports matched by name and which one of that name (unchanged,
+    // added before, removed, two of a name, «2- », empty, reordered); and
+    // the rule that opens a port (closed: open; open for that universe:
+    // open; for another: no)
+    void midiLineMatch();
+    // KPluginKeepsOpenLines on MIDI together with the open rule: a port
+    // numbered anew keeps its handle and is open to its patch at the new
+    // number (values pass), also on the next looks (never deaf)
+    void midiOpenWhenAlreadyOpen();
+    // the controller unplugged: the port that has its number now (another
+    // controller, of another universe) never reaches the waiting universe;
+    // back, its values pass again
+    void inputPatchIgnoresWhileGone();
+    // the user's laptop (a Bluetooth pad listed before the APC) and his show
+    // saved without the pad (input Line 0, feedback Line 1, a UID of another
+    // USB port): opened by name, input 1 and output 2, never the pad, no
+    // LED to it; the pad going and coming; saved, the APC's name and line;
+    // opened without the APC: it waits, nothing in its place, saved with its
+    // name and settings, and opens when it comes
+    void edcWithBluetoothPad();
+    // (w8b, the program) the APC unplugged with a flash held: let go of, its
+    // row waits, nothing to it nor to its old number (another controller's
+    // now), the other controller untouched
+    void controllerUnplugged();
+    // plugged back in another order: its ports open at their numbers, its
+    // Session mode and all its LEDs, once more a moment later; its fader
+    // with pickup meets its target again
+    void controllerPluggedBack();
+    // its input back first: it works, its LEDs wait; then its output: ready
+    void controllerPortsSeparately();
+    // the APC40 mkII gets its Ableton mode on enable and when it comes back,
+    // without its port opened again for it
+    void controllerApc40Ready();
+    // a show opened without its controller: it waits (nothing in its place),
+    // one message when «Revisar» doesn't speak at the opening, saved with its
+    // name, opens when it comes
+    void showOpenedWithoutController();
+    // a new MIDI device plugged in: offered when it is a known controller or
+    // its mappings name it; never an unknown one, nor a port a waiting
+    // controller takes
+    void newControllerOffered();
+    // back as «2- APC mini mk2»: taken as its own (its name kept, saved),
+    // its mode and LEDs; its own name back wins; two candidates: none
+    void aliasAfterPortChange();
+    // «Usar otro…»: its universe and its mappings to another device
+    void reassignDevice();
+    // a burst of device changes is one look, then two more; the 3 s look only
+    // while a MIDI patch waits; the window messages that poke it
+    void midiWatcherDebounce();
+    // turned off while it waits: the port of its old number (another
+    // device's) is never closed
+    void disableWaitingDeviceKeepsOther();
+    // saved while it waits: its name, an empty UID and its settings
+    void saveWhileWaitingKeepsParameters();
+    // its UID found on a port whose name changed: that port, its new name;
+    // (w8fix) its mappings follow it (said, the show changed): its pads and
+    // its LEDs work
+    void uidMatchAdoptsNewName();
+    // a port whose handle died with its name still there: gone, then back;
+    // «Buscar de nuevo» and «Preparar» open its own ports again
+    void deadHandleCountsAsGone();
+    // a press queued before the unplug, come after the release: dropped
+    void queuedPressAfterUnplugDropped();
+    // the faders with pickup on any MIDI device meet their target again too
+    void anyDevicePickupReset();
+    // back, its LED output held by another program: «doesn't open» once
+    void busyFeedbackPort();
+    // a held fire of a special effect stops on the unplug; armed stays armed
+    void heldFireStopsOnUnplug();
+    // a hold of the show stop in progress is cancelled; an engaged one stays
+    void showStopHoldCancelledOnUnplug();
+    // the pilot and «Revisar» see the controller gone from one source
+    void controllerGoneOnPilotAndCheck();
+    // the user's laptop: the APC unplugged, the pad keeps working, nothing
+    // meant for the one reaches the other
+    void edcPadKeepsWorking();
+    // --midi-plugin-dir: the plugin of the tests as «MIDI», no port: the
+    // controller of a show waits
+    void screenshotMidiWaits();
+    // (w8c, the window) what the controllers that come and go say: one
+    // message per device at a time, the last state winning, at most one
+    // every 5 s once its message went (qml/components/devicetoasts.js)
+    void controllerToastsMerged();
+    // a universe whose DMX output is a MIDI port waits for it by its name in
+    // Salidas («Esperando a …»), nothing in its place, and goes back to it
+    void midiOutputWaitsInOutputs();
+    // --midi-plug: ports plugged into the plugin of the tests of the
+    // screenshots, as a device that comes (the controller back under the
+    // name Windows gives a second one, a new controller offered); never into
+    // a plugin that isn't that one
+    void screenshotMidiPlug();
+    // (w8fix, the review) a network input (OSC, Art-Net/sACN) that waited
+    // when the show opened: once its address is there its mappings work at
+    // once, with their Monitor lines (it was kept as gone)
+    void networkInputBackAfterOpen();
+    // Windows' removal message naming the device of an open port: the port
+    // is lost at once (a fast re-seat into the same USB port lists it again
+    // with a dead handle), the controller gone; another device untouched
+    void removalMessageMarksPortLost();
+    // back from sleep: a moment later its ports opened again, its mode and
+    // all its LEDs sent again (its handle may have died with the sleep)
+    void resumeReadiesControllers();
+    // «Buscar de nuevo» opens the controllers' ports again and sends their
+    // mode (the APC40 mkII's too) and all their LEDs again
+    void searchAgainReadiesControllers();
+    // «Buscar de nuevo» and «Preparar» look at the ports first: a port come
+    // before the controller since the last look never gets its reopen
+    void searchAgainLooksFirst();
+    // on its «2- » port (D4): its LEDs and its input turned off and on again
+    // come back on that port, its LEDs saved with its name; its LEDs turned
+    // on while it waits wait for it by its name
+    void aliasLedsBackOn();
+    // a port there that didn't open (another program held it): the 3 s look
+    // tries it again by itself, it comes back ready; one input patched into
+    // two universes (a QLC+ show) is never looked at for that
+    void pollRetriesBusyPort();
+    // from its «2- » port to its own one (a second identical unit in its
+    // port), and back in one look (a fast re-seat): ready again on the port
+    // it uses now, what it held let go of, said
+    void aliasSwitchReadies();
+    // the row of a controller back: the pilot's line of it, a second late,
+    // not shown (qml/components/devicetoasts.js rowHealth)
+    void controllerRowHealth();
+    // with «Revisar el montaje al abrir» on, the controllers without mappings
+    // that wait are said (its notice lists those with mappings)
+    void unmappedWaitingSaidWithCheck();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -22873,6 +23005,9 @@ void Backend_Test::outputPatchLinesByName()
     QCOMPARE(byNumber.output(), 1u);
 }
 
+// (Parte 2 · 4, w8b: the MIDI ports looked at again)
+#include "midiwatcher.h"
+
 void Backend_Test::ioHotPlug()
 {
     // a USB device plugged in or out goes to the DMX USB plugin (the tests
@@ -22890,6 +23025,35 @@ void Backend_Test::ioHotPlug()
     QCOMPARE(outputs.count(), 1);
     // (the second look, a moment later, finds no plugin either)
     QTest::qWait(2200);
+
+    // Parte 2 · 4 (w8b): the MIDI ports. A USB device told to the DMX USB
+    // plugin doesn't make the MIDI plugin look (the window tells the MIDI
+    // watcher of every device change itself: one way, MidiWatcher); the
+    // window ready makes it look once, and nothing changed: nothing told,
+    // nothing opened again; «Rescan» looks at once and tells it
+    QCoreApplication::processEvents();
+    core.doc()->ioPluginCache()->load(QDir(DTC_TEST_MIDI_PLUGIN));
+    QLCIOPlugin *midi = core.doc()->ioPluginCache()->plugin("Test MIDI");
+    QVERIFY(midi != nullptr);
+    IOManager::markLinesByName(midi);
+    midi->setProperty(KPluginKeepsOpenLines, true);
+    io->midiWatcher()->setIntervalsForTests(30, {}, 3000);
+    QSignalSpy configured(midi, SIGNAL(configurationChanged()));
+    const int rescans = midi->property("rescans").toInt();
+    io->slotDeviceAdded(0x09E8, 0x004F);
+    io->slotDeviceRemoved(0x09E8, 0x004F);
+    QTest::qWait(150);
+    QCOMPARE(midi->property("rescans").toInt(), rescans);
+    outputs.clear();
+    io->lookForInterfaces();
+    QTRY_COMPARE_WITH_TIMEOUT(midi->property("rescans").toInt(), rescans + 1, 1000);
+    QTest::qWait(100);
+    QCOMPARE(configured.count(), 0);
+    QCOMPARE(outputs.count(), 0);
+    QVERIFY(midi->property("sent").toStringList().filter(QRegularExpression("^(open|close)")).isEmpty());
+    io->refresh();
+    QCOMPARE(midi->property("rescans").toInt(), rescans + 2);
+    QCOMPARE(configured.count(), 1);
 }
 
 /*********************************************************************
@@ -77743,7 +77907,10 @@ void Backend_Test::newerSafetyBarHeldInPlace()
     QVERIFY(qml.contains("return window.barsGuarded() || Date.now() - window.checkBarShownAt < 500"));
     QCOMPARE(int(qml.count("onAboutToHide: window.sidePanelClosedAt = Date.now()")), 2);
     QVERIFY(qml.contains("now - sidePanelClosedAt < 500"));
-    QCOMPARE(int(qml.count("window.barsGuarded()")), 7);
+    // (Parte 2 · 4, w8c: and «Enable» of the bar of a new MIDI controller,
+    // the last of the bars, which comes by itself: 500 ms after it came too)
+    QVERIFY(qml.contains("if (window.barsGuarded() || Date.now() - window.newControllerShownAt < 500)"));
+    QCOMPARE(int(qml.count("window.barsGuarded()")), 8);
 
     // the ▾ of Open: a recent show or a previous version chosen closes the
     // menus first (the show that opens rebuilds their lists, which took the
@@ -85348,6 +85515,2168 @@ void Backend_Test::profileEnvironmentNotPassedOn()
         QCOMPARE(value(name), before.value(name));
     QCOMPARE(qEnvironmentVariable("TMP"), tmp);
     QCOMPARE(QDir::tempPath(), tempPath);
+}
+
+/*********************************************************************
+ * Parte 2 · MIDI (w8): «Los controladores MIDI se reconectan solos»,
+ * the plugin and the engine
+ *********************************************************************/
+
+#include "midilinematch.h"
+
+namespace
+{
+
+/** The MIDI ports of the user's laptop: a Bluetooth pad paired, listed
+ *  before the APC mini mk2 (and the system's synth before them) */
+const QStringList KW8LaptopInputs = { "BT-MIDI-PAD", "APC mini mk2", "MIDIIN2 (APC mini mk2)" };
+const QStringList KW8LaptopOutputs = { "Microsoft GS Wavetable Synth", "BT-MIDI-PAD", "APC mini mk2",
+                                       "MIDIOUT2 (APC mini mk2)" };
+
+/** The MIDI plugin of the tests in $core, as the real one on Windows: its
+ *  lines found by name (DtcCore marks «MIDI» so), its rescans keeping the
+ *  ports there open (KPluginKeepsOpenLines, with the open rule of a port),
+ *  listing $inputs and $outputs now (nullptr: not built) */
+QLCIOPlugin *w8LoadMidi(DtcCore &core, const QStringList &inputs, const QStringList &outputs)
+{
+    QLCIOPlugin *midi = loadTestMidi(core);
+    if (midi == nullptr)
+        return nullptr;
+    IOManager::markLinesByName(midi);
+    midi->setProperty(KPluginKeepsOpenLines, true);
+    midi->setProperty("inputLines", inputs);
+    midi->setProperty("outputLines", outputs);
+    bool changed = false;
+    QMetaObject::invokeMethod(midi, "rescanIfChanged", Q_RETURN_ARG(bool, changed), Q_ARG(bool, true));
+    takeSent(midi);
+    return midi;
+}
+
+/** The ports there now ($inputs, $outputs) and the plugin looks again, as
+ *  the program asks it (by name). @return whether its lines changed */
+bool w8Ports(QLCIOPlugin *midi, const QStringList &inputs, const QStringList &outputs, bool force = false)
+{
+    midi->setProperty("inputLines", inputs);
+    midi->setProperty("outputLines", outputs);
+    bool changed = false;
+    QMetaObject::invokeMethod(midi, "rescanIfChanged", Q_RETURN_ARG(bool, changed), Q_ARG(bool, force));
+    return changed;
+}
+
+/** A value from the input port at $line, as the real plugin sends it (with
+ *  the universe that opened it), passed on at once */
+void w8Press(QLCIOPlugin *midi, InputOutputMap *map, int line, int channel)
+{
+    QMetaObject::invokeMethod(midi, "emitInput", Q_ARG(int, line), Q_ARG(int, channel), Q_ARG(int, 255));
+    map->flushInputs();
+}
+
+/** The universes of the values a spy on InputOutputMap::inputValueChanged got */
+QList<quint32> w8Universes(const QSignalSpy &values)
+{
+    QList<quint32> universes;
+    for (const QList<QVariant> &v : values)
+        universes << v.at(0).toUInt();
+    return universes;
+}
+
+} // namespace
+
+void Backend_Test::midiLineMatch()
+{
+    const QStringList laptop = KW8LaptopInputs;
+    const QStringList noPad = { "APC mini mk2", "MIDIIN2 (APC mini mk2)" };
+    // the same ports: each one itself
+    QCOMPARE(MidiLineMatch::match(laptop, laptop), QList<int>({ 0, 1, 2 }));
+    // one added before them: the others are the same ports, at new numbers
+    QCOMPARE(MidiLineMatch::match(noPad, laptop), QList<int>({ -1, 0, 1 }));
+    // one removed
+    QCOMPARE(MidiLineMatch::match(laptop, noPad), QList<int>({ 1, 2 }));
+    // two of one name, the second removed: the first is still the first
+    QCOMPARE(MidiLineMatch::match({ "X", "A", "X" }, { "X", "A" }), QList<int>({ 0, 1 }));
+    // one of a name comes: the second of that name is the new one
+    QCOMPARE(MidiLineMatch::match({ "A", "X" }, { "X", "A", "X" }), QList<int>({ 1, 0, -1 }));
+    QCOMPARE(MidiLineMatch::match({ "X" }, { "X", "X" }), QList<int>({ 0, -1 }));
+    // «2- » (Windows names a second identical device so): another port
+    QCOMPARE(MidiLineMatch::match({ "APC mini mk2" }, { "2- APC mini mk2" }), QList<int>({ -1 }));
+    QCOMPARE(MidiLineMatch::match({ "APC mini mk2" }, { "2- APC mini mk2", "APC mini mk2" }), QList<int>({ -1, 0 }));
+    // reordered
+    QCOMPARE(MidiLineMatch::match({ "A", "B", "C" }, { "C", "A", "B" }), QList<int>({ 2, 0, 1 }));
+    // nothing
+    QVERIFY(MidiLineMatch::match({}, {}).isEmpty());
+    QCOMPARE(MidiLineMatch::match({}, { "A" }), QList<int>({ -1 }));
+    QVERIFY(MidiLineMatch::match({ "A" }, {}).isEmpty());
+
+    // opening a port
+    QCOMPARE(int(MidiLineMatch::openAction(false, UINT_MAX, 0)), int(MidiLineMatch::Open));
+    QCOMPARE(int(MidiLineMatch::openAction(false, 3, 0)), int(MidiLineMatch::Open));
+    QCOMPARE(int(MidiLineMatch::openAction(true, 0, 0)), int(MidiLineMatch::AlreadyOpen));
+    QCOMPARE(int(MidiLineMatch::openAction(true, 7, 7)), int(MidiLineMatch::AlreadyOpen));
+    QCOMPARE(int(MidiLineMatch::openAction(true, 1, 0)), int(MidiLineMatch::Refuse));
+    QCOMPARE(int(MidiLineMatch::openAction(true, UINT_MAX, 0)), int(MidiLineMatch::Refuse));
+}
+
+void Backend_Test::midiOpenWhenAlreadyOpen()
+{
+    // with KPluginKeepsOpenLines a patch whose port got another number only
+    // opens it there (the plugin learns the number) and never closes it. That
+    // works only with the plugin's rule: a port open already for that
+    // universe is open (true); a refusal would leave the input deaf all the
+    // session (its patch stays not open, its values dropped, and the next
+    // reconnect() is refused again)
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(map->setInputPatch(0, "Test MIDI", "", "APC mini mk2", 0));
+    QVERIFY(map->setOutputPatch(0, "Test MIDI", "", "APC mini mk2", 0, true));
+    InputPatch *in = map->inputPatch(0);
+    OutputPatch *feedback = map->feedbackPatch(0);
+    QVERIFY(in->isOpen() && feedback->isOpen());
+    takeSent(midi);
+    QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    w8Press(midi, map, 0, 128 + 56);
+    QCOMPARE(values.count(), 1);
+
+    // a pad paired: it is listed before the APC, which is line 1 now
+    QVERIFY(w8Ports(midi, { "BT-MIDI-PAD", "APC mini mk2" }, { "BT-MIDI-PAD", "APC mini mk2" }));
+    QCOMPARE(in->input(), 1u);
+    QCOMPARE(feedback->output(), 1u);
+    QVERIFY(in->lineGone() == false && in->isOpen());
+    QVERIFY(feedback->isOpen());
+    // only told its new number: nothing closed, nothing of the pad opened
+    QStringList sent = takeSent(midi);
+    sent.sort();
+    QCOMPARE(sent, QStringList({ "open 1", "openin 1" }));
+    w8Press(midi, map, 1, 128 + 56);
+    QCOMPARE(values.count(), 2);
+    w8Press(midi, map, 0, 128 + 56);
+    QCOMPARE(values.count(), 2);
+    QVERIFY(map->sendFeedBack(0, 128 + 56, 255, QVariant()));
+    QCOMPARE(takeSent(midi), QStringList({ "feedback 1 184 255" }));
+
+    // looked at again, nothing moved («Buscar de nuevo»): still open, its
+    // values still pass (the case that stays deaf without the rule)
+    QCOMPARE(w8Ports(midi, { "BT-MIDI-PAD", "APC mini mk2" }, { "BT-MIDI-PAD", "APC mini mk2" }, true), false);
+    QVERIFY(in->isOpen() && feedback->isOpen());
+    QVERIFY(takeSent(midi).isEmpty());
+    w8Press(midi, map, 1, 128 + 56);
+    QCOMPARE(values.count(), 3);
+    QVERIFY(in->reconnect());
+    w8Press(midi, map, 1, 128 + 56);
+    QCOMPARE(values.count(), 4);
+
+    // the pad gone again: back at 0, open
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    QCOMPARE(in->input(), 0u);
+    QVERIFY(in->isOpen());
+    w8Press(midi, map, 0, 128 + 56);
+    QCOMPARE(values.count(), 5);
+    QVERIFY(takeSent(midi).filter("close").isEmpty());
+}
+
+void Backend_Test::inputPatchIgnoresWhileGone()
+{
+    // two controllers, each the input of its universe. The mk2 unplugged:
+    // its universe waits; the APC40 has its number now. What the APC40
+    // sends (with its universe, as the plugin does; or with none) never
+    // reaches the mk2's universe. Plugged back, the mk2's values pass again
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    QVERIFY(map->setInputPatch(0, "Test MIDI", "", "APC mini mk2", 0));
+    QVERIFY(map->setInputPatch(1, "Test MIDI", "", "APC40 mkII", 1));
+    QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    takeSent(midi);
+
+    QVERIFY(w8Ports(midi, { "APC40 mkII" }, { "APC40 mkII" }));
+    QVERIFY(map->inputPatch(0)->lineGone());
+    QCOMPARE(map->inputPatch(1)->input(), 0u);
+    QVERIFY(map->inputPatch(1)->isOpen());
+    // (only the APC40's patch told its new number: nothing opened or closed
+    // for the waiting one)
+    QCOMPARE(takeSent(midi), QStringList({ "openin 0" }));
+    // (its old number, 0, is the APC40's)
+    w8Press(midi, map, 0, 128 + 1);
+    emit midi->valueChanged(UINT_MAX, 0, 128 + 2, 255);
+    map->flushInputs();
+    QCOMPARE(w8Universes(values), QList<quint32>({ 1, 1 }));
+
+    QVERIFY(w8Ports(midi, { "APC40 mkII", "APC mini mk2" }, { "APC40 mkII", "APC mini mk2" }));
+    QVERIFY(map->inputPatch(0)->lineGone() == false);
+    QCOMPARE(map->inputPatch(0)->input(), 1u);
+    values.clear();
+    w8Press(midi, map, 1, 128 + 3);
+    w8Press(midi, map, 0, 128 + 4);
+    QCOMPARE(w8Universes(values), QList<quint32>({ 0, 1 }));
+}
+
+void Backend_Test::edcWithBluetoothPad()
+{
+    // EDC.qxw was saved when the pad wasn't paired: the APC as Input Line 0
+    // and Feedback Line 1 (the system synth is output 0), and a UID of the
+    // USB port it was in. On the laptop with the pad, by number, that show
+    // would open the pad as its input and send the APC's LEDs to the pad
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("EDC.qxw");
+    const QString apc = "Test MIDI|APC mini mk2";
+    const QString usbUid = "USB\\VID_09E8:PID_004F:MI_00\\A:7DCB32A:0:0000";
+    {
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "MIDIIN2 (APC mini mk2)" },
+                                       { "Microsoft GS Wavetable Synth", "APC mini mk2", "MIDIOUT2 (APC mini mk2)" });
+        QVERIFY(midi != nullptr);
+        core.mapping()->setDeviceEnabled(apc, true);
+        const int u = core.mapping()->universeOf(apc);
+        QVERIFY(u >= 0);
+        InputOutputMap *map = core.doc()->inputOutputMap();
+        QCOMPARE(map->inputPatch(quint32(u))->input(), 0u);
+        QCOMPARE(map->feedbackPatch(quint32(u))->output(), 1u);
+        map->inputPatch(quint32(u))->setPluginParameter("midichannel", 16);
+        map->feedbackPatch(quint32(u))->setPluginParameter("midichannel", 16);
+        QVERIFY(core.mapping()->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", apc },
+                                             { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+    QString xml = readUtf8(path);
+    const QString savedIn = "<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\"";
+    const QString savedFb = "<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"1\"";
+    QVERIFY2(xml.contains(savedIn) && xml.contains(savedFb), qPrintable(xml));
+    // (the UID of the USB port it was in: not here)
+    xml.replace(savedIn, QString(savedIn).replace("UID=\"\"", "UID=\"" + usbUid + "\""));
+    xml.replace(savedFb, QString(savedFb).replace("UID=\"\"", "UID=\"" + usbUid + "\""));
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(xml.toUtf8());
+    }
+
+    // opened on the laptop, the pad paired: the APC by name, input 1 and
+    // output 2; nothing of the pad (input 0, output 1). (One DtcCore at a
+    // time: the test plugin is one object, its library's)
+    {
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, KW8LaptopInputs, KW8LaptopOutputs);
+        QVERIFY(midi != nullptr);
+        QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+        InputOutputMap *map = core.doc()->inputOutputMap();
+        const int u = core.mapping()->universeOf(apc);
+        QVERIFY(u >= 0);
+        InputPatch *in = map->inputPatch(quint32(u));
+        OutputPatch *feedback = map->feedbackPatch(quint32(u));
+        QCOMPARE(in->input(), 1u);
+        QCOMPARE(feedback->output(), 2u);
+        QVERIFY(in->isOpen() && feedback->isOpen());
+        QCOMPARE(in->inputName(), QString("APC mini mk2"));
+        QCOMPARE(feedback->outputName(), QString("APC mini mk2"));
+        QCOMPARE(in->getPluginParameters().value("midichannel").toInt(), 16);
+        // its LEDs (the next tick: off is 3, sent as 6), its Session mode:
+        // all to output 2
+        QStringList sent;
+        QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 2 184 6"), qPrintable(sent.join(", ")), 3000);
+        QTest::qWait(250);
+        sent << takeSent(midi);
+        QVERIFY2(sent.contains("openin 1") && sent.contains("open 2"), qPrintable(sent.join(", ")));
+        QVERIFY2(sent.contains("sysex 2 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
+        QVERIFY2(sent.contains("openin 0") == false && sent.contains("open 1") == false, qPrintable(sent.join(", ")));
+        QVERIFY2(sent.filter(QRegularExpression("^(feedback|sysex|param) [013] ")).isEmpty(), qPrintable(sent.join(", ")));
+        // its pads come in; the pad's port isn't open: nothing from it
+        QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+        w8Press(midi, map, 1, 128 + 56);
+        w8Press(midi, map, 0, 128 + 56);
+        QCOMPARE(w8Universes(values), QList<quint32>({ quint32(u) }));
+
+        // the pad unpaired and paired again during the show: the APC follows
+        // by its name, its LEDs never go to the pad
+        QVERIFY(w8Ports(midi, { "APC mini mk2", "MIDIIN2 (APC mini mk2)" },
+                        { "Microsoft GS Wavetable Synth", "APC mini mk2", "MIDIOUT2 (APC mini mk2)" }));
+        QCOMPARE(in->input(), 0u);
+        QCOMPARE(feedback->output(), 1u);
+        QVERIFY(w8Ports(midi, KW8LaptopInputs, KW8LaptopOutputs));
+        QCOMPARE(in->input(), 1u);
+        QCOMPARE(feedback->output(), 2u);
+        QVERIFY(in->isOpen() && feedback->isOpen());
+        takeSent(midi);
+        QVERIFY(map->sendFeedBack(quint32(u), 128 + 56, 255, QVariant()));
+        QCOMPARE(takeSent(midi), QStringList({ "feedback 2 184 255" }));
+
+        // saved now: its name, its line now, its settings
+        const QString again = dir.filePath("EDC again.qxw");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(again)));
+        xml = readUtf8(again);
+        QVERIFY2(xml.contains("<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"1\""), qPrintable(xml));
+        QVERIFY2(xml.contains("<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"2\""), qPrintable(xml));
+        QVERIFY(xml.contains("midichannel=\"16\""));
+    }
+
+    // opened where only the pad is: it waits for the APC; nothing opens in
+    // its place, nothing is sent; saved, it keeps its name, its line and its
+    // settings; plugged in, it opens by its name
+    DtcCore other;
+    QLCIOPlugin *padOnly = w8LoadMidi(other, { "BT-MIDI-PAD" }, { "Microsoft GS Wavetable Synth", "BT-MIDI-PAD" });
+    QVERIFY(padOnly != nullptr);
+    QVERIFY(other.openShow(QUrl::fromLocalFile(path)));
+    InputOutputMap *otherMap = other.doc()->inputOutputMap();
+    const int u = other.mapping()->universeOf(apc);
+    QVERIFY(u >= 0);
+    InputPatch *waiting = otherMap->inputPatch(quint32(u));
+    QVERIFY(waiting->lineGone());
+    QVERIFY(otherMap->feedbackPatch(quint32(u))->lineGone());
+    QTest::qWait(250);
+    QStringList sent = takeSent(padOnly);
+    QVERIFY2(sent.filter(QRegularExpression("^(open|openin|feedback|sysex|param) ")).isEmpty(), qPrintable(sent.join(", ")));
+    QVERIFY(otherMap->sendFeedBack(quint32(u), 128 + 56, 255, QVariant()) == false);
+    QVERIFY(takeSent(padOnly).isEmpty());
+    const QString waited = dir.filePath("EDC waiting.qxw");
+    QVERIFY(other.saveShow(QUrl::fromLocalFile(waited)));
+    xml = readUtf8(waited);
+    QVERIFY2(xml.contains("<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\""), qPrintable(xml));
+    QVERIFY2(xml.contains("<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"1\""), qPrintable(xml));
+    QCOMPARE(xml.count("midichannel=\"16\""), 2);
+    QVERIFY(w8Ports(padOnly, KW8LaptopInputs, KW8LaptopOutputs));
+    QVERIFY(waiting->lineGone() == false);
+    QCOMPARE(waiting->input(), 1u);
+    QVERIFY(waiting->isOpen());
+    QCOMPARE(otherMap->feedbackPatch(quint32(u))->output(), 2u);
+    QCOMPARE(waiting->getPluginParameters().value("midichannel").toInt(), 16);
+    takeSent(padOnly);
+    QVERIFY(otherMap->sendFeedBack(quint32(u), 128 + 56, 255, QVariant()));
+    QCOMPARE(takeSent(padOnly), QStringList({ "feedback 2 184 255" }));
+}
+
+/*********************************************************************
+ * Parte 2 · MIDI (w8b): «Los controladores MIDI se reconectan solos»,
+ * the program (the watcher, the controllers that come and go)
+ *********************************************************************/
+
+#include "midiwatcher.h"
+#ifdef Q_OS_WIN
+#include <dbt.h>
+#endif
+
+namespace
+{
+
+const QString KW8Mk2 = QStringLiteral("Test MIDI|APC mini mk2");
+const QString KW8Apc40 = QStringLiteral("Test MIDI|APC40 mkII");
+
+/** The device $key as Mapeos lists it (empty: not listed) */
+QVariantMap w8Device(ControlMapper *mapper, const QString &key)
+{
+    for (const QVariant &v : mapper->devices())
+    {
+        if (v.toMap().value("key").toString() == key)
+            return v.toMap();
+    }
+    return QVariantMap();
+}
+
+/** How many rows of Mapeos have $key */
+int w8Rows(ControlMapper *mapper, const QString &key)
+{
+    int rows = 0;
+    for (const QVariant &v : mapper->devices())
+        rows += v.toMap().value("key").toString() == key ? 1 : 0;
+    return rows;
+}
+
+/** Its state, as the pilot and «Revisar» read it */
+QVariantMap w8State(ControlMapper *mapper, const QString &key)
+{
+    for (const QVariant &v : mapper->deviceStates())
+    {
+        if (v.toMap().value("key").toString() == key)
+            return v.toMap();
+    }
+    return QVariantMap();
+}
+
+/** The states a spy on controllerChanged got, oldest first */
+QStringList w8Changes(const QSignalSpy &changed)
+{
+    QStringList states;
+    for (const QList<QVariant> &c : changed)
+        states << c.at(1).toString();
+    return states;
+}
+
+/** The grand master as a fader target gives it (0..1) */
+qreal w8Gm(ControlMapper *mapper)
+{
+    return mapper->targetLevel({ { "target", "grandMaster" } });
+}
+
+/** A scene of $core, empty (a flash plays it) */
+Scene *w8Scene(DtcCore &core)
+{
+    Scene *scene = new Scene(core.doc());
+    if (core.doc()->addFunction(scene) == false)
+    {
+        delete scene;
+        return nullptr;
+    }
+    return scene;
+}
+
+/** A flash on $scene, a pad of $device */
+int w8Flash(ControlMapper *mapper, const QString &device, Scene *scene, quint32 channel)
+{
+    return mapper->addMapping({ { "target", "scene" }, { "functionId", int(scene->id()) }, { "mode", "flash" },
+                                { "source", "midi" }, { "device", device }, { "channel", channel } });
+}
+
+} // namespace
+
+void Backend_Test::controllerUnplugged()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    const int u = mapper->universeOf(KW8Mk2), u40 = mapper->universeOf(KW8Apc40);
+    QVERIFY(u >= 0 && u40 >= 0 && u != u40);
+    Scene *scene = w8Scene(core);
+    QVERIFY(scene != nullptr);
+    QVERIFY(w8Flash(mapper, KW8Mk2, scene, 128 + 1) > 0);
+    // (its LED: the blackout, off 3, sent as 6)
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    QStringList sent;
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), qPrintable(sent.join(", ")), 3000);
+
+    // the flash held, from its pad
+    w8Press(midi, map, 0, 128 + 1);
+    QVERIFY(mapper->flashScenes().contains(scene->id()));
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+    QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    QTest::qWait(250);
+    takeSent(midi);
+    const qsizetype monitored = monitorOut(mapper, "APC mini mk2").size();
+
+    // unplugged: the APC40 is line 0 now
+    QVERIFY(w8Ports(midi, { "APC40 mkII" }, { "APC40 mkII" }));
+    QCOMPARE(w8Changes(changed), QStringList({ "gone" }));
+    QCOMPARE(changed.at(0).at(0).toString(), QString("APC mini mk2"));
+    QCOMPARE(changed.at(0).at(2).toInt(), 1);
+    QCOMPARE(changed.at(0).at(3).toString(), KW8Mk2);
+    QCOMPARE(changed.at(0).at(4).toString(),
+             QString("APC mini mk2 was disconnected. What it held was let go of; its mappings come back by themselves "
+                     "when it is plugged in again."));
+    // the APC40 only told its new number: nothing closed
+    sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^close")).isEmpty(), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.contains("openin 0") && sent.contains("open 0"), qPrintable(sent.join(", ")));
+    // what it held let go of
+    QVERIFY(mapper->flashScenes().isEmpty());
+    // its row waits, enabled, on its universe, with its LEDs on
+    const QVariantMap row = w8Device(mapper, KW8Mk2);
+    QVERIFY(row.value("waiting").toBool());
+    QVERIFY(row.value("enabled").toBool());
+    QVERIFY(row.value("feedback").toBool());
+    QCOMPARE(row.value("universe").toInt(), u);
+    QCOMPARE(row.value("group").toString(), QString("controllers"));
+    QCOMPARE(w8Rows(mapper, KW8Mk2), 1);
+    const QVariantMap state = w8State(mapper, KW8Mk2);
+    QCOMPARE(state.value("state").toString(), QString("gone"));
+    QVERIFY(qAbs(state.value("since").toLongLong() - QDateTime::currentMSecsSinceEpoch()) < 5000);
+
+    // its LED changes: nothing to it, nothing to line 0 (the APC40's now:
+    // the key test), no Monitor line for it
+    core.setBlackout(true);
+    QTest::qWait(400);
+    sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^feedback \\d+ 184 ")).isEmpty(), qPrintable(sent.join(", ")));
+    QCOMPARE(monitorOut(mapper, "APC mini mk2").size(), monitored);
+    core.setBlackout(false);
+    // the APC40 keeps working, on its universe
+    values.clear();
+    w8Press(midi, map, 0, 128 + 5);
+    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(u40) }));
+    QVERIFY(map->inputPatch(quint32(u40))->isOpen());
+    QCOMPARE(w8State(mapper, KW8Apc40).value("state").toString(), QString("ok"));
+}
+
+void Backend_Test::controllerPluggedBack()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setLedResendMsForTests(500);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    // a fader with pickup on the grand master: in step with it
+    QVERIFY(mapper->addMapping({ { "target", "grandMaster" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 48 }, { "mode", "absolute" }, { "pickup", true } }) > 0);
+    mapper->handleInput("midi", KW8Mk2, 48, QString(), 255);
+    mapper->handleInput("midi", KW8Mk2, 48, QString(), 128);
+    QVERIFY(qAbs(w8Gm(mapper) - 128 / 255.0) < 0.01);
+    QStringList sent;
+    QTRY_VERIFY_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), 3000);
+
+    QVERIFY(w8Ports(midi, { "APC40 mkII" }, { "APC40 mkII" }));
+    QTest::qWait(200);
+    takeSent(midi);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // back, in another order: its ports open at their numbers, nothing else
+    // opened again; its Session mode
+    QVERIFY(w8Ports(midi, { "APC40 mkII", "Other synth", "APC mini mk2" }, { "APC40 mkII", "Other synth", "APC mini mk2" }));
+    QCOMPARE(w8Changes(changed), QStringList({ "back" }));
+    QCOMPARE(changed.at(0).at(4).toString(), QString("APC mini mk2 connected again: its mode and its LEDs, ready"));
+    sent = takeSent(midi);
+    QVERIFY2(sent.contains("openin 2") && sent.contains("open 2"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.contains("sysex 2 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.contains("param 2 MIDISendNoteOff=false"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.filter(QRegularExpression("^(close|openin 0|open 0|openin 1|open 1)")).isEmpty(), qPrintable(sent.join(", ")));
+    QCOMPARE(w8Device(mapper, KW8Mk2).value("waiting").toBool(), false);
+    QCOMPARE(w8State(mapper, KW8Mk2).value("state").toString(), QString("ok"));
+    // all its LEDs on the next tick...
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 2 184 6"), qPrintable(sent.join(", ")), 3000);
+    // ... and once more a moment later
+    QTest::qWait(150);
+    sent = takeSent(midi);
+    QVERIFY2(sent.filter("feedback 2 184").isEmpty(), qPrintable(sent.join(", ")));
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 2 184 6"), qPrintable(sent.join(", ")), 3000);
+    QTest::qWait(700);
+    QVERIFY(takeSent(midi).filter("feedback 2 184").isEmpty());
+
+    // its fader moved while it was away: it meets its target first (nothing
+    // jumps), then drives it
+    mapper->handleInput("midi", KW8Mk2, 48, QString(), 20);
+    QVERIFY2(qAbs(w8Gm(mapper) - 128 / 255.0) < 0.01, qPrintable(QString::number(w8Gm(mapper))));
+    mapper->handleInput("midi", KW8Mk2, 48, QString(), 127);
+    mapper->handleInput("midi", KW8Mk2, 48, QString(), 100);
+    QVERIFY(qAbs(w8Gm(mapper) - 100 / 255.0) < 0.01);
+}
+
+void Backend_Test::controllerPortsSeparately()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    QVERIFY(w8Ports(midi, {}, {}));
+    QTest::qWait(200);
+    takeSent(midi);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // its input first: it works, its LEDs wait (said in its row), nothing
+    // sent to it, no «connected again» yet
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, {}));
+    QVERIFY(changed.isEmpty());
+    QVariantMap row = w8Device(mapper, KW8Mk2);
+    QCOMPARE(row.value("waiting").toBool(), false);
+    QVERIFY(row.value("ledsWaiting").toBool());
+    QCOMPARE(w8State(mapper, KW8Mk2).value("state").toString(), QString("ok"));
+    QVERIFY(w8State(mapper, KW8Mk2).value("ledsWaiting").toBool());
+    QTest::qWait(300);
+    QStringList sent = takeSent(midi);
+    QVERIFY2(sent.contains("openin 0"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.filter(QRegularExpression("^(feedback|sysex)")).isEmpty(), qPrintable(sent.join(", ")));
+    QVERIFY(core.blackout() == false);
+    mapper->handleInput("midi", KW8Mk2, 128 + 56, QString(), 255);
+    QVERIFY(core.blackout());
+    mapper->handleInput("midi", KW8Mk2, 128 + 56, QString(), 0);
+
+    // its output: ready, its LEDs
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    QCOMPARE(w8Changes(changed), QStringList({ "back" }));
+    QVERIFY(w8Device(mapper, KW8Mk2).value("ledsWaiting").toBool() == false);
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).filter(QRegularExpression("^feedback 0 184 ")).isEmpty() == false,
+                              qPrintable(sent.join(", ")), 3000);
+    QVERIFY2(sent.contains("sysex 0 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
+    core.setBlackout(false);
+}
+
+void Backend_Test::controllerApc40Ready()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC40 mkII" }, { "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    const QString ableton = "F0477F2960000441090005F7";
+
+    // enabled: its template kept for a real opening, its Ableton mode sent
+    // at once (its port isn't opened again for it)
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    QStringList sent = takeSent(midi);
+    QVERIFY2(sent.contains("param 0 initmessage=APC40 Mk2 Ableton mode"), qPrintable(sent.join(", ")));
+    QCOMPARE(sent.filter("sysex"), QStringList({ "sysex 0 " + ableton }));
+    QCOMPARE(sent.filter(QRegularExpression("^open 0$")).count(), 1);
+    QVERIFY2(sent.filter("close").isEmpty(), qPrintable(sent.join(", ")));
+    QCOMPARE(monitorOut(mapper, "APC40 mkII").filter("SysEx"), QStringList({ "SysEx · Ableton mode" }));
+
+    // unplugged and back at another number: its mode again, its rings
+    QVERIFY(w8Ports(midi, {}, {}));
+    takeSent(midi);
+    QVERIFY(w8Ports(midi, { "Other synth", "APC40 mkII" }, { "Other synth", "APC40 mkII" }));
+    sent = takeSent(midi);
+    QCOMPARE(sent.filter("sysex"), QStringList({ "sysex 1 " + ableton }));
+    QCOMPARE(sent.filter(QRegularExpression("^open 1$")).count(), 1);
+    QVERIFY2(sent.filter("close").isEmpty(), qPrintable(sent.join(", ")));
+    QCOMPARE(sent.filter(QRegularExpression("^feedback 1 (2[4-9]|3[01]|5[6-9]|6[0-3]) 2$")).count(), 16);
+    QCOMPARE(monitorOut(mapper, "APC40 mkII").filter("SysEx"),
+             QStringList({ "SysEx · Ableton mode", "SysEx · Ableton mode" }));
+
+    // a show opened again (its patches made again): the same, once
+    mapper->initControllers();
+    QCOMPARE(takeSent(midi).filter("sysex"), QStringList({ "sysex 1 " + ableton }));
+}
+
+void Backend_Test::showOpenedWithoutController()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Apc.qxw");
+    {
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+        QVERIFY(midi != nullptr);
+        core.mapping()->setDeviceEnabled(KW8Mk2, true);
+        QCOMPARE(core.mapping()->universeOf(KW8Mk2), 0);
+        QVERIFY(core.mapping()->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                             { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+
+    // opened where another synth is line 0: nothing opened in its place, its
+    // row waits, one message (the check of the opening is off)
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "Other synth" }, { "Other synth" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    QSignalSpy messages(mapper, &ControlMapper::message);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+    core.settings()->setCheckOnOpen(false);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QTRY_COMPARE_WITH_TIMEOUT(messages.count(), 1, 3000);
+    QCOMPARE(messages.at(0).at(0).toString(), QString("APC mini mk2 is not connected: its mappings will work once it is plugged in"));
+    QCOMPARE(messages.at(0).at(1).toBool(), false);
+    QTest::qWait(300);
+    QStringList sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^(open|openin|feedback|sysex|param) ")).isEmpty(), qPrintable(sent.join(", ")));
+    QVERIFY(w8Device(mapper, KW8Mk2).value("waiting").toBool());
+    QCOMPARE(w8State(mapper, KW8Mk2).value("state").toString(), QString("gone"));
+    QVERIFY(changed.isEmpty());
+    // (it doesn't get ready while it waits: no mode, no Monitor line)
+    QVERIFY(monitorOut(mapper, "APC mini mk2").isEmpty());
+
+    // saved: its name, no UID, its line; the attributes QLC+ reads
+    const QString again = dir.filePath("Apc again.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(again)));
+    const QString xml = readUtf8(again);
+    QVERIFY2(xml.contains(QRegularExpression("<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\"[ />]")),
+             qPrintable(xml));
+    QVERIFY2(xml.contains(QRegularExpression("<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\"[ />]")),
+             qPrintable(xml));
+
+    // plugged in: it opens, by its name
+    QVERIFY(w8Ports(midi, { "Other synth", "APC mini mk2" }, { "Other synth", "APC mini mk2" }));
+    QCOMPARE(w8Changes(changed), QStringList({ "back" }));
+    sent = takeSent(midi);
+    QVERIFY2(sent.contains("openin 1") && sent.contains("open 1"), qPrintable(sent.join(", ")));
+    QVERIFY(w8Device(mapper, KW8Mk2).value("waiting").toBool() == false);
+
+    // with «Revisar el montaje» at the opening (the default), its notice says
+    // it: no message of its own
+    QVERIFY(w8Ports(midi, { "Other synth" }, { "Other synth" }));
+    core.settings()->setCheckOnOpen(true);
+    messages.clear();
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QTest::qWait(300);
+    QVERIFY(messages.isEmpty());
+    QVERIFY(w8Device(mapper, KW8Mk2).value("waiting").toBool());
+}
+
+void Backend_Test::newControllerOffered()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "Other synth", "APC40 mkII" }, { "Other synth", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    // (the APC40 enabled, then unplugged: it waits)
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    QVERIFY(w8Ports(midi, { "Other synth" }, { "Other synth" }));
+    QSignalSpy offered(mapper, &ControlMapper::newController);
+
+    // an unknown port: only listed
+    QStringList ports = { "Other synth", "Other pad" };
+    QVERIFY(w8Ports(midi, ports, ports));
+    QVERIFY(offered.isEmpty());
+    QCOMPARE(w8Device(mapper, "Test MIDI|Other pad").value("enabled").toBool(), false);
+    // a known controller, not enabled
+    ports << "APC mini mk2";
+    QVERIFY(w8Ports(midi, ports, ports));
+    QCOMPARE(offered.count(), 1);
+    QCOMPARE(offered.at(0).at(0).toString(), KW8Mk2);
+    QCOMPARE(offered.at(0).at(1).toString(), QString("APC mini mk2"));
+    // a device its mappings name
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", "Test MIDI|Pad Grid 64" },
+                                 { "channel", 128 } }) > 0);
+    ports << "Pad Grid 64";
+    QVERIFY(w8Ports(midi, ports, ports));
+    QCOMPARE(offered.count(), 2);
+    QCOMPARE(offered.at(1).at(0).toString(), QString("Test MIDI|Pad Grid 64"));
+    // the same ones looked at again: nothing more
+    QCOMPARE(w8Ports(midi, ports, ports, true), false);
+    QCOMPARE(offered.count(), 2);
+    // the waiting APC40 back under the name of a second one: taken as its
+    // own, never offered
+    ports << "2- APC40 mkII";
+    QVERIFY(w8Ports(midi, ports, ports));
+    QCOMPARE(offered.count(), 2);
+    QCOMPARE(w8Device(mapper, KW8Apc40).value("alias").toString(), QString("2- APC40 mkII"));
+}
+
+void Backend_Test::aliasAfterPortChange()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    const int u = mapper->universeOf(KW8Mk2);
+    QVERIFY(u >= 0);
+    const int led = mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                         { "channel", 128 + 56 }, { "offValue", 3 } });
+    QVERIFY(led > 0);
+    QVERIFY(w8Ports(midi, {}, {}));
+    QTest::qWait(200);
+    takeSent(midi);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+    QSignalSpy offered(mapper, &ControlMapper::newController);
+
+    // back in another USB port: Windows calls it «2- APC mini mk2». The only
+    // one of that name, nobody's: it is its port now, its name kept
+    const QStringList second = { "2- APC mini mk2" };
+    QVERIFY(w8Ports(midi, second, second));
+    QCOMPARE(w8Changes(changed), QStringList({ "alias" }));
+    QCOMPARE(changed.at(0).at(4).toString(), QString("APC mini mk2 connected as «2- APC mini mk2»"));
+    QVERIFY(offered.isEmpty());
+    InputPatch *in = map->inputPatch(quint32(u));
+    OutputPatch *leds = map->feedbackPatch(quint32(u));
+    QVERIFY(in->lineGone() == false && in->isOpen());
+    QCOMPARE(in->inputName(), QString("APC mini mk2"));
+    QCOMPARE(in->inputUID(), QString());
+    QCOMPARE(in->lineAlias(), QString("2- APC mini mk2"));
+    QCOMPARE(leds->outputName(), QString("APC mini mk2"));
+    QCOMPARE(leds->lineAlias(), QString("2- APC mini mk2"));
+    // its row, once, with the port it uses; that port has no row
+    QCOMPARE(w8Rows(mapper, KW8Mk2), 1);
+    QCOMPARE(w8Device(mapper, KW8Mk2).value("alias").toString(), QString("2- APC mini mk2"));
+    QCOMPARE(w8Rows(mapper, "Test MIDI|2- APC mini mk2"), 0);
+    // its mappings untouched; its mode and LEDs; its pads work
+    QCOMPARE(mapper->mapping(led).value("device").toString(), KW8Mk2);
+    QStringList sent;
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), qPrintable(sent.join(", ")), 3000);
+    QVERIFY2(sent.contains("sysex 0 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
+    QVERIFY(core.blackout() == false);
+    w8Press(midi, map, 0, 128 + 56);
+    QVERIFY(core.blackout());
+    core.setBlackout(false);
+    // saved: the show keeps its name
+    const QString path = dir.filePath("Alias.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    const QString xml = readUtf8(path);
+    QVERIFY2(xml.contains("<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\""), qPrintable(xml));
+    QVERIFY2(xml.contains("<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\""), qPrintable(xml));
+    QVERIFY(xml.contains("2- APC") == false);
+
+    // its own name back too (the first port again): its own wins, the other
+    // one is closed
+    takeSent(midi);
+    QVERIFY(w8Ports(midi, { "2- APC mini mk2", "APC mini mk2" }, { "2- APC mini mk2", "APC mini mk2" }));
+    sent = takeSent(midi);
+    QVERIFY2(sent.contains("closein 0") && sent.contains("closeout 0"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.contains("openin 1") && sent.contains("open 1"), qPrintable(sent.join(", ")));
+    QCOMPARE(in->input(), 1u);
+    QVERIFY(in->lineAlias().isEmpty());
+    QCOMPARE(w8Rows(mapper, "Test MIDI|2- APC mini mk2"), 1);
+    // (a port listed before: not offered)
+    QCOMPARE(offered.count(), 0);
+
+    // two that could be it: neither, it waits
+    QVERIFY(w8Ports(midi, {}, {}));
+    const QStringList two = { "2- APC mini mk2", "3- APC mini mk2" };
+    QVERIFY(w8Ports(midi, two, two));
+    QVERIFY(in->lineGone());
+    QVERIFY(w8Device(mapper, KW8Mk2).value("waiting").toBool());
+}
+
+void Backend_Test::reassignDevice()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "Other pad" }, { "APC mini mk2", "Other pad" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    const QString otherPad = "Test MIDI|Other pad";
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    const int u = mapper->universeOf(KW8Mk2);
+    const int a = mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 }, { "channel", 128 + 56 } });
+    const int b = mapper->addMapping({ { "target", "tap" }, { "source", "midi" }, { "device", KW8Mk2 }, { "channel", 128 + 57 } });
+    const int any = mapper->addMapping({ { "target", "stopAll" }, { "source", "midi" }, { "device", QString() }, { "channel", 128 + 58 } });
+    QVERIFY(w8Ports(midi, { "Other pad" }, { "Other pad" }));
+    QVERIFY(w8Device(mapper, KW8Mk2).value("waiting").toBool());
+    core.doc()->resetModified();
+
+    // the devices it can move to: there, of its kind, nobody's
+    const QVariantList candidates = mapper->reassignCandidates(KW8Mk2);
+    QCOMPARE(candidates.size(), 1);
+    QCOMPARE(candidates.at(0).toMap().value("key").toString(), otherPad);
+    // (not to itself, nor to nothing, nor to a device not there)
+    QVERIFY(mapper->reassignDevice(KW8Mk2, KW8Mk2) == false);
+    QVERIFY(mapper->reassignDevice(KW8Mk2, "Test MIDI|Nothing") == false);
+    QVERIFY(core.doc()->isModified() == false);
+
+    QSignalSpy messages(mapper, &ControlMapper::message);
+    QVERIFY(mapper->reassignDevice(KW8Mk2, otherPad));
+    QCOMPARE(mapper->universeOf(otherPad), u);
+    QCOMPARE(mapper->universeOf(KW8Mk2), -1);
+    QCOMPARE(map->inputPatch(quint32(u))->inputName(), QString("Other pad"));
+    QVERIFY(map->inputPatch(quint32(u))->isOpen());
+    QCOMPARE(map->feedbackPatch(quint32(u))->outputName(), QString("Other pad"));
+    // (its settings with it: every MIDI channel)
+    QCOMPARE(map->inputPatch(quint32(u))->getPluginParameters().value("midichannel").toInt(), 16);
+    QCOMPARE(mapper->mapping(a).value("device").toString(), otherPad);
+    QCOMPARE(mapper->mapping(b).value("device").toString(), otherPad);
+    QCOMPARE(mapper->mapping(any).value("device").toString(), QString());
+    QVERIFY(core.doc()->isModified());
+    QCOMPARE(messages.count(), 1);
+    QCOMPARE(messages.at(0).at(0).toString(), QString("The mappings of APC mini mk2 go to Other pad"));
+    QCOMPARE(messages.at(0).at(1).toBool(), false);
+    // (its mappings work there; the APC row is gone)
+    QVERIFY(core.blackout() == false);
+    w8Press(midi, map, 0, 128 + 56);
+    QVERIFY(core.blackout());
+    core.setBlackout(false);
+    QCOMPARE(w8Rows(mapper, KW8Mk2), 0);
+    // (a device used already: no)
+    QVERIFY(mapper->reassignDevice(otherPad, otherPad) == false);
+}
+
+void Backend_Test::midiWatcherDebounce()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    MidiWatcher *watcher = core.io()->midiWatcher();
+    QVERIFY(watcher != nullptr);
+    QVERIFY(MidiWatcher::isWatchable(midi));
+    QVERIFY(MidiWatcher::findsPortsByItself(midi));
+    QCOMPARE(watcher->plugins(), QList<QLCIOPlugin *>({ midi }));
+    watcher->setIntervalsForTests(60, { 200, 400 }, 120);
+    core.mapping()->setDeviceEnabled(KW8Mk2, true);
+    QCoreApplication::processEvents();
+    QVERIFY(watcher->isPolling() == false);
+    QSignalSpy configured(midi, SIGNAL(configurationChanged()));
+    auto rescans = [midi]() { return midi->property("rescans").toInt(); };
+
+    // a burst of 13 device changes (an APC plugged in, as Windows sends them):
+    // one look after the last one, then two more; nothing changed: nothing told
+    const int before = rescans();
+    for (int i = 0; i < 13; i++)
+    {
+        watcher->poke();
+        QTest::qWait(10);
+    }
+    QCOMPARE(rescans(), before);
+    QTRY_COMPARE_WITH_TIMEOUT(rescans(), before + 1, 1000);
+    QTRY_COMPARE_WITH_TIMEOUT(rescans(), before + 3, 2000);
+    QTest::qWait(500);
+    QCOMPARE(rescans(), before + 3);
+    QCOMPARE(configured.count(), 0);
+    QVERIFY(watcher->isPolling() == false);
+
+    // a port waited for: it looks every so often, and stops once it is there
+    QVERIFY(w8Ports(midi, {}, {}));
+    QCoreApplication::processEvents();
+    QVERIFY(watcher->anyWaiting());
+    QVERIFY(watcher->isPolling());
+    const int waiting = rescans();
+    QTRY_VERIFY_WITH_TIMEOUT(rescans() >= waiting + 2, 2000);
+    midi->setProperty("inputLines", QStringList({ "APC mini mk2" }));
+    midi->setProperty("outputLines", QStringList({ "APC mini mk2" }));
+    QTRY_VERIFY_WITH_TIMEOUT(watcher->isPolling() == false, 2000);
+    QVERIFY(core.doc()->inputOutputMap()->inputPatch(0)->lineGone() == false);
+    QVERIFY(core.doc()->inputOutputMap()->inputPatch(0)->isOpen());
+    const int found = rescans();
+    QTest::qWait(400);
+    QCOMPARE(rescans(), found);
+
+    // «Buscar de nuevo» of Salidas: a look at once, told even without a change
+    configured.clear();
+    core.io()->refresh();
+    QCOMPARE(rescans(), found + 1);
+    QCOMPARE(configured.count(), 1);
+    QVERIFY(core.doc()->inputOutputMap()->inputPatch(0)->isOpen());
+
+#ifdef Q_OS_WIN
+    // the messages of the window that poke it: a device arrived, went, the
+    // device tree changed; not the others
+    MSG msg = {};
+    msg.message = WM_DEVICECHANGE;
+    for (WPARAM change : { WPARAM(DBT_DEVICEARRIVAL), WPARAM(DBT_DEVICEREMOVECOMPLETE), WPARAM(DBT_DEVNODES_CHANGED) })
+    {
+        msg.wParam = change;
+        QVERIFY(MidiWatcher::isDeviceChange(&msg));
+    }
+    msg.wParam = DBT_QUERYCHANGECONFIG;
+    QVERIFY(MidiWatcher::isDeviceChange(&msg) == false);
+    msg.message = WM_PAINT;
+    msg.wParam = DBT_DEVNODES_CHANGED;
+    QVERIFY(MidiWatcher::isDeviceChange(&msg) == false);
+    QVERIFY(watcher->nativeMessage(&msg) == false);
+    QTest::qWait(150);
+    const int quiet = rescans();
+    msg.message = WM_DEVICECHANGE;
+    QVERIFY(watcher->nativeMessage(&msg));
+    QTRY_COMPARE_WITH_TIMEOUT(rescans(), quiet + 1, 1000);
+#endif
+}
+
+void Backend_Test::disableWaitingDeviceKeepsOther()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    const int u40 = mapper->universeOf(KW8Apc40);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    QVERIFY(w8Ports(midi, { "APC40 mkII" }, { "APC40 mkII" }));
+    QTest::qWait(200);
+    takeSent(midi);
+    core.doc()->resetModified();
+
+    // turned off while it waits: its old number (0) is the APC40's: never
+    // closed, nothing sent there
+    mapper->setDeviceEnabled(KW8Mk2, false);
+    const QStringList sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^(close|feedback 0)")).isEmpty(), qPrintable(sent.join(", ")));
+    QCOMPARE(mapper->universeOf(KW8Mk2), -1);
+    QCOMPARE(w8Rows(mapper, KW8Mk2), 0);
+    QVERIFY(core.doc()->isModified());
+    QVERIFY(map->inputPatch(quint32(u40))->isOpen());
+    QVERIFY(map->feedbackPatch(quint32(u40))->isOpen());
+    QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    w8Press(midi, map, 0, 128 + 5);
+    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(u40) }));
+    QVERIFY(map->sendFeedBack(quint32(u40), 128 + 5, 255, QVariant()));
+    QCOMPARE(takeSent(midi), QStringList({ "feedback 0 133 255" }));
+}
+
+void Backend_Test::saveWhileWaitingKeepsParameters()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    core.mapping()->setDeviceEnabled(KW8Mk2, true);
+    // unplugged during the show, then saved
+    QVERIFY(w8Ports(midi, {}, {}));
+    const QString path = dir.filePath("Waiting.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    const QString xml = readUtf8(path);
+    QVERIFY2(xml.contains("<Input Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\""), qPrintable(xml));
+    QVERIFY2(xml.contains("<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\" Line=\"0\""), qPrintable(xml));
+    // its settings: every MIDI channel (input and LEDs), the note offs of an APC
+    QCOMPARE(xml.count("midichannel=\"16\""), 2);
+    QVERIFY2(xml.contains("MIDISendNoteOff=\"false\""), qPrintable(xml));
+    QVERIFY(xml.contains("Name=\"None\"") == false);
+}
+
+void Backend_Test::uidMatchAdoptsNewName()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Uid.qxw");
+    const QString uid = "USB\\VID_09E8:PID_004F:MI_00\\7:1234:0:0000";
+    {
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+        QVERIFY(midi != nullptr);
+        midi->setProperty("uids", QVariantMap({ { "APC mini mk2", uid } }));
+        core.mapping()->setDeviceEnabled(KW8Mk2, true);
+        // (w8fix) a pad of it, with its LED
+        QVERIFY(core.mapping()->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                             { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+        midi->setProperty("uids", QVariant());
+    }
+    QVERIFY(readUtf8(path).contains("UID=\"" + uid + "\""));
+
+    // its port is there under another name (a driver that names it so), with
+    // its UID: that port, its new name; nothing waits
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "Other synth", "APC mini mk2 (USB)" }, { "Other synth", "APC mini mk2 (USB)" });
+    QVERIFY(midi != nullptr);
+    midi->setProperty("uids", QVariantMap({ { "APC mini mk2 (USB)", uid } }));
+    QSignalSpy messages(core.mapping(), &ControlMapper::message);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    InputPatch *in = core.doc()->inputOutputMap()->inputPatch(0);
+    QVERIFY(in->lineGone() == false && in->isOpen());
+    QCOMPARE(in->input(), 1u);
+    QCOMPARE(in->lineName(), QString("APC mini mk2 (USB)"));
+    const QString renamed = "Test MIDI|APC mini mk2 (USB)";
+    QCOMPARE(core.mapping()->universeOf(renamed), 0);
+    QCOMPARE(w8State(core.mapping(), renamed).value("state").toString(), QString("ok"));
+    QCOMPARE(w8Rows(core.mapping(), KW8Mk2), 0);
+    // (w8fix) its mappings follow it, said; the show changed (saved, they
+    // keep the new name)
+    const QVariantList mappings = core.mapping()->mappings();
+    QCOMPARE(mappings.size(), 1);
+    QCOMPARE(mappings.first().toMap().value("device").toString(), renamed);
+    QVERIFY(core.doc()->isModified());
+    QTRY_VERIFY_WITH_TIMEOUT(messages.count() >= 1, 3000);
+    QCOMPARE(messages.at(0).at(0).toString(), QString("The mappings of APC mini mk2 go to APC mini mk2 (USB)"));
+    // its LED and its pad work
+    QStringList sent;
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 1 184 6"), qPrintable(sent.join(", ")), 3000);
+    QVERIFY(core.blackout() == false);
+    w8Press(midi, core.doc()->inputOutputMap(), 1, 128 + 56);
+    QVERIFY(core.blackout());
+    core.setBlackout(false);
+    midi->setProperty("uids", QVariant());
+}
+
+void Backend_Test::deadHandleCountsAsGone()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    MidiWatcher *watcher = core.io()->midiWatcher();
+    watcher->setIntervalsForTests(30, {}, 100);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // its handle dies with its name still listed (a sleep, a hub): the plugin
+    // finds it (an error, its interface another one) and says so: it is gone
+    QVERIFY(QMetaObject::invokeMethod(midi, "loseDevice", Q_ARG(QString, "APC mini mk2")));
+    QTRY_COMPARE_WITH_TIMEOUT(w8Changes(changed), QStringList({ "gone" }), 2000);
+    QVERIFY(w8Device(mapper, KW8Mk2).value("waiting").toBool());
+    // a while later the plugin offers it again: it opens again, by itself
+    takeSent(midi);
+    midi->setProperty("lostPorts", QVariant());
+    QTRY_COMPARE_WITH_TIMEOUT(w8Changes(changed), QStringList({ "gone", "back" }), 2000);
+    QStringList sent = takeSent(midi);
+    QVERIFY2(sent.contains("openin 0") && sent.contains("open 0"), qPrintable(sent.join(", ")));
+    QTRY_VERIFY_WITH_TIMEOUT(watcher->isPolling() == false, 2000);
+
+    // «Buscar de nuevo»: its own ports closed and opened again (a handle that
+    // died without a word), the ports looked at again; nothing changed: said
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    takeSent(midi);
+    QSignalSpy messages(mapper, &ControlMapper::message);
+    QVERIFY(mapper->refreshDevices() == false);
+    sent = takeSent(midi);
+    for (const char *note : { "closein 0", "openin 0", "closeout 0", "open 0", "closein 1", "openin 1" })
+        QVERIFY2(sent.contains(note), qPrintable(note + QString(": ") + sent.join(", ")));
+    QVERIFY2(sent.indexOf("closein 0") < sent.indexOf("openin 0"), qPrintable(sent.join(", ")));
+    QCOMPARE(messages.count(), 1);
+    QCOMPARE(messages.at(0).at(0).toString(), QString("Devices searched again"));
+    QCOMPARE(messages.at(0).at(1).toBool(), false);
+    // (its settings given again: every MIDI channel)
+    QCOMPARE(core.doc()->inputOutputMap()->inputPatch(0)->getPluginParameters().value("midichannel").toInt(), 16);
+    QVERIFY(sent.contains("param 0 midichannel=16"));
+
+    // «Preparar»: its own ports only, then its mode
+    mapper->refreshController(KW8Mk2);
+    sent = takeSent(midi);
+    QVERIFY2(sent.contains("closein 0") && sent.contains("openin 0") && sent.contains("closeout 0"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.filter(QRegularExpression("^(close|open)\\w* 1$")).isEmpty(), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.indexOf("sysex 0 F0477F4F62000100F7") > sent.indexOf("open 0"), qPrintable(sent.join(", ")));
+    QCOMPARE(w8Changes(changed), QStringList({ "gone", "back" }));
+}
+
+void Backend_Test::queuedPressAfterUnplugDropped()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    const int u = mapper->universeOf(KW8Mk2);
+    Scene *scene = w8Scene(core);
+    QVERIFY(scene != nullptr);
+    QVERIFY(w8Flash(mapper, KW8Mk2, scene, 128 + 1) > 0);
+    w8Press(midi, map, 0, 128 + 1);
+    QVERIFY(mapper->flashScenes().contains(scene->id()));
+
+    // a press of the same pad on its way (queued from the timer thread)
+    // when the controller goes: it comes after the release
+    QVERIFY(QMetaObject::invokeMethod(map, "inputValueChanged", Qt::QueuedConnection, Q_ARG(quint32, quint32(u)),
+                                      Q_ARG(quint32, 128 + 1), Q_ARG(uchar, uchar(255)), Q_ARG(QString, QString())));
+    QVERIFY(w8Ports(midi, {}, {}));
+    QVERIFY(mapper->flashScenes().isEmpty());
+    QCoreApplication::processEvents();
+    QTest::qWait(300);
+    QVERIFY(mapper->flashScenes().isEmpty());
+    // (nor from the mappings straight)
+    mapper->handleInput("midi", KW8Mk2, 128 + 1, QString(), 255);
+    QVERIFY(mapper->flashScenes().isEmpty());
+
+    // back: its pads play again
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    w8Press(midi, map, 0, 128 + 1);
+    QVERIFY(mapper->flashScenes().contains(scene->id()));
+}
+
+void Backend_Test::anyDevicePickupReset()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    // a fader with pickup on any MIDI device, in step from the APC
+    QVERIFY(mapper->addMapping({ { "target", "grandMaster" }, { "source", "midi" }, { "device", QString() },
+                                 { "channel", 49 }, { "mode", "absolute" }, { "pickup", true } }) > 0);
+    mapper->handleInput("midi", KW8Mk2, 49, QString(), 255);
+    mapper->handleInput("midi", KW8Mk2, 49, QString(), 128);
+    QVERIFY(qAbs(w8Gm(mapper) - 128 / 255.0) < 0.01);
+
+    // unplugged, its fader moved meanwhile, back: it meets the target first
+    QVERIFY(w8Ports(midi, {}, {}));
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    mapper->handleInput("midi", KW8Mk2, 49, QString(), 20);
+    QVERIFY2(qAbs(w8Gm(mapper) - 128 / 255.0) < 0.01, qPrintable(QString::number(w8Gm(mapper))));
+    mapper->handleInput("midi", KW8Mk2, 49, QString(), 129);
+    mapper->handleInput("midi", KW8Mk2, 49, QString(), 60);
+    QVERIFY(qAbs(w8Gm(mapper) - 60 / 255.0) < 0.01);
+}
+
+void Backend_Test::busyFeedbackPort()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    probeMapping(mapper, KW8Mk2, 128);
+    QVERIFY(w8Ports(midi, {}, {}));
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // back, another program holding its LED output: «doesn't open», once
+    midi->setProperty("busyOutputs", QStringList({ "APC mini mk2" }));
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    QCOMPARE(w8Changes(changed), QStringList({ "busy" }));
+    QCOMPARE(changed.at(0).at(4).toString(), QString("APC mini mk2 is connected but doesn't open (is another program using it?)"));
+    QVariantMap row = w8Device(mapper, KW8Mk2);
+    QVERIFY(row.value("openFailed").toBool());
+    QCOMPARE(row.value("reason").toString(), QString("leds"));
+    QCOMPARE(w8State(mapper, KW8Mk2).value("state").toString(), QString("failed"));
+    const QList<SetupProblem> problems = SetupProbes::controllers(
+        SetupProbes::controllerStates(mapper, core.doc()->inputOutputMap()));
+    QCOMPARE(probeKeys(problems), QStringList({ "controller.openFailed:" + KW8Mk2 }));
+    QVERIFY2(problems.first().detail.contains("LEDs"), qPrintable(problems.first().detail));
+    // tried again («Buscar de nuevo»), still held: not said again
+    mapper->refreshDevices();
+    QCOMPARE(changed.count(), 1);
+    // the other program let it go: ready
+    midi->setProperty("busyOutputs", QVariant());
+    mapper->refreshDevices();
+    QCOMPARE(w8Changes(changed), QStringList({ "busy", "back" }));
+    QVERIFY(w8Device(mapper, KW8Mk2).value("openFailed").toBool() == false);
+}
+
+void Backend_Test::heldFireStopsOnUnplug()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    SafetyManager *safety = core.safety();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    const quint32 co2 = patchSfx(core.patch(), core.doc(), "CO2 1", 61);
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "maxFireMs", 30000));
+    QVERIFY(core.patch()->setEffectSetting({ co2 }, "minWaitMs", 0));
+    Scene *scene = w8Scene(core);
+    QVERIFY(scene != nullptr);
+    scene->setValue(co2, 0, 255);
+    QVERIFY(w8Flash(mapper, KW8Mk2, scene, 128 + 2) > 0);
+    Universe *universe = map->universes().at(0);
+    QTRY_COMPARE_WITH_TIMEOUT(universe->sentLayerSerial(), safety->serial(), 3000);
+    QVERIFY(safety->arm());
+
+    // the CO2 held from its pad: it fires
+    w8Press(midi, map, 0, 128 + 2);
+    QTRY_COMPARE_WITH_TIMEOUT(int(universe->finalValue(60)), 255, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(int(safety->firing().count()), 1, 3000);
+    // the APC unplugged: the fire stops; the effects stay armed
+    QVERIFY(w8Ports(midi, {}, {}));
+    QTRY_COMPARE_WITH_TIMEOUT(int(universe->finalValue(60)), 0, 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(safety->firing().isEmpty(), 3000);
+    QVERIFY(safety->armed());
+    safety->disarm();
+}
+
+void Backend_Test::showStopHoldCancelledOnUnplug()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    SafetyManager *safety = core.safety();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    QVERIFY(mapper->addMapping({ { "target", "showStop" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 6 } }) > 0);
+
+    // held, unplugged before its second: the hold is cancelled
+    w8Press(midi, map, 0, 128 + 6);
+    QVERIFY(safety->holding());
+    QVERIFY(w8Ports(midi, {}, {}));
+    QVERIFY(safety->holding() == false);
+    QTest::qWait(1300);
+    QVERIFY(safety->showStop() == false);
+
+    // held to the end: on; unplugged: it stays on (only holding again ends it)
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    w8Press(midi, map, 0, 128 + 6);
+    QTRY_VERIFY_WITH_TIMEOUT(safety->showStop(), 3000);
+    QVERIFY(w8Ports(midi, {}, {}));
+    QTest::qWait(200);
+    QVERIFY(safety->showStop());
+    safety->setShowStop(false);
+}
+
+void Backend_Test::controllerGoneOnPilotAndCheck()
+{
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return netSnapshot({ netAddress("127.0.0.1", "lo") }); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    qint64 t = 0;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    HealthMonitor *health = healthDriven(core, &t);
+    quint64 ticks = 0;
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    probeMapping(mapper, KW8Mk2, 128);
+    probeMapping(mapper, KW8Mk2, 129);
+    const QString missing = "controller.missing:" + KW8Mk2;
+    healthStep(health, 10000, &ticks);
+    QCOMPARE(health->count(), 0);
+
+    // unplugged during the session: red on the pilot (its own toast says it),
+    // since it went; «Revisar» lists it, without «start the program again»
+    QVERIFY(w8Ports(midi, {}, {}));
+    const qint64 since = w8State(mapper, KW8Mk2).value("since").toLongLong();
+    QVERIFY(since > 0);
+    healthStep(health, 11000, &ticks);
+    healthStep(health, 13500, &ticks);
+    QVariantMap problem = healthProblem(health, missing);
+    QCOMPARE(problem.value("level").toString(), QString("error"));
+    QCOMPARE(problem.value("text").toString(), QString("APC mini mk2 disconnected"));
+    QVERIFY(qAbs(problem.value("sinceMs").toLongLong() - since) < 2000);
+    QVERIFY(health->watching().value("controllers").toStringList().contains("APC mini mk2"));
+    const QList<SetupProblem> probed = SetupProbes::controllers(SetupProbes::controllerStates(mapper, core.doc()->inputOutputMap()));
+    QCOMPARE(probeKeys(probed), QStringList({ missing }));
+    QVERIFY2(probed.first().detail.contains("start the program again") == false, qPrintable(probed.first().detail));
+    // (a device of its mappings, not enabled and not there: not «start the
+    // program again» either: this plugin finds it when it comes)
+    const QString grid = "Test MIDI|Pad Grid 64";
+    probeMapping(mapper, grid, 130);
+    const QVariantList devices = mapper->devices();
+    const SetupProblem absent = probeFind(SetupProbes::controllers(SetupProbes::controllerStates(mapper, core.doc()->inputOutputMap(), &devices)),
+                                          "controller.missing:" + grid);
+    QCOMPARE(absent.key, "controller.missing:" + grid);
+    QVERIFY2(absent.detail.contains("start the program again") == false, qPrintable(absent.detail));
+    core.check()->run(false);
+    bool listed = false;
+    for (const SetupProblem &p : core.check()->allProblems())
+        listed = listed || p.key == missing;
+    QVERIFY(listed);
+
+    // back: nothing any more
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    healthStep(health, 15000, &ticks);
+    QVERIFY(healthProblem(health, missing).isEmpty());
+    QVERIFY(SetupProbes::controllers(SetupProbes::controllerStates(mapper, core.doc()->inputOutputMap())).isEmpty());
+}
+
+void Backend_Test::edcPadKeepsWorking()
+{
+    // the user's laptop, the pad and the APC both enabled (each its universe)
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, KW8LaptopInputs, KW8LaptopOutputs);
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    const QString pad = "Test MIDI|BT-MIDI-PAD";
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    mapper->setDeviceEnabled(pad, true);
+    const int uApc = mapper->universeOf(KW8Mk2), uPad = mapper->universeOf(pad);
+    QVERIFY(uApc >= 0 && uPad >= 0 && uApc != uPad);
+    QCOMPARE(map->feedbackPatch(quint32(uApc))->output(), 2u);
+    QCOMPARE(map->feedbackPatch(quint32(uPad))->output(), 1u);
+    // an LED on each (the APC's on note 56, the pad's on note 36)
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", pad },
+                                 { "channel", 128 + 36 }, { "offValue", 9 } }) > 0);
+    Scene *scene = w8Scene(core);
+    QVERIFY(scene != nullptr);
+    QVERIFY(w8Flash(mapper, pad, scene, 128 + 40) > 0);
+    QStringList sent;
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 2 184 6") && sent.contains("feedback 1 164 18"),
+                              qPrintable(sent.join(", ")), 3000);
+
+    // the APC unplugged: the pad untouched, works; the APC's LEDs go nowhere
+    QVERIFY(w8Ports(midi, { "BT-MIDI-PAD" }, { "Microsoft GS Wavetable Synth", "BT-MIDI-PAD" }));
+    sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^(close|open)")).isEmpty(), qPrintable(sent.join(", ")));
+    QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
+    w8Press(midi, map, 0, 128 + 40);
+    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(uPad) }));
+    QVERIFY(mapper->flashScenes().contains(scene->id()));
+    core.setBlackout(true);
+    sent.clear();
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).filter(QRegularExpression("^feedback 1 164 ")).isEmpty() == false,
+                              qPrintable(sent.join(", ")), 3000);
+    QTest::qWait(300);
+    sent << takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^feedback \\d+ 184 ")).isEmpty(), qPrintable(sent.join(", ")));
+    core.setBlackout(false);
+
+    // the pad unpaired and the APC plugged in: the APC takes the numbers the
+    // pad had (input 0, output 1): the pad's LEDs never go to it, the APC's do
+    QTest::qWait(200);
+    takeSent(midi);
+    sent.clear();
+    QVERIFY(w8Ports(midi, { "APC mini mk2", "MIDIIN2 (APC mini mk2)" },
+                    { "Microsoft GS Wavetable Synth", "APC mini mk2", "MIDIOUT2 (APC mini mk2)" }));
+    QVERIFY(w8Device(mapper, pad).value("waiting").toBool());
+    QCOMPARE(map->feedbackPatch(quint32(uApc))->output(), 1u);
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 1 184 6"), qPrintable(sent.join(", ")), 3000);
+    core.setBlackout(true);
+    QTest::qWait(400);
+    core.setBlackout(false);
+    QTest::qWait(400);
+    sent << takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^feedback \\d+ 164 ")).isEmpty(), qPrintable(sent.join(", ")));
+    // its pads come in; the pad's flash doesn't (its port waits)
+    // (the pad's flash was let go of when it went)
+    QVERIFY(mapper->flashScenes().isEmpty());
+    values.clear();
+    w8Press(midi, map, 0, 128 + 40);
+    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(uApc) }));
+    QVERIFY(mapper->flashScenes().isEmpty());
+}
+
+void Backend_Test::screenshotMidiWaits()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Edc.qxw");
+    {
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+        QVERIFY(midi != nullptr);
+        core.mapping()->setDeviceEnabled(KW8Mk2, true);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+    // (a show of the real program: its controller on the plugin «MIDI»)
+    QString xml = readUtf8(path);
+    QVERIFY(xml.contains("Plugin=\"Test MIDI\""));
+    xml.replace("Plugin=\"Test MIDI\"", "Plugin=\"MIDI\"");
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(xml.toUtf8());
+    }
+
+    DtcCore core;
+    QCoreApplication::processEvents();
+    QVERIFY(core.doc()->ioPluginCache()->plugin("MIDI") == nullptr);
+    QVERIFY(core.io()->loadScreenshotMidi(DTC_TEST_MIDI_PLUGIN));
+    QLCIOPlugin *midi = core.doc()->ioPluginCache()->plugin("MIDI");
+    auto restore = qScopeGuard([midi]() {
+        if (midi != nullptr)
+            midi->setProperty("pluginName", QVariant());
+    });
+    QVERIFY(midi != nullptr);
+    QVERIFY(midi->inputs().isEmpty() && midi->outputs().isEmpty());
+    QVERIFY(MidiWatcher::findsPortsByItself(midi));
+    takeSent(midi);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    const QVariantMap row = w8Device(core.mapping(), "MIDI|APC mini mk2");
+    QVERIFY(row.value("waiting").toBool());
+    QCOMPARE(row.value("kind").toString(), QString("midi"));
+    QCOMPARE(row.value("controller").toString(), QString("apcmini2"));
+    QVERIFY(takeSent(midi).filter(QRegularExpression("^(open|openin) ")).isEmpty());
+}
+
+/*********************************************************************
+ * Parte 2 · MIDI (w8c): what the window says and shows
+ *********************************************************************/
+
+namespace
+{
+
+/** What the controllers that come and go say in Main.qml
+ *  (qml/components/devicetoasts.js), in a JavaScript engine, at the times a
+ *  test gives */
+struct DeviceToastsJs
+{
+    QJSEngine engine;
+    QJSValue state;
+    QString error;
+
+    DeviceToastsJs()
+    {
+        QFile file(QStringLiteral(DTC_QML "/components/devicetoasts.js"));
+        if (file.open(QIODevice::ReadOnly) == false)
+        {
+            error = file.errorString();
+            return;
+        }
+        const QJSValue result = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+        if (result.isError())
+            error = result.toString();
+        state = call("create", {});
+    }
+    QJSValue call(const char *name, const QJSValueList &args)
+    {
+        return engine.globalObject().property(QString::fromLatin1(name)).call(args);
+    }
+    /** A message as the window shows it: "key: text", "!key: text" for an
+     *  error */
+    static QString said(const QJSValue &message)
+    {
+        return (message.property(QStringLiteral("error")).toBool() ? QStringLiteral("!") : QString()) +
+               message.property(QStringLiteral("key")).toString() + QStringLiteral(": ") +
+               message.property(QStringLiteral("text")).toString();
+    }
+    /** What it says at once ("": it waits); $queued: its message still on
+     *  screen or waiting in the toasts */
+    QString add(qint64 now, const QString &key, const QString &text, bool isError, bool queued = false)
+    {
+        const QJSValue message = call("add", { state, QJSValue(key), QJSValue(text), QJSValue(isError),
+                                               QJSValue(double(now)), QJSValue(queued) });
+        return message.isObject() ? said(message) : QString();
+    }
+    qint64 nextCheck(qint64 now) { return qint64(call("nextCheck", { state, QJSValue(double(now)) }).toNumber()); }
+    /** What waited and is said at $now */
+    QStringList due(qint64 now)
+    {
+        QStringList messages;
+        const QJSValue list = call("due", { state, QJSValue(double(now)) });
+        const int count = list.property(QStringLiteral("length")).toInt();
+        for (int i = 0; i < count; i++)
+            messages << said(list.property(quint32(i)));
+        return messages;
+    }
+};
+
+} // namespace
+
+void Backend_Test::controllerToastsMerged()
+{
+    DeviceToastsJs toasts;
+    QVERIFY2(toasts.error.isEmpty(), qPrintable(toasts.error));
+    QCOMPARE(toasts.nextCheck(0), qint64(-1));
+
+    // unplugged: said at once, red
+    QCOMPARE(toasts.add(0, "mk2", "gone", true), QString("!mk2: gone"));
+    // back while its message is still on screen: in its place at once (the
+    // last state wins)
+    QCOMPARE(toasts.add(1000, "mk2", "back", false, true), QString("mk2: back"));
+    // its message went: what it says sooner than 5 s after the last one waits
+    QCOMPARE(toasts.add(4000, "mk2", "gone", true), QString());
+    QCOMPARE(toasts.nextCheck(4000), qint64(2000));
+    // ... the last state wins
+    QCOMPARE(toasts.add(4500, "mk2", "back", false), QString());
+    // another device says its own at once
+    QCOMPARE(toasts.add(4500, "apc40", "gone", true), QString("!apc40: gone"));
+    QCOMPARE(toasts.nextCheck(4500), qint64(1500));
+    QVERIFY(toasts.due(5999).isEmpty());
+    // due: «back» is what it said last: nothing
+    QVERIFY(toasts.due(6000).isEmpty());
+    QCOMPARE(toasts.nextCheck(6000), qint64(-1));
+
+    // 5 s after the last one: at once again
+    QCOMPARE(toasts.add(7000, "mk2", "gone", true), QString("!mk2: gone"));
+    QCOMPARE(toasts.add(8000, "mk2", "back", false), QString());
+    QCOMPARE(toasts.add(8500, "mk2", "gone", true), QString());
+    QCOMPARE(toasts.add(9000, "mk2", "back", false), QString());
+    QCOMPARE(toasts.nextCheck(9000), qint64(3000));
+    // (one message for the four: the last state)
+    QCOMPARE(toasts.due(12000), QStringList({ "mk2: back" }));
+    QVERIFY(toasts.due(20000).isEmpty());
+    // and the next one counts from it
+    QCOMPARE(toasts.add(13000, "mk2", "busy", true), QString());
+    QCOMPARE(toasts.due(17000), QStringList({ "!mk2: busy" }));
+    // (nothing to say: nothing)
+    QCOMPARE(toasts.add(30000, "mk2", "", true), QString());
+
+    // the toasts tell whether a message of a key is on screen or waits
+    ToastQueueJs queue;
+    QVERIFY2(queue.error.isEmpty(), qPrintable(queue.error));
+    auto has = [&queue](const QString &key) {
+        return queue.call("has", { queue.state, QJSValue(key) }).toBool();
+    };
+    QVERIFY(has("controller:mk2") == false);
+    queue.add(0, "APC mini mk2 was disconnected.", true, "controller:mk2");
+    QVERIFY(has("controller:mk2"));
+    QVERIFY(has("controller:apc40") == false);
+    QVERIFY(has("") == false);
+    // (an information that comes later waits while the error is read)
+    queue.add(1000, "Show saved", false, "save");
+    QCOMPARE(queue.waiting(), QStringList({ "Show saved" }));
+    QVERIFY(has("save"));
+    queue.close(1200);
+    QVERIFY(has("controller:mk2") == false);
+    QVERIFY(has("save"));
+}
+
+void Backend_Test::midiOutputWaitsInOutputs()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "Other synth" }, { "Microsoft GS Wavetable Synth", "Other synth" });
+    QVERIFY(midi != nullptr);
+    IOManager *io = core.io();
+    // universe 1 sends its DMX to the MIDI port «Other synth» (line 1)
+    io->setOutput(0, "Test MIDI", 1);
+    QVariantMap row = io->universes().value(0).toMap();
+    QCOMPARE(row.value("outputName").toString(), QString("Other synth"));
+    QCOMPARE(row.value("line").toInt(), 1);
+    QVERIFY(row.value("waiting").toBool() == false);
+    takeSent(midi);
+
+    // unplugged: it waits for it by its name; the port that has its number
+    // now gets nothing
+    QVERIFY(w8Ports(midi, {}, { "Microsoft GS Wavetable Synth", "APC mini mk2" }));
+    row = io->universes().value(0).toMap();
+    QVERIFY(row.value("waiting").toBool());
+    QCOMPARE(row.value("outputName").toString(), QString("Other synth"));
+    QCOMPARE(row.value("line").toInt(), -1);
+    QVERIFY(core.doc()->inputOutputMap()->outputPatch(0)->lineGone());
+    QTest::qWait(150);
+    const QStringList sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^(open 1|write 1|open 0|write 0)")).isEmpty(), qPrintable(sent.join(", ")));
+
+    // back at another number: on it again
+    QVERIFY(w8Ports(midi, {}, { "Microsoft GS Wavetable Synth", "APC mini mk2", "Other synth" }));
+    row = io->universes().value(0).toMap();
+    QVERIFY(row.value("waiting").toBool() == false);
+    QCOMPARE(row.value("line").toInt(), 2);
+    QCOMPARE(row.value("outputName").toString(), QString("Other synth"));
+    QVERIFY(core.doc()->inputOutputMap()->outputPatch(0)->isOpen());
+}
+
+void Backend_Test::screenshotMidiPlug()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Edc.qxw");
+    {
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+        QVERIFY(midi != nullptr);
+        core.mapping()->setDeviceEnabled(KW8Mk2, true);
+        // (never into a plugin that isn't the one of the screenshots)
+        QVERIFY(core.io()->plugScreenshotMidi({ "APC40 mkII" }) == false);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+    QString xml = readUtf8(path);
+    xml.replace("Plugin=\"Test MIDI\"", "Plugin=\"MIDI\"");
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(xml.toUtf8());
+    }
+
+    DtcCore core;
+    QCoreApplication::processEvents();
+    QVERIFY(core.io()->plugScreenshotMidi({ "APC40 mkII" }) == false);
+    QVERIFY(core.io()->loadScreenshotMidi(DTC_TEST_MIDI_PLUGIN));
+    QLCIOPlugin *midi = core.doc()->ioPluginCache()->plugin("MIDI");
+    auto restore = qScopeGuard([midi]() {
+        if (midi != nullptr)
+        {
+            midi->setProperty("pluginName", QVariant());
+            midi->setProperty("inputLines", QVariant());
+            midi->setProperty("outputLines", QVariant());
+        }
+    });
+    QVERIFY(midi != nullptr);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    ControlMapper *mapper = core.mapping();
+    QVERIFY(w8Device(mapper, "MIDI|APC mini mk2").value("waiting").toBool());
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+    QSignalSpy offered(mapper, &ControlMapper::newController);
+
+    // the APC back under the name Windows gives a second one, and an APC40
+    // mkII the show doesn't use
+    QVERIFY(core.io()->plugScreenshotMidi({ "2- APC mini mk2", "APC40 mkII" }));
+    QCOMPARE(w8Changes(changed), QStringList({ "alias" }));
+    QCOMPARE(changed.at(0).at(4).toString(), QString("APC mini mk2 connected as «2- APC mini mk2»"));
+    const QVariantMap row = w8Device(mapper, "MIDI|APC mini mk2");
+    QVERIFY(row.value("waiting").toBool() == false);
+    QCOMPARE(row.value("alias").toString(), QString("2- APC mini mk2"));
+    QCOMPARE(w8Rows(mapper, "MIDI|2- APC mini mk2"), 0);
+    QCOMPARE(offered.count(), 1);
+    QCOMPARE(offered.at(0).at(0).toString(), QString("MIDI|APC40 mkII"));
+    QCOMPARE(offered.at(0).at(1).toString(), QString("APC40 mkII"));
+    // (the same ports again: nothing changes)
+    QVERIFY(core.io()->plugScreenshotMidi({ "2- APC mini mk2", "APC40 mkII" }) == false);
+    // (a plugin «MIDI» whose ports aren't the screenshots' own list: never
+    // touched)
+    midi->setProperty("inputLines", QVariant());
+    QVERIFY(core.io()->plugScreenshotMidi({ "APC40 mkII" }) == false);
+    QVERIFY(midi->property("inputLines").isValid() == false);
+}
+
+/*********************************************************************
+ * Parte 2 · MIDI (w8fix): what the review of the item found
+ *********************************************************************/
+
+void Backend_Test::networkInputBackAfterOpen()
+{
+    QTemporaryDir dir;
+    const QString ip = QStringLiteral("192.168.18.75");
+    NetworkWatcher::Snapshot snapshot;
+    NetworkWatcher::setReaderForTest([&snapshot]() { return snapshot; });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    for (const QString &pluginName : { QStringLiteral("Test Net"), QStringLiteral("Test OSC") })
+    {
+        const bool osc = pluginName == QLatin1String("Test OSC");
+        auto load = [&](DtcCore &core, const QStringList &lines) -> QLCIOPlugin * {
+            if (osc == false)
+                return loadTestNet(core, lines);
+            QLCIOPlugin *plugin = loadTestOsc(core.doc(), lines);
+            // (as DtcCore marks the OSC plugin)
+            if (plugin != nullptr)
+                IOManager::markLinesByName(plugin, true);
+            return plugin;
+        };
+        const QUrl url = QUrl::fromLocalFile(dir.filePath(pluginName + ".qxw"));
+        snapshot = netSnapshot({ netAddress("127.0.0.1", "lo"), netAddress("10.0.0.5", "eth0") });
+        // a show made where its address was there: its input on that line
+        {
+            DtcCore core;
+            QVERIFY(load(core, { "127.0.0.1", ip }) != nullptr);
+            QVERIFY(core.doc()->inputOutputMap()->setInputPatch(1, pluginName, "", "", 1));
+            QVERIFY(core.saveShow(url));
+        }
+
+        // opened before the network carrying that address is up: it waits
+        DtcCore core;
+        QLCIOPlugin *plugin = load(core, { "127.0.0.1", "10.0.0.5" });
+        QVERIFY(plugin != nullptr);
+        QVERIFY(core.openShow(url));
+        InputPatch *in = core.doc()->inputOutputMap()->inputPatch(1);
+        QVERIFY(in != nullptr && in->lineGone());
+        ControlMapper *mapper = core.mapping();
+        const QString key = pluginName + "|" + ip;
+        QCOMPARE(w8State(mapper, key).value("state").toString(), QString("gone"));
+        QVariantMap m { { "target", "grandMaster" }, { "source", osc ? "osc" : "dmx" }, { "device", key } };
+        if (osc)
+            m.insert("key", "/gm");
+        else
+            m.insert("channel", 0);
+        QVERIFY(mapper->addMapping(m) > 0);
+        // (an LED switch, «Mapear todo», a device turned on: nothing else changes)
+        mapper->initControllers();
+
+        // the network comes up: the watcher sees it, the engine finds its line
+        snapshot = netSnapshot(snapshot << netAddress(ip, "eth1"));
+        plugin->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5", ip }));
+        core.io()->network()->checkNow();
+        QTRY_VERIFY_WITH_TIMEOUT(in->lineGone() == false, 3000);
+        QVERIFY(in->isOpen());
+        QCOMPARE(w8State(mapper, key).value("state").toString(), QString("ok"));
+
+        // a message of its device moves the grand master, with its Monitor line
+        core.setGrandMaster(255);
+        const int activity = mapper->activity();
+        auto serial = [mapper]() {
+            const QVariantList list = mapper->monitor();
+            return list.isEmpty() ? 0 : list.first().toMap().value("serial").toInt();
+        };
+        const int monitored = serial();
+        QVERIFY(QMetaObject::invokeMethod(mapper, "slotInputValueChanged", Qt::DirectConnection, Q_ARG(quint32, 1u),
+                                          Q_ARG(quint32, osc ? 1234u : 0u), Q_ARG(uchar, uchar(51)),
+                                          Q_ARG(QString, osc ? QStringLiteral("/gm") : QString())));
+        QVERIFY2(core.grandMaster() == 51, qPrintable(pluginName + ": " + QString::number(core.grandMaster())));
+        QVERIFY(mapper->activity() > activity);
+        QVERIFY(serial() > monitored);
+    }
+}
+
+#ifdef Q_OS_WIN
+namespace
+{
+
+/** The message Windows sends to the window when a device interface goes
+ *  (WM_DEVICECHANGE, $change, a DEV_BROADCAST_DEVICEINTERFACE_W of the path
+ *  $path, of the kind $type), in $buffer */
+MSG w8DeviceMessage(const QString &path, WPARAM change, QByteArray *buffer, DWORD type = DBT_DEVTYP_DEVICEINTERFACE)
+{
+    const int size = int(offsetof(DEV_BROADCAST_DEVICEINTERFACE_W, dbcc_name) + (path.size() + 1) * sizeof(wchar_t));
+    buffer->fill('\0', qMax(size, int(sizeof(DEV_BROADCAST_DEVICEINTERFACE_W))));
+    DEV_BROADCAST_DEVICEINTERFACE_W *device = reinterpret_cast<DEV_BROADCAST_DEVICEINTERFACE_W *>(buffer->data());
+    device->dbcc_size = DWORD(buffer->size());
+    device->dbcc_devicetype = type;
+    path.toWCharArray(device->dbcc_name);
+    MSG msg = {};
+    msg.message = WM_DEVICECHANGE;
+    msg.wParam = change;
+    msg.lParam = LPARAM(buffer->data());
+    return msg;
+}
+
+} // namespace
+#endif
+
+void Backend_Test::removalMessageMarksPortLost()
+{
+#ifndef Q_OS_WIN
+    QSKIP("the messages of a Windows window");
+#else
+    const QString apcPath = "\\\\?\\USB#VID_09E8&PID_004F&MI_00#A&7DCB32A&0&0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\global";
+    const QString apc40Path = "\\\\?\\USB#VID_09E8&PID_0028&MI_00#8&1A2B3C&0&0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\global";
+    // (another interface of the APC mini mk2: Windows says each one)
+    const QString apcAudio = "\\\\?\\usb#vid_09e8&pid_004f&mi_00#a&7dcb32a&0&0000#{65e8773d-8f56-11d0-a3b9-00a0c9223196}\\wave";
+    QByteArray buffer;
+    MSG msg = w8DeviceMessage(apcAudio, DBT_DEVICEREMOVECOMPLETE, &buffer);
+    QCOMPARE(MidiWatcher::removedInterface(&msg), apcAudio);
+    // (an arrival, a volume, another message: none)
+    QByteArray other;
+    MSG arrival = w8DeviceMessage(apcAudio, DBT_DEVICEARRIVAL, &other);
+    QVERIFY(MidiWatcher::removedInterface(&arrival).isEmpty());
+    QByteArray volume;
+    MSG drive = w8DeviceMessage(apcAudio, DBT_DEVICEREMOVECOMPLETE, &volume, DBT_DEVTYP_VOLUME);
+    QVERIFY(MidiWatcher::removedInterface(&drive).isEmpty());
+    MSG paint = msg;
+    paint.message = WM_PAINT;
+    QVERIFY(MidiWatcher::removedInterface(&paint).isEmpty());
+    // (the device of a path, whatever its interface)
+    QCOMPARE(MidiLineMatch::interfaceKey(apcPath), MidiLineMatch::interfaceKey(apcAudio));
+    QCOMPARE(MidiLineMatch::interfaceKey(apcPath), QString("usb#vid_09e8&pid_004f&mi_00#a&7dcb32a&0&0000"));
+    QVERIFY(MidiLineMatch::interfaceKey(apcPath) != MidiLineMatch::interfaceKey(apc40Path));
+    QVERIFY(MidiLineMatch::interfaceKey(QString()).isEmpty());
+
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    midi->setProperty("interfaces", QVariantMap({ { "APC mini mk2", apcPath }, { "APC40 mkII", apc40Path } }));
+    ControlMapper *mapper = core.mapping();
+    MidiWatcher *watcher = core.io()->midiWatcher();
+    watcher->setIntervalsForTests(30, {}, 100);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // the APC re-seated fast into the same USB port: Windows says its device
+    // went; its ports are listed again at once, under the same names. Its
+    // ports are lost now: it is gone at the next look, then back
+    QVERIFY(watcher->nativeMessage(&msg));
+    QCOMPARE(midi->property("removed").toStringList(), QStringList({ apcAudio }));
+    QCOMPARE(midi->property("lostPorts").toStringList(), QStringList({ "APC mini mk2" }));
+    QTRY_COMPARE_WITH_TIMEOUT(w8Changes(changed), QStringList({ "gone" }), 2000);
+    QCOMPARE(changed.at(0).at(3).toString(), KW8Mk2);
+    QCOMPARE(w8State(mapper, KW8Apc40).value("state").toString(), QString("ok"));
+    midi->setProperty("lostPorts", QVariant());
+    QTRY_COMPARE_WITH_TIMEOUT(w8Changes(changed), QStringList({ "gone", "back" }), 3000);
+    // a device whose ports are not open, an unknown one: nothing lost
+    QByteArray unknown;
+    MSG another = w8DeviceMessage("\\\\?\\USB#VID_0403&PID_6001#A1B2C3#{a5dcbf10-6530-11d2-901f-00c04fb951ed}",
+                                  DBT_DEVICEREMOVECOMPLETE, &unknown);
+    QVERIFY(watcher->nativeMessage(&another));
+    QVERIFY(midi->property("lostPorts").toStringList().isEmpty());
+    QTest::qWait(200);
+    QCOMPARE(changed.count(), 2);
+#endif
+}
+
+void Backend_Test::resumeReadiesControllers()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setResumeLookMsForTests(50);
+    mapper->setLedResendMsForTests(300);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    QStringList sent;
+    QTRY_VERIFY_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), 3000);
+    QTest::qWait(200);
+    takeSent(midi);
+    QSignalSpy messages(mapper, &ControlMapper::message);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // the laptop back from sleep, the APC's ports still listed (their handles
+    // may be dead): a moment later they are opened again, its mode and all
+    // its LEDs sent again (twice), without a word
+    emit core.power()->resumed();
+    sent.clear();
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), qPrintable(sent.join(", ")), 3000);
+    for (const char *note : { "closein 0", "openin 0", "closeout 0", "open 0", "sysex 0 F0477F4F62000100F7" })
+        QVERIFY2(sent.contains(note), qPrintable(note + QString(": ") + sent.join(", ")));
+    QVERIFY2(sent.indexOf("open 0") < sent.indexOf("sysex 0 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
+    sent.clear();
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), qPrintable(sent.join(", ")), 3000);
+    QVERIFY(messages.isEmpty());
+    QVERIFY(changed.isEmpty());
+}
+
+void Backend_Test::searchAgainReadiesControllers()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setLedResendMsForTests(300);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    mapper->setDeviceEnabled(KW8Apc40, true);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Apc40 },
+                                 { "channel", 128 + 81 }, { "offValue", 3 } }) > 0);
+    QStringList sent;
+    QTRY_VERIFY_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6") && sent.contains("feedback 1 209 6"), 3000);
+    QTest::qWait(400);
+    takeSent(midi);
+
+    // «Buscar de nuevo»: their ports closed and opened again (a handle that
+    // died after a sleep), then their mode (the APC40 mkII's Ableton one),
+    // the APC40's knob rings and all their LEDs, once more a moment later
+    QVERIFY(mapper->refreshDevices() == false);
+    sent = takeSent(midi);
+    QVERIFY2(sent.indexOf("sysex 0 F0477F4F62000100F7") > sent.indexOf("open 0"), qPrintable(sent.join(", ")));
+    QVERIFY2(sent.indexOf("sysex 1 F0477F2960000441090005F7") > sent.indexOf("open 1"), qPrintable(sent.join(", ")));
+    QVERIFY(sent.indexOf("open 0") >= 0 && sent.indexOf("open 1") >= 0);
+    QCOMPARE(sent.filter(QRegularExpression("^feedback 1 (2[4-9]|3[01]|5[6-9]|6[0-3]) 2$")).count(), 16);
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6") && sent.contains("feedback 1 209 6"),
+                              qPrintable(sent.join(", ")), 3000);
+    sent.clear();
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6") && sent.contains("feedback 1 209 6"),
+                              qPrintable(sent.join(", ")), 3000);
+}
+
+void Backend_Test::searchAgainLooksFirst()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    QTest::qWait(200);
+    takeSent(midi);
+
+    // a port came before it, not looked at yet (inside the wait after a
+    // device change, a Bluetooth pad that sent no message): «Buscar de
+    // nuevo» looks first, then opens the APC's ports again at their numbers
+    // now; the port that had its number is never closed nor opened for it
+    midi->setProperty("inputLines", QStringList({ "BT-MIDI-PAD", "APC mini mk2" }));
+    midi->setProperty("outputLines", QStringList({ "BT-MIDI-PAD", "APC mini mk2" }));
+    mapper->refreshDevices();
+    QStringList sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^(closein|openin|closeout|open|sysex) 0")).isEmpty(), qPrintable(sent.join(", ")));
+    for (const char *note : { "closein 1", "openin 1", "closeout 1", "open 1", "sysex 1 F0477F4F62000100F7" })
+        QVERIFY2(sent.contains(note), qPrintable(note + QString(": ") + sent.join(", ")));
+    QCOMPARE(map->inputPatch(0)->input(), 1u);
+
+    // «Preparar» too
+    midi->setProperty("inputLines", QStringList({ "BT-MIDI-PAD", "Other pad", "APC mini mk2" }));
+    midi->setProperty("outputLines", QStringList({ "BT-MIDI-PAD", "Other pad", "APC mini mk2" }));
+    mapper->refreshController(KW8Mk2);
+    sent = takeSent(midi);
+    QVERIFY2(sent.filter(QRegularExpression("^(closein|openin|closeout|open|sysex) 1")).isEmpty(), qPrintable(sent.join(", ")));
+    for (const char *note : { "closein 2", "openin 2", "closeout 2", "open 2", "sysex 2 F0477F4F62000100F7" })
+        QVERIFY2(sent.contains(note), qPrintable(note + QString(": ") + sent.join(", ")));
+}
+
+void Backend_Test::aliasLedsBackOn()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    const int u = mapper->universeOf(KW8Mk2);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    QVERIFY(w8Ports(midi, {}, {}));
+    const QStringList second = { "2- APC mini mk2" };
+    QVERIFY(w8Ports(midi, second, second));
+    QCOMPARE(w8Device(mapper, KW8Mk2).value("alias").toString(), QString("2- APC mini mk2"));
+    QStringList sent;
+    QTRY_VERIFY_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), 3000);
+
+    // its LEDs off and on again (to put them right): on its «2- » port again
+    mapper->setDeviceFeedback(KW8Mk2, false);
+    QCOMPARE(w8Device(mapper, KW8Mk2).value("feedback").toBool(), false);
+    QTest::qWait(200);
+    takeSent(midi);
+    mapper->setDeviceFeedback(KW8Mk2, true);
+    QVariantMap row = w8Device(mapper, KW8Mk2);
+    QVERIFY(row.value("feedback").toBool());
+    OutputPatch *leds = map->feedbackPatch(quint32(u));
+    QVERIFY(leds != nullptr && leds->isOpen());
+    QCOMPARE(leds->lineAlias(), QString("2- APC mini mk2"));
+    QCOMPARE(leds->outputName(), QString("APC mini mk2"));
+    sent.clear();
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), qPrintable(sent.join(", ")), 3000);
+    // saved: its LEDs with its name
+    const QString path = dir.filePath("AliasLeds.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    QVERIFY2(readUtf8(path).contains("<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\""), qPrintable(readUtf8(path)));
+
+    // its input off and on again (by its key: «Activar»): on its «2- » port,
+    // its LEDs too
+    mapper->setDeviceEnabled(KW8Mk2, false);
+    QCOMPARE(w8Rows(mapper, KW8Mk2), 0);
+    QTest::qWait(200);
+    takeSent(midi);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    row = w8Device(mapper, KW8Mk2);
+    QVERIFY(row.value("waiting").toBool() == false);
+    QCOMPARE(row.value("alias").toString(), QString("2- APC mini mk2"));
+    QVERIFY(row.value("feedback").toBool());
+    QCOMPARE(w8Rows(mapper, "Test MIDI|2- APC mini mk2"), 0);
+    sent.clear();
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), qPrintable(sent.join(", ")), 3000);
+
+    // its LEDs turned on while it waits: they wait for it by its name (saved
+    // so), never on a number another device has
+    QVERIFY(w8Ports(midi, {}, { "Other synth" }));
+    QVERIFY(w8Device(mapper, KW8Mk2).value("waiting").toBool());
+    mapper->setDeviceFeedback(KW8Mk2, false);
+    takeSent(midi);
+    mapper->setDeviceFeedback(KW8Mk2, true);
+    QVERIFY(w8Device(mapper, KW8Mk2).value("feedback").toBool());
+    QVERIFY(map->feedbackPatch(quint32(u))->lineGone());
+    QTest::qWait(300);
+    QVERIFY2(takeSent(midi).filter(QRegularExpression("^(open|feedback|sysex) ")).isEmpty(), "something went to «Other synth»");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    QVERIFY(readUtf8(path).contains("<Feedback Plugin=\"Test MIDI\" Name=\"APC mini mk2\" UID=\"\""));
+}
+
+void Backend_Test::pollRetriesBusyPort()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    MidiWatcher *watcher = core.io()->midiWatcher();
+    watcher->setIntervalsForTests(30, {}, 80);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    const int u = mapper->universeOf(KW8Mk2);
+    QVERIFY(w8Ports(midi, {}, {}));
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // back, another program holding it: it doesn't open
+    midi->setProperty("busy", QStringList({ "APC mini mk2" }));
+    QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
+    QCOMPARE(w8Changes(changed), QStringList({ "busy" }));
+    InputPatch *in = map->inputPatch(quint32(u));
+    QVERIFY(in->lineGone() == false && in->isOpen() == false);
+    QCoreApplication::processEvents();
+    QVERIFY(watcher->anyNotOpen());
+    QVERIFY(watcher->isPolling());
+    takeSent(midi);
+
+    // the other program lets it go: the 3 s look tries it again, by itself
+    // (no «Buscar de nuevo»), it is back and ready
+    midi->setProperty("busy", QVariant());
+    QTRY_VERIFY_WITH_TIMEOUT(in->isOpen(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(w8Changes(changed), QStringList({ "busy", "back" }), 3000);
+    QVERIFY(map->feedbackPatch(quint32(u))->isOpen());
+    QStringList sent;
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("sysex 0 F0477F4F62000100F7"), qPrintable(sent.join(", ")), 3000);
+    QCOMPARE(w8State(mapper, KW8Mk2).value("state").toString(), QString("ok"));
+    QTRY_VERIFY_WITH_TIMEOUT(watcher->isPolling() == false, 3000);
+
+    // the same input patched into a second universe (a QLC+ show): that one
+    // never opens, and is never looked at for it
+    const quint32 other = quint32(u) + 1;
+    QVERIFY(other < map->universesCount());
+    map->setInputPatch(other, "Test MIDI", "", "APC mini mk2", 0);
+    QVERIFY(map->inputPatch(other)->isOpen() == false);
+    watcher->update();
+    QVERIFY(watcher->anyNotOpen() == false);
+    QVERIFY(watcher->isPolling() == false);
+}
+
+void Backend_Test::aliasSwitchReadies()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2" }, { "APC mini mk2" });
+    QVERIFY(midi != nullptr);
+    ControlMapper *mapper = core.mapping();
+    InputOutputMap *map = core.doc()->inputOutputMap();
+    mapper->setLedResendMsForTests(300);
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    QVERIFY(mapper->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                 { "channel", 128 + 56 }, { "offValue", 3 } }) > 0);
+    Scene *scene = w8Scene(core);
+    QVERIFY(scene != nullptr);
+    QVERIFY(w8Flash(mapper, KW8Mk2, scene, 128 + 1) > 0);
+    QVERIFY(w8Ports(midi, {}, {}));
+    const QStringList second = { "2- APC mini mk2" };
+    QVERIFY(w8Ports(midi, second, second));
+    QStringList sent;
+    QTRY_VERIFY_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), 3000);
+    QTest::qWait(400);
+    takeSent(midi);
+    QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
+
+    // a second identical unit into its own port while it runs on the «2- »
+    // one: its own port wins; the unit there gets its mode and all its LEDs
+    // (twice), and it is said
+    const QStringList both = { "2- APC mini mk2", "APC mini mk2" };
+    QVERIFY(w8Ports(midi, both, both));
+    QCOMPARE(w8Changes(changed), QStringList({ "back" }));
+    QCOMPARE(changed.at(0).at(4).toString(), QString("APC mini mk2 connected again: its mode and its LEDs, ready"));
+    sent = takeSent(midi);
+    QVERIFY2(sent.contains("sysex 1 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 1 184 6"), qPrintable(sent.join(", ")), 3000);
+    sent.clear();
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 1 184 6"), qPrintable(sent.join(", ")), 3000);
+
+    // a flash held there, and in one look its own port gone and the «2- »
+    // one there (a fast re-seat into the other USB port): the flash let go
+    // of, the «2- » port ready, said
+    w8Press(midi, map, 1, 128 + 1);
+    QVERIFY(mapper->flashScenes().contains(scene->id()));
+    QTest::qWait(400);
+    takeSent(midi);
+    changed.clear();
+    QVERIFY(w8Ports(midi, second, second));
+    QCOMPARE(w8Changes(changed), QStringList({ "alias" }));
+    QCOMPARE(changed.at(0).at(2).toInt(), 1);
+    QCOMPARE(changed.at(0).at(4).toString(), QString("APC mini mk2 connected as «2- APC mini mk2»"));
+    QVERIFY(mapper->flashScenes().isEmpty());
+    sent = takeSent(midi);
+    QVERIFY2(sent.contains("sysex 0 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
+    QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 0 184 6"), qPrintable(sent.join(", ")), 3000);
+}
+
+void Backend_Test::controllerRowHealth()
+{
+    DeviceToastsJs js;
+    QVERIFY2(js.error.isEmpty(), qPrintable(js.error));
+    auto shown = [&js](const QVariantMap &problem, const QVariantMap &row) {
+        const QJSValue p = problem.isEmpty() ? QJSValue(QJSValue::NullValue) : js.engine.toScriptValue(problem);
+        const QJSValue r = js.call("rowHealth", { p, js.engine.toScriptValue(row) });
+        return r.isObject() ? r.property(QStringLiteral("text")).toString() : QString();
+    };
+    const QVariantMap gone = { { "source", "controllers" }, { "level", "error" }, { "text", "APC mini mk2 disconnected" } };
+    const QVariantMap fine = { { "kind", "midi" }, { "waiting", false }, { "ledsWaiting", false }, { "openFailed", false } };
+    QVariantMap waiting = fine;
+    waiting.insert("waiting", true);
+    // the APC back: its row is fine, the pilot not yet: not shown
+    QCOMPARE(shown(gone, fine), QString());
+    // (still waiting: its row says so; the pilot's line is its own business)
+    QCOMPARE(shown(gone, waiting), QString("APC mini mk2 disconnected"));
+    // another source, another kind: shown
+    QVariantMap outputs = gone;
+    outputs.insert("source", "outputs");
+    QCOMPARE(shown(outputs, fine), QString("APC mini mk2 disconnected"));
+    QVariantMap osc = fine;
+    osc.insert("kind", "osc");
+    QCOMPARE(shown(gone, osc), QString("APC mini mk2 disconnected"));
+    // nothing: nothing
+    QCOMPARE(shown(QVariantMap(), fine), QString());
+}
+
+void Backend_Test::unmappedWaitingSaidWithCheck()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Two.qxw");
+    {
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "APC mini mk2", "APC40 mkII" }, { "APC mini mk2", "APC40 mkII" });
+        QVERIFY(midi != nullptr);
+        core.mapping()->setDeviceEnabled(KW8Mk2, true);
+        core.mapping()->setDeviceEnabled(KW8Apc40, true);
+        // (the mk2 mapped; the APC40 enabled only, for its timecode, say)
+        QVERIFY(core.mapping()->addMapping({ { "target", "blackout" }, { "source", "midi" }, { "device", KW8Mk2 },
+                                             { "channel", 128 + 56 } }) > 0);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+
+    // opened without both, «Revisar el montaje al abrir» on (the default): its
+    // notice lists the mk2; the APC40, without mappings, is said here
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "Other synth" }, { "Other synth" });
+    QVERIFY(midi != nullptr);
+    QVERIFY(core.settings()->checkOnOpen());
+    QSignalSpy messages(core.mapping(), &ControlMapper::message);
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QTRY_COMPARE_WITH_TIMEOUT(messages.count(), 1, 3000);
+    QCOMPARE(messages.at(0).at(0).toString(), QString("APC40 mkII is not connected: its mappings will work once it is plugged in"));
+    QTest::qWait(200);
+    QCOMPARE(messages.count(), 1);
+
+    // the option off: both
+    core.settings()->setCheckOnOpen(false);
+    messages.clear();
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QTRY_COMPARE_WITH_TIMEOUT(messages.count(), 1, 3000);
+    QCOMPARE(messages.at(0).at(0).toString(),
+             QString("APC mini mk2 is not connected: its mappings will work once it is plugged in\n"
+                     "APC40 mkII is not connected: its mappings will work once it is plugged in"));
 }
 
 #include "backend_test.moc"

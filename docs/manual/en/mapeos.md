@@ -10,15 +10,29 @@ The page has three tabs, **“Mappings”**, **“Devices”** and **“Monitor�
 
 In **“Devices”** you see the input devices the program finds, with their type (MIDI, OSC or DMX), their name and the universe they use. The controllers (MIDI and OSC) and the devices you already use come first, under **“Controllers and devices in use”**; then, under **“DMX inputs: interfaces and network”**, the other DMX inputs, with a line for each network card.
 
-1. Connect the controller and, if it does not appear, press **“Search again”**.
+1. Connect the controller: it appears by itself (if it doesn't, press **“Search again”**).
 2. Turn on its **“Input”**.
 3. If the device has an output, turn on **“Feedback (LEDs)”** so that the program lights its LEDs or moves its motor faders.
 
-On an Akai APC (APC mini, APC mini mk2 or APC40 mkII) with its input and feedback on, **“Get ready”** appears. It puts the controller in the mode its mappings use and sends all its LEDs again. Use it after switching the controller off and on, or after changing its mode.
+On an Akai APC (APC mini, APC mini mk2 or APC40 mkII) with its input and feedback on, **“Get ready”** appears. It puts the controller in the mode its mappings use and sends all its LEDs again. When it is plugged in again this is done by itself; use it if its LEDs are not right or after changing its mode.
 
-A mapping of a device that is not connected is kept: it works again when you connect the device. A controller with mappings that isn't connected, isn't enabled or doesn't open shows as serious in [“Check”](patch.md#checking-the-rig); if only its LEDs go out through another device's output, as a warning. Disabling the device that took its number doesn't remove it from the show: saving keeps the controller of the show. The [health pilot](directo.md#health-pilot) also says which controller with mappings isn't there or doesn't open, as soon as the program sees it: the list of MIDI devices is read at the start, so today it sees it when a show opens without it, not when you unplug it with the program open.
+A mapping of a device that is not connected is kept and works again when you connect the device (see [If a controller is disconnected](mapeos.md#if-a-controller-is-disconnected)). A controller with mappings that isn't connected, isn't enabled or doesn't open shows as serious in [“Check”](patch.md#checking-the-rig); if only its LEDs go out through another device's output, as a warning. Disabling the device that took its number doesn't remove it from the show: saving keeps the controller of the show.
 
 The input of a MIDI device also brings its MIDI timecode (MTC) to the [“Timecode” cuelists](escenas.md#cuelist-options) that follow it. Turning on its **“Input”** is enough; no mapping is needed.
+
+### If a controller is disconnected
+
+If you unplug an enabled MIDI controller while the program runs (or its cable comes loose, or a USB hub loses power), its row in “Devices” stays, with its universe and its mappings, and says in orange **“Waiting for it to be connected”**. What you were holding on it is let go of, as if you lifted your finger: a flash goes out, a fire of a special effect stops and a show stop you were holding doesn't get set (one already set stays set). The faders stay where they were and the armed special effects stay armed. A red message says it (“APC mini mk2 was disconnected. What it held was let go of; its mappings come back by themselves when it is plugged in again.”) and, if it has mappings, the [health pilot](directo.md#health-pilot) stays red until it comes back. Meanwhile nothing is sent to it, nor to another device in its place.
+
+When you plug it in again, the program opens it by itself in a second or two and sends all its LEDs again; an Akai APC also goes back to its mode: “APC mini mk2 connected again: its mode and its LEDs, ready”. A fader with “Pick up the fader” that you moved while it was unplugged makes nothing jump: it has to pass through its value first. If only its input comes back, it works and says **“LEDs: waiting for them to be connected”** until its output comes back. The other MIDI devices are not touched: neither when this one is unplugged or plugged in, nor when a DMX USB interface is.
+
+A show opened without its controller waits for it: it never uses another MIDI device in its place, it says so (“APC mini mk2 is not connected: its mappings will work once it is plugged in”; if it has mappings and “Check the rig when a show opens” is on, the notice of the check says it) and, when you save it, keeps its name. It works as soon as you plug it in.
+
+If, when it comes back, Windows gives it the name of a second identical device (“2- APC mini mk2”), the program uses it as its own and says so (“APC mini mk2 connected as «2- APC mini mk2»”); the show keeps saving its name. If it comes back with any other name, its row waits: press **“Use another…”** and choose the device; its universe and all its mappings go to it (the show changes). Two controllers with exactly the same name can't be told apart: if you unplug one, the other may take its place until it comes back.
+
+A connected controller that can't be opened (another program uses it) shows in red, **“Can't be opened: another program may be using it”**, with a message: close that program and the controller opens by itself within a few seconds. **“Search again”** looks for the missing ones and also closes and opens the connected controllers for a moment and sends them their mode and their LEDs again, in case one stopped answering; when the computer comes back from sleep, the program does this by itself. A new controller the show doesn't use appears in the list by itself; if it is an Akai APC or has mappings in this show, a bar says it, **“New MIDI controller: …”**, with **“Enable”** (with the SHOW locked, without the button). It is never enabled by itself.
+
+> **Not tested with real equipment:** only that Windows sees an APC mini mk2 unplugged and plugged in again into the same USB port. Still to be tested: the program with it, another USB port, unplugging and plugging it in very fast, coming back from sleep, another program using it, two identical controllers, the APC40 mkII and Bluetooth MIDI pads.
 
 ## Learn mode
 
@@ -185,7 +199,7 @@ Keyboard mappings work on any page and take priority over the program shortcuts 
 
 **→ Playbacks** (APC40 mkII): each track is a playback 1-8 of the current page: its fader, GO on the track button, Pause/Back on S, Flash on the record arm, select and release, and its first 5 cues on the clips (green: playing; pulsing green: the next one; dim blue: the others). The scene buttons go to pages 1-5, the bank buttons change the page and the group, and Play and Record are GO and Back of the selected playback. The device knobs are the faders of playbacks 9-16 and the track knobs are the masters of the first groups.
 
-The APC mini mk2 goes into Session mode on its own, and the APC40 mkII into Ableton mode: when the program starts, when you open a show, when you turn on its feedback and with “Map it all”. In Note or Drum mode, the pads of the mk2 do not reach the mappings.
+The APC mini mk2 goes into Session mode on its own, and the APC40 mkII into Ableton mode: when the program starts, when you open a show, when you turn on its feedback, when you plug it in again and with “Map it all”. In Note or Drum mode, the pads of the mk2 do not reach the mappings.
 
 > **Tip:** after “Map it all”, each control appears as a normal mapping in the list: you can change any of them, or delete it, without touching the others.
 

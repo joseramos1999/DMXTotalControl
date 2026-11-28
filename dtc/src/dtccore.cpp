@@ -57,6 +57,8 @@
 #include "scenetaps.h"
 #include "cpuload.h"
 #include "iomanager.h"
+// (Parte 2 · 4: the MIDI ports looked at again after a sleep)
+#include "midiwatcher.h"
 #include "sessionlog.h"
 #include "sessionguard.h"
 // Parte 2 · prueba (w7): the folders of a test copy (--profile)
@@ -345,6 +347,14 @@ DtcCore::DtcCore(QObject *parent)
     // the computer during the show: Windows keeps it awake and its screen on
     // (Options), and the battery and the USB ports are looked at (only read)
     m_power = new PowerGuard(m_settings, this);
+    // Parte 2 · 4: back from sleep, Windows lists the USB devices again: the
+    // MIDI ports are looked at, as for a device plugged in; a moment later
+    // the controllers whose ports stayed listed are opened again and ready
+    // again, as «Buscar de nuevo» does (their handles may have died)
+    connect(m_power, &PowerGuard::resumed, m_io->midiWatcher(), &MidiWatcher::poke);
+    connect(m_power, &PowerGuard::resumed, m_mapping, &ControlMapper::afterResume);
+    // (a port there that didn't open, open now at a 3 s look: said)
+    connect(m_io->midiWatcher(), &MidiWatcher::portsRetried, m_mapping, &ControlMapper::slotPortsRetried);
 
     // Parte 2 · 3b: each Save also copied into a second folder, in its
     // worker (started only when it is on, or a copy of the last session
@@ -573,6 +583,12 @@ void DtcCore::initDoc()
     IOManager::markLinesByName(m_doc->ioPluginCache()->plugin("DMX USB"));
     for (const char *network : { "ArtNet", "E1.31", "OSC" })
         IOManager::markLinesByName(m_doc->ioPluginCache()->plugin(network), true);
+    // Parte 2 · 4: the MIDI controllers too (their ports are numbered anew
+    // when one comes or goes: a show saved without a Bluetooth pad would
+    // open the pad by number). On Windows its rescans keep the ports still
+    // there open (it sets KPluginKeepsOpenLines itself, together with the
+    // rule that a port open already for a universe is open)
+    IOManager::markLinesByName(m_doc->ioPluginCache()->plugin("MIDI"));
     m_doc->audioPluginCache()->load(QLCFile::systemDirectory(AUDIOPLUGINDIR, KExtPlugin));
 
     m_doc->inputOutputMap()->loadProfiles(InputOutputMap::userProfileDirectory());
@@ -1601,6 +1617,9 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     m_safety->push();
     m_doc->inputOutputMap()->startUniverses();
     m_doc->masterTimer()->start();
+    // (Parte 2 · 4: a controller found by its UID on a port whose name
+    // changed: its mappings follow its new name; the show changed)
+    const int adopted = m_mapping->adoptRenamedDevices();
     // the controllers were patched again: their LEDs get ready again
     m_mapping->initControllers();
 
@@ -1613,6 +1632,11 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
         emit modifiedChanged();
         return false;
     }
+    // Parte 2 · 4: its MIDI controllers that aren't connected wait for their
+    // ports, said once with the other messages of the opening; the notice of
+    // «Revisar el montaje», when it is on, lists those with mappings instead
+    // (it says more): the message has the others
+    QMetaObject::invokeMethod(m_mapping, "tellWaitingDevices", Qt::QueuedConnection);
 
     // what names something that isn't there (a damaged or edited file) lets
     // it go, as when it is deleted: a function made later gets its ID. A
@@ -1684,6 +1708,10 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     }
     setFileName(show);
     m_doc->resetModified();
+    // (Parte 2 · 4: its mappings moved to a controller's new name: saved, the
+    // show keeps them so)
+    if (adopted > 0)
+        m_doc->setModified();
     if (show.isEmpty() == false && isRecoveryCopy(show) == false && ShowVersions::isVersionFile(show) == false)
         m_settings->addRecentShow(show);
     // (Parte 2 · 3a: a show of a newer version of the program: the bars.

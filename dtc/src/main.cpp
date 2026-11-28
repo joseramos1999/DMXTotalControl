@@ -62,6 +62,9 @@
 #include "singleinstance.h"
 #include "zone.h"
 #include "powerguard.h"
+// Parte 2 · 4: the MIDI ports looked at again when a device comes or goes
+#include "iomanager.h"
+#include "midiwatcher.h"
 #include "safetymanager.h"
 #include "sessionlog.h"
 // Parte 2 · 2 (w2b): the markers of the session, its guardian, the crash filter
@@ -86,11 +89,14 @@
  *  out), on to the hot plug monitor: the DMX USB interfaces (IOManager);
  *  and the power changes (the charger plugged in or out) to PowerGuard.
  *  Parte 2 · 3b: and the volumes that arrive (a USB stick) to the second
- *  copy, which tries again what waits (the USB handling stays as it was) */
+ *  copy, which tries again what waits (the USB handling stays as it was).
+ *  Parte 2 · 4: and every device change to the MIDI watcher (a burst of
+ *  them is one look at the MIDI ports) */
 class HotPlugFilter final : public QAbstractNativeEventFilter
 {
 public:
-    HotPlugFilter(PowerGuard *power, ShowBackup *backup) : m_power(power), m_backup(backup) {}
+    HotPlugFilter(PowerGuard *power, ShowBackup *backup, MidiWatcher *midi)
+        : m_power(power), m_backup(backup), m_midi(midi) {}
 
     bool nativeEventFilter(const QByteArray &eventType, void *message, qintptr *result) override
     {
@@ -103,6 +109,8 @@ public:
                 m_power->nativeMessage(message);
             if (m_backup != nullptr)
                 m_backup->nativeMessage(message);
+            if (m_midi != nullptr)
+                m_midi->nativeMessage(message);
             // (Parte 2 · 2, w2fix) how the end of the session Windows asked
             // for went: cancelled (a program said no, the user), a close
             // right after is a clean one; ended, it ends now
@@ -117,6 +125,7 @@ public:
 private:
     PowerGuard *m_power;
     ShowBackup *m_backup;
+    MidiWatcher *m_midi;
 };
 #endif
 
@@ -350,6 +359,11 @@ int main(int argc, char *argv[])
     // (Parte 2 · prueba, w7: read at the very start, see DtcPaths)
     QCommandLineOption profileOption("profile", "Developer: a test copy: everything the program writes on its own (the settings, as INI files, the session logs, the crash markers, the recovery copies, the live snapshots, the records of the second copy, the user fixture folder, the caches, the temporary files) goes into this folder; only the files picked in a dialog go elsewhere. The window says it is a test. The single-instance lock stays the normal one: a test copy never runs beside the program. With --grab the screenshot uses this folder too and keeps its settings.", "folder");
     parser.addOption(profileOption);
+    // (Parte 2 · 4: «Los controladores MIDI se reconectan solos»)
+    QCommandLineOption midiPluginDirOption("midi-plugin-dir", "Developer: with --grab, the MIDI plugin of the tests from this folder (build/dtc/test/testmidi) as the \"MIDI\" one, with no port: a controller of the show waits for its port (the screenshots load no real MIDI plugin). Without --grab it does nothing.", "folder");
+    parser.addOption(midiPluginDirOption);
+    QCommandLineOption midiPlugOption("midi-plug", "Developer: with --grab and --midi-plugin-dir, these ports (names separated by ',') plugged into that plugin 1.5 seconds after start (after the first step of --keys), as a device that comes (a controller of the show back, «2- APC mini mk2» taken as its own, a new controller offered). Without --grab it does nothing.", "ports");
+    parser.addOption(midiPlugOption);
     parser.process(app);
     // (w4fix: a «--grab» that isn't the option, as a show named so after
     // «--», never runs a program beside the one that holds the lock)
@@ -612,6 +626,11 @@ int main(int argc, char *argv[])
     // (--check-notice: only for a screenshot, before the start-up show opens)
     if (grabbing && parser.isSet(grabOption) && parser.isSet(checkNoticeOption))
         core.check()->setSettleMs(0);
+    // (Parte 2 · 4: only for a screenshot, before the show opens: the MIDI
+    // plugin of the tests with no port, so its controllers wait for theirs)
+    if (grabbing && parser.isSet(grabOption) && parser.isSet(midiPluginDirOption) &&
+        core.io()->loadScreenshotMidi(parser.value(midiPluginDirOption)) == false)
+        qWarning("--midi-plugin-dir: no MIDI plugin of the tests in that folder");
 
     // (w2b: a show given is opened, also the one that closed the program
     // while it opened: asked explicitly. The screenshot of that start leaves
@@ -687,7 +706,7 @@ int main(int argc, char *argv[])
                            qobject_cast<QQuickWindow *>(engine.rootObjects().first());
 #if defined(Q_OS_WIN)
     // the window is told of the USB devices plugged in or out
-    HotPlugFilter hotPlugFilter(core.power(), core.backup());
+    HotPlugFilter hotPlugFilter(core.power(), core.backup(), core.io()->midiWatcher());
     if (window)
     {
         app.installNativeEventFilter(&hotPlugFilter);
@@ -1016,6 +1035,18 @@ int main(int argc, char *argv[])
             QTimer::singleShot(1700, &core, [&core, next]() {
                 core.playbacks()->setNextCue(-1, next.at(0).toInt(), next.at(1).toInt());
             });
+    }
+    // (Parte 2 · 4, --midi-plug: 1.5 s after the window, its ports plugged
+    // into the MIDI plugin of the tests, as when a device comes; after the
+    // first step of --keys)
+    if (window && grabbing && parser.isSet(grabOption) && parser.isSet(midiPluginDirOption) &&
+        parser.isSet(midiPlugOption))
+    {
+        const QStringList ports = parser.value(midiPlugOption).split(QLatin1Char(','), Qt::SkipEmptyParts);
+        QTimer::singleShot(1500, window, [&core, ports]() {
+            if (core.io()->plugScreenshotMidi(ports) == false)
+                qWarning("--midi-plug: the ports didn't change");
+        });
     }
     if (window && parser.isSet(keysOption))
     {

@@ -20,6 +20,7 @@
 #include <QSettings>
 #include "mididevice.h"
 #include <QDebug>
+#include <climits>
 
 #define SETTINGS_MIDICHANNEL "midiplugin/%1/%2/midichannel"
 #define SETTINGS_MODE "midiplugin/%1/%2/mode"
@@ -72,6 +73,8 @@ MidiDevice::MidiDevice(const QVariant& uid, const QString& name, DeviceType devi
     , m_midiChannel(0)
     , m_mode(ControlChange)
     , m_sendNoteOff(true)
+    , m_openUniverse(UINT_MAX)
+    , m_openLine(UINT_MAX)
 {
     loadSettings();
 }
@@ -172,6 +175,30 @@ void MidiDevice::setMidiTemplateName(QString midiTemplateName)
 QString MidiDevice::midiTemplateName() const
 {
     return m_midiTemplateName;
+}
+
+/****************************************************************************
+ * DMX Total Control: the universe that opened it
+ ****************************************************************************/
+
+quint32 MidiDevice::openUniverse() const
+{
+    return m_openUniverse.load();
+}
+
+void MidiDevice::setOpenUniverse(quint32 universe)
+{
+    m_openUniverse.store(universe);
+}
+
+quint32 MidiDevice::openLine() const
+{
+    return m_openLine.load();
+}
+
+void MidiDevice::setOpenLine(quint32 line)
+{
+    m_openLine.store(line);
 }
 
 /****************************************************************************

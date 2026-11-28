@@ -22,6 +22,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import DMXTotalControl
 import DMXTotalControl.Backend
+import "../components/devicetoasts.js" as DeviceToasts
 
 /**
  * External control (mappings): MIDI, OSC, DMX input and keyboard.
@@ -119,7 +120,36 @@ Item {
         fillRows(deviceRows, Core.mapping.devices.map(d => ({
             devKey: d.key, devName: d.name || "", plugin: d.plugin || "", kind: d.kind || "", inputOn: !!d.enabled,
             universe: d.universe, feedbackOn: !!d.feedback, canFeedback: !!d.canFeedback,
-            controller: d.controller || "", group: d.group || "" })))
+            controller: d.controller || "", group: d.group || "",
+            // (Parte 2 · 4: an enabled device whose port isn't there, its
+            // LEDs' port that isn't, a port there that doesn't open, the
+            // port of another name it uses as its own)
+            waiting: !!d.waiting, ledsWaiting: !!d.ledsWaiting, openFailed: !!d.openFailed,
+            reason: d.reason || "", aliasPort: d.alias || "" })))
+    }
+    /** (Parte 2 · 4) What the row of a device says of its port, and in which
+     *  colour: amber while it waits, red when it doesn't open */
+    function portText(row) {
+        if (row.waiting)
+            return qsTr("Waiting for it to be connected")
+        if (row.openFailed)
+            return row.reason === "leds" ? qsTr("Its LEDs can't be opened: another program may be using them")
+                                         : qsTr("Can't be opened: another program may be using it")
+        if (row.ledsWaiting)
+            return qsTr("LEDs: waiting for them to be connected")
+        if (row.aliasPort.length > 0)
+            return qsTr("Connected as «%1»").arg(row.aliasPort)
+        return ""
+    }
+    function portTint(row) {
+        return row.openFailed ? Theme.danger : Theme.warning
+    }
+    /** «Use another…» of the device $row (waiting: it came back with another
+     *  name): the devices of its kind there and not in use, read now */
+    function askReassign(row, button) {
+        reassignMenu.deviceKey = row.devKey
+        reassignMenu.candidates = Core.mapping.reassignCandidates(row.devKey)
+        reassignMenu.popupBelow(button, true)
     }
     // the monitor, newest first: the new messages go on top (the rows being
     // read stay where they are), the oldest go
@@ -384,13 +414,27 @@ Item {
                     required property bool feedbackOn
                     required property bool canFeedback
                     required property string controller
+                    required property bool waiting
+                    required property bool ledsWaiting
+                    required property bool openFailed
+                    required property string reason
+                    required property string aliasPort
                     // (what the template asks about)
                     readonly property var device: ({ key: devKey, name: devName, enabled: inputOn })
                     // (Parte 2 · 5: what the health pilot says of it now)
-                    readonly property var health: page.healthOf(devKey)
+                    // (w8fix: a controller back has its row as it is at once;
+                    // the pilot's line of it, a second later, is not shown)
+                    readonly property var health: DeviceToasts.rowHealth(page.healthOf(devKey),
+                                                                         { kind: kind, waiting: waiting,
+                                                                           ledsWaiting: ledsWaiting,
+                                                                           openFailed: openFailed })
                     readonly property color healthTint: health && health.level === "error" ? Theme.danger : Theme.warning
+                    // (Parte 2 · 4: what its port is doing, after its universe;
+                    // the pilot's line only when it says something else)
+                    readonly property string portText: page.portText(deviceRow)
+                    readonly property bool healthLine: !!health && !waiting && !ledsWaiting && !openFailed
                     width: devices.width
-                    height: health ? 62 : 48
+                    height: healthLine ? 62 : 48
                     radius: Theme.radiusSmall
                     // (Parte 2 · 6: the device of a problem of the check, flashing)
                     readonly property bool flashing: page.flashLit && page.flashDevice === devKey
@@ -416,15 +460,38 @@ Item {
                         Column {
                             Layout.fillWidth: true
                             Text { text: deviceRow.devName; color: Theme.text; font.weight: Font.DemiBold }
-                            Text {
-                                text: deviceRow.plugin +
-                                      (deviceRow.inputOn ? "  ·  " + qsTr("universe %1").arg(deviceRow.universe + 1) : "")
-                                color: Theme.textFaint
-                                font.pixelSize: Theme.fontSmall
+                            // «MIDI · universe 1 · Waiting for it to be
+                            // connected»: its port's state in its colour
+                            RowLayout {
+                                width: parent.width
+                                spacing: 0
+                                Text {
+                                    text: deviceRow.plugin +
+                                          (deviceRow.inputOn ? "  ·  " + qsTr("universe %1").arg(deviceRow.universe + 1) : "")
+                                    color: Theme.textFaint
+                                    font.pixelSize: Theme.fontSmall
+                                }
+                                Text {
+                                    id: portLine
+                                    Layout.fillWidth: true
+                                    visible: deviceRow.portText.length > 0
+                                    text: "  ·  " + deviceRow.portText
+                                    // (amber while it waits, red when it doesn't
+                                    // open; the port it uses as its own, dim)
+                                    readonly property bool marked: deviceRow.waiting || deviceRow.ledsWaiting || deviceRow.openFailed
+                                    color: marked ? Theme.readable(page.portTint(deviceRow), Theme.surfaceRaised) : Theme.textDim
+                                    font.pixelSize: Theme.fontSmall
+                                    font.weight: marked ? Font.DemiBold : Font.Normal
+                                    elide: Text.ElideRight
+                                    HoverHandler { id: portHover }
+                                    ToolTip.text: deviceRow.portText
+                                    ToolTip.visible: portHover.hovered && portLine.truncated
+                                    ToolTip.delay: 500
+                                }
                             }
                             Text {
                                 width: parent.width
-                                visible: !!deviceRow.health
+                                visible: deviceRow.healthLine
                                 text: deviceRow.health ? deviceRow.health.text : ""
                                 color: Theme.readable(deviceRow.healthTint, Theme.surfaceRaised)
                                 font.pixelSize: Theme.fontSmall
@@ -432,15 +499,32 @@ Item {
                                 elide: Text.ElideRight
                             }
                         }
+                        // Parte 2 · 4 (D4): a controller that waits, back with
+                        // another name: its universe and its mappings go to a
+                        // device there and not in use
+                        AppButton {
+                            id: reassignButton
+                            visible: deviceRow.waiting
+                            text: qsTr("Use another…")
+                            iconGlyph: Theme.iconPlug
+                            implicitHeight: 30
+                            ToolTip.text: qsTr("If it came back with another name: its universe and all its mappings go to the device you choose")
+                            ToolTip.visible: hovered && !reassignMenu.visible
+                            ToolTip.delay: 500
+                            onClicked: page.askReassign(deviceRow, reassignButton)
+                        }
                         // a known controller back in its mode, with all its
-                        // LEDs again (switched off and on, its mode changed)
+                        // LEDs again (Parte 2 · 4: done by itself when it is
+                        // plugged in again; not while it or its LEDs wait,
+                        // nor when it doesn't open)
                         AppButton {
                             visible: deviceRow.kind === "midi" && deviceRow.controller.length > 0 &&
-                                     deviceRow.inputOn && deviceRow.feedbackOn
+                                     deviceRow.inputOn && deviceRow.feedbackOn &&
+                                     !deviceRow.waiting && !deviceRow.ledsWaiting && !deviceRow.openFailed
                             text: qsTr("Get ready")
                             iconGlyph: Theme.iconRefresh
                             implicitHeight: 30
-                            ToolTip.text: qsTr("Puts the controller in the mode its mappings use (Session mode on an APC mini mk2, Ableton mode on an APC40 mkII) and sends all its LEDs again. Use it after switching the controller off and on, or after changing its mode.")
+                            ToolTip.text: qsTr("Puts the controller in the mode its mappings use and sends all its LEDs again. When it is plugged in again this is done by itself; use it if its LEDs are not right or after changing its mode.")
                             ToolTip.visible: hovered
                             ToolTip.delay: 500
                             onClicked: {
@@ -448,10 +532,10 @@ Item {
                                 page.message(qsTr("%1 is ready").arg(deviceRow.devName), false)
                             }
                         }
-                        // a whole controller in one go
+                        // a whole controller in one go (not while it waits)
                         AppButton {
                             id: mapAllButton
-                            visible: deviceRow.kind === "midi"
+                            visible: deviceRow.kind === "midi" && !deviceRow.waiting
                             text: qsTr("Map it all")
                             iconGlyph: Theme.iconWand
                             implicitHeight: 30
@@ -526,7 +610,7 @@ Item {
                     visible: devices.count === 0
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: qsTr("No input devices found. Connect a MIDI controller (or a DMX interface with an input) and press “Search again”.")
+                    text: qsTr("No input devices found. Connect a MIDI controller (or a DMX interface with an input): it appears by itself (if it doesn't, press “Search again”).")
                     color: Theme.textDim
                 }
             }
@@ -583,6 +667,32 @@ Item {
                     color: Theme.textDim
                 }
             }
+        }
+    }
+
+    // Parte 2 · 4 (D4) «Use another…» of a controller that waits: the devices
+    // of its kind there and not in use; one chosen takes its universe (input
+    // and LEDs) and all its mappings, and gets ready (the show changes)
+    ActionMenu {
+        id: reassignMenu
+        property string deviceKey: ""
+        property var candidates: []
+        Instantiator {
+            model: reassignMenu.candidates
+            delegate: ActionMenuItem {
+                required property var modelData
+                text: modelData.name
+                glyph: Theme.iconPlug
+                onTriggered: Core.mapping.reassignDevice(reassignMenu.deviceKey, modelData.key)
+            }
+            onObjectAdded: (index, object) => reassignMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => reassignMenu.removeItem(object)
+        }
+        ActionMenuItem {
+            shown: reassignMenu.candidates.length === 0
+            enabled: false
+            text: qsTr("No other device connected")
+            glyph: Theme.iconPlug
         }
     }
 

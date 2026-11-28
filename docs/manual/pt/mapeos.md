@@ -10,15 +10,29 @@ A página tem três abas: **“Mapeamentos”**, **“Dispositivos”** e **“M
 
 Em **“Dispositivos”** aparecem os dispositivos de entrada que o programa encontra, com o tipo (MIDI, OSC ou DMX), o nome e o universo que eles usam. Primeiro aparecem os controladores (MIDI e OSC) e os dispositivos que você já usa, em **“Controladores e dispositivos em uso”**; depois, em **“Entradas DMX: interfaces e rede”**, as demais entradas DMX, com uma linha para cada placa de rede.
 
-1. Conecte o controlador e, se ele não aparecer, pressione **“Buscar novamente”**.
+1. Conecte o controlador: ele aparece sozinho (se não aparecer, pressione **“Buscar novamente”**).
 2. Ative a **“Entrada”** dele.
 3. Se o dispositivo tiver saída, ative **“Feedback (LEDs)”** para que o programa acenda os LEDs dele ou mova os faders motorizados dele.
 
-Numa Akai APC (APC mini, APC mini mk2 ou APC40 mkII) com a entrada e o feedback ativados aparece **“Preparar”**. Ele coloca o controlador no modo que os mapeamentos usam e envia de novo todos os LEDs. Use depois de desligar e ligar o controlador ou de mudar o modo dele.
+Numa Akai APC (APC mini, APC mini mk2 ou APC40 mkII) com a entrada e o feedback ativados aparece **“Preparar”**. Ele coloca o controlador no modo que os mapeamentos usam e envia de novo todos os LEDs. Ao reconectá-lo, isso é feito sozinho; use se os LEDs não estiverem certos ou depois de mudar o modo dele.
 
-Um mapeamento de um dispositivo que não está conectado é mantido: ele volta a funcionar quando você conecta o dispositivo. Um controlador com mapeamentos que não está conectado, não está ativado ou não abre aparece como grave em [“Revisar”](patch.md#revisar-a-montagem); se só os LEDs dele saem pela saída de outro aparelho, como aviso. Desativar o dispositivo que ficou com o número dele não o tira do show: ao salvar, o controlador do show continua salvo. O [piloto de saúde](directo.md#piloto-de-saúde) também diz qual controlador com mapeamentos não está ou não abre, assim que o programa o vê: a lista de dispositivos MIDI é lida ao iniciar, então hoje ele o vê ao abrir um show sem ele, não ao desconectá-lo com o programa aberto.
+Um mapeamento de um dispositivo que não está conectado é mantido e volta a funcionar quando você conecta o dispositivo (veja [Se um controlador for desconectado](mapeos.md#se-um-controlador-for-desconectado)). Um controlador com mapeamentos que não está conectado, não está ativado ou não abre aparece como grave em [“Revisar”](patch.md#revisar-a-montagem); se só os LEDs dele saem pela saída de outro aparelho, como aviso. Desativar o dispositivo que ficou com o número dele não o tira do show: ao salvar, o controlador do show continua salvo.
 
 A entrada de um dispositivo MIDI também traz o timecode MIDI (MTC) dele para as [cuelists “Timecode”](escenas.md#opções-da-cuelist) que o seguem. Basta ativar a **“Entrada”** dele; não é preciso nenhum mapeamento.
+
+### Se um controlador for desconectado
+
+Se você desconectar um controlador MIDI ativado com o programa aberto (ou o cabo se soltar, ou um hub USB ficar sem energia), a linha dele em “Dispositivos” continua, com o universo e os mapeamentos dele, e diz em laranja **“Aguardando a conexão”**. O que você estava pressionando nele é solto, como se você levantasse o dedo: um flash se apaga, um disparo de um efeito especial para e uma parada de show que você estava mantendo não chega a ser ativada (uma já ativada continua ativada). Os faders ficam onde estavam e os efeitos especiais armados continuam armados. Um aviso vermelho diz isso (“APC mini mk2 foi desconectado. O que estava pressionado foi solto; seus mapeamentos voltam sozinhos ao conectá-lo de novo.”) e, se ele tiver mapeamentos, o [piloto de saúde](directo.md#piloto-de-saúde) fica vermelho até ele voltar. Enquanto isso, nada é enviado a ele, nem a outro dispositivo no lugar dele.
+
+Ao conectá-lo de novo, o programa o abre sozinho em um ou dois segundos e envia de novo todos os LEDs dele; uma Akai APC também volta ao seu modo: “APC mini mk2 conectado de novo: seu modo e seus LEDs, prontos”. Um fader com “Pegar o fader” que você moveu enquanto ele estava desconectado não faz nada saltar: primeiro ele tem que passar pelo seu valor. Se só a entrada dele voltar, ele funciona e diz **“LEDs: aguardando a conexão”** até a saída voltar. Os demais dispositivos MIDI não são tocados: nem ao desconectar ou conectar este, nem ao conectar ou desconectar uma interface DMX USB.
+
+Um show aberto sem o seu controlador o aguarda: nunca usa outro dispositivo MIDI no lugar dele, avisa (“APC mini mk2 não está conectado: seus mapeamentos funcionarão quando for conectado”; se ele tiver mapeamentos e “Revisar a montagem ao abrir um show” estiver ativado, o aviso da revisão diz isso) e, ao salvá-lo, conserva o nome dele. Funciona assim que você o conectar.
+
+Se, ao voltar, o Windows lhe der o nome de um segundo aparelho igual (“2- APC mini mk2”), o programa o usa como se fosse o dele e avisa (“APC mini mk2 conectado como “2- APC mini mk2””); o show continua salvando o nome dele. Se ele voltar com qualquer outro nome, a linha dele aguarda: pressione **“Usar outro…”** e escolha o dispositivo; o universo e todos os mapeamentos dele passam para esse dispositivo (o show muda). Dois controladores com exatamente o mesmo nome não se distinguem: se você desconectar um, o outro pode ficar com o lugar dele até ele voltar.
+
+Um controlador conectado que não abre (outro programa o usa) aparece em vermelho, **“Não abre: talvez outro programa o esteja usando”**, com um aviso: feche esse programa e o controlador abre sozinho em alguns segundos. **“Buscar novamente”** busca os que faltam e também fecha e abre por um momento os controladores conectados e envia a eles de novo o modo e os LEDs deles, caso algum tenha parado de responder; ao voltar de uma suspensão, o programa faz isso sozinho. Um controlador novo que o show não usa aparece sozinho na lista; se for uma Akai APC ou tiver mapeamentos neste show, uma barra diz isso, **“Novo controlador MIDI: …”**, com **“Ativar”** (com o SHOW bloqueado, sem o botão). Nunca é ativado sozinho.
+
+> **Não testado com equipamento real:** só que o Windows vê uma APC mini mk2 desconectada e conectada de novo na mesma porta USB. Falta testar o programa com ela, outra porta USB, desconectá-la e conectá-la muito rápido, a volta da suspensão, outro programa usando-a, dois controladores iguais, a APC40 mkII e os pads MIDI por Bluetooth.
 
 ## Modo Mapear
 
@@ -185,7 +199,7 @@ Os mapeamentos de teclado funcionam em qualquer página e têm preferência sobr
 
 **→ Playbacks** (APC40 mkII): cada faixa é um playback 1-8 da página atual: o fader dele, GO no botão da faixa, Pausa/Voltar no S, Flash no botão de armar gravação, selecionar e liberar, e as 5 primeiras cues dele nos clipes (verde: rodando; verde pulsando: a próxima; azul fraco: as outras). Os botões de cena vão para as páginas 1-5, os de banco mudam a página e o grupo, e Play e Record são GO e Voltar do playback selecionado. Os knobs de device são os faders dos playbacks 9-16 e os knobs de faixa, os masters dos primeiros grupos.
 
-A APC mini mk2 entra sozinha no modo Session, e a APC40 mkII no modo Ableton: quando o programa inicia, quando você abre um show, quando ativa o feedback dela e com “Mapear tudo”. Nos modos Nota ou Bateria, os pads da mk2 não chegam aos mapeamentos.
+A APC mini mk2 entra sozinha no modo Session, e a APC40 mkII no modo Ableton: quando o programa inicia, quando você abre um show, quando ativa o feedback dela, quando você a conecta de novo e com “Mapear tudo”. Nos modos Nota ou Bateria, os pads da mk2 não chegam aos mapeamentos.
 
 > **Dica:** depois de “Mapear tudo”, cada controle aparece como um mapeamento normal na lista: você pode mudar qualquer um, ou apagá-lo, sem mexer nos outros.
 

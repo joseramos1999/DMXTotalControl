@@ -25,6 +25,7 @@
 #include <QStringList>
 #include <QList>
 #include <QDir>
+#include <QMutex>
 
 #include "qlcioplugin.h"
 #include "miditemplate.h"
@@ -69,6 +70,45 @@ public:
 
 private:
     MidiEnumerator* m_enumerator;
+
+    /** DMX Total Control: the lists of devices change (rescanIfChanged) while
+     *  the universe threads write to the outputs (writeUniverse): both, and
+     *  the opening and closing of an output, hold it. The rest runs in the
+     *  thread of the interface, as the rescan, and needs none */
+    QMutex m_devicesMutex;
+
+    /*************************************************************************
+     * DMX Total Control: ports that come and go while the program runs
+     *************************************************************************/
+public slots:
+    /** Compares the MIDI ports there now with the lines (their names, in
+     *  order, and the ports lost while open: no port is opened; cheap). Only
+     *  when something changed, or $force: the lines are made again keeping
+     *  every port still there as it is, open or not (only its number may
+     *  change: its patch opens it at the new one, on a port already open for
+     *  its universe nothing happens); new ports are new lines, closed; the
+     *  others are closed. Then configurationChanged(), once, also with
+     *  $force when nothing changed (the patches try their ports again).
+     *  Called by name (QMetaObject::invokeMethod: the interface of the
+     *  plugins is unchanged). Windows only; elsewhere false and nothing.
+     *  @return whether the lines changed */
+    bool rescanIfChanged(bool force);
+    /** Windows says the device of the device-interface path $path went (the
+     *  window's DBT_DEVICEREMOVECOMPLETE): the ports open on that device
+     *  are lost now and count as gone at the next rescanIfChanged(), though
+     *  winmm may still list them, or list them again at once (a fast
+     *  re-seat into the same USB port gives the same names and paths: a
+     *  dead handle a look by name never sees). Called by name, as
+     *  rescanIfChanged(). Windows only; elsewhere false and nothing.
+     *  @return whether a port open on it was lost */
+    bool interfaceRemoved(const QString &path);
+
+signals:
+    /** A port was lost while open (winmm closed it, refused a message on a
+     *  dead handle, Windows said its device went), or a look found the
+     *  lists still moving: it counts as gone at the next rescanIfChanged(),
+     *  which is to come soon */
+    void deviceLost();
 
     /*************************************************************************
      * Outputs
@@ -123,6 +163,14 @@ public:
 private:
     /** Get an output device by its output index */
     MidiInputDevice* inputDevice(quint32 input) const;
+
+    /** DMX Total Control: the line of the input that sent the value being
+     *  handled (sender(), with $uid), open; -1 for none */
+    int emittingInput(const QVariant &uid) const;
+    /** DMX Total Control: the universe the values of the input at $input
+     *  go with: the one that opened it, UINT_MAX (any) when more than one
+     *  patch has that line */
+    quint32 emittingUniverse(int input) const;
 
 private slots:
     /** Catch MIDI input device valueChanged signals */

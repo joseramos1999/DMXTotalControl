@@ -139,10 +139,10 @@ struct SetupProblem
     QVariantMap toMap() const;
 };
 
-/** What a controller (an input device with mappings) is doing now: what
- *  ControlMapper::deviceStates() gives once item 4 is built («Los
- *  controladores MIDI se reconectan solos»). Until then
- *  SetupProbes::controllerStates() makes it from the patches */
+/** What a controller (an input device with mappings) is doing now: for the
+ *  enabled ones, what ControlMapper::deviceStates() gives (item 4 «Los
+ *  controladores MIDI se reconectan solos»: the one source of the health
+ *  pilot and of «Revisar», SetupProbes::controllerStates()) */
 struct SetupControllerState
 {
     /** "plugin|name", as the mappings name their device */
@@ -164,6 +164,10 @@ struct SetupControllerState
     /** With "failed": "input" (its input doesn't open) or "leds" (its
      *  input does, its LED output doesn't) */
     QString reason;
+    /** (Parte 2 · 4) Its plugin finds new ports by itself while the program
+     *  runs (the MIDI one on Windows): one plugged in is found, no start of
+     *  the program again */
+    bool watched = false;
 };
 
 /**
@@ -351,13 +355,13 @@ public:
                                        const QHash<QString, int> &mappings = {},
                                        const NetworkWatcher *watcher = nullptr);
 
-    /** The controllers today, from the patches (item 4 replaces it with
-     *  ControlMapper::deviceStates()): every enabled device (its input
-     *  patch: gone, failed, ok) and every device with mappings. A device
-     *  with mappings that isn't enabled is told apart only with
-     *  $presentDevices (ControlMapper::devices(), which lists the lines of
-     *  the plugins: read on demand, never on a timer): "disabled" when it
-     *  is there, "absent" when not; without it, it isn't in the list */
+    /** The controllers: every enabled device as $mapper's deviceStates()
+     *  gives it (gone, failed, ok: from the patches only; item 4) and every
+     *  device with mappings. A device with mappings that isn't enabled is
+     *  told apart only with $presentDevices (ControlMapper::devices(), which
+     *  lists the lines of the plugins: read on demand, never on a timer):
+     *  "disabled" when it is there, "absent" when not; without it, it isn't
+     *  in the list */
     static QList<SetupControllerState> controllerStates(ControlMapper *mapper, InputOutputMap *io,
                                                         const QVariantList *presentDevices = nullptr);
     /** The problems of the controllers with mappings: controller.missing

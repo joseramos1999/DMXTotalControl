@@ -38,6 +38,8 @@ add_executable(dtc_backend_test
     ../src/zonemanager.cpp ../src/zonemanager.h
     ../src/iomanager.cpp ../src/iomanager.h
     ../src/networkwatcher.cpp ../src/networkwatcher.h
+    # Parte 2 · 4 (w8b): when the MIDI ports are looked at again
+    ../src/midiwatcher.cpp ../src/midiwatcher.h
     ../src/effecteditor.cpp ../src/effecteditor.h
     ../src/timelineeditor.cpp ../src/timelineeditor.h
     ../src/fxtools.cpp ../src/fxtools.h
@@ -90,6 +92,8 @@ add_executable(dtc_backend_test
     ../src/showbackup.cpp ../src/showbackup.h
     # Parte 2 · prueba (w7): where it writes on its own, a test copy (--profile)
     ../src/dtcpaths.cpp ../src/dtcpaths.h
+    # Parte 2 · 4 (w8): the MIDI ports matched by name (the plugins' rule)
+    ../../plugins/midi/src/common/midilinematch.cpp ../../plugins/midi/src/common/midilinematch.h
 )
 
 target_include_directories(dtc_backend_test PRIVATE
@@ -97,6 +101,7 @@ target_include_directories(dtc_backend_test PRIVATE
     ../../engine/src
     ../../engine/audio/src
     ../../plugins/interfaces
+    ../../plugins/midi/src/common
 )
 
 target_compile_definitions(dtc_backend_test PRIVATE
@@ -118,10 +123,14 @@ target_compile_definitions(dtc_backend_test PRIVATE
 add_library(dtc_testmidi SHARED
     testmidi/testmidiplugin.cpp testmidi/testmidiplugin.h
     ../../plugins/interfaces/qlcioplugin.cpp ../../plugins/interfaces/qlcioplugin.h
+    # Parte 2 · 4 (w8): its ports kept by name when they come and go, as the
+    # real plugin's
+    ../../plugins/midi/src/common/midilinematch.cpp ../../plugins/midi/src/common/midilinematch.h
 )
 target_include_directories(dtc_testmidi PRIVATE
     ../../plugins/interfaces
     ../../engine/src
+    ../../plugins/midi/src/common
 )
 target_link_libraries(dtc_testmidi PRIVATE
     Qt${QT_MAJOR_VERSION}::Core
@@ -174,6 +183,50 @@ set_target_properties(dtc_testosc PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/testosc")
 add_dependencies(dtc_backend_test dtc_testosc)
 target_compile_definitions(dtc_backend_test PRIVATE DTC_TEST_OSC_PLUGIN="${CMAKE_CURRENT_BINARY_DIR}/testosc")
+
+# Parte 2 · 4 (w8): the code of the Windows MIDI plugin itself (its
+# enumerator, its devices, MidiPlugin) built on a fake winmm: ports that come,
+# go and are numbered anew, a callback while a port closes, a close that
+# fails, a SysEx that never ends. It links neither winmm nor SetupAPI (their
+# table is the fake's, midiwin/fakewinmm.cpp, not win32midiapi.cpp): no real
+# MIDI port can be reached from it. Run by .github/run-tests.sh
+if(WIN32)
+    set(DTC_MIDI_SOURCES ${CMAKE_SOURCE_DIR}/plugins/midi/src)
+    add_executable(dtc_midiwin_test
+        midiwin/midiwin_test.cpp
+        midiwin/fakewinmm.cpp midiwin/fakewinmm.h
+        # (its form: AUTOUIC finds it next to it)
+        ${DTC_MIDI_SOURCES}/common/configuremidiplugin.cpp ${DTC_MIDI_SOURCES}/common/configuremidiplugin.h
+        ${DTC_MIDI_SOURCES}/common/mididevice.cpp ${DTC_MIDI_SOURCES}/common/mididevice.h
+        ${DTC_MIDI_SOURCES}/common/midienumerator.h
+        ${DTC_MIDI_SOURCES}/common/midiinputdevice.cpp ${DTC_MIDI_SOURCES}/common/midiinputdevice.h
+        ${DTC_MIDI_SOURCES}/common/midioutputdevice.cpp ${DTC_MIDI_SOURCES}/common/midioutputdevice.h
+        ${DTC_MIDI_SOURCES}/common/midiplugin.cpp ${DTC_MIDI_SOURCES}/common/midiplugin.h
+        ${DTC_MIDI_SOURCES}/common/midiprotocol.cpp ${DTC_MIDI_SOURCES}/common/midiprotocol.h
+        ${DTC_MIDI_SOURCES}/common/mtcdecoder.cpp ${DTC_MIDI_SOURCES}/common/mtcdecoder.h
+        ${DTC_MIDI_SOURCES}/common/miditemplate.cpp ${DTC_MIDI_SOURCES}/common/miditemplate.h
+        ${DTC_MIDI_SOURCES}/common/midilinematch.cpp ${DTC_MIDI_SOURCES}/common/midilinematch.h
+        ${DTC_MIDI_SOURCES}/win32/win32midiapi.h
+        ${DTC_MIDI_SOURCES}/win32/win32midienumerator.cpp ${DTC_MIDI_SOURCES}/win32/win32midienumeratorprivate.h
+        ${DTC_MIDI_SOURCES}/win32/win32midiinputdevice.cpp ${DTC_MIDI_SOURCES}/win32/win32midiinputdevice.h
+        ${DTC_MIDI_SOURCES}/win32/win32midioutputdevice.cpp ${DTC_MIDI_SOURCES}/win32/win32midioutputdevice.h
+        ../../plugins/interfaces/qlcioplugin.cpp ../../plugins/interfaces/qlcioplugin.h
+        ../../engine/src/qlcfile.cpp ../../engine/src/qlcfile.h
+    )
+    target_include_directories(dtc_midiwin_test PRIVATE
+        midiwin
+        ${DTC_MIDI_SOURCES}/win32
+        ${DTC_MIDI_SOURCES}/common
+        ../../plugins/interfaces
+        ../../engine/src
+    )
+    target_link_libraries(dtc_midiwin_test PRIVATE
+        Qt${QT_MAJOR_VERSION}::Core
+        Qt${QT_MAJOR_VERSION}::Gui
+        Qt${QT_MAJOR_VERSION}::Widgets
+        Qt${QT_MAJOR_VERSION}::Test
+    )
+endif()
 
 # the MIDI plugin, when it is built (an APC connected here gets its LEDs ready)
 if(TARGET midiplugin)

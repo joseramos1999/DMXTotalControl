@@ -22,6 +22,7 @@
 
 #include <QVariant>
 #include <QObject>
+#include <atomic>
 
 #include "miditemplate.h"
 
@@ -114,6 +115,29 @@ public:
     virtual bool open() = 0;
     virtual void close() = 0;
     virtual bool isOpen() const = 0;
+
+    /************************************************************************
+     * DMX Total Control: the universe that opened it
+     ************************************************************************/
+public:
+    /** The universe whose patch opened it (MidiPlugin::openInput/Output):
+     *  only that universe's values and settings reach it, and its values
+     *  go out with it. UINT_MAX: no patch has it open */
+    quint32 openUniverse() const;
+    void setOpenUniverse(quint32 universe);
+    /** The line an output was opened at, or told it has now (its patch
+     *  opens it at its new number when the ports are numbered anew): its
+     *  values, LEDs and SysEx are taken only at that line, so a port that
+     *  took another one's number before its patch was told never gets that
+     *  one's data (a universe whose DMX output is a MIDI port and whose
+     *  LEDs go to a controller). UINT_MAX: not open */
+    quint32 openLine() const;
+    void setOpenLine(quint32 line);
+
+private:
+    /** (read by the universe threads: MidiPlugin::writeUniverse) */
+    std::atomic<quint32> m_openUniverse;
+    std::atomic<quint32> m_openLine;
 };
 
 #endif

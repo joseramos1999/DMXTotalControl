@@ -325,14 +325,15 @@ public:
      *  controller, timing, cpu, engine, autosave, battery, remote) */
     void simulate(const QString &list);
 
-    /** Item 4 («Los controladores MIDI se reconectan solos»): the states of
-     *  the controllers as ControlMapper::deviceStates() gives them: [{ key,
+    /** Tests: the states of the controllers instead of those of
+     *  ControlMapper::deviceStates() (item 4 «Los controladores MIDI se
+     *  reconectan solos», the source by default, also «Revisar»'s): [{ key,
      *  name, kind, mappings, universe, state ("ok", "gone", "reopening",
      *  "openFailed" or "failed": there but it doesn't open), reason, since
      *  (ms since 1970) }]. It must read the patches and what it knows only,
-     *  never a plugin's lines: the pilot polls it every second. Until it is
-     *  set the patches say it (SetupProbes::controllerStates) and, for a
-     *  controller not there when the show opened, the input the show asked
+     *  never a plugin's lines: the pilot polls it every second. With the
+     *  default source, also a controller not there when the show opened, of
+     *  a plugin whose ports aren't found by name: the input the show asked
      *  for and didn't get (InputOutputMap::unmatchedPatches(): "absent") */
     void setDeviceStatesSource(const std::function<QVariantList()> &source);
     /** Parte 2 · 3b: the state of the second copy (see Readings::backup:

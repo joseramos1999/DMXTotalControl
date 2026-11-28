@@ -28,6 +28,7 @@
 
 class InputOutputMap;
 class NetworkWatcher;
+class MidiWatcher;
 class QLCIOPlugin;
 class Doc;
 
@@ -48,15 +49,30 @@ public:
 
     /** The patches of $plugin find their line by its name, never the line
      *  that took its number, and wait for it while it isn't there
-     *  (KPluginLinesByName): DMX USB, whose lines are numbered anew when an
-     *  interface comes or goes, and the network plugins ($network: Art-Net,
-     *  sACN and OSC, whose lines are the addresses of this computer; the
-     *  NetworkWatcher looks at them). Nothing for none */
+     *  (KPluginLinesByName): DMX USB and MIDI, whose lines are numbered anew
+     *  when a device comes or goes, and the network plugins ($network:
+     *  Art-Net, sACN and OSC, whose lines are the addresses of this
+     *  computer; the NetworkWatcher looks at them). Nothing for none */
     static void markLinesByName(QLCIOPlugin *plugin, bool network = false);
 
     /** The network cards of this computer, for the network outputs and
      *  inputs */
     NetworkWatcher *network() const;
+
+    /** Parte 2 · 4: when the MIDI ports are looked at again (a device plugged
+     *  in or out, «Buscar de nuevo», back from sleep, a port waited for) */
+    MidiWatcher *midiWatcher() const;
+
+    /** Developer (--midi-plugin-dir, with --grab only): the MIDI plugin of
+     *  the tests from $folder (build/dtc/test/testmidi) as «MIDI», with no
+     *  port: a controller of the show waits for its port in the screenshots
+     *  (they load no real MIDI plugin). @return whether it was loaded */
+    bool loadScreenshotMidi(const QString &folder);
+    /** Developer (--midi-plug, with --grab and --midi-plugin-dir only): the
+     *  ports $ports (inputs and outputs) plugged into the MIDI plugin of the
+     *  tests loaded by loadScreenshotMidi(), and looked at at once, as when a
+     *  device comes. Never a real plugin. @return whether its ports changed */
+    bool plugScreenshotMidi(const QStringList &ports);
 
     /** [{ index, name, plugin, line, outputName, open; waiting: true while
      *  its line isn't there }] */
@@ -92,7 +108,9 @@ public:
      *  in since, one that didn't answer the first time), and the lists are
      *  read again. The DMX USB lines open are closed and opened again by
      *  their patches (a moment), each one on its interface. The network
-     *  cards are read again when a universe uses or waits for one */
+     *  cards are read again when a universe uses or waits for one. Parte 2
+     *  · 4: the MIDI ports too (a universe may output to one): those there
+     *  stay open, a port there that didn't open is tried again */
     Q_INVOKABLE void refresh();
 
     /** «Use 192.168.18.80»: every universe that outputs to the network
@@ -116,14 +134,18 @@ signals:
 public slots:
     /** A USB device plugged in or out (HotPlugMonitor; on Windows the window
      *  passes it the device changes, main.cpp): the DMX USB plugin looks
-     *  again, if it is one of its interfaces. Only that plugin: the MIDI one
-     *  would open its controllers again at every USB device */
+     *  again, if it is one of its interfaces. Only that plugin here: the MIDI
+     *  ports are looked at by the MidiWatcher, which the window tells of
+     *  every device change itself (main.cpp: one way, never two looks for one
+     *  device); its look keeps the ports there open and touches nothing when
+     *  nothing changed (a DMX USB interface plugged in) */
     void slotDeviceAdded(uint vid, uint pid);
     void slotDeviceRemoved(uint vid, uint pid);
 
 public:
     /** A DMX USB interface that came since the plugin's first search (at the
-     *  start, before the window was told of the devices: main.cpp) */
+     *  start, before the window was told of the devices: main.cpp), and the
+     *  MIDI ports that came meanwhile (MidiWatcher::poke()) */
     void lookForInterfaces();
 
 private slots:
@@ -156,6 +178,7 @@ private:
     InputOutputMap *m_ioMap;
     QHash<quint32, QByteArray> m_lastValues;
     NetworkWatcher *m_network;
+    MidiWatcher *m_midi;
     /** For the session log: the patches, and the DMX USB interfaces, as they
      *  were last time */
     QHash<QString, QStringList> m_patchStates;

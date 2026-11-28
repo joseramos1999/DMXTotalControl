@@ -796,51 +796,32 @@ QList<SetupProblem> SetupProbes::network(Doc *doc, const NetworkWatcher::Snapsho
 QList<SetupControllerState> SetupProbes::controllerStates(ControlMapper *mapper, InputOutputMap *io,
                                                           const QVariantList *presentDevices)
 {
-    // Item 4 («Los controladores MIDI se reconectan solos»): replace this
-    // with ControlMapper::deviceStates(), which knows the devices that went
-    // and the ones being opened again
+    // Item 4 («Los controladores MIDI se reconectan solos»): the devices
+    // enabled as ControlMapper::deviceStates() says them, the one source of
+    // the pilot and of «Revisar» (from the patches only: the devices that
+    // went, those that don't open, those that use a port of another name)
     QList<SetupControllerState> states;
-    if (io == nullptr)
+    if (io == nullptr || mapper == nullptr)
         return states;
     const QHash<QString, int> mappings = mappingsPerDevice(mapper);
 
     // the devices enabled: their input patch (and their LEDs)
     QSet<QString> enabled;
-    for (quint32 u = 0; u < io->universesCount(); u++)
+    for (const QVariant &v : mapper->deviceStates())
     {
-        InputPatch *input = io->inputPatch(u);
-        if (input == nullptr || input->plugin() == nullptr || input->isPatched() == false ||
-            input->lineName().isEmpty())
-            continue;
+        const QVariantMap device = v.toMap();
         SetupControllerState state;
-        state.name = input->lineName();
-        state.key = input->pluginName() + '|' + state.name;
-        // (a device in two universes, a QLC+ show: the first one)
-        if (enabled.contains(state.key))
+        state.key = device.value("key").toString();
+        state.name = device.value("name").toString();
+        if (state.key.isEmpty() || enabled.contains(state.key))
             continue;
         enabled.insert(state.key);
-        state.kind = kindOfPlugin(input->pluginName());
-        state.universe = int(u);
+        state.kind = device.value("kind").toString();
+        state.universe = device.value("universe", -1).toInt();
         state.mappings = mappings.value(state.key);
-        OutputPatch *leds = io->feedbackPatch(u);
-        if (input->lineGone())
-        {
-            state.state = QStringLiteral("gone");
-        }
-        else if (input->isOpen() == false)
-        {
-            state.state = QStringLiteral("failed");
-            state.reason = QStringLiteral("input");
-        }
-        else if (leds != nullptr && leds->isPatched() && leds->lineGone() == false && leds->isOpen() == false)
-        {
-            state.state = QStringLiteral("failed");
-            state.reason = QStringLiteral("leds");
-        }
-        else
-        {
-            state.state = QStringLiteral("ok");
-        }
+        state.state = device.value("state").toString();
+        state.reason = device.value("reason").toString();
+        state.watched = device.value("watched").toBool();
         states.append(state);
     }
 
@@ -868,6 +849,7 @@ QList<SetupControllerState> SetupProbes::controllerStates(ControlMapper *mapper,
         state.kind = kindOfPlugin(key.section('|', 0, 0));
         state.mappings = mappings.value(key);
         state.state = present.contains(key) ? QStringLiteral("disabled") : QStringLiteral("absent");
+        state.watched = mapper->findsPortsByItself(key.section('|', 0, 0));
         states.append(state);
     }
     return states;
@@ -889,9 +871,10 @@ QList<SetupProblem> SetupProbes::controllers(const QList<SetupControllerState> &
             problem.severity = SetupProblem::Grave;
             problem.title = tr("%1 is not connected").arg(state.name);
             problem.detail = tr("%n mapping(s) without their controller.", "", state.mappings);
-            // (Parte 2 · 6, until item 4 «Los controladores MIDI se reconectan
-            // solos» watches them: the MIDI list is read once, at the start)
-            if (state.kind == QLatin1String("midi") && state.state == QLatin1String("absent"))
+            // (Parte 2 · 6: a MIDI plugin that reads its list once, at the
+            // start; item 4: the one of Windows finds a controller plugged in
+            // by itself, state.watched)
+            if (state.kind == QLatin1String("midi") && state.state == QLatin1String("absent") && state.watched == false)
                 problem.detail += ' ' + tr("The list of MIDI devices is the one of the start of the program: "
                                            "plug it in and start the program again.");
             problem.publicText = QString("Controller not connected (%1)").arg(model);

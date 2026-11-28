@@ -33,8 +33,10 @@
 #include "midiplugin.h"
 #include "qlcconfig.h"
 #include "qlcfile.h"
-// (DMX Total Control: KPluginSendSysEx)
+// (DMX Total Control: KPluginSendSysEx, KPluginKeepsOpenLines)
 #include "outputpatch.h"
+// (DMX Total Control: the open rule of a port)
+#include "midilinematch.h"
 
 /*****************************************************************************
  * Initialization
@@ -47,10 +49,53 @@ void MidiPlugin::init()
     m_enumerator = new MidiEnumerator(this);
     connect(m_enumerator, SIGNAL(configurationChanged()),
             this, SIGNAL(configurationChanged()));
+    // (DMX Total Control: a port lost while open)
+    connect(m_enumerator, SIGNAL(deviceLost()), this, SIGNAL(deviceLost()));
     m_enumerator->rescan();
+
+#if defined(WIN32) || defined(Q_OS_WIN)
+    // DMX Total Control: its rescans keep the ports still there open
+    // (rescanIfChanged): a patch never closes its port to find it again
+    setProperty(KPluginKeepsOpenLines, true);
+#endif
 
     loadMidiTemplates(userMidiTemplateDirectory());
     loadMidiTemplates(systemMidiTemplateDirectory());
+}
+
+/*****************************************************************************
+ * DMX Total Control: ports that come and go while the program runs
+ *****************************************************************************/
+
+bool MidiPlugin::rescanIfChanged(bool force)
+{
+#if defined(WIN32) || defined(Q_OS_WIN)
+    bool changed = false;
+    {
+        // (the universe threads don't write while the lists change)
+        QMutexLocker locker(&m_devicesMutex);
+        changed = m_enumerator->rescanIfChanged(force);
+    }
+    // (once, without the lock: the patches reconnect now, in this thread)
+    if (changed || force)
+        emit configurationChanged();
+    return changed;
+#else
+    Q_UNUSED(force)
+    return false;
+#endif
+}
+
+bool MidiPlugin::interfaceRemoved(const QString &path)
+{
+#if defined(WIN32) || defined(Q_OS_WIN)
+    // (the universe threads don't write to a port being marked)
+    QMutexLocker locker(&m_devicesMutex);
+    return m_enumerator->markInterfaceLost(path) > 0;
+#else
+    Q_UNUSED(path)
+    return false;
+#endif
 }
 
 MidiPlugin::~MidiPlugin()
@@ -79,6 +124,9 @@ bool MidiPlugin::openOutput(quint32 output, quint32 universe)
 {
     qDebug() << "[MIDI] open output: " << output;
 
+    // (DMX Total Control: the universe threads don't write meanwhile)
+    QMutexLocker locker(&m_devicesMutex);
+
     MidiOutputDevice* dev = outputDevice(output);
 
     if (dev == NULL)
@@ -86,7 +134,28 @@ bool MidiPlugin::openOutput(quint32 output, quint32 universe)
 
     addToMap(universe, output, Output);
 
-    dev->open();
+    // DMX Total Control: open already for this universe (its line got
+    // another number): it is, nothing is opened or sent again (an APC40
+    // mkII would get its template and lose its LEDs); open for another
+    // universe: not for this one (the line that took its number)
+    switch (MidiLineMatch::openAction(dev->isOpen(), dev->openUniverse(), universe))
+    {
+        case MidiLineMatch::AlreadyOpen:
+            // (its number now: its data from here on)
+            dev->setOpenLine(output);
+            return true;
+        case MidiLineMatch::Refuse:
+            return false;
+        case MidiLineMatch::Open:
+            break;
+    }
+
+    // DMX Total Control: whether it opened (a port another program holds
+    // doesn't open: its patch says so)
+    if (dev->open() == false)
+        return false;
+    dev->setOpenUniverse(universe);
+    dev->setOpenLine(output);
 
     if (dev->midiTemplateName() != "")
     {
@@ -95,22 +164,31 @@ bool MidiPlugin::openOutput(quint32 output, quint32 universe)
         MidiTemplate* templ = midiTemplate(dev->midiTemplateName());
 
         if (templ != NULL)
-            sendSysEx(output, templ->initMessage());
+            dev->writeSysEx(templ->initMessage());
     }
-    // DMX Total Control: whether it is open (a port another program holds
-    // doesn't open: its patch says so); open already for another patch, yes
-    return dev->isOpen();
+    return true;
 }
 
 void MidiPlugin::closeOutput(quint32 output, quint32 universe)
 {
     qDebug() << Q_FUNC_INFO;
 
+    // (DMX Total Control: the universe threads don't write meanwhile)
+    QMutexLocker locker(&m_devicesMutex);
+
     MidiOutputDevice* dev = outputDevice(output);
     if (dev != NULL)
     {
-        removeFromMap(output, universe, Output);
-        dev->close();
+        // DMX Total Control: (universe and line in this order: they were
+        // swapped, and the map kept the line) and only a port this universe
+        // opened is closed (not the one that took its number)
+        removeFromMap(universe, output, Output);
+        if (dev->isOpen() && dev->openUniverse() == universe)
+        {
+            dev->close();
+            dev->setOpenUniverse(UINT_MAX);
+            dev->setOpenLine(UINT_MAX);
+        }
     }
 }
 
@@ -198,10 +276,15 @@ QString MidiPlugin::outputInfo(quint32 output)
 
 void MidiPlugin::writeUniverse(quint32 universe, quint32 output, const QByteArray &data, bool dataChanged)
 {
-    Q_UNUSED(universe)
+    // DMX Total Control: (a universe thread) the lists don't change
+    // meanwhile; only to a port this universe opened, at the line it has
+    // for its patch (a line that took another one's number never gets its
+    // data: not even the LEDs of this universe's controller, between a look
+    // that renumbered them and the reconnect of the patches)
+    QMutexLocker locker(&m_devicesMutex);
 
     MidiOutputDevice* dev = outputDevice(output);
-    if (dev != NULL && dataChanged)
+    if (dev != NULL && dataChanged && dev->isOpen() && dev->openUniverse() == universe && dev->openLine() == output)
         dev->writeUniverse(data);
 }
 
@@ -219,21 +302,40 @@ MidiOutputDevice* MidiPlugin::outputDevice(quint32 output) const
 
 bool MidiPlugin::openInput(quint32 input, quint32 universe)
 {
-    Q_UNUSED(universe)
     qDebug() << "[MIDI] Open Input: " << input;
 
     MidiInputDevice* dev = inputDevice(input);
-    if (dev != NULL && dev->isOpen() == false)
+    if (dev == NULL)
+        return false;
+
+    // DMX Total Control: (also when it doesn't open, or isn't this
+    // universe's: the settings its patch gives are kept for the show)
+    addToMap(universe, input, Input);
+
+    // DMX Total Control: open already for this universe (its line got
+    // another number, KPluginKeepsOpenLines): it is, nothing is opened
+    // again (false here would leave its patch deaf); open for another
+    // universe: not for this one, as before
+    switch (MidiLineMatch::openAction(dev->isOpen(), dev->openUniverse(), universe))
     {
-        connect(dev, SIGNAL(valueChanged(QVariant,ushort,uchar)),
-                this, SLOT(slotValueChanged(QVariant,ushort,uchar)));
-        // DMX Total Control: and the MIDI timecode
-        connect(dev, SIGNAL(keyValueChanged(QVariant,ushort,uchar,QString)),
-                this, SLOT(slotKeyValueChanged(QVariant,ushort,uchar,QString)));
-        addToMap(universe, input, Input);
-        return dev->open();
+        case MidiLineMatch::AlreadyOpen:
+            return true;
+        case MidiLineMatch::Refuse:
+            return false;
+        case MidiLineMatch::Open:
+            break;
     }
-    return false;
+
+    // (DMX Total Control: once, also for a port opened again)
+    connect(dev, SIGNAL(valueChanged(QVariant,ushort,uchar)),
+            this, SLOT(slotValueChanged(QVariant,ushort,uchar)), Qt::UniqueConnection);
+    // DMX Total Control: and the MIDI timecode
+    connect(dev, SIGNAL(keyValueChanged(QVariant,ushort,uchar,QString)),
+            this, SLOT(slotKeyValueChanged(QVariant,ushort,uchar,QString)), Qt::UniqueConnection);
+    if (dev->open() == false)
+        return false;
+    dev->setOpenUniverse(universe);
+    return true;
 }
 
 void MidiPlugin::closeInput(quint32 input, quint32 universe)
@@ -241,10 +343,17 @@ void MidiPlugin::closeInput(quint32 input, quint32 universe)
     qDebug() << Q_FUNC_INFO;
 
     MidiInputDevice* dev = inputDevice(input);
-    if (dev != NULL && dev->isOpen() == true)
+    if (dev == NULL)
+        return;
+
+    // DMX Total Control: (universe and line in this order: they were
+    // swapped, and the map kept the line) and only a port this universe
+    // opened is closed (not the one that took its number)
+    removeFromMap(universe, input, Input);
+    if (dev->isOpen() == true && dev->openUniverse() == universe)
     {
-        removeFromMap(input, universe, Input);
         dev->close();
+        dev->setOpenUniverse(UINT_MAX);
         disconnect(dev, SIGNAL(valueChanged(QVariant,ushort,uchar)),
                    this, SLOT(slotValueChanged(QVariant,ushort,uchar)));
         disconnect(dev, SIGNAL(keyValueChanged(QVariant,ushort,uchar,QString)),
@@ -324,12 +433,12 @@ QString MidiPlugin::inputInfo(quint32 input)
 
 void MidiPlugin::sendFeedBack(quint32 universe, quint32 output, quint32 channel, uchar value, const QVariant &params)
 {
-    Q_UNUSED(universe)
-
     qDebug() << "[sendFeedBack] universe:" << universe << ", output:" << output;
 
     MidiOutputDevice* dev = outputDevice(output);
-    if (dev != NULL)
+    // (DMX Total Control: only to a port this universe opened, at its line:
+    // never the LEDs of a controller to the device that took its number)
+    if (dev != NULL && dev->isOpen() && dev->openUniverse() == universe && dev->openLine() == output)
     {
         qDebug() << "[sendFeedBack] Dev:" << dev->name() << ", channel:" << channel << ", value:" << value << dev->sendNoteOff();
         uchar cmd = 0;
@@ -351,6 +460,8 @@ void MidiPlugin::sendSysEx(quint32 output, const QByteArray &data)
 {
     qDebug() << "sendSysEx data: " << data;
 
+    // (DMX Total Control: the patches send theirs through setParameter(),
+    // KPluginSendSysEx, to the port their universe opened)
     MidiOutputDevice* dev = outputDevice(output);
     if (dev != NULL)
         dev->writeSysEx(data);
@@ -364,31 +475,57 @@ MidiInputDevice* MidiPlugin::inputDevice(quint32 input) const
         return NULL;
 }
 
+int MidiPlugin::emittingInput(const QVariant &uid) const
+{
+    // DMX Total Control: the device that sent it, itself (two ports may
+    // share a UID: a name without its SetupAPI entry), still in the list
+    // and open: a value queued before its port went is dropped. The sender
+    // is only compared, never read: it may be gone
+    const QObject *from = sender();
+    const QList<MidiInputDevice*> devices = m_enumerator->inputDevices();
+    for (int i = 0; i < devices.size(); i++)
+    {
+        MidiInputDevice *dev = devices.at(i);
+        if (dev == from)
+            return (dev->uid() == uid && dev->isOpen()) ? i : -1;
+    }
+    return -1;
+}
+
+quint32 MidiPlugin::emittingUniverse(int input) const
+{
+    // DMX Total Control: the universe that opened it; a line that more than
+    // one patch has (a QLC+ show that patches one input into two universes)
+    // keeps «any universe», as before
+    int patches = 0;
+    for (auto it = m_universesMap.cbegin(); it != m_universesMap.cend(); ++it)
+    {
+        if (it.value().inputLine == quint32(input))
+            patches++;
+    }
+    if (patches > 1)
+        return UINT_MAX;
+    return m_enumerator->inputDevices().at(input)->openUniverse();
+}
+
 void MidiPlugin::slotValueChanged(const QVariant& uid, ushort channel, uchar value)
 {
-    for (int i = 0; i < m_enumerator->inputDevices().size(); i++)
+    // DMX Total Control: with the universe that opened it (its patch alone
+    // takes it: not the one of a line that has its number now)
+    const int i = emittingInput(uid);
+    if (i >= 0)
     {
-        MidiInputDevice* dev = m_enumerator->inputDevices().at(i);
-        if (dev->uid() == uid)
-        {
-            emit valueChanged(UINT_MAX, i, channel, value,
-                              channel == CHANNEL_OFFSET_MBC_BEAT ? "beat" : "");
-            break;
-        }
+        emit valueChanged(emittingUniverse(i), i, channel, value,
+                          channel == CHANNEL_OFFSET_MBC_BEAT ? "beat" : "");
     }
 }
 
 void MidiPlugin::slotKeyValueChanged(const QVariant& uid, ushort channel, uchar value, const QString& key)
 {
     // DMX Total Control: the MIDI timecode, with its time in the key
-    for (int i = 0; i < m_enumerator->inputDevices().size(); i++)
-    {
-        if (m_enumerator->inputDevices().at(i)->uid() == uid)
-        {
-            emit valueChanged(UINT_MAX, i, channel, value, key);
-            break;
-        }
-    }
+    const int i = emittingInput(uid);
+    if (i >= 0)
+        emit valueChanged(emittingUniverse(i), i, channel, value, key);
 }
 
 /*****************************************************************************
@@ -473,10 +610,12 @@ void MidiPlugin::setParameter(quint32 universe, quint32 line, Capability type,
                               QString name, QVariant value)
 {
     // DMX Total Control: a SysEx message to send now (OutputPatch::sendSysEx),
-    // not a parameter: nothing is kept
+    // not a parameter: nothing is kept. Only to a port this universe opened
     if (type == Output && name == KPluginSendSysEx)
     {
-        sendSysEx(line, value.toByteArray());
+        MidiOutputDevice *out = outputDevice(line);
+        if (out != NULL && out->isOpen() && out->openUniverse() == universe && out->openLine() == line)
+            out->writeSysEx(value.toByteArray());
         return;
     }
 
@@ -488,16 +627,21 @@ void MidiPlugin::setParameter(quint32 universe, quint32 line, Capability type,
 
     if (dev != NULL)
     {
-        if (name == "midichannel")
+        // DMX Total Control: a port takes the settings of the universe that
+        // opened it only (not of a patch whose line it took, nor of one
+        // that didn't open it: that one gives them again once it opens);
+        // the plugin keeps them all, for the show
+        MidiDevice *noteOff = qobject_cast<MidiDevice*>(outputDevice(line));
+        if (name == "midichannel" && dev->openUniverse() == universe)
             dev->setMidiChannel(value.toInt());
-        else if (name == "mode")
+        else if (name == "mode" && dev->openUniverse() == universe)
             dev->setMode(MidiDevice::stringToMode(value.toString()));
-        else if (name == "initmessage")
+        else if (name == "initmessage" && dev->openUniverse() == universe)
             dev->setMidiTemplateName(value.toString());
         else if (name == "MIDISendNoteOff")
         {
-            dev = qobject_cast<MidiDevice*>(outputDevice(line));
-            if (dev != NULL)
+            dev = noteOff;
+            if (dev != NULL && dev->openUniverse() == universe)
                 dev->setSendNoteOff(value.toBool());
         }
 
@@ -592,7 +736,10 @@ QList <MidiTemplate*> MidiPlugin::midiTemplates() const
 void MidiPlugin::slotDeviceAdded(uint vid, uint pid)
 {
     qDebug() << Q_FUNC_INFO << QString::number(vid, 16) << QString::number(pid, 16);
-#if !defined(__APPLE__) && !defined(Q_OS_MAC)
+#if defined(WIN32) || defined(Q_OS_WIN)
+    // DMX Total Control: the ports open stay open (rescan() deleted them all)
+    rescanIfChanged(false);
+#elif !defined(__APPLE__) && !defined(Q_OS_MAC)
     m_enumerator->rescan();
 #endif
 }
@@ -600,7 +747,10 @@ void MidiPlugin::slotDeviceAdded(uint vid, uint pid)
 void MidiPlugin::slotDeviceRemoved(uint vid, uint pid)
 {
     qDebug() << Q_FUNC_INFO << QString::number(vid, 16) << QString::number(pid, 16);
-#if !defined(__APPLE__) && !defined(Q_OS_MAC)
+#if defined(WIN32) || defined(Q_OS_WIN)
+    // DMX Total Control: as slotDeviceAdded()
+    rescanIfChanged(false);
+#elif !defined(__APPLE__) && !defined(Q_OS_MAC)
     m_enumerator->rescan();
 #endif
 }

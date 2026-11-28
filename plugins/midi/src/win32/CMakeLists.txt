@@ -35,7 +35,12 @@ target_sources(${module_name} PRIVATE
     ../common/${module_name}.cpp ../common/${module_name}.h
     ../common/midiprotocol.cpp ../common/midiprotocol.h
     ../common/mtcdecoder.cpp ../common/mtcdecoder.h
+    # DMX Total Control: the MIDI ports matched by name when they come and go
+    ../common/midilinematch.cpp ../common/midilinematch.h
     ../common/miditemplate.cpp ../common/miditemplate.h
+    # DMX Total Control: every winmm call through a table (the tests have a
+    # fake one, dtc/test/midiwin)
+    win32midiapi.cpp win32midiapi.h
     win32midienumerator.cpp
     win32midienumeratorprivate.h
     win32midiinputdevice.cpp win32midiinputdevice.h

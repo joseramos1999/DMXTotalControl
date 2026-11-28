@@ -215,6 +215,8 @@ bool InputOutputMap::removeAllUniverses()
     QMutexLocker locker(&m_universeMutex);
     qDeleteAll(m_universeArray);
     m_universeArray.clear();
+    // (DMX Total Control: their patches went)
+    m_inputRenames.clear();
     return true;
 }
 
@@ -476,6 +478,8 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
     QString expectedName = inputName;
     // (DMX Total Control: the line found by UID or name, -1 for none)
     int found = -1;
+    // (DMX Total Control: set anew: its own name, unless found below)
+    m_inputRenames.remove(universe);
 
     if (plugin != NULL)
     {
@@ -484,9 +488,15 @@ bool InputOutputMap::setInputPatch(quint32 universe, const QString &pluginName,
         if (!inputUID.isEmpty())
             lIdx = plugin->inputsUID().indexOf(inputUID);
         // (DMX Total Control: found by its UID: that line, also when its
-        // name changed: the patch takes its new name, it waits for nothing)
+        // name changed: the patch takes its new name, it waits for nothing;
+        // the name asked for is kept for takeInputRenames())
         if (lIdx != -1)
+        {
             expectedName.clear();
+            const QString live = plugin->inputs().value(lIdx);
+            if (inputName.isEmpty() == false && inputName != KInputNone && live != inputName)
+                m_inputRenames.insert(universe, inputName);
+        }
         // 2. Match by display name
         // (DMX Total Control: the saved number first when that line has the
         // name: the same one of identical devices)
@@ -666,6 +676,14 @@ void InputOutputMap::noteRequest(quint32 universe, int role, int index, const QS
     target->setRequestedPatch(request);
     qDebug() << "[IOMAP] universe" << universe << "asked for" << pluginName << askedName
              << (request.pluginMissing ? "(plugin missing)" : "(fell back to its line number)");
+}
+
+QMap<quint32, QString> InputOutputMap::takeInputRenames()
+{
+    // (DMX Total Control)
+    const QMap<quint32, QString> renames = m_inputRenames;
+    m_inputRenames.clear();
+    return renames;
 }
 
 QList<InputOutputMap::UnmatchedPatch> InputOutputMap::unmatchedPatches() const

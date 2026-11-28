@@ -64,7 +64,12 @@ ConfigureMidiPlugin::~ConfigureMidiPlugin()
 
 void ConfigureMidiPlugin::slotRefresh()
 {
+#if defined(WIN32) || defined(Q_OS_WIN)
+    // DMX Total Control: the ports open stay open (rescan() deleted them all)
+    m_plugin->rescanIfChanged(true);
+#else
     m_plugin->m_enumerator->rescan();
+#endif
 }
 
 void ConfigureMidiPlugin::slotMidiChannelValueChanged(int value)

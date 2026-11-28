@@ -147,6 +147,24 @@ public:
      *  never knew it */
     QString lineName() const;
 
+    /** DMX Total Control: the line of another name it may use as its own
+     *  when its own isn't there (its device came back under a name Windows
+     *  numbered anew, «2- APC mini mk2» for «APC mini mk2»), at the next
+     *  reconnect(): inputName() stays the name it waits for (the show saves
+     *  it, with an empty UID), and its own line, when it comes, wins again
+     *  (the other one is closed and forgotten). Empty: none. set() forgets
+     *  it */
+    void setLineAlias(const QString &name);
+    /** DMX Total Control: the name of the line it uses as its own now (see
+     *  setLineAlias()), empty when it is on its own line or waits */
+    QString lineAlias() const;
+
+    /** DMX Total Control: its line, there and open, closed and opened again
+     *  at once, its parameters given again (a handle that died while its
+     *  port is still listed: «Rescan», «Get ready»). Nothing for a line gone
+     *  or not open. @return whether it is open */
+    bool reopen();
+
 signals:
     void inputValueChanged(quint32 inputUniverse, quint32 channel,
                            uchar value, const QString& key = 0);
@@ -176,6 +194,10 @@ private:
     bool m_lineGone;
     bool m_isOpen;
     void rememberLineName();
+    /** DMX Total Control: the alias offered (setLineAlias()) and whether the
+     *  patch is on it now */
+    QString m_lineAlias;
+    bool m_onAlias;
 
     /************************************************************************
      * Pages

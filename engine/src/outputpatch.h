@@ -140,6 +140,24 @@ public:
      *  never knew it (set by number while that line wasn't there) */
     QString lineName() const;
 
+    /** DMX Total Control: the line of another name it may use as its own
+     *  when its own isn't there (the LEDs of a controller that came back
+     *  under a name Windows numbered anew), at the next reconnect():
+     *  outputName() stays the name it waits for (saved, with an empty UID),
+     *  and its own line, when it comes, wins again (the other one is closed
+     *  and forgotten). Empty: none. set() forgets it
+     *  (InputPatch::setLineAlias()) */
+    void setLineAlias(const QString &name);
+    /** DMX Total Control: the name of the line it uses as its own now, empty
+     *  when it is on its own line or waits */
+    QString lineAlias() const;
+
+    /** DMX Total Control: its line, there and open, closed and opened again
+     *  at once, its parameters given again (a handle that died while its
+     *  port is still listed). Nothing for a line gone or not open.
+     *  @return whether it is open */
+    bool reopen();
+
 private:
     /** The reference of the plugin associated by this Output patch */
     QLCIOPlugin* m_plugin;
@@ -157,6 +175,10 @@ private:
     bool m_lineGone;
     bool m_isOpen;
     void rememberLineName();
+    /** DMX Total Control: the alias offered (setLineAlias()) and whether the
+     *  patch is on it now */
+    QString m_lineAlias;
+    bool m_onAlias;
 
     /********************************************************************
      * Value dump

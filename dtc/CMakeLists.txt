@@ -36,6 +36,8 @@ set(SRC_FILES
     src/gdtfimporter.cpp src/gdtfimporter.h
     src/iomanager.cpp src/iomanager.h
     src/networkwatcher.cpp src/networkwatcher.h
+    # Parte 2 · 4: when the MIDI ports are looked at again
+    src/midiwatcher.cpp src/midiwatcher.h
     src/patchmanager.cpp src/patchmanager.h src/patchplan.cpp
     src/patchimport.cpp src/patchtable.cpp src/patchtable.h src/patchkinds.cpp src/patcheffects.cpp
     src/safetymanager.cpp src/safetymanager.h src/safetyparks.cpp src/safetyshowstop.cpp src/safetyfade.cpp
@@ -123,6 +125,9 @@ set(QML_FILES
     qml/components/toastqueue.js
     # Parte 2 · 3a (w4a): what a show says when it opens, on the live pages
     qml/components/opennotice.js
+    # Parte 2 · 4 (w8c): the controllers that come and go, one message per
+    # device at a time (Main.qml, the backend test)
+    qml/components/devicetoasts.js
     # Parte 2 · 6 (w6b): «Revisar» and the panel «Revisión del montaje»
     qml/components/CheckButton.qml
     qml/components/SetupCheckPanel.qml

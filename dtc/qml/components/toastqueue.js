@@ -250,6 +250,13 @@ function close(state, now) {
     return true
 }
 
+/** (Parte 2 · 4) A message of $key on screen or waiting its turn (the
+ *  controllers that come and go: devicetoasts.js) */
+function has(state, key) {
+    key = key ? String(key) : ""
+    return key.length > 0 && (state.shown.some(e => e.key === key) || state.waiting.some(e => e.key === key))
+}
+
 /** In how many ms tick() may change something; -1: nothing to wait for */
 function nextCheck(state, now) {
     // (held: only the one on screen, at its time)

@@ -1046,6 +1046,49 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Key PAUSE (instead of the show stop)</source>
         <translation>Tecla PAUSA (en lugar de la parada de show)</translation>
     </message>
+    <message>
+        <source>%1 connected as «%2»</source>
+        <translation>%1 conectado como «%2»</translation>
+    </message>
+    <message>
+        <source>Devices searched again</source>
+        <translation>Dispositivos buscados de nuevo</translation>
+    </message>
+    <message>
+        <source>The mappings of %1 go to %2</source>
+        <translation>Los mapeos de %1 pasan a %2</translation>
+    </message>
+    <message>
+        <source>%1 is not connected: its mappings will work once it is plugged in</source>
+        <translation>%1 no está conectado: sus mapeos funcionarán al conectarlo</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>y %n más</numerusform>
+            <numerusform>y %n más</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 was disconnected. What it held was let go of; its mappings come back by themselves when it is plugged in again.</source>
+        <translation>%1 se ha desconectado. Lo que tenía pulsado se ha soltado; sus mapeos vuelven solos al conectarlo.</translation>
+    </message>
+    <message>
+        <source>%1 was disconnected. Its mappings come back by themselves when it is plugged in again.</source>
+        <translation>%1 se ha desconectado. Sus mapeos vuelven solos al conectarlo.</translation>
+    </message>
+    <message>
+        <source>%1 is connected but doesn&apos;t open (is another program using it?)</source>
+        <translation>%1 está conectado pero no se puede abrir (¿lo usa otro programa?)</translation>
+    </message>
+    <message>
+        <source>%1 connected again: its mode and its LEDs, ready</source>
+        <translation>%1 conectado de nuevo: su modo y sus LEDs, listos</translation>
+    </message>
+    <message>
+        <source>%1 connected again</source>
+        <translation>%1 conectado de nuevo</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -6258,6 +6301,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>It was saved with a newer version of DMX Total Control. This version doesn&apos;t know all its parts: saving over it drops them. The show there now is kept in «Previous versions».</source>
         <translation>Se guardó con una versión más nueva de DMX Total Control. Esta versión no conoce todas sus partes: guardarlo encima las quita. El show de ahora queda en «Versiones anteriores».</translation>
     </message>
+    <message>
+        <source>New MIDI controller: %1</source>
+        <translation>Nuevo controlador MIDI: %1</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Activar</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -6693,10 +6744,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Preparar</translation>
     </message>
     <message>
-        <source>Puts the controller in the mode its mappings use (Session mode on an APC mini mk2, Ableton mode on an APC40 mkII) and sends all its LEDs again. Use it after switching the controller off and on, or after changing its mode.</source>
-        <translation>Pone el controlador en el modo que usan sus mapeos (modo Session en una APC mini mk2, modo Ableton en una APC40 mkII) y le vuelve a enviar todos sus LEDs. Úsalo después de apagarlo y encenderlo o de cambiarle el modo.</translation>
-    </message>
-    <message>
         <source>%1 is ready</source>
         <translation>%1 está listo</translation>
     </message>
@@ -6739,10 +6786,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Feedback (LEDs)</source>
         <translation>Feedback (LEDs)</translation>
-    </message>
-    <message>
-        <source>No input devices found. Connect a MIDI controller (or a DMX interface with an input) and press “Search again”.</source>
-        <translation>No se encontraron dispositivos de entrada. Conecta un controlador MIDI (o una interfaz DMX con entrada) y pulsa «Buscar de nuevo».</translation>
     </message>
     <message>
         <source>Messages in and out</source>
@@ -6794,6 +6837,46 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>%n control mapeado</numerusform>
             <numerusform>%n controles mapeados</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Waiting for it to be connected</source>
+        <translation>Esperando a que se conecte</translation>
+    </message>
+    <message>
+        <source>Its LEDs can&apos;t be opened: another program may be using them</source>
+        <translation>Sus LEDs no se pueden abrir: puede que otro programa los esté usando</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be opened: another program may be using it</source>
+        <translation>No se puede abrir: puede que otro programa lo esté usando</translation>
+    </message>
+    <message>
+        <source>LEDs: waiting for them to be connected</source>
+        <translation>LEDs: esperando a que se conecte</translation>
+    </message>
+    <message>
+        <source>Connected as «%1»</source>
+        <translation>Conectado como «%1»</translation>
+    </message>
+    <message>
+        <source>Use another…</source>
+        <translation>Usar otro…</translation>
+    </message>
+    <message>
+        <source>If it came back with another name: its universe and all its mappings go to the device you choose</source>
+        <translation>Si ha vuelto con otro nombre: su universo y todos sus mapeos pasan al dispositivo que elijas</translation>
+    </message>
+    <message>
+        <source>Puts the controller in the mode its mappings use and sends all its LEDs again. When it is plugged in again this is done by itself; use it if its LEDs are not right or after changing its mode.</source>
+        <translation>Pone el controlador en el modo que usan sus mapeos y le vuelve a enviar todos sus LEDs. Al volver a enchufarlo esto se hace solo; úsalo si sus LEDs no están bien o después de cambiarle el modo.</translation>
+    </message>
+    <message>
+        <source>No input devices found. Connect a MIDI controller (or a DMX interface with an input): it appears by itself (if it doesn&apos;t, press “Search again”).</source>
+        <translation>No se encontraron dispositivos de entrada. Conecta un controlador MIDI (o una interfaz DMX con entrada): aparece solo (si no, pulsa «Buscar de nuevo»).</translation>
+    </message>
+    <message>
+        <source>No other device connected</source>
+        <translation>No hay otro dispositivo conectado</translation>
     </message>
 </context>
 <context>

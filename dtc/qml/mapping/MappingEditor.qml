@@ -155,8 +155,11 @@ Flickable {
         return list
     }
     readonly property var deviceList: {
+        // (Parte 2 · 4: an enabled device that waits for its port is said
+        // not connected, as the absent ones)
         let list = [{ key: "", name: qsTr("Any device") }].concat(
-            Core.mapping.devices.filter(d => d.kind === editor.source && d.enabled).map(d => ({ key: d.key, name: d.name })))
+            Core.mapping.devices.filter(d => d.kind === editor.source && d.enabled)
+                .map(d => ({ key: d.key, name: d.waiting ? qsTr("%1 (not connected)").arg(d.name) : d.name })))
         // a device that isn't connected now keeps its mappings
         let key = mapping.device || ""
         if (key.length > 0 && list.findIndex(d => d.key === key) < 0)

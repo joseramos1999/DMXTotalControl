@@ -27,6 +27,8 @@
 #include <QKeyEvent>
 #include <QLocale>
 #include <QSet>
+#include <QDateTime>
+#include <QRegularExpression>
 #include <qmath.h>
 #include <algorithm>
 #include <functional>
@@ -35,6 +37,10 @@
 #include "playbackmanager.h"
 #include "cuelisteditor.h"
 #include "iomanager.h"
+// (Parte 2 · 4: the MIDI ports looked at again, the session log)
+#include "midiwatcher.h"
+#include "sessionlog.h"
+#include "appsettings.h"
 #include "drivecontrol.h"
 #include "zonemanager.h"
 #include "livemixer.h"
@@ -45,6 +51,7 @@
 #include "scenetaps.h"
 
 #include "inputoutputmap.h"
+#include "ioplugincache.h"
 // (Parte 2 · 6, w6fix: the patches a show asked for, kept)
 #include "universe.h"
 #include "functionparent.h"
@@ -160,6 +167,8 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
     , m_feedbackTimer(new QTimer(this))
     , m_namesPending(false)
     , m_revision(0)
+    , m_ledResendMs(1000)
+    , m_resumeLookMs(2500)
 {
     // (first: QML reads the new revision)
     connect(this, &ControlMapper::mappingsChanged, this, [this]() { m_revision++; });
@@ -169,8 +178,10 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
     connect(m_core->doc()->inputOutputMap(), SIGNAL(universeAdded(quint32)), this, SLOT(slotUniversesChanged()));
     // a removed universe takes the input of its device with it
     connect(m_core->doc()->inputOutputMap(), SIGNAL(universeRemoved(quint32)), this, SLOT(slotUniversesChanged()));
+    // (Parte 2 · 4: a MIDI controller that went, came back, doesn't open; a
+    // new one plugged in. Then the devices are read again)
     connect(m_core->doc()->inputOutputMap(), SIGNAL(pluginConfigurationChanged(QString,bool)),
-            this, SIGNAL(devicesChanged()));
+            this, SLOT(slotPluginConfigurationChanged(QString)));
     // opening a show adds its universes before it patches them: the devices
     // are read again once it is loaded
     connect(m_core->doc(), SIGNAL(loaded()), this, SIGNAL(devicesChanged()));
@@ -240,10 +251,40 @@ static QString kindOfPlugin(const QString &plugin)
     return "dmx";
 }
 
+/** Parte 2 · 4: a device name without the number Windows puts before a
+ *  second device of the same name: «2- APC mini mk2» is «APC mini mk2» */
+static QString withoutNumber(const QString &name)
+{
+    static const QRegularExpression number(QStringLiteral("^\\d+-\\s*"));
+    QString base = name;
+    return base.remove(number);
+}
+
+/** Parte 2 · 4: what an enabled device's patches say of it (states of
+ *  devices(), enabledDevices()) */
+static void putState(QVariantMap &device, const QVariantMap &state)
+{
+    for (const char *key : { "waiting", "ledsWaiting", "openFailed", "reason", "alias" })
+        device.insert(key, state.value(key));
+}
+
 QVariantList ControlMapper::devices() const
 {
     QVariantList list;
     InputOutputMap *io = m_core->doc()->inputOutputMap();
+    // (Parte 2 · 4: the enabled ones by their patches: their universe and
+    // state; the port a controller uses as its own has no row: its row is
+    // that controller's)
+    const QList<QVariantMap> enabledList = enabledDevices();
+    QHash<QString, QVariantMap> enabled;
+    QSet<QString> aliasPorts;
+    for (const QVariantMap &device : enabledList)
+    {
+        enabled.insert(device.value("key").toString(), device);
+        if (device.value("alias").toString().isEmpty() == false)
+            aliasPorts.insert(device.value("plugin").toString() + "|" + device.value("alias").toString());
+    }
+    QSet<QString> listed;
     for (const QString &plugin : io->inputPluginNames())
     {
         const QStringList lines = io->pluginInputs(plugin);
@@ -251,7 +292,10 @@ QVariantList ControlMapper::devices() const
         for (int line = 0; line < lines.count(); line++)
         {
             QString key = plugin + "|" + lines.at(line);
-            int universe = universeOf(key);
+            if (aliasPorts.contains(key))
+                continue;
+            // (its patch: the enabled ones, read once above)
+            const int universe = enabled.contains(key) ? enabled.value(key).value("universe").toInt() : -1;
             OutputPatch *feedback = universe >= 0 ? io->feedbackPatch(quint32(universe)) : nullptr;
 
             QVariantMap device;
@@ -264,10 +308,118 @@ QVariantList ControlMapper::devices() const
             device.insert("feedback", feedback != nullptr && feedback->isPatched());
             device.insert("canFeedback", outputs.contains(lines.at(line)) || kindOfPlugin(plugin) == "osc");
             device.insert("controller", controllerOf(lines.at(line)));
+            putState(device, universe >= 0 ? enabled.value(key) : QVariantMap({ { "waiting", false },
+                                                                                { "ledsWaiting", false },
+                                                                                { "openFailed", false },
+                                                                                { "reason", QString() },
+                                                                                { "alias", QString() } }));
             list.append(device);
+            listed.insert(key);
         }
     }
+    // Parte 2 · 4: an enabled device whose port isn't there (unplugged, a
+    // show opened without it: it waits for it), or that uses a port of
+    // another name as its own: its row all the same, with its universe and
+    // its LEDs as they are
+    for (const QVariantMap &state : enabledList)
+    {
+        const QString key = state.value("key").toString();
+        if (listed.contains(key))
+            continue;
+        QVariantMap device = state;
+        const QString kind = state.value("kind").toString();
+        device.insert("canFeedback", state.value("feedback").toBool() || kind == "midi" || kind == "osc");
+        list.append(device);
+    }
     return sortDevices(list);
+}
+
+QList<QVariantMap> ControlMapper::enabledDevices() const
+{
+    QList<QVariantMap> list;
+    InputOutputMap *io = m_core->doc()->inputOutputMap();
+    QSet<QString> seen;
+    for (quint32 u = 0; u < io->universesCount(); u++)
+    {
+        InputPatch *input = io->inputPatch(u);
+        if (input == nullptr || input->plugin() == nullptr || input->isPatched() == false)
+            continue;
+        const QString plugin = input->pluginName();
+        // (the name its patch knows: no plugin is asked for its lines, the
+        // pilot reads this every second. None: its line wasn't there when it
+        // was set, and isn't one of the plugin's: no device)
+        const QString name = input->lineName();
+        if (name.isEmpty() || name == KInputNone)
+            continue;
+        const QString key = plugin + "|" + name;
+        // (a device in two universes, a QLC+ show: the first one)
+        if (seen.contains(key))
+            continue;
+        seen.insert(key);
+
+        OutputPatch *feedback = io->feedbackPatch(u);
+        const bool leds = feedback != nullptr && feedback->isPatched();
+        const bool waiting = input->lineGone();
+        const bool inputFailed = waiting == false && input->isOpen() == false;
+        const bool ledsFailed = waiting == false && leds && feedback->lineGone() == false && feedback->isOpen() == false;
+        QVariantMap device;
+        device.insert("key", key);
+        device.insert("plugin", plugin);
+        device.insert("name", name);
+        device.insert("kind", kindOfPlugin(plugin));
+        device.insert("enabled", true);
+        device.insert("universe", int(u));
+        device.insert("feedback", leds);
+        device.insert("controller", controllerOf(name));
+        device.insert("waiting", waiting);
+        device.insert("ledsWaiting", waiting == false && leds && feedback->lineGone());
+        device.insert("openFailed", inputFailed || ledsFailed);
+        device.insert("reason", inputFailed ? QStringLiteral("input") : ledsFailed ? QStringLiteral("leds") : QString());
+        device.insert("alias", input->lineAlias());
+        list.append(device);
+    }
+    return list;
+}
+
+QString ControlMapper::statusOf(const QVariantMap &device)
+{
+    if (device.value("waiting").toBool())
+        return QStringLiteral("gone");
+    if (device.value("openFailed").toBool())
+        return QStringLiteral("failed");
+    if (device.value("ledsWaiting").toBool())
+        return QStringLiteral("ledsWaiting");
+    return QStringLiteral("ok");
+}
+
+bool ControlMapper::findsPortsByItself(const QString &plugin) const
+{
+    return MidiWatcher::findsPortsByItself(m_core->doc()->ioPluginCache()->plugin(plugin));
+}
+
+QVariantList ControlMapper::deviceStates() const
+{
+    QVariantList list;
+    const QHash<QString, int> mapped = mappedDevices();
+    QHash<QString, bool> watched;
+    for (const QVariantMap &device : enabledDevices())
+    {
+        const QString key = device.value("key").toString();
+        const QString plugin = device.value("plugin").toString();
+        if (watched.contains(plugin) == false)
+            watched.insert(plugin, findsPortsByItself(plugin));
+        QVariantMap state = device;
+        state.remove("enabled");
+        state.remove("feedback");
+        state.insert("mappings", mapped.value(key));
+        state.insert("state", device.value("waiting").toBool()      ? QStringLiteral("gone")
+                              : device.value("openFailed").toBool() ? QStringLiteral("failed")
+                                                                    : QStringLiteral("ok"));
+        state.insert("since", m_presence.value(key).since);
+        state.insert("watched", watched.value(plugin));
+        list.append(state);
+    }
+    return list;
 }
 
 QVariantList ControlMapper::sortDevices(const QVariantList &devices)
@@ -573,8 +725,11 @@ QList<QByteArray> ControlMapper::modeMessages(const QString &controller)
 
 bool ControlMapper::isReadyController(const QVariantMap &device)
 {
+    // (Parte 2 · 4: not while it waits for its port, nor its LEDs for theirs:
+    // it gets ready when they come)
     return device.value("kind").toString() == "midi" && device.value("enabled").toBool() &&
-           device.value("feedback").toBool() && device.value("controller").toString().startsWith("apc");
+           device.value("feedback").toBool() && device.value("controller").toString().startsWith("apc") &&
+           device.value("waiting").toBool() == false && device.value("ledsWaiting").toBool() == false;
 }
 
 void ControlMapper::readyController(const QVariantMap &device, bool again)
@@ -592,7 +747,11 @@ void ControlMapper::readyController(const QVariantMap &device, bool again)
 
     // the mode its mappings use. The APC40 mkII: the QLC+ MIDI template
     // sends it when the output opens; again, without reopening the port,
-    // on "Get ready" (switched off and on, it lost it)
+    // on "Get ready" (switched off and on, it lost it). Parte 2 · 4: a plugin
+    // that keeps its ports open (the MIDI one on Windows) never opens it
+    // again for that: the template is kept for its next real opening, and
+    // the message is sent here every time it gets ready
+    const bool keepsOpen = patch->plugin() != nullptr && patch->plugin()->property(KPluginKeepsOpenLines).toBool();
     bool modeSent = false;
     if (controller == "apc40mk2")
     {
@@ -600,10 +759,11 @@ void ControlMapper::readyController(const QVariantMap &device, bool again)
         if (patch->getPluginParameters().value("initmessage").toString() != ableton)
         {
             patch->setPluginParameter("initmessage", ableton);
-            modeSent = patch->reconnect();
+            if (keepsOpen == false)
+                modeSent = patch->reconnect();
         }
     }
-    if (modeSent == false && (controller == "apcmini2" || again))
+    if (modeSent == false && (controller == "apcmini2" || again || (controller == "apc40mk2" && keepsOpen)))
     {
         // (the mk2 every time: one left in Note or Drum mode works as it is)
         const QList<QByteArray> messages = modeMessages(controller);
@@ -626,33 +786,76 @@ void ControlMapper::readyController(const QVariantMap &device, bool again)
 
 void ControlMapper::initControllers()
 {
-    for (const QVariant &v : devices())
+    // Parte 2 · 4 (D4): a controller of the show that waits, whose port is
+    // there under the name Windows gives a second one, takes it
+    QHash<QString, QString> aliased;
+    QSet<QString> midiPlugins;
+    for (const QVariantMap &device : enabledDevices())
     {
-        const QVariantMap device = v.toMap();
+        if (device.value("kind").toString() == QLatin1String("midi") && device.value("waiting").toBool())
+            midiPlugins.insert(device.value("plugin").toString());
+    }
+    for (const QString &plugin : std::as_const(midiPlugins))
+        aliased.insert(lookForAliases(plugin));
+
+    // (Parte 2 · 4: the devices from their patches, not the lines of every
+    // plugin)
+    const QList<QVariantMap> devices = enabledDevices();
+    for (const QVariantMap &device : devices)
+    {
         if (isReadyController(device))
             readyController(device, false);
     }
     // everything is sent again on the next tick
     m_sentFeedback.clear();
+    // (what each device is now, told from now on when it changes)
+    rebuildPresence();
+    for (const QVariantMap &device : devices)
+    {
+        const QString key = device.value("key").toString();
+        if (aliased.contains(key))
+        {
+            const QString name = device.value("name").toString();
+            emit controllerChanged(name, QStringLiteral("alias"), 0, key,
+                                   tr("%1 connected as «%2»").arg(name, aliased.value(key)));
+        }
+    }
 }
 
 void ControlMapper::refreshController(const QString &deviceKey)
 {
-    for (const QVariant &v : devices())
-    {
-        const QVariantMap device = v.toMap();
-        if (device.value("key").toString() != deviceKey || isReadyController(device) == false)
-            continue;
-        readyController(device, true);
-        // its LEDs (and knob rings) are all sent again on the next tick: the
-        // mappings of that device and those of any MIDI device
-        for (const QVariantMap &m : std::as_const(m_mappings))
+    // (Parte 2 · 4: the MIDI ports by their names first, cheap: a port that
+    // came before it since the last look gave its number to another one,
+    // which its patch would open as its own)
+    if (m_core->io() != nullptr && m_core->io()->midiWatcher() != nullptr)
+        m_core->io()->midiWatcher()->checkNow(false);
+    auto find = [this, &deviceKey]() {
+        for (const QVariantMap &device : enabledDevices())
         {
-            const QString mapped = m.value("device").toString();
-            if (m.value("source").toString() == "midi" && (mapped == deviceKey || mapped.isEmpty()))
-                m_sentFeedback.remove(m.value("id").toInt());
+            if (device.value("key").toString() == deviceKey)
+                return device;
         }
+        return QVariantMap();
+    };
+    QVariantMap device = find();
+    if (device.isEmpty() || isReadyController(device) == false)
+        return;
+    // (Parte 2 · 4: its own ports closed and opened again, a moment: a handle
+    // that died with its name still there; no other port)
+    reopenPorts(device);
+    device = find();
+    if (device.isEmpty() || isReadyController(device) == false || statusOf(device) != QLatin1String("ok"))
+    {
+        // (it didn't open again: said)
+        if (device.isEmpty() == false)
+            transition(device, device.value("alias").toString());
+        emit devicesChanged();
+        return;
     }
+    readyController(device, true);
+    // its LEDs (and knob rings) are all sent again on the next tick: the
+    // mappings of that device and those of any MIDI device
+    resendLeds(deviceKey);
 }
 
 int ControlMapper::universeOf(const QString &deviceKey) const
@@ -767,11 +970,21 @@ void ControlMapper::setDeviceEnabled(const QString &key, bool enabled)
         int line = io->pluginInputs(plugin).indexOf(name);
         io->setInputPatch(quint32(universe), plugin, QString(), name, quint32(qMax(0, line)));
         // MIDI: every channel, with the MIDI channel in the input channel
-        if (InputPatch *patch = io->inputPatch(quint32(universe)))
-            if (kindOfPlugin(plugin) == "midi")
-                patch->setPluginParameter("midichannel", MIDI_OMNI);
+        InputPatch *input = io->inputPatch(quint32(universe));
+        if (input != nullptr && kindOfPlugin(plugin) == "midi")
+            input->setPluginParameter("midichannel", MIDI_OMNI);
         // the LEDs, when the device can show them
-        if (io->pluginOutputs(plugin).contains(name))
+        bool leds = io->pluginOutputs(plugin).contains(name);
+        // (Parte 2 · 4, D4: a controller whose port isn't there, there under
+        // the name Windows gives a second one: it takes that port at once,
+        // and its LEDs too)
+        if (leds == false && input != nullptr && input->lineGone() && kindOfPlugin(plugin) == "midi")
+        {
+            lookForAliases(plugin);
+            const QString alias = input->lineAlias();
+            leds = alias.isEmpty() == false && io->pluginOutputs(plugin).contains(alias);
+        }
+        if (leds)
             setDeviceFeedback(key, true);
         // (Parte 2 · 6, w6fix: a device enabled by hand there: what the show
         // asked for there and didn't get goes, its LEDs too)
@@ -785,6 +998,8 @@ void ControlMapper::setDeviceEnabled(const QString &key, bool enabled)
     io->saveDefaults();
     if (changed)
         m_core->doc()->setModified();
+    // (Parte 2 · 4: what it is now, without telling it)
+    rebuildPresence();
     emit devicesChanged();
 }
 
@@ -811,16 +1026,38 @@ void ControlMapper::setDeviceFeedback(const QString &key, bool enabled)
     const QString before = feedback();
     if (enabled)
     {
-        int line = io->pluginOutputs(plugin).indexOf(name);
+        const QStringList outputs = io->pluginOutputs(plugin);
+        int line = outputs.indexOf(name);
         if (line < 0 && kindOfPlugin(plugin) == "osc")
             line = 0;
-        if (line < 0)
+        // (Parte 2 · 4: a MIDI controller whose port isn't there, of a plugin
+        // that finds its lines by name: its LEDs wait for it by its name, and
+        // the show saves them; on the port of another name it uses as its
+        // own (D4), they are there. Never at a number another device has)
+        QLCIOPlugin *found = m_core->doc()->ioPluginCache()->plugin(plugin);
+        const bool waited = line < 0 && kindOfPlugin(plugin) == "midi" && found != nullptr &&
+                            found->property(KPluginLinesByName).toBool();
+        if (line < 0 && waited == false)
         {
             emit devicesChanged();
             return;
         }
-        io->setOutputPatch(quint32(universe), plugin, QString(), io->pluginOutputs(plugin).value(line),
-                           quint32(line), true);
+        if (waited)
+        {
+            io->setOutputPatch(quint32(universe), plugin, QString(), name, 0, true);
+            InputPatch *input = io->inputPatch(quint32(universe));
+            const QString alias = input != nullptr ? input->lineAlias() : QString();
+            OutputPatch *leds = io->feedbackPatch(quint32(universe));
+            if (leds != nullptr && leds->lineGone() && alias.isEmpty() == false && outputs.contains(alias))
+            {
+                leds->setLineAlias(alias);
+                leds->reconnect();
+            }
+        }
+        else
+        {
+            io->setOutputPatch(quint32(universe), plugin, QString(), outputs.value(line), quint32(line), true);
+        }
         if (OutputPatch *patch = io->feedbackPatch(quint32(universe)))
             if (kindOfPlugin(plugin) == "midi")
                 patch->setPluginParameter("midichannel", MIDI_OMNI);
@@ -843,6 +1080,8 @@ void ControlMapper::setDeviceFeedback(const QString &key, bool enabled)
     // (saved in the show, as the input)
     if (feedback() != before)
         m_core->doc()->setModified();
+    // (Parte 2 · 4: what it is now, without telling it)
+    rebuildPresence();
     emit devicesChanged();
 }
 
@@ -853,9 +1092,685 @@ void ControlMapper::slotUniversesChanged()
         emit devicesChanged();
 }
 
-void ControlMapper::refreshDevices()
+bool ControlMapper::refreshDevices()
 {
+    return lookAgain(true);
+}
+
+bool ControlMapper::lookAgain(bool tell)
+{
+    // Parte 2 · 4: the MIDI ports really looked at again first (one that came
+    // is found, one there that didn't open is tried again, the others stay
+    // open; every number fresh: a port that came before a controller gave it
+    // another one's number). The controllers there and open before and
+    // after it (not one that just came back: it got ready already)
+    QSet<QString> before;
+    for (const QVariantMap &device : enabledDevices())
+    {
+        if (device.value("kind").toString() == QLatin1String("midi") && statusOf(device) == QLatin1String("ok"))
+            before.insert(device.value("key").toString());
+    }
+    bool changed = false;
+    if (m_core->io() != nullptr && m_core->io()->midiWatcher() != nullptr)
+        changed = m_core->io()->midiWatcher()->checkNow(true);
+    // then their ports closed and opened again (a handle that died while its
+    // name stayed: a sleep, a hub that lost power; a names-only look never
+    // sees it) and, as when they come back, their mode and all their LEDs:
+    // a controller that lost its power lost them too
+    QList<QVariantMap> reopened;
+    for (const QVariantMap &device : enabledDevices())
+    {
+        if (before.contains(device.value("key").toString()) && statusOf(device) == QLatin1String("ok"))
+        {
+            reopenPorts(device);
+            reopened.append(device);
+        }
+    }
+    for (const QVariantMap &device : enabledDevices())
+    {
+        const QString key = device.value("key").toString();
+        bool was = false;
+        for (const QVariantMap &r : std::as_const(reopened))
+            was = was || r.value("key").toString() == key;
+        if (was == false)
+            continue;
+        // (one that didn't open again: said, as any port that doesn't open)
+        if (statusOf(device) != QLatin1String("ok"))
+            transition(device, device.value("alias").toString());
+        else
+            readyAgain(device);
+    }
+    // (the changes speak for themselves: gone, back, a new controller)
+    if (changed == false && tell)
+        emit message(tr("Devices searched again"), false);
     emit devicesChanged();
+    return changed;
+}
+
+void ControlMapper::afterResume()
+{
+    // (Windows lists the USB devices again: the watcher looks at once; the
+    // controllers whose ports stayed listed are opened again a moment later,
+    // their handles may have died with the sleep)
+    QTimer::singleShot(m_resumeLookMs, this, [this]() {
+        qCInfo(lcDtc) << "back from sleep: the MIDI controllers opened again";
+        lookAgain(false);
+    });
+}
+
+void ControlMapper::slotPortsRetried()
+{
+    // (what changed is said: a controller there that didn't open, open now)
+    bool any = false;
+    for (const QVariantMap &device : enabledDevices())
+    {
+        if (device.value("kind").toString() != QLatin1String("midi"))
+            continue;
+        const QString key = device.value("key").toString();
+        const QString was = m_presence.value(key).status;
+        transition(device, device.value("alias").toString());
+        any = any || m_presence.value(key).status != was;
+    }
+    if (any)
+        emit devicesChanged();
+}
+
+void ControlMapper::setResumeLookMsForTests(int ms)
+{
+    m_resumeLookMs = ms;
+}
+
+void ControlMapper::readyAgain(const QVariantMap &device)
+{
+    const QString key = device.value("key").toString();
+    if (isReadyController(device))
+        readyController(device, true);
+    resendLeds(key);
+    QTimer::singleShot(m_ledResendMs, this, [this, key]() {
+        if (m_presence.value(key).status == QLatin1String("ok"))
+            resendLeds(key);
+    });
+}
+
+bool ControlMapper::reassignDevice(const QString &oldKey, const QString &newKey)
+{
+    InputOutputMap *io = m_core->doc()->inputOutputMap();
+    const int universe = universeOf(oldKey);
+    const QString plugin = newKey.section('|', 0, 0);
+    const QString name = newKey.section('|', 1);
+    // (a device of its kind, there, used by nobody)
+    if (universe < 0 || newKey == oldKey || name.isEmpty() || universeOf(newKey) >= 0 ||
+        kindOfPlugin(plugin) != kindOfPlugin(oldKey.section('|', 0, 0)))
+        return false;
+    const int line = int(io->pluginInputs(plugin).indexOf(name));
+    if (line < 0)
+        return false;
+    for (const QVariantMap &device : enabledDevices())
+    {
+        if (device.value("alias").toString() == name && device.value("plugin").toString() == plugin)
+            return false;
+    }
+
+    // its universe, input and LEDs, to the other device, with their settings
+    // (its MIDI channel...)
+    InputPatch *input = io->inputPatch(quint32(universe));
+    const QMap<QString, QVariant> inputParameters = input != nullptr ? input->getPluginParameters()
+                                                                     : QMap<QString, QVariant>();
+    OutputPatch *feedback = io->feedbackPatch(quint32(universe));
+    const bool leds = feedback != nullptr && feedback->isPatched();
+    const QMap<QString, QVariant> ledParameters = leds ? feedback->getPluginParameters() : QMap<QString, QVariant>();
+    for (const QVariantMap &m : std::as_const(m_mappings))
+        lightOff(m, oldKey);
+    io->setInputPatch(quint32(universe), plugin, QString(), name, quint32(line));
+    if (InputPatch *now = io->inputPatch(quint32(universe)))
+    {
+        for (auto it = inputParameters.constBegin(); it != inputParameters.constEnd(); ++it)
+            now->setPluginParameter(it.key(), it.value());
+    }
+    const int output = int(io->pluginOutputs(plugin).indexOf(name));
+    if (leds && output >= 0)
+    {
+        io->setOutputPatch(quint32(universe), plugin, QString(), name, quint32(output), true);
+        if (OutputPatch *now = io->feedbackPatch(quint32(universe)))
+        {
+            for (auto it = ledParameters.constBegin(); it != ledParameters.constEnd(); ++it)
+                now->setPluginParameter(it.key(), it.value());
+        }
+    }
+    else if (leds)
+    {
+        io->setOutputPatch(quint32(universe), KOutputNone, QString(), QString(), QLCIOPlugin::invalidLine(), true);
+    }
+    // (a choice by hand: what the show asked for there goes)
+    if (Universe *uni = io->universe(quint32(universe)))
+    {
+        uni->clearRequestedPatch(Universe::RequestedPatch::Input, 0);
+        uni->clearRequestedPatch(Universe::RequestedPatch::Feedback, 0);
+    }
+
+    // every mapping of it, to the other device
+    int moved = 0;
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("device").toString() != oldKey)
+            continue;
+        m.insert("device", newKey);
+        const int id = m.value("id").toInt();
+        m_sentFeedback.remove(id);
+        m_applied.remove(id);
+        m_physical.remove(id);
+        m_touch.remove(id);
+        m_animatedLed.remove(id);
+        moved++;
+    }
+    m_gone.remove(oldKey);
+    m_presence.remove(oldKey);
+    io->saveDefaults();
+    m_core->doc()->setModified();
+    const QString oldName = oldKey.section('|', 1);
+    qCInfo(lcDtc).noquote() << "controller" << oldName << "replaced by" << name << QString("(U%1),").arg(universe + 1)
+                            << moved << "mapping(s) moved";
+    // (it gets ready, its LEDs are all sent)
+    initControllers();
+    emit mappingsChanged();
+    emit devicesChanged();
+    emit message(tr("The mappings of %1 go to %2").arg(oldName, name), false);
+    return true;
+}
+
+int ControlMapper::adoptRenamedDevices()
+{
+    // Parte 2 · 4: a controller the show found by its UID on a port whose
+    // name changed (a driver that names it anew, the same USB port): its
+    // universe takes the new name (the engine's rule), so its mappings,
+    // which name the old one, go with it: else nothing it does would work,
+    // while its row says it is there
+    InputOutputMap *io = m_core->doc()->inputOutputMap();
+    const QMap<quint32, QString> renames = io->takeInputRenames();
+    int adopted = 0;
+    for (auto it = renames.cbegin(); it != renames.cend(); ++it)
+    {
+        InputPatch *patch = io->inputPatch(it.key());
+        const QString newKey = deviceKeyOf(it.key());
+        if (patch == nullptr || newKey.isEmpty())
+            continue;
+        const QString oldKey = patch->pluginName() + "|" + it.value();
+        if (oldKey == newKey || universeOf(oldKey) >= 0)
+            continue;
+        int moved = 0;
+        for (QVariantMap &m : m_mappings)
+        {
+            if (m.value("device").toString() != oldKey)
+                continue;
+            m.insert("device", newKey);
+            const int id = m.value("id").toInt();
+            m_sentFeedback.remove(id);
+            m_applied.remove(id);
+            m_physical.remove(id);
+            m_touch.remove(id);
+            m_animatedLed.remove(id);
+            moved++;
+        }
+        if (moved == 0)
+            continue;
+        adopted++;
+        const QString newName = newKey.section('|', 1);
+        qCInfo(lcDtc).noquote() << "controller" << it.value() << "found as" << newName
+                                << QString("(U%1),").arg(it.key() + 1) << moved << "mapping(s) moved";
+        emit message(tr("The mappings of %1 go to %2").arg(it.value(), newName), false);
+    }
+    if (adopted > 0)
+        emit mappingsChanged();
+    return adopted;
+}
+
+QVariantList ControlMapper::reassignCandidates(const QString &key) const
+{
+    QVariantList list;
+    const QString kind = kindOfPlugin(key.section('|', 0, 0));
+    for (const QVariant &v : devices())
+    {
+        const QVariantMap device = v.toMap();
+        if (device.value("kind").toString() != kind || device.value("enabled").toBool() ||
+            device.value("waiting").toBool() || device.value("key").toString() == key)
+            continue;
+        list.append(device);
+    }
+    return list;
+}
+
+void ControlMapper::tellWaitingDevices()
+{
+    // (with «Revisar el montaje al abrir» on, its notice lists the
+    // controllers with mappings: here, only those without any, a MIDI input
+    // that only brings a timecode, say: nothing else would say them)
+    const bool checked = m_core->settings() != nullptr && m_core->settings()->checkOnOpen();
+    const QHash<QString, int> mapped = checked ? mappedDevices() : QHash<QString, int>();
+    QStringList names;
+    for (const QVariantMap &device : enabledDevices())
+    {
+        if (device.value("kind").toString() == QLatin1String("midi") && device.value("waiting").toBool() &&
+            (checked == false || mapped.value(device.value("key").toString()) <= 0))
+            names.append(device.value("name").toString());
+    }
+    if (names.isEmpty())
+        return;
+    QStringList lines;
+    for (int i = 0; i < qMin(3, int(names.size())); i++)
+        lines.append(tr("%1 is not connected: its mappings will work once it is plugged in").arg(names.at(i)));
+    if (names.size() > 3)
+        lines.append(tr("and %n more", "", int(names.size()) - 3));
+    qCInfo(lcDtc).noquote() << "show opened without its controller(s):" << names.join(", ");
+    emit message(lines.join('\n'), false);
+}
+
+void ControlMapper::setLedResendMsForTests(int ms)
+{
+    m_ledResendMs = ms;
+}
+
+/*********************************************************************
+ * Parte 2 · 4: controllers that come and go
+ *********************************************************************/
+
+void ControlMapper::rebuildPresence()
+{
+    QHash<QString, Presence> presence;
+    m_gone.clear();
+    for (const QVariantMap &device : enabledDevices())
+    {
+        const QString key = device.value("key").toString();
+        Presence p = m_presence.value(key);
+        const QString status = statusOf(device);
+        if (p.status != status)
+        {
+            p.status = status;
+            p.since = -1;
+        }
+        p.alias = device.value("alias").toString();
+        presence.insert(key, p);
+        // (only a MIDI controller: it is told when it comes back, transition().
+        // A network or DMX USB input that waits takes no value while its
+        // patch waits, and nothing would ever take it out of here)
+        if (status == QLatin1String("gone") && device.value("kind").toString() == QLatin1String("midi"))
+            m_gone.insert(key);
+    }
+    m_presence = presence;
+    // (the ports of the MIDI plugins now: a port that comes later is new)
+    InputOutputMap *io = m_core->doc()->inputOutputMap();
+    for (const QString &plugin : io->inputPluginNames())
+    {
+        if (kindOfPlugin(plugin) == QLatin1String("midi"))
+            m_midiInputs.insert(plugin, io->pluginInputs(plugin));
+    }
+}
+
+void ControlMapper::slotPluginConfigurationChanged(const QString &pluginName)
+{
+    QLCIOPlugin *plugin = m_core->doc()->ioPluginCache()->plugin(pluginName);
+    if (kindOfPlugin(pluginName) != QLatin1String("midi") || plugin == nullptr || m_core->doc()->isClearingOrLoading())
+    {
+        // (never a device of another kind held as gone: its values come as
+        // soon as its patch is back)
+        for (auto it = m_gone.begin(); it != m_gone.end();)
+        {
+            if (it->section('|', 0, 0) == pluginName && kindOfPlugin(pluginName) != QLatin1String("midi"))
+                it = m_gone.erase(it);
+            else
+                ++it;
+        }
+        emit devicesChanged();
+        return;
+    }
+    // (a MIDI plugin lists its ports cheaply: no network card is read)
+    const bool known = m_midiInputs.contains(pluginName);
+    const QStringList before = m_midiInputs.value(pluginName);
+    const QStringList now = plugin->inputs();
+    m_midiInputs.insert(pluginName, now);
+
+    // (D4) a controller that waits, back under the name Windows gives a
+    // second one: it takes that port
+    const QHash<QString, QString> aliased = lookForAliases(pluginName);
+
+    const QList<QVariantMap> devices = enabledDevices();
+    QSet<QString> enabled;
+    for (const QVariantMap &device : devices)
+    {
+        enabled.insert(device.value("key").toString());
+        // (back on the port it took as its own before, at once: said so too)
+        if (device.value("plugin").toString() == pluginName)
+            transition(device, aliased.value(device.value("key").toString(), device.value("alias").toString()));
+    }
+    // (devices turned off meanwhile)
+    for (auto it = m_presence.begin(); it != m_presence.end();)
+    {
+        if (enabled.contains(it.key()) == false)
+        {
+            m_gone.remove(it.key());
+            it = m_presence.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+
+    // D3: a port plugged in that the show doesn't use: offered when it is a
+    // known controller or its mappings name it (never the port a waiting
+    // controller takes, nor one of a plugin seen for the first time)
+    if (known)
+    {
+        QHash<QString, int> left;
+        for (const QString &port : before)
+            left[port]++;
+        const QHash<QString, int> mapped = mappedDevices();
+        for (const QString &port : now)
+        {
+            if (left.value(port) > 0)
+            {
+                left[port]--;
+                continue;
+            }
+            const QString key = pluginName + "|" + port;
+            if (enabled.contains(key) || isAliasPort(pluginName, port, devices))
+                continue;
+            if (controllerOf(port).isEmpty() == false || mapped.value(key) > 0)
+            {
+                qCInfo(lcDtc).noquote() << "new MIDI controller plugged in:" << port;
+                emit newController(key, port);
+            }
+        }
+    }
+    emit devicesChanged();
+}
+
+void ControlMapper::transition(const QVariantMap &device, const QString &alias)
+{
+    const QString key = device.value("key").toString();
+    const QString name = device.value("name").toString();
+    const QString now = statusOf(device);
+    const QString nowAlias = device.value("alias").toString();
+    const QString where = QStringLiteral("(U%1)").arg(device.value("universe").toInt() + 1);
+    auto it = m_presence.find(key);
+    if (it == m_presence.end())
+    {
+        Presence p;
+        p.status = now;
+        p.alias = nowAlias;
+        m_presence.insert(key, p);
+        if (now == QLatin1String("gone") && device.value("kind").toString() == QLatin1String("midi"))
+            m_gone.insert(key);
+        return;
+    }
+    // (only a change is told: a port still held when it is tried again says
+    // nothing more)
+    const QString was = it->status;
+    const QString wasAlias = it->alias;
+    it->alias = nowAlias;
+    // (there all along, but on another port: from the port of another name
+    // it used as its own to its own one, or the other way, in one look: a
+    // second identical controller plugged into its port, a fast re-seat.
+    // Another device: ready as one that comes back)
+    const bool switched = now == QLatin1String("ok") && was == now && nowAlias != wasAlias;
+    if (now == was && switched == false)
+        return;
+    if (switched)
+    {
+        // (what the port it left held is let go of; nothing else to say of
+        // it: it stays «ok»)
+        const int released = releaseHeld(key);
+        readyAgain(device);
+        resetPickup(key);
+        qCInfo(lcDtc).noquote() << "controller on another port:" << name << where
+                                << (nowAlias.isEmpty() ? QStringLiteral("(its own)") : QStringLiteral("as \"%1\"").arg(nowAlias));
+        QString text;
+        if (nowAlias.isEmpty() == false)
+            text = tr("%1 connected as «%2»").arg(name, nowAlias);
+        else if (isReadyController(device))
+            text = tr("%1 connected again: its mode and its LEDs, ready").arg(name);
+        else
+            text = tr("%1 connected again").arg(name);
+        emit controllerChanged(name, nowAlias.isEmpty() ? QStringLiteral("back") : QStringLiteral("alias"), released,
+                               key, text);
+        return;
+    }
+    it->status = now;
+    it->since = QDateTime::currentMSecsSinceEpoch();
+
+    if (now == QLatin1String("gone"))
+    {
+        // unplugged: what it held is let go of (a flash, a fire of a special
+        // effect, a hold of the show stop), as when a phone drops; nothing
+        // goes to it; its LEDs are all sent when it comes back
+        m_gone.insert(key);
+        const int released = releaseHeld(key);
+        for (const QVariantMap &m : std::as_const(m_mappings))
+        {
+            if (m.value("device").toString() != key)
+                continue;
+            const int id = m.value("id").toInt();
+            m_sentFeedback.remove(id);
+            m_touch.remove(id);
+            m_animatedLed.remove(id);
+        }
+        qCWarning(lcDtc).noquote() << "controller disconnected:" << name << where
+                                   << (released > 0 ? QStringLiteral("- %1 held button(s) let go of").arg(released) : QString());
+        const QString text = released > 0
+                ? tr("%1 was disconnected. What it held was let go of; its mappings come back by themselves when it is plugged in again.").arg(name)
+                : tr("%1 was disconnected. Its mappings come back by themselves when it is plugged in again.").arg(name);
+        emit controllerChanged(name, QStringLiteral("gone"), released, key, text);
+        return;
+    }
+    if (was == QLatin1String("gone"))
+    {
+        // (its faders meet their targets again: one moved while it was away
+        // jumps nothing)
+        m_gone.remove(key);
+        resetPickup(key);
+    }
+    if (now == QLatin1String("failed"))
+    {
+        // there and it doesn't open (another program holds it): its input
+        // dead, what it held is let go of; said once
+        int released = 0;
+        if (device.value("reason").toString() == QLatin1String("input") && was != QLatin1String("gone"))
+            released = releaseHeld(key);
+        qCWarning(lcDtc).noquote() << "controller there but not opening:" << name << where
+                                   << (device.value("reason").toString() == QLatin1String("leds") ? "(its LEDs)" : "(its input)");
+        emit controllerChanged(name, QStringLiteral("busy"), released, key,
+                               tr("%1 is connected but doesn't open (is another program using it?)").arg(name));
+        return;
+    }
+    if (now == QLatin1String("ledsWaiting"))
+    {
+        // (it works; its LEDs wait for their port: all sent when it comes)
+        for (const QVariantMap &m : std::as_const(m_mappings))
+        {
+            if (m.value("device").toString() == key)
+                m_sentFeedback.remove(m.value("id").toInt());
+        }
+        qCInfo(lcDtc).noquote() << "controller input back, its LEDs waiting:" << name << where;
+        return;
+    }
+
+    // back: its mode (as «Get ready»), all its LEDs on the next tick and once
+    // more a moment later (a controller still starting may miss the first)
+    const bool ready = isReadyController(device);
+    readyAgain(device);
+    resetPickup(key);
+    QString text;
+    if (alias.isEmpty() == false)
+        text = tr("%1 connected as «%2»").arg(name, alias);
+    else if (ready)
+        text = tr("%1 connected again: its mode and its LEDs, ready").arg(name);
+    else
+        text = tr("%1 connected again").arg(name);
+    qCInfo(lcDtc).noquote() << "controller connected again:" << name << where
+                            << (alias.isEmpty() ? QString() : QStringLiteral("as \"%1\"").arg(alias));
+    emit controllerChanged(name, alias.isEmpty() ? QStringLiteral("back") : QStringLiteral("alias"), 0, key, text);
+}
+
+int ControlMapper::releaseHeld(const QString &key)
+{
+    // its mappings and those on any device of its kind (a MIDI device: not
+    // the keyboard, not OSC)
+    const QString kind = kindOfPlugin(key.section('|', 0, 0));
+    QList<int> held;
+    for (const QVariantMap &m : std::as_const(m_mappings))
+    {
+        const QString device = m.value("device").toString();
+        if (m.value("source").toString() != kind || (device.isEmpty() == false && device != key))
+            continue;
+        const int id = m.value("id").toInt();
+        if (m_pressed.value(id, false))
+            held.append(id);
+    }
+    int released = 0;
+    for (int id : std::as_const(held))
+    {
+        for (QVariantMap &m : m_mappings)
+        {
+            if (m.value("id").toInt() != id)
+                continue;
+            // (a button: its release, as if the pad was let go of; an
+            // incremental fader only forgets its press)
+            if (isButton(m.value("target").toString()))
+            {
+                apply(m, 0);
+                released++;
+            }
+            else
+            {
+                m_pressed.insert(id, false);
+            }
+            break;
+        }
+    }
+    return released;
+}
+
+void ControlMapper::resendLeds(const QString &key)
+{
+    const QString kind = kindOfPlugin(key.section('|', 0, 0));
+    for (const QVariantMap &m : std::as_const(m_mappings))
+    {
+        const QString device = m.value("device").toString();
+        if (m.value("source").toString() == kind && (device == key || device.isEmpty()))
+            m_sentFeedback.remove(m.value("id").toInt());
+    }
+}
+
+void ControlMapper::resetPickup(const QString &key)
+{
+    const QString kind = kindOfPlugin(key.section('|', 0, 0));
+    for (const QVariantMap &m : std::as_const(m_mappings))
+    {
+        const QString device = m.value("device").toString();
+        if (m.value("source").toString() != kind || (device != key && device.isEmpty() == false))
+            continue;
+        const int id = m.value("id").toInt();
+        m_applied.remove(id);
+        m_physical.remove(id);
+    }
+}
+
+bool ControlMapper::isAliasPort(const QString &plugin, const QString &port, const QList<QVariantMap> &devices) const
+{
+    for (const QVariantMap &device : devices)
+    {
+        if (device.value("plugin").toString() != plugin)
+            continue;
+        if (device.value("alias").toString() == port)
+            return true;
+        const QString name = device.value("name").toString();
+        if (device.value("waiting").toBool() && name != port && withoutNumber(name) == withoutNumber(port))
+            return true;
+    }
+    return false;
+}
+
+QHash<QString, QString> ControlMapper::lookForAliases(const QString &pluginName)
+{
+    QHash<QString, QString> made;
+    InputOutputMap *io = m_core->doc()->inputOutputMap();
+    QLCIOPlugin *plugin = m_core->doc()->ioPluginCache()->plugin(pluginName);
+    if (plugin == nullptr || kindOfPlugin(pluginName) != QLatin1String("midi") ||
+        plugin->property(KPluginLinesByName).toBool() == false)
+        return made;
+    const QList<QVariantMap> devices = enabledDevices();
+    // the ones that wait, by their name without the number of Windows (two
+    // that wait for one name: which one? neither)
+    QHash<QString, int> waiting;
+    QSet<QString> used;
+    for (const QVariantMap &device : devices)
+    {
+        if (device.value("plugin").toString() != pluginName)
+            continue;
+        used.insert(device.value("name").toString());
+        if (device.value("alias").toString().isEmpty() == false)
+            used.insert(device.value("alias").toString());
+        if (device.value("waiting").toBool())
+            waiting[withoutNumber(device.value("name").toString())]++;
+    }
+    if (waiting.isEmpty())
+        return made;
+    const QStringList inputs = plugin->inputs();
+    const QStringList outputs = plugin->outputs();
+    for (const QVariantMap &device : devices)
+    {
+        if (device.value("plugin").toString() != pluginName || device.value("waiting").toBool() == false)
+            continue;
+        const QString name = device.value("name").toString();
+        const QString base = withoutNumber(name);
+        if (waiting.value(base) != 1)
+            continue;
+        // the only port of that name, but for its number, nobody's
+        QStringList candidates;
+        for (const QString &port : inputs)
+        {
+            if (port != name && withoutNumber(port) == base && used.contains(port) == false)
+                candidates.append(port);
+        }
+        if (candidates.size() != 1 || controllerOf(candidates.first()) != controllerOf(name))
+            continue;
+        const QString alias = candidates.first();
+        const quint32 universe = device.value("universe").toUInt();
+        InputPatch *input = io->inputPatch(universe);
+        if (input == nullptr)
+            continue;
+        input->setLineAlias(alias);
+        input->reconnect();
+        if (input->lineAlias() != alias)
+        {
+            input->setLineAlias(QString());
+            continue;
+        }
+        // (its LEDs too, when they wait for theirs)
+        OutputPatch *leds = io->feedbackPatch(universe);
+        if (leds != nullptr && leds->isPatched() && leds->lineGone() && outputs.contains(alias))
+        {
+            leds->setLineAlias(alias);
+            leds->reconnect();
+        }
+        used.insert(alias);
+        made.insert(device.value("key").toString(), alias);
+        qCInfo(lcDtc).noquote() << "controller" << name << "came back as" << alias
+                                << "- it takes that port (the show keeps its name)";
+    }
+    return made;
+}
+
+void ControlMapper::reopenPorts(const QVariantMap &device)
+{
+    InputOutputMap *io = m_core->doc()->inputOutputMap();
+    const quint32 universe = device.value("universe").toUInt();
+    InputPatch *input = io->inputPatch(universe);
+    if (input == nullptr || input->plugin() == nullptr || input->plugin()->property(KPluginKeepsOpenLines).toBool() == false)
+        return;
+    input->reopen();
+    OutputPatch *leds = io->feedbackPatch(universe);
+    if (leds != nullptr && leds->isPatched() && leds->plugin() == input->plugin())
+        leds->reopen();
 }
 
 void ControlMapper::slotUniverseAboutToBeRemoved(int universe)
@@ -1713,6 +2628,11 @@ int ControlMapper::activity() const
 
 void ControlMapper::slotInputValueChanged(quint32 universe, quint32 channel, uchar value, const QString &key)
 {
+    // (Parte 2 · 4: a message queued before its device went, come after:
+    // nothing, its press must not press again what was let go of)
+    const InputPatch *patch = m_core->doc()->inputOutputMap()->inputPatch(universe);
+    if (patch != nullptr && patch->lineGone())
+        return;
     QString kind;
     QString device = deviceKeyOf(universe, &kind);
     if (device.isEmpty())
@@ -2057,6 +2977,11 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
     // Parte 2 · 2 (w2a): a MIDI controller or a key in the hand of the
     // operator: what it starts ends the offer after a crash (not OSC or DMX
     // input: another program, another desk)
+    // Parte 2 · 4: a device that went (unplugged): what it sent before it
+    // went and comes now is dropped until it is back (what it held was let
+    // go of: a press queued must not press it again)
+    if (device.isEmpty() == false && m_gone.contains(device))
+        return;
     const LiveResume::HandStart byHand(m_core != nullptr ? m_core->liveResume() : nullptr,
                                        source == "midi" ? "midi" : source == "key" ? "keyboard" : nullptr);
     QString text = source == "midi" ? describeMidi(channel)
@@ -3167,6 +4092,9 @@ void ControlMapper::slotFeedback()
     // (the scenes that stopped since the last tick start their fade out)
     trackFades();
     const qint64 now = m_clock.elapsed();
+    // (the devices from their patches, once for the tick, when something is sent)
+    QList<QVariantMap> devices;
+    bool devicesRead = false;
     for (const QVariantMap &m : std::as_const(m_mappings))
     {
         QString source = m.value("source").toString();
@@ -3187,8 +4115,13 @@ void ControlMapper::slotFeedback()
         m_sentFeedback.insert(id, sent);
 
         // (one message, two or more on an RGB pad of the APC40 mkII)
+        if (devicesRead == false)
+        {
+            devices = enabledDevices();
+            devicesRead = true;
+        }
         for (const auto &message : ledMessages(m, value, channel, stateChannel, m_animatedLed.value(id)))
-            sendToDevices(m, message.first, message.second);
+            sendToDevices(m, message.first, message.second, QString(), &devices);
         // the way it pulses or blinks now, which a solid colour stops later
         if (stateChannel > 1 && isApc40Pad(m))
             m_animatedLed.insert(id, stateChannel);
@@ -3197,18 +4130,24 @@ void ControlMapper::slotFeedback()
     }
 }
 
-void ControlMapper::sendToDevices(const QVariantMap &m, quint32 channel, int value, const QString &onlyDevice)
+void ControlMapper::sendToDevices(const QVariantMap &m, quint32 channel, int value, const QString &onlyDevice,
+                                  const QList<QVariantMap> *enabled)
 {
     InputOutputMap *io = m_core->doc()->inputOutputMap();
     QString source = m.value("source").toString();
 
-    // to its device, or to every device of its kind
+    // to its device, or to every device of its kind. (Parte 2 · 4: the
+    // devices enabled, from their patches, never the lines of every plugin
+    // for each message; nothing to one that waits for its port or whose LEDs
+    // wait for theirs: no Monitor line either)
     QString device = m.value("device").toString();
-    for (const QVariant &v : devices())
+    const QList<QVariantMap> devices = enabled != nullptr ? *enabled : enabledDevices();
+    for (const QVariantMap &d : devices)
     {
-        QVariantMap d = v.toMap();
         QString key = d.value("key").toString();
         if (d.value("feedback").toBool() == false || d.value("kind").toString() != source)
+            continue;
+        if (d.value("waiting").toBool() || d.value("ledsWaiting").toBool())
             continue;
         if ((device.isEmpty() == false && key != device) || (onlyDevice.isEmpty() == false && key != onlyDevice))
             continue;

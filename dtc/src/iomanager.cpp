@@ -19,6 +19,7 @@
 
 #include <QTimer>
 #include <QDebug>
+#include <QDir>
 
 #include <QMap>
 #include <QPair>
@@ -27,6 +28,7 @@
 
 #include "iomanager.h"
 #include "networkwatcher.h"
+#include "midiwatcher.h"
 #include "setupprobes.h"
 #include "sessionlog.h"
 #include "inputoutputmap.h"
@@ -79,6 +81,12 @@ IOManager::IOManager(Doc *doc, QObject *parent)
     // inputs of the controllers change elsewhere)
     m_network = new NetworkWatcher(doc, this);
     connect(this, &IOManager::universesChanged, m_network, &NetworkWatcher::update);
+
+    // Parte 2 · 4: the MIDI ports, looked at again when a device comes or
+    // goes (the window tells it, main.cpp), and every few seconds while a
+    // MIDI patch waits for its port (it looks again when the patches change)
+    m_midi = new MidiWatcher(doc, this);
+    connect(this, &IOManager::universesChanged, m_midi, &MidiWatcher::update);
 }
 
 void IOManager::markLinesByName(QLCIOPlugin *plugin, bool network)
@@ -93,6 +101,49 @@ void IOManager::markLinesByName(QLCIOPlugin *plugin, bool network)
 NetworkWatcher *IOManager::network() const
 {
     return m_network;
+}
+
+MidiWatcher *IOManager::midiWatcher() const
+{
+    return m_midi;
+}
+
+bool IOManager::loadScreenshotMidi(const QString &folder)
+{
+    // (never a real MIDI plugin: the one of the tests, which opens nothing;
+    // and never beside one)
+    if (m_doc->ioPluginCache()->plugin(QStringLiteral("MIDI")) != nullptr)
+        return false;
+    m_doc->ioPluginCache()->load(QDir(folder));
+    QLCIOPlugin *plugin = m_doc->ioPluginCache()->plugin(QStringLiteral("Test MIDI"));
+    if (plugin == nullptr)
+        return false;
+    // («MIDI» to the shows, as the real one; its ports found by name, kept
+    // open; none there)
+    plugin->setProperty("pluginName", QStringLiteral("MIDI"));
+    markLinesByName(plugin);
+    plugin->setProperty(KPluginKeepsOpenLines, true);
+    plugin->setProperty("inputLines", QStringList());
+    plugin->setProperty("outputLines", QStringList());
+    bool changed = false;
+    QMetaObject::invokeMethod(plugin, "rescanIfChanged", Qt::DirectConnection,
+                              Q_RETURN_ARG(bool, changed), Q_ARG(bool, true));
+    return true;
+}
+
+bool IOManager::plugScreenshotMidi(const QStringList &ports)
+{
+    // (only the plugin of the tests loadScreenshotMidi() named «MIDI»: the
+    // real one never gets here)
+    QLCIOPlugin *plugin = m_doc->ioPluginCache()->plugin(QStringLiteral("MIDI"));
+    if (plugin == nullptr || plugin->property("pluginName").toString() != QLatin1String("MIDI") ||
+        plugin->property("inputLines").isValid() == false)
+        return false;
+    plugin->setProperty("inputLines", ports);
+    plugin->setProperty("outputLines", ports);
+    // (as a device that comes: the watcher looks, the patches and the
+    // controllers follow)
+    return m_midi->checkNow(false);
 }
 
 bool IOManager::tellDmxUsb(uint vid, uint pid, bool added)
@@ -138,6 +189,8 @@ void IOManager::lookForInterfaces()
     // (the plugin compares what is present with what it found: nothing new,
     // nothing is closed)
     slotDeviceAdded(KFtdiVid, KFtdiPid);
+    // (Parte 2 · 4: the same for the MIDI ports)
+    m_midi->poke();
 }
 
 void IOManager::slotUniversesChanged()
@@ -355,6 +408,8 @@ void IOManager::refresh()
     // (and the network cards, when a universe uses or waits for one)
     if (m_network->isWatching())
         m_network->checkNow();
+    // (Parte 2 · 4: and the MIDI ports, a port that didn't open tried again)
+    m_midi->checkNow(true);
     emit outputsChanged();
     emit universesChanged();
 }
