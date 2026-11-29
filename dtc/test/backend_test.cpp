@@ -2458,6 +2458,22 @@ private slots:
     // had its turn behind another: that toast never comes, the others wait as
     // they were (qml/components/toastqueue.js remove)
     void controllerOfferToastWithdrawn();
+    // (w10a, the review of item 4) a bar above the pages that came or moved
+    // (a bar above it came, went or changed its height) takes no click for
+    // 500 ms; the page under the bars, 500 ms after a bar was closed by hand
+    // (w10fix: only when that bar went at the click); never longer, a clock
+    // put back neither (qml/components/barguard.js)
+    void barGuardTimes();
+    // ... wired: every StatusBanner, the learn mode bar and UpdateBanner
+    // guarded, but the show stop and «Disarm»; the page told by every × that
+    // made its bar go and by every button that makes its bar go, with that
+    // bar, after what it does, by nothing else, and nothing switches its
+    // guard off (Main.qml, StatusBanner.qml, BarGuard.qml, UpdateBanner.qml)
+    void barGuardWired();
+    // ... on screen: the real StatusBanner, HoldButton and BarGuard in an
+    // offscreen Qt Quick window, with the mouse and with touch (w10fix: and
+    // a bar held in its place after its button guards nothing of the page)
+    void barGuardOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -77931,6 +77947,10 @@ void Backend_Test::newerSafetyBarHeldInPlace()
     QVERIFY(page > 0);
     const QString pageBlock = qml.mid(page, qml.indexOf("}", page) - page);
     QVERIFY(pageBlock.contains("resumeBarHeld = false") && pageBlock.contains("newerSafetyBarHeld = false"));
+    // (w10fix: those two, nothing else: a change of page guards no click of
+    // the page, Parte 2 · 4)
+    QCOMPARE(QString(pageBlock).remove(QLatin1Char('\r')),
+             QString("onShownPageChanged: {\n        resumeBarHeld = false\n        newerSafetyBarHeld = false\n    "));
     const int newer = int(qml.indexOf("function onNewerShowChanged()"));
     QVERIFY(newer > 0);
     const QString newerBlock = qml.mid(newer, qml.indexOf("\n        }", newer) - newer);
@@ -88009,6 +88029,982 @@ void Backend_Test::controllerOfferToastWithdrawn()
     held.call("release", { held.state, QJSValue(5000.0) });
     QCOMPARE(held.text(), QString("2 fixtures parked: HAZER, Spot 3 (Patch)"));
     QVERIFY(held.waiting().isEmpty());
+}
+
+/*********************************************************************
+ * Parte 2 · 4 (w10a, the review of item 4): a quick double tap on the × of
+ * a bar above another closed both (the lower one moved up under the hand),
+ * and on the SHOW the page moved up under the finger
+ * (qml/components/barguard.js, BarGuard.qml)
+ *********************************************************************/
+
+#include <QQuickView>
+#include <QQuickItem>
+#include <QQmlEngine>
+#include <QQmlError>
+
+namespace
+{
+
+/** The times of the bars above the pages (qml/components/barguard.js) in a
+ *  JavaScript engine, at the times a test gives */
+struct BarGuardJs
+{
+    QJSEngine engine;
+    QJSValue state;
+    QString error;
+
+    BarGuardJs()
+    {
+        QFile file(QStringLiteral(DTC_QML "/components/barguard.js"));
+        if (file.open(QIODevice::ReadOnly) == false)
+        {
+            error = file.errorString();
+            return;
+        }
+        const QJSValue result = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+        if (result.isError())
+            error = result.toString();
+        state = call("create", {});
+    }
+    QJSValue call(const char *name, const QJSValueList &args)
+    {
+        return engine.globalObject().property(QString::fromLatin1(name)).call(args);
+    }
+    /** Its bar where it is now: true when it is guarded from $now */
+    bool place(bool shown, double y, double height, qint64 now)
+    {
+        return call("place", { state, QJSValue(shown), QJSValue(y), QJSValue(height), QJSValue(double(now)) }).toBool();
+    }
+    void arm(qint64 now) { call("arm", { state, QJSValue(double(now)) }); }
+    /** (w10fix) A bar closed by hand at $now, $shown still: true when it is
+     *  guarded from then */
+    bool closed(bool shown, qint64 now) { return call("closed", { state, QJSValue(shown), QJSValue(double(now)) }).toBool(); }
+    bool guarded(qint64 now) { return call("guarded", { state, QJSValue(double(now)) }).toBool(); }
+    qint64 left(qint64 now) { return qint64(call("left", { state, QJSValue(double(now)) }).toNumber()); }
+};
+
+/** The block of QML that opens at the first «{» from $from, to its «}» (the
+ *  braces of strings and comments left out); "" when there is none */
+QString qmlBlock(const QString &text, int from)
+{
+    if (from < 0)
+        return QString();
+    const int open = int(text.indexOf(QLatin1Char('{'), from));
+    if (open < 0)
+        return QString();
+    int depth = 0;
+    for (int i = open; i < text.size(); i++)
+    {
+        const QChar c = text.at(i);
+        if (c == QLatin1Char('"'))
+        {
+            for (i++; i < text.size() && text.at(i) != QLatin1Char('"'); i++)
+                if (text.at(i) == QLatin1Char('\\'))
+                    i++;
+        }
+        else if (c == QLatin1Char('/') && text.mid(i, 2) == QLatin1String("//"))
+        {
+            i = int(text.indexOf(QLatin1Char('\n'), i));
+            if (i < 0)
+                return QString();
+        }
+        else if (c == QLatin1Char('{'))
+        {
+            depth++;
+        }
+        else if (c == QLatin1Char('}') && --depth == 0)
+        {
+            return text.mid(from, i + 1 - from);
+        }
+    }
+    return QString();
+}
+
+/** The block of the closest «$type {» before $marker in $text */
+QString blockAround(const QString &text, const QString &type, const QString &marker)
+{
+    const int at = int(text.indexOf(marker));
+    return at < 0 ? QString() : qmlBlock(text, int(text.lastIndexOf(type + QLatin1String(" {"), at)));
+}
+
+/** A file written whole, in UTF-8 */
+bool writeUtf8(const QString &path, const QString &text)
+{
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(text.toUtf8()) == text.toUtf8().size();
+}
+
+/** (w10fix) What runs of the QML $text: its comments left out (// to the
+ *  end of the line, the block comments; their line breaks kept), its strings
+ *  kept whole (a string never past its line, but a template) */
+QString qmlCode(const QString &text)
+{
+    QString code;
+    code.reserve(text.size());
+    for (int i = 0; i < text.size(); i++)
+    {
+        const QChar c = text.at(i);
+        if (c == QLatin1Char('"') || c == QLatin1Char('\'') || c == QLatin1Char('`'))
+        {
+            code += c;
+            for (i++; i < text.size(); i++)
+            {
+                const QChar s = text.at(i);
+                code += s;
+                if (s == QLatin1Char('\\') && i + 1 < text.size())
+                    code += text.at(++i);
+                else if (s == c || (s == QLatin1Char('\n') && c != QLatin1Char('`')))
+                    break;
+            }
+        }
+        else if (QStringView(text).mid(i, 2) == QLatin1String("//"))
+        {
+            const int end = int(text.indexOf(QLatin1Char('\n'), i));
+            if (end < 0)
+                break;
+            i = end - 1;
+        }
+        else if (QStringView(text).mid(i, 2) == QLatin1String("/*"))
+        {
+            const int end = int(text.indexOf(QLatin1String("*/"), i + 2));
+            if (end < 0)
+                break;
+            code += QString(int(text.mid(i, end + 2 - i).count(QLatin1Char('\n'))), QLatin1Char('\n'));
+            i = end + 1;
+        }
+        else
+        {
+            code += c;
+        }
+    }
+    return code;
+}
+
+} // namespace
+
+void Backend_Test::barGuardTimes()
+{
+    BarGuardJs bar;
+    QVERIFY2(bar.error.isEmpty(), qPrintable(bar.error));
+    QCOMPARE(bar.engine.globalObject().property("guardMs").toInt(), 500);
+    // nothing yet: nothing guarded
+    QVERIFY(bar.guarded(1000) == false);
+    QCOMPARE(bar.left(1000), qint64(0));
+    // hidden: nothing to guard, wherever it is
+    QVERIFY(bar.place(false, 0, 38, 1000) == false);
+    QVERIFY(bar.place(false, 38, 38, 1100) == false);
+    QVERIFY(bar.guarded(1100) == false);
+    // it comes (by itself, with a page, a key, a pad, the phone): 500 ms
+    QVERIFY(bar.place(true, 38, 38, 2000));
+    QVERIFY(bar.guarded(2000));
+    QCOMPARE(bar.left(2100), qint64(400));
+    QVERIFY(bar.guarded(2499));
+    QVERIFY(bar.guarded(2500) == false);
+    QCOMPARE(bar.left(2500), qint64(0));
+    // nothing of it moved (its text, a bar below it): nothing new
+    QVERIFY(bar.place(true, 38, 38, 3000) == false);
+    QVERIFY(bar.guarded(3000) == false);
+    // a bar above it went (its y): 500 ms from then
+    QVERIFY(bar.place(true, 0, 38, 4000));
+    QVERIFY(bar.guarded(4499));
+    QVERIFY(bar.guarded(4500) == false);
+    // a bar above it changed its height (its y); its own height changed (its
+    // buttons, centred, moved)
+    QVERIFY(bar.place(true, 16, 38, 5000));
+    QVERIFY(bar.guarded(5100));
+    QVERIFY(bar.place(true, 16, 54, 6000));
+    QVERIFY(bar.guarded(6100));
+    QVERIFY(bar.guarded(6500) == false);
+    // hidden, and shown again in the same place: it came again
+    QVERIFY(bar.place(false, 16, 54, 7000) == false);
+    QVERIFY(bar.guarded(7000) == false);
+    QVERIFY(bar.place(true, 16, 54, 7100));
+    QVERIFY(bar.guarded(7599));
+    QVERIFY(bar.guarded(7600) == false);
+    // moved again while guarded: 500 ms from the last move
+    QVERIFY(bar.place(true, 54, 54, 8000));
+    QVERIFY(bar.place(true, 0, 54, 8300));
+    QVERIFY(bar.guarded(8799));
+    QVERIFY(bar.guarded(8800) == false);
+
+    // the page: arm() once a bar was closed by hand, 500 ms
+    BarGuardJs page;
+    QVERIFY2(page.error.isEmpty(), qPrintable(page.error));
+    QVERIFY(page.guarded(10000) == false);
+    page.arm(10000);
+    QVERIFY(page.guarded(10000));
+    QCOMPARE(page.left(10000), qint64(500));
+    QCOMPARE(page.left(10499), qint64(1));
+    QVERIFY(page.guarded(10500) == false);
+    // (another bar closed by hand meanwhile: 500 ms from it)
+    page.arm(10300);
+    QVERIFY(page.guarded(10799));
+    QVERIFY(page.guarded(10800) == false);
+    // never longer: a clock put back (the time of Windows changed) never
+    // keeps it, not for a minute nor an hour; one put forward ends it
+    page.arm(20000);
+    QVERIFY(page.guarded(20000 - 60000) == false);
+    QCOMPARE(page.left(20000 - 3600000), qint64(0));
+    QVERIFY(page.guarded(20000 + 60000) == false);
+    QVERIFY(page.guarded(20100));
+    // ... and once it was put back, the next one guards from then
+    page.arm(19000);
+    QVERIFY(page.guarded(19000));
+    QVERIFY(page.guarded(19499));
+    QVERIFY(page.guarded(19500) == false);
+    QVERIFY(bar.place(true, 16, 54, 7000));
+    QVERIFY(bar.guarded(7000));
+
+    // (w10fix) a bar closed by hand: the page is guarded only when that bar
+    // went at the click. Still there (held a moment in its place: «Back» on
+    // a live page, «Understood»; a dialog that asks first: the password,
+    // «Save changes?»), nothing moved under the hand: nothing guarded
+    BarGuardJs closing;
+    QVERIFY2(closing.error.isEmpty(), qPrintable(closing.error));
+    QVERIFY(closing.closed(true, 30000) == false);
+    QVERIFY(closing.guarded(30000) == false);
+    QCOMPARE(closing.left(30000), qint64(0));
+    // gone: 500 ms from the click
+    QVERIFY(closing.closed(false, 31000));
+    QVERIFY(closing.guarded(31000));
+    QCOMPARE(closing.left(31000), qint64(500));
+    QVERIFY(closing.guarded(31499));
+    QVERIFY(closing.guarded(31500) == false);
+    // ... and a bar still there meanwhile leaves what was left as it was
+    // (neither ended nor longer)
+    QVERIFY(closing.closed(false, 32000));
+    QVERIFY(closing.closed(true, 32300) == false);
+    QVERIFY(closing.guarded(32300));
+    QVERIFY(closing.guarded(32499));
+    QVERIFY(closing.guarded(32500) == false);
+    // (another gone meanwhile: 500 ms from it, as arm())
+    QVERIFY(closing.closed(false, 33000));
+    QVERIFY(closing.closed(false, 33200));
+    QVERIFY(closing.guarded(33699));
+    QVERIFY(closing.guarded(33700) == false);
+}
+
+void Backend_Test::barGuardWired()
+{
+    // (what spans lines is read with LF endings: the same on every checkout)
+    const QString banner = readUtf8(DTC_QML "/components/StatusBanner.qml").remove(QLatin1Char('\r'));
+    const QString guard = readUtf8(DTC_QML "/components/BarGuard.qml").remove(QLatin1Char('\r'));
+    const QString update = readUtf8(DTC_QML "/components/UpdateBanner.qml").remove(QLatin1Char('\r'));
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    QVERIFY(banner.isEmpty() == false && guard.isEmpty() == false && update.isEmpty() == false && qml.isEmpty() == false);
+
+    // every StatusBanner watches itself, over everything of it (its last
+    // child), unless its buttons must always answer (moveGuard: false)
+    QVERIFY(banner.contains("\n    property bool moveGuard: true\n"));
+    QVERIFY(banner.contains("\n    signal closedByHand()\n"));
+    QCOMPARE(int(banner.count("BarGuard {")), 1);
+    const int bannerGuardAt = int(banner.indexOf("\n    BarGuard {"));
+    const QString bannerGuard = qmlBlock(banner, bannerGuardAt);
+    QVERIFY2(bannerGuard.contains("anchors.fill: parent\n") && bannerGuard.contains("watched: banner.moveGuard ? banner : null\n"),
+             qPrintable(bannerGuard));
+    QVERIFY(bannerGuardAt > banner.indexOf("RowLayout {"));
+    QCOMPARE(banner.mid(bannerGuardAt + bannerGuard.size()).trimmed(), QString("}"));
+    // its ×: once it made the bar go, the page is told
+    const QString close = blockAround(banner, "AppButton", "iconGlyph: Theme.iconClose");
+    QVERIFY2(QRegularExpression("\\n[ ]*banner\\.dismissed\\(\\)\\n([ ]*//[^\\n]*\\n)*[ ]*if \\(!banner\\.visible\\)\\n"
+                                "[ ]*banner\\.closedByHand\\(\\)\\n").match(close).hasMatch(), qPrintable(close));
+    QCOMPARE(int(banner.count("banner.closedByHand()")), 1);
+
+    // the guard: the presses (the mouse and touch: its TapHandler takes them
+    // first, the handlers under it leave them) and the double clicks; never
+    // the wheel, the pointer or a cursor; ended by its timer
+    QVERIFY(guard.contains("import \"barguard.js\" as Guard\n"));
+    QVERIFY(guard.contains("\nMouseArea {\n"));
+    QVERIFY(guard.contains("\n    enabled: guarding\n"));
+    QVERIFY(guard.contains("\n    acceptedButtons: Qt.AllButtons\n"));
+    QVERIFY(guard.contains("\n    onDoubleClicked: (mouse) => mouse.accepted = true\n"));
+    const QString tap = qmlBlock(guard, int(guard.indexOf("TapHandler {")));
+    QVERIFY2(tap.contains("enabled: guard.guarding\n") && tap.contains("gesturePolicy: TapHandler.ReleaseWithinBounds\n")
+             && tap.contains("acceptedButtons: Qt.AllButtons\n") && tap.contains("grabPermissions: PointerHandler.TakeOverForbidden\n"),
+             qPrintable(tap));
+    for (const char *never : { "onWheel", "hoverEnabled", "cursorShape", "propagateComposedEvents" })
+        QVERIFY2(guard.contains(QLatin1String(never)) == false, never);
+    const QString watch = qmlBlock(guard, int(guard.indexOf("Connections {")));
+    QVERIFY2(watch.contains("target: guard.watched\n"), qPrintable(watch));
+    for (const char *changed : { "onYChanged", "onHeightChanged", "onVisibleChanged" })
+        QVERIFY2(watch.contains(QString("function %1() { guard.place() }\n").arg(QLatin1String(changed))), changed);
+    QVERIFY(guard.contains("\n    Component.onCompleted: guard.place()\n"));
+    QVERIFY(qmlBlock(guard, int(guard.indexOf("Timer {"))).contains("onTriggered: guard.refresh()\n"));
+    const QString refresh = qmlBlock(guard, int(guard.indexOf("function refresh() {")));
+    QVERIFY2(refresh.contains("const left = Guard.left(guard.times, Date.now())\n") && refresh.contains("guard.guarding = left > 0\n")
+             && refresh.contains("release.interval = left\n"), qPrintable(refresh));
+    // (w10fix) a bar closed by hand: guarded only when that bar went
+    QCOMPARE(qmlBlock(guard, int(guard.indexOf("    function closedByHand(bar) {"))),
+             QString("    function closedByHand(bar) {\n"
+                     "        if (Guard.closed(guard.times, !!(bar && bar.visible), Date.now()))\n"
+                     "            guard.refresh()\n"
+                     "    }"));
+
+    // the bars and the pages of Main.qml: the column of the bars, the pages
+    // last in it; the guard of the page outside the layouts (no place taken)
+    QVERIFY(qml.contains("\n    RowLayout {\n        id: pagesRow\n        anchors.fill: parent\n"));
+    QVERIFY(qml.contains("\n        ColumnLayout {\n            id: barColumn\n"));
+    QVERIFY(qml.contains("\n            StackLayout {\n                id: pageStack\n"));
+    const int columnAt = int(qml.indexOf("\n        ColumnLayout {\n            id: barColumn\n"));
+    const QString column = qmlBlock(qml, columnAt);
+    const QString bars = column.left(column.indexOf("\n            StackLayout {"));
+    QVERIFY(bars.size() > 1000);
+
+    // the show stop and «Disarm»: never guarded (they make the show safer)
+    QCOMPARE(int(qml.count("moveGuard: false\n")), 2);
+    const QString stop = blockAround(bars, "StatusBanner", "qsTr(\"Hold to release\")");
+    QVERIFY2(stop.contains("visible: Core.safety.showStop\n") && stop.contains("moveGuard: false\n"), qPrintable(stop));
+    const QString armed = blockAround(bars, "StatusBanner", "qsTr(\"SPECIAL EFFECTS ARMED\")");
+    QVERIFY2(armed.contains("visible: Core.safety.armed\n") && armed.contains("moveGuard: false\n"), qPrintable(armed));
+
+    // the page: one guard over the pages, told by one function with the bar
+    // closed by hand (w10fix: guarded only when that bar went)
+    QCOMPARE(qmlBlock(qml, int(qml.indexOf("    function barClosedByHand(bar) {"))),
+             QString("    function barClosedByHand(bar) {\n        pageGuard.closedByHand(bar)\n    }"));
+    // (w10fix) ... by nothing else: what runs (the comments left out) names
+    // the function only in it and in its 17 calls, all of them of the window
+    // (a bare call in a handler of the window, a change of page, would guard
+    // the page after a bar that went by itself), and the guard only in its
+    // id and in that function: nothing else arms it, switches it off or
+    // moves it
+    const QString code = qmlCode(qml);
+    QCOMPARE(int(code.count(QRegularExpression("\\bbarClosedByHand\\b"))), 18);
+    QCOMPARE(int(code.count(QRegularExpression("\\bfunction barClosedByHand\\("))), 1);
+    QCOMPARE(int(code.count(QRegularExpression("\\bwindow\\.barClosedByHand\\("))), 17);
+    QCOMPARE(int(code.count(QRegularExpression("\\bpageGuard\\b"))), 2);
+    QCOMPARE(int(code.count(QRegularExpression("\\bclosedByHand\\b"))), 1);
+    const int pageGuardAt = int(qml.indexOf("\n    BarGuard {\n        id: pageGuard\n"));
+    QVERIFY(pageGuardAt > qml.indexOf("id: playbacksPage") && pageGuardAt < qml.indexOf("component ConfirmPopup"));
+    QVERIFY(pageGuardAt > columnAt + column.size());
+    // (w10fix: the whole of it: no z under the pages, nothing disabled,
+    // hidden or scaled away)
+    const QString pageGuard = qmlBlock(qml, pageGuardAt);
+    QCOMPARE(pageGuard, QString("\n    BarGuard {\n        id: pageGuard\n        x: pagesRow.x + barColumn.x + pageStack.x\n"
+                                "        y: pagesRow.y + barColumn.y + pageStack.y\n        width: pageStack.width\n"
+                                "        height: pageStack.height\n    }"));
+    // ... and the pages under it, never over it: no z of their own
+    const QString pagesRow = qmlBlock(qml, int(qml.indexOf("\n    RowLayout {\n        id: pagesRow\n")));
+    const QString pageStack = qmlBlock(column, int(column.indexOf("\n            StackLayout {\n                id: pageStack\n")));
+    QVERIFY(pagesRow.size() > column.size() && pageStack.size() > 1000);
+    QVERIFY2(QRegularExpression("\\n {8}z:").match(pagesRow).hasMatch() == false, "pagesRow");
+    QVERIFY2(QRegularExpression("\\n {12}z:").match(column).hasMatch() == false, "barColumn");
+    QVERIFY2(QRegularExpression("\\n {16}z:").match(pageStack).hasMatch() == false, "pageStack");
+
+    // every × of a bar tells it, when it made its bar go (StatusBanner), with
+    // that bar (w10fix: its own id)
+    int dismissible = 0;
+    int banners = 0;
+    for (int at = int(bars.indexOf("StatusBanner {")); at >= 0; at = int(bars.indexOf("StatusBanner {", at + 1)))
+    {
+        banners++;
+        const QString bar = qmlBlock(bars, at);
+        if (bar.contains("dismissible: true\n") == false)
+        {
+            QVERIFY2(bar.contains("onClosedByHand") == false, qPrintable(bar));
+            continue;
+        }
+        dismissible++;
+        const QRegularExpressionMatch id = QRegularExpression("^StatusBanner \\{\\n {16}id: (\\w+)\\n").match(bar);
+        QVERIFY2(id.hasMatch(), qPrintable(bar));
+        QCOMPARE(lineWith(bar, "onClosedByHand:"), QString("onClosedByHand: window.barClosedByHand(%1)").arg(id.captured(1)));
+    }
+    QCOMPARE(banners, 15);
+    QCOMPARE(dismissible, 9);
+    // ... and «Later» of the bar of a new version
+    const QString updateBar = blockAround(bars, "UpdateBanner", "visible: wanted && !window.locked");
+    QVERIFY2(updateBar.startsWith("UpdateBanner {\n                id: updateBanner\n"), qPrintable(updateBar));
+    QCOMPARE(lineWith(updateBar, "onClosedByHand:"), QString("onClosedByHand: window.barClosedByHand(updateBanner)"));
+    QCOMPARE(int(code.count("onClosedByHand: window.barClosedByHand(")), 10);
+
+    // the buttons that make their bar go tell it, with their bar, after their
+    // own guard and (w10fix) after what they do, the last thing: the page is
+    // guarded only when the bar went then (held in its place, «Understood»,
+    // «Back» on a live page; the password of «Enable», «Save changes?» of
+    // «Back» and «Open the current show» first: nothing moved). Those that
+    // open something (a dialog, a panel, the manual, a page) never, nor the
+    // show stop released by its hold
+    struct Closing
+    {
+        const char *text;
+        const char *bar;
+        const char *action;
+    };
+    const QList<Closing> closing({ { "qsTr(\"Disarm\")", "armedBar", "Core.safety.disarm()" },
+                                   { "qsTr(\"Understood\")", "newerSafetyBar", "Core.acknowledgeNewerShowSafety()" },
+                                   { "qsTr(\"Back\")", "resumeBar", "window.resumeBack()" },
+                                   { "qsTr(\"Bring back\")", "recallBar", "Core.recall.recall()" },
+                                   { "qsTr(\"Open the current show\")", "versionBar", "window.openOriginal()" },
+                                   { "qsTr(\"Enable\")", "controllerBar", "window.whenSetupUnlocked(() => {" },
+                                   { "qsTr(\"Done\")", "learnBar", "Core.mapping.learnMode = false" } });
+    const QStringList opening({ "qsTr(\"Back to this version\")", "qsTr(\"Save as…\")", "qsTr(\"Report the fault\")",
+                                "qsTr(\"Check\")", "qsTr(\"How to turn it off\")", "qsTr(\"Mappings\")", "qsTr(\"Hold to release\")" });
+    auto buttonAt = [&bars](const QString &text, int at) {
+        const QString type = text.contains("Hold to release") ? QStringLiteral("HoldButton") : QStringLiteral("AppButton");
+        return qmlBlock(bars, int(bars.lastIndexOf(type + " {", at)));
+    };
+    for (const Closing &button : closing)
+    {
+        const QString text = QLatin1String(button.text);
+        int found = 0;
+        for (int at = int(bars.indexOf(text)); at >= 0; at = int(bars.indexOf(text, at + 1)))
+        {
+            found++;
+            const QString block = buttonAt(text, at);
+            // (the bar it is in: its id)
+            const int barAt = std::max(int(bars.lastIndexOf("\n            StatusBanner {\n", at)),
+                                       int(bars.lastIndexOf("\n            Rectangle {\n", at)));
+            const QRegularExpressionMatch id = QRegularExpression("^\\n            (StatusBanner|Rectangle) \\{\\n {16}id: (\\w+)\\n")
+                                                   .match(bars.mid(barAt));
+            QVERIFY2(barAt > 0 && id.hasMatch(), qPrintable(text));
+            QCOMPARE(id.captured(2), QString(QLatin1String(button.bar)));
+            const int told = statementAt(block, QString("window.barClosedByHand(%1)").arg(QLatin1String(button.bar)));
+            QVERIFY2(told > 0, qPrintable(block));
+            QCOMPARE(int(qmlCode(block).count("barClosedByHand")), 1);
+            const int guarded = statementAt(block, "return");
+            QVERIFY2(guarded < told, qPrintable(block));
+            const int done = int(block.indexOf(QLatin1String(button.action)));
+            QVERIFY2(done > 0 && done < told, qPrintable(block));
+            // (nothing after it but the end of its onClicked and of the button)
+            QVERIFY2(QRegularExpression("^\\n[ ]*window\\.barClosedByHand\\(\\w+\\)\\n[ ]*\\}\\n[ ]*\\}$").match(block.mid(told)).hasMatch(),
+                     qPrintable(block));
+        }
+        QVERIFY2(found > 0, qPrintable(text));
+    }
+    for (const QString &text : opening)
+    {
+        int found = 0;
+        for (int at = int(bars.indexOf(text)); at >= 0; at = int(bars.indexOf(text, at + 1)))
+        {
+            found++;
+            const QString block = buttonAt(text, at);
+            QVERIFY2(qmlCode(block).contains("barClosedByHand") == false, qPrintable(block));
+        }
+        QVERIFY2(found > 0, qPrintable(text));
+    }
+    // (the guards they had stay, as they were)
+    QVERIFY(bars.contains("\n                        if (Date.now() - window.resumeBarShownAt < 500)\n                            return\n"
+                          "                        window.resumeBack()\n"));
+    QVERIFY(bars.contains("\n                        if (Date.now() - window.recallShownAt < 500)\n                            return\n"
+                          "                        Core.recall.recall()\n"));
+    QVERIFY(bars.contains("\n                            if (window.barsGuarded())\n                                return\n"
+                          "                            window.openOriginal()\n"));
+
+    // the learn mode bar and the bar of a new version: guarded as the
+    // StatusBanners, their guard over everything of them
+    const QString learn = blockAround(bars, "Rectangle", "visible: Core.mapping.learnMode && !window.locked");
+    const int learnGuardAt = int(learn.indexOf("\n                BarGuard {"));
+    const QString learnGuard = qmlBlock(learn, learnGuardAt);
+    QVERIFY2(learnGuard.contains("anchors.fill: parent\n") && learnGuard.contains("watched: parent\n"), qPrintable(learn));
+    QCOMPARE(learn.mid(learnGuardAt + learnGuard.size()).trimmed(), QString("}"));
+    QVERIFY(update.contains("\n    signal closedByHand()\n"));
+    const int updateGuardAt = int(update.indexOf("\n    BarGuard {"));
+    QVERIFY(updateGuardAt > update.indexOf("RowLayout {"));
+    QVERIFY(qmlBlock(update, updateGuardAt).contains("watched: banner\n"));
+    const QString later = blockAround(update, "AppButton", "qsTr(\"Later\")");
+    QVERIFY2(QRegularExpression("\\n[ ]*Core\\.updates\\.dismiss\\(\\)\\n[ ]*if \\(!banner\\.visible\\)\\n[ ]*banner\\.closedByHand\\(\\)\\n")
+             .match(later).hasMatch(), qPrintable(later));
+
+    // built in
+    const QString cmake = readUtf8(DTC_SOURCES "/../CMakeLists.txt");
+    QVERIFY(cmake.contains("    qml/components/BarGuard.qml") && cmake.contains("    qml/components/barguard.js"));
+}
+
+void Backend_Test::barGuardOnScreen()
+{
+    // the real StatusBanner, BarGuard (and barguard.js), HoldButton,
+    // AppButton, IconLabel and Theme, read from the sources now, in a module
+    // of their own (its Core: only the theme); under the bars a page with
+    // what the pages hold
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    for (const char *name : { "components/StatusBanner.qml", "components/BarGuard.qml", "components/barguard.js",
+                              "components/HoldButton.qml", "components/AppButton.qml", "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + QFileInfo(source).fileName()), name);
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"),
+                      "module DMXTotalControl\n"
+                      "singleton Theme 1.0 Theme.qml\n"
+                      "AppButton 1.0 AppButton.qml\n"
+                      "HoldButton 1.0 HoldButton.qml\n"
+                      "IconLabel 1.0 IconLabel.qml\n"
+                      "StatusBanner 1.0 StatusBanner.qml\n"
+                      "BarGuard 1.0 BarGuard.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"),
+                      "pragma Singleton\nimport QtQuick\n"
+                      "QtObject {\n    readonly property QtObject settings: QtObject { readonly property string theme: \"dark\" }\n}\n"));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("bars.qml")), QStringLiteral(R"QML(
+import QtQuick
+import QtQuick.Layouts
+import DMXTotalControl
+
+// the bars above the pages of Main.qml, in small: the show stop and the
+// armed effects (never guarded), two bars with a ×, then a page
+Item {
+    id: root
+    width: 800
+    height: 600
+
+    readonly property string closeGlyph: Theme.iconClose
+    property bool stopShown: false
+    property bool armedShown: false
+    property bool upperShown: true
+    property bool lowerShown: true
+    property int held: 0
+    property int disarmed: 0
+    property int upperActions: 0
+    property int lowerActions: 0
+    property int closedByHand: 0
+    property int pagePresses: 0
+    property int pageClicks: 0
+    property int pageDoubleClicks: 0
+    property int buttonClicks: 0
+    property int taps: 0
+    property int doubleTaps: 0
+    property int wheels: 0
+    property int dragMoves: 0
+    property int dragReleases: 0
+    // (w10fix) a bar whose button keeps it a moment in its place
+    property bool keptShown: false
+    property bool keptHeld: false
+    property int keptActions: 0
+    readonly property bool pageHovered: hover.hovered
+    readonly property bool pageGuarded: pageGuard.guarding
+
+    // (Main.qml)
+    function barClosedByHand(bar) {
+        root.closedByHand++
+        pageGuard.closedByHand(bar)
+    }
+    // («Back» on a live page: in its place a moment, its button hidden)
+    Timer {
+        id: keptRelease
+        interval: 600
+        onTriggered: root.keptHeld = false
+    }
+
+    ColumnLayout {
+        id: column
+        anchors.fill: parent
+        spacing: 0
+        StatusBanner {
+            objectName: "stop"
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            visible: root.stopShown
+            level: "danger"
+            big: true
+            text: "SHOW STOP"
+            moveGuard: false
+            HoldButton {
+                objectName: "hold"
+                text: "Hold to release"
+                implicitHeight: 36
+                holdMs: 300
+                onHeld: root.held++
+            }
+        }
+        StatusBanner {
+            id: armedBar
+            objectName: "armed"
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            visible: root.armedShown
+            level: "danger"
+            big: true
+            text: "SPECIAL EFFECTS ARMED"
+            moveGuard: false
+            AppButton {
+                objectName: "disarm"
+                text: "Disarm"
+                implicitHeight: 36
+                onClicked: {
+                    root.disarmed++
+                    root.armedShown = false
+                    root.barClosedByHand(armedBar)
+                }
+            }
+        }
+        StatusBanner {
+            id: upperBar
+            objectName: "upper"
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            visible: root.upperShown
+            dismissible: true
+            text: "Upper"
+            onDismissed: root.upperShown = false
+            onClosedByHand: root.barClosedByHand(upperBar)
+            AppButton { objectName: "upperAction"; text: "Check"; implicitHeight: 28; onClicked: root.upperActions++ }
+        }
+        StatusBanner {
+            id: lowerBar
+            objectName: "lower"
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            visible: root.lowerShown
+            dismissible: true
+            text: "Lower"
+            onDismissed: root.lowerShown = false
+            onClosedByHand: root.barClosedByHand(lowerBar)
+            AppButton { objectName: "lowerAction"; text: "Enable"; implicitHeight: 28; onClicked: root.lowerActions++ }
+        }
+        StatusBanner {
+            id: keptBar
+            objectName: "kept"
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            visible: root.keptShown || root.keptHeld
+            text: "Kept"
+            AppButton {
+                objectName: "keptAction"
+                text: "Back"
+                implicitHeight: 28
+                enabled: !root.keptHeld
+                opacity: root.keptHeld ? 0 : 1
+                onClicked: {
+                    root.keptActions++
+                    root.keptHeld = true
+                    keptRelease.restart()
+                    root.keptShown = false
+                    root.barClosedByHand(keptBar)
+                }
+            }
+        }
+        Item {
+            id: page
+            objectName: "page"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            // a button of the SHOW (it acts on the press), right under the bars
+            MouseArea {
+                objectName: "pageButton"
+                width: parent.width
+                height: 100
+                onPressed: root.pagePresses++
+                onClicked: root.pageClicks++
+                onDoubleClicked: root.pageDoubleClicks++
+            }
+            AppButton {
+                objectName: "pageAppButton"
+                x: 10; y: 110; width: 200; height: 40
+                text: "Page"
+                onClicked: root.buttonClicks++
+            }
+            // the double tap of a fader (VFader, HSlider)
+            Rectangle {
+                objectName: "tapItem"
+                x: 220; y: 110; width: 200; height: 40
+                TapHandler {
+                    onTapped: root.taps++
+                    onDoubleTapped: root.doubleTaps++
+                }
+            }
+            // a fader held
+            MouseArea {
+                objectName: "dragArea"
+                x: 430; y: 110; width: 200; height: 160
+                onPositionChanged: root.dragMoves++
+                onReleased: root.dragReleases++
+            }
+            // the wheel (a page that scrolls) and the pointer over the page
+            Rectangle {
+                objectName: "wheelItem"
+                x: 10; y: 160; width: 200; height: 80
+                WheelHandler { onWheel: root.wheels++ }
+                HoverHandler { id: hover }
+            }
+        }
+    }
+    BarGuard {
+        id: pageGuard
+        x: column.x + page.x
+        y: column.y + page.y
+        width: page.width
+        height: page.height
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(800, 600);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("bars.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+
+    auto item = [root](const char *name) { return root->findChild<QQuickItem *>(QLatin1String(name)); };
+    auto centre = [](QQuickItem *it) { return it->mapToScene(QPointF(it->width() / 2, it->height() / 2)).toPoint(); };
+    auto top = [](QQuickItem *it) { return it->mapToScene(QPointF(0, 0)).y(); };
+    auto count = [root](const char *name) { return root->property(name).toInt(); };
+    auto shown = [root](const char *name) { return root->property(name).toBool(); };
+    const QString closeGlyph = root->property("closeGlyph").toString();
+    QVERIFY(closeGlyph.isEmpty() == false);
+    // the × of a bar (its AppButton with the glyph of Theme.iconClose)
+    auto closeOf = [&closeGlyph](QQuickItem *bar) -> QQuickItem * {
+        for (QQuickItem *child : bar->findChildren<QQuickItem *>())
+            if (child->property("iconGlyph").toString() == closeGlyph && child->isVisible())
+                return child;
+        return nullptr;
+    };
+    // every BarGuard at rest
+    auto guarding = [root]() {
+        for (QQuickItem *child : root->findChildren<QQuickItem *>())
+            if (child->property("guarding").toBool())
+                return true;
+        return false;
+    };
+    static QPointingDevice *touchscreen = QTest::createTouchDevice();
+    auto click = [&view](const QPoint &at) { QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, at); };
+    auto tap = [&view](const QPoint &at) {
+        QTest::touchEvent(&view, touchscreen).press(0, at, &view);
+        QTest::touchEvent(&view, touchscreen).release(0, at, &view);
+    };
+
+    QQuickItem *upper = item("upper");
+    QQuickItem *lower = item("lower");
+    QQuickItem *armed = item("armed");
+    QQuickItem *pageButton = item("pageButton");
+    QQuickItem *pageAppButton = item("pageAppButton");
+    QQuickItem *tapItem = item("tapItem");
+    QQuickItem *dragArea = item("dragArea");
+    QQuickItem *wheelItem = item("wheelItem");
+    QVERIFY(upper && lower && armed && item("hold") && item("disarm") && item("upperAction") && item("lowerAction"));
+    QVERIFY(pageButton && pageAppButton && tapItem && dragArea && wheelItem);
+    // (the bars came with the window: guarded a moment)
+    QTRY_VERIFY(lower->y() > upper->y() && upper->isVisible() && lower->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+
+    // a quick double click on the × of the upper bar: it goes, the lower one
+    // moves up into its place and takes no click there, nor on its button
+    QQuickItem *upperClose = closeOf(upper);
+    QVERIFY(upperClose != nullptr);
+    const QPoint upperX = centre(upperClose);
+    const qreal lowerY = lower->y();
+    click(upperX);
+    QVERIFY(shown("upperShown") == false);
+    QCOMPARE(count("closedByHand"), 1);
+    QTRY_VERIFY(lower->y() < lowerY);
+    QCOMPARE(centre(closeOf(lower)), upperX);
+    click(upperX);
+    QVERIFY2(shown("lowerShown"), "the second click of a double click on the × of the upper bar closed the lower one");
+    click(centre(item("lowerAction")));
+    QCOMPARE(count("lowerActions"), 0);
+    // ... and with touch: a quick double tap on the × of the upper bar
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    QVERIFY(root->setProperty("upperShown", true));
+    QTRY_VERIFY(lower->y() == lowerY);
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    tap(upperX);
+    QVERIFY(shown("upperShown") == false);
+    QCOMPARE(count("closedByHand"), 2);
+    QTRY_VERIFY(lower->y() < lowerY);
+    tap(upperX);
+    QVERIFY2(shown("lowerShown"), "the second tap of a double tap on the × of the upper bar closed the lower one");
+    tap(centre(item("lowerAction")));
+    QCOMPARE(count("lowerActions"), 0);
+    // 500 ms later it takes them again
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    click(centre(item("lowerAction")));
+    QCOMPARE(count("lowerActions"), 1);
+    tap(centre(item("lowerAction")));
+    QCOMPARE(count("lowerActions"), 2);
+    QCOMPARE(count("pagePresses"), 0);
+
+    // the lower bar closed by hand: the page moves up under the hand and
+    // takes no press for 500 ms, with the mouse or touch, on a MouseArea, a
+    // button, a handler (a fader's double tap)
+    const qreal pageTop = top(pageButton);
+    QElapsedTimer closed;
+    closed.start();
+    click(centre(closeOf(lower)));
+    QVERIFY(shown("lowerShown") == false);
+    QCOMPARE(count("closedByHand"), 3);
+    QVERIFY(shown("pageGuarded"));
+    QTRY_VERIFY(top(pageButton) < pageTop);
+    click(centre(pageButton));
+    tap(centre(pageButton));
+    QTest::mouseDClick(&view, Qt::LeftButton, Qt::NoModifier, centre(pageButton));
+    click(centre(pageAppButton));
+    tap(centre(pageAppButton));
+    QTest::mouseDClick(&view, Qt::LeftButton, Qt::NoModifier, centre(tapItem));
+    tap(centre(tapItem));
+    tap(centre(tapItem));
+    QCOMPARE(count("pagePresses"), 0);
+    QCOMPARE(count("pageClicks"), 0);
+    QCOMPARE(count("pageDoubleClicks"), 0);
+    QCOMPARE(count("buttonClicks"), 0);
+    QCOMPARE(count("taps"), 0);
+    QCOMPARE(count("doubleTaps"), 0);
+    // ... but the wheel and the pointer over it go on
+    const QPoint wheelAt = centre(wheelItem);
+    QWheelEvent wheel(QPointF(wheelAt), QPointF(view.mapToGlobal(wheelAt)), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier,
+                      Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(&view, &wheel);
+    QCOMPARE(count("wheels"), 1);
+    QTest::mouseMove(&view, wheelAt);
+    QTRY_VERIFY(shown("pageHovered"));
+    // (all of it inside its 500 ms)
+    QVERIFY2(closed.elapsed() < 450, qPrintable(QString("too slow: %1 ms").arg(closed.elapsed())));
+    QVERIFY(shown("pageGuarded"));
+    // ... ended by itself, 500 ms after: the page takes everything again
+    QTRY_VERIFY_WITH_TIMEOUT(shown("pageGuarded") == false, 2000);
+    QVERIFY2(closed.elapsed() >= 480, qPrintable(QString("ended after %1 ms").arg(closed.elapsed())));
+    click(centre(pageButton));
+    QCOMPARE(count("pagePresses"), 1);
+    QCOMPARE(count("pageClicks"), 1);
+    tap(centre(pageButton));
+    QCOMPARE(count("pagePresses"), 2);
+    click(centre(pageAppButton));
+    tap(centre(pageAppButton));
+    QCOMPARE(count("buttonClicks"), 2);
+    QTest::mouseDClick(&view, Qt::LeftButton, Qt::NoModifier, centre(tapItem));
+    QCOMPARE(count("doubleTaps"), 1);
+
+    // a bar that goes by itself (the backend, a page, a key, a pad, the
+    // phone): the bars that moved are guarded, the page never
+    QVERIFY(root->setProperty("upperShown", true));
+    QVERIFY(root->setProperty("lowerShown", true));
+    QTRY_VERIFY(lower->isVisible() && lower->y() == lowerY);
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    const qreal pageTopBoth = top(pageButton);
+    QVERIFY(root->setProperty("upperShown", false));
+    QTRY_VERIFY(lower->y() < lowerY);
+    QVERIFY(shown("pageGuarded") == false);
+    click(centre(pageButton));
+    QCOMPARE(count("pagePresses"), 3);
+    click(centre(item("lowerAction")));
+    QCOMPARE(count("lowerActions"), 2);
+    // ... and a bar above the one that went never moved: not guarded
+    QVERIFY(root->setProperty("upperShown", true));
+    QTRY_VERIFY(lower->y() == lowerY);
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    QVERIFY(root->setProperty("lowerShown", false));
+    QTRY_VERIFY(top(pageButton) < pageTopBoth);
+    click(centre(item("upperAction")));
+    QCOMPARE(count("upperActions"), 1);
+    tap(centre(pageButton));
+    QCOMPARE(count("pagePresses"), 4);
+    QCOMPARE(count("closedByHand"), 3);
+
+    // (w10fix) a bar whose button keeps it a moment in its place («Back» on
+    // a live page, «Understood»; or asks first, a dialog): told, but nothing
+    // moved, the page takes the next tap at once; the second tap of a double
+    // tap on that button does nothing (hidden, disabled). Once it goes by
+    // itself the page moves up, never guarded
+    QQuickItem *kept = item("kept");
+    QVERIFY(kept != nullptr && item("keptAction") != nullptr);
+    QVERIFY(root->setProperty("keptShown", true));
+    QTRY_VERIFY(kept->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    const qreal keptPageTop = top(pageButton);
+    const QPoint keptAt = centre(item("keptAction"));
+    click(keptAt);
+    QCOMPARE(count("keptActions"), 1);
+    QCOMPARE(count("closedByHand"), 4);
+    QVERIFY(kept->isVisible());
+    QVERIFY(shown("pageGuarded") == false);
+    click(keptAt);
+    QCOMPARE(count("keptActions"), 1);
+    QCOMPARE(count("pagePresses"), 4);
+    QTest::qWait(100);
+    QVERIFY(shown("pageGuarded") == false);
+    click(centre(pageButton));
+    QCOMPARE(count("pagePresses"), 5);
+    tap(centre(pageAppButton));
+    QCOMPARE(count("buttonClicks"), 3);
+    QVERIFY(kept->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(kept->isVisible() == false, 2000);
+    QTRY_VERIFY(top(pageButton) < keptPageTop);
+    QVERIFY(shown("pageGuarded") == false);
+    tap(centre(pageButton));
+    QCOMPARE(count("pagePresses"), 6);
+    QCOMPARE(count("closedByHand"), 4);
+
+    // the show stop comes above «Disarm» (by itself): its bar moves down,
+    // «Disarm» still answers at once, and «Hold to release» right after its
+    // bar came, with the mouse and with touch
+    QVERIFY(root->setProperty("armedShown", true));
+    QTRY_VERIFY(armed->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    const qreal armedY = armed->y();
+    QVERIFY(root->setProperty("stopShown", true));
+    QTRY_VERIFY(armed->y() > armedY);
+    click(centre(item("disarm")));
+    QCOMPARE(count("disarmed"), 1);
+    QVERIFY(shown("armedShown") == false);
+    // (its bar went by its button: the page is guarded)
+    QCOMPARE(count("closedByHand"), 5);
+    QVERIFY(shown("pageGuarded"));
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, centre(item("hold")));
+    QTRY_COMPARE_WITH_TIMEOUT(count("held"), 1, 2000);
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, centre(item("hold")));
+    QVERIFY(root->setProperty("stopShown", false));
+    QTRY_VERIFY(item("hold")->isVisible() == false);
+    QVERIFY(root->setProperty("stopShown", true));
+    QTRY_VERIFY(item("hold")->isVisible());
+    const QPoint holdAt = centre(item("hold"));
+    QTest::touchEvent(&view, touchscreen).press(0, holdAt, &view);
+    QTRY_COMPARE_WITH_TIMEOUT(count("held"), 2, 2000);
+    QTest::touchEvent(&view, touchscreen).release(0, holdAt, &view);
+
+    // a press begun before the page was guarded (a fader held): its moves
+    // and its release go on
+    QVERIFY(root->setProperty("stopShown", false));
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    const QPoint dragAt = centre(dragArea);
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, dragAt);
+    // (the lower bar, gone: closed by hand)
+    QVERIFY(lower->isVisible() == false);
+    const QVariant gone = QVariant::fromValue<QObject *>(lower);
+    QVERIFY(QMetaObject::invokeMethod(root, "barClosedByHand", Q_ARG(QVariant, gone)));
+    QVERIFY(shown("pageGuarded"));
+    QTest::mouseMove(&view, dragAt + QPoint(0, 20));
+    QTest::mouseMove(&view, dragAt + QPoint(0, 40));
+    QVERIFY(count("dragMoves") >= 1);
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, dragAt + QPoint(0, 40));
+    QCOMPARE(count("dragReleases"), 1);
+    // ... with touch too
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    const int moves = count("dragMoves");
+    QTest::touchEvent(&view, touchscreen).press(0, dragAt, &view);
+    QVERIFY(QMetaObject::invokeMethod(root, "barClosedByHand", Q_ARG(QVariant, gone)));
+    QVERIFY(shown("pageGuarded"));
+    QTest::touchEvent(&view, touchscreen).move(0, dragAt + QPoint(0, 30), &view);
+    QTest::touchEvent(&view, touchscreen).move(0, dragAt + QPoint(0, 50), &view);
+    // (the moves of a touch reach the items with the next frame)
+    QTRY_VERIFY(count("dragMoves") > moves);
+    QVERIFY(shown("pageGuarded"));
+    QTest::touchEvent(&view, touchscreen).release(0, dragAt + QPoint(0, 50), &view);
+    QCOMPARE(count("dragReleases"), 2);
+
+    // (nothing of the bars said a word: the font of the icons isn't in the
+    // test, its loader alone may say so)
+    QStringList ours;
+    for (const QString &warning : std::as_const(warnings))
+        if (warning.contains(QLatin1String("Cannot load font")) == false)
+            ours << warning;
+    QVERIFY2(ours.isEmpty(), qPrintable(ours.join('\n')));
 }
 
 #include "backend_test.moc"

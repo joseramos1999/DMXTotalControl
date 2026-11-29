@@ -33,6 +33,9 @@ Rectangle {
 
     /** The user wants the downloaded version installed now (the program closes) */
     signal installNow()
+    /** (w10a) «Later» made it go: the page under the bars takes no click for
+     *  500 ms (Main.qml barClosedByHand) */
+    signal closedByHand()
 
     readonly property int phase: Core.updates.state
     readonly property bool known: Core.updates.latestVersion.length > 0
@@ -127,8 +130,18 @@ Rectangle {
             flat: true
             ToolTip.text: qsTr("No more notices for this version (Options › Updates still has it)")
             ToolTip.visible: hovered
-            onClicked: Core.updates.dismiss()
+            onClicked: {
+                Core.updates.dismiss()
+                if (!banner.visible)
+                    banner.closedByHand()
+            }
         }
+    }
+    // (w10a) 500 ms without a click after it came or moved, as the other
+    // bars above the pages (components/BarGuard.qml): the last one, over it
+    BarGuard {
+        anchors.fill: parent
+        watched: banner
     }
 
     ReleaseNotes { id: notes }

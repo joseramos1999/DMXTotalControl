@@ -410,6 +410,23 @@ ApplicationWindow {
     function checkBarGuarded() {
         return window.barsGuarded() || Date.now() - window.checkBarShownAt < 500
     }
+    /** (w10a) A bar above the pages closed by hand ($bar: its × that made it
+     *  go, a button of its own that makes it go): the page under the bars
+     *  takes no press for 500 ms (pageGuard). It moved up under the hand, and
+     *  the second tap of a quick double tap would hit what is there now (a
+     *  button of the SHOW). (w10fix) Only when $bar went at that click: held
+     *  a moment in its place («Understood», «Back» on a live page) or behind
+     *  a dialog that asks first (the password, «Save changes?», the hold of
+     *  show mode), nothing moved under the hand, and the next tap reaches the
+     *  page. Never for a bar that comes or goes by itself, with a key, a pad,
+     *  the phone or a change of page: no tap of the show is lost to it. Nor
+     *  for the show stop released by its hold: its press ends with the bar,
+     *  so the finger lifted clicks nothing, and what follows a show stop is
+     *  never held back. The bars that moved guard themselves (StatusBanner,
+     *  components/BarGuard.qml) */
+    function barClosedByHand(bar) {
+        pageGuard.closedByHand(bar)
+    }
     /** What the bars of a version open and of a show of a newer version say
      *  (w4a: the toast of a live page says the same) */
     function versionText() {
@@ -2161,6 +2178,7 @@ ApplicationWindow {
      * Navigation rail + pages
      * ****************************************************************/
     RowLayout {
+        id: pagesRow
         anchors.fill: parent
         spacing: 0
 
@@ -2255,7 +2273,13 @@ ApplicationWindow {
             }
         }
 
+        // the bars above the pages, then the pages. (w10a) A bar that came or
+        // moved (a bar above it came, went or changed its height) takes no
+        // click on its × and its buttons for 500 ms, but the show stop and
+        // «Disarm» (moveGuard: false); the page, 500 ms after a bar closed
+        // by hand went (barClosedByHand, pageGuard). The top bar never moves
         ColumnLayout {
+            id: barColumn
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
@@ -2272,12 +2296,16 @@ ApplicationWindow {
                 icon: Theme.iconHand
                 text: qsTr("SHOW STOP") + (Core.safety.keyPending ? "  ·  " + qsTr("Press Pause again to take it away") : "")
                 progress: Core.safety.holding ? window.holdProgress : -1
+                // (w10a: it makes the show safer, it always answers)
+                moveGuard: false
                 HoldButton {
                     text: qsTr("Hold to release")
                     iconGlyph: Theme.iconHand
                     implicitHeight: 36
                     holdMs: Core.safety.holdMs
-                    // (pressed and let go: the backend toggles, not held())
+                    // (pressed and let go: the backend toggles, not held().
+                    // w10a: released by the hold, the page is not guarded:
+                    // barClosedByHand)
                     onHoldingChanged: Core.safety.holdShowStop(holding)
                     // (taken away: empty again for the next time)
                     onVisibleChanged: if (!visible) reset()
@@ -2298,6 +2326,7 @@ ApplicationWindow {
             // full screen), what fires or waits for a release; one click
             // disarms (the safe way)
             StatusBanner {
+                id: armedBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: Core.safety.armed
@@ -2308,11 +2337,16 @@ ApplicationWindow {
                       + (Core.safety.firing.length > 0 ? "  ·  " + qsTr("Firing: %1").arg(Theme.effectNames(Core.safety.firing))
                          : Core.safety.waiting.length > 0 ? "  ·  " + qsTr("Waiting for a release: %1").arg(Theme.effectNames(Core.safety.waiting))
                          : "")
+                // (w10a: «Disarm» makes the show safer, it always answers)
+                moveGuard: false
                 AppButton {
                     text: qsTr("Disarm")
                     iconGlyph: Theme.iconPower
                     implicitHeight: 36
-                    onClicked: Core.safety.disarm()
+                    onClicked: {
+                        Core.safety.disarm()
+                        window.barClosedByHand(armedBar)
+                    }
                 }
             }
             // a show with safety settings of a newer DMX Total Control, which
@@ -2349,6 +2383,8 @@ ApplicationWindow {
                         window.newerSafetyBarHeld = true
                         newerSafetyBarRelease.restart()
                         Core.acknowledgeNewerShowSafety()
+                        // (w10fix: held in its place, the page isn't guarded)
+                        window.barClosedByHand(newerSafetyBar)
                     }
                 }
             }
@@ -2374,6 +2410,7 @@ ApplicationWindow {
                         Core.liveResume.decline()
                     window.resumeBarHeld = false
                 }
+                onClosedByHand: window.barClosedByHand(resumeBar)
                 onVisibleChanged: {
                     if (visible && Core.liveResume.offered) {
                         window.resumeBarShownAt = Date.now()
@@ -2392,13 +2429,21 @@ ApplicationWindow {
                     focusPolicy: Qt.NoFocus
                     // (a tap where the bar came, right after, does nothing;
                     // w2fix: the changes of the show it replaces asked first)
-                    onClicked: if (Date.now() - window.resumeBarShownAt >= 500) window.resumeBack()
+                    onClicked: {
+                        if (Date.now() - window.resumeBarShownAt < 500)
+                            return
+                        window.resumeBack()
+                        // (w10fix: held on a live page, or «Save changes?»
+                        // first: the page isn't guarded)
+                        window.barClosedByHand(resumeBar)
+                    }
                 }
             }
             // what Stop all (or Release groups) stopped: brought back with
             // its button, or Ctrl+Z, while its strip runs (also in the
             // kiosk). A bar above the page, never over its buttons
             StatusBanner {
+                id: recallBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: Core.recall.available && !window.recallHidden
@@ -2409,6 +2454,7 @@ ApplicationWindow {
                       + "  ·  " + (window.recallKey ? qsTr("Bring back what was playing (Ctrl+Z)") : qsTr("Bring back what was playing"))
                 progress: window.recallLeft
                 onDismissed: window.recallHidden = true
+                onClosedByHand: window.barClosedByHand(recallBar)
                 AppButton {
                     text: qsTr("Bring back")
                     iconGlyph: Theme.iconUndo
@@ -2416,7 +2462,12 @@ ApplicationWindow {
                     implicitHeight: 28
                     focusPolicy: Qt.NoFocus
                     // (a second panic tap where the bar came does nothing)
-                    onClicked: if (Date.now() - window.recallShownAt >= 500) Core.recall.recall()
+                    onClicked: {
+                        if (Date.now() - window.recallShownAt < 500)
+                            return
+                        Core.recall.recall()
+                        window.barClosedByHand(recallBar)
+                    }
                 }
             }
             // a previous version open (Parte 2 · 3a), untitled: its show's
@@ -2469,7 +2520,14 @@ ApplicationWindow {
                         implicitHeight: 28
                         focusPolicy: Qt.NoFocus
                         enabled: Core.versionOriginExists && !window.setupLocked
-                        onClicked: if (!window.barsGuarded()) window.openOriginal()
+                        onClicked: {
+                            if (window.barsGuarded())
+                                return
+                            window.openOriginal()
+                            // (w10fix: «Save changes?» or the hold of show
+                            // mode first: the page isn't guarded)
+                            window.barClosedByHand(versionBar)
+                        }
                     }
                     HoverHandler { id: openCurrentHover }
                     ToolTip.visible: openCurrentHover.hovered && !Core.versionOriginExists
@@ -2482,6 +2540,7 @@ ApplicationWindow {
             // until another show; only on the setup pages (w4a: on the SHOW,
             // Live and the kiosk a toast said it when it opened)
             StatusBanner {
+                id: newerFormatBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: Core.newerShow === "format" && !window.newerFormatHidden && !window.livePage
@@ -2491,6 +2550,7 @@ ApplicationWindow {
                 text: window.newerFormatText()
                 // (w4fix: right under the red bar, the 500 ms guard too)
                 onDismissed: if (!window.barsGuarded()) window.newerFormatHidden = true
+                onClosedByHand: window.barClosedByHand(newerFormatBar)
                 AppButton {
                     text: qsTr("Save as…")
                     implicitHeight: 28
@@ -2500,6 +2560,7 @@ ApplicationWindow {
                 }
             }
             StatusBanner {
+                id: newerVersionBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: Core.newerShow === "version" && !window.newerVersionHidden && !window.livePage
@@ -2510,10 +2571,12 @@ ApplicationWindow {
                 text: window.newerVersionText()
                 // (w6fix: the × of the panel of the check can be over it)
                 onDismissed: if (!window.barsGuarded()) window.newerVersionHidden = true
+                onClosedByHand: window.barClosedByHand(newerVersionBar)
             }
             // the start after a session that didn't end cleanly, when it has
             // nothing to answer (Parte 2 · 2): how it closed; a safe start
             StatusBanner {
+                id: crashNoticeBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: crashDialog.notice.length > 0
@@ -2522,6 +2585,7 @@ ApplicationWindow {
                 dismissible: true
                 text: crashDialog.notice
                 onDismissed: crashDialog.notice = ""
+                onClosedByHand: window.barClosedByHand(crashNoticeBar)
                 AppButton {
                     visible: !window.locked
                     text: qsTr("Report the fault")
@@ -2530,6 +2594,7 @@ ApplicationWindow {
                 }
             }
             StatusBanner {
+                id: safeNoticeBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: crashDialog.safeNotice.length > 0
@@ -2537,6 +2602,7 @@ ApplicationWindow {
                 dismissible: true
                 text: crashDialog.safeNotice
                 onDismissed: crashDialog.safeNotice = ""
+                onClosedByHand: window.barClosedByHand(safeNoticeBar)
             }
             // what the check of the setup found grave when the show opened
             // (Parte 2 · 6): on the setup pages, below the bars of a newer
@@ -2561,6 +2627,7 @@ ApplicationWindow {
                 text: Core.check.openSummary
                 onVisibleChanged: if (visible) window.checkBarShownAt = Date.now()
                 onDismissed: if (!window.checkBarGuarded()) Core.check.dismissNotice()
+                onClosedByHand: window.barClosedByHand(checkBar)
                 AppButton {
                     text: qsTr("Check")
                     iconGlyph: Theme.iconClipboardCheck
@@ -2578,6 +2645,7 @@ ApplicationWindow {
             // LEDs, as Mappings › Devices does (the show changes: with the
             // setup locked, its password first). Never enabled by itself
             StatusBanner {
+                id: controllerBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: window.newControllerKey.length > 0 && !window.livePage
@@ -2588,6 +2656,7 @@ ApplicationWindow {
                 // (also when it comes with a change of page: the 500 ms guard)
                 onVisibleChanged: if (visible) window.newControllerShownAt = Date.now()
                 onDismissed: if (!window.controllerBarGuarded()) window.dropControllerOffer()
+                onClosedByHand: window.barClosedByHand(controllerBar)
                 AppButton {
                     text: qsTr("Enable")
                     iconGlyph: Theme.iconPlug
@@ -2605,6 +2674,8 @@ ApplicationWindow {
                             if (window.newControllerKey === key)
                                 window.dropControllerOffer()
                         })
+                        // (w10fix: the password first: the page isn't guarded)
+                        window.barClosedByHand(controllerBar)
                     }
                 }
             }
@@ -2620,6 +2691,7 @@ ApplicationWindow {
             }
             // Windows may suspend the USB ports: said at each start, until hidden
             StatusBanner {
+                id: usbNoticeBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: Core.power.usbSelectiveSuspend && !window.usbNoticeHidden
@@ -2627,6 +2699,7 @@ ApplicationWindow {
                 dismissible: true
                 text: qsTr("Windows may suspend the USB ports (USB selective suspend): the DMX interface may stop")
                 onDismissed: window.usbNoticeHidden = true
+                onClosedByHand: window.barClosedByHand(usbNoticeBar)
                 AppButton {
                     text: qsTr("How to turn it off")
                     implicitHeight: 28
@@ -2637,6 +2710,7 @@ ApplicationWindow {
 
             // learn mode: what to do next
             Rectangle {
+                id: learnBar
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
                 visible: Core.mapping.learnMode && !window.locked
@@ -2668,20 +2742,32 @@ ApplicationWindow {
                         implicitHeight: 28
                         accentColor: Theme.learn
                         primary: true
-                        onClicked: Core.mapping.learnMode = false
+                        onClicked: {
+                            Core.mapping.learnMode = false
+                            window.barClosedByHand(learnBar)
+                        }
                     }
+                }
+                // (w10a) 500 ms without a click after it came or moved, as
+                // the StatusBanners: the last one, over it
+                BarGuard {
+                    anchors.fill: parent
+                    watched: parent
                 }
             }
 
             // a new version on GitHub
             UpdateBanner {
+                id: updateBanner
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 visible: wanted && !window.locked
                 onInstallNow: window.installUpdate()
+                onClosedByHand: window.barClosedByHand(updateBanner)
             }
 
             StackLayout {
+                id: pageStack
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 currentIndex: window.locked ? window.pageShow : window.currentPage
@@ -2747,6 +2833,18 @@ ApplicationWindow {
                 }
             }
         }
+    }
+    // (w10a) Over the pages, in their place under the bars: no press for
+    // 500 ms once a bar was closed by hand (barClosedByHand). Below the
+    // side panels, the dialogs, the menus and the toast (the overlay), never
+    // over the bars or the top bar; the wheel, the pointer over the page and
+    // a press begun before (a fader held) go on
+    BarGuard {
+        id: pageGuard
+        x: pagesRow.x + barColumn.x + pageStack.x
+        y: pagesRow.y + barColumn.y + pageStack.y
+        width: pageStack.width
+        height: pageStack.height
     }
 
     /* ****************************************************************

@@ -246,6 +246,9 @@ target_link_libraries(dtc_backend_test PRIVATE
 # Parte 2 · 0.4: the queue of the toasts (qml/components/toastqueue.js) runs
 # in a JavaScript engine of the test
 target_link_libraries(dtc_backend_test PRIVATE Qt${QT_MAJOR_VERSION}::Qml)
+# Parte 2 · 4 (w10a): the bars above the pages (StatusBanner, BarGuard) in an
+# offscreen Qt Quick window, driven with the mouse and touch
+target_link_libraries(dtc_backend_test PRIVATE Qt${QT_MAJOR_VERSION}::Quick)
 # (GdtfShare: the saved password, DPAPI; PowerGuard: the power plan)
 if(WIN32)
     target_link_libraries(dtc_backend_test PRIVATE crypt32 powrprof)

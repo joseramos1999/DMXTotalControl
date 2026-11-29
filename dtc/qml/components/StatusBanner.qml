@@ -25,7 +25,10 @@ import DMXTotalControl
 /**
  * A bar above the pages that says how things are during the show (on every
  * page, also locked and full screen): "danger" in red, until what it says
- * is over; "warning" and "info" tinted. Its buttons go inside it.
+ * is over; "warning" and "info" tinted. Its buttons go inside it. (w10a)
+ * For 500 ms after it came or moved (a bar above it came, went or changed
+ * its height) its × and its buttons take no click: the second tap of a
+ * quick double tap, aimed at what was there (components/BarGuard.qml).
  */
 Rectangle {
     id: banner
@@ -39,6 +42,12 @@ Rectangle {
     /** A × hides it: dismissed() */
     property bool dismissible: false
     signal dismissed()
+    /** (w10a) Its × made it go: the page under the bars takes no click for
+     *  500 ms (Main.qml barClosedByHand) */
+    signal closedByHand()
+    /** (w10a) false: its buttons answer even right after it moved (the show
+     *  stop, «Disarm»: they make the show safer) */
+    property bool moveGuard: true
     /** Its buttons, before the × */
     default property alias actions: actionRow.data
     /** A strip along its bottom edge, 0 to 1 (a hold that runs); -1: none */
@@ -93,7 +102,17 @@ Rectangle {
             implicitHeight: 28
             ToolTip.text: qsTr("Hide")
             ToolTip.visible: hovered
-            onClicked: banner.dismissed()
+            onClicked: {
+                banner.dismissed()
+                // (gone: what was under it moved up under the hand)
+                if (!banner.visible)
+                    banner.closedByHand()
+            }
         }
+    }
+    // (w10a, over everything of the bar: the last one)
+    BarGuard {
+        anchors.fill: parent
+        watched: banner.moveGuard ? banner : null
     }
 }

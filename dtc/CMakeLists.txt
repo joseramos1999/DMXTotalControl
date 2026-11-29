@@ -128,6 +128,11 @@ set(QML_FILES
     # Parte 2 · 4 (w8c): the controllers that come and go, one message per
     # device at a time (Main.qml, the backend test)
     qml/components/devicetoasts.js
+    # Parte 2 · 4 (w10a): the bars above the pages that moved, and the page
+    # once a bar was closed by hand, take no click for 500 ms (StatusBanner,
+    # Main.qml, the backend test)
+    qml/components/BarGuard.qml
+    qml/components/barguard.js
     # Parte 2 · 6 (w6b): «Revisar» and the panel «Revisión del montaje»
     qml/components/CheckButton.qml
     qml/components/SetupCheckPanel.qml
