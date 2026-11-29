@@ -6308,6 +6308,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>Enable</source>
         <translation>Attiva</translation>
     </message>
+    <message>
+        <source>New MIDI controller: %1 · enable it in Mappings › Devices</source>
+        <translation>Nuovo controller MIDI: %1 · attivalo in Mappature › Dispositivi</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>

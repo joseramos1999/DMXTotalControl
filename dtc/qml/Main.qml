@@ -269,6 +269,8 @@ ApplicationWindow {
         tellOpenNotice()
         // (Parte 2 · 6: and what the check of the setup found grave)
         tellCheckNotice()
+        // (Parte 2 · 4, D3: and a new MIDI controller offered meanwhile)
+        tellControllerOffer()
     }
     function updateToast() {
         toast.text = ToastQueue.text(toastQueue)
@@ -944,8 +946,8 @@ ApplicationWindow {
      *  operator's hand: what a show says when it opens is a toast there, and
      *  its bar is only on the setup pages (every other page, Playbacks too).
      *  The one test of it: item 6's notice at open (the check of the setup)
-     *  must use it too. Part 1's danger bars and the red bar of newer safety
-     *  settings are on every page */
+     *  and item 4's offer of a new MIDI controller must use it too. Part 1's
+     *  danger bars and the red bar of newer safety settings are on every page */
     readonly property bool livePage: window.locked || window.shownPage === window.pageShow
                                      || window.shownPage === window.pageLive
     // (Parte 2 · 6, w6fix: the panel of the check closes there, the kiosk
@@ -1050,7 +1052,7 @@ ApplicationWindow {
         function onControllerChanged(name, state, released, key, text) {
             window.tellController(key, text, state === "gone" || state === "busy")
         }
-        // (D3) a MIDI controller plugged in that the show may want: its bar
+        // (D3) a MIDI controller plugged in that the show may want: offered
         function onNewController(key, name) { window.offerController(key, name) }
         // (its bar goes once it is enabled, or unplugged again)
         function onDevicesChanged() {
@@ -1095,22 +1097,52 @@ ApplicationWindow {
         }
     }
     /** (D3) A MIDI controller plugged in that the show doesn't use and may
-     *  want (a known controller, or one its mappings name): its bar, one at a
-     *  time (the latest), until «Enable», ×, or the device enabled (Mappings)
-     *  or unplugged again */
+     *  want (a known controller, or one its mappings name): offered, one at
+     *  a time (the latest), until «Enable», ×, or the device enabled
+     *  (Mappings) or unplugged again. As the bars of a show that opens, its
+     *  bar is only on the setup pages: on a live page (livePage: the SHOW,
+     *  Live, the kiosk) it would move the buttons under the operator's hand,
+     *  so there one toast says it when it is offered (not again at a change
+     *  of page, nor for one its bar already showed; after the dialogs of the
+     *  start: components/opennotice.js), and its bar waits on the setup
+     *  pages */
     property string newControllerKey: ""
     property string newControllerName: ""
-    /** When its bar came: «Enable» takes no click for 500 ms (the hand was
-     *  on what was there) */
+    /** When its bar came (also with a change of page, or another controller
+     *  offered in its place): «Enable» and its × take no click for 500 ms
+     *  (the hand was on what was there) */
     property double newControllerShownAt: 0
+    /** ... nor for 500 ms after the bar of the check came right above it (by
+     *  itself, 3 s after a show: it pushes this one down, under the hand),
+     *  nor after the other bars (barsGuarded) */
+    function controllerBarGuarded() {
+        return window.checkBarGuarded() || Date.now() - window.newControllerShownAt < 500
+    }
+    property var controllerOfferNotice: OpenNotice.create()
     function offerController(key, name) {
         window.newControllerKey = key
         window.newControllerName = name
         window.newControllerShownAt = Date.now()
+        if (OpenNotice.changed(window.controllerOfferNotice, key))
+            window.tellControllerOffer()
     }
     function dropControllerOffer() {
         window.newControllerKey = ""
         window.newControllerName = ""
+        // (the same one plugged in again is offered again)
+        OpenNotice.changed(window.controllerOfferNotice, "")
+        // (its toast still waiting its turn behind another says it no more:
+        // nothing to enable there; the one on screen stays its time)
+        if (ToastQueue.remove(window.toastQueue, "newController"))
+            window.updateToast()
+    }
+    function tellControllerOffer() {
+        if (!OpenNotice.take(window.controllerOfferNotice, !!window.toastQueue.held, window.livePage))
+            return
+        // (one key for all of them: a flaky cable or several controllers
+        // never stack toasts, the last one wins)
+        window.showMessage(qsTr("New MIDI controller: %1 · enable it in Mappings › Devices").arg(window.newControllerName),
+                           false, "newController")
     }
     // nothing protects the show when the autosave fails (a full disk, a
     // read-only file): the user must know
@@ -2509,13 +2541,14 @@ ApplicationWindow {
             // what the check of the setup found grave when the show opened
             // (Parte 2 · 6): on the setup pages, below the bars of a newer
             // show and (w6fix) below how the last session ended: it comes 3 s
-            // after the show, by itself, and pushes nothing that was there
-            // down; its buttons take no click for 500 ms after it came (the
-            // hand was on what was there). Red in show mode. It goes by
-            // itself once nothing grave is left, with ×, or with the next
-            // show. On the SHOW, Live and the kiosk no bar (it would move the
-            // buttons under the operator's hand): one toast said it there
-            // (tellCheckNotice)
+            // after the show, by itself, and pushes down only the bars below
+            // it; its buttons, and those of the bar of a new MIDI controller
+            // right under it (controllerBarGuarded), take no click for 500 ms
+            // after it came (the hand was on what was there). Red in show
+            // mode. It goes by itself once nothing grave is left, with ×, or
+            // with the next show. On the SHOW, Live and the kiosk no bar (it
+            // would move the buttons under the operator's hand): one toast
+            // said it there (tellCheckNotice)
             StatusBanner {
                 id: checkBar
                 Layout.fillWidth: true
@@ -2537,34 +2570,40 @@ ApplicationWindow {
                 }
             }
             // a MIDI controller plugged in that the show doesn't use and may
-            // want (Parte 2 · 4, D3): the last of the bars, on every page.
-            // «Enable» turns on its input and its LEDs, as Mappings ›
-            // Devices does (the show changes: with the setup locked, its
-            // password first); with the SHOW locked the bar only says it.
-            // Never enabled by itself
+            // want (Parte 2 · 4, D3): the last of the bars, only on the setup
+            // pages (on the SHOW, Live and the kiosk it would move the
+            // buttons under the operator's hand: a toast said it there,
+            // tellControllerOffer, and the bar waits for a setup page; never
+            // with the SHOW locked). «Enable» turns on its input and its
+            // LEDs, as Mappings › Devices does (the show changes: with the
+            // setup locked, its password first). Never enabled by itself
             StatusBanner {
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
-                visible: window.newControllerKey.length > 0
+                visible: window.newControllerKey.length > 0 && !window.livePage
                 level: "info"
                 icon: Theme.iconPlug
                 dismissible: true
                 text: qsTr("New MIDI controller: %1").arg(window.newControllerName)
-                onDismissed: window.dropControllerOffer()
+                // (also when it comes with a change of page: the 500 ms guard)
+                onVisibleChanged: if (visible) window.newControllerShownAt = Date.now()
+                onDismissed: if (!window.controllerBarGuarded()) window.dropControllerOffer()
                 AppButton {
-                    visible: !window.locked
                     text: qsTr("Enable")
                     iconGlyph: Theme.iconPlug
                     primary: true
                     implicitHeight: 28
                     focusPolicy: Qt.NoFocus
                     onClicked: {
-                        if (window.barsGuarded() || Date.now() - window.newControllerShownAt < 500)
+                        if (window.controllerBarGuarded())
                             return
                         const key = window.newControllerKey
                         window.whenSetupUnlocked(() => {
                             Core.mapping.setDeviceEnabled(key, true)
-                            window.dropControllerOffer()
+                            // (another one plugged in while the password
+                            // was asked keeps its offer)
+                            if (window.newControllerKey === key)
+                                window.dropControllerOffer()
                         })
                     }
                 }

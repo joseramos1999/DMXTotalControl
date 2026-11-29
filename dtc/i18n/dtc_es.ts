@@ -6309,6 +6309,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Enable</source>
         <translation>Activar</translation>
     </message>
+    <message>
+        <source>New MIDI controller: %1 · enable it in Mappings › Devices</source>
+        <translation>Nuevo controlador MIDI: %1 · actívalo en Mapeos › Dispositivos</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>

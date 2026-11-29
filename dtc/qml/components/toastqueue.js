@@ -257,6 +257,18 @@ function has(state, key) {
     return key.length > 0 && (state.shown.some(e => e.key === key) || state.waiting.some(e => e.key === key))
 }
 
+/** (Parte 2 · 4, D3) The messages of $key that wait their turn (also held),
+ *  out of the line: what they say is no longer true (a new controller
+ *  offered, gone or enabled before its turn came). The one on screen stays
+ *  its time. @return true when one was taken out */
+function remove(state, key) {
+    key = key ? String(key) : ""
+    const before = state.waiting.length
+    if (key.length > 0)
+        state.waiting = state.waiting.filter(e => e.key !== key)
+    return state.waiting.length !== before
+}
+
 /** In how many ms tick() may change something; -1: nothing to wait for */
 function nextCheck(state, now) {
     // (held: only the one on screen, at its time)

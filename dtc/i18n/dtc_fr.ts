@@ -6308,6 +6308,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Enable</source>
         <translation>Activer</translation>
     </message>
+    <message>
+        <source>New MIDI controller: %1 · enable it in Mappings › Devices</source>
+        <translation>Nouveau contrôleur MIDI&#xa0;: %1 · activez-le dans Mappages › Appareils</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>

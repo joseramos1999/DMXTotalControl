@@ -2445,6 +2445,19 @@ private slots:
     // with «Revisar el montaje al abrir» on, the controllers without mappings
     // that wait are said (its notice lists those with mappings)
     void unmappedWaitingSaidWithCheck();
+    // (the user's decision after item 4) a new MIDI controller offered on a
+    // live page (the SHOW, Live, the kiosk): no bar but one toast when it is
+    // offered there, not again at a change of page nor for one its bar showed
+    // first, after the dialogs of the start; one key for all, the last wins
+    // (qml/components/opennotice.js)
+    void controllerOfferToastOnLivePage();
+    // ... its bar only on the setup pages, «Enable» guarded 500 ms after the
+    // bar shows (also with a change of page), the toast wired (Main.qml)
+    void controllerOfferBarOnSetupPages();
+    // (w9fix) an offer gone (unplugged, enabled, «Enable», ×) before its toast
+    // had its turn behind another: that toast never comes, the others wait as
+    // they were (qml/components/toastqueue.js remove)
+    void controllerOfferToastWithdrawn();
 
 private:
     Doc *m_doc = nullptr;
@@ -77719,6 +77732,13 @@ QString lineWith(const QString &text, const QString &what)
     return text.mid(start, (end < 0 ? int(text.size()) : end) - start).trimmed();
 }
 
+/** (w9fix) Where $call is a statement of its own in $block (LF line endings:
+ *  a line with only it, never commented out), -1 when it isn't */
+int statementAt(const QString &block, const QString &call)
+{
+    return int(QRegularExpression("\\n[ ]*" + QRegularExpression::escape(call) + "(\\n|$)").match(block).capturedStart());
+}
+
 } // namespace
 
 void Backend_Test::openNoticeOnceOnLivePage()
@@ -77828,6 +77848,19 @@ void Backend_Test::openNoticeBarsOnSetupPages()
     QVERIFY(qml.contains("text: window.newerFormatText()"));
     QVERIFY(qml.contains("text: window.newerVersionText()"));
     QVERIFY(qml.contains("OpenNotice.take(window.openNotice, !!window.toastQueue.held, window.livePage)"));
+    // (w9fix: the whole lines, nothing said when take() says no; the notice
+    // of the check of the setup, item 6, the same)
+    const QString lf = QString(qml).remove(QLatin1Char('\r'));
+    QCOMPARE(int(lf.count("OpenNotice.take(")), 3);
+    QCOMPARE(lineWith(lf, "OpenNotice.take(window.openNotice,"),
+             QString("if (!OpenNotice.take(window.openNotice, !!window.toastQueue.held, window.livePage))"));
+    QCOMPARE(lineWith(lf, "OpenNotice.take(window.checkNotice,"),
+             QString("if (!Core.check.openNotice || !OpenNotice.take(window.checkNotice, !!window.toastQueue.held, window.livePage))"));
+    QVERIFY(QRegularExpression("OpenNotice\\.take\\(window\\.openNotice, !!window\\.toastQueue\\.held, window\\.livePage\\)\\)\\n[ ]*return\\n")
+            .match(lf).hasMatch());
+    QVERIFY(QRegularExpression("OpenNotice\\.take\\(window\\.checkNotice, !!window\\.toastQueue\\.held, window\\.livePage\\)\\)\\n[ ]*return\\n")
+            .match(lf).hasMatch());
+    QVERIFY(qml.contains("window.showMessage(Core.check.openToast, Core.settings.showMode, \"openNotice.check\", !Core.settings.showMode)"));
     QVERIFY(qml.contains("window.showMessage(window.versionText() + \" · \""));
     QVERIFY(qml.contains("window.showMessage(window.newerFormatText(), false, \"openNotice.newer\", true)"));
     // (w4fix: said once there, read as long as a warning, in its colour)
@@ -77836,6 +77869,15 @@ void Backend_Test::openNoticeBarsOnSetupPages()
     const int release = int(qml.indexOf("function releaseToasts()"));
     QVERIFY(release > 0);
     QVERIFY(qml.mid(release, qml.indexOf("\n    }", release) - release).contains("tellOpenNotice()"));
+    // (w9fix: once the toasts are let go, never before: still held, take()
+    // says no and the notice would wait for the next show)
+    const int releaseLf = int(lf.indexOf("function releaseToasts() {"));
+    QVERIFY(releaseLf > 0);
+    const QString releaseBlock = lf.mid(releaseLf, lf.indexOf("\n    }", releaseLf) - releaseLf);
+    const int released = statementAt(releaseBlock, "ToastQueue.release(toastQueue, Date.now())");
+    QVERIFY2(released > 0, qPrintable(releaseBlock));
+    QVERIFY2(statementAt(releaseBlock, "tellOpenNotice()") > released, qPrintable(releaseBlock));
+    QVERIFY2(statementAt(releaseBlock, "tellCheckNotice()") > released, qPrintable(releaseBlock));
     // (the start of the window: its Component.onCompleted)
     const int completed = int(qml.indexOf("// the SHOW full screen at startup, locked as a kiosk"));
     QVERIFY(completed > 0);
@@ -77908,9 +77950,13 @@ void Backend_Test::newerSafetyBarHeldInPlace()
     QCOMPARE(int(qml.count("onAboutToHide: window.sidePanelClosedAt = Date.now()")), 2);
     QVERIFY(qml.contains("now - sidePanelClosedAt < 500"));
     // (Parte 2 · 4, w8c: and «Enable» of the bar of a new MIDI controller,
-    // the last of the bars, which comes by itself: 500 ms after it came too)
-    QVERIFY(qml.contains("if (window.barsGuarded() || Date.now() - window.newControllerShownAt < 500)"));
-    QCOMPARE(int(qml.count("window.barsGuarded()")), 8);
+    // which comes by itself: 500 ms after it came too; w9fix: its × too, and
+    // both also 500 ms after the bar of the check came right above it and
+    // pushed it down: controllerBarGuarded, with barsGuarded inside)
+    QVERIFY(qml.contains("return window.checkBarGuarded() || Date.now() - window.newControllerShownAt < 500"));
+    QCOMPARE(int(qml.count("window.barsGuarded()")), 7);
+    QCOMPARE(int(qml.count("window.checkBarGuarded()")), 3);
+    QCOMPARE(int(qml.count("window.controllerBarGuarded()")), 2);
 
     // the ▾ of Open: a recent show or a previous version chosen closes the
     // menus first (the show that opens rebuilds their lists, which took the
@@ -87677,6 +87723,292 @@ void Backend_Test::unmappedWaitingSaidWithCheck()
     QCOMPARE(messages.at(0).at(0).toString(),
              QString("APC mini mk2 is not connected: its mappings will work once it is plugged in\n"
                      "APC40 mkII is not connected: its mappings will work once it is plugged in"));
+}
+
+/*********************************************************************
+ * Parte 2 · 4, decided after it: the bar of a new MIDI controller only on
+ * the setup pages; on the live pages one toast (as the bars of w4a)
+ *********************************************************************/
+
+void Backend_Test::controllerOfferToastOnLivePage()
+{
+    const QString apc40("Test MIDI|APC40 mkII");
+    const QString pad("Test MIDI|Pad Grid 64");
+    OpenNoticeJs offer;
+    QVERIFY2(offer.error.isEmpty(), qPrintable(offer.error));
+    // nothing offered: nothing
+    QVERIFY(offer.changed("") == false);
+    QVERIFY(offer.take(false, true) == false);
+
+    // plugged in with the SHOW on screen (or Live, the kiosk): its toast,
+    // once; the changes of page after it say nothing (on a setup page its
+    // bar is there)
+    QVERIFY(offer.changed(apc40));
+    QVERIFY(offer.take(false, true));
+    QVERIFY(offer.take(false, false) == false);
+    QVERIFY(offer.take(false, true) == false);
+    // (the same offer again: nothing new)
+    QVERIFY(offer.changed(apc40) == false);
+    QVERIFY(offer.take(false, true) == false);
+    // another one plugged in: the latest offer, said
+    QVERIFY(offer.changed(pad));
+    QVERIFY(offer.take(false, true));
+    // unplugged (its offer goes, nothing said), plugged in again: offered
+    // again, said again
+    QVERIFY(offer.changed("") == false);
+    QVERIFY(offer.take(false, true) == false);
+    QVERIFY(offer.changed(pad));
+    QVERIFY(offer.take(false, true));
+
+    // offered on a setup page: its bar, no toast; nor on the SHOW after it
+    // (its bar was seen)
+    QVERIFY(offer.changed("") == false);
+    QVERIFY(offer.changed(apc40));
+    QVERIFY(offer.take(false, false) == false);
+    QVERIFY(offer.take(false, true) == false);
+
+    // behind the dialogs of the start (the toasts held): it waits, and is
+    // said once they are let go, on a live page ...
+    QVERIFY(offer.changed("") == false);
+    QVERIFY(offer.changed(apc40));
+    QVERIFY(offer.take(true, true) == false);
+    QVERIFY(offer.take(true, true) == false);
+    QVERIFY(offer.take(false, true));
+    QVERIFY(offer.take(false, true) == false);
+    // ... not on a setup page (its bar)
+    QVERIFY(offer.changed("") == false);
+    QVERIFY(offer.changed(pad));
+    QVERIFY(offer.take(true, true) == false);
+    QVERIFY(offer.take(false, false) == false);
+    QVERIFY(offer.take(false, true) == false);
+    // ... and not when it was unplugged meanwhile
+    QVERIFY(offer.changed("") == false);
+    QVERIFY(offer.changed(apc40));
+    QVERIFY(offer.take(true, true) == false);
+    QVERIFY(offer.changed("") == false);
+    QVERIFY(offer.take(false, true) == false);
+
+    // the toasts: one key for every offer, the last one in its place, never
+    // one under the other (two plugged in at once, a flaky cable)
+    const QString apcText("New MIDI controller: APC40 mkII · enable it in Mappings › Devices");
+    const QString padText("New MIDI controller: Pad Grid 64 · enable it in Mappings › Devices");
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    q.add(0, apcText, false, "newController");
+    QCOMPARE(q.text(), apcText);
+    q.add(100, padText, false, "newController");
+    QCOMPARE(q.text(), padText);
+    QVERIFY(q.waiting().isEmpty());
+    q.add(1000, padText, false, "newController");
+    QCOMPARE(q.text(), padText);
+    QVERIFY(q.waiting().isEmpty());
+    // (what item 4 says of a controller of the show has a key of its own: it
+    // waits its turn, never takes the offer's place)
+    q.add(1200, "APC mini mk2 was disconnected", true, "controller:Test MIDI|APC mini mk2");
+    QCOMPARE(q.text(), padText);
+    QCOMPARE(q.waiting(), QStringList({ "APC mini mk2 was disconnected" }));
+    // held behind the dialog of the start: one waits, the last one
+    ToastQueueJs held;
+    QVERIFY2(held.error.isEmpty(), qPrintable(held.error));
+    held.call("hold", { held.state });
+    held.add(0, apcText, false, "newController");
+    held.add(2000, padText, false, "newController");
+    QCOMPARE(held.waiting(), QStringList({ padText }));
+    QVERIFY(held.visible() == false);
+    held.call("release", { held.state, QJSValue(5000.0) });
+    QCOMPARE(held.text(), padText);
+}
+
+void Backend_Test::controllerOfferBarOnSetupPages()
+{
+    const QString qml = readUtf8(DTC_QML "/Main.qml");
+    QVERIFY(qml.isEmpty() == false);
+    // (what spans lines is read with LF endings: the same on every checkout)
+    const QString lf = QString(qml).remove(QLatin1Char('\r'));
+    // its bar: only on the setup pages; the 500 ms guard of «Enable» from
+    // the moment it shows (also when a change of page shows it)
+    QCOMPARE(int(lf.count("visible: window.newControllerKey")), 1);
+    const int text = int(lf.indexOf("text: qsTr(\"New MIDI controller: %1\").arg(window.newControllerName)"));
+    QVERIFY(text > 0);
+    const int start = int(lf.lastIndexOf("StatusBanner {", text));
+    QVERIFY(start > 0);
+    const QString banner = lf.mid(start, lf.indexOf("\n            }", text) - start);
+    QVERIFY2(banner.contains("visible: window.newControllerKey.length > 0 && !window.livePage"), qPrintable(banner));
+    QVERIFY(banner.contains("onVisibleChanged: if (visible) window.newControllerShownAt = Date.now()"));
+    // (w9fix: «Enable» and its × take no click 500 ms after it came, nor
+    // after the bar of the check came right above it, by itself, and pushed
+    // it down under the hand, nor after the other bars: controllerBarGuarded)
+    QVERIFY(banner.contains("onDismissed: if (!window.controllerBarGuarded()) window.dropControllerOffer()"));
+    QVERIFY2(QRegularExpression("onClicked: \\{\\n[ ]*if \\(window\\.controllerBarGuarded\\(\\)\\)\\n[ ]*return\\n[ ]*const key = window\\.newControllerKey\\n")
+             .match(banner).hasMatch(), qPrintable(banner));
+    QCOMPARE(int(lf.count("window.controllerBarGuarded()")), 2);
+    const int guard = int(lf.indexOf("function controllerBarGuarded() {"));
+    QVERIFY(guard > 0);
+    QCOMPARE(lineWith(lf.mid(guard), "return "),
+             QString("return window.checkBarGuarded() || Date.now() - window.newControllerShownAt < 500"));
+    QVERIFY(banner.contains("window.whenSetupUnlocked(() => {"));
+    QVERIFY(banner.contains("Core.mapping.setDeviceEnabled(key, true)"));
+    // (w9fix: behind the password of the setup, another controller plugged
+    // in meanwhile keeps its offer: only the one enabled goes)
+    QVERIFY2(QRegularExpression("window\\.whenSetupUnlocked\\(\\(\\) => \\{\\n[ ]*Core\\.mapping\\.setDeviceEnabled\\(key, true\\)\\n"
+                                "([ ]*//[^\\n]*\\n)*[ ]*if \\(window\\.newControllerKey === key\\)\\n[ ]*window\\.dropControllerOffer\\(\\)\\n[ ]*\\}\\)")
+             .match(banner).hasMatch(), qPrintable(banner));
+    QCOMPARE(int(banner.count("window.dropControllerOffer()")), 2);
+    // («Enable» is never there with the SHOW locked: the bar isn't)
+    QVERIFY(banner.contains("window.locked") == false);
+
+    // offered: the guard too (another controller in its place, its bar on
+    // screen), and said at once when it is new
+    const int offer = int(lf.indexOf("function offerController(key, name) {"));
+    QVERIFY(offer > 0);
+    const QString offerBlock = lf.mid(offer, lf.indexOf("\n    }", offer) - offer);
+    QVERIFY2(offerBlock.contains("window.newControllerShownAt = Date.now()"), qPrintable(offerBlock));
+    QVERIFY(QRegularExpression("\\n[ ]*if \\(OpenNotice\\.changed\\(window\\.controllerOfferNotice, key\\)\\)\\n[ ]*window\\.tellControllerOffer\\(\\)$")
+            .match(offerBlock).hasMatch());
+    // (w9fix: the key and the name stored first: on a live page the toast
+    // says the name at once)
+    const int setKey = statementAt(offerBlock, "window.newControllerKey = key");
+    const int setName = statementAt(offerBlock, "window.newControllerName = name");
+    const int noticed = int(offerBlock.indexOf("OpenNotice.changed("));
+    QVERIFY2(setKey > 0 && setName > 0 && noticed > 0, qPrintable(offerBlock));
+    QVERIFY(setKey < noticed && setName < noticed);
+    // gone (Enable, ×, enabled in Mappings, unplugged): the same one plugged
+    // in again is a new offer
+    const int drop = int(lf.indexOf("function dropControllerOffer() {"));
+    QVERIFY(drop > 0);
+    const QString dropBlock = lf.mid(drop, lf.indexOf("\n    }", drop) - drop);
+    QVERIFY2(statementAt(dropBlock, "OpenNotice.changed(window.controllerOfferNotice, \"\")") > 0, qPrintable(dropBlock));
+    QVERIFY(statementAt(dropBlock, "window.newControllerKey = \"\"") > 0);
+    QVERIFY(lf.contains("property var controllerOfferNotice: OpenNotice.create()"));
+    // (w9fix: and its toast that waits its turn behind another goes with it:
+    // never said for a controller gone or enabled meanwhile)
+    QVERIFY2(QRegularExpression("\\n[ ]*if \\(ToastQueue\\.remove\\(window\\.toastQueue, \"newController\"\\)\\)\\n[ ]*window\\.updateToast\\(\\)$")
+             .match(dropBlock).hasMatch(), qPrintable(dropBlock));
+    // (w9fix: unplugged, or enabled in Mappings › Devices: the one path for
+    // those two, in the Connections of Core.mapping)
+    QCOMPARE(int(lf.count("function onDevicesChanged() {")), 1);
+    const int devices = int(lf.indexOf("function onDevicesChanged() {"));
+    const int connections = int(lf.lastIndexOf("Connections {", devices));
+    QVERIFY(connections > 0);
+    const QString inConnections = lf.mid(connections, devices - connections);
+    QCOMPARE(lineWith(inConnections, "target:"), QString("target: Core.mapping"));
+    QCOMPARE(int(inConnections.count('{')) - int(inConnections.count('}')), 1);
+    const QString devicesBlock = lf.mid(devices, lf.indexOf("\n        }", devices) - devices);
+    QVERIFY2(QRegularExpression("\\{\\n[ ]*if \\(window\\.newControllerKey\\.length === 0\\)\\n[ ]*return\\n"
+                                "[ ]*const device = Core\\.mapping\\.devices\\.find\\(d => d\\.key === window\\.newControllerKey\\)\\n"
+                                "[ ]*if \\(!device \\|\\| device\\.enabled\\)\\n[ ]*window\\.dropControllerOffer\\(\\)$")
+             .match(devicesBlock).hasMatch(), qPrintable(devicesBlock));
+
+    // the toast: on a live page, after the dialogs of the start, one key for
+    // all of them
+    const int tell = int(lf.indexOf("function tellControllerOffer() {"));
+    QVERIFY(tell > 0);
+    const QString tellBlock = lf.mid(tell, lf.indexOf("\n    }", tell) - tell);
+    // (w9fix: the whole line, and nothing said when take() says no)
+    QCOMPARE(lineWith(tellBlock, "OpenNotice.take("),
+             QString("if (!OpenNotice.take(window.controllerOfferNotice, !!window.toastQueue.held, window.livePage))"));
+    QVERIFY2(QRegularExpression("window\\.livePage\\)\\)\\n[ ]*return\\n").match(tellBlock).hasMatch(), qPrintable(tellBlock));
+    QVERIFY(tellBlock.indexOf("OpenNotice.take(") < tellBlock.indexOf("window.showMessage("));
+    QVERIFY(tellBlock.contains("qsTr(\"New MIDI controller: %1 · enable it in Mappings › Devices\").arg(window.newControllerName)"));
+    QVERIFY(tellBlock.contains("false, \"newController\")"));
+    // (the one key: said here, taken out of the line with the offer)
+    QCOMPARE(int(lf.count("\"newController\"")), 2);
+    // (w9fix: once the toasts are let go, never before: still held, take()
+    // says no and the offer would wait for another controller)
+    const int release = int(lf.indexOf("function releaseToasts() {"));
+    QVERIFY(release > 0);
+    const QString releaseBlock = lf.mid(release, lf.indexOf("\n    }", release) - release);
+    const int released = statementAt(releaseBlock, "ToastQueue.release(toastQueue, Date.now())");
+    QVERIFY2(released > 0, qPrintable(releaseBlock));
+    QVERIFY2(statementAt(releaseBlock, "tellControllerOffer()") > released, qPrintable(releaseBlock));
+    // (the toasts of item 4 of the controllers of the show: their own keys)
+    QVERIFY(lf.contains("const toastKey = \"controller:\" + key"));
+    QVERIFY(lf.contains("function onNewController(key, name) { window.offerController(key, name) }"));
+}
+
+void Backend_Test::controllerOfferToastWithdrawn()
+{
+    const QString offerText("New MIDI controller: APC40 mkII · enable it in Mappings › Devices");
+    const QString goneText("APC mini mk2 was disconnected");
+    const QString goneKey("controller:Test MIDI|APC mini mk2");
+    ToastQueueJs q;
+    QVERIFY2(q.error.isEmpty(), qPrintable(q.error));
+    auto remove = [](ToastQueueJs &queue, const QString &key) {
+        return queue.call("remove", { queue.state, QJSValue(key) }).toBool();
+    };
+    // nothing waits: nothing taken out
+    QVERIFY(remove(q, "newController") == false);
+
+    // on the SHOW: the APC of the show unplugged (red, 8 s) and an APC40
+    // plugged into its cable by mistake: its offer waits (an information
+    // never takes an error's place) ...
+    q.add(0, goneText, true, goneKey);
+    q.add(1500, offerText, false, "newController");
+    QCOMPARE(q.text(), goneText);
+    QCOMPARE(q.waiting(), QStringList({ offerText }));
+    // ... and is unplugged again 2 s later: its toast goes out of the line,
+    // the red one stays its time, and nothing comes after it
+    QVERIFY(remove(q, "newController"));
+    QVERIFY(q.waiting().isEmpty());
+    QCOMPARE(q.text(), goneText);
+    QCOMPARE(q.nextCheck(3500), qint64(8000 - 3500));
+    q.tick(8000);
+    QVERIFY(q.visible() == false);
+    QCOMPARE(q.nextCheck(8000), qint64(-1));
+
+    // behind an information («Show saved»): the next check is that one's
+    // time again, not the moment the offer would have taken its place
+    ToastQueueJs info;
+    QVERIFY2(info.error.isEmpty(), qPrintable(info.error));
+    info.add(0, "Show saved");
+    info.add(600, offerText, false, "newController");
+    QCOMPARE(info.waiting(), QStringList({ offerText }));
+    QCOMPARE(info.nextCheck(600), qint64(1500 - 600));
+    QVERIFY(remove(info, "newController"));
+    QCOMPARE(info.nextCheck(1100), qint64(3200 - 1100));
+    info.tick(1500);
+    QCOMPARE(info.text(), QString("Show saved"));
+    info.tick(3200);
+    QVERIFY(info.visible() == false);
+
+    // only that key: what item 4 says of the controllers of the show, and a
+    // message without a key, wait as they were, in their order
+    ToastQueueJs mixed;
+    QVERIFY2(mixed.error.isEmpty(), qPrintable(mixed.error));
+    mixed.add(0, "Show saved");
+    mixed.add(600, goneText, true, goneKey);
+    mixed.add(900, offerText, false, "newController");
+    mixed.add(1200, "Autosaved");
+    QCOMPARE(mixed.waiting(), QStringList({ goneText, offerText, "Autosaved" }));
+    QVERIFY(remove(mixed, "") == false);
+    QVERIFY(remove(mixed, "controller:Test MIDI|APC40 mkII") == false);
+    QCOMPARE(mixed.waiting(), QStringList({ goneText, offerText, "Autosaved" }));
+    QVERIFY(remove(mixed, "newController"));
+    QCOMPARE(mixed.waiting(), QStringList({ goneText, "Autosaved" }));
+    QVERIFY(remove(mixed, "newController") == false);
+    mixed.tick(1500);
+    QCOMPARE(mixed.text(), goneText);
+
+    // its toast already on screen: it stays its time (what it said was true
+    // when it came)
+    ToastQueueJs shown;
+    QVERIFY2(shown.error.isEmpty(), qPrintable(shown.error));
+    shown.add(0, offerText, false, "newController");
+    QVERIFY(remove(shown, "newController") == false);
+    QCOMPARE(shown.text(), offerText);
+    QCOMPARE(shown.nextCheck(100), qint64(3200 - 100));
+
+    // behind the dialogs of the start (held): gone before they are answered,
+    // nothing of it once they are let go
+    ToastQueueJs held;
+    QVERIFY2(held.error.isEmpty(), qPrintable(held.error));
+    held.call("hold", { held.state });
+    held.add(0, "2 fixtures parked: HAZER, Spot 3 (Patch)");
+    held.add(400, offerText, false, "newController");
+    QVERIFY(remove(held, "newController"));
+    held.call("release", { held.state, QJSValue(5000.0) });
+    QCOMPARE(held.text(), QString("2 fixtures parked: HAZER, Spot 3 (Patch)"));
+    QVERIFY(held.waiting().isEmpty());
 }
 
 #include "backend_test.moc"

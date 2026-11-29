@@ -24,7 +24,10 @@
 // operator's hand: there it is one toast, once, when the show opens there.
 // Not again at a change of page (on a setup page the bar says it), and not
 // over the dialogs of the start: while the toasts are held it waits, and is
-// said once they are let go, of the show open then. Plain functions on a
+// said once they are let go, of the show open then. The same for the notice
+// of the check of the setup (Parte 2 · 6) and for a new MIDI controller
+// offered (Parte 2 · 4, D3: its key is the controller offered, "" once the
+// offer went; said when it is offered on a live page). Plain functions on a
 // state (the backend test runs them)
 
 /** Nothing said yet */
