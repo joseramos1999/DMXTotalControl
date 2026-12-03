@@ -104,8 +104,9 @@ Flickable {
     readonly property bool onFunction: functionPlayback && mapping.functionId !== undefined && mapping.functionId >= 0
     readonly property bool momentaryPlayback: button && (mapping.target || "").startsWith("playback") && mapping.target !== "playbackFlash"
     // (the show stop is held a second, whatever the mode; bringing back what
-    // Stop all stopped and the fade to black act on the press)
-    readonly property bool held: ["showStop", "recoverStopped", "fadeToBlack"].indexOf(mapping.target) >= 0
+    // Stop all stopped, the fade to black and «Ir a una pestaña» act on the
+    // press)
+    readonly property bool held: ["showStop", "recoverStopped", "fadeToBlack", "appPage"].indexOf(mapping.target) >= 0
     /** The cue a "go to a cue" mapping plays now (the cuelist of its playback, or its own) */
     readonly property string cueNow: {
         if (targetInfo.needs !== "playbackCue")
@@ -447,6 +448,29 @@ Flickable {
                 currentIndex: Math.max(0, parent.pbPage)
                 onModelChanged: currentIndex = Qt.binding(() => Math.max(0, parent.pbPage))
                 onActivated: (i) => editor.set("pbPage", i)
+            }
+            // (barra de pestañas · ola 2) «Ir a una pestaña»: which one (one of
+            // a newer version stays, as it is)
+            readonly property var tabChoices: editor.targetInfo.needs === "appPage"
+                                              ? Core.mapping.pages(editor.mapping.pageId || "") : []
+            ComboBox {
+                objectName: "tabChoice"
+                Layout.fillWidth: true
+                visible: editor.targetInfo.needs === "appPage"
+                textRole: "name"
+                model: parent.tabChoices
+                displayText: currentIndex < 0 ? qsTr("Choose a tab…") : currentText
+                currentIndex: parent.tabChoices.findIndex(p => p.id === (editor.mapping.pageId || ""))
+                onModelChanged: currentIndex = Qt.binding(() => parent.tabChoices.findIndex(p => p.id === (editor.mapping.pageId || "")))
+                onActivated: (i) => editor.set("pageId", parent.tabChoices[i].id)
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: editor.targetInfo.needs === "appPage"
+                text: qsTr("It never asks for the password: a locked screen stays closed and a notice says so. It does nothing with the SHOW locked or a dialog open")
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.WordWrap
             }
 
             // ---------------------------------------------------------------- mode

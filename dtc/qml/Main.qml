@@ -255,6 +255,8 @@ ApplicationWindow {
        it. Hiding is not locking: F1-F10, Ctrl+1…9 and the links still
        open a page off the rail */
     readonly property string shownId: idOfPage(shownPage)
+    // (ola 2) the LED of «Ir a una pestaña»: on while its page is on screen
+    Binding { target: Core.mapping; property: "shownPage"; value: window.shownId }
     /** The keys of the tab $id: its F key, and Ctrl+1…Ctrl+9 by its place
      *  on the rail */
     function tabKeys(id) {
@@ -321,6 +323,22 @@ ApplicationWindow {
         const id = RailOrder.nth(pageTable, Core.settings.railOrder, Core.settings.railHidden, n)
         if (id.length > 0)
             goToId(id)
+    }
+    /** (barra de pestañas · ola 2) «Ir a una pestaña» from a control (a pad,
+     *  a key, OSC, DMX; never the SHOW, the phone or a cue): never the
+     *  password (a locked screen: a notice); nothing in the kiosk, nor with
+     *  a dialog or a menu open (no page changes behind it), nor for a page
+     *  this version doesn't have */
+    function padGoTo(id) {
+        const page = pageOfId(id)
+        if (page < 0 || locked || Core.mapping.dialogOpen(window))
+            return
+        if (pageLocked(page)) {
+            showMessage(qsTr("%1: its screen is locked (a control never asks for the password)").arg(pageEntry(page).text),
+                        false, "padLocked", true)
+            return
+        }
+        currentPage = page
     }
     /** The page at startup of the setting $start ("": Live; "last": $last; an
      *  id): Live when it is no page of this version or its screen is locked
@@ -1204,6 +1222,8 @@ ApplicationWindow {
     Connections {
         target: Core.mapping
         function onLearnt(description) { window.showMessage(qsTr("Mapped: %1").arg(description)) }
+        // (barra de pestañas · ola 2) «Ir a una pestaña»: a pad, a key
+        function onPageWanted(id) { window.padGoTo(id) }
         // (a show opened with mappings on the Pause key, the show stop's now:
         // an error; Parte 2 · 4: the controllers a show opened without, the
         // mappings moved to another device, «Devices searched again»: not)

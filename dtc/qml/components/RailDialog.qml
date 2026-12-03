@@ -73,7 +73,7 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: qsTr("The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.")
+            text: qsTr("The tabs on the left, on this computer. A hidden page still opens with its key, a link or a mapping, and what is mapped still works; to protect it, lock its screen.")
             color: Theme.textDim
         }
 

@@ -25,6 +25,8 @@
 #include <QGuiApplication>
 #include <QKeySequence>
 #include <QKeyEvent>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QLocale>
 #include <QSet>
 #include <QDateTime>
@@ -1926,6 +1928,9 @@ QVariantList ControlMapper::targets() const
         << t("playbackPageNext", "button", tr("Next playback page"), "")
         << t("playbackPagePrevious", "button", tr("Previous playback page"), "")
         << t("playbackReleaseAll", "button", tr("Release all playbacks"), "")
+        // (barra de pestañas · ola 2: a page of the program, from a pad or a
+        // key; never from the SHOW, the phone or a cue)
+        << t("appPage", "button", tr("Go to a tab"), "appPage")
         << t("grandMaster", "fader", tr("Grand master"), "")
         << t("groupMaster", "fader", tr("Master of a group"), "zone")
         << t("sceneDimmer", "fader", tr("Live dimmer of a scene"), "function")
@@ -1955,6 +1960,95 @@ bool ControlMapper::isButton(const QString &target) const
     }
     // (an unknown target is a button)
     return m_buttonKinds.value(target, true);
+}
+
+/** (Barra de pestañas · ola 2) The ids of pages(), in their order: those of
+ *  pageTable in Main.qml */
+static const QStringList &pageIds()
+{
+    static const QStringList ids = { "live", "show", "playbacks", "program", "scenes", "patch", "fixtures",
+                                     "outputs", "mappings", "options" };
+    return ids;
+}
+
+QVariantList ControlMapper::pages(const QString &keep) const
+{
+    // (the names of the tabs, in the order of pageIds())
+    const QStringList names = { tr("Live"), tr("Show"), tr("Playbacks"), tr("Program"), tr("Scenes"), tr("Patch"),
+                                tr("Fixtures"), tr("Outputs"), tr("Mappings"), tr("Options") };
+    QVariantList list;
+    for (int i = 0; i < pageIds().count(); i++)
+        list.append(QVariantMap({ { "id", pageIds().at(i) }, { "name", names.value(i) } }));
+    // (a mapping of a newer version: its tab, as it is)
+    if (keep.isEmpty() == false && isPage(keep) == false)
+        list.append(QVariantMap({ { "id", keep }, { "name", tr("%1 (not in this version)").arg(keep) } }));
+    return list;
+}
+
+bool ControlMapper::isPage(const QString &id)
+{
+    return pageIds().contains(id);
+}
+
+QString ControlMapper::shownPage() const
+{
+    return m_shownPage;
+}
+
+void ControlMapper::setShownPage(const QString &id)
+{
+    // (the LEDs follow on the next tick of the feedback)
+    if (id == m_shownPage)
+        return;
+    m_shownPage = id;
+    emit shownPageChanged();
+}
+
+bool ControlMapper::dialogOpen(QObject *window)
+{
+    if (window == nullptr)
+        return false;
+    // (the objects of QML are children of what declared or made them: the
+    // window, a page, a dialog, a menu, a Loader. The rows of a Repeater or
+    // of a list have no parent object, only a parent on screen: their menus
+    // and dialogs (the scenes of Directo, the strips of the playbacks) are
+    // looked for from each row)
+    QList<QObject *> roots { window };
+    if (const QQuickWindow *quick = qobject_cast<QQuickWindow *>(window))
+    {
+        QList<QQuickItem *> next { quick->contentItem() };
+        while (next.isEmpty() == false)
+        {
+            QQuickItem *item = next.takeLast();
+            if (item == nullptr)
+                continue;
+            if (item->parent() == nullptr)
+                roots.append(item);
+            next.append(item->childItems());
+        }
+    }
+    for (const QObject *root : std::as_const(roots))
+    {
+        const QList<QObject *> objects = root->findChildren<QObject *>();
+        for (const QObject *object : objects)
+        {
+            if (object->inherits("QQuickPopup"))
+            {
+                // a modal popup (a dialog, the password) or a menu; never a
+                // tooltip, a drop-down list, the manual, the guide, the list
+                // of the health pilot or «Revisar»
+                if (object->property("visible").toBool() &&
+                    (object->property("modal").toBool() || object->inherits("QQuickMenu")))
+                    return true;
+            }
+            // (a dialog of the system: open, save)
+            else if (object->inherits("QQuickAbstractDialog") && object->property("visible").toBool())
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 int ControlMapper::selectedSceneId() const
@@ -2020,6 +2114,9 @@ QVariantMap ControlMapper::defaultsFor(const QString &target) const
     // (its time, ms)
     if (target == "fadeToBlack")
         m.insert("time", SafetyManager::fadeToBlackDefaultMs());
+    // (barra de pestañas · ola 2: no page yet, «Elige una pestaña…»)
+    if (target == "appPage")
+        m.insert("pageId", QString());
     if (target.startsWith("playback"))
     {
         // a slot of the current playback page (pbPage -1), the first cue;
@@ -2107,6 +2204,10 @@ bool ControlMapper::drivesNothing(const QVariantMap &m) const
     }
     if (target == QLatin1String("surfaceFader"))
         return m_core->surface() == nullptr || surfacePageOf(m) < 0;
+    // (barra de pestañas · ola 2) no page chosen, or one this version
+    // doesn't have (a show of a newer one)
+    if (target == QLatin1String("appPage"))
+        return isPage(m.value("pageId").toString()) == false;
     if (isSlotTarget(target))
     {
         // a playback bound to its function: that one, deleted; a slot of a
@@ -2358,7 +2459,7 @@ int ControlMapper::countFor(const QVariantMap &target) const
     {
         bool same = m.value("target") == target.value("target");
         for (const char *key : { "functionId", "zoneId", "index", "mixerId", "page", "section", "cell", "paletteId", "groupId",
-                                 "pbPage", "slot", "cue" })
+                                 "pbPage", "slot", "cue", "pageId" })
             if (target.contains(key) && m.value(key) != target.value(key))
                 same = false;
         if (same)
@@ -2635,6 +2736,14 @@ QString ControlMapper::describeTarget(const QVariantMap &m) const
         detail = palette.value("name").toString();
         if (FixtureGroup *group = m_core->doc()->fixtureGroup(quint32(m.value("groupId", -1).toInt())))
             detail += " · " + group->name();
+    }
+    // (barra de pestañas · ola 2) its tab; one of a newer version, as it is
+    if (target == "appPage")
+    {
+        const QString page = m.value("pageId").toString();
+        for (const QVariant &v : pages(page))
+            if (v.toMap().value("id").toString() == page)
+                detail = v.toMap().value("name").toString();
     }
     if (target == "surfaceFader")
     {
@@ -2940,6 +3049,26 @@ bool ControlMapper::eventFilter(QObject *obj, QEvent *event)
             m_core->safety() != nullptr)
             m_core->safety()->pressShowStopKey();
         return true;
+    }
+    // a key whose press the mappings took keeps its release and its
+    // auto-repeats, wherever the keyboard went since («Ir a una pestaña» to
+    // Programar gives it to the command line on that press). A first press
+    // goes on as always
+    {
+        const QString down = (pauseKept ? QStringLiteral("Pause") : keyName(ke->key())).toLower();
+        if (down.isEmpty() == false && m_keysDown.contains(down) &&
+            (type == QEvent::KeyRelease || ke->isAutoRepeat()))
+        {
+            if (type == QEvent::ShortcutOverride)
+                event->accept();
+            else if (type == QEvent::KeyRelease && ke->isAutoRepeat() == false && obj->isWindowType())
+            {
+                keyEvent(down, false);
+                // (its mapping went while it was held: never kept for ever)
+                m_keysDown.remove(down);
+            }
+            return true;
+        }
     }
     if (ke->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
         return false;
@@ -3443,6 +3572,17 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
         return;
     }
 
+    // (barra de pestañas · ola 2) «Ir a una pestaña»: on the press, in any
+    // mode; Main.qml goes there or not (never a password). A page this
+    // version doesn't have: nothing
+    if (target == "appPage")
+    {
+        const QString page = m.value("pageId").toString();
+        if (pressed && isPage(page))
+            emit pageWanted(page);
+        return;
+    }
+
     // momentary actions: on the press
     if (target == "stopAll" || target == "tap" || target == "beatgo" ||
         target == "groupRelease" || target == "groupNext" || target == "groupPrevious" ||
@@ -3740,6 +3880,13 @@ int ControlMapper::buttonState(const QVariantMap &m) const
         return m_core->health() != nullptr ? m_core->health()->padState() : 0;
     if (target == "pressGo" || target == "pressStop")
         return m_core->pressMode() == (target == "pressGo" ? "go" : "stop") ? 1 : 0;
+    // (barra de pestañas · ola 2) on while its page is on screen; dark: a
+    // page this version doesn't have
+    if (target == "appPage")
+    {
+        const QString page = m.value("pageId").toString();
+        return isPage(page) == false ? -1 : page == m_shownPage ? 1 : 0;
+    }
     if (target == "pauseAll")
         return m_core->zones()->paused() ? 1 : 0;
     if (target.startsWith("mixer"))
@@ -4112,6 +4259,9 @@ QVariantList ControlMapper::ledStates(const QString &target) const
     if (target == "health")
         return QVariantList({ state("on", tr("New error")), state("off", tr("All well")),
                               state("paused", tr("Warning")), state("fade", tr("Error seen")) });
+    // (barra de pestañas · ola 2) a tab: on screen or not
+    if (target == "appPage")
+        return QVariantList({ state("on", tr("On screen")), state("off", tr("Another page")) });
     QVariantList states({ state("on", tr("On")), state("off", tr("Off")), state("paused", tr("Paused")) });
     // (a scene: a colour of its own while it fades, switched on or not)
     if (isFadeTarget(target))
@@ -4864,7 +5014,7 @@ bool ControlMapper::loadXML(QXmlStreamReader &root)
                 bool ok = false;
                 int number = text.toInt(&ok);
                 if (key == "device" || key == "key" || key == "source" || key == "target" || key == "mode" ||
-                    key == "ledFrom" || key == "ledSection")
+                    key == "ledFrom" || key == "ledSection" || key == "pageId")
                     m.insert(key, text);
                 else if (text == "true" || text == "false")
                     m.insert(key, text == "true");
@@ -4943,6 +5093,10 @@ void ControlMapper::pressTarget(const QVariantMap &target, bool pressed)
 
 void ControlMapper::applyTarget(const QVariantMap &target, bool pressed, bool select)
 {
+    // (barra de pestañas · ola 2) a button of the SHOW, the phone or a cue
+    // never changes the page of the desk (a show edited by hand)
+    if (target.value("target").toString() == QLatin1String("appPage"))
+        return;
     QVariantMap m = defaultsFor(target.value("target").toString());
     for (auto it = target.cbegin(); it != target.cend(); ++it)
         m.insert(it.key(), it.value());

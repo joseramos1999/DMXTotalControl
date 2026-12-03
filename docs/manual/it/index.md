@@ -56,10 +56,10 @@ In fondo alla barra laterale ci sono la versione del programma e la **CPU** che 
 Le schede della barra laterale si possono ordinare e nascondere su ogni computer. Fai clic destro sulla barra, o tieni premuta una scheda, per aprire il suo menu: **Nascondi**, **Sposta su**, **Sposta giù**, le **Schede nascoste** (per aprirne una senza metterla nella barra), **Aggiungi scheda**, **Personalizza la barra…** e **Ripristina la barra** (le schede come all'installazione del programma). **Personalizza la barra** (anche in [Opzioni](opciones.md#generale)) mostra tutte le pagine in ordine, ognuna con le sue frecce e l'interruttore **Nella barra**. Le modifiche si vedono subito e si salvano su questo computer, non nello show. Le schede cambiano ordine solo con le frecce o con Sposta su e Sposta giù, mai trascinandole.
 
 - **Opzioni** non si nasconde mai: è la via per tornare a questo elenco.
-- Nascondere non è bloccare: una pagina nascosta si apre ancora con il suo tasto F o un link di «Controlla», e ciò che è mappato funziona ancora. Mentre è sullo schermo, la sua scheda appare attenuata in fondo alla barra, e il suo menu ha **Rimetti nella barra**. Per proteggerla, blocca la sua schermata.
+- Nascondere non è bloccare: una pagina nascosta si apre ancora con il suo tasto F, un link di «Controlla» o una mappatura [«Vai a una scheda»](mapeos.md#vai-a-una-scheda), e ciò che è mappato funziona ancora. Mentre è sullo schermo, la sua scheda appare attenuata in fondo alla barra, e il suo menu ha **Rimetti nella barra**. Per proteggerla, blocca la sua schermata.
 - Con il Setup bloccato, cambiare la barra (nascondere, aggiungere, spostare, personalizzare o ripristinare) chiede la password.
 - **Ctrl+1** fino a **Ctrl+9** aprono dalla prima alla nona scheda della barra, nel suo ordine. I tasti F aprono sempre la loro pagina, ovunque sia la sua scheda.
-- Se le schede non ci stanno, la barra scorre con la rotella o con il dito. Quando si muove da sola (hai aperto una pagina con un tasto o un link, o le sue schede sono cambiate), ignora i tocchi per mezzo secondo.
+- Se le schede non ci stanno, la barra scorre con la rotella o con il dito. Quando si muove da sola (hai aperto una pagina con un tasto, un link o una mappatura, o le sue schede sono cambiate), ignora i tocchi per mezzo secondo.
 - Le pagine nuove che porta un aggiornamento arrivano nascoste, segnate «Nuova» nel menu e in Personalizza la barra.
 
 ### La barra superiore

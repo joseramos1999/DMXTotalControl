@@ -16,7 +16,7 @@ Todas las teclas y combinaciones del programa, por página. Las teclas que asign
 | **F8** | Mapeos |
 | **F9** | Opciones |
 | **F10** | Playbacks |
-| **Ctrl+1** … **Ctrl+9** | De la primera a la novena pestaña de la barra lateral, en su orden (consulta [La barra de pestañas](index.md#la-barra-de-pestañas)); también con el teclado numérico |
+| **Ctrl+1** … **Ctrl+9** | De la primera a la novena pestaña de la barra lateral, en su orden (consulta [La barra de pestañas](index.md#la-barra-de-pestañas)); también con el teclado numérico. Otra tecla para cualquier pestaña: un mapeo de teclado [«Ir a una pestaña»](mapeos.md#ir-a-una-pestaña) |
 | **F11** | Pantalla completa (y volver a la ventana) |
 | **F12** | Abre este manual en la página en la que estás (también el botón **«?»** de la barra superior) |
 | **Ctrl+N** | Nuevo show |

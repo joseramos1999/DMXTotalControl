@@ -59,6 +59,7 @@ Un control del programa puede tener varios mapeos (por ejemplo, un pad de un con
 - **Programar**: las paletas.
 - **Playbacks**: los nombres de página, ◀ ▶ de página, «Liberar todo», «Atrás», el GO grande, y en cada playback su ×, su nombre (seleccionar), sus tres botones y su fader.
 - **SHOW**: los botones y los faders (el fader entero, con todos sus elementos), y ◀ ▶ de las secciones de playbacks.
+- **La barra de pestañas** no: en el modo Mapear sigue cambiando de página. Para abrir una pestaña desde un pad o una tecla, crea en esta página un mapeo [«Ir a una pestaña»](mapeos.md#ir-a-una-pestaña).
 
 ## La lista de mapeos
 
@@ -100,6 +101,7 @@ Lo que hace el mapeo. Los **botones**:
 | Recuperar lo que sonaba | Durante 10 s después de Parar todo o Liberar grupos (en «Todos los grupos», no en uno solo), vuelve a lanzar lo que pararon; tras un cierre inesperado, también vuelve a lo que sonaba antes del cierre (su LED se enciende mientras se ofrece). |
 | Fundido a negro | Baja la luz en su **Tiempo** (3 s por defecto; en la lista se ve «Fundido a negro — 3 s») y luego pone el Blackout. |
 | Estado del directo | Dice que has visto los problemas del [piloto de salud](directo.md#piloto-de-salud): su pad deja de parpadear. No cambia nada más, y las acciones de las cues nunca lo pulsan. |
+| Ir a una pestaña | Abre la página que eliges debajo, también si está oculta en la barra. Consulta [Ir a una pestaña](mapeos.md#ir-a-una-pestaña). |
 
 Los **faders**:
 
@@ -130,6 +132,20 @@ En «Lanzar una escena», «Dimmer en vivo de una escena» y «Velocidad en vivo
 - En Directo, la escena seleccionada lleva una barra fina en su borde inferior, mientras algún mapeo use «La escena seleccionada» o en el modo Mapear.
 
 Ejemplo: los pads de la APC lanzan escenas, y así las seleccionan. Un mando va a «Velocidad en vivo de una escena» › «La escena seleccionada». El mando cambia la velocidad de la última escena que pulsaste.
+
+### Ir a una pestaña
+
+**«Ir a una pestaña»** abre una página del programa desde un pad, una tecla, OSC o una entrada DMX, también si está oculta en la [barra de pestañas](index.md#la-barra-de-pestañas). Elige la pestaña debajo de **Controla**. Así cualquier pestaña tiene otra tecla además de su tecla F, o una fila de pads de una APC hace de barra de pestañas.
+
+- Actúa al pulsar y no tiene **Comportamiento**.
+- Nunca pide la contraseña: si la pantalla de esa página está bloqueada, no cambia de página y un aviso lo dice.
+- No hace nada con el SHOW bloqueado ni con un diálogo o un menú abiertos: nada cambia de página detrás de ellos.
+- En el modo Mapear, con un control pendiente, pulsar el pad lo aprende y no cambia de página.
+- Su LED luce **«En pantalla»** mientras se ve esa página y **«Otra página»** si no.
+- No se puede llevar al SHOW ni pulsar desde el móvil o desde una cue: el móvil nunca cambia la página de este ordenador.
+- Un mapeo a una pestaña que esta versión no tiene (de un show hecho con una versión más nueva) se guarda tal cual y no hace nada: en la lista se ve «(no está en esta versión)» y «Revisar» lo cuenta entre los mapeos que ya no hacen nada.
+
+No se ha probado con los controladores.
 
 ### Comportamiento
 

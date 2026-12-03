@@ -16,7 +16,7 @@ Toutes les touches et combinaisons du programme, par page. Les touches que vous 
 | **F8** | Mappages |
 | **F9** | Options |
 | **F10** | Playbacks |
-| **Ctrl+1** … **Ctrl+9** | Du premier au neuvième onglet de la barre latérale, dans son ordre (voir [La barre d’onglets](index.md#la-barre-donglets)) ; aussi avec le pavé numérique |
+| **Ctrl+1** … **Ctrl+9** | Du premier au neuvième onglet de la barre latérale, dans son ordre (voir [La barre d’onglets](index.md#la-barre-donglets)) ; aussi avec le pavé numérique. Une autre touche pour n’importe quel onglet : un mappage clavier [« Aller à un onglet »](mapeos.md#aller-à-un-onglet) |
 | **F11** | Plein écran (et retour à la fenêtre) |
 | **F12** | Ouvre ce manuel sur la page où vous êtes (aussi le bouton **« ? »** de la barre du haut) |
 | **Ctrl+N** | Nouveau show |

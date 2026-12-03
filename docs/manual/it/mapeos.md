@@ -59,6 +59,7 @@ Un controllo del programma può avere più mappature (per esempio, un pad di un 
 - **Programma**: le palette.
 - **Playback**: i nomi delle pagine, ◀ ▶ di pagina, «Rilascia tutto», «Indietro», il GO grande, e in ogni playback la sua ×, il suo nome (selezionare), i suoi tre tasti e il suo fader.
 - **SHOW**: i tasti e i fader (il fader intero, con tutti i suoi elementi), e ◀ ▶ delle sezioni di playback.
+- **La barra delle schede** no: nella modalità Apprendi continua a cambiare pagina. Per aprire una scheda da un pad o da un tasto, crea in questa pagina una mappatura [«Vai a una scheda»](mapeos.md#vai-a-una-scheda).
 
 ## L'elenco delle mappature
 
@@ -100,6 +101,7 @@ Ciò che fa la mappatura. I **tasti**:
 | Recupera ciò che suonava | Per 10 s dopo Ferma tutto o Rilascia gruppi (in «Tutti i gruppi», non in uno solo), riavvia ciò che hanno fermato; dopo una chiusura inattesa, riporta anche ciò che suonava prima della chiusura (il suo LED si accende finché è proposto). |
 | Dissolvenza al nero | Abbassa la luce nel suo **Tempo** (3 s per impostazione predefinita; nell'elenco si vede «Dissolvenza al nero — 3 s») e poi attiva il Blackout. |
 | Stato del live | Dice che hai visto i problemi della [spia di salute](directo.md#spia-di-salute): il suo pad smette di lampeggiare. Non cambia nient'altro, e le azioni delle cue non lo premono mai. |
+| Vai a una scheda | Apre la pagina che scegli sotto, anche se è nascosta nella barra. Vedi [Vai a una scheda](mapeos.md#vai-a-una-scheda). |
 
 I **fader**:
 
@@ -130,6 +132,20 @@ In «Avvia una scena», «Dimmer dal vivo di una scena» e «Velocità dal vivo 
 - In Live, la scena selezionata ha una barra sottile sul bordo inferiore, mentre una mappatura usa «La scena selezionata» o nella modalità Apprendi.
 
 Esempio: i pad dell'APC avviano scene, e così le selezionano. Una manopola va su «Velocità dal vivo di una scena» › «La scena selezionata». La manopola cambia la velocità dell'ultima scena che hai premuto.
+
+### Vai a una scheda
+
+**«Vai a una scheda»** apre una pagina del programma da un pad, un tasto, OSC o un ingresso DMX, anche se è nascosta nella [barra delle schede](index.md#la-barra-delle-schede). Scegli la scheda sotto **Controlla**. Così qualsiasi scheda ha un altro tasto oltre al suo tasto F, o una fila di pad di una APC fa da barra delle schede.
+
+- Agisce alla pressione e non ha **Comportamento**.
+- Non chiede mai la password: se la schermata di quella pagina è bloccata, la pagina non cambia e un avviso lo dice.
+- Non fa nulla con lo SHOW bloccato né con una finestra di dialogo o un menu aperti: nessuna pagina cambia dietro di loro.
+- Nella modalità Apprendi, con un controllo in sospeso, premere il pad lo apprende e non cambia pagina.
+- Il suo LED mostra **«Sullo schermo»** mentre quella pagina è visibile e **«Un'altra pagina»** altrimenti.
+- Non si può portare nello SHOW né premere dal telefono o da una cue: il telefono non cambia mai la pagina di questo computer.
+- Una mappatura verso una scheda che questa versione non ha (di uno show fatto con una versione più nuova) resta com'è e non fa nulla: l'elenco mostra «(non in questa versione)» e «Controlla» la conta tra le mappature che non fanno più nulla.
+
+Non provato sui controller.
 
 ### Comportamento
 

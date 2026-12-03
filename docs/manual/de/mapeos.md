@@ -59,6 +59,7 @@ Ein Bedienelement des Programms kann mehrere Zuordnungen haben (zum Beispiel ein
 - **Programmieren**: die Paletten.
 - **Playbacks**: die Seitennamen, ◀ ▶ der Seiten, „Alle freigeben“, „Zurück“, das große GO, und bei jedem Playback sein ×, sein Name (auswählen), seine drei Tasten und sein Fader.
 - **SHOW**: die Tasten und Fader (der ganze Fader, mit all seinen Elementen) und ◀ ▶ der Playback-Bereiche.
+- **Die Tab-Leiste** nicht: Im Lernmodus wechselt sie weiterhin die Seite. Um einen Tab mit einem Pad oder einer Taste zu öffnen, legen Sie auf dieser Seite eine Zuordnung [„Zu einem Tab wechseln“](mapeos.md#zu-einem-tab-wechseln) an.
 
 ## Die Liste der Zuordnungen
 
@@ -100,6 +101,7 @@ Was die Zuordnung tut. Die **Tasten**:
 | Zurückholen, was lief | Bis 10 s nach Alles stoppen oder Gruppen freigeben (in „Alle Gruppen“, nicht in einer einzelnen) startet sie wieder, was diese gestoppt haben; nach einem unerwarteten Beenden holt sie auch zurück, was vor dem Beenden lief (ihre LED leuchtet, solange es angeboten wird). |
 | Ausblenden auf Schwarz | Nimmt das Licht in ihrer **Zeit** herunter (Standard 3 s; die Liste zeigt „Ausblenden auf Schwarz — 3 s“) und schaltet dann den Blackout ein. |
 | Live-Zustand | Meldet, dass Sie die Probleme der [Zustandsanzeige](directo.md#zustandsanzeige) gesehen haben: Ihr Pad hört auf zu blinken. Sonst ändert es nichts, und die Aktionen der Cues drücken es nie. |
+| Zu einem Tab wechseln | Öffnet die Seite, die Sie darunter wählen, auch wenn sie in der Leiste ausgeblendet ist. Siehe [Zu einem Tab wechseln](mapeos.md#zu-einem-tab-wechseln). |
 
 Die **Fader**:
 
@@ -130,6 +132,20 @@ Bei „Szene starten“, „Live-Dimmer einer Szene“ und „Live-Tempo einer S
 - In Live hat die ausgewählte Szene einen dünnen Balken an ihrem unteren Rand, solange eine Zuordnung „Die ausgewählte Szene“ verwendet, oder im Lernmodus.
 
 Beispiel: Die Pads der APC starten Szenen und wählen sie so aus. Ein Drehregler geht auf „Live-Tempo einer Szene“ › „Die ausgewählte Szene“. Er ändert das Tempo der Szene, die Sie zuletzt gedrückt haben.
+
+### Zu einem Tab wechseln
+
+**„Zu einem Tab wechseln“** öffnet eine Seite des Programms mit einem Pad, einer Taste, OSC oder einem DMX-Eingang, auch wenn sie in der [Tab-Leiste](index.md#die-tab-leiste) ausgeblendet ist. Wählen Sie den Tab unter **Steuert**. So bekommt jeder Tab eine weitere Taste neben seiner F-Taste, oder eine Reihe Pads einer APC wird zur Tab-Leiste.
+
+- Es wirkt beim Drücken und hat kein **Verhalten**.
+- Es fragt nie nach dem Passwort: Ist der Bildschirm dieser Seite gesperrt, wechselt die Seite nicht, und ein Hinweis sagt es.
+- Bei gesperrter SHOW oder mit einem offenen Dialog oder Menü passiert nichts: Hinter ihnen wechselt keine Seite.
+- Im Lernmodus, mit einem ausstehenden Bedienelement, wird das Pad beim Drücken diesem zugeordnet, und die Seite wechselt nicht.
+- Seine LED zeigt **„Auf dem Bildschirm“**, solange diese Seite zu sehen ist, und sonst **„Eine andere Seite“**.
+- Es lässt sich nicht in die SHOW bringen und nicht vom Smartphone oder von einer Cue aus drücken: Das Smartphone wechselt nie die Seite dieses Computers.
+- Eine Zuordnung zu einem Tab, den diese Version nicht hat (aus einer Show einer neueren Version), bleibt, wie sie ist, und tut nichts: Die Liste zeigt „(nicht in dieser Version)“, und „Prüfen“ zählt sie zu den Zuordnungen, die nichts mehr steuern.
+
+Nicht an den Controllern getestet.
 
 ### Verhalten
 

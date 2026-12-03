@@ -59,6 +59,7 @@ Um controle do programa pode ter vários mapeamentos (por exemplo, um pad de um 
 - **Programar**: as paletas.
 - **Playbacks**: os nomes de página, ◀ ▶ de página, “Liberar tudo”, “Voltar”, o GO grande, e em cada playback o ×, o nome (selecionar), os três botões e o fader.
 - **SHOW**: os botões e os faders (o fader inteiro, com todos os seus elementos), e ◀ ▶ das seções de playbacks.
+- **A barra de abas** não: no modo Mapear ela continua mudando de página. Para abrir uma aba com um pad ou uma tecla, crie nesta página um mapeamento [“Ir para uma aba”](mapeos.md#ir-para-uma-aba).
 
 ## A lista de mapeamentos
 
@@ -100,6 +101,7 @@ O que o mapeamento faz. Os **botões**:
 | Recuperar o que estava tocando | Durante 10 s depois de Parar tudo ou Liberar grupos (em “Todos os grupos”, não em um só), dispara de novo o que eles pararam; depois de um fechamento inesperado, também volta ao que estava tocando antes do fechamento (o seu LED acende enquanto é oferecido). |
 | Fade para preto | Desce a luz no seu **Tempo** (3 s por padrão; na lista aparece “Fade para preto — 3 s”) e depois liga o Blackout. |
 | Estado do ao vivo | Diz que você viu os problemas do [piloto de saúde](directo.md#piloto-de-saúde): o pad para de piscar. Não muda mais nada, e as ações das cues nunca o pressionam. |
+| Ir para uma aba | Abre a página que você escolhe embaixo, também se estiver oculta na barra. Veja [Ir para uma aba](mapeos.md#ir-para-uma-aba). |
 
 Os **faders**:
 
@@ -130,6 +132,20 @@ Em “Disparar uma cena”, “Dimmer ao vivo de uma cena” e “Velocidade ao 
 - Em Ao vivo, a cena selecionada tem uma barra fina na borda inferior, enquanto algum mapeamento usar “A cena selecionada” ou no modo Mapear.
 
 Exemplo: os pads da APC disparam cenas e, assim, as selecionam. Um botão giratório vai para “Velocidade ao vivo de uma cena” › “A cena selecionada”. Ele muda a velocidade da última cena que você tocou.
+
+### Ir para uma aba
+
+**“Ir para uma aba”** abre uma página do programa com um pad, uma tecla, OSC ou uma entrada DMX, também se estiver oculta na [barra de abas](index.md#a-barra-de-abas). Escolha a aba embaixo de **Controla**. Assim qualquer aba ganha outra tecla além da sua tecla F, ou uma fileira de pads de uma APC vira uma barra de abas.
+
+- Age ao pressionar e não tem **Comportamento**.
+- Nunca pede a senha: se a tela dessa página está bloqueada, a página não muda e um aviso diz isso.
+- Não faz nada com o SHOW bloqueado nem com um diálogo ou um menu abertos: nenhuma página muda atrás deles.
+- No modo Mapear, com um controle pendente, pressionar o pad o aprende e não muda de página.
+- Seu LED acende **“Na tela”** enquanto essa página está à vista e **“Outra página”** se não.
+- Não pode ser levado ao SHOW nem pressionado pelo celular ou por uma cue: o celular nunca muda a página deste computador.
+- Um mapeamento para uma aba que esta versão não tem (de um show feito com uma versão mais nova) é guardado como está e não faz nada: a lista mostra “(não está nesta versão)” e “Revisar” o conta entre os mapeamentos que não fazem mais nada.
+
+Não foi testado nos controladores.
 
 ### Comportamento
 

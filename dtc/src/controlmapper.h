@@ -62,7 +62,10 @@ class Zone;
  *             -1 (and slot -1 on the playbacks: nothing); a SHOW fader
  *             (surfaceFader) is found by its section, wherever its page went.
  *             functionId -2 on a scene, its live dimmer or speed is the
- *             selected scene (ZoneManager::selectedScene), whichever it is
+ *             selected scene (ZoneManager::selectedScene), whichever it is.
+ *             (Barra de pestañas · ola 2) «Ir a una pestaña» (appPage): pageId,
+ *             a page of the program (pages()); one this version doesn't know
+ *             (a show of a newer one) is kept and does nothing
  *   mode:     buttons "toggle", "flash", "on", "off";
  *             faders "absolute", "incremental", "relative" (encoders, 64 is
  *             still), "relative2c" (encoders, two's complement: 1 up, 127 down)
@@ -103,6 +106,9 @@ class ControlMapper : public QObject
     Q_PROPERTY(int selectedSceneId READ selectedSceneId CONSTANT)
     /** Some mapping drives the selected scene (Live marks it) */
     Q_PROPERTY(bool usesSelectedScene READ usesSelectedScene NOTIFY mappingsChanged)
+    /** (Barra de pestañas · ola 2) The id of the page on screen ("live",
+     *  "program"…; Main.qml writes it): the LED of «Ir a una pestaña» */
+    Q_PROPERTY(QString shownPage READ shownPage WRITE setShownPage NOTIFY shownPageChanged)
 
 public:
     ControlMapper(DtcCore *core, QObject *parent = nullptr);
@@ -256,12 +262,29 @@ public:
     QHash<QString, int> mappedDevices() const;
     /** Parte 2 · 6: mapping $m (as mappings() gives it) drives nothing any
      *  more: what it moved was deleted (a scene, a group, a cuelist of a
-     *  playback, a palette, a fixture group, a fader of the SHOW) */
+     *  playback, a palette, a fixture group, a fader of the SHOW), or its
+     *  tab is no page of this version («Ir a una pestaña») */
     bool drivesNothing(const QVariantMap &m) const;
     /** The ids of the mappings that drive nothing (drivesNothing()), sorted */
     QList<int> deadMappings() const;
     /** The targets that can be mapped: [{ target, kind: "button"|"fader", name, needs }] */
     Q_INVOKABLE QVariantList targets() const;
+    /** (Barra de pestañas · ola 2) The pages «Ir a una pestaña» opens: [{ id,
+     *  name }], in the order of a new rail (the ids and names of pageTable
+     *  in Main.qml: the test appPageWired keeps them equal). $keep, an
+     *  id this version doesn't know (a mapping of a newer one), at the end
+     *  with «(not in this version)» */
+    Q_INVOKABLE QVariantList pages(const QString &keep = QString()) const;
+    /** $id is a page of pages() */
+    static bool isPage(const QString &id);
+    QString shownPage() const;
+    void setShownPage(const QString &id);
+    /** (Barra de pestañas · ola 2) A dialog or a menu is open in $window (a
+     *  modal popup, a menu, a file dialog, also those of the rows of a list
+     *  or a Repeater): «Ir a una pestaña» does nothing then (no page changes
+     *  behind it). Tooltips, the manual, the guide, the list of the health
+     *  pilot and «Revisar» are not dialogs */
+    Q_INVOKABLE static bool dialogOpen(QObject *window);
 
     Q_INVOKABLE int addMapping(const QVariantMap &mapping);
     Q_INVOKABLE void updateMapping(int id, const QVariantMap &props);
@@ -490,6 +513,12 @@ signals:
     void activityChanged();
     /** A mapping was learnt (for a message in the UI) */
     void learnt(const QString &description);
+    /** (Barra de pestañas · ola 2) A control (a pad, a key, OSC, DMX) asks
+     *  for the page $pageId («Ir a una pestaña», a page of pages()): Main.qml
+     *  goes there, or not (the kiosk, a dialog open; a locked screen: a
+     *  notice, never the password). Never from the SHOW, the phone or a cue */
+    void pageWanted(const QString &pageId);
+    void shownPageChanged();
     /** Something to tell the user (a show opened with mappings on Pause: an
      *  error; Parte 2 · 4: the controllers a show opened without, the
      *  mappings moved to another device, «Devices searched again»: not) */
@@ -763,6 +792,8 @@ private:
     mutable QHash<QString, QString> m_targetNames;
     /** slotNamesChanged() already told the list to read the mappings again */
     bool m_namesPending;
+    /** (Barra de pestañas · ola 2) shownPage */
+    QString m_shownPage;
     /** Counts the changes of the mappings (revision) */
     int m_revision;
     /** When the actions of each cue (cuelist, cue uid) last ran, on m_actionClock */

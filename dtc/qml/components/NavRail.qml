@@ -271,7 +271,7 @@ Item {
             shown: menu.inRail
             enabled: shown && menu.tab.always !== true
             hint: menu.inRail && menu.tab.always === true ? qsTr("Always on the bar") : ""
-            tip: qsTr("Its key and the links still open it; what is mapped still works")
+            tip: qsTr("Its key, the links and a mapping still open it; what is mapped still works")
             onTriggered: rail.hideWanted(menu.tabId, true)
         }
         ActionMenuItem {

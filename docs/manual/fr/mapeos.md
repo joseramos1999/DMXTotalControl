@@ -59,6 +59,7 @@ Un contrôle du programme peut avoir plusieurs mappages (par exemple, un pad d�
 - **Programmer** : les palettes.
 - **Playbacks** : les noms de page, ◀ ▶ de page, « Tout libérer », « Retour », le grand GO, et pour chaque playback sa ×, son nom (sélectionner), ses trois boutons et son fader.
 - **SHOW** : les boutons et les faders (le fader entier, avec tous ses éléments), et ◀ ▶ des sections de playbacks.
+- **La barre d’onglets** non : en mode Mapper, elle continue de changer de page. Pour ouvrir un onglet depuis un pad ou une touche, créez sur cette page un mappage [« Aller à un onglet »](mapeos.md#aller-à-un-onglet).
 
 ## La liste des mappages
 
@@ -100,6 +101,7 @@ Ce que fait le mappage. Les **boutons** :
 | Ramener ce qui jouait | Pendant 10 s après Tout arrêter ou Libérer les groupes (dans « Tous les groupes », pas dans un seul), relance ce qu’ils ont arrêté ; après une fermeture inattendue, ramène aussi ce qui jouait avant la fermeture (sa LED s’allume tant que c’est proposé). |
 | Fondu au noir | Baisse la lumière pendant sa **Durée** (3 s par défaut ; la liste affiche « Fondu au noir — 3 s »), puis active le Blackout. |
 | État du direct | Indique que vous avez vu les problèmes du [témoin de santé](directo.md#témoin-de-santé) : son pad cesse de clignoter. Ne change rien d’autre, et les actions des cues ne l’appuient jamais. |
+| Aller à un onglet | Ouvre la page que vous choisissez en dessous, même si elle est masquée dans la barre. Voir [Aller à un onglet](mapeos.md#aller-à-un-onglet). |
 
 Les **faders** :
 
@@ -130,6 +132,20 @@ Dans « Lancer une scène », « Dimmer en direct d’une scène » et « V
 - Dans Direct, la scène sélectionnée porte une fine barre sur son bord inférieur, tant qu’un mappage utilise « La scène sélectionnée » ou en mode Mapper.
 
 Exemple : les pads de l’APC lancent des scènes, et ainsi les sélectionnent. Un bouton rotatif va sur « Vitesse en direct d’une scène » › « La scène sélectionnée ». Il change la vitesse de la dernière scène sur laquelle vous avez appuyé.
+
+### Aller à un onglet
+
+**« Aller à un onglet »** ouvre une page du programme depuis un pad, une touche, OSC ou une entrée DMX, même si elle est masquée dans la [barre d’onglets](index.md#la-barre-donglets). Choisissez l’onglet sous **Pilote**. Ainsi n’importe quel onglet a une autre touche en plus de sa touche F, ou une rangée de pads d’une APC sert de barre d’onglets.
+
+- Il agit à l’appui et n’a pas de **Comportement**.
+- Il ne demande jamais le mot de passe : si l’écran de cette page est verrouillé, la page ne change pas et un avis le signale.
+- Il ne fait rien avec le SHOW verrouillé ni avec une boîte de dialogue ou un menu ouverts : aucune page ne change derrière eux.
+- En mode Mapper, avec un contrôle en attente, appuyer sur le pad l’apprend et ne change pas de page.
+- Sa LED affiche **« À l’écran »** tant que cette page est affichée et **« Une autre page »** sinon.
+- Il ne peut pas être mis dans le SHOW ni pressé depuis le téléphone ou depuis une cue : le téléphone ne change jamais la page de cet ordinateur.
+- Un mappage vers un onglet que cette version n’a pas (d’un show fait avec une version plus récente) est gardé tel quel et ne fait rien : la liste affiche « (absent de cette version) » et « Vérifier » le compte parmi les mappages qui ne font plus rien.
+
+Non testé sur les contrôleurs.
 
 ### Comportement
 

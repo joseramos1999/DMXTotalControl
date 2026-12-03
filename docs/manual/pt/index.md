@@ -56,10 +56,10 @@ Na parte de baixo da barra lateral ficam a versão do programa e a **CPU** que e
 As abas da barra lateral podem ser ordenadas e ocultadas em cada computador. Clique com o botão direito na barra, ou mantenha uma aba pressionada, para abrir o menu: **Ocultar**, **Mover para cima**, **Mover para baixo**, as **Abas ocultas** (para abrir uma sem colocá-la na barra), **Adicionar aba**, **Personalizar a barra…** e **Redefinir a barra** (as abas como quando o programa foi instalado). **Personalizar a barra** (também em [Opções](opciones.md#geral)) mostra todas as páginas em ordem, cada uma com suas setas e o interruptor **Na barra**. As mudanças aparecem na hora e são salvas neste computador, não no show. As abas só mudam de ordem com as setas ou com Mover para cima e Mover para baixo, nunca arrastando.
 
 - **Opções** nunca é ocultada: é o caminho de volta para esta lista.
-- Ocultar não é bloquear: uma página oculta continua abrindo com sua tecla F ou um link de “Revisar”, e o que está mapeado continua funcionando. Enquanto está na tela, sua aba aparece atenuada no fim da barra, e o menu dela tem **Voltar para a barra**. Para protegê-la, bloqueie a tela dela.
+- Ocultar não é bloquear: uma página oculta continua abrindo com sua tecla F, um link de “Revisar” ou um mapeamento [“Ir para uma aba”](mapeos.md#ir-para-uma-aba), e o que está mapeado continua funcionando. Enquanto está na tela, sua aba aparece atenuada no fim da barra, e o menu dela tem **Voltar para a barra**. Para protegê-la, bloqueie a tela dela.
 - Com a Configuração bloqueada, mudar a barra (ocultar, adicionar, mover, personalizar ou redefinir) pede a senha.
 - **Ctrl+1** a **Ctrl+9** abrem da primeira à nona aba da barra, na ordem dela. As teclas F abrem sempre sua página, esteja onde estiver a aba.
-- Se as abas não cabem, a barra rola com a roda do mouse ou com o dedo. Quando ela se move sozinha (você abriu uma página com uma tecla ou um link, ou as abas mudaram), ignora os toques por meio segundo.
+- Se as abas não cabem, a barra rola com a roda do mouse ou com o dedo. Quando ela se move sozinha (você abriu uma página com uma tecla, um link ou um mapeamento, ou as abas mudaram), ignora os toques por meio segundo.
 - As páginas novas que uma atualização trouxer chegam ocultas, marcadas “Nova” no menu e em Personalizar a barra.
 
 ### A barra superior

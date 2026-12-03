@@ -59,6 +59,7 @@ A control of the program can have several mappings (for example, a pad of a cont
 - **Program**: the palettes.
 - **Playbacks**: the page names, page ◀ ▶, “Release all”, “Back”, the big GO, and on each playback its ×, its name (select), its three buttons and its fader.
 - **SHOW**: the buttons and the faders (the whole fader, with all its elements), and ◀ ▶ of the playbacks sections.
+- **The tab bar** can't be: in Learn mode it keeps changing pages. To open a tab from a pad or a key, make a [“Go to a tab”](mapeos.md#go-to-a-tab) mapping on this page.
 
 ## The mapping list
 
@@ -100,6 +101,7 @@ What the mapping does. The **buttons**:
 | Bring back what was playing | For 10 s after Stop all or Release groups (in “All groups”, not in a single one), starts again what they stopped; after an unexpected close, it also brings back what was playing before the close (its LED is lit while it is offered). |
 | Fade to black | Takes the light down over its **Time** (3 s by default; the list shows “Fade to black — 3 s”) and then puts Blackout on. |
 | Live health | Says you have seen the problems of the [health pilot](directo.md#health-pilot): its pad stops blinking. It changes nothing else, and the actions of the cues never press it. |
+| Go to a tab | Opens the page you choose below, also when it is hidden on the bar. See [Go to a tab](mapeos.md#go-to-a-tab). |
 
 The **faders**:
 
@@ -130,6 +132,20 @@ In “Play a scene”, “Live dimmer of a scene” and “Live speed of a scene
 - In Live, the selected scene has a thin bar along its bottom edge, while a mapping uses “The selected scene” or in Learn mode.
 
 Example: the pads of the APC play scenes, and so they select them. A knob goes to “Live speed of a scene” › “The selected scene”. The knob changes the speed of the last scene you pressed.
+
+### Go to a tab
+
+**“Go to a tab”** opens a page of the program from a pad, a key, OSC or a DMX input, also when it is hidden on the [tab bar](index.md#the-tab-bar). Choose the tab below **Drives**. This way any tab gets another key besides its F key, or a row of pads of an APC works as a tab bar.
+
+- It acts on the press and has no **Behaviour**.
+- It never asks for the password: if the screen of that page is locked, the page doesn't change and a notice says so.
+- It does nothing with the SHOW locked or with a dialog or a menu open: no page changes behind them.
+- In Learn mode, with a control pending, pressing the pad learns it and doesn't change the page.
+- Its LED shows **“On screen”** while that page is shown and **“Another page”** otherwise.
+- It can't be taken to the SHOW or pressed from the phone or from a cue: the phone never changes the page of this computer.
+- A mapping to a tab this version doesn't have (from a show made with a newer version) is kept as it is and does nothing: the list shows “(not in this version)” and “Check” counts it among the mappings that drive nothing any more.
+
+Not tried on the controllers.
 
 ### Behaviour
 

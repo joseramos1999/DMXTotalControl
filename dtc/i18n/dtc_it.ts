@@ -1088,6 +1088,62 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>%1 connected again</source>
         <translation>%1 ricollegato</translation>
     </message>
+    <message>
+        <source>Go to a tab</source>
+        <translation>Vai a una scheda</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Show</translation>
+    </message>
+    <message>
+        <source>Playbacks</source>
+        <translation>Playback</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programma</translation>
+    </message>
+    <message>
+        <source>Scenes</source>
+        <translation>Scene</translation>
+    </message>
+    <message>
+        <source>Patch</source>
+        <translation>Patch</translation>
+    </message>
+    <message>
+        <source>Fixtures</source>
+        <translation>Fixture</translation>
+    </message>
+    <message>
+        <source>Outputs</source>
+        <translation>Uscite</translation>
+    </message>
+    <message>
+        <source>Mappings</source>
+        <translation>Mappature</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Opzioni</translation>
+    </message>
+    <message>
+        <source>%1 (not in this version)</source>
+        <translation>%1 (non in questa versione)</translation>
+    </message>
+    <message>
+        <source>On screen</source>
+        <translation>Sullo schermo</translation>
+    </message>
+    <message>
+        <source>Another page</source>
+        <translation>Un&apos;altra pagina</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -6316,6 +6372,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>New MIDI controller: %1 · enable it in Mappings › Devices</source>
         <translation>Nuovo controller MIDI: %1 · attivalo in Mappature › Dispositivi</translation>
     </message>
+    <message>
+        <source>%1: its screen is locked (a control never asks for the password)</source>
+        <translation>%1: la sua schermata è bloccata (un controllo non chiede mai la password)</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -6694,6 +6754,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>No button of the SHOW does this</source>
         <translation>Nessun tasto dello SHOW fa questo</translation>
+    </message>
+    <message>
+        <source>Choose a tab…</source>
+        <translation>Scegli una scheda…</translation>
+    </message>
+    <message>
+        <source>It never asks for the password: a locked screen stays closed and a notice says so. It does nothing with the SHOW locked or a dialog open</source>
+        <translation>Non chiede mai la password: una schermata bloccata resta chiusa e un avviso lo dice. Non fa nulla con lo SHOW bloccato né con una finestra di dialogo aperta</translation>
     </message>
 </context>
 <context>
@@ -15719,8 +15787,8 @@ Aggiungine alcune nella pagina Patch.</translation>
         <translation>Sempre nella barra</translation>
     </message>
     <message>
-        <source>Its key and the links still open it; what is mapped still works</source>
-        <translation>Il suo tasto e i link la aprono ancora; ciò che è mappato funziona ancora</translation>
+        <source>Its key, the links and a mapping still open it; what is mapped still works</source>
+        <translation>Il suo tasto, i link e una mappatura la aprono ancora; ciò che è mappato funziona ancora</translation>
     </message>
     <message>
         <source>Put it back on the bar</source>
@@ -15770,8 +15838,8 @@ Aggiungine alcune nella pagina Patch.</translation>
         <translation>Personalizza la barra</translation>
     </message>
     <message>
-        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
-        <translation>Le schede a sinistra, su questo computer. Una pagina nascosta si apre ancora con il suo tasto o un link, e ciò che è mappato funziona ancora; per proteggerla, blocca la sua schermata.</translation>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key, a link or a mapping, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>Le schede a sinistra, su questo computer. Una pagina nascosta si apre ancora con il suo tasto, un link o una mappatura, e ciò che è mappato funziona ancora; per proteggerla, blocca la sua schermata.</translation>
     </message>
     <message>
         <source>Always on the bar: the way back to this list</source>

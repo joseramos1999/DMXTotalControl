@@ -1089,6 +1089,62 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>%1 connected again</source>
         <translation>%1 conectado de nuevo</translation>
     </message>
+    <message>
+        <source>Go to a tab</source>
+        <translation>Ir a una pestaña</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Directo</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Show</translation>
+    </message>
+    <message>
+        <source>Playbacks</source>
+        <translation>Playbacks</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programar</translation>
+    </message>
+    <message>
+        <source>Scenes</source>
+        <translation>Escenas</translation>
+    </message>
+    <message>
+        <source>Patch</source>
+        <translation>Patch</translation>
+    </message>
+    <message>
+        <source>Fixtures</source>
+        <translation>Fixtures</translation>
+    </message>
+    <message>
+        <source>Outputs</source>
+        <translation>Salidas</translation>
+    </message>
+    <message>
+        <source>Mappings</source>
+        <translation>Mapeos</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Opciones</translation>
+    </message>
+    <message>
+        <source>%1 (not in this version)</source>
+        <translation>%1 (no está en esta versión)</translation>
+    </message>
+    <message>
+        <source>On screen</source>
+        <translation>En pantalla</translation>
+    </message>
+    <message>
+        <source>Another page</source>
+        <translation>Otra página</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -6317,6 +6373,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>New MIDI controller: %1 · enable it in Mappings › Devices</source>
         <translation>Nuevo controlador MIDI: %1 · actívalo en Mapeos › Dispositivos</translation>
     </message>
+    <message>
+        <source>%1: its screen is locked (a control never asks for the password)</source>
+        <translation>%1: su pantalla está bloqueada (un control nunca pide la contraseña)</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -6695,6 +6755,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>No button of the SHOW does this</source>
         <translation>Ningún botón del SHOW hace esto</translation>
+    </message>
+    <message>
+        <source>Choose a tab…</source>
+        <translation>Elige una pestaña…</translation>
+    </message>
+    <message>
+        <source>It never asks for the password: a locked screen stays closed and a notice says so. It does nothing with the SHOW locked or a dialog open</source>
+        <translation>Nunca pide la contraseña: una pantalla bloqueada sigue cerrada y un aviso lo dice. No hace nada con el SHOW bloqueado ni con un diálogo abierto</translation>
     </message>
 </context>
 <context>
@@ -15720,8 +15788,8 @@ Añádelos en la página Patch.</translation>
         <translation>Siempre en la barra</translation>
     </message>
     <message>
-        <source>Its key and the links still open it; what is mapped still works</source>
-        <translation>Su tecla y los enlaces la siguen abriendo; lo mapeado sigue funcionando</translation>
+        <source>Its key, the links and a mapping still open it; what is mapped still works</source>
+        <translation>Su tecla, los enlaces y un mapeo la siguen abriendo; lo mapeado sigue funcionando</translation>
     </message>
     <message>
         <source>Put it back on the bar</source>
@@ -15771,8 +15839,8 @@ Añádelos en la página Patch.</translation>
         <translation>Personalizar la barra</translation>
     </message>
     <message>
-        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
-        <translation>Las pestañas de la izquierda, en este ordenador. Una página oculta se sigue abriendo con su tecla o un enlace, y lo mapeado sigue funcionando; para protegerla, bloquea su pantalla.</translation>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key, a link or a mapping, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>Las pestañas de la izquierda, en este ordenador. Una página oculta se sigue abriendo con su tecla, un enlace o un mapeo, y lo mapeado sigue funcionando; para protegerla, bloquea su pantalla.</translation>
     </message>
     <message>
         <source>Always on the bar: the way back to this list</source>

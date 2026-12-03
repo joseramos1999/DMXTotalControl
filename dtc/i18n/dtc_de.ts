@@ -1088,6 +1088,62 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>%1 connected again</source>
         <translation>%1 wieder verbunden</translation>
     </message>
+    <message>
+        <source>Go to a tab</source>
+        <translation>Zu einem Tab wechseln</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Show</translation>
+    </message>
+    <message>
+        <source>Playbacks</source>
+        <translation>Playbacks</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programmieren</translation>
+    </message>
+    <message>
+        <source>Scenes</source>
+        <translation>Szenen</translation>
+    </message>
+    <message>
+        <source>Patch</source>
+        <translation>Patch</translation>
+    </message>
+    <message>
+        <source>Fixtures</source>
+        <translation>Fixtures</translation>
+    </message>
+    <message>
+        <source>Outputs</source>
+        <translation>Ausgänge</translation>
+    </message>
+    <message>
+        <source>Mappings</source>
+        <translation>Zuordnungen</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Optionen</translation>
+    </message>
+    <message>
+        <source>%1 (not in this version)</source>
+        <translation>%1 (nicht in dieser Version)</translation>
+    </message>
+    <message>
+        <source>On screen</source>
+        <translation>Auf dem Bildschirm</translation>
+    </message>
+    <message>
+        <source>Another page</source>
+        <translation>Eine andere Seite</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -6316,6 +6372,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>New MIDI controller: %1 · enable it in Mappings › Devices</source>
         <translation>Neuer MIDI-Controller: %1 · in Zuordnungen › Geräte aktivieren</translation>
     </message>
+    <message>
+        <source>%1: its screen is locked (a control never asks for the password)</source>
+        <translation>%1: Der Bildschirm ist gesperrt (ein Bedienelement fragt nie nach dem Passwort)</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -6694,6 +6754,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>No button of the SHOW does this</source>
         <translation>Keine SHOW-Taste tut das</translation>
+    </message>
+    <message>
+        <source>Choose a tab…</source>
+        <translation>Tab wählen…</translation>
+    </message>
+    <message>
+        <source>It never asks for the password: a locked screen stays closed and a notice says so. It does nothing with the SHOW locked or a dialog open</source>
+        <translation>Fragt nie nach dem Passwort: Ein gesperrter Bildschirm bleibt zu, und ein Hinweis sagt es. Bei gesperrter SHOW oder offenem Dialog passiert nichts</translation>
     </message>
 </context>
 <context>
@@ -15719,8 +15787,8 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Immer in der Leiste</translation>
     </message>
     <message>
-        <source>Its key and the links still open it; what is mapped still works</source>
-        <translation>Ihre Taste und die Links öffnen sie weiterhin; Zugeordnetes funktioniert weiterhin</translation>
+        <source>Its key, the links and a mapping still open it; what is mapped still works</source>
+        <translation>Ihre Taste, die Links und eine Zuordnung öffnen sie weiterhin; Zugeordnetes funktioniert weiterhin</translation>
     </message>
     <message>
         <source>Put it back on the bar</source>
@@ -15770,8 +15838,8 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Leiste anpassen</translation>
     </message>
     <message>
-        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
-        <translation>Die Tabs links, auf diesem Computer. Eine ausgeblendete Seite öffnet sich weiterhin mit ihrer Taste oder einem Link, und Zugeordnetes funktioniert weiterhin; um sie zu schützen, sperren Sie ihren Bildschirm.</translation>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key, a link or a mapping, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>Die Tabs links, auf diesem Computer. Eine ausgeblendete Seite öffnet sich weiterhin mit ihrer Taste, einem Link oder einer Zuordnung, und Zugeordnetes funktioniert weiterhin; um sie zu schützen, sperren Sie ihren Bildschirm.</translation>
     </message>
     <message>
         <source>Always on the bar: the way back to this list</source>

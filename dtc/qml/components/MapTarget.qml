@@ -41,7 +41,7 @@ Rectangle {
             return false
         // (two buttons of the SHOW on one scene: the one picked, by its place)
         for (let k of ["functionId", "zoneId", "index", "mixerId", "page", "section", "cell", "paletteId", "groupId", "pbPage", "slot", "cue",
-                       "ledSection", "ledCell"])
+                       "ledSection", "ledCell", "pageId"])
             if (target[k] !== undefined && p[k] !== target[k])
                 return false
         return true

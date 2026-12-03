@@ -116,8 +116,10 @@ Item {
             // (the colour of its LED, and whether it is that of a button of
             // the SHOW or of a playback)
             ledRgb: m.ledRgb || "", ledLinked: !!m.ledLinked,
-            // (on a scene "toggle" is a press in the mode of the top bar, GO or Stop)
-            mode: m.mode === "toggle" && ["scene", "sceneIndex"].indexOf(m.target || "scene") >= 0 ? "press" : (m.mode || "") })))
+            // (on a scene "toggle" is a press in the mode of the top bar, GO or
+            // Stop; «Ir a una pestaña» goes on the press, whatever its mode)
+            mode: m.target === "appPage" || (m.mode === "toggle" && ["scene", "sceneIndex"].indexOf(m.target || "scene") >= 0)
+                  ? "press" : (m.mode || "") })))
     }
     function readDevices() {
         fillRows(deviceRows, Core.mapping.devices.map(d => ({

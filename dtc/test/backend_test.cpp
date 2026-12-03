@@ -2571,6 +2571,24 @@ private slots:
     // menu of a tab, of the page off the rail, of the rail, a long press (no
     // page), the hidden tabs, «Añadir pestaña», the dialog
     void railOnScreen();
+    // (barra de pestañas · ola 2) «Ir a una pestaña»: a pad, a key, OSC or
+    // DMX asks for a page (in any mode, on the press; learning, it learns);
+    // its LED on while that page is on screen; a page this version doesn't
+    // have (or none chosen) does nothing, dark, listed by «Revisar»; never
+    // from the SHOW, the phone or a cue; saved in the show
+    void appPageTarget();
+    // ... what stops it: a modal popup or a menu open (in an offscreen
+    // window; in the rows of a Repeater or a list too), never a tooltip, a
+    // drop-down list or a drawer that isn't modal
+    void appPageDialogs();
+    // ... a key that opens a page whose text field takes the keyboard on that
+    // press (Programar): its release still goes to the mapping, its
+    // auto-repeats type nothing there, a letter typed later goes to the field
+    void appPageKeys();
+    // ... wired in Main.qml (no password, the kiosk, a dialog, the LED), the
+    // tabs the same as pageTable, the editor's choice of the tab, no MapTarget
+    // on the rail
+    void appPageWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -88151,6 +88169,7 @@ void Backend_Test::controllerOfferToastWithdrawn()
 #include <QQuickView>
 #include <QQuickItem>
 #include <QQmlEngine>
+#include <QQmlComponent>
 #include <QQmlError>
 
 namespace
@@ -92438,6 +92457,423 @@ Item {
     QTRY_VERIFY(opened(dialog) == false);
 
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::appPageTarget()
+{
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    QSignalSpy wanted(mapper, &ControlMapper::pageWanted);
+    QSignalSpy shown(mapper, &ControlMapper::shownPageChanged);
+
+    // a button of the list of targets, its tab to choose
+    QVariantMap info;
+    for (const QVariant &v : mapper->targets())
+        if (v.toMap().value("target").toString() == QLatin1String("appPage"))
+            info = v.toMap();
+    QCOMPARE(info.value("kind").toString(), QString("button"));
+    QCOMPARE(info.value("needs").toString(), QString("appPage"));
+    QCOMPARE(info.value("name").toString(), QString("Go to a tab"));
+    QVERIFY(mapper->isButton("appPage"));
+    // ... the pages of the program, in the order of a new rail; one of a
+    // newer version, kept at the end as it is
+    QStringList ids;
+    for (const QVariant &v : mapper->pages())
+        ids << v.toMap().value("id").toString();
+    QCOMPARE(ids.join(','), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,options"));
+    QVERIFY(ControlMapper::isPage("program") && ControlMapper::isPage("monitor") == false
+            && ControlMapper::isPage(QString()) == false);
+    QCOMPARE(mapper->pages("program").count(), 10);
+    const QVariantList newer = mapper->pages("monitor");
+    QCOMPARE(newer.count(), 11);
+    QCOMPARE(newer.last().toMap().value("id").toString(), QString("monitor"));
+    QCOMPARE(newer.last().toMap().value("name").toString(), QString("monitor (not in this version)"));
+    QCOMPARE(mapper->ledStates("appPage").count(), 2);
+    QCOMPARE(mapper->ledStates("appPage").first().toMap().value("name").toString(), QString("On screen"));
+
+    // a pad: its press asks for the page (Main.qml decides), its release
+    // nothing; in its «flash» mode too
+    const QString dev = "MIDI|Test controller";
+    const quint32 note60 = 128 + 60;
+    const int pad = mapper->addMapping({ { "target", "appPage" }, { "pageId", "program" },
+                                         { "source", "midi" }, { "channel", note60 } });
+    QCOMPARE(mapper->describeTarget(mapper->mapping(pad)), QString("Go to a tab — Program"));
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    QCOMPARE(wanted.count(), 1);
+    QCOMPARE(wanted.last().value(0).toString(), QString("program"));
+    mapper->handleInput("midi", dev, note60, QString(), 0);
+    QCOMPARE(wanted.count(), 1);
+    mapper->updateMapping(pad, { { "mode", "flash" } });
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    QCOMPARE(wanted.count(), 2);
+    mapper->handleInput("midi", dev, note60, QString(), 0);
+    QCOMPARE(wanted.count(), 2);
+    // ... a key (the F keys are all taken: a new tab gets one so), OSC, DMX
+    mapper->addMapping({ { "target", "appPage" }, { "pageId", "options" }, { "source", "key" }, { "key", "j" } });
+    QVERIFY(mapper->keyEvent("J", true));
+    QCOMPARE(wanted.count(), 3);
+    QCOMPARE(wanted.last().value(0).toString(), QString("options"));
+    QVERIFY(mapper->keyEvent("J", false));
+    QCOMPARE(wanted.count(), 3);
+    mapper->addMapping({ { "target", "appPage" }, { "pageId", "patch" }, { "source", "osc" }, { "key", "/tab/patch" } });
+    mapper->handleInput("osc", "OSC|Tablet", 0, "/tab/patch", 255);
+    QCOMPARE(wanted.count(), 4);
+    QCOMPARE(wanted.last().value(0).toString(), QString("patch"));
+    mapper->addMapping({ { "target", "appPage" }, { "pageId", "scenes" }, { "source", "dmx" }, { "channel", 4 } });
+    mapper->handleInput("dmx", "E1.31|Desk", 4, QString(), 255);
+    QCOMPARE(wanted.count(), 5);
+    QCOMPARE(wanted.last().value(0).toString(), QString("scenes"));
+
+    // its LED: on while its page is on screen (Main.qml says which), off else
+    const QVariantMap target({ { "target", "appPage" }, { "pageId", "program" } });
+    QCOMPARE(mapper->targetState(target), 0);
+    QCOMPARE(ledTextsOf(mapper, pad), QStringList({ "0@1/188" }));
+    mapper->setShownPage("program");
+    QCOMPARE(shown.count(), 1);
+    QCOMPARE(mapper->shownPage(), QString("program"));
+    QCOMPARE(mapper->targetState(target), 1);
+    QCOMPARE(ledTextsOf(mapper, pad), QStringList({ "127@1/188" }));
+    mapper->setShownPage("program");
+    QCOMPARE(shown.count(), 1);
+    mapper->setShownPage("live");
+    QCOMPARE(mapper->targetState(target), 0);
+    QCOMPARE(ledTextsOf(mapper, pad), QStringList({ "0@1/188" }));
+
+    // learning: its press learns, never goes
+    const int before = int(mapper->mappings().count());
+    mapper->setLearnMode(true);
+    mapper->startLearn({ { "target", "blackout" } });
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    QCOMPARE(wanted.count(), 5);
+    QVERIFY(mapper->pendingTarget().isEmpty());
+    QCOMPARE(int(mapper->mappings().count()), before + 1);
+    mapper->handleInput("midi", dev, note60, QString(), 0);
+    mapper->removeMapping(mapper->mappings().last().toMap().value("id").toInt());
+    mapper->setLearnMode(false);
+    QVERIFY(core.blackout() == false);
+
+    // a tab this version doesn't have (a show of a newer one), and none
+    // chosen yet: nothing, dark, «Revisar» lists them as driving nothing
+    const int later = mapper->addMapping({ { "target", "appPage" }, { "pageId", "monitor" },
+                                           { "source", "midi" }, { "channel", note60 + 1 } });
+    const int none = mapper->addMapping({ { "target", "appPage" }, { "source", "midi" }, { "channel", note60 + 2 } });
+    QCOMPARE(mapper->mapping(none).value("pageId"), QVariant(QString()));
+    mapper->handleInput("midi", dev, note60 + 1, QString(), 254);
+    mapper->handleInput("midi", dev, note60 + 2, QString(), 254);
+    QCOMPARE(wanted.count(), 5);
+    mapper->setShownPage("monitor");
+    QCOMPARE(mapper->targetState({ { "target", "appPage" }, { "pageId", "monitor" } }), -1);
+    QCOMPARE(ledTextsOf(mapper, later), QStringList({ "0@1/189" }));
+    mapper->setShownPage("live");
+    QCOMPARE(mapper->describeTarget(mapper->mapping(later)), QString("Go to a tab — monitor (not in this version)"));
+    QCOMPARE(mapper->describeTarget(mapper->mapping(none)), QString("Go to a tab"));
+    QCOMPARE(mapper->deadMappings(), QList<int>({ later, none }));
+    // ... the badges of learn mode: by its tab
+    QCOMPARE(mapper->countFor(target), 1);
+    QCOMPARE(mapper->countFor({ { "target", "appPage" }, { "pageId", "monitor" } }), 1);
+    QCOMPARE(mapper->countFor({ { "target", "appPage" }, { "pageId", "live" } }), 0);
+
+    // never from the SHOW, the phone or a cue: no button of the SHOW is made
+    // of it, and one in a show edited by hand does nothing
+    mapper->pressTarget(target, true);
+    mapper->pressTarget(target, false);
+    QCOMPARE(wanted.count(), 5);
+    const int revision = core.surface()->revision();
+    QVERIFY(core.surface()->addFromTarget(target).isEmpty());
+    QCOMPARE(core.surface()->revision(), revision);
+
+    // saved in the show and read again, the tab of a newer version too
+    QByteArray xml;
+    {
+        QXmlStreamWriter writer(&xml);
+        QVERIFY(mapper->saveXML(&writer));
+    }
+    QVERIFY(xml.contains("pageId=\"program\"") && xml.contains("pageId=\"monitor\""));
+    QXmlStreamReader reader(xml);
+    QVERIFY(reader.readNextStartElement());
+    QVERIFY(mapper->loadXML(reader));
+    QCOMPARE(mapper->mapping(pad).value("pageId"), QVariant(QString("program")));
+    QCOMPARE(mapper->mapping(pad).value("mode").toString(), QString("flash"));
+    QCOMPARE(mapper->mapping(later).value("pageId"), QVariant(QString("monitor")));
+    QCOMPARE(mapper->mapping(none).value("pageId"), QVariant(QString()));
+    QCOMPARE(mapper->deadMappings(), QList<int>({ later, none }));
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    QCOMPARE(wanted.count(), 6);
+    QCOMPARE(wanted.last().value(0).toString(), QString("program"));
+}
+
+void Backend_Test::appPageDialogs()
+{
+    // a window as Main.qml's (the whole tree of QML under it): what opens
+    // there, deep inside a page too
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("dialogs.qml")), QStringLiteral(R"QML(
+import QtQuick
+import QtQuick.Controls
+
+ApplicationWindow {
+    width: 480
+    height: 320
+    Popup { objectName: "dialog"; modal: true; width: 160; height: 90 }
+    Popup { objectName: "list"; width: 160; height: 90 }
+    // (as the manual and «Revisar»: a Drawer is modal but for them)
+    Drawer { objectName: "drawer"; modal: false; width: 160; height: 320 }
+    ToolTip { objectName: "tip"; text: "Tip" }
+    Item {
+        Item {
+            Menu { objectName: "menu"; MenuItem { text: "One" } }
+            Popup { objectName: "inner"; modal: true; width: 100; height: 60 }
+        }
+    }
+    // (the rows of a Repeater or of a list, as the groups of Directo and the
+    // strips of the playbacks: children of the window on screen only)
+    Row {
+        Repeater {
+            model: 2
+            delegate: Item {
+                required property int index
+                width: 40
+                height: 40
+                Menu { objectName: "rmenu" + index; MenuItem { text: "Two" } }
+                Popup { objectName: "rdialog" + index; modal: true; width: 100; height: 60 }
+                Loader { sourceComponent: Component { Popup { objectName: "loaded" + index; modal: true; width: 100; height: 60 } } }
+            }
+        }
+        ListView {
+            width: 100
+            height: 100
+            model: 1
+            delegate: Item {
+                width: 100
+                height: 40
+                Popup { objectName: "ldialog"; modal: true; width: 100; height: 60 }
+            }
+        }
+    }
+}
+)QML")));
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQmlEngine engine;
+    QStringList warnings;
+    engine.setOutputWarningsToStandardError(false);
+    connect(&engine, &QQmlEngine::warnings, &engine, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    QQmlComponent component(&engine, QUrl::fromLocalFile(dir.filePath(QStringLiteral("dialogs.qml"))));
+    QScopedPointer<QObject> object(component.create());
+    QVERIFY2(object != nullptr, qPrintable(component.errorString()));
+    QQuickWindow *window = qobject_cast<QQuickWindow *>(object.data());
+    QVERIFY(window != nullptr);
+    window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+
+    QVERIFY(ControlMapper::dialogOpen(window) == false);
+    QVERIFY(ControlMapper::dialogOpen(nullptr) == false);
+    // (those of a row: looked for from each item on screen)
+    std::function<QObject *(QQuickItem *, const QString &)> inRows = [&inRows](QQuickItem *item, const QString &name) {
+        QObject *found = item->findChild<QObject *>(name);
+        for (int i = 0; found == nullptr && i < item->childItems().count(); i++)
+            found = inRows(item->childItems().at(i), name);
+        return found;
+    };
+    QVERIFY(window->findChild<QObject *>(QStringLiteral("rmenu1")) == nullptr
+            && window->findChild<QObject *>(QStringLiteral("ldialog")) == nullptr);
+    auto popup = [window, &inRows](const char *name) {
+        QObject *found = window->findChild<QObject *>(QLatin1String(name));
+        return found != nullptr ? found : inRows(window->contentItem(), QLatin1String(name));
+    };
+    auto visible = [](QObject *p) { return p->property("visible").toBool(); };
+    // a drop-down list, the manual or «Revisar» beside the page, a tooltip:
+    // a control still goes
+    for (const char *name : { "list", "drawer", "tip" })
+    {
+        QObject *p = popup(name);
+        QVERIFY2(p != nullptr, name);
+        QVERIFY(QMetaObject::invokeMethod(p, "open"));
+        QTRY_VERIFY2(visible(p), name);
+        QVERIFY2(ControlMapper::dialogOpen(window) == false, name);
+        QVERIFY(QMetaObject::invokeMethod(p, "close"));
+        QTRY_VERIFY2(visible(p) == false, name);
+    }
+    // a dialog, a menu: nothing changes behind them, until they close
+    for (const char *name : { "dialog", "menu", "inner", "rmenu1", "rdialog1", "loaded1", "ldialog" })
+    {
+        QObject *p = popup(name);
+        QVERIFY2(p != nullptr, name);
+        QVERIFY(QMetaObject::invokeMethod(p, "open"));
+        QTRY_VERIFY2(visible(p), name);
+        QVERIFY2(ControlMapper::dialogOpen(window), name);
+        QVERIFY(QMetaObject::invokeMethod(p, "close"));
+        QTRY_VERIFY2(ControlMapper::dialogOpen(window) == false, name);
+    }
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::appPageKeys()
+{
+    // a window with a page and a text field (the command line of Programar)
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("keys.qml")), QStringLiteral(R"QML(
+import QtQuick
+
+Window {
+    width: 320
+    height: 200
+    Item { objectName: "page"; width: 100; height: 100; focus: true }
+    TextInput { objectName: "field"; y: 100; width: 200; height: 40 }
+}
+)QML")));
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQmlEngine engine;
+    QQmlComponent component(&engine, QUrl::fromLocalFile(dir.filePath(QStringLiteral("keys.qml"))));
+    QScopedPointer<QObject> object(component.create());
+    QVERIFY2(object != nullptr, qPrintable(component.errorString()));
+    QQuickWindow *window = qobject_cast<QQuickWindow *>(object.data());
+    QVERIFY(window != nullptr);
+    window->show();
+    window->requestActivate();
+    QVERIFY(QTest::qWaitForWindowActive(window));
+    QQuickItem *page = quickItemNamed(window->contentItem(), QStringLiteral("page"));
+    QQuickItem *field = quickItemNamed(window->contentItem(), QStringLiteral("field"));
+    QVERIFY(page != nullptr && field != nullptr);
+
+    // the key P opens that page, which gives the field the keyboard at once
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    mapper->addMapping({ { "target", "appPage" }, { "pageId", "program" }, { "source", "key" }, { "key", "p" } });
+    int went = 0;
+    connect(mapper, &ControlMapper::pageWanted, window, [&went, field](const QString &) {
+        went++;
+        field->forceActiveFocus();
+    });
+    // (as the app gets them: the window first, then the item with the focus)
+    auto key = [mapper](QObject *to, QEvent::Type type, bool repeat = false) {
+        QKeyEvent event(type, Qt::Key_P, Qt::NoModifier, QStringLiteral("p"), repeat);
+        return mapper->eventFilter(to, &event);
+    };
+    page->forceActiveFocus();
+    QTRY_VERIFY(QGuiApplication::focusObject() == page);
+    QVERIFY(key(window, QEvent::KeyPress));
+    QCOMPARE(went, 1);
+    QVERIFY(QGuiApplication::focusObject() == field);
+    // held: its auto-repeats type nothing in the field
+    QVERIFY(key(window, QEvent::ShortcutOverride, true));
+    QVERIFY(key(window, QEvent::KeyPress, true));
+    QVERIFY(key(field, QEvent::KeyPress, true));
+    // let go of there: the mapping has it (the field had nothing to let go of)
+    QVERIFY(key(window, QEvent::KeyRelease));
+    QVERIFY(key(field, QEvent::KeyRelease) == false);
+    // a P typed in the field now: a letter, never the mapping
+    QVERIFY(key(window, QEvent::ShortcutOverride) == false);
+    QVERIFY(key(window, QEvent::KeyPress) == false);
+    QVERIFY(key(window, QEvent::KeyPress, true) == false);
+    QVERIFY(key(window, QEvent::KeyRelease) == false);
+    QCOMPARE(went, 1);
+    // on another page again, its next press goes (once, its release kept)
+    page->forceActiveFocus();
+    QTRY_VERIFY(QGuiApplication::focusObject() == page);
+    QVERIFY(key(window, QEvent::KeyPress));
+    QCOMPARE(went, 2);
+    QVERIFY(key(window, QEvent::KeyRelease));
+    page->forceActiveFocus();
+    QVERIFY(key(window, QEvent::KeyPress));
+    QCOMPARE(went, 3);
+    QVERIFY(key(window, QEvent::KeyRelease));
+    // its mapping deleted while it is held: its release still lets go of it,
+    // and the key types again afterwards
+    page->forceActiveFocus();
+    QVERIFY(key(window, QEvent::KeyPress));
+    QCOMPARE(went, 4);
+    mapper->removeMapping(mapper->mappings().last().toMap().value("id").toInt());
+    QVERIFY(key(window, QEvent::KeyRelease));
+    QVERIFY(key(window, QEvent::KeyPress, true) == false);
+}
+
+void Backend_Test::appPageWired()
+{
+    // (what spans lines is read with LF endings: the same on every checkout)
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    const QString editor = readUtf8(DTC_QML "/mapping/MappingEditor.qml").remove(QLatin1Char('\r'));
+    const QString mapTarget = readUtf8(DTC_QML "/components/MapTarget.qml").remove(QLatin1Char('\r'));
+    const QString rail = readUtf8(DTC_QML "/components/NavRail.qml");
+    const QString button = readUtf8(DTC_QML "/components/NavButton.qml");
+    QVERIFY(qml.isEmpty() == false && editor.isEmpty() == false && mapTarget.isEmpty() == false
+            && rail.isEmpty() == false && button.isEmpty() == false);
+    const QString code = qmlCode(qml);
+
+    // the tabs a mapping opens: those of pageTable, in its order, with its
+    // names (in English here: no translation is loaded)
+    DtcCore core;
+    QStringList fromCore;
+    for (const QVariant &v : core.mapping()->pages())
+        fromCore << v.toMap().value("id").toString() + QLatin1Char('=') + v.toMap().value("name").toString();
+    const int tableAt = int(qml.indexOf("\n    readonly property var pageTable: [\n"));
+    QVERIFY(tableAt > 0);
+    const int tableEnd = int(qml.indexOf("\n    ]\n", tableAt));
+    QVERIFY(tableEnd > tableAt);
+    QStringList fromTable;
+    static const QRegularExpression row(QStringLiteral("^        \\{ id: \"([a-z0-9-]+)\", page: \\w+, text: qsTr\\(\"([^\"]+)\"\\)"));
+    for (const QString &line : qml.mid(tableAt, tableEnd - tableAt).split(QLatin1Char('\n')))
+    {
+        const QRegularExpressionMatch match = row.match(line);
+        if (match.hasMatch())
+            fromTable << match.captured(1) + QLatin1Char('=') + match.captured(2);
+    }
+    QCOMPARE(fromTable.count(), 10);
+    QCOMPARE(fromCore, fromTable);
+
+    // Main.qml: the page on screen for the LEDs; a control's press goes there
+    // with no password (a notice), and not in the kiosk, with a dialog or a
+    // menu open, nor to a page this version doesn't have
+    QVERIFY(qml.contains("\n    readonly property string shownId: idOfPage(shownPage)\n"
+                         "    // (ola 2) the LED of «Ir a una pestaña»: on while its page is on screen\n"
+                         "    Binding { target: Core.mapping; property: \"shownPage\"; value: window.shownId }\n"));
+    QCOMPARE(int(code.count("property: \"shownPage\"")), 1);
+    QCOMPARE(qmlBlock(qml, int(qml.indexOf("    function padGoTo(id) {"))),
+             QString("    function padGoTo(id) {\n"
+                     "        const page = pageOfId(id)\n"
+                     "        if (page < 0 || locked || Core.mapping.dialogOpen(window))\n"
+                     "            return\n"
+                     "        if (pageLocked(page)) {\n"
+                     "            showMessage(qsTr(\"%1: its screen is locked (a control never asks for the password)\").arg(pageEntry(page).text),\n"
+                     "                        false, \"padLocked\", true)\n"
+                     "            return\n"
+                     "        }\n"
+                     "        currentPage = page\n"
+                     "    }"));
+    QCOMPARE(int(code.count("padGoTo(")), 2);
+    const QString mapping = blockAround(qml, "Connections", "function onLearnt(description)");
+    QVERIFY2(mapping.contains("        target: Core.mapping\n")
+             && mapping.contains("        function onPageWanted(id) { window.padGoTo(id) }\n"), qPrintable(mapping));
+    QCOMPARE(int(code.count("onPageWanted(id)")), 1);
+    // (a dialog of the system: native on Windows, no popup; the program goes
+    // on while it is open)
+    const QString mapperCode = readUtf8(QString("%1/controlmapper.cpp").arg(DTC_SOURCES));
+    QVERIFY(mapperCode.contains("else if (object->inherits(\"QQuickAbstractDialog\") && object->property(\"visible\").toBool())"));
+
+    // the editor: the tab to choose (one of a newer version kept), no
+    // «Comportamiento» (it acts on the press)
+    QVERIFY(editor.contains("    readonly property bool held: [\"showStop\", \"recoverStopped\", \"fadeToBlack\", \"appPage\"]"
+                            ".indexOf(mapping.target) >= 0\n"));
+    QVERIFY(editor.contains("            readonly property var tabChoices: editor.targetInfo.needs === \"appPage\"\n"
+                            "                                              ? Core.mapping.pages(editor.mapping.pageId || \"\") : []\n"));
+    const QString combo = blockAround(editor, "ComboBox", "objectName: \"tabChoice\"");
+    for (const char *line : { "visible: editor.targetInfo.needs === \"appPage\"\n", "model: parent.tabChoices\n",
+                              "currentIndex: parent.tabChoices.findIndex(p => p.id === (editor.mapping.pageId || \"\"))\n",
+                              "onActivated: (i) => editor.set(\"pageId\", parent.tabChoices[i].id)\n" })
+        QVERIFY2(combo.contains(QLatin1String(line)), line);
+    // ... and the list: «Pulsar», whatever its mode
+    const QString list = readUtf8(DTC_QML "/mapping/MappingsPage.qml").remove(QLatin1Char('\r'));
+    QVERIFY(list.contains("            mode: m.target === \"appPage\" || (m.mode === \"toggle\" && [\"scene\", \"sceneIndex\"]"
+                          ".indexOf(m.target || \"scene\") >= 0)\n                  ? \"press\" : (m.mode || \"\") })))\n"));
+    // learn mode: the badge of a control by its tab; no MapTarget on the rail
+    // (in learn mode it would take every click there)
+    QVERIFY(mapTarget.contains("\"ledSection\", \"ledCell\", \"pageId\"])\n"));
+    QVERIFY(rail.contains("MapTarget") == false && button.contains("MapTarget") == false);
 }
 
 #include "backend_test.moc"

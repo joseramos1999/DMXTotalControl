@@ -2883,7 +2883,9 @@ void ShowSurface::releaseSection(int page, const QString &sectionId)
 QVariantMap ShowSurface::addFromTarget(const QVariantMap &origin, int page)
 {
     const QString kind = origin.value("target").toString();
-    if (kind.isEmpty() || kind == "surfaceFader" || m_core == nullptr)
+    // (barra de pestañas · ola 2: «Ir a una pestaña» is never a button of
+    // the SHOW: the phone must not change the page of the desk)
+    if (kind.isEmpty() || kind == "surfaceFader" || kind == "appPage" || m_core == nullptr)
         return QVariantMap();
 
     // a control of a playback of the current page is bound to that playback,
