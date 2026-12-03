@@ -63,6 +63,7 @@ add_executable(dtc_backend_test
     ../src/qlcexchange.cpp ../src/qlcexchange.h
     ../src/livemixer.cpp ../src/livemixer.h
     ../src/controlmapper.cpp ../src/controlmapper.h
+    ../src/ledcolours.cpp ../src/ledcolours.h
     ../src/dtccore.cpp ../src/dtccore.h
     ../src/appsettings.cpp ../src/appsettings.h
     ../src/singleinstance.cpp ../src/singleinstance.h

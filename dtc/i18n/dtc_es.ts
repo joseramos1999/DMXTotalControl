@@ -6640,6 +6640,58 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>While this mapping is on Pause, Pause does it and not the show stop (pressed twice). With another key, Pause is the show stop&apos;s again</source>
         <translation>Mientras este mapeo esté en Pausa, Pausa hace esto y no la parada de show (pulsada dos veces). Con otra tecla, Pausa vuelve a ser la de la parada de show</translation>
     </message>
+    <message>
+        <source>LED colour</source>
+        <translation>Color del LED</translation>
+    </message>
+    <message>
+        <source>Its own: the safety and Live health keep theirs</source>
+        <translation>Propio: la seguridad y el Estado del directo tienen sus propios colores</translation>
+    </message>
+    <message>
+        <source>Its own</source>
+        <translation>Propio</translation>
+    </message>
+    <message>
+        <source>Its playback is empty: it keeps its colours</source>
+        <translation>Su playback está vacío: sigue con sus colores</translation>
+    </message>
+    <message>
+        <source>Its button is not on the SHOW: it keeps its colours</source>
+        <translation>Su botón no está en el SHOW: sigue con sus colores</translation>
+    </message>
+    <message>
+        <source>Of the playback: %1 · %2</source>
+        <translation>Del playback: %1 · %2</translation>
+    </message>
+    <message>
+        <source>Of the SHOW button: %1 · %2</source>
+        <translation>Del botón del SHOW: %1 · %2</translation>
+    </message>
+    <message>
+        <source>The APC mini has no such colour: it keeps its own</source>
+        <translation>El APC mini no tiene ese color: sigue con el suyo</translation>
+    </message>
+    <message>
+        <source>Find on the SHOW</source>
+        <translation>Buscar en el SHOW</translation>
+    </message>
+    <message>
+        <source>Own colours</source>
+        <translation>Colores propios</translation>
+    </message>
+    <message>
+        <source>Its colour, dim</source>
+        <translation>Su color, tenue</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Oscuro</translation>
+    </message>
+    <message>
+        <source>No button of the SHOW does this</source>
+        <translation>Ningún botón del SHOW hace esto</translation>
+    </message>
 </context>
 <context>
     <name>MappingsPage</name>
@@ -6881,6 +6933,51 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>No other device connected</source>
         <translation>No hay otro dispositivo conectado</translation>
+    </message>
+    <message>
+        <source>Take the colours of the SHOW</source>
+        <translation>Tomar los colores del SHOW</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pad(s) take the colours of the SHOW</source>
+        <translation>
+            <numerusform>%n pad toma los colores del SHOW</numerusform>
+            <numerusform>%n pads toman los colores del SHOW</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The pads of %1 already take the colours of the SHOW</source>
+        <translation>Los pads de %1 ya toman los colores del SHOW</translation>
+    </message>
+    <message>
+        <source>No pad of %1 does what a button of the SHOW does</source>
+        <translation>Ningún pad de %1 hace lo que hace un botón del SHOW</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pad(s) keep their own colours: %1 doesn&apos;t have the colour of their button</source>
+        <translation>
+            <numerusform>%n pad se queda con sus colores: %1 no tiene el color de su botón</numerusform>
+            <numerusform>%n pads se quedan con sus colores: %1 no tiene el color de sus botones</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pad(s) do what buttons of several colours do: choose one in their mapping (“Find on the SHOW”)</source>
+        <translation>
+            <numerusform>%n pad hace lo que hacen botones de varios colores: elige uno en su mapeo («Buscar en el SHOW»)</numerusform>
+            <numerusform>%n pads hacen lo que hacen botones de varios colores: elige uno en su mapeo («Buscar en el SHOW»)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Take the colours of the SHOW for %1?</source>
+        <translation>¿Tomar los colores del SHOW para %1?</translation>
+    </message>
+    <message>
+        <source>Each colour pad that does what a button of the SHOW does lights with the colour of that button and follows it when it changes. The buttons of a playback (GO, Pause/Back, Flash) take the colour of the playback. The pads of the safety and of Live health keep their own colours, and so do those that already take one.</source>
+        <translation>Cada pad de color que hace lo que hace un botón del SHOW se enciende con el color de ese botón y lo sigue cuando cambia. Los botones de un playback (GO, Pausa/Atrás, Flash) toman el color del playback. Los pads de la seguridad y del Estado del directo mantienen sus colores, y también los que ya toman uno.</translation>
+    </message>
+    <message>
+        <source>Take them</source>
+        <translation>Tomarlos</translation>
     </message>
 </context>
 <context>

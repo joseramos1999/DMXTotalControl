@@ -24,6 +24,7 @@
 #include <QDebug>
 
 #include "playbackmanager.h"
+#include "ledcolours.h"
 #include "cuelisteditor.h"
 #include "appsettings.h"
 #include "programmer.h"
@@ -753,6 +754,19 @@ void PlaybackManager::fillOptions(QVariantMap &info, const Slot &slot, const Fun
     info.insert("flashAttack", slot.flashAttack);
     info.insert("flashDecay", slot.flashDecay);
     info.insert("faderMode", crossfades(slot, f) ? QStringLiteral("crossfade") : QStringLiteral("level"));
+}
+
+QString PlaybackManager::slotColour(int page, int slot) const
+{
+    // (as PlaybackStrip shows it: its colour, else the one of its type)
+    const Slot *s = slotAt(page, slot);
+    const Function *f = s != nullptr ? function(s->functionId) : nullptr;
+    if (f == nullptr)
+        return QString();
+    const QColor own(s->color);
+    if (s->color.isEmpty() == false && own.isValid())
+        return own.name();
+    return LedColours::functionColour(Function::typeToString(f->type()));
 }
 
 QVariantMap PlaybackManager::slotInfo(int page, int slot) const

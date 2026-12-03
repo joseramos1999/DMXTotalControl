@@ -39,7 +39,9 @@ Rectangle {
         let p = Core.mapping.pendingTarget
         if (p.target === undefined || p.target !== target.target || p.id !== undefined)
             return false
-        for (let k of ["functionId", "zoneId", "index", "mixerId", "page", "section", "cell", "paletteId", "groupId", "pbPage", "slot", "cue"])
+        // (two buttons of the SHOW on one scene: the one picked, by its place)
+        for (let k of ["functionId", "zoneId", "index", "mixerId", "page", "section", "cell", "paletteId", "groupId", "pbPage", "slot", "cue",
+                       "ledSection", "ledCell"])
             if (target[k] !== undefined && p[k] !== target[k])
                 return false
         return true

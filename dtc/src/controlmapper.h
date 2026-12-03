@@ -78,6 +78,9 @@ class Zone;
  *             An absolute fader (a motorised one) is not pushed while the
  *             hand moves it: once it has been still for a moment, it is only
  *             moved when its target ended somewhere else (slotFeedback)
+ *   ledFrom:  the LED takes a colour of the SHOW: "button", of the button in
+ *             cell ledCell of section ledSection; "slot", of its playback
+ *             (none: its own colours; see «The colours of the SHOW»)
  */
 class ControlMapper : public QObject
 {
@@ -364,6 +367,57 @@ public:
      *  it pulsed or blinked last */
     QList<QPair<quint32, int>> feedbackMessages(const QVariantMap &m) const;
 
+    /*********************************************************************
+     * The colours of the SHOW on the pads
+     *
+     * A pad learnt from a button of the SHOW (ledFrom "button", ledSection,
+     * ledCell: where that button is) or from a button of a playback
+     * (ledFrom "slot": its pbPage and slot) takes its colour: the colour is
+     * written in its LED keys (onValue, pausedValue, offValue dim, fadeValue
+     * when it has one; LedColours), so a show opened in an older version
+     * lights the same. It follows the button: a new colour, the button
+     * moved in its section (or elsewhere, when every button on what it
+     * drives has one colour); a button not found leaves the colours it had
+     * (its link stays). The pads of the safety and of the health pilot keep
+     * their own colours
+     *********************************************************************/
+    /** A pad whose LED takes colours: an RGB pad (isRgbPad) or a pad of the
+     *  first APC mini (notes 0-63 on MIDI channel 1: green, red, yellow) */
+    Q_INVOKABLE static bool colourPad(const QVariantMap &m);
+    /** The colour the LED of mapping $m shows when on ("#rrggbb"), "" for
+     *  a control without colours or dark (the chip of the list) */
+    static QString ledRgb(const QVariantMap &m);
+    /** The link of the LED of mapping $id, for the editor: { from ("",
+     *  "button", "slot"), canLink (a colour pad on a target a button of the
+     *  SHOW can have, not of the safety), safety (it keeps its own colours),
+     *  colour (the colour it takes now, "" none), broken (its button or its
+     *  playback isn't found: it keeps the colours it had), label (of that
+     *  button, or the name of the playback), pageName, noColour (the first
+     *  APC mini, a colour it doesn't have: it keeps its own), dimOff (off,
+     *  its colour dim; else dark), hasDim (it has a dim colour: not the
+     *  first APC mini) } */
+    Q_INVOKABLE QVariantMap ledLink(int id) const;
+    /** «Buscar en el SHOW»: the buttons of the SHOW that drive what mapping
+     *  $id drives: [{ page, pageName, section, sectionTitle, cell, label,
+     *  colour }] */
+    Q_INVOKABLE QVariantList linkCandidates(int id) const;
+    /** The LED of mapping $id takes the colour of the button of the SHOW in
+     *  cell $cell of section $section, from now on. @return whether (that
+     *  button drives what it drives) */
+    Q_INVOKABLE bool linkLeds(int id, const QString &section, int cell);
+    /** The LED of mapping $id keeps the colours it shows now, as its own */
+    Q_INVOKABLE void unlinkLeds(int id);
+    /** Off, a linked LED: its colour dim ($dim) or dark («Apagado») */
+    Q_INVOKABLE void setLedOffDim(int id, bool dim);
+    /** «Tomar los colores del SHOW»: the colour pads of $deviceKey not
+     *  linked yet take the colour of the button of the SHOW that drives what
+     *  they drive (when all of those have one colour); a GO, Back, Flash...
+     *  of a playback that no button has, the colour of the playback.
+     *  @return { linked, ambiguous (buttons of different colours), none
+     *  (nothing to take it from), already (linked before), noColour (linked
+     *  to a colour the controller hasn't: they keep their own until it has) } */
+    Q_INVOKABLE QVariantMap takeShowColours(const QString &deviceKey);
+
     /** Forget every mapping (their LEDs go off) */
     void clear();
 
@@ -548,6 +602,9 @@ private:
      *  now: the hand moved it less than MOTOR_HOLD_MS ago, or it left it
      *  where its target is (then it is done with) */
     bool motorStays(int id, int value, qint64 now);
+    /** The feedback of $m, sent when it changed (the body of a tick; $now
+     *  m_clock ms; $devices read once, when something is sent) */
+    void sendFeedback(const QVariantMap &m, qint64 now, QList<QVariantMap> &devices, bool &devicesRead);
 
     /** Send a feedback value of a mapping to its device(s), or only to
      *  $onlyDevice ($enabled: enabledDevices(), read once for many messages) */
@@ -555,6 +612,43 @@ private:
                        const QList<QVariantMap> *enabled = nullptr);
     /** Turn off the LED of a button mapping (motorised faders stay where they are) */
     void lightOff(const QVariantMap &m, const QString &onlyDevice = QString());
+
+    /** A button of the SHOW a LED can take its colour from: where it is, its
+     *  colour, its item and the target of the mappings it is; $hidden, in a
+     *  cell its table no longer shows */
+    struct LedButton
+    {
+        int page;
+        QString pageName;
+        QString section;
+        int cell;
+        QString colour;
+        QVariantMap item;
+        QVariantMap target;
+        bool hidden;
+    };
+    /** The buttons of the SHOW that do something a mapping can (the hidden
+     *  ones too: a LED linked to one keeps it; nothing new links to them) */
+    QList<LedButton> ledButtons() const;
+    /** Which of $buttons the LED of $m takes its colour from: the one at
+     *  its place when it still drives what $m drives (hidden too), else the
+     *  first of its section that does (it moved), else the first anywhere
+     *  when they all have one colour (those two never hidden). -1: none */
+    static int findLedButton(const QVariantMap &m, const QList<LedButton> &buttons);
+    /** Whether the LED of $m can be linked: a colour pad, on a button target
+     *  (a playback's for "slot"), not of the safety nor the health pilot */
+    bool canLinkLeds(const QVariantMap &m, const QString &from) const;
+    /** The colour a linked $m takes now: of its button, of its playback; ""
+     *  none (broken, an empty slot) */
+    QString linkColour(const QVariantMap &m, const QList<LedButton> *buttons = nullptr) const;
+    /** $m, linked, after a change: one that can't be any more loses its link
+     *  (its colours stay); else it takes the colour of its link, all of it
+     *  ($fresh: a new link or a new control), or as a later change (its off
+     *  stays dark when it was). @return whether it changed */
+    bool settleLink(QVariantMap &m, bool fresh, const QList<LedButton> *buttons = nullptr) const;
+    /** The LEDs linked to a button of the SHOW (or, $playbacks, to a
+     *  playback) take its colour now. @return whether a mapping changed */
+    bool syncLinkedLeds(bool playbacks);
 
     /*********************************************************************
      * Parte 2 · 4: controllers that come and go
@@ -628,6 +722,10 @@ private:
      *  of that way, by mapping ID (a solid colour is sent there too, so it
      *  stops even after the mapping changed) */
     QHash<int, int> m_animatedLed;
+    /** (the colours of the SHOW) the LEDs linked while their link had no
+     *  colour (learnt on an empty playback): when it has one they take it
+     *  whole, their off dim too, as a new link. By mapping ID; not saved */
+    QSet<int> m_unpainted;
     /** The fades the LEDs show (trackFades): whether each scene watched was
      *  on at the last tick, and when the fade out of a scene stopped ends
      *  (m_clock ms), by function ID */

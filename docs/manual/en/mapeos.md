@@ -49,7 +49,7 @@ In Learn mode, **Shift+click** still uses the control instead of mapping it. **E
 
 A control of the program can have several mappings (for example, a pad of a controller and a key).
 
-> **Tip:** when you learn a button of an Akai APC, the mapping already comes with the LEDs in green while it plays.
+> **Tip:** when you learn a button of an Akai APC, the mapping already comes with the LEDs in green while it plays. If you learn it from a SHOW button or a playback, it takes that colour instead of green (see [The colours of the SHOW on the pads](mapeos.md#the-colours-of-the-show-on-the-pads)).
 
 ### What can be mapped
 
@@ -173,6 +173,26 @@ When you learn a pad of an Akai APC: **“Arm the special effects”** lights re
 **“Live health”** has four states: **“New error”**, **“All well”**, **“Warning”** and **“Error seen”** (this one always with its colour: it has no switch). When you learn it on a pad of an APC mini mk2 or an APC40 mkII: magenta blinking with a new error, magenta with an error seen, orange with only warnings and dark when all is well (a lit green pad means “playing” in the templates). On a pad of either one made by hand (chosen in **“Drives”**, also on a pad that drove something else), if you choose nothing, “New error” lights **“Blinking”** and “Error seen” **“Full”** (**“Solid”** on the APC40 mkII) with the colour of “New error” (or that of “Fading”, if it brought one from a scene) unless you choose another; what you choose in its rows wins. A pad that drove something else keeps its colours and the way “Warning” lights, unless that would look the same as “New error” or “Error seen”: then “Warning” turns **“Pulsing”**; if it was green, choose other colours, because a lit green means “playing”. The first-generation APC mini has no other colours: red blinking with a new error, red with one seen and yellow blinking with warnings; keep it away from the pad of “Arm the special effects”. On a pad of the first-generation APC mini made by hand, blinking is just another swatch (the ones marked “~”, such as “Red, blinking”), and on another controller just another number: each state lights with the swatch or the number it has, and “Error seen”, without one of its own, like “New error”. Pressing it means “got it”: the problems now, warnings too, are seen and the pad stops blinking; a new one makes it blink again. The pad of a controller that is unplugged can't show anything. Not tried on the controllers.
 
 The controller LEDs turn off when you close the program, delete a mapping or move it to another control, open another show or turn off the device or its feedback.
+
+### The colours of the SHOW on the pads
+
+An RGB pad of an Akai APC (APC mini mk2 or APC40 mkII) that you learn from a **SHOW button** lights with the colour of that button: full while it plays, dim while it is off (on the APC40 mkII, a darker shade of the same colour) and pulsing when paused. If you change the colour of the button, the pad changes with it, and if you move the button within its section, the pad follows it. A button in **“Flash: while pressed”** gives a pad in flash. The first-generation APC mini only has green, red and yellow: the pad takes the closest one and goes dark when nothing plays; with a blue, cyan, violet, white or grey button it keeps its own colours. A button without a colour of its own gives the pad the blue it has in the “Dark” theme and on the phone, even if you use another theme.
+
+The pads you learn from the buttons of a **playback** (GO, Pause/Back, Flash) take the colour of the playback: its own or, if it has none, that of its scene type. They follow the playback in that slot: if you change the playback page, they take the colour of the one on the new page; with the slot empty, they stay as they were.
+
+In the mapping editor, **“LED colour”** says where it comes from (“Of the SHOW button: Red · Main”):
+
+- **“Find on the SHOW”**: the SHOW buttons that do the same as the mapping, with their colour. Choose one and the pad takes its colour.
+- **“Own colours”**: removes the link. The pad keeps the colours it has and you can choose them in the swatches.
+- **“Off”**: **“Its colour, dim”** or **“Dark”**.
+
+If its button is no longer there (for example, you deleted its section), the pad takes the colour of the button that does the same elsewhere on the SHOW; if there are several of different colours, it keeps the ones it had until you choose one. Stop all, tap and BeatGO have no state: their pad lights dim and goes full while you hold it. The pads of **“Arm the special effects”**, **“Show stop”**, **“Bring back what was playing”**, **“Fade to black”** and **“Live health”** always keep their own colours; buttons with a single LED and keys have no colour.
+
+For the pads of a controller that already has mappings (for example, from “Map it all”), open **“Map it all”** on its row in “Devices” and choose **“Take the colours of the SHOW”**. Each pad that does the same as a SHOW button takes its colour, and the buttons of a playback with no button on the SHOW take that of the playback. A message says how many pads took a colour and how many do the same as buttons of several colours: for those, choose one with “Find on the SHOW”. Pads that already take a colour don't change.
+
+In the mapping list, a square shows the colour each pad lights with, with a link if it is that of a SHOW button or of a playback. The link is saved with the show.
+
+> **Not tested with real equipment:** how close the colours of the pads are to those on the screen, whether dim is easy to tell from off, the dark shades of the APC40 mkII and the timing of the MIDI messages. The colours come from the colour table of each controller.
 
 ### Duplicating and deleting
 

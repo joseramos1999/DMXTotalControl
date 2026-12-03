@@ -175,7 +175,7 @@ In [Mappings](mapeos.md#templates-for-akai-apc) › “Devices”, **“Map it a
 - **Akai APC mini** and **APC mini mk2** → Playbacks: each column is a playback 1-8 of the current page: its fader and, from the bottom, GO, Pause/Back, Flash and its first 5 cues. The button under the pads releases it, the last fader is the grand master and the buttons on the right are previous and next page, GO and Back of the selected playback, blackout, tap, BeatGO and stop all.
 - **Akai APC40 mkII** → Playbacks: each track is a playback 1-8, with its first 5 cues on the clips (the next one pulses green); the device knobs are the faders of playbacks 9-16.
 
-The LEDs show the state of each playback.
+The LEDs show the state of each playback. A pad learnt from a button of a playback takes the colour of the playback; **“Take the colours of the SHOW”**, in the same menu, gives it at once to the GO, Pause/Back and Flash of the APC mini templates; on the APC40 mkII they are single-LED buttons, without colour (see [The colours of the SHOW on the pads](mapeos.md#the-colours-of-the-show-on-the-pads)).
 
 ## Playbacks in the SHOW and on the remote
 

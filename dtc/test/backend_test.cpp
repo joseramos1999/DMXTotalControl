@@ -73,6 +73,7 @@
 #include "dtccore.h"
 #include "livemixer.h"
 #include "controlmapper.h"
+#include "ledcolours.h"
 #include "palettemanager.h"
 #include "gdtfimporter.h"
 #include "qlcfixturehead.h"
@@ -2505,6 +2506,49 @@ private slots:
     // ... wired in the pages: the plans and the tiles of «Programar» and of
     // the Patch, the fixture menu, «Orden», «Patrones», the labels
     void programmerSelectionWired();
+    // (LEDs de color · ola 1) the colours of the SHOW on the pads
+    // (LedColours): the palette of the RGB pads, the colours the SHOW saves
+    // chosen by hand, any other the nearest, the dim one of the APC40 mkII,
+    // the three of the first APC mini, the values of a pad of each
+    void ledColoursTable();
+    // ... the same colours as the SHOW and the functions show them
+    // (Theme.qml: its swatches and the colours of the groups, the colours of
+    // the types of the functions)
+    void ledColoursMatchTheme();
+    // ... what a button of the SHOW is as a mapping (in its mode: a flash
+    // button gives a flash pad), its colour, the buttons of the SHOW in order
+    void ledButtonTargets();
+    // ... a pad learnt from a button of the SHOW takes its colour (mk2,
+    // APC40 mkII, the first APC mini); one of the safety, a button of one
+    // LED, a key: their own LEDs
+    void ledLearnFromShowButton();
+    // ... it follows its button: a new colour, moved in its section or
+    // elsewhere, hidden by its table (still its button), gone (its colours
+    // stay); an off made dark stays dark; the fades only with a colour of
+    // their own; the ways it lights are kept
+    void ledFollowsShowButton();
+    // ... learnt again, another controller, another target: linked still,
+    // or its own LEDs; «Buscar en el SHOW» (the buttons, one chosen),
+    // «Colores propios»; Stop all, tap and BeatGO full while held
+    void ledLinkEdits();
+    // ... saved only when used, read back, the colours of the SHOW as it is
+    // when a show opens (not a change of it)
+    void ledLinkSaved();
+    // (ola 2) «Tomar los colores del SHOW» on a controller: the pads on
+    // one button, on buttons of several colours, on none, on a playback
+    void ledTakeShowColours();
+    // (ola 3) the GO, Back and Flash of a playback give their pad its colour
+    // (its own, else the one of its type), and follow it: a new colour,
+    // another function, another page
+    void ledPlaybackColour();
+    // ... wired in the QML: the buttons of the SHOW and of the playbacks,
+    // the editor («Color del LED»), the list (its chip), «Mapear todo»
+    void ledColoursWired();
+    // ... a linked Stop all, tap or BeatGO sends its full colour at the press
+    // and its dim one at the release (a tap shorter than a tick shows too);
+    // the links of a later version are kept through opening, the SHOW
+    // edited, the ticks and saving
+    void ledHeldAndKept();
 
 private:
     Doc *m_doc = nullptr;
@@ -31139,8 +31183,14 @@ void buildRichShow(DtcCore &core)
     QVERIFY(mapper->addMapping({ { "source", "key" }, { "key", "c" }, { "target", "playbackGoTo" }, { "functionId", song }, { "cue", 2 } }) > 0);
     QVERIFY(mapper->addMapping({ { "source", "midi" }, { "channel", 7 }, { "target", "playbackFader" }, { "pbPage", 0 },
                                  { "slot", 1 }, { "pickup", true } }) > 0);
-    QVERIFY(mapper->addMapping({ { "source", "midi" }, { "channel", 128 + 32 }, { "target", "scene" }, { "functionId", red },
-                                 { "mode", "flash" }, { "onValue", 21 }, { "offValue", 3 }, { "onChannel", 2 } }) > 0);
+    // (a pad of an APC mini mk2 with the colour of the button of the SHOW on
+    // its scene: the colours of the SHOW)
+    const int pad = mapper->addMapping({ { "source", "midi" }, { "channel", 128 + 32 }, { "target", "scene" },
+                                         { "functionId", red }, { "mode", "flash" }, { "onValue", 21 }, { "offValue", 3 },
+                                         { "onChannel", 2 }, { "controller", "apcmini2" } });
+    QVERIFY(pad > 0);
+    QVERIFY(mapper->linkLeds(pad, buttons, 0));
+    QCOMPARE(mapper->mapping(pad).value("onValue").toInt(), 5);
     QVERIFY(mapper->addMapping({ { "source", "midi" }, { "channel", 48 }, { "target", "groupMaster" }, { "zoneId", int(z1->id()) },
                                  { "min", 10 }, { "max", 90 }, { "invert", true } }) > 0);
     QVERIFY(mapper->addMapping({ { "source", "osc" }, { "key", "/dtc/bpm" }, { "target", "bpm" }, { "mode", "relative2c" } }) > 0);
@@ -76670,7 +76720,8 @@ void Backend_Test::showFormatFingerprint()
         "InputOutputMap/NetworkServer AutoStart Name Password Type",
         "InputOutputMap/Universe ID Name",
         "Item/Target functionId groupId target zoneId",
-        "Mappings/Mapping cell channel controller cue device feedback functionId groupId id index invert key loop max min "
+        "Mappings/Mapping cell channel controller cue device feedback functionId groupId id index invert key ledCell ledFrom "
+        "ledSection loop max min "
         "mixerId mode offChannel offValue onChannel onValue page paletteId pausedChannel pausedValue pbPage pickup section "
         "slot source step target zoneId",
         "Monitor/ChannelStyle",
@@ -90371,6 +90422,1117 @@ void Backend_Test::programmerSelectionWired()
     const QString theme = readUtf8(DTC_QML "/Theme.qml");
     for (const char *glyph : { "iconBand", "iconStroke", "iconTag" })
         QVERIFY2(theme.contains(QString("readonly property string %1:").arg(QLatin1String(glyph))), glyph);
+}
+
+/*********************************************************************
+ * The colours of the SHOW on the pads (LEDs de color, olas 1-3)
+ *********************************************************************/
+
+/** The colours the SHOW saves (Theme.showColours) and how the pads show
+ *  them: the velocity of an RGB pad, its dim on the APC40 mkII, the colour
+ *  of the first APC mini (-1: it has none such) */
+struct SavedLed
+{
+    const char *colour;
+    int velocity;
+    int dim;
+    int mini;
+};
+
+static const QList<SavedLed> &savedLeds()
+{
+    static const QList<SavedLed> leds = {
+        { "#e5484d", 5, 6, 3 },    { "#d63939", 5, 6, 3 },    { "#f76707", 9, 10, 5 },   { "#f5a524", 13, 14, 5 },
+        { "#f59f00", 8, 10, 5 },   { "#30a46c", 21, 22, 1 },  { "#2fb344", 21, 22, 1 },  { "#74b816", 16, 18, 1 },
+        { "#17a2b8", 37, 38, -1 }, { "#3d8bfd", 41, 42, -1 }, { "#ae3ec9", 48, 50, -1 }, { "#d6336c", 56, 58, 3 },
+        { "#e7e9ef", 3, 1, -1 },   { "#5d6475", 2, 1, -1 } };
+    return leds;
+}
+
+/** The LEDs of mapping $id: "on@channel paused@channel off@channel" */
+static QString ledKeys(ControlMapper *mapper, int id)
+{
+    const QVariantMap m = mapper->mapping(id);
+    return QString("%1@%2 %3@%4 %5@%6").arg(m.value("onValue").toInt()).arg(m.value("onChannel").toInt())
+        .arg(m.value("pausedValue").toInt()).arg(m.value("pausedChannel").toInt())
+        .arg(m.value("offValue").toInt()).arg(m.value("offChannel").toInt());
+}
+
+/** Where the LED of mapping $id takes its colour: "button section/cell",
+ *  "slot /-1"; "" its own */
+static QString ledPlace(ControlMapper *mapper, int id)
+{
+    const QVariantMap m = mapper->mapping(id);
+    if (m.contains("ledFrom") == false)
+        return QString();
+    return QString("%1 %2/%3").arg(m.value("ledFrom").toString(), m.value("ledSection").toString())
+        .arg(m.value("ledCell", -1).toInt());
+}
+
+/** The id of the mapping learnt last */
+static int lastMapping(ControlMapper *mapper)
+{
+    return mapper->mappings().last().toMap().value("id").toInt();
+}
+
+/** A scene with a dimmer at full, in $zone (null: none) */
+static Scene *ledScene(DtcCore &core, Zone *zone, const QString &name)
+{
+    if (core.doc()->fixtures().isEmpty())
+        core.patch()->addFixtures("Generic", KGenericDimmerModel, "", "Dimmer", 0, 1, 1, 0, 1);
+    Scene *scene = new Scene(core.doc());
+    scene->setName(name);
+    scene->setValue(core.doc()->fixtures().first()->id(), 0, 255);
+    core.doc()->addFunction(scene);
+    if (zone != nullptr)
+        zone->addFunction(scene->id());
+    return scene;
+}
+
+/** A button of the SHOW that plays scene $scene, in colour $colour */
+static QVariantMap ledSceneButton(const Scene *scene, const QString &colour, const QVariantMap &more = QVariantMap())
+{
+    QVariantMap item = { { "action", "scene" }, { "functionId", int(scene->id()) }, { "color", colour } };
+    for (auto it = more.cbegin(); it != more.cend(); ++it)
+        item.insert(it.key(), it.value());
+    return item;
+}
+
+/** A pad of a controller (green, full when on, pulsing when paused, dark
+ *  when off) that drives $target */
+static int ledPad(ControlMapper *mapper, const QString &device, const QString &controller, int note,
+                  const QVariantMap &target)
+{
+    QVariantMap m = { { "source", "midi" }, { "device", device }, { "channel", 128 + note }, { "controller", controller },
+                      { "onValue", 21 }, { "onChannel", 7 }, { "pausedValue", 21 }, { "pausedChannel", 10 },
+                      { "offValue", 0 }, { "offChannel", 0 } };
+    for (auto it = target.cbegin(); it != target.cend(); ++it)
+        m.insert(it.key(), it.value());
+    return mapper->addMapping(m);
+}
+
+static const QString KLedMk2 = QStringLiteral("MIDI|APC mini mk2");
+static const QString KLedApc40 = QStringLiteral("MIDI|APC40 mkII");
+static const QString KLedMini = QStringLiteral("MIDI|APC MINI");
+
+void Backend_Test::ledColoursTable()
+{
+    // The palette of the RGB pads (by velocity); the colours the SHOW saves,
+    // chosen by hand; any other one, the nearest light or full colour of a
+    // family at full brightness; the dim of the APC40 mkII; the three
+    // colours of the first APC mini; the values each controller is given
+    using namespace LedColours;
+    QCOMPARE(paletteColour(0), QString("#000000"));
+    QCOMPARE(paletteColour(3), QString("#ffffff"));
+    QCOMPARE(paletteColour(5), QString("#ff0000"));
+    QCOMPARE(paletteColour(21), QString("#00ff00"));
+    QCOMPARE(paletteColour(45), QString("#0000ff"));
+    QCOMPARE(paletteColour(127), QString("#4b1502"));
+    QCOMPARE(paletteColour(128), QString());
+    QCOMPARE(paletteColour(-1), QString());
+    // each family: its light paler than its full colour, then darker
+    for (int v = 4; v < 60; v += 4)
+    {
+        const QColor light(paletteColour(v)), full(paletteColour(v + 1));
+        const QColor dim(paletteColour(v + 2)), dark(paletteColour(v + 3));
+        QVERIFY2(light.hsvSaturationF() < full.hsvSaturationF(), qPrintable(QString::number(v)));
+        QVERIFY2(full.valueF() > dim.valueF() && dim.valueF() > dark.valueF(), qPrintable(QString::number(v)));
+    }
+
+    // the colours the SHOW saves (upper case, the same)
+    for (const SavedLed &led : savedLeds())
+    {
+        const QString colour = QLatin1String(led.colour);
+        QVERIFY2(velocityOf(colour) == led.velocity, led.colour);
+        QVERIFY2(velocityOf(colour.toUpper()) == led.velocity, led.colour);
+        QVERIFY2(dimOf(led.velocity) == led.dim, led.colour);
+        QVERIFY2(miniOf(colour) == led.mini, led.colour);
+    }
+    // any other: by its hue at full brightness (a dark red is red); no hue,
+    // white or grey; black or none, white (never dark, as a pad off)
+    const QList<QPair<const char *, int>> others = {
+        { "#ff0000", 5 }, { "#800000", 5 }, { "#00ff00", 21 }, { "#008000", 21 }, { "#0000ff", 45 },
+        { "#000080", 45 }, { "#ffff00", 13 }, { "#ff8000", 9 }, { "#ff00ff", 53 }, { "#ff0040", 57 },
+        { "#ffffff", 3 }, { "#f0f0f0", 3 }, { "#808080", 2 }, { "#202020", 2 }, { "#000000", 3 },
+        { "nope", 3 }, { "", 3 } };
+    for (const auto &other : others)
+        QVERIFY2(velocityOf(other.first) == other.second,
+                 qPrintable(QString("%1: %2").arg(other.first).arg(velocityOf(other.first))));
+    // (never a dim or a colour outside the families)
+    for (int r = 0; r <= 255; r += 51)
+        for (int g = 0; g <= 255; g += 51)
+            for (int b = 0; b <= 255; b += 51)
+            {
+                const int v = velocityOf(QColor(r, g, b).name());
+                QVERIFY2(v == 2 || v == 3 || (v >= 4 && v <= 59 && (v - 4) % 4 <= 1), qPrintable(QColor(r, g, b).name()));
+            }
+
+    // the first APC mini: red (and the pinks), yellow (and the oranges),
+    // green; no blue, no white
+    const QList<QPair<const char *, int>> minis = {
+        { "#ff0000", 3 }, { "#ff00ff", 3 }, { "#ff0040", 3 }, { "#ffff00", 5 }, { "#ff8000", 5 }, { "#00ff00", 1 },
+        { "#0000ff", -1 }, { "#00ffff", -1 }, { "#808080", -1 }, { "#000000", -1 }, { "nope", -1 } };
+    for (const auto &mini : minis)
+        QVERIFY2(miniOf(mini.first) == mini.second, mini.first);
+    QCOMPARE(miniColour(1), QString("#00ff00"));
+    QCOMPARE(miniColour(2), QString("#00ff00"));
+    QCOMPARE(miniColour(3), QString("#ff0000"));
+    QCOMPARE(miniColour(4), QString("#ff0000"));
+    QCOMPARE(miniColour(5), QString("#ffff00"));
+    QCOMPARE(miniColour(6), QString("#ffff00"));
+    QCOMPARE(miniColour(0), QString());
+    QCOMPARE(miniColour(7), QString());
+
+    // the dim of a colour: the ~35 % of its family; white and grey dark grey
+    QCOMPARE(dimOf(4), 6);
+    QCOMPARE(dimOf(7), 6);
+    QCOMPARE(dimOf(59), 58);
+    QCOMPARE(dimOf(3), 1);
+    QCOMPARE(dimOf(2), 1);
+    for (int v : { 0, 1, 60, 127 })
+        QCOMPARE(dimOf(v), v);
+
+    // what each controller is given: on, paused, off, fading
+    auto values = [](const QString &controller, const QString &colour) {
+        const QVariantMap v = valuesFor(controller, colour);
+        if (v.isEmpty())
+            return QString();
+        return QString("%1 %2 %3 %4").arg(v.value("onValue").toInt()).arg(v.value("pausedValue").toInt())
+            .arg(v.value("offValue").toInt()).arg(v.value("fadeValue").toInt());
+    };
+    QCOMPARE(values("apcmini2", "#e5484d"), QString("5 5 5 5"));
+    QCOMPARE(values("apc40mk2", "#e5484d"), QString("5 5 6 5"));
+    QCOMPARE(values("apc40mk2", "#e7e9ef"), QString("3 3 1 3"));
+    QCOMPARE(values("apcmini", "#e5484d"), QString("3 4 0 4"));
+    QCOMPARE(values("apcmini", "#30a46c"), QString("1 2 0 2"));
+    QCOMPARE(values("apcmini", "#f5a524"), QString("5 6 0 6"));
+    QCOMPARE(values("apcmini", "#3d8bfd"), QString());
+    QCOMPARE(values(QString(), "#e5484d"), QString());
+    QCOMPARE(values("other", "#e5484d"), QString());
+
+    // the colour of a playback without one of its own: that of its type
+    QCOMPARE(functionColour(Function::typeToString(Function::SceneType)), QString("#3d8bfd"));
+    QCOMPARE(functionColour(Function::typeToString(Function::ChaserType)), QString("#f59f00"));
+    QCOMPARE(functionColour("Cuelist"), QString("#f03e3e"));
+    QCOMPARE(functionColour("Nothing"), QString("#868e96"));
+}
+
+void Backend_Test::ledColoursMatchTheme()
+{
+    // The colours the SHOW saves (Theme.showColours: its swatches and the
+    // colours of the groups) each have a velocity chosen by hand; a
+    // playback without a colour of its own has that of its type, as
+    // Theme.functionBaseColor gives it
+    const QString theme = readUtf8(DTC_QML "/Theme.qml");
+    const QString colours = codeBetween(theme, "readonly property var showColours: ({", "})");
+    QVERIFY(colours.isEmpty() == false);
+    QSet<QString> shown;
+    const QRegularExpression key("\"(#[0-9a-f]{6})\"\\s*:");
+    for (auto it = key.globalMatch(colours); it.hasNext();)
+        shown.insert(it.next().captured(1));
+    QSet<QString> byHand;
+    for (const SavedLed &led : savedLeds())
+        byHand.insert(QLatin1String(led.colour));
+    QCOMPARE(shown.count(), 14);
+    QVERIFY2(shown == byHand, qPrintable(QStringList(shown.values()).join(' ')));
+    // (the swatches among them)
+    const QString swatches = codeBetween(theme, "readonly property var showSwatches: [", "]");
+    const QRegularExpression swatch("\"(#[0-9a-f]{6})\"");
+    int count = 0;
+    for (auto it = swatch.globalMatch(swatches); it.hasNext(); count++)
+    {
+        const QString colour = it.next().captured(1);
+        QVERIFY2(byHand.contains(colour), qPrintable(colour));
+    }
+    QCOMPARE(count, 10);
+
+    // the colours of the types
+    const QString types = codeBetween(theme, "function functionBaseColor(type) {", "default:");
+    const QRegularExpression line("((?:case \"\\w+\":\\s*)+)return \"(#[0-9a-f]{6})\"");
+    const QRegularExpression name("case \"(\\w+)\":");
+    int named = 0;
+    for (auto it = line.globalMatch(types); it.hasNext();)
+    {
+        const QRegularExpressionMatch match = it.next();
+        for (auto n = name.globalMatch(match.captured(1)); n.hasNext(); named++)
+        {
+            const QString type = n.next().captured(1);
+            QVERIFY2(LedColours::functionColour(type) == match.captured(2), qPrintable(type));
+        }
+    }
+    QCOMPARE(named, 12);
+    QVERIFY(theme.contains(QString("default: return \"%1\"").arg(LedColours::functionColour("Nothing"))));
+}
+
+void Backend_Test::ledButtonTargets()
+{
+    // What a button of the SHOW drives as a mapping target (a pad learnt
+    // from it drives the same: a flash button, a flash pad), the colour it
+    // shows, its buttons in order; a control put on the SHOW from a target
+    // doesn't carry where a LED took its colour
+    auto target = [](const QVariantMap &item) { return ShowSurface::mappingTargetOf(item); };
+    QCOMPARE(target({ { "action", "scene" }, { "functionId", 7 }, { "mode", "toggle" } }),
+             QVariantMap({ { "target", "scene" }, { "functionId", 7 } }));
+    QCOMPARE(target({ { "action", "scene" }, { "functionId", 7 }, { "mode", "flash" } }),
+             QVariantMap({ { "target", "scene" }, { "functionId", 7 }, { "mode", "flash" } }));
+    QCOMPARE(target({ { "action", "scene" } }), QVariantMap({ { "target", "scene" }, { "functionId", -1 } }));
+    QCOMPARE(target({ { "action", "next" }, { "zoneId", 3 } }), QVariantMap({ { "target", "groupNext" }, { "zoneId", 3 } }));
+    QCOMPARE(target({ { "action", "previous" }, { "zoneId", 3 } }),
+             QVariantMap({ { "target", "groupPrevious" }, { "zoneId", 3 } }));
+    QCOMPARE(target({ { "action", "release" } }), QVariantMap({ { "target", "groupRelease" }, { "zoneId", -1 } }));
+    QCOMPARE(target({ { "action", "blackout" }, { "mode", "toggle" } }), QVariantMap({ { "target", "blackout" } }));
+    QCOMPARE(target({ { "action", "blackout" }, { "mode", "flash" } }),
+             QVariantMap({ { "target", "blackout" }, { "mode", "flash" } }));
+    for (const char *action : { "stopAll", "tap", "beatgo", "showStop" })
+        QCOMPARE(target({ { "action", action }, { "mode", "flash" } }), QVariantMap({ { "target", action } }));
+    QCOMPARE(target({ { "action", "palette" }, { "paletteId", 2 }, { "groupId", 5 }, { "mode", "flash" } }),
+             QVariantMap({ { "target", "palette" }, { "paletteId", 2 }, { "groupId", 5 }, { "mode", "flash" } }));
+    QCOMPARE(target({ { "action", "palette" }, { "paletteId", 2 } }),
+             QVariantMap({ { "target", "palette" }, { "paletteId", 2 }, { "groupId", -1 }, { "mode", "toggle" } }));
+    QCOMPARE(target({ { "action", "armEffects" }, { "mode", "on" } }), QVariantMap({ { "target", "armEffects" }, { "mode", "on" } }));
+    QCOMPARE(target({ { "action", "armEffects" }, { "mode", "flash" } }),
+             QVariantMap({ { "target", "armEffects" }, { "mode", "toggle" } }));
+    QCOMPARE(target({ { "action", "recoverStopped" } }), QVariantMap({ { "target", "recoverStopped" } }));
+    QCOMPARE(target({ { "action", "fadeToBlack" }, { "time", 5000 } }),
+             QVariantMap({ { "target", "fadeToBlack" }, { "time", 5000 } }));
+    QCOMPARE(target({ { "action", "fadeToBlack" } }).value("time").toInt(), SafetyManager::fadeToBlackDefaultMs());
+    const QVariantMap go = { { "target", "playbackGo" }, { "pbPage", -1 }, { "slot", 1 } };
+    QCOMPARE(target({ { "action", "map" }, { "map", go } }), go);
+    for (const char *action : { "", "none", "page" })
+        QVERIFY2(target({ { "action", action } }).isEmpty(), action);
+
+    // the colour it shows: its own, else that of its kind
+    QCOMPARE(ShowSurface::buttonColour({ { "action", "scene" }, { "color", "#E5484D" } }), QString("#e5484d"));
+    QCOMPARE(ShowSurface::buttonColour({ { "action", "scene" }, { "color", "" } }), QString("#3d8bfd"));
+    QCOMPARE(ShowSurface::buttonColour({ { "action", "scene" }, { "color", "nope" } }), QString("#3d8bfd"));
+    QCOMPARE(ShowSurface::buttonColour({ { "action", "armEffects" } }), QString("#e5484d"));
+    QCOMPARE(ShowSurface::buttonColour({ { "action", "showStop" } }), QString("#f5a524"));
+    QCOMPARE(ShowSurface::buttonColour({ { "action", "armEffects" }, { "color", "#30a46c" } }), QString("#30a46c"));
+
+    // its buttons, page by page, the cells its tables show in order
+    DtcCore core;
+    ShowSurface *surface = core.surface();
+    QVERIFY(surface->buttonItems().isEmpty());
+    const int first = surface->addPage("Uno");
+    const QString a = rootSection(surface, first);
+    surface->updateSection(first, a, { { "type", "buttons" }, { "cols", 4 }, { "rows", 1 } });
+    surface->setItem(first, a, 3, { { "action", "stopAll" } });
+    surface->setItem(first, a, 0, { { "action", "tap" } });
+    surface->setItem(first, a, 2, { { "action", "blackout" } });
+    // (a cell its table doesn't show any more, the faders: none)
+    surface->updateSection(first, a, { { "cols", 3 } });
+    const QString faders = surface->splitSection(first, a, "h");
+    surface->updateSection(first, faders, { { "type", "faders" }, { "cols", 2 } });
+    surface->setItem(first, faders, 0, { { "target", "grandMaster" } });
+    const int second = surface->addPage("Dos");
+    const QString b = rootSection(surface, second);
+    surface->updateSection(second, b, { { "type", "buttons" }, { "cols", 2 }, { "rows", 2 } });
+    surface->setItem(second, b, 1, { { "action", "beatgo" } });
+    QStringList seen;
+    for (const QVariantMap &button : surface->buttonItems())
+        seen << QString("%1 %2 %3/%4 %5").arg(button.value("page").toInt())
+                    .arg(button.value("pageName").toString(), button.value("section").toString())
+                    .arg(button.value("cell").toInt()).arg(button.value("item").toMap().value("action").toString());
+    QCOMPARE(seen, QStringList({ QString("%1 Uno %2/0 tap").arg(first).arg(a), QString("%1 Uno %2/2 blackout").arg(first).arg(a),
+                                 QString("%1 Dos %2/1 beatgo").arg(second).arg(b) }));
+
+    // put on the SHOW from a control that learnt where its LED takes its
+    // colour: the new button is that place now
+    const QVariantMap scene = surface->addFromTarget({ { "target", "scene" }, { "functionId", 4 }, { "ledFrom", "button" },
+                                                       { "ledSection", a }, { "ledCell", 0 } }, first);
+    const QVariantMap sceneItem = surface->item(first, scene.value("section").toString(), scene.value("cell").toInt());
+    QCOMPARE(sceneItem.value("action").toString(), QString("scene"));
+    const QVariantMap playback = surface->addFromTarget({ { "target", "playbackGo" }, { "pbPage", 0 }, { "slot", 1 },
+                                                          { "ledFrom", "slot" } }, first);
+    const QVariantMap playbackMap = surface->item(first, playback.value("section").toString(), playback.value("cell").toInt())
+                                        .value("map").toMap();
+    QCOMPARE(playbackMap.value("target").toString(), QString("playbackGo"));
+    for (const char *key : { "ledFrom", "ledSection", "ledCell" })
+    {
+        QVERIFY2(sceneItem.contains(key) == false, key);
+        QVERIFY2(playbackMap.contains(key) == false, key);
+    }
+}
+
+void Backend_Test::ledLearnFromShowButton()
+{
+    // A pad learnt from a button of the SHOW takes its colour: on in the
+    // colour, off the colour dim (the APC mini mk2 at 10 %, the APC40 mkII
+    // a darker colour), paused pulsing; the first APC mini its red, green
+    // or yellow (no blue: it keeps its own, linked). A flash button gives a
+    // flash pad. The safety, a button of one LED and a key keep their own.
+    // Never a real MIDI device: what the feedback would send
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    ShowSurface *surface = core.surface();
+    Zone *zone = core.zones()->addZone("A");
+    Scene *red = ledScene(core, zone, "Rojo");
+    Scene *blue = ledScene(core, zone, "Azul");
+    const int page = surface->addPage("Principal");
+    const QString buttons = rootSection(surface, page);
+    surface->updateSection(page, buttons, { { "type", "buttons" }, { "cols", 4 }, { "rows", 2 }, { "title", "Escenas" } });
+    surface->setItem(page, buttons, 0, ledSceneButton(red, "#e5484d", { { "label", "Rojo" } }));
+    surface->setItem(page, buttons, 1, ledSceneButton(blue, "#3d8bfd"));
+    surface->setItem(page, buttons, 2, ledSceneButton(red, "#f76707", { { "mode", "flash" } }));
+    surface->setItem(page, buttons, 3, { { "action", "armEffects" }, { "mode", "toggle" }, { "color", "#e5484d" } });
+
+    // learnt as SurfaceButton offers it: what it drives, where it is
+    mapper->setLearnMode(true);
+    auto learn = [&](int cell, const QString &device, quint32 channel) {
+        QVariantMap t = ShowSurface::mappingTargetOf(surface->item(page, buttons, cell));
+        t.insert("ledFrom", "button");
+        t.insert("ledSection", buttons);
+        t.insert("ledCell", cell);
+        mapper->startLearn(t);
+        mapper->handleInput("midi", device, channel, QString(), 254);
+        mapper->handleInput("midi", device, channel, QString(), 0);
+        return lastMapping(mapper);
+    };
+
+    // the APC mini mk2: red, full when on, pulsing when paused, dim when off
+    const int pad = learn(0, KLedMk2, 128 + 5);
+    QCOMPARE(ledKeys(mapper, pad), QString("5@7 5@10 5@0"));
+    QCOMPARE(ledPlace(mapper, pad), QString("button %1/0").arg(buttons));
+    QCOMPARE(ledSent(mapper, pad), QString("5@1/133"));
+    zone->start(red->id());
+    QTRY_VERIFY_WITH_TIMEOUT(red->isRunning(), 3000);
+    QCOMPARE(ledSent(mapper, pad), QString("5@7/133"));
+    red->setPause(true);
+    QTRY_COMPARE_WITH_TIMEOUT(ledSent(mapper, pad), QString("5@10/133"), 3000);
+    red->setPause(false);
+    core.stopAll();
+    QTRY_VERIFY_WITH_TIMEOUT(red->isRunning() == false, 3000);
+
+    // the APC40 mkII: off a darker red
+    const int clip = learn(0, KLedApc40, 128 + 32);
+    QCOMPARE(ledKeys(mapper, clip), QString("5@1 5@10 6@0"));
+    QCOMPARE(ledSent(mapper, clip), QString("6@1/160"));
+
+    // the first APC mini: red, blinking when paused, dark when off; blue it
+    // hasn't: its own green, linked (its editor says so)
+    const int mini = learn(0, KLedMini, 128 + 7);
+    QCOMPARE(ledKeys(mapper, mini), QString("3@0 4@0 0@0"));
+    const int noBlue = learn(1, KLedMini, 128 + 8);
+    QCOMPARE(ledKeys(mapper, noBlue), QString("1@0 2@0 0@0"));
+    QCOMPARE(ledPlace(mapper, noBlue), QString("button %1/1").arg(buttons));
+    QVERIFY(mapper->ledLink(noBlue).value("noColour").toBool());
+    QVERIFY(mapper->ledLink(mini).value("noColour").toBool() == false);
+
+    // a flash button: a flash pad, the scene while it is held
+    const int flash = learn(2, KLedMk2, 128 + 9);
+    QCOMPARE(mapper->mapping(flash).value("mode").toString(), QString("flash"));
+    QCOMPARE(ledKeys(mapper, flash), QString("9@7 9@10 9@0"));
+    QCOMPARE(ledPlace(mapper, flash), QString("button %1/2").arg(buttons));
+    mapper->setLearnMode(false);
+    mapper->handleInput("midi", KLedMk2, 128 + 9, QString(), 254);
+    QTRY_VERIFY_WITH_TIMEOUT(red->isRunning(), 3000);
+    mapper->handleInput("midi", KLedMk2, 128 + 9, QString(), 0);
+    QTRY_VERIFY_WITH_TIMEOUT(red->isRunning() == false, 3000);
+    mapper->setLearnMode(true);
+
+    // the arming of the special effects: its own colours, as learnt from
+    // the top bar, unlinked
+    const int arm = learn(3, KLedMk2, 128 + 11);
+    mapper->startLearn({ { "target", "armEffects" }, { "mode", "toggle" } });
+    mapper->handleInput("midi", KLedMk2, 128 + 12, QString(), 254);
+    mapper->handleInput("midi", KLedMk2, 128 + 12, QString(), 0);
+    const int armBar = lastMapping(mapper);
+    QCOMPARE(ledKeys(mapper, arm), ledKeys(mapper, armBar));
+    QCOMPARE(ledPlace(mapper, arm), QString());
+    QVERIFY(mapper->ledLink(arm).value("safety").toBool());
+    QVERIFY(mapper->ledLink(arm).value("canLink").toBool() == false);
+
+    // a button of one LED (under the pads): its own, 1 on, 2 blinking
+    const int one = learn(0, KLedMk2, 128 + 100);
+    QCOMPARE(ledKeys(mapper, one), QString("1@0 2@0 0@0"));
+    QCOMPARE(ledPlace(mapper, one), QString());
+    // a key: nothing to light
+    QVariantMap keyTarget = ShowSurface::mappingTargetOf(surface->item(page, buttons, 0));
+    keyTarget.insert("ledFrom", "button");
+    keyTarget.insert("ledSection", buttons);
+    keyTarget.insert("ledCell", 0);
+    mapper->startLearn(keyTarget);
+    mapper->handleInput("key", QString(), 0, "q", 255);
+    mapper->handleInput("key", QString(), 0, "q", 0);
+    const int key = lastMapping(mapper);
+    QCOMPARE(mapper->mapping(key).value("source").toString(), QString("key"));
+    QCOMPARE(ledPlace(mapper, key), QString());
+    mapper->setLearnMode(false);
+
+    // what the editor shows
+    const QVariantMap link = mapper->ledLink(pad);
+    QCOMPARE(link.value("from").toString(), QString("button"));
+    QVERIFY(link.value("canLink").toBool());
+    QVERIFY(link.value("safety").toBool() == false);
+    QVERIFY(link.value("hasDim").toBool());
+    QVERIFY(link.value("dimOff").toBool());
+    QCOMPARE(link.value("colour").toString(), QString("#e5484d"));
+    QVERIFY(link.value("broken").toBool() == false);
+    QCOMPARE(link.value("label").toString(), QString("Rojo"));
+    QCOMPARE(link.value("pageName").toString(), QString("Principal"));
+    QVERIFY(mapper->ledLink(mini).value("hasDim").toBool() == false);
+    QCOMPARE(mapper->ledLink(one).value("from").toString(), QString());
+    QVERIFY(mapper->ledLink(one).value("canLink").toBool() == false);
+
+    // the chip of the list: the colour it lights with, linked or not
+    auto listed = [mapper](int id) {
+        for (const QVariant &v : mapper->mappings())
+            if (v.toMap().value("id").toInt() == id)
+                return v.toMap();
+        return QVariantMap();
+    };
+    QCOMPARE(listed(pad).value("ledRgb").toString(), QString("#ff0000"));
+    QVERIFY(listed(pad).value("ledLinked").toBool());
+    QCOMPARE(listed(mini).value("ledRgb").toString(), QString("#ff0000"));
+    QCOMPARE(listed(noBlue).value("ledRgb").toString(), QString("#00ff00"));
+    QCOMPARE(listed(one).value("ledRgb").toString(), QString());
+    QVERIFY(listed(one).value("ledLinked").toBool() == false);
+    QCOMPARE(listed(key).value("ledRgb").toString(), QString());
+}
+
+void Backend_Test::ledFollowsShowButton()
+{
+    // A linked LED follows its button: another colour (an off made dark
+    // stays dark; the ways chosen stay; a colour for the fades only when it
+    // has one), the button moved in its section (or hidden by its table made
+    // smaller: still its button), its section gone (the
+    // button on the same scene elsewhere, when they all show one colour;
+    // else it keeps the colours it has until there is one)
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    ShowSurface *surface = core.surface();
+    Scene *red = ledScene(core, nullptr, "Rojo");
+    Scene *blue = ledScene(core, nullptr, "Azul");
+    const int page = surface->addPage("Principal");
+    const QString buttons = rootSection(surface, page);
+    surface->updateSection(page, buttons, { { "type", "buttons" }, { "cols", 4 }, { "rows", 2 } });
+    surface->setItem(page, buttons, 0, ledSceneButton(red, "#e5484d"));
+    surface->setItem(page, buttons, 1, ledSceneButton(blue, "#3d8bfd"));
+    const QString side = surface->splitSection(page, buttons, "h");
+    surface->updateSection(page, side, { { "type", "buttons" }, { "cols", 2 }, { "rows", 1 } });
+    const int other = surface->addPage("Otra");
+    const QString elsewhere = rootSection(surface, other);
+    surface->updateSection(other, elsewhere, { { "type", "buttons" }, { "cols", 2 }, { "rows", 1 } });
+    surface->setItem(other, elsewhere, 0, ledSceneButton(red, "#f76707"));
+
+    const QVariantMap redScene = { { "target", "scene" }, { "functionId", int(red->id()) } };
+    auto pad = [&](const QString &device, const QString &controller, int note, const QVariantMap &more = QVariantMap()) {
+        QVariantMap target = redScene;
+        for (auto it = more.cbegin(); it != more.cend(); ++it)
+            target.insert(it.key(), it.value());
+        const int id = ledPad(mapper, device, controller, note, target);
+        return mapper->linkLeds(id, buttons, 0) ? id : -1;
+    };
+    const int a = pad(KLedMk2, "apcmini2", 0);
+    const int dark = pad(KLedMk2, "apcmini2", 1);
+    const int chosen = pad(KLedMk2, "apcmini2", 2, { { "onChannel", 1 }, { "fadeValue", 45 }, { "fadeChannel", 14 } });
+    const int clip = pad(KLedApc40, "apc40mk2", 3, { { "onChannel", 1 } });
+    for (int id : { a, dark, chosen, clip })
+        QVERIFY(id > 0);
+    mapper->setLedOffDim(dark, false);
+    QCOMPARE(ledKeys(mapper, a), QString("5@7 5@10 5@0"));
+    QCOMPARE(ledKeys(mapper, dark), QString("5@7 5@10 0@0"));
+    QCOMPARE(ledKeys(mapper, chosen), QString("5@1 5@10 5@0"));
+    QCOMPARE(mapper->mapping(chosen).value("fadeValue").toInt(), 5);
+    QCOMPARE(mapper->mapping(chosen).value("fadeChannel").toInt(), 14);
+    QCOMPARE(ledKeys(mapper, clip), QString("5@1 5@10 6@0"));
+    QVERIFY(mapper->mapping(a).value("fadeValue", -1).toInt() < 0);
+
+    // another colour
+    QSignalSpy changed(mapper, &ControlMapper::mappingsChanged);
+    surface->setItem(page, buttons, 0, { { "color", "#30a46c" } });
+    QVERIFY(changed.count() > 0);
+    QCOMPARE(ledKeys(mapper, a), QString("21@7 21@10 21@0"));
+    QCOMPARE(ledKeys(mapper, dark), QString("21@7 21@10 0@0"));
+    QCOMPARE(ledKeys(mapper, chosen), QString("21@1 21@10 21@0"));
+    QCOMPARE(mapper->mapping(chosen).value("fadeValue").toInt(), 21);
+    QCOMPARE(mapper->mapping(chosen).value("fadeChannel").toInt(), 14);
+    QCOMPARE(ledKeys(mapper, clip), QString("21@1 21@10 22@0"));
+    QVERIFY(mapper->mapping(a).value("fadeValue", -1).toInt() < 0);
+    // the off of the editor: the colour dim again, or dark
+    mapper->setLedOffDim(dark, true);
+    QCOMPARE(ledKeys(mapper, dark), QString("21@7 21@10 21@0"));
+    mapper->setLedOffDim(clip, false);
+    QCOMPARE(ledKeys(mapper, clip), QString("21@1 21@10 0@0"));
+    mapper->setLedOffDim(clip, true);
+    QCOMPARE(ledKeys(mapper, clip), QString("21@1 21@10 22@0"));
+    mapper->setLedOffDim(dark, false);
+    // (another button changed: nothing for them)
+    changed.clear();
+    surface->setItem(page, buttons, 1, { { "label", "Azul" } });
+    QCOMPARE(changed.count(), 0);
+
+    // moved in its section
+    surface->moveItem(page, buttons, 0, 5);
+    QCOMPARE(ledPlace(mapper, a), QString("button %1/5").arg(buttons));
+    QCOMPARE(ledKeys(mapper, a), QString("21@7 21@10 21@0"));
+
+    // its table made smaller (its cell kept, hidden) and back: still its
+    // button, never the red one of the other page; nothing new links to a
+    // hidden one
+    surface->updateSection(page, buttons, { { "rows", 1 } });
+    QCOMPARE(ledPlace(mapper, a), QString("button %1/5").arg(buttons));
+    QCOMPARE(ledKeys(mapper, a), QString("21@7 21@10 21@0"));
+    QVERIFY(mapper->ledLink(a).value("broken").toBool() == false);
+    const QVariantList hiddenCandidates = mapper->linkCandidates(a);
+    QCOMPARE(hiddenCandidates.count(), 1);
+    QCOMPARE(hiddenCandidates.first().toMap().value("section").toString(), elsewhere);
+    surface->updateSection(page, buttons, { { "rows", 2 } });
+    QCOMPARE(ledPlace(mapper, a), QString("button %1/5").arg(buttons));
+    QCOMPARE(ledKeys(mapper, a), QString("21@7 21@10 21@0"));
+    QCOMPARE(mapper->linkCandidates(a).count(), 2);
+
+    // its section gone: the red button of the other page (one colour)
+    surface->removeSection(page, buttons);
+    QCOMPARE(ledPlace(mapper, a), QString("button %1/0").arg(elsewhere));
+    QCOMPARE(ledKeys(mapper, a), QString("9@7 9@10 9@0"));
+    QCOMPARE(ledKeys(mapper, dark), QString("9@7 9@10 0@0"));
+    QCOMPARE(ledKeys(mapper, clip), QString("9@1 9@10 10@0"));
+
+    // red buttons of two colours, and its own on another scene: which one
+    // would be a guess, none; it keeps its colours and its place
+    surface->setItem(page, side, 0, ledSceneButton(red, "#ae3ec9"));
+    surface->setItem(page, side, 1, ledSceneButton(red, "#17a2b8"));
+    QCOMPARE(ledPlace(mapper, a), QString("button %1/0").arg(elsewhere));
+    surface->setItem(other, elsewhere, 0, { { "functionId", int(blue->id()) } });
+    QCOMPARE(ledPlace(mapper, a), QString("button %1/0").arg(elsewhere));
+    QCOMPARE(ledKeys(mapper, a), QString("9@7 9@10 9@0"));
+    QVERIFY(mapper->ledLink(a).value("broken").toBool());
+    QCOMPARE(mapper->ledLink(a).value("colour").toString(), QString());
+    // one colour for them: found again
+    QCOMPARE(surface->setItemsColour(page, side, "#d6336c"), 2);
+    QCOMPARE(ledPlace(mapper, a), QString("button %1/0").arg(side));
+    QCOMPARE(ledKeys(mapper, a), QString("56@7 56@10 56@0"));
+    QVERIFY(mapper->ledLink(a).value("broken").toBool() == false);
+}
+
+void Backend_Test::ledLinkEdits()
+{
+    // The link of a LED in the editor and after: learnt again on a button
+    // of one LED (its LEDs, unlinked) or on a pad of another controller
+    // (still linked, in the ways that one lights), the controller taken away
+    // (its off dark), another target (unlinked for the safety; the button
+    // of the new scene), the buttons to choose from, its own colours again.
+    // Stop all with the colour of its button lights full while held
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    ShowSurface *surface = core.surface();
+    Scene *red = ledScene(core, nullptr, "Rojo");
+    Scene *blue = ledScene(core, nullptr, "Azul");
+    const int page = surface->addPage("Principal");
+    const QString buttons = rootSection(surface, page);
+    surface->updateSection(page, buttons, { { "type", "buttons" }, { "cols", 4 }, { "rows", 2 }, { "title", "Escenas" } });
+    surface->setItem(page, buttons, 0, ledSceneButton(red, "#e5484d", { { "label", "Rojo" } }));
+    surface->setItem(page, buttons, 1, ledSceneButton(blue, "#3d8bfd"));
+    surface->setItem(page, buttons, 2, { { "action", "stopAll" }, { "color", "#3d8bfd" } });
+    const QString others = surface->splitSection(page, buttons, "h");
+    surface->updateSection(page, others, { { "type", "buttons" }, { "cols", 2 }, { "rows", 1 }, { "title", "Otros" } });
+    surface->setItem(page, others, 0, ledSceneButton(red, "#f76707"));
+    const QVariantMap redScene = { { "target", "scene" }, { "functionId", int(red->id()) } };
+    auto pad = [&](int note) { return ledPad(mapper, KLedMk2, "apcmini2", note, redScene); };
+    auto learnAgain = [&](int id, const QString &device, quint32 channel) {
+        mapper->setLearnMode(true);
+        mapper->learnSource(id);
+        mapper->handleInput("midi", device, channel, QString(), 254);
+        mapper->handleInput("midi", device, channel, QString(), 0);
+        mapper->setLearnMode(false);
+    };
+
+    // learnt again on a button of one LED: its LEDs, unlinked
+    const int one = pad(0);
+    QVERIFY(mapper->linkLeds(one, buttons, 0));
+    QCOMPARE(ledKeys(mapper, one), QString("5@7 5@10 5@0"));
+    learnAgain(one, KLedMk2, 128 + 100);
+    QCOMPARE(mapper->mapping(one).value("channel").toInt(), 128 + 100);
+    QCOMPARE(ledKeys(mapper, one), QString("1@0 2@0 0@0"));
+    QCOMPARE(ledPlace(mapper, one), QString());
+
+    // learnt again on a pad of the APC40 mkII: still the colour of its
+    // button, solid and pulsing as that one lights, its off a darker red
+    const int moved = pad(1);
+    QVERIFY(mapper->linkLeds(moved, buttons, 0));
+    mapper->setLedOffDim(moved, false);
+    learnAgain(moved, KLedApc40, 128 + 32);
+    QCOMPARE(mapper->mapping(moved).value("controller").toString(), QString("apc40mk2"));
+    QCOMPARE(ledKeys(mapper, moved), QString("5@1 5@10 6@0"));
+    QCOMPARE(ledPlace(mapper, moved), QString("button %1/0").arg(buttons));
+
+    // no controller any more (the editor): its colours stay, its off dark
+    const int plain = pad(2);
+    QVERIFY(mapper->linkLeds(plain, buttons, 0));
+    mapper->updateMapping(plain, { { "controller", QString() } });
+    QCOMPARE(ledPlace(mapper, plain), QString());
+    QCOMPARE(ledKeys(mapper, plain), QString("5@7 5@10 0@0"));
+
+    // made the arming of the special effects: unlinked, its colours
+    const int safety = pad(3);
+    QVERIFY(mapper->linkLeds(safety, buttons, 0));
+    mapper->updateMapping(safety, { { "target", "armEffects" } });
+    QCOMPARE(ledPlace(mapper, safety), QString());
+    QCOMPARE(ledKeys(mapper, safety), QString("5@7 5@10 5@0"));
+    QVERIFY(mapper->linkCandidates(safety).isEmpty());
+    QVERIFY(mapper->linkLeds(safety, buttons, 0) == false);
+
+    // another scene: the button of that one (in its section)
+    const int other = pad(4);
+    QVERIFY(mapper->linkLeds(other, buttons, 0));
+    mapper->updateMapping(other, { { "functionId", int(blue->id()) } });
+    QCOMPARE(ledPlace(mapper, other), QString("button %1/1").arg(buttons));
+    QCOMPARE(ledKeys(mapper, other), QString("41@7 41@10 41@0"));
+
+    // the buttons it can take its colour from (the editor's menu)
+    const int choose = pad(5);
+    const QVariantList candidates = mapper->linkCandidates(choose);
+    QCOMPARE(candidates.count(), 2);
+    const QVariantMap c0 = candidates.at(0).toMap();
+    const QVariantMap c1 = candidates.at(1).toMap();
+    QCOMPARE(c0.value("section").toString(), buttons);
+    QCOMPARE(c0.value("cell").toInt(), 0);
+    QCOMPARE(c0.value("label").toString(), QString("Rojo"));
+    QCOMPARE(c0.value("colour").toString(), QString("#e5484d"));
+    QCOMPARE(c0.value("sectionTitle").toString(), QString("Escenas"));
+    QCOMPARE(c0.value("pageName").toString(), QString("Principal"));
+    QCOMPARE(c1.value("section").toString(), others);
+    QCOMPARE(c1.value("cell").toInt(), 0);
+    QCOMPARE(c1.value("colour").toString(), QString("#f76707"));
+    QCOMPARE(c1.value("sectionTitle").toString(), QString("Otros"));
+    QCOMPARE(c1.value("label").toString(), mapper->describeTarget(mapper->mapping(choose)));
+    QVERIFY(mapper->linkLeds(choose, others, 0));
+    QCOMPARE(ledKeys(mapper, choose), QString("9@7 9@10 9@0"));
+    QCOMPARE(ledPlace(mapper, choose), QString("button %1/0").arg(others));
+    // (a button of another scene, a section that is not there: refused)
+    QVERIFY(mapper->linkLeds(choose, buttons, 1) == false);
+    QVERIFY(mapper->linkLeds(choose, "nowhere", 0) == false);
+    QCOMPARE(ledPlace(mapper, choose), QString("button %1/0").arg(others));
+
+    // its own colours again: they stay; its button no longer recolours it
+    core.doc()->resetModified();
+    mapper->unlinkLeds(choose);
+    QVERIFY(core.doc()->isModified());
+    QCOMPARE(ledPlace(mapper, choose), QString());
+    QCOMPARE(mapper->ledLink(choose).value("from").toString(), QString());
+    surface->setItem(page, others, 0, { { "color", "#30a46c" } });
+    QCOMPARE(ledKeys(mapper, choose), QString("9@7 9@10 9@0"));
+
+    // a key: nothing to link
+    const int key = mapper->addMapping({ { "source", "key" }, { "key", "q" }, { "target", "scene" }, { "functionId", int(red->id()) } });
+    QVERIFY(mapper->linkCandidates(key).isEmpty());
+    QVERIFY(mapper->linkLeds(key, buttons, 0) == false);
+    QCOMPARE(ledPlace(mapper, key), QString());
+
+    // Stop all with the colour of its button: dim, full while held
+    const int stop = ledPad(mapper, KLedMk2, "apcmini2", 20, { { "target", "stopAll" } });
+    QVERIFY(mapper->linkLeds(stop, buttons, 2));
+    QCOMPARE(ledSent(mapper, stop), QString("41@1/148"));
+    mapper->handleInput("midi", KLedMk2, 128 + 20, QString(), 254);
+    QCOMPARE(ledSent(mapper, stop), QString("41@7/148"));
+    mapper->handleInput("midi", KLedMk2, 128 + 20, QString(), 0);
+    QCOMPARE(ledSent(mapper, stop), QString("41@1/148"));
+    // (one of its own colours: as it always was, its off while held)
+    const int tap = ledPad(mapper, KLedMk2, "apcmini2", 21, { { "target", "tap" } });
+    mapper->handleInput("midi", KLedMk2, 128 + 21, QString(), 254);
+    QCOMPARE(ledSent(mapper, tap), QString("0@1/149"));
+    mapper->handleInput("midi", KLedMk2, 128 + 21, QString(), 0);
+}
+
+void Backend_Test::ledLinkSaved()
+{
+    // The link is saved with the show (only for the LEDs linked: a show
+    // without links saves as before) and loaded with its types; a colour
+    // changed outside (in the file) is the colour of the pad once loaded,
+    // the show not changed by it
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("leds.qxw");
+    QString buttons;
+    {
+        DtcCore core;
+        ControlMapper *mapper = core.mapping();
+        ShowSurface *surface = core.surface();
+        Scene *red = ledScene(core, nullptr, "Rojo");
+        Scene *blue = ledScene(core, nullptr, "Azul");
+        const int page = surface->addPage("Principal");
+        buttons = rootSection(surface, page);
+        surface->updateSection(page, buttons, { { "type", "buttons" }, { "cols", 4 }, { "rows", 2 } });
+        surface->setItem(page, buttons, 0, ledSceneButton(red, "#d6336c"));
+        surface->setItem(page, buttons, 1, ledSceneButton(blue, "#3d8bfd"));
+        const QVariantMap redScene = { { "target", "scene" }, { "functionId", int(red->id()) } };
+        const int linked = ledPad(mapper, KLedMk2, "apcmini2", 0, redScene);
+        QVERIFY(mapper->linkLeds(linked, buttons, 0));
+        QCOMPARE(ledKeys(mapper, linked), QString("56@7 56@10 56@0"));
+        QVERIFY(ledPad(mapper, KLedMk2, "apcmini2", 1, redScene) > 0);
+
+        QBuffer buffer;
+        QVERIFY(buffer.open(QIODevice::WriteOnly));
+        QXmlStreamWriter writer(&buffer);
+        QVERIFY(mapper->saveXML(&writer));
+        buffer.close();
+        const QString xml = QString::fromUtf8(buffer.data());
+        QCOMPARE(xml.count("ledFrom=\"button\""), 1);
+        QCOMPARE(xml.count(QString("ledSection=\"%1\"").arg(buttons)), 1);
+        QCOMPARE(xml.count("ledCell=\"0\""), 1);
+        QCOMPARE(xml.count("ledFrom="), 1);
+        QCOMPARE(xml.count("ledSection="), 1);
+        QCOMPARE(xml.count("ledCell="), 1);
+        QVERIFY(xml.contains("fadeValue=") == false);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+
+    // its button another colour, in the file
+    QString text = readUtf8(path);
+    QCOMPARE(text.count("#d6336c"), 1);
+    text.replace("#d6336c", "#17a2b8");
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QVERIFY(file.write(text.toUtf8()) > 0);
+    }
+
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QVariantMap linked, own;
+    for (const QVariant &v : core.mapping()->mappings())
+    {
+        const QVariantMap m = v.toMap();
+        if (m.value("channel").toInt() == 128)
+            linked = m;
+        else
+            own = m;
+    }
+    QCOMPARE(linked.value("ledFrom").toString(), QString("button"));
+    QCOMPARE(linked.value("ledSection").typeId(), int(QMetaType::QString));
+    QCOMPARE(linked.value("ledSection").toString(), buttons);
+    QCOMPARE(linked.value("ledCell").typeId(), int(QMetaType::Int));
+    QCOMPARE(linked.value("ledCell").toInt(), 0);
+    QCOMPARE(linked.value("onValue").toInt(), 37);
+    QCOMPARE(linked.value("pausedValue").toInt(), 37);
+    QCOMPARE(linked.value("offValue").toInt(), 37);
+    QCOMPARE(own.value("onValue").toInt(), 21);
+    QVERIFY(own.contains("ledFrom") == false);
+    QVERIFY(core.doc()->isModified() == false);
+}
+
+void Backend_Test::ledTakeShowColours()
+{
+    // «Tomar los colores del SHOW» for a controller: each pad that does
+    // what a button of the SHOW does takes its colour (when its buttons
+    // show one colour; else it is chosen in its mapping); a button of a
+    // playback no button has, the colour of the playback. The pads linked
+    // already, the safety, the buttons of one LED and the other
+    // controllers stay as they are
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    ShowSurface *surface = core.surface();
+    Scene *red = ledScene(core, nullptr, "Rojo");
+    Scene *blue = ledScene(core, nullptr, "Azul");
+    Scene *lonely = ledScene(core, nullptr, "Sola");
+    Chaser *chaser = new Chaser(core.doc());
+    core.doc()->addFunction(chaser);
+    core.playbacks()->assign(0, 0, int(chaser->id()));
+    const int page = surface->addPage("Principal");
+    const QString buttons = rootSection(surface, page);
+    surface->updateSection(page, buttons, { { "type", "buttons" }, { "cols", 4 }, { "rows", 2 } });
+    surface->setItem(page, buttons, 0, ledSceneButton(red, "#e5484d"));
+    surface->setItem(page, buttons, 1, ledSceneButton(blue, "#3d8bfd"));
+    surface->setItem(page, buttons, 2, ledSceneButton(red, "#e5484d", { { "mode", "flash" } }));
+    surface->setItem(page, buttons, 3, { { "action", "armEffects" }, { "mode", "toggle" } });
+    const QString others = surface->splitSection(page, buttons, "h");
+    surface->updateSection(page, others, { { "type", "buttons" }, { "cols", 2 }, { "rows", 1 } });
+    surface->setItem(page, others, 0, ledSceneButton(blue, "#ae3ec9"));
+
+    auto scene = [](const Scene *s) { return QVariantMap({ { "target", "scene" }, { "functionId", int(s->id()) } }); };
+    const int linked = ledPad(mapper, KLedMk2, "apcmini2", 0, scene(red));
+    const int ambiguous = ledPad(mapper, KLedMk2, "apcmini2", 1, scene(blue));
+    const int none = ledPad(mapper, KLedMk2, "apcmini2", 2, scene(lonely));
+    const int playback = ledPad(mapper, KLedMk2, "apcmini2", 3, { { "target", "playbackGo" }, { "pbPage", -1 }, { "slot", 0 } });
+    const int empty = ledPad(mapper, KLedMk2, "apcmini2", 4, { { "target", "playbackGo" }, { "pbPage", -1 }, { "slot", 5 } });
+    const int already = ledPad(mapper, KLedMk2, "apcmini2", 5, scene(red));
+    QVERIFY(mapper->linkLeds(already, buttons, 2));
+    const int arm = ledPad(mapper, KLedMk2, "apcmini2", 6, { { "target", "armEffects" }, { "mode", "toggle" } });
+    const int one = ledPad(mapper, KLedMk2, "apcmini2", 100, scene(red));
+    const int elsewhere = ledPad(mapper, KLedApc40, "apc40mk2", 32, scene(red));
+    const QString armKeys = ledKeys(mapper, arm);
+    const QString oneKeys = ledKeys(mapper, one);
+    const QString elsewhereKeys = ledKeys(mapper, elsewhere);
+
+    core.doc()->resetModified();
+    QSignalSpy changed(mapper, &ControlMapper::mappingsChanged);
+    const QVariantMap result = mapper->takeShowColours(KLedMk2);
+    QCOMPARE(result.value("linked").toInt(), 2);
+    QCOMPARE(result.value("ambiguous").toInt(), 1);
+    QCOMPARE(result.value("none").toInt(), 2);
+    QCOMPARE(result.value("already").toInt(), 1);
+    QVERIFY(changed.count() > 0);
+    QVERIFY(core.doc()->isModified());
+    QCOMPARE(ledPlace(mapper, linked), QString("button %1/0").arg(buttons));
+    QCOMPARE(ledKeys(mapper, linked), QString("5@7 5@10 5@0"));
+    QCOMPARE(ledPlace(mapper, ambiguous), QString());
+    QCOMPARE(ledKeys(mapper, ambiguous), QString("21@7 21@10 0@0"));
+    QCOMPARE(ledPlace(mapper, none), QString());
+    QCOMPARE(ledPlace(mapper, playback), QString("slot /-1"));
+    QCOMPARE(ledKeys(mapper, playback), QString("8@7 8@10 8@0"));
+    QCOMPARE(ledPlace(mapper, empty), QString());
+    QCOMPARE(ledKeys(mapper, empty), QString("21@7 21@10 0@0"));
+    QCOMPARE(ledPlace(mapper, already), QString("button %1/2").arg(buttons));
+    QCOMPARE(ledPlace(mapper, arm), QString());
+    QCOMPARE(ledKeys(mapper, arm), armKeys);
+    QCOMPARE(ledPlace(mapper, one), QString());
+    QCOMPARE(ledKeys(mapper, one), oneKeys);
+    QCOMPARE(ledPlace(mapper, elsewhere), QString());
+    QCOMPARE(ledKeys(mapper, elsewhere), elsewhereKeys);
+
+    // again: nothing new, nothing changed
+    core.doc()->resetModified();
+    changed.clear();
+    const QVariantMap again = mapper->takeShowColours(KLedMk2);
+    QCOMPARE(again.value("linked").toInt(), 0);
+    QCOMPARE(again.value("already").toInt(), 3);
+    QCOMPARE(again.value("ambiguous").toInt(), 1);
+    QCOMPARE(again.value("none").toInt(), 2);
+    QCOMPARE(changed.count(), 0);
+    QVERIFY(core.doc()->isModified() == false);
+    // the other controller, on its own
+    QCOMPARE(mapper->takeShowColours(KLedApc40).value("linked").toInt(), 1);
+    QCOMPARE(ledPlace(mapper, elsewhere), QString("button %1/0").arg(buttons));
+
+    // the first APC mini: red it has; a cyan button, linked (it follows it)
+    // but counted apart, as it keeps its own colours
+    Scene *sky = ledScene(core, nullptr, "Cielo");
+    surface->setItem(page, others, 1, ledSceneButton(sky, "#17a2b8"));
+    const int miniRed = ledPad(mapper, KLedMini, "apcmini", 7, scene(red));
+    const int miniSky = ledPad(mapper, KLedMini, "apcmini", 8, scene(sky));
+    const QString skyKeys = ledKeys(mapper, miniSky);
+    const QVariantMap minis = mapper->takeShowColours(KLedMini);
+    QCOMPARE(minis.value("linked").toInt(), 1);
+    QCOMPARE(minis.value("noColour").toInt(), 1);
+    QCOMPARE(ledPlace(mapper, miniRed), QString("button %1/0").arg(buttons));
+    QCOMPARE(mapper->mapping(miniRed).value("onValue").toInt(), 3);
+    QCOMPARE(ledPlace(mapper, miniSky), QString("button %1/1").arg(others));
+    QCOMPARE(ledKeys(mapper, miniSky), skyKeys);
+}
+
+void Backend_Test::ledPlaybackColour()
+{
+    // A pad learnt from a button of a playback (GO, Pausa/Atrás, Flash)
+    // takes the colour of the playback: its own, else that of its type. It
+    // follows it on the next tick of the LEDs (another colour, another page
+    // shown); an empty slot leaves it as it was. Learnt on an empty one, it
+    // takes the colour whole when the slot is given a function
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    PlaybackManager *pb = core.playbacks();
+    Scene *intro = ledScene(core, nullptr, "Intro");
+    Chaser *chase = new Chaser(core.doc());
+    chase->setName("Persecución");
+    core.doc()->addFunction(chase);
+    pb->assign(0, 0, int(intro->id()));
+    const int second = pb->addPage("Segunda");
+    pb->assign(second, 0, int(chase->id()));
+    const int third = pb->addPage("Vacía");
+
+    // learnt as PlaybackStrip offers it
+    mapper->setLearnMode(true);
+    auto learn = [&](const QString &target, int note) {
+        mapper->startLearn({ { "target", target }, { "pbPage", -1 }, { "slot", 0 }, { "ledFrom", "slot" } });
+        mapper->handleInput("midi", KLedMk2, 128 + note, QString(), 254);
+        mapper->handleInput("midi", KLedMk2, 128 + note, QString(), 0);
+        return lastMapping(mapper);
+    };
+    const int go = learn("playbackGo", 3);
+    const int flash = learn("playbackFlash", 4);
+    mapper->setLearnMode(false);
+    QCOMPARE(ledPlace(mapper, go), QString("slot /-1"));
+    QCOMPARE(ledKeys(mapper, go), QString("41@7 41@10 41@0"));
+    QCOMPARE(ledPlace(mapper, flash), QString("slot /-1"));
+    QCOMPARE(ledKeys(mapper, flash), QString("41@7 41@10 41@0"));
+    QVariantMap link = mapper->ledLink(go);
+    QCOMPARE(link.value("from").toString(), QString("slot"));
+    QCOMPARE(link.value("colour").toString(), QString("#3d8bfd"));
+    QCOMPARE(link.value("label").toString(), QString("Intro"));
+    QCOMPARE(link.value("pageName").toString(), pb->pageNames().value(0));
+    QVERIFY(link.value("broken").toBool() == false);
+
+    // its own colour
+    pb->setSlotOption(0, 0, "color", "#e5484d");
+    QTRY_COMPARE_WITH_TIMEOUT(ledKeys(mapper, go), QString("5@7 5@10 5@0"), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(ledKeys(mapper, flash), QString("5@7 5@10 5@0"), 3000);
+    // another page shown: the playback there
+    pb->setCurrentPage(second);
+    QTRY_COMPARE_WITH_TIMEOUT(ledKeys(mapper, go), QString("8@7 8@10 8@0"), 3000);
+    link = mapper->ledLink(go);
+    QCOMPARE(link.value("label").toString(), QString("Persecución"));
+    QCOMPARE(link.value("pageName").toString(), QString("Segunda"));
+    // an empty slot: as it was
+    pb->setCurrentPage(third);
+    QTest::qWait(300);
+    QCOMPARE(ledKeys(mapper, go), QString("8@7 8@10 8@0"));
+    QCOMPARE(ledPlace(mapper, go), QString("slot /-1"));
+    QVERIFY(mapper->ledLink(go).value("broken").toBool());
+    pb->setCurrentPage(0);
+    QTRY_COMPARE_WITH_TIMEOUT(ledKeys(mapper, go), QString("5@7 5@10 5@0"), 3000);
+
+    // learnt on an empty playback: as the controller lights it for now;
+    // given a scene, its colour whole, its off dim, as one learnt on it
+    // (once: an off made dark after stays dark)
+    mapper->setLearnMode(true);
+    mapper->startLearn({ { "target", "playbackGo" }, { "pbPage", -1 }, { "slot", 4 }, { "ledFrom", "slot" } });
+    mapper->handleInput("midi", KLedMk2, 128 + 6, QString(), 254);
+    mapper->handleInput("midi", KLedMk2, 128 + 6, QString(), 0);
+    mapper->setLearnMode(false);
+    const int empty = lastMapping(mapper);
+    QCOMPARE(ledPlace(mapper, empty), QString("slot /-1"));
+    QCOMPARE(ledKeys(mapper, empty), QString("21@7 21@10 0@0"));
+    pb->assign(0, 4, int(intro->id()));
+    QTRY_COMPARE_WITH_TIMEOUT(ledKeys(mapper, empty), QString("41@7 41@10 41@0"), 3000);
+    mapper->setLedOffDim(empty, false);
+    pb->setSlotOption(0, 4, "color", "#30a46c");
+    QTRY_COMPARE_WITH_TIMEOUT(ledKeys(mapper, empty), QString("21@7 21@10 0@0"), 3000);
+}
+
+void Backend_Test::ledColoursWired()
+{
+    // (the tests have no Qt Quick) the QML that offers the link: the
+    // buttons of the SHOW learn with their place, the buttons of a playback
+    // with their slot; the editor and the list show it and change it
+    const QString button = qmlCode(readUtf8(DTC_QML "/show/SurfaceButton.qml"));
+    const QString learn = blockAround(button, "MapTarget", "Core.surface.mappingTargetOf(button.item)");
+    QVERIFY2(learn.contains("t.ledFrom = \"button\"") && learn.contains("t.ledSection = button.sectionId") &&
+                 learn.contains("t.ledCell = button.cellIndex"),
+             qPrintable(learn));
+    // (the colour it shows without one of its own: the one its pad takes)
+    QVERIFY(button.contains("item.action === \"armEffects\" ? \"" + ShowSurface::buttonColour({ { "action", "armEffects" } }) + "\""));
+    QVERIFY(button.contains("item.action === \"showStop\" ? \"" + ShowSurface::buttonColour({ { "action", "showStop" } }) + "\""));
+    const QString view = qmlCode(readUtf8(DTC_QML "/show/SectionView.qml"));
+    const QString cell = blockAround(view, "SurfaceButton", "sectionId: view.sid");
+    QVERIFY2(cell.contains("cellIndex: parent.index"), qPrintable(cell));
+    // (two buttons of one scene: the one picked shows it is)
+    const QString overlay = qmlCode(readUtf8(DTC_QML "/components/MapTarget.qml"));
+    QVERIFY(overlay.contains("\"ledSection\", \"ledCell\""));
+    const QString strip = qmlCode(readUtf8(DTC_QML "/playbacks/PlaybackStrip.qml"));
+    QCOMPARE(strip.count("pbPage: strip.page, slot: strip.slot, ledFrom: \"slot\""), 3);
+
+    const QString editor = qmlCode(readUtf8(DTC_QML "/mapping/MappingEditor.qml"));
+    for (const char *call : { "Core.mapping.ledLink(editor.mid)", "Core.mapping.linkCandidates(editor.mid)",
+                              "Core.mapping.linkLeds(editor.mid, modelData.section, modelData.cell)",
+                              "Core.mapping.unlinkLeds(editor.mid)", "Core.mapping.setLedOffDim(editor.mid, i === 0)" })
+        QVERIFY2(editor.contains(QLatin1String(call)), call);
+    // (linked: its colour comes from the button, not from the swatches)
+    QVERIFY(editor.contains("!editor.colourLocked"));
+    // (a playback's read again with the playbacks: another page, a label)
+    const QString link = blockAround(editor, "readonly property var link:", "Core.mapping.ledLink(editor.mid)");
+    QVERIFY2(link.contains("Core.playbacks.revision") && link.contains("Core.playbacks.pageNames"), qPrintable(link));
+    const QString list = qmlCode(readUtf8(DTC_QML "/mapping/MappingsPage.qml"));
+    QVERIFY(list.contains("ledRgb: m.ledRgb || \"\", ledLinked: !!m.ledLinked"));
+    QVERIFY(list.contains("Core.mapping.takeShowColours(coloursConfirm.device.key)"));
+    // (the pads that keep their colours, told apart)
+    QVERIFY(list.contains("const noColour = result.noColour || 0"));
+    QVERIFY(list.contains("qsTr(\"Take the colours of the SHOW\")"));
+
+    // the new file built in
+    const QString cmake = readUtf8(QStringLiteral(DTC_QML "/../CMakeLists.txt"));
+    QVERIFY(cmake.contains("src/ledcolours.cpp"));
+}
+
+void Backend_Test::ledHeldAndKept()
+{
+    // A linked Stop all lights full the moment it is pressed and dim the
+    // moment it is released: a tap shorter than a tick of the feedback shows
+    // too (the MIDI plugin of the tests: no device, never the real one)
+    {
+        ScopedTestSettings settings;
+        DtcCore core;
+        QLCIOPlugin *plugin = loadTestMidi(core);
+        QVERIFY(plugin != nullptr);
+        ControlMapper *mapper = core.mapping();
+        mapper->setDeviceEnabled(KTestMidiPort, true);
+        ShowSurface *surface = core.surface();
+        const int page = surface->addPage("Principal");
+        const QString buttons = rootSection(surface, page);
+        surface->updateSection(page, buttons, { { "type", "buttons" }, { "cols", 2 }, { "rows", 1 } });
+        surface->setItem(page, buttons, 0, { { "action", "stopAll" }, { "color", "#e5484d" } });
+        const int stop = ledPad(mapper, KTestMidiPort, "apcmini2", 20, { { "target", "stopAll" } });
+        QVERIFY(mapper->linkLeds(stop, buttons, 0));
+        QCOMPARE(ledSent(mapper, stop), QString("5@1/148"));
+        QStringList first;
+        QTRY_VERIFY_WITH_TIMEOUT((first << takeSent(plugin)).contains("feedback 3 148 10"), 3000);
+        auto sent = [plugin]() { return takeSent(plugin).filter(QRegularExpression("^feedback 3 ")); };
+        // (no tick between them: the event loop doesn't run)
+        mapper->handleInput("midi", KTestMidiPort, 128 + 20, QString(), 254);
+        QCOMPARE(sent(), QStringList({ QString("feedback 3 %1 10").arg((6 << 12) | 148) }));
+        mapper->handleInput("midi", KTestMidiPort, 128 + 20, QString(), 0);
+        QCOMPARE(sent(), QStringList({ "feedback 3 148 10" }));
+        // (and nothing more on the next tick)
+        QVERIFY(QMetaObject::invokeMethod(mapper, "slotFeedback"));
+        QVERIFY(sent().isEmpty());
+    }
+
+    // The links of a later version: a way this one doesn't know, a link on
+    // a control it doesn't light in colour (a controller it doesn't know).
+    // Kept as they are through opening, the SHOW edited, the ticks and
+    // saving; not shown as links, not counted by «Tomar los colores del SHOW»
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("later.qxw");
+    QString buttons;
+    int page = -1;
+    {
+        DtcCore core;
+        ControlMapper *mapper = core.mapping();
+        ShowSurface *surface = core.surface();
+        Scene *red = ledScene(core, nullptr, "Rojo");
+        page = surface->addPage("Principal");
+        buttons = rootSection(surface, page);
+        surface->updateSection(page, buttons, { { "type", "buttons" }, { "cols", 2 }, { "rows", 1 } });
+        surface->setItem(page, buttons, 0, ledSceneButton(red, "#e5484d"));
+        QVariantMap later = { { "target", "scene" }, { "functionId", int(red->id()) }, { "ledFrom", "zone" },
+                              { "ledSection", "z1" } };
+        QVERIFY(ledPad(mapper, KLedMk2, "apcmini2", 0, later) > 0);
+        later.insert("ledFrom", "button");
+        later.insert("ledSection", buttons);
+        later.insert("ledCell", 0);
+        QVERIFY(ledPad(mapper, KLedMk2, "pad16", 1, later) > 0);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+    DtcCore core;
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    ControlMapper *mapper = core.mapping();
+    auto byChannel = [mapper](int channel) {
+        for (const QVariant &v : mapper->mappings())
+            if (v.toMap().value("channel").toInt() == channel)
+                return v.toMap();
+        return QVariantMap();
+    };
+    auto check = [&]() {
+        const QVariantMap way = mapper->mapping(byChannel(128).value("id").toInt());
+        const QVariantMap other = mapper->mapping(byChannel(129).value("id").toInt());
+        return QString("%1 %2 | %3 %4 %5").arg(way.value("ledFrom").toString(), way.value("ledSection").toString(),
+                                               other.value("ledFrom").toString(), other.value("ledSection").toString())
+            .arg(other.value("ledCell", -1).toInt());
+    };
+    const QString kept = QString("zone z1 | button %1 0").arg(buttons);
+    QCOMPARE(check(), kept);
+    QVERIFY(core.doc()->isModified() == false);
+    core.surface()->setItem(page, buttons, 0, { { "color", "#30a46c" } });
+    QVERIFY(QMetaObject::invokeMethod(mapper, "slotFeedback"));
+    QCOMPARE(check(), kept);
+    // (the list: no link for the way it doesn't know, no colour for the other
+    // control; «Tomar los colores del SHOW»: none counted)
+    QVERIFY(byChannel(128).value("ledLinked").toBool() == false);
+    QCOMPARE(byChannel(129).value("ledRgb").toString(), QString());
+    const QVariantMap result = mapper->takeShowColours(KLedMk2);
+    for (const char *key : { "linked", "ambiguous", "none", "already", "noColour" })
+        QVERIFY2(result.value(key).toInt() == 0, key);
+    QCOMPARE(check(), kept);
+    // saved again: as they were
+    QBuffer buffer;
+    QVERIFY(buffer.open(QIODevice::WriteOnly));
+    QXmlStreamWriter writer(&buffer);
+    QVERIFY(mapper->saveXML(&writer));
+    const QString xml = QString::fromUtf8(buffer.data());
+    QVERIFY2(xml.contains("ledFrom=\"zone\"") && xml.contains("ledSection=\"z1\""), qPrintable(xml));
+    QVERIFY2(xml.contains("ledFrom=\"button\"") && xml.contains(QString("ledSection=\"%1\"").arg(buttons)) &&
+                 xml.contains("ledCell=\"0\""),
+             qPrintable(xml));
 }
 
 #include "backend_test.moc"

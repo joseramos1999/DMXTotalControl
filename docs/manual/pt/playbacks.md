@@ -175,7 +175,7 @@ Em [Mapeamentos](mapeos.md#modelos-para-akai-apc) › “Dispositivos”, **“M
 - **Akai APC mini** e **APC mini mk2** → Playbacks: cada coluna é um playback 1-8 da página atual: o fader dele e, de baixo para cima, GO, Pausa/Voltar, Flash e as 5 primeiras cues dele. O botão abaixo dos pads o libera, o último fader é o grand master e os botões da direita são página anterior e próxima, GO e Voltar do selecionado, blackout, tap, BeatGO e parar tudo.
 - **Akai APC40 mkII** → Playbacks: cada faixa é um playback 1-8, com as 5 primeiras cues dele nos clipes (a próxima pulsa em verde); os knobs de device são os faders dos playbacks 9-16.
 
-Os LEDs mostram o estado de cada playback.
+Os LEDs mostram o estado de cada playback. Um pad aprendido a partir de um botão de um playback usa a cor do playback; **“Usar as cores do SHOW”**, no mesmo menu, faz isso de uma vez para os GO, Pausa/Voltar e Flash do modelo das APC mini; na APC40 mkII são botões de uma só luz, sem cor (veja [As cores do SHOW nos pads](mapeos.md#as-cores-do-show-nos-pads)).
 
 ## Playbacks no SHOW e no remoto
 

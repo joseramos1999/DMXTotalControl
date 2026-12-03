@@ -505,9 +505,11 @@ Rectangle {
             onPressed: Core.playbacks.pressButton(strip.page, strip.slot, 1, true)
             onReleased: Core.playbacks.pressButton(strip.page, strip.slot, 1, false)
             onCanceled: Core.playbacks.pressButton(strip.page, strip.slot, 1, false)
+            // (learnt on a colour pad, its LED takes the colour of the
+            // playback, as its three buttons: ledFrom)
             MapTarget {
                 visible: strip.actionTarget(button1.act).length > 0
-                target: ({ target: strip.actionTarget(button1.act), pbPage: strip.page, slot: strip.slot })
+                target: ({ target: strip.actionTarget(button1.act), pbPage: strip.page, slot: strip.slot, ledFrom: "slot" })
             }
         }
         StripButton {
@@ -528,7 +530,7 @@ Rectangle {
             onCanceled: Core.playbacks.pressButton(strip.page, strip.slot, 2, false)
             MapTarget {
                 visible: strip.actionTarget(button2.act).length > 0
-                target: ({ target: strip.actionTarget(button2.act), pbPage: strip.page, slot: strip.slot })
+                target: ({ target: strip.actionTarget(button2.act), pbPage: strip.page, slot: strip.slot, ledFrom: "slot" })
             }
         }
 
@@ -590,7 +592,7 @@ Rectangle {
             onCanceled: Core.playbacks.pressButton(strip.page, strip.slot, 3, false)
             MapTarget {
                 visible: strip.actionTarget(button3.act).length > 0
-                target: ({ target: strip.actionTarget(button3.act), pbPage: strip.page, slot: strip.slot })
+                target: ({ target: strip.actionTarget(button3.act), pbPage: strip.page, slot: strip.slot, ledFrom: "slot" })
             }
         }
     }

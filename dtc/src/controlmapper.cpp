@@ -34,6 +34,7 @@
 #include <functional>
 
 #include "controlmapper.h"
+#include "ledcolours.h"
 #include "playbackmanager.h"
 #include "cuelisteditor.h"
 #include "iomanager.h"
@@ -154,6 +155,89 @@ static void normalizeMapping(QVariantMap &m)
 {
     if (m.value("target").toString() == "playbackPage" && m.value("pbPage", 0).toInt() < 0)
         m.insert("pbPage", 0);
+}
+
+/*********************************************************************
+ * The colours of the SHOW on the pads: what they need everywhere
+ *********************************************************************/
+
+/** The pads that keep their own colours: the safety and the health pilot */
+static bool keepsOwnColours(const QString &target)
+{
+    return target == QLatin1String("armEffects") || target == QLatin1String("showStop") ||
+           target == QLatin1String("recoverStopped") || target == QLatin1String("fadeToBlack") ||
+           target == QLatin1String("health");
+}
+
+/** The buttons of a playback whose pad takes the colour of the playback */
+static bool isSlotLedTarget(const QString &target)
+{
+    return target == QLatin1String("playbackGo") || target == QLatin1String("playbackBack") ||
+           target == QLatin1String("playbackPauseBack") || target == QLatin1String("playbackFlash") ||
+           target == QLatin1String("playbackRelease") || target == QLatin1String("playbackSelect");
+}
+
+/** The actions with no state: a linked pad lights full while held */
+static bool heldLights(const QString &target)
+{
+    return target == QLatin1String("stopAll") || target == QLatin1String("tap") || target == QLatin1String("beatgo");
+}
+
+/** Mapping $m drives what the button target $target drives (its mode, its
+ *  time and the link of a LED aside) */
+static bool sameTarget(const QVariantMap &m, const QVariantMap &target)
+{
+    const QString kind = target.value("target").toString();
+    if (kind.isEmpty() || m.value("target").toString() != kind)
+        return false;
+    // (a scene button without its scene drives nothing)
+    if (kind == QLatin1String("scene") && target.value("functionId", -1).toInt() < 0)
+        return false;
+    for (auto it = target.cbegin(); it != target.cend(); ++it)
+    {
+        const QString &key = it.key();
+        if (key == QLatin1String("mode") || key == QLatin1String("time") || key.startsWith(QLatin1String("led")))
+            continue;
+        // (the items of the SHOW come from JSON: their numbers are doubles)
+        if (m.value(key).toString() != it.value().toString())
+            return false;
+    }
+    return true;
+}
+
+/** The LED of $m is its own again (its colours stay) */
+static void dropLink(QVariantMap &m)
+{
+    for (const char *key : { "ledFrom", "ledSection", "ledCell" })
+        m.remove(key);
+}
+
+/** $colour in the LED keys of $m, a colour pad (LedColours::valuesFor).
+ *  $fresh, a new link or a new control: its off takes the colour dim, and
+ *  paused on an RGB pad without a way of its own pulses (else it would look
+ *  like off); later, an off made dark («Apagado») stays dark. The fades only
+ *  when it has a colour of its own for them. @return whether a key changed */
+static bool paintLeds(QVariantMap &m, const QString &colour, bool fresh)
+{
+    const QVariantMap values = LedColours::valuesFor(m.value("controller").toString(), colour);
+    if (values.isEmpty())
+        return false;
+    bool changed = false;
+    auto put = [&m, &changed](const char *key, int value) {
+        if (m.contains(key) && m.value(key).toInt() == value)
+            return;
+        m.insert(key, value);
+        changed = true;
+    };
+    put("onValue", values.value("onValue").toInt());
+    put("pausedValue", values.value("pausedValue").toInt());
+    if (fresh || m.value("offValue").toInt() != 0)
+        put("offValue", values.value("offValue").toInt());
+    if (m.value("fadeValue", -1).toInt() >= 0)
+        put("fadeValue", values.value("fadeValue").toInt());
+    if (fresh && ControlMapper::isRgbPad(m) && m.value("pausedChannel").toInt() == 0)
+        put("pausedChannel", 10);
+    return changed;
 }
 
 ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
@@ -675,6 +759,7 @@ int ControlMapper::applyTemplate(const QString &deviceKey, const QString &contro
         const int id = m.value("id").toInt();
         m_pressed.remove(id);
         m_animatedLed.remove(id);
+        m_unpainted.remove(id);
         m_applied.remove(id);
         m_physical.remove(id);
         m_touch.remove(id);
@@ -1958,9 +2043,16 @@ QVariantList ControlMapper::mappings() const
         QVariantMap item = m;
         item.insert("sourceText", describeSource(m));
         item.insert("targetText", describeTarget(m));
-        item.insert("button", isButton(m.value("target").toString()));
+        const bool button = isButton(m.value("target").toString());
+        item.insert("button", button);
         // (on Pause: it has the key, not the show stop; the list shows it)
         item.insert("pauseKey", onPauseKey(m));
+        // (the colour its LED shows when on, and whether it is the colour of
+        // a button of the SHOW or of a playback: the chip of the list)
+        item.insert("ledRgb", button ? ledRgb(m) : QString());
+        // (a link of a later version, which this one doesn't follow: as none)
+        const QString ledFrom = m.value("ledFrom").toString();
+        item.insert("ledLinked", ledFrom == QLatin1String("button") || ledFrom == QLatin1String("slot"));
         list.append(item);
     }
     return list;
@@ -2057,6 +2149,8 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
     {
         if (m.value("id").toInt() != id)
             continue;
+        // (the colours of the SHOW: what the link of its LED follows)
+        const QVariantMap before = m;
         // moved to another control or device, or no feedback any more: the old LED goes off
         for (const char *key : { "source", "device", "channel", "key", "feedback", "target" })
         {
@@ -2135,6 +2229,72 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
                     m.insert("pausedChannel", 10);
             }
         }
+        // (the colours of the SHOW) a LED linked to a button or a playback
+        // follows a new control, target or link. One that can't be linked
+        // any more (not a colour pad, a pad of the safety) keeps its colours;
+        // learnt again on a button of one LED of its controller, it takes
+        // the LEDs of that button, and on another controller its off is dark
+        if (m.value("ledFrom").toString().isEmpty() == false)
+        {
+            auto changedKey = [&before, &m](std::initializer_list<const char *> keys) {
+                for (const char *key : keys)
+                    if (before.value(key) != m.value(key))
+                        return true;
+                return false;
+            };
+            const bool control = changedKey({ "source", "device", "channel", "key", "controller" });
+            const bool link = changedKey({ "ledFrom", "ledSection", "ledCell" });
+            const bool drives = changedKey({ "target", "functionId", "zoneId", "paletteId", "groupId", "mixerId",
+                                             "pbPage", "slot", "cue", "cueUid", "mode" });
+            const QString from = m.value("ledFrom").toString();
+            if ((from == QLatin1String("button") || from == QLatin1String("slot")) &&
+                canLinkLeds(m, from) == false)
+            {
+                for (const char *key : { "ledFrom", "ledSection", "ledCell" })
+                    m.remove(key);
+                m_unpainted.remove(id);
+                if (control)
+                {
+                    const QVariantMap known = controllerDefaults(m.value("source").toString(), m.value("device").toString(),
+                                                                 m.value("channel").toUInt(), true);
+                    if (known.contains("onValue") && known.value("controller") == m.value("controller"))
+                    {
+                        for (const char *key : { "onValue", "onChannel", "pausedValue", "pausedChannel", "offValue",
+                                                 "offChannel" })
+                            if (props.contains(key) == false)
+                                m.insert(key, known.value(key));
+                    }
+                    else
+                    {
+                        m.insert("offValue", 0);
+                        m.insert("offChannel", 0);
+                    }
+                }
+            }
+            else if (control || link || drives)
+            {
+                // (learnt again on another controller: its LEDs light in
+                // the ways of that one, solid, pulsing; the colour after)
+                if (control && before.value("controller") != m.value("controller"))
+                {
+                    const QVariantMap known = controllerDefaults(m.value("source").toString(), m.value("device").toString(),
+                                                                 m.value("channel").toUInt(), true);
+                    if (known.contains("onValue") && known.value("controller") == m.value("controller"))
+                        for (const char *key : { "onChannel", "pausedChannel", "offChannel" })
+                            if (props.contains(key) == false)
+                                m.insert(key, known.value(key));
+                }
+                settleLink(m, control || link);
+                // (linked anew to an empty playback: its colour, whole, later)
+                if (control || link)
+                {
+                    if (m.value("ledFrom").toString().isEmpty() == false && linkColour(m).isEmpty())
+                        m_unpainted.insert(id);
+                    else
+                        m_unpainted.remove(id);
+                }
+            }
+        }
         normalizeMapping(m);
         m_sentFeedback.remove(id);
         // a fader that picks up starts again (a motorised one is sent again)
@@ -2160,6 +2320,7 @@ void ControlMapper::removeMapping(int id)
             m_pressed.remove(id);
             m_flashScene.remove(id);
             m_animatedLed.remove(id);
+            m_unpainted.remove(id);
             m_applied.remove(id);
             m_physical.remove(id);
             m_touch.remove(id);
@@ -2210,6 +2371,7 @@ void ControlMapper::clear()
 {
     lightsOff();
     m_mappings.clear();
+    m_unpainted.clear();
     m_sentFeedback.clear();
     m_pressed.clear();
     m_flashScene.clear();
@@ -2313,6 +2475,10 @@ void ControlMapper::slotSurfacePagesChanged()
         m.insert("page", page);
         changed = true;
     }
+    // (the colours of the SHOW) the LEDs linked to its buttons follow them:
+    // a new colour, a button moved
+    if (syncLinkedLeds(false))
+        changed = true;
     if (changed)
         emit mappingsChanged();
 }
@@ -3032,7 +3198,15 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
             QVariantMap m = m_pendingTarget;
             for (auto it = props.cbegin(); it != props.cend(); ++it)
                 m.insert(it.key(), it.value());
+            // (the colours of the SHOW) a pad learnt from a button of the
+            // SHOW or of a playback takes its colour (a colour pad, not one
+            // of the safety: else it keeps the LEDs it has, unlinked)
+            if (m.value("ledFrom").toString().isEmpty() == false)
+                settleLink(m, true);
             id = addMapping(m);
+            // (an empty playback: its colour, whole, when it has one)
+            if (m.value("ledFrom").toString().isEmpty() == false && linkColour(m).isEmpty())
+                m_unpainted.insert(id);
         }
         QVariantMap made = mapping(id);
         m_pressed.insert(id, value > 0);
@@ -3111,7 +3285,20 @@ void ControlMapper::apply(QVariantMap &m, uchar value)
         bool was = m_pressed.value(id, false);
         m_pressed.insert(id, pressed);
         if (pressed != was)
+        {
             applyButton(m, pressed);
+            // (the colours of the SHOW) a linked Stop all, tap or BeatGO
+            // lights full while held: shown now, a short tap too (between
+            // two ticks it would never show)
+            if (heldLights(target) && m.value("ledFrom").toString().isEmpty() == false)
+            {
+                const QVariantMap now = mapping(id);
+                QList<QVariantMap> devices;
+                bool devicesRead = false;
+                if (now.isEmpty() == false)
+                    sendFeedback(now, m_clock.elapsed(), devices, devicesRead);
+            }
+        }
         return;
     }
 
@@ -4002,6 +4189,12 @@ void ControlMapper::trackFades()
 
 int ControlMapper::ledState(const QVariantMap &m) const
 {
+    // (the colours of the SHOW) Stop all, tap and BeatGO have no state: a
+    // pad with the colour of their button lights full while it is held
+    // (its colour dim the rest of the time)
+    if (m.value("ledFrom").toString().isEmpty() == false && heldLights(m.value("target").toString()) &&
+        m_pressed.value(m.value("id").toInt(), false))
+        return 1;
     const int state = buttonState(m);
     // (Parte 2 · 5) the health pad gives its fourth state itself (not a
     // fade). Without a colour of its own: on an RGB pad, that of «Error
@@ -4089,6 +4282,10 @@ bool ControlMapper::motorStays(int id, int value, qint64 now)
 
 void ControlMapper::slotFeedback()
 {
+    // (the colours of the SHOW) the LEDs linked to a playback take its
+    // colour now: another colour, another function, another page
+    if (syncLinkedLeds(true))
+        emit mappingsChanged();
     // (the scenes that stopped since the last tick start their fade out)
     trackFades();
     const qint64 now = m_clock.elapsed();
@@ -4096,38 +4293,41 @@ void ControlMapper::slotFeedback()
     QList<QVariantMap> devices;
     bool devicesRead = false;
     for (const QVariantMap &m : std::as_const(m_mappings))
+        sendFeedback(m, now, devices, devicesRead);
+}
+
+void ControlMapper::sendFeedback(const QVariantMap &m, qint64 now, QList<QVariantMap> &devices, bool &devicesRead)
+{
+    QString source = m.value("source").toString();
+    if (m.value("feedback").toBool() == false || (source != "midi" && source != "osc"))
+        return;
+
+    int value = 0;
+    int stateChannel = 0;
+    quint32 channel = 0;
+    feedbackOf(m, value, channel, stateChannel);
+
+    int id = m.value("id").toInt();
+    int sent = value | (stateChannel << 16);
+    if (motorStays(id, value, now))
+        return;
+    if (m_sentFeedback.value(id, -1) == sent)
+        return;
+    m_sentFeedback.insert(id, sent);
+
+    // (one message, two or more on an RGB pad of the APC40 mkII)
+    if (devicesRead == false)
     {
-        QString source = m.value("source").toString();
-        if (m.value("feedback").toBool() == false || (source != "midi" && source != "osc"))
-            continue;
-
-        int value = 0;
-        int stateChannel = 0;
-        quint32 channel = 0;
-        feedbackOf(m, value, channel, stateChannel);
-
-        int id = m.value("id").toInt();
-        int sent = value | (stateChannel << 16);
-        if (motorStays(id, value, now))
-            continue;
-        if (m_sentFeedback.value(id, -1) == sent)
-            continue;
-        m_sentFeedback.insert(id, sent);
-
-        // (one message, two or more on an RGB pad of the APC40 mkII)
-        if (devicesRead == false)
-        {
-            devices = enabledDevices();
-            devicesRead = true;
-        }
-        for (const auto &message : ledMessages(m, value, channel, stateChannel, m_animatedLed.value(id)))
-            sendToDevices(m, message.first, message.second, QString(), &devices);
-        // the way it pulses or blinks now, which a solid colour stops later
-        if (stateChannel > 1 && isApc40Pad(m))
-            m_animatedLed.insert(id, stateChannel);
-        else
-            m_animatedLed.remove(id);
+        devices = enabledDevices();
+        devicesRead = true;
     }
+    for (const auto &message : ledMessages(m, value, channel, stateChannel, m_animatedLed.value(id)))
+        sendToDevices(m, message.first, message.second, QString(), &devices);
+    // the way it pulses or blinks now, which a solid colour stops later
+    if (stateChannel > 1 && isApc40Pad(m))
+        m_animatedLed.insert(id, stateChannel);
+    else
+        m_animatedLed.remove(id);
 }
 
 void ControlMapper::sendToDevices(const QVariantMap &m, quint32 channel, int value, const QString &onlyDevice,
@@ -4204,16 +4404,409 @@ void ControlMapper::stopFeedback()
 }
 
 /*********************************************************************
+ * The colours of the SHOW on the pads
+ *********************************************************************/
+
+bool ControlMapper::colourPad(const QVariantMap &m)
+{
+    if (isRgbPad(m))
+        return true;
+    // the pads of the first APC mini: notes 0-63 on MIDI channel 1
+    const quint32 channel = m.value("channel").toUInt();
+    const int code = int(channel & 0x0FFF);
+    return m.value("controller").toString() == QLatin1String("apcmini") &&
+           m.value("source").toString() == QLatin1String("midi") && (channel >> 12) == 0 && code >= 128 &&
+           code <= 128 + 63;
+}
+
+QString ControlMapper::ledRgb(const QVariantMap &m)
+{
+    if (m.value("feedback").toBool() == false || colourPad(m) == false)
+        return QString();
+    const int on = ledValue(m, "on");
+    if (on <= 0)
+        return QString();
+    return isRgbPad(m) ? LedColours::paletteColour(on) : LedColours::miniColour(on);
+}
+
+QList<ControlMapper::LedButton> ControlMapper::ledButtons() const
+{
+    QList<LedButton> buttons;
+    ShowSurface *surface = m_core->surface();
+    if (surface == nullptr)
+        return buttons;
+    for (const QVariantMap &b : surface->buttonItems(true))
+    {
+        const QVariantMap item = b.value("item").toMap();
+        const QVariantMap target = ShowSurface::mappingTargetOf(item);
+        if (target.isEmpty())
+            continue;
+        buttons.append({ b.value("page").toInt(), b.value("pageName").toString(), b.value("section").toString(),
+                         b.value("cell").toInt(), ShowSurface::buttonColour(item), item, target,
+                         b.value("hidden").toBool() });
+    }
+    return buttons;
+}
+
+int ControlMapper::findLedButton(const QVariantMap &m, const QList<LedButton> &buttons)
+{
+    const QString section = m.value("ledSection").toString();
+    const int cell = m.value("ledCell", -1).toInt();
+    int inSection = -1;
+    QList<int> anywhere;
+    for (int i = 0; i < buttons.count(); i++)
+    {
+        const LedButton &b = buttons.at(i);
+        if (sameTarget(m, b.target) == false)
+            continue;
+        // (its place: the button there drives what it drives; hidden by a
+        // table made smaller, it is still its button)
+        if (b.section == section && b.cell == cell)
+            return i;
+        if (b.hidden)
+            continue;
+        if (b.section == section && inSection < 0)
+            inSection = i;
+        anywhere.append(i);
+    }
+    // moved in its section (two cells swapped)
+    if (inSection >= 0)
+        return inSection;
+    // its section went: the button on what it drives elsewhere, when they
+    // all show one colour (else which one is a guess: none)
+    if (anywhere.isEmpty())
+        return -1;
+    for (int i : std::as_const(anywhere))
+        if (buttons.at(i).colour != buttons.at(anywhere.first()).colour)
+            return -1;
+    return anywhere.first();
+}
+
+bool ControlMapper::canLinkLeds(const QVariantMap &m, const QString &from) const
+{
+    const QString target = m.value("target").toString();
+    if (colourPad(m) == false || keepsOwnColours(target) || isButton(target) == false)
+        return false;
+    if (from == QLatin1String("slot"))
+        return isSlotLedTarget(target);
+    return from == QLatin1String("button");
+}
+
+QString ControlMapper::linkColour(const QVariantMap &m, const QList<LedButton> *buttons) const
+{
+    const QString from = m.value("ledFrom").toString();
+    if (from == QLatin1String("button"))
+    {
+        const QList<LedButton> all = buttons != nullptr ? *buttons : ledButtons();
+        const int at = findLedButton(m, all);
+        return at < 0 ? QString() : all.at(at).colour;
+    }
+    // (a playback bound to its function, its page deleted: no slot any more)
+    if (from == QLatin1String("slot") && m_core->playbacks() != nullptr && m.value("functionId", -1).toInt() < 0)
+        return m_core->playbacks()->slotColour(m.value("pbPage", -1).toInt(), m.value("slot", -1).toInt());
+    return QString();
+}
+
+bool ControlMapper::settleLink(QVariantMap &m, bool fresh, const QList<LedButton> *buttons) const
+{
+    const QString from = m.value("ledFrom").toString();
+    // (a link this version doesn't know stays as it is)
+    if (from != QLatin1String("button") && from != QLatin1String("slot"))
+        return false;
+    if (canLinkLeds(m, from) == false)
+    {
+        // (a control this version doesn't light in colour, from a show of a
+        // later one: its link stays, unpainted, until it is learnt or edited)
+        if (fresh == false && colourPad(m) == false)
+            return false;
+        dropLink(m);
+        return true;
+    }
+    bool changed = false;
+    QString colour;
+    if (from == QLatin1String("button"))
+    {
+        const QList<LedButton> all = buttons != nullptr ? *buttons : ledButtons();
+        const int at = findLedButton(m, all);
+        // (not found: it keeps the colours it has, and its link)
+        if (at < 0)
+            return false;
+        const LedButton &b = all.at(at);
+        if (m.value("ledSection").toString() != b.section || m.value("ledCell", -1).toInt() != b.cell)
+        {
+            m.insert("ledSection", b.section);
+            m.insert("ledCell", b.cell);
+            changed = true;
+        }
+        colour = b.colour;
+    }
+    else
+    {
+        colour = linkColour(m);
+    }
+    if (colour.isEmpty() == false && paintLeds(m, colour, fresh))
+        changed = true;
+    return changed;
+}
+
+bool ControlMapper::syncLinkedLeds(bool playbacks)
+{
+    const QString from = playbacks ? QStringLiteral("slot") : QStringLiteral("button");
+    // (the SHOW walked once, and only when a LED is linked to it)
+    QList<LedButton> buttons;
+    bool read = false;
+    bool changed = false;
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("ledFrom").toString() != from)
+            continue;
+        if (playbacks == false && read == false)
+        {
+            buttons = ledButtons();
+            read = true;
+        }
+        // (linked while its link had no colour: it takes it whole, once)
+        const int id = m.value("id").toInt();
+        const bool fresh = m_unpainted.contains(id);
+        if (settleLink(m, fresh, playbacks ? nullptr : &buttons))
+            changed = true;
+        if (fresh && (m.value("ledFrom").toString() != from ||
+                      linkColour(m, playbacks ? nullptr : &buttons).isEmpty() == false))
+            m_unpainted.remove(id);
+    }
+    return changed;
+}
+
+QVariantMap ControlMapper::ledLink(int id) const
+{
+    const QVariantMap m = mapping(id);
+    const QString target = m.value("target").toString();
+    const QString from = m.value("ledFrom").toString();
+    const QString controller = m.value("controller").toString();
+    QVariantMap link;
+    link.insert("from", from);
+    link.insert("canLink", canLinkLeds(m, "button"));
+    link.insert("safety", colourPad(m) && keepsOwnColours(target));
+    link.insert("hasDim", controller != QLatin1String("apcmini"));
+    link.insert("dimOff", m.value("offValue").toInt() != 0);
+    QString colour;
+    QString label;
+    QString pageName;
+    if (from == QLatin1String("button"))
+    {
+        const QList<LedButton> buttons = ledButtons();
+        const int at = findLedButton(m, buttons);
+        if (at >= 0)
+        {
+            const LedButton &b = buttons.at(at);
+            colour = b.colour;
+            label = b.item.value("label").toString();
+            if (label.isEmpty())
+                label = describeTarget(m);
+            pageName = b.pageName;
+        }
+    }
+    else if (from == QLatin1String("slot"))
+    {
+        colour = linkColour(m);
+        PlaybackManager *pb = m_core->playbacks();
+        if (pb != nullptr && colour.isEmpty() == false)
+        {
+            const int page = m.value("pbPage", -1).toInt();
+            const QVariantMap info = pb->slotInfo(page, m.value("slot").toInt());
+            label = info.value("label").toString();
+            if (label.isEmpty())
+                label = info.value("name").toString();
+            pageName = pb->pageNames().value(pb->resolvePage(page));
+        }
+    }
+    link.insert("colour", colour);
+    link.insert("broken", (from == QLatin1String("button") || from == QLatin1String("slot")) && colour.isEmpty());
+    link.insert("label", label);
+    link.insert("pageName", pageName);
+    link.insert("noColour", controller == QLatin1String("apcmini") && colour.isEmpty() == false &&
+                                LedColours::miniOf(colour) < 0);
+    return link;
+}
+
+QVariantList ControlMapper::linkCandidates(int id) const
+{
+    const QVariantMap m = mapping(id);
+    QVariantList list;
+    if (m.isEmpty() || canLinkLeds(m, "button") == false)
+        return list;
+    for (const LedButton &b : ledButtons())
+    {
+        if (b.hidden || sameTarget(m, b.target) == false)
+            continue;
+        QString label = b.item.value("label").toString();
+        if (label.isEmpty())
+            label = describeTarget(m);
+        const QString title = m_core->surface()->section(b.page, b.section).value("title").toString();
+        list.append(QVariantMap({ { "page", b.page }, { "pageName", b.pageName }, { "section", b.section },
+                                  { "sectionTitle", title }, { "cell", b.cell }, { "label", label },
+                                  { "colour", b.colour } }));
+    }
+    return list;
+}
+
+bool ControlMapper::linkLeds(int id, const QString &section, int cell)
+{
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("id").toInt() != id)
+            continue;
+        if (canLinkLeds(m, "button") == false)
+            return false;
+        // (that button, when it drives what the mapping drives)
+        const QList<LedButton> buttons = ledButtons();
+        bool there = false;
+        for (const LedButton &b : buttons)
+            if (b.hidden == false && b.section == section && b.cell == cell && sameTarget(m, b.target))
+                there = true;
+        if (there == false)
+            return false;
+        m.insert("ledFrom", "button");
+        m.insert("ledSection", section);
+        m.insert("ledCell", cell);
+        settleLink(m, true, &buttons);
+        m_unpainted.remove(id);
+        m_sentFeedback.remove(id);
+        m_core->doc()->setModified();
+        emit mappingsChanged();
+        return true;
+    }
+    return false;
+}
+
+void ControlMapper::unlinkLeds(int id)
+{
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("id").toInt() != id || m.value("ledFrom").toString().isEmpty())
+            continue;
+        dropLink(m);
+        m_unpainted.remove(id);
+        m_core->doc()->setModified();
+        emit mappingsChanged();
+        return;
+    }
+}
+
+void ControlMapper::setLedOffDim(int id, bool dim)
+{
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("id").toInt() != id)
+            continue;
+        const QString colour = linkColour(m);
+        const QVariantMap values = LedColours::valuesFor(m.value("controller").toString(), colour);
+        const int off = dim && colour.isEmpty() == false ? values.value("offValue").toInt() : 0;
+        if (values.isEmpty() || m.value("offValue").toInt() == off)
+            return;
+        m.insert("offValue", off);
+        m_sentFeedback.remove(id);
+        m_core->doc()->setModified();
+        emit mappingsChanged();
+        return;
+    }
+}
+
+QVariantMap ControlMapper::takeShowColours(const QString &deviceKey)
+{
+    int linked = 0;
+    int ambiguous = 0;
+    int none = 0;
+    int already = 0;
+    // (linked to a colour the controller hasn't, the first APC mini's blue:
+    // its own colours until its button takes one it has)
+    int noColour = 0;
+    auto count = [&linked, &noColour](const QVariantMap &m, const QString &colour) {
+        if (LedColours::valuesFor(m.value("controller").toString(), colour).isEmpty())
+            noColour++;
+        else
+            linked++;
+    };
+    const QList<LedButton> buttons = ledButtons();
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("device").toString() != deviceKey || canLinkLeds(m, "button") == false)
+            continue;
+        const QString from = m.value("ledFrom").toString();
+        if (from.isEmpty() == false)
+        {
+            // (a link of a later version: as it is, not counted)
+            if (from == QLatin1String("button") || from == QLatin1String("slot"))
+                already++;
+            continue;
+        }
+        QList<int> matches;
+        for (int i = 0; i < buttons.count(); i++)
+            if (buttons.at(i).hidden == false && sameTarget(m, buttons.at(i).target))
+                matches.append(i);
+        if (matches.isEmpty())
+        {
+            // a button of a playback no button of the SHOW has: the colour
+            // of the playback
+            const QString target = m.value("target").toString();
+            m.insert("ledFrom", "slot");
+            const QString colour = isSlotLedTarget(target) ? linkColour(m) : QString();
+            if (colour.isEmpty() == false)
+            {
+                settleLink(m, true);
+                count(m, colour);
+            }
+            else
+            {
+                dropLink(m);
+                none++;
+            }
+            continue;
+        }
+        bool oneColour = true;
+        for (int i : std::as_const(matches))
+            if (buttons.at(i).colour != buttons.at(matches.first()).colour)
+                oneColour = false;
+        if (oneColour == false)
+        {
+            ambiguous++;
+            continue;
+        }
+        const LedButton &b = buttons.at(matches.first());
+        m.insert("ledFrom", "button");
+        m.insert("ledSection", b.section);
+        m.insert("ledCell", b.cell);
+        settleLink(m, true, &buttons);
+        count(m, b.colour);
+    }
+    if (linked > 0 || noColour > 0)
+    {
+        m_sentFeedback.clear();
+        m_core->doc()->setModified();
+        emit mappingsChanged();
+    }
+    return QVariantMap({ { "linked", linked }, { "ambiguous", ambiguous }, { "none", none }, { "already", already },
+                         { "noColour", noColour } });
+}
+
+/*********************************************************************
  * Load & Save
  *********************************************************************/
 
 /** The keys added after 1.0 are not saved at their default value: a show
- *  that doesn't use them saves as it did */
+ *  that doesn't use them saves as it did (the link of a LED to a colour of
+ *  the SHOW: none) */
 static bool unsavedDefault(const QString &key, const QVariant &value)
 {
-    static const QHash<QString, int> defaults = { { "fadeValue", -1 }, { "fadeChannel", 0 } };
+    static const QHash<QString, QVariant> defaults = {
+        { "fadeValue", -1 }, { "fadeChannel", 0 },
+        { "ledFrom", QString() }, { "ledSection", QString() }, { "ledCell", -1 } };
     const auto it = defaults.constFind(key);
-    return it != defaults.constEnd() && value.toInt() == it.value();
+    if (it == defaults.constEnd())
+        return false;
+    if (it.value().typeId() == QMetaType::QString)
+        return value.toString() == it.value().toString();
+    return value.toInt() == it.value().toInt();
 }
 
 bool ControlMapper::saveXML(QXmlStreamWriter *doc) const
@@ -4244,6 +4837,7 @@ bool ControlMapper::loadXML(QXmlStreamReader &root)
     // (a control being learnt was for the show before: its IDs are reused)
     dropPendingLearn();
     m_mappings.clear();
+    m_unpainted.clear();
     m_pressed.clear();
     m_flashScene.clear();
     m_flashPressed.clear();
@@ -4269,7 +4863,8 @@ bool ControlMapper::loadXML(QXmlStreamReader &root)
                 QString text = attr.value().toString();
                 bool ok = false;
                 int number = text.toInt(&ok);
-                if (key == "device" || key == "key" || key == "source" || key == "target" || key == "mode")
+                if (key == "device" || key == "key" || key == "source" || key == "target" || key == "mode" ||
+                    key == "ledFrom" || key == "ledSection")
                     m.insert(key, text);
                 else if (text == "true" || text == "false")
                     m.insert(key, text == "true");
@@ -4283,6 +4878,11 @@ bool ControlMapper::loadXML(QXmlStreamReader &root)
                     m.insert(key, text);
             }
             normalizeMapping(m);
+            // (the keys of the link of a LED at their defaults, a damaged
+            // file: as none, as they save)
+            for (const char *key : { "ledFrom", "ledSection", "ledCell" })
+                if (m.contains(key) && unsavedDefault(key, m.value(key)))
+                    m.remove(key);
             // each mapping is edited and deleted by its ID: one without a
             // valid one, or with the ID of another (a damaged file), gets a
             // new one once they are all read
@@ -4315,6 +4915,11 @@ bool ControlMapper::loadXML(QXmlStreamReader &root)
     }
     for (quint32 fid : std::as_const(missing))
         slotFunctionRemoved(fid);
+    // (the colours of the SHOW) the LEDs linked to its buttons and to the
+    // playbacks take their colours as they are now (a SHOW read before the
+    // mappings, a show edited elsewhere). Not a change of the show
+    syncLinkedLeds(false);
+    syncLinkedLeds(true);
 
     m_sentFeedback.clear();
     m_keysDown.clear();

@@ -377,6 +377,8 @@ Rectangle {
                             visible: parent.item !== undefined
                             item: parent.item || ({})
                             editing: view.editing
+                            sectionId: view.sid
+                            cellIndex: parent.index
                         }
                     }
                 }

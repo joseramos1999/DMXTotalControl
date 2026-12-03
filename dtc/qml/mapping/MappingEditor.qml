@@ -87,6 +87,9 @@ Flickable {
     /** (Parte 2 · 5) Its target, for the states of its LED: a string, so
      *  a change of a colour doesn't make the rows again under the click */
     readonly property string ledTarget: mapping.target || "scene"
+    /** (the colours of the SHOW) its colours come from a button of the SHOW
+     *  or a playback, and follow it: they are not picked here */
+    readonly property bool colourLocked: ledColour.visible && ledColour.linked && !ledColour.link.broken && !ledColour.link.noColour
 
     // the playbacks: their pages (one more past the last, for a mapping made before the page)
     function pageChoices(follows, shown) {
@@ -549,6 +552,119 @@ Flickable {
                     onActivated: (i) => editor.set("controller", kinds[i])
                 }
             }
+            // (the colours of the SHOW) a colour pad lights with the colour of
+            // the button of the SHOW or of the playback it was learnt from,
+            // and follows it; or with colours of its own
+            ColumnLayout {
+                id: ledColour
+                // (read again with the mappings: an edit of the SHOW changes
+                // them; a playback's with the playbacks too: another page shown,
+                // renamed, another label, the same colour)
+                readonly property var link: {
+                    Core.mapping.revision
+                    if (editor.mapping.ledFrom === "slot") {
+                        Core.playbacks.revision
+                        Core.playbacks.pageNames
+                    }
+                    return editor.mid >= 0 ? Core.mapping.ledLink(editor.mid) : ({})
+                }
+                readonly property bool linked: link.from === "button" || link.from === "slot"
+                Layout.fillWidth: true
+                visible: editor.ledsVisible && Core.mapping.colourPad(editor.mapping) && (linked || !!link.canLink || !!link.safety)
+                spacing: 4
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text { text: qsTr("LED colour"); color: Theme.textDim }
+                    // the colour it takes (as the SHOW shows it)
+                    Rectangle {
+                        visible: ledColour.linked && !ledColour.link.broken
+                        width: 16
+                        height: 16
+                        radius: 3
+                        color: ledColour.link.colour ? Theme.category(Theme.showColour(ledColour.link.colour)) : "transparent"
+                        border.color: Theme.borderStrong
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: ledColour.link.safety ? qsTr("Its own: the safety and Live health keep theirs")
+                            : !ledColour.linked ? qsTr("Its own")
+                            : ledColour.link.broken ? (ledColour.link.from === "slot" ? qsTr("Its playback is empty: it keeps its colours")
+                                                                                      : qsTr("Its button is not on the SHOW: it keeps its colours"))
+                            : ledColour.link.from === "slot" ? qsTr("Of the playback: %1 · %2").arg(ledColour.link.label).arg(ledColour.link.pageName)
+                            : qsTr("Of the SHOW button: %1 · %2").arg(ledColour.link.label).arg(ledColour.link.pageName)
+                        color: ledColour.link.broken ? Theme.readable(Theme.warning, Theme.surface) : Theme.text
+                        font.pixelSize: Theme.fontSmall
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: !!ledColour.link.noColour
+                    wrapMode: Text.WordWrap
+                    text: qsTr("The APC mini has no such colour: it keeps its own")
+                    color: Theme.textFaint
+                    font.pixelSize: Theme.fontSmall
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: !ledColour.link.safety
+                    // «Buscar en el SHOW»: the buttons that do what it does
+                    AppButton {
+                        id: findButton
+                        Layout.fillWidth: true
+                        visible: !!ledColour.link.canLink && (!ledColour.linked || ledColour.link.from === "button")
+                        implicitHeight: 28
+                        text: qsTr("Find on the SHOW")
+                        iconGlyph: Theme.iconSearch
+                        onClicked: {
+                            candidateMenu.candidates = Core.mapping.linkCandidates(editor.mid)
+                            candidateMenu.popupBelow(findButton)
+                        }
+                    }
+                    AppButton {
+                        Layout.fillWidth: true
+                        visible: ledColour.linked
+                        implicitHeight: 28
+                        text: qsTr("Own colours")
+                        iconGlyph: Theme.iconPalette
+                        onClicked: Core.mapping.unlinkLeds(editor.mid)
+                    }
+                }
+                // off: its colour dim, or dark
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: ledColour.linked && !ledColour.link.broken && !ledColour.link.noColour && !!ledColour.link.hasDim
+                    Text { Layout.preferredWidth: Math.max(70, implicitWidth); text: qsTr("Off"); color: Theme.textDim }
+                    ComboBox {
+                        Layout.fillWidth: true
+                        model: [qsTr("Its colour, dim"), qsTr("Dark")]
+                        currentIndex: ledColour.link.dimOff ? 0 : 1
+                        onActivated: (i) => Core.mapping.setLedOffDim(editor.mid, i === 0)
+                    }
+                }
+                ActionMenu {
+                    id: candidateMenu
+                    property var candidates: []
+                    Instantiator {
+                        model: candidateMenu.candidates
+                        delegate: ActionMenuItem {
+                            required property var modelData
+                            text: [modelData.pageName, modelData.sectionTitle, modelData.label].filter(t => !!t).join(" · ")
+                            glyph: Theme.iconCircle
+                            glyphColor: Theme.category(Theme.showColour(modelData.colour))
+                            onTriggered: Core.mapping.linkLeds(editor.mid, modelData.section, modelData.cell)
+                        }
+                        onObjectAdded: (index, object) => candidateMenu.insertItem(index, object)
+                        onObjectRemoved: (index, object) => candidateMenu.removeItem(object)
+                    }
+                    ActionMenuItem {
+                        shown: candidateMenu.candidates.length === 0
+                        enabled: false
+                        text: qsTr("No button of the SHOW does this")
+                        glyph: Theme.iconSearch
+                    }
+                }
+            }
             Repeater {
                 // (the states of its target, with their names: Parte 2 · 5,
                 // the health pad has four of its own, the fourth always with
@@ -621,7 +737,8 @@ Flickable {
                     }
                     Flow {
                         Layout.fillWidth: true
-                        visible: editor.ledPalette.length > 0 && ledRow.own
+                        // (the colour of a button of the SHOW or of a playback: not picked here)
+                        visible: editor.ledPalette.length > 0 && ledRow.own && !editor.colourLocked
                         spacing: 4
                         Repeater {
                             model: editor.ledPalette

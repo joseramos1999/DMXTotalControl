@@ -49,7 +49,7 @@ Nella modalità Apprendi, **Maiusc+clic** continua a usare il controllo invece d
 
 Un controllo del programma può avere più mappature (per esempio, un pad di un controller e un tasto della tastiera).
 
-> **Consiglio:** quando apprendi un tasto di una Akai APC, la mappatura ha già i LED in verde durante la riproduzione.
+> **Consiglio:** quando apprendi un tasto di una Akai APC, la mappatura ha già i LED in verde durante la riproduzione. Se lo apprendi da un tasto dello SHOW o da un playback, al posto del verde prende il suo colore (vedi [I colori dello SHOW sui pad](mapeos.md#i-colori-dello-show-sui-pad)).
 
 ### Cosa si può mappare
 
@@ -173,6 +173,26 @@ Quando apprendi un pad di una Akai APC: **«Armare gli effetti speciali»** si a
 **«Stato del live»** ha quattro stati: **«Nuovo errore»**, **«Tutto a posto»**, **«Avviso»** e **«Errore visto»** (questo sempre con il suo colore: non ha interruttore). Quando lo apprendi su un pad di una APC mini mk2 o di una APC40 mkII: magenta lampeggiante con un errore nuovo, magenta con un errore visto, arancione con soli avvisi e spento quando è tutto a posto (un pad verde acceso vuol dire «in esecuzione» nei modelli). Su un pad di una delle due fatto a mano (scegliendolo in **«Controlla»** della mappatura, anche su un pad che controllava altro), se non scegli nulla «Nuovo errore» si accende in **«Lampeggiante»** e «Errore visto» in **«Pieno»** (**«Fisso»** sulla APC40 mkII) con il colore di «Nuovo errore» (o quello di «In dissolvenza», se lo portava da una scena) se non ne scegli un altro; ciò che scegli nelle sue righe prevale. Un pad che controllava altro tiene i suoi colori e il modo in cui si accende «Avviso», a meno che così non sembri «Nuovo errore» o «Errore visto»: allora «Avviso» passa a **«Pulsante»**; se era verde, scegli altri colori, perché un verde acceso vuol dire «in esecuzione». La APC mini di prima generazione non ha altri colori: rosso lampeggiante con un errore nuovo, rosso con uno visto e giallo lampeggiante con gli avvisi; tienilo lontano dal pad di «Armare gli effetti speciali». Su un pad della APC mini di prima generazione fatto a mano, lampeggiare è solo un campione in più (quelli segnati con «~», come «Rosso, lampeggiante»), e su un altro controller solo un numero in più: ogni stato si accende con il campione o il numero che ha, e «Errore visto», senza uno suo, come «Nuovo errore». Premerlo vale come «visto»: i problemi di adesso, anche gli avvisi, risultano visti e il pad smette di lampeggiare; uno nuovo lo fa lampeggiare di nuovo. Il pad di un controller scollegato non può mostrare niente. Non provato sui controller.
 
 I LED del controller si spengono quando chiudi il programma, quando elimini una mappatura o la sposti su un altro controllo, quando apri un altro show o quando disattivi il dispositivo o il suo feedback.
+
+### I colori dello SHOW sui pad
+
+Un pad RGB di una Akai APC (APC mini mk2 o APC40 mkII) che apprendi da un **tasto dello SHOW** si accende del colore di quel tasto: pieno mentre suona, tenue mentre è spento (sulla APC40 mkII, una tonalità più scura dello stesso colore) e pulsante in pausa. Se cambi il colore del tasto, il pad cambia con esso, e se sposti il tasto nella sua sezione, il pad lo segue. Un tasto in **«Flash: finché è premuto»** dà un pad in flash. La APC mini di prima generazione ha solo verde, rosso e giallo: il pad prende il più simile e si spegne quando non suona niente; con un tasto blu, ciano, viola, bianco o grigio tiene i suoi colori. Un tasto senza un colore proprio dà al pad il blu che ha nel tema «Scuro» e sul telefono, anche se usi un altro tema.
+
+I pad che apprendi dai tasti di un **playback** (GO, Pausa/Indietro, Flash) prendono il colore del playback: il suo o, se non ne ha, quello del suo tipo di scena. Seguono il playback che sta in quel posto: se cambi pagina di playback, prendono il colore di quello della nuova pagina; con il posto vuoto restano come erano.
+
+Nell'editor della mappatura, **«Colore del LED»** dice da dove lo prende («Del tasto dello SHOW: Rosso · Principale»):
+
+- **«Cerca nello SHOW»**: i tasti dello SHOW che fanno lo stesso della mappatura, con il loro colore. Scegline uno e il pad prende il suo.
+- **«Colori propri»**: toglie il collegamento. Il pad tiene i colori che ha e puoi sceglierli tra i campioni.
+- **«Spento»**: **«Il suo colore, tenue»** o **«Scuro»**.
+
+Se il suo tasto non c'è più (per esempio, hai eliminato la sua sezione), il pad prende il colore del tasto che fa lo stesso altrove nello SHOW; se ce ne sono diversi di colori diversi, tiene quelli che aveva finché non ne scegli uno. Ferma tutto, tap e BeatGO non hanno stato: il loro pad si accende tenue e diventa pieno mentre lo tieni premuto. I pad di **«Armare gli effetti speciali»**, **«Arresto dello show»**, **«Recupera ciò che suonava»**, **«Dissolvenza al nero»** e **«Stato del live»** tengono sempre i loro colori; i tasti con un solo LED e i tasti della tastiera non hanno colore.
+
+Per i pad di un controller che ha già delle mappature (per esempio, da «Mappa tutto»), apri **«Mappa tutto»** nella sua riga in «Dispositivi» e scegli **«Prendi i colori dello SHOW»**. Ogni pad che fa lo stesso di un tasto dello SHOW prende il suo colore, e i tasti di un playback senza tasto nello SHOW, quello del playback. Un avviso dice quanti pad hanno preso un colore e quanti fanno lo stesso di tasti di più colori: per questi, scegline uno con «Cerca nello SHOW». I pad che prendono già un colore non cambiano.
+
+Nell'elenco delle mappature, un quadrato mostra il colore con cui si accende ogni pad, con un anello di catena se è quello di un tasto dello SHOW o di un playback. Il collegamento si salva con lo show.
+
+> **Non provato con apparecchi reali:** quanto i colori dei pad somigliano a quelli dello schermo, se il tenue si distingue bene dallo spento, le tonalità scure della APC40 mkII e i tempi dei messaggi MIDI. I colori vengono dalla tabella dei colori di ogni controller.
 
 ### Duplicare ed eliminare
 

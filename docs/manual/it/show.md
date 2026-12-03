@@ -102,7 +102,7 @@ Un tasto portato da un'altra pagina con Alt+clic mostra «Un controllo su un'alt
 - **Tasto della tastiera**: un tasto della tastiera che lo preme mentre sei nella pagina Show. La lettera si vede nell'angolo del tasto. Su un tasto «Arresto dello show», tieni premuto il tasto della tastiera per un secondo.
 - **Colore**, **Icona** e **Immagine** di sfondo (l'immagine appare attenuata mentre il tasto è spento).
 
-Il suo colore è una striscia in alto (un quinto del tasto); acceso, si riempie tutto con esso. I colori sono vivi e ben distinti, anche sul telefono.
+Il suo colore è una striscia in alto (un quinto del tasto); acceso, si riempie tutto con esso. I colori sono vivi e ben distinti, anche sul telefono. Un pad di una Akai APC appreso dal tasto si accende del suo colore e lo segue (vedi [I colori dello SHOW sui pad](mapeos.md#i-colori-dello-show-sui-pad)).
 
 ### Spostare e rimuovere
 

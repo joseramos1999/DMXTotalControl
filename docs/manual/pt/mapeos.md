@@ -49,7 +49,7 @@ No modo Mapear, **Shift+clique** continua usando o controle em vez de mapeá-lo.
 
 Um controle do programa pode ter vários mapeamentos (por exemplo, um pad de um controlador e uma tecla).
 
-> **Dica:** ao aprender um botão de uma Akai APC, o mapeamento já vem com os LEDs em verde enquanto roda.
+> **Dica:** ao aprender um botão de uma Akai APC, o mapeamento já vem com os LEDs em verde enquanto roda. Se você o aprende a partir de um botão do SHOW ou de um playback, em vez do verde ele usa a cor deles (veja [As cores do SHOW nos pads](mapeos.md#as-cores-do-show-nos-pads)).
 
 ### O que pode ser mapeado
 
@@ -173,6 +173,26 @@ Ao aprender um pad de uma Akai APC: **“Armar os efeitos especiais”** acende 
 **“Estado do ao vivo”** tem quatro estados: **“Erro novo”**, **“Tudo certo”**, **“Aviso”** e **“Erro visto”** (este, sempre com a sua cor: não tem interruptor). Ao aprendê-lo em um pad de uma APC mini mk2 ou de uma APC40 mkII: magenta piscando com um erro novo, magenta com um erro visto, laranja só com avisos e apagado com tudo certo (um pad verde aceso é “tocando” nos modelos). Em um pad de uma das duas feito à mão (escolhendo-o em **“Controla”**, também em um pad que controlava outra coisa), sem escolher nada, “Erro novo” acende em **“Piscando”** e “Erro visto” em **“Máximo”** (**“Fixo”** na APC40 mkII) com a cor de “Erro novo” (ou a de “Em fade”, se ele a trazia de uma cena) se você não escolher outra; o que você escolher nas linhas dele prevalece. Um pad que controlava outra coisa fica com as suas cores e com o jeito de acender de “Aviso”, a menos que assim ele fique igual a “Erro novo” ou a “Erro visto”: nesse caso “Aviso” passa para **“Pulsando”**; se ele era verde, escolha outras cores, porque verde aceso é “tocando”. A APC mini de primeira geração não tem mais cores: vermelho piscando com um erro novo, vermelho com um visto e amarelo piscando com avisos; deixe-o longe do pad de “Armar os efeitos especiais”. Em um pad da APC mini de primeira geração feito à mão, piscar é só mais uma amostra (as marcadas com “~”, como “Vermelho, piscando”), e em outro controlador, só mais um número: cada estado acende com a amostra ou o número que tiver, e “Erro visto”, sem um próprio, como “Erro novo”. Pressioná-lo vale como “entendido”: os problemas de agora, também os avisos, ficam vistos e o pad para de piscar; um novo o faz piscar de novo. O pad de um controlador desconectado não pode mostrar nada. Não foi testado nos controladores.
 
 Os LEDs do controlador se apagam ao fechar o programa, ao apagar um mapeamento ou movê-lo para outro controle, ao abrir outro show ou ao desativar o dispositivo ou o feedback dele.
+
+### As cores do SHOW nos pads
+
+Um pad RGB de uma Akai APC (APC mini mk2 ou APC40 mkII) que você aprende a partir de um **botão do SHOW** acende com a cor desse botão: no máximo enquanto toca, fraco enquanto está desligado (na APC40 mkII, um tom mais escuro da mesma cor) e pulsando em pausa. Se você muda a cor do botão, o pad muda junto, e se você move o botão dentro da seção dele, o pad o acompanha. Um botão em **“Flash: enquanto pressionado”** dá um pad em flash. A APC mini de primeira geração só tem verde, vermelho e amarelo: o pad pega a mais parecida e se apaga quando nada toca; com um botão azul, ciano, violeta, branco ou cinza, ele fica com as próprias cores. Um botão sem cor própria dá ao pad o azul que tem no tema “Escuro” e no celular, mesmo que você use outro tema.
+
+Os pads que você aprende a partir dos botões de um **playback** (GO, Pausa/Voltar, Flash) usam a cor do playback: a dele ou, se não tiver, a do tipo de cena dele. Eles acompanham o playback que está nessa posição: se você muda de página de playbacks, usam a cor do playback da nova página; com a posição vazia, ficam como estavam.
+
+No editor do mapeamento, **“Cor do LED”** diz de onde ela vem (“Do botão do SHOW: Vermelho · Principal”):
+
+- **“Procurar no SHOW”**: os botões do SHOW que fazem o mesmo que o mapeamento, com a cor deles. Escolha um e o pad usa a cor dele.
+- **“Cores próprias”**: tira o vínculo. O pad fica com as cores que tem e você pode escolhê-las nas amostras.
+- **“Desligado”**: **“A sua cor, fraca”** ou **“Escuro”**.
+
+Se o botão dele não está mais lá (por exemplo, você apagou a seção dele), o pad usa a cor do botão que faz o mesmo em outro lugar do SHOW; se houver vários de cores diferentes, fica com as que tinha até você escolher um. Parar tudo, tap e BeatGO não têm estado: o pad deles acende fraco e fica no máximo enquanto você o mantém pressionado. Os pads de **“Armar os efeitos especiais”**, **“Parada de show”**, **“Recuperar o que estava tocando”**, **“Fade para preto”** e **“Estado do ao vivo”** ficam sempre com as próprias cores; os botões de um só LED e as teclas não têm cor.
+
+Para os pads de um controlador que já tem mapeamentos (por exemplo, de “Mapear tudo”), abra **“Mapear tudo”** na linha dele em “Dispositivos” e escolha **“Usar as cores do SHOW”**. Cada pad que faz o mesmo que um botão do SHOW usa a cor dele, e os botões de um playback sem botão no SHOW, a do playback. Um aviso diz quantos pads pegaram uma cor e quantos fazem o mesmo que botões de várias cores: nesses, escolha um com “Procurar no SHOW”. Os pads que já usam uma cor não mudam.
+
+Na lista de mapeamentos, um quadrado mostra a cor com que cada pad acende, com um elo se for a de um botão do SHOW ou de um playback. O vínculo é salvo com o show.
+
+> **Não testado com equipamento real:** o quanto as cores dos pads se parecem com as da tela, se o fraco se distingue bem do apagado, os tons escuros da APC40 mkII e os tempos das mensagens MIDI. As cores vêm da tabela de cores de cada controlador.
 
 ### Duplicar e excluir
 

@@ -102,7 +102,7 @@ Eine mit Alt+Klick von einer anderen Seite geholte Taste zeigt „Ein Element au
 - **Tastaturtaste**: eine Taste der Tastatur, die sie drückt, solange Sie auf der Seite Show sind. Der Buchstabe steht in der Ecke der Taste. Bei einer Taste „Show-Stopp“ halten Sie die Tastaturtaste eine Sekunde.
 - **Farbe**, **Symbol** und **Bild** als Hintergrund (das Bild erscheint abgedunkelt, solange die Taste aus ist).
 
-Ihre Farbe ist ein Streifen oben (ein Fünftel der Taste); eingeschaltet füllt sich die ganze Taste damit. Die Farben sind kräftig und gut zu unterscheiden, auch auf dem Smartphone.
+Ihre Farbe ist ein Streifen oben (ein Fünftel der Taste); eingeschaltet füllt sich die ganze Taste damit. Die Farben sind kräftig und gut zu unterscheiden, auch auf dem Smartphone. Ein Pad einer Akai APC, das von der Taste gelernt wurde, leuchtet in ihrer Farbe und folgt ihr (siehe [Die Farben des SHOW auf den Pads](mapeos.md#die-farben-des-show-auf-den-pads)).
 
 ### Verschieben und entfernen
 

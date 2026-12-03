@@ -826,6 +826,93 @@ static QVariantMap armTarget(const QVariantMap &item)
                          { "mode", mode == "on" || mode == "off" ? mode : QStringLiteral("toggle") } });
 }
 
+QVariantMap ShowSurface::mappingTargetOf(const QVariantMap &item)
+{
+    const QString action = item.value("action").toString();
+    if (action == "map")
+        return item.value("map").toMap();
+    if (action == "palette")
+        return paletteTarget(item);
+    if (action == "armEffects")
+        return armTarget(item);
+    if (action == "recoverStopped" || action == "fadeToBlack")
+        return recallTarget(item);
+    static const QHash<QString, QString> targets = {
+        { "scene", "scene" }, { "next", "groupNext" }, { "previous", "groupPrevious" },
+        { "release", "groupRelease" }, { "blackout", "blackout" }, { "stopAll", "stopAll" },
+        { "tap", "tap" }, { "beatgo", "beatgo" }, { "showStop", "showStop" } };
+    const QString target = targets.value(action);
+    if (target.isEmpty())
+        return QVariantMap();
+    QVariantMap t({ { "target", target } });
+    if (action == "scene")
+        t.insert("functionId", item.value("functionId", -1));
+    else if (action == "next" || action == "previous" || action == "release")
+        t.insert("zoneId", item.value("zoneId", -1));
+    // (a flash button gives a flash pad)
+    if ((action == "scene" || action == "blackout") && item.value("mode").toString() == "flash")
+        t.insert("mode", "flash");
+    return t;
+}
+
+QString ShowSurface::buttonColour(const QVariantMap &item)
+{
+    const QColor own(item.value("color").toString());
+    if (item.value("color").toString().isEmpty() == false && own.isValid())
+        return own.name();
+    // (as SurfaceButton shows one without a colour of its own)
+    const QString action = item.value("action").toString();
+    return action == "armEffects" ? QStringLiteral("#e5484d")
+         : action == "showStop" ? QStringLiteral("#f5a524") : QStringLiteral("#3d8bfd");
+}
+
+QList<QVariantMap> ShowSurface::buttonItems(bool hidden) const
+{
+    QList<QVariantMap> buttons;
+    for (int p = 0; p < int(m_pages.size()); p++)
+    {
+        std::function<void(const Node *)> walk = [&](const Node *node) {
+            if (node == nullptr)
+                return;
+            if (node->split != "none")
+            {
+                walk(node->a.get());
+                walk(node->b.get());
+                return;
+            }
+            if (node->props.value("type").toString() != "buttons")
+                return;
+            // (the cells its table shows, in order: the others are kept, hidden)
+            const int cells = node->props.value("cols", 1).toInt() * node->props.value("rows", 1).toInt();
+            const QVariantMap items = node->props.value("items").toMap();
+            for (int c = 0; c < cells; c++)
+            {
+                const auto it = items.constFind(QString::number(c));
+                if (it == items.constEnd())
+                    continue;
+                buttons.append({ { "page", p }, { "pageName", m_pages[size_t(p)].name }, { "section", node->id },
+                                 { "cell", c }, { "item", it.value() } });
+            }
+            if (hidden == false)
+                return;
+            // (the cells of a table made smaller, in order)
+            QMap<int, QVariant> kept;
+            for (auto it = items.cbegin(); it != items.cend(); ++it)
+            {
+                bool ok = false;
+                const int c = it.key().toInt(&ok);
+                if (ok && c >= cells)
+                    kept.insert(c, it.value());
+            }
+            for (auto it = kept.cbegin(); it != kept.cend(); ++it)
+                buttons.append({ { "page", p }, { "pageName", m_pages[size_t(p)].name }, { "section", node->id },
+                                 { "cell", it.key() }, { "item", it.value() }, { "hidden", true } });
+        };
+        walk(m_pages[size_t(p)].root.get());
+    }
+    return buttons;
+}
+
 void ShowSurface::press(const QVariantMap &item)
 {
     QString action = item.value("action").toString();
@@ -2802,6 +2889,10 @@ QVariantMap ShowSurface::addFromTarget(const QVariantMap &origin, int page)
     // a control of a playback of the current page is bound to that playback,
     // not to whatever page is shown later
     QVariantMap target = origin;
+    // (where the LED of a pad learnt from it takes its colour: the new
+    // button is that place now)
+    for (const char *key : { "ledFrom", "ledSection", "ledCell" })
+        target.remove(key);
     if (kind.startsWith("playback") && target.contains("slot") && target.value("pbPage", -1).toInt() < 0)
         target.insert("pbPage", m_core->playbacks()->currentPage());
 

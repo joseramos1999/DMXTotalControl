@@ -102,7 +102,7 @@ A button brought from another page with Alt+click shows “A control on another 
 - **Keyboard key**: a key on the keyboard that presses it while you are on the Show page. The letter shows in the corner of the button. On a “Show stop” button, hold the key for a second.
 - **Colour**, **Icon** and background **Image** (the image is dimmed while the button is off).
 
-Its colour is a strip along the top (a fifth of the button); when it is on, the whole button fills with it. The colours are bright and easy to tell apart, on the phone too.
+Its colour is a strip along the top (a fifth of the button); when it is on, the whole button fills with it. The colours are bright and easy to tell apart, on the phone too. An Akai APC pad learnt from the button lights with its colour and follows it (see [The colours of the SHOW on the pads](mapeos.md#the-colours-of-the-show-on-the-pads)).
 
 ### Moving and removing
 

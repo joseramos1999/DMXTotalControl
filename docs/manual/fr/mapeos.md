@@ -49,7 +49,7 @@ En mode Mapper, **Maj+clic** utilise le contrôle au lieu de le mapper. **Échap
 
 Un contrôle du programme peut avoir plusieurs mappages (par exemple, un pad d’un contrôleur et une touche).
 
-> **Conseil :** quand vous apprenez un bouton d’une Akai APC, le mappage arrive déjà avec les LED en vert pendant que l’élément joue.
+> **Conseil :** quand vous apprenez un bouton d’une Akai APC, le mappage arrive déjà avec les LED en vert pendant que l’élément joue. Si vous l’apprenez depuis un bouton du SHOW ou un playback, il prend sa couleur au lieu du vert (voir [Les couleurs du SHOW sur les pads](mapeos.md#les-couleurs-du-show-sur-les-pads)).
 
 ### Ce qui peut être mappé
 
@@ -173,6 +173,26 @@ Quand vous apprenez un pad d’une Akai APC : **« Armer les effets spéciaux�
 **« État du direct »** a quatre états : **« Nouvelle erreur »**, **« Tout va bien »**, **« Avertissement »** et **« Erreur vue »** (celui-ci toujours avec sa couleur : il n’a pas d’interrupteur). Quand vous l’apprenez sur un pad d’une APC mini mk2 ou d’une APC40 mkII : magenta clignotant avec une nouvelle erreur, magenta avec une erreur vue, orange avec seulement des avertissements et éteint quand tout va bien (un pad vert allumé veut dire « en cours » dans les modèles). Sur un pad de l’une des deux fait à la main (en le choisissant dans **« Pilote »**, aussi sur un pad qui pilotait autre chose), sans rien choisir, « Nouvelle erreur » s’allume en **« Clignotant »** et « Erreur vue » en **« Plein »** (**« Fixe »** sur l’APC40 mkII) avec la couleur de « Nouvelle erreur » (ou celle de « En fondu », s’il l’apportait d’une scène) si vous n’en choisissez pas une autre ; ce que vous choisissez dans ses lignes l’emporte. Un pad qui pilotait autre chose garde ses couleurs et la façon dont s’allume « Avertissement », sauf si elle le confond avec « Nouvelle erreur » ou « Erreur vue » : « Avertissement » passe alors en **« Pulsé »** ; s’il était vert, choisissez d’autres couleurs, car un vert allumé veut dire « en cours ». L’APC mini de première génération n’a pas d’autres couleurs : rouge clignotant avec une nouvelle erreur, rouge avec une erreur vue et jaune clignotant avec des avertissements ; placez-le loin du pad de « Armer les effets spéciaux ». Sur un pad de l’APC mini de première génération fait à la main, clignoter n’est qu’un échantillon de plus (ceux marqués « ~ », comme « Rouge, clignotant »), et sur un autre contrôleur, qu’un numéro de plus : chaque état s’allume avec l’échantillon ou le numéro qu’il a, et « Erreur vue », sans le sien, comme « Nouvelle erreur ». L’appuyer veut dire « compris » : les problèmes actuels, avertissements compris, sont vus et le pad cesse de clignoter ; un nouveau le refait clignoter. Le pad d’un contrôleur débranché ne peut rien afficher. Non testé sur les contrôleurs.
 
 Les LED du contrôleur s’éteignent quand vous fermez le programme, quand vous effacez un mappage ou le déplacez vers un autre contrôle, quand vous ouvrez un autre show ou quand vous désactivez l’appareil ou son feedback.
+
+### Les couleurs du SHOW sur les pads
+
+Un pad RGB d’une Akai APC (APC mini mk2 ou APC40 mkII) que vous apprenez depuis un **bouton du SHOW** s’allume de la couleur de ce bouton : plein pendant qu’il joue, atténué quand il est éteint (sur l’APC40 mkII, une teinte plus sombre de la même couleur) et pulsé en pause. Si vous changez la couleur du bouton, le pad change avec elle, et si vous déplacez le bouton dans sa section, le pad le suit. Un bouton en **« Flash : tant qu’on appuie »** donne un pad en flash. L’APC mini de première génération n’a que le vert, le rouge et le jaune : le pad prend la plus proche et s’éteint quand rien ne joue ; avec un bouton bleu, cyan, violet, blanc ou gris, il garde ses propres couleurs. Un bouton sans couleur propre donne au pad le bleu qu’il a dans le thème « Sombre » et sur le téléphone, même si vous utilisez un autre thème.
+
+Les pads que vous apprenez depuis les boutons d’un **playback** (GO, Pause/Retour, Flash) prennent la couleur du playback : la sienne ou, s’il n’en a pas, celle de son type de scène. Ils suivent le playback qui est à cette place : si vous changez de page de playbacks, ils prennent la couleur de celui de la nouvelle page ; avec la place vide, ils restent comme ils étaient.
+
+Dans l’éditeur du mappage, **« Couleur de la LED »** dit d’où elle vient (« Du bouton du SHOW : Rouge · Principale ») :
+
+- **« Chercher dans le SHOW »** : les boutons du SHOW qui font la même chose que le mappage, avec leur couleur. Choisissez-en un et le pad prend sa couleur.
+- **« Couleurs propres »** : retire le lien. Le pad garde les couleurs qu’il a et vous pouvez les choisir dans les échantillons.
+- **« Désactivé »** : **« Sa couleur, atténuée »** ou **« Sombre »**.
+
+Si son bouton n’est plus là (par exemple, vous avez supprimé sa section), le pad prend la couleur du bouton qui fait la même chose ailleurs dans le SHOW ; s’il y en a plusieurs de couleurs différentes, il garde celles qu’il avait jusqu’à ce que vous en choisissiez un. Tout arrêter, tap et BeatGO n’ont pas d’état : leur pad s’allume atténué et passe en plein tant que vous le maintenez. Les pads de **« Armer les effets spéciaux »**, **« Arrêt du show »**, **« Ramener ce qui jouait »**, **« Fondu au noir »** et **« État du direct »** gardent toujours leurs couleurs ; les boutons à une seule LED et les touches n’ont pas de couleur.
+
+Pour les pads d’un contrôleur qui a déjà des mappages (par exemple, de « Tout mapper »), ouvrez **« Tout mapper »** sur sa ligne dans « Appareils » et choisissez **« Prendre les couleurs du SHOW »**. Chaque pad qui fait la même chose qu’un bouton du SHOW prend sa couleur, et les boutons d’un playback sans bouton dans le SHOW, celle du playback. Un message dit combien de pads ont pris une couleur et combien font la même chose que des boutons de plusieurs couleurs : pour ceux-là, choisissez-en un avec « Chercher dans le SHOW ». Les pads qui prennent déjà une couleur ne changent pas.
+
+Dans la liste des mappages, un carré montre la couleur avec laquelle chaque pad s’allume, avec un maillon si c’est celle d’un bouton du SHOW ou d’un playback. Le lien est enregistré avec le show.
+
+> **Non testé avec du matériel réel :** à quel point les couleurs des pads ressemblent à celles de l’écran, si l’atténué se distingue bien de l’éteint, les teintes sombres de l’APC40 mkII et le timing des messages MIDI. Les couleurs viennent de la table de couleurs de chaque contrôleur.
 
 ### Dupliquer et supprimer
 

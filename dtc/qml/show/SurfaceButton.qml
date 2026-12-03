@@ -28,6 +28,10 @@ Rectangle {
 
     property var item: ({})
     property bool editing: false
+    /** Where it is (its section and cell): the LED of a pad learnt from it
+     *  takes its colour and follows it ("": a button that is nowhere) */
+    property string sectionId: ""
+    property int cellIndex: -1
 
     // its colour, bright (arming the special effects: red, the show stop
     // yellow, as on the phone, unless it has a colour of its own)
@@ -273,28 +277,17 @@ Rectangle {
         onCanceled: if (!stopping) button.up()
     }
 
-    // learn mode: map the same action to a device
+    // learn mode: map the same action to a device (in its mode: a flash
+    // button gives a flash pad), whose LED takes the colour of the button
     MapTarget {
-        readonly property var targets: ({ scene: "scene", next: "groupNext", previous: "groupPrevious",
-                                          release: "groupRelease", blackout: "blackout", stopAll: "stopAll",
-                                          tap: "tap", beatgo: "beatgo", palette: "palette", armEffects: "armEffects",
-                                          showStop: "showStop", recoverStopped: "recoverStopped", fadeToBlack: "fadeToBlack" })
-        visible: Core.mapping.learnMode && !button.editing && (targets[button.item.action] !== undefined || button.item.action === "map")
+        visible: Core.mapping.learnMode && !button.editing && target.target !== undefined
         target: {
-            let action = button.item.action
-            if (action === "map")
-                return button.item.map || ({})
-            let t = { target: targets[action] }
-            if (action === "scene")
-                t.functionId = button.item.functionId
-            else if (["next", "previous", "release"].indexOf(action) >= 0)
-                t.zoneId = button.item.zoneId !== undefined ? button.item.zoneId : -1
-            else if (action === "palette") {
-                t.paletteId = button.item.paletteId
-                t.groupId = button.item.groupId !== undefined ? button.item.groupId : -1
+            let t = Core.surface.mappingTargetOf(button.item)
+            if (t.target !== undefined && button.sectionId !== "" && button.cellIndex >= 0) {
+                t.ledFrom = "button"
+                t.ledSection = button.sectionId
+                t.ledCell = button.cellIndex
             }
-            else if (action === "fadeToBlack")
-                t.time = button.item.time !== undefined ? button.item.time : Core.safety.defaultFadeToBlackMs
             return t
         }
     }

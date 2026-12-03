@@ -175,7 +175,7 @@ Unter [Zuordnungen](mapeos.md#vorlagen-für-akai-apc) › „Geräte“ ordnet *
 - **Akai APC mini** und **APC mini mk2** → Playbacks: Jede Spalte ist ein Playback 1-8 der aktuellen Seite: sein Fader und, von unten, GO, Pause/Zurück, Flash und seine ersten 5 Cues. Die Taste unter den Pads gibt es frei, der letzte Fader ist der Grand Master, und die Tasten rechts sind vorherige und nächste Seite, GO und Zurück des ausgewählten Playbacks, Blackout, Tap, BeatGO und Alles stoppen.
 - **Akai APC40 mkII** → Playbacks: Jede Spur ist ein Playback 1-8, mit seinen ersten 5 Cues auf den Clips (die nächste pulsiert grün); die Device-Regler sind die Fader der Playbacks 9-16.
 
-Die LEDs zeigen den Zustand jedes Playbacks.
+Die LEDs zeigen den Zustand jedes Playbacks. Ein Pad, das von einer Taste eines Playbacks gelernt wurde, übernimmt die Farbe des Playbacks; **„Farben des SHOW übernehmen“** im selben Menü gibt sie auf einmal den GO-, Pause/Zurück- und Flash-Tasten der Vorlage der APC mini; bei der APC40 mkII sind es Tasten mit nur einer LED, ohne Farbe (siehe [Die Farben des SHOW auf den Pads](mapeos.md#die-farben-des-show-auf-den-pads)).
 
 ## Playbacks in der SHOW und in der Fernsteuerung
 

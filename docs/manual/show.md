@@ -102,7 +102,7 @@ Un botón traído de otra página con Alt+clic muestra «Un control de otra pág
 - **Tecla**: una tecla del teclado que lo pulsa mientras estás en la página Show. La letra se ve en la esquina del botón. En un botón «Parada de show», mantén la tecla un segundo.
 - **Color**, **Icono** e **Imagen** de fondo (la imagen se ve atenuada mientras el botón está apagado).
 
-Su color va en una franja arriba (la quinta parte del botón); encendido, se rellena entero con él. Los colores son vivos y bien distintos, también en el móvil.
+Su color va en una franja arriba (la quinta parte del botón); encendido, se rellena entero con él. Los colores son vivos y bien distintos, también en el móvil. Un pad de una Akai APC aprendido desde el botón se enciende con su color y lo sigue (consulta [Los colores del SHOW en los pads](mapeos.md#los-colores-del-show-en-los-pads)).
 
 ### Mover y quitar
 

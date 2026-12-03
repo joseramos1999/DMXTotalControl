@@ -102,7 +102,7 @@ Un bouton apporté d’une autre page avec Alt+clic affiche « Un contrôle sur
 - **Touche du clavier** : une touche du clavier qui l’actionne tant que vous êtes sur la page Show. La lettre s’affiche dans le coin du bouton. Sur un bouton « Arrêt du show », maintenez la touche une seconde.
 - **Couleur**, **Icône** et **Image** de fond (l’image est atténuée tant que le bouton est éteint).
 
-Sa couleur est une bande en haut (le cinquième du bouton) ; allumé, il se remplit entièrement de sa couleur. Les couleurs sont vives et faciles à distinguer, aussi sur le téléphone.
+Sa couleur est une bande en haut (le cinquième du bouton) ; allumé, il se remplit entièrement de sa couleur. Les couleurs sont vives et faciles à distinguer, aussi sur le téléphone. Un pad d’une Akai APC appris depuis le bouton s’allume de sa couleur et la suit (voir [Les couleurs du SHOW sur les pads](mapeos.md#les-couleurs-du-show-sur-les-pads)).
 
 ### Déplacer et retirer
 

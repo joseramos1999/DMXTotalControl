@@ -186,6 +186,21 @@ public:
     /** The automatic label of a "map" button: "GO · Song 1", "Song 1 · cue
      *  2.5" for the cuelist actions, else what the mappings call the target */
     Q_INVOKABLE QString mapLabel(const QVariantMap &target) const;
+    /** The target of the mappings a button is, as learning it makes it: its
+     *  action with its keys and its mode (a scene or a blackout in flash
+     *  mode flashes, a palette toggles or flashes, the arming toggles, arms
+     *  or disarms), the target of a "map" button. Empty for a button that
+     *  does nothing a mapping can */
+    Q_INVOKABLE static QVariantMap mappingTargetOf(const QVariantMap &item);
+    /** The colour a button shows, as saved ("#rrggbb", lower case): its own,
+     *  else the one of its action (the arming red, the show stop yellow, the
+     *  rest blue). The LED of a pad learnt from it takes it (ControlMapper) */
+    Q_INVOKABLE static QString buttonColour(const QVariantMap &item);
+    /** The buttons of the SHOW, page by page, section by section, cell by
+     *  cell (those its table shows): [{ page, pageName, section, cell, item }].
+     *  $hidden: after them in each section, those of the cells its table no
+     *  longer shows (kept, hidden), with { hidden: true } */
+    QList<QVariantMap> buttonItems(bool hidden = false) const;
 
     /** Faders and dials: their position, 0..1. Every target of the item
      *  follows, within the range of the item ("min", "max" 0-100 %, "invert",

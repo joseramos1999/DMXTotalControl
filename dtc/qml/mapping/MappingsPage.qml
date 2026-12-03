@@ -113,6 +113,9 @@ Item {
             mid: m.id, button: !!m.button, sourceText: m.sourceText || "", targetText: m.targetText || "",
             // (a key mapping on Pause: it has the key, not the show stop)
             pauseKey: !!m.pauseKey,
+            // (the colour of its LED, and whether it is that of a button of
+            // the SHOW or of a playback)
+            ledRgb: m.ledRgb || "", ledLinked: !!m.ledLinked,
             // (on a scene "toggle" is a press in the mode of the top bar, GO or Stop)
             mode: m.mode === "toggle" && ["scene", "sceneIndex"].indexOf(m.target || "scene") >= 0 ? "press" : (m.mode || "") })))
     }
@@ -303,6 +306,8 @@ Item {
                         required property string targetText
                         required property string mode
                         required property bool pauseKey
+                        required property string ledRgb
+                        required property bool ledLinked
                         width: list.width
                         height: 46
                         radius: Theme.radiusSmall
@@ -336,6 +341,24 @@ Item {
                                 text: page.modeName(mappingRow.mode)
                                 color: Theme.textDim
                                 font.pixelSize: Theme.fontSmall
+                            }
+                            // the colour of its LED (a colour pad), with a link
+                            // when it is that of a button of the SHOW or a playback
+                            Text {
+                                visible: mappingRow.ledLinked && mappingRow.ledRgb.length > 0
+                                text: Theme.iconLink
+                                font.family: Theme.iconFamily
+                                font.pixelSize: 9
+                                color: Theme.textDim
+                            }
+                            Rectangle {
+                                visible: mappingRow.ledRgb.length > 0
+                                width: 12
+                                height: 12
+                                radius: 2
+                                color: mappingRow.ledRgb.length > 0 ? mappingRow.ledRgb : "transparent"
+                                opacity: Theme.lightLevel
+                                border.color: Theme.borderStrong
                             }
                         }
                     }
@@ -587,6 +610,15 @@ Item {
                                     hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apc40mk2", "playbacks")
                                 }
+                                // (the colours of the SHOW) its pads take the
+                                // colours of the buttons of the SHOW they do
+                                MenuSection { shown: deviceRow.controller.length > 0 }
+                                ActionMenuItem {
+                                    shown: deviceRow.controller.length > 0
+                                    text: qsTr("Take the colours of the SHOW")
+                                    glyph: Theme.iconPalette
+                                    onTriggered: coloursConfirm.ask(deviceRow.device)
+                                }
                             }
                         }
                         Text { text: qsTr("Input"); color: Theme.textDim }
@@ -749,6 +781,73 @@ Item {
                         let n = Core.mapping.applyTemplate(templateConfirm.device.key, templateConfirm.controller, templateConfirm.layout)
                         page.message(qsTr("%n control(s) mapped", "", n), false)
                         templateConfirm.close()
+                        page.tab = "mappings"
+                    }
+                }
+            }
+        }
+    }
+
+    // (the colours of the SHOW) «Take the colours of the SHOW» of a
+    // controller: its pads light with the colour of the button of the SHOW
+    // that does what they do (or of their playback), and follow it
+    Popup {
+        id: coloursConfirm
+        property var device: ({})
+        function ask(device) {
+            coloursConfirm.device = device
+            open()
+        }
+        /** What it did, in a message: how many pads took a colour, how many
+         *  keep theirs (a colour the controller hasn't), how many have
+         *  buttons of several colours (one is chosen in their mapping) */
+        function tell(result) {
+            const name = coloursConfirm.device.name || ""
+            const noColour = result.noColour || 0
+            let text = result.linked > 0 ? qsTr("%n pad(s) take the colours of the SHOW", "", result.linked)
+                     : noColour > 0 ? ""
+                     : result.already > 0 && result.ambiguous === 0 ? qsTr("The pads of %1 already take the colours of the SHOW").arg(name)
+                     : result.ambiguous === 0 ? qsTr("No pad of %1 does what a button of the SHOW does").arg(name) : ""
+            if (noColour > 0)
+                text = (text.length > 0 ? text + ". " : "") +
+                       qsTr("%n pad(s) keep their own colours: %1 doesn't have the colour of their button", "", noColour).arg(name)
+            if (result.ambiguous > 0)
+                text = (text.length > 0 ? text + ". " : "") +
+                       qsTr("%n pad(s) do what buttons of several colours do: choose one in their mapping (“Find on the SHOW”)", "", result.ambiguous)
+            page.message(text, false)
+        }
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 460
+        modal: true
+        padding: 18
+        background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
+        contentItem: ColumnLayout {
+            spacing: 12
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Take the colours of the SHOW for %1?").arg(coloursConfirm.device.name || "")
+                color: Theme.text
+                font.pixelSize: Theme.fontLarge
+                font.weight: Font.Bold
+            }
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Each colour pad that does what a button of the SHOW does lights with the colour of that button and follows it when it changes. The buttons of a playback (GO, Pause/Back, Flash) take the colour of the playback. The pads of the safety and of Live health keep their own colours, and so do those that already take one.")
+                color: Theme.textDim
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                AppButton { text: qsTr("Cancel"); onClicked: coloursConfirm.close() }
+                AppButton {
+                    text: qsTr("Take them")
+                    primary: true
+                    onClicked: {
+                        coloursConfirm.tell(Core.mapping.takeShowColours(coloursConfirm.device.key))
+                        coloursConfirm.close()
                         page.tab = "mappings"
                     }
                 }

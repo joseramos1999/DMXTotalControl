@@ -6639,6 +6639,58 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>While this mapping is on Pause, Pause does it and not the show stop (pressed twice). With another key, Pause is the show stop&apos;s again</source>
         <translation>Tant que ce mappage est sur Pause, Pause fait cela et non l’arrêt du show (appuyée deux fois). Avec une autre touche, Pause redevient celle de l’arrêt du show</translation>
     </message>
+    <message>
+        <source>LED colour</source>
+        <translation>Couleur de la LED</translation>
+    </message>
+    <message>
+        <source>Its own: the safety and Live health keep theirs</source>
+        <translation>Propre&#xa0;: la sécurité et l’État du direct gardent leurs couleurs</translation>
+    </message>
+    <message>
+        <source>Its own</source>
+        <translation>Propre</translation>
+    </message>
+    <message>
+        <source>Its playback is empty: it keeps its colours</source>
+        <translation>Son playback est vide&#xa0;: il garde ses couleurs</translation>
+    </message>
+    <message>
+        <source>Its button is not on the SHOW: it keeps its colours</source>
+        <translation>Son bouton n’est pas dans le SHOW&#xa0;: il garde ses couleurs</translation>
+    </message>
+    <message>
+        <source>Of the playback: %1 · %2</source>
+        <translation>Du playback&#xa0;: %1 · %2</translation>
+    </message>
+    <message>
+        <source>Of the SHOW button: %1 · %2</source>
+        <translation>Du bouton du SHOW&#xa0;: %1 · %2</translation>
+    </message>
+    <message>
+        <source>The APC mini has no such colour: it keeps its own</source>
+        <translation>L’APC mini n’a pas cette couleur&#xa0;: il garde la sienne</translation>
+    </message>
+    <message>
+        <source>Find on the SHOW</source>
+        <translation>Chercher dans le SHOW</translation>
+    </message>
+    <message>
+        <source>Own colours</source>
+        <translation>Couleurs propres</translation>
+    </message>
+    <message>
+        <source>Its colour, dim</source>
+        <translation>Sa couleur, atténuée</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <source>No button of the SHOW does this</source>
+        <translation>Aucun bouton du SHOW ne fait cela</translation>
+    </message>
 </context>
 <context>
     <name>MappingsPage</name>
@@ -6880,6 +6932,51 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>No other device connected</source>
         <translation>Aucun autre appareil branché</translation>
+    </message>
+    <message>
+        <source>Take the colours of the SHOW</source>
+        <translation>Prendre les couleurs du SHOW</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pad(s) take the colours of the SHOW</source>
+        <translation>
+            <numerusform>%n pad prend les couleurs du SHOW</numerusform>
+            <numerusform>%n pads prennent les couleurs du SHOW</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The pads of %1 already take the colours of the SHOW</source>
+        <translation>Les pads de %1 prennent déjà les couleurs du SHOW</translation>
+    </message>
+    <message>
+        <source>No pad of %1 does what a button of the SHOW does</source>
+        <translation>Aucun pad de %1 ne fait ce que fait un bouton du SHOW</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pad(s) keep their own colours: %1 doesn&apos;t have the colour of their button</source>
+        <translation>
+            <numerusform>%n pad garde ses propres couleurs&#xa0;: %1 n’a pas la couleur de son bouton</numerusform>
+            <numerusform>%n pads gardent leurs propres couleurs&#xa0;: %1 n’a pas la couleur de leurs boutons</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n pad(s) do what buttons of several colours do: choose one in their mapping (“Find on the SHOW”)</source>
+        <translation>
+            <numerusform>%n pad fait ce que font des boutons de plusieurs couleurs&#xa0;: choisissez-en un dans son mappage («&#xa0;Chercher dans le SHOW&#xa0;»)</numerusform>
+            <numerusform>%n pads font ce que font des boutons de plusieurs couleurs&#xa0;: choisissez-en un dans leur mappage («&#xa0;Chercher dans le SHOW&#xa0;»)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Take the colours of the SHOW for %1?</source>
+        <translation>Prendre les couleurs du SHOW pour %1&#xa0;?</translation>
+    </message>
+    <message>
+        <source>Each colour pad that does what a button of the SHOW does lights with the colour of that button and follows it when it changes. The buttons of a playback (GO, Pause/Back, Flash) take the colour of the playback. The pads of the safety and of Live health keep their own colours, and so do those that already take one.</source>
+        <translation>Chaque pad de couleur qui fait ce que fait un bouton du SHOW s’allume de la couleur de ce bouton et la suit quand elle change. Les boutons d’un playback (GO, Pause/Retour, Flash) prennent la couleur du playback. Les pads de la sécurité et de l’État du direct gardent leurs couleurs, de même que ceux qui en prennent déjà une.</translation>
+    </message>
+    <message>
+        <source>Take them</source>
+        <translation>Les prendre</translation>
     </message>
 </context>
 <context>

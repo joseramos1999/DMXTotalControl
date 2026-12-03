@@ -49,7 +49,7 @@ Im Lernmodus bedient **Umschalt+Klick** das Bedienelement weiterhin, statt es zu
 
 Ein Bedienelement des Programms kann mehrere Zuordnungen haben (zum Beispiel ein Pad eines Controllers und eine Taste).
 
-> **Tipp:** Wenn Sie eine Taste einer Akai APC lernen, bringt die Zuordnung bereits die LEDs mit, die grün leuchten, solange das Element läuft.
+> **Tipp:** Wenn Sie eine Taste einer Akai APC lernen, bringt die Zuordnung bereits die LEDs mit, die grün leuchten, solange das Element läuft. Lernen Sie sie von einer SHOW-Taste oder einem Playback, übernimmt sie statt Grün deren Farbe (siehe [Die Farben des SHOW auf den Pads](mapeos.md#die-farben-des-show-auf-den-pads)).
 
 ### Was sich zuordnen lässt
 
@@ -173,6 +173,26 @@ Beim Lernen eines Pads einer Akai APC: **„Spezialeffekte scharf schalten“** 
 **„Live-Zustand“** hat vier Zustände: **„Neuer Fehler“**, **„Alles in Ordnung“**, **„Warnung“** und **„Fehler gesehen“** (dieser immer mit seiner Farbe: Er hat keinen Schalter). Beim Lernen auf einem Pad einer APC mini mk2 oder einer APC40 mkII: Magenta blinkend bei einem neuen Fehler, Magenta bei einem gesehenen Fehler, Orange nur bei Warnungen und dunkel, wenn alles in Ordnung ist (ein grün leuchtendes Pad bedeutet in den Vorlagen „läuft“). Bei einem von Hand angelegten Pad einer der beiden (unter **„Steuert“** gewählt, auch bei einem Pad, das vorher etwas anderes steuerte) leuchtet ohne Auswahl „Neuer Fehler“ **„Blinkend“** und „Fehler gesehen“ **„Voll“** (bei der APC40 mkII **„Dauerhaft“**) in der Farbe von „Neuer Fehler“ (oder der von „Beim Überblenden“, wenn es sie von einer Szene mitbrachte), solange Sie keine andere wählen; was Sie in seinen Zeilen wählen, hat Vorrang. Ein Pad, das vorher etwas anderes steuerte, behält seine Farben und die Leuchtart von „Warnung“, es sei denn, „Warnung“ sähe dann aus wie „Neuer Fehler“ oder „Fehler gesehen“: Dann leuchtet „Warnung“ **„Pulsierend“**; war es grün, wählen Sie andere Farben, denn grün leuchtend bedeutet „läuft“. Die APC mini der ersten Generation hat keine weiteren Farben: Rot blinkend bei einem neuen Fehler, Rot bei einem gesehenen und Gelb blinkend bei Warnungen; legen Sie es weit weg vom Pad für „Spezialeffekte scharf schalten“. Bei einem von Hand angelegten Pad der APC mini der ersten Generation ist Blinken nur ein weiteres Farbfeld (die mit „~“, etwa „Rot, blinkend“), auf einem anderen Controller nur eine weitere Zahl: Jeder Zustand leuchtet mit dem Farbfeld oder der Zahl, die er hat, und „Fehler gesehen“ ohne eigenen Wert wie „Neuer Fehler“. Ein Druck darauf heißt „verstanden“: Die aktuellen Probleme, auch die Warnungen, gelten als gesehen, und das Pad hört auf zu blinken; ein neues lässt es wieder blinken. Das Pad eines abgezogenen Controllers kann nichts zeigen. Nicht an den Controllern getestet.
 
 Die LEDs des Controllers gehen aus, wenn Sie das Programm schließen, eine Zuordnung löschen oder einem anderen Bedienelement zuweisen, eine andere Show öffnen oder das Gerät oder sein Feedback deaktivieren.
+
+### Die Farben des SHOW auf den Pads
+
+Ein RGB-Pad einer Akai APC (APC mini mk2 oder APC40 mkII), das Sie von einer **SHOW-Taste** lernen, leuchtet in der Farbe dieser Taste: voll, solange sie läuft, gedimmt, solange sie aus ist (bei der APC40 mkII ein dunklerer Ton derselben Farbe), und pulsierend, wenn sie pausiert. Ändern Sie die Farbe der Taste, ändert sich das Pad mit; verschieben Sie die Taste in ihrem Abschnitt, folgt ihr das Pad. Eine Taste mit **„Flash: solange gedrückt“** ergibt ein Pad mit Flash. Die APC mini der ersten Generation hat nur Grün, Rot und Gelb: Das Pad nimmt die ähnlichste Farbe und geht aus, wenn nichts läuft; bei einer blauen, cyanfarbenen, violetten, weißen oder grauen Taste behält es seine eigenen Farben. Eine Taste ohne eigene Farbe gibt dem Pad das Blau, das sie im Design „Dunkel“ und auf dem Smartphone hat, auch wenn Sie ein anderes Design verwenden.
+
+Die Pads, die Sie von den Tasten eines **Playbacks** lernen (GO, Pause/Zurück, Flash), übernehmen die Farbe des Playbacks: seine eigene oder, wenn es keine hat, die seines Szenentyps. Sie folgen dem Playback auf diesem Platz: Wechseln Sie die Playback-Seite, übernehmen sie die Farbe des Playbacks der neuen Seite; ist der Platz leer, bleiben sie, wie sie waren.
+
+Im Zuordnungs-Editor zeigt **„LED-Farbe“**, woher sie kommt („Von der SHOW-Taste: Rot · Hauptseite“):
+
+- **„Im SHOW suchen“**: die SHOW-Tasten, die dasselbe tun wie die Zuordnung, mit ihrer Farbe. Wählen Sie eine, und das Pad übernimmt ihre Farbe.
+- **„Eigene Farben“**: hebt die Verknüpfung auf. Das Pad behält seine Farben, und Sie können sie in den Farbfeldern wählen.
+- **„Aus“**: **„Seine Farbe, gedimmt“** oder **„Dunkel“**.
+
+Ist seine Taste nicht mehr da (zum Beispiel, weil Sie ihren Abschnitt gelöscht haben), übernimmt das Pad die Farbe der Taste, die anderswo im SHOW dasselbe tut; gibt es mehrere in verschiedenen Farben, behält es seine bisherigen, bis Sie eine wählen. Alles stoppen, Tap und BeatGO haben keinen Zustand: Ihr Pad leuchtet gedimmt und voll, solange Sie es halten. Die Pads von **„Spezialeffekte scharf schalten“**, **„Show-Stopp“**, **„Zurückholen, was lief“**, **„Ausblenden auf Schwarz“** und **„Live-Zustand“** behalten immer ihre eigenen Farben; Tasten mit nur einer LED und Tastaturtasten haben keine Farbe.
+
+Für die Pads eines Controllers, der schon Zuordnungen hat (zum Beispiel aus „Alles zuordnen“), öffnen Sie **„Alles zuordnen“** in seiner Zeile unter „Geräte“ und wählen **„Farben des SHOW übernehmen“**. Jedes Pad, das dasselbe tut wie eine SHOW-Taste, übernimmt ihre Farbe, und die Tasten eines Playbacks ohne Taste im SHOW die des Playbacks. Eine Meldung sagt, wie viele Pads eine Farbe übernommen haben und wie viele dasselbe tun wie Tasten mehrerer Farben: Wählen Sie für diese eine mit „Im SHOW suchen“. Pads, die schon eine Farbe übernehmen, ändern sich nicht.
+
+In der Liste der Zuordnungen zeigt ein Quadrat die Farbe, in der jedes Pad leuchtet, mit einem Kettenglied, wenn es die einer SHOW-Taste oder eines Playbacks ist. Die Verknüpfung wird mit der Show gespeichert.
+
+> **Nicht mit echten Geräten getestet:** wie ähnlich die Farben der Pads denen auf dem Bildschirm sind, ob gedimmt gut von aus zu unterscheiden ist, die dunklen Töne der APC40 mkII und das Timing der MIDI-Meldungen. Die Farben stammen aus der Farbtabelle jedes Controllers.
 
 ### Duplizieren und löschen
 

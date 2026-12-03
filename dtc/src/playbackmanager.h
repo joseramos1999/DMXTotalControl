@@ -161,6 +161,10 @@ public:
      *  xfadePos (where an A/B fader is, 0.0 - 1.0), clock (the clock of a
      *  Timecode list that plays, ms; -1 for none) } */
     Q_INVOKABLE QVariantMap slotInfo(int page, int slot) const;
+    /** The colour a playback shows ("#rrggbb"): its own, else the one of
+     *  the type of its function; "" for an empty slot. The LEDs of the pads
+     *  learnt from its buttons take it (ControlMapper) */
+    QString slotColour(int page, int slot) const;
     /** The same as slotInfo, for a function (without page and slot) */
     Q_INVOKABLE QVariantMap functionStatus(int functionId) const;
 
