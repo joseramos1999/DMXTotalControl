@@ -1931,6 +1931,10 @@ QVariantList ControlMapper::targets() const
         // (barra de pestañas · ola 2: a page of the program, from a pad or a
         // key; never from the SHOW, the phone or a cue)
         << t("appPage", "button", tr("Go to a tab"), "appPage")
+        // (ola 3: a page of the SHOW; also in the kiosk)
+        << t("showPage", "button", tr("SHOW page"), "showPage")
+        << t("showPageNext", "button", tr("Next SHOW page"), "")
+        << t("showPagePrevious", "button", tr("Previous SHOW page"), "")
         << t("grandMaster", "fader", tr("Grand master"), "")
         << t("groupMaster", "fader", tr("Master of a group"), "zone")
         << t("sceneDimmer", "fader", tr("Live dimmer of a scene"), "function")
@@ -1988,6 +1992,12 @@ QVariantList ControlMapper::pages(const QString &keep) const
 bool ControlMapper::isPage(const QString &id)
 {
     return pageIds().contains(id);
+}
+
+bool ControlMapper::isShowPageTarget(const QString &target)
+{
+    return target == QLatin1String("showPage") || target == QLatin1String("showPageNext") ||
+           target == QLatin1String("showPagePrevious");
 }
 
 QString ControlMapper::shownPage() const
@@ -2117,6 +2127,9 @@ QVariantMap ControlMapper::defaultsFor(const QString &target) const
     // (barra de pestañas · ola 2: no page yet, «Elige una pestaña…»)
     if (target == "appPage")
         m.insert("pageId", QString());
+    // (ola 3: no page yet, «Elige una página…»)
+    if (target == "showPage")
+        m.insert("showPageId", QString());
     if (target.startsWith("playback"))
     {
         // a slot of the current playback page (pbPage -1), the first cue;
@@ -2208,6 +2221,9 @@ bool ControlMapper::drivesNothing(const QVariantMap &m) const
     // doesn't have (a show of a newer one)
     if (target == QLatin1String("appPage"))
         return isPage(m.value("pageId").toString()) == false;
+    // (ola 3) no page chosen, or one deleted
+    if (target == QLatin1String("showPage"))
+        return m_core->surface() == nullptr || m_core->surface()->pageIndex(m.value("showPageId").toString()) < 0;
     if (isSlotTarget(target))
     {
         // a playback bound to its function: that one, deleted; a slot of a
@@ -2459,7 +2475,7 @@ int ControlMapper::countFor(const QVariantMap &target) const
     {
         bool same = m.value("target") == target.value("target");
         for (const char *key : { "functionId", "zoneId", "index", "mixerId", "page", "section", "cell", "paletteId", "groupId",
-                                 "pbPage", "slot", "cue", "pageId" })
+                                 "pbPage", "slot", "cue", "pageId", "showPageId" })
             if (target.contains(key) && m.value(key) != target.value(key))
                 same = false;
         if (same)
@@ -2559,6 +2575,28 @@ QVariantMap ControlMapper::surfaceFaderItem(const QVariantMap &m) const
     if (page < 0)
         return QVariantMap();
     return m_core->surface()->item(page, m.value("section").toString(), m.value("cell").toInt());
+}
+
+void ControlMapper::settleShowPages(const QStringList &made)
+{
+    ShowSurface *surface = m_core->surface();
+    if (surface == nullptr)
+        return;
+    bool changed = false;
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("target").toString() != QLatin1String("showPage"))
+            continue;
+        const QString page = m.value("showPageId").toString();
+        if (page.isEmpty() || page == QLatin1String("p-1") || (surface->pageIndex(page) >= 0 && made.contains(page) == false))
+            continue;
+        // ("p-1": an ID no page ever gets, as checkLoaded() keeps them)
+        m.insert("showPageId", QStringLiteral("p-1"));
+        m_sentFeedback.remove(m.value("id").toInt());
+        changed = true;
+    }
+    if (changed)
+        emit mappingsChanged();
 }
 
 void ControlMapper::slotSurfacePagesChanged()
@@ -2744,6 +2782,16 @@ QString ControlMapper::describeTarget(const QVariantMap &m) const
         for (const QVariant &v : pages(page))
             if (v.toMap().value("id").toString() == page)
                 detail = v.toMap().value("name").toString();
+    }
+    // (ola 3) its page of the SHOW, by its name now; one deleted, so
+    if (target == "showPage")
+    {
+        const QString page = m.value("showPageId").toString();
+        const int index = m_core->surface() != nullptr ? m_core->surface()->pageIndex(page) : -1;
+        if (index >= 0)
+            detail = m_core->surface()->pages().at(index).toMap().value("name").toString();
+        else if (page.isEmpty() == false)
+            detail = tr("deleted page");
     }
     if (target == "surfaceFader")
     {
@@ -3582,6 +3630,20 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
             emit pageWanted(page);
         return;
     }
+    // (ola 3) «Página del SHOW»: on the press, in any mode; that page, the
+    // next or the previous one of the page the SHOW shows (no further than
+    // the last or the first). Main.qml shows it or not (a dialog open)
+    if (isShowPageTarget(target))
+    {
+        ShowSurface *surface = m_core->surface();
+        if (pressed == false || surface == nullptr)
+            return;
+        const QString page = target == "showPage" ? m.value("showPageId").toString()
+                           : surface->pageId(surface->currentPage() + (target == "showPageNext" ? 1 : -1));
+        if (surface->pageIndex(page) >= 0)
+            emit showPageWanted(page);
+        return;
+    }
 
     // momentary actions: on the press
     if (target == "stopAll" || target == "tap" || target == "beatgo" ||
@@ -3885,7 +3947,30 @@ int ControlMapper::buttonState(const QVariantMap &m) const
     if (target == "appPage")
     {
         const QString page = m.value("pageId").toString();
-        return isPage(page) == false ? -1 : page == m_shownPage ? 1 : 0;
+        if (isPage(page) == false)
+            return -1;
+        // (ola 3) «Show» is the SHOW on a page not fixed on the tab bar, as
+        // its tab: dark while it shows one fixed there (pressing it goes)
+        const ShowSurface *surface = m_core->surface();
+        if (page == QLatin1String("show") && surface != nullptr && surface->isPinned(surface->pageId(surface->currentPage())))
+            return 0;
+        return page == m_shownPage ? 1 : 0;
+    }
+    // (ola 3) a page of the SHOW: on while the SHOW shows it on the desk
+    // (also the kiosk); dark: a page deleted. The next or the previous one:
+    // on while there is one
+    if (isShowPageTarget(target))
+    {
+        const ShowSurface *surface = m_core->surface();
+        if (surface == nullptr)
+            return -1;
+        const int now = surface->currentPage();
+        if (target == "showPageNext")
+            return now + 1 < surface->pageCount() ? 1 : 0;
+        if (target == "showPagePrevious")
+            return now > 0 && now - 1 < surface->pageCount() ? 1 : 0;
+        const int index = surface->pageIndex(m.value("showPageId").toString());
+        return index < 0 ? -1 : index == now && m_shownPage == QLatin1String("show") ? 1 : 0;
     }
     if (target == "pauseAll")
         return m_core->zones()->paused() ? 1 : 0;
@@ -4260,7 +4345,7 @@ QVariantList ControlMapper::ledStates(const QString &target) const
         return QVariantList({ state("on", tr("New error")), state("off", tr("All well")),
                               state("paused", tr("Warning")), state("fade", tr("Error seen")) });
     // (barra de pestañas · ola 2) a tab: on screen or not
-    if (target == "appPage")
+    if (target == "appPage" || target == "showPage")
         return QVariantList({ state("on", tr("On screen")), state("off", tr("Another page")) });
     QVariantList states({ state("on", tr("On")), state("off", tr("Off")), state("paused", tr("Paused")) });
     // (a scene: a colour of its own while it fades, switched on or not)
@@ -5094,8 +5179,10 @@ void ControlMapper::pressTarget(const QVariantMap &target, bool pressed)
 void ControlMapper::applyTarget(const QVariantMap &target, bool pressed, bool select)
 {
     // (barra de pestañas · ola 2) a button of the SHOW, the phone or a cue
-    // never changes the page of the desk (a show edited by hand)
-    if (target.value("target").toString() == QLatin1String("appPage"))
+    // never changes the page of the desk (a show edited by hand); ola 3:
+    // nor the page of its SHOW
+    if (target.value("target").toString() == QLatin1String("appPage") ||
+        isShowPageTarget(target.value("target").toString()))
         return;
     QVariantMap m = defaultsFor(target.value("target").toString());
     for (auto it = target.cbegin(); it != target.cend(); ++it)

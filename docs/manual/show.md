@@ -183,7 +183,9 @@ En el modo edición, suelta una escena sobre una tira para ponerla en ese playba
 
 - En el modo edición, **«+ Página»** añade una página.
 - Haz clic en el nombre de una página para verla. Las pestañas de página se ven si hay más de una.
-- En el modo edición, doble clic en una pestaña la renombra; clic derecho abre **«Renombrar…»**, **«Mover a la izquierda»**, **«Mover a la derecha»** y **«Eliminar la página…»**. Al eliminar se avisa de cuántas secciones y controles se van con ella: no se puede deshacer.
+- En el modo edición, doble clic en una pestaña la renombra; clic derecho abre **«Renombrar…»**, **«Mover a la izquierda»**, **«Mover a la derecha»** y **«Eliminar la página…»**. Al eliminar se avisa de cuántas secciones y controles se van con ella (y, si está fijada en la barra de pestañas, de que su pestaña sale también): no se puede deshacer.
+- El clic derecho en su nombre, también fuera del modo edición, tiene **«Fijar en la barra de pestañas»**: la página gana su propia pestaña en la [barra lateral](index.md#la-barra-de-pestañas), después de las del programa, y eso se guarda con el show. Una página fijada lleva un ancla junto a su nombre; **«Quitar de la barra de pestañas»** la quita. Con el SHOW bloqueado no hay menú.
+- Cada página tiene un identificador propio: su pestaña y sus mapeos [«Página del SHOW»](mapeos.md#página-del-show) la siguen aunque la muevas o la renombres. Una versión anterior del programa abre el show sin las páginas fijadas en la barra; si lo guarda, esos mapeos se quedan sin página.
 
 ## Llevar cualquier control al SHOW
 
@@ -207,4 +209,5 @@ Consulta [Opciones](opciones.md#show-y-bloqueo).
 
 - Las **teclas** de los botones solo funcionan en la página Show. Por eso, en esta página la tecla G no hace BeatGO.
 - En el modo Mapear, los botones y los faders del SHOW se pueden asignar a un controlador; un control MIDI puede mover un fader del SHOW entero, con todos sus elementos (consulta [Mapeos](mapeos.md)).
+- Un mapeo [«Página del SHOW»](mapeos.md#página-del-show) (una página, la siguiente o la anterior) cambia de página desde un pad o una tecla, también con el SHOW bloqueado.
 - Las páginas del SHOW se ven y se usan en el móvil o la tablet con el [control remoto](remoto.md).

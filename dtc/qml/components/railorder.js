@@ -169,10 +169,23 @@ function changed(table, saved, hidden) {
     return visible(table, saved, hidden).join(",") !== visible(table, [], []).join(",")
 }
 
-/** The id of the tab $n of the rail (0: the first, Ctrl+1); "" none */
-function nth(table, saved, hidden, n) {
-    const on = visible(table, saved, hidden)
+/** The id of the tab $n of the rail (0: the first, Ctrl+1), the pages of
+ *  the SHOW fixed on it ($pinned, their tab ids) after the tabs of the
+ *  program; "" none */
+function nth(table, saved, hidden, n, pinned) {
+    const on = visible(table, saved, hidden).concat(listOf(pinned))
     return n >= 0 && n < on.length ? on[n] : ""
+}
+
+/** (Barra de pestañas · ola 3) The tabs drawn ($tabs, of tabs()) with the
+ *  pages of the SHOW fixed on the rail ($pinned: their tab ids, in their
+ *  order; the show keeps them): after the tabs of the program (the ones of
+ *  every show keep their places), before the page on screen off the rail.
+ *  Each fixed one { id, temporary: false, pinned: true } */
+function withPinned(tabs, pinned) {
+    const list = tabs || []
+    const fixed = listOf(pinned).map(id => ({ id: id, temporary: false, pinned: true }))
+    return list.filter(t => t.temporary !== true).concat(fixed).concat(list.filter(t => t.temporary === true))
 }
 
 /** How tall a tab is on a rail of $room px with $count tabs: from 66 px

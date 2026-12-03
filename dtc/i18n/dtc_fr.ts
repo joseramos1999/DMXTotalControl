@@ -1144,6 +1144,22 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Another page</source>
         <translation>Une autre page</translation>
     </message>
+    <message>
+        <source>SHOW page</source>
+        <translation>Page du SHOW</translation>
+    </message>
+    <message>
+        <source>Next SHOW page</source>
+        <translation>Page suivante du SHOW</translation>
+    </message>
+    <message>
+        <source>Previous SHOW page</source>
+        <translation>Page précédente du SHOW</translation>
+    </message>
+    <message>
+        <source>deleted page</source>
+        <translation>page supprimée</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -6762,6 +6778,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>It never asks for the password: a locked screen stays closed and a notice says so. It does nothing with the SHOW locked or a dialog open</source>
         <translation>Ne demande jamais le mot de passe&#xa0;: un écran verrouillé reste fermé et un avis le signale. Ne fait rien avec le SHOW verrouillé ni avec une boîte de dialogue ouverte</translation>
+    </message>
+    <message>
+        <source>Choose a page…</source>
+        <translation>Choisissez une page…</translation>
+    </message>
+    <message>
+        <source>The SHOW comes on screen on that page, also locked (the kiosk). It does nothing with a dialog open; after the last page and before the first, nothing either</source>
+        <translation>Le SHOW s’affiche à l’écran sur cette page, même verrouillé (borne). Ne fait rien avec une boîte de dialogue ouverte&#xa0;; après la dernière page et avant la première, rien non plus</translation>
     </message>
 </context>
 <context>
@@ -14105,6 +14129,22 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
+    <message>
+        <source>Take it off the tab bar</source>
+        <translation>Retirer de la barre d’onglets</translation>
+    </message>
+    <message>
+        <source>Fix it on the tab bar</source>
+        <translation>Fixer dans la barre d’onglets</translation>
+    </message>
+    <message>
+        <source>Its tab comes after the tabs of the program, on any computer: the show keeps it</source>
+        <translation>Son onglet vient après ceux du programme, sur n’importe quel ordinateur&#xa0;: le show le garde</translation>
+    </message>
+    <message>
+        <source>Its tab goes from the tab bar too.</source>
+        <translation>Son onglet quitte aussi la barre d’onglets.</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -14155,6 +14195,26 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Touch</source>
         <translation>Tactile</translation>
+    </message>
+    <message>
+        <source>Stage manager</source>
+        <translation>Régisseur</translation>
+    </message>
+    <message>
+        <source>Special effects</source>
+        <translation>Effets spéciaux</translation>
+    </message>
+    <message>
+        <source>Safety</source>
+        <translation>Sécurité</translation>
+    </message>
+    <message>
+        <source>Fires</source>
+        <translation>Déclenchements</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mixeur</translation>
     </message>
 </context>
 <context>
@@ -15815,10 +15875,6 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Ajouter un onglet</translation>
     </message>
     <message>
-        <source>All are on the bar</source>
-        <translation>Tous sont dans la barre</translation>
-    </message>
-    <message>
         <source>Customize the bar…</source>
         <translation>Personnaliser la barre…</translation>
     </message>
@@ -15829,6 +15885,58 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>The tabs as when the program was installed</source>
         <translation>Les onglets comme à l’installation du programme</translation>
+    </message>
+    <message>
+        <source>Page of the SHOW</source>
+        <translation>Page du SHOW</translation>
+    </message>
+    <message>
+        <source>Take it off the bar</source>
+        <translation>Retirer de la barre</translation>
+    </message>
+    <message>
+        <source>The page stays in the SHOW. The pages fixed on the bar are saved with the show</source>
+        <translation>La page reste dans le SHOW. Les pages fixées dans la barre sont enregistrées avec le show</translation>
+    </message>
+    <message>
+        <source>Pages of the SHOW</source>
+        <translation>Pages du SHOW</translation>
+    </message>
+    <message>
+        <source>New page of the SHOW</source>
+        <translation>Nouvelle page du SHOW</translation>
+    </message>
+    <message>
+        <source>Blank page</source>
+        <translation>Page vierge</translation>
+    </message>
+    <message>
+        <source>Built in the SHOW, in edit mode</source>
+        <translation>Construite dans le SHOW, en mode édition</translation>
+    </message>
+    <message>
+        <source>Stage manager</source>
+        <translation>Régisseur</translation>
+    </message>
+    <message>
+        <source>The clock, a countdown, notes and what is playing</source>
+        <translation>L’horloge, un compte à rebours, des notes et ce qui joue</translation>
+    </message>
+    <message>
+        <source>Special effects</source>
+        <translation>Effets spéciaux</translation>
+    </message>
+    <message>
+        <source>Arm them, the show stop and the fade to black, and the scenes that fire them</source>
+        <translation>Les armer, l’arrêt du show et le fondu au noir, et les scènes qui les déclenchent</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mixeur</translation>
+    </message>
+    <message>
+        <source>The live mixer, the grand master and the masters of the groups</source>
+        <translation>Le mixeur en direct, le grand master et les masters des groupes</translation>
     </message>
 </context>
 <context>
@@ -15868,6 +15976,10 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Close</source>
         <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Pages of the SHOW: after the other tabs, saved with the show</source>
+        <translation>Pages du SHOW&#xa0;: après les autres onglets, enregistrées avec le show</translation>
     </message>
 </context>
 </TS>

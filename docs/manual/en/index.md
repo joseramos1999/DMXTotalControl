@@ -57,8 +57,11 @@ The tabs of the sidebar can be ordered and hidden on each computer. Right-click 
 
 - **Options** is never hidden: it is the way back to this list.
 - Hiding is not locking: a hidden page still opens with its F key, a “Check” link or a [“Go to a tab”](mapeos.md#go-to-a-tab) mapping, and what is mapped still works. While it is on screen, its tab is dimmed at the end of the bar, and its menu has **Put it back on the bar**. To protect it, lock its screen.
-- With Setup locked, changing the bar (hide, add, move, customize or reset) asks for the password.
-- **Ctrl+1** to **Ctrl+9** open the first to the ninth tab of the bar, in its order. The F keys always open their page, wherever its tab is.
+- **SHOW pages on the bar**: a page of the [SHOW](show.md#pages) can have its own tab. Fix it with a right click on its name › **“Fix it on the tab bar”**, or from **Add a tab › Pages of the SHOW**. Their tabs go together at the end, after the tabs of the program, and are saved with the show, not on this computer: this way the usual tabs don't change place from one show to another. **Move up** and **Move down** order them among themselves; **Take it off the bar** removes its tab, and the page stays in the SHOW. In **Customize the bar** they are listed apart, under “Pages of the SHOW”.
+- The **Show** tab (and **F2**) opens the SHOW on a page that is not fixed: the one shown, or the last of them you saw (if all of them are fixed, the SHOW as it is). While a fixed page is shown, its tab is lit, not the Show one.
+- **Add a tab › New page of the SHOW** makes a page, fixes it on the bar and opens it: **“Blank page”** (to build it in edit mode), **“Stage manager”** (the clock, a countdown, notes and what is playing), **“Special effects”** (arming them, the show stop and the fade to black, and a flash button for each scene that fires a protected effect) or **“Mixer”** (the live mixer, the grand master and the masters of the groups).
+- With Setup locked, changing the bar (hide, add, move, customize or reset) asks for the password. Fixing, removing or moving a SHOW page, or making one, changes the show: it also asks for the password with SHOW editing locked.
+- **Ctrl+1** to **Ctrl+9** open the first to the ninth tab of the bar, in its order, the SHOW pages too. The F keys always open their page, wherever its tab is.
 - If the tabs don't fit, the bar scrolls with the wheel or with a finger. When it moves by itself (you opened a page with a key, a link or a mapping, or its tabs changed), it ignores taps for half a second.
 - New pages that an update brings arrive hidden, marked “New” in the menu and in Customize the bar.
 

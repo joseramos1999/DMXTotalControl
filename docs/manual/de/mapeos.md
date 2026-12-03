@@ -59,7 +59,7 @@ Ein Bedienelement des Programms kann mehrere Zuordnungen haben (zum Beispiel ein
 - **Programmieren**: die Paletten.
 - **Playbacks**: die Seitennamen, ◀ ▶ der Seiten, „Alle freigeben“, „Zurück“, das große GO, und bei jedem Playback sein ×, sein Name (auswählen), seine drei Tasten und sein Fader.
 - **SHOW**: die Tasten und Fader (der ganze Fader, mit all seinen Elementen) und ◀ ▶ der Playback-Bereiche.
-- **Die Tab-Leiste** nicht: Im Lernmodus wechselt sie weiterhin die Seite. Um einen Tab mit einem Pad oder einer Taste zu öffnen, legen Sie auf dieser Seite eine Zuordnung [„Zu einem Tab wechseln“](mapeos.md#zu-einem-tab-wechseln) an.
+- **Die Tab-Leiste** nicht: Im Lernmodus wechselt sie weiterhin die Seite. Um einen Tab mit einem Pad oder einer Taste zu öffnen, legen Sie auf dieser Seite eine Zuordnung [„Zu einem Tab wechseln“](mapeos.md#zu-einem-tab-wechseln) an, und für eine SHOW-Seite eine Zuordnung [„SHOW-Seite“](mapeos.md#show-seite).
 
 ## Die Liste der Zuordnungen
 
@@ -102,6 +102,7 @@ Was die Zuordnung tut. Die **Tasten**:
 | Ausblenden auf Schwarz | Nimmt das Licht in ihrer **Zeit** herunter (Standard 3 s; die Liste zeigt „Ausblenden auf Schwarz — 3 s“) und schaltet dann den Blackout ein. |
 | Live-Zustand | Meldet, dass Sie die Probleme der [Zustandsanzeige](directo.md#zustandsanzeige) gesehen haben: Ihr Pad hört auf zu blinken. Sonst ändert es nichts, und die Aktionen der Cues drücken es nie. |
 | Zu einem Tab wechseln | Öffnet die Seite, die Sie darunter wählen, auch wenn sie in der Leiste ausgeblendet ist. Siehe [Zu einem Tab wechseln](mapeos.md#zu-einem-tab-wechseln). |
+| SHOW-Seite / Nächste SHOW-Seite / Vorherige SHOW-Seite | Die SHOW auf dem Bildschirm auf dieser Seite, auch gesperrt. Siehe [SHOW-Seite](mapeos.md#show-seite). |
 
 Die **Fader**:
 
@@ -144,6 +145,20 @@ Beispiel: Die Pads der APC starten Szenen und wählen sie so aus. Ein Drehregler
 - Seine LED zeigt **„Auf dem Bildschirm“**, solange diese Seite zu sehen ist, und sonst **„Eine andere Seite“**.
 - Es lässt sich nicht in die SHOW bringen und nicht vom Smartphone oder von einer Cue aus drücken: Das Smartphone wechselt nie die Seite dieses Computers.
 - Eine Zuordnung zu einem Tab, den diese Version nicht hat (aus einer Show einer neueren Version), bleibt, wie sie ist, und tut nichts: Die Liste zeigt „(nicht in dieser Version)“, und „Prüfen“ zählt sie zu den Zuordnungen, die nichts mehr steuern.
+
+Nicht an den Controllern getestet.
+
+### SHOW-Seite
+
+**„SHOW-Seite“** bringt die SHOW auf der Seite auf den Bildschirm, die Sie unter **Steuert** wählen. **„Nächste SHOW-Seite“** und **„Vorherige SHOW-Seite“** gehen zur Nachbarseite der Seite, die die SHOW gerade zeigt. So wechselt eine Reihe Pads die Seiten der SHOW, ohne den Bildschirm zu berühren, auch im Kiosk.
+
+- Es wirkt beim Drücken und hat kein **Verhalten**.
+- Es funktioniert auch bei gesperrter SHOW (dem Kiosk), ohne sie zu entsperren, und fragt nie nach dem Passwort.
+- Mit einem offenen Dialog oder Menü passiert nichts. Nach der letzten Seite tut „nächste“ nichts, und vor der ersten „vorherige“ ebenso wenig: Es springt nicht an den Anfang zurück.
+- Es folgt seiner Seite, auch wenn Sie sie verschieben oder umbenennen. Löschen Sie sie, zeigt die Liste „gelöschte Seite“, es tut nichts, und „Prüfen“ zählt es zu den Zuordnungen, die nichts mehr steuern.
+- Im Lernmodus, mit einem ausstehenden Bedienelement, wird das Pad beim Drücken diesem zugeordnet, und die Seite wechselt nicht.
+- Seine LED: bei „SHOW-Seite“ **„Auf dem Bildschirm“**, solange die SHOW diese Seite zeigt, und sonst **„Eine andere Seite“**; bei „nächste“ und „vorherige“ an, solange es eine Seite gibt, zu der es gehen kann.
+- Es lässt sich nicht in die SHOW bringen und nicht vom Smartphone oder von einer Cue aus drücken.
 
 Nicht an den Controllern getestet.
 

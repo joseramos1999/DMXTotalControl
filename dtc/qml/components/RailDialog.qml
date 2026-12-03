@@ -38,6 +38,41 @@ Popup {
      *  keys), on (on the rail), always (never off it), fresh (an update
      *  brought it: «New»), canUp, canDown } */
     property var rows: []
+    /** (Ola 3) The pages of the SHOW, as rows too: the ones fixed on the
+     *  rail first, in the order of their tabs (on, their arrows), then the
+     *  others. Saved with the show, not on this computer */
+    property var showRows: []
+    /** The order of the rows of the SHOW on screen (their IDs): taken when
+     *  the dialog opens and after an arrow. A switch changes its row in
+     *  place: the row under the hand keeps its page */
+    property var showOrder: []
+    /** The pages of the SHOW fixed on the rail, as last seen */
+    property var showPinned: []
+    /** $showRows in the order of $showOrder (one not in it: at the end) */
+    readonly property var shownShowRows: {
+        const left = {}
+        for (const r of showRows)
+            left[r.id] = r
+        const out = []
+        for (const id of showOrder) {
+            if (left[id] !== undefined) {
+                out.push(left[id])
+                delete left[id]
+            }
+        }
+        return out.concat(showRows.filter(r => left[r.id] !== undefined))
+    }
+    onAboutToShow: showOrder = showRows.map(r => r.id)
+    onShowRowsChanged: {
+        const pinned = showRows.filter(r => r.on === true).map(r => r.id)
+        // (an arrow: the same pages fixed, in another order: the rows follow
+        // it; a switch: every row stays where it is)
+        const moved = pinned.length === showPinned.length && pinned.join("\n") !== showPinned.join("\n")
+                      && pinned.every(id => showPinned.indexOf(id) >= 0)
+        if (!visible || moved)
+            showOrder = showRows.map(r => r.id)
+        showPinned = pinned
+    }
     /** The rail is not the one of a new install */
     property bool changed: false
 
@@ -54,6 +89,99 @@ Popup {
     closePolicy: Popup.NoAutoClose
     padding: 18
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
+
+    /** A page in the list: its glyph, its name and its keys, «Nueva», its
+     *  arrows and its switch «En la barra» */
+    component RailRow: Rectangle {
+        id: row
+        property var modelData: ({})
+        /** Its arrows ($delta -1, 1) and its switch ($off) */
+        signal moveWanted(int delta)
+        signal hideWanted(bool off)
+        objectName: "row-" + (modelData.id || "")
+        width: parent ? parent.width : 0
+        height: 44
+        radius: Theme.radiusSmall
+        color: modelData.on ? Theme.surfaceRaised : "transparent"
+
+        RowLayout {
+            anchors { fill: parent; leftMargin: 10; rightMargin: 6 }
+            spacing: 8
+            IconLabel {
+                Layout.preferredWidth: 22
+                icon: row.modelData.icon || ""
+                size: 16
+                color: row.modelData.on ? Theme.textDim : Theme.textFaint
+            }
+            Column {
+                Layout.fillWidth: true
+                Text {
+                    width: parent.width
+                    text: row.modelData.text || ""
+                    color: row.modelData.on ? Theme.text : Theme.textDim
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+                Text {
+                    width: parent.width
+                    visible: text.length > 0
+                    text: row.modelData.always ? qsTr("Always on the bar: the way back to this list")
+                                                                     : row.modelData.hint || ""
+                    color: Theme.textFaint
+                    font.pixelSize: Theme.fontSmall
+                    elide: Text.ElideRight
+                }
+            }
+            // (an update brought it)
+            Rectangle {
+                objectName: "fresh"
+                visible: row.modelData.fresh === true
+                radius: height / 2
+                implicitWidth: freshText.implicitWidth + 12
+                implicitHeight: freshText.implicitHeight + 4
+                color: Theme.fill(Theme.accent)
+                Text {
+                    id: freshText
+                    anchors.centerIn: parent
+                    text: qsTr("New")
+                    color: Theme.textOn(Theme.fill(Theme.accent))
+                    font.pixelSize: Theme.fontSmall
+                    font.weight: Font.DemiBold
+                }
+            }
+            AppButton {
+                objectName: "up"
+                iconGlyph: Theme.iconChevronUp
+                enabled: row.modelData.canUp === true
+                ToolTip.text: qsTr("Move up")
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                onClicked: row.moveWanted(-1)
+            }
+            AppButton {
+                objectName: "down"
+                iconGlyph: Theme.iconChevronDown
+                enabled: row.modelData.canDown === true
+                ToolTip.text: qsTr("Move down")
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                onClicked: row.moveWanted(1)
+            }
+            AppSwitch {
+                objectName: "on"
+                checked: row.modelData.on === true
+                enabled: row.modelData.always !== true
+                ToolTip.text: qsTr("On the bar")
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                onToggled: {
+                    row.hideWanted(!checked)
+                    // (the password refused: as the rail is)
+                    checked = Qt.binding(() => row.modelData.on === true)
+                }
+            }
+        }
+    }
 
     contentItem: ColumnLayout {
         spacing: 10
@@ -93,93 +221,35 @@ Popup {
                     // (by their count: a change of the rail changes the rows
                     // in place, the one under the hand stays)
                     model: dialog.rows.length
-                    delegate: Rectangle {
-                        id: row
+                    delegate: RailRow {
                         required property int index
-                        readonly property var modelData: dialog.rows[index] || ({})
-                        objectName: "row-" + (modelData.id || "")
-                        width: rowsColumn.width
-                        height: 44
-                        radius: Theme.radiusSmall
-                        color: modelData.on ? Theme.surfaceRaised : "transparent"
-
-                        RowLayout {
-                            anchors { fill: parent; leftMargin: 10; rightMargin: 6 }
-                            spacing: 8
-                            IconLabel {
-                                Layout.preferredWidth: 22
-                                icon: row.modelData.icon || ""
-                                size: 16
-                                color: row.modelData.on ? Theme.textDim : Theme.textFaint
-                            }
-                            Column {
-                                Layout.fillWidth: true
-                                Text {
-                                    width: parent.width
-                                    text: row.modelData.text || ""
-                                    color: row.modelData.on ? Theme.text : Theme.textDim
-                                    font.weight: Font.DemiBold
-                                    elide: Text.ElideRight
-                                }
-                                Text {
-                                    width: parent.width
-                                    visible: text.length > 0
-                                    text: row.modelData.always ? qsTr("Always on the bar: the way back to this list")
-                                                                                 : row.modelData.hint || ""
-                                    color: Theme.textFaint
-                                    font.pixelSize: Theme.fontSmall
-                                    elide: Text.ElideRight
-                                }
-                            }
-                            // (an update brought it)
-                            Rectangle {
-                                objectName: "fresh"
-                                visible: row.modelData.fresh === true
-                                radius: height / 2
-                                implicitWidth: freshText.implicitWidth + 12
-                                implicitHeight: freshText.implicitHeight + 4
-                                color: Theme.fill(Theme.accent)
-                                Text {
-                                    id: freshText
-                                    anchors.centerIn: parent
-                                    text: qsTr("New")
-                                    color: Theme.textOn(Theme.fill(Theme.accent))
-                                    font.pixelSize: Theme.fontSmall
-                                    font.weight: Font.DemiBold
-                                }
-                            }
-                            AppButton {
-                                objectName: "up"
-                                iconGlyph: Theme.iconChevronUp
-                                enabled: row.modelData.canUp === true
-                                ToolTip.text: qsTr("Move up")
-                                ToolTip.visible: hovered
-                                ToolTip.delay: 600
-                                onClicked: dialog.moveWanted(row.modelData.id, -1)
-                            }
-                            AppButton {
-                                objectName: "down"
-                                iconGlyph: Theme.iconChevronDown
-                                enabled: row.modelData.canDown === true
-                                ToolTip.text: qsTr("Move down")
-                                ToolTip.visible: hovered
-                                ToolTip.delay: 600
-                                onClicked: dialog.moveWanted(row.modelData.id, 1)
-                            }
-                            AppSwitch {
-                                objectName: "on"
-                                checked: row.modelData.on === true
-                                enabled: row.modelData.always !== true
-                                ToolTip.text: qsTr("On the bar")
-                                ToolTip.visible: hovered
-                                ToolTip.delay: 600
-                                onToggled: {
-                                    dialog.hideWanted(row.modelData.id, !checked)
-                                    // (the password refused: as the rail is)
-                                    checked = Qt.binding(() => row.modelData.on === true)
-                                }
-                            }
-                        }
+                        modelData: dialog.rows[index] || ({})
+                        onMoveWanted: (delta) => dialog.moveWanted(modelData.id, delta)
+                        onHideWanted: (off) => dialog.hideWanted(modelData.id, off)
+                    }
+                }
+                // (ola 3) the pages of the SHOW: fixed on the rail, at its end
+                Text {
+                    objectName: "showTitle"
+                    visible: dialog.showRows.length > 0
+                    width: parent.width
+                    topPadding: 10
+                    bottomPadding: 2
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Pages of the SHOW: after the other tabs, saved with the show")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    font.weight: Font.DemiBold
+                }
+                Repeater {
+                    // (in the order they had when the dialog opened: a
+                    // switch never moves its row, an arrow does)
+                    model: dialog.shownShowRows.length
+                    delegate: RailRow {
+                        required property int index
+                        modelData: dialog.shownShowRows[index] || ({})
+                        onMoveWanted: (delta) => dialog.moveWanted(modelData.id, delta)
+                        onHideWanted: (off) => dialog.hideWanted(modelData.id, off)
                     }
                 }
             }

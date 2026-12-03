@@ -183,7 +183,9 @@ Nella modalità modifica, rilascia una scena su una striscia per metterla su que
 
 - Nella modalità modifica, **«+ Pagina»** aggiunge una pagina.
 - Fai clic sul nome di una pagina per vederla. Le schede delle pagine si vedono se ce n'è più di una.
-- Nella modalità modifica, un doppio clic su una scheda la rinomina; il clic destro apre **«Rinomina…»**, **«Sposta a sinistra»**, **«Sposta a destra»** e **«Elimina pagina…»**. Quando la elimini, viene indicato quante sezioni e controlli se ne vanno con lei: non si può annullare.
+- Nella modalità modifica, un doppio clic su una scheda la rinomina; il clic destro apre **«Rinomina…»**, **«Sposta a sinistra»**, **«Sposta a destra»** e **«Elimina pagina…»**. Quando la elimini, viene indicato quante sezioni e controlli se ne vanno con lei (e, se è fissata nella barra delle schede, che se ne va anche la sua scheda): non si può annullare.
+- Il clic destro sul suo nome, anche fuori dalla modalità modifica, ha **«Fissa nella barra delle schede»**: la pagina ha una scheda tutta sua nella [barra laterale](index.md#la-barra-delle-schede), dopo quelle del programma, e questo si salva con lo show. Una pagina fissata ha un'ancora accanto al nome; **«Togli dalla barra delle schede»** la toglie. Con lo SHOW bloccato non c'è menu.
+- Ogni pagina ha un identificatore suo: la sua scheda e le sue mappature [«Pagina dello SHOW»](mapeos.md#pagina-dello-show) la seguono anche se la sposti o la rinomini. Una versione precedente del programma apre lo show senza le pagine fissate nella barra; se lo salva, quelle mappature restano senza pagina.
 
 ## Portare qualsiasi controllo nello SHOW
 
@@ -207,4 +209,5 @@ Vedi [Opzioni](opciones.md#show-e-blocco).
 
 - I **tasti della tastiera** assegnati ai tasti funzionano solo nella pagina Show. Per questo, in questa pagina il tasto G non fa BeatGO.
 - Nella modalità Apprendi, i tasti e i fader dello SHOW si possono assegnare a un controller; un controllo MIDI può muovere un fader dello SHOW intero, con tutti i suoi elementi (vedi [Mappature](mapeos.md)).
+- Una mappatura [«Pagina dello SHOW»](mapeos.md#pagina-dello-show) (una pagina, la successiva o la precedente) cambia pagina da un pad o da un tasto, anche con lo SHOW bloccato.
 - Le pagine dello SHOW si vedono e si usano sul telefono o sul tablet con il [controllo remoto](remoto.md).

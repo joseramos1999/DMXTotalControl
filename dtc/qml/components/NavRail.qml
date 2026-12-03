@@ -29,6 +29,11 @@ import DMXTotalControl
  * under the hand by a drag. A right click or a long press opens the menu of
  * the rail («Ocultar», «Subir», «Bajar», «Pestañas ocultas», «Añadir
  * pestaña», «Personalizar la barra…», «Restablecer la barra»).
+ * (Ola 3) The pages of the SHOW fixed on the rail come after the tabs of
+ * the program, a block of their own (the show keeps it): «Quitar de la
+ * barra» instead of «Ocultar», «Subir» and «Bajar» inside the block;
+ * «Añadir pestaña» fixes a page of the SHOW or makes a new one from a
+ * template («Página nueva del SHOW»).
  * When the tabs don't fit, it scrolls (wheel, finger) and keeps the page on
  * screen in sight; once it moved by itself (the page changed from a key, a
  * link) or its tabs changed, it takes no tap for 500 ms (the rule of the
@@ -42,11 +47,15 @@ Item {
 
     /** The tabs drawn, in order: { id, text, icon, hint (its keys), locked
      *  (its screen asks the password), always (never hidden), temporary (off
-     *  the rail, on screen now) } */
+     *  the rail, on screen now), pinned (ola 3: a page of the SHOW fixed on
+     *  the rail, after the tabs of the program) } */
     property var tabs: []
     /** The pages off the rail, in its order: { id, text, icon, fresh (an
      *  update brought it: «New») } */
     property var hiddenTabs: []
+    /** (Ola 3) The pages of the SHOW not fixed on the rail, in the order of
+     *  the SHOW: { id ("show:" and the ID of the page), text, icon } */
+    property var showPages: []
     /** The id of the page on screen */
     property string currentId: ""
     /** The rail is not the one of a new install (its order, its hidden tabs) */
@@ -72,16 +81,33 @@ Item {
     signal moveWanted(string id, int delta)
     signal customizeWanted()
     signal resetWanted()
+    /** (Ola 3) A new page of the SHOW on the rail: "blank", or a template
+     *  ("stage", "effects", "mixer") */
+    signal newPageWanted(string kind)
 
     /** The tab $id drawn (null: not on the rail) */
     function tabOf(id) {
         return tabs.find(t => t.id === id) || null
     }
-    /** Whether $id can go $delta places among the tabs on the rail */
+    /** Whether $id can go $delta places among the tabs on the rail (ola 3:
+     *  those of the program, or the pages of the SHOW fixed on it) */
     function canMove(id, delta) {
-        const on = tabs.filter(t => !t.temporary).map(t => t.id)
+        const tab = tabOf(id)
+        if (tab === null || tab.temporary === true)
+            return false
+        const on = tabs.filter(t => !t.temporary && (t.pinned === true) === (tab.pinned === true)).map(t => t.id)
         const k = on.indexOf(id)
         return k >= 0 && k + delta >= 0 && k + delta < on.length
+    }
+    /** $object (of an Instantiator) the entry $index after $title in $menu */
+    function insertAfter(menu, title, index, object) {
+        for (let i = 0; i < menu.count; i++) {
+            if (menu.itemAt(i) === title) {
+                menu.insertItem(i + 1 + index, object)
+                return
+            }
+        }
+        menu.addItem(object)
     }
     /** The menu of the rail at $x, $y of $item, on the tab $id ("": the
      *  rail itself, below its tabs) */
@@ -262,16 +288,25 @@ Item {
         MenuHeader {
             glyph: menu.tab ? menu.tab.icon : Theme.iconList
             title: menu.tab ? menu.tab.text : qsTr("Tab bar")
-            subtitle: menu.tab ? qsTr("Tab bar") : ""
+            subtitle: menu.tab ? (menu.tab.pinned === true ? qsTr("Page of the SHOW") : qsTr("Tab bar")) : ""
         }
         ActionMenuItem {
             objectName: "hide"
             text: qsTr("Hide")
             glyph: Theme.iconEyeSlash
-            shown: menu.inRail
+            shown: menu.inRail && menu.tab.pinned !== true
             enabled: shown && menu.tab.always !== true
             hint: menu.inRail && menu.tab.always === true ? qsTr("Always on the bar") : ""
             tip: qsTr("Its key, the links and a mapping still open it; what is mapped still works")
+            onTriggered: rail.hideWanted(menu.tabId, true)
+        }
+        // (ola 3) a page of the SHOW: its tab goes, the page stays
+        ActionMenuItem {
+            objectName: "unpin"
+            text: qsTr("Take it off the bar")
+            glyph: Theme.iconEyeSlash
+            shown: menu.inRail && menu.tab.pinned === true
+            tip: qsTr("The page stays in the SHOW. The pages fixed on the bar are saved with the show")
             onTriggered: rail.hideWanted(menu.tabId, true)
         }
         ActionMenuItem {
@@ -298,6 +333,7 @@ Item {
             onTriggered: rail.moveWanted(menu.tabId, 1)
         }
         MenuSection {
+            objectName: "hiddenTitle"
             title: qsTr("Hidden tabs")
             shown: rail.hiddenTabs.length > 0
         }
@@ -312,8 +348,8 @@ Item {
                 hint: modelData.fresh === true ? qsTr("New") : ""
                 onTriggered: rail.pageWanted(modelData.id)
             }
-            // (after the header, its four entries and the title)
-            onObjectAdded: (index, object) => menu.insertItem(index + 6, object)
+            // (after the header, its five entries and the title)
+            onObjectAdded: (index, object) => menu.insertItem(index + 7, object)
             onObjectRemoved: (index, object) => menu.removeItem(object)
         }
         MenuSection {}
@@ -322,8 +358,6 @@ Item {
             objectName: "addMenu"
             title: qsTr("Add a tab")
             glyph: Theme.iconPlus
-            enabled: rail.hiddenTabs.length > 0
-            hint: rail.hiddenTabs.length > 0 ? "" : qsTr("All are on the bar")
             Instantiator {
                 model: rail.hiddenTabs
                 delegate: ActionMenuItem {
@@ -336,6 +370,55 @@ Item {
                 }
                 onObjectAdded: (index, object) => addMenu.insertItem(index, object)
                 onObjectRemoved: (index, object) => addMenu.removeItem(object)
+            }
+            // (ola 3) a page of the SHOW: fixed on the rail, at the end
+            MenuSection {
+                id: showPagesTitle
+                objectName: "showPagesTitle"
+                title: qsTr("Pages of the SHOW")
+                shown: rail.showPages.length > 0
+            }
+            Instantiator {
+                model: rail.showPages
+                delegate: ActionMenuItem {
+                    required property var modelData
+                    objectName: "add-" + modelData.id
+                    text: modelData.text
+                    glyph: modelData.icon
+                    onTriggered: rail.hideWanted(modelData.id, false)
+                }
+                onObjectAdded: (index, object) => rail.insertAfter(addMenu, showPagesTitle, index, object)
+                onObjectRemoved: (index, object) => addMenu.removeItem(object)
+            }
+            // ... a new one, on the rail and on screen
+            MenuSection { objectName: "newPageTitle"; title: qsTr("New page of the SHOW") }
+            ActionMenuItem {
+                objectName: "new-blank"
+                text: qsTr("Blank page")
+                glyph: Theme.iconPen
+                tip: qsTr("Built in the SHOW, in edit mode")
+                onTriggered: rail.newPageWanted("blank")
+            }
+            ActionMenuItem {
+                objectName: "new-stage"
+                text: qsTr("Stage manager")
+                glyph: Theme.iconClock
+                tip: qsTr("The clock, a countdown, notes and what is playing")
+                onTriggered: rail.newPageWanted("stage")
+            }
+            ActionMenuItem {
+                objectName: "new-effects"
+                text: qsTr("Special effects")
+                glyph: Theme.iconFire
+                tip: qsTr("Arm them, the show stop and the fade to black, and the scenes that fire them")
+                onTriggered: rail.newPageWanted("effects")
+            }
+            ActionMenuItem {
+                objectName: "new-mixer"
+                text: qsTr("Mixer")
+                glyph: Theme.iconSliders
+                tip: qsTr("The live mixer, the grand master and the masters of the groups")
+                onTriggered: rail.newPageWanted("mixer")
             }
         }
         ActionMenuItem {

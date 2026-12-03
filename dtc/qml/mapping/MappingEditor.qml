@@ -104,9 +104,13 @@ Flickable {
     readonly property bool onFunction: functionPlayback && mapping.functionId !== undefined && mapping.functionId >= 0
     readonly property bool momentaryPlayback: button && (mapping.target || "").startsWith("playback") && mapping.target !== "playbackFlash"
     // (the show stop is held a second, whatever the mode; bringing back what
-    // Stop all stopped, the fade to black and «Ir a una pestaña» act on the
-    // press)
-    readonly property bool held: ["showStop", "recoverStopped", "fadeToBlack", "appPage"].indexOf(mapping.target) >= 0
+    // Stop all stopped, the fade to black, «Ir a una pestaña» and «Página del
+    // SHOW» act on the press)
+    readonly property bool held: ["showStop", "recoverStopped", "fadeToBlack", "appPage", "showPage", "showPageNext",
+                                  "showPagePrevious"].indexOf(mapping.target) >= 0
+    /** (Barra de pestañas · ola 3) «Página del SHOW»: that one, the next or
+     *  the previous one */
+    readonly property bool showPageTarget: ["showPage", "showPageNext", "showPagePrevious"].indexOf(mapping.target) >= 0
     /** The cue a "go to a cue" mapping plays now (the cuelist of its playback, or its own) */
     readonly property string cueNow: {
         if (targetInfo.needs !== "playbackCue")
@@ -468,6 +472,29 @@ Flickable {
                 Layout.fillWidth: true
                 visible: editor.targetInfo.needs === "appPage"
                 text: qsTr("It never asks for the password: a locked screen stays closed and a notice says so. It does nothing with the SHOW locked or a dialog open")
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.WordWrap
+            }
+            // (ola 3) «Página del SHOW»: which one, by its ID (it follows the
+            // page moved or renamed; a page deleted: «Elige una página…»)
+            readonly property var showPageChoices: editor.targetInfo.needs === "showPage"
+                                                   ? Core.surface.pages.map(p => ({ id: p.id, name: p.name })) : []
+            ComboBox {
+                objectName: "showPageChoice"
+                Layout.fillWidth: true
+                visible: editor.targetInfo.needs === "showPage"
+                textRole: "name"
+                model: parent.showPageChoices
+                displayText: currentIndex < 0 ? qsTr("Choose a page…") : currentText
+                currentIndex: parent.showPageChoices.findIndex(p => p.id === (editor.mapping.showPageId || ""))
+                onModelChanged: currentIndex = Qt.binding(() => parent.showPageChoices.findIndex(p => p.id === (editor.mapping.showPageId || "")))
+                onActivated: (i) => editor.set("showPageId", parent.showPageChoices[i].id)
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: editor.showPageTarget
+                text: qsTr("The SHOW comes on screen on that page, also locked (the kiosk). It does nothing with a dialog open; after the last page and before the first, nothing either")
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.WordWrap

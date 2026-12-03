@@ -183,7 +183,9 @@ En mode édition, déposez une scène sur une bande pour la mettre sur ce playba
 
 - En mode édition, **« + Page »** ajoute une page.
 - Cliquez sur le nom d’une page pour l’afficher. Les onglets de page s’affichent s’il y en a plus d’une.
-- En mode édition, un double-clic sur un onglet le renomme ; le clic droit ouvre **« Renommer… »**, **« Déplacer à gauche »**, **« Déplacer à droite »** et **« Supprimer la page… »**. À la suppression, le programme indique combien de sections et de contrôles partent avec elle : impossible d’annuler.
+- En mode édition, un double-clic sur un onglet le renomme ; le clic droit ouvre **« Renommer… »**, **« Déplacer à gauche »**, **« Déplacer à droite »** et **« Supprimer la page… »**. À la suppression, le programme indique combien de sections et de contrôles partent avec elle (et, si elle est fixée dans la barre d’onglets, que son onglet part aussi) : impossible d’annuler.
+- Le clic droit sur son nom, même hors du mode édition, propose **« Fixer dans la barre d’onglets »** : la page a son propre onglet dans la [barre latérale](index.md#la-barre-donglets), après ceux du programme, et c’est enregistré avec le show. Une page fixée porte une ancre à côté de son nom ; **« Retirer de la barre d’onglets »** la retire. Avec le SHOW verrouillé, il n’y a pas de menu.
+- Chaque page a son propre identifiant : son onglet et ses mappages [« Page du SHOW »](mapeos.md#page-du-show) la suivent même si vous la déplacez ou la renommez. Une version antérieure du programme ouvre le show sans les pages fixées dans la barre ; si elle l’enregistre, ces mappages perdent leur page.
 
 ## Envoyer n’importe quel contrôle au SHOW
 
@@ -207,4 +209,5 @@ Voir [Options](opciones.md#show-et-verrouillage).
 
 - Les **touches** des boutons ne fonctionnent que sur la page Show. C’est pourquoi, sur cette page, la touche G ne fait pas BeatGO.
 - En mode Mapper, les boutons et les faders du SHOW peuvent être assignés à un contrôleur ; un contrôle MIDI peut bouger un fader du SHOW entier, avec tous ses éléments (voir [Mappages](mapeos.md)).
+- Un mappage [« Page du SHOW »](mapeos.md#page-du-show) (une page, la suivante ou la précédente) change de page depuis un pad ou une touche, même avec le SHOW verrouillé.
 - Les pages du SHOW s’affichent et s’utilisent sur le téléphone ou la tablette avec la [télécommande](remoto.md).

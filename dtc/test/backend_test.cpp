@@ -2589,6 +2589,37 @@ private slots:
     // tabs the same as pageTable, the editor's choice of the tab, no MapTarget
     // on the rail
     void appPageWired();
+    // (barra de pestañas · ola 3) the pages of the SHOW: an ID each (new
+    // ones; kept moved, renamed, saved and read back; made for a show of
+    // 1.1.2, for one wrong or twice in a file), the IDs made later after them
+    void showPageIds();
+    // ... fixed on the tab bar: in the order of their tabs, moved (no further
+    // than the ends), taken off, a change of the show; a page deleted takes
+    // its tab; saved in the show (format 2) and read back; one not there or
+    // twice in a file dropped; a new show none
+    void showPagePinned();
+    // ... the templates «Regidor» (the clock, a countdown, notes, what is
+    // playing), «Efectos especiales» (arm, the show stop, the fade to black,
+    // the visible scenes that fire a protected effect, 24 at most) and
+    // «Mezclador» (the grand master and the masters of 7 groups at most)
+    void showPageTemplates();
+    // ... «Página del SHOW» (that one, the next, the previous): a pad, a key;
+    // on the press, in any mode; no further than the last or the first; its
+    // LED; it follows its page moved or renamed; a page deleted or none:
+    // nothing, dark, «Revisar»; never from the SHOW, the phone or a cue;
+    // saved in the show
+    void showPageTarget();
+    // ... on screen: the real NavRail and RailDialog with pages of the SHOW
+    // fixed on the rail: after the tabs of the program, lit (no tab of
+    // «Show» off the rail then), Ctrl+1…9, their menu (moved inside their
+    // block, «Quitar de la barra»), «Añadir pestaña» (the pages, the new
+    // ones), the dialog
+    void railPinnedOnScreen();
+    // ... wired in Main.qml (the tab «Show», the tabs fixed, the password of
+    // the setup or the SHOW, a new page, a control in the kiosk), ShowPage.qml
+    // (its menu out of editing too, the anchor, deleting it), the rail, its
+    // dialog and the editor of the mappings
+    void showPageWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -76232,7 +76263,7 @@ void Backend_Test::qlcCopyVersionsReplacedShow()
     QVERIFY(ShowVersions::list(copy).isEmpty());
     const QByteArray first = fileBytes(copy);
     // (the format on its root too, beside what QLC+ reads there)
-    QVERIFY(first.contains("CurrentWindow=\"VirtualConsole\" DtcFormat=\"1\" DtcSafetyFormat=\"1\""));
+    QVERIFY(first.contains("CurrentWindow=\"VirtualConsole\" DtcFormat=\"2\" DtcSafetyFormat=\"1\""));
     QVERIFY(vsSetTime(copy, QDateTime(QDate(2026, 11, 20), QTime(18, 40))));
     // written over: the file it replaced is a version
     list->setName("Song 2");
@@ -76300,7 +76331,7 @@ void Backend_Test::newerShowWarns()
     ScopedAppData data;
     QTemporaryDir dir;
     const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
-    QVERIFY(bytes.contains("DtcFormat=\"1\""));
+    QVERIFY(bytes.contains("DtcFormat=\"2\""));
     DtcCore core;
     QSignalSpy told(&core, SIGNAL(newerShowChanged()));
     auto opened = [&](const QString &name, const QByteArray &content) {
@@ -76332,7 +76363,7 @@ void Backend_Test::newerShowWarns()
     QVERIFY(core.newerShowSafety() == false);
     QVERIFY(opened("NoCreator", QString::fromUtf8(bytes).remove(QRegularExpression("<Creator>.*</Creator>",
                                                                              QRegularExpression::DotMatchesEverythingOption))
-                                    .replace("DtcFormat=\"1\"", "DtcFormat=\"99\"").toUtf8()));
+                                    .replace("DtcFormat=\"2\"", "DtcFormat=\"99\"").toUtf8()));
     QCOMPARE(core.newerShow(), QString());
     // gone with another show and with a new one
     QVERIFY(opened("Format", vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 1)));
@@ -76525,20 +76556,21 @@ void Backend_Test::showFormatWritten()
     ScopedAppData data;
     QTemporaryDir dir;
     const QString path = dir.filePath("EDC.qxw");
-    QCOMPARE(KShowFormat, 1);
+    // (2: barra de pestañas · ola 3, the pages of the SHOW fixed on the rail)
+    QCOMPARE(KShowFormat, 2);
     QCOMPARE(KShowSafetyFormat, 1);
     const QByteArray bytes = vsSaveShow(path, "VersionA");
-    QVERIFY2(bytes.contains("<Workspace xmlns=\"http://www.qlcplus.org/Workspace\" DtcFormat=\"1\" DtcSafetyFormat=\"1\">"),
+    QVERIFY2(bytes.contains("<Workspace xmlns=\"http://www.qlcplus.org/Workspace\" DtcFormat=\"2\" DtcSafetyFormat=\"1\">"),
              bytes.left(300).constData());
     const ShowVersions::Creator creator = ShowVersions::readCreator(bytes);
     QVERIFY(creator.found);
     QCOMPARE(creator.name, QString(APPNAME));
     QCOMPARE(creator.version, QString(APPVERSION));
-    QCOMPARE(creator.format, 1);
+    QCOMPARE(creator.format, 2);
     QCOMPARE(creator.safetyFormat, 1);
     // a show without them (1.1.2 and before, QLC+): 1 and 1
     QByteArray without = bytes;
-    without.replace(" DtcFormat=\"1\" DtcSafetyFormat=\"1\"", "");
+    without.replace(" DtcFormat=\"2\" DtcSafetyFormat=\"1\"", "");
     QVERIFY(without.contains("DtcFormat") == false);
     const ShowVersions::Creator plain = ShowVersions::readCreator(without);
     QCOMPARE(plain.format, 1);
@@ -76549,7 +76581,7 @@ void Backend_Test::showFormatWritten()
     QVERIFY(core.openShow(QUrl::fromLocalFile(old)));
     QCOMPARE(core.newerShow(), QString());
     QVERIFY(core.saveShow());
-    QVERIFY(fileBytes(old).contains("DtcFormat=\"1\" DtcSafetyFormat=\"1\""));
+    QVERIFY(fileBytes(old).contains("DtcFormat=\"2\" DtcSafetyFormat=\"1\""));
     // (not a show: nothing found)
     QVERIFY(ShowVersions::readCreator("<FixtureDefinition/>").found == false);
     QVERIFY(ShowVersions::readCreator(QByteArray()).found == false);
@@ -76570,7 +76602,7 @@ void Backend_Test::newerFormatOnRoot()
     QVERIFY(writeBytes(dir.filePath("Section.qxw"), onSection));
     QVERIFY(core.openShow(QUrl::fromLocalFile(dir.filePath("Section.qxw"))));
     QCOMPARE(core.newerShow(), QString());
-    QCOMPARE(ShowVersions::readCreator(onSection).format, 1);
+    QCOMPARE(ShowVersions::readCreator(onSection).format, KShowFormat);
     // on the root: within the first KB (what the list of versions reads)
     const QByteArray onRoot = vsAsSavedBy(bytes, APPNAME, APPVERSION, 99, 1);
     QVERIFY(onRoot.indexOf("DtcFormat=\"99\"") > 0 && onRoot.indexOf("DtcFormat=\"99\"") < 1024);
@@ -76648,6 +76680,15 @@ void Backend_Test::showFormatFingerprint()
         tableRow("Nobody Fingerprint", "PRINT", "1", "491", "6ch", 6, "1m", "0m", "-1m", "uuid-fp2") });
     QVERIFY2(core.patch()->importTableData(table).isEmpty() == false, qPrintable(core.patch()->lastError()));
     QVERIFY(core.check()->ignore("fixtures.standInImport:nobody fingerprint"));
+    // (barra de pestañas · olas 2 and 3) a page of the SHOW fixed on the
+    // rail (its ID, <Pinned>); «Ir a una pestaña», «Página del SHOW»
+    ShowSurface *surface = core.surface();
+    QVERIFY(surface->pageCount() > 1);
+    surface->setPinned(surface->pageId(1), true);
+    QCOMPARE(surface->pinned(), QStringList({ surface->pageId(1) }));
+    QVERIFY(core.mapping()->addMapping({ { "source", "key" }, { "key", "t" }, { "target", "appPage" }, { "pageId", "patch" } }) > 0);
+    QVERIFY(core.mapping()->addMapping({ { "source", "key" }, { "key", "u" }, { "target", "showPage" },
+                                         { "showPageId", surface->pageId(1) } }) > 0);
     QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
     XmlNode root;
     QString dtd;
@@ -76696,7 +76737,7 @@ void Backend_Test::showFormatFingerprint()
         "DMXTotalControl/Safety",
         "DMXTotalControl/Selections",
         "DMXTotalControl/SetupCheck",
-        "DMXTotalControl/Surface Version",
+        "DMXTotalControl/Surface LastId Version",
         "DMXTotalControl/Zones NextID",
         "Definition/FixtureDefinition xmlns",
         "Engine/Fixture",
@@ -76762,8 +76803,8 @@ void Backend_Test::showFormatFingerprint()
         "Item/Target functionId groupId target zoneId",
         "Mappings/Mapping cell channel controller cue device feedback functionId groupId id index invert key ledCell ledFrom "
         "ledSection loop max min "
-        "mixerId mode offChannel offValue onChannel onValue page paletteId pausedChannel pausedValue pbPage pickup section "
-        "slot source step target zoneId",
+        "mixerId mode offChannel offValue onChannel onValue page pageId paletteId pausedChannel pausedValue pbPage pickup section "
+        "showPageId slot source step target zoneId",
         "Monitor/ChannelStyle",
         "Monitor/Font",
         "Monitor/FxItem ID XPos YPos ZPos ZRot",
@@ -76787,7 +76828,8 @@ void Backend_Test::showFormatFingerprint()
         "Split/Section ID cols date first fontSize groupId minutes mode playbackPage rows seconds showBack showCue showFlash "
         "text title type zoneId",
         "Split/Split ID Orientation Ratio",
-        "Surface/Page Name",
+        "Surface/Page ID Name",
+        "Surface/Pinned Page",
         "Surface/SceneDimmer Function Value",
         "Track/Automation Lane",
         "Track/ShowFunction Duration FadeIn ID StartTime Stretch",
@@ -77344,8 +77386,8 @@ void Backend_Test::versionsRecoveredNewerShowWarns()
         copy = data.copies().first();
         copyBytes = fileBytes(copy);
         names = fileBytes(copy + ".path");
-        // the copy is this program's (1/1), with what the session says
-        QCOMPARE(ShowVersions::readCreatorOf(copy).format, 1);
+        // the copy is this program's (its formats), with what the session says
+        QCOMPARE(ShowVersions::readCreatorOf(copy).format, KShowFormat);
         QVERIFY(copyBytes.contains("DtcNewerShow=\"format\""));
         QVERIFY(copyBytes.contains("DtcNewerVersion=\"9.0.0\""));
         QVERIFY(copyBytes.contains("DtcNewerSafety=\"1\""));
@@ -91692,6 +91734,18 @@ void Backend_Test::railOrderJs()
     // Ctrl+1…Ctrl+9: the tab n of the rail
     QCOMPARE(js("[nth(T, [], ['show'], 0), nth(T, [], ['show'], 1), nth(T, [], [], 3), nth(T, [], [], 4), nth(T, [], [], -1)]"),
              QString("[\"live\",\"patch\",\"options\",\"\",\"\"]"));
+    // ... (ola 3) the pages of the SHOW fixed on the rail after the tabs of
+    // the program (a list of Core.surface as a sequence too)
+    QCOMPARE(js("[nth(T, [], ['show'], 3, ['show:p2', 'show:p1']), nth(T, [], [], 4, ['show:p2', 'show:p1']), "
+                "nth(T, [], [], 5, { length: 2, 0: 'show:p2', 1: 'show:p1' }), nth(T, [], [], 6, ['show:p2', 'show:p1']), "
+                "nth(T, [], [], 4, null)]"),
+             QString("[\"show:p2\",\"show:p2\",\"show:p1\",\"\",\"\"]"));
+    // ... drawn: after the tabs on the rail, before the page on screen off it
+    QCOMPARE(js("withPinned(tabs(T, [], ['show'], 'show'), ['show:p2', 'show:p1'])"
+                ".map(t => t.id + (t.temporary ? '*' : '') + (t.pinned ? '^' : '')).join(',')"),
+             QString("\"live,patch,options,show:p2^,show:p1^,show*\""));
+    QCOMPARE(js("withPinned(tabs(T, [], [], 'live'), null).map(t => t.id).join(',')"), QString("\"live,show,patch,options\""));
+    QCOMPARE(js("withPinned(null, ['show:p1'])"), QString("[{\"id\":\"show:p1\",\"temporary\":false,\"pinned\":true}]"));
     // a tab: 66 px, less on a short window, 48 px at least (then it scrolls)
     QCOMPARE(js("[buttonHeight(700, 10, 2), buttonHeight(500, 10, 2), buttonHeight(400, 10, 2), buttonHeight(600, 10, 2), "
                 "buttonHeight(300, 0, 2)]"),
@@ -91870,8 +91924,10 @@ void Backend_Test::railWired()
                              + QLatin1String(i == 9 ? ", always: true }" : " }");
         QVERIFY2(rows[i].endsWith(tail), qPrintable(rows[i]));
         QVERIFY(qml.contains(QString("\n    readonly property int %1: ").arg(p.page)));
-        // its F key: on its page, as before
-        const QString go = i < 2 ? QString("window.currentPage = window.%1").arg(p.page) : QString("window.goTo(window.%1)").arg(p.page);
+        // its F key: on its page, as before (ola 3: F2 as the tab «Show», the
+        // SHOW on a page not fixed on the rail)
+        const QString go = i == 0 ? QString("window.currentPage = window.%1").arg(p.page)
+                         : i == 1 ? QString("window.openShowTab()") : QString("window.goTo(window.%1)").arg(p.page);
         QVERIFY2(qml.contains(QString("\n    Shortcut { sequence: \"%1\"; enabled: !window.locked; onActivated: %2 }\n").arg(p.key, go)),
                  p.key);
         // its page of the manual
@@ -91894,7 +91950,7 @@ void Backend_Test::railWired()
                  qPrintable(QString::number(n)));
     QCOMPARE(int(code.count("window.goToTab(")), 9);
     const QString goToTab = qmlBlock(qml, int(qml.indexOf("    function goToTab(n) {")));
-    QVERIFY2(goToTab.contains("RailOrder.nth(pageTable, Core.settings.railOrder, Core.settings.railHidden, n)\n")
+    QVERIFY2(goToTab.contains("RailOrder.nth(pageTable, Core.settings.railOrder, Core.settings.railHidden, n, railPinned)\n")
              && goToTab.contains("            goToId(id)\n"), qPrintable(goToTab));
 
     // the rail: in navRail, above the processor and the version; what it shows
@@ -91904,7 +91960,8 @@ void Backend_Test::railWired()
     QCOMPARE(int(code.count("NavButton {")), 0);
     QVERIFY(qml.contains("navColumn") == false);
     const QString navTabs = blockAround(qml, "NavRail", "id: navTabs");
-    for (const char *line : { "tabs: window.railTabs\n", "hiddenTabs: window.railOff\n", "currentId: window.shownId\n",
+    for (const char *line : { "tabs: window.railTabs\n", "hiddenTabs: window.railOff\n", "currentId: window.railShownId\n",
+                              "showPages: window.railShowPages\n", "onNewPageWanted: (kind) => window.newShowPage(kind)\n",
                               "changed: window.railCustomized\n", "onPageWanted: (id) => window.goToId(id)\n",
                               "onHideWanted: (id, off) => window.hideTab(id, off)\n",
                               "onMoveWanted: (id, delta) => window.moveTab(id, delta)\n",
@@ -91913,7 +91970,11 @@ void Backend_Test::railWired()
     QVERIFY(qml.indexOf("id: navTabs") > qml.indexOf("id: navRail") && qml.indexOf("id: navTabs") < qml.indexOf("id: versionText"));
     QVERIFY(qml.contains("\n    readonly property string shownId: idOfPage(shownPage)\n"));
     const QString railTabs = qmlBlock(qml, int(qml.indexOf("    readonly property var railTabs: ")));
-    QVERIFY2(railTabs.contains("RailOrder.tabs(pageTable, Core.settings.railOrder, Core.settings.railHidden, shownId)")
+    // (ola 3: the pages of the SHOW fixed on the rail after the tabs of the
+    // program; one on screen: no tab of «Show» off the rail)
+    QVERIFY2(railTabs.contains("RailOrder.withPinned(RailOrder.tabs(pageTable, Core.settings.railOrder, Core.settings.railHidden,\n")
+             && railTabs.contains("shownPinned ? \"\" : shownId), railPinned).map(t => {\n")
+             && railTabs.contains("            return pinnedTab(t.id.substring(5))\n")
              && railTabs.contains("hint: tabKeys(t.id), locked: pageLocked(p.page)"), qPrintable(railTabs));
     // ... the rows of «Personalizar la barra» (the pages of this version only:
     // the order keeps the ids of a newer one) and the pages off the rail,
@@ -91953,7 +92014,7 @@ void Backend_Test::railWired()
     // ... the dialog: its rows, gone when the SHOW locks; it never takes Esc
     // (Stop all) nor the keyboard
     const QString railDialog = blockAround(qml, "RailDialog", "id: railDialog");
-    for (const char *line : { "rows: window.railRows\n", "changed: window.railCustomized\n",
+    for (const char *line : { "rows: window.railRows\n", "showRows: window.railShowRows\n", "changed: window.railCustomized\n",
                               "onHideWanted: (id, off) => window.hideTab(id, off)\n",
                               "onMoveWanted: (id, delta) => window.moveTab(id, delta)\n", "onResetWanted: window.resetRail()\n",
                               "readonly property bool kiosk: window.locked\n", "onKioskChanged: if (kiosk) close()\n" })
@@ -92040,17 +92101,15 @@ static QQuickItem *quickItemNamed(QQuickItem *from, const QString &name)
     return nullptr;
 }
 
-void Backend_Test::railOnScreen()
+/** The real rail (NavRail, NavButton, RailDialog, railorder.js, BarGuard and
+ *  barguard.js, the menus, AppButton, AppSwitch, IconLabel and Theme), read
+ *  from the sources now, in a module of its own in $dir (its Core: only the
+ *  theme). @return "" done, else what failed */
+static QString railModuleIn(const QTemporaryDir &dir)
 {
-    // the real NavRail, NavButton, RailDialog, railorder.js, BarGuard (and
-    // barguard.js), the menus, AppButton, AppSwitch, IconLabel and Theme,
-    // read from the sources now, in a module of their own (its Core: only
-    // the theme); a page that keeps the rail as Main does, its locked page
-    // refused (the password not given)
-    QTemporaryDir dir;
-    QVERIFY(dir.isValid());
     const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
-    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    if (QDir().mkpath(module + QStringLiteral("/Backend")) == false)
+        return module;
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "components/NavRail.qml", "components/NavButton.qml", "components/RailDialog.qml",
                               "components/railorder.js", "components/BarGuard.qml", "components/barguard.js",
@@ -92060,15 +92119,31 @@ void Backend_Test::railOnScreen()
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
-        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (QFile::copy(source, module + QLatin1Char('/') + info.fileName()) == false)
+            return QLatin1String(name);
         if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
             qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
     }
-    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
-    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
-    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"),
-                      "pragma Singleton\nimport QtQuick\n"
-                      "QtObject {\n    readonly property QtObject settings: QtObject { readonly property string theme: \"dark\" }\n}\n"));
+    if (writeUtf8(module + QStringLiteral("/qmldir"), qmldir) == false ||
+        writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n") == false ||
+        writeUtf8(module + QStringLiteral("/Backend/Core.qml"),
+                  "pragma Singleton\nimport QtQuick\n"
+                  "QtObject {\n    readonly property QtObject settings: QtObject { readonly property string theme: \"dark\" }\n}\n") == false)
+        return QStringLiteral("qmldir");
+    return QString();
+}
+
+void Backend_Test::railOnScreen()
+{
+    // the real NavRail, NavButton, RailDialog, railorder.js, BarGuard (and
+    // barguard.js), the menus, AppButton, AppSwitch, IconLabel and Theme,
+    // read from the sources now, in a module of their own (its Core: only
+    // the theme); a page that keeps the rail as Main does, its locked page
+    // refused (the password not given)
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = railModuleIn(dir);
+    QVERIFY2(module.isEmpty(), qPrintable(module));
     QVERIFY(writeUtf8(dir.filePath(QStringLiteral("rail.qml")), QStringLiteral(R"QML(
 import QtQuick
 import DMXTotalControl
@@ -92381,6 +92456,7 @@ Item {
     QCOMPARE(item("open-outputs")->property("hint").toString(), QString());
     QVERIFY(item("open-playbacks")->mapToScene(QPointF()).y() < item("open-outputs")->mapToScene(QPointF()).y());
     QVERIFY(item("open-outputs")->mapToScene(QPointF()).y() < item("customize")->mapToScene(QPointF()).y());
+    QVERIFY(item("hiddenTitle")->mapToScene(QPointF()).y() < item("open-playbacks")->mapToScene(QPointF()).y());
     click(centre(item("open-outputs")));
     QVERIFY(saw("page:outputs"));
     QCOMPARE(call("tabIds"), QString("live,show,scenes,program,patch,fixtures,mappings,options,outputs*"));
@@ -92843,7 +92919,11 @@ void Backend_Test::appPageWired()
                      "                        false, \"padLocked\", true)\n"
                      "            return\n"
                      "        }\n"
-                     "        currentPage = page\n"
+                     "        // (ola 3) «Show»: as its tab, the SHOW on a page not fixed on the rail\n"
+                     "        if (page === pageShow)\n"
+                     "            openShowTab()\n"
+                     "        else\n"
+                     "            currentPage = page\n"
                      "    }"));
     QCOMPARE(int(code.count("padGoTo(")), 2);
     const QString mapping = blockAround(qml, "Connections", "function onLearnt(description)");
@@ -92857,8 +92937,8 @@ void Backend_Test::appPageWired()
 
     // the editor: the tab to choose (one of a newer version kept), no
     // «Comportamiento» (it acts on the press)
-    QVERIFY(editor.contains("    readonly property bool held: [\"showStop\", \"recoverStopped\", \"fadeToBlack\", \"appPage\"]"
-                            ".indexOf(mapping.target) >= 0\n"));
+    QVERIFY(editor.contains("    readonly property bool held: [\"showStop\", \"recoverStopped\", \"fadeToBlack\", \"appPage\", \"showPage\", "
+                            "\"showPageNext\",\n                                  \"showPagePrevious\"].indexOf(mapping.target) >= 0\n"));
     QVERIFY(editor.contains("            readonly property var tabChoices: editor.targetInfo.needs === \"appPage\"\n"
                             "                                              ? Core.mapping.pages(editor.mapping.pageId || \"\") : []\n"));
     const QString combo = blockAround(editor, "ComboBox", "objectName: \"tabChoice\"");
@@ -92868,12 +92948,1050 @@ void Backend_Test::appPageWired()
         QVERIFY2(combo.contains(QLatin1String(line)), line);
     // ... and the list: «Pulsar», whatever its mode
     const QString list = readUtf8(DTC_QML "/mapping/MappingsPage.qml").remove(QLatin1Char('\r'));
-    QVERIFY(list.contains("            mode: m.target === \"appPage\" || (m.mode === \"toggle\" && [\"scene\", \"sceneIndex\"]"
+    QVERIFY(list.contains("            mode: [\"appPage\", \"showPage\", \"showPageNext\", \"showPagePrevious\"].indexOf(m.target) >= 0\n"
+                          "                  || (m.mode === \"toggle\" && [\"scene\", \"sceneIndex\"]"
                           ".indexOf(m.target || \"scene\") >= 0)\n                  ? \"press\" : (m.mode || \"\") })))\n"));
     // learn mode: the badge of a control by its tab; no MapTarget on the rail
     // (in learn mode it would take every click there)
     QVERIFY(mapTarget.contains("\"ledSection\", \"ledCell\", \"pageId\"])\n"));
     QVERIFY(rail.contains("MapTarget") == false && button.contains("MapTarget") == false);
+}
+
+void Backend_Test::showPageIds()
+{
+    DtcCore core;
+    ShowSurface *surface = core.surface();
+    QCOMPARE(surface->pageCount(), 0);
+    const int first = surface->addPage("A");
+    const int second = surface->addPage("B");
+    const QString a = surface->pageId(first);
+    const QString b = surface->pageId(second);
+    QVERIFY2(QRegularExpression("^p\\d+$").match(a).hasMatch() && QRegularExpression("^p\\d+$").match(b).hasMatch(),
+             qPrintable(a + ' ' + b));
+    QVERIFY(a != b);
+    QCOMPARE(surface->pages().at(second).toMap().value("id").toString(), b);
+    QCOMPARE(surface->pageIndex(a), 0);
+    QCOMPARE(surface->pageIndex(b), 1);
+    QCOMPARE(surface->pageIndex(QString()), -1);
+    QCOMPARE(surface->pageIndex("p999"), -1);
+    QCOMPARE(surface->pageId(-1), QString());
+    QCOMPARE(surface->pageId(2), QString());
+    // moved, renamed: the same page
+    surface->movePage(1, 0);
+    surface->renamePage(0, "B2");
+    QCOMPARE(surface->pageIndex(b), 0);
+    QCOMPARE(surface->pageId(1), a);
+
+    // saved and read back: the same IDs; a page made later, a new one
+    auto save = [surface]() {
+        QByteArray xml;
+        QXmlStreamWriter writer(&xml);
+        return surface->saveXML(&writer) ? xml : QByteArray();
+    };
+    auto load = [surface](const QByteArray &xml) {
+        QXmlStreamReader reader(xml);
+        return reader.readNextStartElement() && surface->loadXML(reader);
+    };
+    QByteArray xml = save();
+    QVERIFY2(xml.contains(QString("<Page ID=\"%1\" Name=\"B2\">").arg(b).toUtf8()), xml.constData());
+    surface->clear();
+    QCOMPARE(surface->pageCount(), 0);
+    QVERIFY(load(xml));
+    QCOMPARE(surface->pageId(0), b);
+    QCOMPARE(surface->pageId(1), a);
+    QVERIFY(surface->pagesMadeAtLoad().isEmpty());
+    const QString c = surface->pageId(surface->addPage("C"));
+    QVERIFY(c != a && c != b);
+
+    // a show of 1.1.2 (none), a file edited by hand (not one, one twice, one
+    // below 0), a high one: each page its own, the new ones after the highest
+    while (surface->pageCount() < 6)
+        surface->addPage();
+    QStringList ids;
+    for (int i = 0; i < 6; i++)
+        ids << surface->pageId(i);
+    QString text = QString::fromUtf8(save());
+    const QString high = QStringLiteral("p4000");
+    text.replace(QString(" ID=\"%1\" Name=").arg(ids[0]), QStringLiteral(" Name="));
+    text.replace(QString(" ID=\"%1\" Name=").arg(ids[1]), QString(" ID=\"%1\" Name=").arg(high));
+    text.replace(QString(" ID=\"%1\" Name=").arg(ids[2]), QString(" ID=\"%1\" Name=").arg(high));
+    text.replace(QString(" ID=\"%1\" Name=").arg(ids[3]), QStringLiteral(" ID=\"x7\" Name="));
+    text.replace(QString(" ID=\"%1\" Name=").arg(ids[4]), QStringLiteral(" ID=\"p-3\" Name="));
+    text.replace(QString(" ID=\"%1\" Name=").arg(ids[5]), QStringLiteral(" ID=\"p\" Name="));
+    QCOMPARE(int(text.count(" ID=\"p4000\" Name=")), 2);
+    QVERIFY(load(text.toUtf8()));
+    QCOMPARE(surface->pageCount(), 6);
+    QSet<QString> seen;
+    for (int i = 0; i < 6; i++)
+    {
+        const QString id = surface->pageId(i);
+        QVERIFY2(QRegularExpression("^p\\d+$").match(id).hasMatch() && seen.contains(id) == false, qPrintable(id));
+        seen.insert(id);
+        QVERIFY2(id == high || id.mid(1).toInt() > 4000, qPrintable(id));
+    }
+    QCOMPARE(surface->pageId(1), high);
+    // (the IDs the load gave, in the order of the pages: a mapping naming
+    // one of them meant another page)
+    QCOMPARE(surface->pagesMadeAtLoad(),
+             QStringList({ surface->pageId(0), surface->pageId(2), surface->pageId(3), surface->pageId(4), surface->pageId(5) }));
+    QVERIFY(surface->pageId(surface->addPage("D")).mid(1).toInt() > 4000);
+    // (and the sections made later: after it too)
+    const QString split = surface->splitSection(0, rootSection(surface, 0), "h");
+    QVERIFY2(split.mid(1).toInt() > 4000, qPrintable(split));
+
+    // (review) the last ID given out is kept in the file: the ID of a page
+    // deleted never comes back, not after a save and a reopen either
+    surface->clear();
+    QVERIFY(surface->pagesMadeAtLoad().isEmpty());
+    surface->addPage("Keep");
+    const QString gone = surface->pageId(surface->addPage("Gone"));
+    surface->removePage(1);
+    xml = save();
+    QVERIFY2(xml.contains(" LastId=\""), xml.constData());
+    surface->clear();
+    QVERIFY(load(xml));
+    QVERIFY(surface->pagesMadeAtLoad().isEmpty());
+    const QString next = surface->pageId(surface->addPage("Next"));
+    QVERIFY2(next.mid(1).toInt() > gone.mid(1).toInt(), qPrintable(next + ' ' + gone));
+    // ... a wrong one (a damaged file): from the IDs there are, as before
+    QString damaged = QString::fromUtf8(save());
+    damaged.replace(QRegularExpression(" LastId=\"\\d+\""), QStringLiteral(" LastId=\"2000000000\""));
+    QVERIFY(damaged.contains(" LastId=\"2000000000\""));
+    QVERIFY(load(damaged.toUtf8()));
+    const QString after = surface->pageId(surface->addPage("After"));
+    QVERIFY2(after.mid(1).toInt() > next.mid(1).toInt() && after.mid(1).toInt() < 1000, qPrintable(after));
+}
+
+void Backend_Test::showPagePinned()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    DtcCore core;
+    ShowSurface *surface = core.surface();
+    for (const char *name : { "Main", "Stage", "Effects", "Mixer" })
+        surface->addPage(QLatin1String(name));
+    const QString main = surface->pageId(0);
+    const QString stage = surface->pageId(1);
+    const QString effects = surface->pageId(2);
+    const QString mixer = surface->pageId(3);
+    QSignalSpy pages(surface, SIGNAL(pagesChanged()));
+    QVERIFY(surface->pinned().isEmpty());
+
+    // fixed: in the order they came (the order of their tabs); a change of
+    // the show
+    core.doc()->resetModified();
+    surface->setPinned(effects, true);
+    QVERIFY(core.doc()->isModified());
+    surface->setPinned(stage, true);
+    QCOMPARE(surface->pinned(), QStringList({ effects, stage }));
+    QVERIFY(surface->isPinned(stage) && surface->isPinned(effects) && surface->isPinned(main) == false);
+    QCOMPARE(pages.count(), 2);
+    // ... twice, a page not there, none: nothing
+    surface->setPinned(stage, true);
+    surface->setPinned("p999", true);
+    surface->setPinned(QString(), true);
+    surface->setPinned(main, false);
+    QCOMPARE(pages.count(), 2);
+    QCOMPARE(surface->pinned(), QStringList({ effects, stage }));
+    // moved among their tabs, no further than the ends
+    surface->movePinned(effects, 1);
+    QCOMPARE(surface->pinned(), QStringList({ stage, effects }));
+    QCOMPARE(pages.count(), 3);
+    surface->movePinned(effects, 1);
+    surface->movePinned(stage, -1);
+    surface->movePinned(stage, 0);
+    surface->movePinned(main, 1);
+    QCOMPARE(pages.count(), 3);
+    QCOMPARE(surface->pinned(), QStringList({ stage, effects }));
+    // ... a page moved among the pages: its tab stays where it is
+    surface->movePage(2, 0);
+    QCOMPARE(surface->pinned(), QStringList({ stage, effects }));
+    // taken off; a page deleted takes its tab
+    surface->setPinned(mixer, true);
+    surface->setPinned(stage, false);
+    QCOMPARE(surface->pinned(), QStringList({ effects, mixer }));
+    surface->removePage(surface->pageIndex(effects));
+    QCOMPARE(surface->pinned(), QStringList({ mixer }));
+    surface->setPinned(main, true);
+    QCOMPARE(surface->pinned(), QStringList({ mixer, main }));
+
+    // saved in the show (format 2), in the order of their tabs, and read back
+    const QString path = dir.filePath("Pinned.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    const QByteArray bytes = fileBytes(path);
+    QVERIFY(bytes.contains("DtcFormat=\"2\""));
+    const int first = int(bytes.indexOf(QString("<Pinned Page=\"%1\"/>").arg(mixer).toUtf8()));
+    const int second = int(bytes.indexOf(QString("<Pinned Page=\"%1\"/>").arg(main).toUtf8()));
+    QVERIFY2(first > 0 && second > first, bytes.mid(bytes.indexOf("<Surface"), 600).constData());
+    // ... a new show: none
+    core.newShow();
+    QVERIFY(surface->pinned().isEmpty());
+    QVERIFY(core.openShow(QUrl::fromLocalFile(path)));
+    QCOMPARE(surface->pinned(), QStringList({ mixer, main }));
+    QCOMPARE(surface->pageId(surface->pageIndex(mixer)), mixer);
+    QCOMPARE(surface->pages().at(surface->pageIndex(mixer)).toMap().value("name").toString(), QString("Mixer"));
+    // ... a file edited by hand: a page not there, one twice, none: dropped
+    QByteArray edited = bytes;
+    edited.replace(QString("<Pinned Page=\"%1\"/>").arg(main).toUtf8(),
+                   QString("<Pinned Page=\"p999\"/><Pinned Page=\"%1\"/><Pinned/><Pinned Page=\"%2\"/>")
+                       .arg(main, mixer).toUtf8());
+    const QString hand = dir.filePath("Hand.qxw");
+    QVERIFY(writeBytes(hand, edited));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(hand)));
+    QCOMPARE(surface->pinned(), QStringList({ mixer, main }));
+    // ... a show of 1.1.2 (no IDs, none fixed): none
+    QByteArray older = bytes;
+    older.replace(QString("<Pinned Page=\"%1\"/>").arg(mixer).toUtf8(), QByteArray());
+    older.replace(QString("<Pinned Page=\"%1\"/>").arg(main).toUtf8(), QByteArray());
+    older = QString::fromUtf8(older).remove(QRegularExpression(" ID=\"p\\d+\"(?= Name=)")).toUtf8();
+    QVERIFY(older.contains("<Pinned") == false);
+    const QString old = dir.filePath("Old.qxw");
+    QVERIFY(writeBytes(old, older));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(old)));
+    QVERIFY(surface->pinned().isEmpty());
+    QCOMPARE(surface->pageCount(), 3);
+    QVERIFY(surface->pageId(0).isEmpty() == false && surface->pageId(0) != surface->pageId(1));
+
+    // (review) a mapping «Página del SHOW» on a page deleted: the show saved
+    // and opened, it names no page, and a page made later never gets its ID
+    // (the file keeps the last ID given out)
+    ControlMapper *mapper = core.mapping();
+    auto namedPages = [mapper]() {
+        QStringList ids;
+        for (const QVariant &v : mapper->mappings())
+            if (v.toMap().value("target").toString() == QLatin1String("showPage"))
+                ids << v.toMap().value("showPageId").toString();
+        return ids;
+    };
+    core.newShow();
+    surface->addPage("Main");
+    const QString gone = surface->pageId(surface->addPage("Gone"));
+    mapper->addMapping({ { "target", "showPage" }, { "showPageId", gone }, { "source", "key" }, { "key", "g" } });
+    surface->removePage(1);
+    const QString reopen = dir.filePath("Reopen.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(reopen)));
+    QVERIFY(fileBytes(reopen).contains(" LastId=\""));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(reopen)));
+    QCOMPARE(namedPages(), QStringList({ "p-1" }));
+    QVERIFY(surface->pageId(surface->addPage("New")) != gone);
+    // ... a show saved by an older version (no IDs, no LastId): a mapping on
+    // an ID the load had to give meant another page: it names none
+    const QString mainId = surface->pageId(0);
+    mapper->addMapping({ { "target", "showPage" }, { "showPageId", mainId }, { "source", "key" }, { "key", "h" } });
+    const QString older2 = dir.filePath("Older.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(older2)));
+    QString text = QString::fromUtf8(fileBytes(older2));
+    text.remove(QRegularExpression(" ID=\"p\\d+\"(?= Name=)"));
+    text.remove(QRegularExpression(" LastId=\"\\d+\""));
+    QVERIFY(text.contains(" LastId=") == false && text.contains(QString("showPageId=\"%1\"").arg(mainId)));
+    QVERIFY(writeBytes(older2, text.toUtf8()));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(older2)));
+    const QStringList given = surface->pagesMadeAtLoad();
+    QCOMPARE(given, QStringList({ surface->pageId(0), surface->pageId(1) }));
+    // (the IDs a load gives are the same each time: the file names one now)
+    text.replace(QString("showPageId=\"%1\"").arg(mainId), QString("showPageId=\"%1\"").arg(given.at(0)));
+    QVERIFY(writeBytes(older2, text.toUtf8()));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(older2)));
+    QCOMPARE(surface->pagesMadeAtLoad(), given);
+    QCOMPARE(surface->pageId(0), given.at(0));
+    QCOMPARE(namedPages(), QStringList({ "p-1", "p-1" }));
+}
+
+void Backend_Test::showPageTemplates()
+{
+    DtcCore core;
+    ShowSurface *surface = core.surface();
+    // a protected special effect (CO2), a par; scenes on them
+    const quint32 co2 = patchSfx(core.patch(), core.doc(), "CO2 1", 1);
+    const quint32 par = patchSfx(core.patch(), core.doc(), "PAR 1", 2);
+    QVERIFY(co2 != Fixture::invalidId() && par != Fixture::invalidId());
+    QVERIFY(core.patch()->isProtected(co2) && core.patch()->isProtected(par) == false);
+    auto scene = [&core](QList<QPair<quint32, uchar>> values, bool visible = true) {
+        Scene *s = new Scene(core.doc());
+        for (const auto &v : values)
+            s->setValue(v.first, 0, v.second);
+        s->setVisible(visible);
+        core.doc()->addFunction(s);
+        return s->id();
+    };
+    const quint32 wash = scene({ { par, 255 } });
+    const quint32 fire = scene({ { co2, 255 } });
+    const quint32 dark = scene({ { co2, 0 } });
+    const quint32 hidden = scene({ { co2, 200 } }, false);
+    const quint32 mixed = scene({ { par, 120 }, { co2, 1 } });
+    Q_UNUSED(wash);
+    Q_UNUSED(dark);
+    Q_UNUSED(hidden);
+    auto root = [surface](int page) { return surface->pages().at(page).toMap().value("root").toMap(); };
+    auto name = [surface](int page) { return surface->pages().at(page).toMap().value("name").toString(); };
+
+    // «Efectos especiales»: arm them, the show stop, the fade to black
+    // above; below, the scenes that fire one, played while pressed
+    const int effects = surface->addTemplatePage("effects");
+    QCOMPARE(effects, 0);
+    QCOMPARE(name(effects), QString("Special effects"));
+    QVERIFY(surface->pinned().isEmpty());
+    QVariantMap node = root(effects);
+    QCOMPARE(node.value("split").toString(), QString("v"));
+    QCOMPARE(node.value("ratio").toDouble(), 0.3);
+    const QString safety = node.value("a").toMap().value("id").toString();
+    const QString shots = node.value("b").toMap().value("id").toString();
+    QVariantMap section = surface->section(effects, safety);
+    QCOMPARE(section.value("type").toString(), QString("buttons"));
+    QCOMPARE(section.value("title").toString(), QString("Safety"));
+    QCOMPARE(section.value("cols").toInt(), 3);
+    QCOMPARE(section.value("rows").toInt(), 1);
+    QCOMPARE(surface->item(effects, safety, 0).value("action").toString(), QString("armEffects"));
+    QCOMPARE(surface->item(effects, safety, 0).value("color").toString(), QString("#e5484d"));
+    QCOMPARE(surface->item(effects, safety, 1).value("action").toString(), QString("showStop"));
+    QCOMPARE(surface->item(effects, safety, 1).value("color").toString(), QString("#f5a524"));
+    QCOMPARE(surface->item(effects, safety, 2).value("action").toString(), QString("fadeToBlack"));
+    section = surface->section(effects, shots);
+    QCOMPARE(section.value("type").toString(), QString("buttons"));
+    QCOMPARE(section.value("title").toString(), QString("Fires"));
+    QCOMPARE(section.value("cols").toInt(), 6);
+    QCOMPARE(section.value("rows").toInt(), 2);
+    QList<quint32> fired;
+    for (int cell = 0; cell < 12; cell++)
+    {
+        const QVariantMap item = surface->item(effects, shots, cell);
+        if (item.isEmpty())
+            continue;
+        QCOMPARE(item.value("action").toString(), QString("scene"));
+        QCOMPARE(item.value("mode").toString(), QString("flash"));
+        QCOMPARE(item.value("color").toString(), QString("#f76707"));
+        fired << item.value("functionId").toUInt();
+    }
+    QCOMPARE(fired, QList<quint32>({ fire, mixed }));
+    // ... many: 24 at most (four rows), the first by their IDs
+    QList<quint32> more;
+    // ... 13: three rows, every one
+    for (int i = 0; i < 11; i++)
+        more << scene({ { co2, uchar(10 + i) } });
+    const int mid = surface->addTemplatePage("effects");
+    const QString midShots = root(mid).value("b").toMap().value("id").toString();
+    QCOMPARE(surface->section(mid, midShots).value("rows").toInt(), 3);
+    QCOMPARE(surface->item(mid, midShots, 12).value("functionId").toUInt(), more.at(10));
+    QVERIFY(surface->item(mid, midShots, 13).isEmpty());
+    for (int i = 11; i < 30; i++)
+        more << scene({ { co2, uchar(10 + i) } });
+    const int full = surface->addTemplatePage("effects");
+    const QString fullShots = root(full).value("b").toMap().value("id").toString();
+    QCOMPARE(surface->section(full, fullShots).value("rows").toInt(), 4);
+    QCOMPARE(surface->item(full, fullShots, 0).value("functionId").toUInt(), fire);
+    QCOMPARE(surface->item(full, fullShots, 1).value("functionId").toUInt(), mixed);
+    QCOMPARE(surface->item(full, fullShots, 23).value("functionId").toUInt(), more.at(21));
+    QVERIFY(surface->item(full, fullShots, 24).isEmpty());
+
+    // «Regidor»: the clock and a countdown above, notes and what is playing below
+    const int stage = surface->addTemplatePage("stage");
+    QCOMPARE(name(stage), QString("Stage manager"));
+    node = root(stage);
+    QCOMPARE(node.value("split").toString(), QString("v"));
+    const QVariantMap top = node.value("a").toMap();
+    const QVariantMap bottom = node.value("b").toMap();
+    QCOMPARE(top.value("split").toString(), QString("h"));
+    QCOMPARE(bottom.value("split").toString(), QString("h"));
+    QCOMPARE(top.value("a").toMap().value("type").toString(), QString("clock"));
+    QCOMPARE(top.value("b").toMap().value("type").toString(), QString("timer"));
+    QCOMPARE(top.value("b").toMap().value("mode").toString(), QString("countdown"));
+    QCOMPARE(bottom.value("a").toMap().value("type").toString(), QString("notes"));
+    QCOMPARE(bottom.value("b").toMap().value("type").toString(), QString("running"));
+
+    // «Mezclador»: the live mixer; the grand master and the masters of the
+    // groups below (7 at most: a table of 8)
+    QList<quint32> zones;
+    for (int i = 0; i < 9; i++)
+        zones << core.zones()->addZone(QString("Group %1").arg(i + 1))->id();
+    const int mix = surface->addTemplatePage("mixer");
+    QCOMPARE(name(mix), QString("Mixer"));
+    node = root(mix);
+    QCOMPARE(node.value("split").toString(), QString("v"));
+    QCOMPARE(node.value("ratio").toDouble(), 0.7);
+    QCOMPARE(node.value("a").toMap().value("type").toString(), QString("mixer"));
+    const QString masters = node.value("b").toMap().value("id").toString();
+    QCOMPARE(surface->section(mix, masters).value("type").toString(), QString("faders"));
+    QCOMPARE(surface->section(mix, masters).value("title").toString(), QString("Masters"));
+    QCOMPARE(surface->item(mix, masters, 0).value("target").toString(), QString("grandMaster"));
+    QCOMPARE(surface->item(mix, masters, 0).value("label").toString(), QString("Master"));
+    for (int i = 0; i < 7; i++)
+    {
+        const QVariantMap item = surface->item(mix, masters, i + 1);
+        QCOMPARE(item.value("target").toString(), QString("group"));
+        QCOMPARE(item.value("zoneId").toUInt(), zones.at(i));
+        QCOMPARE(item.value("color").toString(), core.zones()->zone(i)->color().name());
+    }
+    QVERIFY(surface->item(mix, masters, 8).isEmpty());
+
+    // another kind: no page
+    const int count = surface->pageCount();
+    QCOMPARE(surface->addTemplatePage("other"), -1);
+    QCOMPARE(surface->addTemplatePage(QString()), -1);
+    QCOMPARE(surface->pageCount(), count);
+    QVERIFY(surface->pinned().isEmpty());
+}
+
+void Backend_Test::showPageTarget()
+{
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    ShowSurface *surface = core.surface();
+    QSignalSpy wanted(mapper, &ControlMapper::showPageWanted);
+    for (const char *name : { "Main", "Stage", "Mixer" })
+        surface->addPage(QLatin1String(name));
+    const QString main = surface->pageId(0);
+    const QString stage = surface->pageId(1);
+    const QString mix = surface->pageId(2);
+
+    // three buttons of the list of targets, the page to choose for one
+    QMap<QString, QVariantMap> infos;
+    for (const QVariant &v : mapper->targets())
+        infos.insert(v.toMap().value("target").toString(), v.toMap());
+    const QStringList kinds({ "showPage", "showPageNext", "showPagePrevious" });
+    const QStringList names({ "SHOW page", "Next SHOW page", "Previous SHOW page" });
+    for (int i = 0; i < 3; i++)
+    {
+        QCOMPARE(infos.value(kinds[i]).value("kind").toString(), QString("button"));
+        QCOMPARE(infos.value(kinds[i]).value("name").toString(), names[i]);
+        QCOMPARE(infos.value(kinds[i]).value("needs").toString(), i == 0 ? QString("showPage") : QString());
+        QVERIFY(mapper->isButton(kinds[i]));
+        QVERIFY(ControlMapper::isShowPageTarget(kinds[i]));
+    }
+    QVERIFY(ControlMapper::isShowPageTarget("appPage") == false && ControlMapper::isShowPageTarget(QString()) == false);
+    QCOMPARE(mapper->ledStates("showPage").count(), 2);
+    QCOMPARE(mapper->ledStates("showPage").first().toMap().value("name").toString(), QString("On screen"));
+
+    // a pad: its press asks for its page (Main.qml shows it), its release
+    // nothing; in its «flash» mode too
+    const QString dev = "MIDI|Test controller";
+    const quint32 note60 = 128 + 60;
+    const int pad = mapper->addMapping({ { "target", "showPage" }, { "showPageId", stage },
+                                         { "source", "midi" }, { "channel", note60 } });
+    QCOMPARE(mapper->describeTarget(mapper->mapping(pad)), QString("SHOW page — Stage"));
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    QCOMPARE(wanted.count(), 1);
+    QCOMPARE(wanted.last().value(0).toString(), stage);
+    mapper->handleInput("midi", dev, note60, QString(), 0);
+    QCOMPARE(wanted.count(), 1);
+    mapper->updateMapping(pad, { { "mode", "flash" } });
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    QCOMPARE(wanted.count(), 2);
+    mapper->handleInput("midi", dev, note60, QString(), 0);
+    QCOMPARE(wanted.count(), 2);
+    // the next and the previous one: of the page the SHOW shows, no further
+    // than the last or the first
+    mapper->addMapping({ { "target", "showPageNext" }, { "source", "key" }, { "key", "n" } });
+    mapper->addMapping({ { "target", "showPagePrevious" }, { "source", "key" }, { "key", "b" } });
+    surface->setCurrentPage(0);
+    QVERIFY(mapper->keyEvent("N", true));
+    QCOMPARE(wanted.count(), 3);
+    QCOMPARE(wanted.last().value(0).toString(), stage);
+    QVERIFY(mapper->keyEvent("N", false));
+    QCOMPARE(wanted.count(), 3);
+    QVERIFY(mapper->keyEvent("B", true));
+    QVERIFY(mapper->keyEvent("B", false));
+    QCOMPARE(wanted.count(), 3);
+    surface->setCurrentPage(2);
+    QVERIFY(mapper->keyEvent("N", true));
+    QVERIFY(mapper->keyEvent("N", false));
+    QCOMPARE(wanted.count(), 3);
+    QVERIFY(mapper->keyEvent("B", true));
+    QVERIFY(mapper->keyEvent("B", false));
+    QCOMPARE(wanted.count(), 4);
+    QCOMPARE(wanted.last().value(0).toString(), stage);
+    // ... OSC, DMX
+    mapper->addMapping({ { "target", "showPage" }, { "showPageId", mix }, { "source", "osc" }, { "key", "/show/mix" } });
+    mapper->handleInput("osc", "OSC|Tablet", 0, "/show/mix", 255);
+    QCOMPARE(wanted.count(), 5);
+    QCOMPARE(wanted.last().value(0).toString(), mix);
+    mapper->addMapping({ { "target", "showPagePrevious" }, { "source", "dmx" }, { "channel", 4 } });
+    mapper->handleInput("dmx", "E1.31|Desk", 4, QString(), 255);
+    QCOMPARE(wanted.count(), 6);
+    QCOMPARE(wanted.last().value(0).toString(), stage);
+
+    // its LED: on while the SHOW is on screen (Main.qml says so) on its
+    // page; the next and the previous: on while there is one
+    const QVariantMap target({ { "target", "showPage" }, { "showPageId", stage } });
+    surface->setCurrentPage(1);
+    mapper->setShownPage("live");
+    QCOMPARE(mapper->targetState(target), 0);
+    QCOMPARE(ledTextsOf(mapper, pad), QStringList({ "0@1/188" }));
+    mapper->setShownPage("show");
+    QCOMPARE(mapper->targetState(target), 1);
+    QCOMPARE(ledTextsOf(mapper, pad), QStringList({ "127@1/188" }));
+    surface->setCurrentPage(0);
+    QCOMPARE(mapper->targetState(target), 0);
+    QCOMPARE(mapper->targetState({ { "target", "showPageNext" } }), 1);
+    QCOMPARE(mapper->targetState({ { "target", "showPagePrevious" } }), 0);
+    surface->setCurrentPage(2);
+    QCOMPARE(mapper->targetState({ { "target", "showPageNext" } }), 0);
+    QCOMPARE(mapper->targetState({ { "target", "showPagePrevious" } }), 1);
+    // ... (review) «Ir a una pestaña › Show»: the SHOW on a page not fixed on
+    // the tab bar, as its tab: dark while it shows one fixed there
+    const QVariantMap showTab({ { "target", "appPage" }, { "pageId", "show" } });
+    QCOMPARE(mapper->targetState(showTab), 1);
+    surface->setPinned(mix, true);
+    QCOMPARE(mapper->targetState(showTab), 0);
+    surface->setCurrentPage(0);
+    QCOMPARE(mapper->targetState(showTab), 1);
+    mapper->setShownPage("live");
+    QCOMPARE(mapper->targetState(showTab), 0);
+    mapper->setShownPage("show");
+    surface->setPinned(mix, false);
+    surface->setCurrentPage(2);
+    QCOMPARE(mapper->targetState(showTab), 1);
+    // ... moved and renamed: it follows its page
+    surface->movePage(1, 2);
+    surface->renamePage(2, "Stage 2");
+    QCOMPARE(surface->currentPage(), 2);
+    QCOMPARE(mapper->targetState(target), 1);
+    QCOMPARE(mapper->describeTarget(mapper->mapping(pad)), QString("SHOW page — Stage 2"));
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    mapper->handleInput("midi", dev, note60, QString(), 0);
+    QCOMPARE(wanted.count(), 7);
+    QCOMPARE(wanted.last().value(0).toString(), stage);
+    // ... the badges of learn mode: by its page
+    QCOMPARE(mapper->countFor(target), 1);
+    QCOMPARE(mapper->countFor({ { "target", "showPage" }, { "showPageId", main } }), 0);
+
+    // a page deleted, none chosen: nothing, dark, «Revisar» lists them
+    const int none = mapper->addMapping({ { "target", "showPage" }, { "source", "midi" }, { "channel", note60 + 2 } });
+    QCOMPARE(mapper->mapping(none).value("showPageId"), QVariant(QString()));
+    QCOMPARE(mapper->describeTarget(mapper->mapping(none)), QString("SHOW page"));
+    surface->removePage(surface->pageIndex(stage));
+    mapper->handleInput("midi", dev, note60, QString(), 254);
+    mapper->handleInput("midi", dev, note60 + 2, QString(), 254);
+    QCOMPARE(wanted.count(), 7);
+    QCOMPARE(mapper->targetState(target), -1);
+    QCOMPARE(mapper->describeTarget(mapper->mapping(pad)), QString("SHOW page — deleted page"));
+    QCOMPARE(mapper->deadMappings(), QList<int>({ pad, none }));
+
+    // never from the SHOW, the phone or a cue: no button of the SHOW is made
+    // of one, and one in a show edited by hand does nothing
+    surface->setCurrentPage(0);
+    for (const QString &kind : kinds)
+    {
+        const QVariantMap other({ { "target", kind }, { "showPageId", mix } });
+        mapper->pressTarget(other, true);
+        mapper->pressTarget(other, false);
+        const int revision = surface->revision();
+        QVERIFY2(surface->addFromTarget(other).isEmpty(), qPrintable(kind));
+        QCOMPARE(surface->revision(), revision);
+    }
+    QCOMPARE(wanted.count(), 7);
+
+    // saved in the show and read again (a page deleted too)
+    QByteArray xml;
+    {
+        QXmlStreamWriter writer(&xml);
+        QVERIFY(mapper->saveXML(&writer));
+    }
+    QVERIFY(xml.contains(QString("showPageId=\"%1\"").arg(stage).toUtf8()) &&
+            xml.contains(QString("showPageId=\"%1\"").arg(mix).toUtf8()));
+    QXmlStreamReader reader(xml);
+    QVERIFY(reader.readNextStartElement());
+    QVERIFY(mapper->loadXML(reader));
+    QCOMPARE(mapper->mapping(pad).value("showPageId"), QVariant(stage));
+    QCOMPARE(mapper->mapping(pad).value("mode").toString(), QString("flash"));
+    QCOMPARE(mapper->mapping(none).value("showPageId"), QVariant(QString()));
+    QCOMPARE(mapper->deadMappings(), QList<int>({ pad, none }));
+    mapper->handleInput("osc", "OSC|Tablet", 0, "/show/mix", 255);
+    QCOMPARE(wanted.count(), 8);
+    QCOMPARE(wanted.last().value(0).toString(), mix);
+
+    // (review) a show opened: a mapping naming a page it hasn't got names
+    // none from then on («página borrada»: a page made later never takes it
+    // over); one naming an ID the load had to give (a show saved by an older
+    // version) neither
+    int toMix = -1;
+    for (const QVariant &v : mapper->mappings())
+        if (v.toMap().value("showPageId") == QVariant(mix))
+            toMix = v.toMap().value("id").toInt();
+    QVERIFY(toMix >= 0);
+    QSignalSpy changed(mapper, &ControlMapper::mappingsChanged);
+    mapper->settleShowPages(QStringList());
+    QCOMPARE(mapper->mapping(pad).value("showPageId"), QVariant(QString("p-1")));
+    QCOMPARE(mapper->mapping(none).value("showPageId"), QVariant(QString()));
+    QCOMPARE(mapper->mapping(toMix).value("showPageId"), QVariant(mix));
+    QCOMPARE(mapper->describeTarget(mapper->mapping(pad)), QString("SHOW page — deleted page"));
+    QCOMPARE(mapper->deadMappings(), QList<int>({ pad, none }));
+    QCOMPARE(changed.count(), 1);
+    mapper->settleShowPages(QStringList());
+    QCOMPARE(changed.count(), 1);
+    mapper->settleShowPages(QStringList({ mix }));
+    QCOMPARE(mapper->mapping(toMix).value("showPageId"), QVariant(QString("p-1")));
+    QCOMPARE(changed.count(), 2);
+    mapper->handleInput("osc", "OSC|Tablet", 0, "/show/mix", 255);
+    QCOMPARE(wanted.count(), 8);
+    QCOMPARE(mapper->deadMappings(), QList<int>({ pad, toMix, none }));
+}
+
+void Backend_Test::railPinnedOnScreen()
+{
+    // the real rail and its dialog (railModuleIn), the pages of the SHOW and
+    // the ones fixed on the rail kept as Main.qml keeps them
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = railModuleIn(dir);
+    QVERIFY2(module.isEmpty(), qPrintable(module));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("pinned.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import "DMXTotalControl/railorder.js" as RailOrder
+
+Item {
+    id: root
+    width: 520
+    height: 720
+
+    readonly property var table: [
+        { id: "live", text: "Live" }, { id: "show", text: "Show" }, { id: "playbacks", text: "Playbacks" },
+        { id: "program", text: "Program" }, { id: "scenes", text: "Scenes" }, { id: "patch", text: "Patch" },
+        { id: "fixtures", text: "Fixtures" }, { id: "outputs", text: "Outputs" }, { id: "mappings", text: "Mappings" },
+        { id: "options", text: "Options", always: true }
+    ]
+    property var hidden: []
+    readonly property var pages: [{ id: "p1", name: "Main" }, { id: "p2", name: "Stage" }, { id: "p3", name: "Tools" },
+                                  { id: "p4", name: "Mixer" }]
+    property var pinned: ["show:p2", "show:p4"]
+    property string current: "live"
+    property var wanted: []
+
+    function want(what) { wanted = wanted.concat([what]) }
+    function wantedText() { return wanted.join(" ") }
+    function tabIds() { return rail.tabs.map(t => t.id + (t.temporary ? "*" : "") + (t.pinned ? "^" : "")).join(",") }
+    function nameOf(id) {
+        const p = pages.find(e => "show:" + e.id === id)
+        return p ? p.name : ""
+    }
+    function nth(n) { return RailOrder.nth(table, [], hidden, n, pinned) }
+
+    NavRail {
+        id: rail
+        objectName: "rail"
+        y: 10
+        width: 88
+        height: 700
+        tabs: RailOrder.withPinned(RailOrder.tabs(root.table, [], root.hidden, root.current.startsWith("show:") ? "" : root.current),
+                                   root.pinned).map(t => {
+            if (t.pinned === true)
+                return { id: t.id, text: root.nameOf(t.id), icon: Theme.iconPlay, hint: "", locked: false, always: false,
+                         temporary: false, pinned: true }
+            const p = RailOrder.entryOf(root.table, t.id)
+            return { id: t.id, text: p.text, icon: Theme.iconGrid, hint: "", locked: false, always: p.always === true,
+                     temporary: t.temporary }
+        })
+        hiddenTabs: RailOrder.offRail(root.table, [], root.hidden).map(id => ({
+            id: id, text: RailOrder.entryOf(root.table, id).text, icon: Theme.iconGrid, fresh: false }))
+        showPages: root.pages.filter(p => root.pinned.indexOf("show:" + p.id) < 0)
+                             .map(p => ({ id: "show:" + p.id, text: p.name, icon: Theme.iconPlay }))
+        currentId: root.current
+        onPageWanted: (id) => {
+            root.want("page:" + id)
+            root.current = id
+        }
+        onHideWanted: (id, off) => {
+            root.want((off ? "off:" : "on:") + id)
+            if (id.startsWith("show:")) {
+                const list = root.pinned.filter(x => x !== id)
+                root.pinned = off ? list : list.concat([id])
+            } else {
+                const list = root.hidden.filter(x => x !== id)
+                root.hidden = off ? list.concat([id]) : list
+            }
+        }
+        onMoveWanted: (id, delta) => {
+            root.want("move:" + id + ":" + delta)
+            const list = root.pinned.slice()
+            const k = list.indexOf(id)
+            if (k >= 0 && k + delta >= 0 && k + delta < list.length) {
+                list.splice(k, 1)
+                list.splice(k + delta, 0, id)
+                root.pinned = list
+            }
+        }
+        onNewPageWanted: (kind) => root.want("new:" + kind)
+    }
+
+    RailDialog {
+        id: dialog
+        objectName: "dialog"
+        rows: []
+        showRows: root.pinned.map((id, k) => ({ id: id, text: root.nameOf(id), icon: Theme.iconPlay, hint: "", always: false,
+                                                on: true, fresh: false, canUp: k > 0, canDown: k < root.pinned.length - 1 }))
+                  .concat(root.pages.filter(p => root.pinned.indexOf("show:" + p.id) < 0).map(p => ({
+                      id: "show:" + p.id, text: p.name, icon: Theme.iconPlay, hint: "", always: false, on: false,
+                      fresh: false, canUp: false, canDown: false })))
+        onHideWanted: (id, off) => rail.hideWanted(id, off)
+        onMoveWanted: (id, delta) => rail.moveWanted(id, delta)
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(520, 720);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("pinned.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+    QQuickItem *rail = quickItemNamed(root, QStringLiteral("rail"));
+    QVERIFY(rail != nullptr);
+    QObject *menu = rail->findChild<QObject *>(QStringLiteral("railMenu"));
+    QObject *addMenu = rail->findChild<QObject *>(QStringLiteral("addMenu"));
+    QObject *dialog = root->findChild<QObject *>(QStringLiteral("dialog"));
+    QVERIFY(menu != nullptr && addMenu != nullptr && dialog != nullptr);
+
+    auto item = [&view](const QString &name) { return quickItemNamed(view.contentItem(), name); };
+    auto centre = [](QQuickItem *item) {
+        return item == nullptr ? QPoint(-1, -1) : item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+    };
+    auto call = [root](const char *function) {
+        QVariant value;
+        QMetaObject::invokeMethod(root, function, Q_RETURN_ARG(QVariant, value));
+        return value.toString();
+    };
+    auto nth = [root](int n) {
+        QVariant value;
+        QMetaObject::invokeMethod(root, "nth", Q_RETURN_ARG(QVariant, value), Q_ARG(QVariant, n));
+        return value.toString();
+    };
+    QStringList wanted;
+    auto saw = [&wanted, &call](const QString &what) {
+        if (what.isEmpty() == false)
+            wanted << what;
+        return call("wantedText") == wanted.join(QLatin1Char(' '));
+    };
+    auto click = [&view](const QPoint &point, Qt::MouseButton button = Qt::LeftButton) {
+        QTest::mouseClick(&view, button, Qt::NoModifier, point);
+    };
+    auto guarding = [rail]() { return rail->property("guarding").toBool(); };
+    auto opened = [](QObject *popup) { return popup->property("opened").toBool(); };
+    auto shown = [&opened](QObject *popup) {
+        if (opened(popup) == false)
+            return false;
+        QTest::qWait(100);
+        return true;
+    };
+    const QString program = QStringLiteral("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,options");
+
+    // after the tabs of the program (each show its own: those keep their
+    // places), in the order of the show; Ctrl+1…9 count them too
+    QCOMPARE(call("tabIds"), program + ",show:p2^,show:p4^");
+    QVERIFY(item("tab-show:p2") != nullptr && item("tab-show:p2")->property("dimmed").toBool() == false);
+    QCOMPARE(item("tab-show:p2")->property("text").toString(), QString("Stage"));
+    QCOMPARE(nth(9), QString("options"));
+    QCOMPARE(nth(10), QString("show:p2"));
+    QCOMPARE(nth(11), QString("show:p4"));
+    QCOMPARE(nth(12), QString());
+    // a click: its page, its tab lit, not «Show»
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    click(centre(item("tab-show:p2")));
+    QVERIFY(saw("page:show:p2"));
+    QVERIFY(item("tab-show:p2")->property("checked").toBool() && item("tab-show")->property("checked").toBool() == false);
+    // ... «Show» off the rail: no tab of it at the end while a page fixed is
+    // on screen; the SHOW on another page: dimmed, after them
+    QVERIFY(root->setProperty("hidden", QVariant(QStringList({ "show" }))));
+    const QString noShow = QStringLiteral("live,playbacks,program,scenes,patch,fixtures,outputs,mappings,options");
+    QVERIFY(root->setProperty("current", "show"));
+    QCOMPARE(call("tabIds"), noShow + ",show:p2^,show:p4^,show*");
+    QVERIFY(root->setProperty("hidden", QVariant(QStringList())));
+    QVERIFY(root->setProperty("current", "show:p4"));
+    QCOMPARE(call("tabIds"), program + ",show:p2^,show:p4^");
+
+    // the menu of a tab fixed: «Quitar de la barra», not «Ocultar»; «Subir»
+    // and «Bajar» inside their block
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    click(centre(item("tab-show:p2")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QCOMPARE(menu->property("tabId").toString(), QString("show:p2"));
+    QVERIFY(saw(QString()));
+    QVERIFY(item("hide")->property("shown").toBool() == false && item("unpin")->property("shown").toBool());
+    QVERIFY(item("putBack")->property("shown").toBool() == false);
+    QVERIFY(item("moveUp")->isEnabled() == false && item("moveDown")->isEnabled());
+    click(centre(item("moveDown")));
+    QVERIFY(saw("move:show:p2:1"));
+    QCOMPARE(call("tabIds"), program + ",show:p4^,show:p2^");
+    QTRY_VERIFY(opened(menu) == false);
+    // ... the last tab of the program never goes down among them
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    click(centre(item("tab-mappings")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QVERIFY(item("hide")->property("shown").toBool() && item("unpin")->property("shown").toBool() == false);
+    QVERIFY(item("moveDown")->isEnabled());
+    QVERIFY(QMetaObject::invokeMethod(menu, "close"));
+    QTRY_VERIFY(opened(menu) == false);
+    click(centre(item("tab-options")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QVERIFY(item("moveUp")->isEnabled() && item("moveDown")->isEnabled() == false);
+    QVERIFY(QMetaObject::invokeMethod(menu, "close"));
+    QTRY_VERIFY(opened(menu) == false);
+    // ... «Quitar de la barra»: the page stays in the SHOW
+    click(centre(item("tab-show:p4")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QVERIFY(item("moveUp")->isEnabled() == false && item("moveDown")->isEnabled());
+    click(centre(item("unpin")));
+    QVERIFY(saw("off:show:p4"));
+    QCOMPARE(call("tabIds"), program + ",show:p2^");
+    QTRY_VERIFY(opened(menu) == false);
+    QTRY_VERIFY(item("tab-show:p4") == nullptr);
+
+    // «Añadir pestaña»: the tabs hidden, then the pages of the SHOW not on
+    // the rail (in the order of the SHOW), then the new ones
+    QVERIFY(root->setProperty("hidden", QVariant(QStringList({ "outputs" }))));
+    QStringList entries;
+    const int count = addMenu->property("count").toInt();
+    for (int i = 0; i < count; i++)
+    {
+        QQuickItem *entry = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(addMenu, "itemAt", Q_RETURN_ARG(QQuickItem *, entry), Q_ARG(int, i)));
+        if (entry != nullptr && entry->objectName().isEmpty() == false && entry->property("shown").toBool())
+            entries << entry->objectName();
+    }
+    QCOMPARE(entries.join(','), QString("add-outputs,showPagesTitle,add-show:p1,add-show:p3,add-show:p4,newPageTitle,"
+                                        "new-blank,new-stage,new-effects,new-mixer"));
+    QVERIFY(addMenu->property("enabled").toBool());
+    QObject *add = rail->findChild<QObject *>(QStringLiteral("add-show:p1"));
+    QVERIFY(add != nullptr);
+    QVERIFY(QMetaObject::invokeMethod(add, "triggered"));
+    QVERIFY(saw("on:show:p1"));
+    QCOMPARE(call("tabIds"), QString(program).remove(",outputs") + ",show:p2^,show:p1^");
+    for (const char *kind : { "blank", "stage", "effects", "mixer" })
+    {
+        QObject *page = rail->findChild<QObject *>(QString("new-%1").arg(QLatin1String(kind)));
+        QVERIFY2(page != nullptr, kind);
+        QVERIFY(QMetaObject::invokeMethod(page, "triggered"));
+        QVERIFY2(saw(QString("new:%1").arg(QLatin1String(kind))), kind);
+    }
+    // ... every page on the rail, no tab hidden: the new ones still
+    QVERIFY(root->setProperty("hidden", QVariant(QStringList())));
+    QVERIFY(root->setProperty("pinned", QVariant(QStringList({ "show:p1", "show:p2", "show:p3", "show:p4" }))));
+    QVERIFY(addMenu->property("enabled").toBool());
+    QTRY_VERIFY(rail->findChild<QObject *>(QStringLiteral("add-show:p3")) == nullptr);
+    QVERIFY(rail->findChild<QObject *>(QStringLiteral("new-blank")) != nullptr);
+    QVERIFY(root->setProperty("pinned", QVariant(QStringList({ "show:p2", "show:p1" }))));
+
+    // «Personalizar la barra»: the pages of the SHOW below the tabs, the
+    // ones fixed first (in the order of their tabs, on), then the others
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    QVERIFY(QMetaObject::invokeMethod(dialog, "open"));
+    QTRY_VERIFY(shown(dialog));
+    auto inRow = [&item](const char *id, const char *name) {
+        return quickItemNamed(item(QString("row-%1").arg(QLatin1String(id))), QLatin1String(name));
+    };
+    QVERIFY(item("showTitle") != nullptr && item("showTitle")->isVisible());
+    auto top = [&item](const char *id) { return item(QString("row-%1").arg(QLatin1String(id)))->mapToScene(QPointF()).y(); };
+    QVERIFY(top("show:p2") < top("show:p1") && top("show:p1") < top("show:p3") && top("show:p3") < top("show:p4"));
+    QVERIFY(inRow("show:p2", "on")->property("checked").toBool() && inRow("show:p3", "on")->property("checked").toBool() == false);
+    QVERIFY(inRow("show:p2", "up")->isEnabled() == false && inRow("show:p2", "down")->isEnabled());
+    QVERIFY(inRow("show:p1", "up")->isEnabled() && inRow("show:p1", "down")->isEnabled() == false);
+    QVERIFY(inRow("show:p3", "up")->isEnabled() == false && inRow("show:p3", "down")->isEnabled() == false);
+    click(centre(inRow("show:p1", "up")));
+    QVERIFY(saw("move:show:p1:-1"));
+    QCOMPARE(call("tabIds"), program + ",show:p1^,show:p2^");
+    click(centre(inRow("show:p3", "on")));
+    QVERIFY(saw("on:show:p3"));
+    QCOMPARE(call("tabIds"), program + ",show:p1^,show:p2^,show:p3^");
+    QVERIFY(inRow("show:p3", "on")->property("checked").toBool());
+    // ... (review) a switch: its row stays under the hand (the rows in the
+    // order they had when the dialog opened; an arrow moves them)
+    const qreal p2Top = top("show:p2");
+    click(centre(inRow("show:p2", "on")));
+    QVERIFY(saw("off:show:p2"));
+    QCOMPARE(call("tabIds"), program + ",show:p1^,show:p3^");
+    QCOMPARE(top("show:p2"), p2Top);
+    QVERIFY(inRow("show:p2", "on")->property("checked").toBool() == false);
+    const qreal p4Top = top("show:p4");
+    click(centre(inRow("show:p4", "on")));
+    QVERIFY(saw("on:show:p4"));
+    QCOMPARE(call("tabIds"), program + ",show:p1^,show:p3^,show:p4^");
+    QCOMPARE(top("show:p4"), p4Top);
+    QVERIFY(inRow("show:p4", "on")->property("checked").toBool());
+    QVERIFY(inRow("show:p4", "up")->isEnabled() && inRow("show:p4", "down")->isEnabled() == false);
+    click(centre(item("dialogClose")));
+    QTRY_VERIFY(opened(dialog) == false);
+    // ... opened again: the ones fixed first, in the order of their tabs
+    QVERIFY(QMetaObject::invokeMethod(dialog, "open"));
+    QTRY_VERIFY(shown(dialog));
+    QVERIFY(top("show:p1") < top("show:p3") && top("show:p3") < top("show:p4") && top("show:p4") < top("show:p2"));
+    click(centre(item("dialogClose")));
+    QTRY_VERIFY(opened(dialog) == false);
+
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::showPageWired()
+{
+    // (what spans lines is read with LF endings: the same on every checkout)
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    const QString show = readUtf8(DTC_QML "/show/ShowPage.qml").remove(QLatin1Char('\r'));
+    const QString rail = readUtf8(DTC_QML "/components/NavRail.qml").remove(QLatin1Char('\r'));
+    const QString dialog = readUtf8(DTC_QML "/components/RailDialog.qml").remove(QLatin1Char('\r'));
+    const QString editor = readUtf8(DTC_QML "/mapping/MappingEditor.qml").remove(QLatin1Char('\r'));
+    QVERIFY(qml.isEmpty() == false && show.isEmpty() == false && rail.isEmpty() == false && dialog.isEmpty() == false
+            && editor.isEmpty() == false);
+    const QString code = qmlCode(qml);
+    auto block = [&qml](const char *head) { return qmlBlock(qml, int(qml.indexOf(QLatin1String(head)))); };
+
+    // the tabs fixed: from the show; the one lit; «Show» goes back to the
+    // last page shown of the others
+    for (const char *line : {
+             "\n    readonly property var railPinned: Core.surface.pinned.map(uid => \"show:\" + uid)\n",
+             "\n    readonly property bool shownPinned: shownPage === pageShow && Core.surface.pinned.indexOf(showPageId) >= 0\n",
+             "\n    readonly property string railShownId: shownPinned ? \"show:\" + showPageId : shownId\n",
+             "\n    onShowPageIdChanged: if (showPageId.length > 0 && Core.surface.pinned.indexOf(showPageId) < 0) "
+             "lastFreePage = showPageId\n",
+             "\n    readonly property var railIds: RailOrder.visible(pageTable, Core.settings.railOrder, Core.settings.railHidden)"
+             ".concat(railPinned)\n" })
+        QVERIFY2(qml.contains(QLatin1String(line)), line);
+    QVERIFY(block("    readonly property string showPageId: {").contains("const p = Core.surface.pages[showPage.currentPage]\n"));
+    QVERIFY(block("    function tabKeys(id) {").contains("        const n = railIds.indexOf(id)\n"));
+    const QString goToId = block("    function goToId(id) {");
+    QVERIFY2(goToId.contains("        if (id.startsWith(\"show:\")) {\n            openPinned(id.substring(5))\n            return\n")
+             && goToId.contains("        if (id === \"show\") {\n            openShowTab()\n            return\n"), qPrintable(goToId));
+    QCOMPARE(block("    function openPinned(uid) {"),
+             QString("    function openPinned(uid) {\n"
+                     "        const k = Core.surface.pageIndex(uid)\n"
+                     "        if (k < 0)\n"
+                     "            return\n"
+                     "        showPage.currentPage = k\n"
+                     "        currentPage = pageShow\n"
+                     "    }"));
+    QCOMPARE(block("    function openShowTab() {"),
+             QString("    function openShowTab() {\n"
+                     "        const pinned = Core.surface.pinned\n"
+                     "        if (pinned.indexOf(showPageId) >= 0) {\n"
+                     "            const pages = Core.surface.pages\n"
+                     "            let k = pages.findIndex(p => p.id === lastFreePage && pinned.indexOf(p.id) < 0)\n"
+                     "            if (k < 0)\n"
+                     "                k = pages.findIndex(p => pinned.indexOf(p.id) < 0)\n"
+                     "            if (k >= 0)\n"
+                     "                showPage.currentPage = k\n"
+                     "        }\n"
+                     "        currentPage = pageShow\n"
+                     "    }"));
+    // (F2, its tab or Ctrl+1…9 by goToId, a mapping by padGoTo)
+    QCOMPARE(int(code.count("openShowTab()")), 4);
+    QVERIFY(block("    function padGoTo(id) {").contains("        if (page === pageShow)\n            openShowTab()\n"));
+
+    // changed behind the password of the setup or the SHOW (it unlocks every
+    // screen), and only there
+    QCOMPARE(block("    function changePinned(change) {"),
+             QString("    function changePinned(change) {\n        whenUnlocked([\"setup\", \"show\"], change)\n    }"));
+    QCOMPARE(block("    function whenUnlocked(screens, then) {"),
+             QString("    function whenUnlocked(screens, then) {\n"
+                     "        if (screens.some(s => Core.settings.lockedScreens.indexOf(s) >= 0))\n"
+                     "            lockDialog.openUnlock(() => { Core.settings.lockedScreens = []; then() })\n"
+                     "        else\n"
+                     "            then()\n"
+                     "    }"));
+    QVERIFY(block("    function hideTab(id, off) {")
+                .contains("        if (id.startsWith(\"show:\")) {\n"
+                          "            changePinned(() => Core.surface.setPinned(id.substring(5), !off))\n            return\n"));
+    QVERIFY(block("    function moveTab(id, delta) {")
+                .contains("        if (id.startsWith(\"show:\")) {\n"
+                          "            changePinned(() => Core.surface.movePinned(id.substring(5), delta))\n            return\n"));
+    QCOMPARE(int(code.count("Core.surface.setPinned(")), 2);
+    QCOMPARE(int(code.count("Core.surface.movePinned(")), 1);
+    QCOMPARE(int(code.count("changePinned(")), 4);
+    // ... a new page: made, fixed, on screen; a blank one in edit mode
+    const QString newPage = block("    function newShowPage(kind) {");
+    for (const char *line : { "        changePinned(() => {\n",
+                              "const k = kind === \"blank\" ? Core.surface.addPage(\"\") : Core.surface.addTemplatePage(kind)\n",
+                              "            Core.surface.setPinned(Core.surface.pageId(k), true)\n",
+                              "            showPage.currentPage = k\n", "            currentPage = pageShow\n",
+                              "            if (kind === \"blank\")\n                showPage.editing = true\n" })
+        QVERIFY2(newPage.contains(QLatin1String(line)), line);
+
+    // «Página del SHOW» from a control: also in the kiosk, never with a
+    // dialog open
+    QCOMPARE(block("    function padShowPage(uid) {"),
+             QString("    function padShowPage(uid) {\n"
+                     "        const k = Core.surface.pageIndex(uid)\n"
+                     "        if (k < 0 || Core.mapping.dialogOpen(window))\n"
+                     "            return\n"
+                     "        showPage.currentPage = k\n"
+                     "        if (!locked)\n"
+                     "            currentPage = pageShow\n"
+                     "    }"));
+    QVERIFY(blockAround(qml, "Connections", "function onLearnt(description)")
+                .contains("        function onShowPageWanted(id) { window.padShowPage(id) }\n"));
+    QCOMPARE(int(code.count("padShowPage(")), 2);
+
+    // the SHOW: its page fixed from its menu (out of editing too, never in
+    // the kiosk), the anchor on its button, deleting it says it
+    QVERIFY(blockAround(qml, "ShowPage", "id: showPage").contains("onPinWanted: (id, pin) => window.hideTab(\"show:\" + id, !pin)\n"));
+    QVERIFY(show.contains("\n    signal pinWanted(string id, bool pin)\n"));
+    QVERIFY(show.contains("iconGlyph: Core.surface.pinned.indexOf(modelData.id) >= 0 ? Theme.iconAnchor : \"\"\n"));
+    QVERIFY(blockAround(show, "MouseArea", "id: pageRightClick").contains("enabled: !page.locked\n"));
+    const QString pin = blockAround(show, "ActionMenuItem", "objectName: \"pinPage\"");
+    QVERIFY2(pin.contains("text: pinned ? qsTr(\"Take it off the tab bar\") : qsTr(\"Fix it on the tab bar\")\n")
+             && pin.contains("onTriggered: page.pinWanted(pageUid, !pinned)\n") && pin.contains("shown:") == false,
+             qPrintable(pin));
+    for (const char *entry : { "qsTr(\"Rename…\")", "qsTr(\"Move left\")", "qsTr(\"Move right\")", "qsTr(\"Delete page…\")" })
+        QVERIFY2(blockAround(show, "ActionMenuItem", QString::fromUtf8(entry)).contains("shown: page.editing\n"), entry);
+    QVERIFY(blockAround(show, "Text", "objectName: \"pinnedNote\"")
+                .contains("&& Core.surface.pinned.indexOf(Core.surface.pages[deleteConfirm.index].id) >= 0\n"));
+
+    // the rail: «Quitar de la barra» for them, «Añadir pestaña» with the
+    // pages and the new ones (never disabled); the dialog: their rows
+    QVERIFY(blockAround(rail, "ActionMenuItem", "objectName: \"hide\"").contains("shown: menu.inRail && menu.tab.pinned !== true\n"));
+    const QString unpin = blockAround(rail, "ActionMenuItem", "objectName: \"unpin\"");
+    QVERIFY(unpin.contains("shown: menu.inRail && menu.tab.pinned === true\n")
+            && unpin.contains("onTriggered: rail.hideWanted(menu.tabId, true)\n"));
+    const QString addMenu = blockAround(rail, "ActionMenu", "id: addMenu");
+    QVERIFY2(addMenu.contains("enabled:") == false
+             && addMenu.contains("onObjectAdded: (index, object) => rail.insertAfter(addMenu, showPagesTitle, index, object)\n"),
+             qPrintable(addMenu));
+    QVERIFY(dialog.contains("\n                    model: dialog.shownShowRows.length\n")
+            && dialog.contains("\n                        modelData: dialog.shownShowRows[index] || ({})\n"));
+    // (review) Main.qml: the tab of a page fixed, the pages to add, the rows
+    // of the dialog
+    QCOMPARE(block("    function pinnedTab(uid) {"),
+             QString("    function pinnedTab(uid) {\n"
+                     "        const p = Core.surface.pages.find(e => e.id === uid)\n"
+                     "        return { id: \"show:\" + uid, text: p ? p.name : \"\", icon: Theme.iconPlay, hint: tabKeys(\"show:\" + uid), locked: false,\n"
+                     "                 always: false, temporary: false, pinned: true }\n"
+                     "    }"));
+    QVERIFY(qml.contains(QStringLiteral("    readonly property var railShowPages: Core.surface.pages.filter(p => Core.surface.pinned.indexOf(p.id) < 0)\n"
+                     "                                                     .map(p => ({ id: \"show:\" + p.id, text: p.name, icon: Theme.iconPlay }))\n")));
+    QCOMPARE(block("    readonly property var railShowRows: {"),
+             QString("    readonly property var railShowRows: {\n"
+                     "        const pinned = Core.surface.pinned\n"
+                     "        const fixed = pinned.map((uid, k) => {\n"
+                     "            const tab = pinnedTab(uid)\n"
+                     "            return { id: tab.id, text: tab.text, icon: tab.icon, hint: tab.hint, always: false, on: true, fresh: false,\n"
+                     "                     canUp: k > 0, canDown: k < pinned.length - 1 }\n"
+                     "        })\n"
+                     "        return fixed.concat(railShowPages.map(p => ({ id: p.id, text: p.text, icon: p.icon, hint: \"\", always: false, on: false,\n"
+                     "                                                       fresh: false, canUp: false, canDown: false })))\n"
+                     "    }"));
+    // ... ShowPage.qml: the page of the menu by its ID
+    QVERIFY(show.contains("\n            readonly property string pageUid: page.pages[pageMenu.index] ? page.pages[pageMenu.index].id : \"\"\n"
+                          "            readonly property bool pinned: pageUid.length > 0 && Core.surface.pinned.indexOf(pageUid) >= 0\n"));
+
+    // the editor: the page to choose by its ID; on the press
+    const QString combo = blockAround(editor, "ComboBox", "objectName: \"showPageChoice\"");
+    for (const char *line : { "visible: editor.targetInfo.needs === \"showPage\"\n", "model: parent.showPageChoices\n",
+                              "currentIndex: parent.showPageChoices.findIndex(p => p.id === (editor.mapping.showPageId || \"\"))\n",
+                              "onActivated: (i) => editor.set(\"showPageId\", parent.showPageChoices[i].id)\n" })
+        QVERIFY2(combo.contains(QLatin1String(line)), line);
+    QVERIFY(editor.contains("? Core.surface.pages.map(p => ({ id: p.id, name: p.name })) : []\n"));
 }
 
 #include "backend_test.moc"

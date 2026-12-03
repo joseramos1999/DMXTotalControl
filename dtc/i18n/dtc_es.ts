@@ -1145,6 +1145,22 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Another page</source>
         <translation>Otra página</translation>
     </message>
+    <message>
+        <source>SHOW page</source>
+        <translation>Página del SHOW</translation>
+    </message>
+    <message>
+        <source>Next SHOW page</source>
+        <translation>Página siguiente del SHOW</translation>
+    </message>
+    <message>
+        <source>Previous SHOW page</source>
+        <translation>Página anterior del SHOW</translation>
+    </message>
+    <message>
+        <source>deleted page</source>
+        <translation>página borrada</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -6763,6 +6779,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>It never asks for the password: a locked screen stays closed and a notice says so. It does nothing with the SHOW locked or a dialog open</source>
         <translation>Nunca pide la contraseña: una pantalla bloqueada sigue cerrada y un aviso lo dice. No hace nada con el SHOW bloqueado ni con un diálogo abierto</translation>
+    </message>
+    <message>
+        <source>Choose a page…</source>
+        <translation>Elige una página…</translation>
+    </message>
+    <message>
+        <source>The SHOW comes on screen on that page, also locked (the kiosk). It does nothing with a dialog open; after the last page and before the first, nothing either</source>
+        <translation>El SHOW sale en pantalla en esa página, también bloqueado (quiosco). No hace nada con un diálogo abierto; después de la última página y antes de la primera, tampoco</translation>
     </message>
 </context>
 <context>
@@ -14106,6 +14130,22 @@ Añádelos en la página Patch.</translation>
         <source>Move right</source>
         <translation>Mover a la derecha</translation>
     </message>
+    <message>
+        <source>Take it off the tab bar</source>
+        <translation>Quitar de la barra de pestañas</translation>
+    </message>
+    <message>
+        <source>Fix it on the tab bar</source>
+        <translation>Fijar en la barra de pestañas</translation>
+    </message>
+    <message>
+        <source>Its tab comes after the tabs of the program, on any computer: the show keeps it</source>
+        <translation>Su pestaña va después de las del programa, en cualquier ordenador: la guarda el show</translation>
+    </message>
+    <message>
+        <source>Its tab goes from the tab bar too.</source>
+        <translation>Su pestaña también sale de la barra de pestañas.</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -14156,6 +14196,26 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Touch</source>
         <translation>Touch</translation>
+    </message>
+    <message>
+        <source>Stage manager</source>
+        <translation>Regidor</translation>
+    </message>
+    <message>
+        <source>Special effects</source>
+        <translation>Efectos especiales</translation>
+    </message>
+    <message>
+        <source>Safety</source>
+        <translation>Seguridad</translation>
+    </message>
+    <message>
+        <source>Fires</source>
+        <translation>Disparos</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mezclador</translation>
     </message>
 </context>
 <context>
@@ -15816,10 +15876,6 @@ Añádelos en la página Patch.</translation>
         <translation>Añadir pestaña</translation>
     </message>
     <message>
-        <source>All are on the bar</source>
-        <translation>Están todas en la barra</translation>
-    </message>
-    <message>
         <source>Customize the bar…</source>
         <translation>Personalizar la barra…</translation>
     </message>
@@ -15830,6 +15886,58 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>The tabs as when the program was installed</source>
         <translation>Las pestañas como al instalar el programa</translation>
+    </message>
+    <message>
+        <source>Page of the SHOW</source>
+        <translation>Página del SHOW</translation>
+    </message>
+    <message>
+        <source>Take it off the bar</source>
+        <translation>Quitar de la barra</translation>
+    </message>
+    <message>
+        <source>The page stays in the SHOW. The pages fixed on the bar are saved with the show</source>
+        <translation>La página sigue en el SHOW. Las páginas fijadas en la barra se guardan con el show</translation>
+    </message>
+    <message>
+        <source>Pages of the SHOW</source>
+        <translation>Páginas del SHOW</translation>
+    </message>
+    <message>
+        <source>New page of the SHOW</source>
+        <translation>Página nueva del SHOW</translation>
+    </message>
+    <message>
+        <source>Blank page</source>
+        <translation>Página en blanco</translation>
+    </message>
+    <message>
+        <source>Built in the SHOW, in edit mode</source>
+        <translation>Se monta en el SHOW, en modo edición</translation>
+    </message>
+    <message>
+        <source>Stage manager</source>
+        <translation>Regidor</translation>
+    </message>
+    <message>
+        <source>The clock, a countdown, notes and what is playing</source>
+        <translation>El reloj, una cuenta atrás, notas y lo que suena</translation>
+    </message>
+    <message>
+        <source>Special effects</source>
+        <translation>Efectos especiales</translation>
+    </message>
+    <message>
+        <source>Arm them, the show stop and the fade to black, and the scenes that fire them</source>
+        <translation>Armarlos, la parada de show y el fundido a negro, y las escenas que los disparan</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mezclador</translation>
+    </message>
+    <message>
+        <source>The live mixer, the grand master and the masters of the groups</source>
+        <translation>El mezclador en vivo, el gran master y los masters de los grupos</translation>
     </message>
 </context>
 <context>
@@ -15869,6 +15977,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Pages of the SHOW: after the other tabs, saved with the show</source>
+        <translation>Páginas del SHOW: después de las demás pestañas, se guardan con el show</translation>
     </message>
 </context>
 </TS>

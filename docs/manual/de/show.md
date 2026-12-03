@@ -183,7 +183,9 @@ Legen Sie im Bearbeitungsmodus eine Szene auf einem Streifen ab, um sie auf dies
 
 - Im Bearbeitungsmodus fügt **„+ Seite“** eine Seite hinzu.
 - Klicken Sie auf den Namen einer Seite, um sie zu sehen. Die Seiten-Tabs erscheinen, wenn es mehr als eine gibt.
-- Im Bearbeitungsmodus benennt ein Doppelklick auf einen Tab ihn um; ein Rechtsklick öffnet **„Umbenennen…“**, **„Nach links“**, **„Nach rechts“** und **„Seite löschen…“**. Beim Löschen erscheint ein Hinweis, wie viele Bereiche und Bedienelemente mit ihr verschwinden: Das lässt sich nicht rückgängig machen.
+- Im Bearbeitungsmodus benennt ein Doppelklick auf einen Tab ihn um; ein Rechtsklick öffnet **„Umbenennen…“**, **„Nach links“**, **„Nach rechts“** und **„Seite löschen…“**. Beim Löschen erscheint ein Hinweis, wie viele Bereiche und Bedienelemente mit ihr verschwinden (und, ist sie in der Tab-Leiste fixiert, dass auch ihr Tab verschwindet): Das lässt sich nicht rückgängig machen.
+- Ein Rechtsklick auf ihren Namen, auch außerhalb des Bearbeitungsmodus, bietet **„In der Tab-Leiste fixieren“**: Die Seite bekommt einen eigenen Tab in der [Seitenleiste](index.md#die-tab-leiste), nach den Tabs des Programms, und das wird mit der Show gespeichert. Eine fixierte Seite trägt einen Anker neben ihrem Namen; **„Aus der Tab-Leiste nehmen“** nimmt sie heraus. Bei gesperrter SHOW gibt es kein Menü.
+- Jede Seite hat eine eigene Kennung: Ihr Tab und ihre Zuordnungen [„SHOW-Seite“](mapeos.md#show-seite) folgen ihr, auch wenn Sie sie verschieben oder umbenennen. Eine ältere Version des Programms öffnet die Show ohne die in der Leiste fixierten Seiten; speichert sie die Show, verlieren diese Zuordnungen ihre Seite.
 
 ## Jedes Bedienelement in die SHOW holen
 
@@ -207,4 +209,5 @@ Siehe [Optionen](opciones.md#show-und-sperre).
 
 - Die **Tastaturtasten** der SHOW-Tasten funktionieren nur auf der Seite Show. Deshalb löst die Taste G auf dieser Seite kein BeatGO aus.
 - Im Lernmodus lassen sich die Tasten und Fader der SHOW einem Controller zuordnen; ein MIDI-Bedienelement kann einen ganzen SHOW-Fader bewegen, mit all seinen Elementen (siehe [Zuordnungen](mapeos.md)).
+- Eine Zuordnung [„SHOW-Seite“](mapeos.md#show-seite) (eine Seite, die nächste oder die vorherige) wechselt die Seite mit einem Pad oder einer Taste, auch bei gesperrter SHOW.
 - Die SHOW-Seiten lassen sich mit der [Fernsteuerung](remoto.md) auf dem Smartphone oder Tablet ansehen und bedienen.

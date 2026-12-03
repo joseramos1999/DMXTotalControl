@@ -59,7 +59,7 @@ Um controle do programa pode ter vários mapeamentos (por exemplo, um pad de um 
 - **Programar**: as paletas.
 - **Playbacks**: os nomes de página, ◀ ▶ de página, “Liberar tudo”, “Voltar”, o GO grande, e em cada playback o ×, o nome (selecionar), os três botões e o fader.
 - **SHOW**: os botões e os faders (o fader inteiro, com todos os seus elementos), e ◀ ▶ das seções de playbacks.
-- **A barra de abas** não: no modo Mapear ela continua mudando de página. Para abrir uma aba com um pad ou uma tecla, crie nesta página um mapeamento [“Ir para uma aba”](mapeos.md#ir-para-uma-aba).
+- **A barra de abas** não: no modo Mapear ela continua mudando de página. Para abrir uma aba com um pad ou uma tecla, crie nesta página um mapeamento [“Ir para uma aba”](mapeos.md#ir-para-uma-aba), e para uma página do SHOW, um [“Página do SHOW”](mapeos.md#página-do-show).
 
 ## A lista de mapeamentos
 
@@ -102,6 +102,7 @@ O que o mapeamento faz. Os **botões**:
 | Fade para preto | Desce a luz no seu **Tempo** (3 s por padrão; na lista aparece “Fade para preto — 3 s”) e depois liga o Blackout. |
 | Estado do ao vivo | Diz que você viu os problemas do [piloto de saúde](directo.md#piloto-de-saúde): o pad para de piscar. Não muda mais nada, e as ações das cues nunca o pressionam. |
 | Ir para uma aba | Abre a página que você escolhe embaixo, também se estiver oculta na barra. Veja [Ir para uma aba](mapeos.md#ir-para-uma-aba). |
+| Página do SHOW / Próxima página do SHOW / Página anterior do SHOW | O SHOW na tela nessa página, também bloqueado. Veja [Página do SHOW](mapeos.md#página-do-show). |
 
 Os **faders**:
 
@@ -144,6 +145,20 @@ Exemplo: os pads da APC disparam cenas e, assim, as selecionam. Um botão girat�
 - Seu LED acende **“Na tela”** enquanto essa página está à vista e **“Outra página”** se não.
 - Não pode ser levado ao SHOW nem pressionado pelo celular ou por uma cue: o celular nunca muda a página deste computador.
 - Um mapeamento para uma aba que esta versão não tem (de um show feito com uma versão mais nova) é guardado como está e não faz nada: a lista mostra “(não está nesta versão)” e “Revisar” o conta entre os mapeamentos que não fazem mais nada.
+
+Não foi testado nos controladores.
+
+### Página do SHOW
+
+**“Página do SHOW”** põe o SHOW na tela na página que você escolhe embaixo de **Controla**. **“Próxima página do SHOW”** e **“Página anterior do SHOW”** vão para a página ao lado da que o SHOW tem agora. Assim uma fileira de pads muda as páginas do SHOW sem tocar na tela, também no quiosque.
+
+- Age ao pressionar e não tem **Comportamento**.
+- Funciona também com o SHOW bloqueado (o quiosque), sem desbloqueá-lo, e nunca pede a senha.
+- Não faz nada com um diálogo ou um menu abertos. Depois da última página, “próxima” não faz nada, e antes da primeira, “anterior” também não: não dá a volta.
+- Segue a sua página mesmo se você a mover ou renomear. Se você a apagar, a lista mostra “página apagada”, ele não faz nada e “Revisar” o conta entre os mapeamentos que não fazem mais nada.
+- No modo Mapear, com um controle pendente, pressionar o pad o aprende e não muda de página.
+- Seu LED: em “Página do SHOW”, **“Na tela”** enquanto o SHOW está à vista nessa página e **“Outra página”** se não; em “próxima” e “anterior”, aceso enquanto há uma página para onde ir.
+- Não pode ser levado ao SHOW nem pressionado pelo celular ou por uma cue.
 
 Não foi testado nos controladores.
 

@@ -7,7 +7,7 @@ Todas as teclas e combinações do programa, por página. As teclas que você at
 | Tecla | O que faz |
 |---|---|
 | **F1** | Ao vivo |
-| **F2** | Show |
+| **F2** | Show (em uma página que não está fixada na barra de abas) |
 | **F3** | Programar |
 | **F4** | Cenas |
 | **F5** | Patch |
@@ -16,7 +16,7 @@ Todas as teclas e combinações do programa, por página. As teclas que você at
 | **F8** | Mapeamentos |
 | **F9** | Opções |
 | **F10** | Playbacks |
-| **Ctrl+1** … **Ctrl+9** | Da primeira à nona aba da barra lateral, na ordem dela (veja [A barra de abas](index.md#a-barra-de-abas)); também com o teclado numérico. Outra tecla para qualquer aba: um mapeamento de teclado [“Ir para uma aba”](mapeos.md#ir-para-uma-aba) |
+| **Ctrl+1** … **Ctrl+9** | Da primeira à nona aba da barra lateral, na ordem dela, também as das páginas do SHOW (veja [A barra de abas](index.md#a-barra-de-abas)); também com o teclado numérico. Outra tecla para qualquer aba: um mapeamento de teclado [“Ir para uma aba”](mapeos.md#ir-para-uma-aba) |
 | **F11** | Tela cheia (e voltar à janela) |
 | **F12** | Abre este manual na página em que você está (também o botão **“?”** da barra superior) |
 | **Ctrl+N** | Novo show |

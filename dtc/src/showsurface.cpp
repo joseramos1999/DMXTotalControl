@@ -23,6 +23,7 @@
 #include <QJsonObject>
 #include <QSet>
 #include <QDebug>
+#include <algorithm>
 #include <cmath>
 #include <functional>
 
@@ -33,6 +34,7 @@
 #include "livemixer.h"
 #include "dtccore.h"
 #include "programmer.h"
+#include "patchmanager.h"
 #include "controlmapper.h"
 #include "playbackmanager.h"
 #include "drivecontrol.h"
@@ -61,6 +63,8 @@
 #define KXMLDTCSurfaceTarget  QStringLiteral("Target")
 #define KXMLDTCSurfaceWidget  QStringLiteral("Widget")   // version 1 pages
 #define KXMLDTCSurfaceDimmer  QStringLiteral("SceneDimmer")
+// (barra de pestañas · ola 3: a page fixed on the tab bar, by its ID)
+#define KXMLDTCSurfacePinned  QStringLiteral("Pinned")
 
 ShowSurface::ShowSurface(Doc *doc, ZoneManager *zones, QObject *parent)
     : QObject(parent)
@@ -405,6 +409,7 @@ QVariantList ShowSurface::pages() const
     for (const Page &page : m_pages)
     {
         QVariantMap map;
+        map.insert("id", page.id);
         map.insert("name", page.name);
         map.insert("root", toMap(page.root.get()));
         list.append(map);
@@ -420,6 +425,7 @@ int ShowSurface::pageCount() const
 int ShowSurface::addPage(const QString &name, const QString &type)
 {
     Page page;
+    page.id = nextId("p");
     page.name = name.isEmpty() ? tr("Page %1").arg(m_pages.size() + 1) : name;
     page.root = newSection(type.isEmpty() ? QString("buttons") : type);
     m_pages.push_back(std::move(page));
@@ -439,6 +445,8 @@ void ShowSurface::removePage(int page)
 {
     if (page < 0 || page >= int(m_pages.size()))
         return;
+    // (its tab goes with it)
+    m_pinned.removeAll(m_pages[size_t(page)].id);
     m_pages.erase(m_pages.begin() + page);
     changed();
 }
@@ -452,6 +460,138 @@ void ShowSurface::movePage(int from, int to)
     m_pages.erase(m_pages.begin() + from);
     m_pages.insert(m_pages.begin() + to, std::move(moving));
     changed();
+}
+
+QString ShowSurface::pageId(int page) const
+{
+    if (page < 0 || page >= int(m_pages.size()))
+        return QString();
+    return m_pages[size_t(page)].id;
+}
+
+int ShowSurface::pageIndex(const QString &id) const
+{
+    if (id.isEmpty())
+        return -1;
+    for (size_t i = 0; i < m_pages.size(); i++)
+        if (m_pages[i].id == id)
+            return int(i);
+    return -1;
+}
+
+QStringList ShowSurface::pinned() const
+{
+    return m_pinned;
+}
+
+bool ShowSurface::isPinned(const QString &id) const
+{
+    return id.isEmpty() == false && m_pinned.contains(id);
+}
+
+QStringList ShowSurface::pagesMadeAtLoad() const
+{
+    return m_madeAtLoad;
+}
+
+void ShowSurface::setPinned(const QString &id, bool pinned)
+{
+    if (pageIndex(id) < 0 || isPinned(id) == pinned)
+        return;
+    if (pinned)
+        m_pinned.append(id);
+    else
+        m_pinned.removeAll(id);
+    changed();
+}
+
+void ShowSurface::movePinned(const QString &id, int delta)
+{
+    const int at = int(m_pinned.indexOf(id));
+    const int to = at + delta;
+    if (at < 0 || delta == 0 || to < 0 || to >= int(m_pinned.size()))
+        return;
+    m_pinned.move(at, to);
+    changed();
+}
+
+int ShowSurface::addTemplatePage(const QString &kind)
+{
+    if (kind == QLatin1String("stage"))
+    {
+        // the time above (the clock, a countdown), what to say and what
+        // plays below
+        const int index = addPage(tr("Stage manager"), "clock");
+        const QString clock = m_pages[size_t(index)].root->id;
+        const QString notes = splitSection(index, clock, "v");
+        const QString timer = splitSection(index, clock, "h");
+        updateSection(index, timer, QVariantMap{ { "type", "timer" }, { "mode", "countdown" } });
+        updateSection(index, notes, QVariantMap{ { "type", "notes" } });
+        const QString running = splitSection(index, notes, "h");
+        updateSection(index, running, QVariantMap{ { "type", "running" } });
+        return index;
+    }
+    if (kind == QLatin1String("effects"))
+    {
+        // arm them, the show stop and the fade to black above (their
+        // colours, as SectionProperties gives them); below, a button for
+        // each scene that fires a protected effect, played while pressed
+        const int index = addPage(tr("Special effects"), "buttons");
+        const QString safety = m_pages[size_t(index)].root->id;
+        updateSection(index, safety, QVariantMap{ { "title", tr("Safety") }, { "cols", 3 }, { "rows", 1 } });
+        setItem(index, safety, 0, QVariantMap{ { "action", "armEffects" }, { "color", "#e5484d" } });
+        setItem(index, safety, 1, QVariantMap{ { "action", "showStop" }, { "color", "#f5a524" } });
+        setItem(index, safety, 2, QVariantMap{ { "action", "fadeToBlack" } });
+        QList<quint32> fires;
+        if (m_core != nullptr && m_core->patch() != nullptr)
+        {
+            for (Function *f : m_doc->functionsByType(Function::SceneType))
+            {
+                const Scene *scene = qobject_cast<const Scene *>(f);
+                if (scene == nullptr || f->isVisible() == false)
+                    continue;
+                for (const SceneValue &v : scene->values())
+                {
+                    if (v.value > 0 && m_core->patch()->isProtected(v.fxi))
+                    {
+                        fires.append(f->id());
+                        break;
+                    }
+                }
+            }
+        }
+        std::sort(fires.begin(), fires.end());
+        const int cols = 6;
+        const int rows = qBound(2, int((fires.count() + cols - 1) / cols), 4);
+        fires = fires.mid(0, cols * rows);
+        const QString shots = splitSection(index, safety, "v");
+        setSplitRatio(index, m_pages[size_t(index)].root->id, 0.3);
+        updateSection(index, shots, QVariantMap{ { "type", "buttons" }, { "title", tr("Fires") },
+                                                 { "cols", cols }, { "rows", rows } });
+        for (int i = 0; i < int(fires.count()); i++)
+            setItem(index, shots, i, QVariantMap{ { "action", "scene" }, { "functionId", int(fires.at(i)) },
+                                                  { "mode", "flash" }, { "color", "#f76707" } });
+        return index;
+    }
+    if (kind == QLatin1String("mixer"))
+    {
+        // the live mixer; below, the grand master and the masters of the
+        // groups (as «Partir de mis grupos»)
+        const int index = addPage(tr("Mixer"), "mixer");
+        const QString mixer = m_pages[size_t(index)].root->id;
+        const QString masters = splitSection(index, mixer, "v");
+        setSplitRatio(index, m_pages[size_t(index)].root->id, 0.7);
+        updateSection(index, masters, QVariantMap{ { "type", "faders" }, { "title", tr("Masters") } });
+        setItem(index, masters, 0, QVariantMap{ { "target", "grandMaster" }, { "label", tr("Master") }, { "color", "#e7e9ef" } });
+        for (int i = 0; i < m_zones->count() && i < 7; i++)
+        {
+            Zone *zone = m_zones->zone(i);
+            setItem(index, masters, i + 1, QVariantMap{ { "target", "group" }, { "zoneId", int(zone->id()) },
+                                                         { "color", zone->color().name() } });
+        }
+        return index;
+    }
+    return -1;
 }
 
 QString ShowSurface::splitSection(int page, const QString &sectionId, const QString &orientation)
@@ -761,6 +901,8 @@ int ShowSurface::buildFromGroups()
 void ShowSurface::clear()
 {
     m_pages.clear();
+    m_pinned.clear();
+    m_madeAtLoad.clear();
     m_overrides.clear();
     m_levels.clear();
     m_flashPressed.clear();
@@ -2344,11 +2486,25 @@ bool ShowSurface::saveXML(QXmlStreamWriter *doc) const
 {
     doc->writeStartElement(KXMLDTCSurface);
     doc->writeAttribute("Version", "2");
+    // (barra de pestañas · ola 3) the last ID given out: after a page or a
+    // section is deleted, its ID never comes back, not after a save either
+    // (the mappings that named it name nothing). An older version drops it
+    doc->writeAttribute("LastId", QString::number(m_lastId));
     for (const Page &page : m_pages)
     {
         doc->writeStartElement(KXMLDTCSurfacePage);
+        // (barra de pestañas · ola 3: what its tab and its mappings follow)
+        doc->writeAttribute("ID", page.id);
         doc->writeAttribute("Name", page.name);
         saveNode(doc, page.root.get());
+        doc->writeEndElement();
+    }
+    // the pages fixed on the tab bar, in the order of their tabs (an older
+    // version drops them, and only them: KShowFormat 2)
+    for (const QString &id : m_pinned)
+    {
+        doc->writeStartElement(KXMLDTCSurfacePinned);
+        doc->writeAttribute("Page", id);
         doc->writeEndElement();
     }
     // the dimmers of the scenes (in the order of their IDs: the same show
@@ -2543,7 +2699,16 @@ bool ShowSurface::loadXML(QXmlStreamReader &root)
 
     bool version1 = root.attributes().hasAttribute("Version") == false;
     m_pages.clear();
+    m_pinned.clear();
+    m_madeAtLoad.clear();
+    QStringList pinned;
     m_lastId = 0;
+    // (barra de pestañas · ola 3) the last ID the show gave out, as written
+    // (a wrong one: none; the IDs read raise it anyway)
+    bool lastOk = false;
+    const int last = root.attributes().value("LastId").toInt(&lastOk);
+    if (lastOk && last > 0 && last < INT_MAX / 2)
+        m_lastId = last;
     clearSceneDimmers();
     clearTimers();
 
@@ -2560,6 +2725,14 @@ bool ShowSurface::loadXML(QXmlStreamReader &root)
             root.skipCurrentElement();
             continue;
         }
+        // (barra de pestañas · ola 3) a page fixed on the tab bar: kept once
+        // its pages are all there
+        if (root.name() == KXMLDTCSurfacePinned)
+        {
+            pinned.append(root.attributes().value("Page").toString());
+            root.skipCurrentElement();
+            continue;
+        }
         if (root.name() != KXMLDTCSurfacePage)
         {
             root.skipCurrentElement();
@@ -2567,6 +2740,15 @@ bool ShowSurface::loadXML(QXmlStreamReader &root)
         }
 
         Page page;
+        page.id = root.attributes().value("ID").toString();
+        // (as a section's: the IDs made later come after it)
+        if (page.id.startsWith(QLatin1Char('p')))
+        {
+            bool ok = false;
+            const int number = page.id.mid(1).toInt(&ok);
+            if (ok && number >= 0 && number < INT_MAX / 2)
+                m_lastId = qMax(m_lastId, number);
+        }
         page.name = root.attributes().value("Name").toString();
         if (version1)
         {
@@ -2591,6 +2773,10 @@ bool ShowSurface::loadXML(QXmlStreamReader &root)
     }
 
     checkLoaded();
+    // (the pages there are, each once, in the order of the file)
+    for (const QString &id : std::as_const(pinned))
+        if (pageIndex(id) >= 0 && m_pinned.contains(id) == false)
+            m_pinned.append(id);
     // (the functions are there: they get their dimmers, if a control is on them)
     pruneSceneDimmers();
     pruneHolds();
@@ -2621,6 +2807,21 @@ void ShowSurface::checkLoaded()
     };
     for (Page &page : m_pages)
         walk(page.root.get());
+    // (barra de pestañas · ola 3) the pages too: a page of a show of 1.1.2
+    // or before (none), or of a file edited by hand
+    QSet<QString> pages;
+    for (Page &page : m_pages)
+    {
+        bool ok = false;
+        const int number = page.id.mid(1).toInt(&ok);
+        if (page.id.startsWith(QLatin1Char('p')) == false || ok == false || number < 0 || number >= INT_MAX / 2 ||
+            pages.contains(page.id))
+        {
+            page.id = nextId("p");
+            m_madeAtLoad.append(page.id);
+        }
+        pages.insert(page.id);
+    }
 
     // what drives a function that isn't there (or names none: a wrong
     // number) drives nothing, as when it is deleted (a function made later
@@ -2884,8 +3085,10 @@ QVariantMap ShowSurface::addFromTarget(const QVariantMap &origin, int page)
 {
     const QString kind = origin.value("target").toString();
     // (barra de pestañas · ola 2: «Ir a una pestaña» is never a button of
-    // the SHOW: the phone must not change the page of the desk)
-    if (kind.isEmpty() || kind == "surfaceFader" || kind == "appPage" || m_core == nullptr)
+    // the SHOW: the phone must not change the page of the desk; ola 3: nor
+    // «Página del SHOW»)
+    if (kind.isEmpty() || kind == "surfaceFader" || kind == "appPage" || ControlMapper::isShowPageTarget(kind) ||
+        m_core == nullptr)
         return QVariantMap();
 
     // a control of a playback of the current page is bound to that playback,

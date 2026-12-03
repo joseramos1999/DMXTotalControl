@@ -242,8 +242,18 @@ ApplicationWindow {
         }
         currentPage = page
     }
-    /** The page $id, as goTo (a locked one asks the password) */
+    /** The page $id, as goTo (a locked one asks the password). (Ola 3)
+     *  "show": the SHOW on a page not fixed on the rail (openShowTab);
+     *  "show:" and the ID of a page of the SHOW fixed on it: that page */
     function goToId(id) {
+        if (id.startsWith("show:")) {
+            openPinned(id.substring(5))
+            return
+        }
+        if (id === "show") {
+            openShowTab()
+            return
+        }
         const page = pageOfId(id)
         if (page >= 0)
             goTo(page)
@@ -257,11 +267,98 @@ ApplicationWindow {
     readonly property string shownId: idOfPage(shownPage)
     // (ola 2) the LED of «Ir a una pestaña»: on while its page is on screen
     Binding { target: Core.mapping; property: "shownPage"; value: window.shownId }
+
+    /* (barra de pestañas · ola 3) The pages of the SHOW fixed on the rail
+       (Core.surface.pinned: their IDs in the order of their tabs; saved with
+       the show, not on this computer): their tabs ("show:" and the ID) after
+       the tabs of the program, so these keep their places from a show to
+       another. The tab «Show» is then the SHOW on its other pages */
+    readonly property var railPinned: Core.surface.pinned.map(uid => "show:" + uid)
+    /** The ID of the page the SHOW shows (on screen or not) */
+    readonly property string showPageId: {
+        const p = Core.surface.pages[showPage.currentPage]
+        return p ? p.id : ""
+    }
+    /** The SHOW on screen, on a page fixed on the rail: its tab lit, not «Show» */
+    readonly property bool shownPinned: shownPage === pageShow && Core.surface.pinned.indexOf(showPageId) >= 0
+    /** The tab lit on the rail */
+    readonly property string railShownId: shownPinned ? "show:" + showPageId : shownId
+    /** The last page shown of the ones not fixed on the rail: where «Show»
+     *  goes back to */
+    property string lastFreePage: ""
+    onShowPageIdChanged: if (showPageId.length > 0 && Core.surface.pinned.indexOf(showPageId) < 0) lastFreePage = showPageId
+    /** The tabs of the rail, the pages of the SHOW fixed on it too (Ctrl+1…9) */
+    readonly property var railIds: RailOrder.visible(pageTable, Core.settings.railOrder, Core.settings.railHidden).concat(railPinned)
+    /** The tab of the page $uid of the SHOW fixed on the rail */
+    function pinnedTab(uid) {
+        const p = Core.surface.pages.find(e => e.id === uid)
+        return { id: "show:" + uid, text: p ? p.name : "", icon: Theme.iconPlay, hint: tabKeys("show:" + uid), locked: false,
+                 always: false, temporary: false, pinned: true }
+    }
+    /** The pages of the SHOW not fixed on the rail («Añadir pestaña») */
+    readonly property var railShowPages: Core.surface.pages.filter(p => Core.surface.pinned.indexOf(p.id) < 0)
+                                                     .map(p => ({ id: "show:" + p.id, text: p.name, icon: Theme.iconPlay }))
+    /** The pages of the SHOW in «Personalizar la barra»: the ones fixed on
+     *  the rail first, in the order of their tabs, then the others */
+    readonly property var railShowRows: {
+        const pinned = Core.surface.pinned
+        const fixed = pinned.map((uid, k) => {
+            const tab = pinnedTab(uid)
+            return { id: tab.id, text: tab.text, icon: tab.icon, hint: tab.hint, always: false, on: true, fresh: false,
+                     canUp: k > 0, canDown: k < pinned.length - 1 }
+        })
+        return fixed.concat(railShowPages.map(p => ({ id: p.id, text: p.text, icon: p.icon, hint: "", always: false, on: false,
+                                                       fresh: false, canUp: false, canDown: false })))
+    }
+    /** The page $uid of the SHOW fixed on the rail, on screen (its tab) */
+    function openPinned(uid) {
+        const k = Core.surface.pageIndex(uid)
+        if (k < 0)
+            return
+        showPage.currentPage = k
+        currentPage = pageShow
+    }
+    /** The tab «Show» (F2, its tab, Ctrl+1…9, a mapping): the SHOW on a page
+     *  not fixed on the rail (the one it shows; else the last of them shown;
+     *  else the first); every page fixed: as it is */
+    function openShowTab() {
+        const pinned = Core.surface.pinned
+        if (pinned.indexOf(showPageId) >= 0) {
+            const pages = Core.surface.pages
+            let k = pages.findIndex(p => p.id === lastFreePage && pinned.indexOf(p.id) < 0)
+            if (k < 0)
+                k = pages.findIndex(p => pinned.indexOf(p.id) < 0)
+            if (k >= 0)
+                showPage.currentPage = k
+        }
+        currentPage = pageShow
+    }
+    /** A change of the pages of the SHOW fixed on the rail ($change()): the
+     *  show changes, so with the setup or the SHOW locked, the password first
+     *  (it unlocks every screen) */
+    function changePinned(change) {
+        whenUnlocked(["setup", "show"], change)
+    }
+    /** «Añadir pestaña › Página nueva del SHOW»: $kind "blank" (in edit
+     *  mode) or a template ("stage", "effects", "mixer"), made, fixed on the
+     *  rail and on screen */
+    function newShowPage(kind) {
+        changePinned(() => {
+            const k = kind === "blank" ? Core.surface.addPage("") : Core.surface.addTemplatePage(kind)
+            if (k < 0)
+                return
+            Core.surface.setPinned(Core.surface.pageId(k), true)
+            showPage.currentPage = k
+            currentPage = pageShow
+            if (kind === "blank")
+                showPage.editing = true
+        })
+    }
     /** The keys of the tab $id: its F key, and Ctrl+1…Ctrl+9 by its place
      *  on the rail */
     function tabKeys(id) {
         const p = pageTable.find(e => e.id === id)
-        const n = RailOrder.visible(pageTable, Core.settings.railOrder, Core.settings.railHidden).indexOf(id)
+        const n = railIds.indexOf(id)
         const keys = []
         if (p && p.key.length > 0)
             keys.push(p.key)
@@ -269,7 +366,10 @@ ApplicationWindow {
             keys.push(qsTr("Ctrl+%1").arg(n + 1))
         return keys.join("  ·  ")
     }
-    readonly property var railTabs: RailOrder.tabs(pageTable, Core.settings.railOrder, Core.settings.railHidden, shownId).map(t => {
+    readonly property var railTabs: RailOrder.withPinned(RailOrder.tabs(pageTable, Core.settings.railOrder, Core.settings.railHidden,
+                                                                        shownPinned ? "" : shownId), railPinned).map(t => {
+        if (t.pinned === true)
+            return pinnedTab(t.id.substring(5))
         const p = pageTable.find(e => e.id === t.id)
         return { id: t.id, text: p.text, icon: p.icon, hint: tabKeys(t.id), locked: pageLocked(p.page),
                  always: p.always === true, temporary: t.temporary }
@@ -306,9 +406,18 @@ ApplicationWindow {
         })
     }
     function hideTab(id, off) {
+        // (ola 3) a page of the SHOW: fixed on the rail or not (the show)
+        if (id.startsWith("show:")) {
+            changePinned(() => Core.surface.setPinned(id.substring(5), !off))
+            return
+        }
         changeRail(() => RailOrder.setHidden(pageTable, Core.settings.railOrder, Core.settings.railHidden, id, off))
     }
     function moveTab(id, delta) {
+        if (id.startsWith("show:")) {
+            changePinned(() => Core.surface.movePinned(id.substring(5), delta))
+            return
+        }
         changeRail(() => RailOrder.move(pageTable, Core.settings.railOrder, Core.settings.railHidden, id, delta))
     }
     function resetRail() {
@@ -320,7 +429,7 @@ ApplicationWindow {
     }
     /** Ctrl+1…Ctrl+9: the tab $n of the rail (0: the first), as a click on it */
     function goToTab(n) {
-        const id = RailOrder.nth(pageTable, Core.settings.railOrder, Core.settings.railHidden, n)
+        const id = RailOrder.nth(pageTable, Core.settings.railOrder, Core.settings.railHidden, n, railPinned)
         if (id.length > 0)
             goToId(id)
     }
@@ -338,7 +447,23 @@ ApplicationWindow {
                         false, "padLocked", true)
             return
         }
-        currentPage = page
+        // (ola 3) «Show»: as its tab, the SHOW on a page not fixed on the rail
+        if (page === pageShow)
+            openShowTab()
+        else
+            currentPage = page
+    }
+    /** (Barra de pestañas · ola 3) «Página del SHOW» from a control (a pad, a
+     *  key, OSC, DMX; never the SHOW, the phone or a cue): that page on the
+     *  SHOW, also in the kiosk, and the SHOW on screen; nothing with a dialog
+     *  or a menu open (no page changes behind it), nor for a page deleted */
+    function padShowPage(uid) {
+        const k = Core.surface.pageIndex(uid)
+        if (k < 0 || Core.mapping.dialogOpen(window))
+            return
+        showPage.currentPage = k
+        if (!locked)
+            currentPage = pageShow
     }
     /** The page at startup of the setting $start ("": Live; "last": $last; an
      *  id): Live when it is no page of this version or its screen is locked
@@ -701,6 +826,14 @@ ApplicationWindow {
     /** $then() with the setup unlocked (its password asked first) */
     function whenSetupUnlocked(then) {
         if (window.setupLocked)
+            lockDialog.openUnlock(() => { Core.settings.lockedScreens = []; then() })
+        else
+            then()
+    }
+    /** $then() with the screens $screens ("setup", "show"…) unlocked: one of
+     *  them locked, the password first (it unlocks every screen) */
+    function whenUnlocked(screens, then) {
+        if (screens.some(s => Core.settings.lockedScreens.indexOf(s) >= 0))
             lockDialog.openUnlock(() => { Core.settings.lockedScreens = []; then() })
         else
             then()
@@ -1078,7 +1211,7 @@ ApplicationWindow {
     Shortcut { sequences: [StandardKey.Open]; enabled: !window.locked && !window.setupLocked; onActivated: window.whenSaved(() => openDialog.start(), "open") }
     Shortcut { sequences: [StandardKey.New]; enabled: !window.locked && !window.setupLocked; onActivated: window.whenSaved(() => Core.newShow(), "new") }
     Shortcut { sequence: "F1"; enabled: !window.locked; onActivated: window.currentPage = window.pageLive }
-    Shortcut { sequence: "F2"; enabled: !window.locked; onActivated: window.currentPage = window.pageShow }
+    Shortcut { sequence: "F2"; enabled: !window.locked; onActivated: window.openShowTab() }
     Shortcut { sequence: "F3"; enabled: !window.locked; onActivated: window.goTo(window.pageProgram) }
     Shortcut { sequence: "F4"; enabled: !window.locked; onActivated: window.goTo(window.pageScenes) }
     Shortcut { sequence: "F5"; enabled: !window.locked; onActivated: window.goTo(window.pagePatch) }
@@ -1224,6 +1357,8 @@ ApplicationWindow {
         function onLearnt(description) { window.showMessage(qsTr("Mapped: %1").arg(description)) }
         // (barra de pestañas · ola 2) «Ir a una pestaña»: a pad, a key
         function onPageWanted(id) { window.padGoTo(id) }
+        // (ola 3) «Página del SHOW»
+        function onShowPageWanted(id) { window.padShowPage(id) }
         // (a show opened with mappings on the Pause key, the show stop's now:
         // an error; Parte 2 · 4: the controllers a show opened without, the
         // mappings moved to another device, «Devices searched again»: not)
@@ -2363,13 +2498,15 @@ ApplicationWindow {
                 height: Math.max(48, navRail.height - 56 - versionText.extraHeight)
                 tabs: window.railTabs
                 hiddenTabs: window.railOff
-                currentId: window.shownId
+                currentId: window.railShownId
+                showPages: window.railShowPages
                 changed: window.railCustomized
                 onPageWanted: (id) => window.goToId(id)
                 onHideWanted: (id, off) => window.hideTab(id, off)
                 onMoveWanted: (id, delta) => window.moveTab(id, delta)
                 onCustomizeWanted: window.customizeRail()
                 onResetWanted: window.resetRail()
+                onNewPageWanted: (kind) => window.newShowPage(kind)
             }
 
             // the processor the application takes: a warning colour when the
@@ -2928,6 +3065,8 @@ ApplicationWindow {
                     onLockRequested: (lock) => { if (lock) window.locked = true; else lockDialog.openUnlock(() => window.locked = false) }
                     onFullScreenRequested: (enable) => window.setFullScreen(enable)
                     onOpenScene: (id) => { scenesPage.select(id); window.goTo(window.pageScenes) }
+                    // (barra de pestañas · ola 3) «Fijar en la barra de pestañas»
+                    onPinWanted: (id, pin) => window.hideTab("show:" + id, !pin)
                 }
                 ProgrammerPage {
                     id: programmerPage
@@ -3025,6 +3164,7 @@ ApplicationWindow {
     RailDialog {
         id: railDialog
         rows: window.railRows
+        showRows: window.railShowRows
         changed: window.railCustomized
         onHideWanted: (id, off) => window.hideTab(id, off)
         onMoveWanted: (id, delta) => window.moveTab(id, delta)

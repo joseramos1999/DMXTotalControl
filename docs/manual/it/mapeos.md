@@ -59,7 +59,7 @@ Un controllo del programma può avere più mappature (per esempio, un pad di un 
 - **Programma**: le palette.
 - **Playback**: i nomi delle pagine, ◀ ▶ di pagina, «Rilascia tutto», «Indietro», il GO grande, e in ogni playback la sua ×, il suo nome (selezionare), i suoi tre tasti e il suo fader.
 - **SHOW**: i tasti e i fader (il fader intero, con tutti i suoi elementi), e ◀ ▶ delle sezioni di playback.
-- **La barra delle schede** no: nella modalità Apprendi continua a cambiare pagina. Per aprire una scheda da un pad o da un tasto, crea in questa pagina una mappatura [«Vai a una scheda»](mapeos.md#vai-a-una-scheda).
+- **La barra delle schede** no: nella modalità Apprendi continua a cambiare pagina. Per aprire una scheda da un pad o da un tasto, crea in questa pagina una mappatura [«Vai a una scheda»](mapeos.md#vai-a-una-scheda), e per una pagina dello SHOW, una [«Pagina dello SHOW»](mapeos.md#pagina-dello-show).
 
 ## L'elenco delle mappature
 
@@ -102,6 +102,7 @@ Ciò che fa la mappatura. I **tasti**:
 | Dissolvenza al nero | Abbassa la luce nel suo **Tempo** (3 s per impostazione predefinita; nell'elenco si vede «Dissolvenza al nero — 3 s») e poi attiva il Blackout. |
 | Stato del live | Dice che hai visto i problemi della [spia di salute](directo.md#spia-di-salute): il suo pad smette di lampeggiare. Non cambia nient'altro, e le azioni delle cue non lo premono mai. |
 | Vai a una scheda | Apre la pagina che scegli sotto, anche se è nascosta nella barra. Vedi [Vai a una scheda](mapeos.md#vai-a-una-scheda). |
+| Pagina dello SHOW / Pagina successiva dello SHOW / Pagina precedente dello SHOW | Lo SHOW sullo schermo su quella pagina, anche bloccato. Vedi [Pagina dello SHOW](mapeos.md#pagina-dello-show). |
 
 I **fader**:
 
@@ -144,6 +145,20 @@ Esempio: i pad dell'APC avviano scene, e così le selezionano. Una manopola va s
 - Il suo LED mostra **«Sullo schermo»** mentre quella pagina è visibile e **«Un'altra pagina»** altrimenti.
 - Non si può portare nello SHOW né premere dal telefono o da una cue: il telefono non cambia mai la pagina di questo computer.
 - Una mappatura verso una scheda che questa versione non ha (di uno show fatto con una versione più nuova) resta com'è e non fa nulla: l'elenco mostra «(non in questa versione)» e «Controlla» la conta tra le mappature che non fanno più nulla.
+
+Non provato sui controller.
+
+### Pagina dello SHOW
+
+**«Pagina dello SHOW»** mette lo SHOW sullo schermo sulla pagina che scegli sotto **Controlla**. **«Pagina successiva dello SHOW»** e **«Pagina precedente dello SHOW»** vanno alla pagina accanto a quella che lo SHOW ha ora. Così una fila di pad cambia le pagine dello SHOW senza toccare lo schermo, anche nel chiosco.
+
+- Agisce alla pressione e non ha **Comportamento**.
+- Funziona anche con lo SHOW bloccato (il chiosco), senza sbloccarlo, e non chiede mai la password.
+- Non fa nulla con una finestra di dialogo o un menu aperti. Dopo l'ultima pagina, «successiva» non fa nulla, e prima della prima, «precedente» nemmeno: non ricomincia da capo.
+- Segue la sua pagina anche se la sposti o la rinomini. Se la elimini, l'elenco mostra «pagina eliminata», non fa nulla e «Controlla» la conta tra le mappature che non fanno più nulla.
+- Nella modalità Apprendi, con un controllo in sospeso, premere il pad lo apprende e non cambia pagina.
+- Il suo LED: in «Pagina dello SHOW», **«Sullo schermo»** mentre lo SHOW è visibile su quella pagina e **«Un'altra pagina»** altrimenti; in «successiva» e «precedente», acceso finché c'è una pagina dove andare.
+- Non si può portare nello SHOW né premere dal telefono o da una cue.
 
 Non provato sui controller.
 

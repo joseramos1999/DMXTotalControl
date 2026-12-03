@@ -277,6 +277,16 @@ public:
     Q_INVOKABLE QVariantList pages(const QString &keep = QString()) const;
     /** $id is a page of pages() */
     static bool isPage(const QString &id);
+    /** (barra de pestañas · ola 3) $target is «Página del SHOW»: a page
+     *  ("showPage", showPageId: the ID of the page), the next one or the
+     *  previous one ("showPageNext", "showPagePrevious") */
+    static bool isShowPageTarget(const QString &target);
+    /** (barra de pestañas · ola 3) A show loaded: a mapping «Página del SHOW»
+     *  that names a page the show hasn't got, or one of the IDs $made the
+     *  load had to give (a show saved by an older version lost them: that ID
+     *  meant another page), names no page from now on («página borrada»): a
+     *  page made later never takes it over */
+    void settleShowPages(const QStringList &made);
     QString shownPage() const;
     void setShownPage(const QString &id);
     /** (Barra de pestañas · ola 2) A dialog or a menu is open in $window (a
@@ -518,6 +528,11 @@ signals:
      *  goes there, or not (the kiosk, a dialog open; a locked screen: a
      *  notice, never the password). Never from the SHOW, the phone or a cue */
     void pageWanted(const QString &pageId);
+    /** (Barra de pestañas · ola 3) A control asks for the page $pageId of
+     *  the SHOW («Página del SHOW»: that one, the next or the previous one;
+     *  a page there is): Main.qml shows it, also in the kiosk, or not (a
+     *  dialog open). Never from the SHOW, the phone or a cue */
+    void showPageWanted(const QString &pageId);
     void shownPageChanged();
     /** Something to tell the user (a show opened with mappings on Pause: an
      *  error; Parte 2 · 4: the controllers a show opened without, the

@@ -1617,6 +1617,9 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     m_safety->push();
     m_doc->inputOutputMap()->startUniverses();
     m_doc->masterTimer()->start();
+    // (barra de pestañas · ola 3) a mapping «Página del SHOW» naming a page
+    // the show hasn't got (or got a new ID for) names none from now on
+    m_mapping->settleShowPages(m_surface->pagesMadeAtLoad());
     // (Parte 2 · 4: a controller found by its UID on a port whose name
     // changed: its mappings follow its new name; the show changed)
     const int adopted = m_mapping->adoptRenamedDevices();

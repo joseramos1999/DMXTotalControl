@@ -59,7 +59,7 @@ A control of the program can have several mappings (for example, a pad of a cont
 - **Program**: the palettes.
 - **Playbacks**: the page names, page ◀ ▶, “Release all”, “Back”, the big GO, and on each playback its ×, its name (select), its three buttons and its fader.
 - **SHOW**: the buttons and the faders (the whole fader, with all its elements), and ◀ ▶ of the playbacks sections.
-- **The tab bar** can't be: in Learn mode it keeps changing pages. To open a tab from a pad or a key, make a [“Go to a tab”](mapeos.md#go-to-a-tab) mapping on this page.
+- **The tab bar** can't be: in Learn mode it keeps changing pages. To open a tab from a pad or a key, make a [“Go to a tab”](mapeos.md#go-to-a-tab) mapping on this page, and for a SHOW page, a [“SHOW page”](mapeos.md#show-page) one.
 
 ## The mapping list
 
@@ -102,6 +102,7 @@ What the mapping does. The **buttons**:
 | Fade to black | Takes the light down over its **Time** (3 s by default; the list shows “Fade to black — 3 s”) and then puts Blackout on. |
 | Live health | Says you have seen the problems of the [health pilot](directo.md#health-pilot): its pad stops blinking. It changes nothing else, and the actions of the cues never press it. |
 | Go to a tab | Opens the page you choose below, also when it is hidden on the bar. See [Go to a tab](mapeos.md#go-to-a-tab). |
+| SHOW page / Next SHOW page / Previous SHOW page | The SHOW on screen on that page, also locked. See [SHOW page](mapeos.md#show-page). |
 
 The **faders**:
 
@@ -144,6 +145,20 @@ Example: the pads of the APC play scenes, and so they select them. A knob goes t
 - Its LED shows **“On screen”** while that page is shown and **“Another page”** otherwise.
 - It can't be taken to the SHOW or pressed from the phone or from a cue: the phone never changes the page of this computer.
 - A mapping to a tab this version doesn't have (from a show made with a newer version) is kept as it is and does nothing: the list shows “(not in this version)” and “Check” counts it among the mappings that drive nothing any more.
+
+Not tried on the controllers.
+
+### SHOW page
+
+**“SHOW page”** puts the SHOW on screen on the page you choose below **Drives**. **“Next SHOW page”** and **“Previous SHOW page”** go to the page next to the one the SHOW has now. This way a row of pads changes the pages of the SHOW without touching the screen, also in the kiosk.
+
+- It acts on the press and has no **Behaviour**.
+- It also works with the SHOW locked (the kiosk), without unlocking it, and never asks for the password.
+- It does nothing with a dialog or a menu open. After the last page, “next” does nothing, and before the first, “previous” neither: it doesn't wrap around.
+- It follows its page even if you move or rename it. If you delete it, the list shows “deleted page”, it does nothing and “Check” counts it among the mappings that drive nothing any more.
+- In Learn mode, with a control pending, pressing the pad learns it and doesn't change the page.
+- Its LED: in “SHOW page”, **“On screen”** while the SHOW is shown on that page and **“Another page”** otherwise; in “next” and “previous”, on while there is a page to go to.
+- It can't be taken to the SHOW or pressed from the phone or from a cue.
 
 Not tried on the controllers.
 

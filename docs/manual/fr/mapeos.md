@@ -59,7 +59,7 @@ Un contrôle du programme peut avoir plusieurs mappages (par exemple, un pad d�
 - **Programmer** : les palettes.
 - **Playbacks** : les noms de page, ◀ ▶ de page, « Tout libérer », « Retour », le grand GO, et pour chaque playback sa ×, son nom (sélectionner), ses trois boutons et son fader.
 - **SHOW** : les boutons et les faders (le fader entier, avec tous ses éléments), et ◀ ▶ des sections de playbacks.
-- **La barre d’onglets** non : en mode Mapper, elle continue de changer de page. Pour ouvrir un onglet depuis un pad ou une touche, créez sur cette page un mappage [« Aller à un onglet »](mapeos.md#aller-à-un-onglet).
+- **La barre d’onglets** non : en mode Mapper, elle continue de changer de page. Pour ouvrir un onglet depuis un pad ou une touche, créez sur cette page un mappage [« Aller à un onglet »](mapeos.md#aller-à-un-onglet), et pour une page du SHOW, un mappage [« Page du SHOW »](mapeos.md#page-du-show).
 
 ## La liste des mappages
 
@@ -102,6 +102,7 @@ Ce que fait le mappage. Les **boutons** :
 | Fondu au noir | Baisse la lumière pendant sa **Durée** (3 s par défaut ; la liste affiche « Fondu au noir — 3 s »), puis active le Blackout. |
 | État du direct | Indique que vous avez vu les problèmes du [témoin de santé](directo.md#témoin-de-santé) : son pad cesse de clignoter. Ne change rien d’autre, et les actions des cues ne l’appuient jamais. |
 | Aller à un onglet | Ouvre la page que vous choisissez en dessous, même si elle est masquée dans la barre. Voir [Aller à un onglet](mapeos.md#aller-à-un-onglet). |
+| Page du SHOW / Page suivante du SHOW / Page précédente du SHOW | Le SHOW à l’écran sur cette page, même verrouillé. Voir [Page du SHOW](mapeos.md#page-du-show). |
 
 Les **faders** :
 
@@ -144,6 +145,20 @@ Exemple : les pads de l’APC lancent des scènes, et ainsi les sélectionnent.
 - Sa LED affiche **« À l’écran »** tant que cette page est affichée et **« Une autre page »** sinon.
 - Il ne peut pas être mis dans le SHOW ni pressé depuis le téléphone ou depuis une cue : le téléphone ne change jamais la page de cet ordinateur.
 - Un mappage vers un onglet que cette version n’a pas (d’un show fait avec une version plus récente) est gardé tel quel et ne fait rien : la liste affiche « (absent de cette version) » et « Vérifier » le compte parmi les mappages qui ne font plus rien.
+
+Non testé sur les contrôleurs.
+
+### Page du SHOW
+
+**« Page du SHOW »** affiche le SHOW à l’écran sur la page que vous choisissez sous **Pilote**. **« Page suivante du SHOW »** et **« Page précédente du SHOW »** passent à la page voisine de celle qu’affiche le SHOW. Ainsi une rangée de pads change les pages du SHOW sans toucher l’écran, même en mode borne.
+
+- Il agit à l’appui et n’a pas de **Comportement**.
+- Il fonctionne aussi avec le SHOW verrouillé (la borne), sans le déverrouiller, et ne demande jamais le mot de passe.
+- Il ne fait rien avec une boîte de dialogue ou un menu ouverts. Après la dernière page, « suivante » ne fait rien, et avant la première, « précédente » non plus : il ne revient pas au début.
+- Il suit sa page même si vous la déplacez ou la renommez. Si vous la supprimez, la liste affiche « page supprimée », il ne fait rien et « Vérifier » le compte parmi les mappages qui ne font plus rien.
+- En mode Mapper, avec un contrôle en attente, appuyer sur le pad l’apprend et ne change pas de page.
+- Sa LED : dans « Page du SHOW », **« À l’écran »** tant que le SHOW est affiché sur cette page et **« Une autre page »** sinon ; dans « suivante » et « précédente », allumée tant qu’il y a une page où aller.
+- Il ne peut pas être mis dans le SHOW ni pressé depuis le téléphone ou depuis une cue.
 
 Non testé sur les contrôleurs.
 

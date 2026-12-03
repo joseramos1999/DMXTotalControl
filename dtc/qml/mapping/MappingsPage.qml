@@ -117,8 +117,10 @@ Item {
             // the SHOW or of a playback)
             ledRgb: m.ledRgb || "", ledLinked: !!m.ledLinked,
             // (on a scene "toggle" is a press in the mode of the top bar, GO or
-            // Stop; «Ir a una pestaña» goes on the press, whatever its mode)
-            mode: m.target === "appPage" || (m.mode === "toggle" && ["scene", "sceneIndex"].indexOf(m.target || "scene") >= 0)
+            // Stop; «Ir a una pestaña» and «Página del SHOW» go on the press,
+            // whatever their mode)
+            mode: ["appPage", "showPage", "showPageNext", "showPagePrevious"].indexOf(m.target) >= 0
+                  || (m.mode === "toggle" && ["scene", "sceneIndex"].indexOf(m.target || "scene") >= 0)
                   ? "press" : (m.mode || "") })))
     }
     function readDevices() {

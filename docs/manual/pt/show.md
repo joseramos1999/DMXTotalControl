@@ -183,7 +183,9 @@ No modo de edição, solte uma cena sobre uma tira para colocá-la nesse playbac
 
 - No modo de edição, **“+ Página”** adiciona uma página.
 - Clique no nome de uma página para vê-la. As abas de página aparecem se houver mais de uma.
-- No modo de edição, clique duplo em uma aba a renomeia; o botão direito abre **“Renomear…”**, **“Mover para a esquerda”**, **“Mover para a direita”** e **“Excluir página…”**. Ao excluir, o programa avisa quantas seções e controles vão com ela: isso não pode ser desfeito.
+- No modo de edição, clique duplo em uma aba a renomeia; o botão direito abre **“Renomear…”**, **“Mover para a esquerda”**, **“Mover para a direita”** e **“Excluir página…”**. Ao excluir, o programa avisa quantas seções e controles vão com ela (e, se estiver fixada na barra de abas, que a aba dela também sai): isso não pode ser desfeito.
+- O botão direito no nome dela, também fora do modo de edição, tem **“Fixar na barra de abas”**: a página ganha sua própria aba na [barra lateral](index.md#a-barra-de-abas), depois das abas do programa, e isso é salvo com o show. Uma página fixada tem uma âncora junto ao nome; **“Tirar da barra de abas”** a tira. Com o SHOW bloqueado não há menu.
+- Cada página tem um identificador próprio: a aba dela e os mapeamentos [“Página do SHOW”](mapeos.md#página-do-show) a seguem mesmo se você a mover ou renomear. Uma versão anterior do programa abre o show sem as páginas fixadas na barra; se ela o salvar, esses mapeamentos ficam sem página.
 
 ## Levar qualquer controle para o SHOW
 
@@ -207,4 +209,5 @@ Veja [Opções](opciones.md#show-e-bloqueio).
 
 - As **teclas** dos botões só funcionam na página Show. Por isso, nesta página a tecla G não faz BeatGO.
 - No modo Mapear, os botões e os faders do SHOW podem ser atribuídos a um controlador; um controle MIDI pode mover um fader do SHOW inteiro, com todos os seus elementos (veja [Mapeamentos](mapeos.md)).
+- Um mapeamento [“Página do SHOW”](mapeos.md#página-do-show) (uma página, a próxima ou a anterior) muda de página com um pad ou uma tecla, também com o SHOW bloqueado.
 - As páginas do SHOW são vistas e usadas no celular ou no tablet com o [controle remoto](remoto.md).

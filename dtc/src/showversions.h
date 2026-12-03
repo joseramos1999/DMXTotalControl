@@ -53,8 +53,11 @@ class QThread;
  * 1 = everything up to and including Parte 2 (with «Proteger del gran
  * master», the first such change). A show without them (1.1.2 and before,
  * QLC+) counts as 1 and 1. QLC+ only reads CurrentWindow on that element.
+ * 2 = the pages of the SHOW fixed on the tab bar (barra de pestañas · ola
+ * 3): the ID of each page and <Pinned> in <Surface>; an older version
+ * drops only them.
  */
-constexpr int KShowFormat = 1;
+constexpr int KShowFormat = 2;
 constexpr int KShowSafetyFormat = 1;
 #define KXMLDTCFormat       QStringLiteral("DtcFormat")
 #define KXMLDTCSafetyFormat QStringLiteral("DtcSafetyFormat")

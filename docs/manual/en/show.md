@@ -183,7 +183,9 @@ In edit mode, drop a scene on a strip to put it on that playback.
 
 - In edit mode, **“+ Page”** adds a page.
 - Click the name of a page to see it. The page tabs show when there is more than one page.
-- In edit mode, double-clicking a tab renames it; a right click opens **“Rename…”**, **“Move left”**, **“Move right”** and **“Delete page…”**. When you delete a page, it warns you how many sections and controls go with it: it cannot be undone.
+- In edit mode, double-clicking a tab renames it; a right click opens **“Rename…”**, **“Move left”**, **“Move right”** and **“Delete page…”**. When you delete a page, it warns you how many sections and controls go with it (and, if it is fixed on the tab bar, that its tab goes too): it cannot be undone.
+- A right click on its name, also out of edit mode, has **“Fix it on the tab bar”**: the page gets its own tab on the [sidebar](index.md#the-tab-bar), after the tabs of the program, and that is saved with the show. A fixed page has an anchor next to its name; **“Take it off the tab bar”** removes it. With the SHOW locked there is no menu.
+- Each page has an identifier of its own: its tab and its [“SHOW page”](mapeos.md#show-page) mappings follow it even if you move or rename it. An earlier version of the program opens the show without the pages fixed on the bar; if it saves it, those mappings lose their page.
 
 ## Bringing any control to the SHOW
 
@@ -207,4 +209,5 @@ See [Options](opciones.md#show-and-lock).
 
 - The button **keys** only work on the Show page. That is why, on this page, the G key does not do BeatGO.
 - In Learn mode, the SHOW buttons and faders can be assigned to a controller; a MIDI control can move a whole SHOW fader, with all its elements (see [Mappings](mapeos.md)).
+- A [“SHOW page”](mapeos.md#show-page) mapping (one page, the next or the previous) changes the page from a pad or a key, also with the SHOW locked.
 - The SHOW pages can be seen and used on your phone or tablet with the [remote control](remoto.md).

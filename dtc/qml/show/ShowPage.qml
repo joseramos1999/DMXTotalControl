@@ -28,6 +28,9 @@ import DMXTotalControl.Backend
  * sections that tile the screen and split in halves. A section holds a table
  * of buttons or faders that fill its cells, a group, or a utility (clock,
  * timer, BPM, notes, running scenes, DMX levels). Saved with the show.
+ * (Barra de pestañas · ola 3) A page can be fixed on the tab bar (the menu of
+ * its button, also out of editing: «Fijar en la barra de pestañas»); the
+ * anchor on its button says it.
  */
 Item {
     id: page
@@ -48,6 +51,9 @@ Item {
     signal fullScreenRequested(bool enable)
     /** Edit in Scenes (the menu of a playback) */
     signal openScene(int id)
+    /** (Ola 3) The page $id (its ID) fixed on the tab bar ($pin) or taken off
+     *  it: Main.qml, behind the password of the setup or the SHOW */
+    signal pinWanted(string id, bool pin)
 
     readonly property var sectionTypes: [
         { type: "buttons", name: qsTr("Buttons"), icon: Theme.iconGrid },
@@ -285,15 +291,19 @@ Item {
                         required property var modelData
                         required property int index
                         text: modelData.name
+                        // (ola 3) fixed on the tab bar: an anchor
+                        iconGlyph: Core.surface.pinned.indexOf(modelData.id) >= 0 ? Theme.iconAnchor : ""
                         highlighted: index === page.currentPage
                         implicitHeight: 34
                         onClicked: page.currentPage = index
                         onDoubleClicked: if (page.editing) pageMenu.rename(index)
+                        // (its menu, also out of editing: «Fijar en la barra
+                        // de pestañas»; never in the kiosk)
                         MouseArea {
                             id: pageRightClick
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
-                            enabled: page.editing
+                            enabled: !page.locked
                             onClicked: (mouse) => pageMenu.openFor(parent.index, pageRightClick, mouse.x, mouse.y)
                         }
                     }
@@ -551,8 +561,9 @@ Item {
     // for the sections: page.dragItem
     property alias dragItem: dragProxy
 
-    /** The menu of a page (a right click on its button, editing): the page
-     *  at the top, renaming it, its place among the pages, deleting it */
+    /** The menu of a page (a right click on its button): the page at the
+     *  top, renaming it, its place among the pages, (ola 3) fixing it on the
+     *  tab bar, deleting it. Out of editing, only fixing it */
     ActionMenu {
         id: pageMenu
         property int index: -1
@@ -578,26 +589,40 @@ Item {
         ActionMenuItem {
             text: qsTr("Rename…")
             glyph: Theme.iconPen
+            shown: page.editing
             onTriggered: pageMenu.rename(pageMenu.index)
         }
         ActionMenuItem {
             text: qsTr("Move left")
             glyph: Theme.iconChevronLeft
-            enabled: pageMenu.index > 0
+            shown: page.editing
+            enabled: shown && pageMenu.index > 0
             onTriggered: { Core.surface.movePage(pageMenu.index, pageMenu.index - 1); page.currentPage = pageMenu.index - 1 }
         }
         ActionMenuItem {
             text: qsTr("Move right")
             glyph: Theme.iconChevronRight
-            enabled: pageMenu.index < Core.surface.pageCount - 1
+            shown: page.editing
+            enabled: shown && pageMenu.index < Core.surface.pageCount - 1
             onTriggered: { Core.surface.movePage(pageMenu.index, pageMenu.index + 1); page.currentPage = pageMenu.index + 1 }
         }
-        MenuSection {}
+        // (barra de pestañas · ola 3) its tab after the tabs of the program
+        ActionMenuItem {
+            objectName: "pinPage"
+            readonly property string pageUid: page.pages[pageMenu.index] ? page.pages[pageMenu.index].id : ""
+            readonly property bool pinned: pageUid.length > 0 && Core.surface.pinned.indexOf(pageUid) >= 0
+            text: pinned ? qsTr("Take it off the tab bar") : qsTr("Fix it on the tab bar")
+            glyph: Theme.iconAnchor
+            tip: qsTr("Its tab comes after the tabs of the program, on any computer: the show keeps it")
+            onTriggered: page.pinWanted(pageUid, !pinned)
+        }
+        MenuSection { shown: page.editing }
         // (a page goes with everything on it, and there is no undo: asked first)
         ActionMenuItem {
             text: qsTr("Delete page…")
             glyph: Theme.iconTrash
             danger: true
+            shown: page.editing
             onTriggered: deleteConfirm.openFor(pageMenu.index)
         }
     }
@@ -647,6 +672,16 @@ Item {
                 wrapMode: Text.WordWrap
                 text: qsTr("Its sections (%1) and the buttons, faders and dials in them (%2) are deleted with it. This can't be undone.")
                       .arg(deleteConfirm.sections).arg(deleteConfirm.controls)
+                color: Theme.textDim
+            }
+            // (ola 3) fixed on the tab bar
+            Text {
+                objectName: "pinnedNote"
+                Layout.fillWidth: true
+                visible: Core.surface.pages[deleteConfirm.index] !== undefined
+                         && Core.surface.pinned.indexOf(Core.surface.pages[deleteConfirm.index].id) >= 0
+                wrapMode: Text.WordWrap
+                text: qsTr("Its tab goes from the tab bar too.")
                 color: Theme.textDim
             }
             RowLayout {

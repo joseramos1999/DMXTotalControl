@@ -116,6 +116,9 @@ class ShowSurface : public QObject
     Q_PROPERTY(int currentPage READ currentPage WRITE setCurrentPage NOTIFY currentPageChanged)
     /** Changes whenever a timer starts, pauses, resets or goes */
     Q_PROPERTY(int timerRevision READ timerRevision NOTIFY timersChanged)
+    /** (barra de pestañas · ola 3) The pages fixed on the tab bar of the
+     *  program: their IDs, in the order of their tabs. Saved with the show */
+    Q_PROPERTY(QStringList pinned READ pinned NOTIFY pagesChanged)
 
 public:
     ShowSurface(Doc *doc, ZoneManager *zones, QObject *parent = nullptr);
@@ -124,7 +127,7 @@ public:
     /*********************************************************************
      * Pages and sections
      *********************************************************************/
-    /** [{ name, root }] */
+    /** [{ id, name, root }] */
     QVariantList pages() const;
     int pageCount() const;
 
@@ -133,6 +136,33 @@ public:
     Q_INVOKABLE void renamePage(int page, const QString &name);
     Q_INVOKABLE void removePage(int page);
     Q_INVOKABLE void movePage(int from, int to);
+
+    /** (barra de pestañas · ola 3) Each page has an ID of its own ("p12"),
+     *  unique in the show and kept in the file: a tab of the bar and a
+     *  mapping «Página del SHOW» follow their page wherever it moves.
+     *  The ID of the page $page ("": none) */
+    Q_INVOKABLE QString pageId(int page) const;
+    /** The index of the page $id (-1: none) */
+    Q_INVOKABLE int pageIndex(const QString &id) const;
+    QStringList pinned() const;
+    Q_INVOKABLE bool isPinned(const QString &id) const;
+    /** The IDs the last show opened had to give its pages (it had none: saved
+     *  by 1.1.2 or before; or a wrong one): a mapping that names one of them
+     *  meant another page (ControlMapper::settleShowPages) */
+    QStringList pagesMadeAtLoad() const;
+    /** The page $id fixed on the tab bar (its tab after the other ones fixed
+     *  there), or taken off it (the page stays) */
+    Q_INVOKABLE void setPinned(const QString &id, bool pinned);
+    /** The tab of the page $id one place up (-1) or down (1) among the pages
+     *  fixed on the bar */
+    Q_INVOKABLE void movePinned(const QString &id, int delta);
+    /** A new page from a template, at the end: "stage" (the stage manager: a
+     *  clock and a countdown, the notes and what plays), "effects" (the
+     *  special effects: arm them, the show stop and the fade to black, and a
+     *  button for each scene that fires one, played while it is pressed),
+     *  "mixer" (the live mixer, and the grand master and the masters of the
+     *  groups). @return its index, -1 for a template there isn't */
+    Q_INVOKABLE int addTemplatePage(const QString &kind);
 
     /** Split a section in two halves: "h" side by side, "v" one above the other.
      *  @return the ID of the new (empty) half */
@@ -406,6 +436,8 @@ private:
     };
     struct Page
     {
+        /** (barra de pestañas · ola 3) "p" and a number, unique in the show */
+        QString id;
         QString name;
         std::unique_ptr<Node> root;
     };
@@ -421,9 +453,10 @@ private:
     /** "Go to a cue" buttons saved before they kept their cue (by place
      *  only): bound to the cue at that place, as the show was saved */
     void bindGoToCues(Node *node);
-    /** A loaded show (a damaged or edited file): a section without an ID or
-     *  with the ID of another one gets a new one; the IDs of the functions
-     *  that aren't there are let go */
+    /** A loaded show (a damaged or edited file): a section or a page without
+     *  an ID or with the ID of another one gets a new one (a page of a show
+     *  of 1.1.2 or before: its first one); the IDs of the functions that
+     *  aren't there are let go */
     void checkLoaded();
     /** The buttons and faders (their targets) on the functions $gone says
      *  (by their functionId) drive nothing. @return whether any changed */
@@ -443,6 +476,13 @@ private:
     Doc *m_doc;
     ZoneManager *m_zones;
     std::vector<Page> m_pages;
+    /** (barra de pestañas · ola 3) The IDs of the pages fixed on the tab bar,
+     *  in the order of their tabs: only pages there are, each once */
+    QStringList m_pinned;
+    /** The IDs checkLoaded() gave the pages of the show opened */
+    QStringList m_madeAtLoad;
+    /** The last ID given out (kept in the file: an ID never comes back, not
+     *  after a save either) */
     int m_lastId;
     int m_revision;
 
