@@ -23,16 +23,18 @@ In una finestra stretta alcuni tasti mostrano solo la loro icona; passando il mo
 
 ## Selezionare le fixture
 
-Il pannello **«Fixture (N sel.)»** mostra un riquadro per ogni fixture con il suo nome, il suo numero (per la riga di comando), il suo indirizzo (universo.indirizzo) e il suo tipo.
+Il pannello **«Fixture (N sel.)»** mostra un riquadro per ogni fixture con il suo nome, il suo numero (per la riga di comando), il suo indirizzo (universo.indirizzo) e l'icona di ciò che è, nel colore del suo tipo, come nella pianta (passa il mouse sopra per leggerne il tipo). Un riquadro selezionato mostra in alto a sinistra il suo numero d'ordine.
 
 - **Clic** su un riquadro: seleziona solo quella.
-- **Ctrl+clic**: la aggiunge o la toglie dalla selezione. **Maiusc+clic**: seleziona tutti i riquadri dall'ultimo che hai cliccato fino a quello (in quel senso, che è l'ordine della selezione); **Ctrl+Maiusc+clic** li aggiunge.
+- **Ctrl+clic**: la aggiunge o la toglie dalla selezione; **Alt+clic**: la toglie. **Maiusc+clic**: seleziona tutti i riquadri dall'ultimo che hai cliccato fino a quello (in quel senso, che è l'ordine della selezione); **Ctrl+Maiusc+clic** li aggiunge.
+- **«+ Aggiungi»** e **«− Rimuovi»**, all'inizio della fila di pulsanti (per gli schermi touch; con i riquadri in vista, solo **+** e **−**): con «Aggiungi» attivo, un clic aggiunge la fixture o la toglie, come Ctrl+clic, e ciò che disegni sulla pianta viene aggiunto; con «Rimuovi», ciò che clicchi o disegni esce dalla selezione, come con Alt. Su un gruppo o una selezione di un gruppo, «Aggiungi» fa come Ctrl+clic e «Rimuovi» toglie le sue fixture dalla selezione (l'isolamento resta). La pianta lo ricorda con un avviso («Modalità aggiunta» o «Modalità rimozione») accanto ai suoi tasti dello zoom. Un altro clic sul pulsante, o sull'avviso, lo spegne; non si salva con lo show.
 - **«Tutte»** e **«Nessuno»**, nell'intestazione del pannello.
 - **«Inverti»**: seleziona quelle che non lo erano.
 - **½**, **⅓**, **¼**: ne lascia una ogni due, tre o quattro.
 - **◀ ▶**: sposta la selezione verso sinistra o destra.
+- **«Selezione ▾»**: **«Ordine»** cambia l'ordine delle fixture selezionate, senza cambiare quali sono: «Inverti l'ordine», «Da sinistra a destra», «Da destra a sinistra», «Da dietro a davanti», «Da davanti a dietro», «Dagli estremi al centro», «Dal centro agli estremi» e «Per numero». **«Schemi»** ne lascia una parte: una ogni due, tre o quattro, «Dispari (1ª, 3ª…)», «Pari (2ª, 4ª…)», «Prima metà» o «Seconda metà». Senza niente di selezionato, gli schemi prendono tutte le fixture nell'ordine in cui si legge la pianta (con un gruppo isolato, quelle di quel gruppo).
 
-**L'ordine conta**: l'ordine in cui selezioni le fixture è l'ordine seguito dai ventagli, dagli FX e dai Colour FX. Nella pianta 2D ogni fixture selezionata mostra il suo numero d'ordine.
+**L'ordine conta**: l'ordine in cui selezioni le fixture è l'ordine seguito dai ventagli, dagli FX e dai Colour FX. Nella pianta 2D e nei riquadri ogni fixture selezionata mostra il suo numero d'ordine.
 
 > **Consiglio:** puoi anche selezionare scrivendo: `1 THRU 8` e Invio. Vedi [la riga di comando](programar.md#riga-di-comando).
 
@@ -49,15 +51,17 @@ Sopra i riquadri compaiono i [gruppi di fixture](patch.md#gruppi-di-fixture) del
 
 Il tasto con la griglia nell'intestazione del pannello («Pianta 2D») sostituisce i riquadri con la pianta del palco:
 
-- **Clic** su una fixture la seleziona; **Ctrl+clic** o **Maiusc+clic** la aggiunge o la toglie.
-- **Trascina** sul palco vuoto per selezionare con un rettangolo. Un clic nel vuoto annulla la selezione.
-- La **rotella** fa lo zoom; trascinare con il **tasto destro** o centrale sposta la vista, e un doppio clic con quei tasti la ricentra.
+- **Clic** su una fixture la seleziona; **Ctrl+clic** o **Maiusc+clic** la aggiunge o la toglie; **Alt+clic** la toglie. Un clic che non prende nessuna fixture prende la più vicina se è a meno di un dito (22 pixel) dal suo centro; più lontano, nel vuoto, annulla la selezione (con Ctrl, Maiusc, Alt, «Aggiungi» o «Rimuovi», non cambia nulla).
+- **Trascina** sul palco vuoto per selezionare con lo strumento scelto sopra la pianta. **«Rettangolo»** numera le fixture nel verso in cui lo disegni: verso destra, da sinistra a destra, e verso sinistra, da destra; verso il basso, prima la fila in fondo, e verso l'alto, prima quella davanti; trascinato chiaramente in verticale, per colonne. **«Lazo»** gira attorno alle fixture e le numera come si legge la pianta (prima la fila in fondo, ognuna da sinistra a destra). **«Tratto»** passa sopra di esse (può iniziare su una fixture) e le numera nell'ordine in cui le tocchi. Mentre disegni, quelle che entreranno sono segnate; la selezione cambia una sola volta, quando rilasci. Con **Ctrl** o **Maiusc** si aggiungono alla selezione e con **Alt** si tolgono.
+- Un **clic destro** su una fixture (o tenerci il dito sopra o molto vicino) apre il suo menu: il suo numero, il suo nome, il suo indirizzo e il suo modello, e **«Solo questa»**, **«Togli dalla selezione»**, **«Quelle del suo tipo»** (tutte quelle del suo modello, numerate come si legge la pianta), **«Il suo gruppo»** e **«Isola il suo gruppo»** (con ogni gruppo che la contiene; «Il suo gruppo» lo seleziona tutto, nel suo ordine, e con gruppi isolati solo le sue fixture dentro).
+- **«Etichette»**, sopra la pianta, sceglie cosa c'è scritto sotto ogni fixture: «Nome», «Numero», «Indirizzo», «Numero e nome», «Numero e indirizzo» o «Senza etichette». Viene ricordato; la pianta del Patch ha il suo. Quelle delle fixture molto vicine si nascondono: aumenta lo zoom per leggerle.
+- La **rotella** fa lo zoom; trascinare con il **tasto destro** o centrale sposta la vista, e un doppio clic con quei tasti la ricentra. **«Inquadra»**, accanto ai tasti dello zoom nell'angolo, avvicina la vista alla selezione (senza selezione, al gruppo isolato o, se non ce n'è, a tutto il palco); premuto di nuovo, torna a tutto il palco.
 
 In Programma la pianta è sempre **dal vivo**: ogni fixture mostra il suo colore, il suo dimmer, il suo strobo (lampeggia) e il suo gobo, e ogni pixel delle barre e delle matrici. Le fixture si posizionano nella [pianta 2D del Patch](patch.md#pianta-2d). Gli effetti speciali protetti hanno il loro scudo e le fixture parcheggiate il loro lucchetto, come nel Patch.
 
 ### Isolare un gruppo nella pianta
 
-Con la pianta in vista, un clic su un gruppo lo **isola** e lo **seleziona tutto, nel suo ordine**: le altre fixture restano sbiadite e bloccate nella pianta (né un clic, né il rettangolo, né la legenda le selezionano, e il rettangolo può iniziare sopra una di esse), e accanto alla legenda un'etichetta dice quale gruppo vedi e quante fixture ha. L'etichetta del gruppo isolato ha un bordo spesso e un anello. Selezionare non cambia l'uscita (solo con «Evidenzia» attivo, come sempre).
+Con la pianta in vista, un clic su un gruppo lo **isola** e lo **seleziona tutto, nel suo ordine**: le altre fixture restano sbiadite e bloccate nella pianta (né un clic, né il rettangolo, il lazo o il tratto, né la legenda le selezionano, e il disegno può iniziare sopra una di esse), e accanto alla legenda un'etichetta dice quale gruppo vedi e quante fixture ha. L'etichetta del gruppo isolato ha un bordo spesso e un anello. Selezionare non cambia l'uscita (solo con «Evidenzia» attivo, come sempre).
 
 - **Ctrl+clic** o **Maiusc+clic** su un altro gruppo isola anche quello e aggiunge le sue fixture alla selezione: si vedono entrambi («Solo «Spots» e «Washes» · 8 fixture»). Su un gruppo isolato, seleziona tutto il gruppo.
 - Dentro l'isolamento, **«Tutte»**, **«Inverti»**, **½ ⅓ ¼**, **◀ ▶** e PREV / NEXT senza niente di selezionato toccano solo le sue fixture. Senza gruppi isolati, tutto funziona come sempre. Con gruppi isolati, una **selezione** di un gruppo con fixture di fuori isola il suo gruppo e seleziona solo quelle fixture; **Ctrl+clic** su di essa aggiunge solo quelle dentro (se non ce n'è nessuna, un avviso lo dice). Una selezione con fixture di altri gruppi termina l'isolamento.

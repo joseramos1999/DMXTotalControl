@@ -50,6 +50,7 @@
 #include "cuelist.h"
 #include "curvefx.h"
 #include "fxtools.h"
+#include "fxscene.h"
 #include "efx.h"
 #include "fixture.h"
 #include "scene.h"
@@ -983,8 +984,10 @@ void Programmer::slotDocCleared()
     m_paletteRefs.clear();
     m_stepIndex = -1;
     m_stepBase.clear();
-    // (DMX Total Control: and without groups isolated)
+    // (DMX Total Control: and without groups isolated, nor «Sumar» or
+    // «Quitar» left on)
     endIsolation();
+    setPickMode(QString());
     // a new show starts without highlight
     if (m_highlight)
     {
@@ -1006,15 +1009,18 @@ void Programmer::slotDocCleared()
 
 void Programmer::selectFixtures(const QVariantList &fixtureIds, bool additive)
 {
-    if (additive == false)
-        m_selection.clear();
-
+    QList<quint32> next = additive ? m_selection : QList<quint32>();
     for (const QVariant &v : fixtureIds)
     {
         quint32 id = v.toUInt();
-        if (m_doc->fixture(id) != nullptr && m_selection.contains(id) == false)
-            m_selection.append(id);
+        if (m_doc->fixture(id) != nullptr && next.contains(id) == false)
+            next.append(id);
     }
+    // (nothing changed, as a gesture over those already in it: nobody hears,
+    // «Resaltar» and PREV / NEXT stay as they are)
+    if (next == m_selection)
+        return;
+    m_selection = next;
 
     emit selectionChanged();
     emit channelsChanged();
@@ -1086,6 +1092,108 @@ void Programmer::shiftSelection(int direction)
 
     emit selectionChanged();
     emit channelsChanged();
+}
+
+void Programmer::deselect(const QVariantList &fixtureIds)
+{
+    bool changed = false;
+    for (const QVariant &v : fixtureIds)
+        changed = m_selection.removeAll(v.toUInt()) > 0 || changed;
+    if (changed == false)
+        return;
+
+    emit selectionChanged();
+    emit channelsChanged();
+}
+
+void Programmer::orderSelection(const QString &how)
+{
+    if (m_selection.isEmpty())
+        return;
+
+    QList<quint32> ordered;
+    if (how == QLatin1String("reverse"))
+    {
+        ordered = m_selection;
+        std::reverse(ordered.begin(), ordered.end());
+    }
+    else if (how == QLatin1String("backFront") || how == QLatin1String("frontBack"))
+    {
+        ordered = PlanOrder::byRows(m_doc, m_selection, how == QLatin1String("backFront"), true);
+    }
+    else if (how == QLatin1String("leftRight") || how == QLatin1String("rightLeft"))
+    {
+        ordered = PlanOrder::byColumns(m_doc, m_selection, how == QLatin1String("leftRight"), true);
+    }
+    else if (how == QLatin1String("outsideIn") || how == QLatin1String("insideOut"))
+    {
+        ordered = PlanOrder::fromEnds(m_doc, m_selection, how == QLatin1String("outsideIn"));
+    }
+    else if (how == QLatin1String("number"))
+    {
+        // (the numbers of the patch, as the FX «By number»: the ones without
+        // one after them)
+        ordered = m_selection;
+        FXScene::sortByNumber(m_doc, ordered);
+    }
+    else
+    {
+        return;
+    }
+    // (already in that order: nobody hears)
+    if (ordered == m_selection)
+        return;
+    m_selection = ordered;
+
+    emit selectionChanged();
+    emit channelsChanged();
+}
+
+void Programmer::selectPattern(const QString &pattern)
+{
+    const QList<quint32> base = m_selection.isEmpty() ? spatialOrder() : m_selection;
+    const int n = int(base.count());
+    QList<quint32> picked;
+    if (pattern == QLatin1String("odd") || pattern == QLatin1String("even"))
+    {
+        for (int i = pattern == QLatin1String("odd") ? 0 : 1; i < n; i += 2)
+            picked.append(base.at(i));
+    }
+    else if (pattern == QLatin1String("firstHalf"))
+    {
+        picked = base.mid(0, (n + 1) / 2);
+    }
+    else if (pattern == QLatin1String("secondHalf"))
+    {
+        picked = base.mid((n + 1) / 2);
+    }
+    else
+    {
+        return;
+    }
+    // (one of one: «Pares» or «Segunda mitad» have nobody to keep, and an
+    // empty selection would make the next pattern take the whole rig: the
+    // selection stays; already that one: nobody hears)
+    if (picked.isEmpty() || picked == m_selection)
+        return;
+    m_selection = picked;
+
+    emit selectionChanged();
+    emit channelsChanged();
+}
+
+QString Programmer::pickMode() const
+{
+    return m_pickMode;
+}
+
+void Programmer::setPickMode(const QString &mode)
+{
+    const QString value = mode == QLatin1String("add") || mode == QLatin1String("remove") ? mode : QString();
+    if (value == m_pickMode)
+        return;
+    m_pickMode = value;
+    emit pickModeChanged();
 }
 
 // (the one copy: the programmer, the identify of the patch, the show stop)

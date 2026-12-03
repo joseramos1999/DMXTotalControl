@@ -111,9 +111,10 @@ Outside the stage, in the middle of each side, there is a **“−”** and a **
 The tools (they work on the selection and in its order):
 
 - **“Live”**: shows the colour, the dimmer, the strobe and the gobo of each fixture, and every pixel of bars and matrices.
-- **“Lasso”**: selects by drawing around the fixtures instead of with a box.
-- **“Select”**: click or box to select.
+- **“Labels”**: what the plan says under each fixture: “Name”, “Number”, “Address”, “Number and name”, “Number and address” or “No labels”. It is remembered separately from the one of the plan of Program.
+- **“Select”**: click to select (**Ctrl+click** or **Shift+click** adds or removes, **Alt+click** removes) or drag on the empty stage with the tool chosen after “Move”.
 - **“Move”**: drag the fixtures (the whole selection moves) or the view.
+- **“Box”**, **“Lasso”** and **“Stroke”**: what that drag draws, as on the [plan of Program](programar.md#2d-plan). The box numbers the fixtures the way you draw it, the lasso as the plan reads (the back row first) and the stroke in the order you touch them (it can start on a fixture). Choosing one goes back to “Select”. While you draw, the ones that will be in are marked; when you let go, with **Ctrl** or **Shift** they are added to the selection and with **Alt** they are removed.
 - **“Grid”**: “Free”, 10 cm, 25 cm, 50 cm or 1 m: where the fixtures land when you move them.
 - **“Look”**: how the selected fixtures look: “Round”, “Square” or “Rectangle”, and their **“Icon”** (see [Icons, colours and legend](patch.md#icons-colours-and-legend)).
 - **“Arrange”**: places them in a “Line”, “Line, front to back”, “Circle”, “Grid, by rows”, “Grid, snake”, “Grid, by columns” or “Grid, snake by columns”, with the **Spacing (cm)** and the **Columns** next to it.
@@ -121,9 +122,9 @@ The tools (they work on the selection and in its order):
 - **15°** (right click: the other way) and **90°**: rotate the selection.
 - **“Height and facing”**: where the selected moving heads hang, for [Follow](patch.md#height-and-facing-follow).
 
-Moving heads have a small arrow on their edge (a notch, when the plan shows them small): the way they face. The names of fixtures that are very close together are hidden so they do not overlap: zoom in to read them. A **shield** at the top left marks a protected special effect (dim; red with the effects armed; with a pulsing ring while it fires) and a **padlock** at the top right, a parked fixture.
+Moving heads have a small arrow on their edge (a notch, when the plan shows them small): the way they face. The labels of fixtures that are very close together are hidden so they do not overlap (a short number stays in sight if it fits): zoom in to read them. A **shield** at the top left marks a protected special effect (dim; red with the effects armed; with a pulsing ring while it fires) and a **padlock** at the top right, a parked fixture.
 
-The **wheel** zooms, the **right button** or the middle one drag the view and a double click with them centres it. The buttons in the corner also zoom. A right click without moving the mouse opens the [fixture menu](patch.md#selecting).
+The **wheel** zooms, the **right button** or the middle one drag the view and a double click with them centres it. The buttons in the corner also zoom, and **“Frame”** brings the view close to the selection (with no selection, the isolated group or, if there is none, the whole stage; again, back to the whole stage). A right click without moving the mouse (or holding a finger on a fixture) opens the [fixture menu](patch.md#selecting).
 
 > **Tip:** place the fixtures in the order you want the effects to run: select them from left to right and use “Arrange › Line”.
 
@@ -135,11 +136,11 @@ To choose it by hand, select the fixtures and use **“Look” › “Icon”**;
 
 Each fixture type of the show also has its colour, on the icon and on the edge, the same every time you open the show: two types with the same icon are told apart by their colour. An icon chosen by hand on a fixture of the library doesn't change its colour. Live, the fixtures that are on show their light and the ones that are off, their icon.
 
-The **legend**, at the top left of the plan, lists the fixture types with their icon, their colour and how many there are (the generic dimmers, by what they stand in for). A click on a type selects all its fixtures, also on the plan of Program; **Ctrl+click** or **Shift+click** adds them to the selection. A click on its title folds or unfolds it, and that is remembered. The stage is placed beside or below the legend, so that it doesn't cover any fixture.
+The **legend**, at the top left of the plan, lists the fixture types with their icon, their colour and how many there are (the generic dimmers, by what they stand in for). A click on a type selects all its fixtures, also on the plan of Program; **Ctrl+click** or **Shift+click** adds them to the selection and **Alt+click** removes them. A click on its title folds or unfolds it, and that is remembered. The stage is placed beside or below the legend, so that it doesn't cover any fixture.
 
 ### Isolating a group on the plan
 
-In the “2D plan” view, a click on a group of the “Fixture groups” panel **isolates** it: the other fixtures are locked and faded on the plan, and nothing selects or moves them: not a click, the box, the lasso, the legend nor “Move” (a click on one does nothing, and a box can start on top of it). That makes it easy to select part of a group on a crowded plan and make smaller groups with it. Of the selection, only the fixtures of the group that were already selected stay. The isolated group has a thick border and an eye, and beside the legend of the plan a label tells which group you see and how many fixtures it has.
+In the “2D plan” view, a click on a group of the “Fixture groups” panel **isolates** it: the other fixtures are locked and faded on the plan, and nothing selects or moves them: not a click, the box, the lasso or the stroke, the legend nor “Move” (a click on one does nothing, and a drawing can start on top of it). That makes it easy to select part of a group on a crowded plan and make smaller groups with it. Of the selection, only the fixtures of the group that were already selected stay. The isolated group has a thick border and an eye, and beside the legend of the plan a label tells which group you see and how many fixtures it has.
 
 - **“All”** selects all the fixtures of the group, as does **Ctrl+click** on the group. **Ctrl+click** on another group isolates it too and adds its fixtures to the selection: you see both (“Only “Spots” and “Washes” · 8 fixtures”) and “All” selects those of both.
 - In the legend, a click on a type selects only its fixtures in the group; the types that have none are faded.

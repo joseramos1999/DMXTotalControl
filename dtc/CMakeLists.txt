@@ -134,6 +134,11 @@ set(QML_FILES
     # Main.qml, the backend test)
     qml/components/BarGuard.qml
     qml/components/barguard.js
+    # «Programar» ola 2: picking fixtures on the stage plan (StagePlan, the
+    # pages of «Programar» and the Patch, the backend test), its tools and labels
+    qml/components/planpick.js
+    qml/components/PlanPickTools.qml
+    qml/components/PlanLabelsMenu.qml
     # Parte 2 · 6 (w6b): «Revisar» and the panel «Revisión del montaje»
     qml/components/CheckButton.qml
     qml/components/SetupCheckPanel.qml

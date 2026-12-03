@@ -129,9 +129,11 @@ Depois de clicar em um fader ou um controle deslizante:
 | **Shift+clique** | Modo Mapear | Usa o controle em vez de mapeá-lo |
 | **Ctrl+clique** | Botões Flash do mixer | Deixam o flash ligado até o próximo clique |
 | **Ctrl+clique** / **Shift+clique** | Fixtures, grupos e plano 2D (Programar e Patch), lista de cenas, blocos de uma super cena | Adiciona ou tira da seleção |
+| **Alt+clique** / **Alt** ao desenhar | Cartões de Programar, plano 2D e sua legenda (Programar e Patch) | Tira da seleção |
 | Roda do mouse | Plano 2D | Zoom |
 | Arrastar com o botão direito ou o do meio | Plano 2D | Move a vista (clique duplo: centraliza-a) |
 | Clique com o botão direito | Botão 15° do plano 2D | Gira para o outro lado |
+| Clique com o botão direito, ou manter o dedo | Um fixture do plano 2D | Abre o menu dele |
 | Clique com o botão direito | Botão do SHOW (ao vivo) | Para o que ele dispara (a cena, o grupo, o playback ou a paleta dele), também com GO; o de “Armar efeitos” os desarma |
 | Manter pressionado “Desbloquear” | Show bloqueado | Desbloqueia |
 | Manter pressionado 1 s | Botão “Parada de show” do SHOW, um pad ou uma tecla mapeados, a mão do celular, “Mantenha para tirar” | Ativa ou tira a parada de show |

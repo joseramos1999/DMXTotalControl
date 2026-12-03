@@ -239,6 +239,11 @@ QtObject {
     readonly property string iconTable: "\uf00a"
     readonly property string iconMatrix: "\uf43c"
     readonly property string iconLasso: "\uf5ee"
+    // (DMX Total Control, \u00abProgramar\u00bb ola 2: the rubber band, a stroke
+    // across the fixtures, the labels under them)
+    readonly property string iconBand: "\uf5cb"
+    readonly property string iconStroke: "\uf4d7"
+    readonly property string iconTag: "\uf02b"
     readonly property string iconRotate: "\uf2f9"
     readonly property string iconAlign: "\uf036"
     readonly property string iconRuler: "\uf546"

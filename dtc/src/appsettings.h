@@ -44,6 +44,12 @@ class AppSettings : public QObject
     /** The legend of the stage plan (its fixture types): "open", "closed",
      *  or "" until the user opens or closes it (open with two types or more) */
     Q_PROPERTY(QString planLegend READ planLegend WRITE setPlanLegend NOTIFY planLegendChanged)
+    /** DMX Total Control: what the stage plan says under each fixture, on
+     *  the plan of «Programar» and on the one of the Patch (each remembers
+     *  its own): "name", "number", "address", "numberName",
+     *  "numberAddress" or "none" */
+    Q_PROPERTY(QString planLabelsProgram READ planLabelsProgram WRITE setPlanLabelsProgram NOTIFY planLabelsChanged)
+    Q_PROPERTY(QString planLabelsPatch READ planLabelsPatch WRITE setPlanLabelsPatch NOTIFY planLabelsChanged)
     Q_PROPERTY(bool autosaveEnabled READ autosaveEnabled WRITE setAutosaveEnabled NOTIFY autosaveChanged)
     Q_PROPERTY(int autosaveMinutes READ autosaveMinutes WRITE setAutosaveMinutes NOTIFY autosaveChanged)
     Q_PROPERTY(bool openLastShow READ openLastShow WRITE setOpenLastShow NOTIFY openLastShowChanged)
@@ -208,6 +214,10 @@ public:
 
     QString planLegend() const;
     void setPlanLegend(const QString &state);
+    QString planLabelsProgram() const;
+    void setPlanLabelsProgram(const QString &labels);
+    QString planLabelsPatch() const;
+    void setPlanLabelsPatch(const QString &labels);
 
     /** The folder a file dialog of $kind (image, audio...) chose a file in last */
     QString dialogFolder(const QString &kind) const;
@@ -235,6 +245,7 @@ signals:
     void uiScaleChanged();
     void guideShownChanged();
     void planLegendChanged();
+    void planLabelsChanged();
     void versionsChanged();
     void checkOnOpenChanged();
     void backupChanged();

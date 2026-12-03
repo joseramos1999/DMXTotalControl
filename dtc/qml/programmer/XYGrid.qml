@@ -230,7 +230,7 @@ RowLayout {
             fixtures: Core.patch.fixtures
             selection: Core.programmer.selection
             aiming: true
-            showNames: false
+            labels: "none"
             showLegend: false
             target: xy.aim.active ? ({ x: xy.aim.x, y: xy.aim.y }) : null
             aimedIds: xy.aim.active ? xy.aim.aimed : []

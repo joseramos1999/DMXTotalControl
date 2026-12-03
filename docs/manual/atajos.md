@@ -129,9 +129,11 @@ Después de hacer clic en un fader o un deslizador:
 | **Mayús+clic** | Modo Mapear | Usa el control en lugar de mapearlo |
 | **Ctrl+clic** | Botones Flash del mezclador | Dejan el flash encendido hasta el siguiente clic |
 | **Ctrl+clic** / **Mayús+clic** | Fixtures, grupos y plano 2D (Programar y Patch), lista de escenas, bloques de una super escena | Añade o quita de la selección |
+| **Alt+clic** / **Alt** al dibujar | Fichas de Programar, plano 2D y su leyenda (Programar y Patch) | Quita de la selección |
 | Rueda | Plano 2D | Zoom |
 | Arrastrar con el botón derecho o central | Plano 2D | Mueve la vista (doble clic: la centra) |
 | Clic derecho | Botón 15° del plano 2D | Gira hacia el otro lado |
+| Clic derecho, o mantener el dedo | Un fixture del plano 2D | Abre su menú |
 | Clic derecho | Botón del SHOW (en directo) | Para lo que lanza (su escena, su grupo, su playback o su paleta), también con GO; el de «Armar efectos» los desarma |
 | Mantener pulsado «Desbloquear» | Show bloqueado | Desbloquea |
 | Mantener pulsado 1 s | Botón «Parada de show» del SHOW, un pad o una tecla mapeados, la mano del móvil, «Mantén para quitar» | Pone o quita la parada de show |

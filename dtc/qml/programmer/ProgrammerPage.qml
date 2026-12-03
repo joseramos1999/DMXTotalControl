@@ -22,6 +22,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import DMXTotalControl
 import DMXTotalControl.Backend
+import "../components/planpick.js" as Pick
 
 /**
  * The programmer: select fixtures, set them live, record scenes.
@@ -100,9 +101,15 @@ Item {
      *  the plan in sight a click isolates the group and selects all of it,
      *  in its order; on a group isolated it ends the isolation (the
      *  selection stays); Ctrl/Shift+click on another group isolates it too
-     *  and adds its fixtures (on one isolated: all of it selected) */
+     *  and adds its fixtures (on one isolated: all of it selected). «Sumar»
+     *  on: as Ctrl/Shift; «Quitar» on: its fixtures out of the selection,
+     *  the isolation as it was */
     function clickGroup(group, modifiers) {
-        const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
+        if (Core.programmer.pickMode === "remove") {
+            Core.programmer.deselect(group.fixtures)
+            return
+        }
+        const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0 || Core.programmer.pickMode === "add"
         const isolated = Core.programmer.isolatedGroups
         if (!fixturesPanel.planView || (additive && isolated.length === 0))
             Core.programmer.selectFixtures(group.fixtures, additive)
@@ -115,9 +122,15 @@ Item {
      *  the plan in sight and groups isolated, when some of them are outside:
      *  a plain click isolates its group instead if they are all in it, with
      *  only them selected (else the isolation ends: a selection never
-     *  hides); Ctrl/Shift adds only those in the isolation (none: it says so) */
+     *  hides); Ctrl/Shift adds only those in the isolation (none: it says
+     *  so). «Sumar» on: as Ctrl/Shift; «Quitar» on: its fixtures out of the
+     *  selection */
     function clickSelection(selection, modifiers) {
-        const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
+        if (Core.programmer.pickMode === "remove") {
+            Core.programmer.deselect(selection.fixtures)
+            return
+        }
+        const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0 || Core.programmer.pickMode === "add"
         const inside = Core.programmer.isolatedFixtures
         if (fixturesPanel.planView && Core.programmer.isolatedGroups.length > 0
                 && selection.fixtures.some(id => inside.indexOf(id) < 0)) {
@@ -140,6 +153,40 @@ Item {
 
     property var channelKeys: []
     property var channelMap: ({})
+
+    /** What a drag on the empty stage of the plan draws: "band" («Recuadro»),
+     *  "lasso" («Lazo») or "stroke" («Trazo»). For the session */
+    property string pickTool: "band"
+    /** Fixtures picked on the plan or the tiles: $ids with $mode
+     *  ("replace", "add", "remove", "toggle": planpick.js apply), one change */
+    function pick(ids, mode) {
+        const list = Array.from(ids)
+        if (mode === "replace" && list.length === 0)
+            Core.programmer.clearSelection()
+        else if (mode === "replace" || mode === "add")
+            Core.programmer.selectFixtures(list, mode === "add")
+        else if (mode === "remove")
+            Core.programmer.deselect(list)
+        else if (list.length === 1)
+            Core.programmer.toggle(list[0])
+        else
+            Core.programmer.selectFixtures(Pick.apply(Core.programmer.selection, list, "toggle"), false)
+    }
+    /** The menu of fixture $id of the plan (a right click, a finger held on
+     *  it) at $x, $y of $item */
+    function openFixtureMenu(id, item, x, y) {
+        const fixture = Core.patch.fixtures.find(f => f.id === id)
+        if (fixture === undefined)
+            return
+        fixtureMenu.fixture = fixture
+        fixtureMenu.groups = Core.patch.groups.filter(g => g.fixtures.indexOf(id) >= 0)
+        // (its type, as the legend: those that aren't locked; as the plan
+        // reads, the back row first)
+        const type = Core.patch.fixtureTypes.find(t => t.ids.indexOf(id) >= 0)
+        fixtureMenu.sameType = type === undefined ? [id]
+            : Array.from(Core.patch.planOrder(type.ids.filter(fid => page.lockedIds[fid] !== true), false, true, true))
+        fixtureMenu.popupAt(item, x, y)
+    }
 
     function syncChannels() {
         let map = {}, keys = []
@@ -439,16 +486,84 @@ Item {
                     anchors { fill: parent; margins: 8 }
                     spacing: 8
 
-                    // selection tools, following the 2D plan left to right
+                    // selection tools, following the 2D plan left to right.
+                    // «Sumar» and «Quitar» first: on a touch screen there is
+                    // no Ctrl to hold (on until pressed again, never kept)
                     Flow {
                         Layout.fillWidth: true
                         spacing: 4
+                        AppButton {
+                            text: fixturesPanel.planView && !page.narrow ? qsTr("Add") : ""
+                            iconGlyph: Theme.iconPlus
+                            implicitHeight: 26
+                            flat: Core.programmer.pickMode !== "add"
+                            highlighted: Core.programmer.pickMode === "add"
+                            Accessible.name: qsTr("Add")
+                            ToolTip.text: Theme.labelled(fixturesPanel.planView && !page.narrow ? "" : qsTr("Add"),
+                                                         qsTr("While on, a click adds the fixture to the selection or takes it out, and what you draw on the plan is added (as with Ctrl)"))
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                            onClicked: Core.programmer.pickMode = Core.programmer.pickMode === "add" ? "" : "add"
+                        }
+                        AppButton {
+                            text: fixturesPanel.planView && !page.narrow ? qsTr("Remove") : ""
+                            iconGlyph: Theme.iconMinus
+                            implicitHeight: 26
+                            flat: Core.programmer.pickMode !== "remove"
+                            highlighted: Core.programmer.pickMode === "remove"
+                            Accessible.name: qsTr("Remove")
+                            ToolTip.text: Theme.labelled(fixturesPanel.planView && !page.narrow ? "" : qsTr("Remove"),
+                                                         qsTr("While on, what you click or draw leaves the selection (as with Alt)"))
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                            onClicked: Core.programmer.pickMode = Core.programmer.pickMode === "remove" ? "" : "remove"
+                        }
+                        Rectangle { width: 1; height: 26; color: Theme.border }
                         AppButton { text: qsTr("Invert"); implicitHeight: 26; flat: true; onClicked: Core.programmer.invertSelection() }
                         AppButton { text: "½"; implicitHeight: 26; flat: true; ToolTip.text: qsTr("One of every two"); ToolTip.visible: hovered; onClicked: Core.programmer.selectEvery(2) }
                         AppButton { text: "⅓"; implicitHeight: 26; flat: true; ToolTip.text: qsTr("One of every three"); ToolTip.visible: hovered; onClicked: Core.programmer.selectEvery(3) }
                         AppButton { text: "¼"; implicitHeight: 26; flat: true; ToolTip.text: qsTr("One of every four"); ToolTip.visible: hovered; onClicked: Core.programmer.selectEvery(4) }
                         AppButton { text: "◀"; implicitHeight: 26; flat: true; ToolTip.text: qsTr("Shift the selection left"); ToolTip.visible: hovered; onClicked: Core.programmer.shiftSelection(-1) }
                         AppButton { text: "▶"; implicitHeight: 26; flat: true; ToolTip.text: qsTr("Shift the selection right"); ToolTip.visible: hovered; onClicked: Core.programmer.shiftSelection(1) }
+                        // «Orden» (the same fixtures in another order: the
+                        // order of the FX and the fans) and «Patrones»
+                        AppButton {
+                            id: selectionButton
+                            text: qsTr("Selection") + " ▾"
+                            implicitHeight: 26
+                            flat: true
+                            onClicked: selectionMenu.popupBelow(selectionButton)
+                            ActionMenu {
+                                id: selectionMenu
+                                ActionMenu {
+                                    title: qsTr("Order")
+                                    glyph: Theme.iconPriority
+                                    enabled: Core.programmer.selection.length > 1
+                                    ActionMenuItem { text: qsTr("Reverse"); glyph: Theme.iconRotate; onTriggered: Core.programmer.orderSelection("reverse") }
+                                    MenuSection {}
+                                    ActionMenuItem { text: qsTr("Left to right"); glyph: Theme.iconChevronRight; onTriggered: Core.programmer.orderSelection("leftRight") }
+                                    ActionMenuItem { text: qsTr("Right to left"); glyph: Theme.iconChevronLeft; onTriggered: Core.programmer.orderSelection("rightLeft") }
+                                    ActionMenuItem { text: qsTr("Back to front"); glyph: Theme.iconChevronDown; onTriggered: Core.programmer.orderSelection("backFront") }
+                                    ActionMenuItem { text: qsTr("Front to back"); glyph: Theme.iconChevronUp; onTriggered: Core.programmer.orderSelection("frontBack") }
+                                    ActionMenuItem { text: qsTr("From the ends to the middle"); glyph: Theme.iconCompress; onTriggered: Core.programmer.orderSelection("outsideIn") }
+                                    ActionMenuItem { text: qsTr("From the middle to the ends"); glyph: Theme.iconExpand; onTriggered: Core.programmer.orderSelection("insideOut") }
+                                    MenuSection {}
+                                    ActionMenuItem { text: qsTr("By number"); onTriggered: Core.programmer.orderSelection("number") }
+                                }
+                                ActionMenu {
+                                    title: qsTr("Patterns")
+                                    glyph: Theme.iconGrid
+                                    ActionMenuItem { text: qsTr("One of every two"); mark: "½"; onTriggered: Core.programmer.selectEvery(2) }
+                                    ActionMenuItem { text: qsTr("One of every three"); mark: "⅓"; onTriggered: Core.programmer.selectEvery(3) }
+                                    ActionMenuItem { text: qsTr("One of every four"); mark: "¼"; onTriggered: Core.programmer.selectEvery(4) }
+                                    MenuSection {}
+                                    ActionMenuItem { text: qsTr("Odd (1st, 3rd…)"); onTriggered: Core.programmer.selectPattern("odd") }
+                                    ActionMenuItem { text: qsTr("Even (2nd, 4th…)"); onTriggered: Core.programmer.selectPattern("even") }
+                                    ActionMenuItem { text: qsTr("First half"); onTriggered: Core.programmer.selectPattern("firstHalf") }
+                                    ActionMenuItem { text: qsTr("Second half"); onTriggered: Core.programmer.selectPattern("secondHalf") }
+                                }
+                            }
+                        }
                     }
 
                     // fixture groups: click selects, ctrl+click adds (with the
@@ -585,6 +700,36 @@ Item {
                         }
                     }
 
+                    // the tools of the plan: what a drag draws, and the labels
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: fixturesPanel.planView
+                        spacing: 4
+                        PlanPickTools {
+                            tool: page.pickTool
+                            compact: page.narrow
+                            onPicked: (tool) => page.pickTool = tool
+                        }
+                        Item { Layout.fillWidth: true }
+                        AppButton {
+                            id: labelsButton
+                            text: page.narrow ? "" : qsTr("Labels")
+                            iconGlyph: Theme.iconTag
+                            implicitHeight: 28
+                            flat: true
+                            Accessible.name: qsTr("Labels")
+                            ToolTip.text: Theme.labelled(page.narrow ? qsTr("Labels") : "", qsTr("What the plan says under each fixture"))
+                            ToolTip.visible: hovered && !labelsMenu.visible
+                            ToolTip.delay: 500
+                            onClicked: labelsMenu.popupBelow(labelsButton, true)
+                            PlanLabelsMenu {
+                                id: labelsMenu
+                                current: Core.settings.planLabelsProgram
+                                onChosen: (labels) => Core.settings.planLabelsProgram = labels
+                            }
+                        }
+                    }
+
                     StagePlan {
                         id: programPlan
                         Layout.fillWidth: true
@@ -598,14 +743,15 @@ Item {
                         lockGroups: page.isolatedNames
                         lockTotal: Core.programmer.isolatedFixtures.length
                         onUnlockRequested: Core.programmer.endIsolation()
-                        onSelectRequested: (ids, additive) => {
-                            if (ids.length === 0 && !additive)
-                                Core.programmer.clearSelection()
-                            else if (additive && ids.length === 1)
-                                Core.programmer.toggle(ids[0])
-                            else
-                                Core.programmer.selectFixtures(ids, additive)
-                        }
+                        // picked once a click or a gesture is done; a tap near a
+                        // fixture picks it (to empty the selection: «None»)
+                        pickTool: page.pickTool
+                        pickMode: Core.programmer.pickMode
+                        nearPick: true
+                        labels: Core.settings.planLabelsProgram
+                        onPickRequested: (ids, mode) => page.pick(ids, mode)
+                        onContextRequested: (id, x, y) => page.openFixtureMenu(id, programPlan, x, y)
+                        onPickModeOffRequested: Core.programmer.pickMode = ""
                     }
 
                     GridView {
@@ -622,10 +768,13 @@ Item {
 
                         /** The fixture clicked last: Shift+click selects from it */
                         property int anchorId: -1
-                        /** Alone: only it; Ctrl: toggles it; Shift: every fixture
-                         *  from the last one clicked (in that direction: the
-                         *  order of the selection); Ctrl+Shift: adds them */
+                        /** Alone: only it; Ctrl or «Sumar»: toggles it; Alt or
+                         *  «Quitar»: takes it out; Shift: every fixture from
+                         *  the last one clicked (in that direction: the order
+                         *  of the selection), with Ctrl or «Sumar» added, with
+                         *  Alt or «Quitar» taken out */
                         function clickFixture(id, modifiers) {
+                            const mode = Pick.modeOf(modifiers & ~Qt.ShiftModifier, Core.programmer.pickMode, true)
                             const order = Core.patch.fixtures.map(f => f.id)
                             const from = order.indexOf(anchorId)
                             const to = order.indexOf(id)
@@ -633,13 +782,10 @@ Item {
                                 let range = order.slice(Math.min(from, to), Math.max(from, to) + 1)
                                 if (to < from)
                                     range.reverse()
-                                Core.programmer.selectFixtures(range, (modifiers & Qt.ControlModifier) !== 0)
+                                page.pick(range, mode === "toggle" ? "add" : mode)
                                 return
                             }
-                            if (modifiers & Qt.ControlModifier)
-                                Core.programmer.toggle(id)
-                            else
-                                Core.programmer.select(id, false)
+                            page.pick([id], mode)
                             anchorId = id
                         }
 
@@ -651,10 +797,15 @@ Item {
                             FixtureTile {
                                 anchors { fill: parent; margins: 3 }
                                 name: modelData.name
-                                type: modelData.type
+                                // (its maker and model; a generic one: its kind says it)
+                                type: modelData.manufacturer.length > 0 ? modelData.manufacturer + " " + modelData.model
+                                                                         : modelData.kind ? "" : modelData.type
+                                kind: modelData.kind || ""
+                                colorIndex: modelData.colorIndex === undefined ? -1 : modelData.colorIndex
                                 number: modelData.number || 0
                                 address: (modelData.universe + 1) + "." + modelData.address
-                                selected: Core.programmer.selection.indexOf(modelData.id) >= 0
+                                order: Core.programmer.selection.indexOf(modelData.id) + 1
+                                selected: order > 0
                                 onClicked: (modifiers) => fixtureGrid.clickFixture(modelData.id, modifiers)
                             }
                         }
@@ -909,5 +1060,91 @@ Item {
     RecordDialog {
         id: recordDialog
         onRecorded: (text) => page.message(text, false)
+    }
+
+    // the menu of a fixture of the plan (a right click on it, a finger held
+    // on it): it alone, out of the selection, those of its type, its groups
+    // (page.openFixtureMenu fills it)
+    ActionMenu {
+        id: fixtureMenu
+
+        /** The fixture (as Core.patch.fixtures has it) */
+        property var fixture: ({ id: -1, name: "", number: 0, universe: 0, address: 0, kind: "",
+                                 colorIndex: -1, manufacturer: "", model: "", type: "" })
+        /** The groups that hold it (Core.patch.groups) */
+        property var groups: []
+        /** Those of its type that aren't locked, as the plan reads */
+        property var sameType: []
+
+        MenuHeader {
+            glyph: Theme.kindIcon(fixtureMenu.fixture.kind)
+            glyphColor: Theme.fixtureTypeColor(fixtureMenu.fixture.colorIndex)
+            ringColor: fixtureMenu.fixture.colorIndex >= 0 ? Theme.fixtureTypeColor(fixtureMenu.fixture.colorIndex) : Theme.border
+            number: fixtureMenu.fixture.number > 0 ? String(fixtureMenu.fixture.number) : ""
+            title: fixtureMenu.fixture.name
+            detail: (fixtureMenu.fixture.universe + 1) + " . " + fixtureMenu.fixture.address
+            subtitle: fixtureMenu.fixture.manufacturer.length > 0
+                      ? fixtureMenu.fixture.manufacturer + " — " + fixtureMenu.fixture.model : fixtureMenu.fixture.type
+        }
+        ActionMenuItem {
+            text: qsTr("Only this one")
+            glyph: Theme.iconSelect
+            onTriggered: Core.programmer.selectFixtures([fixtureMenu.fixture.id], false)
+        }
+        ActionMenuItem {
+            text: qsTr("Take out of the selection")
+            glyph: Theme.iconMinus
+            enabled: Core.programmer.selection.indexOf(fixtureMenu.fixture.id) >= 0
+            onTriggered: Core.programmer.deselect([fixtureMenu.fixture.id])
+        }
+        ActionMenuItem {
+            text: qsTr("Those of its type")
+            glyph: Theme.kindIcon(fixtureMenu.fixture.kind)
+            glyphColor: Theme.fixtureTypeColor(fixtureMenu.fixture.colorIndex)
+            hint: String(fixtureMenu.sameType.length)
+            tip: qsTr("Every fixture of its model, numbered as the plan reads (the back row first)")
+            onTriggered: Core.programmer.selectFixtures(fixtureMenu.sameType, false)
+        }
+        MenuSection {}
+        // its groups: all of one selected (in its order), or one alone on
+        // the plan (the others locked, as a click on the group does)
+        ActionMenu {
+            id: fixtureGroupsMenu
+            title: qsTr("Its group")
+            glyph: Theme.iconLayers
+            enabled: fixtureMenu.groups.length > 0
+            Instantiator {
+                model: fixtureMenu.groups
+                delegate: ActionMenuItem {
+                    required property var modelData
+                    // (with groups isolated: only its fixtures inside, the
+                    // isolation as it was)
+                    readonly property var ids: modelData.fixtures.filter(fid => page.lockedIds[fid] !== true)
+                    text: modelData.name
+                    hint: String(ids.length)
+                    onTriggered: Core.programmer.selectFixtures(ids, false)
+                }
+                onObjectAdded: (index, object) => fixtureGroupsMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => fixtureGroupsMenu.removeItem(object)
+            }
+        }
+        ActionMenu {
+            id: fixtureIsolateMenu
+            title: qsTr("Isolate its group")
+            glyph: Theme.iconLock
+            enabled: fixtureMenu.groups.length > 0
+            Instantiator {
+                model: fixtureMenu.groups
+                delegate: ActionMenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    hint: String(modelData.fixtures.length)
+                    selected: Core.programmer.isolatedGroups.indexOf(modelData.id) >= 0
+                    onTriggered: Core.programmer.isolateGroup(modelData.id, false)
+                }
+                onObjectAdded: (index, object) => fixtureIsolateMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => fixtureIsolateMenu.removeItem(object)
+            }
+        }
     }
 }

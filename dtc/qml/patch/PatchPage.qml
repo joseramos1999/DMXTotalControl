@@ -23,6 +23,7 @@ import QtQuick.Layouts
 import QtQuick.Dialogs
 import DMXTotalControl
 import DMXTotalControl.Backend
+import "../components/planpick.js" as Pick
 
 /**
  * Patch: the fixtures of the rig, as a list or placed on a 2D stage plan,
@@ -220,6 +221,14 @@ Item {
                 s.push(id)
         }
         selectedIds = s
+    }
+    /** What a drag on the empty stage of the plan draws: "band" («Recuadro»),
+     *  "lasso" («Lazo») or "stroke" («Trazo»). For the session */
+    property string pickTool: "band"
+    /** Fixtures picked on the plan: $ids with $mode ("replace", "add",
+     *  "remove", "toggle": planpick.js apply), never a locked fixture */
+    function pick(ids, mode) {
+        selectedIds = Pick.apply(selectedIds, Array.from(ids).filter(id => !isLocked(id)), mode)
     }
 
     /** The fixture clicked last in the list: Shift+click selects from it */
@@ -1424,15 +1433,23 @@ Item {
                             ToolTip.delay: 500
                             onClicked: stagePlan.live = !stagePlan.live
                         }
+                        // what the plan says under each fixture (this plan
+                        // remembers its own, «Programar» its own)
                         AppButton {
-                            text: qsTr("Lasso")
-                            iconGlyph: Theme.iconLasso
+                            id: labelsButton
+                            text: page.compact ? "" : qsTr("Labels")
+                            iconGlyph: Theme.iconTag
                             implicitHeight: 28
-                            highlighted: stagePlan.lasso
-                            ToolTip.text: qsTr("Draw around the fixtures to select them")
-                            ToolTip.visible: hovered
+                            Accessible.name: qsTr("Labels")
+                            ToolTip.text: Theme.labelled(page.compact ? qsTr("Labels") : "", qsTr("What the plan says under each fixture"))
+                            ToolTip.visible: hovered && !labelsMenu.visible
                             ToolTip.delay: 500
-                            onClicked: stagePlan.lasso = !stagePlan.lasso
+                            onClicked: labelsMenu.popupBelow(labelsButton)
+                            PlanLabelsMenu {
+                                id: labelsMenu
+                                current: Core.settings.planLabelsPatch
+                                onChosen: (labels) => Core.settings.planLabelsPatch = labels
+                            }
                         }
                         Rectangle { width: 1; height: 28; color: Theme.border }
                         // the tools: select, or move the fixtures
@@ -1459,6 +1476,17 @@ Item {
                                 onClicked: stagePlan.tool = "move"
                             }
                         }
+                        // what a drag on the empty stage draws (to select:
+                        // a tool picked leaves «Move»)
+                        PlanPickTools {
+                            tool: stagePlan.tool === "select" ? page.pickTool : ""
+                            compact: page.compact
+                            onPicked: (tool) => {
+                                page.pickTool = tool
+                                stagePlan.tool = "select"
+                            }
+                        }
+                        Rectangle { width: 1; height: 28; color: Theme.border }
                         Text { text: qsTr("Grid"); color: Theme.textDim; font.pixelSize: Theme.fontSmall; height: 28; verticalAlignment: Text.AlignVCenter }
                         ComboBox {
                             id: snapCombo
@@ -1644,7 +1672,11 @@ Item {
                         lockGroups: page.isolatedGroups.map(g => g.name)
                         lockTotal: page.isolatedCount
                         onUnlockRequested: page.endIsolation()
-                        onSelectRequested: (ids, additive) => page.select(ids, additive)
+                        // picked once a click or a gesture is done (the order
+                        // of a rubber band: the way it is drawn)
+                        pickTool: page.pickTool
+                        labels: Core.settings.planLabelsPatch
+                        onPickRequested: (ids, mode) => page.pick(ids, mode)
                         snap: snapCombo.steps[snapCombo.currentIndex]
                         onMovedBy: (ids, dx, dy) => Core.patch.moveFixtures(ids, dx, dy, snap)
                         // a right click on a fixture: its menu

@@ -374,6 +374,11 @@ public:
     Q_INVOKABLE void align(const QVariantList &ids, const QString &how);
     /** Same space between fixtures, $axis "horizontal" or "vertical" */
     Q_INVOKABLE void distribute(const QVariantList &ids, const QString &axis);
+    /** DMX Total Control: $ids in the order a rubber band drawn over the plan
+     *  gives them: by rows (PlanOrder::byRows), or by $columns
+     *  (PlanOrder::byColumns), the way it was drawn (to the right:
+     *  $leftFirst; down, from the back towards the audience: $backFirst) */
+    Q_INVOKABLE QVariantList planOrder(const QVariantList &ids, bool columns, bool leftFirst, bool backFirst) const;
     /** Turn fixtures around their centre (and each one on itself) */
     Q_INVOKABLE void rotate(const QVariantList &ids, qreal degrees);
     /** Move fixtures by $dx, $dy (mm); with a $snap they land on a grid of that step */

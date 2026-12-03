@@ -23,16 +23,18 @@ In einem schmalen Fenster zeigen einige Tasten nur ihr Symbol; fahren Sie mit de
 
 ## Fixtures auswählen
 
-Der Bereich **„Fixtures (N ausgew.)“** zeigt eine Kachel pro Fixture mit Name, Nummer (für die Befehlszeile), Adresse (Universum.Adresse) und Typ.
+Der Bereich **„Fixtures (N ausgew.)“** zeigt eine Kachel pro Fixture mit Name, Nummer (für die Befehlszeile), Adresse (Universum.Adresse) und dem Symbol dessen, was es ist, in der Farbe seines Typs, wie im Plan (mit der Maus darüber lesen Sie den Typ). Eine ausgewählte Kachel zeigt oben links ihre Nummer in der Reihenfolge.
 
 - **Klick** auf eine Kachel: wählt nur diese aus.
-- **Strg+Klick**: fügt sie der Auswahl hinzu oder entfernt sie. **Umschalt+Klick**: wählt alle Kacheln von der zuletzt angeklickten bis zu dieser aus (in dieser Richtung, die die Reihenfolge der Auswahl ist); **Strg+Umschalt+Klick** fügt sie hinzu.
+- **Strg+Klick**: fügt sie der Auswahl hinzu oder entfernt sie; **Alt+Klick**: entfernt sie. **Umschalt+Klick**: wählt alle Kacheln von der zuletzt angeklickten bis zu dieser aus (in dieser Richtung, die die Reihenfolge der Auswahl ist); **Strg+Umschalt+Klick** fügt sie hinzu.
+- **„+ Hinzufügen“** und **„− Entfernen“** am Anfang der Tastenreihe (für Touchscreens; mit den Kacheln im Blick nur **+** und **−**): Mit „Hinzufügen“ fügt ein Klick das Fixture hinzu oder entfernt es, wie Strg+Klick, und was Sie im Plan zeichnen, wird hinzugefügt; mit „Entfernen“ nimmt ein Klick oder eine Zeichnung Fixtures aus der Auswahl, wie mit Alt. Auf einer Gruppe oder einer Auswahl einer Gruppe wirkt „Hinzufügen“ wie Strg+Klick, und „Entfernen“ nimmt ihre Fixtures aus der Auswahl (die Isolierung bleibt). Der Plan erinnert daran mit einem Hinweis („Modus: Hinzufügen“ oder „Modus: Entfernen“) neben seinen Zoomtasten. Ein weiterer Klick auf die Taste oder auf den Hinweis schaltet es aus; es wird nicht mit der Show gespeichert.
 - **„Alle“** und **„Keine“**, im Kopf des Bereichs.
 - **„Invertieren“**: wählt die aus, die nicht ausgewählt waren.
 - **½**, **⅓**, **¼**: behält jedes zweite, dritte oder vierte.
 - **◀ ▶**: verschiebt die Auswahl nach links oder rechts.
+- **„Auswahl ▾“**: **„Reihenfolge“** ändert die Reihenfolge der ausgewählten Fixtures, nicht welche es sind: „Umkehren“, „Von links nach rechts“, „Von rechts nach links“, „Von hinten nach vorne“, „Von vorne nach hinten“, „Von außen zur Mitte“, „Von der Mitte nach außen“ und „Nach Nummer“. **„Muster“** behält einen Teil: jedes zweite, dritte oder vierte, „Ungerade (1., 3. …)“, „Gerade (2., 4. …)“, „Erste Hälfte“ oder „Zweite Hälfte“. Ist nichts ausgewählt, nehmen die Muster alle Fixtures in der Leserichtung des Plans (bei einer isolierten Gruppe die dieser Gruppe).
 
-**Die Reihenfolge zählt**: Die Reihenfolge, in der Sie die Fixtures auswählen, ist die Reihenfolge, der Fächer, FX und Colour FX folgen. Im 2D-Plan zeigt jedes ausgewählte Fixture seine Nummer in dieser Reihenfolge.
+**Die Reihenfolge zählt**: Die Reihenfolge, in der Sie die Fixtures auswählen, ist die Reihenfolge, der Fächer, FX und Colour FX folgen. Im 2D-Plan und auf den Kacheln zeigt jedes ausgewählte Fixture seine Nummer in dieser Reihenfolge.
 
 > **Tipp:** Sie können auch per Eingabe auswählen: `1 THRU 8` und Eingabe. Siehe [die Befehlszeile](programar.md#befehlszeile).
 
@@ -49,15 +51,17 @@ Der Bereich **„Fixtures (N ausgew.)“** zeigt eine Kachel pro Fixture mit Nam
 
 Die Rastertaste im Kopf des Bereichs („2D-Plan“) ersetzt die Kacheln durch den Bühnenplan:
 
-- **Klick** auf ein Fixture wählt es aus; **Strg+Klick** oder **Umschalt+Klick** fügt es hinzu oder entfernt es.
-- **Ziehen** Sie über die leere Bühne, um mit einem Rechteck auszuwählen. Ein Klick ins Leere hebt die Auswahl auf.
-- Das **Mausrad** zoomt; Ziehen mit der **rechten** oder mittleren Maustaste verschiebt die Ansicht, und ein Doppelklick mit diesen Tasten zentriert sie wieder.
+- **Klick** auf ein Fixture wählt es aus; **Strg+Klick** oder **Umschalt+Klick** fügt es hinzu oder entfernt es; **Alt+Klick** entfernt es. Ein Klick, der kein Fixture trifft, nimmt das nächstgelegene, wenn es weniger als einen Finger (22 Pixel) von seiner Mitte entfernt ist; weiter weg, ins Leere, hebt er die Auswahl auf (mit Strg, Umschalt, Alt, „Hinzufügen“ oder „Entfernen“ ändert sich nichts).
+- **Ziehen** Sie über die leere Bühne, um mit dem über dem Plan gewählten Werkzeug auszuwählen. **„Rahmen“** nummeriert die Fixtures in der Richtung, in der Sie ihn ziehen: nach rechts von links nach rechts, nach links von rechts aus; nach unten die hintere Reihe zuerst, nach oben die vordere zuerst; deutlich senkrecht gezogen nach Spalten. **„Lasso“** umrandet die Fixtures und nummeriert sie in der Leserichtung des Plans (die hintere Reihe zuerst, jede von links nach rechts). **„Strich“** geht über sie hinweg (er kann auf einem Fixture beginnen) und nummeriert sie in der Reihenfolge, in der Sie sie berühren. Während Sie zeichnen, sind die markiert, die hinzukommen; die Auswahl ändert sich nur einmal, beim Loslassen. Mit **Strg** oder **Umschalt** werden sie der Auswahl hinzugefügt, mit **Alt** daraus entfernt.
+- Ein **Rechtsklick** auf ein Fixture (oder ein Finger, der darauf oder ganz nahe daneben bleibt) öffnet sein Menü: Nummer, Name, Adresse und Modell, und **„Nur dieses“**, **„Aus der Auswahl nehmen“**, **„Alle dieses Typs“** (alle seines Modells, in der Leserichtung des Plans nummeriert), **„Seine Gruppe“** und **„Seine Gruppe isolieren“** (mit jeder Gruppe, die es enthält; „Seine Gruppe“ wählt sie ganz aus, in ihrer Reihenfolge, und bei isolierten Gruppen nur ihre Fixtures darin).
+- **„Beschriftung“** über dem Plan wählt, was unter jedem Fixture steht: „Name“, „Nummer“, „Adresse“, „Nummer und Name“, „Nummer und Adresse“ oder „Keine Beschriftung“. Sie wird gemerkt; der Plan des Patch hat seine eigene. Die Beschriftungen sehr dicht beieinanderliegender Fixtures werden ausgeblendet: Zoomen Sie hinein, um sie zu lesen.
+- Das **Mausrad** zoomt; Ziehen mit der **rechten** oder mittleren Maustaste verschiebt die Ansicht, und ein Doppelklick mit diesen Tasten zentriert sie wieder. **„Einpassen“** neben den Zoomtasten in der Ecke holt die Auswahl in den Blick (ohne Auswahl die isolierte Gruppe oder, wenn keine isoliert ist, die ganze Bühne); noch einmal gedrückt, zeigt es wieder die ganze Bühne.
 
 Unter Programmieren ist der Plan immer **live**: Jedes Fixture zeigt seine Farbe, seinen Dimmer, sein Stroboskop (es blinkt) und sein Gobo, und jeder Pixel der Bars und Matrizen ist zu sehen. Die Fixtures werden im [2D-Plan des Patch](patch.md#2d-plan) platziert. Geschützte Spezialeffekte tragen ihr Schild und geparkte Fixtures ihr Schloss, wie im Patch.
 
 ### Eine Gruppe im Plan isolieren
 
-Mit dem Plan im Blick **isoliert** ein Klick auf eine Gruppe diese und **wählt sie ganz aus, in ihrer Reihenfolge**: Die anderen Fixtures sind im Plan blass und gesperrt (weder ein Klick noch das Rechteck noch die Legende wählt sie aus, und ein Rechteck kann auf einem von ihnen beginnen), und neben der Legende sagt ein Hinweis, welche Gruppe Sie sehen und wie viele Fixtures sie hat. Der Hinweis der isolierten Gruppe hat einen dicken Rand und einen Ring. Auswählen ändert die Ausgabe nicht (nur mit eingeschaltetem „Hervorheben“, wie immer).
+Mit dem Plan im Blick **isoliert** ein Klick auf eine Gruppe diese und **wählt sie ganz aus, in ihrer Reihenfolge**: Die anderen Fixtures sind im Plan blass und gesperrt (weder ein Klick noch Rahmen, Lasso oder Strich noch die Legende wählt sie aus, und das Zeichnen kann auf einem von ihnen beginnen), und neben der Legende sagt ein Hinweis, welche Gruppe Sie sehen und wie viele Fixtures sie hat. Der Hinweis der isolierten Gruppe hat einen dicken Rand und einen Ring. Auswählen ändert die Ausgabe nicht (nur mit eingeschaltetem „Hervorheben“, wie immer).
 
 - **Strg+Klick** oder **Umschalt+Klick** auf eine andere Gruppe isoliert auch diese und fügt ihre Fixtures der Auswahl hinzu: Sie sehen beide („Nur „Spots“ und „Washes“ · 8 Fixtures“). Auf eine isolierte Gruppe wählt er die ganze Gruppe aus.
 - Innerhalb der Isolierung wirken **„Alle“**, **„Invertieren“**, **½ ⅓ ¼**, **◀ ▶** und PREV / NEXT ohne Auswahl nur auf ihre Fixtures. Ohne isolierte Gruppen funktioniert alles wie immer. Bei isolierten Gruppen isoliert eine **Auswahl** einer Gruppe mit Fixtures von außerhalb ihre eigene Gruppe und wählt nur diese Fixtures aus; **Strg+Klick** darauf fügt nur die innerhalb hinzu (gibt es keine, sagt es eine Meldung). Eine Auswahl mit Fixtures anderer Gruppen beendet die Isolierung.

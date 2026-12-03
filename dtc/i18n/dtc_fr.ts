@@ -9154,14 +9154,6 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Afficher la couleur, le dimmer, le stroboscope et le gobo de chaque fixture</translation>
     </message>
     <message>
-        <source>Lasso</source>
-        <translation>Lasso</translation>
-    </message>
-    <message>
-        <source>Draw around the fixtures to select them</source>
-        <translation>Dessinez autour des fixtures pour les sélectionner</translation>
-    </message>
-    <message>
         <source>Select</source>
         <translation>Sélectionner</translation>
     </message>
@@ -9584,6 +9576,68 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Click: this group alone on the plan instead. Ctrl+click: this group on the plan too, its fixtures added to the selection</source>
         <translation>Clic&#xa0;: sur le plan, ce groupe seul. Ctrl+clic&#xa0;: ce groupe aussi sur le plan, ses fixtures ajoutés à la sélection</translation>
+    </message>
+    <message>
+        <source>Labels</source>
+        <translation>Étiquettes</translation>
+    </message>
+    <message>
+        <source>What the plan says under each fixture</source>
+        <translation>Ce que le plan affiche sous chaque fixture</translation>
+    </message>
+</context>
+<context>
+    <name>PlanLabelsMenu</name>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Numéro</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>Number and name</source>
+        <translation>Numéro et nom</translation>
+    </message>
+    <message>
+        <source>Number and address</source>
+        <translation>Numéro et adresse</translation>
+    </message>
+    <message>
+        <source>No labels</source>
+        <translation>Sans étiquettes</translation>
+    </message>
+</context>
+<context>
+    <name>PlanPickTools</name>
+    <message>
+        <source>Box</source>
+        <translation>Rectangle</translation>
+    </message>
+    <message>
+        <source>Draw a box over the fixtures: they are numbered the way you draw it (to the left: from the right; up: the front row first)</source>
+        <translation>Tracez un rectangle sur les fixtures&#xa0;: ils sont numérotés dans le sens où vous le tracez (vers la gauche&#xa0;: depuis la droite&#xa0;; vers le haut&#xa0;: la rangée de devant d’abord)</translation>
+    </message>
+    <message>
+        <source>Lasso</source>
+        <translation>Lasso</translation>
+    </message>
+    <message>
+        <source>Draw around the fixtures: they are numbered as the plan reads, the back row first, each one left to right</source>
+        <translation>Dessinez autour des fixtures&#xa0;: ils sont numérotés comme on lit le plan, la rangée du fond d’abord, chacune de gauche à droite</translation>
+    </message>
+    <message>
+        <source>Stroke</source>
+        <translation>Trait</translation>
+    </message>
+    <message>
+        <source>Draw across the fixtures: they are numbered in the order you touch them</source>
+        <translation>Tracez un trait à travers les fixtures&#xa0;: ils sont numérotés dans l’ordre où vous les touchez</translation>
     </message>
 </context>
 <context>
@@ -10547,6 +10601,114 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Click: this group alone on the plan and selected, the other fixtures locked. Ctrl+click: add its fixtures to the selection</source>
         <translation>Clic&#xa0;: ce groupe seul sur le plan, et sélectionné&#xa0;; les autres fixtures verrouillés. Ctrl+clic&#xa0;: ajoute ses fixtures à la sélection</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <source>While on, a click adds the fixture to the selection or takes it out, and what you draw on the plan is added (as with Ctrl)</source>
+        <translation>Tant qu’il est actif, un clic ajoute le fixture à la sélection ou l’en retire, et ce que vous dessinez sur le plan est ajouté (comme avec Ctrl)</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>While on, what you click or draw leaves the selection (as with Alt)</source>
+        <translation>Tant qu’il est actif, un clic ou un tracé retire de la sélection (comme avec Alt)</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Sélection</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation>Ordre</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>Inverser l’ordre</translation>
+    </message>
+    <message>
+        <source>Left to right</source>
+        <translation>De gauche à droite</translation>
+    </message>
+    <message>
+        <source>Right to left</source>
+        <translation>De droite à gauche</translation>
+    </message>
+    <message>
+        <source>Back to front</source>
+        <translation>Du fond vers l’avant</translation>
+    </message>
+    <message>
+        <source>Front to back</source>
+        <translation>De l’avant vers le fond</translation>
+    </message>
+    <message>
+        <source>From the ends to the middle</source>
+        <translation>Des extrémités vers le centre</translation>
+    </message>
+    <message>
+        <source>From the middle to the ends</source>
+        <translation>Du centre vers les extrémités</translation>
+    </message>
+    <message>
+        <source>By number</source>
+        <translation>Par numéro</translation>
+    </message>
+    <message>
+        <source>Patterns</source>
+        <translation>Motifs</translation>
+    </message>
+    <message>
+        <source>Odd (1st, 3rd…)</source>
+        <translation>Impairs (1er, 3e…)</translation>
+    </message>
+    <message>
+        <source>Even (2nd, 4th…)</source>
+        <translation>Pairs (2e, 4e…)</translation>
+    </message>
+    <message>
+        <source>First half</source>
+        <translation>Première moitié</translation>
+    </message>
+    <message>
+        <source>Second half</source>
+        <translation>Seconde moitié</translation>
+    </message>
+    <message>
+        <source>Labels</source>
+        <translation>Étiquettes</translation>
+    </message>
+    <message>
+        <source>What the plan says under each fixture</source>
+        <translation>Ce que le plan affiche sous chaque fixture</translation>
+    </message>
+    <message>
+        <source>Only this one</source>
+        <translation>Seulement celui-ci</translation>
+    </message>
+    <message>
+        <source>Take out of the selection</source>
+        <translation>Retirer de la sélection</translation>
+    </message>
+    <message>
+        <source>Those of its type</source>
+        <translation>Ceux de son type</translation>
+    </message>
+    <message>
+        <source>Every fixture of its model, numbered as the plan reads (the back row first)</source>
+        <translation>Tous les fixtures de son modèle, numérotés comme on lit le plan (la rangée du fond d’abord)</translation>
+    </message>
+    <message>
+        <source>Its group</source>
+        <translation>Son groupe</translation>
+    </message>
+    <message>
+        <source>Isolate its group</source>
+        <translation>Isoler son groupe</translation>
     </message>
 </context>
 <context>
@@ -13966,12 +14128,12 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Dimmer générique</translation>
     </message>
     <message>
-        <source>Click: select them. Ctrl+click: add them to the selection</source>
-        <translation>Clic&#xa0;: les sélectionne. Ctrl+clic&#xa0;: les ajoute à la sélection</translation>
+        <source>Click: select them. Ctrl+click: add them to the selection. Alt+click: take them out</source>
+        <translation>Clic&#xa0;: les sélectionne. Ctrl+clic&#xa0;: les ajoute à la sélection. Alt+clic&#xa0;: les en retire</translation>
     </message>
     <message>
-        <source>Click: select those that aren&apos;t locked. Ctrl+click: add them to the selection</source>
-        <translation>Clic&#xa0;: sélectionne ceux qui ne sont pas verrouillés. Ctrl+clic&#xa0;: les ajoute à la sélection</translation>
+        <source>Click: select those that aren&apos;t locked. Ctrl+click: add them to the selection. Alt+click: take them out</source>
+        <translation>Clic&#xa0;: sélectionne ceux qui ne sont pas verrouillés. Ctrl+clic&#xa0;: les ajoute à la sélection. Alt+clic&#xa0;: les en retire</translation>
     </message>
     <message>
         <source>All of them are locked on the plan</source>
@@ -14020,6 +14182,26 @@ Ajoutez-en sur la page Patch.</translation>
             <numerusform>%n fixture</numerusform>
             <numerusform>%n fixtures</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation>Cadrer</translation>
+    </message>
+    <message>
+        <source>Frame: the selection in sight (none: the isolated group or the whole stage). Again: the whole stage</source>
+        <translation>Cadrer&#xa0;: la sélection en vue (sans sélection&#xa0;: le groupe isolé ou toute la scène). Encore&#xa0;: toute la scène</translation>
+    </message>
+    <message>
+        <source>Removing</source>
+        <translation>Mode retrait</translation>
+    </message>
+    <message>
+        <source>Click to turn it off</source>
+        <translation>Cliquez pour le désactiver</translation>
+    </message>
+    <message>
+        <source>Adding</source>
+        <translation>Mode ajout</translation>
     </message>
 </context>
 <context>

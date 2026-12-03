@@ -111,9 +111,10 @@ Fuera del escenario, en el medio de cada lado, hay un **«−»** y un **«+»**
 Las herramientas (trabajan sobre la selección y en su orden):
 
 - **«En vivo»**: muestra el color, el dimmer, el estrobo y el gobo de cada fixture, y cada píxel de las barras y matrices.
-- **«Lazo»**: selecciona dibujando alrededor de los fixtures en lugar de con un recuadro.
-- **«Seleccionar»**: clic o recuadro para seleccionar.
+- **«Etiquetas»**: qué dice el plano debajo de cada fixture: «Nombre», «Número», «Dirección», «Número y nombre», «Número y dirección» o «Sin etiquetas». Se recuerda, independiente de la del plano de Programar.
+- **«Seleccionar»**: clic para seleccionar (**Ctrl+clic** o **Mayús+clic** añade o quita, **Alt+clic** quita) o arrastra sobre el escenario vacío con la herramienta elegida tras «Mover».
 - **«Mover»**: arrastra los fixtures (se mueve toda la selección) o la vista.
+- **«Recuadro»**, **«Lazo»** y **«Trazo»**: lo que dibuja ese arrastre, como en el [plano de Programar](programar.md#plano-2d). El recuadro numera los fixtures en el sentido en que lo dibujas, el lazo como se lee el plano (primero la fila del fondo) y el trazo en el orden en que los tocas (puede empezar sobre un fixture). Elegir uno vuelve a «Seleccionar». Mientras dibujas se marcan los que van a entrar; al soltar, con **Ctrl** o **Mayús** se añaden a la selección y con **Alt** se quitan.
 - **«Cuadrícula»**: «Libre», 10 cm, 25 cm, 50 cm o 1 m: donde caen los fixtures al moverlos.
 - **«Aspecto»**: cómo se ven los fixtures seleccionados: «Redondo», «Cuadrado» o «Rectángulo», y su **«Icono»** (consulta [Iconos, colores y leyenda](patch.md#iconos-colores-y-leyenda)).
 - **«Colocar»**: los coloca en «Línea», «Línea, de delante a atrás», «Círculo», «Rejilla, por filas», «Rejilla, en zigzag», «Rejilla, por columnas» o «Rejilla, en zigzag por columnas», con la **Separación (cm)** y las **Columnas** de al lado.
@@ -121,9 +122,9 @@ Las herramientas (trabajan sobre la selección y en su orden):
 - **15°** (clic derecho: hacia el otro lado) y **90°**: giran la selección.
 - **«Altura y orientación»**: dónde cuelgan las cabezas móviles seleccionadas, para [Follow](patch.md#altura-y-orientación-follow).
 
-Las cabezas móviles llevan una pequeña flecha en el borde (una muesca, cuando el plano las muestra pequeñas): hacia dónde miran. Los nombres de los fixtures muy juntos se ocultan para no pisarse: acerca el zoom para leerlos. Un **escudo** arriba a la izquierda marca un efecto especial protegido (tenue; rojo con los efectos armados; con un anillo que late mientras dispara) y un **candado** arriba a la derecha, un fixture aparcado.
+Las cabezas móviles llevan una pequeña flecha en el borde (una muesca, cuando el plano las muestra pequeñas): hacia dónde miran. Las etiquetas de los fixtures muy juntos se ocultan para no pisarse (un número corto sigue a la vista si cabe): acerca el zoom para leerlas. Un **escudo** arriba a la izquierda marca un efecto especial protegido (tenue; rojo con los efectos armados; con un anillo que late mientras dispara) y un **candado** arriba a la derecha, un fixture aparcado.
 
-La **rueda** hace zoom, el **botón derecho** o el central arrastran la vista y un doble clic con ellos la centra. Los botones de la esquina también hacen zoom. Un clic derecho sin mover el ratón abre el [menú del fixture](patch.md#seleccionar).
+La **rueda** hace zoom, el **botón derecho** o el central arrastran la vista y un doble clic con ellos la centra. Los botones de la esquina también hacen zoom, y **«Encuadrar»** acerca la vista a la selección (sin selección, el grupo aislado o, si no hay ninguno, todo el escenario; otra vez, vuelve a todo el escenario). Un clic derecho sin mover el ratón (o mantener el dedo sobre un fixture) abre el [menú del fixture](patch.md#seleccionar).
 
 > **Consejo:** coloca los fixtures en el orden en que quieres que corran los efectos: selecciónalos de izquierda a derecha y usa «Colocar › Línea».
 
@@ -135,11 +136,11 @@ Para elegirlo a mano, selecciona los fixtures y usa **«Aspecto» › «Icono»*
 
 Cada tipo de fixture del show tiene además su color, en el icono y en el borde, el mismo cada vez que abres el show: dos tipos con el mismo icono se distinguen por el color. Un icono elegido a mano en un fixture de la biblioteca no cambia su color. En vivo, los fixtures encendidos muestran su luz y los apagados, su icono.
 
-La **leyenda**, arriba a la izquierda del plano, lista los tipos de fixture con su icono, su color y cuántos hay (los dimmers genéricos, por lo que representan). Un clic en un tipo selecciona todos sus fixtures, también en el plano de Programar; **Ctrl+clic** o **Mayús+clic** los añade a la selección. Un clic en su título la pliega o la despliega, y se recuerda. El escenario se coloca al lado o debajo de la leyenda, para que no tape ningún fixture.
+La **leyenda**, arriba a la izquierda del plano, lista los tipos de fixture con su icono, su color y cuántos hay (los dimmers genéricos, por lo que representan). Un clic en un tipo selecciona todos sus fixtures, también en el plano de Programar; **Ctrl+clic** o **Mayús+clic** los añade a la selección y **Alt+clic** los quita. Un clic en su título la pliega o la despliega, y se recuerda. El escenario se coloca al lado o debajo de la leyenda, para que no tape ningún fixture.
 
 ### Aislar un grupo en el plano
 
-En la vista «Plano 2D», un clic en un grupo del panel «Grupos de fixtures» lo **aísla**: los demás fixtures quedan bloqueados y atenuados en el plano, y nada los selecciona ni los mueve: ni un clic, ni el recuadro, ni el lazo, ni la leyenda, ni «Mover» (un clic sobre uno no hace nada, y el recuadro puede empezar encima). Así es fácil seleccionar parte de un grupo en un plano lleno de fixtures y hacer grupos más pequeños con ella. De la selección se quedan solo los fixtures del grupo que ya estaban seleccionados. El grupo aislado lleva un borde grueso y un ojo, y junto a la leyenda del plano una etiqueta dice qué grupo ves y cuántos fixtures tiene.
+En la vista «Plano 2D», un clic en un grupo del panel «Grupos de fixtures» lo **aísla**: los demás fixtures quedan bloqueados y atenuados en el plano, y nada los selecciona ni los mueve: ni un clic, ni el recuadro, el lazo o el trazo, ni la leyenda, ni «Mover» (un clic sobre uno no hace nada, y el dibujo puede empezar encima). Así es fácil seleccionar parte de un grupo en un plano lleno de fixtures y hacer grupos más pequeños con ella. De la selección se quedan solo los fixtures del grupo que ya estaban seleccionados. El grupo aislado lleva un borde grueso y un ojo, y junto a la leyenda del plano una etiqueta dice qué grupo ves y cuántos fixtures tiene.
 
 - **«Todos»** selecciona todos los fixtures del grupo, igual que **Ctrl+clic** en el grupo. **Ctrl+clic** en otro grupo lo aísla también y añade sus fixtures a la selección: se ven los dos («Solo «Spots» y «Washes» · 8 fixtures») y «Todos» selecciona los de los dos.
 - En la leyenda, un clic en un tipo selecciona solo sus fixtures del grupo; los tipos que no tienen ninguno se ven atenuados.

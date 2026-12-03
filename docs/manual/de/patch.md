@@ -111,9 +111,10 @@ Außerhalb der Bühne, in der Mitte jeder Seite, gibt es ein **„−“** und e
 Die Werkzeuge (sie arbeiten mit der Auswahl und in ihrer Reihenfolge):
 
 - **„Live“**: zeigt Farbe, Dimmer, Stroboskop und Gobo jedes Fixtures sowie jeden Pixel der Bars und Matrizen.
-- **„Lasso“**: wählt aus, indem Sie um die Fixtures herum zeichnen, statt mit einem Rechteck.
-- **„Auswählen“**: Klick oder Rechteck zum Auswählen.
+- **„Beschriftung“**: was der Plan unter jedem Fixture zeigt: „Name“, „Nummer“, „Adresse“, „Nummer und Name“, „Nummer und Adresse“ oder „Keine Beschriftung“. Sie wird gemerkt, getrennt von der des Plans von Programmieren.
+- **„Auswählen“**: Klick zum Auswählen (**Strg+Klick** oder **Umschalt+Klick** fügt hinzu oder entfernt, **Alt+Klick** entfernt) oder Ziehen über die leere Bühne mit dem Werkzeug, das nach „Verschieben“ gewählt ist.
 - **„Verschieben“**: zieht die Fixtures (die ganze Auswahl bewegt sich) oder die Ansicht.
+- **„Rahmen“**, **„Lasso“** und **„Strich“**: was dieses Ziehen zeichnet, wie im [Plan von Programmieren](programar.md#2d-plan). Der Rahmen nummeriert die Fixtures in der Richtung, in der Sie ihn ziehen, das Lasso in der Leserichtung des Plans (die hintere Reihe zuerst) und der Strich in der Reihenfolge, in der Sie sie berühren (er kann auf einem Fixture beginnen). Eines davon zu wählen, schaltet zurück auf „Auswählen“. Während Sie zeichnen, sind die markiert, die hinzukommen; beim Loslassen werden sie mit **Strg** oder **Umschalt** der Auswahl hinzugefügt und mit **Alt** daraus entfernt.
 - **„Raster“**: „Frei“, 10 cm, 25 cm, 50 cm oder 1 m: wo die Fixtures beim Verschieben landen.
 - **„Aussehen“**: wie die ausgewählten Fixtures dargestellt werden: „Rund“, „Quadrat“ oder „Rechteck“, und ihr **„Symbol“** (siehe [Symbole, Farben und Legende](patch.md#symbole-farben-und-legende)).
 - **„Anordnen“**: ordnet sie als „Linie“, „Linie, von vorne nach hinten“, „Kreis“, „Raster, nach Zeilen“, „Raster, Zickzack“, „Raster, nach Spalten“ oder „Raster, Zickzack nach Spalten“ an, mit dem **Abstand (cm)** und den **Spalten** daneben.
@@ -121,9 +122,9 @@ Die Werkzeuge (sie arbeiten mit der Auswahl und in ihrer Reihenfolge):
 - **15°** (Rechtsklick: andersherum) und **90°**: drehen die Auswahl.
 - **„Höhe und Ausrichtung“**: wo die ausgewählten Moving Heads hängen, für [Follow](patch.md#höhe-und-ausrichtung-follow).
 
-Moving Heads haben einen kleinen Pfeil am Rand (eine Kerbe, wenn der Plan sie klein zeigt): Er zeigt, wohin sie schauen. Die Namen sehr dicht beieinanderliegender Fixtures werden ausgeblendet, damit sie sich nicht überlappen: Zoomen Sie hinein, um sie zu lesen. Ein **Schild** oben links kennzeichnet einen geschützten Spezialeffekt (blass; rot bei scharf geschalteten Effekten; mit einem pulsierenden Ring, während er auslöst), ein **Schloss** oben rechts ein geparktes Fixture.
+Moving Heads haben einen kleinen Pfeil am Rand (eine Kerbe, wenn der Plan sie klein zeigt): Er zeigt, wohin sie schauen. Die Beschriftungen sehr dicht beieinanderliegender Fixtures werden ausgeblendet, damit sie sich nicht überlappen (eine kurze Nummer bleibt sichtbar, wenn sie passt): Zoomen Sie hinein, um sie zu lesen. Ein **Schild** oben links kennzeichnet einen geschützten Spezialeffekt (blass; rot bei scharf geschalteten Effekten; mit einem pulsierenden Ring, während er auslöst), ein **Schloss** oben rechts ein geparktes Fixture.
 
-Das **Mausrad** zoomt, die **rechte** oder die mittlere Maustaste verschieben die Ansicht, und ein Doppelklick mit ihnen zentriert sie. Die Tasten in der Ecke zoomen ebenfalls. Ein Rechtsklick ohne Mausbewegung öffnet das [Fixture-Menü](patch.md#auswählen).
+Das **Mausrad** zoomt, die **rechte** oder die mittlere Maustaste verschieben die Ansicht, und ein Doppelklick mit ihnen zentriert sie. Die Tasten in der Ecke zoomen ebenfalls, und **„Einpassen“** holt die Auswahl in den Blick (ohne Auswahl die isolierte Gruppe oder, wenn keine isoliert ist, die ganze Bühne; noch einmal, wieder die ganze Bühne). Ein Rechtsklick ohne Mausbewegung (oder ein Finger, der auf einem Fixture bleibt) öffnet das [Fixture-Menü](patch.md#auswählen).
 
 > **Tipp:** Ordnen Sie die Fixtures in der Reihenfolge an, in der die Effekte laufen sollen: Wählen Sie sie von links nach rechts aus und verwenden Sie „Anordnen › Linie“.
 
@@ -135,11 +136,11 @@ Um es von Hand zu wählen, wählen Sie die Fixtures aus und verwenden Sie **„A
 
 Jeder Fixture-Typ der Show hat außerdem seine Farbe, im Symbol und am Rand, bei jedem Öffnen der Show dieselbe: Zwei Typen mit demselben Symbol unterscheiden sich durch ihre Farbe. Ein von Hand gewähltes Symbol ändert die Farbe eines Fixtures aus der Bibliothek nicht. Live zeigen eingeschaltete Fixtures ihr Licht und ausgeschaltete ihr Symbol.
 
-Die **Legende** oben links im Plan listet die Fixture-Typen mit ihrem Symbol, ihrer Farbe und ihrer Anzahl auf (die generischen Dimmer nach dem, wofür sie stehen). Ein Klick auf einen Typ wählt alle seine Fixtures aus, auch im Plan von Programmieren; **Strg+Klick** oder **Umschalt+Klick** fügt sie der Auswahl hinzu. Ein Klick auf ihren Titel klappt sie zu oder auf, und das wird gemerkt. Die Bühne wird neben oder unter die Legende gelegt, damit diese kein Fixture verdeckt.
+Die **Legende** oben links im Plan listet die Fixture-Typen mit ihrem Symbol, ihrer Farbe und ihrer Anzahl auf (die generischen Dimmer nach dem, wofür sie stehen). Ein Klick auf einen Typ wählt alle seine Fixtures aus, auch im Plan von Programmieren; **Strg+Klick** oder **Umschalt+Klick** fügt sie der Auswahl hinzu und **Alt+Klick** entfernt sie daraus. Ein Klick auf ihren Titel klappt sie zu oder auf, und das wird gemerkt. Die Bühne wird neben oder unter die Legende gelegt, damit diese kein Fixture verdeckt.
 
 ### Eine Gruppe im Plan isolieren
 
-In der Ansicht „2D-Plan“ **isoliert** ein Klick auf eine Gruppe im Bereich „Fixture-Gruppen“ diese Gruppe: Die anderen Fixtures sind im Plan gesperrt und blass, und nichts wählt sie aus oder verschiebt sie, weder ein Klick noch das Rechteck, das Lasso, die Legende oder „Verschieben“ (ein Klick auf eines bewirkt nichts, und ein Rechteck kann darauf beginnen). So lässt sich in einem vollen Plan leicht ein Teil einer Gruppe auswählen und daraus kleinere Gruppen bilden. Von der Auswahl bleiben nur die Fixtures der Gruppe, die schon ausgewählt waren. Die isolierte Gruppe hat einen dicken Rand und ein Auge, und neben der Legende des Plans sagt ein Hinweis, welche Gruppe Sie sehen und wie viele Fixtures sie hat.
+In der Ansicht „2D-Plan“ **isoliert** ein Klick auf eine Gruppe im Bereich „Fixture-Gruppen“ diese Gruppe: Die anderen Fixtures sind im Plan gesperrt und blass, und nichts wählt sie aus oder verschiebt sie, weder ein Klick noch Rahmen, Lasso oder Strich, die Legende oder „Verschieben“ (ein Klick auf eines bewirkt nichts, und das Zeichnen kann darauf beginnen). So lässt sich in einem vollen Plan leicht ein Teil einer Gruppe auswählen und daraus kleinere Gruppen bilden. Von der Auswahl bleiben nur die Fixtures der Gruppe, die schon ausgewählt waren. Die isolierte Gruppe hat einen dicken Rand und ein Auge, und neben der Legende des Plans sagt ein Hinweis, welche Gruppe Sie sehen und wie viele Fixtures sie hat.
 
 - **„Alle“** wählt alle Fixtures der Gruppe aus, ebenso **Strg+Klick** auf die Gruppe. **Strg+Klick** auf eine andere Gruppe isoliert auch diese und fügt ihre Fixtures der Auswahl hinzu: Sie sehen beide („Nur „Spots“ und „Washes“ · 8 Fixtures“), und „Alle“ wählt die Fixtures beider aus.
 - In der Legende wählt ein Klick auf einen Typ nur seine Fixtures in der Gruppe aus; Typen, die dort keines haben, erscheinen blass.

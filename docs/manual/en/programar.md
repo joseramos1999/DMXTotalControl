@@ -23,16 +23,18 @@ In a narrow window some buttons show only their icon; hover over them to see the
 
 ## Selecting fixtures
 
-The **“Fixtures (N selected)”** panel shows a tile for each fixture with its name, its number (for the command line), its address (universe.address) and its type.
+The **“Fixtures (N selected)”** panel shows a tile for each fixture with its name, its number (for the command line), its address (universe.address) and the icon of what it is, in the colour of its type, as on the plan (hover over it to read its type). A selected tile shows its order number at the top left.
 
 - **Click** a tile: selects only that one.
-- **Ctrl+click**: adds it to the selection or removes it. **Shift+click**: selects all the tiles from the last one you clicked to that one (in that direction, which is the order of the selection); **Ctrl+Shift+click** adds them.
+- **Ctrl+click**: adds it to the selection or removes it; **Alt+click**: removes it. **Shift+click**: selects all the tiles from the last one you clicked to that one (in that direction, which is the order of the selection); **Ctrl+Shift+click** adds them.
+- **“+ Add”** and **“− Remove”**, at the start of the row of buttons (for touch screens; with the tiles in view, just **+** and **−**): with “Add” on, a click adds the fixture or removes it, as Ctrl+click does, and what you draw on the plan is added; with “Remove”, what you click or draw leaves the selection, as with Alt. On a group or a selection of a group, “Add” does what Ctrl+click does and “Remove” takes its fixtures out of the selection (the isolation stays). The plan reminds you with a notice (“Adding” or “Removing”) beside its zoom buttons. Another click on the button, or on the notice, turns it off; it isn't saved with the show.
 - **“All”** and **“None”**, in the panel header.
 - **“Invert”**: selects the ones that were not selected.
 - **½**, **⅓**, **¼**: keeps one of every two, three or four.
 - **◀ ▶**: shifts the selection to the left or to the right.
+- **“Selection ▾”**: **“Order”** changes the order of the selected fixtures, not which ones they are: “Reverse”, “Left to right”, “Right to left”, “Back to front”, “Front to back”, “From the ends to the middle”, “From the middle to the ends” and “By number”. **“Patterns”** keeps a part: one of every two, three or four, “Odd (1st, 3rd…)”, “Even (2nd, 4th…)”, “First half” or “Second half”. With nothing selected, the patterns take all the fixtures in the order the plan reads (with a group isolated, the ones of that group).
 
-**Order matters**: the order in which you select the fixtures is the order that fans, FX and Colour FX follow. On the 2D plan each selected fixture shows its order number.
+**Order matters**: the order in which you select the fixtures is the order that fans, FX and Colour FX follow. On the 2D plan and on the tiles each selected fixture shows its order number.
 
 > **Tip:** you can also select by typing: `1 THRU 8` and Enter. See [the command line](programar.md#command-line).
 
@@ -49,15 +51,17 @@ Above the tiles, the [fixture groups](patch.md#fixture-groups) of the Patch appe
 
 The grid button in the panel header (“2D plan”) swaps the tiles for the stage plan:
 
-- **Click** a fixture to select it; **Ctrl+click** or **Shift+click** adds it or removes it.
-- **Drag** on the empty stage to select with a box. A click on an empty spot clears the selection.
-- The **wheel** zooms; dragging with the **right button** or the middle one moves the view, and a double click with those buttons centres it again.
+- **Click** a fixture to select it; **Ctrl+click** or **Shift+click** adds it or removes it; **Alt+click** removes it. A click that hits no fixture takes the nearest one if it is less than a finger (22 pixels) from its centre; further away, on an empty spot, it clears the selection (with Ctrl, Shift, Alt, “Add” or “Remove”, nothing changes).
+- **Drag** on the empty stage to select with the tool chosen above the plan. **“Box”** numbers the fixtures the way you draw it: to the right, left to right, and to the left, from the right; down, the back row first, and up, the front row first; dragged clearly up or down, by columns. **“Lasso”** goes around the fixtures and numbers them as the plan reads (the back row first, each one left to right). **“Stroke”** goes across them (it can start on a fixture) and numbers them in the order you touch them. While you draw, the ones that will be in are marked; the selection changes only once, when you let go. With **Ctrl** or **Shift** they are added to the selection and with **Alt** they are removed.
+- A **right click** on a fixture (or holding a finger on it or very close to it) opens its menu: its number, its name, its address and its model, and **“Only this one”**, **“Take out of the selection”**, **“Those of its type”** (all the ones of its model, numbered as the plan reads), **“Its group”** and **“Isolate its group”** (with each group that holds it; “Its group” selects all of it, in its order, and with groups isolated only its fixtures inside).
+- **“Labels”**, above the plan, chooses what it says under each fixture: “Name”, “Number”, “Address”, “Number and name”, “Number and address” or “No labels”. It is remembered; the plan of the Patch has its own. The labels of fixtures very close together are hidden: zoom in to read them.
+- The **wheel** zooms; dragging with the **right button** or the middle one moves the view, and a double click with those buttons centres it again. **“Frame”**, beside the zoom buttons in the corner, brings the view close to the selection (with no selection, to the isolated group or, if there is none, to the whole stage); pressed again, it goes back to the whole stage.
 
 In Program the plan is always **live**: each fixture shows its colour, its dimmer, its strobe (it blinks) and its gobo, and every pixel of bars and matrices. Fixtures are placed on the [2D plan of the Patch](patch.md#2d-plan). Protected special effects carry their shield and parked fixtures their padlock, as in the Patch.
 
 ### Isolating a group on the plan
 
-With the plan in sight, a click on a group **isolates** it and **selects all of it, in its order**: the other fixtures are faded and locked on the plan (not a click, the box nor the legend selects them, and a box can start on top of one), and beside the legend a label tells which group you see and how many fixtures it has. The label of the isolated group has a thick border and a ring. Selecting doesn't change the output (only with “Highlight” on, as always).
+With the plan in sight, a click on a group **isolates** it and **selects all of it, in its order**: the other fixtures are faded and locked on the plan (not a click, the box, the lasso or the stroke, nor the legend selects them, and a drawing can start on top of one), and beside the legend a label tells which group you see and how many fixtures it has. The label of the isolated group has a thick border and a ring. Selecting doesn't change the output (only with “Highlight” on, as always).
 
 - **Ctrl+click** or **Shift+click** on another group isolates it too and adds its fixtures to the selection: you see both (“Only “Spots” and “Washes” · 8 fixtures”). On an isolated group, it selects all of the group.
 - Inside the isolation, **“All”**, **“Invert”**, **½ ⅓ ¼**, **◀ ▶** and PREV / NEXT with nothing selected only touch its fixtures. With no group isolated, everything works as always. With groups isolated, a **selection** of a group with fixtures outside isolates its own group and selects only those fixtures; **Ctrl+click** on it adds only the ones inside (if there are none, a message says so). A selection with fixtures of other groups ends the isolation.

@@ -21,13 +21,18 @@ import QtQuick
 import QtQuick.Controls
 import DMXTotalControl
 import DMXTotalControl.Backend
+import "planpick.js" as Pick
 
 /**
  * Top-down 2D stage plan. Fixtures are placed in millimeters; the plan
  * scales to fit, the wheel zooms and a right (or middle) drag moves it.
- * Click to select, Ctrl/Shift+click to add, drag on the empty stage for a
- * rectangle (or a lasso) selection, and drag fixtures to move them when
- * editable. Fixtures with several heads (bars, matrices) show their cells.
+ * Click to select, Ctrl/Shift+click to add, Alt to take out; drag on the
+ * empty stage for a rectangle (numbered the way it is drawn), a lasso or a
+ * stroke (numbered as the fixtures are touched): the numbers show while it
+ * is drawn and the selection changes once, when it ends. «Encuadrar» frames
+ * the selection; a finger held on a fixture opens its menu, as a right
+ * click. Drag fixtures to move them when editable. Fixtures with several
+ * heads (bars, matrices) show their cells.
  * Each fixture shows the glyph of its kind (a moving head, a strobe, a CO2
  * jet...) in the colour of its type (beside its cells, smaller), which the
  * legend lists: a click there selects the fixtures of a type. The stage
@@ -47,8 +52,17 @@ Rectangle {
     property bool editable: false
     /** Show what each fixture outputs */
     property bool live: false
-    /** Free-hand selection instead of a rectangle */
-    property bool lasso: false
+    /** What a drag on the empty stage draws: "band" (a rectangle: its
+     *  fixtures numbered the way it is drawn, planpick.js sense), "lasso"
+     *  (around them: the reading order of the plan) or "stroke" (across
+     *  them: the order they are touched in; a press on a fixture starts it) */
+    property string pickTool: "band"
+    /** «Sumar» ("add") or «Quitar» ("remove") of the page: clicks and
+     *  gestures add or take out without a key; "": as the keys say */
+    property string pickMode: ""
+    /** A click that misses every fixture picks the nearest one within
+     *  Pick.nearRadius px of its centre (else it empties the selection) */
+    property bool nearPick: false
     property real zoom: 1
     property point pan: Qt.point(0, 0)
     /** "select": click and draw around fixtures; "move": drag them (the whole
@@ -56,8 +70,9 @@ Rectangle {
     property string tool: "select"
     /** Grid step in mm the moved fixtures land on (0: free) */
     property real snap: 0
-    /** The names under the fixtures */
-    property bool showNames: true
+    /** What it says under each fixture (planpick.js label): "name",
+     *  "number", "address", "numberName", "numberAddress" or "none" */
+    property string labels: "name"
     /** The legend: the fixture types, their glyph and colour */
     property bool showLegend: true
     /** Core.patch.fixtureTypes: [{ key, manufacturer, model, kind, colorIndex, count, ids }] */
@@ -126,8 +141,10 @@ Rectangle {
         return anyLocked ? list.filter(id => lockedIds[id] !== true) : list
     }
 
-    /** ids, additive */
-    signal selectRequested(var ids, bool additive)
+    /** Fixtures picked, never a locked one: $ids with $mode ("replace",
+     *  "add", "remove" or "toggle": planpick.js apply), once a click, a
+     *  gesture or a type of the legend is done */
+    signal pickRequested(var ids, string mode)
     /** move fixtures $ids by dx, dy (mm) */
     signal movedBy(var ids, real dx, real dy)
     /** Follow: the point picked on the stage (mm) */
@@ -137,6 +154,8 @@ Rectangle {
     /** A right click on fixture $id (not locked) at $x, $y of the plan,
      *  without moving the view: its menu */
     signal contextRequested(int id, real x, real y)
+    /** A click on the «Sumando» or «Quitando» chip: «Sumar» or «Quitar» off */
+    signal pickModeOffRequested()
 
     /** The fixture (not locked) at $x, $y of the plan, the one on top; -1: none */
     function fixtureAt(x, y) {
@@ -147,6 +166,67 @@ Rectangle {
         }
         return -1
     }
+    /** The fixture (not locked) nearest to $x, $y within Pick.nearRadius px
+     *  of its centre; -1: none */
+    function nearestAt(x, y) {
+        let points = []
+        for (const f of plan.fixtures || []) {
+            if (lockedIds[f.id] !== true)
+                points.push({ id: f.id, x: stageX + f.x * mmScale, y: stageY + f.y * mmScale })
+        }
+        return Pick.nearest(points, x, y, Pick.nearRadius)
+    }
+
+    /** While a rubber band, a lasso or a stroke is drawn: the selection it
+     *  would make, its numbers on the fixtures; else null. The selection
+     *  itself changes once, when it ends («Resaltar» never flickers, the
+     *  channels and the FX aren't built again at every move) */
+    property var preview: null
+    /** What the fixtures show as selected: the preview while drawing */
+    readonly property var shown: preview !== null ? preview : selection
+    /** A finger held on a fixture opened its menu: the release that follows
+     *  picks nothing */
+    property bool heldMenu: false
+    // (changed while a gesture is drawn: its preview made again at its next move)
+    onSelectionChanged: bandArea.previewKey = ""
+
+    /** «Encuadrar»: the view on the selection (none: on the fixtures that
+     *  aren't locked when some are; else the whole stage), from half the
+     *  size to 4 times; asked again with the view still there on the same
+     *  fixtures, the whole stage */
+    function frame() {
+        let ids = pickable(selection)
+        if (ids.length === 0 && anyLocked)
+            ids = (plan.fixtures || []).filter(f => lockedIds[f.id] !== true).map(f => f.id)
+        const which = ids.slice().sort((a, b) => a - b).join(",")
+        if (framed !== null && zoom === framed.zoom && pan.x === framed.x && pan.y === framed.y && which === framed.ids) {
+            framed = null
+            resetView()
+            return
+        }
+        const list = (plan.fixtures || []).filter(f => ids.indexOf(f.id) >= 0 && f.positioned)
+        if (list.length === 0 || width <= 80 || height <= 80) {
+            framed = null
+            resetView()
+            return
+        }
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+        for (const f of list) {
+            x0 = Math.min(x0, f.x); x1 = Math.max(x1, f.x)
+            y0 = Math.min(y0, f.y); y1 = Math.max(y1, f.y)
+        }
+        const margin = 50
+        // (px per mm the box needs to fit)
+        const need = Math.min((width - 2 * margin) / Math.max(1, x1 - x0), (height - 2 * margin) / Math.max(1, y1 - y0))
+        fittedBeforeSides = false
+        zoom = Math.max(0.5, Math.min(4, need / Math.max(1e-6, fitScale)))
+        const sc = fitScale * zoom
+        pan = Qt.point(width / 2 - (x0 + x1) / 2 * sc - leftAt(sc),
+                       height / 2 - (y0 + y1) / 2 * sc - topAt(sc))
+        framed = { zoom: zoom, x: pan.x, y: pan.y, ids: which }
+    }
+    /** The view frame() made last and on which fixtures (null: none) */
+    property var framed: null
 
     readonly property size stage: Core.patch.stageSize
     /** The «−» and «+» on each side of the stage: a metre less or more on
@@ -443,7 +523,9 @@ Rectangle {
         }
     }
 
-    // background: clear the selection, rubber band or lasso, move the view
+    // background: a click empties the selection (or picks the fixture
+    // nearest to it), a drag draws a rubber band, a lasso or a stroke; the
+    // right (or middle) button moves the view
     MouseArea {
         id: bandArea
         anchors.fill: parent
@@ -452,33 +534,159 @@ Rectangle {
         property point startPan
         property bool banding: false
         property bool panning: false
+        /** The lasso or the stroke drawn ({ x, y }, a point every few px:
+         *  a long lasso stays quick) and the box around it */
         property var path: []
+        property real pathLeft: 0
+        property real pathTop: 0
+        property real pathRight: 0
+        property real pathBottom: 0
+        /** How far the pointer went from where it was pressed (px, the most) */
+        property real travel: 0
+        /** The stroke: the fixtures touched so far, in that order */
+        property var touched: []
+        /** What the rubber band or the lasso catches now, in its order, and
+         *  what that was worked out from (asked again only when it changes) */
+        property var caught: []
+        property string caughtKey: ""
+        /** What the preview shown was worked out from (made again only when
+         *  it changes: not at every move) */
+        property string previewKey: ""
+        /** The fixtures that can be picked, where the gesture finds them on
+         *  the plan: { id, x, y (its centre), left, top, right, bottom (its
+         *  item) }, in the order of the plan's items. Once a gesture, again
+         *  only when the view zooms or moves under it */
+        property var spots: []
+        property string spotsKey: ""
+
+        function spotsNow() {
+            const key = plan.stageX + "|" + plan.stageY + "|" + plan.mmScale + "|" + plan.bodyScale + "|" + fixtureItems.count
+            if (key === spotsKey)
+                return spots
+            let list = []
+            for (let i = 0; i < fixtureItems.count; i++) {
+                const item = fixtureItems.itemAt(i)
+                if (item === null || item.locked)
+                    continue
+                const f = item.modelData
+                list.push({ id: f.id, x: plan.stageX + f.x * plan.mmScale, y: plan.stageY + f.y * plan.mmScale,
+                            left: item.x, top: item.y, right: item.x + item.width, bottom: item.y + item.height })
+            }
+            spots = list
+            spotsKey = key
+            return list
+        }
+        /** The fixtures the gesture catches now (never a locked one), in its
+         *  order: the rubber band the way it is drawn, the lasso by the
+         *  reading order of the plan, the stroke as they were touched */
+        function catchNow(ev) {
+            if (plan.pickTool === "stroke")
+                return touched.slice()
+            const lasso = plan.pickTool === "lasso"
+            let ids = []
+            for (const s of spotsNow()) {
+                // (the lasso: only inside the box around it, then around)
+                const hit = lasso ? s.x >= pathLeft && s.x <= pathRight && s.y >= pathTop && s.y <= pathBottom
+                                    && plan.inside(s.x, s.y, path)
+                                  : s.x >= band.x && s.x <= band.x + band.width && s.y >= band.y && s.y <= band.y + band.height
+                if (hit)
+                    ids.push(s.id)
+            }
+            const s = lasso ? { columns: false, leftFirst: true, backFirst: true }
+                            : Pick.sense(ev.x - start.x, ev.y - start.y)
+            const key = ids.join(",") + "|" + s.columns + "|" + s.leftFirst + "|" + s.backFirst
+            if (key !== caughtKey) {
+                caughtKey = key
+                caught = ids.length > 1 ? Array.from(Core.patch.planOrder(ids, s.columns, s.leftFirst, s.backFirst)) : ids
+            }
+            return caught
+        }
+        /** The fixtures along the stroke from $x0, $y0 to $x1, $y1 join it,
+         *  in the order it passes them */
+        function touchAlong(x0, y0, x1, y1) {
+            let list = touched
+            let grown = false
+            for (const p of Pick.along(x0, y0, x1, y1, 4)) {
+                const id = plan.touchedAt(p.x, p.y)
+                if (id >= 0 && list.indexOf(id) < 0) {
+                    if (!grown) {
+                        list = list.slice()
+                        grown = true
+                    }
+                    list.push(id)
+                }
+            }
+            if (grown)
+                touched = list
+        }
+        /** The gesture is over (done or given up): nothing drawn, no preview */
+        function endGesture() {
+            banding = false
+            path = []
+            touched = []
+            caught = []
+            caughtKey = ""
+            previewKey = ""
+            spots = []
+            spotsKey = ""
+            plan.preview = null
+            lassoCanvas.requestPaint()
+        }
 
         onPressed: (ev) => {
+            plan.heldMenu = false
+            // (another button pressed while one draws: that gesture given up)
+            endGesture()
             start = Qt.point(ev.x, ev.y)
-            banding = false
+            travel = 0
             // the move tool moves the view with the left button too
             panning = ev.button !== Qt.LeftButton || plan.tool === "move"
             startPan = plan.pan
-            path = [Qt.point(ev.x, ev.y)]
+            path = [{ x: ev.x, y: ev.y }]
+            pathLeft = ev.x; pathRight = ev.x
+            pathTop = ev.y; pathBottom = ev.y
         }
         onPositionChanged: (ev) => {
             if (panning) {
                 plan.pan = Qt.point(startPan.x + ev.x - start.x, startPan.y + ev.y - start.y)
                 return
             }
-            if (!banding && (Math.abs(ev.x - start.x) > 4 || Math.abs(ev.y - start.y) > 4))
+            travel = Math.max(travel, Math.hypot(ev.x - start.x, ev.y - start.y))
+            // (a finger held on a fixture: its menu is open)
+            if (plan.heldMenu)
+                return
+            if (!banding && (Math.abs(ev.x - start.x) > 4 || Math.abs(ev.y - start.y) > 4)) {
                 banding = true
+                // (a stroke from the fixture it started on)
+                if (plan.pickTool === "stroke")
+                    touchAlong(start.x, start.y, start.x, start.y)
+            }
             if (!banding)
                 return
-            if (plan.lasso) {
-                let p = path.slice()
-                p.push(Qt.point(ev.x, ev.y))
-                path = p
-                lassoCanvas.requestPaint()
-            } else {
+            if (plan.pickTool === "band") {
                 band.x = Math.min(start.x, ev.x); band.y = Math.min(start.y, ev.y)
                 band.width = Math.abs(ev.x - start.x); band.height = Math.abs(ev.y - start.y)
+            } else {
+                const last = path[path.length - 1]
+                if (plan.pickTool === "stroke")
+                    touchAlong(last.x, last.y, ev.x, ev.y)
+                if (Math.abs(ev.x - last.x) + Math.abs(ev.y - last.y) >= 4) {
+                    let p = path.slice()
+                    p.push({ x: ev.x, y: ev.y })
+                    path = p
+                    pathLeft = Math.min(pathLeft, ev.x); pathRight = Math.max(pathRight, ev.x)
+                    pathTop = Math.min(pathTop, ev.y); pathBottom = Math.max(pathBottom, ev.y)
+                    lassoCanvas.requestPaint()
+                }
+            }
+            // the numbers it would give, shown (made again only when what it
+            // catches or the keys change); nothing picked yet
+            const ids = catchNow(ev)
+            const mode = Pick.modeOf(ev.modifiers, plan.pickMode, false)
+            const key = (plan.pickTool === "stroke" ? ids.join(",") : caughtKey) + "|" + mode
+            if (key !== previewKey) {
+                previewKey = key
+                plan.preview = Pick.apply(plan.selection, ids, mode)
             }
         }
         onReleased: (ev) => {
@@ -497,38 +705,66 @@ Rectangle {
                 // a click on the empty stage with the move tool: nothing
                 // selected (on a locked fixture: nothing happens)
                 if (ev.button === Qt.LeftButton && still && !plan.lockedAt(ev.x, ev.y))
-                    plan.selectRequested([], false)
+                    plan.pickRequested([], "replace")
                 return
             }
-            let additive = (ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
-            if (banding) {
-                // (the locked fixtures aren't caught)
-                let ids = []
-                for (let f of plan.fixtures) {
-                    if (plan.lockedIds[f.id] === true)
-                        continue
-                    let fx = plan.stageX + f.x * plan.mmScale
-                    let fy = plan.stageY + f.y * plan.mmScale
-                    let hit = plan.lasso ? plan.inside(fx, fy, path)
-                                         : fx >= band.x && fx <= band.x + band.width && fy >= band.y && fy <= band.y + band.height
-                    if (hit)
-                        ids.push(f.id)
-                }
-                plan.selectRequested(ids, additive)
-            } else if (!additive && !plan.lockedAt(ev.x, ev.y)) {
-                plan.selectRequested([], false)
+            // (a finger held on a fixture opened its menu: nothing picked)
+            if (plan.heldMenu) {
+                plan.heldMenu = false
+                endGesture()
+                return
             }
-            banding = false
-            path = []
-            lassoCanvas.requestPaint()
+            const ids = banding ? catchNow(ev) : []
+            // (a finger that slid a little on a tap, over nothing: a tap
+            // where it went down)
+            const slid = banding && ids.length === 0 && travel <= Pick.nearRadius
+            if (banding && !slid) {
+                // once, all of it (a rubber band over nothing, alone: the
+                // selection empty, as a click there)
+                endGesture()
+                plan.pickRequested(ids, Pick.modeOf(ev.modifiers, plan.pickMode, false))
+                return
+            }
+            endGesture()
+            const mode = Pick.modeOf(ev.modifiers, plan.pickMode, true)
+            // a click: on a fixture (with the stroke the fixtures leave their
+            // clicks to the stage), else the one nearest to it; on the empty
+            // stage alone, the selection empty (on a locked fixture: nothing)
+            let id = plan.pickTool === "stroke" && plan.tool !== "move" ? plan.fixtureAt(start.x, start.y) : -1
+            if (id < 0 && plan.nearPick && !plan.lockedAt(start.x, start.y))
+                id = plan.nearestAt(start.x, start.y)
+            if (id >= 0)
+                plan.pickRequested([id], mode)
+            else if (mode === "replace" && !plan.lockedAt(start.x, start.y))
+                plan.pickRequested([], "replace")
+        }
+        // (taken away by a menu or the window: nothing picked. A second
+        // finger isn't seen here: the plan has no pinch yet)
+        onCanceled: {
+            panning = false
+            endGesture()
         }
         onDoubleClicked: (ev) => { if (ev.button === Qt.RightButton || ev.button === Qt.MiddleButton) plan.resetView() }
         onWheel: (ev) => plan.zoomAt(ev.x, ev.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
     }
 
+    /** The fixture (not locked) a stroke at $x, $y touches: under it (the
+     *  one on top), or within 12 px of its centre (a small one is easy to
+     *  cross); -1: none. Where the gesture found them (bandArea.spotsNow):
+     *  a stroke asks every few px */
+    function touchedAt(x, y) {
+        const list = bandArea.spotsNow()
+        for (let i = list.length - 1; i >= 0; i--) {
+            const s = list[i]
+            if (x >= s.left && x <= s.right && y >= s.top && y <= s.bottom)
+                return s.id
+        }
+        return Pick.nearest(list, x, y, 12)
+    }
+
     Rectangle {
         id: band
-        visible: bandArea.banding && !plan.lasso
+        visible: bandArea.banding && plan.pickTool === "band"
         color: Qt.alpha(Theme.accent, 0.15)
         border.color: Theme.accent
     }
@@ -654,7 +890,7 @@ Rectangle {
         /** How far from the stage it goes (px): beyond the fixture nearest
          *  that side (its body, and its name below it at the front) */
         readonly property real gap: {
-            const reach = 24 * view.bodyScale + (side === "bottom" && view.showNames ? 16 : 0)
+            const reach = 24 * view.bodyScale + (side === "bottom" && view.labels !== "none" ? 16 : 0)
             return 6 + Math.max(0, reach - free * view.mmScale)
         }
         width: across ? 26 : 48
@@ -758,18 +994,51 @@ Rectangle {
             let ctx = getContext("2d")
             ctx.reset()
             let path = bandArea.path
-            if (!bandArea.banding || !plan.lasso || path.length < 2)
+            if (!bandArea.banding || plan.pickTool === "band" || path.length < 2)
                 return
+            // the lasso closed around them; the stroke a line across them
+            const lasso = plan.pickTool === "lasso"
             ctx.fillStyle = Qt.alpha(Theme.accent, 0.15)
-            ctx.strokeStyle = Theme.accent
-            ctx.lineWidth = 1.5
+            ctx.strokeStyle = lasso ? Theme.accent : Qt.alpha(Theme.accent, 0.7)
+            ctx.lineWidth = lasso ? 1.5 : 4
+            ctx.lineCap = "round"
+            ctx.lineJoin = "round"
             ctx.beginPath()
             ctx.moveTo(path[0].x, path[0].y)
             for (let i = 1; i < path.length; i++)
                 ctx.lineTo(path[i].x, path[i].y)
-            ctx.closePath()
-            ctx.fill()
+            if (lasso) {
+                ctx.closePath()
+                ctx.fill()
+            }
             ctx.stroke()
+        }
+    }
+
+    // a finger held on a fixture: its menu, as a right click (only a touch
+    // screen: a slow click of the mouse opens nothing). Over the fixtures, it
+    // only watches: the press still goes to them or to the stage below
+    Item {
+        anchors.fill: parent
+        z: 26
+        // (Follow aims with the finger)
+        enabled: !plan.aiming
+        TapHandler {
+            acceptedDevices: PointerDevice.TouchScreen
+            gesturePolicy: TapHandler.DragThreshold
+            onLongPressed: {
+                const p = point.position
+                let id = plan.fixtureAt(p.x, p.y)
+                // (beside one: that one, as a tap there picks it)
+                if (id < 0 && plan.nearPick && !plan.lockedAt(p.x, p.y))
+                    id = plan.nearestAt(p.x, p.y)
+                if (id < 0)
+                    return
+                // (what the finger started is given up; its release picks nothing)
+                plan.heldMenu = true
+                bandArea.endGesture()
+                plan.contextRequested(id, p.x, p.y)
+            }
         }
     }
 
@@ -780,7 +1049,8 @@ Rectangle {
         delegate: Item {
             id: fxItem
             required property var modelData
-            readonly property int selectionIndex: plan.selection.indexOf(modelData.id)
+            // (while a gesture is drawn: the numbers it would give)
+            readonly property int selectionIndex: plan.shown.indexOf(modelData.id)
             readonly property bool selected: selectionIndex >= 0
             // locked: faded (its name too) and below the others; the pointer
             // goes through it to the stage
@@ -1094,34 +1364,42 @@ Rectangle {
                 }
             }
 
-            // (too close to the next one: no name, zoom in to read it)
+            // its label (its name, its number, its address...: plan.labels).
+            // Too close to the next one: none, zoom in to read it (a short
+            // one, a number, still where it fits whole)
             Text {
+                id: labelText
                 anchors { top: parent.bottom; topMargin: 2; horizontalCenter: parent.horizontalCenter }
                 width: fxItem.bar ? Math.max(90, parent.width) : Math.min(90, (plan.labelRooms[fxItem.modelData.id] ?? 90) - 6)
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                text: fxItem.modelData.name
+                text: Pick.label(fxItem.modelData, plan.labels)
                 color: fxItem.selected ? Theme.text : Theme.textDim
                 font.pixelSize: 10
-                visible: plan.showNames && (fxItem.bar ? plan.zoom >= 1.5 || fxItem.selected : width >= 26)
+                visible: text.length > 0
+                         && (fxItem.bar ? plan.zoom >= 1.5 || fxItem.selected : width >= Math.min(26, implicitWidth))
             }
 
             MouseArea {
                 id: dragArea
                 anchors.fill: parent
-                enabled: !fxItem.locked
                 readonly property bool moving: plan.editable && plan.tool === "move"
+                // (a stroke starts on a fixture too: the stage below takes the
+                // press, and the click)
+                enabled: !fxItem.locked && (moving || plan.pickTool !== "stroke")
                 property real baseX: 0
                 property real baseY: 0
                 cursorShape: moving ? Qt.SizeAllCursor : Qt.PointingHandCursor
-                drag.target: moving ? fxItem : null
+                // (a finger held on it opened its menu: it stays where it is)
+                drag.target: moving && !plan.heldMenu ? fxItem : null
                 drag.threshold: 3
                 onPressed: {
+                    plan.heldMenu = false
                     baseX = fxItem.x
                     baseY = fxItem.y
                     // the move tool takes the fixture into the selection
                     if (moving && !fxItem.selected)
-                        plan.selectRequested([fxItem.modelData.id], false)
+                        plan.pickRequested([fxItem.modelData.id], "replace")
                 }
                 onPositionChanged: {
                     if (drag.active) {
@@ -1131,8 +1409,13 @@ Rectangle {
                     }
                 }
                 onClicked: (ev) => {
+                    // (a finger held on it opened its menu: nothing picked)
+                    if (plan.heldMenu) {
+                        plan.heldMenu = false
+                        return
+                    }
                     if (!moving)
-                        plan.selectRequested([fxItem.modelData.id], (ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0)
+                        plan.pickRequested([fxItem.modelData.id], Pick.modeOf(ev.modifiers, plan.pickMode, true))
                 }
                 onReleased: {
                     let dx = (fxItem.x - baseX) / plan.mmScale
@@ -1145,7 +1428,8 @@ Rectangle {
                                                 + (fxItem.following ? plan.dragDX : 0))
                     fxItem.y = Qt.binding(() => plan.stageY + fxItem.modelData.y * plan.mmScale - fxItem.height / 2
                                                 + (fxItem.following ? plan.dragDY : 0))
-                    if (moving && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
+                    // (its menu open by a finger held: the finger's slide moves nothing)
+                    if (moving && !plan.heldMenu && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
                         // the whole selection moves (this fixture alone if it
                         // isn't in it), never a locked fixture
                         let ids = fxItem.selected ? plan.pickable(plan.selection) : [fxItem.modelData.id]
@@ -1231,13 +1515,50 @@ Rectangle {
         z: 30
         AppButton { iconGlyph: Theme.iconZoomOut; flat: true; implicitHeight: 26; implicitWidth: 30; onClicked: plan.zoomAt(plan.width / 2, plan.height / 2, 1 / 1.25) }
         AppButton { iconGlyph: Theme.iconZoomIn; flat: true; implicitHeight: 26; implicitWidth: 30; onClicked: plan.zoomAt(plan.width / 2, plan.height / 2, 1.25) }
+        // «Encuadrar»: the selection (or the fixtures not locked) in sight;
+        // again, the whole stage
         AppButton {
-            visible: plan.zoom !== 1 || plan.pan.x !== 0 || plan.pan.y !== 0
-            iconGlyph: Theme.iconCompress
+            iconGlyph: Theme.iconExpand
             flat: true
             implicitHeight: 26
             implicitWidth: 30
-            onClicked: plan.resetView()
+            Accessible.name: qsTr("Frame")
+            ToolTip.text: qsTr("Frame: the selection in sight (none: the isolated group or the whole stage). Again: the whole stage")
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+            onClicked: plan.frame()
+        }
+        // «Sumar» or «Quitar» on: said where the eyes are; a click on it
+        // turns it off (and never reaches the stage under it)
+        Rectangle {
+            visible: plan.pickMode === "add" || plan.pickMode === "remove"
+            anchors.verticalCenter: parent.verticalCenter
+            width: modeText.implicitWidth + 16
+            height: 22
+            radius: 11
+            color: modeMouse.containsMouse ? Theme.surfaceHover : Qt.alpha(Theme.surface, 0.94)
+            border.color: Theme.accent
+            Accessible.role: Accessible.Button
+            Accessible.name: modeText.text
+            Text {
+                id: modeText
+                anchors.centerIn: parent
+                text: plan.pickMode === "remove" ? qsTr("Removing") : qsTr("Adding")
+                color: Theme.text
+                font.pixelSize: Theme.fontSmall
+                font.weight: Font.DemiBold
+            }
+            MouseArea {
+                id: modeMouse
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                ToolTip.text: qsTr("Click to turn it off")
+                ToolTip.visible: containsMouse
+                ToolTip.delay: 500
+                onClicked: (ev) => { if (ev.button === Qt.LeftButton) plan.pickModeOffRequested() }
+            }
         }
     }
 
@@ -1501,19 +1822,16 @@ Rectangle {
                                                        : typeRow.modelData.manufacturer + " " + typeRow.modelData.model)
                                       + " · " + Theme.kindName(typeRow.modelData.kind)
                                       + (typeRow.modelData.standIn ? " · " + qsTr("without its definition") : "")
-                                      + "\n" + (!plan.anyLocked ? qsTr("Click: select them. Ctrl+click: add them to the selection")
-                                                : typeRow.usable ? qsTr("Click: select those that aren't locked. Ctrl+click: add them to the selection")
+                                      + "\n" + (!plan.anyLocked ? qsTr("Click: select them. Ctrl+click: add them to the selection. Alt+click: take them out")
+                                                : typeRow.usable ? qsTr("Click: select those that aren't locked. Ctrl+click: add them to the selection. Alt+click: take them out")
                                                 : qsTr("All of them are locked on the plan"))
-                        // Ctrl/Shift: the selection and them, sent whole (a
-                        // single fixture added alone would toggle)
+                        // Ctrl/Shift or «Sumar»: added (all of them, never
+                        // toggled); Alt or «Quitar»: taken out
                         onClicked: (ev) => {
                             const ids = typeRow.pickIds
                             if (ids.length === 0)
                                 return
-                            const add = (ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
-                            const selection = Array.from(plan.selection || [])
-                            plan.selectRequested(add ? selection.concat(ids.filter(id => selection.indexOf(id) < 0)) : ids,
-                                                 false)
+                            plan.pickRequested(ids, Pick.modeOf(ev.modifiers, plan.pickMode, false))
                         }
                     }
                 }

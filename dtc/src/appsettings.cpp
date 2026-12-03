@@ -51,6 +51,8 @@
 #define KSettingUiScale         QStringLiteral("ui/scale")
 #define KSettingGuideShown      QStringLiteral("ui/guideShown")
 #define KSettingPlanLegend      QStringLiteral("ui/planLegend")
+#define KSettingPlanLabelsProgram QStringLiteral("ui/planLabelsProgram")
+#define KSettingPlanLabelsPatch QStringLiteral("ui/planLabelsPatch")
 #define KSettingKeepAwake       QStringLiteral("power/keepAwake")
 #define KSettingShowMode        QStringLiteral("live/showMode")
 #define KSettingAutoDisarm      QStringLiteral("safety/autoDisarmMinutes")
@@ -693,4 +695,46 @@ void AppSettings::setPlanLegend(const QString &state)
     else
         m_settings.setValue(KSettingPlanLegend, value);
     emit planLegendChanged();
+}
+
+// the labels of a plan: one of those, else the names (stored only when not
+// the names)
+static QString planLabelsOf(const QString &labels)
+{
+    static const QStringList known { "name", "number", "address", "numberName", "numberAddress", "none" };
+    return known.contains(labels) ? labels : QStringLiteral("name");
+}
+
+QString AppSettings::planLabelsProgram() const
+{
+    return planLabelsOf(m_settings.value(KSettingPlanLabelsProgram).toString());
+}
+
+void AppSettings::setPlanLabelsProgram(const QString &labels)
+{
+    const QString value = planLabelsOf(labels);
+    if (value == planLabelsProgram())
+        return;
+    if (value == QLatin1String("name"))
+        m_settings.remove(KSettingPlanLabelsProgram);
+    else
+        m_settings.setValue(KSettingPlanLabelsProgram, value);
+    emit planLabelsChanged();
+}
+
+QString AppSettings::planLabelsPatch() const
+{
+    return planLabelsOf(m_settings.value(KSettingPlanLabelsPatch).toString());
+}
+
+void AppSettings::setPlanLabelsPatch(const QString &labels)
+{
+    const QString value = planLabelsOf(labels);
+    if (value == planLabelsPatch())
+        return;
+    if (value == QLatin1String("name"))
+        m_settings.remove(KSettingPlanLabelsPatch);
+    else
+        m_settings.setValue(KSettingPlanLabelsPatch, value);
+    emit planLabelsChanged();
 }

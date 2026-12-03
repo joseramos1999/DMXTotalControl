@@ -39,6 +39,7 @@
 #include "fixture.h"
 #include "qlcphysical.h"
 #include "programmer.h"
+#include "planorder.h"
 #include "doc.h"
 
 /* Distance between the pixels of a matrix in the plan, in millimeters */
@@ -345,6 +346,20 @@ void PatchManager::distribute(const QVariantList &ids, const QString &axis)
         positions.insert(fixtures.at(i), horizontal ? QPointF(v, p.y()) : QPointF(p.x(), v));
     }
     setPositions(positions);
+}
+
+QVariantList PatchManager::planOrder(const QVariantList &ids, bool columns, bool leftFirst, bool backFirst) const
+{
+    QList<quint32> list;
+    for (const QVariant &v : ids)
+        list.append(v.toUInt());
+    // (the rows and columns of the tools of «Programar»: one copy)
+    const QList<quint32> order = columns ? PlanOrder::byColumns(m_doc, list, leftFirst, backFirst)
+                                         : PlanOrder::byRows(m_doc, list, backFirst, leftFirst);
+    QVariantList out;
+    for (quint32 id : order)
+        out.append(id);
+    return out;
 }
 
 void PatchManager::rotate(const QVariantList &ids, qreal degrees)

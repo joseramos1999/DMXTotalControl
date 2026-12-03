@@ -111,9 +111,10 @@ Fuori dal palco, al centro di ogni lato, ci sono un **«−»** e un **«+»**: 
 Gli strumenti (lavorano sulla selezione e nel suo ordine):
 
 - **«Dal vivo»**: mostra il colore, il dimmer, lo strobo e il gobo di ogni fixture, e ogni pixel delle barre e delle matrici.
-- **«Lazo»**: seleziona disegnando attorno alle fixture invece che con un rettangolo.
-- **«Seleziona»**: clic o rettangolo per selezionare.
+- **«Etichette»**: cosa scrive la pianta sotto ogni fixture: «Nome», «Numero», «Indirizzo», «Numero e nome», «Numero e indirizzo» o «Senza etichette». La scelta viene ricordata, indipendente da quella della pianta di Programma.
+- **«Seleziona»**: clic per selezionare (**Ctrl+clic** o **Maiusc+clic** aggiunge o toglie, **Alt+clic** toglie) o trascina sul palco vuoto con lo strumento scelto dopo «Sposta».
 - **«Sposta»**: trascina le fixture (si sposta tutta la selezione) o la vista.
+- **«Rettangolo»**, **«Lazo»** e **«Tratto»**: ciò che disegna quel trascinamento, come nella [pianta di Programma](programar.md#pianta-2d). Il rettangolo numera le fixture nel verso in cui lo disegni, il lazo come si legge la pianta (prima la fila in fondo) e il tratto nell'ordine in cui le tocchi (può iniziare su una fixture). Sceglierne uno torna a «Seleziona». Mentre disegni, quelle che entreranno sono segnate; quando rilasci, con **Ctrl** o **Maiusc** si aggiungono alla selezione e con **Alt** si tolgono.
 - **«Griglia»**: «Libero», 10 cm, 25 cm, 50 cm o 1 m: dove finiscono le fixture quando le sposti.
 - **«Aspetto»**: come appaiono le fixture selezionate: «Rotondo», «Quadrato» o «Rettangolo», e la loro **«Icona»** (vedi [Icone, colori e legenda](patch.md#icone-colori-e-legenda)).
 - **«Disponi»**: le dispone in «Linea», «Linea, da davanti a dietro», «Cerchio», «Griglia, per righe», «Griglia, a zigzag», «Griglia, per colonne» o «Griglia, a zigzag per colonne», con la **Spaziatura (cm)** e le **Colonne** accanto.
@@ -121,9 +122,9 @@ Gli strumenti (lavorano sulla selezione e nel suo ordine):
 - **15°** (clic destro: nell'altro senso) e **90°**: ruotano la selezione.
 - **«Altezza e orientamento»**: dove sono appese le teste mobili selezionate, per [Follow](patch.md#altezza-e-orientamento-follow).
 
-Le teste mobili hanno una piccola freccia sul bordo (una tacca, quando la pianta le mostra piccole): la direzione verso cui guardano. I nomi delle fixture molto vicine si nascondono per non sovrapporsi: aumenta lo zoom per leggerli. Uno **scudo** in alto a sinistra indica un effetto speciale protetto (tenue; rosso con gli effetti armati; con un anello che pulsa mentre si attiva) e un **lucchetto** in alto a destra una fixture parcheggiata.
+Le teste mobili hanno una piccola freccia sul bordo (una tacca, quando la pianta le mostra piccole): la direzione verso cui guardano. Le etichette delle fixture molto vicine si nascondono per non sovrapporsi (un numero corto resta in vista se ci sta): aumenta lo zoom per leggerle. Uno **scudo** in alto a sinistra indica un effetto speciale protetto (tenue; rosso con gli effetti armati; con un anello che pulsa mentre si attiva) e un **lucchetto** in alto a destra una fixture parcheggiata.
 
-La **rotella** fa lo zoom, il **tasto destro** o quello centrale trascinano la vista e un doppio clic con essi la centra. Anche i tasti nell'angolo fanno lo zoom. Un clic destro senza muovere il mouse apre il [menu della fixture](patch.md#selezionare).
+La **rotella** fa lo zoom, il **tasto destro** o quello centrale trascinano la vista e un doppio clic con essi la centra. Anche i tasti nell'angolo fanno lo zoom, e **«Inquadra»** avvicina la vista alla selezione (senza selezione, il gruppo isolato o, se non ce n'è, tutto il palco; di nuovo, torna a tutto il palco). Un clic destro senza muovere il mouse (o tenere il dito su una fixture) apre il [menu della fixture](patch.md#selezionare).
 
 > **Consiglio:** posiziona le fixture nell'ordine in cui vuoi che scorrano gli effetti: selezionale da sinistra a destra e usa «Disponi › Linea».
 
@@ -135,11 +136,11 @@ Per sceglierla a mano, seleziona le fixture e usa **«Aspetto» › «Icona»**;
 
 Ogni tipo di fixture dello show ha anche il suo colore, sull'icona e sul bordo, lo stesso ogni volta che apri lo show: due tipi con la stessa icona si distinguono per il colore. Un'icona scelta a mano su una fixture della libreria non ne cambia il colore. Dal vivo, le fixture accese mostrano la loro luce e quelle spente, la loro icona.
 
-La **legenda**, in alto a sinistra della pianta, elenca i tipi di fixture con la loro icona, il loro colore e quante sono (i dimmer generici, per ciò che sostituiscono). Un clic su un tipo seleziona tutte le sue fixture, anche sulla pianta di Programma; **Ctrl+clic** o **Maiusc+clic** le aggiunge alla selezione. Un clic sul suo titolo la chiude o la apre, e viene ricordato. Il palco si colloca accanto o sotto la legenda, perché non copra nessuna fixture.
+La **legenda**, in alto a sinistra della pianta, elenca i tipi di fixture con la loro icona, il loro colore e quante sono (i dimmer generici, per ciò che sostituiscono). Un clic su un tipo seleziona tutte le sue fixture, anche sulla pianta di Programma; **Ctrl+clic** o **Maiusc+clic** le aggiunge alla selezione e **Alt+clic** le toglie. Un clic sul suo titolo la chiude o la apre, e viene ricordato. Il palco si colloca accanto o sotto la legenda, perché non copra nessuna fixture.
 
 ### Isolare un gruppo nella pianta
 
-Nella vista «Pianta 2D», un clic su un gruppo del pannello «Gruppi di fixture» lo **isola**: le altre fixture restano bloccate e sbiadite nella pianta, e niente le seleziona né le sposta: né un clic, né il rettangolo, né il lazo, né la legenda, né «Sposta» (un clic su una di esse non fa nulla, e il rettangolo può iniziare sopra di essa). Così è facile selezionare parte di un gruppo in una pianta piena di fixture e farne gruppi più piccoli. Della selezione restano solo le fixture del gruppo che erano già selezionate. Il gruppo isolato ha un bordo spesso e un occhio, e accanto alla legenda della pianta un'etichetta dice quale gruppo vedi e quante fixture ha.
+Nella vista «Pianta 2D», un clic su un gruppo del pannello «Gruppi di fixture» lo **isola**: le altre fixture restano bloccate e sbiadite nella pianta, e niente le seleziona né le sposta: né un clic, né il rettangolo, il lazo o il tratto, né la legenda, né «Sposta» (un clic su una di esse non fa nulla, e il disegno può iniziare sopra di essa). Così è facile selezionare parte di un gruppo in una pianta piena di fixture e farne gruppi più piccoli. Della selezione restano solo le fixture del gruppo che erano già selezionate. Il gruppo isolato ha un bordo spesso e un occhio, e accanto alla legenda della pianta un'etichetta dice quale gruppo vedi e quante fixture ha.
 
 - **«Tutte»** seleziona tutte le fixture del gruppo, come **Ctrl+clic** sul gruppo. **Ctrl+clic** su un altro gruppo isola anche quello e aggiunge le sue fixture alla selezione: si vedono entrambi («Solo «Spots» e «Washes» · 8 fixture») e «Tutte» seleziona quelle di entrambi.
 - Nella legenda, un clic su un tipo seleziona solo le sue fixture del gruppo; i tipi che non ne hanno nessuna appaiono sbiaditi.

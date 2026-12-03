@@ -129,9 +129,11 @@ Nachdem Sie auf einen Fader oder Schieberegler geklickt haben:
 | **Umschalt+Klick** | Lernmodus | Bedient das Bedienelement, statt es zuzuordnen |
 | **Strg+Klick** | Flash-Tasten des Mischers | Lassen den Flash bis zum nächsten Klick eingerastet |
 | **Strg+Klick** / **Umschalt+Klick** | Fixtures, Gruppen und 2D-Plan (Programmieren und Patch), Szenenliste, Blöcke einer Superszene | Fügt der Auswahl hinzu oder entfernt daraus |
+| **Alt+Klick** / **Alt** beim Zeichnen | Kacheln von Programmieren, 2D-Plan und seine Legende (Programmieren und Patch) | Entfernt aus der Auswahl |
 | Mausrad | 2D-Plan | Zoom |
 | Ziehen mit der rechten oder mittleren Maustaste | 2D-Plan | Verschiebt die Ansicht (Doppelklick: zentriert sie) |
 | Rechtsklick | Taste 15° im 2D-Plan | Dreht andersherum |
+| Rechtsklick oder Finger darauf halten | Ein Fixture im 2D-Plan | Öffnet sein Menü |
 | Rechtsklick | Taste des SHOW (live) | Stoppt, was sie abspielt (ihre Szene, Gruppe, ihr Playback oder ihre Palette), auch mit GO; die von „Effekte scharf schalten“ entschärft sie |
 | „Entsperren“ gedrückt halten | Gesperrte SHOW | Entsperrt |
 | 1 s gedrückt halten | SHOW-Taste „Show-Stopp“, ein zugeordnetes Pad oder eine zugeordnete Taste, die Hand des Smartphones, „Halten zum Aufheben“ | Löst den Show-Stopp aus oder hebt ihn auf |

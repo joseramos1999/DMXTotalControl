@@ -2486,6 +2486,25 @@ private slots:
     // ... wired in the QML: Esc ends it before Stop all, the tiles end it,
     // the plan's chip and lock, the Patch isolates several groups too
     void programmerIsolationWired();
+    // (Programar · ola 2) the orders of the plan (PlanOrder): by rows and by
+    // columns either way, from the ends or the middle; «Orden» and
+    // «Patrones» of the selection, a fixture taken out, «Sumar»/«Quitar»
+    void programmerSelectionOrders();
+    // ... the labels of each plan («Etiquetas»), remembered apart
+    void planLabelsSettings();
+    // ... picking on the plan (planpick.js): what a pick makes of the
+    // selection, the keys and «Sumar»/«Quitar», the way a band is drawn, the
+    // fixture near a tap, a stroke's points, the label under a fixture
+    void planPickJs();
+    // ... on screen: the real StagePlan (and its patch) in an offscreen Qt
+    // Quick window: a click, a tap near, a band either way and by columns, a
+    // lasso, a stroke, Alt, «Sumar»/«Quitar», locked fixtures, one pick per
+    // gesture with a preview before, a finger held (its menu), «Encuadrar»,
+    // the labels
+    void stagePlanOnScreen();
+    // ... wired in the pages: the plans and the tiles of «Programar» and of
+    // the Patch, the fixture menu, «Orden», «Patrones», the labels
+    void programmerSelectionWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -2718,6 +2737,12 @@ void Backend_Test::initTestCase()
     // nothing (the tests of the name use the loopback)
     MdnsResponder::setNetworkEnabled(false);
     QVERIFY(MdnsResponder::networkEnabled() == false);
+
+    // nor the QML cache of the machine: the tests on screen copy QML into a
+    // new temporary folder each run, and each copy left its .qmlc files in
+    // %LOCALAPPDATA%\dtc_backend_test, never used again. Only what Qt built
+    // ahead of time (read before the first QML engine)
+    qputenv("QML_DISK_CACHE", "aot");
 
     // nor the battery, the power plan or the sleep of the machine
     neutralPower();
@@ -89364,9 +89389,13 @@ void Backend_Test::programmerIsolationWired()
     QVERIFY(lineWith(page, "onPlanViewChanged:").contains("if (!planView) Core.programmer.endIsolation()"));
     // (a plain click on an isolated group ends it; Ctrl+click selects it all;
     // with Ctrl and none isolated, only added)
+    // («Sumar» as Ctrl; «Quitar» takes them out, the isolation as it was)
     QCOMPARE(codeBetween(page, "function clickGroup(group, modifiers)", "function clickSelection(").simplified(),
              QStringLiteral("function clickGroup(group, modifiers) {"
-                            " const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0"
+                            " if (Core.programmer.pickMode === \"remove\") {"
+                            " Core.programmer.deselect(group.fixtures)"
+                            " return }"
+                            " const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0 || Core.programmer.pickMode === \"add\""
                             " const isolated = Core.programmer.isolatedGroups"
                             " if (!fixturesPanel.planView || (additive && isolated.length === 0))"
                             " Core.programmer.selectFixtures(group.fixtures, additive)"
@@ -89386,7 +89415,10 @@ void Backend_Test::programmerIsolationWired()
     // ends); Ctrl adds only those inside (none: it says so)
     QCOMPARE(codeBetween(page, "function clickSelection(selection, modifiers)", "property var channelKeys").simplified(),
              QStringLiteral("function clickSelection(selection, modifiers) {"
-                            " const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0"
+                            " if (Core.programmer.pickMode === \"remove\") {"
+                            " Core.programmer.deselect(selection.fixtures)"
+                            " return }"
+                            " const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0 || Core.programmer.pickMode === \"add\""
                             " const inside = Core.programmer.isolatedFixtures"
                             " if (fixturesPanel.planView && Core.programmer.isolatedGroups.length > 0"
                             " && selection.fixtures.some(id => inside.indexOf(id) < 0)) {"
@@ -89430,6 +89462,915 @@ void Backend_Test::programmerIsolationWired()
     QVERIFY2(words.contains("qsTr(\"Only the group “%1” · %n fixture(s)\", \"\", plan.lockTotal)")
              && words.contains("qsTr(\"Only “%1” and “%2” · %n fixture(s)\", \"\", plan.lockTotal)")
              && words.contains("qsTr(\"Only %1 groups · %n fixture(s)\", \"\", plan.lockTotal)"), qPrintable(words));
+}
+
+/*********************************************************************
+ * Programar · ola 2: «Seleccionar en el plano». A rubber band numbers the
+ * fixtures the way it is drawn (PlanOrder byRows, byColumns), a lasso as
+ * the plan reads, a stroke as they are touched; the selection changes once,
+ * when the gesture ends. «Orden», «Patrones», «Sumar» and «Quitar», the
+ * menu of a fixture, «Encuadrar», the labels of each plan
+ * (qml/components/planpick.js, StagePlan.qml, PlanPickTools.qml,
+ * PlanLabelsMenu.qml)
+ *********************************************************************/
+
+#include <QQmlContext>
+
+void Backend_Test::programmerSelectionOrders()
+{
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 8), 8);
+    QList<quint32> ids;
+    for (Fixture *f : m_doc->fixtures())
+        ids << f->id();
+    auto place = [this](quint32 id, float x, float y) {
+        m_doc->monitorProperties()->setFixturePosition(id, 0, 0, QVector3D(x, y, 0));
+    };
+    // the back row (a little uneven) 0..3 left to right, the front row 4..6
+    // under 0, 1 and 2 (a column: less than 30 cm right of its first one);
+    // 7 without a place on the plan
+    place(ids[0], 1000, 1000);
+    place(ids[1], 3000, 1100);
+    place(ids[2], 5000, 1000);
+    place(ids[3], 7000, 1050);
+    place(ids[4], 1100, 3000);
+    place(ids[5], 3000, 3000);
+    place(ids[6], 5200, 3000);
+    m_doc->monitorProperties()->removeFixture(ids[7]);
+    auto these = [&ids](std::initializer_list<int> order) {
+        QList<quint32> list;
+        for (int i : order)
+            list << ids[i];
+        return list;
+    };
+
+    // by rows: the back one first (or the front one), each left to right (or
+    // right to left); without a place, last by address whichever way
+    QCOMPARE(PlanOrder::byRows(m_doc, ids, true, true), these({ 0, 1, 2, 3, 4, 5, 6, 7 }));
+    QCOMPARE(PlanOrder::readingOrder(m_doc, ids), these({ 0, 1, 2, 3, 4, 5, 6, 7 }));
+    QCOMPARE(PlanOrder::byRows(m_doc, ids, false, false), these({ 6, 5, 4, 3, 2, 1, 0, 7 }));
+    QCOMPARE(PlanOrder::byRows(m_doc, ids, true, false), these({ 3, 2, 1, 0, 6, 5, 4, 7 }));
+    QCOMPARE(PlanOrder::byRows(m_doc, ids, false, true), these({ 4, 5, 6, 0, 1, 2, 3, 7 }));
+    // by columns: from the left (or the right), each from the back (or the front)
+    QCOMPARE(PlanOrder::byColumns(m_doc, ids, true, true), these({ 0, 4, 1, 5, 2, 6, 3, 7 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, ids, false, true), these({ 3, 2, 6, 1, 5, 0, 4, 7 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, ids, true, false), these({ 4, 0, 5, 1, 6, 2, 3, 7 }));
+    // from the ends to the middle (4 m), the left one first of two as far
+    // (1 and 5 one behind the other: the back one first), and the other way
+    QCOMPARE(PlanOrder::fromEnds(m_doc, ids, true), these({ 0, 3, 4, 6, 1, 5, 2, 7 }));
+    QCOMPARE(PlanOrder::fromEnds(m_doc, ids, false), these({ 1, 5, 2, 6, 4, 0, 3, 7 }));
+    // the same whatever order they come in; only fixtures of the show, once
+    const QList<quint32> backwards = these({ 7, 6, 5, 4, 3, 2, 1, 0 });
+    QCOMPARE(PlanOrder::byColumns(m_doc, backwards, true, true), these({ 0, 4, 1, 5, 2, 6, 3, 7 }));
+    QCOMPARE(PlanOrder::byRows(m_doc, backwards, false, false), these({ 6, 5, 4, 3, 2, 1, 0, 7 }));
+    QCOMPARE(PlanOrder::fromEnds(m_doc, backwards, true), these({ 0, 3, 4, 6, 1, 5, 2, 7 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, { ids[2], 99999, ids[2], ids[0] }, false, true), these({ 2, 0 }));
+    QCOMPARE(PlanOrder::fromEnds(m_doc, { ids[7] }, true), these({ 7 }));
+    QVERIFY(PlanOrder::fromEnds(m_doc, {}, false).isEmpty());
+    QVERIFY(PlanOrder::byColumns(m_doc, {}, true, true).isEmpty());
+    // ... for the plan of the pages: its rubber band
+    QCOMPARE(toIds(m_patch->planOrder(idList(ids), false, false, false)), these({ 6, 5, 4, 3, 2, 1, 0, 7 }));
+    QCOMPARE(toIds(m_patch->planOrder(idList(ids), true, true, true)), these({ 0, 4, 1, 5, 2, 6, 3, 7 }));
+    QCOMPARE(toIds(m_patch->planOrder(idList(backwards), false, true, true)), PlanOrder::readingOrder(m_doc, ids));
+    QVERIFY(m_patch->planOrder({}, false, true, true).isEmpty());
+
+    // «Orden»: the same fixtures in another order, said once (already in
+    // that order: nobody hears)
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    auto selected = [&prog]() { return toIds(prog.selection()); };
+    QSignalSpy changes(&prog, SIGNAL(selectionChanged()));
+    prog.selectFixtures(idList(these({ 5, 7, 0, 3, 1 })));
+    QCOMPARE(changes.count(), 1);
+    // (the same again, those already in it added, nothing added: nothing
+    // changed, nobody hears; the same ones in another order: heard)
+    prog.selectFixtures(idList(these({ 5, 7, 0, 3, 1 })));
+    prog.selectFixtures(idList(these({ 0, 3 })), true);
+    prog.selectFixtures(QVariantList(), true);
+    QCOMPARE(changes.count(), 1);
+    prog.selectFixtures(idList(these({ 7, 5, 0, 3, 1 })));
+    prog.selectFixtures(idList(these({ 5, 7, 0, 3, 1 })));
+    QCOMPARE(changes.count(), 3);
+    prog.orderSelection("reverse");
+    QCOMPARE(selected(), these({ 1, 3, 0, 7, 5 }));
+    prog.orderSelection("leftRight");
+    QCOMPARE(selected(), these({ 0, 1, 5, 3, 7 }));
+    prog.orderSelection("rightLeft");
+    QCOMPARE(selected(), these({ 3, 1, 5, 0, 7 }));
+    prog.orderSelection("backFront");
+    QCOMPARE(selected(), these({ 0, 1, 3, 5, 7 }));
+    prog.orderSelection("frontBack");
+    QCOMPARE(selected(), these({ 5, 0, 1, 3, 7 }));
+    prog.orderSelection("outsideIn");
+    QCOMPARE(selected(), these({ 0, 3, 1, 5, 7 }));
+    prog.orderSelection("insideOut");
+    QCOMPARE(selected(), these({ 1, 5, 0, 3, 7 }));
+    QCOMPARE(changes.count(), 10);
+    // ... by the numbers of the patch
+    QVERIFY(m_patch->setFixtureNumber(ids[5], 20).isEmpty());
+    QVERIFY(m_patch->setFixtureNumber(ids[3], 21).isEmpty());
+    QVERIFY(m_patch->setFixtureNumber(ids[1], 22).isEmpty());
+    QVERIFY(m_patch->setFixtureNumber(ids[0], 23).isEmpty());
+    // (7 the highest number: after them, whatever place it has)
+    QVERIFY(m_patch->setFixtureNumber(ids[7], 24).isEmpty());
+    prog.orderSelection("number");
+    QCOMPARE(selected(), these({ 5, 3, 1, 0, 7 }));
+    QCOMPARE(changes.count(), 11);
+    prog.orderSelection("number");
+    prog.orderSelection("sideways");
+    prog.orderSelection(QString());
+    QCOMPARE(selected(), these({ 5, 3, 1, 0, 7 }));
+    QCOMPARE(changes.count(), 11);
+    // ... nothing selected: nothing to order
+    prog.clearSelection();
+    prog.orderSelection("reverse");
+    QVERIFY(selected().isEmpty());
+    QCOMPARE(changes.count(), 12);
+
+    // «Patrones»: on the selection, in its order
+    prog.selectFixtures(idList(these({ 6, 2, 4, 0, 1 })));
+    prog.selectPattern("odd");
+    QCOMPARE(selected(), these({ 6, 4, 1 }));
+    prog.selectFixtures(idList(these({ 6, 2, 4, 0, 1 })));
+    prog.selectPattern("even");
+    QCOMPARE(selected(), these({ 2, 0 }));
+    prog.selectFixtures(idList(these({ 6, 2, 4, 0, 1 })));
+    prog.selectPattern("firstHalf");
+    QCOMPARE(selected(), these({ 6, 2, 4 }));
+    prog.selectFixtures(idList(these({ 6, 2, 4, 0, 1 })));
+    prog.selectPattern("secondHalf");
+    QCOMPARE(selected(), these({ 0, 1 }));
+    const int before = changes.count();
+    prog.selectPattern("sideways");
+    QCOMPARE(selected(), these({ 0, 1 }));
+    // (one of one: the same, or nobody to keep: it stays, never emptied;
+    // already that one: nobody hears)
+    prog.selectFixtures(idList(these({ 3 })));
+    prog.selectPattern("odd");
+    prog.selectPattern("firstHalf");
+    prog.selectPattern("even");
+    prog.selectPattern("secondHalf");
+    QCOMPARE(selected(), these({ 3 }));
+    QCOMPARE(changes.count(), before + 1);
+    // ... nothing selected: on every fixture, as the plan reads
+    prog.clearSelection();
+    prog.selectPattern("even");
+    QCOMPARE(selected(), these({ 1, 3, 5, 7 }));
+    prog.clearSelection();
+    prog.selectPattern("secondHalf");
+    QCOMPARE(selected(), these({ 4, 5, 6, 7 }));
+    // ... a group isolated on the plan: on its fixtures, as the plan reads;
+    // the isolation stays
+    const quint32 front = quint32(m_patch->createGroup("Front", idList(these({ 6, 4, 5 }))));
+    prog.isolateGroup(front);
+    QCOMPARE(selected().count(), 3);
+    prog.clearSelection();
+    prog.selectPattern("odd");
+    QCOMPARE(selected(), these({ 4, 6 }));
+    QCOMPARE(prog.isolatedGroups(), QVariantList({ front }));
+    prog.endIsolation();
+
+    // a fixture taken out of the selection (its menu, «Quitar», Alt), the
+    // others in their order; none of them in it: nobody hears
+    prog.selectFixtures(idList(these({ 2, 0, 1 })));
+    changes.clear();
+    prog.deselect(idList(these({ 0, 5 })));
+    QCOMPARE(selected(), these({ 2, 1 }));
+    QCOMPARE(changes.count(), 1);
+    prog.deselect(idList(these({ 5 })));
+    prog.deselect({});
+    prog.deselect({ 99999 });
+    QCOMPARE(changes.count(), 1);
+    prog.deselect(idList(these({ 2, 1 })));
+    QVERIFY(selected().isEmpty());
+
+    // «Sumar» and «Quitar»: on until pressed again, only those two, never
+    // kept (a new show starts without them)
+    QSignalSpy modes(&prog, SIGNAL(pickModeChanged()));
+    QCOMPARE(prog.pickMode(), QString());
+    prog.setPickMode("add");
+    prog.setPickMode("add");
+    QCOMPARE(prog.pickMode(), QString("add"));
+    prog.setPickMode("remove");
+    QCOMPARE(prog.pickMode(), QString("remove"));
+    prog.setPickMode("toggle");
+    QCOMPARE(prog.pickMode(), QString());
+    QCOMPARE(modes.count(), 3);
+    prog.setPickMode("remove");
+    m_doc->clearContents();
+    QCOMPARE(prog.pickMode(), QString());
+    QCOMPARE(modes.count(), 5);
+
+    // inside a row or a column the other way across decides (each position
+    // to 5 cm), then the address: a straight row 20 cm apart patched right
+    // to left (a 30 cm column holds two of it: they went by address)
+    auto fresh = [this](int count) {
+        m_doc->clearContents();
+        m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, count);
+        QList<quint32> list;
+        for (Fixture *f : m_doc->fixtures())
+            list << f->id();
+        return list;
+    };
+    auto pick = [](const QList<quint32> &list, std::initializer_list<int> order) {
+        QList<quint32> out;
+        for (int i : order)
+            out << list[i];
+        return out;
+    };
+    QList<quint32> row = fresh(4);
+    QCOMPARE(row.count(), 4);
+    for (int i = 0; i < 4; i++)
+        place(row[i], 1600 - i * 200, 2000);
+    QCOMPARE(PlanOrder::byColumns(m_doc, row, true, true), pick(row, { 3, 2, 1, 0 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, row, false, true), pick(row, { 0, 1, 2, 3 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, row, true, false), pick(row, { 3, 2, 1, 0 }));
+    QCOMPARE(toIds(m_patch->planOrder(idList(row), true, true, false)), pick(row, { 3, 2, 1, 0 }));
+    // ... a few millimetres out of line: the same
+    place(row[1], 1400, 2003);
+    place(row[2], 1200, 1998);
+    QCOMPARE(PlanOrder::byColumns(m_doc, row, true, true), pick(row, { 3, 2, 1, 0 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, row, false, true), pick(row, { 0, 1, 2, 3 }));
+    // the eight lines of a matrix 10 cm apart, side by side (the same depth)
+    // or one over another (the same x), patched from the left or the back
+    QList<quint32> lines = fresh(8);
+    QCOMPARE(lines.count(), 8);
+    for (int i = 0; i < 8; i++)
+        place(lines[i], 3000 + i * 100, 2000);
+    QCOMPARE(PlanOrder::byColumns(m_doc, lines, false, true), pick(lines, { 7, 6, 5, 4, 3, 2, 1, 0 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, lines, true, true), pick(lines, { 0, 1, 2, 3, 4, 5, 6, 7 }));
+    QCOMPARE(PlanOrder::byRows(m_doc, lines, true, false), pick(lines, { 7, 6, 5, 4, 3, 2, 1, 0 }));
+    for (int i = 0; i < 8; i++)
+        place(lines[i], 3000, 1000 + i * 100);
+    QCOMPARE(PlanOrder::byRows(m_doc, lines, false, true), pick(lines, { 7, 6, 5, 4, 3, 2, 1, 0 }));
+    QCOMPARE(PlanOrder::byRows(m_doc, lines, true, true), pick(lines, { 0, 1, 2, 3, 4, 5, 6, 7 }));
+    QCOMPARE(PlanOrder::readingOrder(m_doc, lines), pick(lines, { 0, 1, 2, 3, 4, 5, 6, 7 }));
+    QCOMPARE(PlanOrder::byColumns(m_doc, lines, true, false), pick(lines, { 7, 6, 5, 4, 3, 2, 1, 0 }));
+    // a column holds what is up to 30 cm right of its first fixture, not more
+    QList<quint32> edge = fresh(2);
+    QCOMPARE(edge.count(), 2);
+    place(edge[0], 1000, 3000);
+    place(edge[1], 1300, 1000);
+    QCOMPARE(PlanOrder::byColumns(m_doc, edge, true, true), pick(edge, { 1, 0 }));
+    place(edge[1], 1301, 1000);
+    QCOMPARE(PlanOrder::byColumns(m_doc, edge, true, true), pick(edge, { 0, 1 }));
+    // from the ends: the one in the middle of an odd count last (or first)
+    QList<quint32> three = fresh(3);
+    QCOMPARE(three.count(), 3);
+    place(three[0], 2000, 1000);
+    place(three[1], 1000, 1000);
+    place(three[2], 0, 1000);
+    QCOMPARE(PlanOrder::fromEnds(m_doc, three, true), pick(three, { 2, 0, 1 }));
+    QCOMPARE(PlanOrder::fromEnds(m_doc, three, false), pick(three, { 1, 2, 0 }));
+}
+
+void Backend_Test::planLabelsSettings()
+{
+    ScopedTestSettings scoped;
+    AppSettings settings;
+    QSignalSpy changed(&settings, SIGNAL(planLabelsChanged()));
+    // the names, on both plans, until one is chosen
+    QCOMPARE(settings.planLabelsProgram(), QString("name"));
+    QCOMPARE(settings.planLabelsPatch(), QString("name"));
+    // each plan its own
+    settings.setPlanLabelsProgram("numberAddress");
+    settings.setPlanLabelsProgram("numberAddress");
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(settings.planLabelsProgram(), QString("numberAddress"));
+    QCOMPARE(settings.planLabelsPatch(), QString("name"));
+    settings.setPlanLabelsPatch("none");
+    QCOMPARE(changed.count(), 2);
+    QCOMPARE(QSettings().value("ui/planLabelsProgram").toString(), QString("numberAddress"));
+    QCOMPARE(QSettings().value("ui/planLabelsPatch").toString(), QString("none"));
+    // ... remembered for the next start
+    {
+        AppSettings again;
+        QCOMPARE(again.planLabelsProgram(), QString("numberAddress"));
+        QCOMPARE(again.planLabelsPatch(), QString("none"));
+    }
+    // what isn't one of them: the names (stored only when not the names)
+    settings.setPlanLabelsProgram("everything");
+    QCOMPARE(settings.planLabelsProgram(), QString("name"));
+    QVERIFY(QSettings().contains("ui/planLabelsProgram") == false);
+    QCOMPARE(changed.count(), 3);
+    QSettings().setValue("ui/planLabelsPatch", "sideways");
+    QCOMPARE(settings.planLabelsPatch(), QString("name"));
+    for (const char *labels : { "number", "address", "numberName", "numberAddress", "none", "name" })
+    {
+        settings.setPlanLabelsPatch(QString::fromLatin1(labels));
+        QCOMPARE(settings.planLabelsPatch(), QString::fromLatin1(labels));
+    }
+    QVERIFY(QSettings().contains("ui/planLabelsPatch") == false);
+    QCOMPARE(settings.planLabelsProgram(), QString("name"));
+}
+
+void Backend_Test::planPickJs()
+{
+    QJSEngine engine;
+    QFile file(QStringLiteral(DTC_QML "/components/planpick.js"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJSValue loaded = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+    QVERIFY2(loaded.isError() == false, qPrintable(loaded.toString()));
+    // (what an expression gives, as JSON)
+    auto js = [&engine](const QString &code) {
+        const QJSValue value = engine.evaluate(QStringLiteral("JSON.stringify(") + code + QLatin1Char(')'));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    // a finger: a target of 44 px
+    QCOMPARE(js("nearRadius"), QString("22"));
+
+    // what a pick makes of the selection: only them (each once), the new
+    // ones after it, out of it, each one in it out and each one not in it in
+    QCOMPARE(js("apply([3, 1, 2], [5, 4, 5], 'replace')"), QString("[5,4]"));
+    QCOMPARE(js("apply([3, 1, 2], [2, 5, 4, 5], 'add')"), QString("[3,1,2,5,4]"));
+    QCOMPARE(js("apply([3, 1, 2], [1, 9], 'remove')"), QString("[3,2]"));
+    QCOMPARE(js("apply([3, 1, 2], [1, 5, 5], 'toggle')"), QString("[3,2,5]"));
+    QCOMPARE(js("apply([3, 1, 2], [], 'replace')"), QString("[]"));
+    QCOMPARE(js("apply(null, [7], 'add')"), QString("[7]"));
+    QCOMPARE(js("apply([1], null, 'remove')"), QString("[1]"));
+    // (the selection given stays as it was)
+    QCOMPARE(js("(function () { const s = [1, 2]; apply(s, [3], 'add'); apply(s, [1], 'toggle'); return s })()"),
+             QString("[1,2]"));
+
+    // the mode: Alt or «Quitar» out; Ctrl, Shift or «Sumar» a click toggles,
+    // a gesture adds; else only them
+    QCOMPARE(int(Qt::ControlModifier), 0x04000000);
+    QCOMPARE(int(Qt::ShiftModifier), 0x02000000);
+    QCOMPARE(int(Qt::AltModifier), 0x08000000);
+    QCOMPARE(js("modeOf(0, '', true)"), QString("\"replace\""));
+    QCOMPARE(js("modeOf(0, '', false)"), QString("\"replace\""));
+    QCOMPARE(js("modeOf(0x04000000, '', true)"), QString("\"toggle\""));
+    QCOMPARE(js("modeOf(0x04000000, '', false)"), QString("\"add\""));
+    QCOMPARE(js("modeOf(0x02000000, '', true)"), QString("\"toggle\""));
+    QCOMPARE(js("modeOf(0, 'add', true)"), QString("\"toggle\""));
+    QCOMPARE(js("modeOf(0, 'add', false)"), QString("\"add\""));
+    QCOMPARE(js("modeOf(0x08000000, '', true)"), QString("\"remove\""));
+    QCOMPARE(js("modeOf(0x08000000 | 0x04000000, 'add', false)"), QString("\"remove\""));
+    QCOMPARE(js("modeOf(0x04000000, 'remove', true)"), QString("\"remove\""));
+    QCOMPARE(js("modeOf(0, 'remove', false)"), QString("\"remove\""));
+
+    // the way a band was drawn: across, the order in a row; down, the back
+    // row first; by columns only when clearly up or down (twice as far)
+    QCOMPARE(js("sense(100, 60)"), QString("{\"columns\":false,\"leftFirst\":true,\"backFirst\":true}"));
+    QCOMPARE(js("sense(-100, -60)"), QString("{\"columns\":false,\"leftFirst\":false,\"backFirst\":false}"));
+    QCOMPARE(js("sense(-50, 101)"), QString("{\"columns\":true,\"leftFirst\":false,\"backFirst\":true}"));
+    QCOMPARE(js("sense(50, 100)"), QString("{\"columns\":false,\"leftFirst\":true,\"backFirst\":true}"));
+    QCOMPARE(js("sense(0, -30)"), QString("{\"columns\":true,\"leftFirst\":true,\"backFirst\":false}"));
+
+    // the point nearest to a tap within the radius (the first of two as near)
+    const QString points = QStringLiteral("[{ id: 1, x: 0, y: 0 }, { id: 2, x: 30, y: 0 }, { id: 3, x: 15, y: 0 }]");
+    QCOMPARE(js("nearest(" + points + ", 14, 0, 22)"), QString("3"));
+    QCOMPARE(js("nearest(" + points + ", 7.5, 0, 22)"), QString("1"));
+    QCOMPARE(js("nearest(" + points + ", 52, 0, 22)"), QString("2"));
+    QCOMPARE(js("nearest(" + points + ", 52.5, 0, 22)"), QString("-1"));
+    QCOMPARE(js("nearest(" + points + ", 15, 23, 22)"), QString("-1"));
+    QCOMPARE(js("nearest([], 0, 0, 22)"), QString("-1"));
+    QCOMPARE(js("nearest(null, 0, 0, 22)"), QString("-1"));
+
+    // a stroke's points along a move, its end in, its start out
+    QCOMPARE(js("along(0, 0, 12, 0, 4)"), QString("[{\"x\":4,\"y\":0},{\"x\":8,\"y\":0},{\"x\":12,\"y\":0}]"));
+    QCOMPARE(js("along(0, 0, 0, -8, 4)"), QString("[{\"x\":0,\"y\":-4},{\"x\":0,\"y\":-8}]"));
+    QCOMPARE(js("along(5, 5, 5, 5, 4)"), QString("[{\"x\":5,\"y\":5}]"));
+    QCOMPARE(js("along(0, 0, 3, 0, 0)"), QString("[{\"x\":1,\"y\":0},{\"x\":2,\"y\":0},{\"x\":3,\"y\":0}]"));
+
+    // the label under a fixture
+    const QString wash = QStringLiteral("{ name: 'Wash 3', number: 12, universe: 1, address: 37 }");
+    QCOMPARE(js("label(" + wash + ", 'name')"), QString("\"Wash 3\""));
+    QCOMPARE(js("label(" + wash + ", 'number')"), QString("\"12\""));
+    QCOMPARE(js("label(" + wash + ", 'address')"), QString("\"2.37\""));
+    QCOMPARE(js("label(" + wash + ", 'numberName')"), QString("\"12 · Wash 3\""));
+    QCOMPARE(js("label(" + wash + ", 'numberAddress')"), QString("\"12 · 2.37\""));
+    QCOMPARE(js("label(" + wash + ", 'none')"), QString("\"\""));
+    QCOMPARE(js("label(" + wash + ", 'sideways')"), QString("\"Wash 3\""));
+    QCOMPARE(js("label(null, 'name')"), QString("\"\""));
+    // ... without a number: the rest alone
+    const QString par = QStringLiteral("{ name: 'Par', number: 0, universe: 0, address: 1 }");
+    QCOMPARE(js("label(" + par + ", 'number')"), QString("\"\""));
+    QCOMPARE(js("label(" + par + ", 'numberName')"), QString("\"Par\""));
+    QCOMPARE(js("label(" + par + ", 'numberAddress')"), QString("\"1.1\""));
+}
+
+void Backend_Test::stagePlanOnScreen()
+{
+    // two rows of three on a stage of 10 × 8 m, 2 m apart: the back one 2 m
+    // deep, the front one 7 m deep
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 6), 6);
+    m_patch->setStageSize(10000, 8000);
+    QList<quint32> f;
+    for (Fixture *fixture : m_doc->fixtures())
+        f << fixture->id();
+    for (int i = 0; i < 3; i++)
+    {
+        m_patch->setFixturePosition(f[i], 2000 + i * 2000, 2000);
+        m_patch->setFixturePosition(f[3 + i], 2000 + i * 2000, 7000);
+    }
+    QVERIFY(m_patch->setFixtureNumber(f[0], 11).isEmpty());
+    QString firstName;
+    for (const QVariant &v : m_patch->fixtures())
+        if (v.toMap().value("id").toUInt() == f[0])
+            firstName = v.toMap().value("name").toString();
+    QVERIFY(firstName.isEmpty() == false);
+
+    // the real StagePlan, planpick.js, AppButton, IconLabel and Theme, read
+    // from the sources now, in a module of their own; its Core: the patch of
+    // the test (its fixtures, its stage, its order), a theme, no safety
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml",
+                              "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + QFileInfo(source).fileName()), name);
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"),
+                      "module DMXTotalControl\n"
+                      "singleton Theme 1.0 Theme.qml\n"
+                      "AppButton 1.0 AppButton.qml\n"
+                      "IconLabel 1.0 IconLabel.qml\n"
+                      "StagePlan 1.0 StagePlan.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"),
+                      "pragma Singleton\nimport QtQuick\n"
+                      "QtObject {\n"
+                      "    readonly property QtObject settings: QtObject {\n"
+                      "        readonly property string theme: \"dark\"\n"
+                      "        property string planLegend: \"closed\"\n"
+                      "    }\n"
+                      "    readonly property QtObject safety: QtObject {\n"
+                      "        readonly property var parkedFixtures: []\n"
+                      "        readonly property bool armed: false\n"
+                      "        readonly property var firing: []\n"
+                      "    }\n"
+                      "    readonly property var patch: realPatch\n"
+                      "}\n"));
+    // the page: what it picks makes its selection (as the pages do), each
+    // pick and each menu written down
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("plan.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import "DMXTotalControl/planpick.js" as Pick
+
+Item {
+    id: root
+    width: 450
+    height: 360
+
+    property var selection: []
+    property var picks: []
+    property var menus: []
+    property string tool: "band"
+    property string pickMode: ""
+    property bool nearPick: true
+    property var locked: ({})
+    property string labels: "name"
+    property int modeOffs: 0
+    property string planTool: "select"
+    property int moves: 0
+
+    function pickText() { return picks.map(p => p.mode + ":" + p.ids.join(",")).join(" ") }
+    function selectionText() { return selection.join(",") }
+    function previewText() { return plan.preview === null ? "none" : plan.preview.join(",") }
+    function menuText() { return menus.join(",") }
+    function at(id) {
+        const f = realPatch.fixtures.find(x => x.id === id)
+        return Qt.point(plan.stageX + f.x * plan.mmScale, plan.stageY + f.y * plan.mmScale)
+    }
+    function frame() { plan.frame() }
+
+    StagePlan {
+        id: plan
+        objectName: "plan"
+        anchors.fill: parent
+        fixtures: realPatch.fixtures
+        selection: root.selection
+        pickTool: root.tool
+        pickMode: root.pickMode
+        nearPick: root.nearPick
+        lockedIds: root.locked
+        labels: root.labels
+        showLegend: false
+        // («Mover» of the Patch: without its «−» and «+», the plan as it was)
+        editable: root.planTool === "move"
+        tool: root.planTool
+        sideControls: false
+        onMovedBy: root.moves++
+        onPickRequested: (ids, mode) => {
+            root.picks = root.picks.concat([{ ids: Array.from(ids), mode: mode }])
+            root.selection = Pick.apply(root.selection, ids, mode)
+        }
+        onContextRequested: (id, x, y) => root.menus = root.menus.concat([id])
+        onPickModeOffRequested: root.modeOffs++
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realPatch"), m_patch);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(450, 360);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("plan.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+    QQuickItem *plan = root->findChild<QQuickItem *>(QStringLiteral("plan"));
+    QVERIFY(plan != nullptr);
+    QTRY_VERIFY(plan->property("mmScale").toDouble() > 0.03);
+    // (so small its fixtures are half their size: 20 px, a tap near one
+    // still picks it)
+    QVERIFY(plan->property("bodyScale").toDouble() < 0.6);
+
+    auto call = [root](const char *function) {
+        QVariant value;
+        QMetaObject::invokeMethod(root, function, Q_RETURN_ARG(QVariant, value));
+        return value.toString();
+    };
+    auto at = [root](quint32 id) {
+        QVariant value;
+        QMetaObject::invokeMethod(root, "at", Q_RETURN_ARG(QVariant, value), Q_ARG(QVariant, QVariant(id)));
+        return value.toPointF().toPoint();
+    };
+    auto these = [&f](std::initializer_list<int> order) {
+        QStringList list;
+        for (int i : order)
+            list << QString::number(f[i]);
+        return list.join(QLatin1Char(','));
+    };
+    QStringList picks;
+    auto picked = [&picks, &call](const QString &pick) {
+        picks << pick;
+        return call("pickText") == picks.join(QLatin1Char(' '));
+    };
+    auto click = [&view](const QPoint &point, Qt::KeyboardModifiers keys = Qt::NoModifier) {
+        QTest::mouseClick(&view, Qt::LeftButton, keys, point);
+    };
+    // a gesture of the left button through $points, the keys held at its end
+    auto drag = [&view](const QList<QPoint> &points, Qt::KeyboardModifiers keys = Qt::NoModifier) {
+        QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, points.first());
+        for (qsizetype i = 1; i < points.count(); i++)
+            QTest::mouseMove(&view, points.at(i));
+        QTest::mouseRelease(&view, Qt::LeftButton, keys, points.last());
+    };
+    auto setSelection = [root, &f](std::initializer_list<int> order) {
+        QVariantList list;
+        for (int i : order)
+            list << f[i];
+        root->setProperty("selection", list);
+    };
+
+    // a click: only it; Ctrl: in or out; Alt: out
+    click(at(f[1]));
+    QVERIFY2(picked("replace:" + these({ 1 })), qPrintable(call("pickText")));
+    click(at(f[2]), Qt::ControlModifier);
+    QVERIFY(picked("toggle:" + these({ 2 })));
+    QCOMPARE(call("selectionText"), these({ 1, 2 }));
+    click(at(f[1]), Qt::ControlModifier);
+    QVERIFY(picked("toggle:" + these({ 1 })));
+    click(at(f[2]), Qt::AltModifier);
+    QVERIFY(picked("remove:" + these({ 2 })));
+    QCOMPARE(call("selectionText"), QString());
+    // a tap that missed a fixture by a little (16 px from its centre, past
+    // its body): that one; far from every fixture: the selection empty
+    click(at(f[0]) + QPoint(16, 0));
+    QVERIFY2(picked("replace:" + these({ 0 })), qPrintable(call("pickText")));
+    // ... a finger that slid a little on its tap, over nothing (10 px): a tap
+    // where it went down; drawn farther (30 px) over nothing: a rubber band,
+    // the selection empty
+    QVERIFY(root->setProperty("selection", QVariantList()));
+    drag({ at(f[0]) + QPoint(16, 0), at(f[0]) + QPoint(17, 6), at(f[0]) + QPoint(18, 10) });
+    QVERIFY2(picked("replace:" + these({ 0 })), qPrintable(call("pickText")));
+    drag({ at(f[0]) + QPoint(40, 40), at(f[0]) + QPoint(55, 42), at(f[0]) + QPoint(70, 44) });
+    QVERIFY2(picked("replace:"), qPrintable(call("pickText")));
+    click(at(f[0]) + QPoint(40, 40));
+    QVERIFY(picked("replace:"));
+    QCOMPARE(call("selectionText"), QString());
+    // ... the plan of the Patch (no near pick): only on the fixture
+    QVERIFY(root->setProperty("nearPick", false));
+    click(at(f[0]) + QPoint(16, 0));
+    QVERIFY(picked("replace:"));
+    QVERIFY(root->setProperty("nearPick", true));
+
+    // a rubber band drawn from the front right corner to the back left one:
+    // the front row first, each right to left. While it is drawn the
+    // numbers show, nothing is picked; once, when it ends
+    const QPoint frontRight = at(f[5]) + QPoint(30, 30);
+    const QPoint backLeft = at(f[0]) - QPoint(30, 30);
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, frontRight);
+    QTest::mouseMove(&view, (frontRight + backLeft) / 2);
+    QTest::mouseMove(&view, backLeft);
+    QCOMPARE(call("previewText"), these({ 5, 4, 3, 2, 1, 0 }));
+    QCOMPARE(call("selectionText"), QString());
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, backLeft);
+    QVERIFY2(picked("replace:" + these({ 5, 4, 3, 2, 1, 0 })), qPrintable(call("pickText")));
+    QCOMPARE(call("previewText"), QString("none"));
+    // ... from the back left to the right: the back row, left to right
+    drag({ backLeft, at(f[1]) + QPoint(0, -30), at(f[2]) + QPoint(30, 30) });
+    QVERIFY(picked("replace:" + these({ 0, 1, 2 })));
+    // ... clearly down (twice as far as across): by columns, from the left,
+    // each from the back
+    drag({ at(f[0]) + QPoint(-12, -25), at(f[3]), at(f[4]) + QPoint(12, 25) });
+    QVERIFY2(picked("replace:" + these({ 0, 3, 1, 4 })), qPrintable(call("pickText")));
+    // ... with Alt at its end: out of the selection
+    setSelection({ 0, 1, 2, 3, 4, 5 });
+    drag({ backLeft, at(f[2]) + QPoint(30, 30) }, Qt::AltModifier);
+    QVERIFY(picked("remove:" + these({ 0, 1, 2 })));
+    QCOMPARE(call("selectionText"), these({ 3, 4, 5 }));
+
+    // a lasso drawn from the right, the other way round: the plan's order
+    QVERIFY(root->setProperty("tool", "lasso"));
+    drag({ at(f[2]) + QPoint(30, 30), at(f[2]) + QPoint(30, -30), at(f[0]) + QPoint(-30, -30),
+           at(f[0]) + QPoint(-30, 30), at(f[2]) + QPoint(20, 30) });
+    QVERIFY2(picked("replace:" + these({ 0, 1, 2 })), qPrintable(call("pickText")));
+    // a stroke: the order it touches them, from the fixture it started on
+    QVERIFY(root->setProperty("tool", "stroke"));
+    drag({ at(f[2]), at(f[1]), at(f[0]), at(f[3]) });
+    QVERIFY2(picked("replace:" + these({ 2, 1, 0, 3 })), qPrintable(call("pickText")));
+    // ... a click on a fixture: only it
+    click(at(f[4]));
+    QVERIFY(picked("replace:" + these({ 4 })));
+    QVERIFY(root->setProperty("tool", "band"));
+
+    // «Sumar»: a click in or out, a gesture adds; «Quitar»: out
+    setSelection({ 3, 4, 5 });
+    QVERIFY(root->setProperty("pickMode", "add"));
+    click(at(f[0]));
+    QVERIFY(picked("toggle:" + these({ 0 })));
+    drag({ backLeft, at(f[2]) + QPoint(30, 30) });
+    QVERIFY(picked("add:" + these({ 0, 1, 2 })));
+    QCOMPARE(call("selectionText"), these({ 3, 4, 5, 0, 1, 2 }));
+    // ... a click on the empty stage empties nothing
+    click(at(f[0]) + QPoint(40, 40));
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    QVERIFY(root->setProperty("pickMode", "remove"));
+    click(at(f[3]));
+    QVERIFY(picked("remove:" + these({ 3 })));
+    drag({ backLeft, at(f[2]) + QPoint(30, 30) });
+    QVERIFY(picked("remove:" + these({ 0, 1, 2 })));
+    QCOMPARE(call("selectionText"), these({ 4, 5 }));
+    // ... said on the plan by its zoom buttons: a click there asks to turn it
+    // off, never reaching the stage under it
+    QQuickItem *chip = nullptr;
+    for (QQuickItem *item : plan->findChildren<QQuickItem *>())
+        if (item->property("text").toString() == QLatin1String("Removing") && item->isVisible())
+            chip = item;
+    QVERIFY(chip != nullptr);
+    click(chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2)).toPoint());
+    QCOMPARE(root->property("modeOffs").toInt(), 1);
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    QVERIFY(root->setProperty("pickMode", ""));
+    QTRY_VERIFY(chip->isVisible() == false);
+
+    // locked fixtures (a group isolated): a click on one does nothing, a band
+    // passes them by, a tap near one finds no fixture
+    QVariantMap locked;
+    locked.insert(QString::number(f[1]), true);
+    QVERIFY(root->setProperty("locked", locked));
+    click(at(f[1]));
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    drag({ backLeft, at(f[2]) + QPoint(30, 30) });
+    QVERIFY(picked("replace:" + these({ 0, 2 })));
+    click(at(f[1]) + QPoint(16, 0));
+    QVERIFY(picked("replace:"));
+    QVERIFY(root->setProperty("locked", QVariantMap()));
+
+    // a right click on a fixture: its menu, nothing picked
+    QTest::mouseClick(&view, Qt::RightButton, Qt::NoModifier, at(f[5]));
+    QCOMPARE(call("menuText"), these({ 5 }));
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    // a finger: a tap picks; held on a fixture, its menu, and nothing picked
+    // when it lifts
+    static QPointingDevice *touchscreen = QTest::createTouchDevice();
+    QTest::touchEvent(&view, touchscreen).press(0, at(f[3]), &view);
+    QTest::touchEvent(&view, touchscreen).release(0, at(f[3]), &view);
+    QVERIFY2(picked("replace:" + these({ 3 })), qPrintable(call("pickText")));
+    QTest::touchEvent(&view, touchscreen).press(0, at(f[2]), &view);
+    QTRY_COMPARE_WITH_TIMEOUT(call("menuText"), these({ 5, 2 }), 3000);
+    QTest::touchEvent(&view, touchscreen).release(0, at(f[2]), &view);
+    QTest::qWait(50);
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    QCOMPARE(call("selectionText"), these({ 3 }));
+    QVERIFY(plan->property("heldMenu").toBool() == false);
+    // ... held beside one (16 px from its centre, past its body, as a tap
+    // there picks it): its menu too, nothing picked
+    QTest::touchEvent(&view, touchscreen).press(0, at(f[1]) + QPoint(16, 0), &view);
+    QTRY_COMPARE_WITH_TIMEOUT(call("menuText"), these({ 5, 2, 1 }), 3000);
+    QTest::touchEvent(&view, touchscreen).release(0, at(f[1]) + QPoint(16, 0), &view);
+    QTest::qWait(50);
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    QCOMPARE(call("selectionText"), these({ 3 }));
+    // ... the mouse held as long: no menu, a click
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, at(f[4]));
+    QTest::qWait(1200);
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, at(f[4]));
+    QCOMPARE(call("menuText"), these({ 5, 2, 1 }));
+    QVERIFY(picked("replace:" + these({ 4 })));
+    // ... «Mover» (the Patch): a fixture held with a finger that slid a
+    // little (the drag started): its menu, and it moves nowhere
+    setSelection({ 5 });
+    QVERIFY(root->setProperty("planTool", "move"));
+    // (two moves: the first one starts the drag, the second one moves it;
+    // both short of the 10 px that would give up the long press)
+    QTest::touchEvent(&view, touchscreen).press(0, at(f[5]), &view);
+    QTest::touchEvent(&view, touchscreen).move(0, at(f[5]) + QPoint(5, 0), &view);
+    QTest::touchEvent(&view, touchscreen).move(0, at(f[5]) + QPoint(8, 0), &view);
+    QTRY_COMPARE_WITH_TIMEOUT(call("menuText"), these({ 5, 2, 1, 5 }), 3000);
+    QTest::touchEvent(&view, touchscreen).release(0, at(f[5]) + QPoint(8, 0), &view);
+    QTest::qWait(50);
+    QCOMPARE(root->property("moves").toInt(), 0);
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    // ... the mouse: it moves
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, at(f[5]));
+    QTest::mouseMove(&view, at(f[5]) + QPoint(10, 0));
+    QTest::mouseMove(&view, at(f[5]) + QPoint(20, 0));
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, at(f[5]) + QPoint(20, 0));
+    QCOMPARE(root->property("moves").toInt(), 1);
+    QVERIFY(root->setProperty("planTool", "select"));
+
+    // «Encuadrar»: the selection in sight (up to 4 times); again, the whole
+    // stage
+    setSelection({ 0, 1 });
+    QVERIFY(QMetaObject::invokeMethod(root, "frame"));
+    QCOMPARE(plan->property("zoom").toDouble(), 4.0);
+    const QPoint middle = (at(f[0]) + at(f[1])) / 2;
+    QVERIFY2(qAbs(middle.x() - 225) <= 1 && qAbs(middle.y() - 180) <= 1,
+             qPrintable(QString("%1, %2").arg(middle.x()).arg(middle.y())));
+    // ... another selection since: in sight in its turn (not the whole stage)
+    setSelection({ 4, 5 });
+    QVERIFY(QMetaObject::invokeMethod(root, "frame"));
+    QCOMPARE(plan->property("zoom").toDouble(), 4.0);
+    const QPoint front = (at(f[4]) + at(f[5])) / 2;
+    QVERIFY2(qAbs(front.x() - 225) <= 1 && qAbs(front.y() - 180) <= 1,
+             qPrintable(QString("%1, %2").arg(front.x()).arg(front.y())));
+    QVERIFY(QMetaObject::invokeMethod(root, "frame"));
+    QCOMPARE(plan->property("zoom").toDouble(), 1.0);
+    QCOMPARE(plan->property("pan").toPointF(), QPointF(0, 0));
+    // ... nothing selected: the whole stage
+    setSelection({});
+    QVERIFY(QMetaObject::invokeMethod(root, "frame"));
+    QCOMPARE(plan->property("zoom").toDouble(), 1.0);
+
+    // the labels: the names, the numbers, the addresses, none (the items of
+    // the plan as drawn: a Repeater's are its parent's children on screen)
+    auto drawn = [plan]() {
+        QList<QQuickItem *> items;
+        QList<QQuickItem *> next { plan };
+        while (next.isEmpty() == false)
+        {
+            QQuickItem *item = next.takeFirst();
+            items << item;
+            next << item->childItems();
+        }
+        return items;
+    };
+    auto labelShown = [&drawn](const QString &text) {
+        for (QQuickItem *item : drawn())
+            if (item->property("text").toString() == text && item->isVisible() && item->opacity() > 0)
+                return true;
+        return false;
+    };
+    // (what the plan shows, said when one is missing)
+    auto shownTexts = [&drawn]() {
+        QStringList texts;
+        for (QQuickItem *item : drawn())
+            if (item->property("text").toString().isEmpty() == false)
+                texts << QString("%1 (%2, %3 px)").arg(item->property("text").toString())
+                                                  .arg(item->isVisible() ? "shown" : "hidden").arg(item->width());
+        return texts.join(QLatin1String(" | "));
+    };
+    QTRY_VERIFY2(labelShown(firstName), qPrintable(firstName + ": " + shownTexts()));
+    QVERIFY(labelShown("1.1") == false);
+    QVERIFY(root->setProperty("labels", "address"));
+    QTRY_VERIFY(labelShown("1.1") && labelShown("1.4"));
+    QVERIFY(labelShown(firstName) == false);
+    QVERIFY(root->setProperty("labels", "number"));
+    QTRY_VERIFY(labelShown("11"));
+    QVERIFY(root->setProperty("labels", "numberName"));
+    QTRY_VERIFY(labelShown("11 · " + firstName));
+    QVERIFY(root->setProperty("labels", "none"));
+    QTRY_VERIFY(labelShown(firstName) == false && labelShown("11") == false && labelShown("1.1") == false);
+
+    // (nothing said a word: the font of the icons isn't in the test, its
+    // loader alone may say so)
+    QStringList ours;
+    for (const QString &warning : std::as_const(warnings))
+        if (warning.contains(QLatin1String("Cannot load font")) == false)
+            ours << warning;
+    QVERIFY2(ours.isEmpty(), qPrintable(ours.join('\n')));
+}
+
+void Backend_Test::programmerSelectionWired()
+{
+    // «Programar»: the plan picks once a gesture ends, a tap near a fixture
+    // picks it, «Sumar»/«Quitar», its labels, its fixture menu
+    const QString page = qmlCode(readUtf8(DTC_QML "/programmer/ProgrammerPage.qml"));
+    const QString plan = blockAround(page, "StagePlan", "id: programPlan");
+    QVERIFY2(plan.contains("onPickRequested: (ids, mode) => page.pick(ids, mode)")
+             && plan.contains("pickTool: page.pickTool") && plan.contains("pickMode: Core.programmer.pickMode")
+             && plan.contains("nearPick: true") && plan.contains("labels: Core.settings.planLabelsProgram")
+             && plan.contains("onContextRequested: (id, x, y) => page.openFixtureMenu(id, programPlan, x, y)"), qPrintable(plan));
+    QCOMPARE(codeBetween(page, "function pick(ids, mode)", "function openFixtureMenu(").simplified(),
+             QStringLiteral("function pick(ids, mode) {"
+                            " const list = Array.from(ids)"
+                            " if (mode === \"replace\" && list.length === 0)"
+                            " Core.programmer.clearSelection()"
+                            " else if (mode === \"replace\" || mode === \"add\")"
+                            " Core.programmer.selectFixtures(list, mode === \"add\")"
+                            " else if (mode === \"remove\")"
+                            " Core.programmer.deselect(list)"
+                            " else if (list.length === 1)"
+                            " Core.programmer.toggle(list[0])"
+                            " else"
+                            " Core.programmer.selectFixtures(Pick.apply(Core.programmer.selection, list, \"toggle\"), false) }"));
+    // ... the fixtures of its type: those not locked, as the plan reads
+    const QString menuOpen = codeBetween(page, "function openFixtureMenu(", "function syncChannels(");
+    QVERIFY2(menuOpen.contains("Core.patch.planOrder(type.ids.filter(fid => page.lockedIds[fid] !== true), false, true, true)")
+             && menuOpen.contains("fixtureMenu.popupAt(item, x, y)"), qPrintable(menuOpen));
+    const QString menu = blockAround(page, "ActionMenu", "id: fixtureMenu");
+    // («Su grupo» with groups isolated: only its fixtures inside, the
+    // isolation as it was)
+    for (const char *wired : { "Core.programmer.selectFixtures([fixtureMenu.fixture.id], false)",
+                               "Core.programmer.deselect([fixtureMenu.fixture.id])",
+                               "enabled: Core.programmer.selection.indexOf(fixtureMenu.fixture.id) >= 0",
+                               "Core.programmer.selectFixtures(fixtureMenu.sameType, false)",
+                               "readonly property var ids: modelData.fixtures.filter(fid => page.lockedIds[fid] !== true)",
+                               "hint: String(ids.length)",
+                               "onTriggered: Core.programmer.selectFixtures(ids, false)",
+                               "onTriggered: Core.programmer.isolateGroup(modelData.id, false)" })
+        QVERIFY2(menu.contains(QLatin1String(wired)), wired);
+    QVERIFY(menu.contains("selectFixtures(modelData.fixtures") == false);
+    QCOMPARE(int(menu.count("enabled: fixtureMenu.groups.length > 0")), 2);
+    // «Sumar» and «Quitar»: on until pressed again, or the chip on the plan
+    QVERIFY(page.contains("onClicked: Core.programmer.pickMode = Core.programmer.pickMode === \"add\" ? \"\" : \"add\""));
+    QVERIFY(page.contains("onClicked: Core.programmer.pickMode = Core.programmer.pickMode === \"remove\" ? \"\" : \"remove\""));
+    QVERIFY2(plan.contains("onPickModeOffRequested: Core.programmer.pickMode = \"\""), qPrintable(plan));
+    // «Orden» and «Patrones»: every way
+    const QString selection = blockAround(page, "ActionMenu", "id: selectionMenu");
+    for (const char *how : { "reverse", "leftRight", "rightLeft", "backFront", "frontBack", "outsideIn", "insideOut", "number" })
+        QVERIFY2(selection.contains(QString("Core.programmer.orderSelection(\"%1\")").arg(QLatin1String(how))), how);
+    for (const char *pattern : { "odd", "even", "firstHalf", "secondHalf" })
+        QVERIFY2(selection.contains(QString("Core.programmer.selectPattern(\"%1\")").arg(QLatin1String(pattern))), pattern);
+    QVERIFY(blockAround(selection, "ActionMenu", "title: qsTr(\"Order\")").contains("enabled: Core.programmer.selection.length > 1"));
+    // the labels and the tools of the plan
+    QVERIFY(page.contains("onChosen: (labels) => Core.settings.planLabelsProgram = labels"));
+    QVERIFY(page.contains("onPicked: (tool) => page.pickTool = tool"));
+    // the tiles: their place in the selection, and the same keys and modes
+    QVERIFY(page.contains("order: Core.programmer.selection.indexOf(modelData.id) + 1"));
+    const QString tiles = codeBetween(page, "function clickFixture(id, modifiers)", "delegate:");
+    QVERIFY2(tiles.contains("const mode = Pick.modeOf(modifiers & ~Qt.ShiftModifier, Core.programmer.pickMode, true)")
+             && tiles.contains("page.pick(range, mode === \"toggle\" ? \"add\" : mode)")
+             && tiles.contains("page.pick([id], mode)")
+             && tiles.contains("Core.programmer.select(") == false && tiles.contains("Core.programmer.toggle(") == false, qPrintable(tiles));
+    const QString tile = qmlCode(readUtf8(DTC_QML "/programmer/FixtureTile.qml"));
+    QVERIFY(tile.contains("visible: tile.order > 0"));
+    QVERIFY(tile.contains("icon: Theme.kindIcon(tile.kind)"));
+
+    // the Patch: the same picks (never a locked fixture), its own labels, a
+    // tool picked leaves «Move»
+    const QString patch = qmlCode(readUtf8(DTC_QML "/patch/PatchPage.qml"));
+    const QString patchPlan = blockAround(patch, "StagePlan", "id: stagePlan");
+    QVERIFY2(patchPlan.contains("onPickRequested: (ids, mode) => page.pick(ids, mode)")
+             && patchPlan.contains("pickTool: page.pickTool") && patchPlan.contains("labels: Core.settings.planLabelsPatch")
+             && patchPlan.contains("nearPick") == false && patchPlan.contains("onSelectRequested") == false, qPrintable(patchPlan));
+    QVERIFY(patch.contains("selectedIds = Pick.apply(selectedIds, Array.from(ids).filter(id => !isLocked(id)), mode)"));
+    QVERIFY(patch.contains("onChosen: (labels) => Core.settings.planLabelsPatch = labels"));
+    const QString tools = blockAround(patch, "PlanPickTools", "tool: stagePlan.tool === \"select\" ? page.pickTool : \"\"");
+    QVERIFY2(tools.contains("page.pickTool = tool") && tools.contains("stagePlan.tool = \"select\""), qPrintable(tools));
+    QVERIFY(patch.contains("stagePlan.lasso") == false);
+    // ... Follow: no labels
+    QVERIFY(qmlCode(readUtf8(DTC_QML "/programmer/XYGrid.qml")).contains("labels: \"none\""));
+
+    // the plan: the lasso a tool, the names a label; a gesture picks once,
+    // when it ends (its moves only show)
+    const QString stage = qmlCode(readUtf8(DTC_QML "/components/StagePlan.qml"));
+    QVERIFY(stage.contains("property bool lasso") == false && stage.contains("showNames") == false
+            && stage.contains("selectRequested") == false);
+    const QString moves = codeBetween(blockAround(stage, "MouseArea", "id: bandArea"), "onPositionChanged:", "onReleased:");
+    QVERIFY2(moves.contains("plan.preview = Pick.apply(") && moves.contains("pickRequested") == false, qPrintable(moves));
+    // ... the finger held: only a touch screen
+    QVERIFY(blockAround(stage, "TapHandler", "onLongPressed:").contains("acceptedDevices: PointerDevice.TouchScreen"));
+
+    // the new files built in, the new glyphs there
+    const QString cmake = readUtf8(QStringLiteral(DTC_QML "/../CMakeLists.txt"));
+    for (const char *file : { "qml/components/planpick.js", "qml/components/PlanPickTools.qml", "qml/components/PlanLabelsMenu.qml" })
+        QVERIFY2(cmake.contains(QLatin1String(file)), file);
+    const QString theme = readUtf8(DTC_QML "/Theme.qml");
+    for (const char *glyph : { "iconBand", "iconStroke", "iconTag" })
+        QVERIFY2(theme.contains(QString("readonly property string %1:").arg(QLatin1String(glyph))), glyph);
 }
 
 #include "backend_test.moc"

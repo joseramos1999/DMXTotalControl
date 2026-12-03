@@ -23,16 +23,18 @@ Dans une fenêtre étroite, certains boutons n’affichent que leur icône ; le
 
 ## Sélectionner des fixtures
 
-Le panneau **« Fixtures (N sél.) »** affiche une tuile par fixture avec son nom, son numéro (pour la ligne de commande), son adresse (univers.adresse) et son type.
+Le panneau **« Fixtures (N sél.) »** affiche une tuile par fixture avec son nom, son numéro (pour la ligne de commande), son adresse (univers.adresse) et l’icône de ce qu’il est, dans la couleur de son type, comme sur le plan (survolez-la pour lire son type). Une tuile sélectionnée affiche en haut à gauche son numéro d’ordre.
 
 - **Clic** sur une tuile : sélectionne seulement celle-ci.
-- **Ctrl+clic** : l’ajoute à la sélection ou l’en retire. **Maj+clic** : sélectionne toutes les tuiles depuis la dernière sur laquelle vous avez cliqué jusqu’à celle-ci (dans ce sens, qui est l’ordre de la sélection) ; **Ctrl+Maj+clic** les ajoute.
+- **Ctrl+clic** : l’ajoute à la sélection ou l’en retire ; **Alt+clic** : l’en retire. **Maj+clic** : sélectionne toutes les tuiles depuis la dernière sur laquelle vous avez cliqué jusqu’à celle-ci (dans ce sens, qui est l’ordre de la sélection) ; **Ctrl+Maj+clic** les ajoute.
+- **« + Ajouter »** et **« − Retirer »**, au début de la rangée de boutons (pour les écrans tactiles ; avec les tuiles affichées, seulement **+** et **−**) : avec « Ajouter » activé, un clic ajoute le fixture ou le retire, comme Ctrl+clic, et ce que vous tracez sur le plan est ajouté ; avec « Retirer », un clic ou un tracé retire de la sélection, comme avec Alt. Sur un groupe ou une sélection d’un groupe, « Ajouter » fait comme Ctrl+clic et « Retirer » retire ses fixtures de la sélection (l’isolement reste). Le plan le rappelle par un avis (« Mode ajout » ou « Mode retrait ») à côté de ses boutons de zoom. Un autre clic sur le bouton, ou sur l’avis, le désactive ; il n’est pas enregistré avec le show.
 - **« Tout »** et **« Aucun »**, dans l’en-tête du panneau.
 - **« Inverser »** : sélectionne ceux qui ne l’étaient pas.
 - **½**, **⅓**, **¼** : garde un fixture sur deux, sur trois ou sur quatre.
 - **◀ ▶** : décale la sélection vers la gauche ou vers la droite.
+- **« Sélection ▾ »** : **« Ordre »** change l’ordre des fixtures sélectionnés, sans changer lesquels : « Inverser l’ordre », « De gauche à droite », « De droite à gauche », « Du fond vers l’avant », « De l’avant vers le fond », « Des extrémités vers le centre », « Du centre vers les extrémités » et « Par numéro ». **« Motifs »** en garde une partie : un sur deux, trois ou quatre, « Impairs (1er, 3e…) », « Pairs (2e, 4e…) », « Première moitié » ou « Seconde moitié ». Sans rien de sélectionné, les motifs prennent tous les fixtures dans l’ordre où on lit le plan (avec un groupe isolé, ceux de ce groupe).
 
-**L’ordre compte** : l’ordre dans lequel vous sélectionnez les fixtures est celui que suivent les éventails, les FX et les Colour FX. Sur le plan 2D, chaque fixture sélectionné affiche son numéro d’ordre.
+**L’ordre compte** : l’ordre dans lequel vous sélectionnez les fixtures est celui que suivent les éventails, les FX et les Colour FX. Sur le plan 2D et sur les tuiles, chaque fixture sélectionné affiche son numéro d’ordre.
 
 > **Conseil :** vous pouvez aussi sélectionner en tapant : `1 THRU 8` puis Entrée. Voir [la ligne de commande](programar.md#ligne-de-commande).
 
@@ -49,15 +51,17 @@ Au-dessus des tuiles apparaissent les [groupes de fixtures](patch.md#groupes-de-
 
 Le bouton de grille dans l’en-tête du panneau (« Plan 2D ») remplace les tuiles par le plan de scène :
 
-- Un **clic** sur un fixture le sélectionne ; **Ctrl+clic** ou **Maj+clic** l’ajoute ou le retire.
-- **Faites glisser** sur une zone vide du plateau pour sélectionner avec un cadre. Un clic dans le vide annule la sélection.
-- La **molette** zoome ; faire glisser avec le **bouton droit** ou celui du milieu déplace la vue, et un double-clic avec ces boutons la recentre.
+- Un **clic** sur un fixture le sélectionne ; **Ctrl+clic** ou **Maj+clic** l’ajoute ou le retire ; **Alt+clic** le retire. Un clic qui ne touche aucun fixture prend le plus proche s’il est à moins d’un doigt (22 pixels) de son centre ; plus loin, dans le vide, il annule la sélection (avec Ctrl, Maj, Alt, « Ajouter » ou « Retirer », rien ne change).
+- **Faites glisser** sur une zone vide du plateau pour sélectionner avec l’outil choisi au-dessus du plan. **« Rectangle »** numérote les fixtures dans le sens où vous le tracez : vers la droite, de gauche à droite, et vers la gauche, depuis la droite ; vers le bas, la rangée du fond d’abord, et vers le haut, celle de devant d’abord ; tracé nettement à la verticale, par colonnes. **« Lasso »** entoure les fixtures et les numérote comme on lit le plan (la rangée du fond d’abord, chacune de gauche à droite). **« Trait »** passe sur eux (il peut commencer sur un fixture) et les numérote dans l’ordre où vous les touchez. Pendant le tracé, ceux qui vont entrer sont marqués ; la sélection ne change qu’une fois, quand vous relâchez. Avec **Ctrl** ou **Maj** ils sont ajoutés à la sélection et avec **Alt** ils en sont retirés.
+- Un **clic droit** sur un fixture (ou un doigt maintenu dessus ou tout près) ouvre son menu : son numéro, son nom, son adresse et son modèle, et **« Seulement celui-ci »**, **« Retirer de la sélection »**, **« Ceux de son type »** (tous ceux de son modèle, numérotés comme on lit le plan), **« Son groupe »** et **« Isoler son groupe »** (avec chaque groupe qui le contient ; « Son groupe » le sélectionne en entier, dans son ordre, et avec des groupes isolés seulement ses fixtures à l’intérieur).
+- **« Étiquettes »**, au-dessus du plan, choisit ce qui est écrit sous chaque fixture : « Nom », « Numéro », « Adresse », « Numéro et nom », « Numéro et adresse » ou « Sans étiquettes ». C’est mémorisé ; le plan du Patch a le sien. Celles des fixtures très rapprochés sont masquées : zoomez pour les lire.
+- La **molette** zoome ; faire glisser avec le **bouton droit** ou celui du milieu déplace la vue, et un double-clic avec ces boutons la recentre. **« Cadrer »**, à côté des boutons de zoom du coin, rapproche la vue de la sélection (sans sélection, du groupe isolé ou, s’il n’y en a pas, de toute la scène) ; un nouvel appui revient à toute la scène.
 
 Dans Programmer, le plan est toujours **en direct** : chaque fixture affiche sa couleur, son dimmer, son stroboscope (il clignote) et son gobo, ainsi que chaque pixel des barres et des matrices. Les fixtures se placent sur le [plan 2D du Patch](patch.md#plan-2d). Les effets spéciaux protégés portent leur bouclier et les fixtures parqués leur cadenas, comme dans le Patch.
 
 ### Isoler un groupe sur le plan
 
-Avec le plan affiché, un clic sur un groupe l’**isole** et le **sélectionne en entier, dans son ordre** : les autres fixtures sont estompés et verrouillés sur le plan (ni un clic, ni le cadre, ni la légende ne les sélectionnent, et le cadre peut commencer sur l’un d’eux), et à côté de la légende une étiquette indique quel groupe vous voyez et combien de fixtures il a. L’étiquette du groupe isolé a une bordure épaisse et un anneau. Sélectionner ne change pas la sortie (seulement avec « Surbrillance » activé, comme toujours).
+Avec le plan affiché, un clic sur un groupe l’**isole** et le **sélectionne en entier, dans son ordre** : les autres fixtures sont estompés et verrouillés sur le plan (ni un clic, ni le rectangle, le lasso ou le trait, ni la légende ne les sélectionnent, et le tracé peut commencer sur l’un d’eux), et à côté de la légende une étiquette indique quel groupe vous voyez et combien de fixtures il a. L’étiquette du groupe isolé a une bordure épaisse et un anneau. Sélectionner ne change pas la sortie (seulement avec « Surbrillance » activé, comme toujours).
 
 - **Ctrl+clic** ou **Maj+clic** sur un autre groupe l’isole aussi et ajoute ses fixtures à la sélection : vous voyez les deux (« Seulement « Spots » et « Washes » · 8 fixtures »). Sur un groupe isolé, il sélectionne tout le groupe.
 - Dans l’isolement, **« Tout »**, **« Inverser »**, **½ ⅓ ¼**, **◀ ▶** et PREV / NEXT sans rien de sélectionné ne touchent que ses fixtures. Sans groupe isolé, tout fonctionne comme toujours. Avec des groupes isolés, une **sélection** d’un groupe avec des fixtures de l’extérieur isole son propre groupe et ne sélectionne que ces fixtures ; **Ctrl+clic** dessus n’ajoute que ceux de l’intérieur (s’il n’y en a aucun, un message le dit). Une sélection avec des fixtures d’autres groupes termine l’isolement.

@@ -23,16 +23,18 @@ En una ventana estrecha algunos botones muestran solo su icono; al pasar el rat�
 
 ## Seleccionar fixtures
 
-El panel **«Fixtures (N sel.)»** muestra una ficha por fixture con su nombre, su número (para la línea de comandos), su dirección (universo.dirección) y su tipo.
+El panel **«Fixtures (N sel.)»** muestra una ficha por fixture con su nombre, su número (para la línea de comandos), su dirección (universo.dirección) y el icono de lo que es, en el color de su tipo, como en el plano (al pasar el ratón se lee su tipo). Una ficha seleccionada lleva arriba a la izquierda su número de orden.
 
 - **Clic** en una ficha: selecciona solo esa.
-- **Ctrl+clic**: la añade o la quita de la selección. **Mayús+clic**: selecciona todas las fichas desde la última que pulsaste hasta esa (en ese sentido, que es el orden de la selección); **Ctrl+Mayús+clic** las añade.
+- **Ctrl+clic**: la añade o la quita de la selección; **Alt+clic**: la quita. **Mayús+clic**: selecciona todas las fichas desde la última que pulsaste hasta esa (en ese sentido, que es el orden de la selección); **Ctrl+Mayús+clic** las añade.
+- **«+ Sumar»** y **«− Quitar»**, al principio de la fila de botones (para pantallas táctiles; con las fichas a la vista, solo **+** y **−**): con «Sumar» puesto, un clic añade el fixture o lo quita, como Ctrl+clic, y lo que dibujas en el plano se añade; con «Quitar», lo que pulsas o dibujas sale de la selección, como con Alt. En un grupo o en una selección de un grupo, «Sumar» hace lo mismo que Ctrl+clic y «Quitar» saca sus fixtures de la selección (sin terminar el aislamiento). El plano lo recuerda con un aviso («Sumando» o «Quitando») junto a sus botones de zoom. Otro clic en el botón, o en el aviso, lo apaga; no se guarda con el show.
 - **«Todos»** y **«Ninguno»**, en la cabecera del panel.
 - **«Invertir»**: selecciona los que no lo estaban.
 - **½**, **⅓**, **¼**: deja uno de cada dos, tres o cuatro.
 - **◀ ▶**: desplaza la selección hacia la izquierda o la derecha.
+- **«Selección ▾»**: **«Orden»** cambia el orden de los seleccionados, sin cambiar cuáles son: «Invertir el orden», «De izquierda a derecha», «De derecha a izquierda», «Del fondo al frente», «Del frente al fondo», «De los extremos al centro», «Del centro a los extremos» y «Por número». **«Patrones»** deja una parte: uno de cada dos, tres o cuatro, «Impares (1.º, 3.º…)», «Pares (2.º, 4.º…)», «Primera mitad» o «Segunda mitad». Sin nada seleccionado, los patrones toman todos los fixtures en el orden en que se lee el plano (con un grupo aislado, los de ese grupo).
 
-**El orden importa**: el orden en que seleccionas los fixtures es el orden que siguen los abanicos, los FX y los Colour FX. En el plano 2D cada fixture seleccionado muestra su número de orden.
+**El orden importa**: el orden en que seleccionas los fixtures es el orden que siguen los abanicos, los FX y los Colour FX. En el plano 2D y en las fichas cada fixture seleccionado muestra su número de orden.
 
 > **Consejo:** también puedes seleccionar escribiendo: `1 THRU 8` y Intro. Consulta [la línea de comandos](programar.md#línea-de-comandos).
 
@@ -49,15 +51,17 @@ Encima de las fichas aparecen los [grupos de fixtures](patch.md#grupos-de-fixtur
 
 El botón de la rejilla en la cabecera del panel («Plano 2D») cambia las fichas por el plano del escenario:
 
-- **Clic** en un fixture lo selecciona; **Ctrl+clic** o **Mayús+clic** lo añade o lo quita.
-- **Arrastra** sobre el escenario vacío para seleccionar con un recuadro. Un clic en el vacío quita la selección.
-- La **rueda** hace zoom; arrastrar con el **botón derecho** o el central mueve la vista, y un doble clic con esos botones la centra de nuevo.
+- **Clic** en un fixture lo selecciona; **Ctrl+clic** o **Mayús+clic** lo añade o lo quita; **Alt+clic** lo quita. Un clic que no da en ningún fixture coge el más cercano si está a menos de un dedo (22 píxeles) de su centro; más lejos, en el vacío, quita la selección (con Ctrl, Mayús, Alt, «Sumar» o «Quitar», no cambia nada).
+- **Arrastra** sobre el escenario vacío para seleccionar con la herramienta elegida encima del plano. **«Recuadro»** numera los fixtures en el sentido en que lo dibujas: hacia la derecha, de izquierda a derecha, y hacia la izquierda, desde la derecha; hacia abajo, primero la fila del fondo, y hacia arriba, primero la de delante; arrastrado claramente en vertical, por columnas. **«Lazo»** rodea los fixtures y los numera como se lee el plano (primero la fila del fondo, cada una de izquierda a derecha). **«Trazo»** pasa por encima de ellos (puede empezar sobre un fixture) y los numera en el orden en que los tocas. Mientras dibujas, los que van a entrar se marcan; la selección cambia una sola vez, al soltar. Con **Ctrl** o **Mayús** se añaden a la selección y con **Alt** se quitan.
+- **Clic derecho** en un fixture (o mantener el dedo sobre él o muy cerca) abre su menú: su número, su nombre, su dirección y su modelo, y **«Solo este»**, **«Quitar de la selección»**, **«Los de su tipo»** (todos los de su modelo, numerados como se lee el plano), **«Su grupo»** y **«Aislar su grupo»** (con cada grupo que lo tiene; «Su grupo» lo selecciona entero, en su orden, y con grupos aislados solo sus fixtures de dentro).
+- **«Etiquetas»**, encima del plano, elige qué dice debajo de cada fixture: «Nombre», «Número», «Dirección», «Número y nombre», «Número y dirección» o «Sin etiquetas». Se recuerda; el plano del Patch tiene la suya. Las de fixtures muy juntos se ocultan: acerca el zoom para leerlas.
+- La **rueda** hace zoom; arrastrar con el **botón derecho** o el central mueve la vista, y un doble clic con esos botones la centra de nuevo. **«Encuadrar»**, junto a los botones de zoom de la esquina, acerca la vista a la selección (sin selección, al grupo aislado o, si no hay ninguno, a todo el escenario); pulsado otra vez, vuelve a todo el escenario.
 
 En Programar el plano está siempre **en vivo**: cada fixture muestra su color, su dimmer, su estrobo (parpadea) y su gobo, y cada píxel de las barras y matrices. Los fixtures se colocan en el [plano 2D del Patch](patch.md#plano-2d). Los efectos especiales protegidos llevan su escudo y los fixtures aparcados su candado, como en el Patch.
 
 ### Aislar un grupo en el plano
 
-Con el plano a la vista, un clic en un grupo lo **aísla** y lo **selecciona entero, en su orden**: los demás fixtures quedan atenuados y bloqueados en el plano (ni un clic, ni el recuadro, ni la leyenda los seleccionan, y el recuadro puede empezar encima de uno), y junto a la leyenda una etiqueta dice qué grupo ves y cuántos fixtures tiene. La etiqueta del grupo aislado lleva un borde grueso y un anillo. Seleccionar no cambia la salida (solo con «Resaltar» puesto, como siempre).
+Con el plano a la vista, un clic en un grupo lo **aísla** y lo **selecciona entero, en su orden**: los demás fixtures quedan atenuados y bloqueados en el plano (ni un clic, ni el recuadro, el lazo o el trazo, ni la leyenda los seleccionan, y el dibujo puede empezar encima de uno), y junto a la leyenda una etiqueta dice qué grupo ves y cuántos fixtures tiene. La etiqueta del grupo aislado lleva un borde grueso y un anillo. Seleccionar no cambia la salida (solo con «Resaltar» puesto, como siempre).
 
 - **Ctrl+clic** o **Mayús+clic** en otro grupo lo aísla también y añade sus fixtures a la selección: se ven los dos («Solo «Spots» y «Washes» · 8 fixtures»). En un grupo aislado, selecciona todo el grupo.
 - Dentro del aislamiento, **«Todos»**, **«Invertir»**, **½ ⅓ ¼**, **◀ ▶** y PREV / NEXT sin nada seleccionado solo tocan sus fixtures. Sin grupos aislados, todo funciona como siempre. Con grupos aislados, una **selección** de un grupo con fixtures de fuera aísla su propio grupo y selecciona solo esos fixtures; **Ctrl+clic** en ella añade solo los de dentro (si no hay ninguno, un aviso lo dice). Una selección con fixtures de otros grupos termina el aislamiento.

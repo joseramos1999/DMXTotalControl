@@ -85,6 +85,11 @@ class Programmer : public QObject
     Q_PROPERTY(QVariantList isolatedGroups READ isolatedGroups NOTIFY isolationChanged)
     /** Their fixtures: each group in its order, without repeats */
     Q_PROPERTY(QVariantList isolatedFixtures READ isolatedFixtures NOTIFY isolationChanged)
+    /** DMX Total Control: «Sumar» and «Quitar» of the fixtures of
+     *  «Programar» (for a touch screen): "" (a click picks only that
+     *  fixture), "add" (a click adds it or takes it out, a rubber band adds)
+     *  or "remove". For the session only: off again with each show */
+    Q_PROPERTY(QString pickMode READ pickMode WRITE setPickMode NOTIFY pickModeChanged)
 
 public:
     Programmer(Doc *doc, ZoneManager *zones, QObject *parent = nullptr);
@@ -109,6 +114,22 @@ public:
     Q_INVOKABLE void selectEvery(int n);
     /** Move the selection to the next (1) or previous (-1) fixtures */
     Q_INVOKABLE void shiftSelection(int direction);
+    /** DMX Total Control: $fixtureIds out of the selection (one change) */
+    Q_INVOKABLE void deselect(const QVariantList &fixtureIds);
+    /** DMX Total Control: «Orden»: the same fixtures in another order:
+     *  "reverse", by the plan "backFront" (rows from the back, each left to
+     *  right: the reading order), "frontBack", "leftRight" (columns from the
+     *  left, each from the back), "rightLeft", "outsideIn" (from both ends
+     *  to the middle), "insideOut", or "number" (by their numbers). Nothing
+     *  selected: nothing done */
+    Q_INVOKABLE void orderSelection(const QString &how);
+    /** DMX Total Control: «Patrones»: part of the selection (nothing
+     *  selected: of the fixtures the tools work on, in the reading order of
+     *  the plan): "odd" (the 1st, the 3rd...), "even" (the 2nd, the 4th...),
+     *  "firstHalf" or "secondHalf" (the middle one in the first half) */
+    Q_INVOKABLE void selectPattern(const QString &pattern);
+    QString pickMode() const;
+    void setPickMode(const QString &mode);
 
     /*********************************************************************
      * DMX Total Control: groups isolated on the plan of «Programar». While
@@ -434,6 +455,7 @@ signals:
     void message(const QString &text);
     /** DMX Total Control: groups isolated, or not any more, or theirs changed */
     void isolationChanged();
+    void pickModeChanged();
 
 private slots:
     void slotFixtureRemoved(quint32 fixtureId);
@@ -555,6 +577,8 @@ private:
     bool m_inStep;
     /** DMX Total Control: the groups isolated on the plan, in their order */
     QList<quint32> m_isolated;
+    /** DMX Total Control: «Sumar» ("add"), «Quitar» ("remove") or "" */
+    QString m_pickMode;
     /** keysOf() by fixture, with the mode they were made for */
     mutable QHash<quint32, QPair<const void *, QStringList>> m_keyCache;
     /** The attribute of each channel of the fixtures with values, when their

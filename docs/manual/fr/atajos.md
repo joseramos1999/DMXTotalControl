@@ -129,9 +129,11 @@ Après avoir cliqué sur un fader ou un curseur :
 | **Maj+clic** | Mode Mapper | Utilise le contrôle au lieu de le mapper |
 | **Ctrl+clic** | Boutons Flash du mixeur | Gardent le flash allumé jusqu’au clic suivant |
 | **Ctrl+clic** / **Maj+clic** | Fixtures, groupes et plan 2D (Programmer et Patch), liste des scènes, blocs d’une super scène | Ajoute à la sélection ou en retire |
+| **Alt+clic** / **Alt** en traçant | Tuiles de Programmer, plan 2D et sa légende (Programmer et Patch) | Retire de la sélection |
 | Molette | Plan 2D | Zoom |
 | Glisser avec le bouton droit ou celui du milieu | Plan 2D | Déplace la vue (double-clic : la recentre) |
 | Clic droit | Bouton 15° du plan 2D | Tourne dans l’autre sens |
+| Clic droit, ou un doigt maintenu | Un fixture du plan 2D | Ouvre son menu |
 | Clic droit | Bouton du SHOW (en direct) | Arrête ce qu’il lance (sa scène, son groupe, son playback ou sa palette), même avec GO ; celui d’« Armer les effets » les désarme |
 | Maintenir « Déverrouiller » enfoncé | Show verrouillé | Déverrouille |
 | Maintenir 1 s | Bouton « Arrêt du show » du SHOW, un pad ou une touche mappés, la main du téléphone, « Maintenir pour lever » | Met ou lève l’arrêt du show |

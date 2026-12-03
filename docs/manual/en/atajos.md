@@ -129,9 +129,11 @@ After you click a fader or a slider:
 | **Shift+click** | Learn mode | Uses the control instead of mapping it |
 | **Ctrl+click** | Flash buttons of the mixer | Keeps the flash on until the next click |
 | **Ctrl+click** / **Shift+click** | Fixtures, groups and 2D plan (Program and Patch), scene list, blocks of a super scene | Adds to the selection or removes from it |
+| **Alt+click** / **Alt** while drawing | Tiles of Program, 2D plan and its legend (Program and Patch) | Removes from the selection |
 | Wheel | 2D plan | Zoom |
 | Drag with the right or middle button | 2D plan | Moves the view (double click: centres it) |
 | Right click | 15° button of the 2D plan | Rotates the other way |
+| Right click, or holding a finger | A fixture of the 2D plan | Opens its menu |
 | Right click | SHOW button (live) | Stops what it plays (its scene, its group, its playback or its palette), also with GO; an “Arm effects” button disarms them |
 | Hold down “Unlock” | Locked Show | Unlocks |
 | Hold down for 1 s | “Show stop” button of the SHOW, a mapped pad or key, the hand of the phone, “Hold to release” | Puts the show stop on or takes it away |

@@ -25,14 +25,21 @@ Rectangle {
     id: tile
 
     property string name: ""
+    /** Its model (maker and model): the tooltip says it */
     property string type: ""
     property string address: ""
     /** Its number, for the command line (0: none) */
     property int number: 0
+    /** Its kind (Theme.kindIcon) and the colour of its type, as on the plan */
+    property string kind: ""
+    property int colorIndex: -1
     property bool selected: false
+    /** Its place in the selection (1: the first; 0: not in it), as the plan
+     *  numbers it: the order of the FX and the fans */
+    property int order: 0
 
-    /** The keys held (Qt.ControlModifier, Qt.ShiftModifier): the page builds
-     *  the selection with them */
+    /** The keys held (Qt.ControlModifier, Qt.ShiftModifier, Qt.AltModifier):
+     *  the page builds the selection with them */
     signal clicked(int modifiers)
 
     radius: Theme.radiusSmall
@@ -40,6 +47,25 @@ Rectangle {
     border.color: selected ? Theme.accent : Theme.border
     border.width: selected ? 2 : 1
 
+    // its place in the selection, before the name
+    Rectangle {
+        id: orderPill
+        anchors { left: parent.left; top: parent.top; leftMargin: 6; topMargin: 7 }
+        visible: tile.order > 0
+        width: Math.max(height, orderText.implicitWidth + 8)
+        height: 16
+        radius: height / 2
+        color: Theme.accentFill
+        Text {
+            id: orderText
+            anchors.centerIn: parent
+            text: tile.order
+            font.family: Theme.monoFamily
+            font.pixelSize: 10
+            font.weight: Font.Bold
+            color: Theme.accentText
+        }
+    }
     Text {
         id: numberText
         anchors { right: parent.right; top: parent.top; margins: 7 }
@@ -51,7 +77,9 @@ Rectangle {
         color: tile.selected ? Theme.text : Theme.textFaint
     }
     Text {
-        anchors { left: parent.left; right: numberText.visible ? numberText.left : parent.right; top: parent.top; margins: 8 }
+        anchors { left: orderPill.visible ? orderPill.right : parent.left
+                  right: numberText.visible ? numberText.left : parent.right
+                  top: parent.top; margins: 8; leftMargin: orderPill.visible ? 5 : 8 }
         text: tile.name
         elide: Text.ElideRight
         font.pixelSize: Theme.fontSmall + 1
@@ -65,16 +93,14 @@ Rectangle {
         font.pixelSize: 10
         color: Theme.textDim
     }
-    // its type, where it fits whole (else: on hover)
-    Text {
-        id: typeText
+    // its kind, in the colour of its type (the plan's glyph); the tooltip
+    // names the model
+    IconLabel {
         anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
-        text: tile.type
-        width: parent.width / 2
-        visible: implicitWidth <= width
-        horizontalAlignment: Text.AlignRight
-        font.pixelSize: 9
-        color: tile.selected ? Theme.textDim : Theme.textFaint
+        visible: tile.kind.length > 0
+        icon: Theme.kindIcon(tile.kind)
+        size: 11
+        color: Theme.fixtureTypeColor(tile.colorIndex)
     }
 
     MouseArea {
@@ -83,8 +109,9 @@ Rectangle {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: (ev) => tile.clicked(ev.modifiers)
-        ToolTip.text: tile.type
-        ToolTip.visible: containsMouse && !typeText.visible && tile.type.length > 0
+        ToolTip.text: tile.kind.length > 0 ? Theme.kindName(tile.kind) + (tile.type.length > 0 ? " · " + tile.type : "")
+                                           : tile.type
+        ToolTip.visible: containsMouse && ToolTip.text.length > 0
         ToolTip.delay: 600
     }
 }
