@@ -5907,6 +5907,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Options</translation>
     </message>
     <message>
+        <source>Ctrl+%1</source>
+        <translation>Ctrl+%1</translation>
+    </message>
+    <message>
         <source>CPU %1 %</source>
         <translation>CPU %1&#xa0;%</translation>
     </message>
@@ -8153,6 +8157,30 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
         <translation>Le SHOW garde ses images par leur chemin complet&#xa0;: elles ne se verront pas sur un autre ordinateur si le dossier change (%1)</translation>
+    </message>
+    <message>
+        <source>The last one I used</source>
+        <translation>La dernière utilisée</translation>
+    </message>
+    <message>
+        <source>Page at startup</source>
+        <translation>Page au démarrage</translation>
+    </message>
+    <message>
+        <source>Live after an unexpected close or when the screen of the page is locked. Not when the SHOW opens full screen</source>
+        <translation>Direct après une fermeture inattendue ou quand l’écran de la page est verrouillé. Pas quand le SHOW s’ouvre en plein écran</translation>
+    </message>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barre d’onglets</translation>
+    </message>
+    <message>
+        <source>Which tabs are on the left, and in which order, on this computer. Also with a right click on the bar</source>
+        <translation>Quels onglets sont à gauche, et dans quel ordre, sur cet ordinateur. Aussi avec un clic droit sur la barre</translation>
+    </message>
+    <message>
+        <source>Customize…</source>
+        <translation>Personnaliser…</translation>
     </message>
 </context>
 <context>
@@ -15674,6 +15702,104 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Group %1</source>
         <translation>Groupe %1</translation>
+    </message>
+</context>
+<context>
+    <name>NavRail</name>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barre d’onglets</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Masquer</translation>
+    </message>
+    <message>
+        <source>Always on the bar</source>
+        <translation>Toujours dans la barre</translation>
+    </message>
+    <message>
+        <source>Its key and the links still open it; what is mapped still works</source>
+        <translation>Sa touche et les liens l’ouvrent toujours&#xa0;; ce qui est mappé fonctionne toujours</translation>
+    </message>
+    <message>
+        <source>Put it back on the bar</source>
+        <translation>Remettre dans la barre</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <source>Hidden tabs</source>
+        <translation>Onglets masqués</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nouveau</translation>
+    </message>
+    <message>
+        <source>Add a tab</source>
+        <translation>Ajouter un onglet</translation>
+    </message>
+    <message>
+        <source>All are on the bar</source>
+        <translation>Tous sont dans la barre</translation>
+    </message>
+    <message>
+        <source>Customize the bar…</source>
+        <translation>Personnaliser la barre…</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Réinitialiser la barre</translation>
+    </message>
+    <message>
+        <source>The tabs as when the program was installed</source>
+        <translation>Les onglets comme à l’installation du programme</translation>
+    </message>
+</context>
+<context>
+    <name>RailDialog</name>
+    <message>
+        <source>Customize the bar</source>
+        <translation>Personnaliser la barre</translation>
+    </message>
+    <message>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>Les onglets à gauche, sur cet ordinateur. Une page masquée s’ouvre toujours avec sa touche ou un lien, et ce qui est mappé fonctionne toujours&#xa0;; pour la protéger, verrouillez son écran.</translation>
+    </message>
+    <message>
+        <source>Always on the bar: the way back to this list</source>
+        <translation>Toujours dans la barre&#xa0;: le chemin pour revenir à cette liste</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nouveau</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
+        <source>On the bar</source>
+        <translation>Dans la barre</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Réinitialiser la barre</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
     </message>
 </context>
 </TS>

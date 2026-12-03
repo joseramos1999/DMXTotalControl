@@ -16,6 +16,7 @@ Alle Tasten und Kombinationen des Programms, nach Seite. Die Tasten, die Sie sel
 | **F8** | Zuordnungen |
 | **F9** | Optionen |
 | **F10** | Playbacks |
+| **Strg+1** … **Strg+9** | Der erste bis neunte Tab der Seitenleiste, in ihrer Reihenfolge (siehe [Die Tab-Leiste](index.md#die-tab-leiste)); auch mit dem Ziffernblock |
 | **F11** | Vollbild (und zurück zum Fenster) |
 | **F12** | Öffnet dieses Handbuch auf der Seite, auf der Sie sind (auch die Taste **„?“** in der oberen Leiste) |
 | **Strg+N** | Neue Show |

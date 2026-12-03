@@ -51,6 +51,17 @@ Das Fenster hat drei Teile: die obere Leiste, die Seitenleiste mit den Seiten un
 
 Unten in der Seitenleiste stehen die Programmversion und die **CPU**-Auslastung des Programms („CPU 12 %“, alle Kerne des Computers zusammen). Ab 70 % wird sie orange, ab 90 % rot: Die Ausgabe kann aus dem Takt geraten. Schließen Sie andere Programme oder stoppen Sie einige Effekte. Mit der Maus darüber zeigt sie auch, wie viel der ganze Computer nutzt. Die [Zustandsanzeige](directo.md#zustandsanzeige) warnt, wenn die CPU hoch bleibt oder Frames verspätet kommen, auch bei gesperrter SHOW, wenn die Seitenleiste nicht zu sehen ist.
 
+### Die Tab-Leiste
+
+Die Tabs der Seitenleiste lassen sich auf jedem Computer ordnen und ausblenden. Klicken Sie mit der rechten Maustaste auf die Leiste, oder halten Sie einen Tab gedrückt, um ihr Menü zu öffnen: **Ausblenden**, **Nach oben**, **Nach unten**, die **Ausgeblendeten Tabs** (um einen zu öffnen, ohne ihn in die Leiste zu setzen), **Tab hinzufügen**, **Leiste anpassen…** und **Leiste zurücksetzen** (die Tabs wie bei der Installation des Programms). **Leiste anpassen** (auch in [Optionen](opciones.md#allgemein)) zeigt alle Seiten der Reihe nach, jede mit ihren Pfeilen und dem Schalter **In der Leiste**. Änderungen sind sofort zu sehen und werden auf diesem Computer gespeichert, nicht in der Show. Die Tabs ändern ihre Reihenfolge nur mit den Pfeilen oder mit Nach oben und Nach unten, nie durch Ziehen.
+
+- **Optionen** wird nie ausgeblendet: Es ist der Weg zurück zu dieser Liste.
+- Ausblenden ist nicht Sperren: Eine ausgeblendete Seite öffnet sich weiterhin mit ihrer F-Taste oder einem Link von „Prüfen“, und Zugeordnetes funktioniert weiterhin. Solange sie auf dem Bildschirm ist, erscheint ihr Tab gedimmt am Ende der Leiste, und ihr Menü bietet **Wieder in die Leiste**. Um sie zu schützen, sperren Sie ihren Bildschirm.
+- Bei gesperrtem Setup fragt jede Änderung der Leiste (ausblenden, hinzufügen, verschieben, anpassen oder zurücksetzen) nach dem Passwort.
+- **Strg+1** bis **Strg+9** öffnen den ersten bis neunten Tab der Leiste, in ihrer Reihenfolge. Die F-Tasten öffnen immer ihre Seite, wo auch immer ihr Tab ist.
+- Passen die Tabs nicht hinein, scrollt die Leiste mit dem Mausrad oder mit dem Finger. Bewegt sie sich von selbst (Sie haben eine Seite mit einer Taste oder einem Link geöffnet, oder ihre Tabs haben sich geändert), nimmt sie eine halbe Sekunde lang keine Berührung an.
+- Neue Seiten, die ein Update bringt, kommen ausgeblendet an, im Menü und in Leiste anpassen als „Neu“ markiert.
+
 ### Die obere Leiste
 
 ![Die obere Leiste mit der Zustandsanzeige: alles in Ordnung, und ein Fehler](../img/piloto.png)

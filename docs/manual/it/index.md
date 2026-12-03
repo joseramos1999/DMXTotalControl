@@ -51,6 +51,17 @@ La finestra ha tre parti: la barra superiore, la barra laterale con le pagine e 
 
 In fondo alla barra laterale ci sono la versione del programma e la **CPU** che usa («CPU 12 %», di tutti i core del computer insieme). Dal 70 % diventa arancione, e dal 90 %, rossa: l'uscita può perdere il ritmo. Chiudi altri programmi o ferma alcuni effetti. Con il mouse sopra dice anche quanto usa tutto il computer. La [spia di salute](directo.md#spia-di-salute) avvisa quando la CPU resta alta o i fotogrammi arrivano in ritardo, anche con lo SHOW bloccato, quando la barra laterale non si vede.
 
+### La barra delle schede
+
+Le schede della barra laterale si possono ordinare e nascondere su ogni computer. Fai clic destro sulla barra, o tieni premuta una scheda, per aprire il suo menu: **Nascondi**, **Sposta su**, **Sposta giù**, le **Schede nascoste** (per aprirne una senza metterla nella barra), **Aggiungi scheda**, **Personalizza la barra…** e **Ripristina la barra** (le schede come all'installazione del programma). **Personalizza la barra** (anche in [Opzioni](opciones.md#generale)) mostra tutte le pagine in ordine, ognuna con le sue frecce e l'interruttore **Nella barra**. Le modifiche si vedono subito e si salvano su questo computer, non nello show. Le schede cambiano ordine solo con le frecce o con Sposta su e Sposta giù, mai trascinandole.
+
+- **Opzioni** non si nasconde mai: è la via per tornare a questo elenco.
+- Nascondere non è bloccare: una pagina nascosta si apre ancora con il suo tasto F o un link di «Controlla», e ciò che è mappato funziona ancora. Mentre è sullo schermo, la sua scheda appare attenuata in fondo alla barra, e il suo menu ha **Rimetti nella barra**. Per proteggerla, blocca la sua schermata.
+- Con il Setup bloccato, cambiare la barra (nascondere, aggiungere, spostare, personalizzare o ripristinare) chiede la password.
+- **Ctrl+1** fino a **Ctrl+9** aprono dalla prima alla nona scheda della barra, nel suo ordine. I tasti F aprono sempre la loro pagina, ovunque sia la sua scheda.
+- Se le schede non ci stanno, la barra scorre con la rotella o con il dito. Quando si muove da sola (hai aperto una pagina con un tasto o un link, o le sue schede sono cambiate), ignora i tocchi per mezzo secondo.
+- Le pagine nuove che porta un aggiornamento arrivano nascoste, segnate «Nuova» nel menu e in Personalizza la barra.
+
 ### La barra superiore
 
 ![La barra superiore con la spia di salute: tutto a posto, e un errore](../img/piloto.png)

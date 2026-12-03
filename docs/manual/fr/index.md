@@ -51,6 +51,17 @@ La fenêtre a trois parties : la barre du haut, la barre latérale avec les pag
 
 En bas de la barre latérale se trouvent la version du programme et le **CPU** qu’il utilise (« CPU 12 % », tous les cœurs de l’ordinateur réunis). Dès 70 %, il devient orange, et dès 90 %, rouge : la sortie peut perdre le rythme. Fermez d’autres programmes ou arrêtez quelques effets. Avec la souris dessus, il indique aussi ce qu’utilise tout l’ordinateur. Le [témoin de santé](directo.md#témoin-de-santé) prévient quand le CPU reste élevé ou que des trames arrivent en retard, aussi avec le SHOW verrouillé, quand la barre latérale n’est pas affichée.
 
+### La barre d’onglets
+
+Les onglets de la barre latérale peuvent être ordonnés et masqués sur chaque ordinateur. Faites un clic droit sur la barre, ou maintenez un onglet appuyé, pour ouvrir son menu : **Masquer**, **Monter**, **Descendre**, les **Onglets masqués** (pour en ouvrir un sans le mettre dans la barre), **Ajouter un onglet**, **Personnaliser la barre…** et **Réinitialiser la barre** (les onglets comme à l’installation du programme). **Personnaliser la barre** (aussi dans [Options](opciones.md#général)) montre toutes les pages dans l’ordre, chacune avec ses flèches et l’interrupteur **Dans la barre**. Les changements se voient aussitôt et sont enregistrés sur cet ordinateur, pas dans le show. Les onglets ne changent d’ordre qu’avec les flèches ou avec Monter et Descendre, jamais en les faisant glisser.
+
+- **Options** n’est jamais masqué : c’est le chemin pour revenir à cette liste.
+- Masquer n’est pas verrouiller : une page masquée s’ouvre toujours avec sa touche F ou un lien de « Vérifier », et ce qui est mappé fonctionne toujours. Tant qu’elle est à l’écran, son onglet apparaît atténué au bout de la barre, et son menu propose **Remettre dans la barre**. Pour la protéger, verrouillez son écran.
+- Avec la Configuration verrouillée, changer la barre (masquer, ajouter, déplacer, personnaliser ou réinitialiser) demande le mot de passe.
+- **Ctrl+1** à **Ctrl+9** ouvrent du premier au neuvième onglet de la barre, dans son ordre. Les touches F ouvrent toujours leur page, où que soit son onglet.
+- Si les onglets ne tiennent pas, la barre défile avec la molette ou avec le doigt. Quand elle bouge toute seule (vous avez ouvert une page avec une touche ou un lien, ou ses onglets ont changé), elle ignore les appuis pendant une demi-seconde.
+- Les pages nouvelles qu’apporte une mise à jour arrivent masquées, marquées « Nouveau » dans le menu et dans Personnaliser la barre.
+
 ### La barre du haut
 
 ![La barre du haut avec le témoin de santé : tout va bien, et une erreur](../img/piloto.png)

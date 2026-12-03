@@ -51,6 +51,17 @@ La ventana tiene tres partes: la barra superior, la barra lateral con las págin
 
 Abajo de la barra lateral están la versión del programa y la **CPU** que usa («CPU 12 %», de todos los núcleos del ordenador juntos). Desde el 70 % se pone naranja, y desde el 90 %, roja: la salida puede perder el ritmo. Cierra otros programas o para algunos efectos. Con el ratón encima dice también cuánto usa todo el ordenador. El [piloto de salud](directo.md#piloto-de-salud) avisa cuando la CPU sigue alta o los fotogramas llegan con retraso, también con el SHOW bloqueado, cuando la barra lateral no se ve.
 
+### La barra de pestañas
+
+Las pestañas de la barra lateral se pueden ordenar y ocultar en cada ordenador. Haz clic derecho en la barra, o mantén pulsada una pestaña, para abrir su menú: **Ocultar**, **Subir**, **Bajar**, las **Pestañas ocultas** (para abrir una sin ponerla en la barra), **Añadir pestaña**, **Personalizar la barra…** y **Restablecer la barra** (las pestañas como al instalar el programa). **Personalizar la barra** (también en [Opciones](opciones.md#general)) muestra todas las páginas en orden, cada una con sus flechas y el interruptor **En la barra**. Los cambios se ven al momento y se guardan en este ordenador, no en el show. Las pestañas solo cambian de orden con las flechas o con Subir y Bajar, nunca arrastrándolas.
+
+- **Opciones** nunca se oculta: es el camino de vuelta a esta lista.
+- Ocultar no es bloquear: una página oculta se sigue abriendo con su tecla F o un enlace de «Revisar», y lo mapeado sigue funcionando. Mientras está en pantalla, su pestaña se ve atenuada al final de la barra, y su menú tiene **Volver a la barra**. Para protegerla, bloquea su pantalla.
+- Con el Setup bloqueado, cambiar la barra (ocultar, añadir, mover, personalizar o restablecer) pide la contraseña.
+- **Ctrl+1** a **Ctrl+9** abren de la primera a la novena pestaña de la barra, en su orden. Las teclas F abren siempre su página, esté donde esté su pestaña.
+- Si las pestañas no caben, la barra se desplaza con la rueda o con el dedo. Cuando se mueve sola (abriste una página con una tecla o un enlace, o cambiaron sus pestañas), no hace caso a los toques durante medio segundo.
+- Las páginas nuevas que traiga una actualización llegan ocultas, marcadas «Nueva» en el menú y en Personalizar la barra.
+
 ### La barra superior
 
 ![La barra superior con el piloto de salud: todo bien, y un error](img/piloto.png)

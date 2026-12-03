@@ -5907,6 +5907,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Optionen</translation>
     </message>
     <message>
+        <source>Ctrl+%1</source>
+        <translation>Strg+%1</translation>
+    </message>
+    <message>
         <source>CPU %1 %</source>
         <translation>CPU %1 %</translation>
     </message>
@@ -8153,6 +8157,30 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
         <translation>Die SHOW speichert ihre Bilder mit dem vollständigen Pfad: Auf einem anderen Computer sind sie nicht zu sehen, wenn sich der Ordner ändert (%1)</translation>
+    </message>
+    <message>
+        <source>The last one I used</source>
+        <translation>Die zuletzt benutzte</translation>
+    </message>
+    <message>
+        <source>Page at startup</source>
+        <translation>Seite beim Start</translation>
+    </message>
+    <message>
+        <source>Live after an unexpected close or when the screen of the page is locked. Not when the SHOW opens full screen</source>
+        <translation>Live nach einem unerwarteten Beenden oder wenn der Bildschirm der Seite gesperrt ist. Nicht, wenn die SHOW im Vollbild öffnet</translation>
+    </message>
+    <message>
+        <source>Tab bar</source>
+        <translation>Tab-Leiste</translation>
+    </message>
+    <message>
+        <source>Which tabs are on the left, and in which order, on this computer. Also with a right click on the bar</source>
+        <translation>Welche Tabs links sind und in welcher Reihenfolge, auf diesem Computer. Auch mit einem Rechtsklick auf die Leiste</translation>
+    </message>
+    <message>
+        <source>Customize…</source>
+        <translation>Anpassen…</translation>
     </message>
 </context>
 <context>
@@ -15674,6 +15702,104 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Group %1</source>
         <translation>Gruppe %1</translation>
+    </message>
+</context>
+<context>
+    <name>NavRail</name>
+    <message>
+        <source>Tab bar</source>
+        <translation>Tab-Leiste</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Ausblenden</translation>
+    </message>
+    <message>
+        <source>Always on the bar</source>
+        <translation>Immer in der Leiste</translation>
+    </message>
+    <message>
+        <source>Its key and the links still open it; what is mapped still works</source>
+        <translation>Ihre Taste und die Links öffnen sie weiterhin; Zugeordnetes funktioniert weiterhin</translation>
+    </message>
+    <message>
+        <source>Put it back on the bar</source>
+        <translation>Wieder in die Leiste</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Nach oben</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Nach unten</translation>
+    </message>
+    <message>
+        <source>Hidden tabs</source>
+        <translation>Ausgeblendete Tabs</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Neu</translation>
+    </message>
+    <message>
+        <source>Add a tab</source>
+        <translation>Tab hinzufügen</translation>
+    </message>
+    <message>
+        <source>All are on the bar</source>
+        <translation>Alle sind in der Leiste</translation>
+    </message>
+    <message>
+        <source>Customize the bar…</source>
+        <translation>Leiste anpassen…</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Leiste zurücksetzen</translation>
+    </message>
+    <message>
+        <source>The tabs as when the program was installed</source>
+        <translation>Die Tabs wie bei der Installation des Programms</translation>
+    </message>
+</context>
+<context>
+    <name>RailDialog</name>
+    <message>
+        <source>Customize the bar</source>
+        <translation>Leiste anpassen</translation>
+    </message>
+    <message>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>Die Tabs links, auf diesem Computer. Eine ausgeblendete Seite öffnet sich weiterhin mit ihrer Taste oder einem Link, und Zugeordnetes funktioniert weiterhin; um sie zu schützen, sperren Sie ihren Bildschirm.</translation>
+    </message>
+    <message>
+        <source>Always on the bar: the way back to this list</source>
+        <translation>Immer in der Leiste: der Weg zurück zu dieser Liste</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Neu</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Nach oben</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Nach unten</translation>
+    </message>
+    <message>
+        <source>On the bar</source>
+        <translation>In der Leiste</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Leiste zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
     </message>
 </context>
 </TS>

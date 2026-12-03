@@ -16,6 +16,7 @@ Tutti i tasti e le combinazioni del programma, per pagina. I tasti che assegni t
 | **F8** | Mappature |
 | **F9** | Opzioni |
 | **F10** | Playback |
+| **Ctrl+1** … **Ctrl+9** | Dalla prima alla nona scheda della barra laterale, nel suo ordine (vedi [La barra delle schede](index.md#la-barra-delle-schede)); anche con il tastierino numerico |
 | **F11** | Schermo intero (e ritorno alla finestra) |
 | **F12** | Apre questo manuale alla pagina in cui ti trovi (anche il tasto **«?»** della barra superiore) |
 | **Ctrl+N** | Nuovo show |

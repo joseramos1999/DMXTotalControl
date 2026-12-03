@@ -26,6 +26,16 @@ AbstractButton {
 
     property string iconGlyph: ""
     property string shortcutHint: ""
+    /** (barra de pestañas · ola 1) A page off the rail, shown at its end while
+     *  it is on screen: dimmed */
+    property bool dimmed: false
+    /** Its screen is locked: a padlock (it asks the password) */
+    property bool locked: false
+
+    /** A long press (a finger, or the mouse held): the menu of the rail,
+     *  never the page (no click after it) */
+    signal contextRequested()
+    onPressAndHold: contextRequested()
 
     width: 76
     height: 66
@@ -33,9 +43,11 @@ AbstractButton {
     hoverEnabled: true
     focusPolicy: Qt.NoFocus
 
-    ToolTip.visible: hovered && shortcutHint.length > 0
+    // (its keys; its whole name when it is shortened)
+    ToolTip.visible: hovered && (shortcutHint.length > 0 || nameText.truncated)
     ToolTip.delay: 600
-    ToolTip.text: shortcutHint
+    ToolTip.text: (nameText.truncated ? control.text + (shortcutHint.length > 0 ? "  ·  " : "") : "") + shortcutHint
+    opacity: dimmed ? 0.55 : 1
 
     background: Rectangle {
         color: control.checked ? Theme.surfaceRaised : (control.hovered ? Theme.surface : "transparent")
@@ -63,12 +75,28 @@ AbstractButton {
             color: control.checked ? Theme.accent : Theme.textDim
         }
         Text {
+            id: nameText
             anchors.horizontalCenter: parent.horizontalCenter
+            // (a name wider than the button takes the rail as before, 84 px:
+            // «Programmieren», «Mapeamentos» whole; only a longer one is
+            // shortened, whole in the tooltip)
+            width: Math.min(implicitWidth, control.width + 8)
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignHCenter
             text: control.text
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSmall
             font.weight: Font.DemiBold
             color: control.checked ? Theme.text : Theme.textDim
         }
+    }
+
+    // locked: it asks the password
+    IconLabel {
+        visible: control.locked
+        anchors { right: parent.right; top: parent.top; margins: 6 }
+        icon: Theme.iconLock
+        size: 10
+        color: Theme.warning
     }
 }

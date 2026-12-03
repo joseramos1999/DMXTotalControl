@@ -5907,6 +5907,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Opzioni</translation>
     </message>
     <message>
+        <source>Ctrl+%1</source>
+        <translation>Ctrl+%1</translation>
+    </message>
+    <message>
         <source>CPU %1 %</source>
         <translation>CPU %1 %</translation>
     </message>
@@ -8153,6 +8157,30 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
         <translation>Lo SHOW conserva le sue immagini con il percorso completo: non si vedranno su un altro computer se la cartella cambia (%1)</translation>
+    </message>
+    <message>
+        <source>The last one I used</source>
+        <translation>L&apos;ultima che ho usato</translation>
+    </message>
+    <message>
+        <source>Page at startup</source>
+        <translation>Pagina all&apos;avvio</translation>
+    </message>
+    <message>
+        <source>Live after an unexpected close or when the screen of the page is locked. Not when the SHOW opens full screen</source>
+        <translation>Live dopo una chiusura imprevista o quando la schermata della pagina è bloccata. Non quando lo SHOW si apre a schermo intero</translation>
+    </message>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barra delle schede</translation>
+    </message>
+    <message>
+        <source>Which tabs are on the left, and in which order, on this computer. Also with a right click on the bar</source>
+        <translation>Quali schede sono a sinistra, e in quale ordine, su questo computer. Anche con un clic destro sulla barra</translation>
+    </message>
+    <message>
+        <source>Customize…</source>
+        <translation>Personalizza…</translation>
     </message>
 </context>
 <context>
@@ -15674,6 +15702,104 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Group %1</source>
         <translation>Gruppo %1</translation>
+    </message>
+</context>
+<context>
+    <name>NavRail</name>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barra delle schede</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Nascondi</translation>
+    </message>
+    <message>
+        <source>Always on the bar</source>
+        <translation>Sempre nella barra</translation>
+    </message>
+    <message>
+        <source>Its key and the links still open it; what is mapped still works</source>
+        <translation>Il suo tasto e i link la aprono ancora; ciò che è mappato funziona ancora</translation>
+    </message>
+    <message>
+        <source>Put it back on the bar</source>
+        <translation>Rimetti nella barra</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Sposta su</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Sposta giù</translation>
+    </message>
+    <message>
+        <source>Hidden tabs</source>
+        <translation>Schede nascoste</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nuova</translation>
+    </message>
+    <message>
+        <source>Add a tab</source>
+        <translation>Aggiungi scheda</translation>
+    </message>
+    <message>
+        <source>All are on the bar</source>
+        <translation>Sono tutte nella barra</translation>
+    </message>
+    <message>
+        <source>Customize the bar…</source>
+        <translation>Personalizza la barra…</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Ripristina la barra</translation>
+    </message>
+    <message>
+        <source>The tabs as when the program was installed</source>
+        <translation>Le schede come all&apos;installazione del programma</translation>
+    </message>
+</context>
+<context>
+    <name>RailDialog</name>
+    <message>
+        <source>Customize the bar</source>
+        <translation>Personalizza la barra</translation>
+    </message>
+    <message>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>Le schede a sinistra, su questo computer. Una pagina nascosta si apre ancora con il suo tasto o un link, e ciò che è mappato funziona ancora; per proteggerla, blocca la sua schermata.</translation>
+    </message>
+    <message>
+        <source>Always on the bar: the way back to this list</source>
+        <translation>Sempre nella barra: la via per tornare a questo elenco</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nuova</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Sposta su</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Sposta giù</translation>
+    </message>
+    <message>
+        <source>On the bar</source>
+        <translation>Nella barra</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Ripristina la barra</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
     </message>
 </context>
 </TS>

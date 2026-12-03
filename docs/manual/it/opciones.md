@@ -12,6 +12,8 @@ Le impostazioni di questa pagina sono del computer, non dello show: valgono per 
 - **Tema**: **Scuro**, **Chiaro**, **Alto contrasto** o **Notte (attenuato)**. Cambia subito. Chiaro, per sale illuminate; Alto contrasto, per leggere da lontano; Notte, molto scuro e in rosso, per una regia al buio senza abbagliarti. Il [controllo remoto](remoto.md) segue lo stesso tema.
 - **Dimensione dell'interfaccia**: dall'80 % al 150 %, più piccola per i portatili piccoli e più grande per gli schermi touch. Si applica al prossimo avvio del programma.
 - **Apri l'ultimo show all'avvio**.
+- **Pagina all'avvio**: la pagina che si apre all'avvio, una delle schede o **L'ultima che ho usato**. Dopo una chiusura inaspettata si apre sempre Live, e anche se la schermata di quella pagina è bloccata (all'avvio la password non viene mai chiesta). Non conta se lo SHOW si apre a schermo intero all'avvio.
+- **Barra delle schede**: **Personalizza…** sceglie quali schede sono nella barra laterale e in quale ordine, su questo computer. Vedi [La barra delle schede](index.md#la-barra-delle-schede).
 - **Controlla l'impianto all'apertura di uno show** (attivo): qualche secondo dopo l'apertura di uno show, se il [controllo dell'impianto](patch.md#controllare-limpianto) trova qualcosa di grave, una barra lo dice nelle pagine di allestimento (nello SHOW, in Live e con lo SHOW bloccato, un messaggio). Disattivato, non avvisa e le fixture senza la loro definizione si segnalano a parte (quelle di un canale, sempre a parte); «Controlla» continua a contare.
 
 > **Consiglio:** il tema Chiaro va meglio nelle prove di giorno o all'aperto; Alto contrasto, quando c'è molta luce intorno allo schermo.

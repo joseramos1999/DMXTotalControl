@@ -5908,6 +5908,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Opciones</translation>
     </message>
     <message>
+        <source>Ctrl+%1</source>
+        <translation>Ctrl+%1</translation>
+    </message>
+    <message>
         <source>CPU %1 %</source>
         <translation>CPU %1 %</translation>
     </message>
@@ -8154,6 +8158,30 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
         <translation>El SHOW guarda sus imágenes con su ruta completa: no se verán en otro ordenador si la carpeta cambia (%1)</translation>
+    </message>
+    <message>
+        <source>The last one I used</source>
+        <translation>La última que usé</translation>
+    </message>
+    <message>
+        <source>Page at startup</source>
+        <translation>Página al arrancar</translation>
+    </message>
+    <message>
+        <source>Live after an unexpected close or when the screen of the page is locked. Not when the SHOW opens full screen</source>
+        <translation>Directo tras un cierre inesperado o si la pantalla de la página está bloqueada. No cuando el SHOW se abre a pantalla completa</translation>
+    </message>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barra de pestañas</translation>
+    </message>
+    <message>
+        <source>Which tabs are on the left, and in which order, on this computer. Also with a right click on the bar</source>
+        <translation>Qué pestañas hay a la izquierda, y en qué orden, en este ordenador. También con clic derecho en la barra</translation>
+    </message>
+    <message>
+        <source>Customize…</source>
+        <translation>Personalizar…</translation>
     </message>
 </context>
 <context>
@@ -15675,6 +15703,104 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Group %1</source>
         <translation>Grupo %1</translation>
+    </message>
+</context>
+<context>
+    <name>NavRail</name>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barra de pestañas</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Ocultar</translation>
+    </message>
+    <message>
+        <source>Always on the bar</source>
+        <translation>Siempre en la barra</translation>
+    </message>
+    <message>
+        <source>Its key and the links still open it; what is mapped still works</source>
+        <translation>Su tecla y los enlaces la siguen abriendo; lo mapeado sigue funcionando</translation>
+    </message>
+    <message>
+        <source>Put it back on the bar</source>
+        <translation>Volver a la barra</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Subir</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Bajar</translation>
+    </message>
+    <message>
+        <source>Hidden tabs</source>
+        <translation>Pestañas ocultas</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nueva</translation>
+    </message>
+    <message>
+        <source>Add a tab</source>
+        <translation>Añadir pestaña</translation>
+    </message>
+    <message>
+        <source>All are on the bar</source>
+        <translation>Están todas en la barra</translation>
+    </message>
+    <message>
+        <source>Customize the bar…</source>
+        <translation>Personalizar la barra…</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Restablecer la barra</translation>
+    </message>
+    <message>
+        <source>The tabs as when the program was installed</source>
+        <translation>Las pestañas como al instalar el programa</translation>
+    </message>
+</context>
+<context>
+    <name>RailDialog</name>
+    <message>
+        <source>Customize the bar</source>
+        <translation>Personalizar la barra</translation>
+    </message>
+    <message>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>Las pestañas de la izquierda, en este ordenador. Una página oculta se sigue abriendo con su tecla o un enlace, y lo mapeado sigue funcionando; para protegerla, bloquea su pantalla.</translation>
+    </message>
+    <message>
+        <source>Always on the bar: the way back to this list</source>
+        <translation>Siempre en la barra: el camino de vuelta a esta lista</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nueva</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Subir</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Bajar</translation>
+    </message>
+    <message>
+        <source>On the bar</source>
+        <translation>En la barra</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Restablecer la barra</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
     </message>
 </context>
 </TS>

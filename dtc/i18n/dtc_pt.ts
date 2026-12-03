@@ -5907,6 +5907,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Opções</translation>
     </message>
     <message>
+        <source>Ctrl+%1</source>
+        <translation>Ctrl+%1</translation>
+    </message>
+    <message>
         <source>CPU %1 %</source>
         <translation>CPU %1 %</translation>
     </message>
@@ -8153,6 +8157,30 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>The SHOW keeps its pictures by their whole path: they won&apos;t be seen on another computer if the folder changes (%1)</source>
         <translation>O SHOW guarda as suas imagens pelo caminho completo: elas não serão vistas em outro computador se a pasta mudar (%1)</translation>
+    </message>
+    <message>
+        <source>The last one I used</source>
+        <translation>A última que usei</translation>
+    </message>
+    <message>
+        <source>Page at startup</source>
+        <translation>Página ao iniciar</translation>
+    </message>
+    <message>
+        <source>Live after an unexpected close or when the screen of the page is locked. Not when the SHOW opens full screen</source>
+        <translation>Ao vivo após um fechamento inesperado ou quando a tela da página está bloqueada. Não quando o SHOW abre em tela cheia</translation>
+    </message>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barra de abas</translation>
+    </message>
+    <message>
+        <source>Which tabs are on the left, and in which order, on this computer. Also with a right click on the bar</source>
+        <translation>Quais abas ficam à esquerda, e em que ordem, neste computador. Também com clique direito na barra</translation>
+    </message>
+    <message>
+        <source>Customize…</source>
+        <translation>Personalizar…</translation>
     </message>
 </context>
 <context>
@@ -15674,6 +15702,104 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>Group %1</source>
         <translation>Grupo %1</translation>
+    </message>
+</context>
+<context>
+    <name>NavRail</name>
+    <message>
+        <source>Tab bar</source>
+        <translation>Barra de abas</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Ocultar</translation>
+    </message>
+    <message>
+        <source>Always on the bar</source>
+        <translation>Sempre na barra</translation>
+    </message>
+    <message>
+        <source>Its key and the links still open it; what is mapped still works</source>
+        <translation>Sua tecla e os links continuam abrindo a página; o que está mapeado continua funcionando</translation>
+    </message>
+    <message>
+        <source>Put it back on the bar</source>
+        <translation>Voltar para a barra</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Mover para cima</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Mover para baixo</translation>
+    </message>
+    <message>
+        <source>Hidden tabs</source>
+        <translation>Abas ocultas</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nova</translation>
+    </message>
+    <message>
+        <source>Add a tab</source>
+        <translation>Adicionar aba</translation>
+    </message>
+    <message>
+        <source>All are on the bar</source>
+        <translation>Todas estão na barra</translation>
+    </message>
+    <message>
+        <source>Customize the bar…</source>
+        <translation>Personalizar a barra…</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Redefinir a barra</translation>
+    </message>
+    <message>
+        <source>The tabs as when the program was installed</source>
+        <translation>As abas como quando o programa foi instalado</translation>
+    </message>
+</context>
+<context>
+    <name>RailDialog</name>
+    <message>
+        <source>Customize the bar</source>
+        <translation>Personalizar a barra</translation>
+    </message>
+    <message>
+        <source>The tabs on the left, on this computer. A hidden page still opens with its key or a link, and what is mapped still works; to protect it, lock its screen.</source>
+        <translation>As abas da esquerda, neste computador. Uma página oculta continua abrindo com sua tecla ou um link, e o que está mapeado continua funcionando; para protegê-la, bloqueie a tela dela.</translation>
+    </message>
+    <message>
+        <source>Always on the bar: the way back to this list</source>
+        <translation>Sempre na barra: o caminho de volta para esta lista</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nova</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Mover para cima</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Mover para baixo</translation>
+    </message>
+    <message>
+        <source>On the bar</source>
+        <translation>Na barra</translation>
+    </message>
+    <message>
+        <source>Reset the bar</source>
+        <translation>Redefinir a barra</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
     </message>
 </context>
 </TS>

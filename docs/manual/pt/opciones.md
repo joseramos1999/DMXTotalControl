@@ -12,6 +12,8 @@ Os ajustes desta página são do computador, não do show: valem para todos os s
 - **Tema**: **Escuro**, **Claro**, **Alto contraste** ou **Noite (atenuado)**. Muda na hora. Claro, para salas iluminadas; Alto contraste, para ler de longe; Noite, muito escuro e em vermelho, para uma cabine no escuro sem ofuscar você. O [controle remoto](remoto.md) segue o mesmo tema.
 - **Tamanho da interface**: de 80 % a 150 %, menor para notebooks pequenos e maior para telas touch. É aplicado na próxima vez que o programa iniciar.
 - **Abrir o último show ao iniciar**.
+- **Página ao iniciar**: a página que abre ao iniciar, uma das abas ou **A última que usei**. Depois de um fechamento inesperado abre sempre Ao vivo, e também se a tela dessa página estiver bloqueada (ao iniciar a senha nunca é pedida). Não conta se o SHOW abre em tela cheia ao iniciar.
+- **Barra de abas**: **Personalizar…** escolhe quais abas ficam na barra lateral e em que ordem, neste computador. Veja [A barra de abas](index.md#a-barra-de-abas).
 - **Revisar a montagem ao abrir um show** (ligado): alguns segundos depois de abrir um show, se a [revisão da montagem](patch.md#revisar-a-montagem) encontra algo grave, uma barra diz isso nas páginas de montagem (no SHOW, em Ao vivo e com o SHOW bloqueado, uma mensagem). Desligado, não avisa e os fixtures sem a sua definição são avisados à parte (os de um canal, sempre à parte); “Revisar” continua contando.
 
 > **Dica:** o tema Claro funciona melhor em ensaios de dia ou ao ar livre; Alto contraste, quando há muita luz em volta da tela.

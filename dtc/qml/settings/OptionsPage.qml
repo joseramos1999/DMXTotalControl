@@ -40,6 +40,20 @@ Item {
     /** «Contar un fallo» is wanted, with the sessions to choose from (Main
      *  has the dialog; Parte 2 · 2) */
     signal crashReportWanted()
+    /** (barra de pestañas · ola 1) «Personalizar la barra» is wanted (Main
+     *  asks the password of the setup first when it is locked) */
+    signal railWanted()
+    /** The pages for «Página al arrancar», in the order of the rail:
+     *  { id, text } (Main.qml) */
+    property var pageChoices: []
+    /** Its choices: Live stored as "", then each page, then the last one */
+    readonly property var startChoices: pageChoices.map(p => ({ code: p.id === "live" ? "" : p.id, name: p.text }))
+                                        .concat([{ code: "last", name: qsTr("The last one I used") }])
+    /** The choice shown: the page saved, Live when this version hasn't it */
+    function startIndex() {
+        const k = startChoices.findIndex(c => c.code === Core.settings.startPage)
+        return k >= 0 ? k : Math.max(0, startChoices.findIndex(c => c.code === ""))
+    }
 
     /** (Parte 2 · 3a) How many versions are kept when the page is shown:
      *  lowering them says how many the next Save of the show open takes
@@ -365,6 +379,27 @@ Item {
                         OptionRow {
                             label: qsTr("Open the last show at startup")
                             AppSwitch { checked: Core.settings.openLastShow; onToggled: Core.settings.openLastShow = checked }
+                        }
+                        // (barra de pestañas · ola 1) never a password at start
+                        OptionRow {
+                            label: qsTr("Page at startup")
+                            hint: qsTr("Live after an unexpected close or when the screen of the page is locked. Not when the SHOW opens full screen")
+                            ComboBox {
+                                Layout.preferredWidth: 200
+                                textRole: "name"
+                                model: page.startChoices
+                                currentIndex: page.startIndex()
+                                onActivated: (i) => Core.settings.startPage = page.startChoices[i].code
+                            }
+                        }
+                        OptionRow {
+                            label: qsTr("Tab bar")
+                            hint: qsTr("Which tabs are on the left, and in which order, on this computer. Also with a right click on the bar")
+                            AppButton {
+                                text: qsTr("Customize…")
+                                iconGlyph: Theme.iconSliders
+                                onClicked: page.railWanted()
+                            }
                         }
                         // Parte 2 · 6: the notice of the check of the setup
                         OptionRow {

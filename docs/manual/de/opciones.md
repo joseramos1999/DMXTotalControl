@@ -12,6 +12,8 @@ Die Einstellungen dieser Seite gehören zum Computer, nicht zur Show: Sie gelten
 - **Design**: **Dunkel**, **Hell**, **Hoher Kontrast** oder **Nacht (gedimmt)**. Ändert sich sofort. Hell für helle Räume; Hoher Kontrast zum Lesen aus der Ferne; Nacht, sehr dunkel und in Rot, für einen dunklen Regieplatz, ohne geblendet zu werden. Die [Fernsteuerung](remoto.md) folgt demselben Design.
 - **Größe der Oberfläche**: von 80 % bis 150 %, kleiner für kleine Laptops und größer für Touchscreens. Wird beim nächsten Start des Programms übernommen.
 - **Letzte Show beim Start öffnen**.
+- **Seite beim Start**: die Seite, die sich beim Start öffnet, einer der Tabs oder **Die zuletzt benutzte**. Nach einem unerwarteten Beenden öffnet sich immer Live, ebenso wenn der Bildschirm dieser Seite gesperrt ist (beim Start wird nie nach dem Passwort gefragt). Zählt nicht, wenn die SHOW beim Start im Vollbild öffnet.
+- **Tab-Leiste**: **Anpassen…** wählt, welche Tabs in der Seitenleiste sind und in welcher Reihenfolge, auf diesem Computer. Siehe [Die Tab-Leiste](index.md#die-tab-leiste).
 - **Rig beim Öffnen einer Show prüfen** (an): Einige Sekunden nach dem Öffnen einer Show sagt eine Leiste auf den Einrichtungsseiten, wenn die [Rig-Prüfung](patch.md#rig-prüfen) etwas Schweres findet (in der SHOW, in Live und bei gesperrter SHOW eine Meldung). Aus, warnt sie nicht, und Fixtures ohne Definition werden eigens gemeldet (die mit einem Kanal immer eigens); „Prüfen“ zählt weiter.
 
 > **Tipp:** Das Design Hell eignet sich besser für Proben bei Tag oder im Freien; Hoher Kontrast, wenn viel Licht um den Bildschirm herum ist.

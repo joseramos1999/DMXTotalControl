@@ -51,6 +51,17 @@ A janela tem três partes: a barra superior, a barra lateral com as páginas e a
 
 Na parte de baixo da barra lateral ficam a versão do programa e a **CPU** que ele usa (“CPU 12 %”, de todos os núcleos do computador juntos). A partir de 70 % ela fica laranja e, a partir de 90 %, vermelha: a saída pode perder o ritmo. Feche outros programas ou pare alguns efeitos. Com o mouse em cima, ela diz também quanto usa o computador inteiro. O [piloto de saúde](directo.md#piloto-de-saúde) avisa quando a CPU continua alta ou os quadros chegam atrasados, também com o SHOW bloqueado, quando a barra lateral não aparece.
 
+### A barra de abas
+
+As abas da barra lateral podem ser ordenadas e ocultadas em cada computador. Clique com o botão direito na barra, ou mantenha uma aba pressionada, para abrir o menu: **Ocultar**, **Mover para cima**, **Mover para baixo**, as **Abas ocultas** (para abrir uma sem colocá-la na barra), **Adicionar aba**, **Personalizar a barra…** e **Redefinir a barra** (as abas como quando o programa foi instalado). **Personalizar a barra** (também em [Opções](opciones.md#geral)) mostra todas as páginas em ordem, cada uma com suas setas e o interruptor **Na barra**. As mudanças aparecem na hora e são salvas neste computador, não no show. As abas só mudam de ordem com as setas ou com Mover para cima e Mover para baixo, nunca arrastando.
+
+- **Opções** nunca é ocultada: é o caminho de volta para esta lista.
+- Ocultar não é bloquear: uma página oculta continua abrindo com sua tecla F ou um link de “Revisar”, e o que está mapeado continua funcionando. Enquanto está na tela, sua aba aparece atenuada no fim da barra, e o menu dela tem **Voltar para a barra**. Para protegê-la, bloqueie a tela dela.
+- Com a Configuração bloqueada, mudar a barra (ocultar, adicionar, mover, personalizar ou redefinir) pede a senha.
+- **Ctrl+1** a **Ctrl+9** abrem da primeira à nona aba da barra, na ordem dela. As teclas F abrem sempre sua página, esteja onde estiver a aba.
+- Se as abas não cabem, a barra rola com a roda do mouse ou com o dedo. Quando ela se move sozinha (você abriu uma página com uma tecla ou um link, ou as abas mudaram), ignora os toques por meio segundo.
+- As páginas novas que uma atualização trouxer chegam ocultas, marcadas “Nova” no menu e em Personalizar a barra.
+
 ### A barra superior
 
 ![A barra superior com o piloto de saúde: tudo certo, e um erro](../img/piloto.png)

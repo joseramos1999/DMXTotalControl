@@ -12,6 +12,8 @@ Les réglages de cette page appartiennent à l’ordinateur, pas au show : ils 
 - **Thème** : **Sombre**, **Clair**, **Contraste élevé** ou **Nuit (atténué)**. Il change immédiatement. Clair, pour les salles éclairées ; Contraste élevé, pour lire de loin ; Nuit, très sombre et en rouge, pour une régie dans le noir sans vous éblouir. La [télécommande](remoto.md) suit le même thème.
 - **Taille de l’interface** : de 80 % à 150 %, plus petite pour les petits portables et plus grande pour les écrans tactiles. S’applique au prochain démarrage du programme.
 - **Ouvrir le dernier show au démarrage**.
+- **Page au démarrage** : la page qui s’ouvre au démarrage, un des onglets ou **La dernière utilisée**. Après une fermeture inattendue, c’est toujours Direct qui s’ouvre, et aussi si l’écran de cette page est verrouillé (au démarrage, le mot de passe n’est jamais demandé). Ne compte pas si le SHOW s’ouvre en plein écran au démarrage.
+- **Barre d’onglets** : **Personnaliser…** choisit quels onglets sont dans la barre latérale et dans quel ordre, sur cet ordinateur. Voir [La barre d’onglets](index.md#la-barre-donglets).
 - **Vérifier l’installation à l’ouverture d’un show** (activé) : quelques secondes après l’ouverture d’un show, si la [vérification de l’installation](patch.md#vérifier-linstallation) trouve quelque chose de grave, une barre le dit sur les pages de préparation (dans le SHOW, en Direct et avec le SHOW verrouillé, un message). Désactivé, elle n’avertit pas et les fixtures sans leur définition sont signalés à part (ceux d’un canal, toujours à part) ; « Vérifier » continue à compter.
 
 > **Conseil :** le thème Clair convient mieux aux répétitions de jour ou en plein air ; Contraste élevé, quand il y a beaucoup de lumière autour de l’écran.

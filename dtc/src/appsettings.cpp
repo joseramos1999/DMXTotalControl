@@ -21,6 +21,7 @@
 #include <QFileInfo>
 #include <QCryptographicHash>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 
 #include "appsettings.h"
 #include "qlcconfig.h"
@@ -53,6 +54,11 @@
 #define KSettingPlanLegend      QStringLiteral("ui/planLegend")
 #define KSettingPlanLabelsProgram QStringLiteral("ui/planLabelsProgram")
 #define KSettingPlanLabelsPatch QStringLiteral("ui/planLabelsPatch")
+// (barra de pestañas · ola 1: the rail on this computer, the page at startup)
+#define KSettingRailOrder       QStringLiteral("ui/railOrder")
+#define KSettingRailHidden      QStringLiteral("ui/railHidden")
+#define KSettingStartPage       QStringLiteral("startup/page")
+#define KSettingLastPage        QStringLiteral("startup/lastPage")
 #define KSettingKeepAwake       QStringLiteral("power/keepAwake")
 #define KSettingShowMode        QStringLiteral("live/showMode")
 #define KSettingAutoDisarm      QStringLiteral("safety/autoDisarmMinutes")
@@ -737,4 +743,114 @@ void AppSettings::setPlanLabelsPatch(const QString &labels)
     else
         m_settings.setValue(KSettingPlanLabelsPatch, value);
     emit planLabelsChanged();
+}
+
+/*********************************************************************
+ * The rail of the pages (barra de pestañas · ola 1)
+ *********************************************************************/
+
+bool AppSettings::railId(const QString &id)
+{
+    static const QRegularExpression pattern(QStringLiteral("^[a-z][a-z0-9-]{0,31}$"));
+    return pattern.match(id).hasMatch();
+}
+
+// the ids of a list that are ids, each once, 64 at most (what railorder.js
+// keeps)
+static QStringList railIds(const QStringList &ids)
+{
+    QStringList result;
+    for (const QString &id : ids)
+        if (AppSettings::railId(id) && result.contains(id) == false && result.count() < 64)
+            result << id;
+    return result;
+}
+
+QStringList AppSettings::railOrder() const
+{
+    if (m_railOverride)
+        return m_railOrderOverride;
+    return railIds(m_settings.value(KSettingRailOrder).toStringList());
+}
+
+QStringList AppSettings::railHidden() const
+{
+    if (m_railOverride)
+        return m_railHiddenOverride;
+    return railIds(m_settings.value(KSettingRailHidden).toStringList());
+}
+
+void AppSettings::setRail(const QStringList &order, const QStringList &hidden)
+{
+    const QStringList newOrder = railIds(order);
+    const QStringList newHidden = railIds(hidden);
+    const bool same = newOrder == railOrder() && newHidden == railHidden();
+    const bool wasOverride = m_railOverride;
+    m_railOverride = false;
+    m_railOrderOverride.clear();
+    m_railHiddenOverride.clear();
+    // (nothing kept for a new install: the rail of the version that runs)
+    if (newOrder.isEmpty())
+        m_settings.remove(KSettingRailOrder);
+    else
+        m_settings.setValue(KSettingRailOrder, newOrder);
+    if (newHidden.isEmpty())
+        m_settings.remove(KSettingRailHidden);
+    else
+        m_settings.setValue(KSettingRailHidden, newHidden);
+    if (same == false || wasOverride)
+        emit railChanged();
+}
+
+void AppSettings::setRailOverride(const QStringList &order, const QStringList &hidden)
+{
+    m_railOverride = true;
+    m_railOrderOverride = railIds(order);
+    m_railHiddenOverride = railIds(hidden);
+    emit railChanged();
+}
+
+// the page at startup: "" (Live), "last" or an id
+static QString startPageOf(const QString &page)
+{
+    return page == QLatin1String("last") || AppSettings::railId(page) ? page : QString();
+}
+
+QString AppSettings::startPage() const
+{
+    const QString page = startPageOf(m_settings.value(KSettingStartPage).toString());
+    return page == QLatin1String("live") ? QString() : page;
+}
+
+void AppSettings::setStartPage(const QString &page)
+{
+    QString value = startPageOf(page);
+    if (value == QLatin1String("live"))
+        value.clear();
+    // (Live: nothing kept, also over a value that is no page)
+    const QString before = startPage();
+    if (value.isEmpty())
+        m_settings.remove(KSettingStartPage);
+    else
+        m_settings.setValue(KSettingStartPage, value);
+    if (startPage() != before)
+        emit startupChanged();
+}
+
+QString AppSettings::lastPage() const
+{
+    const QString page = m_settings.value(KSettingLastPage).toString();
+    return railId(page) ? page : QString();
+}
+
+void AppSettings::setLastPage(const QString &page)
+{
+    const QString value = railId(page) ? page : QString();
+    if (value == lastPage())
+        return;
+    if (value.isEmpty())
+        m_settings.remove(KSettingLastPage);
+    else
+        m_settings.setValue(KSettingLastPage, value);
+    emit startupChanged();
 }

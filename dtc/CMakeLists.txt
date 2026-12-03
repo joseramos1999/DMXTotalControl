@@ -141,6 +141,11 @@ set(QML_FILES
     qml/components/planpick.js
     qml/components/PlanPickTools.qml
     qml/components/PlanLabelsMenu.qml
+    # Barra de pestañas ola 1: the rail of this computer (Main.qml, the
+    # backend test), its menu and «Personalizar la barra»
+    qml/components/railorder.js
+    qml/components/NavRail.qml
+    qml/components/RailDialog.qml
     # Parte 2 · 6 (w6b): «Revisar» and the panel «Revisión del montaje»
     qml/components/CheckButton.qml
     qml/components/SetupCheckPanel.qml

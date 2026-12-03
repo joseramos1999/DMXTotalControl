@@ -2549,6 +2549,28 @@ private slots:
     // the links of a later version are kept through opening, the SHOW
     // edited, the ticks and saving
     void ledHeldAndKept();
+    // (barra de pestañas · ola 1) the rail of this computer
+    // (components/railorder.js): the whole order, the ids kept, the pages an
+    // update brings, hidden and put back, moved among the tabs on it, the
+    // page off it on screen, «Restablecer la barra», Ctrl+1…Ctrl+9, the
+    // height of a tab
+    void railOrderJs();
+    // ... kept on the computer (AppSettings): the rail (each valid id once,
+    // 64 at most), --rail never kept, the page at startup and the last one;
+    // their lists read by railorder.js as Core.settings gives them
+    void railSettings();
+    // ... wired in Main.qml: the table of the pages (the F keys, the locks
+    // and the manual by it), the rail, its menu and «Personalizar la barra»
+    // behind the password of the setup, Ctrl+1…Ctrl+9, the page at startup
+    // (never after an unexpected close, never a password), --page by name;
+    // nothing of Core in the rail and no drag on it
+    void railWired();
+    // ... on screen: the real NavRail and RailDialog in an offscreen Qt Quick
+    // window: a click, a locked page, a short rail (it scrolls, keeps the
+    // page in sight, takes no tap for 500 ms after it moved by itself), the
+    // menu of a tab, of the page off the rail, of the rail, a long press (no
+    // page), the hidden tabs, «Añadir pestaña», the dialog
+    void railOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -91533,6 +91555,889 @@ void Backend_Test::ledHeldAndKept()
     QVERIFY2(xml.contains("ledFrom=\"button\"") && xml.contains(QString("ledSection=\"%1\"").arg(buttons)) &&
                  xml.contains("ledCell=\"0\""),
              qPrintable(xml));
+}
+
+void Backend_Test::railOrderJs()
+{
+    QJSEngine engine;
+    QFile file(QStringLiteral(DTC_QML "/components/railorder.js"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJSValue loaded = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+    QVERIFY2(loaded.isError() == false, qPrintable(loaded.toString()));
+    // (what an expression gives, as JSON)
+    auto js = [&engine](const QString &code) {
+        const QJSValue value = engine.evaluate(QStringLiteral("JSON.stringify(") + code + QLatin1Char(')'));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    // the pages of a version (the last one always on the rail), and the same
+    // with one an update brought
+    const QJSValue tables = engine.evaluate(QStringLiteral(
+        "var T = [{ id: 'live' }, { id: 'show' }, { id: 'patch' }, { id: 'options', always: true }];\n"
+        "var U = T.concat([{ id: 'media', utility: true }]);\n"));
+    QVERIFY2(tables.isError() == false, qPrintable(tables.toString()));
+    QCOMPARE(js("maxIds"), QString("64"));
+
+    // an id as it is kept: a lower case letter, then lower case letters,
+    // digits and «-», 32 at most
+    QCOMPARE(js("[validId('live'), validId('a-1'), validId('x' + 'y'.repeat(31))]"), QString("[true,true,true]"));
+    QCOMPARE(js("[validId('x' + 'y'.repeat(32)), validId(''), validId('Live'), validId('1a'), validId('-a'), "
+                "validId('a b'), validId('a_b'), validId(null), validId(7)]"),
+             QString("[false,false,false,false,false,false,false,false,false]"));
+    // (a list of Core.settings comes as a sequence, not an Array: railSettings)
+    QCOMPARE(js("[listOf(null), listOf(undefined), listOf('abc'), listOf(7), listOf({ length: 2, 0: 'a', 1: 'b' })]"),
+             QString("[[],[],[],[],[\"a\",\"b\"]]"));
+
+    // the whole order: a new rail, the order of the table
+    const QString newRail = QStringLiteral("[\"live\",\"show\",\"patch\",\"options\"]");
+    QCOMPARE(js("order(T, [])"), newRail);
+    QCOMPARE(js("order(T, null)"), newRail);
+    QCOMPARE(js("order(T, 'live')"), newRail);
+    // the saved one: each valid id once, the ones of a later version kept in
+    // their place; a page it lacks after the one before it in the table
+    // (first when none of those is in it)
+    QCOMPARE(js("order(T, ['patch', 'x-new', 'live', 'patch', 'Bad', 3, ''])"),
+             QString("[\"patch\",\"options\",\"x-new\",\"live\",\"show\"]"));
+    QCOMPARE(js("order(T, ['options', 'show'])"), QString("[\"live\",\"options\",\"show\",\"patch\"]"));
+    // ... 64 ids saved at most
+    QCOMPARE(js("order(T, Array.from({ length: 70 }, (_, i) => 'p' + i)).length"), QString("68"));
+    QCOMPARE(js("order(T, Array.from({ length: 70 }, (_, i) => 'p' + i)).slice(0, 5)"),
+             QString("[\"live\",\"show\",\"patch\",\"options\",\"p0\"]"));
+    QCOMPARE(js("order(T, Array.from({ length: 70 }, (_, i) => 'p' + i)).pop()"), QString("\"p63\""));
+
+    // the tabs an update brought: off the rail («Nueva») until the rail is
+    // changed
+    QCOMPARE(js("fresh(U, [])"), QString("[\"media\"]"));
+    QCOMPARE(js("fresh(U, ['live'])"), QString("[\"media\"]"));
+    QCOMPARE(js("fresh(U, ['media'])"), QString("[]"));
+    QCOMPARE(js("fresh(T, [])"), QString("[]"));
+    // off the rail: hidden, or brought by an update; never the one always on it
+    QCOMPARE(js("[isHidden(T, [], ['show'], 'show'), isHidden(T, [], ['show'], 'live'), isHidden(T, [], ['options'], 'options'), "
+                "isHidden(U, [], [], 'media'), isHidden(U, ['media'], [], 'media'), isHidden(T, [], ['x-new'], 'x-new')]"),
+             QString("[true,false,false,true,false,true]"));
+
+    // on the rail and off it, in its order (the pages of this version only)
+    QCOMPARE(js("visible(U, ['x-new', 'patch'], ['show', 'x-new'])"), QString("[\"live\",\"patch\",\"options\"]"));
+    QCOMPARE(js("offRail(U, ['x-new', 'patch'], ['show', 'x-new'])"), QString("[\"show\",\"media\"]"));
+    QCOMPARE(js("visible(T, [], ['options'])"), newRail);
+    // the rail drawn: the page on screen at its end while it is off it
+    QCOMPARE(js("tabs(U, ['x-new', 'patch'], ['show', 'x-new'], 'show')"),
+             QString("[{\"id\":\"live\",\"temporary\":false},{\"id\":\"patch\",\"temporary\":false},"
+                     "{\"id\":\"options\",\"temporary\":false},{\"id\":\"show\",\"temporary\":true}]"));
+    QCOMPARE(js("tabs(U, ['x-new', 'patch'], ['show', 'x-new'], 'patch').map(t => t.id)"),
+             QString("[\"live\",\"patch\",\"options\"]"));
+    QCOMPARE(js("tabs(U, ['x-new', 'patch'], ['show', 'x-new'], 'x-new').map(t => t.id)"),
+             QString("[\"live\",\"patch\",\"options\"]"));
+    QCOMPARE(js("tabs(U, [], [], 'media').map(t => t.id + (t.temporary ? '*' : ''))"),
+             QString("[\"live\",\"show\",\"patch\",\"options\",\"media*\"]"));
+
+    // saved after a change: the whole order and every id off the rail (a tab
+    // an update brought too: no longer new; a hidden one of a later version
+    // kept)
+    QCOMPARE(js("settle(U, ['x-new', 'patch'], ['show', 'x-new'])"),
+             QString("{\"order\":[\"live\",\"show\",\"x-new\",\"patch\",\"options\",\"media\"],"
+                     "\"hidden\":[\"show\",\"x-new\",\"media\"]}"));
+    // hidden, and put back; never the one always on it, never an unknown one
+    QCOMPARE(js("setHidden(T, [], [], 'patch', true)"),
+             QString("{\"order\":[\"live\",\"show\",\"patch\",\"options\"],\"hidden\":[\"patch\"]}"));
+    QCOMPARE(js("setHidden(T, [], [], 'options', true).hidden"), QString("[]"));
+    QCOMPARE(js("setHidden(T, [], [], 'x-new', true).hidden"), QString("[]"));
+    QCOMPARE(js("setHidden(T, [], ['patch', 'show'], 'patch', false).hidden"), QString("[\"show\"]"));
+    QCOMPARE(js("setHidden(U, [], [], 'patch', true)"),
+             QString("{\"order\":[\"live\",\"show\",\"patch\",\"options\",\"media\"],\"hidden\":[\"patch\",\"media\"]}"));
+    QCOMPARE(js("setHidden(U, [], [], 'media', false)"),
+             QString("{\"order\":[\"live\",\"show\",\"patch\",\"options\",\"media\"],\"hidden\":[]}"));
+    QCOMPARE(js("fresh(U, setHidden(U, [], [], 'media', false).order)"), QString("[]"));
+
+    // moved among the tabs on the rail, before (after) the tab it passes; the
+    // ones off it keep their places
+    QCOMPARE(js("[canMove(T, [], [], 'live', -1), canMove(T, [], [], 'live', 1), canMove(T, [], [], 'options', 1), "
+                "canMove(T, [], [], 'options', -1), canMove(T, [], [], 'show', 0), canMove(T, [], [], 'x-new', 1), "
+                "canMove(T, [], ['show'], 'show', 1), canMove(T, [], ['show'], 'live', 1)]"),
+             QString("[false,true,false,true,false,false,false,true]"));
+    QCOMPARE(js("move(T, [], [], 'patch', -1)"),
+             QString("{\"order\":[\"live\",\"patch\",\"show\",\"options\"],\"hidden\":[]}"));
+    QCOMPARE(js("move(T, [], ['show'], 'patch', -1)"),
+             QString("{\"order\":[\"patch\",\"live\",\"show\",\"options\"],\"hidden\":[\"show\"]}"));
+    QCOMPARE(js("move(T, [], ['show'], 'live', 1)"),
+             QString("{\"order\":[\"show\",\"patch\",\"live\",\"options\"],\"hidden\":[\"show\"]}"));
+    QCOMPARE(js("move(T, [], [], 'live', -1)"),
+             QString("{\"order\":[\"live\",\"show\",\"patch\",\"options\"],\"hidden\":[]}"));
+    QCOMPARE(js("move(T, [], ['show'], 'show', 1)"),
+             QString("{\"order\":[\"live\",\"show\",\"patch\",\"options\"],\"hidden\":[\"show\"]}"));
+
+    // not the rail of a new install: «Restablecer la barra» has something to do
+    QCOMPARE(js("[changed(T, [], []), changed(T, ['show', 'live'], []), changed(T, [], ['show']), "
+                "changed(T, ['live', 'show', 'patch', 'options', 'x-new'], ['x-new']), changed(U, [], []), "
+                "changed(U, ['live', 'show', 'patch', 'options', 'media'], [])]"),
+             QString("[false,true,true,false,false,true]"));
+    // Ctrl+1…Ctrl+9: the tab n of the rail
+    QCOMPARE(js("[nth(T, [], ['show'], 0), nth(T, [], ['show'], 1), nth(T, [], [], 3), nth(T, [], [], 4), nth(T, [], [], -1)]"),
+             QString("[\"live\",\"patch\",\"options\",\"\",\"\"]"));
+    // a tab: 66 px, less on a short window, 48 px at least (then it scrolls)
+    QCOMPARE(js("[buttonHeight(700, 10, 2), buttonHeight(500, 10, 2), buttonHeight(400, 10, 2), buttonHeight(600, 10, 2), "
+                "buttonHeight(300, 0, 2)]"),
+             QString("[66,48,48,58,66]"));
+}
+
+void Backend_Test::railSettings()
+{
+    ScopedTestSettings scoped;
+    AppSettings settings;
+    QSignalSpy rail(&settings, SIGNAL(railChanged()));
+    QSignalSpy startup(&settings, SIGNAL(startupChanged()));
+
+    // a new install: nothing kept (the rail of the version that runs)
+    QVERIFY(settings.railOrder().isEmpty() && settings.railHidden().isEmpty());
+    QVERIFY(QSettings().contains("ui/railOrder") == false && QSettings().contains("ui/railHidden") == false);
+
+    // kept: each valid id once, 64 at most, the ones of a later version too
+    QStringList many;
+    for (int i = 0; i < 70; i++)
+        many << QString("p%1").arg(i);
+    settings.setRail(QStringList({ "patch", "live", "patch", "Bad", "", "x-new" }) + many, { "x-new", "options", "A", "x-new" });
+    QCOMPARE(settings.railOrder().mid(0, 4), QStringList({ "patch", "live", "x-new", "p0" }));
+    QCOMPARE(settings.railOrder().count(), 64);
+    QCOMPARE(settings.railOrder().last(), QString("p60"));
+    QCOMPARE(settings.railHidden(), QStringList({ "x-new", "options" }));
+    QCOMPARE(QSettings().value("ui/railOrder").toStringList(), settings.railOrder());
+    QCOMPARE(QSettings().value("ui/railHidden").toStringList(), settings.railHidden());
+    QCOMPARE(rail.count(), 1);
+    // the same again: nothing said
+    settings.setRail(settings.railOrder(), settings.railHidden());
+    QCOMPARE(rail.count(), 1);
+    // written by another hand: read the same way
+    QSettings().setValue("ui/railHidden", QStringList({ "show", "show", "BAD", "options" }));
+    QCOMPARE(settings.railHidden(), QStringList({ "show", "options" }));
+
+    // the rail of a run (--rail): shown, never kept
+    settings.setRailOverride({ "show", "live", "Bad" }, { "patch" });
+    QCOMPARE(rail.count(), 2);
+    QCOMPARE(settings.railOrder(), QStringList({ "show", "live" }));
+    QCOMPARE(settings.railHidden(), QStringList({ "patch" }));
+    QCOMPARE(QSettings().value("ui/railOrder").toStringList().first(), QString("patch"));
+    QCOMPARE(QSettings().value("ui/railHidden").toStringList(), QStringList({ "show", "show", "BAD", "options" }));
+    // ... changed by hand: kept, the rail of the run no longer shown
+    settings.setRail({ "show", "live" }, { "patch" });
+    QCOMPARE(rail.count(), 3);
+    QCOMPARE(QSettings().value("ui/railOrder").toStringList(), QStringList({ "show", "live" }));
+    QCOMPARE(QSettings().value("ui/railHidden").toStringList(), QStringList({ "patch" }));
+    // «Restablecer la barra»: nothing kept
+    settings.setRail({}, {});
+    QCOMPARE(rail.count(), 4);
+    QVERIFY(settings.railOrder().isEmpty() && settings.railHidden().isEmpty());
+    QVERIFY(QSettings().contains("ui/railOrder") == false && QSettings().contains("ui/railHidden") == false);
+
+    // its lists as the QML reads them (sequences, not arrays): railorder.js
+    // takes them
+    {
+        QJSEngine engine;
+        QJSEngine::setObjectOwnership(&settings, QJSEngine::CppOwnership);
+        engine.globalObject().setProperty(QStringLiteral("settings"), engine.newQObject(&settings));
+        QFile file(QStringLiteral(DTC_QML "/components/railorder.js"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName()).isError() == false);
+        QVERIFY(engine.evaluate(QStringLiteral("var T = [{ id: 'live' }, { id: 'show' }, { id: 'patch' }, { id: 'options', always: true }]"))
+                    .isError() == false);
+        auto js = [&engine](const QString &code) {
+            const QJSValue value = engine.evaluate(QStringLiteral("JSON.stringify(") + code + QLatin1Char(')'));
+            return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+        };
+        settings.setRail({ "patch", "live", "show", "options" }, { "show" });
+        QCOMPARE(js("visible(T, settings.railOrder, settings.railHidden)"), QString("[\"patch\",\"live\",\"options\"]"));
+        QCOMPARE(js("tabs(T, settings.railOrder, settings.railHidden, 'show').map(t => t.id)"),
+                 QString("[\"patch\",\"live\",\"options\",\"show\"]"));
+        QCOMPARE(js("changed(T, settings.railOrder, settings.railHidden)"), QString("true"));
+        QCOMPARE(js("move(T, settings.railOrder, settings.railHidden, 'live', -1).order"),
+                 QString("[\"live\",\"patch\",\"show\",\"options\"]"));
+        settings.setRail({}, {});
+    }
+
+    // the page at startup: Live (nothing kept), a page, the last one used
+    QCOMPARE(settings.startPage(), QString());
+    startup.clear();
+    settings.setStartPage("patch");
+    QCOMPARE(settings.startPage(), QString("patch"));
+    QCOMPARE(QSettings().value("startup/page").toString(), QString("patch"));
+    QCOMPARE(startup.count(), 1);
+    settings.setStartPage("patch");
+    QCOMPARE(startup.count(), 1);
+    settings.setStartPage("live");
+    QCOMPARE(settings.startPage(), QString());
+    QVERIFY(QSettings().contains("startup/page") == false);
+    QCOMPARE(startup.count(), 2);
+    settings.setStartPage("last");
+    QCOMPARE(settings.startPage(), QString("last"));
+    settings.setStartPage("Not a page");
+    QCOMPARE(settings.startPage(), QString());
+    QVERIFY(QSettings().contains("startup/page") == false);
+    // ... one of a later version: kept (Main opens Live while it doesn't know it)
+    settings.setStartPage("media");
+    QCOMPARE(settings.startPage(), QString("media"));
+    // ... written by another hand: Live
+    QSettings().setValue("startup/page", "live");
+    QCOMPARE(settings.startPage(), QString());
+    QSettings().setValue("startup/page", "Patch");
+    QCOMPARE(settings.startPage(), QString());
+    startup.clear();
+    settings.setStartPage(QString());
+    QVERIFY(QSettings().contains("startup/page") == false);
+    QCOMPARE(startup.count(), 0);
+
+    // the last page used: a page id or nothing, said once
+    settings.setLastPage("scenes");
+    QCOMPARE(settings.lastPage(), QString("scenes"));
+    QCOMPARE(QSettings().value("startup/lastPage").toString(), QString("scenes"));
+    settings.setLastPage("scenes");
+    QCOMPARE(startup.count(), 1);
+    settings.setLastPage("Bad page");
+    QCOMPARE(settings.lastPage(), QString());
+    QVERIFY(QSettings().contains("startup/lastPage") == false);
+    QCOMPARE(startup.count(), 2);
+    QSettings().setValue("startup/lastPage", "BAD");
+    QCOMPARE(settings.lastPage(), QString());
+}
+
+void Backend_Test::railWired()
+{
+    // (what spans lines is read with LF endings: the same on every checkout)
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    const QString rail = readUtf8(DTC_QML "/components/NavRail.qml").remove(QLatin1Char('\r'));
+    const QString dialog = readUtf8(DTC_QML "/components/RailDialog.qml").remove(QLatin1Char('\r'));
+    const QString button = readUtf8(DTC_QML "/components/NavButton.qml").remove(QLatin1Char('\r'));
+    const QString options = readUtf8(DTC_QML "/settings/OptionsPage.qml").remove(QLatin1Char('\r'));
+    const QString mainCpp = readUtf8(DTC_SOURCES "/main.cpp").remove(QLatin1Char('\r'));
+    QVERIFY(qml.isEmpty() == false && rail.isEmpty() == false && dialog.isEmpty() == false && button.isEmpty() == false
+            && options.isEmpty() == false && mainCpp.isEmpty() == false);
+    const QString code = qmlCode(qml);
+
+    // the pages, in the order of a new rail: their id, index, tab, F key (on
+    // its page wherever its tab is, also off the rail), lock and page of the
+    // manual; Options the one never hidden
+    struct Page { const char *id, *page, *text, *key, *screen, *manual; };
+    const Page pages[] = {
+        { "live", "pageLive", "Live", "F1", "", "directo" },
+        { "show", "pageShow", "Show", "F2", "", "show" },
+        { "playbacks", "pagePlaybacks", "Playbacks", "F10", "", "playbacks" },
+        { "program", "pageProgram", "Program", "F3", "program", "programar" },
+        { "scenes", "pageScenes", "Scenes", "F4", "program", "escenas" },
+        { "patch", "pagePatch", "Patch", "F5", "setup", "patch" },
+        { "fixtures", "pageFixtures", "Fixtures", "F6", "setup", "fixtures" },
+        { "outputs", "pageOutputs", "Outputs", "F7", "setup", "salidas" },
+        { "mappings", "pageMappings", "Mappings", "F8", "setup", "mapeos" },
+        { "options", "pageOptions", "Options", "F9", "setup", "opciones" },
+    };
+    const int tableAt = int(qml.indexOf("\n    readonly property var pageTable: [\n"));
+    QVERIFY(tableAt > 0);
+    const int tableEnd = int(qml.indexOf("\n    ]\n", tableAt));
+    QVERIFY(tableEnd > tableAt);
+    QStringList rows;
+    for (const QString &line : qml.mid(tableAt, tableEnd - tableAt).split(QLatin1Char('\n')))
+        if (line.startsWith(QLatin1String("        { id: ")))
+            rows << line.trimmed();
+    // (a comma after each but the last)
+    for (int i = 0; i < rows.count(); i++)
+    {
+        QCOMPARE(rows[i].endsWith(QLatin1Char(',')), i < rows.count() - 1);
+        if (i < rows.count() - 1)
+            rows[i].chop(1);
+    }
+    QCOMPARE(rows.count(), 10);
+    for (int i = 0; i < 10; i++)
+    {
+        const Page &p = pages[i];
+        const QString head = QString("{ id: \"%1\", page: %2, text: qsTr(\"%3\"), icon: Theme.icon").arg(p.id, p.page, p.text);
+        QVERIFY2(rows[i].startsWith(head), qPrintable(rows[i]));
+        const QString tail = QString(", key: \"%1\", screen: \"%2\", manual: \"%3\"").arg(p.key, p.screen, p.manual)
+                             + QLatin1String(i == 9 ? ", always: true }" : " }");
+        QVERIFY2(rows[i].endsWith(tail), qPrintable(rows[i]));
+        QVERIFY(qml.contains(QString("\n    readonly property int %1: ").arg(p.page)));
+        // its F key: on its page, as before
+        const QString go = i < 2 ? QString("window.currentPage = window.%1").arg(p.page) : QString("window.goTo(window.%1)").arg(p.page);
+        QVERIFY2(qml.contains(QString("\n    Shortcut { sequence: \"%1\"; enabled: !window.locked; onActivated: %2 }\n").arg(p.key, go)),
+                 p.key);
+        // its page of the manual
+        QVERIFY2(QFile::exists(QString(":/manual/%1.md").arg(p.manual)), p.manual);
+    }
+    // the lock and the manual of a page by its row, never by its number
+    QCOMPARE(qmlBlock(qml, int(qml.indexOf("    function screenOf(page) {"))),
+             QString("    function screenOf(page) {\n        const p = pageEntry(page)\n        return p ? p.screen : \"\"\n    }"));
+    QCOMPARE(qmlBlock(qml, int(qml.indexOf("    function helpPage() {"))),
+             QString("    function helpPage() {\n        const p = pageEntry(window.locked ? window.pageShow : window.currentPage)\n"
+                     "        return p ? p.manual : \"index\"\n    }"));
+    QCOMPARE(qmlBlock(qml, int(qml.indexOf("    function pageOfId(id) {"))),
+             QString("    function pageOfId(id) {\n        const p = pageTable.find(e => e.id === id)\n        return p ? p.page : -1\n    }"));
+    QVERIFY(qmlBlock(qml, int(qml.indexOf("    function goToId(id) {"))).contains("        if (page >= 0)\n            goTo(page)\n"));
+
+    // Ctrl+1…Ctrl+9 (and the keypad): the tab n of the rail, as a click on it
+    for (int n = 1; n <= 9; n++)
+        QVERIFY2(qml.contains(QString("\n    Shortcut { sequences: [\"Ctrl+%1\", \"Ctrl+Num+%1\"]; enabled: !window.locked; "
+                                      "onActivated: window.goToTab(%2) }\n").arg(n).arg(n - 1)),
+                 qPrintable(QString::number(n)));
+    QCOMPARE(int(code.count("window.goToTab(")), 9);
+    const QString goToTab = qmlBlock(qml, int(qml.indexOf("    function goToTab(n) {")));
+    QVERIFY2(goToTab.contains("RailOrder.nth(pageTable, Core.settings.railOrder, Core.settings.railHidden, n)\n")
+             && goToTab.contains("            goToId(id)\n"), qPrintable(goToTab));
+
+    // the rail: in navRail, above the processor and the version; what it shows
+    // comes from the rail of this computer, what is wanted goes to Main
+    QVERIFY(qml.contains("\nimport \"components/railorder.js\" as RailOrder\n"));
+    QCOMPARE(int(code.count("NavRail {")), 1);
+    QCOMPARE(int(code.count("NavButton {")), 0);
+    QVERIFY(qml.contains("navColumn") == false);
+    const QString navTabs = blockAround(qml, "NavRail", "id: navTabs");
+    for (const char *line : { "tabs: window.railTabs\n", "hiddenTabs: window.railOff\n", "currentId: window.shownId\n",
+                              "changed: window.railCustomized\n", "onPageWanted: (id) => window.goToId(id)\n",
+                              "onHideWanted: (id, off) => window.hideTab(id, off)\n",
+                              "onMoveWanted: (id, delta) => window.moveTab(id, delta)\n",
+                              "onCustomizeWanted: window.customizeRail()\n", "onResetWanted: window.resetRail()\n" })
+        QVERIFY2(navTabs.contains(QLatin1String(line)), line);
+    QVERIFY(qml.indexOf("id: navTabs") > qml.indexOf("id: navRail") && qml.indexOf("id: navTabs") < qml.indexOf("id: versionText"));
+    QVERIFY(qml.contains("\n    readonly property string shownId: idOfPage(shownPage)\n"));
+    const QString railTabs = qmlBlock(qml, int(qml.indexOf("    readonly property var railTabs: ")));
+    QVERIFY2(railTabs.contains("RailOrder.tabs(pageTable, Core.settings.railOrder, Core.settings.railHidden, shownId)")
+             && railTabs.contains("hint: tabKeys(t.id), locked: pageLocked(p.page)"), qPrintable(railTabs));
+    // ... the rows of «Personalizar la barra» (the pages of this version only:
+    // the order keeps the ids of a newer one) and the pages off the rail,
+    // «Nueva» the ones an update brought
+    const QString railRows = qmlBlock(qml, int(qml.indexOf("    readonly property var railRows: {")));
+    QVERIFY2(railRows.contains("RailOrder.order(pageTable, saved).filter(id => pageOfId(id) >= 0)")
+             && railRows.contains("on: !RailOrder.isHidden(pageTable, saved, hidden, id), fresh: fresh.indexOf(id) >= 0")
+             && railRows.contains("canUp: RailOrder.canMove(pageTable, saved, hidden, id, -1)")
+             && railRows.contains("canDown: RailOrder.canMove(pageTable, saved, hidden, id, 1)")
+             && railRows.contains("const fresh = RailOrder.fresh(pageTable, saved)"), qPrintable(railRows));
+    const QString railOff = qmlBlock(qml, int(qml.indexOf("    readonly property var railOff: {")));
+    QVERIFY2(railOff.contains("RailOrder.offRail(pageTable, Core.settings.railOrder, Core.settings.railHidden)")
+             && railOff.contains("const fresh = RailOrder.fresh(pageTable, Core.settings.railOrder)")
+             && railOff.contains("fresh: fresh.indexOf(id) >= 0"), qPrintable(railOff));
+    // ... its keys: «Ctrl» translated (German «Strg»)
+    QVERIFY(qmlBlock(qml, int(qml.indexOf("    function tabKeys(id) {"))).contains("keys.push(qsTr(\"Ctrl+%1\").arg(n + 1))\n"));
+    // ... a name wider than the tab takes the rail as before (84 px): only a
+    // longer one is shortened
+    QVERIFY(button.contains("\n            width: Math.min(implicitWidth, control.width + 8)\n            elide: Text.ElideRight\n"));
+    QVERIFY(button.contains("\n    width: 76\n"));
+
+    // each change of the rail, and «Personalizar la barra», behind the
+    // password of the setup when it is locked; kept only by setRail
+    const QString change = qmlBlock(qml, int(qml.indexOf("    function changeRail(change) {")));
+    QVERIFY2(change.contains("        window.whenSetupUnlocked(() => {\n") && change.contains("            const rail = change()\n")
+             && change.contains("            Core.settings.setRail(rail.order, rail.hidden)\n"), qPrintable(change));
+    QCOMPARE(int(code.count("Core.settings.setRail(")), 1);
+    const QString hideTab = qmlBlock(qml, int(qml.indexOf("    function hideTab(id, off) {")));
+    QVERIFY2(hideTab.contains("        changeRail(() => RailOrder.setHidden(pageTable, Core.settings.railOrder, Core.settings.railHidden, id, off))\n"),
+             qPrintable(hideTab));
+    const QString moveTab = qmlBlock(qml, int(qml.indexOf("    function moveTab(id, delta) {")));
+    QVERIFY2(moveTab.contains("        changeRail(() => RailOrder.move(pageTable, Core.settings.railOrder, Core.settings.railHidden, id, delta))\n"),
+             qPrintable(moveTab));
+    QVERIFY(qmlBlock(qml, int(qml.indexOf("    function resetRail() {"))).contains("        changeRail(() => ({ order: [], hidden: [] }))\n"));
+    QCOMPARE(qmlBlock(qml, int(qml.indexOf("    function customizeRail() {"))),
+             QString("    function customizeRail() {\n        window.whenSetupUnlocked(() => railDialog.open())\n    }"));
+    // ... the dialog: its rows, gone when the SHOW locks; it never takes Esc
+    // (Stop all) nor the keyboard
+    const QString railDialog = blockAround(qml, "RailDialog", "id: railDialog");
+    for (const char *line : { "rows: window.railRows\n", "changed: window.railCustomized\n",
+                              "onHideWanted: (id, off) => window.hideTab(id, off)\n",
+                              "onMoveWanted: (id, delta) => window.moveTab(id, delta)\n", "onResetWanted: window.resetRail()\n",
+                              "readonly property bool kiosk: window.locked\n", "onKioskChanged: if (kiosk) close()\n" })
+        QVERIFY2(railDialog.contains(QLatin1String(line)), line);
+    QVERIFY(dialog.contains("\n    focus: false\n") && dialog.contains("\n    closePolicy: Popup.NoAutoClose\n"));
+    QVERIFY(dialog.contains("Keys.") == false);
+    // ... Options: «Barra de pestañas», «Página al arrancar» (Live kept as "")
+    const QString optionsPage = blockAround(qml, "OptionsPage", "id: optionsPage");
+    QVERIFY2(optionsPage.contains("pageChoices: window.railRows.map(r => ({ id: r.id, text: r.text }))\n")
+             && optionsPage.contains("onRailWanted: window.customizeRail()\n"), qPrintable(optionsPage));
+    QVERIFY(blockAround(options, "OptionRow", "qsTr(\"Tab bar\")").contains("onClicked: page.railWanted()\n"));
+    const QString startRow = blockAround(options, "OptionRow", "qsTr(\"Page at startup\")");
+    QVERIFY2(startRow.contains("model: page.startChoices\n") && startRow.contains("currentIndex: page.startIndex()\n")
+             && startRow.contains("onActivated: (i) => Core.settings.startPage = page.startChoices[i].code\n"), qPrintable(startRow));
+    QVERIFY(options.contains("p.id === \"live\" ? \"\" : p.id"));
+    QVERIFY(options.contains("{ code: \"last\", name: qsTr(\"The last one I used\") }"));
+
+    // the page at startup: after a clean close only, never one that asks the
+    // password (Live then); the SHOW full screen first; --page after it
+    QCOMPARE(int(qml.count("\n    Component.onCompleted: {")), 1);
+    const QString completed = qmlCode(qmlBlock(qml, int(qml.indexOf("\n    Component.onCompleted: {"))));
+    QVERIFY2(QRegularExpression("\\n\\s*if \\(Core\\.settings\\.startShowFullScreen\\) \\{\\n\\s*currentPage = pageShow\\n[^}]*\\}\\n"
+                                "\\s*else if \\(Core\\.startup\\.kind === \"none\" && Core\\.startup\\.safeStart === 0\\) \\{\\n"
+                                "\\s*currentPage = startPageOf\\(Core\\.settings\\.startPage, Core\\.settings\\.lastPage\\)\\n\\s*\\}\\n"
+                                "\\s*rememberPage\\(\\)\\n")
+                 .match(completed).hasMatch(),
+             qPrintable(completed));
+    const QString startPageOf = qmlBlock(qml, int(qml.indexOf("    function startPageOf(start, last) {")));
+    QVERIFY2(startPageOf.contains("const page = pageOfId(start === \"last\" ? last : start)\n")
+             && startPageOf.contains("return page < 0 || pageLocked(page) ? pageLive : page\n"), qPrintable(startPageOf));
+    QCOMPARE(int(code.count("startPageOf(")), 2);
+    // ... the last page used: kept only while it is the page at startup (and
+    // at once when it is chosen), never the kiosk
+    const QString remember = qmlBlock(qml, int(qml.indexOf("    function rememberPage() {")));
+    QVERIFY2(remember.contains("        if (Core.settings.startPage === \"last\" && !locked)\n")
+             && remember.contains("            Core.settings.lastPage = idOfPage(currentPage)\n"), qPrintable(remember));
+    QCOMPARE(int(code.count("Core.settings.lastPage =")), 1);
+    // (also the page the session starts on: Live after an unexpected close)
+    QCOMPARE(int(code.count("rememberPage()")), 4);
+    QVERIFY(qml.contains("\n    onCurrentPageChanged: rememberPage()\n"));
+    QVERIFY(blockAround(qml, "Connections", "function onStartupChanged() { window.rememberPage() }").contains("target: Core.settings\n"));
+    // ... --page and the step page: of --keys, by number or by name
+    QVERIFY(mainCpp.contains("\n        showPage(window, parser.value(pageOption));\n"));
+    QVERIFY(mainCpp.contains("\n                    showPage(window, arg);\n"));
+    QVERIFY(mainCpp.contains("QMetaObject::invokeMethod(window, \"pageOfId\", Q_RETURN_ARG(QVariant, found), Q_ARG(QVariant, page.trimmed()))"));
+    QVERIFY(mainCpp.contains("\n        core.settings()->setRailOverride(order, hidden);\n"));
+
+    // the rail and its dialog: nothing of Core (what they show comes in, what
+    // is wanted goes out); no drag, no mapping on a tab
+    for (const QString *file : { &rail, &dialog, &button })
+        QVERIFY(qmlCode(*file).contains("Core.") == false);
+    for (const char *never : { "DragHandler", "Drag.", "drag.target", "DropArea", "MapTarget" })
+        QVERIFY2(rail.contains(QLatin1String(never)) == false && button.contains(QLatin1String(never)) == false
+                     && dialog.contains(QLatin1String(never)) == false,
+                 never);
+    // ... its tabs made again only when their count changes
+    QVERIFY(rail.contains("\n                model: rail.tabs.length\n"));
+    QVERIFY(dialog.contains("\n                    model: dialog.rows.length\n"));
+    // ... a flick of a finger opens no tab; a long press its menu, no page
+    QVERIFY(rail.contains("\n        pressDelay: 100\n"));
+    QVERIFY(button.contains("\n    signal contextRequested()\n    onPressAndHold: contextRequested()\n"));
+    // ... the guard over everything of it
+    const int guardAt = int(rail.indexOf("\n    BarGuard {\n        id: guard\n        anchors.fill: parent\n    }\n"));
+    QVERIFY(guardAt > rail.indexOf("\n    Flickable {") && guardAt > rail.lastIndexOf("\n    TapHandler {")
+            && guardAt < rail.indexOf("\n    ActionMenu {"));
+
+    // built in
+    const QString cmake = readUtf8(DTC_SOURCES "/../CMakeLists.txt");
+    for (const char *file : { "    qml/components/railorder.js", "    qml/components/NavRail.qml", "    qml/components/RailDialog.qml" })
+        QVERIFY2(cmake.contains(QLatin1String(file)), file);
+}
+
+/** The item named $name under $from (itself too), the first in the order of
+ *  the scene; null when none (a popup open in a window: under its overlay) */
+static QQuickItem *quickItemNamed(QQuickItem *from, const QString &name)
+{
+    if (from == nullptr)
+        return nullptr;
+    if (from->objectName() == name)
+        return from;
+    for (QQuickItem *child : from->childItems())
+        if (QQuickItem *found = quickItemNamed(child, name))
+            return found;
+    return nullptr;
+}
+
+void Backend_Test::railOnScreen()
+{
+    // the real NavRail, NavButton, RailDialog, railorder.js, BarGuard (and
+    // barguard.js), the menus, AppButton, AppSwitch, IconLabel and Theme,
+    // read from the sources now, in a module of their own (its Core: only
+    // the theme); a page that keeps the rail as Main does, its locked page
+    // refused (the password not given)
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "components/NavRail.qml", "components/NavButton.qml", "components/RailDialog.qml",
+                              "components/railorder.js", "components/BarGuard.qml", "components/barguard.js",
+                              "components/ActionMenu.qml", "components/AppMenu.qml", "components/ActionMenuItem.qml",
+                              "components/MenuHeader.qml", "components/MenuSection.qml", "components/IconLabel.qml",
+                              "components/AppButton.qml", "components/AppSwitch.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"),
+                      "pragma Singleton\nimport QtQuick\n"
+                      "QtObject {\n    readonly property QtObject settings: QtObject { readonly property string theme: \"dark\" }\n}\n"));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("rail.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import "DMXTotalControl/railorder.js" as RailOrder
+
+Item {
+    id: root
+    width: 520
+    height: 720
+
+    readonly property var table: [
+        { id: "live", text: "Live" }, { id: "show", text: "Show" }, { id: "playbacks", text: "Playbacks" },
+        { id: "program", text: "Program" }, { id: "scenes", text: "Scenes" }, { id: "patch", text: "Patch" },
+        { id: "fixtures", text: "Fixtures" }, { id: "outputs", text: "Outputs" }, { id: "mappings", text: "Mappings" },
+        { id: "options", text: "Options", always: true }
+    ]
+    property var saved: []
+    property var hidden: []
+    property string current: "live"
+    // (its screen locked: the password asked, not given)
+    property string lockedId: "patch"
+    property real railHeight: 700
+    property var wanted: []
+
+    function want(what) { wanted = wanted.concat([what]) }
+    function wantedText() { return wanted.join(" ") }
+    function apply(rail) { saved = rail.order; hidden = rail.hidden }
+    function tabIds() { return rail.tabs.map(t => t.id + (t.temporary ? "*" : "")).join(",") }
+
+    NavRail {
+        id: rail
+        objectName: "rail"
+        y: 10
+        width: 88
+        height: root.railHeight
+        tabs: RailOrder.tabs(root.table, root.saved, root.hidden, root.current).map(t => {
+            const p = RailOrder.entryOf(root.table, t.id)
+            return { id: t.id, text: p.text, icon: Theme.iconGrid, hint: "F1", locked: t.id === root.lockedId,
+                     always: p.always === true, temporary: t.temporary }
+        })
+        hiddenTabs: RailOrder.offRail(root.table, root.saved, root.hidden).map(id => ({
+            id: id, text: RailOrder.entryOf(root.table, id).text, icon: Theme.iconGrid, fresh: id === "playbacks" }))
+        currentId: root.current
+        changed: RailOrder.changed(root.table, root.saved, root.hidden)
+        onPageWanted: (id) => {
+            root.want("page:" + id)
+            if (id !== root.lockedId)
+                root.current = id
+        }
+        onHideWanted: (id, off) => {
+            root.want((off ? "hide:" : "show:") + id)
+            root.apply(RailOrder.setHidden(root.table, root.saved, root.hidden, id, off))
+        }
+        onMoveWanted: (id, delta) => {
+            root.want("move:" + id + ":" + delta)
+            root.apply(RailOrder.move(root.table, root.saved, root.hidden, id, delta))
+        }
+        onCustomizeWanted: root.want("customize")
+        onResetWanted: {
+            root.want("reset")
+            root.apply({ order: [], hidden: [] })
+        }
+    }
+
+    RailDialog {
+        id: dialog
+        objectName: "dialog"
+        rows: RailOrder.order(root.table, root.saved).map(id => ({
+            id: id, text: RailOrder.entryOf(root.table, id).text, icon: Theme.iconGrid, hint: "",
+            always: RailOrder.entryOf(root.table, id).always === true,
+            on: !RailOrder.isHidden(root.table, root.saved, root.hidden, id), fresh: id === "playbacks",
+            canUp: RailOrder.canMove(root.table, root.saved, root.hidden, id, -1),
+            canDown: RailOrder.canMove(root.table, root.saved, root.hidden, id, 1) }))
+        changed: rail.changed
+        onHideWanted: (id, off) => rail.hideWanted(id, off)
+        onMoveWanted: (id, delta) => rail.moveWanted(id, delta)
+        onResetWanted: rail.resetWanted()
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(520, 720);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("rail.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+    QQuickItem *rail = quickItemNamed(root, QStringLiteral("rail"));
+    QVERIFY(rail != nullptr);
+    QObject *menu = rail->findChild<QObject *>(QStringLiteral("railMenu"));
+    QVERIFY(menu != nullptr);
+    QObject *dialog = root->findChild<QObject *>(QStringLiteral("dialog"));
+    QVERIFY(dialog != nullptr);
+
+    auto item = [&view](const QString &name) { return quickItemNamed(view.contentItem(), name); };
+    auto centre = [](QQuickItem *item) {
+        return item == nullptr ? QPoint(-1, -1) : item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+    };
+    auto call = [root](const char *function) {
+        QVariant value;
+        QMetaObject::invokeMethod(root, function, Q_RETURN_ARG(QVariant, value));
+        return value.toString();
+    };
+    QStringList wanted;
+    auto saw = [&wanted, &call](const QString &what) {
+        if (what.isEmpty() == false)
+            wanted << what;
+        return call("wantedText") == wanted.join(QLatin1Char(' '));
+    };
+    auto click = [&view](const QPoint &point, Qt::MouseButton button = Qt::LeftButton) {
+        QTest::mouseClick(&view, button, Qt::NoModifier, point);
+    };
+    // a press held past the long press of the platform (800 ms)
+    auto hold = [&view](const QPoint &point) {
+        QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, point);
+        QTest::qWait(1300);
+        QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, point);
+    };
+    auto guarding = [rail]() { return rail->property("guarding").toBool(); };
+    auto opened = [](QObject *popup) { return popup->property("opened").toBool(); };
+    // (a popup placed at the next frame: its entries where they are drawn)
+    auto shown = [&opened](QObject *popup) {
+        if (opened(popup) == false)
+            return false;
+        QTest::qWait(100);
+        return true;
+    };
+    QQuickItem *flick = item("tabs");
+    QVERIFY(flick != nullptr);
+
+    // a new rail: its ten tabs, 66 px each, nothing to scroll; drawn the
+    // first time, nothing moved under the hand: no guard
+    QVERIFY(guarding() == false);
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,options"));
+    QCOMPARE(rail->property("buttonHeight").toDouble(), 66.0);
+    QVERIFY(flick->property("interactive").toBool() == false);
+    QVERIFY(item("tab-live")->property("checked").toBool());
+    QVERIFY(item("tab-patch")->property("locked").toBool());
+    QVERIFY(item("tab-show")->property("locked").toBool() == false);
+
+    // a click: its page, and nothing else (the rail doesn't guard after it)
+    click(centre(item("tab-show")));
+    QVERIFY(saw("page:show"));
+    QVERIFY(item("tab-show")->property("checked").toBool() && item("tab-live")->property("checked").toBool() == false);
+    QVERIFY(guarding() == false);
+    QTRY_VERIFY(rail->property("tapped").toBool() == false);
+    // ... a locked page: the password asked (refused here), no page
+    click(centre(item("tab-patch")));
+    QVERIFY(saw("page:patch"));
+    QCOMPARE(root->property("current").toString(), QString("show"));
+    QTRY_VERIFY(rail->property("tapped").toBool() == false);
+    // ... given later: the page changes, its tab in sight, no guard
+    QVERIFY(root->setProperty("current", "patch"));
+    QVERIFY(guarding() == false);
+
+    // a short window: tabs of 48 px, and the rail scrolls
+    QVERIFY(root->setProperty("railHeight", 400));
+    QCOMPARE(rail->property("buttonHeight").toDouble(), 48.0);
+    QTRY_VERIFY(flick->property("interactive").toBool());
+    QTRY_COMPARE(flick->property("contentHeight").toDouble(), 498.0);
+    QCOMPARE(flick->property("contentY").toDouble(), 0.0);
+    // ... a key opens a page out of sight: the rail scrolls to it, and takes
+    // no tap for 500 ms
+    QVERIFY(root->setProperty("current", "options"));
+    QCOMPARE(flick->property("contentY").toDouble(), 98.0);
+    QVERIFY(guarding());
+    click(centre(item("tab-scenes")));
+    QVERIFY(saw(QString()));
+    QCOMPARE(root->property("current").toString(), QString("options"));
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    click(centre(item("tab-scenes")));
+    QVERIFY(saw("page:scenes"));
+    QCOMPARE(root->property("current").toString(), QString("scenes"));
+    QCOMPARE(flick->property("contentY").toDouble(), 98.0);
+    // ... dragged by hand: it scrolls, opens no tab and doesn't guard
+    const QPoint from = centre(item("tab-scenes"));
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, from);
+    for (int step = 1; step <= 8; step++)
+        QTest::mouseMove(&view, from + QPoint(0, step * 10), 20);
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, from + QPoint(0, 80), 20);
+    QTRY_VERIFY(flick->property("contentY").toDouble() < 98.0);
+    QTRY_VERIFY(flick->property("moving").toBool() == false);
+    QVERIFY(saw(QString()));
+    QCOMPARE(root->property("current").toString(), QString("scenes"));
+    QVERIFY(guarding() == false);
+
+    // the menu of a tab (a right click): «Ocultar», «Subir», «Bajar»; no page
+    click(centre(item("tab-program")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QCOMPARE(menu->property("tabId").toString(), QString("program"));
+    QVERIFY(saw(QString()));
+    QVERIFY(item("hide")->property("shown").toBool() && item("hide")->isEnabled());
+    QVERIFY(item("putBack")->property("shown").toBool() == false);
+    QVERIFY(item("moveUp")->isEnabled() && item("moveDown")->isEnabled());
+    QVERIFY(item("reset")->isEnabled() == false);
+    // ... «Bajar»: after the tab it passes; the rail moved: no tap for 500 ms
+    click(centre(item("moveDown")));
+    QVERIFY(saw("move:program:1"));
+    QVERIFY(guarding());
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,scenes,program,patch,fixtures,outputs,mappings,options"));
+    QTRY_VERIFY(opened(menu) == false);
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    // ... the one always on the bar: never hidden; the first: never up
+    click(centre(item("tab-live")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QVERIFY(item("hide")->isEnabled() && item("moveUp")->isEnabled() == false);
+    QVERIFY(QMetaObject::invokeMethod(menu, "close"));
+    QTRY_VERIFY(opened(menu) == false);
+    QVERIFY(root->setProperty("railHeight", 700));
+    QTRY_COMPARE(flick->property("contentHeight").toDouble(), 678.0);
+    QVERIFY(flick->property("interactive").toBool() == false);
+    QTRY_COMPARE(flick->property("contentY").toDouble(), 0.0);
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    click(centre(item("tab-options")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QCOMPARE(menu->property("tabId").toString(), QString("options"));
+    QVERIFY(item("hide")->property("shown").toBool());
+    QVERIFY(item("hide")->isEnabled() == false);
+    QCOMPARE(item("hide")->property("hint").toString(), QString("Always on the bar"));
+    QVERIFY(item("reset")->isEnabled());
+    // ... «Ocultar»: off the rail
+    QVERIFY(QMetaObject::invokeMethod(menu, "close"));
+    QTRY_VERIFY(opened(menu) == false);
+    click(centre(item("tab-program")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    click(centre(item("hide")));
+    QVERIFY(saw("hide:program"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,scenes,patch,fixtures,outputs,mappings,options"));
+    QTRY_VERIFY(opened(menu) == false);
+    QTRY_VERIFY(item("tab-program") == nullptr);
+
+    // a hidden page still opens (its key): at the end of the rail, dimmed,
+    // while it is on screen
+    QVERIFY(root->setProperty("current", "program"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,scenes,patch,fixtures,outputs,mappings,options,program*"));
+    QTRY_VERIFY(item("tab-program") != nullptr);
+    QVERIFY(item("tab-program")->property("dimmed").toBool() && item("tab-program")->property("checked").toBool());
+    QCOMPARE(item("tab-program")->opacity(), 0.55);
+    QVERIFY(guarding());
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    // ... a click on another tab: the dimmed one goes from the end, nothing
+    // else moves under the hand (same height, no scroll): no guard
+    click(centre(item("tab-live")));
+    QVERIFY(saw("page:live"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,scenes,patch,fixtures,outputs,mappings,options"));
+    QVERIFY(guarding() == false);
+    QTRY_VERIFY(rail->property("tapped").toBool() == false);
+    // ... its key again: dimmed at the end again, guarded (a tab came)
+    QVERIFY(root->setProperty("current", "program"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,scenes,patch,fixtures,outputs,mappings,options,program*"));
+    QVERIFY(guarding());
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    QTRY_VERIFY(item("tab-program") != nullptr);
+    // ... on a shorter rail the tabs grow when it goes (63 px, then 66):
+    // they move under the hand, guarded
+    QVERIFY(root->setProperty("railHeight", 650));
+    QTRY_COMPARE(rail->property("buttonHeight").toDouble(), 63.0);
+    QVERIFY(flick->property("interactive").toBool() == false);
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    click(centre(item("tab-live")));
+    QVERIFY(saw("page:live"));
+    QCOMPARE(rail->property("buttonHeight").toDouble(), 66.0);
+    QVERIFY(guarding());
+    QVERIFY(root->setProperty("railHeight", 700));
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    QVERIFY(root->setProperty("current", "program"));
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    QTRY_VERIFY(item("tab-program") != nullptr);
+    // ... its menu: «Volver a la barra» only
+    click(centre(item("tab-program")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QVERIFY(item("putBack")->property("shown").toBool());
+    for (const char *entry : { "hide", "moveUp", "moveDown" })
+        QVERIFY2(item(entry)->property("shown").toBool() == false, entry);
+    click(centre(item("putBack")));
+    QVERIFY(saw("show:program"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,scenes,program,patch,fixtures,outputs,mappings,options"));
+    QTRY_VERIFY(opened(menu) == false);
+    QVERIFY(item("tab-program")->property("dimmed").toBool() == false);
+
+    // the menu of the rail: a right click below its tabs, or a long press
+    // there; the pages off it («Nueva»), «Añadir pestaña»
+    QVERIFY(root->setProperty("hidden", QVariant(QStringList({ "playbacks", "outputs" }))));
+    QCOMPARE(call("tabIds"), QString("live,show,scenes,program,patch,fixtures,mappings,options"));
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    const QPoint below(44, 10 + 690);
+    QVERIFY(rail->mapToScene(QPointF(0, 8 * 66 + 7 * 2)).y() < below.y());
+    click(below, Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QCOMPARE(menu->property("tabId").toString(), QString());
+    for (const char *entry : { "hide", "putBack", "moveUp", "moveDown" })
+        QVERIFY2(item(entry)->property("shown").toBool() == false, entry);
+    QVERIFY(item("open-playbacks") != nullptr && item("open-outputs") != nullptr);
+    QCOMPARE(item("open-playbacks")->property("hint").toString(), QString("New"));
+    QCOMPARE(item("open-outputs")->property("hint").toString(), QString());
+    QVERIFY(item("open-playbacks")->mapToScene(QPointF()).y() < item("open-outputs")->mapToScene(QPointF()).y());
+    QVERIFY(item("open-outputs")->mapToScene(QPointF()).y() < item("customize")->mapToScene(QPointF()).y());
+    click(centre(item("open-outputs")));
+    QVERIFY(saw("page:outputs"));
+    QCOMPARE(call("tabIds"), QString("live,show,scenes,program,patch,fixtures,mappings,options,outputs*"));
+    QTRY_VERIFY(opened(menu) == false);
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    // ... a long press below the tabs
+    hold(QPoint(44, 10 + 695));
+    QTRY_VERIFY(shown(menu));
+    QCOMPARE(menu->property("tabId").toString(), QString());
+    QVERIFY(saw(QString()));
+    // ... «Añadir pestaña»: back on the rail
+    QObject *add = rail->findChild<QObject *>(QStringLiteral("add-playbacks"));
+    QVERIFY(add != nullptr);
+    QVERIFY(QMetaObject::invokeMethod(add, "triggered"));
+    QVERIFY(saw("show:playbacks"));
+    QVERIFY(QMetaObject::invokeMethod(menu, "close"));
+    QTRY_VERIFY(opened(menu) == false);
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,scenes,program,patch,fixtures,mappings,options,outputs*"));
+
+    // a long press on a tab: its menu, never its page
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    hold(centre(item("tab-scenes")));
+    QTRY_VERIFY(shown(menu));
+    QCOMPARE(menu->property("tabId").toString(), QString("scenes"));
+    QVERIFY(saw(QString()));
+    QCOMPARE(root->property("current").toString(), QString("outputs"));
+    // ... «Personalizar la barra…», «Restablecer la barra»
+    click(centre(item("customize")));
+    QVERIFY(saw("customize"));
+    QTRY_VERIFY(opened(menu) == false);
+    click(centre(item("tab-scenes")), Qt::RightButton);
+    QTRY_VERIFY(shown(menu));
+    QVERIFY(item("reset")->isEnabled());
+    click(centre(item("reset")));
+    QVERIFY(saw("reset"));
+    QTRY_VERIFY(opened(menu) == false);
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,options"));
+    QVERIFY(rail->property("changed").toBool() == false);
+
+    // «Personalizar la barra»: each page in the order of the rail, its switch
+    // and its arrows; the rail changes at once
+    QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
+    QVERIFY(QMetaObject::invokeMethod(dialog, "open"));
+    QTRY_VERIFY(shown(dialog));
+    auto inRow = [&item](const char *id, const char *name) {
+        return quickItemNamed(item(QString("row-%1").arg(QLatin1String(id))), QLatin1String(name));
+    };
+    QVERIFY(inRow("live", "up") != nullptr && inRow("live", "up")->isEnabled() == false && inRow("live", "down")->isEnabled());
+    QVERIFY(inRow("options", "on")->isEnabled() == false && inRow("options", "on")->property("checked").toBool());
+    // ... «Nueva» on a page an update brought
+    QVERIFY(inRow("playbacks", "fresh") != nullptr && inRow("playbacks", "fresh")->isVisible());
+    QVERIFY(inRow("live", "fresh") != nullptr && inRow("live", "fresh")->isVisible() == false);
+    QVERIFY(item("dialogReset")->isEnabled() == false);
+    click(centre(inRow("patch", "on")));
+    QVERIFY(saw("hide:patch"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,program,scenes,fixtures,outputs,mappings,options"));
+    QVERIFY(inRow("patch", "on")->property("checked").toBool() == false);
+    QVERIFY(inRow("patch", "up")->isEnabled() == false && inRow("patch", "down")->isEnabled() == false);
+    click(centre(inRow("patch", "on")));
+    QVERIFY(saw("show:patch"));
+    QVERIFY(inRow("patch", "on")->property("checked").toBool());
+    click(centre(inRow("patch", "up")));
+    QVERIFY(saw("move:patch:-1"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,program,patch,scenes,fixtures,outputs,mappings,options"));
+    QVERIFY(item("dialogReset")->isEnabled());
+    // ... the one always on the bar: its switch never moves
+    click(centre(inRow("options", "on")));
+    QVERIFY(saw(QString()));
+    QVERIFY(inRow("options", "on")->property("checked").toBool());
+    click(centre(item("dialogReset")));
+    QVERIFY(saw("reset"));
+    QCOMPARE(call("tabIds"), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,options"));
+    click(centre(item("dialogClose")));
+    QTRY_VERIFY(opened(dialog) == false);
+
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 #include "backend_test.moc"

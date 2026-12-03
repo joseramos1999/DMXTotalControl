@@ -51,6 +51,17 @@ The window has three parts: the top bar, the sidebar with the pages, and the pag
 
 At the bottom of the sidebar are the program version and the **CPU** it uses (“CPU 12 %”, all the computer's cores together). From 70 % it turns orange, and from 90 %, red: the output can lose its timing. Close other programs or stop some effects. With the mouse over it, it also says how much the whole computer uses. The [health pilot](directo.md#health-pilot) warns when the CPU stays high or frames come late, also with the SHOW locked, when the sidebar isn't shown.
 
+### The tab bar
+
+The tabs of the sidebar can be ordered and hidden on each computer. Right-click the bar, or press and hold a tab, to open its menu: **Hide**, **Move up**, **Move down**, the **Hidden tabs** (to open one without putting it on the bar), **Add a tab**, **Customize the bar…** and **Reset the bar** (the tabs as when the program was installed). **Customize the bar** (also in [Options](opciones.md#general)) shows every page in order, each with its arrows and the **On the bar** switch. Changes show at once and are saved on this computer, not in the show. Tabs only change their order with the arrows or with Move up and Move down, never by dragging them.
+
+- **Options** is never hidden: it is the way back to this list.
+- Hiding is not locking: a hidden page still opens with its F key or a “Check” link, and what is mapped still works. While it is on screen, its tab is dimmed at the end of the bar, and its menu has **Put it back on the bar**. To protect it, lock its screen.
+- With Setup locked, changing the bar (hide, add, move, customize or reset) asks for the password.
+- **Ctrl+1** to **Ctrl+9** open the first to the ninth tab of the bar, in its order. The F keys always open their page, wherever its tab is.
+- If the tabs don't fit, the bar scrolls with the wheel or with a finger. When it moves by itself (you opened a page with a key or a link, or its tabs changed), it ignores taps for half a second.
+- New pages that an update brings arrive hidden, marked “New” in the menu and in Customize the bar.
+
 ### The top bar
 
 ![The top bar with the health pilot: all well, and an error](../img/piloto.png)

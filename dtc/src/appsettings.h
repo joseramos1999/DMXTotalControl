@@ -50,6 +50,18 @@ class AppSettings : public QObject
      *  "numberAddress" or "none" */
     Q_PROPERTY(QString planLabelsProgram READ planLabelsProgram WRITE setPlanLabelsProgram NOTIFY planLabelsChanged)
     Q_PROPERTY(QString planLabelsPatch READ planLabelsPatch WRITE setPlanLabelsPatch NOTIFY planLabelsChanged)
+    /** DMX Total Control (barra de pestañas · ola 1): the tabs of the rail
+     *  on the left, on this computer (components/railorder.js): their order
+     *  (every id, the hidden ones and those of a newer version too; empty:
+     *  the order of a new install) and the hidden ones. setRail sets both */
+    Q_PROPERTY(QStringList railOrder READ railOrder NOTIFY railChanged)
+    Q_PROPERTY(QStringList railHidden READ railHidden NOTIFY railChanged)
+    /** The page shown at startup: "" Live (as always), "last" the last one
+     *  shown (lastPage), or the id of a page ("show", "program"…). Never
+     *  after a session that didn't end cleanly, nor a locked one (Live) */
+    Q_PROPERTY(QString startPage READ startPage WRITE setStartPage NOTIFY startupChanged)
+    /** The id of the page shown last, kept while startPage is "last" */
+    Q_PROPERTY(QString lastPage READ lastPage WRITE setLastPage NOTIFY startupChanged)
     Q_PROPERTY(bool autosaveEnabled READ autosaveEnabled WRITE setAutosaveEnabled NOTIFY autosaveChanged)
     Q_PROPERTY(int autosaveMinutes READ autosaveMinutes WRITE setAutosaveMinutes NOTIFY autosaveChanged)
     Q_PROPERTY(bool openLastShow READ openLastShow WRITE setOpenLastShow NOTIFY openLastShowChanged)
@@ -219,6 +231,22 @@ public:
     QString planLabelsPatch() const;
     void setPlanLabelsPatch(const QString &labels);
 
+    /** (barra de pestañas · ola 1) The rail: its ids as the settings keep
+     *  them (railId), each once, 64 at most; both empty: a new install */
+    QStringList railOrder() const;
+    QStringList railHidden() const;
+    Q_INVOKABLE void setRail(const QStringList &order, const QStringList &hidden);
+    /** A rail for this run only, not saved (the developer option --rail:
+     *  "live,show,-patch", «-» hidden); setRail ends it */
+    void setRailOverride(const QStringList &order, const QStringList &hidden);
+    /** An id of a page as the settings keep it: a lower case letter, then
+     *  lower case letters, digits and «-», 32 at most */
+    static bool railId(const QString &id);
+    QString startPage() const;
+    void setStartPage(const QString &page);
+    QString lastPage() const;
+    void setLastPage(const QString &page);
+
     /** The folder a file dialog of $kind (image, audio...) chose a file in last */
     QString dialogFolder(const QString &kind) const;
     void setDialogFolder(const QString &kind, const QString &folder);
@@ -246,6 +274,7 @@ signals:
     void guideShownChanged();
     void planLegendChanged();
     void planLabelsChanged();
+    void railChanged();
     void versionsChanged();
     void checkOnOpenChanged();
     void backupChanged();
@@ -253,6 +282,9 @@ signals:
 private:
     QSettings m_settings;
     QString m_themeOverride;
+    bool m_railOverride = false;
+    QStringList m_railOrderOverride;
+    QStringList m_railHiddenOverride;
 };
 
 #endif

@@ -26,6 +26,7 @@ import DMXTotalControl.Backend
 import "components/toastqueue.js" as ToastQueue
 import "components/opennotice.js" as OpenNotice
 import "components/devicetoasts.js" as DeviceToasts
+import "components/railorder.js" as RailOrder
 
 ApplicationWindow {
     id: window
@@ -73,6 +74,42 @@ ApplicationWindow {
     readonly property int pagePlaybacks: 9
 
     property int currentPage: pageLive
+    /** (barra de pestañas · ola 1) The pages of the program, in the order of
+     *  a new rail: their id (the rail of this computer, --page by name, the
+     *  page at startup), their tab, their F key (on its page wherever the tab
+     *  is, also off the rail), the lock of their screen ("program", "setup";
+     *  "": never locked), their page of the manual (F12) and always (the
+     *  one never hidden: Options, the way back to the list of the tabs).
+     *  A new page takes the next index (its child of pageStack, --page) and
+     *  a row here (utility: true, a tab an update brings: it comes hidden,
+     *  «New»; components/railorder.js) */
+    readonly property var pageTable: [
+        { id: "live", page: pageLive, text: qsTr("Live"), icon: Theme.iconGrid, key: "F1", screen: "", manual: "directo" },
+        { id: "show", page: pageShow, text: qsTr("Show"), icon: Theme.iconPlay, key: "F2", screen: "", manual: "show" },
+        // (the playbacks always play; what changes them checks the "program" lock)
+        { id: "playbacks", page: pagePlaybacks, text: qsTr("Playbacks"), icon: Theme.iconStepForward, key: "F10", screen: "", manual: "playbacks" },
+        { id: "program", page: pageProgram, text: qsTr("Program"), icon: Theme.iconSliders, key: "F3", screen: "program", manual: "programar" },
+        { id: "scenes", page: pageScenes, text: qsTr("Scenes"), icon: Theme.iconWand, key: "F4", screen: "program", manual: "escenas" },
+        { id: "patch", page: pagePatch, text: qsTr("Patch"), icon: Theme.iconLight, key: "F5", screen: "setup", manual: "patch" },
+        { id: "fixtures", page: pageFixtures, text: qsTr("Fixtures"), icon: Theme.iconPen, key: "F6", screen: "setup", manual: "fixtures" },
+        { id: "outputs", page: pageOutputs, text: qsTr("Outputs"), icon: Theme.iconPlug, key: "F7", screen: "setup", manual: "salidas" },
+        { id: "mappings", page: pageMappings, text: qsTr("Mappings"), icon: Theme.iconTarget, key: "F8", screen: "setup", manual: "mapeos" },
+        { id: "options", page: pageOptions, text: qsTr("Options"), icon: Theme.iconGear, key: "F9", screen: "setup", manual: "opciones", always: true }
+    ]
+    /** The row of $page in pageTable (null: none) */
+    function pageEntry(page) {
+        return pageTable.find(p => p.page === page) || null
+    }
+    /** The index of the page $id ("live", "patch"…; -1: none). Also main.cpp
+     *  (--page by name) */
+    function pageOfId(id) {
+        const p = pageTable.find(e => e.id === id)
+        return p ? p.page : -1
+    }
+    function idOfPage(page) {
+        const p = pageEntry(page)
+        return p ? p.id : ""
+    }
     /* The top bar on smaller screens: icons for Save as and the running
        count, a shorter grand master; narrow: Blackout and Stop all too.
        (With the button of the special effects, from a wider window: at
@@ -185,16 +222,11 @@ ApplicationWindow {
             showPage.selectSection(parts[parts.length - 1])
         currentPage = pageShow
     }
-    // screen lock: the screens that need the password to be opened
+    // screen lock: the screens that need the password to be opened (their
+    // row of pageTable: never by their number)
     function screenOf(page) {
-        if (page === pageProgram || page === pageScenes)
-            return "program"
-        // the playbacks always play; what changes them checks the "program" lock
-        if (page === pagePlaybacks)
-            return ""
-        if (page >= pagePatch)
-            return "setup"
-        return ""
+        const p = pageEntry(page)
+        return p ? p.screen : ""
     }
     // the setup locked: no other show can be opened
     readonly property bool setupLocked: Core.settings.lockedScreens.indexOf("setup") >= 0
@@ -210,9 +242,106 @@ ApplicationWindow {
         }
         currentPage = page
     }
+    /** The page $id, as goTo (a locked one asks the password) */
+    function goToId(id) {
+        const page = pageOfId(id)
+        if (page >= 0)
+            goTo(page)
+    }
+
+    /* (barra de pestañas · ola 1) The rail of the pages on this computer
+       (Core.settings.railOrder, railHidden; components/railorder.js): its
+       order, the pages off it, the one on screen at its end while it is off
+       it. Hiding is not locking: F1-F10, Ctrl+1…9 and the links still
+       open a page off the rail */
+    readonly property string shownId: idOfPage(shownPage)
+    /** The keys of the tab $id: its F key, and Ctrl+1…Ctrl+9 by its place
+     *  on the rail */
+    function tabKeys(id) {
+        const p = pageTable.find(e => e.id === id)
+        const n = RailOrder.visible(pageTable, Core.settings.railOrder, Core.settings.railHidden).indexOf(id)
+        const keys = []
+        if (p && p.key.length > 0)
+            keys.push(p.key)
+        if (n >= 0 && n < 9)
+            keys.push(qsTr("Ctrl+%1").arg(n + 1))
+        return keys.join("  ·  ")
+    }
+    readonly property var railTabs: RailOrder.tabs(pageTable, Core.settings.railOrder, Core.settings.railHidden, shownId).map(t => {
+        const p = pageTable.find(e => e.id === t.id)
+        return { id: t.id, text: p.text, icon: p.icon, hint: tabKeys(t.id), locked: pageLocked(p.page),
+                 always: p.always === true, temporary: t.temporary }
+    })
+    readonly property var railOff: {
+        const fresh = RailOrder.fresh(pageTable, Core.settings.railOrder)
+        return RailOrder.offRail(pageTable, Core.settings.railOrder, Core.settings.railHidden).map(id => {
+            const p = pageTable.find(e => e.id === id)
+            return { id: id, text: p.text, icon: p.icon, fresh: fresh.indexOf(id) >= 0 }
+        })
+    }
+    /** The rail is not the one of a new install: «Restablecer la barra» */
+    readonly property bool railCustomized: RailOrder.changed(pageTable, Core.settings.railOrder, Core.settings.railHidden)
+    /** The rows of «Personalizar la barra»: every page in the order of the rail */
+    readonly property var railRows: {
+        const saved = Core.settings.railOrder
+        const hidden = Core.settings.railHidden
+        const fresh = RailOrder.fresh(pageTable, saved)
+        return RailOrder.order(pageTable, saved).filter(id => pageOfId(id) >= 0).map(id => {
+            const p = pageTable.find(e => e.id === id)
+            return { id: id, text: p.text, icon: p.icon, hint: tabKeys(id), always: p.always === true,
+                     on: !RailOrder.isHidden(pageTable, saved, hidden, id), fresh: fresh.indexOf(id) >= 0,
+                     canUp: RailOrder.canMove(pageTable, saved, hidden, id, -1),
+                     canDown: RailOrder.canMove(pageTable, saved, hidden, id, 1) }
+        })
+    }
+    /** A change of the rail ($change() gives its new { order, hidden }): with
+     *  the setup locked, its password first (and, as every unlock, every
+     *  screen unlocked) */
+    function changeRail(change) {
+        window.whenSetupUnlocked(() => {
+            const rail = change()
+            Core.settings.setRail(rail.order, rail.hidden)
+        })
+    }
+    function hideTab(id, off) {
+        changeRail(() => RailOrder.setHidden(pageTable, Core.settings.railOrder, Core.settings.railHidden, id, off))
+    }
+    function moveTab(id, delta) {
+        changeRail(() => RailOrder.move(pageTable, Core.settings.railOrder, Core.settings.railHidden, id, delta))
+    }
+    function resetRail() {
+        changeRail(() => ({ order: [], hidden: [] }))
+    }
+    /** «Personalizar la barra» (the menu of the rail, Options) */
+    function customizeRail() {
+        window.whenSetupUnlocked(() => railDialog.open())
+    }
+    /** Ctrl+1…Ctrl+9: the tab $n of the rail (0: the first), as a click on it */
+    function goToTab(n) {
+        const id = RailOrder.nth(pageTable, Core.settings.railOrder, Core.settings.railHidden, n)
+        if (id.length > 0)
+            goToId(id)
+    }
+    /** The page at startup of the setting $start ("": Live; "last": $last; an
+     *  id): Live when it is no page of this version or its screen is locked
+     *  (never a password at start) */
+    function startPageOf(start, last) {
+        const page = pageOfId(start === "last" ? last : start)
+        return page < 0 || pageLocked(page) ? pageLive : page
+    }
+    /** The page shown now, for «La última que usé» (only while that is the
+     *  page at startup: no write on every page otherwise; never the kiosk) */
+    function rememberPage() {
+        if (Core.settings.startPage === "last" && !locked)
+            Core.settings.lastPage = idOfPage(currentPage)
+    }
+    onCurrentPageChanged: rememberPage()
+
     Connections {
         target: Core.settings
         function onLockChanged() { if (window.pageLocked(window.currentPage)) window.currentPage = window.pageLive }
+        // («La última que usé» chosen: the page on screen now, Options)
+        function onStartupChanged() { window.rememberPage() }
         // (show mode off on the battery: its banner goes, a message says it)
         function onLiveSafetyChanged() { window.tellPower() }
     }
@@ -817,21 +946,10 @@ ApplicationWindow {
     /** The example shows installed with the program */
     readonly property var exampleShows: Core.examples()
 
-    // the page of the manual about the page on screen
+    // the page of the manual about the page on screen (its row of pageTable)
     function helpPage() {
-        switch (window.locked ? window.pageShow : window.currentPage) {
-        case window.pageLive: return "directo"
-        case window.pageShow: return "show"
-        case window.pageProgram: return "programar"
-        case window.pageScenes: return "escenas"
-        case window.pagePatch: return "patch"
-        case window.pageFixtures: return "fixtures"
-        case window.pageOutputs: return "salidas"
-        case window.pageMappings: return "mapeos"
-        case window.pageOptions: return "opciones"
-        case window.pagePlaybacks: return "playbacks"
-        default: return "index"
-        }
+        const p = pageEntry(window.locked ? window.pageShow : window.currentPage)
+        return p ? p.manual : "index"
     }
     function showHelp() {
         if (helpPanel.opened)
@@ -896,6 +1014,16 @@ ApplicationWindow {
             if (Core.settings.startShowLocked)
                 locked = true
         }
+        // (barra de pestañas · ola 1) «Página al arrancar»: never after a
+        // session that didn't end cleanly («Volver a lo que sonaba», Ctrl+Z,
+        // on Live), never a page that asks the password (no dialog at
+        // start). --page comes after this (main.cpp) and wins
+        else if (Core.startup.kind === "none" && Core.startup.safeStart === 0) {
+            currentPage = startPageOf(Core.settings.startPage, Core.settings.lastPage)
+        }
+        // («La última que usé»: the page this session starts on, also Live
+        // after an unexpected close; no change of page says it)
+        rememberPage()
         // on the battery from the start (the problems of the show say more)
         tellPower()
         // (the problems of the show opened wait for the answer: the copy may
@@ -941,6 +1069,18 @@ ApplicationWindow {
     Shortcut { sequence: "F8"; enabled: !window.locked; onActivated: window.goTo(window.pageMappings) }
     Shortcut { sequence: "F9"; enabled: !window.locked; onActivated: window.goTo(window.pageOptions) }
     Shortcut { sequence: "F10"; enabled: !window.locked; onActivated: window.goTo(window.pagePlaybacks) }
+    // (barra de pestañas · ola 1) Ctrl+1…Ctrl+9 (also on the keypad): the
+    // tab 1…9 of the rail of this computer, as a click on it (a locked page
+    // asks the password). F1-F10 stay on their pages wherever their tabs are
+    Shortcut { sequences: ["Ctrl+1", "Ctrl+Num+1"]; enabled: !window.locked; onActivated: window.goToTab(0) }
+    Shortcut { sequences: ["Ctrl+2", "Ctrl+Num+2"]; enabled: !window.locked; onActivated: window.goToTab(1) }
+    Shortcut { sequences: ["Ctrl+3", "Ctrl+Num+3"]; enabled: !window.locked; onActivated: window.goToTab(2) }
+    Shortcut { sequences: ["Ctrl+4", "Ctrl+Num+4"]; enabled: !window.locked; onActivated: window.goToTab(3) }
+    Shortcut { sequences: ["Ctrl+5", "Ctrl+Num+5"]; enabled: !window.locked; onActivated: window.goToTab(4) }
+    Shortcut { sequences: ["Ctrl+6", "Ctrl+Num+6"]; enabled: !window.locked; onActivated: window.goToTab(5) }
+    Shortcut { sequences: ["Ctrl+7", "Ctrl+Num+7"]; enabled: !window.locked; onActivated: window.goToTab(6) }
+    Shortcut { sequences: ["Ctrl+8", "Ctrl+Num+8"]; enabled: !window.locked; onActivated: window.goToTab(7) }
+    Shortcut { sequences: ["Ctrl+9", "Ctrl+Num+9"]; enabled: !window.locked; onActivated: window.goToTab(8) }
     // the Playbacks page: Space is Main GO, Shift+Space Main Back, PgUp/PgDown the pages
     // (not while typing in a text field). GO and Back fire once per press, as
     // a console key: a held Space doesn't run through the cues
@@ -2194,47 +2334,22 @@ ApplicationWindow {
             visible: !window.locked
             color: Theme.background
 
-            Column {
-                id: navColumn
-                anchors { top: parent.top; topMargin: 10; horizontalCenter: parent.horizontalCenter }
-                spacing: 2
-
-                readonly property var entries: [
-                    { text: qsTr("Live"), icon: Theme.iconGrid, key: "F1", page: window.pageLive },
-                    { text: qsTr("Show"), icon: Theme.iconPlay, key: "F2", page: window.pageShow },
-                    { text: qsTr("Playbacks"), icon: Theme.iconStepForward, key: "F10", page: window.pagePlaybacks },
-                    { text: qsTr("Program"), icon: Theme.iconSliders, key: "F3", page: window.pageProgram },
-                    { text: qsTr("Scenes"), icon: Theme.iconWand, key: "F4", page: window.pageScenes },
-                    { text: qsTr("Patch"), icon: Theme.iconLight, key: "F5", page: window.pagePatch },
-                    { text: qsTr("Fixtures"), icon: Theme.iconPen, key: "F6", page: window.pageFixtures },
-                    { text: qsTr("Outputs"), icon: Theme.iconPlug, key: "F7", page: window.pageOutputs },
-                    { text: qsTr("Mappings"), icon: Theme.iconTarget, key: "F8", page: window.pageMappings },
-                    { text: qsTr("Options"), icon: Theme.iconGear, key: "F9", page: window.pageOptions }
-                ]
-                // a short window: shorter buttons, so the version stays in sight
-                readonly property real buttonHeight: Math.max(48, Math.min(66, (navRail.height - 56 - versionText.extraHeight) / entries.length - spacing))
-
-                Repeater {
-                    model: navColumn.entries
-                    delegate: NavButton {
-                        required property var modelData
-                        text: modelData.text
-                        iconGlyph: modelData.icon
-                        shortcutHint: modelData.key
-                        height: navColumn.buttonHeight
-                        checkable: false
-                        checked: window.currentPage === modelData.page
-                        onClicked: window.goTo(modelData.page)
-                        // locked: it asks the password
-                        IconLabel {
-                            visible: window.pageLocked(parent.modelData.page)
-                            anchors { right: parent.right; top: parent.top; margins: 6 }
-                            icon: Theme.iconLock
-                            size: 10
-                            color: Theme.warning
-                        }
-                    }
-                }
+            // (barra de pestañas · ola 1) the tabs of this computer; a short
+            // window: shorter tabs, so the version stays in sight, and
+            // scrolling once they are 48 px
+            NavRail {
+                id: navTabs
+                anchors { top: parent.top; topMargin: 10; left: parent.left; right: parent.right }
+                height: Math.max(48, navRail.height - 56 - versionText.extraHeight)
+                tabs: window.railTabs
+                hiddenTabs: window.railOff
+                currentId: window.shownId
+                changed: window.railCustomized
+                onPageWanted: (id) => window.goToId(id)
+                onHideWanted: (id, off) => window.hideTab(id, off)
+                onMoveWanted: (id, delta) => window.moveTab(id, delta)
+                onCustomizeWanted: window.customizeRail()
+                onResetWanted: window.resetRail()
             }
 
             // the processor the application takes: a warning colour when the
@@ -2824,6 +2939,8 @@ ApplicationWindow {
                 }
                 OptionsPage {
                     id: optionsPage
+                    pageChoices: window.railRows.map(r => ({ id: r.id, text: r.text }))
+                    onRailWanted: window.customizeRail()
                     onInstallUpdate: window.installUpdate()
                     onManualWanted: helpPanel.show("index")
                     onHelpWanted: (name) => helpPanel.show(name)
@@ -2881,6 +2998,20 @@ ApplicationWindow {
     }
 
     LockDialog { id: lockDialog }
+
+    // (barra de pestañas · ola 1) «Personalizar la barra»: the rail behind it
+    // changes at once; each change asks the password of the setup when it is
+    // locked again meanwhile. It goes when the SHOW locks
+    RailDialog {
+        id: railDialog
+        rows: window.railRows
+        changed: window.railCustomized
+        onHideWanted: (id, off) => window.hideTab(id, off)
+        onMoveWanted: (id, delta) => window.moveTab(id, delta)
+        onResetWanted: window.resetRail()
+        readonly property bool kiosk: window.locked
+        onKioskChanged: if (kiosk) close()
+    }
 
     // show mode: a button held before closing or opening another show
     HoldDialog { id: holdDialog }

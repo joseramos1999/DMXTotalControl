@@ -143,6 +143,24 @@ static void tellStillStarting(const QString &text)
 #endif
 }
 
+/** --page and the step page: of --keys: the page $page of the window, by
+ *  its number (0 Live … 9 Playbacks) or by its name (live, show…: Main's
+ *  pageOfId); an unknown name does nothing (barra de pestañas · ola 1) */
+static void showPage(QObject *window, const QString &page)
+{
+    bool number = false;
+    int index = page.toInt(&number);
+    if (number == false)
+    {
+        QVariant found;
+        if (QMetaObject::invokeMethod(window, "pageOfId", Q_RETURN_ARG(QVariant, found), Q_ARG(QVariant, page.trimmed())) == false)
+            return;
+        index = found.toInt();
+    }
+    if (index >= 0)
+        window->setProperty("currentPage", index);
+}
+
 #define DTC_QML_BACKEND "DMXTotalControl.Backend"
 
 int main(int argc, char *argv[])
@@ -288,6 +306,9 @@ int main(int argc, char *argv[])
     parser.addOption(helpPageOption);
     QCommandLineOption themeOption("theme", "Developer: use this theme (dark, light, contrast, night) for this run, without saving it.", "name");
     parser.addOption(themeOption);
+    // (barra de pestañas · ola 1)
+    QCommandLineOption railOption("rail", "Developer: the tabs of the rail for this run, without saving them: their ids in order, separated by commas, a hidden one with '-' before it (live,show,-patch). A page not named goes after the one before it on a new rail.", "ids");
+    parser.addOption(railOption);
     QCommandLineOption updateUrlOption("update-url", "Developer: check for updates at once against this release list (a GitHub API URL, or a file:/// JSON in its shape), without the repository rule.", "url");
     parser.addOption(updateUrlOption);
     QCommandLineOption grabAfterOption("grab-after", "Developer: with --grab, the screenshot this many ms after start (2000).", "ms");
@@ -312,7 +333,7 @@ int main(int argc, char *argv[])
     parser.addOption(logFolderOption);
     QCommandLineOption toastOption("toast", "Developer: with --grab, messages at the bottom of the window as the program shows them: steps separated by ';', each ms|kind|key|text (ms after start; kind i for information, e for an error; key may be empty: a message with the same key replaces its own). Without --grab it does nothing.", "steps");
     parser.addOption(toastOption);
-    QCommandLineOption pageOption("page", "Page to show at startup (0 Live, 1 Show, 2 Program, 3 Scenes, 4 Patch, 5 Fixtures, 6 Outputs, 7 Mappings, 8 Options, 9 Playbacks).", "index");
+    QCommandLineOption pageOption("page", "Page to show at startup: its number (0 Live, 1 Show, 2 Program, 3 Scenes, 4 Patch, 5 Fixtures, 6 Outputs, 7 Mappings, 8 Options, 9 Playbacks) or its name (live, show, program, scenes, patch, fixtures, outputs, mappings, options, playbacks).", "page");
     parser.addOption(pageOption);
     // Parte 2 · 2 (w2b): after a crash, and its developer options
     QCommandLineOption afterFaultOption("after-fault", "Started again by its guardian after a fault (the guardian adds it: the start says what happened).");
@@ -539,6 +560,18 @@ int main(int argc, char *argv[])
     core.setUiLanguage(translator.isEmpty() ? QString("") : translator.language());
     if (parser.isSet(themeOption))
         core.settings()->setThemeOverride(parser.value(themeOption));
+    if (parser.isSet(railOption))
+    {
+        QStringList order, hidden;
+        for (const QString &id : parser.value(railOption).split(QLatin1Char(','), Qt::SkipEmptyParts))
+        {
+            const QString name = id.trimmed();
+            if (name.startsWith(QLatin1Char('-')))
+                hidden << name.mid(1);
+            order << (name.startsWith(QLatin1Char('-')) ? name.mid(1) : name);
+        }
+        core.settings()->setRailOverride(order, hidden);
+    }
     // Parte 2 · 2 (w2b): the start after a session that didn't end cleanly:
     // what is never offered again goes aside before the live snapshot reads
     // what the session before left (what it was bringing back when it closed).
@@ -872,7 +905,7 @@ int main(int argc, char *argv[])
                 QMetaObject::invokeMethod(window, "openFromOutside", Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(file))));
         });
     if (window && parser.isSet(pageOption))
-        window->setProperty("currentPage", parser.value(pageOption).toInt());
+        showPage(window, parser.value(pageOption));
     if (window && parser.isSet(sceneOption))
         window->setProperty("startScene", parser.value(sceneOption).toInt());
     if (window && parser.isSet(editShowOption))
@@ -1069,7 +1102,7 @@ int main(int argc, char *argv[])
                 const QString arg = step.section(QLatin1Char(':'), 1);
                 if (step.startsWith(QLatin1String("page:")))
                 {
-                    window->setProperty("currentPage", arg.toInt());
+                    showPage(window, arg);
                 }
                 else if (step.startsWith(QLatin1String("key:")) || step.startsWith(QLatin1String("hold:")))
                 {
