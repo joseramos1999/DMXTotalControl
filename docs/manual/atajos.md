@@ -24,8 +24,8 @@ Todas las teclas y combinaciones del programa, por página. Las teclas que asign
 | **Ctrl+Mayús+S** | Guardar el show con otro nombre («Guardar como…») |
 | **Ctrl+B** | Blackout (encender y apagar) |
 | **Pausa** dos veces (en 2 s) | Pone o quita la [parada de show](directo.md#parada-de-show), en cualquier página, con cualquier modificador y aunque estés escribiendo. Una sola pulsación solo avisa («Parada de show: pulsa Pausa otra vez para ponerla»); mantenerla no hace nada más. No se puede asignar en Mapeos; un show que ya la tenía mapeada la conserva |
-| **Esc** | Parar todo; con la lista del [piloto de salud](directo.md#piloto-de-salud) abierta, para todo igual y la cierra. En el modo Mapear, cancela el control pendiente o sale del modo; con «Grabar» armado en Playbacks, lo desarma; con un grupo aislado en el plano de Patch, termina el aislamiento (con un menú, una lista desplegable o una ventana de Patch abiertos, como «Añadir fixtures», «Editar» o «Límites», solo los cierra; un aviso como «¿Guardar los cambios?» no se cierra con Esc). En una ventana para escribir un nombre o un número («Crear grupo», «Renombrar», «Numerar»…), la cierra sin aplicar nada: pulsa Esc otra vez para parar todo |
-| **Esc** dos veces | Durante el fundido de «Parar todo con fundido», lo para todo al momento |
+| **Esc** | Parar todo; con la lista del [piloto de salud](directo.md#piloto-de-salud) abierta, para todo igual y la cierra. En el modo Mapear, cancela el control pendiente o sale del modo; con «Grabar» armado en Playbacks, lo desarma; con grupos aislados en el plano de Patch o de Programar, termina el aislamiento y Esc otra vez para todo (con un menú, una lista desplegable o una ventana de la página abiertos, como «Añadir fixtures», «Editar» o «Límites», solo los cierra; un aviso como «¿Guardar los cambios?» no se cierra con Esc). En una ventana para escribir un nombre o un número («Crear grupo», «Renombrar», «Numerar»…), la cierra sin aplicar nada: pulsa Esc otra vez para parar todo |
+| **Esc** dos veces | Durante el fundido de «Parar todo con fundido», lo para todo al momento (aunque haya grupos aislados en el plano o texto en la línea de comandos) |
 | **Ctrl+Z** | En Directo y en el SHOW (no en su modo edición ni mientras escribes), durante 10 s después de «Parar todo» o «Liberar grupos»: [recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba); tras un cierre inesperado, mientras se ofrece (con su aviso contestado): [volver a lo que sonaba](directo.md#tras-un-cierre-inesperado) |
 | **Ctrl+→** | Escena siguiente en cada grupo que suena |
 | **Ctrl+←** | Escena anterior en cada grupo que suena |
@@ -63,7 +63,7 @@ Funcionan en la página Playbacks siempre que no estés escribiendo en un campo 
 | Escribir | Lo que escribes en la página va a la línea de comandos |
 | **Intro** | Ejecuta el comando |
 | **↑** / **↓** | Los últimos comandos |
-| **Esc** | Vacía la línea de comandos (con la línea vacía, Parar todo) |
+| **Esc** | Vacía la línea de comandos (con la línea vacía y grupos aislados en el plano, termina el aislamiento; si no, Parar todo) |
 
 Consulta [la línea de comandos](programar.md#línea-de-comandos).
 

@@ -40,7 +40,7 @@ Der Bereich **„Fixtures (N ausgew.)“** zeigt eine Kachel pro Fixture mit Nam
 
 Über den Kacheln erscheinen die [Fixture-Gruppen](patch.md#fixture-gruppen) aus dem Patch als runde Beschriftungen:
 
-- **Klick** auf eine Gruppe: wählt ihre Fixtures aus. **Strg+Klick** oder **Umschalt+Klick**: fügt sie hinzu.
+- **Klick** auf eine Gruppe: wählt ihre Fixtures aus (mit dem Plan im Blick isoliert er sie auch: siehe [Eine Gruppe im Plan isolieren](programar.md#eine-gruppe-im-plan-isolieren)). **Strg+Klick** oder **Umschalt+Klick**: fügt sie hinzu.
 - Die Beschriftung leuchtet auf, wenn alle ihre Fixtures ausgewählt sind. Fahren Sie mit der Maus darüber, um ihre Nummer für die Befehlszeile zu sehen („GROUP 2 in der Befehlszeile“).
 - Die **Auswahlen** einer Gruppe (geordnete Teile, mit eigenem Symbol) wählen ihre Fixtures in ihrer Reihenfolge aus.
 - Bei vielen Gruppen sind drei Reihen von Beschriftungen zu sehen, die mit dem Mausrad scrollen: **„Alle Gruppen (N)“** öffnet sie (bis zur halben Höhe des Felds), **„Weniger“** klappt sie wieder ein. So bleiben die Kacheln der Fixtures im Blick.
@@ -54,6 +54,16 @@ Die Rastertaste im Kopf des Bereichs („2D-Plan“) ersetzt die Kacheln durch d
 - Das **Mausrad** zoomt; Ziehen mit der **rechten** oder mittleren Maustaste verschiebt die Ansicht, und ein Doppelklick mit diesen Tasten zentriert sie wieder.
 
 Unter Programmieren ist der Plan immer **live**: Jedes Fixture zeigt seine Farbe, seinen Dimmer, sein Stroboskop (es blinkt) und sein Gobo, und jeder Pixel der Bars und Matrizen ist zu sehen. Die Fixtures werden im [2D-Plan des Patch](patch.md#2d-plan) platziert. Geschützte Spezialeffekte tragen ihr Schild und geparkte Fixtures ihr Schloss, wie im Patch.
+
+### Eine Gruppe im Plan isolieren
+
+Mit dem Plan im Blick **isoliert** ein Klick auf eine Gruppe diese und **wählt sie ganz aus, in ihrer Reihenfolge**: Die anderen Fixtures sind im Plan blass und gesperrt (weder ein Klick noch das Rechteck noch die Legende wählt sie aus, und ein Rechteck kann auf einem von ihnen beginnen), und neben der Legende sagt ein Hinweis, welche Gruppe Sie sehen und wie viele Fixtures sie hat. Der Hinweis der isolierten Gruppe hat einen dicken Rand und einen Ring. Auswählen ändert die Ausgabe nicht (nur mit eingeschaltetem „Hervorheben“, wie immer).
+
+- **Strg+Klick** oder **Umschalt+Klick** auf eine andere Gruppe isoliert auch diese und fügt ihre Fixtures der Auswahl hinzu: Sie sehen beide („Nur „Spots“ und „Washes“ · 8 Fixtures“). Auf eine isolierte Gruppe wählt er die ganze Gruppe aus.
+- Innerhalb der Isolierung wirken **„Alle“**, **„Invertieren“**, **½ ⅓ ¼**, **◀ ▶** und PREV / NEXT ohne Auswahl nur auf ihre Fixtures. Ohne isolierte Gruppen funktioniert alles wie immer. Bei isolierten Gruppen isoliert eine **Auswahl** einer Gruppe mit Fixtures von außerhalb ihre eigene Gruppe und wählt nur diese Fixtures aus; **Strg+Klick** darauf fügt nur die innerhalb hinzu (gibt es keine, sagt es eine Meldung). Eine Auswahl mit Fixtures anderer Gruppen beendet die Isolierung.
+- Wählen Sie ein Fixture von außerhalb aus (mit der Befehlszeile, auch mit `ALL`, einer Palette, einer Cue oder einem FX), endet die Isolierung von selbst: Sie verdeckt nie ein ausgewähltes Fixture.
+- Zum Beenden: ein weiterer Klick auf eine isolierte Gruppe, das **×** des Hinweises oder **Esc**: Bei isolierten Gruppen hebt das erste Esc sie auf, das zweite ist „Alles stoppen“ (die Taste „Alles stoppen“ oben funktioniert immer, und während „Alles stoppen mit Ausblenden“ ausblendet, stoppt Esc alles sofort). Sie endet auch beim Zurückwechseln zu den Kacheln, beim Öffnen einer anderen Show oder wenn Sie ein ausgewähltes Fixture aus der Gruppe nehmen; eine gelöschte oder geleerte Gruppe verlässt die Isolierung. Die Auswahl bleibt, wie sie war. Sie wird nicht mit der Show gespeichert.
+- In den Kacheln wählt eine Gruppe ihre Fixtures wie immer aus, ohne zu isolieren.
 
 ## Der Bereich Schnell
 
@@ -141,7 +151,7 @@ In der Leiste der Befehlszeile:
 
 - **„Hervorheben“**: die Auswahl voll in offenem Weiß, über allem, um zu sehen, welche Fixtures es sind. Wird nicht aufgenommen. Drücken Sie erneut, um es aufzuheben. Geschützte Spezialeffekte schaltet es nie ein.
 - **„Lokalisieren“**: setzt die Auswahl voll, in offenem Weiß, zentriert und mit offenem Strahl, **in den Programmer** (diese Werte werden aufgenommen).
-- **◀ ▶** (PREV / NEXT): geht die Auswahl **einzeln** durch: Nur ein Fixture bleibt ausgewählt, und Sie sehen, bei welchem Sie sind („2/8“). **„Alle“** kehrt zur ganzen Auswahl zurück (ALL).
+- **◀ ▶** (PREV / NEXT): geht die Auswahl **einzeln** durch: Nur ein Fixture bleibt ausgewählt, und Sie sehen, bei welchem Sie sind („2/8“). **„Alle“** kehrt zur ganzen Auswahl zurück (ALL). Ohne Auswahl geht es alle Fixtures durch (bei im Plan isolierten Gruppen nur deren Fixtures).
 
 ## Paletten
 
@@ -339,7 +349,7 @@ Bricht ein Befehl auf halbem Weg ab (zum Beispiel weil es die Palette nicht gibt
 ### Verlauf und Bildschirmtastatur
 
 - **↑ ↓** blättern durch die letzten Befehle.
-- **Esc** leert die Zeile (bei leerer Zeile ist Esc „Alles stoppen“).
+- **Esc** leert die Zeile (bei leerer Zeile ist Esc „Alles stoppen“; bei isolierten Gruppen im Plan beendet das erste Esc die Isolierung; während des Ausblendens von „Alles stoppen mit Ausblenden“ stoppt Esc alles sofort, auch mit eingegebenem Text).
 - Die Taste **Tastenfeld** öffnet eine Bildschirmtastatur für Touchscreens, mit Zahlen, THRU, @, FULL, OUT, GROUP, INT, POS, COL, BEAM, PAL, HIGHLIGHT, REL, CLEAR, NEXT, PREV, ALL, LOCATE, CLR und den Cuelist-Tasten (CUE, Dezimalpunkt, REC, UPD, GO, BACK, DELETE, PB). CLR leert die Zeile, CLEAR den Programmer. Sie bleibt offen, während Sie Fixtures wählen.
 
 ## Aufnehmen

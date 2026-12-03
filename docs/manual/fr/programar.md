@@ -40,7 +40,7 @@ Le panneau **« Fixtures (N sél.) »** affiche une tuile par fixture avec son
 
 Au-dessus des tuiles apparaissent les [groupes de fixtures](patch.md#groupes-de-fixtures) du Patch sous forme d’étiquettes rondes :
 
-- **Clic** sur un groupe : sélectionne ses fixtures. **Ctrl+clic** ou **Maj+clic** : les ajoute.
+- **Clic** sur un groupe : sélectionne ses fixtures (avec le plan affiché, il l’isole aussi : voir [Isoler un groupe sur le plan](programar.md#isoler-un-groupe-sur-le-plan)). **Ctrl+clic** ou **Maj+clic** : les ajoute.
 - L’étiquette s’allume quand tous ses fixtures sont sélectionnés. Au survol, vous voyez son numéro pour la ligne de commande (« GROUP 2 dans la ligne de commande »).
 - Les **sélections** d’un groupe (parties ordonnées, avec leur icône) sélectionnent leurs fixtures dans leur ordre.
 - Avec beaucoup de groupes, trois rangées d’étiquettes sont visibles et défilent avec la molette : **« Tous les groupes (N) »** les ouvre (jusqu’à la moitié du panneau) et **« Moins »** les replie. Les tuiles des fixtures restent ainsi visibles.
@@ -54,6 +54,16 @@ Le bouton de grille dans l’en-tête du panneau (« Plan 2D ») remplace les 
 - La **molette** zoome ; faire glisser avec le **bouton droit** ou celui du milieu déplace la vue, et un double-clic avec ces boutons la recentre.
 
 Dans Programmer, le plan est toujours **en direct** : chaque fixture affiche sa couleur, son dimmer, son stroboscope (il clignote) et son gobo, ainsi que chaque pixel des barres et des matrices. Les fixtures se placent sur le [plan 2D du Patch](patch.md#plan-2d). Les effets spéciaux protégés portent leur bouclier et les fixtures parqués leur cadenas, comme dans le Patch.
+
+### Isoler un groupe sur le plan
+
+Avec le plan affiché, un clic sur un groupe l’**isole** et le **sélectionne en entier, dans son ordre** : les autres fixtures sont estompés et verrouillés sur le plan (ni un clic, ni le cadre, ni la légende ne les sélectionnent, et le cadre peut commencer sur l’un d’eux), et à côté de la légende une étiquette indique quel groupe vous voyez et combien de fixtures il a. L’étiquette du groupe isolé a une bordure épaisse et un anneau. Sélectionner ne change pas la sortie (seulement avec « Surbrillance » activé, comme toujours).
+
+- **Ctrl+clic** ou **Maj+clic** sur un autre groupe l’isole aussi et ajoute ses fixtures à la sélection : vous voyez les deux (« Seulement « Spots » et « Washes » · 8 fixtures »). Sur un groupe isolé, il sélectionne tout le groupe.
+- Dans l’isolement, **« Tout »**, **« Inverser »**, **½ ⅓ ¼**, **◀ ▶** et PREV / NEXT sans rien de sélectionné ne touchent que ses fixtures. Sans groupe isolé, tout fonctionne comme toujours. Avec des groupes isolés, une **sélection** d’un groupe avec des fixtures de l’extérieur isole son propre groupe et ne sélectionne que ces fixtures ; **Ctrl+clic** dessus n’ajoute que ceux de l’intérieur (s’il n’y en a aucun, un message le dit). Une sélection avec des fixtures d’autres groupes termine l’isolement.
+- Si vous sélectionnez un fixture de l’extérieur (avec la ligne de commande, `ALL` aussi, une palette, une cue ou un FX), l’isolement se termine tout seul : il ne cache jamais un fixture sélectionné.
+- Pour terminer : un autre clic sur un groupe isolé, la **×** de l’étiquette ou **Échap** : avec des groupes isolés, le premier Échap les enlève et le second est « Tout arrêter » (le bouton « Tout arrêter » en haut fonctionne toujours et, pendant le fondu de « Tout arrêter en fondu », Échap arrête tout tout de suite). Cela se termine aussi en revenant aux tuiles, en ouvrant un autre show ou en retirant du groupe un fixture sélectionné ; un groupe supprimé ou vidé sort de l’isolement. La sélection reste comme elle était. Ce n’est pas enregistré avec le show.
+- Dans les tuiles, un groupe sélectionne ses fixtures comme toujours, sans isoler.
 
 ## Le panneau Rapide
 
@@ -141,7 +151,7 @@ Dans la barre de la ligne de commande :
 
 - **« Surbrillance »** : la sélection à fond en blanc ouvert, par-dessus tout, pour voir de quels fixtures il s’agit. Ce n’est pas enregistré. Appuyez à nouveau pour l’enlever. Elle n’allume jamais les effets spéciaux protégés.
 - **« Localiser »** : met la sélection à fond, en blanc ouvert, centrée et faisceau ouvert, **dans le programmeur** (ces valeurs-là sont enregistrées).
-- **◀ ▶** (PREV / NEXT) : parcourt la sélection **un par un** : un seul fixture reste sélectionné et vous voyez où vous en êtes (« 2/8 »). **« Tous »** revient à toute la sélection (ALL).
+- **◀ ▶** (PREV / NEXT) : parcourt la sélection **un par un** : un seul fixture reste sélectionné et vous voyez où vous en êtes (« 2/8 »). **« Tous »** revient à toute la sélection (ALL). Sans rien de sélectionné, il parcourt tous les fixtures (avec des groupes isolés sur le plan, seulement les leurs).
 
 ## Palettes
 
@@ -339,7 +349,7 @@ Si une commande s’arrête à mi-chemin (par exemple, la palette n’existe pas
 ### Historique et clavier à l’écran
 
 - **↑ ↓** parcourent les dernières commandes.
-- **Échap** vide la ligne (avec la ligne vide, Échap équivaut à « Tout arrêter »).
+- **Échap** vide la ligne (avec la ligne vide, Échap équivaut à « Tout arrêter » ; avec des groupes isolés sur le plan, le premier termine l’isolement ; pendant le fondu de « Tout arrêter en fondu », Échap arrête tout tout de suite, même avec du texte saisi).
 - Le bouton du **pavé** ouvre un clavier à l’écran pour les écrans tactiles, avec les chiffres, THRU, @, FULL, OUT, GROUP, INT, POS, COL, BEAM, PAL, HIGHLIGHT, REL, CLEAR, NEXT, PREV, ALL, LOCATE, CLR et les touches de cuelists (CUE, le point décimal, REC, UPD, GO, BACK, DELETE, PB). CLR vide la ligne, CLEAR le programmeur. Il reste ouvert pendant que vous choisissez des fixtures.
 
 ## Enregistrer

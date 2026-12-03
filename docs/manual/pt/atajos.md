@@ -24,8 +24,8 @@ Todas as teclas e combinações do programa, por página. As teclas que você at
 | **Ctrl+Shift+S** | Salvar o show com outro nome (“Salvar como…”) |
 | **Ctrl+B** | Blackout (ligar e desligar) |
 | **Pause** duas vezes (em 2 s) | Ativa ou tira a [parada de show](directo.md#parada-de-show), em qualquer página, com qualquer modificador e mesmo enquanto você digita. Um só toque apenas avisa (“Parada de show: pressione Pause de novo para ativá-la”); mantê-la pressionada não faz mais nada. Não pode ser atribuída em Mapeamentos; um show que já a tinha mapeada a mantém |
-| **Esc** | Parar tudo; com a lista do [piloto de saúde](directo.md#piloto-de-saúde) aberta, para tudo do mesmo jeito e a fecha. No modo Mapear, cancela o controle pendente ou sai do modo; com “Gravar” armado em Playbacks, desarma-o; com um grupo isolado no plano do Patch, termina o isolamento (com um menu, uma lista suspensa ou uma janela do Patch abertos, como “Adicionar fixtures”, “Editar” ou “Limites”, só os fecha; um aviso como “Salvar as alterações?” não se fecha com Esc). Em uma janela para digitar um nome ou um número (“Criar grupo”, “Renomear”, “Renumerar”…), fecha-a sem aplicar nada: pressione Esc de novo para parar tudo |
-| **Esc** duas vezes | Durante o fade de “Parar tudo com fade”, para tudo na hora |
+| **Esc** | Parar tudo; com a lista do [piloto de saúde](directo.md#piloto-de-saúde) aberta, para tudo do mesmo jeito e a fecha. No modo Mapear, cancela o controle pendente ou sai do modo; com “Gravar” armado em Playbacks, desarma-o; com grupos isolados no plano do Patch ou de Programar, termina o isolamento e Esc de novo para tudo (com um menu, uma lista suspensa ou uma janela da página abertos, como “Adicionar fixtures”, “Editar” ou “Limites”, só os fecha; um aviso como “Salvar as alterações?” não se fecha com Esc). Em uma janela para digitar um nome ou um número (“Criar grupo”, “Renomear”, “Renumerar”…), fecha-a sem aplicar nada: pressione Esc de novo para parar tudo |
+| **Esc** duas vezes | Durante o fade de “Parar tudo com fade”, para tudo na hora (mesmo com grupos isolados no plano ou texto na linha de comando) |
 | **Ctrl+Z** | Em Ao vivo e no SHOW (não no modo de edição dele nem enquanto você digita), durante 10 s depois de “Parar tudo” ou “Liberar grupos”: [recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando); depois de um fechamento inesperado, enquanto é oferecido (com o seu aviso respondido): [voltar ao que estava tocando](directo.md#após-um-fechamento-inesperado) |
 | **Ctrl+→** | Próxima cena em cada grupo que está rodando |
 | **Ctrl+←** | Cena anterior em cada grupo que está rodando |
@@ -63,7 +63,7 @@ Funcionam na página Playbacks sempre que você não estiver digitando em um cam
 | Digitar | O que você digita na página vai para a linha de comando |
 | **Enter** | Executa o comando |
 | **↑** / **↓** | Os últimos comandos |
-| **Esc** | Esvazia a linha de comando (com a linha vazia, Parar tudo) |
+| **Esc** | Esvazia a linha de comando (com a linha vazia e grupos isolados no plano, termina o isolamento; se não, Parar tudo) |
 
 Veja [a linha de comando](programar.md#linha-de-comando).
 

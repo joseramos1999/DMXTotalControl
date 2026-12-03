@@ -141,11 +141,11 @@ La **legenda**, in alto a sinistra della pianta, elenca i tipi di fixture con la
 
 Nella vista «Pianta 2D», un clic su un gruppo del pannello «Gruppi di fixture» lo **isola**: le altre fixture restano bloccate e sbiadite nella pianta, e niente le seleziona né le sposta: né un clic, né il rettangolo, né il lazo, né la legenda, né «Sposta» (un clic su una di esse non fa nulla, e il rettangolo può iniziare sopra di essa). Così è facile selezionare parte di un gruppo in una pianta piena di fixture e farne gruppi più piccoli. Della selezione restano solo le fixture del gruppo che erano già selezionate. Il gruppo isolato ha un bordo spesso e un occhio, e accanto alla legenda della pianta un'etichetta dice quale gruppo vedi e quante fixture ha.
 
-- **«Tutte»** seleziona tutte le fixture del gruppo, come **Ctrl+clic** sul gruppo. **Ctrl+clic** su un altro gruppo aggiunge solo le sue fixture che sono anche in quello isolato.
+- **«Tutte»** seleziona tutte le fixture del gruppo, come **Ctrl+clic** sul gruppo. **Ctrl+clic** su un altro gruppo isola anche quello e aggiunge le sue fixture alla selezione: si vedono entrambi («Solo «Spots» e «Washes» · 8 fixture») e «Tutte» seleziona quelle di entrambi.
 - Nella legenda, un clic su un tipo seleziona solo le sue fixture del gruppo; i tipi che non ne hanno nessuna appaiono sbiaditi.
 - Un clic su un altro gruppo isola quello al suo posto; uno schema di selezione del suo menu isola prima quel gruppo. Un clic su una selezione seleziona sempre tutte le sue fixture: se alcune sono bloccate, prima isola il gruppo della selezione o, se contiene fixture di altri gruppi, termina l'isolamento.
 - Dopo **«Crea gruppo»**, il gruppo resta isolato: puoi continuare a dividerlo in altri gruppi.
-- Per terminare: un altro clic sul gruppo, la **×** dell'etichetta o **Esc**. Termina anche passando a «Elenco» o «Canali», aprendo un altro show o eliminando il gruppo. Non si salva con lo show.
+- Per terminare: un altro clic su un gruppo isolato, la **×** dell'etichetta o **Esc**. Termina anche passando a «Elenco» o «Canali» o aprendo un altro show; un gruppo eliminato esce dall'isolamento. Non si salva con lo show.
 
 Nelle viste «Elenco» e «Canali», un clic su un gruppo continua a selezionare le sue fixture, come sempre.
 

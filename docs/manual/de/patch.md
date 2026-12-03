@@ -141,11 +141,11 @@ Die **Legende** oben links im Plan listet die Fixture-Typen mit ihrem Symbol, ih
 
 In der Ansicht „2D-Plan“ **isoliert** ein Klick auf eine Gruppe im Bereich „Fixture-Gruppen“ diese Gruppe: Die anderen Fixtures sind im Plan gesperrt und blass, und nichts wählt sie aus oder verschiebt sie, weder ein Klick noch das Rechteck, das Lasso, die Legende oder „Verschieben“ (ein Klick auf eines bewirkt nichts, und ein Rechteck kann darauf beginnen). So lässt sich in einem vollen Plan leicht ein Teil einer Gruppe auswählen und daraus kleinere Gruppen bilden. Von der Auswahl bleiben nur die Fixtures der Gruppe, die schon ausgewählt waren. Die isolierte Gruppe hat einen dicken Rand und ein Auge, und neben der Legende des Plans sagt ein Hinweis, welche Gruppe Sie sehen und wie viele Fixtures sie hat.
 
-- **„Alle“** wählt alle Fixtures der Gruppe aus, ebenso **Strg+Klick** auf die Gruppe. **Strg+Klick** auf eine andere Gruppe fügt nur ihre Fixtures hinzu, die auch in der isolierten sind.
+- **„Alle“** wählt alle Fixtures der Gruppe aus, ebenso **Strg+Klick** auf die Gruppe. **Strg+Klick** auf eine andere Gruppe isoliert auch diese und fügt ihre Fixtures der Auswahl hinzu: Sie sehen beide („Nur „Spots“ und „Washes“ · 8 Fixtures“), und „Alle“ wählt die Fixtures beider aus.
 - In der Legende wählt ein Klick auf einen Typ nur seine Fixtures in der Gruppe aus; Typen, die dort keines haben, erscheinen blass.
 - Ein Klick auf eine andere Gruppe isoliert stattdessen diese; ein Auswahlmuster aus ihrem Menü isoliert zuerst diese Gruppe. Ein Klick auf eine Auswahl wählt immer alle ihre Fixtures aus: Sind einige gesperrt, isoliert er zuerst die Gruppe der Auswahl oder beendet, wenn sie Fixtures anderer Gruppen enthält, die Isolierung.
 - Nach **„Gruppe erstellen“** bleibt die Gruppe isoliert: Sie können sie weiter in mehr Gruppen aufteilen.
-- Zum Beenden: ein weiterer Klick auf die Gruppe, das **×** des Hinweises oder **Esc**. Es endet auch beim Wechsel zu „Liste“ oder „Kanäle“, beim Öffnen einer anderen Show oder beim Löschen der Gruppe. Es wird nicht mit der Show gespeichert.
+- Zum Beenden: ein weiterer Klick auf eine isolierte Gruppe, das **×** des Hinweises oder **Esc**. Es endet auch beim Wechsel zu „Liste“ oder „Kanäle“ oder beim Öffnen einer anderen Show; eine gelöschte Gruppe verlässt die Isolierung. Es wird nicht mit der Show gespeichert.
 
 In den Ansichten „Liste“ und „Kanäle“ wählt ein Klick auf eine Gruppe weiterhin ihre Fixtures aus, wie bisher.
 

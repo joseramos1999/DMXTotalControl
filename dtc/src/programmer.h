@@ -79,6 +79,12 @@ class Programmer : public QObject
     /** DMX Total Control: how many programmer values are on protected special
      *  effects (CO2, flames...): kept to be recorded, never sent */
     Q_PROPERTY(int heldEffects READ heldEffects NOTIFY valuesChanged)
+    /** DMX Total Control: the fixture groups isolated on the plan of
+     *  «Programar» (their ids, in the order they were isolated): the other
+     *  fixtures are locked there. Never saved */
+    Q_PROPERTY(QVariantList isolatedGroups READ isolatedGroups NOTIFY isolationChanged)
+    /** Their fixtures: each group in its order, without repeats */
+    Q_PROPERTY(QVariantList isolatedFixtures READ isolatedFixtures NOTIFY isolationChanged)
 
 public:
     Programmer(Doc *doc, ZoneManager *zones, QObject *parent = nullptr);
@@ -96,12 +102,35 @@ public:
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
 
-    /** Selection tools. Order follows the 2D plan, left to right */
+    /** Selection tools. Order follows the 2D plan, left to right (with
+     *  groups isolated, among their fixtures only) */
     Q_INVOKABLE void invertSelection();
     /** Keep one fixture every n (1/2, 1/3, 1/4...) */
     Q_INVOKABLE void selectEvery(int n);
     /** Move the selection to the next (1) or previous (-1) fixtures */
     Q_INVOKABLE void shiftSelection(int direction);
+
+    /*********************************************************************
+     * DMX Total Control: groups isolated on the plan of «Programar». While
+     * some are, «All», «Invert», ½ ⅓ ¼, ◀ ▶ and NEXT/PREV from nothing
+     * selected work on their fixtures only; without, as always. A fixture
+     * selected from outside them (the command line, a palette, a cue...)
+     * ends the isolation: it never hides a fixture of the selection. It
+     * ends with the show, and loses a group that is deleted or emptied
+     *********************************************************************/
+    QVariantList isolatedGroups() const;
+    QVariantList isolatedFixtures() const;
+    /** $groupId alone on the plan, all its fixtures selected in its order.
+     *  With $add and groups isolated: it joins them (if it isn't one of
+     *  them) and its fixtures are added to the selection; with $add and none
+     *  isolated, its fixtures are only added. Without $add, $select (some of
+     *  its fixtures) is selected instead, in that order, in one step (a
+     *  selection of the group; none of them in it: nothing done). A group
+     *  without fixtures does nothing */
+    Q_INVOKABLE void isolateGroup(quint32 groupId, bool add = false,
+                                  const QVariantList &select = QVariantList());
+    /** Every fixture can be picked again; the selection stays */
+    Q_INVOKABLE void endIsolation();
 
     /*********************************************************************
      * Values
@@ -403,6 +432,8 @@ signals:
     /** DMX Total Control: something to tell the user (protected special
      *  effects left out of an FX) */
     void message(const QString &text);
+    /** DMX Total Control: groups isolated, or not any more, or theirs changed */
+    void isolationChanged();
 
 private slots:
     void slotFixtureRemoved(quint32 fixtureId);
@@ -417,12 +448,24 @@ private slots:
     /** DMX Total Control: a fixture became a protected special effect, or
      *  stopped being one */
     void slotProtectionChanged();
+    /** DMX Total Control: a group deleted or emptied leaves the isolation;
+     *  one that changed may end it (a fixture of the selection no longer in
+     *  it) */
+    void slotGroupRemoved(quint32 groupId);
+    void slotGroupChanged(quint32 groupId);
 
 private:
     QString channelKey(quint32 fixtureId, quint32 channel) const;
     /** The attribute of each channel of a fixture, by function (cached) */
     QStringList keysOf(const Fixture *fixture) const;
+    /** Every fixture in the reading order of the plan (PlanOrder); with
+     *  groups isolated, only theirs */
     QList<quint32> spatialOrder() const;
+    /** DMX Total Control: the fixtures of the groups isolated (each group in
+     *  its order, no repeats; those of the show only) */
+    QList<quint32> isolatedList() const;
+    /** A fixture of the selection (of the show) outside the isolation */
+    bool selectionOutsideIsolation() const;
     void setBeam(bool on);
     void notifyValues();
     /** The funnel of every value. DMX Total Control: one on a protected
@@ -510,6 +553,8 @@ private:
     QList<quint32> m_stepBase;
     int m_stepIndex;
     bool m_inStep;
+    /** DMX Total Control: the groups isolated on the plan, in their order */
+    QList<quint32> m_isolated;
     /** keysOf() by fixture, with the mode they were made for */
     mutable QHash<quint32, QPair<const void *, QStringList>> m_keyCache;
     /** The attribute of each channel of the fixtures with values, when their

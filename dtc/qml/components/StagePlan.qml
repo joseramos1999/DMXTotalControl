@@ -35,9 +35,9 @@ import DMXTotalControl.Backend
  * dimmer, strobe and gobo. Editable (the Patch page), each side of the
  * stage has a «−» and a «+» outside it: a metre less or more on that side,
  * the fixtures staying where they are on the stage. Fixtures can be locked
- * (lockedIds: the Patch page, a group isolated): faded, nothing selects or
- * moves them, and a chip says so (lockText), with an × that asks to unlock
- * them.
+ * (lockedIds: groups isolated on the plan of the Patch or of «Programar»):
+ * faded, nothing selects or moves them, and a chip says so (lockText, by
+ * default from lockGroups), with an × that asks to unlock them.
  */
 Rectangle {
     id: plan
@@ -87,12 +87,26 @@ Rectangle {
             return true
         return false
     }
+    /** The fixture groups isolated (their names, in their order) and how
+     *  many fixtures they hold: what the chip says by default, the same words
+     *  on every plan (Patch, Programar) */
+    property var lockGroups: []
+    property int lockTotal: 0
     /** What the chip over the plan says while fixtures are locked (empty: no
      *  chip). Where it doesn't fit, the chip says lockName · lockCount when
      *  they are given (the name shortened in the middle, the count whole) */
-    property string lockText: ""
-    property string lockName: ""
-    property string lockCount: ""
+    property string lockText: {
+        const names = Array.from(plan.lockGroups || [])
+        if (names.length === 1)
+            return qsTr("Only the group “%1” · %n fixture(s)", "", plan.lockTotal).arg(names[0])
+        if (names.length === 2)
+            return qsTr("Only “%1” and “%2” · %n fixture(s)", "", plan.lockTotal).arg(names[0]).arg(names[1])
+        if (names.length > 2)
+            return qsTr("Only %1 groups · %n fixture(s)", "", plan.lockTotal).arg(names.length)
+        return ""
+    }
+    property string lockName: Array.from(plan.lockGroups || []).join(" + ")
+    property string lockCount: (plan.lockGroups || []).length > 0 ? qsTr("%n fixture(s)", "", plan.lockTotal) : ""
     /** A locked fixture at x, y of the plan: a click there does nothing (the
      *  pointer goes through it: a rubber band starts there, a drag moves the
      *  view) */

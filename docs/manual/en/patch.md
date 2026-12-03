@@ -141,11 +141,11 @@ The **legend**, at the top left of the plan, lists the fixture types with their 
 
 In the “2D plan” view, a click on a group of the “Fixture groups” panel **isolates** it: the other fixtures are locked and faded on the plan, and nothing selects or moves them: not a click, the box, the lasso, the legend nor “Move” (a click on one does nothing, and a box can start on top of it). That makes it easy to select part of a group on a crowded plan and make smaller groups with it. Of the selection, only the fixtures of the group that were already selected stay. The isolated group has a thick border and an eye, and beside the legend of the plan a label tells which group you see and how many fixtures it has.
 
-- **“All”** selects all the fixtures of the group, as does **Ctrl+click** on the group. **Ctrl+click** on another group adds only those of its fixtures that are also in the isolated one.
+- **“All”** selects all the fixtures of the group, as does **Ctrl+click** on the group. **Ctrl+click** on another group isolates it too and adds its fixtures to the selection: you see both (“Only “Spots” and “Washes” · 8 fixtures”) and “All” selects those of both.
 - In the legend, a click on a type selects only its fixtures in the group; the types that have none are faded.
 - A click on another group isolates that one instead; a selection pattern of its menu isolates that group first. A click on a selection always selects all its fixtures: if some are locked, it first isolates the selection's group or, if it holds fixtures of other groups, ends the isolation.
 - After **“Create group”**, the group stays isolated: you can go on splitting it into more groups.
-- To end it: another click on the group, the **×** of the label or **Esc**. It also ends when you switch to “List” or “Channels”, open another show or delete the group. It isn't saved with the show.
+- To end it: another click on an isolated group, the **×** of the label or **Esc**. It also ends when you switch to “List” or “Channels” or open another show; a deleted group leaves the isolation. It isn't saved with the show.
 
 In the “List” and “Channels” views, a click on a group still selects its fixtures, as always.
 

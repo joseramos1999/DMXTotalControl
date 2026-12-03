@@ -33,6 +33,7 @@ add_executable(dtc_backend_test
     ../src/gdtfshare.cpp ../src/gdtfshare.h
     ../src/gdtfimporter.cpp ../src/gdtfimporter.h
     ../src/programmer.cpp ../src/programmer.h
+    ../src/planorder.cpp ../src/planorder.h
     ../src/zone.cpp ../src/zone.h
     ../src/scenetaps.cpp ../src/scenetaps.h
     ../src/zonemanager.cpp ../src/zonemanager.h

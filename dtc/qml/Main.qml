@@ -1012,14 +1012,18 @@ ApplicationWindow {
         return false
     }
     // while learning a mapping, Esc only cancels it; Record armed, it disarms
-    // it; a group isolated on the plan of the Patch, it ends that, but not
-    // from a menu, a drop-down list or a dialog of the page: there Esc closes
-    // it (else the isolation went behind the popup still open, and a second
-    // Esc stopped all)
+    // it; groups isolated on the plan of the Patch or of «Programar», it ends
+    // that (the next Esc stops all), but not from a menu, a drop-down list or
+    // a dialog of the page: there Esc closes it (else the isolation went
+    // behind the popup still open, and a second Esc stopped all). While Stop
+    // all fades, Esc always stops at once (as its button says)
+    readonly property bool isolationOnPage: !Core.stopFading
+                                            && ((window.currentPage === window.pagePatch && patchPage.isolatedGroupIds.length > 0)
+                                                || (window.currentPage === window.pageProgram && Core.programmer.isolatedGroups.length > 0))
     Shortcut {
         sequence: "Esc"
         context: Qt.ApplicationShortcut
-        enabled: !(window.currentPage === window.pagePatch && patchPage.isolatedGroupId >= 0
+        enabled: !(window.isolationOnPage
                    && !Core.mapping.learnMode && !playbacksPage.recordArmed && window.focusInPopup())
         onActivated: {
             // (the question of the show mode first: Esc only cancels it, nothing stops)
@@ -1027,7 +1031,8 @@ ApplicationWindow {
             else if (Core.mapping.pendingTarget.target !== undefined) Core.mapping.cancelLearn()
             else if (Core.mapping.learnMode) Core.mapping.learnMode = false
             else if (playbacksPage.recordArmed) playbacksPage.recordArmed = false
-            else if (window.currentPage === window.pagePatch && patchPage.isolatedGroupId >= 0) patchPage.endIsolation()
+            else if (window.isolationOnPage && window.currentPage === window.pagePatch) patchPage.endIsolation()
+            else if (window.isolationOnPage && window.currentPage === window.pageProgram) Core.programmer.endIsolation()
             else {
                 // (Parte 2 · 5: the list of the health pilot, opened when
                 // something is wrong, never takes Esc: it stops all and the

@@ -40,7 +40,7 @@ El panel **«Fixtures (N sel.)»** muestra una ficha por fixture con su nombre, 
 
 Encima de las fichas aparecen los [grupos de fixtures](patch.md#grupos-de-fixtures) del Patch como etiquetas redondas:
 
-- **Clic** en un grupo: selecciona sus fixtures. **Ctrl+clic** o **Mayús+clic**: los añade.
+- **Clic** en un grupo: selecciona sus fixtures (con el plano a la vista, además lo aísla: consulta [Aislar un grupo en el plano](programar.md#aislar-un-grupo-en-el-plano)). **Ctrl+clic** o **Mayús+clic**: los añade.
 - La etiqueta se ilumina cuando todos sus fixtures están seleccionados. Al pasar el ratón se ve su número para la línea de comandos («GROUP 2 en la línea de comandos»).
 - Las **selecciones** de un grupo (partes ordenadas, con su icono) seleccionan sus fixtures en su orden.
 - Con muchos grupos se ven tres filas de etiquetas, que se desplazan con la rueda: **«Todos los grupos (N)»** las abre (hasta la mitad del panel) y **«Menos»** las recoge. Así las fichas de los fixtures siguen a la vista.
@@ -54,6 +54,16 @@ El botón de la rejilla en la cabecera del panel («Plano 2D») cambia las ficha
 - La **rueda** hace zoom; arrastrar con el **botón derecho** o el central mueve la vista, y un doble clic con esos botones la centra de nuevo.
 
 En Programar el plano está siempre **en vivo**: cada fixture muestra su color, su dimmer, su estrobo (parpadea) y su gobo, y cada píxel de las barras y matrices. Los fixtures se colocan en el [plano 2D del Patch](patch.md#plano-2d). Los efectos especiales protegidos llevan su escudo y los fixtures aparcados su candado, como en el Patch.
+
+### Aislar un grupo en el plano
+
+Con el plano a la vista, un clic en un grupo lo **aísla** y lo **selecciona entero, en su orden**: los demás fixtures quedan atenuados y bloqueados en el plano (ni un clic, ni el recuadro, ni la leyenda los seleccionan, y el recuadro puede empezar encima de uno), y junto a la leyenda una etiqueta dice qué grupo ves y cuántos fixtures tiene. La etiqueta del grupo aislado lleva un borde grueso y un anillo. Seleccionar no cambia la salida (solo con «Resaltar» puesto, como siempre).
+
+- **Ctrl+clic** o **Mayús+clic** en otro grupo lo aísla también y añade sus fixtures a la selección: se ven los dos («Solo «Spots» y «Washes» · 8 fixtures»). En un grupo aislado, selecciona todo el grupo.
+- Dentro del aislamiento, **«Todos»**, **«Invertir»**, **½ ⅓ ¼**, **◀ ▶** y PREV / NEXT sin nada seleccionado solo tocan sus fixtures. Sin grupos aislados, todo funciona como siempre. Con grupos aislados, una **selección** de un grupo con fixtures de fuera aísla su propio grupo y selecciona solo esos fixtures; **Ctrl+clic** en ella añade solo los de dentro (si no hay ninguno, un aviso lo dice). Una selección con fixtures de otros grupos termina el aislamiento.
+- Si seleccionas un fixture de fuera (con la línea de comandos, también con `ALL`, una paleta, una cue o un FX), el aislamiento termina solo: nunca esconde un fixture seleccionado.
+- Para terminar: otro clic en un grupo aislado, la **×** de la etiqueta o **Esc**: con grupos aislados, el primer Esc los quita y el segundo es «Parar todo» (el botón «Parar todo» de arriba funciona siempre y, mientras «Parar todo con fundido» funde, Esc para todo al momento). También termina al volver a las fichas, al abrir otro show o si quitas del grupo un fixture seleccionado; un grupo eliminado o vaciado sale del aislamiento. La selección se queda como estaba. No se guarda con el show.
+- En las fichas, un grupo selecciona sus fixtures como siempre, sin aislar.
 
 ## El panel Rápido
 
@@ -141,7 +151,7 @@ En la barra de la línea de comandos:
 
 - **«Resaltar»**: la selección a tope en blanco abierto, por encima de todo, para ver qué fixtures son. No se graba. Vuelve a pulsar para quitarlo. Nunca enciende los efectos especiales protegidos.
 - **«Localizar»**: pone la selección a tope, en blanco abierto, centrada y con el haz abierto, **en el programador** (esos valores sí se graban).
-- **◀ ▶** (PREV / NEXT): recorre la selección **de uno en uno**: solo queda seleccionado un fixture y se ve en cuál vas («2/8»). **«Todas»** vuelve a toda la selección (ALL).
+- **◀ ▶** (PREV / NEXT): recorre la selección **de uno en uno**: solo queda seleccionado un fixture y se ve en cuál vas («2/8»). **«Todas»** vuelve a toda la selección (ALL). Sin nada seleccionado recorre todos los fixtures (con grupos aislados en el plano, solo los suyos).
 
 ## Paletas
 
@@ -339,7 +349,7 @@ Si un comando se para a medias (por ejemplo, no existe la paleta), lo que ya hiz
 ### Historial y teclado en pantalla
 
 - **↑ ↓** recorren los últimos comandos.
-- **Esc** vacía la línea (con la línea vacía, Esc es «Parar todo»).
+- **Esc** vacía la línea (con la línea vacía, Esc es «Parar todo»; con grupos aislados en el plano, el primero termina el aislamiento; durante el fundido de «Parar todo con fundido», Esc para todo al momento, aunque haya texto).
 - El botón del **teclado** abre un teclado en pantalla para pantallas táctiles, con números, THRU, @, FULL, OUT, GROUP, INT, POS, COL, BEAM, PAL, HIGHLIGHT, REL, CLEAR, NEXT, PREV, ALL, LOCATE, CLR y las teclas de cuelists (CUE, el punto decimal, REC, UPD, GO, BACK, DELETE, PB). CLR vacía la línea; CLEAR, el programador. Se queda abierto mientras eliges fixtures.
 
 ## Grabar

@@ -75,6 +75,69 @@ Item {
     function openFx() { channelsPanel.view = "fx" }
     function openPalettes() { channelsPanel.view = "palettes" }
 
+    /** Groups isolated on the plan (Core.programmer): the other fixtures
+     *  locked there, as an object used as a set (id → true); none without */
+    readonly property var lockedIds: {
+        let locked = {}
+        if (Core.programmer.isolatedGroups.length === 0)
+            return locked
+        let inside = {}
+        for (const id of Core.programmer.isolatedFixtures)
+            inside[id] = true
+        for (const f of Core.patch.fixtures)
+            if (inside[f.id] !== true)
+                locked[f.id] = true
+        return locked
+    }
+    /** The names of the groups isolated, in their order */
+    readonly property var isolatedNames: {
+        const groups = Core.patch.groups
+        return Core.programmer.isolatedGroups.map(id => groups.find(g => g.id === id))
+                                             .filter(g => g !== undefined).map(g => g.name)
+    }
+    /** A click on a group. In the fixture tiles, or with Ctrl/Shift and no
+     *  group isolated, it selects its fixtures (Ctrl/Shift adds them). With
+     *  the plan in sight a click isolates the group and selects all of it,
+     *  in its order; on a group isolated it ends the isolation (the
+     *  selection stays); Ctrl/Shift+click on another group isolates it too
+     *  and adds its fixtures (on one isolated: all of it selected) */
+    function clickGroup(group, modifiers) {
+        const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
+        const isolated = Core.programmer.isolatedGroups
+        if (!fixturesPanel.planView || (additive && isolated.length === 0))
+            Core.programmer.selectFixtures(group.fixtures, additive)
+        else if (!additive && isolated.indexOf(group.id) >= 0)
+            Core.programmer.endIsolation()
+        else
+            Core.programmer.isolateGroup(group.id, additive)
+    }
+    /** A click on a selection of a group: its fixtures, in its order. With
+     *  the plan in sight and groups isolated, when some of them are outside:
+     *  a plain click isolates its group instead if they are all in it, with
+     *  only them selected (else the isolation ends: a selection never
+     *  hides); Ctrl/Shift adds only those in the isolation (none: it says so) */
+    function clickSelection(selection, modifiers) {
+        const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
+        const inside = Core.programmer.isolatedFixtures
+        if (fixturesPanel.planView && Core.programmer.isolatedGroups.length > 0
+                && selection.fixtures.some(id => inside.indexOf(id) < 0)) {
+            if (additive) {
+                const ids = selection.fixtures.filter(id => inside.indexOf(id) >= 0)
+                if (ids.length === 0)
+                    page.message(qsTr("No fixture of “%1” is in “%2”").arg(selection.name).arg(page.isolatedNames.join(" + ")), false)
+                else
+                    Core.programmer.selectFixtures(ids, true)
+                return
+            }
+            const own = Core.patch.groups.find(g => g.id === selection.groupId)
+            if (own && selection.fixtures.every(id => own.fixtures.indexOf(id) >= 0)) {
+                Core.programmer.isolateGroup(own.id, false, selection.fixtures)
+                return
+            }
+        }
+        Core.programmer.selectFixtures(selection.fixtures, additive)
+    }
+
     property var channelKeys: []
     property var channelMap: ({})
 
@@ -357,6 +420,9 @@ Item {
             Panel {
                 id: fixturesPanel
                 property bool planView: false
+                // (the groups isolate on the plan only: back to the tiles,
+                // every fixture can be picked again)
+                onPlanViewChanged: if (!planView) Core.programmer.endIsolation()
 
                 Layout.preferredWidth: planView ? 520 : 380
                 Layout.fillHeight: true
@@ -385,9 +451,11 @@ Item {
                         AppButton { text: "▶"; implicitHeight: 26; flat: true; ToolTip.text: qsTr("Shift the selection right"); ToolTip.visible: hovered; onClicked: Core.programmer.shiftSelection(1) }
                     }
 
-                    // fixture groups: click selects, ctrl+click adds. Many
-                    // groups keep to three rows that scroll ("All the groups"
-                    // opens them, up to half the panel): the fixtures stay in sight
+                    // fixture groups: click selects, ctrl+click adds (with the
+                    // plan in sight, a click isolates the group there too: see
+                    // page.clickGroup). Many groups keep to three rows that
+                    // scroll ("All the groups" opens them, up to half the
+                    // panel): the fixtures stay in sight
                     Item {
                         id: groupsBox
                         readonly property real collapsedHeight: 3 * 28 + 2 * groupsFlow.spacing
@@ -419,11 +487,27 @@ Item {
                                         required property int index
                                         readonly property bool allSelected: modelData.fixtures.length > 0 &&
                                             modelData.fixtures.every(id => Core.programmer.selection.indexOf(id) >= 0)
+                                        // alone on the plan (the others locked): a thick
+                                        // edge and a ring inside, the width never changes
+                                        readonly property bool isolated: fixturesPanel.planView &&
+                                            Core.programmer.isolatedGroups.indexOf(modelData.id) >= 0
                                         width: chipText.implicitWidth + 20
                                         height: 28
                                         radius: 14
-                                        color: allSelected ? Theme.accentFill : (chipMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised)
-                                        border.color: allSelected ? Theme.accentFill : Theme.border
+                                        color: allSelected ? Theme.accentFill
+                                             : isolated ? Qt.alpha(Theme.accent, 0.15)
+                                             : (chipMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised)
+                                        border.color: isolated ? Theme.accent : allSelected ? Theme.accentFill : Theme.border
+                                        border.width: isolated ? 2 : 1
+                                        Rectangle {
+                                            anchors { fill: parent; margins: 3 }
+                                            visible: parent.isolated
+                                            radius: height / 2
+                                            color: "transparent"
+                                            border.width: 1
+                                            border.color: parent.allSelected ? Theme.accentText : Theme.accent
+                                            opacity: 0.6
+                                        }
                                         Text {
                                             id: chipText
                                             anchors.centerIn: parent
@@ -438,10 +522,16 @@ Item {
                                             hoverEnabled: true
                                             ToolTip.visible: containsMouse
                                             ToolTip.delay: 700
-                                            ToolTip.text: qsTr("GROUP %1 in the command line").arg(parent.index + 1)
+                                            // (with the plan in sight a click isolates: what it does, said)
+                                            ToolTip.text: (!fixturesPanel.planView ? ""
+                                                           : parent.isolated
+                                                           ? qsTr("Click again or Esc: unlock the other fixtures. Ctrl+click: select all of this group") + "\n"
+                                                           : Core.programmer.isolatedGroups.length > 0
+                                                           ? qsTr("Click: this group alone on the plan instead. Ctrl+click: this group on the plan too, its fixtures added to the selection") + "\n"
+                                                           : qsTr("Click: this group alone on the plan and selected, the other fixtures locked. Ctrl+click: add its fixtures to the selection") + "\n")
+                                                          + qsTr("GROUP %1 in the command line").arg(parent.index + 1)
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: (ev) => Core.programmer.selectFixtures(modelData.fixtures,
-                                                           (ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0)
+                                            onClicked: (ev) => page.clickGroup(modelData, ev.modifiers)
                                         }
                                     }
                                 }
@@ -474,8 +564,7 @@ Item {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: (ev) => Core.programmer.selectFixtures(modelData.fixtures,
-                                                           (ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0)
+                                            onClicked: (ev) => page.clickSelection(modelData, ev.modifiers)
                                         }
                                     }
                                 }
@@ -497,12 +586,18 @@ Item {
                     }
 
                     StagePlan {
+                        id: programPlan
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         visible: fixturesPanel.planView
                         live: true
                         fixtures: Core.patch.fixtures
                         selection: Core.programmer.selection
+                        // groups isolated: the other fixtures locked, as on the plan of the Patch
+                        lockedIds: page.lockedIds
+                        lockGroups: page.isolatedNames
+                        lockTotal: Core.programmer.isolatedFixtures.length
+                        onUnlockRequested: Core.programmer.endIsolation()
                         onSelectRequested: (ids, additive) => {
                             if (ids.length === 0 && !additive)
                                 Core.programmer.clearSelection()

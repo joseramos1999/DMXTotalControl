@@ -57,6 +57,7 @@
 #include "patchtable.h"
 #include "fixturelibrary.h"
 #include "programmer.h"
+#include "planorder.h"
 #include "zonemanager.h"
 #include "iomanager.h"
 #include "effecteditor.h"
@@ -2474,6 +2475,17 @@ private slots:
     // offscreen Qt Quick window, with the mouse and with touch (w10fix: and
     // a bar held in its place after its button guards nothing of the page)
     void barGuardOnScreen();
+    // (Programar · ola 1) the order of the plan (PlanOrder): rows cut from
+    // the back, so a raked truss or positions from a table give one strict
+    // order whatever came first; «Invertir», ½ ⅓ ¼ and ◀ ▶ use it
+    void programmerOrderRaked();
+    // ... groups isolated on the plan of «Programar»: a click isolates and
+    // selects the group, Ctrl adds another one, the tools stay inside them,
+    // a fixture selected from outside, the show or the groups end it
+    void programmerIsolation();
+    // ... wired in the QML: Esc ends it before Stop all, the tiles end it,
+    // the plan's chip and lock, the Patch isolates several groups too
+    void programmerIsolationWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -89005,6 +89017,419 @@ Item {
         if (warning.contains(QLatin1String("Cannot load font")) == false)
             ours << warning;
     QVERIFY2(ours.isEmpty(), qPrintable(ours.join('\n')));
+}
+
+void Backend_Test::programmerOrderRaked()
+{
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 40), 40);
+    QList<quint32> ids;
+    for (Fixture *f : m_doc->fixtures())
+        ids << f->id();
+    // (on the plan as a show file has them: past the stage too)
+    auto place = [this](quint32 id, float x, float y) {
+        m_doc->monitorProperties()->setFixturePosition(id, 0, 0, QVector3D(x, y, 0));
+    };
+
+    // a raked truss: each fixture 10 cm in front of and 25 cm to the left of
+    // the one before. Rows from the back: those less than 30 cm in front of a
+    // row's first one (1000..1300 mm, 1400..1700...): 4 a row, right to left
+    QList<quint32> expected;
+    for (int i = 0; i < 20; i++)
+        place(ids[i], 6000 - i * 250, 1000 + i * 100);
+    for (int row = 0; row < 5; row++)
+        for (int i = 4 * row + 3; i >= 4 * row; i--)
+            expected << ids[i];
+    // two straight rows further in front, a little uneven (4 cm), one left
+    // to right, the other right to left
+    for (int j = 0; j < 8; j++)
+        place(ids[20 + j], 500 + j * 500 + (j % 2) * 30, 5000 + (j % 3) * 40);
+    for (int j = 0; j < 8; j++)
+        expected << ids[20 + j];
+    for (int j = 0; j < 8; j++)
+        place(ids[28 + j], 4000 - j * 500, 5600 - (j % 2) * 40);
+    for (int j = 7; j >= 0; j--)
+        expected << ids[28 + j];
+    // without a place on the plan (the patch gave them one): last, by address
+    for (int j = 36; j < 40; j++)
+    {
+        m_doc->monitorProperties()->removeFixture(ids[j]);
+        expected << ids[j];
+    }
+
+    QCOMPARE(PlanOrder::readingOrder(m_doc), expected);
+    // the same order whatever order the fixtures come in
+    QList<quint32> reversed(ids.crbegin(), ids.crend());
+    QCOMPARE(PlanOrder::readingOrder(m_doc, reversed), expected);
+    for (int step : { 3, 7, 11, 13 })
+    {
+        QList<quint32> shuffled;
+        for (int k = 0; k < ids.count(); k++)
+            shuffled << ids[(k * step + 5) % ids.count()];
+        QCOMPARE(PlanOrder::readingOrder(m_doc, shuffled), expected);
+    }
+    // only fixtures of the show, each once, in that order
+    QCOMPARE(PlanOrder::readingOrder(m_doc, { ids[0], 99999, ids[1], ids[0], ids[39], ids[20] }),
+             QList<quint32>({ ids[1], ids[0], ids[20], ids[39] }));
+    QVERIFY(PlanOrder::readingOrder(m_doc, {}).isEmpty());
+
+    // three fixtures 20 cm apart from the back, each further left: compared
+    // two by two A < B < C < A. Now: A and B a row (B first: on the left), C
+    // the next one
+    m_doc->clearContents();
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 3), 3);
+    QList<quint32> abc;
+    for (Fixture *f : m_doc->fixtures())
+        abc << f->id();
+    place(abc[0], 1000, 0);
+    place(abc[1], 500, 200);
+    place(abc[2], 0, 400);
+    QCOMPARE(PlanOrder::readingOrder(m_doc), QList<quint32>({ abc[1], abc[0], abc[2] }));
+    QCOMPARE(PlanOrder::readingOrder(m_doc, { abc[2], abc[1], abc[0] }), QList<quint32>({ abc[1], abc[0], abc[2] }));
+
+    // two in the same place (one hung on the other, 1 cm apart: one row): by
+    // address, not by the order they were patched in nor by depth
+    m_doc->clearContents();
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 100, 1), 1);
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 1), 1);
+    QList<quint32> twins;
+    for (Fixture *f : m_doc->fixtures())
+        twins << f->id();
+    QCOMPARE(twins.count(), 2);
+    QVERIFY(m_doc->fixture(twins[0])->address() > m_doc->fixture(twins[1])->address());
+    place(twins[0], 2000, 3000);
+    place(twins[1], 2000, 3010);
+    QCOMPARE(PlanOrder::readingOrder(m_doc), QList<quint32>({ twins[1], twins[0] }));
+    QCOMPARE(PlanOrder::readingOrder(m_doc, { twins[0], twins[1] }), QList<quint32>({ twins[1], twins[0] }));
+
+    // the tools of «Programar» on the raked rig
+    m_doc->clearContents();
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 24), 24);
+    ids.clear();
+    for (Fixture *f : m_doc->fixtures())
+        ids << f->id();
+    for (int i = 0; i < 24; i++)
+        place(ids[i], 6000 - i * 250, 1000 + i * 100);
+    const QList<quint32> order = PlanOrder::readingOrder(m_doc);
+    QCOMPARE(order.count(), 24);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    prog.invertSelection();
+    QCOMPARE(toIds(prog.selection()), order);
+    prog.clearSelection();
+    prog.selectEvery(4);
+    QCOMPARE(toIds(prog.selection()), QList<quint32>({ order[0], order[4], order[8], order[12], order[16], order[20] }));
+    prog.shiftSelection(1);
+    QCOMPARE(toIds(prog.selection()), QList<quint32>({ order[1], order[5], order[9], order[13], order[17], order[21] }));
+    prog.shiftSelection(-2);
+    QCOMPARE(toIds(prog.selection()), QList<quint32>({ order[23], order[3], order[7], order[11], order[15], order[19] }));
+}
+
+void Backend_Test::programmerIsolation()
+{
+    DtcCore core;
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 8), 8);
+    QList<quint32> ids;
+    for (Fixture *f : core.doc()->fixtures())
+        ids << f->id();
+    // one row, left to right: 1..8
+    for (int i = 0; i < 8; i++)
+        core.patch()->setFixturePosition(ids[i], 500 + i * 500, 1000);
+    // the groups and their own order (as the chips have it)
+    const quint32 left = quint32(core.patch()->createGroup("Left", { ids[3], ids[2], ids[1], ids[0] }));
+    const quint32 right = quint32(core.patch()->createGroup("Right", { ids[4], ids[5], ids[6], ids[7] }));
+    const quint32 middle = quint32(core.patch()->createGroup("Middle", { ids[2], ids[3], ids[4], ids[5] }));
+    const quint32 empty = quint32(core.patch()->createGroup("Empty", {}));
+    auto groupOrder = [&core](quint32 id) {
+        for (const QVariant &g : core.patch()->groups())
+            if (g.toMap().value("id").toUInt() == id)
+                return toIds(g.toMap().value("fixtures").toList());
+        return QList<quint32>();
+    };
+    const QList<quint32> leftOrder = groupOrder(left);
+    const QList<quint32> rightOrder = groupOrder(right);
+    QCOMPARE(leftOrder.count(), 4);
+    QCOMPARE(rightOrder.count(), 4);
+    Programmer *prog = core.programmer();
+    auto selected = [prog]() { return toIds(prog->selection()); };
+    QSignalSpy isolation(prog, SIGNAL(isolationChanged()));
+
+    // without groups isolated, as always: «All» and NEXT in the patch order
+    QVERIFY(prog->isolatedGroups().isEmpty() && prog->isolatedFixtures().isEmpty());
+    prog->selectAll();
+    QCOMPARE(selected(), ids);
+    prog->clearSelection();
+    prog->nextFixture();
+    QCOMPARE(selected(), QList<quint32>({ ids[0] }));
+    prog->clearSelection();
+
+    // a click on a group: alone on the plan, all of it selected in its order
+    prog->isolateGroup(left);
+    QCOMPARE(isolation.count(), 1);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left }));
+    QCOMPARE(toIds(prog->isolatedFixtures()), leftOrder);
+    QCOMPARE(selected(), leftOrder);
+    // the tools work on its fixtures only («All» in its order; the plan's
+    // order for the others)
+    prog->clearSelection();
+    prog->selectAll();
+    QCOMPARE(selected(), leftOrder);
+    prog->clearSelection();
+    prog->invertSelection();
+    QCOMPARE(selected(), QList<quint32>({ ids[0], ids[1], ids[2], ids[3] }));
+    prog->clearSelection();
+    prog->selectEvery(2);
+    QCOMPARE(selected(), QList<quint32>({ ids[0], ids[2] }));
+    prog->shiftSelection(1);
+    QCOMPARE(selected(), QList<quint32>({ ids[1], ids[3] }));
+    prog->shiftSelection(1);
+    QCOMPARE(selected(), QList<quint32>({ ids[2], ids[0] }));
+    // NEXT/PREV from nothing selected: through the group
+    prog->clearSelection();
+    prog->nextFixture();
+    QCOMPARE(selected(), QList<quint32>({ leftOrder[0] }));
+    QCOMPARE(prog->stepping().value("count").toInt(), 4);
+    prog->previousFixture();
+    QCOMPARE(selected(), QList<quint32>({ leftOrder[3] }));
+    prog->allFixtures();
+    QCOMPARE(selected(), leftOrder);
+    // ... the command line's too
+    prog->clearSelection();
+    QVERIFY(core.commands()->execute("NEXT"));
+    QCOMPARE(selected(), QList<quint32>({ leftOrder[0] }));
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left }));
+    QCOMPARE(isolation.count(), 1);
+
+    // Ctrl+click on another group: both on the plan, its fixtures added
+    prog->selectFixtures({ ids[1] });
+    prog->isolateGroup(right, true);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left, right }));
+    QCOMPARE(toIds(prog->isolatedFixtures()), leftOrder + rightOrder);
+    QCOMPARE(selected(), QList<quint32>({ ids[1] }) + rightOrder);
+    QCOMPARE(isolation.count(), 2);
+    // ... on one isolated: all of it selected, the isolation as it was
+    prog->isolateGroup(left, true);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left, right }));
+    QCOMPARE(isolation.count(), 2);
+    QCOMPARE(selected().count(), 8);
+    // ... a group overlapping them: no fixture twice
+    prog->isolateGroup(middle, true);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left, right, middle }));
+    QCOMPARE(prog->isolatedFixtures().count(), 8);
+    // a group without fixtures does nothing (nothing cleared either)
+    prog->isolateGroup(empty);
+    prog->isolateGroup(empty, true);
+    prog->isolateGroup(9999);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left, right, middle }));
+    QCOMPARE(selected().count(), 8);
+    // a selection of a group (others isolated): that group alone, only those
+    // of it selected, in their order, in one step (no whole group between)
+    QSignalSpy selections(prog, SIGNAL(selectionChanged()));
+    const int isolationsBefore = isolation.count();
+    QList<quint32> heard;
+    const QMetaObject::Connection hearing = connect(prog, &Programmer::isolationChanged, this,
+                                                    [&heard, &selected]() { heard = selected(); });
+    prog->isolateGroup(left, false, { ids[1], ids[3], ids[7], ids[1] });
+    disconnect(hearing);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left }));
+    QCOMPARE(selected(), QList<quint32>({ ids[1], ids[3] }));
+    QCOMPARE(selections.count(), 1);
+    QCOMPARE(isolation.count(), isolationsBefore + 1);
+    // (whoever hears of the isolation sees the selection already in it)
+    QCOMPARE(heard, QList<quint32>({ ids[1], ids[3] }));
+    // ... none of them in the group: nothing done
+    prog->isolateGroup(right, false, { ids[0], 9999 });
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left }));
+    QCOMPARE(selected(), QList<quint32>({ ids[1], ids[3] }));
+    QCOMPARE(selections.count(), 1);
+    // a plain click on another group: that one alone
+    prog->isolateGroup(right);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ right }));
+    QCOMPARE(selected(), rightOrder);
+    // Ctrl+click without groups isolated only adds (as before)
+    prog->endIsolation();
+    QCOMPARE(selected(), rightOrder);
+    const int before = isolation.count();
+    prog->isolateGroup(left, true);
+    QVERIFY(prog->isolatedGroups().isEmpty());
+    QCOMPARE(selected(), rightOrder + leftOrder);
+    QCOMPARE(isolation.count(), before);
+
+    // a fixture selected from outside ends it, the selection as it is: the
+    // command line, a selection added
+    prog->isolateGroup(right);
+    QVERIFY(core.commands()->execute("1 THRU 2"));
+    QVERIFY(prog->isolatedGroups().isEmpty());
+    QCOMPARE(selected(), QList<quint32>({ ids[0], ids[1] }));
+    prog->isolateGroup(right);
+    prog->selectFixtures({ ids[0] }, true);
+    QVERIFY(prog->isolatedGroups().isEmpty());
+    QCOMPARE(selected(), rightOrder + QList<quint32>({ ids[0] }));
+    // ... from inside: it stays
+    prog->isolateGroup(right);
+    prog->selectFixtures({ ids[6], ids[5] });
+    prog->toggle(ids[4]);
+    prog->select(ids[7], true);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ right }));
+    // ... and «None»
+    prog->clearSelection();
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ right }));
+
+    // a selected fixture taken out of the group ends it; one not selected,
+    // the group follows
+    prog->selectFixtures({ ids[4] });
+    core.patch()->setGroupFixtures(right, { ids[4], ids[5], ids[6] });
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ right }));
+    QCOMPARE(toIds(prog->isolatedFixtures()), groupOrder(right));
+    QCOMPARE(prog->isolatedFixtures().count(), 3);
+    core.patch()->setGroupFixtures(right, { ids[5], ids[6] });
+    QVERIFY(prog->isolatedGroups().isEmpty());
+    QCOMPARE(selected(), QList<quint32>({ ids[4] }));
+    core.patch()->setGroupFixtures(right, { ids[4], ids[5], ids[6], ids[7] });
+    // ... one of two emptied leaves them, as if deleted (and doesn't come
+    // back when it's filled again)
+    prog->isolateGroup(left);
+    prog->isolateGroup(right, true);
+    prog->selectFixtures({ ids[7] });
+    core.patch()->setGroupFixtures(left, {});
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ right }));
+    QCOMPARE(toIds(prog->isolatedFixtures()), rightOrder);
+    core.patch()->setGroupFixtures(left, { ids[3], ids[2], ids[1], ids[0] });
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ right }));
+    QCOMPARE(groupOrder(left), leftOrder);
+    prog->endIsolation();
+
+    // a group deleted leaves it: the others stay while the selection is in
+    // them; else it ends
+    prog->isolateGroup(left);
+    prog->isolateGroup(middle, true);
+    prog->selectFixtures({ ids[0] });
+    core.patch()->deleteGroup(middle);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left }));
+    prog->isolateGroup(right, true);
+    prog->selectFixtures({ ids[7] });
+    core.patch()->deleteGroup(right);
+    QVERIFY(prog->isolatedGroups().isEmpty());
+    QCOMPARE(selected(), QList<quint32>({ ids[7] }));
+
+    // a fixture deleted: the group (and the selection) without it
+    prog->isolateGroup(left);
+    core.patch()->removeFixtures({ ids[0] });
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ left }));
+    QVERIFY(prog->isolatedFixtures().contains(ids[0]) == false);
+    QCOMPARE(prog->isolatedFixtures().count(), 3);
+    QCOMPARE(selected().count(), 3);
+    // ... all of them: nothing left to show, it ends
+    core.patch()->removeFixtures({ ids[1], ids[2], ids[3] });
+    QVERIFY(prog->isolatedGroups().isEmpty());
+
+    // never kept: a new show starts without it
+    const quint32 last = quint32(core.patch()->createGroup("Last", { ids[5], ids[6] }));
+    prog->isolateGroup(last);
+    QCOMPARE(prog->isolatedGroups(), QVariantList({ last }));
+    core.newShow();
+    QVERIFY(prog->isolatedGroups().isEmpty());
+    QVERIFY(prog->isolatedFixtures().isEmpty());
+}
+
+void Backend_Test::programmerIsolationWired()
+{
+    // (the tests have no page: the rules as the QML writes them; the grabs
+    // show the chips and the plan)
+    const QString main = qmlCode(readUtf8(DTC_QML "/Main.qml"));
+    QVERIFY(main.isEmpty() == false);
+    // Esc: what is learnt or armed first, then the groups isolated on the
+    // page (Patch, then «Programar»), and only then Stop all
+    const QString esc = codeBetween(main, "sequence: \"Esc\"", "Connections {");
+    const qsizetype patch = esc.indexOf("patchPage.endIsolation()");
+    const qsizetype program = esc.indexOf("Core.programmer.endIsolation()");
+    const qsizetype stop = esc.indexOf("Core.stopAll()");
+    QVERIFY2(patch > esc.indexOf("playbacksPage.recordArmed = false") && program > patch && stop > program, qPrintable(esc));
+    QVERIFY(lineWith(esc, "Core.programmer.endIsolation()").contains("window.isolationOnPage && window.currentPage === window.pageProgram"));
+    QVERIFY(lineWith(esc, "patchPage.endIsolation()").contains("window.isolationOnPage && window.currentPage === window.pagePatch"));
+    // ... never from a popup of the page (Esc closes it, the isolation stays),
+    // and only then: else Esc did nothing at all with a group isolated
+    QCOMPARE(codeBetween(esc, "enabled:", "onActivated").simplified(),
+             QStringLiteral("enabled: !(window.isolationOnPage && !Core.mapping.learnMode && !playbacksPage.recordArmed && window.focusInPopup())"));
+    const QString onPage = codeBetween(main, "readonly property bool isolationOnPage:", "Shortcut {");
+    QVERIFY2(onPage.contains("window.currentPage === window.pagePatch && patchPage.isolatedGroupIds.length > 0")
+             && onPage.contains("window.currentPage === window.pageProgram && Core.programmer.isolatedGroups.length > 0"), qPrintable(onPage));
+    // ... and while Stop all fades, Esc stops at once (its button says so)
+    QVERIFY2(onPage.simplified().startsWith("readonly property bool isolationOnPage: !Core.stopFading && ((window.currentPage === window.pagePatch"),
+             qPrintable(onPage));
+
+    const QString page = qmlCode(readUtf8(DTC_QML "/programmer/ProgrammerPage.qml"));
+    QVERIFY(page.isEmpty() == false);
+    // the tiles: a group selects as before; back to them the isolation ends
+    QVERIFY(lineWith(page, "onPlanViewChanged:").contains("if (!planView) Core.programmer.endIsolation()"));
+    // (a plain click on an isolated group ends it; Ctrl+click selects it all;
+    // with Ctrl and none isolated, only added)
+    QCOMPARE(codeBetween(page, "function clickGroup(group, modifiers)", "function clickSelection(").simplified(),
+             QStringLiteral("function clickGroup(group, modifiers) {"
+                            " const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0"
+                            " const isolated = Core.programmer.isolatedGroups"
+                            " if (!fixturesPanel.planView || (additive && isolated.length === 0))"
+                            " Core.programmer.selectFixtures(group.fixtures, additive)"
+                            " else if (!additive && isolated.indexOf(group.id) >= 0)"
+                            " Core.programmer.endIsolation()"
+                            " else"
+                            " Core.programmer.isolateGroup(group.id, additive) }"));
+    // the chips: a click goes there; isolated, a thick edge and a ring inside
+    // (never wider: nothing moves under the hand)
+    const QString chip = blockAround(page, "Rectangle", "readonly property bool isolated: fixturesPanel.planView");
+    QVERIFY2(chip.contains("onClicked: (ev) => page.clickGroup(modelData, ev.modifiers)"), qPrintable(chip));
+    QVERIFY(lineWith(chip, "width:").contains("isolated") == false);
+    QVERIFY(lineWith(chip, "border.width:").contains("isolated ? 2 : 1"));
+    QVERIFY(page.contains("onClicked: (ev) => page.clickSelection(modelData, ev.modifiers)"));
+    // a selection of a group with fixtures outside: its own group isolated
+    // with only it, in one call (with fixtures of others: the isolation
+    // ends); Ctrl adds only those inside (none: it says so)
+    QCOMPARE(codeBetween(page, "function clickSelection(selection, modifiers)", "property var channelKeys").simplified(),
+             QStringLiteral("function clickSelection(selection, modifiers) {"
+                            " const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0"
+                            " const inside = Core.programmer.isolatedFixtures"
+                            " if (fixturesPanel.planView && Core.programmer.isolatedGroups.length > 0"
+                            " && selection.fixtures.some(id => inside.indexOf(id) < 0)) {"
+                            " if (additive) {"
+                            " const ids = selection.fixtures.filter(id => inside.indexOf(id) >= 0)"
+                            " if (ids.length === 0)"
+                            " page.message(qsTr(\"No fixture of “%1” is in “%2”\").arg(selection.name).arg(page.isolatedNames.join(\" + \")), false)"
+                            " else"
+                            " Core.programmer.selectFixtures(ids, true)"
+                            " return }"
+                            " const own = Core.patch.groups.find(g => g.id === selection.groupId)"
+                            " if (own && selection.fixtures.every(id => own.fixtures.indexOf(id) >= 0)) {"
+                            " Core.programmer.isolateGroup(own.id, false, selection.fixtures)"
+                            " return } }"
+                            " Core.programmer.selectFixtures(selection.fixtures, additive) }"));
+    QVERIFY(blockAround(page, "MouseArea", "onClicked: (ev) => page.clickSelection(modelData, ev.modifiers)").contains("id: selectionMouse"));
+    // the command line: Esc empties it, but not while Stop all fades
+    const QString bar = qmlCode(readUtf8(DTC_QML "/programmer/CommandBar.qml"));
+    QCOMPARE(lineWith(bar, "Keys.onShortcutOverride:"),
+             QStringLiteral("Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && text.length > 0 && !Core.stopFading"));
+    // the plan: the others locked, the chip with its ×
+    const QString plan = blockAround(page, "StagePlan", "id: programPlan");
+    QVERIFY2(plan.contains("lockedIds: page.lockedIds") && plan.contains("lockGroups: page.isolatedNames")
+             && plan.contains("lockTotal: Core.programmer.isolatedFixtures.length")
+             && plan.contains("onUnlockRequested: Core.programmer.endIsolation()"), qPrintable(plan));
+    QVERIFY(plan.contains("visible: fixturesPanel.planView"));
+
+    // the Patch: several groups too (Ctrl+click), the same chip
+    const QString patchPage = qmlCode(readUtf8(DTC_QML "/patch/PatchPage.qml"));
+    QVERIFY(patchPage.contains("property var isolatedGroupIds: []"));
+    QVERIFY(patchPage.contains("isolatedGroupId:") == false && patchPage.contains("isolatedGroupId ") == false);
+    const QString patchClick = codeBetween(patchPage, "function clickGroup(group, modifiers)", "function clickSelection(");
+    QVERIFY2(patchClick.contains("isolatedGroupIds = isolatedGroupIds.concat([group.id])"), qPrintable(patchClick));
+    QVERIFY(patchClick.contains("No fixture of") == false);
+    const QString patchPlan = blockAround(patchPage, "StagePlan", "id: stagePlan");
+    QVERIFY2(patchPlan.contains("lockGroups: page.isolatedGroups.map(g => g.name)")
+             && patchPlan.contains("lockTotal: page.isolatedCount") && patchPlan.contains("lockText:") == false, qPrintable(patchPlan));
+    // the plan's words: one group by its name, two by both, more by how many
+    const QString stage = qmlCode(readUtf8(DTC_QML "/components/StagePlan.qml"));
+    const QString words = codeBetween(stage, "property string lockText:", "property string lockName:");
+    QVERIFY2(words.contains("qsTr(\"Only the group “%1” · %n fixture(s)\", \"\", plan.lockTotal)")
+             && words.contains("qsTr(\"Only “%1” and “%2” · %n fixture(s)\", \"\", plan.lockTotal)")
+             && words.contains("qsTr(\"Only %1 groups · %n fixture(s)\", \"\", plan.lockTotal)"), qPrintable(words));
 }
 
 #include "backend_test.moc"

@@ -141,11 +141,11 @@ La **légende**, en haut à gauche du plan, liste les types de fixture avec leur
 
 Dans la vue « Plan 2D », un clic sur un groupe du panneau « Groupes de fixtures » l’**isole** : les autres fixtures sont verrouillés et estompés sur le plan, et rien ne les sélectionne ni ne les déplace : ni un clic, ni le cadre, ni le lasso, ni la légende, ni « Déplacer » (un clic sur l’un d’eux ne fait rien, et le cadre peut commencer dessus). Il est ainsi facile de sélectionner une partie d’un groupe sur un plan chargé et d’en faire des groupes plus petits. De la sélection ne restent que les fixtures du groupe qui étaient déjà sélectionnés. Le groupe isolé a une bordure épaisse et un œil, et à côté de la légende du plan une étiquette indique quel groupe vous voyez et combien de fixtures il a.
 
-- **« Tout »** sélectionne tous les fixtures du groupe, comme **Ctrl+clic** sur le groupe. **Ctrl+clic** sur un autre groupe n’ajoute que ceux de ses fixtures qui sont aussi dans le groupe isolé.
+- **« Tout »** sélectionne tous les fixtures du groupe, comme **Ctrl+clic** sur le groupe. **Ctrl+clic** sur un autre groupe l’isole aussi et ajoute ses fixtures à la sélection : vous voyez les deux (« Seulement « Spots » et « Washes » · 8 fixtures ») et « Tout » sélectionne ceux des deux.
 - Dans la légende, un clic sur un type ne sélectionne que ses fixtures du groupe ; les types qui n’en ont aucun sont estompés.
 - Un clic sur un autre groupe isole celui-ci à la place ; un motif de sélection de son menu isole d’abord ce groupe. Un clic sur une sélection sélectionne toujours tous ses fixtures : si certains sont verrouillés, il isole d’abord le groupe de la sélection ou, si elle contient des fixtures d’autres groupes, met fin à l’isolement.
 - Après **« Créer un groupe »**, le groupe reste isolé : vous pouvez continuer à le diviser en d’autres groupes.
-- Pour terminer : un autre clic sur le groupe, la **×** de l’étiquette ou **Échap**. Cela se termine aussi en passant à « Liste » ou « Canaux », en ouvrant un autre show ou en supprimant le groupe. Ce n’est pas enregistré avec le show.
+- Pour terminer : un autre clic sur un groupe isolé, la **×** de l’étiquette ou **Échap**. Cela se termine aussi en passant à « Liste » ou « Canaux » ou en ouvrant un autre show ; un groupe supprimé sort de l’isolement. Ce n’est pas enregistré avec le show.
 
 Dans les vues « Liste » et « Canaux », un clic sur un groupe sélectionne toujours ses fixtures, comme avant.
 

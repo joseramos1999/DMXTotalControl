@@ -24,8 +24,8 @@ Toutes les touches et combinaisons du programme, par page. Les touches que vous 
 | **Ctrl+Maj+S** | Enregistrer le show sous un autre nom (« Enregistrer sous… ») |
 | **Ctrl+B** | Blackout (allumer et éteindre) |
 | **Pause** deux fois (en 2 s) | Met ou lève l’[arrêt du show](directo.md#arrêt-du-show), sur n’importe quelle page, avec n’importe quel modificateur et même pendant que vous tapez. Un seul appui ne fait qu’avertir (« Arrêt du show : appuyez de nouveau sur Pause pour le mettre ») ; la maintenir ne fait rien de plus. Elle ne peut pas être assignée dans Mappages ; un show qui la mappait déjà la garde |
-| **Échap** | Tout arrêter ; avec la liste du [témoin de santé](directo.md#témoin-de-santé) ouverte, arrête tout de même et la ferme. En mode Mapper, annule le contrôle en attente ou quitte le mode ; avec « Enregistrer » armé dans Playbacks, le désarme ; avec un groupe isolé sur le plan de Patch, termine l’isolement (avec un menu, une liste déroulante ou une fenêtre de Patch ouverts, comme « Ajouter des fixtures », « Modifier » ou « Limites », il les ferme seulement ; un avertissement comme « Enregistrer les modifications ? » ne se ferme pas avec Échap). Dans une fenêtre où vous tapez un nom ou un numéro (« Créer un groupe », « Renommer », « Renuméroter »…), la ferme sans rien appliquer : appuyez de nouveau sur Échap pour tout arrêter |
-| **Échap** deux fois | Pendant le fondu de « Tout arrêter en fondu », arrête tout tout de suite |
+| **Échap** | Tout arrêter ; avec la liste du [témoin de santé](directo.md#témoin-de-santé) ouverte, arrête tout de même et la ferme. En mode Mapper, annule le contrôle en attente ou quitte le mode ; avec « Enregistrer » armé dans Playbacks, le désarme ; avec des groupes isolés sur le plan de Patch ou de Programmer, termine l’isolement et Échap à nouveau arrête tout (avec un menu, une liste déroulante ou une fenêtre de la page ouverts, comme « Ajouter des fixtures », « Modifier » ou « Limites », il les ferme seulement ; un avertissement comme « Enregistrer les modifications ? » ne se ferme pas avec Échap). Dans une fenêtre où vous tapez un nom ou un numéro (« Créer un groupe », « Renommer », « Renuméroter »…), la ferme sans rien appliquer : appuyez de nouveau sur Échap pour tout arrêter |
+| **Échap** deux fois | Pendant le fondu de « Tout arrêter en fondu », arrête tout tout de suite (même avec des groupes isolés sur le plan ou du texte dans la ligne de commande) |
 | **Ctrl+Z** | Dans Direct et dans le SHOW (pas en mode édition ni pendant que vous tapez), pendant 10 s après « Tout arrêter » ou « Libérer les groupes » : [ramener ce qui jouait](directo.md#ramener-ce-qui-jouait) ; après une fermeture inattendue, tant que c’est proposé (son avis répondu) : [revenir à ce qui jouait](directo.md#après-une-fermeture-inattendue) |
 | **Ctrl+→** | Scène suivante dans chaque groupe qui joue |
 | **Ctrl+←** | Scène précédente dans chaque groupe qui joue |
@@ -63,7 +63,7 @@ Elles fonctionnent sur la page Playbacks tant que vous n’êtes pas en train de
 | Taper | Ce que vous tapez sur la page va dans la ligne de commande |
 | **Entrée** | Exécute la commande |
 | **↑** / **↓** | Les dernières commandes |
-| **Échap** | Vide la ligne de commande (avec la ligne vide, Tout arrêter) |
+| **Échap** | Vide la ligne de commande (avec la ligne vide et des groupes isolés sur le plan, termine l’isolement ; sinon, Tout arrêter) |
 
 Voir [la ligne de commande](programar.md#ligne-de-commande).
 

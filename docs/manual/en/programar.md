@@ -40,7 +40,7 @@ The **“Fixtures (N selected)”** panel shows a tile for each fixture with its
 
 Above the tiles, the [fixture groups](patch.md#fixture-groups) of the Patch appear as round labels:
 
-- **Click** a group: selects its fixtures. **Ctrl+click** or **Shift+click**: adds them.
+- **Click** a group: selects its fixtures (with the plan in sight, it also isolates it: see [Isolating a group on the plan](programar.md#isolating-a-group-on-the-plan)). **Ctrl+click** or **Shift+click**: adds them.
 - The label lights up when all its fixtures are selected. Hover over it to see its number for the command line (“GROUP 2 in the command line”).
 - The **selections** of a group (ordered parts, with their icon) select their fixtures in their order.
 - With many groups you see three rows of labels, which scroll with the wheel: **“All the groups (N)”** opens them (up to half the panel) and **“Fewer”** closes them. This keeps the fixture tiles in sight.
@@ -54,6 +54,16 @@ The grid button in the panel header (“2D plan”) swaps the tiles for the stag
 - The **wheel** zooms; dragging with the **right button** or the middle one moves the view, and a double click with those buttons centres it again.
 
 In Program the plan is always **live**: each fixture shows its colour, its dimmer, its strobe (it blinks) and its gobo, and every pixel of bars and matrices. Fixtures are placed on the [2D plan of the Patch](patch.md#2d-plan). Protected special effects carry their shield and parked fixtures their padlock, as in the Patch.
+
+### Isolating a group on the plan
+
+With the plan in sight, a click on a group **isolates** it and **selects all of it, in its order**: the other fixtures are faded and locked on the plan (not a click, the box nor the legend selects them, and a box can start on top of one), and beside the legend a label tells which group you see and how many fixtures it has. The label of the isolated group has a thick border and a ring. Selecting doesn't change the output (only with “Highlight” on, as always).
+
+- **Ctrl+click** or **Shift+click** on another group isolates it too and adds its fixtures to the selection: you see both (“Only “Spots” and “Washes” · 8 fixtures”). On an isolated group, it selects all of the group.
+- Inside the isolation, **“All”**, **“Invert”**, **½ ⅓ ¼**, **◀ ▶** and PREV / NEXT with nothing selected only touch its fixtures. With no group isolated, everything works as always. With groups isolated, a **selection** of a group with fixtures outside isolates its own group and selects only those fixtures; **Ctrl+click** on it adds only the ones inside (if there are none, a message says so). A selection with fixtures of other groups ends the isolation.
+- If you select a fixture from outside (with the command line, `ALL` too, a palette, a cue or an FX), the isolation ends by itself: it never hides a selected fixture.
+- To end it: another click on an isolated group, the **×** of the label or **Esc**: with groups isolated, the first Esc removes them and the second one is “Stop all” (the “Stop all” button at the top always works and, while “Stop all with a fade” is fading, Esc stops everything at once). It also ends when you go back to the tiles, open another show or take a selected fixture out of the group; a deleted or emptied group leaves the isolation. The selection stays as it was. It isn't saved with the show.
+- In the tiles, a group selects its fixtures as always, without isolating.
 
 ## The Quick panel
 
@@ -141,7 +151,7 @@ In the command line bar:
 
 - **“Highlight”**: the selection at full in open white, over everything, to see which fixtures they are. It is not recorded. Press it again to remove it. It never lights protected special effects.
 - **“Locate”**: sets the selection at full, in open white, centred and with the beam open, **in the programmer** (these values are recorded).
-- **◀ ▶** (PREV / NEXT): goes through the selection **one by one**: only one fixture stays selected and you see which one you are on (“2/8”). **“All”** goes back to the whole selection (ALL).
+- **◀ ▶** (PREV / NEXT): goes through the selection **one by one**: only one fixture stays selected and you see which one you are on (“2/8”). **“All”** goes back to the whole selection (ALL). With nothing selected it goes through every fixture (with groups isolated on the plan, only theirs).
 
 ## Palettes
 
@@ -339,7 +349,7 @@ If a command stops halfway (for example, the palette does not exist), what it al
 ### History and on-screen keypad
 
 - **↑ ↓** go through the last commands.
-- **Esc** clears the line (with the line empty, Esc is “Stop all”).
+- **Esc** clears the line (with the line empty, Esc is “Stop all”; with groups isolated on the plan, the first one ends the isolation; during the fade of “Stop all with a fade”, Esc stops everything at once, even with text typed).
 - The **keypad** button opens an on-screen keypad for touch screens, with numbers, THRU, @, FULL, OUT, GROUP, INT, POS, COL, BEAM, PAL, HIGHLIGHT, REL, CLEAR, NEXT, PREV, ALL, LOCATE, CLR and the cuelist keys (CUE, the decimal point, REC, UPD, GO, BACK, DELETE, PB). CLR empties the line; CLEAR, the programmer. It stays open while you choose fixtures.
 
 ## Recording

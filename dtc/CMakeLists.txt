@@ -44,6 +44,7 @@ set(SRC_FILES
     src/fixturelook.cpp src/fixturelook.h
     src/liverecall.cpp src/liverecall.h
     src/programmer.cpp src/programmer.h
+    src/planorder.cpp src/planorder.h
     src/zone.cpp src/zone.h
     src/zonemanager.cpp src/zonemanager.h
     # Parte 2 · 0.5: the session log

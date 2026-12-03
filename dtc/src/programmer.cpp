@@ -27,6 +27,7 @@
 #include <algorithm>
 
 #include "programmer.h"
+#include "planorder.h"
 #include "zonemanager.h"
 #include "zone.h"
 #include "palettemanager.h"
@@ -97,6 +98,9 @@ Programmer::Programmer(Doc *doc, ZoneManager *zones, QObject *parent)
     // a fixture moved or changed mode: its values follow it
     connect(m_doc, SIGNAL(fixtureChanged(quint32)), this, SLOT(slotFixtureChanged(quint32)));
     connect(m_doc, SIGNAL(cleared()), this, SLOT(slotDocCleared()));
+    // (DMX Total Control: the groups isolated on the plan follow theirs)
+    connect(m_doc, SIGNAL(fixtureGroupRemoved(quint32)), this, SLOT(slotGroupRemoved(quint32)));
+    connect(m_doc, SIGNAL(fixtureGroupChanged(quint32)), this, SLOT(slotGroupChanged(quint32)));
     connect(this, &Programmer::selectionChanged, this, &Programmer::fxParamsChanged);
     connect(this, &Programmer::fxChanged, this, &Programmer::fxParamsChanged);
     // the programmer values on the channels of the FX are their base
@@ -162,8 +166,12 @@ void Programmer::toggle(quint32 fixtureId)
 void Programmer::selectAll()
 {
     m_selection.clear();
-    for (Fixture *fxi : m_doc->fixtures())
-        m_selection.append(fxi->id());
+    // DMX Total Control: with groups isolated, theirs (in their order)
+    if (m_isolated.isEmpty() == false)
+        m_selection = isolatedList();
+    else
+        for (Fixture *fxi : m_doc->fixtures())
+            m_selection.append(fxi->id());
 
     emit selectionChanged();
     emit channelsChanged();
@@ -975,6 +983,8 @@ void Programmer::slotDocCleared()
     m_paletteRefs.clear();
     m_stepIndex = -1;
     m_stepBase.clear();
+    // (DMX Total Control: and without groups isolated)
+    endIsolation();
     // a new show starts without highlight
     if (m_highlight)
     {
@@ -1016,32 +1026,14 @@ void Programmer::selectFixtures(const QVariantList &fixtureIds, bool additive)
 
 QList<quint32> Programmer::spatialOrder() const
 {
-    // left to right, then front to back, like reading the 2D plan;
-    // fixtures without a position follow in patch order
-    MonitorProperties *monitor = m_doc->monitorProperties();
-    QList<Fixture *> fixtures = m_doc->fixtures();
-    std::sort(fixtures.begin(), fixtures.end(), [monitor](Fixture *a, Fixture *b) {
-        bool pa = monitor->containsFixture(a->id());
-        bool pb = monitor->containsFixture(b->id());
-        if (pa != pb)
-            return pa;
-        if (pa)
-        {
-            QVector3D va = monitor->fixturePosition(a->id(), 0, 0);
-            QVector3D vb = monitor->fixturePosition(b->id(), 0, 0);
-            // fixtures less than 30 cm apart vertically are on the same row
-            if (qAbs(va.y() - vb.y()) > 300)
-                return va.y() < vb.y();
-            if (va.x() != vb.x())
-                return va.x() < vb.x();
-        }
-        return a->universeAddress() < b->universeAddress();
-    });
-
-    QList<quint32> ids;
-    for (Fixture *fxi : fixtures)
-        ids.append(fxi->id());
-    return ids;
+    // like reading the 2D plan: rows from the back, each left to right;
+    // fixtures without a position follow in patch order. DMX Total Control:
+    // the rows cut from the back (PlanOrder): compared two by two, a raked
+    // truss made an order the sort couldn't keep (undefined behaviour). With
+    // groups isolated, only their fixtures
+    if (m_isolated.isEmpty())
+        return PlanOrder::readingOrder(m_doc);
+    return PlanOrder::readingOrder(m_doc, isolatedList());
 }
 
 void Programmer::invertSelection()
@@ -3183,7 +3175,154 @@ void Programmer::slotSelectionChanged()
         m_stepIndex = -1;
         m_stepBase.clear();
     }
+    // DMX Total Control: the isolation never hides a fixture of the
+    // selection: one selected from outside it (the command line, a palette,
+    // a cue, FX...) ends it
+    if (selectionOutsideIsolation())
+        endIsolation();
     updateHighlight();
+}
+
+/*********************************************************************
+ * DMX Total Control: groups isolated on the plan
+ *********************************************************************/
+
+QVariantList Programmer::isolatedGroups() const
+{
+    QVariantList list;
+    for (quint32 id : m_isolated)
+        list.append(id);
+    return list;
+}
+
+QVariantList Programmer::isolatedFixtures() const
+{
+    QVariantList list;
+    for (quint32 id : isolatedList())
+        list.append(id);
+    return list;
+}
+
+QList<quint32> Programmer::isolatedList() const
+{
+    QList<quint32> fixtures;
+    for (quint32 groupId : m_isolated)
+    {
+        const FixtureGroup *group = m_doc->fixtureGroup(groupId);
+        if (group == nullptr)
+            continue;
+        for (quint32 fid : group->fixtureList())
+            if (m_doc->fixture(fid) != nullptr && fixtures.contains(fid) == false)
+                fixtures.append(fid);
+    }
+    return fixtures;
+}
+
+bool Programmer::selectionOutsideIsolation() const
+{
+    if (m_isolated.isEmpty() || m_selection.isEmpty())
+        return false;
+    const QList<quint32> inside = isolatedList();
+    for (quint32 fid : m_selection)
+    {
+        // (a fixture deleted leaves its groups before the selection)
+        if (m_doc->fixture(fid) != nullptr && inside.contains(fid) == false)
+            return true;
+    }
+    return false;
+}
+
+void Programmer::isolateGroup(quint32 groupId, bool add, const QVariantList &select)
+{
+    const FixtureGroup *group = m_doc->fixtureGroup(groupId);
+    if (group == nullptr)
+        return;
+    QList<quint32> fixtures;
+    for (quint32 fid : group->fixtureList())
+        if (m_doc->fixture(fid) != nullptr && fixtures.contains(fid) == false)
+            fixtures.append(fid);
+    if (fixtures.isEmpty())
+        return;
+    // (a selection of the group: only those, in its order; none of them in
+    // it, nothing done)
+    QList<quint32> chosen;
+    for (const QVariant &v : select)
+    {
+        const quint32 fid = v.toUInt();
+        if (fixtures.contains(fid) && chosen.contains(fid) == false)
+            chosen.append(fid);
+    }
+    if (add == false && select.isEmpty() == false && chosen.isEmpty())
+        return;
+
+    const QList<quint32> before = m_isolated;
+    if (add)
+    {
+        // (with none isolated: only added, as a group added with Ctrl. The
+        // selection is in the groups isolated, so in the ones with it)
+        if (m_isolated.isEmpty() == false && m_isolated.contains(groupId) == false)
+            m_isolated.append(groupId);
+        for (quint32 fid : std::as_const(fixtures))
+            if (m_selection.contains(fid) == false)
+                m_selection.append(fid);
+    }
+    else
+    {
+        m_isolated = { groupId };
+        // (at once: the highlight never shows the whole group in between)
+        m_selection = select.isEmpty() ? fixtures : chosen;
+    }
+
+    // (both set before anyone hears: the selection is always in the isolation)
+    if (m_isolated != before)
+        emit isolationChanged();
+    emit selectionChanged();
+    emit channelsChanged();
+}
+
+void Programmer::endIsolation()
+{
+    if (m_isolated.isEmpty())
+        return;
+    m_isolated.clear();
+    emit isolationChanged();
+}
+
+void Programmer::slotGroupRemoved(quint32 groupId)
+{
+    // (a show cleared: slotDocCleared, at once)
+    if (m_doc->isClearing() || m_isolated.contains(groupId) == false)
+        return;
+    m_isolated.removeAll(groupId);
+    if (m_isolated.isEmpty() || isolatedList().isEmpty() || selectionOutsideIsolation())
+        m_isolated.clear();
+    emit isolationChanged();
+}
+
+void Programmer::slotGroupChanged(quint32 groupId)
+{
+    if (m_doc->isClearing() || m_isolated.contains(groupId) == false)
+        return;
+    // emptied (by hand or its fixtures deleted): out, as if deleted
+    const FixtureGroup *group = m_doc->fixtureGroup(groupId);
+    bool empty = true;
+    if (group != nullptr)
+    {
+        for (quint32 fid : group->fixtureList())
+        {
+            if (m_doc->fixture(fid) != nullptr)
+            {
+                empty = false;
+                break;
+            }
+        }
+    }
+    if (empty)
+        m_isolated.removeAll(groupId);
+    // a fixture of the selection taken out of it, or no fixture left: ended
+    if (m_isolated.isEmpty() || isolatedList().isEmpty() || selectionOutsideIsolation())
+        m_isolated.clear();
+    emit isolationChanged();
 }
 
 void Programmer::slotProtectionChanged()
@@ -3213,8 +3352,11 @@ void Programmer::nextFixture()
     if (m_stepIndex < 0)
     {
         // from the selection, or every fixture when nothing is selected
+        // (DMX Total Control: those of the groups isolated)
         m_stepBase = m_selection;
-        if (m_stepBase.isEmpty())
+        if (m_stepBase.isEmpty() && m_isolated.isEmpty() == false)
+            m_stepBase = isolatedList();
+        else if (m_stepBase.isEmpty())
             for (Fixture *fxi : m_doc->fixtures())
                 m_stepBase.append(fxi->id());
         if (m_stepBase.isEmpty())
@@ -3230,7 +3372,9 @@ void Programmer::previousFixture()
     if (m_stepIndex < 0)
     {
         m_stepBase = m_selection;
-        if (m_stepBase.isEmpty())
+        if (m_stepBase.isEmpty() && m_isolated.isEmpty() == false)
+            m_stepBase = isolatedList();
+        else if (m_stepBase.isEmpty())
             for (Fixture *fxi : m_doc->fixtures())
                 m_stepBase.append(fxi->id());
         if (m_stepBase.isEmpty())

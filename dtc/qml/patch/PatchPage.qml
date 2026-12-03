@@ -79,44 +79,61 @@ Item {
                  blackout: parkedIds.filter(id => Core.safety.parkInBlackout([id])).length }
     }
 
-    /** The group isolated on the plan (-1: none): a click on a group in the
-     *  plan view shows it alone, the other fixtures locked (faded, nothing
-     *  selects them). Not saved: it ends on leaving the plan view, with the
-     *  show (its groups go) or when the group is deleted */
-    property int isolatedGroupId: -1
-    /** That group as Core.patch.groups has it now (its fixtures follow it), or null */
-    readonly property var isolatedGroup: {
-        if (isolatedGroupId < 0)
-            return null
-        return Core.patch.groups.find(g => g.id === isolatedGroupId) || null
+    /** The groups isolated on the plan (their ids, in the order they were
+     *  isolated; none: empty): a click on a group in the plan view shows it
+     *  alone, the other fixtures locked (faded, nothing selects them);
+     *  Ctrl+click on another one shows it too. Not saved: it ends on leaving
+     *  the plan view and with the show (its groups go); a group deleted
+     *  leaves it */
+    property var isolatedGroupIds: []
+    /** Those groups as Core.patch.groups has them now (their fixtures follow them) */
+    readonly property var isolatedGroups: {
+        const groups = Core.patch.groups
+        return isolatedGroupIds.map(id => groups.find(g => g.id === id)).filter(g => g !== undefined)
     }
+    /** Their names, one after the other (what the messages say) */
+    readonly property string isolatedName: isolatedGroups.map(g => g.name).join(" + ")
+    /** How many fixtures they hold, without repeats */
+    readonly property int isolatedCount: unionOf(isolatedGroups).length
+    function unionOf(groups) {
+        let ids = []
+        for (const g of groups)
+            for (const id of g.fixtures)
+                if (ids.indexOf(id) < 0)
+                    ids.push(id)
+        return ids
+    }
+    function isIsolated(groupId) { return isolatedGroupIds.indexOf(groupId) >= 0 }
     onPlanViewChanged: if (!planView) endIsolation()
-    // the group isolated deleted, or the show with it (a group of the next
-    // show may have its id): the isolation ends
+    // a group isolated deleted, or the show with it (a group of the next
+    // show may have its id): it leaves the isolation (the last one ends it)
     Connections {
         target: Core.patch
         function onGroupsChanged() {
-            if (page.isolatedGroupId >= 0 && !Core.patch.groups.some(g => g.id === page.isolatedGroupId))
-                page.endIsolation()
+            const kept = page.isolatedGroupIds.filter(id => Core.patch.groups.some(g => g.id === id))
+            if (kept.length !== page.isolatedGroupIds.length)
+                page.isolatedGroupIds = kept
         }
     }
 
-    /** The fixtures locked while $group is isolated: those of $all that aren't
-     *  in it, as an object used as a set (id → true); none without a group */
-    function lockedOutside(group, all) {
+    /** The fixtures locked while $groups are isolated: those of $all that
+     *  aren't in any of them, as an object used as a set (id → true); none
+     *  without a group */
+    function lockedOutside(groups, all) {
         let locked = {}
-        if (!group)
+        if (!groups || groups.length === 0)
             return locked
-        let inGroup = {}
-        for (const id of group.fixtures)
-            inGroup[id] = true
+        let inGroups = {}
+        for (const g of groups)
+            for (const id of g.fixtures)
+                inGroups[id] = true
         for (const f of all) {
-            if (inGroup[f.id] !== true)
+            if (inGroups[f.id] !== true)
                 locked[f.id] = true
         }
         return locked
     }
-    readonly property var lockedIds: lockedOutside(isolatedGroup, fixtures)
+    readonly property var lockedIds: lockedOutside(isolatedGroups, fixtures)
     function isLocked(id) { return lockedIds[id] === true }
     // the selection only ever holds fixtures that aren't locked
     onLockedIdsChanged: {
@@ -126,25 +143,29 @@ Item {
     }
 
     /** $groupId alone on the plan: the selection keeps its fixtures that were selected */
-    function isolate(groupId) { isolatedGroupId = groupId }
-    function endIsolation() { isolatedGroupId = -1 }
+    function isolate(groupId) { isolatedGroupIds = [groupId] }
+    function endIsolation() {
+        if (isolatedGroupIds.length > 0)
+            isolatedGroupIds = []
+    }
 
-    /** A click on a group. In the list views, or with Ctrl/Shift, it selects
-     *  its fixtures (Ctrl/Shift adds them; with a group isolated, only those
-     *  that are in it). In the plan view a click isolates the group, and on
-     *  the group isolated ends it */
+    /** A click on a group. In the list views, or with Ctrl/Shift and no
+     *  group isolated, it selects its fixtures (Ctrl/Shift adds them). In the
+     *  plan view a click isolates the group, and on a group isolated ends the
+     *  isolation; Ctrl/Shift+click on another group isolates it too and adds
+     *  its fixtures to the selection (on one isolated: all of it selected) */
     function clickGroup(group, modifiers) {
         const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
-        if (!planView || (additive && isolatedGroup === null)) {
+        if (!planView || (additive && isolatedGroupIds.length === 0)) {
             select(group.fixtures, additive)
         } else if (additive) {
-            // (added, never toggled: on the group isolated, all of it)
+            if (!isIsolated(group.id))
+                isolatedGroupIds = isolatedGroupIds.concat([group.id])
+            // (added, never toggled: all of it)
             const add = group.fixtures.filter(id => !isLocked(id) && !isSelected(id))
             if (add.length > 0)
                 selectedIds = selectedIds.concat(add)
-            else if (!group.fixtures.some(id => !isLocked(id)))
-                page.message(qsTr("No fixture of “%1” is in “%2”").arg(group.name).arg(isolatedGroup.name), false)
-        } else if (group.id === isolatedGroupId) {
+        } else if (isIsolated(group.id)) {
             endIsolation()
         } else {
             isolate(group.id)
@@ -156,10 +177,10 @@ Item {
      *  fixtures of several groups); Ctrl/Shift adds those that aren't locked */
     function clickSelection(selection, modifiers) {
         const additive = (modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0
-        if (planView && isolatedGroup !== null && selection.fixtures.some(id => isLocked(id))) {
+        if (planView && isolatedGroupIds.length > 0 && selection.fixtures.some(id => isLocked(id))) {
             if (additive) {
                 if (selection.fixtures.every(id => isLocked(id))) {
-                    page.message(qsTr("No fixture of “%1” is in “%2”").arg(selection.name).arg(isolatedGroup.name), false)
+                    page.message(qsTr("No fixture of “%1” is in “%2”").arg(selection.name).arg(isolatedName), false)
                     return
                 }
             } else {
@@ -175,7 +196,7 @@ Item {
     /** A selection pattern of the menu of a group, on its fixtures (with
      *  another group isolated, that one first) */
     function selectPattern(groupId, groupFixtures, pattern) {
-        if (planView && isolatedGroup !== null && groupId !== isolatedGroupId)
+        if (planView && isolatedGroupIds.length > 0 && !isIsolated(groupId))
             isolate(groupId)
         select(Core.patch.patternSelection(groupFixtures, pattern), false)
     }
@@ -873,7 +894,7 @@ Item {
                             readonly property bool dropHere: groupList.dragFrom >= 0 && groupList.dragTo === groupItem.index &&
                                                              groupList.dragTo !== groupList.dragFrom
                             // alone on the plan (the others locked): a thick edge and an eye
-                            readonly property bool isolated: page.planView && page.isolatedGroupId === groupItem.modelData.id
+                            readonly property bool isolated: page.planView && page.isIsolated(groupItem.modelData.id)
                             color: allSelected ? Qt.alpha(Theme.accent, 0.2)
                                  : isolated ? Qt.alpha(Theme.accent, 0.07)
                                  : (groupMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised)
@@ -894,8 +915,8 @@ Item {
                                     delay: 800
                                     text: groupRow.isolated
                                           ? qsTr("Click again or Esc: unlock the other fixtures. Ctrl+click: select all of this group")
-                                          : page.isolatedGroup !== null
-                                          ? qsTr("Click: this group alone on the plan instead. Ctrl+click: add only those of its fixtures that are also in “%1”").arg(page.isolatedGroup.name)
+                                          : page.isolatedGroupIds.length > 0
+                                          ? qsTr("Click: this group alone on the plan instead. Ctrl+click: this group on the plan too, its fixtures added to the selection")
                                           : qsTr("Click: this group alone on the plan, the other fixtures locked. Ctrl+click: add its fixtures to the selection")
                                 }
                                 onClicked: (ev) => {
@@ -1617,13 +1638,11 @@ Item {
                         fixtures: page.fixtures
                         selection: page.selectedIds
                         editable: true
-                        // a group isolated: the other fixtures locked
+                        // groups isolated: the other fixtures locked (the
+                        // chip says which, as on the plan of «Programar»)
                         lockedIds: page.lockedIds
-                        lockText: page.isolatedGroup === null ? ""
-                                  : qsTr("Only the group “%1” · %n fixture(s)", "", page.isolatedGroup.fixtures.length).arg(page.isolatedGroup.name)
-                        // (where that doesn't fit: the name and the count)
-                        lockName: page.isolatedGroup === null ? "" : page.isolatedGroup.name
-                        lockCount: page.isolatedGroup === null ? "" : qsTr("%n fixture(s)", "", page.isolatedGroup.fixtures.length)
+                        lockGroups: page.isolatedGroups.map(g => g.name)
+                        lockTotal: page.isolatedCount
                         onUnlockRequested: page.endIsolation()
                         onSelectRequested: (ids, additive) => page.select(ids, additive)
                         snap: snapCombo.steps[snapCombo.currentIndex]

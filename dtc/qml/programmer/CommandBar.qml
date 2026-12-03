@@ -142,8 +142,9 @@ Rectangle {
             onTextEdited: bar.historyIndex = -1
             Keys.onUpPressed: bar.browseHistory(-1)
             Keys.onDownPressed: bar.browseHistory(1)
-            // Esc empties the line; with nothing typed it is still "stop all"
-            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && text.length > 0
+            // Esc empties the line; with nothing typed it is still "stop all",
+            // and while Stop all fades it stops at once (as its button says)
+            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && text.length > 0 && !Core.stopFading
             Keys.onEscapePressed: clear()
 
             ToolTip.visible: hovered && text.length === 0

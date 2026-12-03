@@ -9425,19 +9425,8 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Nouveau clic ou Échap&#xa0;: déverrouille les autres fixtures. Ctrl+clic&#xa0;: sélectionne tout le groupe</translation>
     </message>
     <message>
-        <source>Click: this group alone on the plan instead. Ctrl+click: add only those of its fixtures that are also in “%1”</source>
-        <translation>Clic&#xa0;: ce groupe seul sur le plan, à la place de l’autre. Ctrl+clic&#xa0;: ajoute seulement ses fixtures qui sont aussi dans «&#xa0;%1&#xa0;»</translation>
-    </message>
-    <message>
         <source>Click: this group alone on the plan, the other fixtures locked. Ctrl+click: add its fixtures to the selection</source>
         <translation>Clic&#xa0;: ce groupe seul sur le plan, les autres fixtures verrouillés. Ctrl+clic&#xa0;: ajoute ses fixtures à la sélection</translation>
-    </message>
-    <message numerus="yes">
-        <source>Only the group “%1” · %n fixture(s)</source>
-        <translation>
-            <numerusform>Seulement le groupe «&#xa0;%1&#xa0;» · %n fixture</numerusform>
-            <numerusform>Seulement le groupe «&#xa0;%1&#xa0;» · %n fixtures</numerusform>
-        </translation>
     </message>
     <message>
         <source>Protected special effect: it only fires with the effects armed</source>
@@ -9591,6 +9580,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Fixtures of the show</source>
         <translation>Fixtures du show</translation>
+    </message>
+    <message>
+        <source>Click: this group alone on the plan instead. Ctrl+click: this group on the plan too, its fixtures added to the selection</source>
+        <translation>Clic&#xa0;: sur le plan, ce groupe seul. Ctrl+clic&#xa0;: ce groupe aussi sur le plan, ses fixtures ajoutés à la sélection</translation>
     </message>
 </context>
 <context>
@@ -10538,6 +10531,22 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Park the values of the selected fixtures at the output, above the scenes, the grand master and Stop all; the programmer lets them go. Patch unparks them (right click)</source>
         <translation>Parque les valeurs des fixtures sélectionnés en sortie, au-dessus des scènes, du grand master et de Tout arrêter&#xa0;; le programmeur les libère. On les déparque dans Patch (clic droit)</translation>
+    </message>
+    <message>
+        <source>No fixture of “%1” is in “%2”</source>
+        <translation>Aucun fixture de «&#xa0;%1&#xa0;» n’est dans «&#xa0;%2&#xa0;»</translation>
+    </message>
+    <message>
+        <source>Click again or Esc: unlock the other fixtures. Ctrl+click: select all of this group</source>
+        <translation>Nouveau clic ou Échap&#xa0;: déverrouille les autres fixtures. Ctrl+clic&#xa0;: sélectionne tout le groupe</translation>
+    </message>
+    <message>
+        <source>Click: this group alone on the plan instead. Ctrl+click: this group on the plan too, its fixtures added to the selection</source>
+        <translation>Clic&#xa0;: sur le plan, ce groupe seul. Ctrl+clic&#xa0;: ce groupe aussi sur le plan, ses fixtures ajoutés à la sélection</translation>
+    </message>
+    <message>
+        <source>Click: this group alone on the plan and selected, the other fixtures locked. Ctrl+click: add its fixtures to the selection</source>
+        <translation>Clic&#xa0;: ce groupe seul sur le plan, et sélectionné&#xa0;; les autres fixtures verrouillés. Ctrl+clic&#xa0;: ajoute ses fixtures à la sélection</translation>
     </message>
 </context>
 <context>
@@ -13983,6 +13992,34 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>without its definition</source>
         <translation>sans sa définition</translation>
+    </message>
+    <message numerus="yes">
+        <source>Only the group “%1” · %n fixture(s)</source>
+        <translation>
+            <numerusform>Seulement le groupe «&#xa0;%1&#xa0;» · %n fixture</numerusform>
+            <numerusform>Seulement le groupe «&#xa0;%1&#xa0;» · %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Only “%1” and “%2” · %n fixture(s)</source>
+        <translation>
+            <numerusform>Seulement «&#xa0;%1&#xa0;» et «&#xa0;%2&#xa0;» · %n fixture</numerusform>
+            <numerusform>Seulement «&#xa0;%1&#xa0;» et «&#xa0;%2&#xa0;» · %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Only %1 groups · %n fixture(s)</source>
+        <translation>
+            <numerusform>Seulement %1 groupes · %n fixture</numerusform>
+            <numerusform>Seulement %1 groupes · %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s)</source>
+        <translation>
+            <numerusform>%n fixture</numerusform>
+            <numerusform>%n fixtures</numerusform>
+        </translation>
     </message>
 </context>
 <context>

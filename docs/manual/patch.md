@@ -141,11 +141,11 @@ La **leyenda**, arriba a la izquierda del plano, lista los tipos de fixture con 
 
 En la vista «Plano 2D», un clic en un grupo del panel «Grupos de fixtures» lo **aísla**: los demás fixtures quedan bloqueados y atenuados en el plano, y nada los selecciona ni los mueve: ni un clic, ni el recuadro, ni el lazo, ni la leyenda, ni «Mover» (un clic sobre uno no hace nada, y el recuadro puede empezar encima). Así es fácil seleccionar parte de un grupo en un plano lleno de fixtures y hacer grupos más pequeños con ella. De la selección se quedan solo los fixtures del grupo que ya estaban seleccionados. El grupo aislado lleva un borde grueso y un ojo, y junto a la leyenda del plano una etiqueta dice qué grupo ves y cuántos fixtures tiene.
 
-- **«Todos»** selecciona todos los fixtures del grupo, igual que **Ctrl+clic** en el grupo. **Ctrl+clic** en otro grupo añade solo sus fixtures que también están en el aislado.
+- **«Todos»** selecciona todos los fixtures del grupo, igual que **Ctrl+clic** en el grupo. **Ctrl+clic** en otro grupo lo aísla también y añade sus fixtures a la selección: se ven los dos («Solo «Spots» y «Washes» · 8 fixtures») y «Todos» selecciona los de los dos.
 - En la leyenda, un clic en un tipo selecciona solo sus fixtures del grupo; los tipos que no tienen ninguno se ven atenuados.
 - Un clic en otro grupo lo aísla en su lugar; un patrón de selección de su menú aísla antes ese grupo. Un clic en una selección selecciona siempre todos sus fixtures: si alguno está bloqueado, antes aísla el grupo de la selección o, si tiene fixtures de otros grupos, termina el aislamiento.
 - Después de **«Crear grupo»**, el grupo sigue aislado: puedes seguir dividiéndolo en más grupos.
-- Para terminar: otro clic en el grupo, la **×** de la etiqueta o **Esc**. También termina al pasar a «Lista» o «Canales», al abrir otro show o al eliminar el grupo. No se guarda con el show.
+- Para terminar: otro clic en un grupo aislado, la **×** de la etiqueta o **Esc**. También termina al pasar a «Lista» o «Canales» o al abrir otro show; un grupo eliminado sale del aislamiento. No se guarda con el show.
 
 En las vistas «Lista» y «Canales», un clic en un grupo sigue seleccionando sus fixtures, como siempre.
 

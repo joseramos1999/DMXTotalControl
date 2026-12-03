@@ -24,8 +24,8 @@ Alle Tasten und Kombinationen des Programms, nach Seite. Die Tasten, die Sie sel
 | **Strg+Umschalt+S** | Die Show unter einem anderen Namen speichern („Speichern unter…“) |
 | **Strg+B** | Blackout (ein und aus) |
 | **Pause** zweimal (innerhalb von 2 s) | Löst den [Show-Stopp](directo.md#show-stopp) aus oder hebt ihn auf, auf jeder Seite, mit jeder Zusatztaste und auch beim Schreiben. Ein einziger Druck warnt nur („Show-Stopp: Erneut Pause drücken, um ihn auszulösen“); sie zu halten tut nichts weiter. Sie lässt sich unter Zuordnungen nicht zuweisen; eine Show, die sie schon zugeordnet hatte, behält sie |
-| **Esc** | Alles stoppen; bei offener Liste der [Zustandsanzeige](directo.md#zustandsanzeige) stoppt es alles genauso und schließt sie. Im Lernmodus bricht es das ausstehende Bedienelement ab oder verlässt den Modus; bei aktiviertem „Aufnehmen“ unter Playbacks deaktiviert es die Aufnahme; bei einer im Plan des Patch isolierten Gruppe beendet es die Isolierung (bei einem offenen Menü, einer offenen Auswahlliste oder einem offenen Fenster des Patch, etwa „Fixtures hinzufügen“, „Bearbeiten“ oder „Grenzen“, schließt es nur dieses; ein Hinweis wie „Änderungen speichern?“ schließt sich nicht mit Esc). In einem Fenster zur Eingabe eines Namens oder einer Nummer („Gruppe erstellen“, „Umbenennen“, „Nummerieren“…) schließt es dieses, ohne etwas zu übernehmen: Drücken Sie erneut Esc, um alles zu stoppen |
-| **Esc** zweimal | Während des Ausblendens von „Alles stoppen mit Ausblenden“ stoppt es alles sofort |
+| **Esc** | Alles stoppen; bei offener Liste der [Zustandsanzeige](directo.md#zustandsanzeige) stoppt es alles genauso und schließt sie. Im Lernmodus bricht es das ausstehende Bedienelement ab oder verlässt den Modus; bei aktiviertem „Aufnehmen“ unter Playbacks deaktiviert es die Aufnahme; bei im Plan des Patch oder von Programmieren isolierten Gruppen beendet es die Isolierung, und Esc stoppt danach alles (bei einem offenen Menü, einer offenen Auswahlliste oder einem offenen Fenster der Seite, etwa „Fixtures hinzufügen“, „Bearbeiten“ oder „Grenzen“, schließt es nur dieses; ein Hinweis wie „Änderungen speichern?“ schließt sich nicht mit Esc). In einem Fenster zur Eingabe eines Namens oder einer Nummer („Gruppe erstellen“, „Umbenennen“, „Nummerieren“…) schließt es dieses, ohne etwas zu übernehmen: Drücken Sie erneut Esc, um alles zu stoppen |
+| **Esc** zweimal | Während des Ausblendens von „Alles stoppen mit Ausblenden“ stoppt es alles sofort (auch bei isolierten Gruppen im Plan oder Text in der Befehlszeile) |
 | **Strg+Z** | Unter Live und in der SHOW (nicht im Bearbeitungsmodus und nicht beim Schreiben), bis 10 s nach „Alles stoppen“ oder „Gruppen freigeben“: [zurückholen, was lief](directo.md#zurückholen-was-lief); nach einem unerwarteten Beenden, solange es angeboten wird (sein Hinweis beantwortet): [zurück zu dem, was lief](directo.md#nach-einem-unerwarteten-beenden) |
 | **Strg+→** | Nächste Szene in jeder laufenden Gruppe |
 | **Strg+←** | Vorherige Szene in jeder laufenden Gruppe |
@@ -63,7 +63,7 @@ Sie funktionieren auf der Seite Playbacks, solange Sie nicht in ein Textfeld sch
 | Tippen | Was Sie auf der Seite tippen, geht in die Befehlszeile |
 | **Eingabe** | Führt den Befehl aus |
 | **↑** / **↓** | Die letzten Befehle |
-| **Esc** | Leert die Befehlszeile (bei leerer Zeile: Alles stoppen) |
+| **Esc** | Leert die Befehlszeile (bei leerer Zeile und im Plan isolierten Gruppen: beendet die Isolierung; sonst: Alles stoppen) |
 
 Siehe [die Befehlszeile](programar.md#befehlszeile).
 

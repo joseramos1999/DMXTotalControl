@@ -40,7 +40,7 @@ Il pannello **«Fixture (N sel.)»** mostra un riquadro per ogni fixture con il 
 
 Sopra i riquadri compaiono i [gruppi di fixture](patch.md#gruppi-di-fixture) del Patch come etichette rotonde:
 
-- **Clic** su un gruppo: seleziona le sue fixture. **Ctrl+clic** o **Maiusc+clic**: le aggiunge.
+- **Clic** su un gruppo: seleziona le sue fixture (con la pianta in vista, inoltre lo isola: vedi [Isolare un gruppo nella pianta](programar.md#isolare-un-gruppo-nella-pianta)). **Ctrl+clic** o **Maiusc+clic**: le aggiunge.
 - L'etichetta si illumina quando tutte le sue fixture sono selezionate. Passando il mouse si vede il suo numero per la riga di comando («GROUP 2 nella riga di comando»).
 - Le **selezioni** di un gruppo (parti ordinate, con la loro icona) selezionano le sue fixture nel loro ordine.
 - Con molti gruppi si vedono tre righe di etichette, che scorrono con la rotella: **«Tutti i gruppi (N)»** le apre (fino a metà del pannello) e **«Meno»** le richiude. Così i riquadri delle fixture restano in vista.
@@ -54,6 +54,16 @@ Il tasto con la griglia nell'intestazione del pannello («Pianta 2D») sostituis
 - La **rotella** fa lo zoom; trascinare con il **tasto destro** o centrale sposta la vista, e un doppio clic con quei tasti la ricentra.
 
 In Programma la pianta è sempre **dal vivo**: ogni fixture mostra il suo colore, il suo dimmer, il suo strobo (lampeggia) e il suo gobo, e ogni pixel delle barre e delle matrici. Le fixture si posizionano nella [pianta 2D del Patch](patch.md#pianta-2d). Gli effetti speciali protetti hanno il loro scudo e le fixture parcheggiate il loro lucchetto, come nel Patch.
+
+### Isolare un gruppo nella pianta
+
+Con la pianta in vista, un clic su un gruppo lo **isola** e lo **seleziona tutto, nel suo ordine**: le altre fixture restano sbiadite e bloccate nella pianta (né un clic, né il rettangolo, né la legenda le selezionano, e il rettangolo può iniziare sopra una di esse), e accanto alla legenda un'etichetta dice quale gruppo vedi e quante fixture ha. L'etichetta del gruppo isolato ha un bordo spesso e un anello. Selezionare non cambia l'uscita (solo con «Evidenzia» attivo, come sempre).
+
+- **Ctrl+clic** o **Maiusc+clic** su un altro gruppo isola anche quello e aggiunge le sue fixture alla selezione: si vedono entrambi («Solo «Spots» e «Washes» · 8 fixture»). Su un gruppo isolato, seleziona tutto il gruppo.
+- Dentro l'isolamento, **«Tutte»**, **«Inverti»**, **½ ⅓ ¼**, **◀ ▶** e PREV / NEXT senza niente di selezionato toccano solo le sue fixture. Senza gruppi isolati, tutto funziona come sempre. Con gruppi isolati, una **selezione** di un gruppo con fixture di fuori isola il suo gruppo e seleziona solo quelle fixture; **Ctrl+clic** su di essa aggiunge solo quelle dentro (se non ce n'è nessuna, un avviso lo dice). Una selezione con fixture di altri gruppi termina l'isolamento.
+- Se selezioni una fixture da fuori (con la riga di comando, anche con `ALL`, una palette, una cue o un FX), l'isolamento termina da solo: non nasconde mai una fixture selezionata.
+- Per terminare: un altro clic su un gruppo isolato, la **×** dell'etichetta o **Esc**: con gruppi isolati, il primo Esc li toglie e il secondo è «Ferma tutto» (il pulsante «Ferma tutto» in alto funziona sempre e, durante la dissolvenza di «Ferma tutto con dissolvenza», Esc ferma tutto subito). Termina anche tornando ai riquadri, aprendo un altro show o togliendo dal gruppo una fixture selezionata; un gruppo eliminato o svuotato esce dall'isolamento. La selezione resta com'era. Non si salva con lo show.
+- Nei riquadri, un gruppo seleziona le sue fixture come sempre, senza isolare.
 
 ## Il pannello Rapido
 
@@ -141,7 +151,7 @@ Nella barra della riga di comando:
 
 - **«Evidenzia»**: la selezione al massimo in bianco aperto, sopra tutto, per vedere quali fixture sono. Non viene registrato. Premi di nuovo per toglierlo. Non accende mai gli effetti speciali protetti.
 - **«Localizza»**: mette la selezione al massimo, in bianco aperto, centrata e con il fascio aperto, **nel programmatore** (questi valori invece vengono registrati).
-- **◀ ▶** (PREV / NEXT): percorre la selezione **una alla volta**: resta selezionata una sola fixture e si vede a quale sei («2/8»). **«Tutte»** torna a tutta la selezione (ALL).
+- **◀ ▶** (PREV / NEXT): percorre la selezione **una alla volta**: resta selezionata una sola fixture e si vede a quale sei («2/8»). **«Tutte»** torna a tutta la selezione (ALL). Senza niente di selezionato percorre tutte le fixture (con gruppi isolati nella pianta, solo le loro).
 
 ## Palette
 
@@ -339,7 +349,7 @@ Se un comando si ferma a metà (per esempio, la palette non esiste), ciò che ha
 ### Cronologia e tastierino a schermo
 
 - **↑ ↓** scorrono gli ultimi comandi.
-- **Esc** svuota la riga (con la riga vuota, Esc è «Ferma tutto»).
+- **Esc** svuota la riga (con la riga vuota, Esc è «Ferma tutto»; con gruppi isolati nella pianta, il primo termina l'isolamento; durante la dissolvenza di «Ferma tutto con dissolvenza», Esc ferma tutto subito, anche con testo scritto).
 - Il tasto del **tastierino** apre un tastierino a schermo per gli schermi touch, con numeri, THRU, @, FULL, OUT, GROUP, INT, POS, COL, BEAM, PAL, HIGHLIGHT, REL, CLEAR, NEXT, PREV, ALL, LOCATE, CLR e i tasti delle cuelist (CUE, il punto decimale, REC, UPD, GO, BACK, DELETE, PB). CLR svuota la riga, CLEAR il programmatore. Resta aperto mentre scegli le fixture.
 
 ## Registrare

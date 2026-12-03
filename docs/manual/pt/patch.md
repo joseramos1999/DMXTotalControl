@@ -141,11 +141,11 @@ A **legenda**, no canto superior esquerdo do plano, lista os tipos de fixture co
 
 Na vista “Plano 2D”, um clique em um grupo do painel “Grupos de fixtures” o **isola**: os outros fixtures ficam bloqueados e esmaecidos no plano, e nada os seleciona nem os move: nem um clique, nem o retângulo, nem o laço, nem a legenda, nem “Mover” (um clique em um deles não faz nada, e o retângulo pode começar em cima dele). Assim fica fácil selecionar parte de um grupo em um plano cheio de fixtures e fazer grupos menores com ela. Da seleção ficam só os fixtures do grupo que já estavam selecionados. O grupo isolado tem uma borda grossa e um olho, e ao lado da legenda do plano uma etiqueta diz qual grupo você vê e quantos fixtures ele tem.
 
-- **“Todos”** seleciona todos os fixtures do grupo, assim como **Ctrl+clique** no grupo. **Ctrl+clique** em outro grupo adiciona só os fixtures dele que também estão no isolado.
+- **“Todos”** seleciona todos os fixtures do grupo, assim como **Ctrl+clique** no grupo. **Ctrl+clique** em outro grupo também o isola e adiciona os fixtures dele à seleção: você vê os dois (“Só “Spots” e “Washes” · 8 fixtures”) e “Todos” seleciona os dos dois.
 - Na legenda, um clique em um tipo seleciona só os fixtures dele no grupo; os tipos que não têm nenhum aparecem esmaecidos.
 - Um clique em outro grupo isola esse no lugar; um padrão de seleção do menu dele isola antes esse grupo. Um clique em uma seleção sempre seleciona todos os fixtures dela: se algum estiver bloqueado, antes isola o grupo da seleção ou, se ela tiver fixtures de outros grupos, termina o isolamento.
 - Depois de **“Criar grupo”**, o grupo continua isolado: você pode continuar dividindo-o em mais grupos.
-- Para terminar: outro clique no grupo, o **×** da etiqueta ou **Esc**. Também termina ao passar para “Lista” ou “Canais”, ao abrir outro show ou ao excluir o grupo. Não é salvo com o show.
+- Para terminar: outro clique em um grupo isolado, o **×** da etiqueta ou **Esc**. Também termina ao passar para “Lista” ou “Canais” ou ao abrir outro show; um grupo excluído sai do isolamento. Não é salvo com o show.
 
 Nas vistas “Lista” e “Canais”, um clique em um grupo continua selecionando os fixtures dele, como sempre.
 
