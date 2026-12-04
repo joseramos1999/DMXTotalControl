@@ -3,18 +3,19 @@
 Software de control de iluminación DMX, libre y de código abierto, con una interfaz moderna pensada para el directo.
 
 - **Directo por grupos**: las escenas se agrupan en grupos que funcionan en paralelo. En un grupo *exclusivo* solo suena una escena a la vez, y al pulsar otra hace crossfade. Cada grupo tiene su propio master y su tiempo de fundido.
-- **Programador**: seleccionas fixtures, ajustas dimmer, color, posición y cualquier canal en vivo, con paletas por referencia, línea de comandos con teclado en pantalla y FX por parámetro (cada luminaria puede tener su forma, tamaño y sentido sobre el mismo reloj). El programador tiene prioridad sobre todo hasta que lo limpias.
+- **Programador**: seleccionas fixtures, ajustas dimmer, color, posición y cualquier canal en vivo, con paletas por referencia, línea de comandos con teclado en pantalla y FX por parámetro (cada luminaria puede tener su forma, tamaño y sentido sobre el mismo reloj), con decenas de macros de fábrica, formas con nombre, botones de timing de un clic y un navegador de macros con favoritas y tu propia biblioteca. El programador tiene prioridad sobre todo hasta que lo limpias.
 - **Escenas**: estáticas, pasos, FX, super escenas con línea de tiempo y audio, y cuelists con tracking (también de tipo Chase, Submaster, Override y Timecode).
 - **Playbacks**: páginas de faders con GO, pausa y flash para cuelists y escenas, también desde una Akai APC mini, APC mini mk2 o APC40 mkII.
 - **Show y remoto**: una pantalla táctil que montas a tu medida con botones, faders y paneles, también en el móvil o la tablet por wifi.
 - **Seguridad en el directo**: modo show, efectos especiales (CO2, llamas, chispas, confeti) que solo disparan armados y con tiempo máximo, canales aparcados, parada de show con luz blanca y recuperar lo que sonaba después de «Parar todo».
+- **Que nada se pierda**: versiones anteriores de cada show, una segunda copia en un USB o en el portátil de reserva, los fixtures dentro del show, «Volver a lo que sonaba» tras un cierre inesperado, controladores MIDI que se reconectan solos, un piloto de salud del directo y «Revisar» el montaje antes del show.
 - **Para empezar**: una guía de primeros pasos dentro del programa, shows de ejemplo y el [manual](docs/manual/index.md) completo, que se abre con F12 en la página en la que estás.
-- **A tu gusto**: en español, inglés, portugués, francés, italiano y alemán; temas oscuro, claro, de alto contraste y nocturno; y el tamaño de la interfaz de 80 % a 150 %.
+- **A tu gusto**: en español, inglés, portugués, francés, italiano y alemán; temas oscuro, claro, de alto contraste y nocturno; el tamaño de la interfaz de 80 % a 150 %, y una barra de pestañas a tu medida, con páginas del SHOW y la página Monitor.
 - **Hardware**: interfaces **DMX USB** (Enttec Open/Pro, Eurolite, DMXKing, uDMX, Peperoni…), Art-Net, sACN/E1.31, MIDI y OSC, y una biblioteca de miles de fixtures, más la Open Fixture Library, la importación de GDTF y GDTF-Share.
 
 Los shows se guardan en formato `.qxw`, compatible con QLC+: puedes abrir shows de QLC+, y QLC+ puede leer la parte del motor de los nuestros.
 
-> Estado: **versión 1.1**. Lo que viene después, en la [hoja de ruta](ROADMAP.md).
+> Estado: **versión 1.2**. Lo que viene después, en la [hoja de ruta](ROADMAP.md).
 
 ## Descargar
 
