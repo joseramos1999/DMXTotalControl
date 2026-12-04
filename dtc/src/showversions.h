@@ -56,6 +56,9 @@ class QThread;
  * 2 = the pages of the SHOW fixed on the tab bar (barra de pestañas · ola
  * 3): the ID of each page and <Pinned> in <Surface>; an older version
  * drops only them.
+ * Not raised by a new type of section of the SHOW («Paletas», ola 4): an
+ * older version (1.1.2 too) keeps a section of a type it doesn't know with
+ * every attribute, shows it empty and saves it back as it was.
  */
 constexpr int KShowFormat = 2;
 constexpr int KShowSafetyFormat = 1;

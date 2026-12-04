@@ -2620,6 +2620,44 @@ private slots:
     // (its menu out of editing too, the anchor, deleting it), the rail, its
     // dialog and the editor of the mappings
     void showPageWired();
+    // (barra de pestañas · ola 4) «Paletas» in the SHOW: a palettes section
+    // (its defaults), the group chosen live (not saved, not a change of the
+    // show), a palette pressed goes on that group as a live edit and off
+    // again, never the selection of «Programar»
+    void paletteSectionLive();
+    // ... the group: one that isn't there or belongs to a colour effect is
+    // never chosen, «Grupo al empezar» changed wins, a group deleted is their
+    // own fixtures, another show starts at the saved one; the buttons of one
+    // class in the order of the palettes, those that go on no fixture of the
+    // group off (a press does nothing), a palette of another class nothing
+    void paletteSectionGroups();
+    // ... «Quitar todas»: the palettes of the section off the group chosen
+    // (on another group, another class, a value by hand: they stay), the
+    // right click one; Stop all and the Blackout leave them; another section
+    // released, a colour or a position on a section that isn't a wheel or a
+    // grid: nothing
+    void paletteSectionRelease();
+    // ... the template «Paletas» (not fixed: Main.qml does it), saved and
+    // read back with its class, group and columns, the live choice never in
+    // the file; a section of a newer version kept as it is; KShowFormat 2
+    void paletteSectionTemplate();
+    // ... on the phone: the layout (its palettes of its class, the fixture
+    // groups), the state (the group, on, off), the chip, a palette (only one
+    // of the section), «Quitar todas»; no palettes in the state without one
+    void paletteSectionPhone();
+    // ... the QML and the page of the phone: the type in the list, its
+    // content, the chips and «Quitar todas», palette buttons of the SHOW with
+    // no place in a table (no LED link), a press that waits on a list that
+    // scrolls, never the programmer; its properties; «Añadir pestaña ›
+    // Página nueva del SHOW › Paletas»; the builder of the phone (on a tap,
+    // never markup) and its words in six languages
+    void paletteSectionWired();
+    // ... the real section on screen with the real core: the chips choose the
+    // group, a palette goes on it and off (the right click too), one that goes
+    // on no fixture of the group is off, «Quitar todas», the learn mode learns
+    // it on the group chosen, the edit mode plays nothing, one class without
+    // titles, the empty text; no warning
+    void paletteSectionOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -62659,7 +62697,13 @@ void Backend_Test::effectProgrammerMixed()
     QCOMPARE(programmerFixtures(prog), QList<quint32>({ par }));
     QVERIFY(prog.paletteRefs().contains(qMakePair(co2, 0u)) == false);
     QVERIFY(prog.paletteRefs().contains(qMakePair(par, 0u)));
+    // ... and it is on (the CO2 took nothing from it: it says nothing), so
+    // a toggle takes it off (barra de pestañas · ola 4)
+    QVERIFY(palettes.isLive(all, -1));
+    QCOMPARE(palettes.liveStates({ all }, -1), (QHash<int, int>({ { all, 1 } })));
     palettes.setLive(all, -1, false);
+    QVERIFY(palettes.isLive(all, -1) == false);
+    QVERIFY(prog.hasValues() == false);
     // on the CO2 alone: kept (held)
     prog.clear();
     prog.selectFixtures({ co2 });
@@ -76689,6 +76733,9 @@ void Backend_Test::showFormatFingerprint()
     QVERIFY(core.mapping()->addMapping({ { "source", "key" }, { "key", "t" }, { "target", "appPage" }, { "pageId", "patch" } }) > 0);
     QVERIFY(core.mapping()->addMapping({ { "source", "key" }, { "key", "u" }, { "target", "showPage" },
                                          { "showPageId", surface->pageId(1) } }) > 0);
+    // (ola 4) a palettes section: its class and the group it starts at (a
+    // new type of section: an older version keeps it as it is, KShowFormat 2)
+    QVERIFY(surface->addTemplatePage("palettes") > 1);
     QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
     XmlNode root;
     QString dtd;
@@ -76812,7 +76859,7 @@ void Backend_Test::showFormatFingerprint()
         "Monitor/StageItem",
         "Monitor/ValueStyle",
         "Numbers/Fixture ID Number",
-        "Page/Section ID cols first playbackPage showBack showCue showFlash title type",
+        "Page/Section ID cols first groupId paletteType playbackPage showBack showCue showFlash title type",
         "Page/Slot Button1 Color FaderReleases FaderStarts Function Index Label Level",
         "Page/Split ID Orientation Ratio",
         "Palette/Fixture ID Manufacturer Mode Model",
@@ -93764,14 +93811,14 @@ Item {
             entries << entry->objectName();
     }
     QCOMPARE(entries.join(','), QString("add-outputs,showPagesTitle,add-show:p1,add-show:p3,add-show:p4,newPageTitle,"
-                                        "new-blank,new-stage,new-effects,new-mixer"));
+                                        "new-blank,new-stage,new-effects,new-mixer,new-palettes"));
     QVERIFY(addMenu->property("enabled").toBool());
     QObject *add = rail->findChild<QObject *>(QStringLiteral("add-show:p1"));
     QVERIFY(add != nullptr);
     QVERIFY(QMetaObject::invokeMethod(add, "triggered"));
     QVERIFY(saw("on:show:p1"));
     QCOMPARE(call("tabIds"), QString(program).remove(",outputs") + ",show:p2^,show:p1^");
-    for (const char *kind : { "blank", "stage", "effects", "mixer" })
+    for (const char *kind : { "blank", "stage", "effects", "mixer", "palettes" })
     {
         QObject *page = rail->findChild<QObject *>(QString("new-%1").arg(QLatin1String(kind)));
         QVERIFY2(page != nullptr, kind);
@@ -93992,6 +94039,1150 @@ void Backend_Test::showPageWired()
                               "onActivated: (i) => editor.set(\"showPageId\", parent.showPageChoices[i].id)\n" })
         QVERIFY2(combo.contains(QLatin1String(line)), line);
     QVERIFY(editor.contains("? Core.surface.pages.map(p => ({ id: p.id, name: p.name })) : []\n"));
+}
+
+namespace
+{
+
+/** (ola 4) Two RGBW pars in a group «Pars» and two moving heads in a group
+ *  «Spots», a colour palette «Rojo» recorded on the first par and a position
+ *  palette «Centro» on the first spot (the programmer cleared after) */
+struct PaletteRig
+{
+    quint32 par1 = 0, par2 = 0, spot1 = 0, spot2 = 0;
+    int pars = -1, spots = -1;
+    int red = -1, centre = -1;
+};
+
+PaletteRig paletteRig(DtcCore &core)
+{
+    PaletteRig rig;
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    PatchManager *patch = core.patch();
+    if (patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2, 0, 1, "Pars") != 2 ||
+        patch->addFixtures("Generic", "Moving Head Spot", "11ch Standard", "Spot", 0, 100, 2, 0, 1, "Spots") != 2)
+        return rig;
+    QList<quint32> ids;
+    for (Fixture *fxi : core.doc()->fixtures())
+        ids.append(fxi->id());
+    rig.par1 = ids.at(0);
+    rig.par2 = ids.at(1);
+    rig.spot1 = ids.at(2);
+    rig.spot2 = ids.at(3);
+    for (const QVariant &v : patch->groups())
+    {
+        const QVariantMap group = v.toMap();
+        if (group.value("name").toString() == "Pars")
+            rig.pars = group.value("id").toInt();
+        else if (group.value("name").toString() == "Spots")
+            rig.spots = group.value("id").toInt();
+    }
+    Programmer *prog = core.programmer();
+    prog->selectFixtures({ rig.par1 });
+    prog->setColor(QColor(255, 0, 0));
+    rig.red = core.palettes()->record("colour", "Rojo");
+    prog->clear();
+    prog->selectFixtures({ rig.spot1 });
+    prog->setPosition(0.5, 0.5);
+    rig.centre = core.palettes()->record("position", "Centro");
+    prog->clear();
+    prog->clearSelection();
+    return rig;
+}
+
+}
+
+void Backend_Test::paletteSectionLive()
+{
+    DtcCore core;
+    const PaletteRig rig = paletteRig(core);
+    QVERIFY(rig.pars >= 0 && rig.spots >= 0 && rig.red > 0 && rig.centre > 0);
+    // a second group of pars, «Back»: Rojo was recorded on a par of «Pars»
+    PatchManager *patch = core.patch();
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Back", 0, 40, 2, 0, 1, "Back"), 2);
+    const quint32 back1 = core.doc()->fixtures().at(4)->id();
+    const quint32 back2 = core.doc()->fixtures().at(5)->id();
+    int back = -1;
+    for (const QVariant &v : patch->groups())
+        if (v.toMap().value("name").toString() == "Back")
+            back = v.toMap().value("id").toInt();
+    QVERIFY(back >= 0);
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    ShowSurface *surface = core.surface();
+    QVERIFY(prog->hasValues() == false);
+    auto value = [&](quint32 fid, const QString &param) {
+        return int(prog->valueMap().value(qMakePair(fid, FXScene::channelFor(core.doc()->fixture(fid), param)), 0));
+    };
+    auto has = [&](quint32 fid) {
+        for (auto it = prog->valueMap().cbegin(); it != prog->valueMap().cend(); ++it)
+            if (it.key().first == fid)
+                return true;
+        return false;
+    };
+
+    // a palettes section: every class, their own fixtures at the start, four
+    // buttons a row
+    const int page = surface->addPage("P", "palettes");
+    const QString sid = rootSection(surface, page);
+    const QVariantMap section = surface->section(page, sid);
+    QCOMPARE(section.value("type").toString(), QString("palettes"));
+    QCOMPARE(section.value("paletteType"), QVariant(QString()));
+    QCOMPARE(section.value("groupId").toInt(), -1);
+    QCOMPARE(section.value("cols").toInt(), 4);
+    QVERIFY(section.contains("items") == false);
+    QCOMPARE(surface->paletteGroup(page, sid), -1);
+
+    // «Back» chosen: live, for everything that shows it, never a change of
+    // the show (it works in the kiosk), nor of the group it starts at
+    core.doc()->resetModified();
+    QSignalSpy pagesChanged(surface, SIGNAL(pagesChanged()));
+    const int revision = surface->revision();
+    surface->setPaletteGroup(page, sid, back);
+    QCOMPARE(surface->paletteGroup(page, sid), back);
+    QVERIFY(surface->revision() > revision);
+    QCOMPARE(pagesChanged.count(), 0);
+    QVERIFY(core.doc()->isModified() == false);
+    QCOMPARE(surface->section(page, sid).value("groupId").toInt(), -1);
+    // (the same one again: nothing)
+    const int again = surface->revision();
+    surface->setPaletteGroup(page, sid, back);
+    QCOMPARE(surface->revision(), again);
+
+    // its buttons: palette buttons on «Back», in the order of the palettes,
+    // with their colours (Rojo its own, a position the one of its class)
+    const QVariantList buttons = surface->paletteButtons(page, sid);
+    QCOMPARE(buttons.count(), 2);
+    QCOMPARE(buttons.at(0).toMap().value("id").toInt(), rig.centre);
+    QCOMPARE(buttons.at(0).toMap().value("color").toString(), QString("#ae3ec9"));
+    QVERIFY(buttons.at(0).toMap().value("applies").toBool() == false);
+    const QVariantMap button = buttons.at(1).toMap();
+    QCOMPARE(button.value("id").toInt(), rig.red);
+    QCOMPARE(button.value("type").toString(), QString("colour"));
+    QCOMPARE(button.value("name").toString(), QString("Rojo"));
+    QCOMPARE(button.value("code").toString(), QString("COL 1"));
+    QCOMPARE(button.value("color").toString(), QString("#ff0000"));
+    QVERIFY(button.value("applies").toBool());
+    // (its name for a label: a button never reads every palette for it)
+    const QVariantMap item = button.value("item").toMap();
+    QCOMPARE(item, QVariantMap({ { "action", "palette" }, { "paletteId", rig.red }, { "groupId", back },
+                                 { "mode", "toggle" }, { "color", "#ff0000" }, { "label", "Rojo" } }));
+    // ... read without counting what uses them, and followed by a number
+    QCOMPARE(palettes->briefs("colour"), QVariantList({ QVariantMap({ { "id", rig.red }, { "type", "colour" }, { "number", 1 },
+                                                                      { "name", "Rojo" }, { "code", "COL 1" },
+                                                                      { "color", "#ff0000" } }) }));
+    QCOMPARE(palettes->briefs().count(), 2);
+    QVERIFY(palettes->briefs("beam").isEmpty());
+    const int palettesRevision = palettes->revision();
+    palettes->rename(rig.red, "Rojo vivo");
+    QVERIFY(palettes->revision() > palettesRevision);
+    QCOMPARE(surface->paletteButtons(page, sid).at(1).toMap().value("item").toMap().value("label").toString(), QString("Rojo vivo"));
+    palettes->rename(rig.red, "Rojo");
+    core.doc()->resetModified();
+    // (learnt by a pad: on that group, toggling)
+    QCOMPARE(ShowSurface::mappingTargetOf(item), QVariantMap({ { "target", "palette" }, { "paletteId", rig.red },
+                                                               { "groupId", back }, { "mode", "toggle" } }));
+    // ... the colours of the classes
+    QCOMPARE(ShowSurface::paletteColour({ { "type", "intensity" } }), QString("#e7e9ef"));
+    QCOMPARE(ShowSurface::paletteColour({ { "type", "beam" }, { "color", "" } }), QString("#3d8bfd"));
+    QCOMPARE(ShowSurface::paletteColour({ { "type", "all" }, { "color", "nothing" } }), QString("#8e5bd8"));
+    QCOMPARE(ShowSurface::paletteColour({ { "type", "all" }, { "color", "#12AB34" } }), QString("#12ab34"));
+
+    // pressed: Rojo on «Back», as a live edit; the selection of «Programar»
+    // (and its isolation) never touched
+    prog->selectFixtures({ rig.par2 });
+    const QList<quint32> selection = prog->selectionIds();
+    QCOMPARE(selection, QList<quint32>({ rig.par2 }));
+    surface->pressPalette(page, sid, rig.red);
+    QVERIFY(palettes->isLive(rig.red, back));
+    QVERIFY(palettes->isLive(rig.red, -1) == false);
+    QVERIFY(surface->isActive(item));
+    QCOMPARE(value(back1, "red"), 255);
+    QCOMPARE(value(back2, "red"), 255);
+    QCOMPARE(value(back1, "green"), 0);
+    QVERIFY(has(rig.par1) == false && has(rig.par2) == false && has(rig.spot1) == false);
+    QCOMPARE(prog->selectionIds(), selection);
+    QVERIFY(prog->isolatedGroups().isEmpty());
+    // ... the position goes on none of them: nothing
+    surface->pressPalette(page, sid, rig.centre);
+    QVERIFY(has(rig.spot1) == false && has(rig.spot2) == false);
+    QVERIFY(palettes->isLive(rig.centre, back) == false);
+    // again: off, the scenes have those channels back
+    surface->pressPalette(page, sid, rig.red);
+    QVERIFY(palettes->isLive(rig.red, back) == false);
+    QVERIFY(surface->isActive(item) == false);
+    QVERIFY(prog->hasValues() == false);
+    QCOMPARE(prog->selectionIds(), selection);
+    // a palette that isn't there: nothing
+    surface->pressPalette(page, sid, rig.red + 100);
+    surface->pressPalette(page, "nothing", rig.red);
+    QVERIFY(prog->hasValues() == false);
+    QVERIFY(core.doc()->isModified() == false);
+
+    // a group with a protected special effect, a CO2 beside a par, and a
+    // palette «Todo» that gives the CO2 its dimmer: the CO2 takes nothing
+    // from it (as in «Programar»), so it says nothing of its state: a tap
+    // puts it on and lights it, the next one takes it off
+    const quint32 co2 = patchSfx(patch, core.doc(), "CO2 1", 200);
+    QVERIFY(patch->isProtected(co2));
+    prog->selectFixtures({ rig.par1 });
+    QCOMPARE(prog->setDimmer(255), 1);
+    const int todo = palettes->record("all", "Todo");
+    QVERIFY(todo > 0);
+    prog->clear();
+    prog->clearSelection();
+    QVERIFY(palettes->valuesFor(todo, co2).isEmpty() == false);
+    const int mixed = patch->createGroup("Mixed", { rig.par2, co2 });
+    const int effects = patch->createGroup("Effects", { co2 });
+    QVERIFY(mixed >= 0 && effects >= 0);
+    auto todoItem = [&]() {
+        for (const QVariant &v : surface->paletteButtons(page, sid))
+            if (v.toMap().value("id").toInt() == todo)
+                return v.toMap().value("item").toMap();
+        return QVariantMap();
+    };
+    surface->setPaletteGroup(page, sid, mixed);
+    QVERIFY(palettes->canGoLive(todo, mixed));
+    surface->pressPalette(page, sid, todo);
+    QVERIFY(has(rig.par2) && has(co2) == false);
+    QVERIFY(palettes->isLive(todo, mixed));
+    QCOMPARE(palettes->liveStates({ todo }, mixed), (QHash<int, int>({ { todo, 1 } })));
+    QVERIFY(surface->isActive(todoItem()));
+    surface->pressPalette(page, sid, todo);
+    QVERIFY(palettes->isLive(todo, mixed) == false);
+    QVERIFY(surface->isActive(todoItem()) == false);
+    QVERIFY(prog->hasValues() == false);
+    // ... on the CO2 alone: kept (never sent: armed or not), on, off again
+    surface->setPaletteGroup(page, sid, effects);
+    surface->pressPalette(page, sid, todo);
+    QVERIFY(has(co2));
+    QVERIFY(palettes->isLive(todo, effects));
+    surface->pressPalette(page, sid, todo);
+    QVERIFY(palettes->isLive(todo, effects) == false);
+    QVERIFY(prog->hasValues() == false);
+}
+
+void Backend_Test::paletteSectionGroups()
+{
+    DtcCore core;
+    const PaletteRig rig = paletteRig(core);
+    QVERIFY(rig.pars >= 0 && rig.spots >= 0 && rig.red > 0 && rig.centre > 0);
+    PatchManager *patch = core.patch();
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    ShowSurface *surface = core.surface();
+    // a group a colour effect made for itself: the user never sees it
+    const int fx = patch->createGroup("Chase (FX)", { rig.par1 });
+    QVERIFY(fx >= 0);
+    QCOMPARE(patch->groups().count(), 2);
+    // a second position palette, number 2 (recorded first)
+    prog->selectFixtures({ rig.spot1 });
+    prog->setPosition(0.75, 0.25);
+    const int low = palettes->record("position", "Abajo", 2);
+    QVERIFY(low > 0);
+    prog->clear();
+    prog->clearSelection();
+
+    const int page = surface->addPage("P", "palettes");
+    const QString sid = rootSection(surface, page);
+    // a group that isn't there, one of a colour effect, a wrong number:
+    // never chosen
+    const int revision = surface->revision();
+    surface->setPaletteGroup(page, sid, 999);
+    surface->setPaletteGroup(page, sid, fx);
+    surface->setPaletteGroup(page, sid, -2);
+    QCOMPARE(surface->paletteGroup(page, sid), -1);
+    QCOMPARE(surface->revision(), revision);
+    // ... nor where it starts: their own fixtures then
+    surface->updateSection(page, sid, { { "groupId", fx } });
+    QCOMPARE(surface->paletteGroup(page, sid), -1);
+    surface->updateSection(page, sid, { { "groupId", 999 } });
+    QCOMPARE(surface->paletteGroup(page, sid), -1);
+    surface->updateSection(page, sid, { { "groupId", "two" } });
+    QCOMPARE(surface->paletteGroup(page, sid), -1);
+    surface->updateSection(page, sid, { { "groupId", rig.spots } });
+    QCOMPARE(surface->paletteGroup(page, sid), rig.spots);
+
+    // another kind of section: no group, none chosen, no buttons
+    const QString colour = surface->splitSection(page, sid, "h");
+    surface->updateSection(page, colour, { { "type", "colour" }, { "groupId", rig.pars } });
+    QCOMPARE(surface->paletteGroup(page, colour), -1);
+    surface->setPaletteGroup(page, colour, rig.pars);
+    QCOMPARE(surface->paletteGroup(page, colour), -1);
+    QVERIFY(surface->paletteButtons(page, colour).isEmpty());
+    surface->pressPalette(page, colour, rig.red);
+    QVERIFY(prog->hasValues() == false);
+
+    // the one chosen wins over the one it starts at, until that one is
+    // changed («Propiedades» wins) or the kind of the section
+    surface->setPaletteGroup(page, sid, rig.pars);
+    QCOMPARE(surface->paletteGroup(page, sid), rig.pars);
+    surface->updateSection(page, sid, { { "title", "Paletas" }, { "cols", 6 }, { "paletteType", "colour" } });
+    QCOMPARE(surface->paletteGroup(page, sid), rig.pars);
+    surface->updateSection(page, sid, { { "groupId", -1 } });
+    QCOMPARE(surface->paletteGroup(page, sid), -1);
+    surface->setPaletteGroup(page, sid, rig.pars);
+    surface->updateSection(page, sid, { { "type", "buttons" } });
+    surface->updateSection(page, sid, { { "type", "palettes" } });
+    QCOMPARE(surface->paletteGroup(page, sid), -1);
+
+    // its buttons: in the order of the palettes (by class and number), of
+    // its class only
+    auto names = [&]() {
+        QStringList list;
+        for (const QVariant &v : surface->paletteButtons(page, sid))
+            list << v.toMap().value("name").toString();
+        return list;
+    };
+    QCOMPARE(names(), QStringList({ "Centro", "Abajo", "Rojo" }));
+    surface->updateSection(page, sid, { { "paletteType", "position" } });
+    QCOMPARE(names(), QStringList({ "Centro", "Abajo" }));
+    QCOMPARE(surface->paletteButtons(page, sid).at(1).toMap().value("code").toString(), QString("POS 2"));
+    surface->updateSection(page, sid, { { "paletteType", "colour" } });
+    QCOMPARE(names(), QStringList({ "Rojo" }));
+    surface->updateSection(page, sid, { { "paletteType", "beam" } });
+    QVERIFY(surface->paletteButtons(page, sid).isEmpty());
+    surface->updateSection(page, sid, { { "paletteType", QString() } });
+
+    // on the pars: the positions go on none of them (off; a press does
+    // nothing)
+    surface->setPaletteGroup(page, sid, rig.pars);
+    QMap<QString, bool> applies;
+    for (const QVariant &v : surface->paletteButtons(page, sid))
+        applies.insert(v.toMap().value("name").toString(), v.toMap().value("applies").toBool());
+    QCOMPARE(applies, (QMap<QString, bool>({ { "Centro", false }, { "Abajo", false }, { "Rojo", true } })));
+    QVERIFY(palettes->canGoLive(rig.red, rig.pars) && palettes->canGoLive(rig.centre, rig.pars) == false);
+    QVERIFY(palettes->canGoLive(rig.centre, rig.spots) && palettes->canGoLive(rig.centre, -1));
+    QVERIFY(palettes->canGoLive(rig.red + 100, -1) == false);
+    surface->pressPalette(page, sid, rig.centre);
+    QVERIFY(prog->hasValues() == false);
+    // ... (as one state each, read once: 1 on, 0 off, -1 none of them)
+    surface->pressPalette(page, sid, rig.red);
+    QHash<int, int> states = palettes->liveStates({ rig.red, rig.centre, low, rig.red + 100 }, rig.pars);
+    QCOMPARE(states, (QHash<int, int>({ { rig.red, 1 }, { rig.centre, -1 }, { low, -1 } })));
+    states = palettes->liveStates({ rig.red, rig.centre }, rig.spots);
+    QCOMPARE(states, (QHash<int, int>({ { rig.red, 0 }, { rig.centre, 0 } })));
+    surface->pressPalette(page, sid, rig.red);
+    QVERIFY(prog->hasValues() == false);
+
+    // a palette of another class: nothing, though it goes on the spots
+    surface->updateSection(page, sid, { { "paletteType", "position" } });
+    surface->setPaletteGroup(page, sid, rig.spots);
+    QVERIFY(palettes->canGoLive(rig.red, rig.spots));
+    surface->pressPalette(page, sid, rig.red);
+    QVERIFY(prog->hasValues() == false);
+    surface->pressPalette(page, sid, rig.centre);
+    QVERIFY(palettes->isLive(rig.centre, rig.spots));
+    surface->pressPalette(page, sid, rig.centre);
+    QVERIFY(prog->hasValues() == false);
+
+    // the same show read again: back to the group it starts at
+    surface->updateSection(page, sid, { { "groupId", rig.pars } });
+    surface->setPaletteGroup(page, sid, rig.spots);
+    QCOMPARE(surface->paletteGroup(page, sid), rig.spots);
+    QByteArray xml;
+    {
+        QXmlStreamWriter writer(&xml);
+        QVERIFY(surface->saveXML(&writer));
+    }
+    QVERIFY(xml.contains(QString("groupId=\"%1\"").arg(rig.pars).toUtf8()));
+    QXmlStreamReader reader(xml);
+    QVERIFY(reader.readNextStartElement());
+    QVERIFY(surface->loadXML(reader));
+    QCOMPARE(surface->section(page, sid).value("type").toString(), QString("palettes"));
+    QCOMPARE(surface->paletteGroup(page, sid), rig.pars);
+    // ... another show: its sections start where they start (the IDs start
+    // again: the first section of the new show has the ID of this one)
+    surface->setPaletteGroup(page, sid, rig.spots);
+    QCOMPARE(sid, QString("s2"));
+    surface->clear();
+    QCOMPARE(surface->addPage("New", "palettes"), 0);
+    QCOMPARE(rootSection(surface, 0), sid);
+    QCOMPARE(surface->paletteGroup(0, sid), -1);
+
+    // the group chosen deleted: their own fixtures (what it put on stays)
+    surface->setPaletteGroup(0, sid, rig.spots);
+    surface->pressPalette(0, sid, rig.centre);
+    QVERIFY(palettes->isLive(rig.centre, rig.spots));
+    patch->deleteGroup(quint32(rig.spots));
+    QCOMPARE(surface->paletteGroup(0, sid), -1);
+    QVERIFY(palettes->isLive(rig.centre, -1));
+    QVERIFY(prog->hasValues());
+    // ... and a group made later that gets its ID (Doc gives the newest free
+    // one again) never takes its place, on the SHOW nor on the phones
+    const int front = patch->createGroup("Frente", { rig.spot1 });
+    QVERIFY(front >= 0);
+    surface->setPaletteGroup(0, sid, front);
+    QCOMPARE(surface->paletteGroup(0, sid), front);
+    patch->deleteGroup(quint32(front));
+    QCOMPARE(surface->paletteGroup(0, sid), -1);
+    const int rear = patch->createGroup("Contra", { rig.spot2 });
+    QCOMPARE(rear, front);
+    QCOMPARE(surface->paletteGroup(0, sid), -1);
+    // ... the group it starts at too (its properties untouched: live)
+    surface->updateSection(0, sid, { { "groupId", rear } });
+    QCOMPARE(surface->paletteGroup(0, sid), rear);
+    patch->deleteGroup(quint32(rear));
+    const int side = patch->createGroup("Lateral", { rig.spot2 });
+    QCOMPARE(side, rear);
+    QCOMPARE(surface->paletteGroup(0, sid), -1);
+    QCOMPARE(surface->section(0, sid).value("groupId").toInt(), rear);
+    // (chosen again: it is)
+    surface->setPaletteGroup(0, sid, side);
+    QCOMPARE(surface->paletteGroup(0, sid), side);
+}
+
+void Backend_Test::paletteSectionRelease()
+{
+    DtcCore core;
+    const PaletteRig rig = paletteRig(core);
+    QVERIFY(rig.pars >= 0 && rig.spots >= 0 && rig.red > 0 && rig.centre > 0);
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    ShowSurface *surface = core.surface();
+    const int page = surface->addPage("P", "palettes");
+    const QString sid = rootSection(surface, page);
+    const QString buttons = surface->splitSection(page, sid, "v");
+    surface->updateSection(page, buttons, { { "type", "buttons" } });
+
+    // Rojo on the pars; Rojo and Centro on the spots; a value by hand on a spot
+    surface->setPaletteGroup(page, sid, rig.pars);
+    surface->pressPalette(page, sid, rig.red);
+    surface->setPaletteGroup(page, sid, rig.spots);
+    surface->pressPalette(page, sid, rig.red);
+    surface->pressPalette(page, sid, rig.centre);
+    auto live = [&](int id, int group) { return palettes->isLive(id, group); };
+    QVERIFY(live(rig.red, rig.pars) && live(rig.red, rig.spots) && live(rig.centre, rig.spots));
+    prog->selectFixtures({ rig.spot2 });
+    QCOMPARE(prog->setDimmer(128), 1);
+    prog->clearSelection();
+    QList<QPair<quint32, quint32>> hand;
+    const QHash<QPair<quint32, quint32>, int> refs = prog->paletteRefs();
+    for (auto it = prog->valueMap().cbegin(); it != prog->valueMap().cend(); ++it)
+        if (refs.contains(it.key()) == false)
+            hand.append(it.key());
+    QVERIFY(hand.isEmpty() == false);
+    auto handKept = [&]() {
+        for (const auto &key : std::as_const(hand))
+            if (key.first != rig.spot2 || prog->valueMap().value(key, 0) != 128)
+                return false;
+        return true;
+    };
+    QVERIFY(handKept());
+
+    // Stop all, the Blackout: they stay (values of the programmer)
+    core.stopAll();
+    core.setBlackout(true);
+    core.setBlackout(false);
+    QVERIFY(live(rig.red, rig.pars) && live(rig.red, rig.spots) && live(rig.centre, rig.spots));
+
+    // another section released, a colour or a position on a section that
+    // isn't a wheel or a grid (a phone may name any): nothing
+    surface->releaseSection(page, buttons);
+    surface->releaseSection(page, surface->pages().at(page).toMap().value("root").toMap().value("id").toString());
+    surface->setColour(page, buttons, QColor(0, 255, 0));
+    surface->setColour(page, sid, QColor(0, 255, 0));
+    surface->setXY(page, buttons, 0.1, 0.9);
+    surface->setXY(page, sid, 0.1, 0.9);
+    QVERIFY(live(rig.red, rig.pars) && live(rig.red, rig.spots) && live(rig.centre, rig.spots));
+    QVERIFY(handKept());
+
+    // one taken off by its button (its right click): the other stays
+    QVariantMap centreItem;
+    for (const QVariant &v : surface->paletteButtons(page, sid))
+        if (v.toMap().value("id").toInt() == rig.centre)
+            centreItem = v.toMap().value("item").toMap();
+    QCOMPARE(centreItem.value("groupId").toInt(), rig.spots);
+    surface->stop(centreItem);
+    QVERIFY(live(rig.centre, rig.spots) == false && live(rig.red, rig.spots));
+    surface->stop(centreItem);
+    QVERIFY(live(rig.centre, rig.spots) == false);
+    surface->pressPalette(page, sid, rig.centre);
+    QVERIFY(live(rig.centre, rig.spots));
+
+    // «Quitar todas»: every palette of the section off the spots; Rojo stays
+    // on the pars, the value by hand too
+    const int revision = surface->revision();
+    surface->releaseSection(page, sid);
+    QVERIFY(surface->revision() > revision);
+    QVERIFY(live(rig.red, rig.spots) == false && live(rig.centre, rig.spots) == false);
+    QVERIFY(live(rig.red, rig.pars));
+    QVERIFY(handKept());
+    // ... of its class only: a section of positions leaves the colours
+    surface->pressPalette(page, sid, rig.red);
+    surface->pressPalette(page, sid, rig.centre);
+    QVERIFY(live(rig.red, rig.spots) && live(rig.centre, rig.spots));
+    surface->updateSection(page, sid, { { "paletteType", "position" } });
+    surface->releaseSection(page, sid);
+    QVERIFY(live(rig.red, rig.spots) && live(rig.centre, rig.spots) == false);
+    QVERIFY(live(rig.red, rig.pars) && handKept());
+
+    // «Restablecer todo» of «Programar»: every one off
+    prog->clear();
+    QVERIFY(live(rig.red, rig.pars) == false && live(rig.red, rig.spots) == false);
+}
+
+void Backend_Test::paletteSectionTemplate()
+{
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Paletas.qxw");
+    DtcCore core;
+    const PaletteRig rig = paletteRig(core);
+    QVERIFY(rig.pars >= 0 && rig.spots >= 0 && rig.red > 0 && rig.centre > 0);
+    ShowSurface *surface = core.surface();
+    surface->addPage("Main");
+
+    // «Añadir pestaña › Página nueva del SHOW › Paletas»: a page of its own
+    // with one palettes section (every class, their own fixtures, four a
+    // row); Main.qml fixes it on the bar
+    const int page = surface->addTemplatePage("palettes");
+    QCOMPARE(page, 1);
+    QCOMPARE(surface->pageCount(), 2);
+    QCOMPARE(surface->pages().at(page).toMap().value("name").toString(), QString("Palettes"));
+    const QVariantMap root = surface->pages().at(page).toMap().value("root").toMap();
+    QCOMPARE(root.value("split").toString(), QString("none"));
+    QCOMPARE(root.value("type").toString(), QString("palettes"));
+    QCOMPARE(root.value("paletteType"), QVariant(QString()));
+    QCOMPARE(root.value("groupId").toInt(), -1);
+    QCOMPARE(root.value("cols").toInt(), 4);
+    QVERIFY(root.contains("items") == false);
+    QVERIFY(surface->pinned().isEmpty());
+    const QString sid = root.value("id").toString();
+    QCOMPARE(surface->paletteButtons(page, sid).count(), 2);
+
+    // saved: its class, the group it starts at, its columns; never the group
+    // chosen live
+    surface->updateSection(page, sid, { { "paletteType", "colour" }, { "groupId", rig.pars }, { "cols", 6 } });
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    const QByteArray saved = fileBytes(path);
+    for (const QString &attribute : { QString("type=\"palettes\""), QString("paletteType=\"colour\""),
+                                      QString("groupId=\"%1\"").arg(rig.pars), QString("cols=\"6\"") })
+        QVERIFY2(saved.contains(attribute.toUtf8()), qPrintable(attribute));
+    core.doc()->resetModified();
+    surface->setPaletteGroup(page, sid, rig.spots);
+    QCOMPARE(surface->paletteGroup(page, sid), rig.spots);
+    QVERIFY(core.doc()->isModified() == false);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    QVERIFY2(fileBytes(path) == saved, "the group chosen live went into the file");
+
+    // opened again: as saved, on the group it starts at
+    {
+        DtcCore other;
+        other.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QVERIFY(other.openShow(QUrl::fromLocalFile(path)));
+        const QVariantMap section = other.surface()->section(page, sid);
+        QCOMPARE(section.value("type").toString(), QString("palettes"));
+        QCOMPARE(section.value("paletteType").toString(), QString("colour"));
+        QCOMPARE(section.value("groupId").toInt(), rig.pars);
+        QCOMPARE(section.value("cols").toInt(), 6);
+        QCOMPARE(other.surface()->paletteGroup(page, sid), rig.pars);
+        QCOMPARE(other.surface()->paletteButtons(page, sid).count(), 1);
+    }
+
+    // a section a newer version wrote, with what this one doesn't know: kept
+    // as it is (KShowFormat stays 2: an older version does the same)
+    const QByteArray newer = "<Surface Version=\"2\" LastId=\"9\"><Page ID=\"p1\" Name=\"X\">"
+                             "<Section ID=\"s2\" cols=\"3\" groupId=\"-1\" paletteType=\"beam\" shape=\"round\" "
+                             "title=\"\" type=\"palettes\"/></Page></Surface>";
+    QXmlStreamReader reader(newer);
+    QVERIFY(reader.readNextStartElement());
+    QVERIFY(surface->loadXML(reader));
+    QByteArray xml;
+    {
+        QXmlStreamWriter writer(&xml);
+        QVERIFY(surface->saveXML(&writer));
+    }
+    QVERIFY2(xml.contains("<Section ID=\"s2\" cols=\"3\" groupId=\"-1\" paletteType=\"beam\" shape=\"round\" "
+                          "title=\"\" type=\"palettes\"/>"), xml.constData());
+    QCOMPARE(KShowFormat, 2);
+}
+
+void Backend_Test::paletteSectionPhone()
+{
+    // (a phone connected at the end: a port, settings of its own)
+    ScopedPortLock ports;
+    ScopedTestSettings settings;
+    DtcCore core;
+    const PaletteRig rig = paletteRig(core);
+    QVERIFY(rig.pars >= 0 && rig.spots >= 0 && rig.red > 0 && rig.centre > 0);
+    // (a group of a colour effect: never on the phone)
+    QVERIFY(core.patch()->createGroup("Chase (FX)", { rig.par1 }) >= 0);
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    ShowSurface *surface = core.surface();
+    RemoteServer *remote = core.remote();
+
+    // no palettes section: nothing of them in the state
+    surface->addPage("Main");
+    QVERIFY(remote->stateMessage().contains("palettes") == false);
+    // every class above, the positions below
+    const int page = surface->addPage("P", "palettes");
+    const QString all = rootSection(surface, page);
+    const QString moves = surface->splitSection(page, all, "v");
+    surface->updateSection(page, moves, { { "type", "palettes" }, { "paletteType", "position" } });
+
+    // the layout: its palettes, of its class, and the fixture groups
+    auto node = [&](const QString &id) {
+        const QVariantMap root = remote->layoutMessage().value("pages").toList().at(page).toMap().value("root").toMap();
+        for (const char *half : { "a", "b" })
+            if (root.value(half).toMap().value("id").toString() == id)
+                return root.value(half).toMap();
+        return QVariantMap();
+    };
+    const QVariantMap above = node(all);
+    QCOMPARE(above.value("type").toString(), QString("palettes"));
+    QCOMPARE(above.value("paletteType").toString(), QString());
+    QCOMPARE(above.value("cols").toInt(), 4);
+    QCOMPARE(above.value("palettes").toList(),
+             QVariantList({ QVariantMap({ { "id", rig.centre }, { "type", "position" }, { "name", "Centro" }, { "color", "#ae3ec9" } }),
+                            QVariantMap({ { "id", rig.red }, { "type", "colour" }, { "name", "Rojo" }, { "color", "#ff0000" } }) }));
+    QCOMPARE(above.value("groups").toList(), QVariantList({ QVariantMap({ { "id", rig.pars }, { "name", "Pars" } }),
+                                                            QVariantMap({ { "id", rig.spots }, { "name", "Spots" } }) }));
+    const QVariantMap below = node(moves);
+    QCOMPARE(below.value("paletteType").toString(), QString("position"));
+    QCOMPARE(below.value("palettes").toList().count(), 1);
+    QCOMPARE(below.value("palettes").toList().first().toMap().value("id").toInt(), rig.centre);
+    QCOMPARE(below.value("groups").toList().count(), 2);
+
+    // the state: the group chosen, the palettes on it, those that go on
+    // none of its fixtures
+    auto state = [&](const QString &id) {
+        return remote->stateMessage().value("palettes").toMap().value(QString("%1/%2").arg(page).arg(id)).toMap();
+    };
+    QCOMPARE(remote->stateMessage().value("palettes").toMap().count(), 2);
+    QCOMPARE(state(all).value("group").toInt(), -1);
+    QCOMPARE(state(all).value("live").toList(), QVariantList());
+    QCOMPARE(state(all).value("off").toList(), QVariantList());
+
+    // a palette of another section: nothing
+    remote->handleCommand({ { "cmd", "palette" }, { "page", page }, { "section", moves }, { "palette", rig.red } });
+    QVERIFY(prog->hasValues() == false);
+    // no group, one that isn't there, not a number: nothing
+    remote->handleCommand({ { "cmd", "paletteGroup" }, { "page", page }, { "section", all } });
+    remote->handleCommand({ { "cmd", "paletteGroup" }, { "page", page }, { "section", all }, { "group", 999 } });
+    remote->handleCommand({ { "cmd", "paletteGroup" }, { "page", page }, { "section", all }, { "group", "x" } });
+    QCOMPARE(surface->paletteGroup(page, all), -1);
+    // a chip: on the computer too (and every phone)
+    remote->handleCommand({ { "cmd", "paletteGroup" }, { "page", page }, { "section", all }, { "group", double(rig.pars) } });
+    QCOMPARE(surface->paletteGroup(page, all), rig.pars);
+    QCOMPARE(surface->paletteGroup(page, moves), -1);
+    QCOMPARE(state(all).value("group").toInt(), rig.pars);
+    QCOMPARE(state(all).value("off").toList(), QVariantList({ rig.centre }));
+    QCOMPARE(state(all).value("live").toList(), QVariantList());
+    // (read once on a group, until it changes: a spot in it, Centro goes on
+    // it; out again, not)
+    core.patch()->setGroupFixtures(quint32(rig.pars), { rig.par1, rig.par2, rig.spot1 });
+    QCOMPARE(state(all).value("off").toList(), QVariantList());
+    core.patch()->setGroupFixtures(quint32(rig.pars), { rig.par1, rig.par2 });
+    QCOMPARE(state(all).value("off").toList(), QVariantList({ rig.centre }));
+
+    // a palette: on that group, again off
+    remote->handleCommand({ { "cmd", "palette" }, { "page", page }, { "section", all }, { "palette", double(rig.red) } });
+    QVERIFY(palettes->isLive(rig.red, rig.pars));
+    QCOMPARE(state(all).value("live").toList(), QVariantList({ rig.red }));
+    remote->handleCommand({ { "cmd", "palette" }, { "page", page }, { "section", all }, { "palette", rig.red } });
+    QVERIFY(palettes->isLive(rig.red, rig.pars) == false);
+    QVERIFY(prog->hasValues() == false);
+    // ... (not a number, one the section hasn't got: nothing)
+    remote->handleCommand({ { "cmd", "palette" }, { "page", page }, { "section", all } });
+    remote->handleCommand({ { "cmd", "palette" }, { "page", page }, { "section", all }, { "palette", rig.red + 100 } });
+    QVERIFY(prog->hasValues() == false);
+
+    // «Quitar todas»: the palettes of that section off its group; another
+    // section's stay
+    remote->handleCommand({ { "cmd", "paletteGroup" }, { "page", page }, { "section", moves }, { "group", rig.spots } });
+    remote->handleCommand({ { "cmd", "palette" }, { "page", page }, { "section", moves }, { "palette", rig.centre } });
+    remote->handleCommand({ { "cmd", "palette" }, { "page", page }, { "section", all }, { "palette", rig.red } });
+    QCOMPARE(state(moves).value("live").toList(), QVariantList({ rig.centre }));
+    QVERIFY(palettes->isLive(rig.red, rig.pars));
+    remote->handleCommand({ { "cmd", "releaseSection" }, { "page", page }, { "section", all } });
+    QVERIFY(palettes->isLive(rig.red, rig.pars) == false);
+    QVERIFY(palettes->isLive(rig.centre, rig.spots));
+    QCOMPARE(state(all).value("live").toList(), QVariantList());
+    remote->handleCommand({ { "cmd", "releaseSection" }, { "page", page }, { "section", moves } });
+    QVERIFY(prog->hasValues() == false);
+
+    // a phone connected: its page is laid out again when a palette is
+    // renamed, never when a palette put on a group gives its fixtures their
+    // places in its fan (it says it changed then: the state shows it)
+    PatchManager *patch = core.patch();
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Back", 0, 40, 2, 0, 1, "Back"), 2);
+    int back = -1;
+    for (const QVariant &v : patch->groups())
+        if (v.toMap().value("name").toString() == "Back")
+            back = v.toMap().value("id").toInt();
+    QVERIFY(back >= 0);
+    // (a fan: red on the first par, blue on the second)
+    prog->selectFixtures({ rig.par1 });
+    prog->setColor(QColor(255, 0, 0));
+    prog->selectFixtures({ rig.par2 });
+    prog->setColor(QColor(0, 0, 255));
+    prog->selectFixtures({ rig.par1, rig.par2 });
+    const int fan = palettes->record("colour", "Abanico");
+    QVERIFY(fan > 0);
+    QVERIFY(palettes->palette(fan).value("fan").toBool());
+    prog->clear();
+    prog->clearSelection();
+
+    remote->startOn(18941);
+    QVERIFY(remote->running());
+    QWebSocket phone;
+    QList<QVariantMap> received;
+    connect(&phone, &QWebSocket::textMessageReceived, this, [&received](const QString &text) {
+        received.append(QJsonDocument::fromJson(text.toUtf8()).object().toVariantMap());
+    });
+    auto sendJson = [&phone](const QVariantMap &m) {
+        phone.sendTextMessage(QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(m)).toJson(QJsonDocument::Compact)));
+    };
+    auto lastOf = [&received](const QString &type) {
+        for (int i = received.count() - 1; i >= 0; i--)
+            if (received.at(i).value("type").toString() == type)
+                return received.at(i);
+        return QVariantMap();
+    };
+    auto layoutText = [&]() { return QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(lastOf("layout"))).toJson()); };
+    auto phoneState = [&]() {
+        return lastOf("state").value("palettes").toMap().value(QString("%1/%2").arg(page).arg(all)).toMap();
+    };
+    auto phoneLive = [&](int id) {
+        for (const QVariant &v : phoneState().value("live").toList())
+            if (v.toInt() == id)
+                return true;
+        return false;
+    };
+    phone.open(QUrl("ws://127.0.0.1:18941/"));
+    QTRY_COMPARE_WITH_TIMEOUT(phone.state(), QAbstractSocket::ConnectedState, 3000);
+    sendJson({ { "cmd", "hello" }, { "pin", remote->pin() } });
+    QTRY_VERIFY_WITH_TIMEOUT(lastOf("state").isEmpty() == false, 3000);
+    QVERIFY(layoutText().contains("Abanico") && layoutText().contains("Rojo"));
+    // renamed: laid out again
+    received.clear();
+    palettes->rename(rig.red, "Granate");
+    QTRY_VERIFY_WITH_TIMEOUT(layoutText().contains("Granate"), 3000);
+    // the fan on «Back» from the phone: its pars take their places in it,
+    // lit on the phone, and no layout
+    sendJson({ { "cmd", "paletteGroup" }, { "page", page }, { "section", all }, { "group", back } });
+    QTRY_COMPARE_WITH_TIMEOUT(phoneState().value("group").toInt(), back, 3000);
+    QTest::qWait(200);
+    received.clear();
+    QSignalSpy placed(palettes, &PaletteManager::palettesChanged);
+    sendJson({ { "cmd", "palette" }, { "page", page }, { "section", all }, { "palette", fan } });
+    QTRY_VERIFY_WITH_TIMEOUT(phoneLive(fan), 3000);
+    QVERIFY(palettes->isLive(fan, back));
+    QVERIFY(placed.count() >= 1);
+    QTest::qWait(400);
+    QVERIFY(lastOf("layout").isEmpty());
+    // ... off again from the phone
+    sendJson({ { "cmd", "palette" }, { "page", page }, { "section", all }, { "palette", fan } });
+    QTRY_VERIFY_WITH_TIMEOUT(phoneState().isEmpty() == false && phoneLive(fan) == false, 3000);
+    QVERIFY(prog->hasValues() == false);
+    phone.close();
+    QTRY_COMPARE_WITH_TIMEOUT(remote->clients(), 0, 3000);
+    remote->apply();
+    QVERIFY(remote->running() == false);
+
+    // no palettes section any more: nothing of them in the state
+    surface->updateSection(page, all, { { "type", "clock" } });
+    surface->updateSection(page, moves, { { "type", "notes" } });
+    QVERIFY(remote->stateMessage().contains("palettes") == false);
+}
+
+void Backend_Test::paletteSectionWired()
+{
+    // (what spans lines is read with LF endings: the same on every checkout)
+    const QString show = readUtf8(DTC_QML "/show/ShowPage.qml").remove(QLatin1Char('\r'));
+    const QString view = qmlCode(readUtf8(DTC_QML "/show/SectionView.qml").remove(QLatin1Char('\r')));
+    const QString section = readUtf8(DTC_QML "/show/PalettesSection.qml").remove(QLatin1Char('\r'));
+    const QString props = readUtf8(DTC_QML "/show/SectionProperties.qml").remove(QLatin1Char('\r'));
+    const QString rail = readUtf8(DTC_QML "/components/NavRail.qml").remove(QLatin1Char('\r'));
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    QVERIFY(show.isEmpty() == false && view.isEmpty() == false && section.isEmpty() == false && props.isEmpty() == false
+            && rail.isEmpty() == false && qml.isEmpty() == false);
+    const QString code = qmlCode(section);
+
+    // the type, after the XY grid, and its content
+    QVERIFY(show.contains("\n        { type: \"xy\", name: qsTr(\"XY grid (pan and tilt)\"), icon: Theme.iconTarget },\n"
+                          "        { type: \"palettes\", name: qsTr(\"Palettes\"), icon: Theme.iconPalette },\n"));
+    QVERIFY(view.contains("\n            case \"palettes\": return palettesContent\n"));
+    const QString content = blockAround(view, "Component", "id: palettesContent");
+    for (const char *line : { "PalettesSection {\n", "section: view.section\n",
+                              "pageIndex: view.surface ? view.surface.currentPage : 0\n", "sid: view.sid\n",
+                              "editing: view.editing\n", "backgroundColor: view.backgroundColor\n",
+                              "textFaintColor: view.textFaintColor\n" })
+        QVERIFY2(content.contains(QLatin1String(line)), line);
+    // (in edit mode a click anywhere selects it: not a table)
+    QVERIFY(view.contains("visible: view.editing && view.type !== \"buttons\" && view.type !== \"faders\" && "
+                          "view.type !== \"dials\" && view.type !== \"empty\"\n"));
+
+    // the group and the buttons read again with the surface (a chip, here or
+    // on a phone), the fixture groups and the palettes
+    const QString group = qmlBlock(code, int(code.indexOf("    readonly property int group: {")));
+    QVERIFY2(group.contains("Core.surface.revision\n") && group.contains("Core.patch.groups\n") && group.contains("        section\n")
+             && group.contains("return Core.surface.paletteGroup(pageIndex, sid)\n"), qPrintable(group));
+    // ... the buttons never with the surface (it changes with every fader
+    // and chase step): with the group chosen (an int, it says it changed only
+    // when it did), the patch, the palettes (not read: their revision); a
+    // button lights by itself and has its name for a label
+    const QString buttons = qmlBlock(code, int(code.indexOf("    readonly property var buttons: {")));
+    QVERIFY2(buttons.contains("        root.group\n") && buttons.contains("Core.patch.groups\n")
+             && buttons.contains("Core.patch.fixturesCount\n") && buttons.contains("Core.palettes.revision\n")
+             && buttons.contains("        section\n")
+             && buttons.contains("return Core.surface.paletteButtons(pageIndex, sid)\n"), qPrintable(buttons));
+    QVERIFY2(buttons.contains("Core.surface.revision") == false && buttons.contains("Core.palettes.palettes") == false,
+             qPrintable(buttons));
+    QVERIFY(code.contains("readonly property int group: {\n"));
+    // ... the chip chosen in view (chosen at the start, on a phone): when
+    // the group, the width or the chips change; a sign that the row goes on
+    const QString chips = blockAround(code, "Flickable", "objectName: \"paletteChips\"");
+    for (const char *line : { "ScrollIndicator.horizontal: ScrollIndicator { active: chips.interactive }\n",
+                              "onWidthChanged: Qt.callLater(chips.showChosen)\n", "function showChosen() {\n",
+                              "if (c === null || c.modelData.id !== root.group)\n", "id: chipRepeater\n" })
+        QVERIFY2(chips.contains(QLatin1String(line)), line);
+    QCOMPARE(int(chips.count("onWidthChanged: Qt.callLater(chips.showChosen)\n")), 2);
+    QVERIFY(code.contains("\n    onGroupChanged: Qt.callLater(chips.showChosen)\n")
+            && code.contains("\n    Component.onCompleted: Qt.callLater(chips.showChosen)\n"));
+    QVERIFY(code.contains("readonly property var groupChoices: [{ id: -1, name: qsTr(\"Its own fixtures\") }].concat(Core.patch.groups)\n"));
+    // ... the chips choose it (live), «Quitar todas»: the section off its group
+    const QString chip = blockAround(code, "AppButton", "objectName: \"paletteGroup\" + modelData.id");
+    for (const char *line : { "highlighted: modelData.id === root.group\n", "enabled: !root.editing\n",
+                              "onClicked: Core.surface.setPaletteGroup(root.pageIndex, root.sid, modelData.id)\n" })
+        QVERIFY2(chip.contains(QLatin1String(line)), line);
+    const QString remove = blockAround(code, "AppButton", "objectName: \"paletteRemoveAll\"");
+    QVERIFY2(remove.contains("onClicked: Core.surface.releaseSection(root.pageIndex, root.sid)\n")
+             && remove.contains("enabled: !root.editing"), qPrintable(remove));
+    // ... each a palette button of the SHOW (its item, so the same press,
+    // stop, lit state and learn mode), with no place in a table: no LED link
+    const QString button = blockAround(code, "SurfaceButton", "objectName: \"paletteButton\"");
+    for (const char *line : { "item: cell.entry.item || ({})\n", "editing: root.editing\n",
+                              "enabled: cell.entry.applies === true\n" })
+        QVERIFY2(button.contains(QLatin1String(line)), line);
+    QVERIFY2(button.contains("sectionId") == false && button.contains("cellIndex") == false, qPrintable(button));
+    QCOMPARE(int(code.count("SurfaceButton {")), 1);
+    // ... made again only when their count changes (a chip, a palette lit
+    // or renamed: in place)
+    QVERIFY(code.contains("model: root.shownClasses.length\n") && code.contains("model: block.entry.places.length\n"));
+    QVERIFY(code.contains("readonly property var entry: root.buttons[block.entry.places[index]] || ({})\n"));
+    // ... a list that scrolls: a press waits (a flick never puts one on)
+    const QString area = blockAround(code, "Flickable", "objectName: \"paletteArea\"");
+    QVERIFY2(area.contains("interactive: contentHeight > height + 1\n") && area.contains("pressDelay: 150\n"), qPrintable(area));
+    // ... never the programmer (its selection, a recording), never the
+    // keyboard (Esc stays Stop all), no menu or popup
+    for (const char *never : { "Core.programmer", "Core.palettes.apply(", "Core.palettes.record(", "Core.palettes.update(",
+                               "forceActiveFocus", "Keys.", "focus: true", "Popup", "Menu", "Dialog" })
+        QVERIFY2(code.contains(QLatin1String(never)) == false, never);
+
+    // the properties: «Clase» (the classes of the palettes), «Grupo al
+    // empezar», «Columnas»
+    QVERIFY(props.contains("\n                visible: props.isTable || props.type === \"playbacks\" || props.type === \"palettes\"\n"));
+    const QString kind = blockAround(props, "ComboBox", "objectName: \"paletteKind\"");
+    QVERIFY2(kind.contains("visible: props.type === \"palettes\"\n")
+             && kind.contains("currentIndex: Math.max(0, kinds.indexOf(props.section.paletteType || \"\"))\n")
+             && kind.contains("onActivated: (i) => props.setSection({ paletteType: kinds[i] })\n"), qPrintable(kind));
+    QStringList kinds({ "\"\"" });
+    for (const QString &type : PaletteManager::types())
+        kinds << "\"" + type + "\"";
+    QVERIFY2(kind.contains("readonly property var kinds: [" + kinds.join(", ") + "]\n"), qPrintable(kind));
+    const QString start = blockAround(props, "ComboBox", "objectName: \"paletteStartGroup\"");
+    QVERIFY2(start.contains("visible: props.type === \"palettes\"\n")
+             && start.contains("readonly property var choices: [{ id: -1, name: qsTr(\"Its own fixtures\") }].concat(Core.patch.groups)\n")
+             && start.contains("onActivated: (i) => props.setSection({ groupId: choices[i].id })\n"), qPrintable(start));
+
+    // «Añadir pestaña › Página nueva del SHOW › Paletas», the last one; Main
+    // makes it as the other templates (password, fixed, on screen)
+    const QString entry = blockAround(rail, "ActionMenuItem", "objectName: \"new-palettes\"");
+    QVERIFY2(entry.contains("glyph: Theme.iconPalette\n") && entry.contains("onTriggered: rail.newPageWanted(\"palettes\")\n"),
+             qPrintable(entry));
+    QVERIFY(rail.indexOf("objectName: \"new-palettes\"") > rail.indexOf("objectName: \"new-mixer\""));
+    QVERIFY(qml.contains("Core.surface.addTemplatePage(kind)\n"));
+
+    // built in
+    const QString cmake = readUtf8(DTC_SOURCES "/../CMakeLists.txt");
+    QVERIFY(cmake.contains("    qml/show/PalettesSection.qml"));
+
+    // the phone (as the program serves it): its words in six languages
+    // (French: a no-break space before «:»)
+    auto page = [](const QString &name) {
+        QFile file(":/remote/" + name);
+        return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).remove(QLatin1Char('\r')) : QString();
+    };
+    const QString js = page("remote.js");
+    const QString css = page("remote.css");
+    QVERIFY(js.isEmpty() == false && css.isEmpty() == false);
+    for (const char *key : { "ownFixtures", "palIntensity", "palPosition", "palColour", "palBeam", "palAll", "removeAll", "noPalettes" })
+        QVERIFY2(js.count(QString("%1: \"").arg(QLatin1String(key))) == 6, key);
+    QVERIFY(js.contains("ownFixtures: \"Sus propias fixtures\"") && js.contains("removeAll: \"Quitar todas\""));
+    QVERIFY(js.contains(QString("Aucune palette") + QChar(0x00A0) + ":"));
+    // ... its builder: the chips, «Quitar todas», the classes in the order of
+    // the computer, a palette on a tap (a finger that scrolls puts none on),
+    // one that goes on no fixture of the group off; its texts never markup
+    const QString builder = codeBetween(js, "\n  palettes(content, node) {", "\n  xy(content, node) {");
+    QVERIFY(builder.isEmpty() == false);
+    for (const char *part : { "send(Object.assign({ cmd: \"paletteGroup\", group: g.id }, at))",
+                              "send(Object.assign({ cmd: \"releaseSection\" }, at))",
+                              "send(Object.assign({ cmd: \"palette\", palette: p.id }, at))",
+                              "if (!b.classList.contains(\"off\"))", "const st = (s.palettes || {})[k];",
+                              "x.b.classList.toggle(\"current\", x.id === st.group)",
+                              "x.b.classList.toggle(\"active\", (st.live || []).indexOf(x.id) >= 0)",
+                              "x.b.classList.toggle(\"off\", (st.off || []).indexOf(x.id) >= 0)", "if (!node.paletteType)",
+                              "tr(\"noPalettes\")", "tr(\"ownFixtures\")" })
+        QVERIFY2(builder.contains(QLatin1String(part)), part);
+    QVERIFY(builder.contains("innerHTML") == false && builder.contains("pointerdown") == false);
+    QCOMPARE(int(builder.count("addEventListener(\"click\"")), 3);
+    QStringList classes;
+    for (const QString &type : PaletteManager::types())
+        classes << QString("type: \"%1\"").arg(type);
+    const QString order = codeBetween(js, "const PALETTE_CLASSES = [", "];");
+    int at = 0;
+    for (const QString &type : std::as_const(classes))
+    {
+        const int next = int(order.indexOf(type));
+        QVERIFY2(next > at, qPrintable(type));
+        at = next;
+    }
+    QVERIFY(css.contains(".btn.off { opacity: 0.35; pointer-events: none; }"));
+    QVERIFY(css.contains(".palList { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }"));
+}
+
+void Backend_Test::paletteSectionOnScreen()
+{
+    DtcCore core;
+    const PaletteRig rig = paletteRig(core);
+    QVERIFY(rig.pars >= 0 && rig.spots >= 0 && rig.red > 0 && rig.centre > 0);
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    ShowSurface *surface = core.surface();
+    ControlMapper *mapping = core.mapping();
+    const int page = surface->addPage("P", "palettes");
+    const QString sid = rootSection(surface, page);
+
+    // the real section, SurfaceButton, MapTarget, RhythmBar, AppButton,
+    // IconLabel and Theme, read from the sources now, in a module of their
+    // own; its Core: the real one (the theme dark)
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "show/PalettesSection.qml", "show/SurfaceButton.qml", "components/MapTarget.qml",
+                              "components/RhythmBar.qml", "components/AppButton.qml", "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property var surface: realCore.surface
+    readonly property var palettes: realCore.palettes
+    readonly property var patch: realCore.patch
+    readonly property var mapping: realCore.mapping
+    readonly property var safety: realCore.safety
+    readonly property var recall: realCore.recall
+    readonly property var liveResume: realCore.liveResume
+    readonly property var health: realCore.health
+    readonly property bool blackout: realCore.blackout
+    readonly property int stepsRevision: realCore.stepsRevision
+    function stepOf(id) { return realCore.stepOf(id) }
+    function functionInfo(id) { return realCore.functionInfo(id) }
+}
+)QML")));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("palettes.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+
+Item {
+    id: root
+    width: 640
+    height: 420
+
+    property int page: 0
+    property bool editing: false
+    readonly property var node: { const p = Core.surface.pages[page]; return p ? p.root : ({}) }
+
+    PalettesSection {
+        anchors.fill: parent
+        section: root.node
+        pageIndex: root.page
+        sid: root.node.id || ""
+        editing: root.editing
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realCore"), &core);
+    view.setInitialProperties({ { "page", page } });
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(640, 420);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("palettes.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+
+    auto item = [&view](const QString &name) { return quickItemNamed(view.contentItem(), name); };
+    auto chip = [&item](int id) { return item(QString("paletteGroup%1").arg(id)); };
+    auto cell = [&item](int id) { return item(QString("palette%1").arg(id)); };
+    auto button = [&cell](int id) { return quickItemNamed(cell(id), QStringLiteral("paletteButton")); };
+    auto centre = [](QQuickItem *item) {
+        return item == nullptr ? QPoint(-1, -1) : item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+    };
+    auto click = [&view](const QPoint &point, Qt::MouseButton which = Qt::LeftButton) {
+        QTest::mouseClick(&view, which, Qt::NoModifier, point);
+    };
+    auto lit = [&button](int id) { return button(id) != nullptr && button(id)->property("active").toBool(); };
+
+    // the groups: their own fixtures (chosen), «Pars», «Spots»; the classes
+    // in the order of «Programar», each with its title
+    QTRY_VERIFY(button(rig.red) != nullptr && button(rig.centre) != nullptr);
+    QVERIFY(chip(-1) != nullptr && chip(rig.pars) != nullptr && chip(rig.spots) != nullptr);
+    QCOMPARE(chip(rig.pars)->property("text").toString(), QString("Pars"));
+    QVERIFY(chip(-1)->property("highlighted").toBool() && chip(rig.pars)->property("highlighted").toBool() == false);
+    QVERIFY(cell(rig.centre)->mapToScene(QPointF()).y() < cell(rig.red)->mapToScene(QPointF()).y());
+    QVERIFY(item("paletteClassTitle") != nullptr && item("paletteClassTitle")->isVisible());
+    QVERIFY(button(rig.red)->isEnabled() && button(rig.centre)->isEnabled());
+    QVERIFY(item("paletteEmpty")->isVisible() == false);
+    // (big buttons: four a row, 0.6 of their width high, at most 96 px)
+    QVERIFY(cell(rig.red)->width() > 140 && cell(rig.red)->height() >= 56 && cell(rig.red)->height() <= 96);
+    QCOMPARE(item("paletteArea")->property("interactive").toBool(), false);
+
+    // the surface changes (a fader, a chase step: Core.surface.revision): its
+    // buttons aren't made again (each one lights by itself); a chip remakes them
+    QQuickItem *section = root->childItems().value(0);
+    QVERIFY(section != nullptr);
+    QSignalSpy remade(section, SIGNAL(buttonsChanged()));
+    QVERIFY(remade.isValid());
+    const int revision = surface->revision();
+    surface->releaseSection(page, sid);
+    QVERIFY(surface->revision() > revision);
+    QCoreApplication::processEvents();
+    QCOMPARE(remade.count(), 0);
+
+    // a chip: «Pars», live, never a change of the show
+    core.doc()->resetModified();
+    click(centre(chip(rig.pars)));
+    QCOMPARE(surface->paletteGroup(page, sid), rig.pars);
+    QTRY_VERIFY(chip(rig.pars)->property("highlighted").toBool() && chip(-1)->property("highlighted").toBool() == false);
+    QVERIFY(remade.count() >= 1);
+    QVERIFY(core.doc()->isModified() == false);
+    // ... Centro goes on no par: off, dimmed
+    QTRY_VERIFY(button(rig.centre)->isEnabled() == false);
+    QVERIFY(button(rig.centre)->opacity() < 0.5);
+    QVERIFY(button(rig.red)->isEnabled());
+
+    // Rojo: on «Pars», lit; the selection of «Programar» untouched
+    click(centre(button(rig.red)));
+    QVERIFY(palettes->isLive(rig.red, rig.pars));
+    QTRY_VERIFY(lit(rig.red));
+    QVERIFY(prog->selectionIds().isEmpty());
+    const int values = int(prog->valueMap().size());
+    // ... Centro, off: nothing
+    click(centre(button(rig.centre)));
+    QCOMPARE(int(prog->valueMap().size()), values);
+    QVERIFY(palettes->isLive(rig.centre, rig.pars) == false);
+    // ... the right click takes it off, a tap puts it on again
+    click(centre(button(rig.red)), Qt::RightButton);
+    QVERIFY(palettes->isLive(rig.red, rig.pars) == false);
+    QTRY_VERIFY(lit(rig.red) == false);
+    click(centre(button(rig.red)));
+    QVERIFY(palettes->isLive(rig.red, rig.pars));
+    // ... another group shows its own: Rojo stays on «Pars»
+    click(centre(chip(rig.spots)));
+    QCOMPARE(surface->paletteGroup(page, sid), rig.spots);
+    QTRY_VERIFY(lit(rig.red) == false && button(rig.centre)->isEnabled());
+    QVERIFY(palettes->isLive(rig.red, rig.pars));
+    click(centre(chip(rig.pars)));
+    QTRY_VERIFY(lit(rig.red));
+    // «Quitar todas»: off that group
+    click(centre(item("paletteRemoveAll")));
+    QVERIFY(palettes->isLive(rig.red, rig.pars) == false);
+    QVERIFY(prog->hasValues() == false);
+    QTRY_VERIFY(lit(rig.red) == false);
+
+    // the learn mode: learnt on the group chosen now, nothing played
+    mapping->setLearnMode(true);
+    click(centre(button(rig.red)));
+    const QVariantMap learnt = mapping->pendingTarget();
+    QCOMPARE(learnt.value("target").toString(), QString("palette"));
+    QCOMPARE(learnt.value("paletteId").toInt(), rig.red);
+    QCOMPARE(learnt.value("groupId").toInt(), rig.pars);
+    QVERIFY(learnt.contains("ledSection") == false);
+    QVERIFY(prog->hasValues() == false);
+    mapping->setLearnMode(false);
+
+    // the edit mode: shown, nothing plays, no chip
+    QVERIFY(root->setProperty("editing", true));
+    click(centre(chip(rig.spots)));
+    click(centre(button(rig.red)));
+    QCOMPARE(surface->paletteGroup(page, sid), rig.pars);
+    QVERIFY(prog->hasValues() == false);
+    QVERIFY(chip(rig.spots)->isEnabled() == false);
+    QVERIFY(root->setProperty("editing", false));
+
+    // one class: no titles; a class without palettes: it says so
+    surface->updateSection(page, sid, { { "paletteType", "colour" } });
+    QTRY_VERIFY(cell(rig.centre) == nullptr);
+    QVERIFY(button(rig.red) != nullptr);
+    QVERIFY(item("paletteClassTitle")->isVisible() == false);
+    surface->updateSection(page, sid, { { "paletteType", "beam" } });
+    QTRY_VERIFY(cell(rig.red) == nullptr);
+    QVERIFY(item("paletteEmpty")->isVisible());
+    QVERIFY(item("paletteEmpty")->property("text").toString().contains("kind"));
+
+    // too low for its buttons: the list scrolls
+    surface->updateSection(page, sid, { { "paletteType", "" } });
+    QTRY_VERIFY(button(rig.red) != nullptr);
+    view.resize(640, 120);
+    QTRY_VERIFY(item("paletteArea")->property("interactive").toBool());
+    QCOMPARE(item("paletteArea")->property("pressDelay").toInt(), 150);
+
+    // more chips than the row shows: the one chosen (here as on a phone)
+    // scrolls into view; back to the first one, the row is at its start
+    view.resize(640, 420);
+    QList<int> many;
+    for (const char *name : { "Front truss, stage left", "Front truss, stage right", "Back truss, upstage",
+                              "Floor wash, downstage", "Side booms, both sides" })
+        many << core.patch()->createGroup(name, { rig.par1 });
+    QTRY_VERIFY(chip(many.last()) != nullptr);
+    QQuickItem *row = item("paletteChips");
+    QTRY_VERIFY(row->property("interactive").toBool());
+    QCOMPARE(row->property("contentX").toReal(), 0.0);
+    auto inView = [&](int id) {
+        QQuickItem *c = chip(id);
+        const qreal x = row->property("contentX").toReal();
+        return c != nullptr && c->x() >= x - 0.5 && c->x() + c->width() <= x + row->width() + 0.5;
+    };
+    QVERIFY(inView(many.last()) == false);
+    surface->setPaletteGroup(page, sid, many.last());
+    QTRY_VERIFY(chip(many.last())->property("highlighted").toBool());
+    QTRY_VERIFY(inView(many.last()));
+    QVERIFY(row->property("contentX").toReal() > 0);
+    surface->setPaletteGroup(page, sid, -1);
+    QTRY_VERIFY(inView(-1));
+    QCOMPARE(row->property("contentX").toReal(), 0.0);
+
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 #include "backend_test.moc"

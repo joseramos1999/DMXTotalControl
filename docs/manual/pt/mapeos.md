@@ -58,7 +58,7 @@ Um controle do programa pode ter vários mapeamentos (por exemplo, um pad de um 
 - **Mixer**: em cada tira, o dimmer, o matiz, a saturação, o strobo e sua velocidade, e os botões Full, Blackout, Flash, Flash excl. e Full excl.
 - **Programar**: as paletas.
 - **Playbacks**: os nomes de página, ◀ ▶ de página, “Liberar tudo”, “Voltar”, o GO grande, e em cada playback o ×, o nome (selecionar), os três botões e o fader.
-- **SHOW**: os botões e os faders (o fader inteiro, com todos os seus elementos), e ◀ ▶ das seções de playbacks.
+- **SHOW**: os botões e os faders (o fader inteiro, com todos os seus elementos), ◀ ▶ das seções de playbacks e as paletas das seções [Paletas](show.md#paletas) (sobre o grupo escolhido naquele momento).
 - **A barra de abas** não: no modo Mapear ela continua mudando de página. Para abrir uma aba com um pad ou uma tecla, crie nesta página um mapeamento [“Ir para uma aba”](mapeos.md#ir-para-uma-aba), e para uma página do SHOW, um [“Página do SHOW”](mapeos.md#página-do-show).
 
 ## A lista de mapeamentos

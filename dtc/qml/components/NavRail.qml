@@ -420,6 +420,13 @@ Item {
                 tip: qsTr("The live mixer, the grand master and the masters of the groups")
                 onTriggered: rail.newPageWanted("mixer")
             }
+            ActionMenuItem {
+                objectName: "new-palettes"
+                text: qsTr("Palettes")
+                glyph: Theme.iconPalette
+                tip: qsTr("The palettes in big buttons and the fixture groups above: put one on or take it off live")
+                onTriggered: rail.newPageWanted("palettes")
+            }
         }
         ActionMenuItem {
             objectName: "customize"

@@ -203,7 +203,7 @@ Right click a palette:
 
 A link icon on the palette shows that there are scenes that use it; the hover text says how many, and over how many more fixtures it is spread.
 
-> **Tip:** palettes can be put in the [SHOW](show.md) (the “A palette” action), on the [remote control](remoto.md) and in a [mapping](mapeos.md), on their fixtures or on a group, as a live edit. Alt+click on a palette takes it to the SHOW.
+> **Tip:** palettes can be put in the [SHOW](show.md) (the “A palette” action, or a whole page with the [Palettes](show.md#palettes) section), on the [remote control](remoto.md) and in a [mapping](mapeos.md), on their fixtures or on a group, as a live edit. Alt+click on a palette takes it to the SHOW.
 
 ## FX
 

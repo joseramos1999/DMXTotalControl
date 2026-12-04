@@ -41,6 +41,7 @@ Drücken Sie **„Bearbeiten“**, um den Bildschirm zu bauen, und **„Fertig�
 | **Drehregler und Räder** | Eine Tabelle mit Drehreglern oder Endlosrädern. |
 | **Farbrad** | Ein Rad, um einer Fixture-Gruppe Farbe zu geben. |
 | **XY-Feld (Pan und Tilt)** | Eine Fläche, um Moving Heads zu bewegen. |
+| **Paletten** | Die Paletten unter Programmieren als große Tasten, nach Art, mit den Fixture-Gruppen darüber: Jede Taste setzt ihre Palette auf die gewählte Gruppe oder nimmt sie weg. |
 | **Bild** | Ein Bild (ein Logo, ein Plan…). |
 | **DMX-Pegel** | Die 512 Kanäle eines Universums, live. |
 | **Leer** | Nichts (im Bearbeitungsmodus die Liste der Typen). |
@@ -57,6 +58,7 @@ Je nach Typ zeigen die Eigenschaften:
 - **Mit den Szenen einer Gruppe füllen** (Tasten): legt auf einmal eine Taste für jede Szene dieser Gruppe an.
 - **Gruppe** (eine Gruppe): welche angezeigt wird.
 - **Fixtures** (Farbrad und XY-Feld): auf welche Fixture-Gruppe sie wirken, oder „Alle Fixtures mit Farbe“ / „Alle Moving Heads“.
+- **Art**, **Gruppe beim Start** und **Spalten** (Paletten): welche Paletten er zeigt („Alle Arten“ oder nur eine), auf welche Gruppe sie beim Öffnen der Show gehen („Eigene Fixtures“ oder eine Fixture-Gruppe) und wie viele Tasten in jede Zeile passen.
 - **Bild** (Bild): die Datei, und „Ganzes Bild“ oder „Bereich füllen“.
 - **Sekunden** und **Datum** (Uhr).
 - **Zählt** (Timer): „Aufwärts (Stoppuhr)“ oder „Abwärts (Countdown)“, mit seinen **Minuten**.
@@ -152,6 +154,19 @@ Zum Drehen ziehen Sie mit der Maus oder dem Finger um die Mitte herum, oder nahe
 - **XY-Feld (Pan und Tilt)**: Ziehen Sie den Punkt, um die Köpfe zu bewegen. **„Mitte“** bringt sie in die Mitte.
 
 Beide wirken wie eine Live-Änderung im Programmer: Sie liegen über den Szenen, bis Sie **„Freigeben“** drücken; dann geben die Szenen wieder Farbe bzw. Position vor. Wie der Programmer lassen sie die [geschützten Spezialeffekte](programar.md#geschützte-spezialeffekte) einer gemischten Gruppe aus; bei einer Gruppe nur aus ihnen bleiben die Werte im Programmer, gehen aber nicht hinaus. „Alles“-Paletten auf einer Gruppe tun dasselbe.
+
+## Paletten
+
+Der Bereich **Paletten** setzt die unter Programmieren aufgenommenen [Paletten](programar.md#paletten) live und nimmt sie wieder weg: Er ändert nie die Auswahl und nimmt nichts auf (Aufnehmen und Aktualisieren bleiben unter Programmieren).
+
+- Oben die Gruppen: **„Eigene Fixtures“** (jede Palette auf den Fixtures, mit denen sie aufgenommen wurde) und Ihre [Fixture-Gruppen](patch.md#fixture-gruppen). Berühren Sie eine, um sie zu wählen; sie leuchtet auf. Ein Gruppenwechsel nimmt nichts weg: Die Tasten zeigen, was auf der gewählten Gruppe liegt.
+- Darunter die Paletten als große Tasten in ihrer Farbe, nach Art (**Intensität**, **Position**, **Farbe**, **Beam** und **Alles**, jede mit ihrem Titel), oder nur die der gewählten **Art**. Ein Tippen setzt die Palette auf die gewählte Gruppe und die Taste leuchtet; ein weiteres Tippen oder ein Rechtsklick nimmt sie weg, und die Szenen geben diese Kanäle wieder vor. Eine andere Palette derselben Art auf dieser Gruppe nimmt ihren Platz ein.
+- Eine Palette, die auf kein Fixture der Gruppe passt, erscheint gedimmt und lässt sich nicht drücken.
+- **„Alle entfernen“** nimmt alle Paletten des Bereichs von der gewählten Gruppe.
+
+Er tut dasselbe wie eine Taste „Eine Palette“: eine Live-Änderung im Programmer, über den Szenen, die Programmieren anzeigt und die „Aufnehmen“ mitnimmt. „Alles zurücksetzen“ unter Programmieren nimmt sie weg, ebenso eine Szene, die auf diesen Kanälen startet, je nach der Option [„Beim Start einer Szene: Live-Änderungen“](opciones.md#wiedergabe); „Alles stoppen“, „Gruppen freigeben“ und der Blackout nicht. Mit „Programmer nach dem Aufnehmen leeren“ (standardmäßig an) nimmt auch das Aufnehmen oder Aktualisieren unter Programmieren sie weg, ebenso das Laden einer Szene oder eines Cues zum Bearbeiten; ist „Blind“ aktiv, leuchtet die Taste, aber die Palette geht erst an die Scheinwerfer, wenn Sie es ausschalten. Wenn Sie eine Palette zum ersten Mal auf Fixtures setzen, mit denen sie nicht aufgenommen wurde, bekommen diese ihren Platz im Fächer, und das wird mit der Show gespeichert.
+
+Die gewählte Gruppe ist auf dem Computer und auf den Smartphones dieselbe und wird nicht gespeichert: Beim Öffnen der Show kehrt sie zu ihrer **„Gruppe beim Start“** zurück. Der Bereich funktioniert auch bei gesperrter SHOW und in der [Fernsteuerung](remoto.md). Im Lernmodus wird eine Palette einem Pad auf der in diesem Moment gewählten Gruppe zugeordnet, und die Zuordnung behält diese Gruppe.
 
 ## Gruppen und Mischer
 

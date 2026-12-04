@@ -363,7 +363,7 @@ Flickable {
             }
 
             RowLayout {
-                visible: props.isTable || props.type === "playbacks"
+                visible: props.isTable || props.type === "playbacks" || props.type === "palettes"
                 Layout.fillWidth: true
                 Caption { Layout.fillWidth: true; text: props.type === "playbacks" ? qsTr("Playbacks") : qsTr("Columns") }
                 SpinBox {
@@ -467,6 +467,38 @@ Flickable {
                 visible: props.type === "colour" || props.type === "xy"
                 wrapMode: Text.WordWrap
                 text: qsTr("Like a live edit of the programmer: it goes over the scenes until you release it.")
+                color: Theme.textFaint
+                font.pixelSize: Theme.fontSmall
+            }
+
+            // (ola 4) palettes: of one class or every one, on which group at
+            // the start (the one chosen live is never saved)
+            Caption { visible: props.type === "palettes"; text: qsTr("Kind") }
+            ComboBox {
+                objectName: "paletteKind"
+                Layout.fillWidth: true
+                visible: props.type === "palettes"
+                readonly property var kinds: ["", "intensity", "position", "colour", "beam", "all"]
+                model: [qsTr("All the kinds"), qsTr("Intensity"), qsTr("Position"), qsTr("Colour"), qsTr("Beam"), qsTr("All")]
+                currentIndex: Math.max(0, kinds.indexOf(props.section.paletteType || ""))
+                onActivated: (i) => props.setSection({ paletteType: kinds[i] })
+            }
+            Caption { visible: props.type === "palettes"; text: qsTr("Group at the start") }
+            ComboBox {
+                objectName: "paletteStartGroup"
+                Layout.fillWidth: true
+                visible: props.type === "palettes"
+                readonly property var choices: [{ id: -1, name: qsTr("Its own fixtures") }].concat(Core.patch.groups)
+                textRole: "name"
+                model: choices
+                currentIndex: Math.max(0, choices.findIndex(g => g.id === (props.section.groupId !== undefined ? props.section.groupId : -1)))
+                onActivated: (i) => props.setSection({ groupId: choices[i].id })
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: props.type === "palettes"
+                wrapMode: Text.WordWrap
+                text: qsTr("Like a live edit of the programmer: each button puts its palette on the chosen group, over the scenes, and takes it off again. It never changes the selection or records anything: palettes are recorded and updated in Program.")
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontSmall
             }

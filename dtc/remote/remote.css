@@ -436,6 +436,25 @@ body.recall.armed #surface, body.recall.stopped #surface { top: 132px; }
 .pad .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .swatch { width: 34px; height: 34px; border-radius: 17px; border: 1px solid var(--border); padding: 0; }
 
+/* (ola 4) the palettes: the fixture groups on one line (sideways when they
+   don't fit), the palettes by class in big buttons below (up and down) */
+.palettes { display: flex; flex-direction: column; height: 100%; gap: 6px; }
+.palTop { display: flex; align-items: center; gap: 6px; flex: none; }
+.chips { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; white-space: nowrap; }
+.chip.current { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.removeAll { flex: none; white-space: nowrap; }
+.palList { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.classTitle {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--dim); padding: 2px 2px 4px;
+}
+.palGrid { display: grid; gap: 3px; margin-bottom: 8px; }
+/* (as wide as a column, 0.6 of it high, 56 to 96 px, as on the computer) */
+.palGrid .btn { height: auto; aspect-ratio: 5 / 3; min-height: 56px; max-height: 96px; }
+.btn.off { opacity: 0.35; pointer-events: none; }
+
 /* overlays */
 .overlay { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 10; }
 .hidden { display: none !important; }

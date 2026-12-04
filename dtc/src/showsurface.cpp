@@ -87,6 +87,8 @@ ShowSurface::ShowSurface(Doc *doc, ZoneManager *zones, QObject *parent)
     connect(m_doc, SIGNAL(fixtureChanged(quint32)), this, SLOT(slotFixturesChanged()));
     connect(m_doc, SIGNAL(fixtureGroupChanged(quint32)), this, SLOT(slotFixturesChanged()));
     connect(m_doc, SIGNAL(fixtureGroupRemoved(quint32)), this, SLOT(slotFixturesChanged()));
+    // (ola 4: and the palettes sections on a group deleted)
+    connect(m_doc, SIGNAL(fixtureGroupRemoved(quint32)), this, SLOT(slotGroupRemoved(quint32)));
     // (the level of a scene fader is of the function it was given to)
     connect(m_doc, SIGNAL(functionRemoved(quint32)), this, SLOT(slotFunctionGone(quint32)));
     connect(m_doc, SIGNAL(functionReplaced(quint32)), this, SLOT(slotFunctionGone(quint32)));
@@ -177,6 +179,14 @@ QVariantMap ShowSurface::sectionDefaults(const QString &type)
         s.insert("showBack", true);
         s.insert("showFlash", true);
         s.insert("showCue", true);
+    }
+    else if (type == "palettes")
+    {
+        // (barra de pestañas · ola 4) every class, on their own fixtures at
+        // the start, four big buttons a row
+        s.insert("paletteType", QString());
+        s.insert("groupId", -1);
+        s.insert("cols", 4);
     }
     return s;
 }
@@ -274,6 +284,7 @@ void ShowSurface::changed()
     pruneSceneDimmers();
     pruneHolds();
     pruneTimers();
+    prunePaletteGroups();
     m_doc->setModified();
     emit pagesChanged();
 }
@@ -591,6 +602,13 @@ int ShowSurface::addTemplatePage(const QString &kind)
         }
         return index;
     }
+    if (kind == QLatin1String("palettes"))
+    {
+        // (ola 4) the palettes of «Programar» in big buttons, every class,
+        // with the fixture groups above them; on their own fixtures at the
+        // start
+        return addPage(tr("Palettes"), "palettes");
+    }
     return -1;
 }
 
@@ -664,7 +682,12 @@ void ShowSurface::updateSection(int page, const QString &sectionId, const QVaria
         return;
 
     QString oldType = node->props.value("type").toString();
-    if (props.contains("type") && props.value("type").toString() != oldType)
+    // (ola 4) the group chosen live in a palettes section goes back to the
+    // one it starts at when that one changes («Propiedades» wins), and goes
+    // with the kind of section
+    const bool typeChanged = props.contains("type") && props.value("type").toString() != oldType;
+    const bool paletteGroupReset = (typeChanged || props.contains("groupId")) && m_paletteGroups.remove(node->id) > 0;
+    if (typeChanged)
     {
         // a new kind of section: its own settings, the items only between tables
         QString type = props.value("type").toString();
@@ -711,6 +734,9 @@ void ShowSurface::updateSection(int page, const QString &sectionId, const QVaria
         node->props.insert(it.key(), value);
     }
     changed();
+    // (what its buttons show: on that group now)
+    if (paletteGroupReset || (props.contains("groupId") && node->props.value("type").toString() == QLatin1String("palettes")))
+        slotChanged();
 }
 
 QVariantMap ShowSurface::convertItem(const QVariantMap &item, const QString &type)
@@ -921,6 +947,8 @@ void ShowSurface::clear()
     applyMotion();
     // (the IDs start again: a timer would go on in a section of the new show)
     clearTimers();
+    // (ola 4: and a palettes section would be on a group chosen in this one)
+    m_paletteGroups.clear();
     emit cleared();
     emit pagesChanged();
 }
@@ -2711,6 +2739,8 @@ bool ShowSurface::loadXML(QXmlStreamReader &root)
         m_lastId = last;
     clearSceneDimmers();
     clearTimers();
+    // (ola 4: the palettes sections start at their own group)
+    m_paletteGroups.clear();
 
     while (root.readNextStartElement())
     {
@@ -3036,7 +3066,9 @@ QList<quint32> ShowSurface::sectionFixtures(const Node *node) const
 void ShowSurface::setColour(int page, const QString &sectionId, const QColor &colour)
 {
     Node *node = findSection(page, sectionId);
-    if (node == nullptr || m_core == nullptr || colour.isValid() == false)
+    // (ola 4: a colour wheel only: the phone may name another section)
+    if (node == nullptr || m_core == nullptr || colour.isValid() == false ||
+        node->props.value("type").toString() != QLatin1String("colour"))
         return;
     m_core->programmer()->setColorFor(sectionFixtures(node), colour);
     slotChanged();
@@ -3053,7 +3085,8 @@ QColor ShowSurface::colour(int page, const QString &sectionId) const
 void ShowSurface::setXY(int page, const QString &sectionId, qreal x, qreal y)
 {
     Node *node = findSection(page, sectionId);
-    if (node == nullptr || m_core == nullptr)
+    // (ola 4: an XY grid only)
+    if (node == nullptr || m_core == nullptr || node->props.value("type").toString() != QLatin1String("xy"))
         return;
     m_core->programmer()->setPositionFor(sectionFixtures(node), x, y);
     slotChanged();
@@ -3072,13 +3105,175 @@ void ShowSurface::releaseSection(int page, const QString &sectionId)
     Node *node = findSection(page, sectionId);
     if (node == nullptr || m_core == nullptr)
         return;
-    const bool position = node->props.value("type").toString() == "xy";
+    const QString type = node->props.value("type").toString();
+    // (ola 4) a palettes section: each of its palettes off the group chosen
+    // (on another group they stay; the rest of the programmer too)
+    if (type == QLatin1String("palettes"))
+    {
+        for (const QVariant &v : paletteButtons(page, sectionId))
+            m_core->mapping()->stopTarget(paletteTarget(v.toMap().value("item").toMap()));
+        slotChanged();
+        return;
+    }
+    // (any other section, a split: nothing. The phone may name one: it
+    // released the colour of every fixture)
+    if (type != QLatin1String("colour") && type != QLatin1String("xy"))
+        return;
+    const bool position = type == QLatin1String("xy");
     m_core->programmer()->releaseChannels(sectionFixtures(node), [position](const QLCChannel *ch) {
         if (position)
             return Programmer::isPositionChannel(ch);
         return ch->group() == QLCChannel::Intensity && ch->colour() != QLCChannel::NoColour;
     });
     slotChanged();
+}
+
+/*********************************************************************
+ * Palettes sections (barra de pestañas · ola 4)
+ *********************************************************************/
+
+bool ShowSurface::isPalettes(const QString &sectionId) const
+{
+    for (size_t p = 0; p < m_pages.size(); p++)
+    {
+        const Node *node = findSection(int(p), sectionId);
+        if (node != nullptr)
+            return node->split == "none" && node->props.value("type").toString() == QLatin1String("palettes");
+    }
+    return false;
+}
+
+bool ShowSurface::isUserGroup(int groupId) const
+{
+    if (groupId < 0)
+        return false;
+    const FixtureGroup *group = m_doc->fixtureGroup(quint32(groupId));
+    return group != nullptr && PatchManager::isEffectGroup(group) == false;
+}
+
+void ShowSurface::prunePaletteGroups()
+{
+    for (auto it = m_paletteGroups.begin(); it != m_paletteGroups.end();)
+    {
+        if (isPalettes(it.key()))
+            ++it;
+        else
+            it = m_paletteGroups.erase(it);
+    }
+}
+
+void ShowSurface::slotGroupRemoved(quint32 id)
+{
+    // (Doc gives a group made later a free ID, this one too: a section on it,
+    // chosen live or at the start, stays on its own fixtures, as its chips
+    // show, not on that new group. Live: never a change of the show; set,
+    // not erased: erased, it would go to the group it starts at). Another
+    // show: clear() and loadXML() forget every choice
+    if (m_doc->isClearingOrLoading())
+        return;
+    bool any = false;
+    std::function<void(const Node *)> walk = [&](const Node *node) {
+        if (node == nullptr)
+            return;
+        if (node->split != "none")
+        {
+            walk(node->a.get());
+            walk(node->b.get());
+            return;
+        }
+        if (node->props.value("type").toString() != QLatin1String("palettes"))
+            return;
+        const auto live = m_paletteGroups.constFind(node->id);
+        bool ok = true;
+        const int group = live != m_paletteGroups.cend() ? live.value() : node->props.value("groupId", -1).toInt(&ok);
+        if (ok && group >= 0 && quint32(group) == id)
+        {
+            m_paletteGroups.insert(node->id, -1);
+            any = true;
+        }
+    };
+    for (const Page &page : m_pages)
+        walk(page.root.get());
+    if (any)
+        slotChanged();
+}
+
+int ShowSurface::paletteGroup(int page, const QString &sectionId) const
+{
+    const Node *node = findSection(page, sectionId);
+    if (node == nullptr || node->split != "none" || node->props.value("type").toString() != QLatin1String("palettes"))
+        return -1;
+    // the one chosen live, else the one it starts at (a number: a file
+    // edited by hand may say anything)
+    const auto live = m_paletteGroups.constFind(node->id);
+    bool ok = true;
+    const int group = live != m_paletteGroups.cend() ? live.value() : node->props.value("groupId", -1).toInt(&ok);
+    return ok && isUserGroup(group) ? group : -1;
+}
+
+void ShowSurface::setPaletteGroup(int page, const QString &sectionId, int groupId)
+{
+    const Node *node = findSection(page, sectionId);
+    if (node == nullptr || node->split != "none" || node->props.value("type").toString() != QLatin1String("palettes") ||
+        (groupId != -1 && isUserGroup(groupId) == false))
+        return;
+    const int before = paletteGroup(page, sectionId);
+    m_paletteGroups.insert(node->id, groupId);
+    // (live: what the buttons show, never a change of the show)
+    if (paletteGroup(page, sectionId) != before)
+        slotChanged();
+}
+
+QString ShowSurface::paletteColour(const QVariantMap &palette)
+{
+    const QString own = palette.value("color").toString();
+    if (own.isEmpty() == false && QColor(own).isValid())
+        return QColor(own).name();
+    // (the colours of the classes, as «Programar» shows them)
+    static const QHash<QString, QString> classes = {
+        { "intensity", "#e7e9ef" }, { "position", "#ae3ec9" }, { "colour", "#ff6a00" },
+        { "beam", "#3d8bfd" }, { "all", "#8e5bd8" } };
+    return classes.value(palette.value("type").toString(), QStringLiteral("#3d8bfd"));
+}
+
+QVariantList ShowSurface::paletteButtons(int page, const QString &sectionId) const
+{
+    QVariantList buttons;
+    const Node *node = findSection(page, sectionId);
+    if (node == nullptr || node->split != "none" || node->props.value("type").toString() != QLatin1String("palettes") ||
+        m_core == nullptr || m_core->palettes() == nullptr)
+        return buttons;
+    // (one class, or every one: ""; what uses them not counted)
+    const int group = paletteGroup(page, sectionId);
+    PaletteManager *palettes = m_core->palettes();
+    for (const QVariant &v : palettes->briefs(node->props.value("paletteType").toString()))
+    {
+        const QVariantMap palette = v.toMap();
+        const int id = palette.value("id").toInt();
+        const QString colour = paletteColour(palette);
+        // (exactly a palette button of the SHOW on that group, its name for a
+        // label: a button doesn't look for it in every palette)
+        const QVariantMap item({ { "action", "palette" }, { "paletteId", id }, { "groupId", group },
+                                 { "mode", "toggle" }, { "color", colour }, { "label", palette.value("name") } });
+        buttons.append(QVariantMap({ { "id", id }, { "type", palette.value("type") }, { "name", palette.value("name") },
+                                     { "code", palette.value("code") }, { "color", colour },
+                                     { "applies", palettes->canGoLive(id, group) }, { "item", item } }));
+    }
+    return buttons;
+}
+
+void ShowSurface::pressPalette(int page, const QString &sectionId, int paletteId)
+{
+    for (const QVariant &v : paletteButtons(page, sectionId))
+    {
+        const QVariantMap button = v.toMap();
+        if (button.value("id").toInt() != paletteId)
+            continue;
+        // (one that goes on no fixture of the group: its button is off)
+        if (button.value("applies").toBool())
+            press(button.value("item").toMap());
+        return;
+    }
 }
 
 QVariantMap ShowSurface::addFromTarget(const QVariantMap &origin, int page)

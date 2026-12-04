@@ -58,7 +58,7 @@ Ein Bedienelement des Programms kann mehrere Zuordnungen haben (zum Beispiel ein
 - **Mischer**: in jedem Kanalzug der Dimmer, der Farbton, die Sättigung, das Stroboskop und sein Tempo, sowie die Tasten Voll, Blackout, Flash, Flash exkl. und Voll exkl.
 - **Programmieren**: die Paletten.
 - **Playbacks**: die Seitennamen, ◀ ▶ der Seiten, „Alle freigeben“, „Zurück“, das große GO, und bei jedem Playback sein ×, sein Name (auswählen), seine drei Tasten und sein Fader.
-- **SHOW**: die Tasten und Fader (der ganze Fader, mit all seinen Elementen) und ◀ ▶ der Playback-Bereiche.
+- **SHOW**: die Tasten und Fader (der ganze Fader, mit all seinen Elementen), ◀ ▶ der Playback-Bereiche und die Paletten der Bereiche [Paletten](show.md#paletten) (auf der in diesem Moment gewählten Gruppe).
 - **Die Tab-Leiste** nicht: Im Lernmodus wechselt sie weiterhin die Seite. Um einen Tab mit einem Pad oder einer Taste zu öffnen, legen Sie auf dieser Seite eine Zuordnung [„Zu einem Tab wechseln“](mapeos.md#zu-einem-tab-wechseln) an, und für eine SHOW-Seite eine Zuordnung [„SHOW-Seite“](mapeos.md#show-seite).
 
 ## Die Liste der Zuordnungen

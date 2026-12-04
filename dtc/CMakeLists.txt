@@ -161,6 +161,7 @@ set(QML_FILES
     qml/show/ShowPage.qml
     qml/show/SectionNode.qml
     qml/show/SectionView.qml
+    qml/show/PalettesSection.qml
     qml/show/SectionProperties.qml
     qml/show/SurfaceButton.qml
     qml/show/SurfaceFader.qml

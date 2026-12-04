@@ -74,6 +74,7 @@ Embaixo, a página com suas seções, como no computador:
 - **Grupos**: as cenas deles como botões e o master.
 - **Playbacks**: as tiras com o nome, a cue que roda e a próxima, **GO**, **Voltar**, o fader e **Flash**. Um fader A/B mostra “A/B” e quanto o seu fade já andou, com a borda tracejada. As seções que acompanham a página atual têm ◀ ▶ para mudá-la.
 - **Roda de cores** e **grade XY**, com os botões **Liberar** e **Centro**.
+- **Paletas**: os grupos em cima e as paletas por classe. Um toque aplica ou tira a paleta no grupo escolhido, e **Tirar todas** tira todas. O grupo escolhido é o mesmo no computador e nos celulares.
 - **Relógio**, **Ritmo** (**GO**, **Stop** e **BeatGO**; os botões de cenas com passos, cuelists ou FX em “BPM do show” têm dentro a barra do ritmo), **notas**, **rodando agora** e **imagem**.
 - **Temporizador**: é o mesmo do computador, com **Iniciar** / **Pausar** e **Zerar**. Se você o inicia no celular, ele conta também no computador. Se você o pausa no computador, ele para em todos os celulares. Na contagem regressiva fica laranja no último minuto e vermelho ao chegar a zero.
 - **Níveis DMX**: os 512 canais do universo escolhido, como no computador: quanto maior o valor, mais a célula brilha. O celular os recebe cerca de 8 vezes por segundo, só enquanto essa página está na tela.

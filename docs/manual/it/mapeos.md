@@ -58,7 +58,7 @@ Un controllo del programma può avere più mappature (per esempio, un pad di un 
 - **Mixer**: in ogni striscia, il dimmer, la tonalità, la saturazione, lo strobo e la sua velocità, e i tasti Full, Blackout, Flash, Flash escl. e Full escl.
 - **Programma**: le palette.
 - **Playback**: i nomi delle pagine, ◀ ▶ di pagina, «Rilascia tutto», «Indietro», il GO grande, e in ogni playback la sua ×, il suo nome (selezionare), i suoi tre tasti e il suo fader.
-- **SHOW**: i tasti e i fader (il fader intero, con tutti i suoi elementi), e ◀ ▶ delle sezioni di playback.
+- **SHOW**: i tasti e i fader (il fader intero, con tutti i suoi elementi), ◀ ▶ delle sezioni di playback e le palette delle sezioni [Palette](show.md#palette) (sul gruppo scelto in quel momento).
 - **La barra delle schede** no: nella modalità Apprendi continua a cambiare pagina. Per aprire una scheda da un pad o da un tasto, crea in questa pagina una mappatura [«Vai a una scheda»](mapeos.md#vai-a-una-scheda), e per una pagina dello SHOW, una [«Pagina dello SHOW»](mapeos.md#pagina-dello-show).
 
 ## L'elenco delle mappature

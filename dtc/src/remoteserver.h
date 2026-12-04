@@ -93,6 +93,18 @@ class DtcCore;
  * (on when it is off and off when it is on: two phones don't fight), {cmd:
  * "mixer", mixer, key: "resetColour"}, and {cmd: "mixerFlash", mixer, key:
  * flash or flashExclusive, down} while a finger is on a flash.
+ *
+ * The palettes sections (barra de pestañas · ola 4): a "palettes" section of
+ * the layout lists its palettes, palettes [{id, type, name, color}] (of its
+ * class, paletteType; "" every one), and the fixture groups, groups [{id,
+ * name}] (the phone puts «Its own fixtures», -1, first). While a page has
+ * one the state carries palettes {"<page>/<section>": {group: the one chosen
+ * (-1: their own fixtures), live: [the palettes on it], off: [those that go
+ * on none of its fixtures]}}. The phone sends {cmd: "paletteGroup", page,
+ * section, group} (the group chosen for the computer and every phone),
+ * {cmd: "palette", page, section, palette} (on that group or off it, as its
+ * button) and {cmd: "releaseSection", page, section} (every one of them off
+ * it).
  */
 class RemoteServer : public QObject
 {
@@ -218,6 +230,14 @@ private slots:
     /** The mixers are in the layout (their names and fixtures): it follows
      *  them, not their settings (the state carries those) */
     void slotMixersChanged();
+    /** (ola 4) The palettes (palette buttons, palettes sections) and the
+     *  fixture groups (palettes sections) are in the layout: it follows their
+     *  order, classes, numbers, names and colours, not the places of their
+     *  fans (a first live press gives some) */
+    void slotPalettesChanged();
+    /** (ola 4) The programmer, the palettes or the patch changed: how the
+     *  palettes are live on each group is read again */
+    void slotPaletteStatesChanged();
     void slotTick();
     /** A network joined or left, a new address: the addresses follow, and
      *  the name is told there */
@@ -318,6 +338,12 @@ private:
     QString m_groupsLaidOut;
     /** The mixers as the layout last had them */
     QString m_mixersLaidOut;
+    /** The palettes and the fixture groups as the layout last had them */
+    QString m_palettesLaidOut;
+    /** (ola 4) How each palette is live on each group the palettes sections
+     *  were on (group -> palette -> PaletteManager::liveStates), read when
+     *  the state needs it, until slotPaletteStatesChanged */
+    mutable QHash<int, QHash<int, int>> m_paletteStates;
     /** The playback flashes each phone holds down: (page, slot) as the phone
      *  sent them -> how many times (each down holds it once more in the
      *  playbacks), the page they are on now, and whether that page was

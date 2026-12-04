@@ -41,6 +41,7 @@ Premi **«Modifica»** per costruire la schermata e **«Fatto»** per tornare a 
 | **Manopole e ruote** | Una tabella di manopole o di rotelle infinite. |
 | **Ruota dei colori** | Una ruota per dare colore a un gruppo di fixture. |
 | **Griglia XY (pan e tilt)** | Un'area per muovere le teste mobili. |
+| **Palette** | Le palette di Programma in tasti grandi, per classe, con i gruppi di fixture sopra: ogni tasto mette o toglie la sua palette sul gruppo scelto. |
 | **Immagine** | Un'immagine (un logo, una pianta…). |
 | **Livelli DMX** | I 512 canali di un universo, dal vivo. |
 | **Vuota** | Niente (nella modalità modifica, l'elenco dei tipi). |
@@ -57,6 +58,7 @@ A seconda del tipo, il pannello delle proprietà mostra:
 - **Riempi con le scene di un gruppo** (tasti): mette in un colpo solo un tasto per ogni scena di quel gruppo.
 - **Gruppo** (un gruppo): quale mostra.
 - **Fixture** (ruota dei colori e griglia XY): su quale gruppo di fixture agiscono, oppure «Tutte le fixture con colore» / «Tutte le teste mobili».
+- **Classe**, **Gruppo all'avvio** e **Colonne** (palette): quali palette mostra («Tutte le classi» o una sola), su quale gruppo vanno quando si apre lo show («Le sue fixture» o un gruppo di fixture) e quanti tasti stanno in ogni riga.
 - **Immagine** (immagine): il file, e «Immagine intera» o «Riempi la sezione».
 - **Secondi** e **Data** (orologio).
 - **Conta** (timer): «In avanti (cronometro)» o «All'indietro (conto alla rovescia)», con i suoi **Minuti**.
@@ -152,6 +154,19 @@ Per girarle, trascina intorno al centro con il mouse o con il dito, oppure su e 
 - **Griglia XY (pan e tilt)**: trascina il punto per muovere le teste. **«Centro»** le porta al centro.
 
 Entrambe agiscono come una modifica dal vivo del programmatore: vanno sopra le scene finché non premi **«Rilascia»**, e allora le scene tornano a dare il colore o la posizione. Come il programmatore, lasciano fuori gli [effetti speciali protetti](programar.md#effetti-speciali-protetti) di un gruppo misto; in un gruppo di soli effetti protetti, i valori restano nel programmatore ma non escono. Le palette «Tutto» su un gruppo fanno lo stesso.
+
+## Palette
+
+La sezione **Palette** mette e toglie dal vivo le [palette](programar.md#palette) di Programma: non cambia la selezione né registra nulla (registrare e aggiornare restano in Programma).
+
+- In alto, i gruppi: **«Le sue fixture»** (ogni palette sulle fixture con cui è stata registrata) e i tuoi [gruppi di fixture](patch.md#gruppi-di-fixture). Toccane uno per sceglierlo e si accende. Cambiare gruppo non toglie nulla: i tasti mostrano ciò che è messo sul gruppo scelto.
+- Sotto, le palette in tasti grandi con il loro colore, per classe (**Intensità**, **Posizione**, **Colore**, **Fascio** e **Tutto**, ognuna con il suo titolo), o solo quelle della **Classe** scelta. Un tocco mette la palette sul gruppo scelto e il tasto si accende; un altro tocco, o il clic destro, la toglie e le scene tornano a dare quei canali. Un'altra palette della stessa classe su quel gruppo prende il suo posto.
+- Una palette che non va su nessuna fixture del gruppo appare attenuata e non si può premere.
+- **«Togli tutte»** toglie dal gruppo scelto tutte le palette della sezione.
+
+Fa lo stesso di un tasto «Una palette»: una modifica dal vivo del programmatore, sopra le scene, che si vede in Programma e che «Registra» include. «Azzera tutto» di Programma la toglie, e anche una scena che parte su quei canali, secondo l'opzione [«Quando parte una scena, le modifiche dal vivo»](opciones.md#riproduzione); «Ferma tutto», «Rilascia gruppi» e il Blackout no. Con «Svuota il programmatore dopo la registrazione» (attiva di serie), registrare o aggiornare in Programma la toglie anche, come caricare una scena o una cue per modificarla; con «Cieco» attivo, il tasto si accende ma la palette non esce sulle luci finché non lo disattivi. La prima volta che metti una palette su fixture con cui non è stata registrata, dà loro il loro posto nel ventaglio, e questo si salva con lo show.
+
+Il gruppo scelto è lo stesso sul computer e sui telefoni e non si salva: quando si apre lo show torna al suo **«Gruppo all'avvio»**. La sezione funziona anche con lo SHOW bloccato e nel [controllo remoto](remoto.md). Nella modalità Apprendi, una palette si assegna a un pad sul gruppo scelto in quel momento, e la mappatura tiene quel gruppo.
 
 ## Gruppi e mixer
 

@@ -340,8 +340,8 @@ ApplicationWindow {
         whenUnlocked(["setup", "show"], change)
     }
     /** «Añadir pestaña › Página nueva del SHOW»: $kind "blank" (in edit
-     *  mode) or a template ("stage", "effects", "mixer"), made, fixed on the
-     *  rail and on screen */
+     *  mode) or a template ("stage", "effects", "mixer", ola 4 "palettes"),
+     *  made, fixed on the rail and on screen */
     function newShowPage(kind) {
         changePinned(() => {
             const k = kind === "blank" ? Core.surface.addPage("") : Core.surface.addTemplatePage(kind)

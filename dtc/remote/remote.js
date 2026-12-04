@@ -24,7 +24,9 @@ const STRINGS = {
     resumeText: "Antes del cierre: volver a lo que sonaba", resumeButton: "Mantén para volver",
     resumeSaveText: "Antes del cierre: guarda o descarta primero los cambios del show en el ordenador",
     healthTitle: "Estado del ordenador", healthFix: "Arréglalo en el ordenador.", healthCount: "Problemas: %1",
-    healthMore: "y %1 más"
+    healthMore: "y %1 más",
+    ownFixtures: "Sus propias fixtures", palIntensity: "Intensidad", palPosition: "Posición", palColour: "Color", palBeam: "Haz", palAll: "Todo",
+    removeAll: "Quitar todas", noPalettes: "No hay paletas: grábalas en Programar, en el ordenador."
   },
   en: {
     connecting: "Connecting…", offline: "No connection with DMX Total Control. Trying again…",
@@ -44,7 +46,9 @@ const STRINGS = {
     resumeText: "Before the close: back to what was playing", resumeButton: "Hold to bring back",
     resumeSaveText: "Before the close: first save or discard the changes of the show on the computer",
     healthTitle: "Computer status", healthFix: "Fix it on the computer.", healthCount: "Problems: %1",
-    healthMore: "and %1 more"
+    healthMore: "and %1 more",
+    ownFixtures: "Its own fixtures", palIntensity: "Intensity", palPosition: "Position", palColour: "Colour", palBeam: "Beam", palAll: "All",
+    removeAll: "Remove all", noPalettes: "No palettes: record them in Program, on the computer."
   },
   pt: {
     connecting: "Conectando…", offline: "Sem conexão com o DMX Total Control. Tentando de novo…",
@@ -64,7 +68,9 @@ const STRINGS = {
     resumeText: "Antes do fechamento: voltar ao que estava tocando", resumeButton: "Mantenha para voltar",
     resumeSaveText: "Antes do fechamento: primeiro salve ou descarte as alterações do show no computador",
     healthTitle: "Estado do computador", healthFix: "Corrija no computador.", healthCount: "Problemas: %1",
-    healthMore: "e mais %1"
+    healthMore: "e mais %1",
+    ownFixtures: "Os próprios fixtures", palIntensity: "Intensidade", palPosition: "Posição", palColour: "Cor", palBeam: "Feixe", palAll: "Tudo",
+    removeAll: "Tirar todas", noPalettes: "Não há paletas: grave-as em Programar, no computador."
   },
   fr: {
     connecting: "Connexion…", offline: "Pas de connexion avec DMX Total Control. Nouvel essai…",
@@ -84,7 +90,9 @@ const STRINGS = {
     resumeText: "Avant la fermeture : revenir à ce qui jouait", resumeButton: "Maintenir pour revenir",
     resumeSaveText: "Avant la fermeture : enregistrez ou abandonnez d’abord les modifications du show sur l’ordinateur",
     healthTitle: "État de l’ordinateur", healthFix: "Corrigez-le sur l’ordinateur.", healthCount: "Problèmes : %1",
-    healthMore: "et %1 de plus"
+    healthMore: "et %1 de plus",
+    ownFixtures: "Ses propres fixtures", palIntensity: "Intensité", palPosition: "Position", palColour: "Couleur", palBeam: "Faisceau", palAll: "Tout",
+    removeAll: "Tout retirer", noPalettes: "Aucune palette : enregistrez-les dans Programmer, sur l’ordinateur."
   },
   it: {
     connecting: "Connessione…", offline: "Nessuna connessione con DMX Total Control. Nuovo tentativo…",
@@ -104,7 +112,9 @@ const STRINGS = {
     resumeText: "Prima della chiusura: tornare a ciò che suonava", resumeButton: "Tieni premuto per tornare",
     resumeSaveText: "Prima della chiusura: salva o scarta prima le modifiche dello show sul computer",
     healthTitle: "Stato del computer", healthFix: "Correggilo sul computer.", healthCount: "Problemi: %1",
-    healthMore: "e altri %1"
+    healthMore: "e altri %1",
+    ownFixtures: "Le sue fixture", palIntensity: "Intensità", palPosition: "Posizione", palColour: "Colore", palBeam: "Fascio", palAll: "Tutto",
+    removeAll: "Togli tutte", noPalettes: "Nessuna palette: registrale in Programma, sul computer."
   },
   de: {
     connecting: "Verbinden…", offline: "Keine Verbindung mit DMX Total Control. Neuer Versuch…",
@@ -124,7 +134,9 @@ const STRINGS = {
     resumeText: "Vor dem Schließen: zurück zu dem, was lief", resumeButton: "Halten zum Zurückholen",
     resumeSaveText: "Vor dem Schließen: zuerst die Änderungen der Show am Computer speichern oder verwerfen",
     healthTitle: "Zustand des Computers", healthFix: "Beheben Sie es am Computer.", healthCount: "Probleme: %1",
-    healthMore: "und %1 weitere"
+    healthMore: "und %1 weitere",
+    ownFixtures: "Eigene Fixtures", palIntensity: "Intensität", palPosition: "Position", palColour: "Farbe", palBeam: "Beam", palAll: "Alles",
+    removeAll: "Alle entfernen", noPalettes: "Keine Paletten: nehmen Sie sie in Programmieren am Computer auf."
   }
 };
 // the language of the phone, if the remote has it
@@ -741,6 +753,13 @@ const SHOW_COLOURS = {
   "#f59f00": "#ffc400", "#2fb344": "#2ee05a", "#d63939": "#ff2b2b", "#74b816": "#b5e61d"
 };
 const showColour = (c) => SHOW_COLOURS[String(c).toLowerCase()] || c;
+
+// (ola 4) the classes of the palettes, in the order of the computer, and
+// the key of their names
+const PALETTE_CLASSES = [
+  { type: "intensity", name: "palIntensity" }, { type: "position", name: "palPosition" },
+  { type: "colour", name: "palColour" }, { type: "beam", name: "palBeam" }, { type: "all", name: "palAll" }
+];
 
 const TYPE_COLOURS = {
   Scene: "#3d8bfd", Chaser: "#f59f00", Sequence: "#f76707", EFX: "#ae3ec9", RGBMatrix: "#2fb344",
@@ -1520,6 +1539,67 @@ const BUILDERS = {
     row.appendChild(release);
     const k = key(node);
     updaters.push((s) => { current = s.colours[k] || ""; draw(); });
+    content.appendChild(box);
+  },
+
+  // (ola 4) the palettes of the computer in big buttons, the fixture groups
+  // above (the one chosen is the same on the computer and on every phone):
+  // a tap puts a palette on that group or takes it off
+  palettes(content, node) {
+    const at = { page: pageIndex, section: node.id };
+    const k = key(node);
+    const box = el("div", "palettes"), top = el("div", "palTop"), chips = el("div", "chips");
+    const chipButtons = [{ id: -1, name: tr("ownFixtures") }].concat(node.groups || []).map((g) => {
+      const chip = el("button", "chip", g.name);
+      chip.addEventListener("click", () => send(Object.assign({ cmd: "paletteGroup", group: g.id }, at)));
+      chips.appendChild(chip);
+      return { b: chip, id: g.id };
+    });
+    const remove = el("button", "removeAll", tr("removeAll"));
+    remove.addEventListener("click", () => send(Object.assign({ cmd: "releaseSection" }, at)));
+    top.appendChild(chips);
+    top.appendChild(remove);
+    box.appendChild(top);
+    // by class, each with its title (a section of one class: none)
+    const list = el("div", "palList"), palettes = node.palettes || [], buttons = [];
+    const cols = Math.max(1, node.cols || 4);
+    PALETTE_CLASSES.forEach((c) => {
+      const mine = palettes.filter((p) => p.type === c.type);
+      if (mine.length === 0) return;
+      if (!node.paletteType)
+        list.appendChild(el("div", "classTitle", tr(c.name)));
+      const grid = el("div", "palGrid");
+      grid.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+      mine.forEach((p) => {
+        const b = el("div", "btn"), body = el("div", "body");
+        const tint = showColour(p.color || "#3d8bfd");
+        b.style.setProperty("--tint", tint);
+        tintButton(b, tint);
+        body.appendChild(el("div", "", p.name || ""));
+        b.appendChild(body);
+        // (a tap, not a press: a finger that scrolls the list puts nothing on;
+        // one that goes on no fixture of the group is off)
+        b.addEventListener("click", () => {
+          if (!b.classList.contains("off"))
+            send(Object.assign({ cmd: "palette", palette: p.id }, at));
+        });
+        grid.appendChild(b);
+        buttons.push({ b: b, id: p.id });
+      });
+      list.appendChild(grid);
+    });
+    if (buttons.length === 0)
+      list.appendChild(el("div", "placeholder", tr("noPalettes")));
+    box.appendChild(list);
+    updaters.push((s) => {
+      const st = (s.palettes || {})[k];
+      if (!st) return;
+      chipButtons.forEach((x) => x.b.classList.toggle("current", x.id === st.group));
+      buttons.forEach((x) => {
+        x.b.classList.toggle("active", (st.live || []).indexOf(x.id) >= 0);
+        x.b.classList.toggle("off", (st.off || []).indexOf(x.id) >= 0);
+      });
+    });
     content.appendChild(box);
   },
 

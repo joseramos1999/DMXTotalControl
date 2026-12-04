@@ -58,7 +58,7 @@ Un control del programa puede tener varios mapeos (por ejemplo, un pad de un con
 - **Mezclador**: en cada tira, el dimmer, el tono, la saturación, el estrobo y su velocidad, y los botones Full, Blackout, Flash, Flash excl. y Full excl.
 - **Programar**: las paletas.
 - **Playbacks**: los nombres de página, ◀ ▶ de página, «Liberar todo», «Atrás», el GO grande, y en cada playback su ×, su nombre (seleccionar), sus tres botones y su fader.
-- **SHOW**: los botones y los faders (el fader entero, con todos sus elementos), y ◀ ▶ de las secciones de playbacks.
+- **SHOW**: los botones y los faders (el fader entero, con todos sus elementos), ◀ ▶ de las secciones de playbacks y las paletas de las secciones [Paletas](show.md#paletas) (sobre el grupo elegido en ese momento).
 - **La barra de pestañas** no: en el modo Mapear sigue cambiando de página. Para abrir una pestaña desde un pad o una tecla, crea en esta página un mapeo [«Ir a una pestaña»](mapeos.md#ir-a-una-pestaña), y para una página del SHOW, uno [«Página del SHOW»](mapeos.md#página-del-show).
 
 ## La lista de mapeos

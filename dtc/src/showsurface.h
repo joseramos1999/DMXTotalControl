@@ -66,6 +66,14 @@ class Doc;
  *             0-based) of a playback page (playbackPage, -1 follows the
  *             current page), with their Back and Flash buttons and the cue
  *             lines (showBack, showFlash, showCue)
+ *  "palettes" (barra de pestañas · ola 4) the palettes of «Programar» in big
+ *             buttons (cols of them a row), of every class (paletteType "")
+ *             or of one ("intensity", "position", "colour", "beam", "all"),
+ *             with the fixture groups above them: each button puts its
+ *             palette on the group chosen, or takes it off, live (as a
+ *             palette button). The group chosen is live, not saved
+ *             (paletteGroup); groupId is the one it starts at (-1: the
+ *             fixtures each palette was recorded on)
  *  "empty"    nothing yet
  *
  * Any section can have a "background", a colour "#rrggbb" (none or empty: the
@@ -161,7 +169,9 @@ public:
      *  special effects: arm them, the show stop and the fade to black, and a
      *  button for each scene that fires one, played while it is pressed),
      *  "mixer" (the live mixer, and the grand master and the masters of the
-     *  groups). @return its index, -1 for a template there isn't */
+     *  groups), "palettes" (ola 4: a palettes section, every class, on their
+     *  own fixtures at the start). @return its index, -1 for a template
+     *  there isn't */
     Q_INVOKABLE int addTemplatePage(const QString &kind);
 
     /** Split a section in two halves: "h" side by side, "v" one above the other.
@@ -307,8 +317,37 @@ public:
     Q_INVOKABLE void setXY(int page, const QString &sectionId, qreal x, qreal y);
     /** { x, y, available } */
     Q_INVOKABLE QVariantMap xy(int page, const QString &sectionId) const;
-    /** Release the colour or the position the section gave (the scenes show again) */
+    /** Release the colour or the position the section gave (the scenes show
+     *  again); a palettes section: its palettes off the group chosen. Any
+     *  other section: nothing */
     Q_INVOKABLE void releaseSection(int page, const QString &sectionId);
+
+    /** (barra de pestañas · ola 4) Palettes sections. The fixture group their
+     *  palettes go on now: the one chosen live, else the one it starts at
+     *  (groupId); -1 (their own fixtures) for a group that isn't there (or
+     *  belongs to a colour effect) and for a section that isn't one */
+    Q_INVOKABLE int paletteGroup(int page, const QString &sectionId) const;
+    /** Choose the group (-1: their own fixtures) the palettes of the section
+     *  go on: live, the same for the SHOW and every phone, never saved (not
+     *  a change of the show); back to its groupId with another show, or when
+     *  its groupId or its type changes. A group that isn't there: nothing */
+    Q_INVOKABLE void setPaletteGroup(int page, const QString &sectionId, int groupId);
+    /** Its buttons, in the order of the palettes (by class and number), of
+     *  its class only: [{ id, type, name, code, color (the colour of its
+     *  button: paletteColour), applies (it goes on a fixture of the group
+     *  chosen: PaletteManager::canGoLive), item (a palette button on that
+     *  group, its name for a label: press, stop, isActive, mappingTargetOf
+     *  take it) }]. Whether each one is on: isActive of its item (it isn't
+     *  here: they are read again only when the group, the palettes, the
+     *  patch or the section change) */
+    Q_INVOKABLE QVariantList paletteButtons(int page, const QString &sectionId) const;
+    /** A palette of the section pressed (the phone): one paletteButtons
+     *  lists that applies, as its button; another one: nothing */
+    Q_INVOKABLE void pressPalette(int page, const QString &sectionId, int paletteId);
+    /** The colour of the button of a palette (a map of
+     *  PaletteManager::palettes): its own (colour and «Todo» palettes keep
+     *  one), else the one of its class, as «Programar» shows them */
+    static QString paletteColour(const QVariantMap &palette);
 
     /** Alt+click: a control on the SHOW page for a target of the mappings, in the
      *  first free cell of a section of its kind (a new one if there is none).
@@ -420,6 +459,9 @@ private slots:
     void slotFunctionChanged(quint32 fid);
     /** The patch changed: the movement speed faders on the fixtures of now */
     void slotFixturesChanged();
+    /** (ola 4) A fixture group deleted: the palettes sections on it are on
+     *  their own fixtures now, also when a group made later gets its ID */
+    void slotGroupRemoved(quint32 id);
     /** What moves changed (a function, the FX of the programmer): the speed
      *  of the movement goes there again */
     void slotMotionChanged();
@@ -584,6 +626,16 @@ private:
     /** No timers (another show) */
     void clearTimers();
     void timersEdited();
+
+    /** (barra de pestañas · ola 4) The group chosen in each palettes section
+     *  (by section ID, as the timers): live, not saved */
+    QHash<QString, int> m_paletteGroups;
+    /** Whether $sectionId is a palettes section of a page */
+    bool isPalettes(const QString &sectionId) const;
+    /** A fixture group of the user: there, and not one of a colour effect */
+    bool isUserGroup(int groupId) const;
+    /** The choices of sections that aren't palettes sections any more go */
+    void prunePaletteGroups();
 };
 
 #endif

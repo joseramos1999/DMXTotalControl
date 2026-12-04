@@ -80,7 +80,17 @@ RemoteServer::RemoteServer(DtcCore *core, QObject *parent)
     connect(m_core->surface(), &ShowSurface::pagesChanged, this, &RemoteServer::slotLayoutChanged);
     connect(m_core->surface(), &ShowSurface::cleared, this, &RemoteServer::slotShowCleared);
     connect(m_core, &DtcCore::functionsChanged, this, &RemoteServer::slotLayoutChanged);
-    connect(m_core->palettes(), &PaletteManager::palettesChanged, this, &RemoteServer::slotLayoutChanged);
+    // (the palettes and the fixture groups: what the layout has of them)
+    connect(m_core->palettes(), &PaletteManager::palettesChanged, this, &RemoteServer::slotPalettesChanged);
+    connect(m_core->patch(), &PatchManager::groupsChanged, this, &RemoteServer::slotPalettesChanged);
+    // (ola 4) what the palettes sections show is read again after a change of
+    // the programmer, the palettes or the patch (another show too)
+    connect(m_core->palettes(), &PaletteManager::statesChanged, this, &RemoteServer::slotPaletteStatesChanged);
+    connect(m_core->palettes(), &PaletteManager::palettesChanged, this, &RemoteServer::slotPaletteStatesChanged);
+    connect(m_core->patch(), &PatchManager::groupsChanged, this, &RemoteServer::slotPaletteStatesChanged);
+    connect(m_core->patch(), &PatchManager::fixturesChanged, this, &RemoteServer::slotPaletteStatesChanged);
+    connect(m_core->patch(), &PatchManager::protectionChanged, this, &RemoteServer::slotPaletteStatesChanged);
+    connect(m_core->surface(), &ShowSurface::cleared, this, &RemoteServer::slotPaletteStatesChanged);
     connect(m_core, &DtcCore::fileNameChanged, this, &RemoteServer::slotLayoutChanged);
     // the theme of the program is the theme of the remote
     connect(m_core->settings(), &AppSettings::themeChanged, this, &RemoteServer::slotLayoutChanged);
@@ -97,6 +107,7 @@ RemoteServer::RemoteServer(DtcCore *core, QObject *parent)
     // the mixers (fixture groups added, deleted, renamed, fixtures patched)
     connect(m_core->mixer(), &LiveMixer::mixersChanged, this, &RemoteServer::slotMixersChanged);
     slotMixersChanged();
+    slotPalettesChanged();
 }
 
 RemoteServer::~RemoteServer()
@@ -1033,6 +1044,37 @@ void RemoteServer::slotMixersChanged()
     slotLayoutChanged();
 }
 
+void RemoteServer::slotPalettesChanged()
+{
+    // what the layout has of the palettes (their order, classes, numbers,
+    // names and colours) and of the fixture groups (their order and names).
+    // A palette says it changed when a first live press gives fixtures their
+    // place in its fan too: the page isn't laid out again for that
+    QString laid;
+    for (const QVariant &v : m_core->palettes()->briefs())
+    {
+        const QVariantMap palette = v.toMap();
+        laid += palette.value("id").toString() + '\x1f' + palette.value("type").toString() + '\x1f'
+                + palette.value("number").toString() + '\x1f' + palette.value("name").toString() + '\x1f'
+                + palette.value("color").toString() + '\x1e';
+    }
+    laid += '\x1d';
+    for (const QVariant &v : m_core->patch()->groups())
+    {
+        const QVariantMap group = v.toMap();
+        laid += group.value("id").toString() + '\x1f' + group.value("name").toString() + '\x1e';
+    }
+    if (laid == m_palettesLaidOut)
+        return;
+    m_palettesLaidOut = laid;
+    slotLayoutChanged();
+}
+
+void RemoteServer::slotPaletteStatesChanged()
+{
+    m_paletteStates.clear();
+}
+
 void RemoteServer::slotTick()
 {
     if (m_authorized.isEmpty())
@@ -1284,6 +1326,29 @@ QVariantMap RemoteServer::describeNode(const QVariantMap &node, int page) const
         }
         out.insert("mixers", mixers);
     }
+    else if (type == "palettes")
+    {
+        // (ola 4) its palettes, of its class, and the fixture groups above
+        // them (the group chosen and which ones are on: the state), as its
+        // buttons on the computer
+        QVariantList palettes;
+        for (const QVariant &v : m_core->palettes()->briefs(node.value("paletteType").toString()))
+        {
+            const QVariantMap palette = v.toMap();
+            palettes.append(QVariantMap({ { "id", palette.value("id") }, { "type", palette.value("type") },
+                                          { "name", palette.value("name") },
+                                          { "color", ShowSurface::paletteColour(palette) } }));
+        }
+        QVariantList groups;
+        for (const QVariant &v : m_core->patch()->groups())
+        {
+            const QVariantMap group = v.toMap();
+            groups.append(QVariantMap({ { "id", group.value("id") }, { "name", group.value("name") } }));
+        }
+        out.insert("palettes", palettes);
+        out.insert("groups", groups);
+        out.insert("paletteType", node.value("paletteType").toString());
+    }
     return out;
 }
 
@@ -1402,7 +1467,7 @@ QVariantMap RemoteServer::mixersState() const
 QVariantMap RemoteServer::stateMessage() const
 {
     ShowSurface *surface = m_core->surface();
-    QVariantMap items, colours, positions, timers;
+    QVariantMap items, colours, positions, timers, paletteSections;
     bool mixerShown = false;
 
     // the controls of every page: lit buttons, levels of faders and dials
@@ -1446,6 +1511,35 @@ QVariantMap RemoteServer::stateMessage() const
         else if (type == "mixer")
         {
             mixerShown = true;
+        }
+        else if (type == "palettes")
+        {
+            // (ola 4) the group chosen, its palettes on it, and those that go
+            // on none of its fixtures: read once on each group until the
+            // programmer, the palettes or the patch change (the state is made
+            // every 120 ms and after each message of a phone)
+            const int group = surface->paletteGroup(page, sid);
+            QList<int> ids, missing;
+            QHash<int, int> &states = m_paletteStates[group];
+            for (const QVariant &v : m_core->palettes()->briefs(node.value("paletteType").toString()))
+            {
+                const int id = v.toMap().value("id").toInt();
+                ids.append(id);
+                if (states.contains(id) == false)
+                    missing.append(id);
+            }
+            if (missing.isEmpty() == false)
+                states.insert(m_core->palettes()->liveStates(missing, group));
+            QVariantList live, off;
+            for (int id : std::as_const(ids))
+            {
+                const int on = states.value(id, -1);
+                if (on == 1)
+                    live.append(id);
+                else if (on < 0)
+                    off.append(id);
+            }
+            paletteSections.insert(prefix, QVariantMap({ { "group", group }, { "live", live }, { "off", off } }));
         }
     };
     const QVariantList pages = surface->pages();
@@ -1492,6 +1586,9 @@ QVariantMap RemoteServer::stateMessage() const
     // the settings of the mixers, only while a page shows them
     if (mixerShown)
         state.insert("mixers", mixersState());
+    // (ola 4) the palettes sections, only while there is one
+    if (paletteSections.isEmpty() == false)
+        state.insert("palettes", paletteSections);
     // the protected special effects: armed (the banner of the phone), the
     // seconds until they disarm by themselves, what fires now
     if (SafetyManager *safety = m_core->safety())
@@ -1589,7 +1686,26 @@ void RemoteServer::handleCommand(const QVariantMap &message)
     }
     else if (cmd == "releaseSection")
     {
+        // (a colour wheel, an XY grid, a palettes section: nothing else)
         surface->releaseSection(page, section);
+    }
+    else if (cmd == "paletteGroup")
+    {
+        // (ola 4) the group the palettes of a section go on, for the
+        // computer and every phone (a number: a group that is there, or -1)
+        bool ok = false;
+        const int group = message.value("group").toInt(&ok);
+        if (ok)
+            surface->setPaletteGroup(page, section, group);
+    }
+    else if (cmd == "palette")
+    {
+        // (ola 4) a palette of a palettes section, on its group or off it,
+        // as its button (one of the section that goes on the group)
+        bool ok = false;
+        const int id = message.value("palette").toInt(&ok);
+        if (ok)
+            surface->pressPalette(page, section, id);
     }
     else if (cmd == "timer")
     {

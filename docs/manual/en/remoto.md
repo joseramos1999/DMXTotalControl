@@ -74,6 +74,7 @@ Below it, the page with its sections, as on the computer:
 - **Groups**: their scenes as buttons and their master.
 - **Playbacks**: the strips with their name, the cue that plays and the next one, **GO**, **Back**, their fader and **Flash**. An A/B fader shows “A/B” and how far its fade is, with a dashed border. The sections that follow the current page have ◀ ▶ to change it.
 - **Colour wheel** and **XY grid**, with their **Release** and **Centre** buttons.
+- **Palettes**: the groups above and the palettes by kind. A tap puts the palette on the chosen group or takes it off, and **Remove all** takes them all off. The chosen group is the same on the computer and on the phones.
 - **Clock**, **Rhythm** (**GO**, **Stop** and **BeatGO**; the buttons of scenes with steps, of cuelists or of FX at “BPM of the show” hold their rhythm bar), **notes**, **playing now** and **image**.
 - **Timer**: the same one as on the computer, with **Start** / **Pause** and **Reset**. If you start it on the phone, it runs on the computer too. If you pause it on the computer, it stops on every phone. In countdown it turns orange in the last minute and red when it reaches zero.
 - **DMX levels**: the 512 channels of the chosen universe, as on the computer: the higher the value, the brighter the cell. The phone gets them about 8 times a second, only while that page is on screen.

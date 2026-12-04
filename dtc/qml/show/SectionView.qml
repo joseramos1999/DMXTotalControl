@@ -253,6 +253,7 @@ Rectangle {
             case "xy": return xyContent
             case "image": return imageContent
             case "playbacks": return playbacksContent
+            case "palettes": return palettesContent
             default: return emptyContent
             }
         }
@@ -645,6 +646,23 @@ Rectangle {
                     onClicked: Core.surface.releaseSection(xyBox.pageIndex, view.sid)
                 }
             }
+        }
+    }
+
+    // ------------------------------------------------------------ palettes (ola 4)
+    // the palettes of «Programar» in big buttons, the fixture groups above:
+    // each one on the group chosen or off it, live
+    Component {
+        id: palettesContent
+        PalettesSection {
+            section: view.section
+            pageIndex: view.surface ? view.surface.currentPage : 0
+            sid: view.sid
+            editing: view.editing
+            backgroundColor: view.backgroundColor
+            textColor: view.textColor
+            textDimColor: view.textDimColor
+            textFaintColor: view.textFaintColor
         }
     }
 

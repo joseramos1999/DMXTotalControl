@@ -74,6 +74,7 @@ En dessous, la page avec ses sections, comme sur l’ordinateur :
 - **Groupes** : leurs scènes en boutons et leur master.
 - **Playbacks** : les bandes avec leur nom, la cue en cours et la suivante, **GO**, **Retour**, leur fader et **Flash**. Un fader A/B affiche « A/B » et où en est son fondu, avec une bordure en pointillés. Les sections qui suivent la page actuelle ont ◀ ▶ pour la changer.
 - **Roue de couleur** et **grille XY**, avec leurs boutons **Libérer** et **Centre**.
+- **Palettes** : les groupes en haut et les palettes par classe. Un appui met ou retire la palette sur le groupe choisi, et **Tout retirer** les retire toutes. Le groupe choisi est le même sur l’ordinateur et sur les téléphones.
 - **Horloge**, **Rythme** (**GO**, **Stop** et **BeatGO** ; les boutons de scènes à pas, de cuelists ou de FX en « BPM du show » contiennent leur barre de rythme), **notes**, **en cours** et **image**.
 - **Minuteur** : c’est le même que sur l’ordinateur, avec **Démarrer** / **Pause** et **Réinitialiser**. Si vous le démarrez sur le téléphone, il compte aussi sur l’ordinateur. Si vous le mettez en pause sur l’ordinateur, il s’arrête sur tous les téléphones. En compte à rebours, il devient orange dans la dernière minute et rouge en arrivant à zéro.
 - **Niveaux DMX** : les 512 canaux de l’univers choisi, comme sur l’ordinateur : plus la valeur est haute, plus la case est lumineuse. Le téléphone les reçoit environ 8 fois par seconde, seulement tant que cette page est à l’écran.

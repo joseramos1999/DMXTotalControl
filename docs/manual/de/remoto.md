@@ -74,6 +74,7 @@ Darunter die Seite mit ihren Bereichen, wie auf dem Computer:
 - **Gruppen**: ihre Szenen als Tasten und ihr Master.
 - **Playbacks**: die Streifen mit Name, laufendem und nächstem Cue, **GO**, **Zurück**, Fader und **Flash**. Ein A/B-Fader zeigt „A/B“ und wie weit seine Überblendung ist, mit gestricheltem Rand. Bereiche, die der aktuellen Seite folgen, haben ◀ ▶ zum Wechseln.
 - **Farbrad** und **XY-Feld**, mit ihren Tasten **Freigeben** und **Mitte**.
+- **Paletten**: oben die Gruppen und die Paletten nach Art. Ein Tippen setzt die Palette auf die gewählte Gruppe oder nimmt sie weg, und **Alle entfernen** nimmt alle weg. Die gewählte Gruppe ist auf dem Computer und auf den Smartphones dieselbe.
 - **Uhr**, **Rhythmus** (**GO**, **Stop** und **BeatGO**; die Tasten von Szenen mit Schritten, Cuelists oder FX auf „BPM der Show“ enthalten ihren Rhythmusbalken), **Notizen**, **Läuft gerade** und **Bild**.
 - **Timer**: derselbe wie auf dem Computer, mit **Starten** / **Pause** und **Zurücksetzen**. Starten Sie ihn auf dem Smartphone, läuft er auch auf dem Computer. Halten Sie ihn auf dem Computer an, stoppt er auf allen Smartphones. Als Countdown wird er in der letzten Minute orange und bei null rot.
 - **DMX-Pegel**: die 512 Kanäle des gewählten Universums, wie auf dem Computer: Je höher der Wert, desto heller das Feld. Das Smartphone erhält sie etwa 8-mal pro Sekunde, nur solange diese Seite auf dem Bildschirm ist.

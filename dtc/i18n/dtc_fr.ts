@@ -8406,6 +8406,57 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     </message>
 </context>
 <context>
+    <name>PalettesSection</name>
+    <message>
+        <source>Its own fixtures</source>
+        <translation>Ses propres fixtures</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensité</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Faisceau</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>The group the palettes go on</source>
+        <translation>Le groupe où vont les palettes</translation>
+    </message>
+    <message>
+        <source>Remove all</source>
+        <translation>Tout retirer</translation>
+    </message>
+    <message>
+        <source>Take every palette of this section off the chosen group</source>
+        <translation>Retire du groupe choisi toutes les palettes de cette section</translation>
+    </message>
+    <message>
+        <source>Not for the fixtures of this group</source>
+        <translation>Ne va pas sur les fixtures de ce groupe</translation>
+    </message>
+    <message>
+        <source>No palettes yet. Record them in Program.</source>
+        <translation>Pas encore de palettes. Enregistrez-les dans Programmer.</translation>
+    </message>
+    <message>
+        <source>No palettes of this kind yet. Record them in Program.</source>
+        <translation>Pas encore de palettes de cette classe. Enregistrez-les dans Programmer.</translation>
+    </message>
+</context>
+<context>
     <name>PalettesView</name>
     <message>
         <source>Intensity</source>
@@ -12459,6 +12510,38 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Comme une modification en direct du programmeur&#xa0;: elle passe par-dessus les scènes jusqu’à ce que vous la libériez.</translation>
     </message>
     <message>
+        <source>Kind</source>
+        <translation>Classe</translation>
+    </message>
+    <message>
+        <source>All the kinds</source>
+        <translation>Toutes les classes</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensité</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Faisceau</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Group at the start</source>
+        <translation>Groupe au départ</translation>
+    </message>
+    <message>
+        <source>Like a live edit of the programmer: each button puts its palette on the chosen group, over the scenes, and takes it off again. It never changes the selection or records anything: palettes are recorded and updated in Program.</source>
+        <translation>Comme une modification en direct du programmeur&#xa0;: chaque bouton met sa palette sur le groupe choisi, par-dessus les scènes, et la retire à nouveau. Il ne change jamais la sélection et n’enregistre rien&#xa0;: les palettes s’enregistrent et se mettent à jour dans Programmer.</translation>
+    </message>
+    <message>
         <source>Image</source>
         <translation>Image</translation>
     </message>
@@ -14018,6 +14101,10 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Grille XY (pan et tilt)</translation>
     </message>
     <message>
+        <source>Palettes</source>
+        <translation>Palettes</translation>
+    </message>
+    <message>
         <source>Image</source>
         <translation>Image</translation>
     </message>
@@ -14163,6 +14250,10 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Master</source>
         <translation>Master</translation>
+    </message>
+    <message>
+        <source>Palettes</source>
+        <translation>Palettes</translation>
     </message>
     <message>
         <source>GO · %1</source>
@@ -15873,6 +15964,14 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Add a tab</source>
         <translation>Ajouter un onglet</translation>
+    </message>
+    <message>
+        <source>Palettes</source>
+        <translation>Palettes</translation>
+    </message>
+    <message>
+        <source>The palettes in big buttons and the fixture groups above: put one on or take it off live</source>
+        <translation>Les palettes en grands boutons et les groupes de fixtures au-dessus&#xa0;: mettez ou retirez une palette en direct</translation>
     </message>
     <message>
         <source>Customize the bar…</source>

@@ -41,6 +41,7 @@ Pulsa **«Editar»** para montar la pantalla y **«Hecho»** para volver a usarl
 | **Diales y ruedas** | Una tabla de diales o ruedas sin fin. |
 | **Rueda de color** | Una rueda para dar color a un grupo de fixtures. |
 | **Rejilla XY (pan y tilt)** | Un área para mover cabezas móviles. |
+| **Paletas** | Las paletas de Programar en botones grandes, por clase, con los grupos de fixtures arriba: cada botón pone o quita su paleta en el grupo elegido. |
 | **Imagen** | Una imagen (un logo, un plano…). |
 | **Niveles DMX** | Los 512 canales de un universo, en vivo. |
 | **Vacía** | Nada (en el modo edición, la lista de tipos). |
@@ -57,6 +58,7 @@ Según el tipo, el panel de propiedades muestra:
 - **Llenar con las escenas de un grupo** (botones): pone de una vez un botón por cada escena de ese grupo.
 - **Grupo** (un grupo): cuál muestra.
 - **Fixtures** (rueda de color y rejilla XY): sobre qué grupo de fixtures actúan, o «Todas las fixtures con color» / «Todas las cabezas móviles».
+- **Clase**, **Grupo al empezar** y **Columnas** (paletas): qué paletas muestra («Todas las clases» o una sola), en qué grupo van al abrir el show («Sus propias fixtures» o un grupo de fixtures) y cuántos botones caben en cada fila.
 - **Imagen** (imagen): el archivo, y «Imagen entera» o «Llenar la sección».
 - **Segundos** y **Fecha** (reloj).
 - **Cuenta** (temporizador): «Hacia arriba (cronómetro)» o «Hacia abajo (cuenta atrás)», con sus **Minutos**.
@@ -152,6 +154,19 @@ Para girarlos, arrastra alrededor del centro con el ratón o el dedo, o arriba y
 - **Rejilla XY (pan y tilt)**: arrastra el punto para mover las cabezas. **«Centro»** las lleva al centro.
 
 Las dos actúan como una edición en vivo del programador: van por encima de las escenas hasta que pulsas **«Liberar»**, y entonces las escenas vuelven a dar el color o la posición. Como el programador, dejan fuera los [efectos especiales protegidos](programar.md#efectos-especiales-protegidos) de un grupo mezclado; en un grupo solo de ellos, los valores quedan en el programador, pero no salen. Lo mismo hacen las paletas «Todo» en un grupo.
+
+## Paletas
+
+La sección **Paletas** pone y quita en directo las [paletas](programar.md#paletas) de Programar: no cambia la selección ni graba nada (grabar y actualizar siguen en Programar).
+
+- Arriba, los grupos: **«Sus propias fixtures»** (cada paleta en los fixtures con los que se grabó) y tus [grupos de fixtures](patch.md#grupos-de-fixtures). Toca uno para elegirlo y se ilumina. Cambiar de grupo no quita nada: los botones muestran lo que está puesto en el grupo elegido.
+- Debajo, las paletas en botones grandes con su color, por clase (**Intensidad**, **Posición**, **Color**, **Haz** y **Todo**, cada una con su título), o solo las de la **Clase** elegida. Un toque pone la paleta en el grupo elegido y el botón se enciende; otro toque, o el clic derecho, la quita y las escenas vuelven a dar esos canales. Otra paleta de la misma clase en ese grupo ocupa su lugar.
+- Una paleta que no va en ningún fixture del grupo sale atenuada y no se puede pulsar.
+- **«Quitar todas»** quita del grupo elegido todas las paletas de la sección.
+
+Hace lo mismo que un botón «Una paleta»: una edición en vivo del programador, por encima de las escenas, que se ve en Programar y que «Grabar» incluye. «Restablecer todo» de Programar la quita, y también una escena que empieza en esos canales, según la opción [«Al lanzar una escena, las ediciones en vivo»](opciones.md#reproducción); «Parar todo», «Liberar grupos» y el Blackout no. Con «Limpiar el programador después de grabar» (activada de serie), grabar o actualizar en Programar también la quita, igual que cargar una escena o una cue para editarla; con «Ciego» activo, el botón se enciende pero la paleta no sale a las luces hasta que lo desactivas. La primera vez que pones una paleta en fixtures con los que no se grabó, les da su sitio en el abanico, y eso se guarda con el show.
+
+El grupo elegido es el mismo en el ordenador y en los móviles y no se guarda: al abrir el show vuelve a su **«Grupo al empezar»**. La sección funciona también con el SHOW bloqueado y en el [control remoto](remoto.md). En el modo Mapear, una paleta se asigna a un pad sobre el grupo elegido en ese momento, y el mapeo se queda con ese grupo.
 
 ## Grupos y mezclador
 

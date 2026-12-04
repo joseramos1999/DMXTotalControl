@@ -203,7 +203,7 @@ Clic destro su una palette:
 
 Un'icona di collegamento sulla palette indica che ci sono scene che la usano; il testo che compare passando il mouse dice quante, e su quante fixture in più è distribuita.
 
-> **Consiglio:** le palette si possono mettere nello [SHOW](show.md) (azione «Una palette»), nel [controllo remoto](remoto.md) e in una [mappatura](mapeos.md), sulle loro fixture o su un gruppo, come modifica dal vivo. Alt+clic su una palette la porta nello SHOW.
+> **Consiglio:** le palette si possono mettere nello [SHOW](show.md) (azione «Una palette», o una pagina intera con la sezione [Palette](show.md#palette)), nel [controllo remoto](remoto.md) e in una [mappatura](mapeos.md), sulle loro fixture o su un gruppo, come modifica dal vivo. Alt+clic su una palette la porta nello SHOW.
 
 ## FX
 

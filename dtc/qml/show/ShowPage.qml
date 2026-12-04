@@ -70,6 +70,7 @@ Item {
         { type: "dials", name: qsTr("Dials and wheels"), icon: Theme.iconCircle },
         { type: "colour", name: qsTr("Colour wheel"), icon: Theme.iconPalette },
         { type: "xy", name: qsTr("XY grid (pan and tilt)"), icon: Theme.iconTarget },
+        { type: "palettes", name: qsTr("Palettes"), icon: Theme.iconPalette },
         { type: "image", name: qsTr("Image"), icon: Theme.iconStar },
         { type: "monitor", name: qsTr("DMX levels"), icon: Theme.iconPlug },
         { type: "empty", name: qsTr("Empty"), icon: Theme.iconClose }

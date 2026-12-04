@@ -65,6 +65,9 @@ class PaletteManager : public QObject
      *  the fixtures it was not recorded on that have a place in its fan;
      *  scenes: the scenes, the cuelists and the steps that use it) */
     Q_PROPERTY(QVariantList palettes READ palettes NOTIFY palettesChanged)
+    /** (barra de pestañas · ola 4) How many times the palettes changed: what
+     *  follows them without reading them all (palettes counts their uses) */
+    Q_PROPERTY(int revision READ revision NOTIFY palettesChanged)
     /** How each palette is on the selection: { "<id>": 0 none, 1 some, 2 all } */
     Q_PROPERTY(QVariantMap states READ states NOTIFY statesChanged)
     /** How many programmer values of the selection each type would record: { type: n } */
@@ -84,6 +87,11 @@ public:
     static QString word(const QString &type);
 
     QVariantList palettes() const;
+    /** (ola 4) The palettes in the order of palettes(), of $type only (""
+     *  every one), with { id, type, number, name, code, color } and nothing
+     *  counted: for what reads them often (the SHOW, the phones) */
+    QVariantList briefs(const QString &type = QString()) const;
+    int revision() const { return m_revision; }
     QVariantMap states() const;
     QVariantMap recordable() const;
     /** One palette, like in palettes(), or an empty map */
@@ -123,6 +131,17 @@ public:
      *  with $groupId -1 */
     void setLive(int id, int groupId, bool on);
     bool isLive(int id, int groupId) const;
+    /** (barra de pestañas · ola 4) Whether the palette $id goes on a
+     *  fixture of the group (-1: its own fixtures) live: setLive does
+     *  nothing when it doesn't */
+    bool canGoLive(int id, int groupId) const;
+    /** How each palette of $ids is live on the group: 1 on (isLive), 0 off,
+     *  -1 it goes on none of its fixtures (canGoLive); IDs of no palette are
+     *  left out. The values of the programmer read once (the phones' state).
+     *  On (isLive too): every value it gives the group comes from it; with
+     *  fixtures that aren't protected special effects, those that are say
+     *  nothing (the programmer gives them none: applyPaletteValues) */
+    QHash<int, int> liveStates(const QList<int> &ids, int groupId) const;
 
     /** The values of a palette on a fixture: channel -> value (empty: it doesn't apply) */
     QMap<quint32, uchar> valuesFor(int id, quint32 fixtureId) const;
@@ -228,6 +247,9 @@ private:
     QColor colourOf(const QString &type, const QList<Entry> &entries) const;
     /** The fixtures a live palette goes on */
     QList<quint32> liveFixtures(const Palette &palette, int groupId) const;
+    /** As liveStates, one palette, with the palettes of the programmer
+     *  values $refs */
+    int liveState(const Palette &palette, int groupId, const QHash<QPair<quint32, quint32>, int> &refs) const;
     /** The palette changed: the programmer and the scenes that use it follow */
     void propagate(int id);
     /** The programmer values of the selection now come from the palette */
@@ -246,6 +268,8 @@ private:
     /** cuelists and steps: ID -> the palettes they refer to (their references
      *  live in their cues and steps) */
     QHash<quint32, QSet<int>> m_listRefs;
+    /** palettesChanged, counted */
+    int m_revision;
     /** states() and recordable(), made once after each change */
     mutable bool m_statesDirty;
     mutable QVariantMap m_states;

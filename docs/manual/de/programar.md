@@ -203,7 +203,7 @@ Rechtsklick auf eine Palette:
 
 Ein Verknüpfungssymbol auf der Palette zeigt an, dass Szenen sie verwenden; der Text beim Darüberfahren sagt, wie viele, und auf wie viele weitere Fixtures sie verteilt ist.
 
-> **Tipp:** Paletten lassen sich in die [SHOW](show.md) (Aktion „Eine Palette“), in die [Fernsteuerung](remoto.md) und in eine [Zuordnung](mapeos.md) legen, auf ihre eigenen Fixtures oder auf eine Gruppe, als Live-Änderung. Alt+Klick auf eine Palette bringt sie in die SHOW.
+> **Tipp:** Paletten lassen sich in die [SHOW](show.md) (Aktion „Eine Palette“ oder eine ganze Seite mit dem Bereich [Paletten](show.md#paletten)), in die [Fernsteuerung](remoto.md) und in eine [Zuordnung](mapeos.md) legen, auf ihre eigenen Fixtures oder auf eine Gruppe, als Live-Änderung. Alt+Klick auf eine Palette bringt sie in die SHOW.
 
 ## FX
 

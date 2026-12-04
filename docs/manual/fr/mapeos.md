@@ -58,7 +58,7 @@ Un contrôle du programme peut avoir plusieurs mappages (par exemple, un pad d�
 - **Mixeur** : sur chaque bande, le dimmer, la teinte, la saturation, le stroboscope et sa vitesse, et les boutons Full, Blackout, Flash, Flash excl. et Full excl.
 - **Programmer** : les palettes.
 - **Playbacks** : les noms de page, ◀ ▶ de page, « Tout libérer », « Retour », le grand GO, et pour chaque playback sa ×, son nom (sélectionner), ses trois boutons et son fader.
-- **SHOW** : les boutons et les faders (le fader entier, avec tous ses éléments), et ◀ ▶ des sections de playbacks.
+- **SHOW** : les boutons et les faders (le fader entier, avec tous ses éléments), ◀ ▶ des sections de playbacks et les palettes des sections [Palettes](show.md#palettes) (sur le groupe choisi à ce moment-là).
 - **La barre d’onglets** non : en mode Mapper, elle continue de changer de page. Pour ouvrir un onglet depuis un pad ou une touche, créez sur cette page un mappage [« Aller à un onglet »](mapeos.md#aller-à-un-onglet), et pour une page du SHOW, un mappage [« Page du SHOW »](mapeos.md#page-du-show).
 
 ## La liste des mappages

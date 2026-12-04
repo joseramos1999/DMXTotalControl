@@ -50,8 +50,11 @@ PaletteManager::PaletteManager(Doc *doc, Programmer *programmer, PatchManager *p
     , m_programmer(programmer)
     , m_patch(patch)
     , m_lastId(0)
+    , m_revision(0)
     , m_statesDirty(true)
 {
+    // (first: what follows the revision reads the new one)
+    connect(this, &PaletteManager::palettesChanged, this, [this]() { m_revision++; });
     connect(m_doc, SIGNAL(functionRemoved(quint32)), this, SLOT(slotFunctionRemoved(quint32)));
     // the cuelists and steps keep their references in the cues and steps:
     // their counts follow the edits
@@ -192,6 +195,20 @@ QVariantList PaletteManager::palettes() const
     QVariantList list;
     for (const Palette &p : m_palettes)
         list.append(toMap(p));
+    return list;
+}
+
+QVariantList PaletteManager::briefs(const QString &type) const
+{
+    QVariantList list;
+    for (const Palette &p : m_palettes)
+    {
+        if (type.isEmpty() == false && p.type != type)
+            continue;
+        list.append(QVariantMap({ { "id", p.id }, { "type", p.type }, { "number", p.number }, { "name", p.name },
+                                  { "code", word(p.type) + QLatin1Char(' ') + QString::number(p.number) },
+                                  { "color", p.color.isValid() ? p.color.name() : QString() } }));
+    }
     return list;
 }
 
@@ -1125,18 +1142,48 @@ bool PaletteManager::isLive(int id, int groupId) const
     const Palette *p = find(id);
     if (p == nullptr)
         return false;
-    const QList<quint32> fixtures = liveFixtures(*p, groupId);
-    if (fixtures.isEmpty())
-        return false;
+    return liveState(*p, groupId, m_programmer->paletteRefs()) == 1;
+}
+
+bool PaletteManager::canGoLive(int id, int groupId) const
+{
+    const Palette *p = find(id);
+    return p != nullptr && liveFixtures(*p, groupId).isEmpty() == false;
+}
+
+QHash<int, int> PaletteManager::liveStates(const QList<int> &ids, int groupId) const
+{
+    QHash<int, int> states;
     const QHash<QPair<quint32, quint32>, int> refs = m_programmer->paletteRefs();
+    for (int id : ids)
+        if (const Palette *p = find(id))
+            states.insert(id, liveState(*p, groupId, refs));
+    return states;
+}
+
+int PaletteManager::liveState(const Palette &p, int groupId, const QHash<QPair<quint32, quint32>, int> &refs) const
+{
+    const QList<quint32> fixtures = liveFixtures(p, groupId);
+    if (fixtures.isEmpty())
+        return -1;
+    // (as Programmer::applyPaletteValues: beside a fixture that isn't a
+    // protected special effect, one that is takes nothing from it, so it
+    // says nothing of its state; setLive off still releases it)
+    auto isProtected = [this](quint32 fid) { return m_patch != nullptr && m_patch->isProtected(fid); };
+    const bool unprotected = std::any_of(fixtures.cbegin(), fixtures.cend(), [&isProtected](quint32 fid) {
+        return isProtected(fid) == false;
+    });
+    // (on while every value it gives the group comes from it)
     for (quint32 fid : fixtures)
     {
-        const QMap<quint32, uchar> values = valuesFor(id, fid);
+        if (unprotected && isProtected(fid))
+            continue;
+        const QMap<quint32, uchar> values = valuesFor(p.id, fid);
         for (auto it = values.cbegin(); it != values.cend(); ++it)
-            if (refs.value(qMakePair(fid, it.key()), -1) != id)
-                return false;
+            if (refs.value(qMakePair(fid, it.key()), -1) != p.id)
+                return 0;
     }
-    return true;
+    return 1;
 }
 
 /*********************************************************************

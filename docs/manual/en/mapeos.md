@@ -58,7 +58,7 @@ A control of the program can have several mappings (for example, a pad of a cont
 - **Mixer**: on each strip, the dimmer, the hue, the saturation, the strobe and its speed, and the Full, Blackout, Flash, Flash excl. and Full excl. buttons.
 - **Program**: the palettes.
 - **Playbacks**: the page names, page ◀ ▶, “Release all”, “Back”, the big GO, and on each playback its ×, its name (select), its three buttons and its fader.
-- **SHOW**: the buttons and the faders (the whole fader, with all its elements), and ◀ ▶ of the playbacks sections.
+- **SHOW**: the buttons and the faders (the whole fader, with all its elements), ◀ ▶ of the playbacks sections and the palettes of the [Palettes](show.md#palettes) sections (on the group chosen at that moment).
 - **The tab bar** can't be: in Learn mode it keeps changing pages. To open a tab from a pad or a key, make a [“Go to a tab”](mapeos.md#go-to-a-tab) mapping on this page, and for a SHOW page, a [“SHOW page”](mapeos.md#show-page) one.
 
 ## The mapping list

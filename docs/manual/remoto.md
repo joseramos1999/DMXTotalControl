@@ -74,6 +74,7 @@ Debajo, la página con sus secciones, como en el ordenador:
 - **Grupos**: sus escenas como botones y su master.
 - **Playbacks**: las tiras con su nombre, la cue que suena y la siguiente, **GO**, **Atrás**, su fader y **Flash**. Un fader A/B muestra «A/B» y lo que lleva su fundido, con el borde discontinuo. Las secciones que siguen la página actual tienen ◀ ▶ para cambiarla.
 - **Rueda de color** y **rejilla XY**, con sus botones **Liberar** y **Centro**.
+- **Paletas**: los grupos arriba y las paletas por clase. Un toque pone o quita la paleta en el grupo elegido, y **Quitar todas** las quita todas. El grupo elegido es el mismo en el ordenador y en los móviles.
 - **Reloj**, **Ritmo** (**GO**, **Stop** y **BeatGO**; los botones de escenas con pasos, cuelists o FX en «BPM del show» llevan dentro su barra del ritmo), **notas**, **sonando ahora** e **imagen**.
 - **Temporizador**: es el mismo que en el ordenador, con **Iniciar** / **Pausa** y **Reiniciar**. Si lo inicias en el móvil, cuenta también en el ordenador. Si lo pausas en el ordenador, se para en todos los móviles. En cuenta atrás se pone naranja en el último minuto y rojo al llegar a cero.
 - **Niveles DMX**: los 512 canales del universo elegido, como en el ordenador: cada casilla brilla más cuanto mayor es su valor. El móvil los recibe unas 8 veces por segundo, solo mientras esa página está en pantalla.

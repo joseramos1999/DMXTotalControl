@@ -74,6 +74,7 @@ Sotto, la pagina con le sue sezioni, come sul computer:
 - **Gruppi**: le loro scene come tasti e il loro master.
 - **Playback**: le strisce con il loro nome, la cue in riproduzione e la successiva, **GO**, **Indietro**, il loro fader e **Flash**. Un fader A/B mostra «A/B» e a che punto è la sua dissolvenza, con il bordo tratteggiato. Le sezioni che seguono la pagina attuale hanno ◀ ▶ per cambiarla.
 - **Ruota dei colori** e **griglia XY**, con i loro tasti **Rilascia** e **Centro**.
+- **Palette**: i gruppi in alto e le palette per classe. Un tocco mette o toglie la palette sul gruppo scelto, e **Togli tutte** le toglie tutte. Il gruppo scelto è lo stesso sul computer e sui telefoni.
 - **Orologio**, **Ritmo** (**GO**, **Stop** e **BeatGO**; i tasti di scene a passi, di cuelist o di FX in «BPM dello show» contengono la loro barra del ritmo), **note**, **in riproduzione ora** e **immagine**.
 - **Timer**: è lo stesso del computer, con **Avvia** / **Pausa** e **Azzera**. Se lo avvii sul telefono, conta anche sul computer. Se lo metti in pausa sul computer, si ferma su tutti i telefoni. Nel conto alla rovescia diventa arancione nell'ultimo minuto e rosso quando arriva a zero.
 - **Livelli DMX**: i 512 canali dell'universo scelto, come sul computer: più alto è il valore, più la casella è luminosa. Il telefono li riceve circa 8 volte al secondo, solo mentre quella pagina è sullo schermo.

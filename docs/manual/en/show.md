@@ -41,6 +41,7 @@ Press **“Edit”** to build the screen and **“Done”** to use it again. In 
 | **Dials and wheels** | A table of dials or endless wheels. |
 | **Colour wheel** | A wheel to give colour to a fixture group. |
 | **XY grid (pan and tilt)** | An area to move moving heads. |
+| **Palettes** | The palettes from Program in big buttons, by kind, with the fixture groups above: each button puts its palette on the chosen group or takes it off. |
 | **Image** | An image (a logo, a plan…). |
 | **DMX levels** | The 512 channels of a universe, live. |
 | **Empty** | Nothing (in edit mode, the list of types). |
@@ -57,6 +58,7 @@ Depending on the type, the properties panel shows:
 - **Fill with the scenes of a group** (buttons): adds one button for each scene of that group in one go.
 - **Group** (a group): which one it shows.
 - **Fixtures** (colour wheel and XY grid): which fixture group they act on, or “All the fixtures with colour” / “All the moving heads”.
+- **Kind**, **Group at the start** and **Columns** (palettes): which palettes it shows (“All the kinds” or a single one), which group they go on when the show opens (“Its own fixtures” or a fixture group) and how many buttons fit in each row.
 - **Image** (image): the file, and “Whole image” or “Fill the section”.
 - **Seconds** and **Date** (clock).
 - **Counts** (timer): “Up (stopwatch)” or “Down (countdown)”, with its **Minutes**.
@@ -152,6 +154,19 @@ To turn them, drag around the centre with the mouse or your finger, or up and do
 - **XY grid (pan and tilt)**: drag the dot to move the heads. **“Centre”** takes them to the centre.
 
 Both act as a live edit of the programmer: they stay over the scenes until you press **“Release”**, and then the scenes give the colour or the position again. As the programmer does, they leave out the [protected special effects](programar.md#protected-special-effects) of a mixed group; on a group of only them, the values stay in the programmer but don't go out. “All” palettes on a group do the same.
+
+## Palettes
+
+The **Palettes** section puts the [palettes](programar.md#palettes) from Program on and takes them off live: it never changes the selection or records anything (recording and updating stay in Program).
+
+- Above, the groups: **“Its own fixtures”** (each palette on the fixtures it was recorded with) and your [fixture groups](patch.md#fixture-groups). Touch one to choose it and it lights up. Changing the group takes nothing off: the buttons show what is on the chosen group.
+- Below, the palettes in big buttons with their colour, by kind (**Intensity**, **Position**, **Colour**, **Beam** and **All**, each with its title), or only those of the chosen **Kind**. A touch puts the palette on the chosen group and the button lights up; another touch, or a right click, takes it off and the scenes give those channels again. Another palette of the same kind on that group takes its place.
+- A palette that goes on no fixture of the group is dimmed and can't be pressed.
+- **“Remove all”** takes every palette of the section off the chosen group.
+
+It does the same as an “A palette” button: a live edit of the programmer, over the scenes, that shows in Program and that “Record” includes. “Reset all” in Program takes it off, and so does a scene that starts on those channels, as the option [“When a scene starts, the live edits”](opciones.md#playback) says; “Stop all”, “Release groups” and the Blackout don't. With “Clear the programmer after recording” (on by default), recording or updating in Program takes it off too, and so does loading a scene or a cue to edit it; with “Blind” on, the button lights but the palette doesn't reach the lights until you turn it off. The first time you put a palette on fixtures it was not recorded with, it gives them their place in the fan, and that is saved with the show.
+
+The chosen group is the same on the computer and on the phones and is not saved: when the show opens it goes back to its **“Group at the start”**. The section also works with the SHOW locked and on the [remote control](remoto.md). In Learn mode, a palette is assigned to a pad on the group chosen at that moment, and the mapping keeps that group.
 
 ## Groups and mixer
 

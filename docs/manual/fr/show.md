@@ -41,6 +41,7 @@ Appuyez sur **« Modifier »** pour construire l’écran et sur **« Termin�
 | **Rotatifs et roues** | Un tableau de rotatifs ou de molettes sans fin. |
 | **Roue de couleur** | Une roue pour donner une couleur à un groupe de fixtures. |
 | **Grille XY (pan et tilt)** | Une zone pour bouger des lyres. |
+| **Palettes** | Les palettes de Programmer en grands boutons, par classe, avec les groupes de fixtures au-dessus : chaque bouton met ou retire sa palette sur le groupe choisi. |
 | **Image** | Une image (un logo, un plan…). |
 | **Niveaux DMX** | Les 512 canaux d’un univers, en direct. |
 | **Vide** | Rien (en mode édition, la liste des types). |
@@ -57,6 +58,7 @@ Selon le type, le panneau des propriétés affiche :
 - **Remplir avec les scènes d’un groupe** (boutons) : place d’un coup un bouton pour chaque scène de ce groupe.
 - **Groupe** (un groupe) : lequel elle affiche.
 - **Fixtures** (roue de couleur et grille XY) : le groupe de fixtures sur lequel elles agissent, ou « Tous les fixtures avec couleur » / « Toutes les lyres ».
+- **Classe**, **Groupe au départ** et **Colonnes** (palettes) : quelles palettes elle affiche (« Toutes les classes » ou une seule), sur quel groupe elles vont à l’ouverture du show (« Ses propres fixtures » ou un groupe de fixtures) et combien de boutons tiennent sur chaque ligne.
 - **Image** (image) : le fichier, et « Image entière » ou « Remplir la section ».
 - **Secondes** et **Date** (horloge).
 - **Compte** (minuteur) : « Croissant (chronomètre) » ou « Décroissant (compte à rebours) », avec ses **Minutes**.
@@ -152,6 +154,19 @@ Pour les tourner, faites glisser autour du centre avec la souris ou le doigt, ou
 - **Grille XY (pan et tilt)** : faites glisser le point pour bouger les lyres. **« Centre »** les ramène au centre.
 
 Les deux agissent comme une modification en direct du programmeur : elles passent par-dessus les scènes jusqu’à ce que vous appuyiez sur **« Libérer »**, et les scènes rendent alors la couleur ou la position. Comme le programmeur, elles laissent de côté les [effets spéciaux protégés](programar.md#effets-spéciaux-protégés) d’un groupe mélangé ; sur un groupe qui n’a qu’eux, les valeurs restent dans le programmeur, mais ne sortent pas. Les palettes « Tout » sur un groupe font de même.
+
+## Palettes
+
+La section **Palettes** met et retire en direct les [palettes](programar.md#palettes) de Programmer : elle ne change pas la sélection et n’enregistre rien (enregistrer et mettre à jour restent dans Programmer).
+
+- En haut, les groupes : **« Ses propres fixtures »** (chaque palette sur les fixtures avec lesquels elle a été enregistrée) et vos [groupes de fixtures](patch.md#groupes-de-fixtures). Touchez-en un pour le choisir : il s’allume. Changer de groupe ne retire rien : les boutons montrent ce qui est mis sur le groupe choisi.
+- En dessous, les palettes en grands boutons avec leur couleur, par classe (**Intensité**, **Position**, **Couleur**, **Faisceau** et **Tout**, chacune avec son titre), ou seulement celles de la **Classe** choisie. Un appui met la palette sur le groupe choisi et le bouton s’allume ; un autre appui, ou un clic droit, la retire et les scènes redonnent ces canaux. Une autre palette de la même classe sur ce groupe prend sa place.
+- Une palette qui ne va sur aucun fixture du groupe apparaît atténuée et ne peut pas être pressée.
+- **« Tout retirer »** retire du groupe choisi toutes les palettes de la section.
+
+Elle fait la même chose qu’un bouton « Une palette » : une modification en direct du programmeur, par-dessus les scènes, que Programmer affiche et qu’« Enregistrer » inclut. « Tout réinitialiser » de Programmer la retire, ainsi qu’une scène qui démarre sur ces canaux, selon l’option [« Quand une scène démarre, les modifications en direct »](opciones.md#lecture) ; « Tout arrêter », « Libérer les groupes » et le Blackout, non. Avec « Vider le programmeur après l’enregistrement » (activée par défaut), enregistrer ou mettre à jour dans Programmer la retire aussi, tout comme charger une scène ou une cue pour la modifier ; avec « Aveugle » actif, le bouton s’allume mais la palette ne sort pas vers les projecteurs tant que vous ne le désactivez pas. La première fois que vous mettez une palette sur des fixtures avec lesquels elle n’a pas été enregistrée, elle leur donne leur place dans l’éventail, et cela s’enregistre avec le show.
+
+Le groupe choisi est le même sur l’ordinateur et sur les téléphones et ne s’enregistre pas : à l’ouverture du show, il revient à son **« Groupe au départ »**. La section fonctionne aussi avec le SHOW verrouillé et dans la [télécommande](remoto.md). En mode Mapper, une palette s’assigne à un pad sur le groupe choisi à ce moment-là, et le mappage garde ce groupe.
 
 ## Groupes et mixeur
 
