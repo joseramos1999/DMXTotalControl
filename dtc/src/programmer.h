@@ -387,10 +387,29 @@ public:
      *  and pan/tilt FX of the selection go). A link group with R/G/B and
      *  C/M/Y layers (any macro) keeps the C/M/Y off a fixture with red, green
      *  and blue, and its FX on different fixtures share their places.
+     *  DMX Total Control (FX ola B): $onTop («añadir encima»): the other FX
+     *  of the selection stay (none goes for a base, nor for the whole
+     *  movement); an FX on the same parameter and fixtures is still replaced.
      *  @return how many layers went on */
     int applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QString, int> &bases,
                      const QList<QList<FxTools::FixtureLook>> &looks = {}, bool factory = false,
-                     const QString &category = QString());
+                     const QString &category = QString(), bool onTop = false);
+    /** DMX Total Control (FX ola B): «Cambiar la forma»: the FX of $param the
+     *  selection is on take the shape of $shape and keep the rest (the speed,
+     *  the size, the timing, the phase, each fixture's own size, phase,
+     *  shift and delay): the mode, or for pan/tilt the figure, its rotation
+     *  and its inverts (a fixture inverted against the FX stays so: a mirror
+     *  stays one). On the selected fixtures only when the FX has others.
+     *  Nothing else changes: no fixture joins, no FX starts. But a dimmer FX
+     *  that now only lowers the light (it raised it) takes a dimmer at 0 to
+     *  full, and one that now never lowers it (it only lowered it) takes a
+     *  dimmer at full to $shape "dimmerBase" (the macro's, else 0), or
+     *  nothing would show. @return how many FX changed */
+    Q_INVOKABLE int swapFxShape(const QString &param, const QVariantMap &shape);
+    /** DMX Total Control: whether the selection is on an FX of $param */
+    bool hasFxOn(const QString &param) const;
+    /** DMX Total Control: the show the programmer works on */
+    Doc *doc() const;
     /** DMX Total Control: what each fixture of $layer does, in its order: the
      *  programmer values of the parameter (pan and tilt for pan/tilt; none for
      *  a virtual dimmer, whose level is the layer's) and its own way */

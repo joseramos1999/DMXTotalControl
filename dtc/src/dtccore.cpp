@@ -213,6 +213,8 @@ DtcCore::DtcCore(QObject *parent)
     m_effects->setSettings(m_settings);
     m_timeline = new TimelineEditor(m_doc, m_programmer, this);
     m_fxMacros = new FxMacros(m_programmer, this);
+    // (FX ola B: its favourites, on this computer)
+    m_fxMacros->setSettings(m_settings);
     // pages of playbacks: cuelists and scenes with GO, flash and a fader;
     // Record on a playback records into its cuelist
     m_playbacks = new PlaybackManager(m_doc, m_programmer, m_cuelists, m_settings, this);

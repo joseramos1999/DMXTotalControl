@@ -175,6 +175,8 @@ ApplicationWindow {
     /** The Program page on the FX (developer option --fx, and Scenes › New › FX) */
     property bool showFx: false
     property bool showPalettes: false
+    /** Developer option --fx-import: the FX of the Program page importing this library of FX macros */
+    property url startFxImport
     property bool showKeypad: false
     /** Developer option --record: the record dialog of the Program page */
     property bool showRecord: false
@@ -3077,6 +3079,7 @@ ApplicationWindow {
                     id: programmerPage
                     startFx: window.showFx
                     startPalettes: window.showPalettes
+                    startFxImport: window.startFxImport
                     startKeypad: window.showKeypad
                     startRecord: window.showRecord
                     onMessage: (text, isError) => window.showMessage(text, isError)

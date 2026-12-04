@@ -45,6 +45,9 @@ Item {
     /** Open on the FX view */
     property bool startFx: false
     property bool startPalettes: false
+    /** Developer option --fx-import: the FX open, importing this library of FX macros */
+    property url startFxImport
+    onStartFxImportChanged: if (startFxImport.toString().length > 0) { openFx(); fxPanel.startImport(startFxImport) }
     property bool startKeypad: false
     onStartKeypadChanged: if (startKeypad) commandBar.openKeypad()
     /** Developer option --record: the record dialog open */
@@ -1019,8 +1022,13 @@ Item {
                     }
 
                     FxPanel {
+                        id: fxPanel
                         anchors { fill: parent; margins: 8 }
                         visible: channelsPanel.view === "fx"
+                        onMessage: (text, isError) => page.message(text, isError)
+                        // (FX ola B: a macro clicked, the search emptied or
+                        // hidden: typing on the page goes to the command line)
+                        onKeyboardBack: if (page.visible) commandBar.focusLine()
                     }
 
                     PalettesView {

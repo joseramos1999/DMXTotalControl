@@ -65,6 +65,7 @@ Funcionan en la página Playbacks siempre que no estés escribiendo en un campo 
 | **Intro** | Ejecuta el comando |
 | **↑** / **↓** | Los últimos comandos |
 | **Esc** | Vacía la línea de comandos (con la línea vacía y grupos aislados en el plano, termina el aislamiento; si no, Parar todo) |
+| **Esc** en «Buscar…» de las macros FX | Vacía la búsqueda y devuelve el teclado a la línea de comandos (si ya está vacía, no toca la línea de comandos: con grupos aislados en el plano, termina el aislamiento; si no, Parar todo) |
 
 Consulta [la línea de comandos](programar.md#línea-de-comandos).
 
@@ -128,6 +129,7 @@ Después de hacer clic en un fader o un deslizador:
 |---|---|---|
 | **Alt+clic** | Casi cualquier control | Lo lleva a la página del SHOW abierta |
 | **Mayús+clic** | Modo Mapear | Usa el control en lugar de mapearlo |
+| **Mayús+clic** | Una macro FX (Programar) | La añade encima, sin quitar los demás FX de la selección (sí uno de los mismos canales) |
 | **Ctrl+clic** | Botones Flash del mezclador | Dejan el flash encendido hasta el siguiente clic |
 | **Ctrl+clic** / **Mayús+clic** | Fixtures, grupos y plano 2D (Programar y Patch), lista de escenas, bloques de una super escena | Añade o quita de la selección |
 | **Alt+clic** / **Alt** al dibujar | Fichas de Programar, plano 2D y su leyenda (Programar y Patch) | Quita de la selección |
@@ -135,6 +137,7 @@ Después de hacer clic en un fader o un deslizador:
 | Arrastrar con el botón derecho o central | Plano 2D | Mueve la vista (doble clic: la centra) |
 | Clic derecho | Botón 15° del plano 2D | Gira hacia el otro lado |
 | Clic derecho, o mantener el dedo | Un fixture del plano 2D | Abre su menú |
+| Clic derecho, o su **⋯** | Una macro FX (Programar) | Abre su menú: favorita, cambiar la forma, duplicar… |
 | Clic derecho | Botón del SHOW (en directo) | Para lo que lanza (su escena, su grupo, su playback o su paleta), también con GO; el de «Armar efectos» los desarma |
 | Mantener pulsado «Desbloquear» | Show bloqueado | Desbloquea |
 | Mantener pulsado 1 s | Botón «Parada de show» del SHOW, un pad o una tecla mapeados, la mano del móvil, «Mantén para quitar» | Pone o quita la parada de show |

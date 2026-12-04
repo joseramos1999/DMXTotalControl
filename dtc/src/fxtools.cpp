@@ -25,11 +25,17 @@
 #include <QDir>
 #include <QUuid>
 #include <QDebug>
+#include <QTimer>
+#include <QColor>
+#include <QFileInfo>
+#include <algorithm>
 #include <climits>
 #include <cmath>
 
 #include "fxtools.h"
 #include "programmer.h"
+#include "appsettings.h"
+#include "mastertimer.h"
 #include "qlcconfig.h"
 #include "qlcchannel.h"
 #include "efxfixture.h"
@@ -556,6 +562,179 @@ QVariantList FxTools::figurePath(int figure, int samples)
     return list;
 }
 
+QList<FxTools::FixtureLook> FxTools::fixtureLooks(const Doc *doc, const FXScene::Layer &layer,
+                                                  const std::function<int(quint32, quint32)> &valueOf)
+{
+    QList<FixtureLook> looks;
+    const QMap<quint32, FXScene::Own> own = layer.tidyOwn();
+    const QStringList params = layer.isPanTilt() ? QStringList({ "pan", "tilt" }) : QStringList({ layer.param });
+    for (quint32 fid : layer.fixtures)
+    {
+        FixtureLook look;
+        const Fixture *fxi = doc != nullptr ? doc->fixture(fid) : nullptr;
+        for (const QString &param : params)
+        {
+            // (none: no fixture, or past its channels)
+            const quint32 c = FXScene::channelFor(fxi, param);
+            const int value = fxi != nullptr && c < fxi->channels() ? valueOf(fid, c) : -1;
+            if (value >= 0)
+                look.bases.insert(param, qBound(0, value, 255));
+        }
+        look.own = own.value(fid);
+        looks.append(look);
+    }
+    return looks;
+}
+
+QList<FXScene::Layer> FxTools::layersByParam(const Doc *doc, const QList<FXScene::Layer> &from, bool *otherTiming)
+{
+    if (otherTiming != nullptr)
+        *otherTiming = false;
+    QList<FXScene::Layer> layers;
+    for (const FXScene::Layer &layer : from)
+    {
+        int into = -1;
+        for (int i = 0; i < layers.count() && into < 0; i++)
+            if (layers.at(i).param == layer.param)
+                into = i;
+        if (into < 0)
+        {
+            layers.append(layer);
+            continue;
+        }
+        FXScene::Layer &first = layers[into];
+        if (otherTiming != nullptr)
+        {
+            const QVariantMap a = layerToMap(first), b = layerToMap(layer);
+            for (const QString &key : timingKeys())
+            {
+                // (what neither of them uses doesn't count)
+                const bool unused = (key == QLatin1String("bpm") && first.syncBpm && layer.syncBpm) ||
+                                    (key == QLatin1String("groupSize") && first.grouping == FXScene::NoGrouping &&
+                                     layer.grouping == FXScene::NoGrouping) ||
+                                    (key == QLatin1String("seed") && first.order != FXScene::Shuffled &&
+                                     layer.order != FXScene::Shuffled);
+                *otherTiming = *otherTiming || (unused == false && a.value(key) != b.value(key));
+            }
+        }
+        for (quint32 fid : layer.fixtures)
+        {
+            if (first.fixtures.contains(fid))
+                continue;
+            first.own.insert(fid, shapeAsOwn(layer.shapeOf(fid)));
+            first.fixtures.insert(FXScene::placeByNumber(doc, first.fixtures, fid), fid);
+        }
+        first.own = first.tidyOwn();
+    }
+    return layers;
+}
+
+namespace
+{
+/** DMX Total Control: one fixture of a row a layer is sampled on */
+struct Sampled
+{
+    /** its place in the row */
+    int place = 0;
+    FXScene::Shape shape;
+    /** -1..1 around the base (not pan/tilt), or the point of the figure */
+    qreal value = 0.0;
+    QPointF point;
+};
+
+/** DMX Total Control: $layer (its fixtures: the places 0.. of a row) at
+ *  $cyclePos, the way FXScene::previewLayer reads a stopped scene, in the
+ *  order of the effect */
+QList<Sampled> sampleRow(const FXScene::Layer &layer, qreal cyclePos, qreal bpm)
+{
+    QList<Sampled> row;
+    const QList<quint32> order = FXScene::orderedFixtures(layer, layer.fixtures, nullptr);
+    int sets = 1;
+    const QList<int> setOf = FXScene::groupSets(nullptr, order, layer.grouping, layer.groupSize, &sets);
+    // a mirror: the ones on the other side go with their twins
+    const QList<bool> twins = FXScene::mirrorTwins(layer, order);
+    for (int i = 0; i < order.count(); i++)
+    {
+        Sampled s;
+        s.place = int(order.at(i));
+        s.shape = layer.shapeOf(order.at(i));
+        const int set = i < twins.count() && twins.at(i) ? setOf.at(order.count() - 1 - i) : setOf.at(i);
+        qreal pos = FXScene::positionOf(layer, s.shape, cyclePos, set, sets, bpm);
+        // a fixture with a delay waits at its base when the FX starts
+        if (s.shape.delay > 0 && cyclePos < FXScene::delayCycles(layer, s.shape, bpm))
+            pos = -1.0;
+        if (layer.isPanTilt())
+            s.point = pos < 0 ? QPointF(0, 0) : FXScene::panTiltPoint(s.shape, pos);
+        else
+            s.value = pos < 0 ? 0.0 : FXScene::modeValue(s.shape.mode, pos);
+        row.append(s);
+    }
+    return row;
+}
+
+/** DMX Total Control: $layer on a row of $count fixtures (IDs 0..), each
+ *  one its own way from the place it takes in $looks */
+FXScene::Layer rowLayer(const FXScene::Layer &from, const QList<FxTools::FixtureLook> &looks, int count)
+{
+    FXScene::Layer layer = from;
+    layer.fixtures.clear();
+    layer.spread.clear();
+    layer.own.clear();
+    for (int j = 0; j < count; j++)
+    {
+        layer.fixtures.append(quint32(j));
+        if (looks.isEmpty() == false)
+            layer.own.insert(quint32(j), FxTools::lookAt(looks, j, count).own);
+    }
+    layer.own = layer.tidyOwn();
+    return layer;
+}
+
+/** DMX Total Control: the widest swing of $layer (its fixtures' own too) */
+int widestSwing(const FXScene::Layer &layer)
+{
+    int scale = qMax(1, layer.isPanTilt() ? qMax(layer.swing, layer.swingTilt) : layer.swing);
+    for (auto it = layer.own.cbegin(); it != layer.own.cend(); ++it)
+        scale = qMax(scale, qMax(it->swing.value_or(0), layer.isPanTilt() ? it->swingTilt.value_or(0) : 0));
+    return scale;
+}
+}
+
+QVariantList FxTools::sampleLayer(const FXScene::Layer &from, const QList<FixtureLook> &looks, int count,
+                                  qreal cyclePos, qreal bpm)
+{
+    count = qBound(0, count, 256);
+    const FXScene::Layer layer = rowLayer(from, looks, count);
+    const QList<Sampled> row = sampleRow(layer, cyclePos, bpm);
+    // pan/tilt: -1..1 is the widest swing of its fixtures, as the previews draw it
+    const int scale = widestSwing(layer);
+    QVariantList list;
+    for (int j = 0; j < count; j++)
+        list.append(QVariant());
+    for (const Sampled &s : row)
+    {
+        if (layer.isPanTilt())
+            list[s.place] = QVariantMap({ { "fixture", s.place },
+                                          { "x", s.point.x() * qreal(s.shape.swing) / qreal(scale) },
+                                          { "y", s.point.y() * qreal(s.shape.swingTilt) / qreal(scale) } });
+        else
+            list[s.place] = QVariantMap({ { "fixture", s.place }, { "value", s.value } });
+    }
+    return list;
+}
+
+QString FxTools::searchFold(const QString &text)
+{
+    // (a letter and its accents apart, the accents out: «Círculo» is «circulo»)
+    const QString decomposed = text.normalized(QString::NormalizationForm_D);
+    QString folded;
+    folded.reserve(decomposed.size());
+    for (const QChar c : decomposed)
+        if (c.category() != QChar::Mark_NonSpacing)
+            folded.append(c);
+    return folded.toCaseFolded().simplified();
+}
+
 /** The wave per X for an old effect spread over $degrees between the first and the last of $count */
 static int waveOfSpread(int degrees, int count)
 {
@@ -920,11 +1099,34 @@ static QList<FxTools::FixtureLook> looksFromJson(const QJsonArray &array)
 FxMacros::FxMacros(Programmer *programmer, QObject *parent)
     : QObject(parent)
     , m_programmer(programmer)
+    , m_doc(programmer != nullptr ? programmer->doc() : nullptr)
 {
     buildFactory();
     m_path = QLCFile::userDirectory(QString(USERQLCPLUSDIR), QString(USERQLCPLUSDIR), QStringList())
                  .absoluteFilePath("FX Macros.json");
     load();
+
+    // DMX Total Control (FX ola B): «Este show» follows the FX scenes of the
+    // show, once things settle (a show that loads adds them one by one)
+    m_showTimer = new QTimer(this);
+    m_showTimer->setSingleShot(true);
+    m_showTimer->setInterval(0);
+    connect(m_showTimer, &QTimer::timeout, this, &FxMacros::slotCheckShow);
+    if (m_doc != nullptr)
+    {
+        connect(m_doc, SIGNAL(functionAdded(quint32)), this, SLOT(slotFunctionChanged(quint32)));
+        connect(m_doc, SIGNAL(functionRemoved(quint32)), this, SLOT(slotFunctionChanged(quint32)));
+        // (a replaced one is changed too)
+        connect(m_doc, SIGNAL(functionChanged(quint32)), this, SLOT(slotFunctionChanged(quint32)));
+        connect(m_doc, SIGNAL(functionNameChanged(quint32)), this, SLOT(slotFunctionChanged(quint32)));
+        connect(m_doc, SIGNAL(cleared()), this, SLOT(slotFunctionsChanged()));
+        connect(m_doc, SIGNAL(loaded()), this, SLOT(slotFunctionsChanged()));
+        connect(m_doc, &QObject::destroyed, this, [this]() {
+            m_doc = nullptr;
+            m_showTimer->stop();
+        });
+    }
+    m_shown = showMacros();
 }
 
 void FxMacros::buildFactory()
@@ -1217,59 +1419,158 @@ void FxMacros::buildFactory()
     FXScene::Layer irisChase = onBeat("iris", 9, 200, 0.5);
     irisChase.step = -1;
     add("iris-chase", tr("Iris chase"), "beam", { irisChase });
+
+    // DMX Total Control (FX ola B): «Cualquier parámetro»: a shape for the
+    // parameter chosen when it goes on ("*": resolveAny; never saved nor
+    // played as "*"), its whole size around the base (on the pan or the tilt
+    // alone a movement at the size of «Tilt saw»), slowly, in a wave
+    auto any = [&wave](int mode) {
+        FXScene::Layer l = wave(QStringLiteral("*"), mode, 100, 30);
+        l.wave = -1;
+        return l;
+    };
+    add("any-sine", tr("Sine", "FX macro for any parameter"), "any", { any(1) });
+    add("any-bump", tr("Bump", "FX macro for any parameter"), "any", { any(3) });
+    add("any-saw-up", tr("Saw up", "FX macro for any parameter"), "any", { any(16) });
+    add("any-saw-down", tr("Saw down", "FX macro for any parameter"), "any", { any(15) });
+    add("any-triangle", tr("Triangle", "FX macro for any parameter"), "any", { any(19) });
+    add("any-pulse", tr("Pulse", "FX macro for any parameter"), "any", { any(9) });
 }
 
 QVariantMap FxMacros::recipe(const QString &id) const
 {
-    const Macro *m = find(id);
-    if (m == nullptr)
+    // (DMX Total Control: any macro: one of «Este show» too)
+    Macro m;
+    if (resolve(id, &m) == false)
         return QVariantMap();
     QVariantList layers;
-    for (const FXScene::Layer &layer : m->layers)
+    for (const FXScene::Layer &layer : std::as_const(m.layers))
     {
         QVariantMap map = FxTools::layerToMap(layer);
         map.remove("fixtures");
         layers.append(map);
     }
     QVariantMap bases;
-    for (auto it = m->bases.cbegin(); it != m->bases.cend(); ++it)
+    for (auto it = m.bases.cbegin(); it != m.bases.cend(); ++it)
         bases.insert(it.key(), it.value());
     QVariantList looks;
-    for (const QList<FxTools::FixtureLook> &places : m->looks)
+    for (const QList<FxTools::FixtureLook> &places : std::as_const(m.looks))
         looks.append(QVariant(looksToJson(places).toVariantList()));
-    return { { "id", m->id }, { "category", m->category }, { "layers", layers }, { "bases", bases }, { "looks", looks } };
+    return { { "id", m.id }, { "category", m.category }, { "layers", layers }, { "bases", bases }, { "looks", looks } };
+}
+
+QVariantMap FxMacros::entryOf(const Macro &m) const
+{
+    const FXScene::Layer first = m.layers.isEmpty() ? FXScene::Layer() : m.layers.first();
+    // DMX Total Control: saved fixture by fixture, on how many
+    int fixtureCount = 0;
+    for (const QList<FxTools::FixtureLook> &looks : m.looks)
+        fixtureCount = qMax(fixtureCount, int(looks.count()));
+    QStringList params;
+    for (const FXScene::Layer &l : m.layers)
+        params.append(l.param);
+    return {
+        // (a factory one with halves, «Pan in mirror», is for any selection;
+        // a copy of it in «Mías» too)
+        { "perFixture", fixtureCount > 0 && m.factory == false && m.rules.isEmpty() },
+        { "fixtureCount", fixtureCount },
+        { "id", m.id },
+        { "name", m.name },
+        { "category", m.category },
+        { "factory", m.factory },
+        { "panTilt", first.isPanTilt() },
+        { "figure", first.figure },
+        // (DMX Total Control: its figure turned, as it plays: «Vertical eight»)
+        { "rotate", first.rotate },
+        { "mode", first.mode },
+        { "params", params },
+        // DMX Total Control (FX ola B): the browser
+        { "favourite", m.category != QLatin1String("show") && m_favourites.contains(m.id) },
+        { "anyParam", anyParam(m) },
+        { "search", FxTools::searchFold(m.name) }
+    };
 }
 
 QVariantList FxMacros::macros() const
 {
     QVariantList list;
     for (const QList<Macro> *group : { &m_factory, &m_user })
-    {
         for (const Macro &m : *group)
-        {
-            const FXScene::Layer &first = m.layers.isEmpty() ? FXScene::Layer() : m.layers.first();
-            // DMX Total Control: saved fixture by fixture, on how many
-            int fixtureCount = 0;
-            for (const QList<FxTools::FixtureLook> &looks : m.looks)
-                fixtureCount = qMax(fixtureCount, int(looks.count()));
-            list.append(QVariantMap({
-                // (a factory one with halves, «Pan in mirror», is for any selection)
-                { "perFixture", fixtureCount > 0 && m.factory == false },
-                { "fixtureCount", fixtureCount },
-                { "id", m.id },
-                { "name", m.name },
-                { "category", m.category },
-                { "factory", m.factory },
-                { "panTilt", first.isPanTilt() },
-                { "figure", first.figure },
-                // (DMX Total Control: its figure turned, as it plays: «Vertical eight»)
-                { "rotate", first.rotate },
-                { "mode", first.mode },
-                { "params", [&m]() { QStringList p; for (const FXScene::Layer &l : m.layers) p.append(l.param); return p; }() }
-            }));
-        }
-    }
+            list.append(entryOf(m));
     return list;
+}
+
+QVariantList FxMacros::showMacros() const
+{
+    QList<Macro> found;
+    const QList<Function *> functions =
+        m_doc != nullptr ? m_doc->functionsByType(Function::FXSceneType) : QList<Function *>();
+    for (const Function *f : functions)
+    {
+        Macro m;
+        if (showMacro(f->id(), &m))
+            found.append(m);
+    }
+    // by name (no case, no accents), then the oldest first
+    std::sort(found.begin(), found.end(), [](const Macro &a, const Macro &b) {
+        const int c = FxTools::searchFold(a.name).compare(FxTools::searchFold(b.name));
+        return c != 0 ? c < 0 : a.id.mid(5).toUInt() < b.id.mid(5).toUInt();
+    });
+    QVariantList list;
+    for (const Macro &m : std::as_const(found))
+        list.append(entryOf(m));
+    return list;
+}
+
+QStringList FxMacros::favourites() const
+{
+    QStringList list;
+    for (const QString &id : m_favourites)
+        if (find(id) != nullptr)
+            list.append(id);
+    return list;
+}
+
+void FxMacros::setSettings(AppSettings *settings)
+{
+    m_settings = settings;
+    m_favourites = settings != nullptr ? settings->fxFavourites() : QStringList();
+    emit macrosChanged();
+}
+
+bool FxMacros::setFavourite(const QString &id, bool favourite)
+{
+    // (never one of «Este show»: not a macro of its own)
+    if (find(id) == nullptr)
+        return false;
+    if (favourite == m_favourites.contains(id))
+        return true;
+    if (favourite)
+    {
+        // (too many: the ones that are no macro here go first)
+        if (m_favourites.count() >= 511)
+        {
+            QStringList kept;
+            for (const QString &f : std::as_const(m_favourites))
+                if (find(f) != nullptr)
+                    kept.append(f);
+            m_favourites = kept.mid(qMax(0, int(kept.count()) - 510));
+        }
+        m_favourites.append(id);
+    }
+    else
+    {
+        m_favourites.removeAll(id);
+    }
+    writeFavourites();
+    emit macrosChanged();
+    return true;
+}
+
+void FxMacros::writeFavourites()
+{
+    if (m_settings != nullptr)
+        m_settings->setFxFavourites(m_favourites);
 }
 
 const FxMacros::Macro *FxMacros::find(const QString &id) const
@@ -1281,56 +1582,206 @@ const FxMacros::Macro *FxMacros::find(const QString &id) const
     return nullptr;
 }
 
-bool FxMacros::apply(const QString &id)
+bool FxMacros::resolve(const QString &id, Macro *macro) const
 {
+    if (id.startsWith(QLatin1String("show:")))
+    {
+        bool ok = false;
+        const quint32 functionId = id.mid(5).toUInt(&ok);
+        return ok && showMacro(functionId, macro);
+    }
     const Macro *m = find(id);
-    if (m == nullptr || m_programmer == nullptr)
+    if (m == nullptr)
         return false;
-    // (DMX Total Control: some rules are for the ones of the factory alone:
-    // one of the user goes on as it was saved)
-    return m_programmer->applyFxMacro(m->layers, m->bases, m->looks, m->factory, m->category) > 0;
+    *macro = *m;
+    return true;
 }
 
-QString FxMacros::save(const QString &name)
+bool FxMacros::showMacro(quint32 functionId, Macro *macro) const
+{
+    const FXScene *scene = m_doc != nullptr ? qobject_cast<const FXScene *>(m_doc->function(functionId)) : nullptr;
+    if (scene == nullptr || scene->isVisible() == false)
+        return false;
+    // its FX on their fixtures (one with none of its own: all of the scene's),
+    // one by parameter, each fixture with its values in the scene: as a
+    // macro of the user saved fixture by fixture
+    const QList<quint32> sceneFixtures = scene->fixtures();
+    QList<FXScene::Layer> layers = scene->layers();
+    for (FXScene::Layer &l : layers)
+        if (l.fixtures.isEmpty())
+            l.fixtures = sceneFixtures;
+    const QHash<QPair<quint32, quint32>, uchar> values = scene->values();
+    auto valueOf = [&values](quint32 fixture, quint32 channel) {
+        auto it = values.constFind(qMakePair(fixture, channel));
+        return it == values.constEnd() ? -1 : int(it.value());
+    };
+    Macro m;
+    m.id = QStringLiteral("show:%1").arg(functionId);
+    m.name = scene->name();
+    m.category = QStringLiteral("show");
+    for (const FXScene::Layer &layer : FxTools::layersByParam(m_doc, layers))
+        if (layer.fixtures.isEmpty() == false)
+            takeLayer(m, layer, FxTools::fixtureLooks(m_doc, layer, valueOf));
+    if (m.layers.isEmpty())
+        return false;
+    *macro = m;
+    return true;
+}
+
+void FxMacros::takeLayer(Macro &m, FXScene::Layer layer, QList<FxTools::FixtureLook> looks)
+{
+    // (the bases of the first fixture: what an older version gives them all)
+    if (looks.isEmpty() == false)
+        m.bases.insert(looks.constFirst().bases);
+    bool same = true;
+    for (const FxTools::FixtureLook &look : std::as_const(looks))
+        same = same && look.own.isEmpty() && look.bases == looks.constFirst().bases;
+    if (same)
+        looks.clear();
+    layer.fixtures.clear();
+    layer.spread.clear();
+    layer.own.clear();
+    m.layers.append(layer);
+    m.looks.append(looks);
+}
+
+bool FxMacros::anyParam(const Macro &m)
+{
+    for (const FXScene::Layer &l : m.layers)
+        if (l.param == QLatin1String("*"))
+            return true;
+    return false;
+}
+
+bool FxMacros::resolveAny(Macro &m, const QString &param) const
+{
+    if (anyParam(m) == false)
+        return true;
+    const QString on = param.isEmpty() && m_programmer != nullptr ? m_programmer->lastParam() : param;
+    if (on.isEmpty() || on == QLatin1String("*") || on == QLatin1String("pantilt"))
+        return false;
+    for (FXScene::Layer &l : m.layers)
+    {
+        if (l.param != QLatin1String("*"))
+            continue;
+        l.param = on;
+        // (the pan or the tilt alone: a movement at the size of «Tilt saw»,
+        // never the whole turn of the head)
+        if (FXScene::isMotion(on))
+            l.swing = qMin(l.swing, 40);
+    }
+    return true;
+}
+
+QString FxMacros::applyBlocked(const QString &id, const QString &param) const
+{
+    Macro m;
+    if (resolve(id, &m) == false || anyParam(m) == false)
+        return QString();
+    const QString on = param.isEmpty() && m_programmer != nullptr ? m_programmer->lastParam() : param;
+    if (on.isEmpty() || on == QLatin1String("*"))
+        return tr("Choose a parameter on the left first");
+    if (on == QLatin1String("pantilt"))
+        return tr("Not for pan/tilt: choose another parameter");
+    return QString();
+}
+
+bool FxMacros::apply(const QString &id, const QVariantMap &options)
+{
+    Macro m;
+    if (m_programmer == nullptr || resolve(id, &m) == false ||
+        resolveAny(m, options.value("param").toString()) == false)
+        return false;
+    // (DMX Total Control: some rules are for the ones of the factory alone:
+    // one of the user goes on as it was saved, a copy of one of the factory
+    // by its rules)
+    const bool rules = m.factory || m.rules.isEmpty() == false;
+    return m_programmer->applyFxMacro(m.layers, m.bases, m.looks, rules, m.factory ? m.category : m.rules,
+                                      options.value("onTop").toBool()) > 0;
+}
+
+bool FxMacros::fromProgrammer(Macro &m)
 {
     m_saveNote.clear();
     if (m_programmer == nullptr)
-        return QString();
+        return false;
     // DMX Total Control: one FX by parameter: another FX of a parameter (a
     // circle on some fixtures, an eight on others) joins the first one, each
     // fixture with what it did (the second one was dropped)
     bool otherTiming = false;
-    QList<FXScene::Layer> layers = m_programmer->fxLayersByParam(&otherTiming);
+    const QList<FXScene::Layer> layers = m_programmer->fxLayersByParam(&otherTiming);
     if (layers.isEmpty())
-        return QString();
+        return false;
     if (otherTiming)
         m_saveNote = tr("FX of the same parameter went in as one, with the speed and the timing of the first one");
-
-    Macro m;
-    m.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
-    m.name = name.trimmed().isEmpty() ? tr("Macro %1").arg(m_user.count() + 1) : name.trimmed();
-    m.category = "user";
+    m.layers.clear();
+    m.bases.clear();
+    m.looks.clear();
+    m.rules.clear();
     // the macro is global: no fixtures. DMX Total Control: what each of them
     // did goes by its place in the FX (its bases, its own way, its shift and
     // delay); when they all did the same, nothing: it is for any selection
-    for (FXScene::Layer layer : layers)
+    for (const FXScene::Layer &layer : layers)
+        takeLayer(m, layer, m_programmer->fxFixtureLooks(layer));
+    return true;
+}
+
+/** DMX Total Control (FX ola B): the longest name of a macro */
+static const int NameLimit = 128;
+
+/** DMX Total Control (FX ola B): $name in $size characters at most (never
+ *  half of a pair) */
+static QString cutName(const QString &name, int size)
+{
+    if (name.size() <= size)
+        return name;
+    return name.left(name.at(size - 1).isHighSurrogate() ? size - 1 : size).trimmed();
+}
+
+/** DMX Total Control (FX ola B): a name of a macro as «Mías» keeps it,
+ *  typed or read from a file (of another computer, or made by hand), the
+ *  same each time: on one line, without the characters that only move or
+ *  hide text (the joiners of emoji and of some scripts stay), NameLimit
+ *  characters at most */
+static QString cleanName(const QString &in)
+{
+    QString name = in;
+    bool odd = false;
+    for (QChar &c : name)
     {
-        QList<FxTools::FixtureLook> looks = m_programmer->fxFixtureLooks(layer);
-        // (the bases of the first fixture: what an older version gives them all)
-        if (looks.isEmpty() == false)
-            m.bases.insert(looks.constFirst().bases);
-        bool same = true;
-        for (const FxTools::FixtureLook &look : std::as_const(looks))
-            same = same && look.own.isEmpty() && look.bases == looks.constFirst().bases;
-        if (same)
-            looks.clear();
-        layer.fixtures.clear();
-        layer.own.clear();
-        m.layers.append(layer);
-        m.looks.append(looks);
+        const QChar::Category category = c.category();
+        const bool joiner = c.unicode() == 0x200C || c.unicode() == 0x200D;
+        if (category == QChar::Other_Control || category == QChar::Separator_Line ||
+            category == QChar::Separator_Paragraph || (category == QChar::Other_Format && joiner == false))
+        {
+            c = QLatin1Char(' ');
+            odd = true;
+        }
     }
+    return cutName(odd ? name.simplified() : name.trimmed(), NameLimit);
+}
+
+bool FxMacros::mineFull()
+{
+    if (m_user.count() < LibraryLimit)
+        return false;
+    emit message(tr("You already have %1 macros of your own: delete some first").arg(LibraryLimit), true);
+    return true;
+}
+
+QString FxMacros::save(const QString &name)
+{
+    Macro m;
+    if (fromProgrammer(m) == false || mineFull())
+        return QString();
+    m.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    const QString clean = cleanName(name);
+    m.name = clean.isEmpty() ? tr("Macro %1").arg(m_user.count() + 1) : clean;
+    m.category = "user";
+    const QList<Macro> before = m_user;
     m_user.append(m);
-    write();
+    if (commit(before) == false)
+        return QString();
     emit macrosChanged();
     return m.id;
 }
@@ -1342,31 +1793,252 @@ QString FxMacros::saveNote() const
 
 void FxMacros::rename(const QString &id, const QString &name)
 {
-    for (Macro &m : m_user)
-    {
-        if (m.id == id && name.trimmed().isEmpty() == false)
-        {
-            m.name = name.trimmed();
-            write();
-            emit macrosChanged();
-            return;
-        }
-    }
+    const int i = userIndex(id);
+    const QString clean = cleanName(name);
+    if (i < 0 || clean.isEmpty())
+        return;
+    const QList<Macro> before = m_user;
+    m_user[i].name = clean;
+    if (commit(before) == false)
+        return;
+    emit macrosChanged();
 }
 
 void FxMacros::remove(const QString &id)
 {
-    for (int i = 0; i < m_user.count(); i++)
-    {
-        if (m_user.at(i).id == id)
-        {
-            m_user.removeAt(i);
-            write();
-            emit macrosChanged();
-            return;
-        }
-    }
+    const int i = userIndex(id);
+    if (i < 0)
+        return;
+    const QList<Macro> before = m_user;
+    m_user.removeAt(i);
+    if (commit(before) == false)
+        return;
+    // DMX Total Control (FX ola B): and out of the favourites (once it is
+    // out of the file)
+    if (m_favourites.removeAll(id) > 0)
+        writeFavourites();
+    emit macrosChanged();
 }
+
+bool FxMacros::commit(const QList<Macro> &before)
+{
+    if (write())
+        return true;
+    // DMX Total Control (FX ola B): nothing changes, and a toast says why
+    m_user = before;
+    emit message(tr("Unable to write %1").arg(QFileInfo(m_path).fileName()), true);
+    return false;
+}
+
+QString FxMacros::duplicate(const QString &id, const QString &param)
+{
+    Macro m;
+    if (resolve(id, &m) == false || resolveAny(m, param) == false || mineFull())
+        return QString();
+    // a copy of one of the factory goes on by its rules (one for any
+    // parameter has none: it is a plain FX on its parameter now)
+    if (m.factory)
+        m.rules = m.category == QLatin1String("any") ? QString() : m.category;
+    m.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    m.name = uniqueName(m_user, cleanName(tr("%1 (copy)").arg(m.name)));
+    m.category = QStringLiteral("user");
+    m.factory = false;
+    const QList<Macro> before = m_user;
+    m_user.append(m);
+    if (commit(before) == false)
+        return QString();
+    emit macrosChanged();
+    return m.id;
+}
+
+bool FxMacros::update(const QString &id)
+{
+    const int i = userIndex(id);
+    if (i < 0)
+        return false;
+    // (its id and its name stay: the favourites, the mappings know it)
+    Macro m = m_user.at(i);
+    if (fromProgrammer(m) == false)
+        return false;
+    const QList<Macro> before = m_user;
+    m_user[i] = m;
+    if (commit(before) == false)
+        return false;
+    emit macrosChanged();
+    return true;
+}
+
+QString FxMacros::swapBlocked(const QString &id, const QString &param) const
+{
+    Macro m;
+    if (m_programmer == nullptr || resolve(id, &m) == false)
+        return QString();
+    if (m_programmer->selectionIds().isEmpty())
+        return tr("Select fixtures first");
+    const QString blocked = applyBlocked(id, param);
+    if (blocked.isEmpty() == false)
+        return blocked;
+    resolveAny(m, param);
+    for (const FXScene::Layer &l : std::as_const(m.layers))
+        if (m_programmer->hasFxOn(l.param))
+            return QString();
+    return tr("The selection has no FX on the parameters of this macro");
+}
+
+bool FxMacros::swapShape(const QString &id, const QString &param)
+{
+    Macro m;
+    if (m_programmer == nullptr || swapBlocked(id, param).isEmpty() == false || resolve(id, &m) == false ||
+        resolveAny(m, param) == false)
+        return false;
+    // its shape alone: the mode, or the figure, its rotation and its inverts
+    // (DMX Total Control: and its dimmer base, for a dimmer FX that no longer
+    // lowers the light: Programmer::swapFxShape)
+    int changed = 0;
+    for (const FXScene::Layer &l : std::as_const(m.layers))
+    {
+        const QVariantMap shape = l.isPanTilt() ? QVariantMap({ { "figure", l.figure },
+                                                                { "rotate", l.rotate },
+                                                                { "panInvert", l.panInvert },
+                                                                { "tiltInvert", l.tiltInvert } })
+                                                : QVariantMap({ { "mode", l.mode },
+                                                                { "dimmerBase", m.bases.value("dimmer", 0) } });
+        changed += m_programmer->swapFxShape(l.param, shape);
+    }
+    return changed > 0;
+}
+
+namespace
+{
+/** DMX Total Control: a parameter a macro gives no base to, in a preview:
+ *  the light up, the colours out, the rest in the middle */
+qreal previewBase(const QString &param)
+{
+    static const QStringList dark = { "red", "green", "blue", "white", "amber", "uv", "cyan", "magenta", "yellow" };
+    if (param == QLatin1String("dimmer"))
+        return 255.0;
+    return dark.contains(param) ? 0.0 : 127.5;
+}
+
+bool isMotionParam(const QString &param)
+{
+    return param == QLatin1String("pantilt") || param == QLatin1String("pan") || param == QLatin1String("tilt");
+}
+}
+
+QVariantMap FxMacros::sample(const QString &id, qreal ms) const
+{
+    Macro m;
+    if (resolve(id, &m) == false || m.layers.isEmpty())
+        return QVariantMap();
+    const int n = PreviewCount;
+    const qreal showBpm = m_doc != nullptr && m_doc->masterTimer() != nullptr ? qMax(0.0, m_doc->masterTimer()->bpm())
+                                                                             : 120.0;
+    static const QStringList rgb = { "red", "green", "blue" }, cmy = { "cyan", "magenta", "yellow" };
+
+    // each layer on a row of n, each fixture from its place
+    QList<FXScene::Layer> rows;
+    int scale = 1;
+    for (int i = 0; i < m.layers.count(); i++)
+    {
+        rows.append(rowLayer(m.layers.at(i), m.looks.value(i), n));
+        // (the movement: -1..1 is the widest swing of all of it)
+        if (isMotionParam(rows.last().param))
+            scale = qMax(scale, widestSwing(rows.last()));
+    }
+    bool position = false;
+    QVariantList layers;
+    // the channels as the engine writes them (0..1) by parameter, by place
+    QHash<QString, QList<qreal>> levels;
+    QString firstLevel;
+    QList<QPointF> points(n);
+    for (int i = 0; i < rows.count(); i++)
+    {
+        const FXScene::Layer &row = rows.at(i);
+        const qreal bpm = row.syncBpm ? showBpm : row.bpm;
+        const qreal cycle = ms / 60000.0 * bpm * row.multiplier;
+        layers.append(QVariantMap({ { "param", row.param },
+                                    { "cycle", cycle },
+                                    { "values", FxTools::sampleLayer(m.layers.at(i), m.looks.value(i), n, cycle, bpm) } }));
+        const QList<Sampled> sampled = sampleRow(row, cycle, bpm);
+        if (isMotionParam(row.param))
+        {
+            position = true;
+            for (const Sampled &s : sampled)
+            {
+                QPointF &p = points[s.place];
+                if (row.isPanTilt())
+                    p += QPointF(s.point.x() * qreal(s.shape.swing), s.point.y() * qreal(s.shape.swingTilt)) / qreal(scale);
+                else if (row.param == QLatin1String("pan"))
+                    p.rx() += s.value * qreal(s.shape.swing) / qreal(scale);
+                else
+                    p.ry() += s.value * qreal(s.shape.swing) / qreal(scale);
+            }
+            continue;
+        }
+        // (one by parameter: the first one)
+        if (levels.contains(row.param))
+            continue;
+        const QList<FxTools::FixtureLook> looks = m.looks.value(i);
+        QList<qreal> values(n, 0.0);
+        for (const Sampled &s : sampled)
+        {
+            const FxTools::FixtureLook look = looks.isEmpty() ? FxTools::FixtureLook() : FxTools::lookAt(looks, s.place, n);
+            const qreal base = look.bases.contains(row.param) ? qreal(look.bases.value(row.param))
+                               : m.bases.contains(row.param) ? qreal(m.bases.value(row.param))
+                                                             : previewBase(row.param);
+            // (as FXScene writes it: the base and the wave around it)
+            values[s.place] = qBound(0.0, base + s.value * qreal(s.shape.swing) / 100.0 * 0.5 * 255.0, 255.0) / 255.0;
+        }
+        levels.insert(row.param, values);
+        if (firstLevel.isEmpty())
+            firstLevel = row.param;
+    }
+
+    bool hasRgb = false, hasCmy = false;
+    for (const QString &c : rgb)
+        hasRgb = hasRgb || levels.contains(c);
+    for (const QString &c : cmy)
+        hasCmy = hasCmy || levels.contains(c);
+    const QString kind = position ? QStringLiteral("position") : hasRgb || hasCmy ? QStringLiteral("colour")
+                                                                                  : QStringLiteral("level");
+    QVariantList dots;
+    for (int j = 0; j < n; j++)
+    {
+        auto channel = [&](const QString &param) {
+            if (levels.contains(param))
+                return levels.value(param).at(j);
+            return (m.bases.contains(param) ? qreal(m.bases.value(param)) : previewBase(param)) / 255.0;
+        };
+        // the brightness: its dimmer, else (a level) its first parameter
+        qreal level = 1.0;
+        if (levels.contains(QStringLiteral("dimmer")))
+            level = levels.value(QStringLiteral("dimmer")).at(j);
+        else if (kind == QLatin1String("level") && firstLevel.isEmpty() == false)
+            level = levels.value(firstLevel).at(j);
+        QString colour;
+        if (hasRgb)
+            colour = QColor::fromRgbF(float(channel("red")), float(channel("green")), float(channel("blue"))).name();
+        else if (hasCmy)
+            colour = QColor::fromRgbF(float(1.0 - channel("cyan")), float(1.0 - channel("magenta")),
+                                      float(1.0 - channel("yellow")))
+                         .name();
+        dots.append(QVariantMap({ { "level", level },
+                                  { "colour", colour },
+                                  { "x", points.at(j).x() },
+                                  { "y", points.at(j).y() } }));
+    }
+    return { { "kind", kind }, { "dots", dots }, { "layers", layers } };
+}
+
+QString FxMacros::searchKey(const QString &text) const
+{
+    return FxTools::searchFold(text);
+}
+
+/*********************************************************************
+ * The user's macros and the library
+ *********************************************************************/
 
 QString FxMacros::filePath() const
 {
@@ -1390,55 +2062,139 @@ void FxMacros::load()
     QJsonArray array = QJsonDocument::fromJson(file.readAll()).object().value("macros").toArray();
     for (const QJsonValue &value : array)
     {
-        QJsonObject obj = value.toObject();
         Macro m;
-        m.id = obj.value("id").toString();
-        m.name = obj.value("name").toString();
-        m.category = "user";
-        for (const QJsonValue &l : obj.value("layers").toArray())
-        {
-            FXScene::Layer layer = FxTools::layerFromMap(l.toObject().toVariantMap());
-            if (layer.param.isEmpty())
-                continue;
-            m.layers.append(layer);
-            // DMX Total Control: what each fixture did (older files: nothing)
-            m.looks.append(looksFromJson(l.toObject().value("looks").toArray()));
-        }
-        QJsonObject bases = obj.value("bases").toObject();
-        for (auto it = bases.begin(); it != bases.end(); ++it)
-            m.bases.insert(it.key(), qBound(0, it.value().toInt(), 255));
-        if (m.id.isEmpty() == false && m.layers.isEmpty() == false)
+        if (macroFromJson(value.toObject(), &m, false))
             m_user.append(m);
     }
+}
+
+QJsonObject FxMacros::macroToJson(const Macro &m)
+{
+    QJsonArray layers;
+    for (int i = 0; i < m.layers.count(); i++)
+    {
+        const FXScene::Layer &l = m.layers.at(i);
+        QVariantMap map = FxTools::layerToMap(l);
+        map.remove("fixtures");
+        map.remove("panTilt");
+        // DMX Total Control: an auto virtual dimmer is the default
+        if (l.param != QLatin1String("dimmer") || l.virtualBase < 0)
+            map.remove("virtualBase");
+        QJsonObject layer = QJsonObject::fromVariantMap(map);
+        // DMX Total Control: what each fixture did, when they didn't all do the same
+        const QList<FxTools::FixtureLook> looks = m.looks.value(i);
+        if (looks.isEmpty() == false)
+            layer.insert("looks", looksToJson(looks));
+        layers.append(layer);
+    }
+    QJsonObject bases;
+    for (auto it = m.bases.cbegin(); it != m.bases.cend(); ++it)
+        bases.insert(it.key(), it.value());
+    QJsonObject obj({ { "id", m.id }, { "name", m.name }, { "layers", layers }, { "bases", bases } });
+    // DMX Total Control (FX ola B): a copy of one of the factory, by its rules
+    if (m.rules.isEmpty() == false)
+        obj.insert("rules", m.rules);
+    return obj;
+}
+
+/** DMX Total Control (FX ola B): what each fixture of a layer did, as an
+ *  import reads it: objects of numbers and flags */
+static bool validLooks(const QJsonValue &value)
+{
+    if (value.isArray() == false)
+        return false;
+    for (const QJsonValue &v : value.toArray())
+    {
+        if (v.isObject() == false)
+            return false;
+        const QJsonObject look = v.toObject();
+        for (const char *key : { "bases", "own" })
+            if (look.contains(key) && look.value(key).isObject() == false)
+                return false;
+        for (const QJsonValue &b : look.value("bases").toObject())
+            if (b.isDouble() == false)
+                return false;
+        for (const QJsonValue &o : look.value("own").toObject())
+            if (o.isDouble() == false && o.isBool() == false)
+                return false;
+    }
+    return true;
+}
+
+bool FxMacros::macroFromJson(const QJsonObject &obj, Macro *macro, bool strict)
+{
+    static const QStringList numbers = { "mode", "figure", "swing", "swingTilt", "bpm", "multiplier", "wave",
+                                         "step", "grouping", "groupSize", "order", "seed", "phase", "wait",
+                                         "rotate", "link", "virtualBase" };
+    static const QStringList flags = { "panTilt", "syncBpm", "panInvert", "tiltInvert", "reverse", "linked" };
+    // (the categories of the factory with rules of their own)
+    static const QStringList categories = { "position", "intensity", "colour", "beam" };
+    Macro m;
+    m.id = obj.value("id").toString();
+    // DMX Total Control (FX ola B): the name as a save keeps it (a file made
+    // by hand, or on another computer)
+    m.name = cleanName(obj.value("name").toString());
+    m.category = QStringLiteral("user");
+    if (strict && (obj.value("id").isString() == false || m.id.trimmed().isEmpty() || m.id.size() > 128 ||
+                   obj.value("name").isString() == false || m.name.trimmed().isEmpty() ||
+                   obj.value("layers").isArray() == false))
+        return false;
+    for (const QJsonValue &value : obj.value("layers").toArray())
+    {
+        const QJsonObject l = value.toObject();
+        if (strict)
+        {
+            if (value.isObject() == false || l.value("param").isString() == false)
+                return false;
+            for (const QString &key : numbers)
+                if (l.contains(key) && l.value(key).isDouble() == false)
+                    return false;
+            for (const QString &key : flags)
+                if (l.contains(key) && l.value(key).isBool() == false)
+                    return false;
+            if (l.contains("looks") && validLooks(l.value("looks")) == false)
+                return false;
+        }
+        FXScene::Layer layer = FxTools::layerFromMap(l.toVariantMap());
+        // (DMX Total Control: a macro has no fixtures; nor "*": only the
+        // factory ones for any parameter, which never go into a file)
+        layer.fixtures.clear();
+        if (layer.param.isEmpty() || layer.param == QLatin1String("*"))
+        {
+            if (strict)
+                return false;
+            continue;
+        }
+        m.layers.append(layer);
+        // DMX Total Control: what each fixture did (older files: nothing)
+        m.looks.append(looksFromJson(l.value("looks").toArray()));
+    }
+    if (strict && obj.contains("bases") && obj.value("bases").isObject() == false)
+        return false;
+    const QJsonObject bases = obj.value("bases").toObject();
+    for (auto it = bases.begin(); it != bases.end(); ++it)
+    {
+        if (strict && it.value().isDouble() == false)
+            return false;
+        m.bases.insert(it.key(), qBound(0, it.value().toInt(), 255));
+    }
+    const QJsonValue rules = obj.value("rules");
+    if (strict && obj.contains("rules") &&
+        (rules.isString() == false || (rules.toString().isEmpty() == false && categories.contains(rules.toString()) == false)))
+        return false;
+    if (categories.contains(rules.toString()))
+        m.rules = rules.toString();
+    if (m.id.isEmpty() || m.layers.isEmpty())
+        return false;
+    *macro = m;
+    return true;
 }
 
 bool FxMacros::write() const
 {
     QJsonArray array;
     for (const Macro &m : m_user)
-    {
-        QJsonArray layers;
-        for (int i = 0; i < m.layers.count(); i++)
-        {
-            const FXScene::Layer &l = m.layers.at(i);
-            QVariantMap map = FxTools::layerToMap(l);
-            map.remove("fixtures");
-            map.remove("panTilt");
-            // DMX Total Control: an auto virtual dimmer is the default
-            if (l.param != QLatin1String("dimmer") || l.virtualBase < 0)
-                map.remove("virtualBase");
-            QJsonObject layer = QJsonObject::fromVariantMap(map);
-            // DMX Total Control: what each fixture did, when they didn't all do the same
-            const QList<FxTools::FixtureLook> looks = m.looks.value(i);
-            if (looks.isEmpty() == false)
-                layer.insert("looks", looksToJson(looks));
-            layers.append(layer);
-        }
-        QJsonObject bases;
-        for (auto it = m.bases.cbegin(); it != m.bases.cend(); ++it)
-            bases.insert(it.key(), it.value());
-        array.append(QJsonObject({ { "id", m.id }, { "name", m.name }, { "layers", layers }, { "bases", bases } }));
-    }
+        array.append(macroToJson(m));
 
     QSaveFile file(m_path);
     if (file.open(QIODevice::WriteOnly) == false)
@@ -1448,4 +2204,311 @@ bool FxMacros::write() const
     }
     file.write(QJsonDocument(QJsonObject({ { "macros", array } })).toJson());
     return file.commit();
+}
+
+int FxMacros::userIndex(const QString &id) const
+{
+    for (int i = 0; i < m_user.count(); i++)
+        if (m_user.at(i).id == id)
+            return i;
+    return -1;
+}
+
+bool FxMacros::reservedId(const QString &id) const
+{
+    if (id.startsWith(QLatin1String("show:")))
+        return true;
+    for (const Macro &m : m_factory)
+        if (m.id == id)
+            return true;
+    return false;
+}
+
+QString FxMacros::uniqueName(const QList<Macro> &among, const QString &name, bool numbered)
+{
+    auto used = [&among](const QString &candidate) {
+        for (const Macro &m : among)
+            if (m.name == candidate)
+                return true;
+        return false;
+    };
+    if (numbered == false && used(name) == false)
+        return name;
+    for (int i = 2;; i++)
+    {
+        // (DMX Total Control: NameLimit at most, with its number)
+        const QString number = QStringLiteral(" (%1)").arg(i);
+        const QString candidate = cutName(name, NameLimit - int(number.size())) + number;
+        if (used(candidate) == false)
+            return candidate;
+    }
+}
+
+FxMacros::Library FxMacros::readLibrary(const QUrl &url) const
+{
+    Library library;
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    const QString name = QFileInfo(path).fileName();
+    QFile file(path);
+    if (path.isEmpty() || file.open(QIODevice::ReadOnly) == false)
+    {
+        library.error = tr("Unable to read %1").arg(name);
+        return library;
+    }
+    // (a library is small: a huge file is none)
+    const QString notOne = tr("%1 is not a library of FX macros").arg(name);
+    if (file.size() > 16 * 1024 * 1024)
+    {
+        library.error = notOne;
+        return library;
+    }
+    QJsonParseError parsed;
+    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parsed);
+    const QJsonObject root = document.object();
+    if (parsed.error != QJsonParseError::NoError || document.isObject() == false ||
+        root.value("format").toString() != QLatin1String("dtc-fx-library") || root.value("version").isDouble() == false)
+    {
+        library.error = notOne;
+        return library;
+    }
+    const double version = root.value("version").toDouble();
+    if (version > 1.0)
+    {
+        library.error = tr("%1 comes from a newer version: update DMX Total Control to import it").arg(name);
+        return library;
+    }
+    if (version != 1.0 || root.value("macros").isArray() == false)
+    {
+        library.error = notOne;
+        return library;
+    }
+    const QJsonArray array = root.value("macros").toArray();
+    if (array.isEmpty())
+    {
+        library.error = tr("%1 has no macros").arg(name);
+        return library;
+    }
+    // (a library is small: no export of «Mías» is bigger, it never holds
+    // more; a file far bigger would make the import and the browser crawl)
+    if (array.count() > LibraryLimit)
+    {
+        library.error = tr("%1 has more than %2 macros").arg(name).arg(LibraryLimit);
+        return library;
+    }
+    // all of them or nothing: one that can't be read, two with an id
+    QSet<QString> ids;
+    for (const QJsonValue &value : array)
+    {
+        Macro m;
+        if (value.isObject() == false || macroFromJson(value.toObject(), &m, true) == false || ids.contains(m.id))
+        {
+            library.macros.clear();
+            library.error = tr("%1 has a macro that can't be read: nothing was imported").arg(name);
+            return library;
+        }
+        ids.insert(m.id);
+        library.macros.append(m);
+    }
+    return library;
+}
+
+FxMacros::Fate FxMacros::fateOf(const QList<Macro> &user, const Macro &m) const
+{
+    if (reservedId(m.id))
+    {
+        // (one of the factory as it is, whatever its name: it is there)
+        const Macro *factory = find(m.id);
+        if (factory != nullptr)
+        {
+            QJsonObject a = macroToJson(*factory), b = macroToJson(m);
+            for (const char *key : { "name", "rules" })
+            {
+                a.remove(key);
+                b.remove(key);
+            }
+            if (a == b)
+                return Fate::Same;
+        }
+        // (DMX Total Control: a copy of it in «Mías», as the file has it,
+        // from an import before: there)
+        QJsonObject incoming = macroToJson(m);
+        incoming.remove("id");
+        for (const Macro &u : user)
+        {
+            QJsonObject had = macroToJson(u);
+            had.remove("id");
+            if (had == incoming)
+                return Fate::Same;
+        }
+        return Fate::Copy;
+    }
+    for (const Macro &u : user)
+        if (u.id == m.id)
+            return macroToJson(u) == macroToJson(m) ? Fate::Same : Fate::Conflict;
+    return Fate::New;
+}
+
+QVariantMap FxMacros::checkImport(const QUrl &url) const
+{
+    const Library library = readLibrary(url);
+    int added = 0, same = 0;
+    QVariantList conflicts;
+    for (const Macro &m : library.macros)
+    {
+        switch (fateOf(m_user, m))
+        {
+            case Fate::New:
+            case Fate::Copy:
+                added++;
+                break;
+            case Fate::Same:
+                same++;
+                break;
+            case Fate::Conflict:
+                conflicts.append(QVariantMap({ { "id", m.id },
+                                               { "name", m.name },
+                                               { "existing", m_user.at(userIndex(m.id)).name } }));
+                break;
+        }
+    }
+    // (DMX Total Control: the new ones past what «Mías» holds: none; the
+    // ones that differ are counted by the answer, at the import)
+    QString error = library.error;
+    if (error.isEmpty() && added > 0 && m_user.count() + added > LibraryLimit)
+        error = tr("You can have at most %1 macros of your own: nothing was imported").arg(LibraryLimit);
+    return { { "ok", error.isEmpty() },
+             { "error", error },
+             { "count", int(library.macros.count()) },
+             { "added", added },
+             { "same", same },
+             { "conflicts", conflicts } };
+}
+
+QVariantMap FxMacros::importMacros(const QUrl &url, const QVariantMap &choices)
+{
+    auto failed = [this](const QString &error) {
+        emit message(error, true);
+        return QVariantMap({ { "ok", false }, { "error", error }, { "added", 0 }, { "replaced", 0 },
+                             { "skipped", 0 }, { "same", 0 }, { "text", error } });
+    };
+    const Library library = readLibrary(url);
+    if (library.error.isEmpty() == false)
+        return failed(library.error);
+
+    // on a copy: all of it goes in, or nothing
+    QList<Macro> user = m_user;
+    int added = 0, replaced = 0, skipped = 0, same = 0;
+    for (Macro m : library.macros)
+    {
+        const Fate fate = fateOf(user, m);
+        if (fate == Fate::Same)
+        {
+            same++;
+            continue;
+        }
+        const QString choice = choices.value(m.id).toString();
+        if (fate == Fate::Conflict && choice == QLatin1String("replace"))
+        {
+            for (Macro &u : user)
+                if (u.id == m.id)
+                    u = m;
+            replaced++;
+            continue;
+        }
+        if (fate == Fate::Conflict && choice != QLatin1String("both"))
+        {
+            skipped++;
+            continue;
+        }
+        // a new one; a copy of one of the factory, or both: an id of its own
+        if (fate != Fate::New)
+            m.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+        if (fate == Fate::Conflict)
+            m.name = uniqueName(user, m.name, true);
+        user.append(m);
+        added++;
+    }
+    // (DMX Total Control: «Mías» stops at LibraryLimit, so any export of it
+    // comes in again; the ones already there don't count)
+    if (added > 0 && user.count() > LibraryLimit)
+        return failed(tr("You can have at most %1 macros of your own: nothing was imported").arg(LibraryLimit));
+    if (added + replaced > 0)
+    {
+        const QList<Macro> before = m_user;
+        m_user = user;
+        if (write() == false)
+        {
+            m_user = before;
+            return failed(tr("Unable to write %1").arg(QFileInfo(m_path).fileName()));
+        }
+        emit macrosChanged();
+    }
+    QStringList parts;
+    if (added > 0)
+        parts.append(tr("%n macro(s) added", "", added));
+    if (replaced > 0)
+        parts.append(tr("%n macro(s) replaced", "", replaced));
+    if (skipped > 0)
+        parts.append(tr("%n macro(s) skipped", "", skipped));
+    // (the ones already there go silently: said only when nothing else came)
+    if (same > 0 && parts.isEmpty())
+        parts.append(tr("%n macro(s) you already had", "", same));
+    const QString text = parts.join(QStringLiteral(", "));
+    emit message(text, false);
+    return { { "ok", true }, { "error", QString() }, { "added", added }, { "replaced", replaced },
+             { "skipped", skipped }, { "same", same }, { "text", text } };
+}
+
+bool FxMacros::exportMacros(const QStringList &ids, const QUrl &url)
+{
+    // the user's alone (all of them: none given)
+    QJsonArray array;
+    for (const Macro &m : std::as_const(m_user))
+        if (ids.isEmpty() || ids.contains(m.id))
+            array.append(macroToJson(m));
+    if (array.isEmpty())
+    {
+        emit message(tr("No macros of your own to export"), true);
+        return false;
+    }
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    const QString name = QFileInfo(path).fileName();
+    QSaveFile file(path);
+    const QByteArray bytes =
+        QJsonDocument(QJsonObject({ { "format", "dtc-fx-library" }, { "version", 1 }, { "macros", array } })).toJson();
+    if (path.isEmpty() || file.open(QIODevice::WriteOnly) == false || file.write(bytes) != bytes.size() ||
+        file.commit() == false)
+    {
+        emit message(tr("Unable to write %1").arg(name), true);
+        return false;
+    }
+    emit message(tr("%n macro(s) exported to %1", "", int(array.count())).arg(name), false);
+    return true;
+}
+
+void FxMacros::slotFunctionsChanged()
+{
+    if (m_showTimer != nullptr)
+        m_showTimer->start();
+}
+
+void FxMacros::slotFunctionChanged(quint32 id)
+{
+    // (an FX scene, or one «Este show» had: gone, or no FX scene now)
+    const Function *f = m_doc != nullptr ? m_doc->function(id) : nullptr;
+    const QString key = QStringLiteral("show:%1").arg(id);
+    bool listed = false;
+    for (const QVariant &entry : std::as_const(m_shown))
+        listed = listed || entry.toMap().value("id").toString() == key;
+    if ((listed || (f != nullptr && f->type() == Function::FXSceneType)) && m_showTimer != nullptr)
+        m_showTimer->start();
+}
+
+void FxMacros::slotCheckShow()
+{
+    const QVariantList now = showMacros();
+    if (now == m_shown)
+        return;
+    m_shown = now;
+    emit showMacrosChanged();
 }

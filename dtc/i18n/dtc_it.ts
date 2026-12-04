@@ -4492,6 +4492,276 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     </message>
 </context>
 <context>
+    <name>FxMacroBrowser</name>
+    <message>
+        <source>All</source>
+        <translation>Tutte</translation>
+    </message>
+    <message>
+        <source>Favourites</source>
+        <translation>Preferite</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Posizione</translation>
+    </message>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensità</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Colore</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Fascio</translation>
+    </message>
+    <message>
+        <source>Any parameter</source>
+        <translation>Qualsiasi parametro</translation>
+    </message>
+    <message>
+        <source>Mine</source>
+        <translation>Mie</translation>
+    </message>
+    <message>
+        <source>This show</source>
+        <translation>Questo show</translation>
+    </message>
+    <message>
+        <source>Select fixtures first</source>
+        <translation>Seleziona prima delle fixture</translation>
+    </message>
+    <message>
+        <source>None of the selected fixtures has what %1 moves</source>
+        <translation>Nessuna fixture selezionata ha ciò che muove %1</translation>
+    </message>
+    <message>
+        <source>Not for pan/tilt</source>
+        <translation>Non per il pan/tilt</translation>
+    </message>
+    <message>
+        <source>Choose a parameter</source>
+        <translation>Scegli un parametro</translation>
+    </message>
+    <message>
+        <source>No FX on its parameter</source>
+        <translation>Nessun FX sul suo parametro</translation>
+    </message>
+    <message>
+        <source>Export “%1”</source>
+        <translation>Esporta «%1»</translation>
+    </message>
+    <message>
+        <source>Export my FX macros</source>
+        <translation>Esporta le mie macro FX</translation>
+    </message>
+    <message>
+        <source>My FX macros</source>
+        <translation>Le mie macro FX</translation>
+    </message>
+    <message>
+        <source>FX macros</source>
+        <translation>Macro FX</translation>
+    </message>
+    <message>
+        <source>Your macros in a file: export and import</source>
+        <translation>Le tue macro in un file: esporta e importa</translation>
+    </message>
+    <message>
+        <source>Search…</source>
+        <translation>Cerca…</translation>
+    </message>
+    <message>
+        <source>An FX scene of this show</source>
+        <translation>Una scena FX di questo show</translation>
+    </message>
+    <message>
+        <source>On the parameter chosen on the left: %1</source>
+        <translation>Sul parametro scelto a sinistra: %1</translation>
+    </message>
+    <message>
+        <source>Click: on the selection · Shift+click: on top of the other FX</source>
+        <translation>Clic: sulla selezione · Maiusc+clic: sopra gli altri FX</translation>
+    </message>
+    <message numerus="yes">
+        <source>Saved fixture by fixture: %n fixture(s)</source>
+        <translation>
+            <numerusform>Salvata fixture per fixture: %n fixture</numerusform>
+            <numerusform>Salvata fixture per fixture: %n fixture</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing matches “%1”.</source>
+        <translation>Niente corrisponde a «%1».</translation>
+    </message>
+    <message>
+        <source>No favourites yet: mark a macro with ★ in its menu (right click or ⋯).</source>
+        <translation>Ancora nessuna preferita: segna una macro con ★ nel suo menu (clic destro o ⋯).</translation>
+    </message>
+    <message>
+        <source>No macros of your own yet: put FX on the selection and keep them with “Save as a macro…”.</source>
+        <translation>Non hai ancora macro tue: metti degli FX sulla selezione e tienili con «Salva come macro…».</translation>
+    </message>
+    <message>
+        <source>This show has no FX scenes.</source>
+        <translation>Questo show non ha scene FX.</translation>
+    </message>
+    <message>
+        <source>Search in all</source>
+        <translation>Cerca in tutte</translation>
+    </message>
+    <message>
+        <source>Save as a macro…</source>
+        <translation>Salva come macro…</translation>
+    </message>
+    <message>
+        <source>Name of the macro</source>
+        <translation>Nome della macro</translation>
+    </message>
+    <message>
+        <source>Saved in your macros</source>
+        <translation>Salvata nelle tue macro</translation>
+    </message>
+    <message>
+        <source>Favourite</source>
+        <translation>Preferita</translation>
+    </message>
+    <message>
+        <source>Change the shape</source>
+        <translation>Cambia la forma</translation>
+    </message>
+    <message>
+        <source>The FX of the selection on its parameters take its shape and keep their timing</source>
+        <translation>Gli FX della selezione sui parametri della macro ne prendono la forma e mantengono il loro timing</translation>
+    </message>
+    <message>
+        <source>Those FX have this shape already</source>
+        <translation>Quegli FX hanno già questa forma</translation>
+    </message>
+    <message>
+        <source>Duplicate in Mine</source>
+        <translation>Duplica in Mie</translation>
+    </message>
+    <message>
+        <source>Copied to your macros: %1</source>
+        <translation>Copiata nelle tue macro: %1</translation>
+    </message>
+    <message>
+        <source>Update with the programmer…</source>
+        <translation>Aggiorna con il programmatore…</translation>
+    </message>
+    <message>
+        <source>No FX in the programmer</source>
+        <translation>Nessun FX nel programmatore</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Rinomina</translation>
+    </message>
+    <message>
+        <source>Export…</source>
+        <translation>Esporta…</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Elimina</translation>
+    </message>
+    <message>
+        <source>Export my macros…</source>
+        <translation>Esporta le mie macro…</translation>
+    </message>
+    <message>
+        <source>None yet</source>
+        <translation>Ancora nessuna</translation>
+    </message>
+    <message>
+        <source>Import macros…</source>
+        <translation>Importa macro…</translation>
+    </message>
+    <message>
+        <source>FX macros (*.dtcfxlib)</source>
+        <translation>Macro FX (*.dtcfxlib)</translation>
+    </message>
+    <message>
+        <source>Import FX macros</source>
+        <translation>Importa macro FX</translation>
+    </message>
+    <message>
+        <source>Update “%1” with the programmer?</source>
+        <translation>Aggiornare «%1» con il programmatore?</translation>
+    </message>
+    <message>
+        <source>It takes the FX of the programmer now, as “Save as a macro…” keeps them. Its name stays, and so does its place among the favourites.</source>
+        <translation>Prende gli FX che ora sono nel programmatore, come li tiene «Salva come macro…». Il nome resta, e anche il suo posto tra le preferite.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aggiorna</translation>
+    </message>
+    <message>
+        <source>Updated with the programmer: %1</source>
+        <translation>Aggiornata con il programmatore: %1</translation>
+    </message>
+    <message>
+        <source>Import “%1”</source>
+        <translation>Importa «%1»</translation>
+    </message>
+    <message>
+        <source>The file brings another version of one of your macros.</source>
+        <translation>Il file porta un’altra versione di una delle tue macro.</translation>
+    </message>
+    <message>
+        <source>In the file: %1</source>
+        <translation>Nel file: %1</translation>
+    </message>
+    <message>
+        <source>Yours: %1</source>
+        <translation>La tua: %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%1 di %2</translation>
+    </message>
+    <message>
+        <source>The same for the others</source>
+        <translation>Lo stesso per le altre</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Sostituisci</translation>
+    </message>
+    <message>
+        <source>Yours becomes the one of the file</source>
+        <translation>La tua diventa quella del file</translation>
+    </message>
+    <message>
+        <source>Keep both</source>
+        <translation>Tieni entrambe</translation>
+    </message>
+    <message>
+        <source>The one of the file comes in as a new macro, with (2) after its name</source>
+        <translation>Quella del file entra come una nuova macro, con (2) dopo il nome</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Salta</translation>
+    </message>
+    <message>
+        <source>Yours stays as it is</source>
+        <translation>La tua resta com’è</translation>
+    </message>
+    <message>
+        <source>Nothing of the file comes in</source>
+        <translation>Non entra niente del file</translation>
+    </message>
+</context>
+<context>
     <name>FxMacros</name>
     <message>
         <source>FX of the same parameter went in as one, with the speed and the timing of the first one</source>
@@ -4685,6 +4955,131 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>Macro %1</source>
         <translation>Macro %1</translation>
     </message>
+    <message>
+        <source>Sine</source>
+        <comment>FX macro for any parameter</comment>
+        <translation>Sinusoide</translation>
+    </message>
+    <message>
+        <source>Bump</source>
+        <comment>FX macro for any parameter</comment>
+        <translation>Gobba</translation>
+    </message>
+    <message>
+        <source>Saw up</source>
+        <comment>FX macro for any parameter</comment>
+        <translation>Sega in salita</translation>
+    </message>
+    <message>
+        <source>Saw down</source>
+        <comment>FX macro for any parameter</comment>
+        <translation>Sega in discesa</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <comment>FX macro for any parameter</comment>
+        <translation>Triangolo</translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <comment>FX macro for any parameter</comment>
+        <translation>Impulso</translation>
+    </message>
+    <message>
+        <source>Choose a parameter on the left first</source>
+        <translation>Scegli prima un parametro a sinistra</translation>
+    </message>
+    <message>
+        <source>Not for pan/tilt: choose another parameter</source>
+        <translation>Non per il pan/tilt: scegli un altro parametro</translation>
+    </message>
+    <message>
+        <source>%1 (copy)</source>
+        <translation>%1 (copia)</translation>
+    </message>
+    <message>
+        <source>Select fixtures first</source>
+        <translation>Seleziona prima delle fixture</translation>
+    </message>
+    <message>
+        <source>The selection has no FX on the parameters of this macro</source>
+        <translation>La selezione non ha FX sui parametri di questa macro</translation>
+    </message>
+    <message>
+        <source>Unable to read %1</source>
+        <translation>Impossibile leggere %1</translation>
+    </message>
+    <message>
+        <source>%1 is not a library of FX macros</source>
+        <translation>%1 non è una libreria di macro FX</translation>
+    </message>
+    <message>
+        <source>%1 comes from a newer version: update DMX Total Control to import it</source>
+        <translation>%1 viene da una versione più recente: aggiorna DMX Total Control per importarlo</translation>
+    </message>
+    <message>
+        <source>%1 has no macros</source>
+        <translation>%1 non contiene macro</translation>
+    </message>
+    <message>
+        <source>%1 has more than %2 macros</source>
+        <translation>%1 contiene più di %2 macro</translation>
+    </message>
+    <message>
+        <source>You already have %1 macros of your own: delete some first</source>
+        <translation>Hai già %1 macro tue: eliminane prima qualcuna</translation>
+    </message>
+    <message>
+        <source>You can have at most %1 macros of your own: nothing was imported</source>
+        <translation>Puoi avere al massimo %1 macro tue: non è stato importato nulla</translation>
+    </message>
+    <message>
+        <source>%1 has a macro that can&apos;t be read: nothing was imported</source>
+        <translation>%1 contiene una macro illeggibile: non è stato importato nulla</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>Impossibile scrivere %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n macro(s) added</source>
+        <translation>
+            <numerusform>%n macro aggiunta</numerusform>
+            <numerusform>%n macro aggiunte</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n macro(s) replaced</source>
+        <translation>
+            <numerusform>%n macro sostituita</numerusform>
+            <numerusform>%n macro sostituite</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n macro(s) skipped</source>
+        <translation>
+            <numerusform>%n macro saltata</numerusform>
+            <numerusform>%n macro saltate</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n macro(s) you already had</source>
+        <translation>
+            <numerusform>%n macro che avevi già</numerusform>
+            <numerusform>%n macro che avevi già</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No macros of your own to export</source>
+        <translation>Non hai macro tue da esportare</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n macro(s) exported to %1</source>
+        <translation>
+            <numerusform>%n macro esportata in %1</numerusform>
+            <numerusform>%n macro esportate in %1</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>FxPanel</name>
@@ -4791,69 +5186,6 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Mirror: the inverted or backwards fixtures of one side follow the wave of their twin on the other side.</source>
         <translation>Specchio: le fixture invertite o al contrario di un lato seguono l&apos;onda della loro gemella dall&apos;altro lato.</translation>
-    </message>
-    <message>
-        <source>FX macros</source>
-        <translation>Macro FX</translation>
-    </message>
-    <message>
-        <source>Position</source>
-        <translation>Posizione</translation>
-    </message>
-    <message>
-        <source>Intensity</source>
-        <translation>Intensità</translation>
-    </message>
-    <message>
-        <source>Colour</source>
-        <translation>Colore</translation>
-    </message>
-    <message>
-        <source>Beam</source>
-        <translation>Fascio</translation>
-    </message>
-    <message>
-        <source>Mine</source>
-        <translation>Mie</translation>
-    </message>
-    <message>
-        <source>Select fixtures first</source>
-        <translation>Seleziona prima delle fixture</translation>
-    </message>
-    <message>
-        <source>None of the selected fixtures has what %1 moves</source>
-        <translation>Nessuna fixture selezionata ha ciò che muove %1</translation>
-    </message>
-    <message>
-        <source>%1 (right click: rename or delete)</source>
-        <translation>%1 (clic destro: rinomina o elimina)</translation>
-    </message>
-    <message numerus="yes">
-        <source>Saved fixture by fixture: %n fixture(s)</source>
-        <translation>
-            <numerusform>Salvata fixture per fixture: %n fixture</numerusform>
-            <numerusform>Salvata fixture per fixture: %n fixture</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Save as a macro…</source>
-        <translation>Salva come macro…</translation>
-    </message>
-    <message>
-        <source>Name of the macro</source>
-        <translation>Nome della macro</translation>
-    </message>
-    <message>
-        <source>Saved in your macros</source>
-        <translation>Salvata nelle tue macro</translation>
-    </message>
-    <message>
-        <source>Rename</source>
-        <translation>Rinomina</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Elimina</translation>
     </message>
     <message>
         <source>virtual</source>

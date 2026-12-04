@@ -35,6 +35,8 @@
 #define KSettingLivePriority    QStringLiteral("playback/liveEditPriority")
 #define KSettingLiveRelease     QStringLiteral("playback/liveEditRelease")
 #define KSettingFavoriteColors  QStringLiteral("programmer/favoriteColors")
+// (FX ola B: the favourite FX macros on this computer)
+#define KSettingFxFavourites    QStringLiteral("programmer/fxFavourites")
 #define KSettingRecent          QStringLiteral("files/recent")
 // (+ the kind of file: images, audio...)
 #define KSettingDialogFolder    QStringLiteral("files/folder-")
@@ -275,6 +277,28 @@ void AppSettings::removeFavoriteColor(const QString &color)
     QStringList colors = favoriteColors();
     colors.removeAll(QColor(color).name());
     setFavoriteColors(colors);
+}
+
+QStringList AppSettings::fxFavourites() const
+{
+    QStringList ids;
+    for (const QString &id : m_settings.value(KSettingFxFavourites).toStringList())
+    {
+        if (id.isEmpty() || id.size() > 128 || ids.contains(id))
+            continue;
+        ids.append(id);
+        if (ids.count() >= 512)
+            break;
+    }
+    return ids;
+}
+
+void AppSettings::setFxFavourites(const QStringList &ids)
+{
+    if (ids.isEmpty())
+        m_settings.remove(KSettingFxFavourites);
+    else
+        m_settings.setValue(KSettingFxFavourites, ids);
 }
 
 /*********************************************************************

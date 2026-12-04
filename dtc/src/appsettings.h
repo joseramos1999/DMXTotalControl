@@ -144,6 +144,12 @@ public:
     void setFavoriteColors(const QStringList &colors);
     Q_INVOKABLE void addFavoriteColor(const QString &color);
     Q_INVOKABLE void removeFavoriteColor(const QString &color);
+    /** DMX Total Control (FX ola B): the ids of the favourite FX macros on
+     *  this computer, in their order: each once, 128 characters at most, 512
+     *  at most (FxMacros keeps them and ignores the ones it doesn't have) */
+    QStringList fxFavourites() const;
+    /** (none: the key goes) */
+    void setFxFavourites(const QStringList &ids);
 
     QStringList recentShows() const;
     Q_INVOKABLE void addRecentShow(const QString &path);

@@ -247,6 +247,9 @@ int main(int argc, char *argv[])
     parser.addOption(fxOption);
     QCommandLineOption fxMacroOption("fx-macro", "Developer: put an FX macro on the selection.", "macro");
     parser.addOption(fxMacroOption);
+    // DMX Total Control: (FX ola B) the import of a library of FX macros, its conflicts asked
+    QCommandLineOption fxImportOption("fx-import", "Developer: open the Program page on the FX, importing this library of FX macros (.dtcfxlib).", "file");
+    parser.addOption(fxImportOption);
     QCommandLineOption palettesOption("palettes", "Developer: open the Program page on the palettes.");
     parser.addOption(palettesOption);
     QCommandLineOption commandOption("command", "Developer: run a command line in Program (\"1 THRU 4 @ FULL\").", "command");
@@ -919,6 +922,8 @@ int main(int argc, char *argv[])
         window->setProperty("showFx", true);
     if (window && parser.isSet(fxMacroOption))
         core.fxMacros()->apply(parser.value(fxMacroOption));
+    if (window && parser.isSet(fxImportOption))
+        window->setProperty("startFxImport", QUrl::fromLocalFile(parser.value(fxImportOption)));
     if (window && parser.isSet(palettesOption))
         window->setProperty("showPalettes", true);
     if (window && parser.isSet(commandOption))

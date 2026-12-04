@@ -178,6 +178,9 @@ set(QML_FILES
     qml/programmer/RecordDialog.qml
     qml/programmer/FeaturesView.qml
     qml/programmer/FxPanel.qml
+    # FX ola B: the macro browser of Programar › FX, what it shows (the backend test)
+    qml/programmer/FxMacroBrowser.qml
+    qml/programmer/fxbrowser.js
     qml/programmer/CommandBar.qml
     qml/programmer/PalettesView.qml
     qml/programmer/XYGrid.qml

@@ -36,7 +36,9 @@ RowLayout {
     property var fx: ({})
     readonly property var params: Core.programmer.fxParams
     readonly property bool hasSelection: Core.programmer.selection.length > 0
-    property string status: ""
+    /** (FX ola B) The parameters: 190, down to 132 once the macros are at
+     *  their narrowest (120), so the FX fields keep their 400 or what they had */
+    readonly property int paramWidth: Math.round(Math.max(132, Math.min(190, width - 120 - 400 - 4 * spacing - 2)))
     /** How many link groups the running FX make: with more than one, each FX says its own */
     readonly property int linkGroups: {
         let groups = []
@@ -61,10 +63,16 @@ RowLayout {
     function edit(props) {
         Core.programmer.setFx(param, props)
     }
-    function say(text) {
-        status = text
-        statusTimer.restart()
+    /** (FX ola B) Import the library of FX macros $url (it asks about the
+     *  macros that differ from the user's) */
+    function startImport(url) {
+        browser.startImport(url)
     }
+
+    /** What the macros have to say (an export, an import: a toast) */
+    signal message(string text, bool isError)
+    /** The keys go back to the command line (FxMacroBrowser.keyboardBack) */
+    signal keyboardBack()
 
     onParamChanged: refresh()
     onParamsChanged: pickParam()
@@ -74,14 +82,14 @@ RowLayout {
         function onFxChanged() { panel.refresh() }
         function onLastParamChanged() { if (panel.hasParam(Core.programmer.lastParam)) panel.param = Core.programmer.lastParam }
     }
-    Timer { id: statusTimer; interval: 4000; onTriggered: panel.status = "" }
 
     spacing: 10
 
     // ------------------------------------------------------------ parameters and running FX
     ColumnLayout {
-        Layout.preferredWidth: 190
-        Layout.maximumWidth: 190
+        Layout.preferredWidth: panel.paramWidth
+        Layout.minimumWidth: panel.paramWidth
+        Layout.maximumWidth: panel.paramWidth
         Layout.fillHeight: true
         spacing: 6
 
@@ -261,9 +269,11 @@ RowLayout {
         spacing: 8
 
         RowLayout {
+            id: fxHeader
             Layout.fillWidth: true
             spacing: 8
             Text {
+                id: fxTitle
                 Layout.fillWidth: true
                 text: panel.param.length > 0 ? qsTr("FX on %1").arg(Theme.fxParamLabel(panel.param, (panel.params.find(p => p.key === panel.param) || {}).name || ""))
                                              : qsTr("FX")
@@ -273,10 +283,17 @@ RowLayout {
                 elide: Text.ElideRight
             }
             Text {
-                visible: panel.hasSelection
-                text: qsTr("%n fixture(s)", "", panel.fx.count || 0)
+                // (FX ola B: as wide for any count, or none selected, so the
+                // macros beside never move with it)
+                Layout.minimumWidth: countMetrics.advanceWidth
+                text: panel.hasSelection ? qsTr("%n fixture(s)", "", panel.fx.count || 0) : ""
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
+                TextMetrics {
+                    id: countMetrics
+                    font.pixelSize: Theme.fontSmall
+                    text: qsTr("%n fixture(s)", "", 999)
+                }
             }
             AppButton {
                 text: qsTr("Link")
@@ -288,8 +305,12 @@ RowLayout {
                 ToolTip.text: qsTr("Linked FX share the speed, the timing and the clock, and stop together"); ToolTip.visible: hovered
                 onClicked: panel.edit({ linked: checked })
             }
+            // (FX ola B: start and stop as wide, so the macros beside never
+            // move when an FX starts or stops)
             AppButton {
+                id: startFx
                 visible: !panel.fx.active
+                Layout.preferredWidth: Math.max(startFx.implicitWidth, stopFx.implicitWidth)
                 enabled: panel.hasSelection && panel.param.length > 0
                 text: qsTr("Start FX")
                 iconGlyph: Theme.iconPlay
@@ -298,7 +319,9 @@ RowLayout {
                 onClicked: panel.edit({})
             }
             AppButton {
+                id: stopFx
                 visible: !!panel.fx.active
+                Layout.preferredWidth: Math.max(startFx.implicitWidth, stopFx.implicitWidth)
                 text: qsTr("Stop")
                 iconGlyph: Theme.iconStop
                 accentColor: Theme.danger
@@ -423,166 +446,23 @@ RowLayout {
     Rectangle { Layout.fillHeight: true; width: 1; color: Theme.border }
 
     // ------------------------------------------------------------ macros
-    ColumnLayout {
-        Layout.preferredWidth: 230
-        Layout.maximumWidth: 230
+    // (FX ola B) The macro browser: search, category chips, tiles that play
+    // their FX while hovered, a menu on each one. What the parameters (190)
+    // and the FX fields (400) leave, 120 to 330: at 1100 px as narrow as the
+    // old column was squeezed, the FX fields as wide as they were. Down to 96
+    // when the buttons over the FX fields need more (German)
+    FxMacroBrowser {
+        id: browser
+        readonly property int wanted: Math.round(Math.max(120, Math.min(330, panel.width - 190 - 400 - 4 * panel.spacing - 2)))
+        readonly property int room: Math.round(Math.max(96, Math.min(wanted, panel.width - panel.paramWidth - (fxHeader.implicitWidth - fxTitle.implicitWidth) - 4 * panel.spacing - 2)))
+        Layout.preferredWidth: room
+        Layout.minimumWidth: room
+        Layout.maximumWidth: room
         Layout.fillHeight: true
-        spacing: 6
-
-        Text { text: qsTr("FX macros"); color: Theme.textDim; font.pixelSize: Theme.fontSmall; font.weight: Font.DemiBold }
-        Flickable {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            clip: true
-            contentHeight: macroColumn.implicitHeight
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
-
-            Column {
-                id: macroColumn
-                width: parent.width - 10
-                spacing: 6
-
-                Repeater {
-                    model: [
-                        { key: "position", label: qsTr("Position") },
-                        { key: "intensity", label: qsTr("Intensity") },
-                        { key: "colour", label: qsTr("Colour") },
-                        { key: "beam", label: qsTr("Beam") },
-                        { key: "user", label: qsTr("Mine") }
-                    ]
-                    delegate: Column {
-                        id: category
-                        required property var modelData
-                        readonly property var items: Core.fxMacros.macros.filter(m => m.category === modelData.key)
-                        width: macroColumn.width
-                        spacing: 4
-                        visible: items.length > 0
-
-                        Text { text: category.modelData.label; color: Theme.textFaint; font.pixelSize: 10 }
-                        Flow {
-                            width: parent.width
-                            spacing: 4
-                            Repeater {
-                                model: category.items
-                                delegate: Rectangle {
-                                    id: macro
-                                    required property var modelData
-                                    width: (macroColumn.width - 4) / 2
-                                    height: 46
-                                    radius: Theme.radiusSmall
-                                    color: macroMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised
-                                    border.color: Theme.border
-                                    FxShape {
-                                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 3 }
-                                        // (a curve stops before the 1·2·3; a figure is small, in the middle)
-                                        anchors.rightMargin: perFixtureBadge.visible && !macro.modelData.panTilt
-                                                             ? perFixtureBadge.implicitWidth + 6 : 3
-                                        height: 22
-                                        figure: !!macro.modelData.panTilt
-                                        value: macro.modelData.panTilt ? macro.modelData.figure : macro.modelData.mode
-                                        rotate: macro.modelData.panTilt ? (macro.modelData.rotate || 0) : 0
-                                        color: Theme.functionColor(macro.modelData.panTilt ? "EFX" : "FXScene")
-                                        lineWidth: 1.2
-                                    }
-                                    // saved fixture by fixture: each one what the one in its place did
-                                    Text {
-                                        id: perFixtureBadge
-                                        anchors { right: parent.right; top: parent.top; margins: 3 }
-                                        visible: !!macro.modelData.perFixture
-                                        text: "1·2·3"
-                                        color: Theme.textDim
-                                        font.pixelSize: Theme.fontSmall
-                                    }
-                                    Text {
-                                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 3 }
-                                        horizontalAlignment: Text.AlignHCenter
-                                        text: macro.modelData.name
-                                        color: Theme.text
-                                        font.pixelSize: Theme.fontSmall
-                                        elide: Text.ElideRight
-                                    }
-                                    MouseArea {
-                                        id: macroMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                        onClicked: (ev) => {
-                                            if (ev.button === Qt.RightButton) {
-                                                if (!macro.modelData.factory) {
-                                                    macroMenu.macro = macro.modelData
-                                                    macroMenu.popupAt(macroMouse, ev.x, ev.y)
-                                                }
-                                                return
-                                            }
-                                            if (!panel.hasSelection)
-                                                panel.say(qsTr("Select fixtures first"))
-                                            else if (!Core.fxMacros.apply(macro.modelData.id))
-                                                panel.say(qsTr("None of the selected fixtures has what %1 moves").arg(macro.modelData.name))
-                                        }
-                                    }
-                                    // (not over its menu: that one opens beside the pointer)
-                                    ToolTip.visible: macroMouse.containsMouse && !macroMenu.visible
-                                    ToolTip.text: (macro.modelData.factory ? macro.modelData.name : qsTr("%1 (right click: rename or delete)").arg(macro.modelData.name))
-                                                  + (macro.modelData.perFixture ? "\n" + qsTr("Saved fixture by fixture: %n fixture(s)", "", macro.modelData.fixtureCount) : "")
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Text {
-            Layout.fillWidth: true
-            visible: panel.status.length > 0
-            text: panel.status
-            wrapMode: Text.WordWrap
-            color: Theme.warning
-            font.pixelSize: Theme.fontSmall
-        }
-        AppButton {
-            Layout.fillWidth: true
-            text: qsTr("Save as a macro…")
-            iconGlyph: Theme.iconSave
-            implicitHeight: 28
-            enabled: Core.programmer.fxLayers.length > 0
-            onClicked: prompt.ask(qsTr("Name of the macro"), "", name => {
-                if (Core.fxMacros.save(name).length > 0) {
-                    // (FX of a parameter at other speeds: it says which one stayed)
-                    const note = Core.fxMacros.saveNote()
-                    panel.say(note.length > 0 ? qsTr("Saved in your macros") + "  ·  " + note : qsTr("Saved in your macros"))
-                }
-            })
-        }
+        param: panel.param
+        paramLabel: Theme.fxParamLabel(panel.param, (panel.params.find(p => p.key === panel.param) || {}).name || "")
+        hasSelection: panel.hasSelection
+        onMessage: (text, isError) => panel.message(text, isError)
+        onKeyboardBack: panel.keyboardBack()
     }
-
-    /** The menu of one of your macros (a right click on it; the factory ones
-     *  have none): the macro at the top, in the colour of its curve, with what
-     *  it moves and the 1·2·3 of one saved fixture by fixture */
-    ActionMenu {
-        id: macroMenu
-        property var macro: ({})
-
-        MenuHeader {
-            glyph: Theme.iconWand
-            glyphColor: Theme.functionColor(macroMenu.macro.panTilt ? "EFX" : "FXScene")
-            ringColor: glyphColor
-            title: macroMenu.macro.name || ""
-            detail: macroMenu.macro.perFixture ? "1·2·3" : ""
-            subtitle: (macroMenu.macro.params || []).map(key => Theme.fxParamLabel(key, "")).join(", ")
-        }
-        ActionMenuItem {
-            text: qsTr("Rename")
-            glyph: Theme.iconPen
-            onTriggered: prompt.ask(qsTr("Name of the macro"), macroMenu.macro.name, name => Core.fxMacros.rename(macroMenu.macro.id, name))
-        }
-        MenuSection {}
-        ActionMenuItem {
-            text: qsTr("Delete")
-            glyph: Theme.iconTrash
-            danger: true
-            onTriggered: Core.fxMacros.remove(macroMenu.macro.id)
-        }
-    }
-    TextPrompt { id: prompt }
 }

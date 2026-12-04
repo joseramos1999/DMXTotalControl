@@ -65,6 +65,7 @@ Funzionano nella pagina Playback purché tu non stia scrivendo in un campo di te
 | **Invio** | Esegue il comando |
 | **↑** / **↓** | Gli ultimi comandi |
 | **Esc** | Svuota la riga di comando (con la riga vuota e gruppi isolati nella pianta, termina l'isolamento; altrimenti, Ferma tutto) |
+| **Esc** in «Cerca…» delle macro FX | Svuota la ricerca e restituisce la tastiera alla riga di comando (se è già vuota, non tocca la riga di comando: con gruppi isolati nella pianta, termina l'isolamento; altrimenti, Ferma tutto) |
 
 Vedi [la riga di comando](programar.md#riga-di-comando).
 
@@ -128,6 +129,7 @@ Dopo aver fatto clic su un fader o un cursore:
 |---|---|---|
 | **Alt+clic** | Quasi qualsiasi controllo | Lo porta nella pagina dello SHOW aperta |
 | **Maiusc+clic** | Modalità Apprendi | Usa il controllo invece di mapparlo |
+| **Maiusc+clic** | Una macro FX (Programma) | La aggiunge sopra, senza togliere gli altri FX della selezione (ma sostituisce uno degli stessi canali) |
 | **Ctrl+clic** | Tasti Flash del mixer | Lasciano il flash acceso fino al clic successivo |
 | **Ctrl+clic** / **Maiusc+clic** | Fixture, gruppi e pianta 2D (Programma e Patch), elenco delle scene, blocchi di una super scena | Aggiunge o toglie dalla selezione |
 | **Alt+clic** / **Alt** mentre disegni | Riquadri di Programma, pianta 2D e la sua legenda (Programma e Patch) | Toglie dalla selezione |
@@ -135,6 +137,7 @@ Dopo aver fatto clic su un fader o un cursore:
 | Trascinare con il tasto destro o centrale | Pianta 2D | Sposta la vista (doppio clic: la centra) |
 | Clic destro | Tasto 15° della pianta 2D | Ruota nell'altro senso |
 | Clic destro, o tenere il dito | Una fixture della pianta 2D | Apre il suo menu |
+| Clic destro, o il suo **⋯** | Una macro FX (Programma) | Apre il suo menu: preferita, cambia la forma, duplica… |
 | Clic destro | Tasto dello SHOW (dal vivo) | Ferma ciò che avvia (la sua scena, il suo gruppo, il suo playback o la sua palette), anche con GO; quello di «Arma effetti» li disarma |
 | Tenere premuto «Sblocca» | Show bloccato | Sblocca |
 | Tenere premuto 1 s | Tasto «Arresto dello show» dello SHOW, un pad o un tasto mappati, la mano del telefono, «Tieni premuto per togliere» | Attiva o toglie l'arresto dello show |

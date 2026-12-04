@@ -2420,45 +2420,8 @@ QList<FXScene::Layer> Programmer::fxLayerList() const
 
 QList<FXScene::Layer> Programmer::fxLayersByParam(bool *otherTiming) const
 {
-    if (otherTiming != nullptr)
-        *otherTiming = false;
-    QList<FXScene::Layer> layers;
-    for (const FXScene::Layer &layer : std::as_const(m_fxLayers))
-    {
-        int into = -1;
-        for (int i = 0; i < layers.count() && into < 0; i++)
-            if (layers.at(i).param == layer.param)
-                into = i;
-        if (into < 0)
-        {
-            layers.append(layer);
-            continue;
-        }
-        FXScene::Layer &first = layers[into];
-        if (otherTiming != nullptr)
-        {
-            const QVariantMap a = FxTools::layerToMap(first), b = FxTools::layerToMap(layer);
-            for (const QString &key : FxTools::timingKeys())
-            {
-                // (what neither of them uses doesn't count)
-                const bool unused = (key == QLatin1String("bpm") && first.syncBpm && layer.syncBpm) ||
-                                    (key == QLatin1String("groupSize") && first.grouping == FXScene::NoGrouping &&
-                                     layer.grouping == FXScene::NoGrouping) ||
-                                    (key == QLatin1String("seed") && first.order != FXScene::Shuffled &&
-                                     layer.order != FXScene::Shuffled);
-                *otherTiming = *otherTiming || (unused == false && a.value(key) != b.value(key));
-            }
-        }
-        for (quint32 fid : layer.fixtures)
-        {
-            if (first.fixtures.contains(fid))
-                continue;
-            first.own.insert(fid, FxTools::shapeAsOwn(layer.shapeOf(fid)));
-            first.fixtures.insert(FXScene::placeByNumber(m_doc, first.fixtures, fid), fid);
-        }
-        first.own = first.tidyOwn();
-    }
-    return layers;
+    // (DMX Total Control: the FX scenes of «Este show» go the same way)
+    return FxTools::layersByParam(m_doc, m_fxLayers, otherTiming);
 }
 
 QVariantMap Programmer::fxOf(const QString &param) const
@@ -2930,8 +2893,29 @@ QVariantList Programmer::fxPreviewAt(const QString &param, qreal cyclePos, bool 
     return list;
 }
 
+/** DMX Total Control: whether an FX of $mode only lowers the light (below
+ *  its base all the time: «Dip chase») */
+static bool lowersOnly(int mode)
+{
+    for (int k = 0; k < 64; k++)
+        if (FXScene::modeValue(mode, k / 64.0) > 0.0)
+            return false;
+    return true;
+}
+
+/** DMX Total Control (FX ola B): whether it never lowers it (above its base
+ *  all the time: «Chase») */
+static bool raisesOnly(int mode)
+{
+    for (int k = 0; k < 64; k++)
+        if (FXScene::modeValue(mode, k / 64.0) < 0.0)
+            return false;
+    return true;
+}
+
 int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QString, int> &bases,
-                             const QList<QList<FxTools::FixtureLook>> &looks, bool factory, const QString &category)
+                             const QList<QList<FxTools::FixtureLook>> &looks, bool factory, const QString &category,
+                             bool onTop)
 {
     if (m_selection.isEmpty())
         return 0;
@@ -3017,12 +3001,13 @@ int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QSt
     // DMX Total Control: the FX of the selection on what it gives a base to
     // without moving it go (a base under such an FX made it flash: «Fire»
     // after «Colour snap wave»); a position macro of the factory takes the
-    // whole movement (a pan FX went on under «Tilt saw»)
+    // whole movement (a pan FX went on under «Tilt saw»). DMX Total Control
+    // (FX ola B): added on top, they all stay
     QSet<QString> gone;
-    for (auto it = bases.cbegin(); it != bases.cend(); ++it)
+    for (auto it = bases.cbegin(); it != bases.cend() && onTop == false; ++it)
         if (moved.contains(it.key()) == false)
             gone.insert(it.key());
-    if (factory && category == QLatin1String("position"))
+    if (factory && category == QLatin1String("position") && onTop == false)
         gone.unite({ "pan", "tilt", "pantilt" });
     QList<quint32> unprotected;
     for (quint32 fid : std::as_const(m_selection))
@@ -3088,11 +3073,7 @@ int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QSt
             for (quint32 fid : fixtures)
             {
                 // (below the base all the time: never above it)
-                const int mode = layer.shapeOf(fid).mode;
-                bool lowers = true;
-                for (int k = 0; k < 64 && lowers; k++)
-                    lowers = FXScene::modeValue(mode, k / 64.0) <= 0.0;
-                if (lowers)
+                if (lowersOnly(layer.shapeOf(fid).mode))
                     dipped.append(fid);
             }
         }
@@ -3251,24 +3232,160 @@ void Programmer::sharePlaces()
 
 QList<FxTools::FixtureLook> Programmer::fxFixtureLooks(const FXScene::Layer &layer) const
 {
-    QList<FxTools::FixtureLook> looks;
-    const QMap<quint32, FXScene::Own> own = layer.tidyOwn();
-    const QStringList params = layer.isPanTilt() ? QStringList({ "pan", "tilt" }) : QStringList({ layer.param });
-    for (quint32 fid : layer.fixtures)
+    return FxTools::fixtureLooks(m_doc, layer, [this](quint32 fid, quint32 channel) {
+        auto it = m_values.constFind(qMakePair(fid, channel));
+        return it != m_values.constEnd() ? int(it.value()) : -1;
+    });
+}
+
+int Programmer::swapFxShape(const QString &param, const QVariantMap &shape)
+{
+    const QList<int> indexes = fxLayersFor(param);
+    if (indexes.isEmpty())
+        return 0;
+    const bool panTilt = param == QLatin1String("pantilt");
+    // the shape alone: never the speed, the size, the timing nor the phase
+    const QStringList keys = panTilt ? QStringList({ "figure", "rotate", "panInvert", "tiltInvert" })
+                                     : QStringList({ "mode" });
+    QVariantMap changes;
+    for (const QString &key : keys)
+        if (shape.contains(key))
+            changes.insert(key, shape.value(key));
+    if (changes.isEmpty())
+        return 0;
+
+    // (the dimmer base of the macro: for an FX that never lowers the light
+    // any more, below)
+    const int dimmerBase = qBound(0, shape.value("dimmerBase", 0).toInt(), 255);
+    const QList<quint32> with = selectionWith(param);
+    const QList<FXScene::Layer> before = m_fxLayers;
+    int changed = 0;
+    bool valuesSet = false;
+    for (int index : indexes)
     {
-        FxTools::FixtureLook look;
-        const Fixture *fxi = m_doc->fixture(fid);
-        for (const QString &param : params)
+        FXScene::Layer &layer = m_fxLayers[index];
+        const FXScene::Layer was = layer;
+        const FXScene::Layer bounded = FxTools::layerFromMap(changes, layer);
+        bool all = true;
+        for (quint32 fid : std::as_const(layer.fixtures))
+            all = all && with.contains(fid);
+        // the whole FX: the FX takes it, its fixtures lose a shape of their
+        // own; else only the selected ones take it, as their own
+        if (all)
         {
-            const quint32 c = FXScene::channelFor(fxi, param);
-            auto it = c != QLCChannel::invalid() ? m_values.constFind(qMakePair(fid, c)) : m_values.constEnd();
-            if (it != m_values.constEnd())
-                look.bases.insert(param, it.value());
+            layer.mode = bounded.mode;
+            layer.figure = bounded.figure;
+            layer.rotate = bounded.rotate;
+            layer.panInvert = bounded.panInvert;
+            layer.tiltInvert = bounded.tiltInvert;
         }
-        look.own = own.value(fid);
-        looks.append(look);
+        for (quint32 fid : std::as_const(was.fixtures))
+        {
+            if (all == false && with.contains(fid) == false)
+                continue;
+            FXScene::Own &own = layer.own[fid];
+            if (all)
+            {
+                own.mode.reset();
+                own.figure.reset();
+                own.rotate.reset();
+            }
+            else
+            {
+                own.mode = bounded.mode;
+                own.figure = bounded.figure;
+                own.rotate = bounded.rotate;
+            }
+            // (a fixture inverted against its FX stays inverted against it)
+            if (panTilt)
+            {
+                const FXScene::Shape now = was.shapeOf(fid);
+                own.panInvert = (now.panInvert != was.panInvert) != bounded.panInvert;
+                own.tiltInvert = (now.tiltInvert != was.tiltInvert) != bounded.tiltInvert;
+            }
+        }
+        layer.own = layer.tidyOwn();
+        // DMX Total Control: a dimmer FX that only lowers the light now (it
+        // raised it): a dimmer at 0 goes to full, as applyFxMacro does, or it
+        // would never show («Chase» to «Dip chase»); one that never lowers it
+        // now (it only lowered it): a dimmer at full goes to the base of the
+        // macro, or it would stay full («Dip chase» to «Chase»). Each fixture
+        // by what it does
+        if (param == QLatin1String("dimmer"))
+        {
+            // (the level the virtual dimmer of RGB pars shows: its own, or
+            // auto, the first real dimmer of the FX; before any value changes)
+            auto virtualLevel = [this](const FXScene::Layer &l) {
+                return FxTools::virtualDimmer(m_doc, l, l.fixtures, valueHash()).value("virtualLevel").toInt();
+            };
+            const int virtualWas = virtualLevel(was);
+            bool virtualDips = false, virtualRaises = false, virtualLeft = false;
+            for (quint32 fid : std::as_const(was.fixtures))
+            {
+                const Fixture *fxi = m_doc->fixture(fid);
+                QList<quint32> fines;
+                const QList<quint32> channels = FXScene::channelsFor(fxi, QStringLiteral("dimmer"), &fines);
+                const bool isVirtual = channels.isEmpty() && FXScene::virtualDimmerChannels(fxi).isEmpty() == false;
+                if (all == false && with.contains(fid) == false)
+                {
+                    virtualLeft = virtualLeft || isVirtual;
+                    continue;
+                }
+                const int from = was.shapeOf(fid).mode, to = layer.shapeOf(fid).mode;
+                const bool dips = lowersOnly(from) == false && lowersOnly(to);
+                const bool raises = lowersOnly(from) && raisesOnly(to);
+                virtualDips = virtualDips || (isVirtual && dips);
+                virtualRaises = virtualRaises || (isVirtual && raises);
+                for (int i = 0; i < channels.count() && (dips || raises); i++)
+                {
+                    auto it = m_values.constFind(qMakePair(fid, channels.at(i)));
+                    if (it == m_values.constEnd() || it.value() != (dips ? 0 : 255))
+                        continue;
+                    setValue(fid, channels.at(i), uchar(dips ? 255 : dimmerBase));
+                    if (fines.at(i) != QLCChannel::invalid())
+                        setValue(fid, fines.at(i), 0);
+                    valuesSet = true;
+                }
+            }
+            // (the level of the virtual dimmer is the whole FX's: it changes
+            // only when all its fixtures without a dimmer take the new shape,
+            // by the level it shows, as a real dimmer; the ones left out keep
+            // the level they had, though an auto one followed real dimmers
+            // that changed)
+            if (virtualLeft)
+            {
+                if (layer.virtualBase < 0 && virtualLevel(layer) != virtualWas)
+                    layer.virtualBase = virtualWas;
+            }
+            else if (virtualDips && virtualWas == 0)
+            {
+                // (full: auto when the real dimmers give it now, else its own)
+                FXScene::Layer asAuto = layer;
+                asAuto.virtualBase = -1;
+                layer.virtualBase = virtualLevel(asAuto) == 255 ? -1 : 255;
+            }
+            else if (virtualRaises && virtualWas == 255)
+                layer.virtualBase = dimmerBase;
+        }
+        if (layer != was)
+            changed++;
     }
-    return looks;
+    if (m_fxLayers == before)
+        return 0;
+    syncFx();
+    if (valuesSet)
+        notifyValues();
+    return changed;
+}
+
+bool Programmer::hasFxOn(const QString &param) const
+{
+    return fxLayersFor(param).isEmpty() == false;
+}
+
+Doc *Programmer::doc() const
+{
+    return m_doc;
 }
 
 void Programmer::syncFx()

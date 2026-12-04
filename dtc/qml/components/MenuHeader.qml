@@ -91,6 +91,9 @@ Item {
             }
             Text {
                 Layout.fillWidth: true
+                // (a name from a show or a file of another computer: as it
+                // is written, never read as rich text)
+                textFormat: Text.PlainText
                 text: header.title
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontNormal

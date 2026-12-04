@@ -2730,6 +2730,28 @@ private slots:
     // chip or on an axis changes only its fields, the fixtures' own values,
     // shifts and delays kept; in «Programar» and in the FX scene editor
     void fxTimingChipsOnScreen();
+    // FX ola B «Navegador de macros» (the backend): the favourites of this
+    // computer, the 6 for any parameter ("*" never saved nor played),
+    // «Duplicar en Mías» and «Actualizar», «Cambiar la forma» keeping the
+    // timing, «añadir encima», «Este show», the library (.dtcfxlib) and its
+    // conflicts, the hover preview against the engine, and the macros file
+    // of before, byte by byte
+    void fxMacroFavourites();
+    void fxAnyParamMacros();
+    void fxMacroDuplicateAndUpdate();
+    void fxMacroSwapShape();
+    void fxMacroOnTop();
+    void fxThisShowMacros();
+    void fxMacroLibraryExportImport();
+    void fxMacroSampler();
+    void fxMacrosFileRoundTrip();
+    // ... the browser: fxbrowser.js (the search, the chips, the empty states,
+    // the columns), its wiring in the sources, and on screen (search, chips,
+    // click and Shift+click, the menus, the preview only while hovered,
+    // nothing written by opening it)
+    void fxMacroBrowserJs();
+    void fxMacroBrowserWired();
+    void fxMacroBrowserOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -96360,6 +96382,17 @@ void Backend_Test::fxFactoryMacroRecipes()
         "zoom-wave [beam]: zoom(swing=80, bpm=20, wave=-1)",
         "iris-chase [beam]: iris(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.5, step=-1)",
     };
+    // DMX Total Control (FX ola B): the 6 for any parameter ("*": the one
+    // chosen when it goes on), their whole size, slowly, in a wave; after
+    // the 46, which stay as they were
+    const QStringList forAny = {
+        "any-sine [any]: *(swing=100, wave=-1)",
+        "any-bump [any]: *(mode=3, swing=100, wave=-1)",
+        "any-saw-up [any]: *(mode=16, swing=100, wave=-1)",
+        "any-saw-down [any]: *(mode=15, swing=100, wave=-1)",
+        "any-triangle [any]: *(mode=19, swing=100, wave=-1)",
+        "any-pulse [any]: *(mode=9, swing=100, wave=-1)",
+    };
     QCOMPARE(before.count(), 24);
     QCOMPARE(added.count(), 22);
     // as the panel lists them: by category, the old ones first
@@ -96369,6 +96402,7 @@ void Backend_Test::fxFactoryMacroRecipes()
             if (line.contains(QString(" [%1]: ").arg(category)))
                 expected.append(line);
     QCOMPARE(expected.count(), 46);
+    expected += forAny;
     // ... their names (no translator here: the English of tr()), each one its own
     const QHash<QString, QString> names = {
         { "circle", "Circle" }, { "circle-wave", "Circle wave" }, { "eight", "Eight" }, { "ballyhoo", "Ballyhoo" },
@@ -96385,10 +96419,12 @@ void Backend_Test::fxFactoryMacroRecipes()
         { "rainbow", "Rainbow" }, { "red-blue", "Red / blue" }, { "fire", "Fire" }, { "cyan-magenta", "Cyan / magenta" },
         { "colour-snap-wave", "Colour snap wave" }, { "white-flash", "White flash chase" }, { "zoom", "Zoom" },
         { "iris", "Iris" }, { "focus", "Focus" }, { "zoom-wave", "Zoom wave" }, { "iris-chase", "Iris chase" },
+        { "any-sine", "Sine" }, { "any-bump", "Bump" }, { "any-saw-up", "Saw up" }, { "any-saw-down", "Saw down" },
+        { "any-triangle", "Triangle" }, { "any-pulse", "Pulse" },
     };
-    QCOMPARE(int(names.count()), 46);
+    QCOMPARE(int(names.count()), 52);
     const QVariantList list = macros.macros();
-    QCOMPARE(list.count(), 46);
+    QCOMPARE(list.count(), 52);
     for (int i = 0; i < list.count(); i++)
     {
         const QVariantMap macro = list.at(i).toMap();
@@ -96399,6 +96435,8 @@ void Backend_Test::fxFactoryMacroRecipes()
         QVERIFY2(names.contains(id) && macro.value("name").toString() == names.value(id), qPrintable(id));
         // (its figure turned, as the panel draws it: «Vertical eight» stands up)
         QCOMPARE(macro.value("rotate").toInt(), id == QLatin1String("eight-vertical") ? 90 : 0);
+        // (FX ola B: the ones for any parameter say so)
+        QCOMPARE(macro.value("anyParam").toBool(), i >= 46);
     }
 }
 
@@ -97798,7 +97836,9 @@ void Backend_Test::fxShapePickerWired()
     QVERIFY(shapeCode.contains("turned.push({ x: path[i].x * c - path[i].y * s, y: path[i].x * s + path[i].y * c })\n"));
     QVERIFY(controls.contains("rotate: controls.panTilt ? (controls.fx.rotate || 0) : 0\n"));
     QVERIFY(panel.contains("rotate: runRow.modelData.panTilt ? (runRow.modelData.rotate || 0) : 0\n"));
-    QVERIFY(panel.contains("rotate: macro.modelData.panTilt ? (macro.modelData.rotate || 0) : 0\n"));
+    // (the macro tiles: in the browser of FX ola B)
+    QVERIFY(readUtf8(DTC_QML "/programmer/FxMacroBrowser.qml").replace("\r\n", "\n")
+                .contains("rotate: tile.modelData.panTilt ? (tile.modelData.rotate || 0) : 0\n"));
     QVERIFY(editor.contains("rotate: row.modelData.panTilt ? (row.modelData.rotate || 0) : 0\n"));
 
     // the picker: each axis a mode of Shapes (the ones a shape doesn't have
@@ -98677,6 +98717,2732 @@ Item {
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
     prog.clear();
     renderFrames(m_doc, 3);
+}
+
+/** FX ola B: the fixtures of the doc of a test, by address */
+static QVariantList fxbByAddress(Doc *doc)
+{
+    QList<quint32> ids;
+    for (Fixture *f : doc->fixtures())
+        ids.append(f->id());
+    std::sort(ids.begin(), ids.end(), [doc](quint32 a, quint32 b) {
+        return doc->fixture(a)->address() < doc->fixture(b)->address();
+    });
+    QVariantList list;
+    for (quint32 id : std::as_const(ids))
+        list << id;
+    return list;
+}
+
+/** FX ola B: the parameters of the FX of the programmer, sorted */
+static QStringList fxbParams(const Programmer &prog)
+{
+    QStringList params;
+    for (const FXScene::Layer &l : prog.fxLayerList())
+        params.append(l.param);
+    params.sort();
+    return params;
+}
+
+/** FX ola B: a file's bytes */
+static QByteArray fxbBytes(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+static bool fxbWrite(const QString &path, const QByteArray &bytes)
+{
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(bytes) == bytes.size();
+}
+
+/** FX ola B: a layer as the macros file keeps it (the writer of 1.1.2:
+ *  no fixtures, no panTilt, the virtual dimmer only when it is set) */
+static QJsonObject fxbLayerJson(const FXScene::Layer &l)
+{
+    QVariantMap map = FxTools::layerToMap(l);
+    map.remove("fixtures");
+    map.remove("panTilt");
+    if (l.param != QLatin1String("dimmer") || l.virtualBase < 0)
+        map.remove("virtualBase");
+    return QJsonObject::fromVariantMap(map);
+}
+
+void Backend_Test::fxMacroFavourites()
+{
+    // «★ Favoritas»: the ids of this computer (AppSettings), of the factory
+    // and of the user; an unknown id is ignored (the setting keeps it); a
+    // deleted macro leaves them; one of «Este show» is never one
+    ScopedTestSettings scoped;
+    AppSettings settings;
+    settings.setFxFavourites({ "circle", "no-such-macro", "chase" });
+    QCOMPARE(settings.fxFavourites(), QStringList({ "circle", "no-such-macro", "chase" }));
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 2), 2);
+    const QVariantList all = fxbByAddress(m_doc);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    QVERIFY(macros.favourites().isEmpty());
+    macros.setSettings(&settings);
+    QCOMPARE(macros.favourites(), QStringList({ "circle", "chase" }));
+    auto flagged = [&macros]() {
+        QStringList ids;
+        for (const QVariant &m : macros.macros())
+            if (m.toMap().value("favourite").toBool())
+                ids.append(m.toMap().value("id").toString());
+        return ids;
+    };
+    QCOMPARE(flagged(), QStringList({ "circle", "chase" }));
+
+    // one of the user
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("circle"));
+    const QString mine = macros.save("Mine");
+    QVERIFY(mine.isEmpty() == false);
+    QSignalSpy changed(&macros, &FxMacros::macrosChanged);
+    QVERIFY(macros.setFavourite(mine, true));
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(macros.favourites(), QStringList({ "circle", "chase", mine }));
+    QCOMPARE(settings.fxFavourites(), QStringList({ "circle", "no-such-macro", "chase", mine }));
+    // twice: once
+    QVERIFY(macros.setFavourite(mine, true));
+    QCOMPARE(int(settings.fxFavourites().count(mine)), 1);
+    // no macro: nothing changes
+    QVERIFY(macros.setFavourite("no-such-macro", true) == false);
+    QVERIFY(macros.setFavourite("show:0", true) == false);
+    QCOMPARE(macros.favourites(), QStringList({ "circle", "chase", mine }));
+    QVERIFY(macros.setFavourite("chase", false));
+    QCOMPARE(macros.favourites(), QStringList({ "circle", mine }));
+    QCOMPARE(flagged(), QStringList({ "circle", mine }));
+    // this computer: another one reads them
+    {
+        FxMacros again(&prog);
+        again.setFilePath(dir.filePath("macros.json"));
+        again.setSettings(&settings);
+        QCOMPARE(again.favourites(), QStringList({ "circle", mine }));
+    }
+    // deleted: out of them, of the setting too (the unknown one stays there)
+    changed.clear();
+    macros.remove(mine);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(macros.favourites(), QStringList({ "circle" }));
+    QVERIFY(settings.fxFavourites().contains(mine) == false);
+    QVERIFY(settings.fxFavourites().contains("no-such-macro"));
+    // one of the factory is never deleted
+    macros.remove("circle");
+    QCOMPARE(macros.favourites(), QStringList({ "circle" }));
+    // the application's (DtcCore): read from this computer at start, saved there
+    settings.setFxFavourites({ "circle" });
+    {
+        DtcCore core;
+        QCOMPARE(core.fxMacros()->favourites(), QStringList({ "circle" }));
+        QVERIFY(core.fxMacros()->setFavourite("eight", true));
+        QCOMPARE(QSettings().value("programmer/fxFavourites").toStringList(), QStringList({ "circle", "eight" }));
+    }
+    // none: the key goes
+    settings.setFxFavourites({});
+    QVERIFY(QSettings().contains("programmer/fxFavourites") == false);
+    // what the setting gives: each once, none empty nor too long
+    QSettings().setValue("programmer/fxFavourites", QStringList({ "", "a", QString(129, 'x'), "a", "b" }));
+    QCOMPARE(settings.fxFavourites(), QStringList({ "a", "b" }));
+    settings.setFxFavourites({});
+    prog.clear();
+}
+
+void Backend_Test::fxAnyParamMacros()
+{
+    // «Cualquier parámetro»: a shape for the parameter chosen in the panel
+    // ("*" takes it when it goes on); none, or pan/tilt: it can't, and says
+    // why. "*" never reaches the engine nor a file
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 4), 4);
+    const QVariantList all = fxbByAddress(m_doc);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("macros.json");
+    macros.setFilePath(path);
+    prog.selectFixtures(all);
+    QCOMPARE(prog.lastParam(), QString());
+    auto noStar = [&prog]() {
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param == QLatin1String("*"))
+                return false;
+        for (const FXScene::Layer &l : prog.fxScene()->layers())
+            if (l.param == QLatin1String("*"))
+                return false;
+        return true;
+    };
+
+    // no parameter yet
+    QCOMPARE(macros.applyBlocked("any-sine", QString()), QString("Choose a parameter on the left first"));
+    QVERIFY(macros.apply("any-sine") == false);
+    QVERIFY(macros.duplicate("any-sine").isEmpty());
+    // pan/tilt
+    QCOMPARE(macros.applyBlocked("any-sine", "pantilt"), QString("Not for pan/tilt: choose another parameter"));
+    QVERIFY(macros.apply("any-sine", { { "param", "pantilt" } }) == false);
+    QVERIFY(macros.duplicate("any-sine", "pantilt").isEmpty());
+    QVERIFY(prog.fxLayerList().isEmpty());
+    // (any other macro goes on as it is)
+    QCOMPARE(macros.applyBlocked("circle", QString()), QString());
+    QCOMPARE(macros.applyBlocked("no-such-macro", QString()), QString());
+    QCOMPARE(macros.applyBlocked("any-sine", "zoom"), QString());
+
+    // on the zoom: its shape, its whole size, slowly, in a wave
+    QVERIFY(macros.apply("any-saw-up", { { "param", "zoom" } }));
+    QCOMPARE(prog.fxLayerList().count(), 1);
+    FXScene::Layer zoom = prog.fxLayerList().first();
+    QCOMPARE(zoom.param, QString("zoom"));
+    QCOMPARE(zoom.mode, 16);
+    QCOMPARE(zoom.swing, 100);
+    QCOMPARE(zoom.wave, -1);
+    QCOMPARE(zoom.bpm, 30.0);
+    QCOMPARE(zoom.fixtures.count(), 4);
+    QVERIFY(noStar());
+    // the parameter last touched (the panel's), when none is given: the same
+    // FX on the same fixtures is replaced
+    QCOMPARE(prog.lastParam(), QString("zoom"));
+    QVERIFY(macros.apply("any-sine"));
+    QCOMPARE(prog.fxLayerList().count(), 1);
+    QCOMPARE(prog.fxLayerList().first().mode, 1);
+    QVERIFY(macros.apply("any-pulse", { { "param", "dimmer" } }));
+    QCOMPARE(fxbParams(prog), QStringList({ "dimmer", "zoom" }));
+    QVERIFY(noStar());
+    // the macro itself stays "*"
+    QCOMPARE(macros.recipe("any-sine").value("layers").toList().first().toMap().value("param").toString(), QString("*"));
+
+    // saved: what went on, never "*"
+    const QString saved = macros.save("Zoom and dimmer");
+    QVERIFY(saved.isEmpty() == false);
+    QVERIFY(fxbBytes(path).contains("\"*\"") == false);
+    // a copy in «Mías»: on the parameter given (else the last one), a plain FX
+    const QString copy = macros.duplicate("any-triangle", "red");
+    QVERIFY(copy.isEmpty() == false);
+    QVariantMap recipe = macros.recipe(copy);
+    QCOMPARE(recipe.value("layers").toList().count(), 1);
+    QCOMPARE(recipe.value("layers").toList().first().toMap().value("param").toString(), QString("red"));
+    QCOMPARE(recipe.value("layers").toList().first().toMap().value("mode").toInt(), 19);
+    QVariantMap entry;
+    for (const QVariant &m : macros.macros())
+        if (m.toMap().value("id").toString() == copy)
+            entry = m.toMap();
+    QCOMPARE(entry.value("name").toString(), QString("Triangle (copy)"));
+    QCOMPARE(entry.value("category").toString(), QString("user"));
+    QVERIFY(entry.value("anyParam").toBool() == false);
+    QVERIFY(entry.value("factory").toBool() == false);
+    const QString onLast = macros.duplicate("any-bump");
+    QCOMPARE(macros.recipe(onLast).value("layers").toList().first().toMap().value("param").toString(), QString("dimmer"));
+    const QJsonObject file = QJsonDocument::fromJson(fxbBytes(path)).object();
+    QCOMPARE(file.value("macros").toArray().count(), 3);
+    QVERIFY(fxbBytes(path).contains("\"*\"") == false);
+    // (and no rules: a plain FX on its parameter)
+    QVERIFY(fxbBytes(path).contains("\"rules\"") == false);
+
+    // on the pan or the tilt alone: a movement at the size of «Tilt saw»
+    // (never the whole turn of the head); a copy of it too. The macro keeps
+    // its whole size
+    auto layerOn = [&prog](const QString &param) {
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param == param)
+                return l;
+        return FXScene::Layer();
+    };
+    QVERIFY(macros.apply("any-saw-up", { { "param", "tilt" } }));
+    QCOMPARE(layerOn("tilt").param, QString("tilt"));
+    QCOMPARE(layerOn("tilt").mode, 16);
+    QCOMPARE(layerOn("tilt").swing, 40);
+    QVERIFY(macros.apply("any-pulse", { { "param", "pan" } }));
+    QCOMPARE(layerOn("pan").mode, 9);
+    QCOMPARE(layerOn("pan").swing, 40);
+    QVERIFY(noStar());
+    const QString onPan = macros.duplicate("any-sine", "pan");
+    QCOMPARE(macros.recipe(onPan).value("layers").toList().first().toMap().value("swing").toInt(), 40);
+    QCOMPARE(macros.recipe("any-saw-up").value("layers").toList().first().toMap().value("swing").toInt(), 100);
+
+    // a file with "*" (by hand): that layer is left out; one with no other is none
+    QVERIFY(fxbWrite(path, "{\"macros\":[{\"id\":\"x\",\"name\":\"X\",\"layers\":[{\"param\":\"*\",\"mode\":3},"
+                           "{\"param\":\"zoom\",\"mode\":16}]},"
+                           "{\"id\":\"y\",\"name\":\"Y\",\"layers\":[{\"param\":\"*\"}]}]}"));
+    macros.setFilePath(path);
+    QCOMPARE(macros.recipe("x").value("layers").toList().count(), 1);
+    QCOMPARE(macros.recipe("x").value("layers").toList().first().toMap().value("param").toString(), QString("zoom"));
+    QVERIFY(macros.recipe("y").isEmpty());
+    prog.clear();
+}
+
+void Backend_Test::fxMacroDuplicateAndUpdate()
+{
+    // «Duplicar en Mías» (a new id, «… (copy)»; a copy of one of the factory
+    // goes on by its rules) and «Actualizar con el programador» (the FX of
+    // the programmer, with its id and its name)
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 6), 6);
+    const QVariantList all = fxbByAddress(m_doc);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("macros.json");
+    macros.setFilePath(path);
+    auto entryOf = [&macros](const QString &id) {
+        for (const QVariant &m : macros.macros())
+            if (m.toMap().value("id").toString() == id)
+                return m.toMap();
+        return QVariantMap();
+    };
+    auto sameRecipe = [&macros](const QString &a, const QString &b) {
+        QVariantMap x = macros.recipe(a), y = macros.recipe(b);
+        for (QVariantMap *r : { &x, &y })
+        {
+            r->remove("id");
+            r->remove("category");
+        }
+        return x.isEmpty() == false && x == y;
+    };
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("circle"));
+    const QString mine = macros.save("Mine");
+    QVERIFY(mine.isEmpty() == false);
+
+    // a copy: another id, the same FX
+    const QString copy = macros.duplicate(mine);
+    QVERIFY(copy.isEmpty() == false && copy != mine);
+    QCOMPARE(entryOf(copy).value("name").toString(), QString("Mine (copy)"));
+    QVERIFY(sameRecipe(mine, copy));
+    QCOMPARE(macros.duplicate(mine).isEmpty(), false);
+    QCOMPARE(entryOf(macros.macros().last().toMap().value("id").toString()).value("name").toString(),
+             QString("Mine (copy) (2)"));
+    QVERIFY(macros.duplicate("no-such-macro").isEmpty());
+
+    // a copy of one of the factory: its FX and its looks, by its rules
+    const QString mirror = macros.duplicate("pan-mirror");
+    QCOMPARE(entryOf(mirror).value("name").toString(), QString("Pan in mirror (copy)"));
+    QCOMPARE(entryOf(mirror).value("category").toString(), QString("user"));
+    QVERIFY(entryOf(mirror).value("factory").toBool() == false);
+    QVERIFY(entryOf(mirror).value("perFixture").toBool() == false);
+    QVERIFY(sameRecipe("pan-mirror", mirror));
+    const QString tiltCopy = macros.duplicate("tilt-saw");
+    QVERIFY(tiltCopy.isEmpty() == false);
+    // (in the file: "rules", read again)
+    QVERIFY(fxbBytes(path).contains("\"rules\": \"position\""));
+    // a tilt saw of the user, saved from the programmer: no rules
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("tilt-saw"));
+    const QString myTilt = macros.save("My tilt");
+    {
+        FxMacros again(&prog);
+        again.setFilePath(path);
+        // a position macro of the factory takes the whole movement: a pan FX
+        // goes; the copy too; the user's own one leaves it
+        for (const QString &id : { QString("tilt-saw"), tiltCopy, myTilt })
+        {
+            prog.clear();
+            prog.selectFixtures(all);
+            prog.setFx("pan", { { "swing", 30 } });
+            QCOMPARE(fxbParams(prog), QStringList({ "pan" }));
+            QVERIFY(again.apply(id));
+            QCOMPARE(fxbParams(prog), id == myTilt ? QStringList({ "pan", "tilt" }) : QStringList({ "tilt" }));
+        }
+        // the copy of «Pan in mirror»: the second half inverted
+        prog.clear();
+        prog.selectFixtures(all);
+        QVERIFY(again.apply(mirror));
+        for (int i = 0; i < 6; i++)
+            QCOMPARE(prog.fxLayerList().first().shapeOf(all.at(i).toUInt()).panInvert, i >= 3);
+    }
+
+    // update: the FX of the programmer now, its id and its name kept
+    const int count = int(macros.macros().count());
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("eight"));
+    prog.setFx("pantilt", { { "bpm", 41 } });
+    QSignalSpy changed(&macros, &FxMacros::macrosChanged);
+    QVERIFY(macros.update(mine));
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(int(macros.macros().count()), count);
+    QCOMPARE(entryOf(mine).value("name").toString(), QString("Mine"));
+    const QVariantMap layer = macros.recipe(mine).value("layers").toList().first().toMap();
+    QCOMPARE(layer.value("figure").toInt(), int(FXScene::Eight));
+    QCOMPARE(layer.value("bpm").toDouble(), 41.0);
+    QVERIFY(sameRecipe(mine, copy) == false);
+    // the copy of one of the factory updated: a macro of the user, no rules
+    QVERIFY(macros.update(tiltCopy));
+    auto rulesOf = [&path](const QString &id) {
+        for (const QJsonValue &m : QJsonDocument::fromJson(fxbBytes(path)).object().value("macros").toArray())
+            if (m.toObject().value("id").toString() == id)
+                return m.toObject().contains("rules") ? m.toObject().value("rules").toString() : QString("none");
+        return QString("missing");
+    };
+    QCOMPARE(rulesOf(tiltCopy), QString("none"));
+    QCOMPARE(rulesOf(mirror), QString("position"));
+    QCOMPARE(rulesOf(mine), QString("none"));
+    // not one of the user's, or no FX: nothing changes
+    QVERIFY(macros.update("circle") == false);
+    QVERIFY(macros.update("no-such-macro") == false);
+    const QVariantMap before = macros.recipe(mine);
+    prog.clear();
+    QVERIFY(macros.update(mine) == false);
+    QCOMPARE(macros.recipe(mine), before);
+    // read again: as it was written
+    FxMacros again(&prog);
+    again.setFilePath(path);
+    QCOMPARE(again.recipe(mine), before);
+    QCOMPARE(again.macros().count(), macros.macros().count());
+
+    // a macros file that can't be written (a folder now): nothing changes,
+    // not even a favourite, and each one says so (an error)
+    QVERIFY(macros.setFavourite(copy, true));
+    QVERIFY(QFile::remove(path) && QDir().mkdir(path));
+    const QVariantList listed = macros.macros();
+    const QStringList favourites = macros.favourites();
+    QCOMPARE(favourites, QStringList({ copy }));
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("circle"));
+    QSignalSpy said(&macros, &FxMacros::message);
+    changed.clear();
+    QVERIFY(macros.duplicate(mine).isEmpty());
+    QVERIFY(macros.update(mine) == false);
+    QVERIFY(macros.save("Never").isEmpty());
+    macros.rename(mine, "Never");
+    macros.remove(copy);
+    QCOMPARE(macros.macros(), listed);
+    QCOMPARE(macros.favourites(), favourites);
+    QCOMPARE(changed.count(), 0);
+    QCOMPARE(said.count(), 5);
+    for (const QList<QVariant> &message : std::as_const(said))
+    {
+        QCOMPARE(message.at(0).toString(), QString("Unable to write macros.json"));
+        QCOMPARE(message.at(1).toBool(), true);
+    }
+    QVERIFY(QDir().rmdir(path));
+    prog.clear();
+}
+
+void Backend_Test::fxMacroSwapShape()
+{
+    // «Cambiar la forma»: the FX of the selection take the shape of a macro
+    // (the mode; the figure, its rotation and its inverts) and keep all the
+    // rest: the speed, the size, the timing, the phase, each fixture's own
+    // size, shift and delay; a fixture inverted against the FX stays so
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 6), 6);
+    const QVariantList all = fxbByAddress(m_doc);
+    QList<quint32> ids;
+    for (const QVariant &v : all)
+        ids.append(v.toUInt());
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+
+    // nothing selected, no FX there
+    QCOMPARE(macros.swapBlocked("eight"), QString("Select fixtures first"));
+    QVERIFY(macros.swapShape("eight") == false);
+    prog.selectFixtures(all);
+    QCOMPARE(macros.swapBlocked("eight"), QString("The selection has no FX on the parameters of this macro"));
+    QVERIFY(macros.swapShape("eight") == false);
+    QVERIFY(prog.fxLayerList().isEmpty());
+
+    // a circle with its timing and a mirror: the second half inverted
+    QVERIFY(macros.apply("circle"));
+    prog.setFx("pantilt", { { "bpm", 47 }, { "multiplier", 2 }, { "wave", 3 }, { "step", 2 }, { "grouping", 1 },
+                            { "groupSize", 2 }, { "order", 1 }, { "seed", 7 }, { "wait", 120 }, { "phase", 30 },
+                            { "swing", 33 }, { "swingTilt", 21 } });
+    prog.selectFixtures({ all.at(3), all.at(4), all.at(5) });
+    prog.setFx("pantilt", { { "panInvert", true }, { "tiltInvert", true } });
+    prog.selectFixtures({ all.at(1) });
+    prog.setFx("pantilt", { { "swing", 12 } });
+    prog.selectFixtures(all);
+    prog.setFxOffset("pantilt", ids.at(2), "shift", 40);
+    prog.setFxOffset("pantilt", ids.at(4), "delay", 300);
+    QCOMPARE(prog.fxLayerList().count(), 1);
+    const FXScene::Layer was = prog.fxLayerList().first();
+    QVERIFY(was.shapeOf(ids.at(4)).panInvert && was.shapeOf(ids.at(0)).panInvert == false);
+    QVERIFY(was.shapeOf(ids.at(4)).tiltInvert && was.shapeOf(ids.at(0)).tiltInvert == false);
+
+    QCOMPARE(macros.swapBlocked("eight"), QString());
+    QVERIFY(macros.swapShape("eight"));
+    QCOMPARE(prog.fxLayerList().count(), 1);
+    FXScene::Layer now = prog.fxLayerList().first();
+    QCOMPARE(now.figure, int(FXScene::Eight));
+    QCOMPARE(now.rotate, 0);
+    QCOMPARE(now.fixtures, was.fixtures);
+    const QVariantMap a = FxTools::layerToMap(was), b = FxTools::layerToMap(now);
+    for (const QString &key : FxTools::timingKeys() + QStringList({ "phase", "swing", "swingTilt", "link", "reverse" }))
+        QVERIFY2(a.value(key) == b.value(key), qPrintable(key));
+    for (quint32 fid : std::as_const(ids))
+    {
+        const FXScene::Shape s = now.shapeOf(fid), t = was.shapeOf(fid);
+        QCOMPARE(s.figure, int(FXScene::Eight));
+        QCOMPARE(s.swing, t.swing);
+        QCOMPARE(s.swingTilt, t.swingTilt);
+        QCOMPARE(s.phase, t.phase);
+        QCOMPARE(s.shift, t.shift);
+        QCOMPARE(s.delay, t.delay);
+        QCOMPARE(s.panInvert, t.panInvert);
+        QCOMPARE(s.tiltInvert, t.tiltInvert);
+    }
+    QCOMPARE(now.shapeOf(ids.at(1)).swing, 12);
+    QCOMPARE(now.shapeOf(ids.at(2)).shift, 40);
+    QCOMPARE(now.shapeOf(ids.at(4)).delay, 300);
+    // turned: the rotation of the macro
+    QVERIFY(macros.swapShape("eight-vertical"));
+    QCOMPARE(prog.fxLayerList().first().rotate, 90);
+
+    // a macro inverted in pan (the whole FX): the mirror stays one
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("circle"));
+    prog.setFx("pantilt", { { "panInvert", true }, { "tiltInvert", true } });
+    const QString inverted = macros.save("Inverted circle");
+    QCOMPARE(macros.recipe(inverted).value("layers").toList().first().toMap().value("panInvert").toBool(), true);
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("pan-mirror"));
+    QVERIFY(macros.swapShape(inverted));
+    now = prog.fxLayerList().first();
+    QCOMPARE(now.figure, int(FXScene::Circle));
+    QVERIFY(now.panInvert);
+    // (the FX's own tilt invert: the macro's)
+    QVERIFY(now.tiltInvert);
+    for (int i = 0; i < 6; i++)
+    {
+        QCOMPARE(now.shapeOf(ids.at(i)).panInvert, i < 3);
+        QVERIFY(now.shapeOf(ids.at(i)).tiltInvert);
+    }
+    QCOMPARE(now.swing, 30);
+    QCOMPARE(now.bpm, 20.0);
+
+    // a mode: a dimmer wave becomes a chase, at its speed, in its wave
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("dimmer-wave"));
+    prog.setFx("dimmer", { { "bpm", 77 } });
+    QCOMPARE(macros.swapBlocked("chase"), QString());
+    QVERIFY(macros.swapShape("chase"));
+    FXScene::Layer dimmer = prog.fxLayerList().first();
+    QCOMPARE(dimmer.mode, 9);
+    QCOMPARE(dimmer.bpm, 77.0);
+    QCOMPARE(dimmer.wave, -1);
+    QCOMPARE(dimmer.step, 0);
+    // one for any parameter: on the one given
+    QCOMPARE(macros.swapBlocked("any-saw-down", "pantilt"), QString("Not for pan/tilt: choose another parameter"));
+    QVERIFY(macros.swapShape("any-saw-down", "pantilt") == false);
+    QVERIFY(macros.swapShape("any-saw-down", "dimmer"));
+    QCOMPARE(prog.fxLayerList().first().mode, 15);
+    // part of the FX selected: those take it as their own
+    prog.selectFixtures({ all.at(0), all.at(1) });
+    QVERIFY(macros.swapShape("breathe"));
+    dimmer = prog.fxLayerList().first();
+    QCOMPARE(dimmer.mode, 15);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmer.shapeOf(ids.at(i)).mode, i < 2 ? 3 : 15);
+    QCOMPARE(dimmer.fixtures.count(), 6);
+    // the same shape again: nothing changes
+    QVERIFY(macros.swapShape("breathe") == false);
+    // the whole FX again: it takes the shape, its fixtures lose theirs
+    prog.selectFixtures(all);
+    QVERIFY(macros.swapShape("chase"));
+    dimmer = prog.fxLayerList().first();
+    QCOMPARE(dimmer.mode, 9);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmer.shapeOf(ids.at(i)).mode, 9);
+    QVERIFY(dimmer.own.isEmpty());
+    // nothing starts: no zoom FX on the spots
+    QVERIFY(macros.swapShape("zoom") == false);
+    QCOMPARE(prog.fxLayerList().count(), 1);
+
+    // a dimmer FX that only lowers the light now (it raised it): a dimmer at
+    // 0 goes to full, or it would never show, on the heads and on the
+    // virtual dimmer of RGB pars; back to one that never lowers it: a dimmer
+    // at full goes to the base of the macro, or it would stay full. Each
+    // fixture by what it did
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 101, 2), 2);
+    const QVariantList withPars = fxbByAddress(m_doc);
+    QCOMPARE(int(withPars.count()), 8);
+    auto dimmerAt = [&](int i) {
+        const Fixture *fxi = m_doc->fixture(ids.at(i));
+        const QPair<quint32, quint32> key(fxi->id(), FXScene::channelFor(fxi, "dimmer"));
+        return prog.valueMap().contains(key) ? int(prog.valueMap().value(key)) : -1;
+    };
+    prog.clear();
+    prog.selectFixtures(withPars);
+    QVERIFY(macros.apply("chase"));
+    dimmer = prog.fxLayerList().first();
+    QCOMPARE(int(dimmer.fixtures.count()), 8);
+    QCOMPARE(dimmer.virtualBase, 0);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 0);
+    // (two heads of it: those two; the pars keep their level)
+    prog.selectFixtures({ all.at(0), all.at(1) });
+    QVERIFY(macros.swapShape("dip-chase"));
+    dimmer = prog.fxLayerList().first();
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), i < 2 ? 255 : 0);
+    QCOMPARE(dimmer.virtualBase, 0);
+    prog.selectFixtures(withPars);
+    QVERIFY(macros.swapShape("dip-chase"));
+    dimmer = prog.fxLayerList().first();
+    QCOMPARE(dimmer.mode, 11);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 255);
+    QCOMPARE(dimmer.virtualBase, -1);
+    QVERIFY(macros.swapShape("chase"));
+    dimmer = prog.fxLayerList().first();
+    QCOMPARE(dimmer.mode, 9);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 0);
+    QCOMPARE(dimmer.virtualBase, 0);
+    // (a wave above and below the base: a dimmer stays as it is)
+    QVERIFY(macros.swapShape("any-sine", "dimmer"));
+    QCOMPARE(prog.fxLayerList().first().mode, 1);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 0);
+    // (the virtual dimmer by the level it shows: auto follows the heads'.
+    // The heads alone take another shape: the pars left out keep the level
+    // they had; the heads back: the same light)
+    auto levelNow = [&prog]() { return prog.fxLayers().first().toMap().value("virtualLevel").toInt(); };
+    auto modesNow = [&]() {
+        QList<int> modes;
+        for (const QVariant &v : withPars)
+            modes.append(prog.fxLayerList().first().shapeOf(v.toUInt()).mode);
+        return modes;
+    };
+    prog.clear();
+    prog.selectFixtures(withPars);
+    QVERIFY(macros.apply("chase"));
+    QVERIFY(macros.swapShape("dip-chase"));
+    QCOMPARE(prog.fxLayerList().first().virtualBase, -1);
+    QCOMPARE(levelNow(), 255);
+    prog.selectFixtures(all);
+    QVERIFY(macros.swapShape("chase"));
+    QCOMPARE(modesNow(), QList<int>({ 9, 9, 9, 9, 9, 9, 11, 11 }));
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 0);
+    QCOMPARE(prog.fxLayerList().first().virtualBase, 255);
+    QCOMPARE(levelNow(), 255);
+    QVERIFY(macros.swapShape("dip-chase"));
+    QCOMPARE(modesNow(), QList<int>({ 11, 11, 11, 11, 11, 11, 11, 11 }));
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 255);
+    QCOMPARE(levelNow(), 255);
+    // ... the other way: auto from the heads at 0, the heads alone dip now
+    prog.clear();
+    prog.selectFixtures(withPars);
+    QVERIFY(macros.apply("chase"));
+    prog.setFx("dimmer", { { "virtualBase", -1 } });
+    QCOMPARE(levelNow(), 0);
+    prog.selectFixtures(all);
+    QVERIFY(macros.swapShape("dip-chase"));
+    QCOMPARE(modesNow(), QList<int>({ 11, 11, 11, 11, 11, 11, 9, 9 }));
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 255);
+    QCOMPARE(prog.fxLayerList().first().virtualBase, 0);
+    QCOMPARE(levelNow(), 0);
+    // ... heads at 50 % by hand: they stay, and so do the pars with them
+    prog.clear();
+    prog.selectFixtures(withPars);
+    prog.setChannelValue("dimmer", 128);
+    QVERIFY(macros.apply("dip-chase"));
+    QCOMPARE(levelNow(), 128);
+    QVERIFY(macros.swapShape("chase"));
+    QCOMPARE(prog.fxLayerList().first().mode, 9);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 128);
+    QCOMPARE(prog.fxLayerList().first().virtualBase, -1);
+    QCOMPARE(levelNow(), 128);
+    // ... the pars alone dip now, the heads at 0 beside them: full of their own
+    prog.clear();
+    prog.selectFixtures(withPars);
+    QVERIFY(macros.apply("chase"));
+    prog.selectFixtures({ withPars.at(6), withPars.at(7) });
+    QVERIFY(macros.swapShape("dip-chase"));
+    QCOMPARE(modesNow(), QList<int>({ 9, 9, 9, 9, 9, 9, 11, 11 }));
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 0);
+    QCOMPARE(prog.fxLayerList().first().virtualBase, 255);
+    QCOMPARE(levelNow(), 255);
+    // (one of the user's: back to the base it was saved with)
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("chase"));
+    prog.setChannelValue("dimmer", 100);
+    const QString fromHundred = macros.save("Chase from 100");
+    QCOMPARE(macros.recipe(fromHundred).value("bases").toMap().value("dimmer").toInt(), 100);
+    QVERIFY(macros.swapShape("dip-chase"));
+    prog.setChannelValue("dimmer", 255);
+    QVERIFY(macros.swapShape(fromHundred));
+    QCOMPARE(prog.fxLayerList().first().mode, 9);
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(dimmerAt(i), 100);
+    prog.clear();
+}
+
+void Backend_Test::fxMacroOnTop()
+{
+    // «Añadir encima» (Shift+click): the other FX of the selection stay. A
+    // macro without it takes the FX off what it gives a base to («Fire» after
+    // «Colour snap wave»: the blue goes) and a position macro of the factory
+    // takes the whole movement; an FX on the same parameter and fixtures is
+    // replaced in any case
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 4), 4);
+    const QVariantList all = fxbByAddress(m_doc);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    for (bool onTop : { false, true })
+    {
+        const QVariantMap options = { { "onTop", onTop } };
+        prog.clear();
+        prog.selectFixtures(all);
+        QVERIFY(macros.apply("colour-snap-wave"));
+        QCOMPARE(fxbParams(prog), QStringList({ "blue", "green", "red" }));
+        QVERIFY(macros.apply("fire", options));
+        QCOMPARE(fxbParams(prog), onTop ? QStringList({ "blue", "green", "red" }) : QStringList({ "green", "red" }));
+        // (the red and the green are the fire's)
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param != QLatin1String("blue"))
+                QCOMPARE(l.order, int(FXScene::Shuffled));
+        // (and their bases: the fire's, on top or not)
+        const QMap<QPair<quint32, quint32>, uchar> fired = prog.valueMap();
+        for (const QVariant &v : all)
+        {
+            const Fixture *fxi = m_doc->fixture(v.toUInt());
+            QCOMPARE(int(fired.value(qMakePair(fxi->id(), FXScene::channelFor(fxi, "red")))), 230);
+            QCOMPARE(int(fired.value(qMakePair(fxi->id(), FXScene::channelFor(fxi, "green")))), 40);
+        }
+
+        // a pan FX and a circle: the same channels, the circle replaces it
+        prog.clear();
+        prog.selectFixtures(all);
+        prog.setFx("pan", { { "swing", 30 } });
+        QVERIFY(macros.apply("circle", options));
+        QCOMPARE(fxbParams(prog), QStringList({ "pantilt" }));
+
+        prog.clear();
+        prog.selectFixtures(all);
+        prog.setFx("pan", { { "swing", 30 } });
+        QVERIFY(macros.apply("tilt-saw", options));
+        QCOMPARE(fxbParams(prog), onTop ? QStringList({ "pan", "tilt" }) : QStringList({ "tilt" }));
+        // a dimmer FX on top of the movement, the other way round
+        QVERIFY(macros.apply("dimmer-wave", options));
+        QCOMPARE(fxbParams(prog), onTop ? QStringList({ "dimmer", "pan", "tilt" }) : QStringList({ "dimmer", "tilt" }));
+        // the same parameter on the same fixtures: replaced
+        QVERIFY(macros.apply("chase", options));
+        QCOMPARE(fxbParams(prog), onTop ? QStringList({ "dimmer", "pan", "tilt" }) : QStringList({ "dimmer", "tilt" }));
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param == QLatin1String("dimmer"))
+                QCOMPARE(l.mode, 9);
+    }
+    prog.clear();
+}
+
+void Backend_Test::fxThisShowMacros()
+{
+    // «Este show»: the FX scenes of the show as macros, by name, read only;
+    // one goes on the selection as a macro of the user saved fixture by
+    // fixture would. The list follows the scenes that come, change and go
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 4), 4);
+    const QVariantList all = fxbByAddress(m_doc);
+    QList<quint32> ids;
+    for (const QVariant &v : all)
+        ids.append(v.toUInt());
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    QVERIFY(macros.showMacros().isEmpty());
+    QSignalSpy shown(&macros, &FxMacros::showMacrosChanged);
+
+    // a circle, the second half inverted, each head from its own place, and
+    // a dimmer wave on all of the scene
+    FXScene *fx = new FXScene(m_doc);
+    fx->setName("Show circle");
+    fx->setFixtures(ids);
+    for (int i = 0; i < 4; i++)
+    {
+        const Fixture *fxi = m_doc->fixture(ids.at(i));
+        fx->setValue(ids.at(i), FXScene::channelFor(fxi, "pan"), uchar(40 + i * 50));
+        fx->setValue(ids.at(i), FXScene::channelFor(fxi, "tilt"), uchar(100));
+    }
+    FXScene::Layer circle = FxTools::defaultLayer("pantilt");
+    circle.fixtures = ids;
+    circle.swing = 25;
+    FXScene::Own inverted;
+    inverted.panInvert = true;
+    circle.own.insert(ids.at(2), inverted);
+    circle.own.insert(ids.at(3), inverted);
+    FXScene::Layer dimmer = FxTools::defaultLayer("dimmer");
+    dimmer.mode = 3;
+    dimmer.swing = 200;
+    dimmer.bpm = 50;
+    fx->setLayers({ circle, dimmer });
+    QVERIFY(m_doc->addFunction(fx));
+    const QString key = QString("show:%1").arg(fx->id());
+    QTRY_VERIFY(shown.count() >= 1);
+    QCOMPARE(macros.showMacros().count(), 1);
+    QVariantMap entry = macros.showMacros().first().toMap();
+    QCOMPARE(entry.value("id").toString(), key);
+    QCOMPARE(entry.value("name").toString(), QString("Show circle"));
+    QCOMPARE(entry.value("category").toString(), QString("show"));
+    QVERIFY(entry.value("factory").toBool() == false);
+    QVERIFY(entry.value("favourite").toBool() == false);
+    QVERIFY(entry.value("perFixture").toBool());
+    QCOMPARE(entry.value("fixtureCount").toInt(), 4);
+    QCOMPARE(entry.value("params").toStringList(), QStringList({ "pantilt", "dimmer" }));
+    // (not among the macros)
+    for (const QVariant &m : macros.macros())
+        QVERIFY(m.toMap().value("id").toString() != key);
+    // the search: no case, no accents, the spaces as one
+    QCOMPARE(entry.value("search").toString(), QString("show circle"));
+    QCOMPARE(macros.searchKey("  Círculo  ÉN\tOla "), QString("circulo en ola"));
+    const QVariantMap recipe = macros.recipe(key);
+    QCOMPARE(recipe.value("layers").toList().count(), 2);
+    QVERIFY(recipe.value("layers").toList().first().toMap().value("fixtures").isNull());
+    const QVariantList looks = recipe.value("looks").toList().first().toList();
+    QCOMPARE(looks.count(), 4);
+    QCOMPARE(looks.at(1).toMap().value("bases").toMap().value("pan").toInt(), 90);
+    QCOMPARE(looks.at(3).toMap().value("own").toMap().value("panInvert").toBool(), true);
+    QVERIFY(looks.at(0).toMap().value("own").toMap().isEmpty());
+
+    // on the selection: its FX, each head its own way and from its place
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply(key));
+    QCOMPARE(fxbParams(prog), QStringList({ "dimmer", "pantilt" }));
+    for (const FXScene::Layer &l : prog.fxLayerList())
+    {
+        QCOMPARE(l.fixtures, ids);
+        if (l.isPanTilt())
+        {
+            QCOMPARE(l.swing, 25);
+            for (int i = 0; i < 4; i++)
+                QCOMPARE(l.shapeOf(ids.at(i)).panInvert, i >= 2);
+        }
+        else
+        {
+            QCOMPARE(l.mode, 3);
+            QCOMPARE(l.bpm, 50.0);
+        }
+    }
+    const QMap<QPair<quint32, quint32>, uchar> values = prog.valueMap();
+    for (int i = 0; i < 4; i++)
+    {
+        const quint32 pan = FXScene::channelFor(m_doc->fixture(ids.at(i)), "pan");
+        QCOMPARE(int(values.value(qMakePair(ids.at(i), pan))), 40 + i * 50);
+    }
+
+    // read only: no favourite, no name, no update, never deleted from here;
+    // a copy in «Mías» is one of the user
+    QVERIFY(macros.setFavourite(key, true) == false);
+    macros.rename(key, "Other");
+    macros.remove(key);
+    QVERIFY(macros.update(key) == false);
+    QCOMPARE(fx->name(), QString("Show circle"));
+    QVERIFY(m_doc->function(fx->id()) == fx);
+    const QString copy = macros.duplicate(key);
+    QVERIFY(copy.isEmpty() == false);
+    QVariantMap mine;
+    for (const QVariant &m : macros.macros())
+        if (m.toMap().value("id").toString() == copy)
+            mine = m.toMap();
+    QCOMPARE(mine.value("name").toString(), QString("Show circle (copy)"));
+    QCOMPARE(mine.value("category").toString(), QString("user"));
+    QVERIFY(mine.value("perFixture").toBool());
+    QCOMPARE(macros.recipe(copy).value("layers"), recipe.value("layers"));
+    QCOMPARE(macros.recipe(copy).value("looks"), recipe.value("looks"));
+    QCOMPARE(macros.recipe(copy).value("bases"), recipe.value("bases"));
+
+    // renamed: the list follows, by name
+    shown.clear();
+    fx->setName("Zeta circle");
+    QTRY_VERIFY(shown.count() >= 1);
+    QCOMPARE(macros.showMacros().first().toMap().value("name").toString(), QString("Zeta circle"));
+    // another one, and one hidden (never)
+    shown.clear();
+    FXScene *second = new FXScene(m_doc);
+    second->setName("Álamo");
+    second->setFixtures(ids);
+    second->setLayers({ FxTools::defaultLayer("dimmer") });
+    QVERIFY(m_doc->addFunction(second));
+    FXScene *hidden = new FXScene(m_doc);
+    hidden->setName("Hidden");
+    hidden->setVisible(false);
+    hidden->setFixtures(ids);
+    hidden->setLayers({ FxTools::defaultLayer("dimmer") });
+    QVERIFY(m_doc->addFunction(hidden));
+    QTRY_VERIFY(shown.count() >= 1);
+    QCOMPARE(macros.showMacros().count(), 2);
+    // (the accent counts as none: «Álamo» before «Zeta»)
+    QCOMPARE(macros.showMacros().at(0).toMap().value("name").toString(), QString("Álamo"));
+    QCOMPARE(macros.showMacros().at(1).toMap().value("id").toString(), key);
+    // its FX changed: so is the macro (the figure of the list too)
+    shown.clear();
+    FXScene::Layer eight = circle;
+    eight.figure = FXScene::Eight;
+    FXScene::Layer faster = dimmer;
+    faster.bpm = 90;
+    fx->setLayers({ eight, faster });
+    QTRY_VERIFY(shown.count() >= 1);
+    QCOMPARE(macros.recipe(key).value("layers").toList().at(1).toMap().value("bpm").toDouble(), 90.0);
+    QCOMPARE(macros.recipe(key).value("layers").toList().at(0).toMap().value("figure").toInt(), int(FXScene::Eight));
+    QCOMPARE(macros.showMacros().at(1).toMap().value("figure").toInt(), int(FXScene::Eight));
+    // deleted: gone
+    shown.clear();
+    QVERIFY(m_doc->deleteFunction(fx->id()));
+    QTRY_VERIFY(shown.count() >= 1);
+    QCOMPARE(macros.showMacros().count(), 1);
+    QVERIFY(macros.recipe(key).isEmpty());
+    QVERIFY(macros.apply(key) == false);
+    // nothing of it changes when nothing changes
+    shown.clear();
+    QTest::qWait(50);
+    QCOMPARE(shown.count(), 0);
+    prog.clear();
+}
+
+void Backend_Test::fxMacroLibraryExportImport()
+{
+    // The library: .dtcfxlib files with macros of the user. An import
+    // checks it all first (a bad file changes nothing); a macro with the id
+    // of one of the user asks: replace, keep both, skip
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 4), 4);
+    const QVariantList all = fxbByAddress(m_doc);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("macros.json");
+    macros.setFilePath(path);
+    QSignalSpy said(&macros, &FxMacros::message);
+    QStringList saved;
+    prog.selectFixtures(all);
+    for (const char *id : { "circle", "dimmer-wave", "eight" })
+    {
+        prog.clear();
+        prog.selectFixtures(all);
+        QVERIFY(macros.apply(id));
+        saved.append(macros.save(QString("Mine %1").arg(id)));
+    }
+    const QUrl one = QUrl::fromLocalFile(dir.filePath("one.dtcfxlib"));
+    const QUrl every = QUrl::fromLocalFile(dir.filePath("all.dtcfxlib"));
+
+    // export: one, all; the same objects as the macros file
+    QVERIFY(macros.exportMacros({ saved.at(0) }, one));
+    QCOMPARE(said.last().at(0).toString(), QString("1 macro(s) exported to one.dtcfxlib"));
+    QCOMPARE(said.last().at(1).toBool(), false);
+    const QJsonObject lib = QJsonDocument::fromJson(fxbBytes(dir.filePath("one.dtcfxlib"))).object();
+    QCOMPARE(lib.value("format").toString(), QString("dtc-fx-library"));
+    QCOMPARE(lib.value("version").toInt(), 1);
+    const QJsonArray mineInFile = QJsonDocument::fromJson(fxbBytes(path)).object().value("macros").toArray();
+    QCOMPARE(lib.value("macros").toArray(), QJsonArray({ mineInFile.at(0) }));
+    QVERIFY(macros.exportMacros({}, every));
+    QCOMPARE(said.last().at(0).toString(), QString("3 macro(s) exported to all.dtcfxlib"));
+    QCOMPARE(QJsonDocument::fromJson(fxbBytes(dir.filePath("all.dtcfxlib"))).object().value("macros").toArray(),
+             mineInFile);
+    // none of the user's
+    QVERIFY(macros.exportMacros({ "circle" }, QUrl::fromLocalFile(dir.filePath("none.dtcfxlib"))) == false);
+    QCOMPARE(said.last().at(0).toString(), QString("No macros of your own to export"));
+    QCOMPARE(said.last().at(1).toBool(), true);
+    QVERIFY(QFile::exists(dir.filePath("none.dtcfxlib")) == false);
+    // (a folder is no file)
+    QVERIFY(macros.exportMacros({}, QUrl::fromLocalFile(dir.path())) == false);
+    QCOMPARE(said.last().at(1).toBool(), true);
+
+    // into another computer: all new
+    const QString otherPath = dir.filePath("other.json");
+    FxMacros other(&prog);
+    other.setFilePath(otherPath);
+    QSignalSpy otherSaid(&other, &FxMacros::message);
+    QVariantMap check = other.checkImport(every);
+    QVERIFY(check.value("ok").toBool());
+    QCOMPARE(check.value("count").toInt(), 3);
+    QCOMPARE(check.value("added").toInt(), 3);
+    QCOMPARE(check.value("same").toInt(), 0);
+    QVERIFY(check.value("conflicts").toList().isEmpty());
+    QVERIFY(QFile::exists(otherPath) == false);
+    QVariantMap result = other.importMacros(every);
+    QVERIFY(result.value("ok").toBool());
+    QCOMPARE(result.value("added").toInt(), 3);
+    QCOMPARE(result.value("text").toString(), QString("3 macro(s) added"));
+    QCOMPARE(otherSaid.last().at(0).toString(), QString("3 macro(s) added"));
+    for (const QString &id : std::as_const(saved))
+        QCOMPARE(other.recipe(id), macros.recipe(id));
+    // (the same file: the macros in the same order)
+    QCOMPARE(fxbBytes(otherPath), fxbBytes(path));
+    // again: they are there
+    result = other.importMacros(every);
+    QCOMPARE(result.value("added").toInt(), 0);
+    QCOMPARE(result.value("same").toInt(), 3);
+    QCOMPARE(result.value("text").toString(), QString("3 macro(s) you already had"));
+    QCOMPARE(fxbBytes(otherPath), fxbBytes(path));
+
+    // one renamed there: a conflict, the others the same
+    other.rename(saved.at(0), "Renamed");
+    check = other.checkImport(every);
+    QCOMPARE(check.value("same").toInt(), 2);
+    QCOMPARE(check.value("conflicts").toList().count(), 1);
+    const QVariantMap conflict = check.value("conflicts").toList().first().toMap();
+    QCOMPARE(conflict.value("id").toString(), saved.at(0));
+    QCOMPARE(conflict.value("name").toString(), QString("Mine circle"));
+    QCOMPARE(conflict.value("existing").toString(), QString("Renamed"));
+    auto nameOf = [&other](const QString &id) {
+        for (const QVariant &m : other.macros())
+            if (m.toMap().value("id").toString() == id)
+                return m.toMap().value("name").toString();
+        return QString();
+    };
+    // skip (the default too)
+    for (const QVariantMap &choices : { QVariantMap(), QVariantMap({ { saved.at(0), "skip" } }) })
+    {
+        result = other.importMacros(every, choices);
+        QCOMPARE(result.value("skipped").toInt(), 1);
+        QCOMPARE(result.value("same").toInt(), 2);
+        QCOMPARE(result.value("added").toInt() + result.value("replaced").toInt(), 0);
+        QCOMPARE(result.value("text").toString(), QString("1 macro(s) skipped"));
+        QCOMPARE(nameOf(saved.at(0)), QString("Renamed"));
+        QCOMPARE(other.macros().count(), macros.macros().count());
+    }
+    // both: the imported one with an id of its own and « (2)»
+    result = other.importMacros(every, { { saved.at(0), "both" } });
+    QCOMPARE(result.value("added").toInt(), 1);
+    // (the two already there go silently)
+    QCOMPARE(result.value("same").toInt(), 2);
+    QCOMPARE(result.value("text").toString(), QString("1 macro(s) added"));
+    QCOMPARE(other.macros().count(), macros.macros().count() + 1);
+    const QVariantMap added = other.macros().last().toMap();
+    QVERIFY(added.value("id").toString() != saved.at(0));
+    QCOMPARE(added.value("name").toString(), QString("Mine circle (2)"));
+    QCOMPARE(nameOf(saved.at(0)), QString("Renamed"));
+    // replace: its name back
+    result = other.importMacros(every, { { saved.at(0), "replace" } });
+    QCOMPARE(result.value("replaced").toInt(), 1);
+    QCOMPARE(result.value("text").toString(), QString("1 macro(s) replaced"));
+    QCOMPARE(nameOf(saved.at(0)), QString("Mine circle"));
+    QCOMPARE(other.recipe(saved.at(0)), macros.recipe(saved.at(0)));
+    QCOMPARE(other.macros().count(), macros.macros().count() + 1);
+
+    // an id of the factory is never replaced: a copy; the same as it is there
+    QJsonObject circle = mineInFile.at(0).toObject();
+    circle.insert("id", "circle");
+    QJsonArray layers = circle.value("layers").toArray();
+    QJsonObject first = layers.at(0).toObject();
+    first.insert("swing", 44);
+    layers.replace(0, first);
+    circle.insert("layers", layers);
+    const QString factoryPath = dir.filePath("factory.dtcfxlib");
+    QVERIFY(fxbWrite(factoryPath, QJsonDocument(QJsonObject({ { "format", "dtc-fx-library" }, { "version", 1 },
+                                                              { "macros", QJsonArray({ circle }) } })).toJson()));
+    const QVariantMap factoryRecipe = other.recipe("circle");
+    check = other.checkImport(QUrl::fromLocalFile(factoryPath));
+    QCOMPARE(check.value("added").toInt(), 1);
+    QVERIFY(check.value("conflicts").toList().isEmpty());
+    result = other.importMacros(QUrl::fromLocalFile(factoryPath), { { "circle", "replace" } });
+    QCOMPARE(result.value("added").toInt(), 1);
+    QCOMPARE(result.value("replaced").toInt(), 0);
+    QCOMPARE(other.recipe("circle"), factoryRecipe);
+    const QVariantMap copy = other.macros().last().toMap();
+    QVERIFY(copy.value("id").toString() != "circle" && copy.value("factory").toBool() == false);
+    QCOMPARE(other.recipe(copy.value("id").toString()).value("layers").toList().first().toMap().value("swing").toInt(), 44);
+    // (again: that copy is there, no other)
+    const int withCopy = other.macros().count();
+    check = other.checkImport(QUrl::fromLocalFile(factoryPath));
+    QCOMPARE(check.value("same").toInt(), 1);
+    QCOMPARE(check.value("added").toInt(), 0);
+    result = other.importMacros(QUrl::fromLocalFile(factoryPath));
+    QCOMPARE(result.value("same").toInt(), 1);
+    QCOMPARE(result.value("added").toInt(), 0);
+    QCOMPARE(other.macros().count(), withCopy);
+    // the factory one as it is (by any name): already there
+    QJsonObject plain;
+    plain.insert("id", "circle");
+    plain.insert("name", "Kreis");
+    QJsonArray plainLayers;
+    for (const QVariant &l : factoryRecipe.value("layers").toList())
+    {
+        QVariantMap map = l.toMap();
+        map.remove("panTilt");
+        map.remove("virtualBase");
+        plainLayers.append(QJsonObject::fromVariantMap(map));
+    }
+    plain.insert("layers", plainLayers);
+    plain.insert("bases", QJsonObject());
+    QVERIFY(fxbWrite(factoryPath, QJsonDocument(QJsonObject({ { "format", "dtc-fx-library" }, { "version", 1 },
+                                                              { "macros", QJsonArray({ plain }) } })).toJson()));
+    result = other.importMacros(QUrl::fromLocalFile(factoryPath));
+    QCOMPARE(result.value("same").toInt(), 1);
+    QCOMPARE(result.value("added").toInt(), 0);
+
+    // bad files: an error, nothing changes
+    const QByteArray good = fxbBytes(otherPath);
+    const QVariantList listed = other.macros();
+    const QString macro = QString::fromUtf8(QJsonDocument(mineInFile.at(1).toObject()).toJson(QJsonDocument::Compact));
+    auto library = [](const QString &macros, const QString &head = "\"format\":\"dtc-fx-library\",\"version\":1") {
+        return QString("{%1,\"macros\":[%2]}").arg(head, macros).toUtf8();
+    };
+    struct Bad
+    {
+        QByteArray bytes;
+        QString error;
+    };
+    const QString notOne = "bad.dtcfxlib is not a library of FX macros";
+    const QString unreadable = "bad.dtcfxlib has a macro that can't be read: nothing was imported";
+    // (1001 good ones: too many)
+    QStringList many;
+    for (int i = 0; i <= 1000; i++)
+        many.append(QString("{\"id\":\"m%1\",\"name\":\"M%1\",\"layers\":[{\"param\":\"dimmer\"}]}").arg(i));
+    const QList<Bad> bad = {
+        { library(many.join(',')), "bad.dtcfxlib has more than 1000 macros" },
+        { "not json at all", notOne },
+        { "[1, 2]", notOne },
+        { library(macro, "\"format\":\"something else\",\"version\":1"), notOne },
+        { library(macro, "\"format\":\"dtc-fx-library\""), notOne },
+        { library(macro, "\"format\":\"dtc-fx-library\",\"version\":\"1\""), notOne },
+        { library(macro, "\"format\":\"dtc-fx-library\",\"version\":2"),
+          "bad.dtcfxlib comes from a newer version: update DMX Total Control to import it" },
+        { "{\"format\":\"dtc-fx-library\",\"version\":1}", notOne },
+        { library(QString()), "bad.dtcfxlib has no macros" },
+        // one bad among good ones
+        { library(macro + ",{\"id\":\"z\",\"name\":\"Z\",\"layers\":[]}"), unreadable },
+        { library(macro + ",{\"id\":\"z\",\"name\":\"Z\",\"layers\":[{\"param\":\"*\"}]}"), unreadable },
+        { library(macro + ",{\"id\":\"z\",\"name\":\"Z\",\"layers\":[{\"param\":\"dimmer\",\"swing\":\"big\"}]}"),
+          unreadable },
+        { library(macro + ",{\"id\":\"z\",\"name\":\"Z\",\"layers\":[{\"param\":\"dimmer\",\"reverse\":1}]}"),
+          unreadable },
+        { library(macro + ",{\"id\":\"z\",\"name\":\"Z\",\"layers\":[{\"param\":\"dimmer\"}],\"bases\":{\"dimmer\":\"x\"}}"),
+          unreadable },
+        { library(macro + ",{\"id\":\"z\",\"name\":\"Z\",\"layers\":[{\"param\":\"dimmer\",\"looks\":[3]}]}"),
+          unreadable },
+        { library(macro + ",{\"id\":\"z\",\"name\":\"Z\",\"layers\":[{\"param\":\"dimmer\"}],\"rules\":\"magic\"}"),
+          unreadable },
+        { library(macro + ",{\"id\":\"\",\"name\":\"Z\",\"layers\":[{\"param\":\"dimmer\"}]}"), unreadable },
+        { library(macro + ",{\"id\":\"z\",\"name\":\" \",\"layers\":[{\"param\":\"dimmer\"}]}"), unreadable },
+        { library(macro + ",7"), unreadable },
+        // two with one id
+        { library(macro + "," + macro), unreadable },
+    };
+    const QString badPath = dir.filePath("bad.dtcfxlib");
+    for (int i = 0; i < bad.count(); i++)
+    {
+        QVERIFY(fxbWrite(badPath, bad.at(i).bytes));
+        check = other.checkImport(QUrl::fromLocalFile(badPath));
+        QVERIFY2(check.value("ok").toBool() == false, qPrintable(QString::number(i)));
+        QCOMPARE(check.value("error").toString(), bad.at(i).error);
+        otherSaid.clear();
+        result = other.importMacros(QUrl::fromLocalFile(badPath), { { "z", "replace" } });
+        QVERIFY2(result.value("ok").toBool() == false, qPrintable(QString::number(i)));
+        QCOMPARE(result.value("error").toString(), bad.at(i).error);
+        QCOMPARE(otherSaid.count(), 1);
+        QCOMPARE(otherSaid.last().at(0).toString(), bad.at(i).error);
+        QCOMPARE(otherSaid.last().at(1).toBool(), true);
+        QCOMPARE(fxbBytes(otherPath), good);
+        QCOMPARE(other.macros(), listed);
+    }
+    // no file
+    result = other.importMacros(QUrl::fromLocalFile(dir.filePath("missing.dtcfxlib")));
+    QCOMPARE(result.value("error").toString(), QString("Unable to read missing.dtcfxlib"));
+    QCOMPARE(fxbBytes(otherPath), good);
+    // the good one of the list alone goes in; 1000 of them too
+    QVERIFY(fxbWrite(badPath, library(macro)));
+    QVERIFY(other.checkImport(QUrl::fromLocalFile(badPath)).value("ok").toBool());
+    QVERIFY(fxbWrite(badPath, library(many.mid(0, 1000).join(','))));
+    check = other.checkImport(QUrl::fromLocalFile(badPath));
+    QCOMPARE(check.value("count").toInt(), 1000);
+    // (read, but they would take «Mías» past 1000 here: none)
+    const QString pastMine = "You can have at most 1000 macros of your own: nothing was imported";
+    QCOMPARE(check.value("error").toString(), pastMine);
+
+    // the names: on one line, without the characters that move or hide text;
+    // 128 at most (a pair of a character never cut in two)
+    FxMacros named(&prog);
+    named.setFilePath(dir.filePath("named.json"));
+    const QStringList oddNames = { QString("A") + QChar(0x01) + "B", "A\n\nB", QString("A") + QChar(0x200F) + "B",
+                                   QString(300, QLatin1Char('x')),
+                                   QString(127, QLatin1Char('y')) + QChar(0xD83D) + QChar(0xDE00) + "zz" };
+    QJsonArray odd;
+    for (int i = 0; i < oddNames.count(); i++)
+    {
+        QJsonObject m = mineInFile.at(1).toObject();
+        m.insert("id", QString("odd%1").arg(i));
+        m.insert("name", oddNames.at(i));
+        odd.append(m);
+    }
+    const QString oddPath = dir.filePath("odd.dtcfxlib");
+    QVERIFY(fxbWrite(oddPath, QJsonDocument(QJsonObject({ { "format", "dtc-fx-library" }, { "version", 1 },
+                                                          { "macros", odd } })).toJson()));
+    QCOMPARE(named.importMacros(QUrl::fromLocalFile(oddPath)).value("added").toInt(), 5);
+    QStringList namesNow;
+    for (const QVariant &m : named.macros())
+        if (m.toMap().value("factory").toBool() == false)
+            namesNow.append(m.toMap().value("name").toString());
+    QCOMPARE(namesNow, QStringList({ "A B", "A B", "A B", QString(128, QLatin1Char('x')),
+                                     QString(127, QLatin1Char('y')) }));
+    // ... and so when typed (a save, a rename, a copy), the joiners of an
+    // emoji or of a script kept, after a restart too: exported, the same
+    // macros come back
+    FxMacros typed(&prog);
+    const QString typedPath = dir.filePath("typed.json");
+    typed.setFilePath(typedPath);
+    auto typedName = [&typed](const QString &id) {
+        for (const QVariant &m : typed.macros())
+            if (m.toMap().value("id").toString() == id)
+                return m.toMap().value("name").toString();
+        return QString();
+    };
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(typed.apply("circle"));
+    const QString joined = QString("A") + QChar(0x200D) + "B " + QChar(0x200C) + "C";
+    const QString joinedId = typed.save(joined + "\n");
+    const QString longId = typed.save(QString(150, QLatin1Char('w')));
+    const QString longCopy = typed.duplicate(longId);
+    const QString renamedId = typed.save("x");
+    typed.rename(renamedId, QString(140, QLatin1Char('v')) + QChar(0x2028) + "v");
+    QCOMPARE(typedName(joinedId), joined);
+    QCOMPARE(typedName(longId), QString(128, QLatin1Char('w')));
+    QCOMPARE(typedName(longCopy), QString(124, QLatin1Char('w')) + " (2)");
+    QCOMPARE(typedName(renamedId), QString(128, QLatin1Char('v')));
+    const QUrl typedLibrary = QUrl::fromLocalFile(dir.filePath("typed.dtcfxlib"));
+    QVERIFY(typed.exportMacros({}, typedLibrary));
+    check = typed.checkImport(typedLibrary);
+    QCOMPARE(check.value("same").toInt(), 4);
+    QVERIFY(check.value("conflicts").toList().isEmpty());
+    {
+        FxMacros restarted(&prog);
+        restarted.setFilePath(typedPath);
+        QCOMPARE(restarted.macros(), typed.macros());
+    }
+
+    // «Mías» holds 1000 at most: a save, a copy or an import past them goes
+    // in nowhere (a message says so); so all of them exported come in again
+    QJsonArray thousand;
+    for (int i = 0; i < 1000; i++)
+        thousand.append(QJsonObject({ { "id", QString("t%1").arg(i) }, { "name", QString("T%1").arg(i) },
+                                      { "layers", QJsonArray({ QJsonObject({ { "param", "dimmer" } }) }) } }));
+    const QString fullPath = dir.filePath("full.json");
+    QVERIFY(fxbWrite(fullPath, QJsonDocument(QJsonObject({ { "macros", thousand } })).toJson()));
+    FxMacros full(&prog);
+    full.setFilePath(fullPath);
+    QSignalSpy fullSaid(&full, &FxMacros::message);
+    const QByteArray fullBytes = fxbBytes(fullPath);
+    QVERIFY(full.save("One more").isEmpty());
+    QVERIFY(full.duplicate("circle").isEmpty());
+    QCOMPARE(fullSaid.count(), 2);
+    for (const QList<QVariant> &message : std::as_const(fullSaid))
+    {
+        QCOMPARE(message.at(0).toString(), QString("You already have 1000 macros of your own: delete some first"));
+        QCOMPARE(message.at(1).toBool(), true);
+    }
+    check = full.checkImport(every);
+    QVERIFY(check.value("ok").toBool() == false);
+    QCOMPARE(check.value("error").toString(), pastMine);
+    result = full.importMacros(every);
+    QVERIFY(result.value("ok").toBool() == false);
+    QCOMPARE(result.value("error").toString(), pastMine);
+    QCOMPARE(fullSaid.last().at(0).toString(), pastMine);
+    QCOMPARE(fxbBytes(fullPath), fullBytes);
+    // ... all of them: there already, and in on another computer
+    const QUrl fullLibrary = QUrl::fromLocalFile(dir.filePath("full.dtcfxlib"));
+    QVERIFY(full.exportMacros({}, fullLibrary));
+    check = full.checkImport(fullLibrary);
+    QVERIFY(check.value("ok").toBool());
+    QCOMPARE(check.value("same").toInt(), 1000);
+    FxMacros fresh(&prog);
+    fresh.setFilePath(dir.filePath("fresh.json"));
+    QVERIFY(fresh.checkImport(fullLibrary).value("ok").toBool());
+    QCOMPARE(fresh.importMacros(fullLibrary).value("added").toInt(), 1000);
+    // ... one out: one more goes in
+    full.remove("t0");
+    QVERIFY(full.save("One more").isEmpty() == false);
+
+    // a macros file that can't be written: an error, nothing changes
+    FxMacros stuck(&prog);
+    stuck.setFilePath(dir.filePath("none/x.json"));
+    const QVariantList stuckBefore = stuck.macros();
+    QSignalSpy stuckSaid(&stuck, &FxMacros::message);
+    QSignalSpy stuckChanged(&stuck, &FxMacros::macrosChanged);
+    result = stuck.importMacros(every);
+    QVERIFY(result.value("ok").toBool() == false);
+    QCOMPARE(result.value("error").toString(), QString("Unable to write x.json"));
+    QCOMPARE(stuckSaid.count(), 1);
+    QCOMPARE(stuckSaid.last().at(0).toString(), QString("Unable to write x.json"));
+    QCOMPARE(stuckSaid.last().at(1).toBool(), true);
+    QCOMPARE(stuck.macros(), stuckBefore);
+    QCOMPARE(stuckChanged.count(), 0);
+    QVERIFY(QFile::exists(dir.filePath("none/x.json")) == false);
+    prog.clear();
+}
+
+void Backend_Test::fxMacroSampler()
+{
+    // The hover preview: a macro on a row of 8 as the engine plays it. Each
+    // layer equals FXScene::previewLayer of the FX the macro puts on 8 real
+    // fixtures, at the cycle it says; the dots are made of them
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 8), 8);
+    const QVariantList all = fxbByAddress(m_doc);
+    QHash<quint32, int> placeOf;
+    for (int i = 0; i < all.count(); i++)
+        placeOf.insert(all.at(i).toUInt(), i);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    QVERIFY(macros.sample("no-such-macro", 0).isEmpty());
+    // (the BPM of the show: not the 120 the rhythmic ones keep as their own)
+    m_doc->masterTimer()->requestBpm(96);
+    // the time in cycles: each layer at its BPM (the show's) times its multiplier
+    const QVariantList zigzag = macros.sample("zigzag", 3000).value("layers").toList();
+    QCOMPARE(zigzag.at(0).toMap().value("cycle").toDouble(), 0.5);
+    QCOMPARE(zigzag.at(1).toMap().value("cycle").toDouble(), 2.0);
+    QCOMPARE(macros.sample("odd-even", 2500).value("layers").toList().first().toMap().value("cycle").toDouble(), 2.0);
+    // one of the user, fixture by fixture: each one later (a delay: it waits
+    // at its base when it starts) and two of them on another phase
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("chase"));
+    prog.fanFxOffset("dimmer", "delay", 3000);
+    prog.selectFixtures({ all.at(2), all.at(5) });
+    prog.setFx("dimmer", { { "phase", 90 } });
+    prog.selectFixtures(all);
+    const QString delayed = macros.save("Delayed chase");
+    QVERIFY(delayed.isEmpty() == false);
+    QCOMPARE(macros.recipe(delayed).value("looks").toList().first().toList().count(), 8);
+    // and a wave (no steps: a delay shows on it at any time)
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("any-sine", { { "param", "dimmer" } }));
+    prog.fanFxOffset("dimmer", "delay", 3000);
+    const QString delayedWave = macros.save("Delayed wave");
+    QVERIFY(delayedWave.isEmpty() == false);
+    // (when it starts the delayed ones wait at their base: 0 around it)
+    int waiting = 0;
+    for (const QVariant &v : macros.sample(delayedWave, 0).value("layers").toList().first().toMap().value("values").toList())
+        waiting += v.toMap().value("value").toDouble() == 0.0 ? 1 : 0;
+    QVERIFY2(waiting >= 7, qPrintable(QString::number(waiting)));
+
+    const QStringList ids = { "circle", "eight-vertical", "ballyhoo", "pan-mirror", "breathing-fan", "criss-cross",
+                              "circle-mirror", "zigzag", "tilt-light", "tilt-saw", "chase", "random", "dimmer-mirror",
+                              "dimmer-inside-out", "chase-threes", "odd-even", "dip-wave", "rainbow", "fire",
+                              "red-blue", "white-flash", "zoom-wave", delayed, delayedWave };
+    int compared = 0;
+    for (const QString &id : ids)
+    {
+        prog.clear();
+        prog.selectFixtures(all);
+        QVERIFY2(macros.apply(id), qPrintable(id));
+        const QList<FXScene::Layer> playing = prog.fxScene()->layers();
+        for (qreal ms : { 0.0, 777.0, 2345.0, 9876.5 })
+        {
+            const QVariantMap sample = macros.sample(id, ms);
+            QCOMPARE(sample.value("dots").toList().count(), FxMacros::PreviewCount);
+            for (const QVariant &v : sample.value("layers").toList())
+            {
+                const QVariantMap layer = v.toMap();
+                const QString param = layer.value("param").toString();
+                int index = -1;
+                for (int i = 0; i < playing.count(); i++)
+                    if (playing.at(i).param == param && playing.at(i).fixtures.isEmpty() == false)
+                        index = i;
+                // (the CMY ones: no CMY head here)
+                if (index < 0)
+                    continue;
+                const QVariantList values = layer.value("values").toList();
+                const QVariantList engine = prog.fxScene()->previewLayer(index, layer.value("cycle").toDouble());
+                QCOMPARE(engine.count(), 8);
+                for (const QVariant &e : engine)
+                {
+                    const QVariantMap at = e.toMap();
+                    const QVariantMap ours = values.at(placeOf.value(at.value("fixture").toUInt())).toMap();
+                    for (const char *key : { "value", "x", "y" })
+                    {
+                        if (at.contains(key) == false)
+                            continue;
+                        QVERIFY2(qAbs(at.value(key).toDouble() - ours.value(key).toDouble()) < 1e-9,
+                                 qPrintable(QString("%1 %2 %3 at %4: %5 / %6").arg(id, param, key).arg(ms)
+                                                .arg(at.value(key).toDouble()).arg(ours.value(key).toDouble())));
+                        compared++;
+                    }
+                }
+            }
+        }
+    }
+    QVERIFY2(compared > 1000, qPrintable(QString::number(compared)));
+
+    // the dots: a chase is its dimmer (from 0), a rainbow its colour, a
+    // circle its movement; the light of «Tilt and light» on its movement
+    const QVariantMap chase = macros.sample("chase", 1234);
+    QCOMPARE(chase.value("kind").toString(), QString("level"));
+    const QVariantList chaseValues = chase.value("layers").toList().first().toMap().value("values").toList();
+    for (int j = 0; j < 8; j++)
+    {
+        const QVariantMap dot = chase.value("dots").toList().at(j).toMap();
+        const qreal expected = qBound(0.0, chaseValues.at(j).toMap().value("value").toDouble() * 255.0, 255.0) / 255.0;
+        QVERIFY(qAbs(dot.value("level").toDouble() - expected) < 1e-9);
+        QCOMPARE(dot.value("colour").toString(), QString());
+    }
+    const QVariantMap rainbow = macros.sample("rainbow", 2000);
+    QCOMPARE(rainbow.value("kind").toString(), QString("colour"));
+    QHash<QString, QVariantList> byParam;
+    for (const QVariant &l : rainbow.value("layers").toList())
+        byParam.insert(l.toMap().value("param").toString(), l.toMap().value("values").toList());
+    for (int j = 0; j < 8; j++)
+    {
+        auto channel = [&](const char *param) {
+            return qBound(0.0, byParam.value(param).at(j).toMap().value("value").toDouble() * 255.0, 255.0) / 255.0;
+        };
+        const QVariantMap dot = rainbow.value("dots").toList().at(j).toMap();
+        QCOMPARE(dot.value("colour").toString(),
+                 QColor::fromRgbF(float(channel("red")), float(channel("green")), float(channel("blue"))).name());
+        QCOMPARE(dot.value("level").toDouble(), 1.0);
+    }
+    // (red and green alone, on the bases of the macro: the colour from red,
+    // green and blue, never from cyan, magenta and yellow)
+    const QVariantMap fireRecipe = macros.recipe("fire");
+    const QVariantMap fireBases = fireRecipe.value("bases").toMap();
+    const QVariantList fireRecipeLayers = fireRecipe.value("layers").toList();
+    const QVariantMap fire = macros.sample("fire", 2000);
+    QCOMPARE(fire.value("kind").toString(), QString("colour"));
+    const QVariantList fireLayers = fire.value("layers").toList();
+    QCOMPARE(fireLayers.count(), fireRecipeLayers.count());
+    for (int j = 0; j < 8; j++)
+    {
+        auto channel = [&](const QString &param) {
+            for (int i = 0; i < fireLayers.count(); i++)
+            {
+                if (fireLayers.at(i).toMap().value("param").toString() != param)
+                    continue;
+                const qreal swing = fireRecipeLayers.at(i).toMap().value("swing").toDouble();
+                const qreal value = fireLayers.at(i).toMap().value("values").toList().at(j).toMap().value("value").toDouble();
+                return qBound(0.0, fireBases.value(param).toDouble() + value * swing / 100.0 * 0.5 * 255.0, 255.0) / 255.0;
+            }
+            return fireBases.value(param).toDouble() / 255.0;
+        };
+        const QVariantMap dot = fire.value("dots").toList().at(j).toMap();
+        QCOMPARE(dot.value("colour").toString(),
+                 QColor::fromRgbF(float(channel("red")), float(channel("green")), float(channel("blue"))).name());
+    }
+    // (cyan and magenta alone: the light their filters leave, on the bases of
+    // the macro; no dimmer: full)
+    const QVariantMap cmyRecipe = macros.recipe("cyan-magenta");
+    const QVariantMap cmyBases = cmyRecipe.value("bases").toMap();
+    const QVariantList cmyRecipeLayers = cmyRecipe.value("layers").toList();
+    const QVariantMap cmy = macros.sample("cyan-magenta", 2000);
+    QCOMPARE(cmy.value("kind").toString(), QString("colour"));
+    const QVariantList cmyLayers = cmy.value("layers").toList();
+    QCOMPARE(cmyLayers.count(), 2);
+    for (int j = 0; j < 8; j++)
+    {
+        auto filter = [&](const QString &param) {
+            for (int i = 0; i < cmyLayers.count(); i++)
+            {
+                if (cmyLayers.at(i).toMap().value("param").toString() != param)
+                    continue;
+                const qreal swing = cmyRecipeLayers.at(i).toMap().value("swing").toDouble();
+                const qreal value = cmyLayers.at(i).toMap().value("values").toList().at(j).toMap().value("value").toDouble();
+                return qBound(0.0, cmyBases.value(param).toDouble() + value * swing / 100.0 * 0.5 * 255.0, 255.0) / 255.0;
+            }
+            return cmyBases.value(param).toDouble() / 255.0;
+        };
+        const QVariantMap dot = cmy.value("dots").toList().at(j).toMap();
+        QCOMPARE(dot.value("colour").toString(), QColor::fromRgbF(float(1.0 - filter("cyan")), float(1.0 - filter("magenta")),
+                                                                  float(1.0 - filter("yellow"))).name());
+        QCOMPARE(dot.value("level").toDouble(), 1.0);
+    }
+    // (a dimmer the macro gives no base: it dips from full)
+    QVERIFY(macros.recipe("dip-wave").value("bases").toMap().isEmpty());
+    const qreal dipSwing = macros.recipe("dip-wave").value("layers").toList().first().toMap().value("swing").toDouble();
+    bool dipped = false;
+    for (qreal ms : { 0.0, 300.0, 700.0, 1100.0, 1500.0 })
+    {
+        const QVariantMap dip = macros.sample("dip-wave", ms);
+        QCOMPARE(dip.value("kind").toString(), QString("level"));
+        const QVariantList dipValues = dip.value("layers").toList().first().toMap().value("values").toList();
+        for (int j = 0; j < 8; j++)
+        {
+            const qreal v = dipValues.at(j).toMap().value("value").toDouble();
+            const qreal expected = qBound(0.0, 255.0 + v * dipSwing / 100.0 * 0.5 * 255.0, 255.0) / 255.0;
+            QVERIFY(qAbs(dip.value("dots").toList().at(j).toMap().value("level").toDouble() - expected) < 1e-9);
+            dipped = dipped || expected < 0.99;
+        }
+    }
+    QVERIFY(dipped);
+    // (a movement alone: the dots are where its fixtures are, each its own way)
+    for (const char *id : { "circle", "pan-mirror", "breathing-fan" })
+    {
+        const QVariantMap circle = macros.sample(id, 3000);
+        QCOMPARE(circle.value("kind").toString(), QString("position"));
+        const QVariantList circleValues = circle.value("layers").toList().first().toMap().value("values").toList();
+        for (int j = 0; j < 8; j++)
+        {
+            const QVariantMap dot = circle.value("dots").toList().at(j).toMap();
+            QVERIFY2(qAbs(dot.value("x").toDouble() - circleValues.at(j).toMap().value("x").toDouble()) < 1e-9, id);
+            QVERIFY2(qAbs(dot.value("y").toDouble() - circleValues.at(j).toMap().value("y").toDouble()) < 1e-9, id);
+            QVERIFY(qAbs(dot.value("x").toDouble()) <= 1.0 && qAbs(dot.value("y").toDouble()) <= 1.0);
+        }
+    }
+    const QVariantMap tiltLight = macros.sample("tilt-light", 1500);
+    QCOMPARE(tiltLight.value("kind").toString(), QString("position"));
+    const QVariantList light = tiltLight.value("layers").toList().at(1).toMap().value("values").toList();
+    for (int j = 0; j < 8; j++)
+    {
+        const qreal expected = qBound(0.0, light.at(j).toMap().value("value").toDouble() * 255.0, 255.0) / 255.0;
+        QVERIFY(qAbs(tiltLight.value("dots").toList().at(j).toMap().value("level").toDouble() - expected) < 1e-9);
+    }
+    // one for any parameter: a level around the middle; the time goes by
+    const QVariantMap any = macros.sample("any-sine", 500);
+    QCOMPARE(any.value("kind").toString(), QString("level"));
+    const QVariantList anyValues = any.value("layers").toList().first().toMap().value("values").toList();
+    for (int j = 0; j < 8; j++)
+    {
+        const qreal expected = qBound(0.0, 127.5 + anyValues.at(j).toMap().value("value").toDouble() * 127.5, 255.0) / 255.0;
+        QVERIFY(qAbs(any.value("dots").toList().at(j).toMap().value("level").toDouble() - expected) < 1e-9);
+    }
+    QVERIFY(macros.sample("any-sine", 500) != macros.sample("any-sine", 900));
+    // one of «Este show» too
+    FXScene *fx = new FXScene(m_doc);
+    fx->setName("Show chase");
+    QList<quint32> fixtures;
+    for (const QVariant &v : all)
+        fixtures.append(v.toUInt());
+    fx->setFixtures(fixtures);
+    FXScene::Layer layer = FxTools::defaultLayer("dimmer");
+    layer.mode = 9;
+    layer.step = -1;
+    fx->setLayers({ layer });
+    QVERIFY(m_doc->addFunction(fx));
+    QCOMPARE(macros.sample(QString("show:%1").arg(fx->id()), 100).value("dots").toList().count(), 8);
+    prog.clear();
+}
+
+void Backend_Test::fxMacrosFileRoundTrip()
+{
+    // The macros file of 1.1.2 is read and written again as it was, byte by
+    // byte: no "rules" (only a copy of one of the factory has them), the
+    // looks, the virtual dimmer, the old "linked"; and through a library
+    // and back too
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    FXScene::Layer circle = FxTools::defaultLayer("pantilt");
+    circle.swing = 33;
+    circle.wave = -1;
+    FXScene::Layer dimmer = FxTools::defaultLayer("dimmer");
+    dimmer.mode = 9;
+    dimmer.step = -1;
+    dimmer.virtualBase = 40;
+    dimmer.link = 2;
+    FXScene::Layer red = FxTools::defaultLayer("red");
+    red.syncBpm = true;
+    red.multiplier = 0.25;
+    red.link = 2;
+    QJsonObject withLooks = fxbLayerJson(circle);
+    FXScene::Own own;
+    own.panInvert = true;
+    own.shift = 30;
+    withLooks.insert("looks", QJsonArray({ QJsonObject({ { "bases", QJsonObject({ { "pan", 10 }, { "tilt", 200 } }) },
+                                                         { "own", QJsonObject() } }),
+                                           QJsonObject({ { "bases", QJsonObject({ { "pan", 240 } }) },
+                                                         { "own", QJsonObject::fromVariantMap(FxTools::ownToMap(own)) } }) }));
+    const QJsonArray array = {
+        QJsonObject({ { "id", "a1" }, { "name", "Círculo" }, { "layers", QJsonArray({ withLooks }) },
+                      { "bases", QJsonObject() } }),
+        QJsonObject({ { "id", "b2" }, { "name", "Chase and red" },
+                      { "layers", QJsonArray({ fxbLayerJson(dimmer), fxbLayerJson(red) }) },
+                      { "bases", QJsonObject({ { "dimmer", 0 }, { "red", 255 } }) } }),
+    };
+    const QByteArray old = QJsonDocument(QJsonObject({ { "macros", array } })).toJson();
+    const QString path = dir.filePath("macros.json");
+    QVERIFY(fxbWrite(path, old));
+
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    macros.setFilePath(path);
+    QCOMPARE(macros.macros().count(), 54);
+    QCOMPARE(macros.recipe("b2").value("layers").toList().first().toMap().value("virtualBase").toInt(), 40);
+    QCOMPARE(macros.recipe("a1").value("looks").toList().first().toList().count(), 2);
+    // a change and back: written again, as it was
+    macros.rename("a1", "Círculo");
+    QCOMPARE(fxbBytes(path), old);
+    // a favourite or a sample writes nothing
+    macros.setFavourite("a1", true);
+    macros.sample("a1", 100);
+    QCOMPARE(fxbBytes(path), old);
+    // through a library: the same file
+    const QUrl url = QUrl::fromLocalFile(dir.filePath("all.dtcfxlib"));
+    QVERIFY(macros.exportMacros({}, url));
+    FxMacros other(&prog);
+    const QString otherPath = dir.filePath("other.json");
+    other.setFilePath(otherPath);
+    QCOMPARE(other.importMacros(url).value("added").toInt(), 2);
+    QCOMPARE(fxbBytes(otherPath), old);
+}
+
+/** FX ola B: the tiles the macro browser shows under $from, in their order
+ *  (each one's objectName: "macroTile_" and the id of its macro) */
+static void fxbTilesIn(QQuickItem *from, QStringList &into)
+{
+    if (from == nullptr || from->isVisible() == false)
+        return;
+    if (from->objectName().startsWith(QLatin1String("macroTile_")))
+        into.append(from->objectName().mid(10));
+    for (QQuickItem *child : from->childItems())
+        fxbTilesIn(child, into);
+}
+
+/** FX ola B: a var of QML (a JS object or array) as a QVariant of C++ */
+static QVariant fxbPlain(const QVariant &v)
+{
+    return v.metaType() == QMetaType::fromType<QJSValue>() ? v.value<QJSValue>().toVariant() : v;
+}
+
+void Backend_Test::fxMacroBrowserJs()
+{
+    // What the macro browser of Programar › FX shows (fxbrowser.js, plain
+    // JavaScript, run here on the real macros of FxMacros): the chips, a
+    // group a kind, the favourites in their order, the search (folded by
+    // FxMacros::searchKey), why nothing shows, the columns of tiles, the
+    // name of an exported file
+    const QString js = readUtf8(DTC_QML "/programmer/fxbrowser.js").replace("\r\n", "\n");
+    QVERIFY(js.isEmpty() == false);
+    for (const char *never : { ".pragma", "Qt.", "import ", "qsTr(" })
+        QVERIFY2(js.contains(QLatin1String(never)) == false, never);
+    QJSEngine engine;
+    const QJSValue loaded = engine.evaluate(js, QStringLiteral("fxbrowser.js"));
+    QVERIFY2(loaded.isError() == false, qPrintable(loaded.toString()));
+    // (groups as "key: id id | key:")
+    const QJSValue helper = engine.evaluate(QStringLiteral(
+        "function described(list) { return list.map(g => g.key + \":\" + g.items.map(m => \" \" + m.id).join(\"\")).join(\" | \") }"));
+    QVERIFY2(helper.isError() == false, qPrintable(helper.toString()));
+    auto run = [&engine](const QString &code) {
+        const QJSValue v = engine.evaluate(code);
+        return v.isError() ? QStringLiteral("error: ") + v.toString() : v.toString();
+    };
+
+    ScopedTestSettings scoped;
+    AppSettings settings;
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 4), 4);
+    const QVariantList all = fxbByAddress(m_doc);
+    QList<quint32> ids;
+    for (const QVariant &v : all)
+        ids.append(v.toUInt());
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    macros.setSettings(&settings);
+    // one of the user, three favourites, an FX scene of the show
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("circle"));
+    const QString mine = macros.save(QString::fromUtf8("Mi círculo"));
+    QVERIFY(mine.isEmpty() == false);
+    QVERIFY(macros.setFavourite("chase", true) && macros.setFavourite(mine, true) && macros.setFavourite("circle", true));
+    QCOMPARE(macros.favourites(), QStringList({ "chase", mine, "circle" }));
+    FXScene *scene = new FXScene(m_doc);
+    scene->setName("Show wave");
+    scene->setFixtures(ids);
+    scene->setLayers({ FxTools::defaultLayer("dimmer") });
+    QVERIFY(m_doc->addFunction(scene));
+    QTRY_COMPARE(macros.showMacros().count(), 1);
+    const QString shownId = QString("show:%1").arg(scene->id());
+    engine.globalObject().setProperty("macros", engine.toScriptValue(macros.macros()));
+    engine.globalObject().setProperty("shown", engine.toScriptValue(macros.showMacros()));
+    engine.globalObject().setProperty("favourites", engine.toScriptValue(macros.favourites()));
+    auto idsOf = [&macros](const QString &category) {
+        QStringList list;
+        for (const QVariant &m : macros.macros())
+            if (m.toMap().value("category").toString() == category)
+                list.append(m.toMap().value("id").toString());
+        return list;
+    };
+    auto group = [](const QString &key, const QStringList &list) {
+        return key + QLatin1Char(':') + (list.isEmpty() ? QString() : QLatin1Char(' ') + list.join(' '));
+    };
+
+    // the chips, in their order
+    QCOMPARE(run("chips.join(' ')"), QString("all favourites position intensity colour beam any user show"));
+    // «all»: a group a kind, in that order, each with its macros in theirs
+    QStringList everything;
+    for (const char *kind : { "position", "intensity", "colour", "beam", "any", "user" })
+    {
+        QVERIFY2(idsOf(kind).isEmpty() == false, kind);
+        everything << group(kind, idsOf(kind));
+    }
+    QCOMPARE(int(idsOf("any").count()), 6);
+    everything << group("show", { shownId });
+    QCOMPARE(run("described(groups('all', macros, shown, favourites, ''))"), everything.join(" | "));
+    QCOMPARE(run("count(groups('all', macros, shown, favourites, ''))"), QString::number(macros.macros().count() + 1));
+    // the search: by name, folded (no case, no accents); «all» leaves the
+    // empty groups out
+    const QString circ = macros.searchKey(QString::fromUtf8("  CÍRC "));
+    QCOMPARE(circ, QString("circ"));
+    QCOMPARE(run(QString("described(groups('all', macros, shown, favourites, '%1'))").arg(circ)),
+             QString("position: circle circle-wave circle-mirror | user: %1").arg(mine));
+    QCOMPARE(run("described(groups('any', macros, shown, favourites, 'saw'))"), QString("any: any-saw-up any-saw-down"));
+    // another chip: its group, even empty; «show»: the FX scenes; «user»: the user's
+    QCOMPARE(run("described(groups('intensity', macros, shown, favourites, 'zzz'))"), QString("intensity:"));
+    QCOMPARE(run("described(groups('show', macros, shown, favourites, ''))"), group("show", { shownId }));
+    QCOMPARE(run("described(groups('show', macros, shown, favourites, 'wave'))"), group("show", { shownId }));
+    QCOMPARE(run("described(groups('show', macros, shown, favourites, 'circ'))"), QString("show:"));
+    QCOMPARE(run("described(groups('user', macros, shown, favourites, ''))"), group("user", { mine }));
+    QCOMPARE(run("described(groups('position', macros, shown, favourites, ''))"), group("position", idsOf("position")));
+    // the favourites in their order; an id that is no macro (one of the
+    // show neither) left out; the search narrows them too
+    QCOMPARE(run(QString("described(groups('favourites', macros, shown, ['chase', 'gone', '%1', '%2', 'circle'], ''))")
+                     .arg(mine, shownId)),
+             QString("favourites: chase %1 circle").arg(mine));
+    QCOMPARE(run("described(groups('favourites', macros, shown, favourites, 'circ'))"), QString("favourites: %1 circle").arg(mine));
+    // no such chip: nothing
+    QCOMPARE(run("groups('nope', macros, shown, favourites, '').length"), QString("0"));
+
+    // why nothing shows
+    QCOMPARE(run("emptyReason('all', groups('all', macros, shown, favourites, ''), '')"), QString());
+    QCOMPARE(run("emptyReason('beam', groups('beam', macros, shown, favourites, 'zzz'), 'zzz')"), QString("search"));
+    QCOMPARE(run("emptyReason('all', groups('all', macros, shown, favourites, 'zzz'), 'zzz')"), QString("search"));
+    QCOMPARE(run("emptyReason('favourites', groups('favourites', macros, shown, [], ''), '')"), QString("favourites"));
+    QCOMPARE(run("emptyReason('favourites', groups('favourites', macros, shown, favourites, 'zzz'), 'zzz')"), QString("search"));
+    QCOMPARE(run("emptyReason('user', groups('user', macros.filter(m => m.factory), shown, favourites, ''), '')"), QString("user"));
+    QCOMPARE(run("emptyReason('show', groups('show', macros, [], favourites, ''), '')"), QString("show"));
+    QCOMPARE(run("emptyReason('nope', [], '')"), QString("none"));
+
+    // how many tiles fit (one at least)
+    QCOMPARE(run("[columns(0, 118, 4), columns(117, 118, 4), columns(239, 118, 4), columns(240, 118, 4), "
+                 "columns(366, 118, 4)].join(' ')"),
+             QString("1 1 1 2 3"));
+    // a file name: nothing Windows refuses, no spaces or dots at its end
+    QCOMPARE(run("fileName('My: \"best\" FX?', 'x')"), QString("My- -best- FX-"));
+    QCOMPARE(run("fileName('a/b\\\\c<d>|e*f', 'x')"), QString("a-b-c-d--e-f"));
+    QCOMPARE(run("fileName('  Fade   in...  ', 'x')"), QString("Fade in"));
+    QCOMPARE(run("fileName(' ... ', 'Mine')"), QString("Mine"));
+    // (no control character: a space; 100 at most, never half a pair, never
+    // a dot left at the cut)
+    QCOMPARE(run("fileName('A\\u0001B\\u007fC\\tD\\nE', 'x')"), QString("A B C D E"));
+    QCOMPARE(run("fileName('x'.repeat(150), 'y').length"), QString("100"));
+    QCOMPARE(run("fileName('x'.repeat(99) + '. tail', 'y') === 'x'.repeat(99)"), QString("true"));
+    QCOMPARE(run("fileName('x'.repeat(99) + '\\uD83D\\uDE00', 'y') === 'x'.repeat(99)"), QString("true"));
+    prog.clear();
+}
+
+void Backend_Test::fxMacroBrowserWired()
+{
+    // The macro browser in Programar › FX (FX ola B), as the sources have it
+    const QString browser = readUtf8(DTC_QML "/programmer/FxMacroBrowser.qml").replace("\r\n", "\n");
+    const QString panel = readUtf8(DTC_QML "/programmer/FxPanel.qml").replace("\r\n", "\n");
+    const QString page = readUtf8(DTC_QML "/programmer/ProgrammerPage.qml").replace("\r\n", "\n");
+    const QString main = readUtf8(DTC_QML "/Main.qml").replace("\r\n", "\n");
+    const QString command = readUtf8(DTC_QML "/programmer/CommandBar.qml").replace("\r\n", "\n");
+    const QString mainCpp = readUtf8(DTC_SOURCES "/main.cpp").replace("\r\n", "\n");
+    const QString cmake = readUtf8(DTC_SOURCES "/../CMakeLists.txt").replace("\r\n", "\n");
+    QVERIFY(browser.isEmpty() == false && panel.isEmpty() == false && page.isEmpty() == false && main.isEmpty() == false &&
+            command.isEmpty() == false && mainCpp.isEmpty() == false && cmake.isEmpty() == false);
+    const QString code = qmlCode(browser);
+    auto block = [&code](const QString &type, const QString &marker) {
+        const QString found = blockAround(code, type, marker);
+        return found.isEmpty() ? QStringLiteral("(no %1 with %2)").arg(type, marker) : found;
+    };
+
+    // in the panel, where the macro column was; its toasts go up to Main
+    const QString inPanel = blockAround(qmlCode(panel), "FxMacroBrowser", "id: browser");
+    for (const char *line : { "param: panel.param\n", "hasSelection: panel.hasSelection\n",
+                              "onMessage: (text, isError) => panel.message(text, isError)\n",
+                              "Layout.preferredWidth: room\n", "Layout.minimumWidth: room\n", "Layout.maximumWidth: room\n",
+                              "readonly property int room: Math.round(Math.max(96, Math.min(wanted, panel.width - panel.paramWidth - (fxHeader.implicitWidth - fxTitle.implicitWidth) - 4 * panel.spacing - 2)))\n",
+                              "readonly property int wanted: Math.round(Math.max(120, Math.min(330, panel.width - 190 - 400 - 4 * panel.spacing - 2)))\n" })
+        QVERIFY2(inPanel.contains(QLatin1String(line)), line);
+    QVERIFY(qmlCode(panel).contains("Core.fxMacros") == false);
+    // (the parameters give way only once the macros are at their narrowest)
+    QVERIFY(panel.contains("    readonly property int paramWidth: Math.round(Math.max(132, Math.min(190, width - 120 - 400 - 4 * spacing - 2)))\n"));
+    QVERIFY(panel.contains("        Layout.preferredWidth: panel.paramWidth\n        Layout.minimumWidth: panel.paramWidth\n"
+                           "        Layout.maximumWidth: panel.paramWidth\n"));
+    // (the FX fields: at least what the buttons over them need)
+    const QString header = blockAround(qmlCode(panel), "RowLayout", "id: fxHeader\n");
+    QVERIFY2(header.contains("            Text {\n                id: fxTitle\n                Layout.fillWidth: true\n") &&
+                 header.contains("text: qsTr(\"Stop\")") && header.contains("text: qsTr(\"Start FX\")"), qPrintable(header));
+    // (... and as wide whatever they say: the count for any number, start
+    // and stop alike; the macros beside never move)
+    QCOMPARE(int(header.count("                Layout.preferredWidth: Math.max(startFx.implicitWidth, stopFx.implicitWidth)\n")), 2);
+    QVERIFY2(header.contains("                Layout.minimumWidth: countMetrics.advanceWidth\n") &&
+                 header.contains("                    id: countMetrics\n                    font.pixelSize: Theme.fontSmall\n"
+                                 "                    text: qsTr(\"%n fixture(s)\", \"\", 999)\n"),
+             qPrintable(header));
+    // (... nothing selected too: the count keeps its room, empty)
+    QVERIFY2(header.contains("                text: panel.hasSelection ? qsTr(\"%n fixture(s)\", \"\", panel.fx.count || 0) : \"\"\n") &&
+                 header.contains("visible: panel.hasSelection") == false,
+             qPrintable(header));
+    // (the keys back to the command line: a macro clicked, the search
+    // emptied or hidden)
+    QVERIFY(panel.contains("    signal keyboardBack()\n"));
+    QVERIFY(inPanel.contains("onKeyboardBack: panel.keyboardBack()\n"));
+    QVERIFY(blockAround(qmlCode(page), "FxPanel", "id: fxPanel").contains("onKeyboardBack: if (page.visible) commandBar.focusLine()\n"));
+    QVERIFY(code.contains("    signal keyboardBack()\n"));
+    QVERIFY(block("function applyMacro(m, onTop)", "Core.fxMacros.apply(").contains("        keyboardBack()\n        if (!hasSelection) {\n"));
+    QVERIFY(code.contains("    onVisibleChanged: if (!visible && search.activeFocus) keyboardBack()\n"));
+    QVERIFY(panel.contains("    function startImport(url) {\n        browser.startImport(url)\n    }\n"));
+    QVERIFY(panel.contains("    signal message(string text, bool isError)\n"));
+    const QString inPage = blockAround(qmlCode(page), "FxPanel", "id: fxPanel");
+    QVERIFY2(inPage.contains("onMessage: (text, isError) => page.message(text, isError)\n"), qPrintable(inPage));
+    const QString inMain = blockAround(qmlCode(main), "ProgrammerPage", "id: programmerPage");
+    QVERIFY2(inMain.contains("startFxImport: window.startFxImport\n") &&
+                 inMain.contains("onMessage: (text, isError) => window.showMessage(text, isError)\n"),
+             qPrintable(inMain));
+    // (--fx-import: the FX open on an import, for the grabs)
+    QVERIFY(mainCpp.contains("QCommandLineOption fxImportOption(\"fx-import\","));
+    QVERIFY(mainCpp.contains("        window->setProperty(\"startFxImport\", QUrl::fromLocalFile(parser.value(fxImportOption)));\n"));
+    QVERIFY(page.contains("    onStartFxImportChanged: if (startFxImport.toString().length > 0) { openFx(); fxPanel.startImport(startFxImport) }\n"));
+    for (const char *file : { "    qml/programmer/FxMacroBrowser.qml\n", "    qml/programmer/fxbrowser.js\n" })
+        QVERIFY2(cmake.contains(QLatin1String(file)), file);
+
+    // what it shows: fxbrowser.js on Core.fxMacros, the search folded there
+    QVERIFY(browser.contains("\nimport \"fxbrowser.js\" as Browser\n"));
+    QVERIFY(code.contains("    readonly property string query: Core.fxMacros.searchKey(search.text)\n"));
+    QVERIFY(code.contains("    readonly property var groups: Browser.groups(chip, Core.fxMacros.macros, Core.fxMacros.showMacros,\n"
+                          "                                                 Core.fxMacros.favourites, query)\n"));
+    QVERIFY(code.contains("    readonly property string emptyReason: Browser.emptyReason(chip, groups, query)\n"));
+    // ... each chip by its name (qsTr: in the catalogues) and its glyph
+    QJSEngine engine;
+    QVERIFY(engine.evaluate(readUtf8(DTC_QML "/programmer/fxbrowser.js")).isError() == false);
+    const QStringList chips = engine.evaluate("chips").toVariant().toStringList();
+    QCOMPARE(int(chips.count()), 9);
+    const QHash<QString, QString> chipWords = {
+        { "all", "All" }, { "favourites", "Favourites" }, { "position", "Position" }, { "intensity", "Intensity" },
+        { "colour", "Colour" }, { "beam", "Beam" }, { "any", "Any parameter" }, { "user", "Mine" }, { "show", "This show" } };
+    for (const QString &key : chips)
+    {
+        QVERIFY2(code.contains(QString("        case \"%1\": return qsTr(\"%2\")\n").arg(key, chipWords.value(key, "?"))), qPrintable(key));
+        QVERIFY2(code.contains(QString("        case \"%1\": return Theme.icon").arg(key)), qPrintable(key));
+    }
+    // ... the chips when there is room, else a menu of them
+    QVERIFY(code.contains("    readonly property bool wide: width >= 260\n"));
+    const QString chipFlow = block("Flow", "objectName: \"macroChips\"");
+    QVERIFY2(chipFlow.contains("visible: browser.wide\n") && chipFlow.contains("model: Browser.chips\n") &&
+                 chipFlow.contains("highlighted: browser.chip === modelData\n") &&
+                 chipFlow.contains("onClicked: browser.chip = modelData\n"),
+             qPrintable(chipFlow));
+    QVERIFY(block("AppButton", "objectName: \"macroChipPicker\"").contains("visible: !browser.wide\n"));
+    QVERIFY(block("Instantiator", "objectName: \"chipItem_\" + modelData").contains("onTriggered: browser.chip = modelData\n"));
+    // ... the empty states, each its words
+    for (const char *words : { "case \"search\": return qsTr(\"Nothing matches “%1”.\").arg(search.text.trim())\n",
+                               "case \"favourites\": return qsTr(\"No favourites yet: mark a macro with ★ in its menu (right click or ⋯).\")\n",
+                               "case \"user\": return qsTr(\"No macros of your own yet: put FX on the selection and keep them with “Save as a macro…”.\")\n",
+                               "case \"show\": return qsTr(\"This show has no FX scenes.\")\n" })
+        QVERIFY2(code.contains(QString::fromUtf8(words)), words);
+
+    // the search: typed there, never on the command line (Enter stays in
+    // it); Esc empties it first, as the command line does, then is Stop all
+    const QString search = block("TextField", "objectName: \"macroSearch\"");
+    QVERIFY2(search.contains("Keys.onReturnPressed: (event) => event.accepted = true\n") &&
+                 search.contains("Keys.onEnterPressed: (event) => event.accepted = true\n") &&
+                 search.contains("Keys.onEscapePressed: { text = \"\"; browser.keyboardBack() }\n"),
+             qPrintable(search));
+    const QString override = lineWith(command, "Keys.onShortcutOverride:").trimmed();
+    QVERIFY(override.isEmpty() == false && search.contains(override + QLatin1Char('\n')));
+
+    // a click: on the selection; Shift+click: on top of the other FX; the
+    // tip says so
+    QVERIFY(code.contains("browser.applyMacro(tile.modelData, (ev.modifiers & Qt.ShiftModifier) !== 0)\n"));
+    QVERIFY(block("function applyMacro(m, onTop)", "Core.fxMacros.apply(").contains(
+        "else if (!Core.fxMacros.apply(m.id, { param: param, onTop: onTop }))\n"));
+    QVERIFY(code.contains("lines.push(qsTr(\"Click: on the selection · Shift+click: on top of the other FX\"))\n"));
+    // (nothing selected: the tip says so, and a tile never fades for it)
+    QVERIFY(code.contains("readonly property string blocked: browser.hasSelection ? browser.blockedOf(modelData) : \"\"\n"));
+    QVERIFY(code.contains("                                    if (!browser.hasSelection)\n"
+                          "                                        lines.push(qsTr(\"Select fixtures first\"))\n"));
+    // (narrow, as at 1100 px: smaller tiles, two of them a row)
+    QVERIFY(code.contains("    readonly property bool compact: width < 250\n"));
+    QVERIFY(code.contains("    readonly property int columns: Browser.columns(width - 10, compact ? 48 : 118, 4)\n"));
+    // (the names as they are, never read as rich text: the tip of a tile
+    // too, one for all of them, and the top of the menu)
+    QCOMPARE(int(code.count("textFormat: Text.PlainText\n")), 6);
+    QVERIFY(code.contains("ToolTip.text: tile.tip") == false);
+    const QString tileTip = block("ToolTip", "objectName: \"tileTip\"");
+    QVERIFY2(tileTip.contains("parent: browser.tipTile || browser\n") &&
+                 tileTip.contains("visible: browser.tipTile !== null && !browser.menuOpen\n") &&
+                 tileTip.contains("text: browser.tipTile ? browser.tipTile.tip : \"\"\n") &&
+                 tileTip.contains("            text: tileTip.text\n            textFormat: Text.PlainText\n"),
+             qPrintable(tileTip));
+    const QString menuHeader = readUtf8(DTC_QML "/components/MenuHeader.qml").replace("\r\n", "\n");
+    QVERIFY(qmlCode(menuHeader).contains("                textFormat: Text.PlainText\n                text: header.title\n"));
+    // (the tiles made again: none under the mouse)
+    QVERIFY(code.contains("    onGroupsChanged: hoveredId = \"\"\n"));
+
+    // the preview: one timer, only while a tile is under the mouse, the
+    // panel shown and no menu open; Core.fxMacros.sample, nothing else
+    QCOMPARE(int(code.count("Timer {")), 2);
+    QCOMPARE(int(code.count("repeat: true")), 1);
+    const QString preview = block("Timer", "objectName: \"previewTimer\"");
+    QVERIFY2(preview.contains("repeat: true\n") &&
+                 preview.contains("running: browser.hoveredId.length > 0 && browser.visible && !browser.menuOpen\n") &&
+                 preview.contains("onTriggered: browser.samplePreview()\n"),
+             qPrintable(preview));
+    QVERIFY(code.contains("    readonly property bool menuOpen: macroMenu.visible || libraryMenu.visible || chipMenu.visible\n"));
+    QVERIFY(code.contains("onHoveredChanged: browser.hover(tile.modelData.id, hovered, tile)\n"));
+    QVERIFY(code.contains("        sampled = Core.fxMacros.sample(hoveredId, previewMs)\n"));
+    QCOMPARE(int(code.count("Core.fxMacros.sample(")), 1);
+    for (const char *never : { "Animation {", "running: true", "Behavior on" })
+        QVERIFY2(code.contains(QLatin1String(never)) == false, never);
+
+    // the menu of a tile: a right click, its ⋯; each entry on or off as it
+    // can, saying why
+    QVERIFY(code.contains("browser.openMenu(tile.modelData, tileMouse, ev.x, ev.y)\n"));
+    QVERIFY(code.contains("onClicked: browser.openMenu(tile.modelData, tileMore)\n"));
+    // (... a finger held, at any width: a small tile hides its ⋯)
+    QVERIFY(block("MouseArea", "id: tileMouse").contains(
+        "onPressAndHold: (ev) => browser.openMenu(tile.modelData, tileMouse, ev.x, ev.y)\n"));
+    const QString openMenu = block("function openMenu(m, item, x, y)", "macroMenu.macro = m");
+    QVERIFY2(openMenu.contains("macroMenu.swapWhy = Core.fxMacros.swapBlocked(m.id, param)\n") &&
+                 openMenu.contains("macroMenu.copyWhy = blockedOf(m)\n"),
+             qPrintable(openMenu));
+    QVERIFY(code.contains("        readonly property bool mine: macro.category === \"user\"\n"));
+    QVERIFY(code.contains("        readonly property bool fromShow: macro.category === \"show\"\n"));
+    const QHash<QString, QStringList> entries = {
+        { "menuFavourite", { "shown: !macroMenu.fromShow\n", "toggle: true\n", "toggleOn: !!macroMenu.macro.favourite\n",
+                             "onTriggered: Core.fxMacros.setFavourite(macroMenu.macro.id, !macroMenu.macro.favourite)\n" } },
+        { "menuSwap", { "enabled: macroMenu.swapWhy.length === 0\n", "hint: browser.hintOf(macroMenu.swapWhy)\n",
+                        "if (!Core.fxMacros.swapShape(m.id, browser.param))\n" } },
+        { "menuDuplicate", { "enabled: macroMenu.copyWhy.length === 0\n", "hint: browser.hintOf(macroMenu.copyWhy)\n",
+                             "const id = Core.fxMacros.duplicate(macroMenu.macro.id, browser.param)\n" } },
+        { "menuUpdate", { "shown: macroMenu.mine\n", "enabled: shown && Core.programmer.fxLayers.length > 0\n",
+                          "onTriggered: updateConfirm.ask(macroMenu.macro)\n" } },
+        { "menuRename", { "shown: macroMenu.mine\n", "Core.fxMacros.rename(id, name)" } },
+        { "menuExport", { "shown: macroMenu.mine\n", "onTriggered: browser.askExport([macroMenu.macro.id], macroMenu.macro.name)\n" } },
+        { "menuDelete", { "shown: macroMenu.mine\n", "danger: true\n", "onTriggered: Core.fxMacros.remove(macroMenu.macro.id)\n" } },
+        { "menuExportAll", { "enabled: libraryMenu.mineCount > 0\n", "onTriggered: browser.askExport([], qsTr(\"My FX macros\"))\n" } },
+        { "menuImport", { "onTriggered: importDialog.start()\n" } } };
+    for (auto it = entries.cbegin(); it != entries.cend(); ++it)
+    {
+        const QString entry = block("ActionMenuItem", QString("objectName: \"%1\"").arg(it.key()));
+        for (const QString &line : it.value())
+            QVERIFY2(entry.contains(line), qPrintable(it.key() + ": " + line + "\n" + entry));
+    }
+    // ... «Actualizar» asks first: the update only in the answer
+    QCOMPARE(int(code.count("Core.fxMacros.update(")), 1);
+    QVERIFY(block("AppButton", "objectName: \"updateYes\"").contains("if (Core.fxMacros.update(updateConfirm.macro.id))\n"));
+    // ... the dialogs take Esc before Stop all (the window's Esc is an
+    // application shortcut)
+    for (const char *dialog : { "updateConfirm", "conflictDialog" })
+    {
+        const QString popup = block("Popup", QString("objectName: \"%1\"").arg(QLatin1String(dialog)));
+        QVERIFY2(popup.contains("\n        focus: true\n") &&
+                     popup.contains(QString("            focus: true\n"
+                                            "            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading\n"
+                                            "            Keys.onEscapePressed: %1.close()\n").arg(QLatin1String(dialog))),
+                 qPrintable(popup));
+    }
+    // ... the export: the macros asked for
+    QVERIFY(block("function askExport(ids, name)", "exportDialog.start()").contains("        exportDialog.ids = ids\n"));
+
+    // the files: as the .dtcfx dialogs of the scenes (AppFileDialog, kind
+    // "effects", opened with start()); a bad file says why; a conflict asks
+    const QString exportDialog = block("AppFileDialog", "id: exportDialog");
+    for (const char *line : { "kind: \"effects\"\n", "fileMode: FileDialog.SaveFile\n", "defaultSuffix: \"dtcfxlib\"\n",
+                              "nameFilters: [qsTr(\"FX macros (*.dtcfxlib)\")]\n", "onAccepted: browser.exportTo(ids, selectedFile)\n" })
+        QVERIFY2(exportDialog.contains(QLatin1String(line)), line);
+    const QString importDialog = block("AppFileDialog", "id: importDialog");
+    for (const char *line : { "kind: \"effects\"\n", "nameFilters: [qsTr(\"FX macros (*.dtcfxlib)\")]\n",
+                              "onAccepted: browser.startImport(selectedFile)\n" })
+        QVERIFY2(importDialog.contains(QLatin1String(line)), line);
+    QVERIFY(code.contains("Dialog.open()") == false && code.contains("exportDialog.start()") && code.contains("importDialog.start()"));
+    const QString startImport = block("function startImport(url)", "Core.fxMacros.checkImport(url)");
+    QVERIFY2(startImport.contains("        if (!check.ok) {\n            browser.message(check.error, true)\n            return\n") &&
+                 startImport.contains("            Core.fxMacros.importMacros(url, ({}))\n") &&
+                 startImport.contains("            conflictDialog.start(url, check.conflicts)\n"),
+             qPrintable(startImport));
+    const QString conflicts = block("Popup", "objectName: \"conflictDialog\"");
+    for (const char *line : { "closePolicy: Popup.CloseOnEscape\n", "wrapMode: Text.Wrap\n", "onClicked: conflictDialog.choose(\"replace\")\n",
+                              "onClicked: conflictDialog.choose(\"both\")\n", "onClicked: conflictDialog.choose(\"skip\")\n",
+                              "onClicked: conflictDialog.close()\n", "Core.fxMacros.importMacros(file, chosen)\n" })
+        QVERIFY2(conflicts.contains(QLatin1String(line)), line);
+    QCOMPARE(int(code.count("Core.fxMacros.importMacros(")), 2);
+
+    // what writes: only a hand (a click, a menu entry, a dialog answered)
+    QCOMPARE(int(code.count("Core.fxMacros.apply(")), 1);
+    QCOMPARE(int(code.count("Core.fxMacros.setFavourite(")), 1);
+    QCOMPARE(int(code.count("Core.fxMacros.swapShape(")), 1);
+    QCOMPARE(int(code.count("Core.fxMacros.duplicate(")), 1);
+    QCOMPARE(int(code.count("Core.fxMacros.rename(")), 1);
+    QCOMPARE(int(code.count("Core.fxMacros.remove(")), 1);
+    QCOMPARE(int(code.count("Core.fxMacros.save(")), 1);
+    QCOMPARE(int(code.count("Core.fxMacros.exportMacros(")), 1);
+    QCOMPARE(int(code.count("browser.applyMacro(")), 1);
+    QCOMPARE(int(code.count("browser.exportTo(")), 1);
+    QCOMPARE(int(code.count("Core.programmer.")), 2);
+    QVERIFY(code.contains("Component.onCompleted") == false);
+}
+
+void Backend_Test::fxMacroBrowserOnScreen()
+{
+    // The real FxMacroBrowser (with fxbrowser.js, FxShape, fxshapes.js, the
+    // menus, AppButton, IconLabel, TextPrompt, AppFileDialog and Theme), read
+    // from the sources now, in a module of its own; its Core: the theme and
+    // the real programmer, effects and FX macros (a file and settings of the
+    // test). Opened, searched, its chips and its preview write nothing and
+    // run nothing but under the mouse; a click applies, Shift+click on top;
+    // each menu entry on or off as it can; an import asks about each conflict
+    ScopedTestSettings scoped;
+    AppSettings settings;
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 4), 4);
+    const QVariantList all = fxbByAddress(m_doc);
+    QList<quint32> fixtureIds;
+    for (const QVariant &v : all)
+        fixtureIds.append(v.toUInt());
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor effects(m_doc, &prog, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("macros.json");
+    macros.setFilePath(path);
+    macros.setSettings(&settings);
+    const int functionCount = int(m_doc->functions().count());
+    auto idsOf = [&macros](const QString &category) {
+        QStringList list;
+        for (const QVariant &m : macros.macros())
+            if (m.toMap().value("category").toString() == category)
+                list.append(m.toMap().value("id").toString());
+        return list;
+    };
+    auto nameOf = [&macros](const QString &id) {
+        for (const QVariant &m : macros.macros())
+            if (m.toMap().value("id").toString() == id)
+                return m.toMap().value("name").toString();
+        return QString();
+    };
+    auto userNames = [&macros]() {
+        QStringList names;
+        for (const QVariant &m : macros.macros())
+            if (m.toMap().value("category").toString() == QLatin1String("user"))
+                names.append(m.toMap().value("name").toString());
+        names.sort();
+        return names;
+    };
+
+    QTemporaryDir moduleDir;
+    QVERIFY(moduleDir.isValid());
+    const QString module = moduleDir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "programmer/FxMacroBrowser.qml", "programmer/fxbrowser.js", "components/FxShape.qml",
+                              "components/fxshapes.js", "components/AppButton.qml", "components/IconLabel.qml",
+                              "components/ActionMenu.qml", "components/AppMenu.qml", "components/ActionMenuItem.qml",
+                              "components/MenuHeader.qml", "components/MenuSection.qml", "components/TextPrompt.qml",
+                              "components/AppFileDialog.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property var effects: realEffects
+    readonly property var programmer: realProgrammer
+    readonly property var fxMacros: realMacros
+    readonly property bool stopFading: false
+    function dialogFolder(kind) { return dialogUrl }
+    function dialogUsed(kind, file) { }
+}
+)QML")));
+    // the browser as FxPanel has it; Enter and Esc as the page and Main
+    // have them (the command line, Stop all); its toasts, as text
+    QVERIFY(writeUtf8(moduleDir.filePath(QStringLiteral("browser.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+
+Item {
+    id: root
+    width: 380
+    height: 820
+
+    property string param: "pantilt"
+    property int browserWidth: 300
+    property int returns: 0
+    property int stops: 0
+    property int keyboardBacks: 0
+    property var said: []
+
+    function saidText() { return said.join("\n") }
+    function startImport(url) { browser.startImport(url) }
+
+    Keys.onReturnPressed: root.returns++
+    Keys.onEnterPressed: root.returns++
+    Shortcut { sequence: "Esc"; context: Qt.ApplicationShortcut; onActivated: root.stops++ }
+    TextInput { id: commandLine; objectName: "commandLine"; x: 0; y: 812; width: 8; height: 6 }
+
+    FxMacroBrowser {
+        id: browser
+        x: 10
+        y: 10
+        width: root.browserWidth
+        height: root.height - 20
+        param: root.param
+        hasSelection: realProgrammer.selection.length > 0
+        onMessage: (text, isError) => root.said = root.said.concat([(isError ? "error: " : "") + text])
+        onKeyboardBack: { root.keyboardBacks++; commandLine.forceActiveFocus() }
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(moduleDir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realProgrammer"), &prog);
+    view.rootContext()->setContextProperty(QStringLiteral("realEffects"), &effects);
+    view.rootContext()->setContextProperty(QStringLiteral("realMacros"), &macros);
+    view.rootContext()->setContextProperty(QStringLiteral("dialogUrl"), QUrl::fromLocalFile(dir.path()));
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(380, 820);
+    view.setSource(QUrl::fromLocalFile(moduleDir.filePath(QStringLiteral("browser.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    view.requestActivate();
+    QVERIFY(QTest::qWaitForWindowActive(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+
+    auto item = [&view](const QString &name) { return quickItemNamed(view.contentItem(), name); };
+    auto text = [&item](const QString &name) { return item(name) == nullptr ? QString("(none)") : item(name)->property("text").toString(); };
+    auto shown = [&item](const QString &name) { return item(name) != nullptr && item(name)->isVisible(); };
+    auto centre = [](QQuickItem *at) {
+        return at == nullptr ? QPoint(-1, -1) : at->mapToScene(QPointF(at->width() / 2, at->height() / 2)).toPoint();
+    };
+    auto nextFrame = [&view]() {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.update();
+        return frames.wait(3000);
+    };
+    // the hand over the item named $name (laid out on the last frame)
+    auto moveTo = [&](const QString &name) {
+        QQuickItem *at = item(name);
+        if (at == nullptr || at->isVisible() == false)
+            return false;
+        nextFrame();
+        QTest::mouseMove(&view, centre(at));
+        nextFrame();
+        return true;
+    };
+    auto click = [&](const QString &name, Qt::MouseButton button = Qt::LeftButton,
+                     Qt::KeyboardModifiers modifiers = Qt::NoModifier) {
+        if (moveTo(name) == false)
+            return false;
+        QTest::mouseClick(&view, button, modifiers, centre(item(name)));
+        return true;
+    };
+    // the hand away from the browser
+    auto away = [&]() {
+        nextFrame();
+        QTest::mouseMove(&view, QPoint(370, 810));
+        nextFrame();
+    };
+    auto tiles = [&view]() {
+        QStringList ids;
+        fxbTilesIn(view.contentItem(), ids);
+        return ids;
+    };
+    QQuickItem *browser = item("fxMacroBrowser");
+    QVERIFY(browser != nullptr);
+    QObject *timer = browser->findChild<QObject *>(QStringLiteral("previewTimer"));
+    QVERIFY(timer != nullptr);
+    auto running = [timer]() { return timer->property("running").toBool(); };
+    auto popup = [browser](const char *name) { return browser->findChild<QObject *>(QLatin1String(name)); };
+    auto isOpen = [&popup](const char *name) { return popup(name) != nullptr && popup(name)->property("opened").toBool(); };
+    auto closePopup = [&popup](const char *name) { return QMetaObject::invokeMethod(popup(name), "close"); };
+    auto said = [root]() {
+        QVariant all;
+        QMetaObject::invokeMethod(root, "saidText", Q_RETURN_ARG(QVariant, all));
+        return all.toString().split('\n', Qt::SkipEmptyParts);
+    };
+    auto startImport = [root](const QUrl &url) {
+        return QMetaObject::invokeMethod(root, "startImport", Q_ARG(QVariant, QVariant(url)));
+    };
+    auto nothingWritten = [&]() {
+        return QFile::exists(path) == false && QSettings().contains("programmer/fxFavourites") == false &&
+               prog.fxLayerList().isEmpty() && int(m_doc->functions().count()) == functionCount;
+    };
+
+    // opened: every macro of the factory, by kind; nothing runs, nothing written
+    const QStringList factory = idsOf("position") + idsOf("intensity") + idsOf("colour") + idsOf("beam") + idsOf("any");
+    QCOMPARE(int(factory.count()), 52);
+    QCOMPARE(tiles(), factory);
+    QVERIFY(item("macroChip_all")->property("highlighted").toBool());
+    QVERIFY(shown("macroChips") && shown("macroChipPicker") == false);
+    QVERIFY(shown("macroEmpty") == false && shown("macroStatus") == false);
+    QVERIFY(running() == false);
+    QVERIFY(nothingWritten());
+
+    // the search: what it narrows to, as it is typed; Enter stays in it
+    QVERIFY(click("macroSearch"));
+    QTRY_VERIFY(item("macroSearch")->hasActiveFocus());
+    for (const char c : QByteArray("EIGHT"))
+        QTest::keyClick(&view, c);
+    QTRY_COMPARE(tiles(), QStringList({ "eight", "eight-vertical" }));
+    QTest::keyClick(&view, Qt::Key_Return);
+    QTest::keyClick(&view, Qt::Key_Enter);
+    QCOMPARE(root->property("returns").toInt(), 0);
+    QCOMPARE(text("macroSearch"), QString("EIGHT"));
+    // ... no case, no accents
+    item("macroSearch")->setProperty("text", QString::fromUtf8("cÍrcLE"));
+    QTRY_COMPARE(tiles(), QStringList({ "circle", "circle-wave", "circle-mirror" }));
+    QVERIFY(shown("searchClear"));
+    // ... Esc empties it (Stop all not) and gives the keys back to the
+    // command line, then is Stop all
+    QCOMPARE(root->property("keyboardBacks").toInt(), 0);
+    QTest::keyClick(&view, Qt::Key_Escape);
+    QTRY_COMPARE(text("macroSearch"), QString());
+    QCOMPARE(root->property("stops").toInt(), 0);
+    QCOMPARE(tiles(), factory);
+    QTRY_VERIFY(item("commandLine")->hasActiveFocus());
+    QCOMPARE(root->property("keyboardBacks").toInt(), 1);
+    QTest::keyClick(&view, Qt::Key_Escape);
+    QTRY_COMPARE(root->property("stops").toInt(), 1);
+
+    // the chips: a kind each, lit when shown
+    QVERIFY(click("macroChip_intensity"));
+    QTRY_COMPARE(tiles(), idsOf("intensity"));
+    QVERIFY(item("macroChip_intensity")->property("highlighted").toBool());
+    QVERIFY(item("macroChip_all")->property("highlighted").toBool() == false);
+    // ... nothing matches: it says so, and offers all of them
+    item("macroSearch")->setProperty("text", "zzz");
+    QTRY_VERIFY(shown("macroEmpty"));
+    QCOMPARE(text("macroEmpty"), QString::fromUtf8("Nothing matches “zzz”."));
+    QVERIFY(tiles().isEmpty());
+    QVERIFY(click("searchAll"));
+    QTRY_VERIFY(item("macroChip_all")->property("highlighted").toBool());
+    QVERIFY(shown("macroEmpty") && shown("searchAll") == false);
+    QVERIFY(click("searchClear"));
+    QTRY_COMPARE(tiles(), factory);
+    QVERIFY(shown("searchClear") == false && shown("macroEmpty") == false);
+    // ... the ones with none yet
+    const QList<QPair<QString, QString>> empties = {
+        { "macroChip_favourites", QString::fromUtf8("No favourites yet: mark a macro with ★ in its menu (right click or ⋯).") },
+        { "macroChip_user", QString::fromUtf8("No macros of your own yet: put FX on the selection and keep them with “Save as a macro…”.") },
+        { "macroChip_show", QString("This show has no FX scenes.") } };
+    for (const auto &empty : empties)
+    {
+        QVERIFY2(click(empty.first), qPrintable(empty.first));
+        QTRY_VERIFY2(shown("macroEmpty"), qPrintable(empty.first));
+        QCOMPARE(text("macroEmpty"), empty.second);
+        QVERIFY(tiles().isEmpty() && shown("searchAll") == false);
+    }
+
+    // the preview: only while the mouse is on a tile, as Core.fxMacros.sample
+    // has it since the mouse came: 8 dots lit as the FX of intensity
+    QVERIFY(click("macroChip_intensity"));
+    QTRY_COMPARE(tiles(), idsOf("intensity"));
+    away();
+    QVERIFY(running() == false);
+    QVERIFY(moveTo("macroTile_dimmer-wave"));
+    QTRY_VERIFY(running());
+    QCOMPARE(browser->property("hoveredId").toString(), QString("dimmer-wave"));
+    QTRY_VERIFY(browser->property("previewMs").toDouble() > 120 && item("previewDot_7") != nullptr);
+    {
+        const QVariantMap sample = fxbPlain(browser->property("sampled")).toMap();
+        const QVariantMap want = macros.sample("dimmer-wave", browser->property("previewMs").toDouble());
+        QCOMPARE(sample.value("kind").toString(), QString("level"));
+        QCOMPARE(want.value("kind").toString(), QString("level"));
+        const QVariantList dots = sample.value("dots").toList();
+        const QVariantList wantDots = want.value("dots").toList();
+        QCOMPARE(int(dots.count()), 8);
+        QCOMPARE(int(wantDots.count()), 8);
+        QSet<int> levels;
+        for (int i = 0; i < 8; i++)
+        {
+            const double level = dots.at(i).toMap().value("level").toDouble();
+            QVERIFY2(qAbs(level - wantDots.at(i).toMap().value("level").toDouble()) < 1e-9, qPrintable(QString::number(i)));
+            QQuickItem *dot = item(QString("previewDot_%1").arg(i));
+            QVERIFY(dot != nullptr && dot->isVisible());
+            QVERIFY2(qAbs(dot->opacity() - qBound(0.0, level, 1.0)) < 1e-6, qPrintable(QString::number(i)));
+            levels.insert(qRound(level * 100));
+        }
+        // (a wave: not all alike)
+        QVERIFY(levels.count() > 1);
+    }
+    // ... the tiles made again (a search): none under the mouse, it stops
+    item("macroSearch")->setProperty("text", "zzz");
+    QTRY_VERIFY(tiles().isEmpty());
+    QTRY_VERIFY(running() == false);
+    QCOMPARE(browser->property("hoveredId").toString(), QString());
+    item("macroSearch")->setProperty("text", "");
+    QTRY_COMPARE(tiles(), idsOf("intensity"));
+    // ... the mouse away: it stops, the dots go
+    away();
+    QTRY_VERIFY(running() == false);
+    QCOMPARE(browser->property("hoveredId").toString(), QString());
+    QVERIFY(item("previewDot_0") == nullptr);
+    QVERIFY(fxbPlain(browser->property("sampled")).toMap().isEmpty());
+    // ... a movement: each dot where it goes, with its trail
+    QVERIFY(click("macroChip_position"));
+    QTRY_COMPARE(tiles(), idsOf("position"));
+    away();
+    QVERIFY(moveTo("macroTile_circle"));
+    QTRY_COMPARE(fxbPlain(browser->property("sampled")).toMap().value("kind").toString(), QString("position"));
+    QTRY_VERIFY(fxbPlain(browser->property("trail")).toList().count() >= 3);
+    // ... hidden (another view of the panel): none, even with a tile under the
+    // mouse; the keys never stay in its search
+    item("macroSearch")->forceActiveFocus();
+    QTRY_VERIFY(item("macroSearch")->hasActiveFocus());
+    const int backs = root->property("keyboardBacks").toInt();
+    browser->setVisible(false);
+    QTRY_VERIFY(running() == false);
+    QTRY_VERIFY(item("commandLine")->hasActiveFocus());
+    QCOMPARE(root->property("keyboardBacks").toInt(), backs + 1);
+    browser->setProperty("hoveredId", "circle");
+    QVERIFY(running() == false);
+    browser->setVisible(true);
+    QTRY_VERIFY(running());
+    browser->setProperty("hoveredId", "");
+    QVERIFY(running() == false);
+    // ... a colour FX: the dots in its colours
+    away();
+    QVERIFY(click("macroChip_colour"));
+    QTRY_COMPARE(tiles(), idsOf("colour"));
+    away();
+    QVERIFY(moveTo("macroTile_rainbow"));
+    QTRY_COMPARE(fxbPlain(browser->property("sampled")).toMap().value("kind").toString(), QString("colour"));
+    QTRY_VERIFY(item("previewDot_0") != nullptr);
+    {
+        const QVariantList dots = fxbPlain(browser->property("sampled")).toMap().value("dots").toList();
+        const QString colour = dots.value(0).toMap().value("colour").toString();
+        QVERIFY(colour.startsWith('#'));
+        QCOMPARE(item("previewDot_0")->property("color").value<QColor>(), QColor(colour));
+    }
+    // ... a menu open: none (it opens on the tile under the mouse)
+    QVERIFY(click("macroTile_rainbow", Qt::RightButton));
+    QTRY_VERIFY(isOpen("macroMenu"));
+    QVERIFY(running() == false);
+    browser->setProperty("hoveredId", "rainbow");
+    QVERIFY(running() == false);
+    browser->setProperty("hoveredId", "");
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+    away();
+    QTRY_VERIFY(running() == false);
+    QVERIFY(prog.selection().isEmpty());
+    // all that wrote nothing: no file, no setting, no FX, no scene
+    QVERIFY(nothingWritten());
+
+    // a click: the macro on the selection; none: it says so (its tip too);
+    // the keys go back to the command line
+    QVERIFY(click("macroChip_position"));
+    QTRY_COMPARE(tiles(), idsOf("position"));
+    QVERIFY(item("macroTile_circle")->property("tip").toString().contains("Select fixtures first"));
+    QVERIFY(item("macroTile_circle")->property("tip").toString().contains("Shift+click") == false);
+    QVERIFY(click("macroSearch"));
+    QTRY_VERIFY(item("macroSearch")->hasActiveFocus());
+    QVERIFY(click("macroTile_circle"));
+    QTRY_VERIFY(shown("macroStatus"));
+    QCOMPARE(text("macroStatus"), QString("Select fixtures first"));
+    QVERIFY(prog.fxLayerList().isEmpty());
+    QTRY_VERIFY(item("commandLine")->hasActiveFocus());
+    prog.selectFixtures(all);
+    QVERIFY(click("macroTile_circle"));
+    QCOMPARE(fxbParams(prog), QStringList({ "pantilt" }));
+    QCOMPARE(prog.fxLayerList().first().figure, int(FXScene::Circle));
+    QVERIFY(item("macroTile_circle")->property("tip").toString().contains("Shift+click: on top of the other FX"));
+    // Shift+click: on top of the other FX («Fire» after «Colour snap wave»:
+    // the blue stays); a click: the blue goes
+    QVERIFY(click("macroChip_colour"));
+    QTRY_COMPARE(tiles(), idsOf("colour"));
+    for (bool onTop : { true, false })
+    {
+        prog.clear();
+        prog.selectFixtures(all);
+        QVERIFY(click("macroTile_colour-snap-wave"));
+        QCOMPARE(fxbParams(prog), QStringList({ "blue", "green", "red" }));
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            QVERIFY(l.order != int(FXScene::Shuffled));
+        QVERIFY(click("macroTile_fire", Qt::LeftButton, onTop ? Qt::ShiftModifier : Qt::NoModifier));
+        QCOMPARE(fxbParams(prog), onTop ? QStringList({ "blue", "green", "red" }) : QStringList({ "green", "red" }));
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param != QLatin1String("blue"))
+                QCOMPARE(l.order, int(FXScene::Shuffled));
+    }
+
+    // «Cualquier parámetro»: on the parameter of the panel; none, or pan/tilt:
+    // off (faded), its tip and a click say why
+    QVERIFY(click("macroChip_any"));
+    QTRY_COMPARE(tiles(), idsOf("any"));
+    prog.clear();
+    // (nothing selected: none fades, the tip says what to do first)
+    prog.selectFixtures({});
+    QQuickItem *sine = item("macroTile_any-sine");
+    QVERIFY(sine != nullptr);
+    QTRY_COMPARE(sine->property("blocked").toString(), QString());
+    QCOMPARE(sine->opacity(), 1.0);
+    QVERIFY(sine->property("tip").toString().contains("Select fixtures first"));
+    QVERIFY(sine->property("tip").toString().contains("Not for pan/tilt") == false);
+    QVERIFY(sine->property("tip").toString().contains("Shift+click") == false);
+    prog.selectFixtures(all);
+    QTRY_COMPARE(sine->property("blocked").toString(), QString("Not for pan/tilt: choose another parameter"));
+    QCOMPARE(sine->opacity(), 0.5);
+    QVERIFY(sine->property("tip").toString().contains("Not for pan/tilt: choose another parameter"));
+    QVERIFY(sine->property("tip").toString().contains("Shift+click") == false);
+    QVERIFY(click("macroTile_any-sine"));
+    QCOMPARE(text("macroStatus"), QString("Not for pan/tilt: choose another parameter"));
+    QVERIFY(prog.fxLayerList().isEmpty());
+    root->setProperty("param", "dimmer");
+    QTRY_COMPARE(sine->property("blocked").toString(), QString());
+    QCOMPARE(sine->opacity(), 1.0);
+    const QString label = browser->property("paramLabel").toString();
+    QVERIFY(label.isEmpty() == false);
+    QVERIFY(sine->property("tip").toString().contains(QString("On the parameter chosen on the left: %1").arg(label)));
+    QVERIFY(click("macroTile_any-sine"));
+    QCOMPARE(fxbParams(prog), QStringList({ "dimmer" }));
+    QCOMPARE(prog.fxLayerList().first().mode, 1);
+
+    // the menu of a macro of the factory: its favourite, its shape, a copy;
+    // nothing of the user's
+    root->setProperty("param", "pantilt");
+    QVERIFY(click("macroChip_position"));
+    QTRY_COMPARE(tiles(), idsOf("position"));
+    prog.clear();
+    prog.selectFixtures(all);
+    QVERIFY(click("macroTile_circle"));
+    QCOMPARE(fxbParams(prog), QStringList({ "pantilt" }));
+    const FXScene::Layer circling = prog.fxLayerList().first();
+    auto openOn = [&](const QString &tile, bool byMore = false) {
+        if (byMore ? click("macroMore_" + tile) == false : click("macroTile_" + tile, Qt::RightButton) == false)
+            return false;
+        if (QTest::qWaitFor([&isOpen]() { return isOpen("macroMenu"); }, 3000) == false)
+            return false;
+        nextFrame();
+        return true;
+    };
+    auto enabled = [&item](const QString &name) { return item(name) != nullptr && item(name)->isVisible() && item(name)->isEnabled(); };
+    QVERIFY(openOn("eight"));
+    QVERIFY(enabled("menuFavourite") && item("menuFavourite")->property("toggleOn").toBool() == false);
+    QVERIFY(enabled("menuSwap") && item("menuSwap")->property("hint").toString().isEmpty());
+    QVERIFY(enabled("menuDuplicate"));
+    for (const char *name : { "menuUpdate", "menuRename", "menuExport", "menuDelete" })
+        QVERIFY2(shown(name) == false, name);
+    // ... «Cambiar la forma»: the circle takes the eight's shape, its timing stays
+    QVERIFY(click("menuSwap"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+    QCOMPARE(prog.fxLayerList().count(), 1);
+    QCOMPARE(prog.fxLayerList().first().figure, int(FXScene::Eight));
+    QCOMPARE(prog.fxLayerList().first().bpm, circling.bpm);
+    QCOMPARE(prog.fxLayerList().first().swing, circling.swing);
+    QVERIFY(openOn("eight"));
+    QVERIFY(click("menuSwap"));
+    QTRY_COMPARE(text("macroStatus"), QString("Those FX have this shape already"));
+    // ... «Favorita»: this computer's, its star on the tile, in ★
+    QVERIFY(openOn("eight"));
+    QVERIFY(click("menuFavourite"));
+    QTRY_COMPARE(macros.favourites(), QStringList({ "eight" }));
+    QCOMPARE(settings.fxFavourites(), QStringList({ "eight" }));
+    QTRY_VERIFY(item("macroTile_eight") != nullptr);
+    QVERIFY(quickItemNamed(item("macroTile_eight"), "favouriteMark")->isVisible());
+    QVERIFY(quickItemNamed(item("macroTile_circle"), "favouriteMark")->isVisible() == false);
+    QVERIFY(openOn("eight"));
+    QVERIFY(item("menuFavourite")->property("toggleOn").toBool());
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+    QVERIFY(click("macroChip_favourites"));
+    QTRY_COMPARE(tiles(), QStringList({ "eight" }));
+    QVERIFY(openOn("eight"));
+    QVERIFY(click("menuFavourite"));
+    QTRY_VERIFY(macros.favourites().isEmpty());
+    QTRY_VERIFY(shown("macroEmpty"));
+    // ... no selection: no shape to change, it says why; a copy still
+    QVERIFY(click("macroChip_position"));
+    QTRY_COMPARE(tiles(), idsOf("position"));
+    prog.selectFixtures({});
+    QVERIFY(openOn("eight"));
+    QVERIFY(shown("menuSwap") && item("menuSwap")->isEnabled() == false);
+    QCOMPARE(item("menuSwap")->property("hint").toString(), QString("Select fixtures first"));
+    QCOMPARE(item("menuSwap")->property("tip").toString(), QString("Select fixtures first"));
+    QVERIFY(enabled("menuDuplicate"));
+    // ... «Duplicar en Mías»
+    QVERIFY(click("menuDuplicate"));
+    QTRY_COMPARE(int(idsOf("user").count()), 1);
+    const QString copy = idsOf("user").first();
+    QCOMPARE(nameOf(copy), QString("Eight (copy)"));
+    QTRY_COMPARE(text("macroStatus"), QString("Copied to your macros: Eight (copy)"));
+    // ... one for any parameter: on pan/tilt neither a copy nor a shape
+    prog.selectFixtures(all);
+    QVERIFY(click("macroChip_any"));
+    QTRY_COMPARE(tiles(), idsOf("any"));
+    QVERIFY(openOn("any-sine"));
+    QVERIFY(shown("menuDuplicate") && item("menuDuplicate")->isEnabled() == false);
+    QCOMPARE(item("menuDuplicate")->property("hint").toString(), QString("Not for pan/tilt"));
+    QCOMPARE(item("menuSwap")->property("hint").toString(), QString("Not for pan/tilt"));
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+    root->setProperty("param", "dimmer");
+    QVERIFY(openOn("any-sine"));
+    QVERIFY(enabled("menuDuplicate"));
+    QCOMPARE(item("menuSwap")->property("hint").toString(), QString("No FX on its parameter"));
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+    root->setProperty("param", "pantilt");
+
+    // the menu of one of the user (its ⋯ too): «Actualizar» (asked first,
+    // only with FX in the programmer), «Renombrar», «Exportar», «Eliminar»
+    QVERIFY(click("macroChip_user"));
+    QTRY_COMPARE(tiles(), QStringList({ copy }));
+    prog.clear();
+    QVERIFY(openOn(copy, true));
+    for (const char *name : { "menuFavourite", "menuSwap", "menuDuplicate", "menuUpdate", "menuRename", "menuExport", "menuDelete" })
+        QVERIFY2(shown(name), name);
+    QVERIFY(item("menuUpdate")->isEnabled() == false);
+    QCOMPARE(item("menuUpdate")->property("hint").toString(), QString("No FX in the programmer"));
+    QVERIFY(enabled("menuRename") && enabled("menuExport") && enabled("menuDelete"));
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+    prog.selectFixtures(all);
+    QVERIFY(macros.apply("dimmer-wave"));
+    const QVariantMap before = macros.recipe(copy);
+    QVERIFY(openOn(copy, true));
+    QVERIFY(enabled("menuUpdate") && item("menuUpdate")->property("hint").toString().isEmpty());
+    QVERIFY(click("menuUpdate"));
+    QTRY_VERIFY(isOpen("updateConfirm"));
+    QCOMPARE(macros.recipe(copy), before);
+    nextFrame();
+    // ... Esc: closed, before Stop all; nothing updated
+    const int stopsAsked = root->property("stops").toInt();
+    QTest::keyClick(&view, Qt::Key_Escape);
+    QTRY_VERIFY(isOpen("updateConfirm") == false);
+    QCOMPARE(root->property("stops").toInt(), stopsAsked);
+    QCOMPARE(macros.recipe(copy), before);
+    QVERIFY(openOn(copy, true));
+    QVERIFY(click("menuUpdate"));
+    QTRY_VERIFY(isOpen("updateConfirm"));
+    nextFrame();
+    QVERIFY(click("updateYes"));
+    QTRY_VERIFY(isOpen("updateConfirm") == false);
+    QCOMPARE(macros.recipe(copy).value("layers").toList().first().toMap().value("param").toString(), QString("dimmer"));
+    QCOMPARE(nameOf(copy), QString("Eight (copy)"));
+    QTRY_COMPARE(text("macroStatus"), QString("Updated with the programmer: Eight (copy)"));
+    QVERIFY(openOn(copy, true));
+    QVERIFY(click("menuDelete"));
+    QTRY_VERIFY(idsOf("user").isEmpty());
+    QTRY_VERIFY(shown("macroEmpty"));
+
+    // one of «Este show»: read only (no favourite, nothing of its own); a
+    // copy in «Mías»
+    FXScene *scene = new FXScene(m_doc);
+    scene->setName("Show wave");
+    scene->setFixtures(fixtureIds);
+    scene->setLayers({ FxTools::defaultLayer("dimmer") });
+    QVERIFY(m_doc->addFunction(scene));
+    const QString showId = QString("show:%1").arg(scene->id());
+    QVERIFY(click("macroChip_show"));
+    QTRY_COMPARE(tiles(), QStringList({ showId }));
+    QVERIFY(item("macroTile_" + showId)->property("tip").toString().contains("An FX scene of this show"));
+    QVERIFY(openOn(showId));
+    QVERIFY(shown("menuFavourite") == false && enabled("menuDuplicate") && shown("menuSwap"));
+    for (const char *name : { "menuUpdate", "menuRename", "menuExport", "menuDelete" })
+        QVERIFY2(shown(name) == false, name);
+    QVERIFY(click("menuDuplicate"));
+    QTRY_COMPARE(userNames(), QStringList({ "Show wave (copy)" }));
+
+    // the library menu: all the user's to a file (how many), a file in
+    QVERIFY(click("libraryMore"));
+    QTRY_VERIFY(isOpen("libraryMenu"));
+    nextFrame();
+    QVERIFY(enabled("menuExportAll") && enabled("menuImport"));
+    QCOMPARE(item("menuExportAll")->property("hint").toString(), QString("1"));
+    QVERIFY(closePopup("libraryMenu"));
+    QTRY_VERIFY(isOpen("libraryMenu") == false);
+    macros.remove(idsOf("user").first());
+    QVERIFY(click("libraryMore"));
+    QTRY_VERIFY(isOpen("libraryMenu"));
+    nextFrame();
+    QVERIFY(shown("menuExportAll") && item("menuExportAll")->isEnabled() == false);
+    QCOMPARE(item("menuExportAll")->property("hint").toString(), QString("None yet"));
+    QVERIFY(closePopup("libraryMenu"));
+    QTRY_VERIFY(isOpen("libraryMenu") == false);
+
+    // an import: a macro of the file that differs from one of the user with
+    // its id asks, one by one («Lo mismo para las demás»: all at once)
+    QStringList saved;
+    for (const char *id : { "circle", "dimmer-wave", "eight" })
+    {
+        prog.clear();
+        prog.selectFixtures(all);
+        QVERIFY(macros.apply(id));
+        saved.append(macros.save(QString("Mine %1").arg(id)));
+    }
+    const QUrl library = QUrl::fromLocalFile(dir.filePath("mine.dtcfxlib"));
+    QVERIFY(macros.exportMacros(saved, library));
+    macros.rename(saved.at(0), "Renamed circle");
+    macros.rename(saved.at(1), "Renamed wave");
+    const int toasts = int(said().count());
+    QVERIFY(startImport(library));
+    QTRY_VERIFY(isOpen("conflictDialog"));
+    nextFrame();
+    QCOMPARE(text("conflictTheirs"), QString("In the file: Mine circle"));
+    QCOMPARE(text("conflictYours"), QString("Yours: Renamed circle"));
+    QVERIFY(shown("conflictCount") && shown("conflictSameForAll"));
+    QCOMPARE(text("conflictCount"), QString("1 of 2"));
+    // ... «Saltar» the first, «Conservar las dos» the second
+    QVERIFY(click("conflictSkip"));
+    QTRY_COMPARE(text("conflictTheirs"), QString("In the file: Mine dimmer-wave"));
+    QCOMPARE(text("conflictCount"), QString("2 of 2"));
+    QVERIFY(shown("conflictSameForAll") == false);
+    QCOMPARE(int(said().count()), toasts);
+    QVERIFY(click("conflictBoth"));
+    QTRY_VERIFY(isOpen("conflictDialog") == false);
+    QCOMPARE(userNames(), QStringList({ "Mine dimmer-wave (2)", "Mine eight", "Renamed circle", "Renamed wave" }));
+    QCOMPARE(int(said().count()), toasts + 1);
+    QCOMPARE(said().last(), QString("1 macro(s) added, 1 macro(s) skipped"));
+    // ... «Reemplazar» with «Lo mismo para las demás»: both at once
+    QVERIFY(startImport(library));
+    QTRY_VERIFY(isOpen("conflictDialog"));
+    nextFrame();
+    QCOMPARE(text("conflictCount"), QString("1 of 2"));
+    QVERIFY(click("conflictSameForAll"));
+    QTRY_VERIFY(item("conflictSameForAll")->property("checked").toBool());
+    QVERIFY(click("conflictReplace"));
+    QTRY_VERIFY(isOpen("conflictDialog") == false);
+    QCOMPARE(userNames(), QStringList({ "Mine circle", "Mine dimmer-wave", "Mine dimmer-wave (2)", "Mine eight" }));
+    QCOMPARE(said().last(), QString("2 macro(s) replaced"));
+    // ... «Cancelar»: nothing of the file comes in, nothing said; a second
+    // time it asks with nothing ticked
+    macros.rename(saved.at(2), "Renamed eight");
+    const int before3 = int(said().count());
+    QVERIFY(startImport(library));
+    QTRY_VERIFY(isOpen("conflictDialog"));
+    nextFrame();
+    QCOMPARE(text("conflictTheirs"), QString("In the file: Mine eight"));
+    QVERIFY(shown("conflictCount") == false && shown("conflictSameForAll") == false);
+    QVERIFY(item("conflictSameForAll")->property("checked").toBool() == false);
+    QVERIFY(click("conflictCancel"));
+    QTRY_VERIFY(isOpen("conflictDialog") == false);
+    QCOMPARE(nameOf(saved.at(2)), QString("Renamed eight"));
+    QCOMPARE(int(said().count()), before3);
+    // ... Esc: the same, before Stop all
+    QVERIFY(startImport(library));
+    QTRY_VERIFY(isOpen("conflictDialog"));
+    nextFrame();
+    const int stopsImporting = root->property("stops").toInt();
+    QTest::keyClick(&view, Qt::Key_Escape);
+    QTRY_VERIFY(isOpen("conflictDialog") == false);
+    QCOMPARE(root->property("stops").toInt(), stopsImporting);
+    QCOMPARE(nameOf(saved.at(2)), QString("Renamed eight"));
+    QCOMPARE(int(said().count()), before3);
+    // ... a file that is no library: it says so (an error), nothing asked
+    QVERIFY(fxbWrite(dir.filePath("bad.dtcfxlib"), "{ no"));
+    QVERIFY(startImport(QUrl::fromLocalFile(dir.filePath("bad.dtcfxlib"))));
+    QTRY_COMPARE(said().last(), QString("error: bad.dtcfxlib is not a library of FX macros"));
+    QVERIFY(isOpen("conflictDialog") == false);
+    // ... none differs: in at once, said
+    QVERIFY(macros.exportMacros({ saved.at(1) }, QUrl::fromLocalFile(dir.filePath("one.dtcfxlib"))));
+    macros.remove(saved.at(1));
+    QVERIFY(startImport(QUrl::fromLocalFile(dir.filePath("one.dtcfxlib"))));
+    QTRY_COMPARE(said().last(), QString("1 macro(s) added"));
+    QVERIFY(isOpen("conflictDialog") == false);
+    QCOMPARE(nameOf(saved.at(1)), QString("Mine dimmer-wave"));
+
+    // the tip of a tile and the top of its menu: a name as it is written
+    // (a file of another computer), never read as rich text
+    const QString marked = "<b>Bold</b> & co";
+    macros.rename(saved.at(1), marked);
+    QVERIFY(click("macroChip_user"));
+    QTRY_VERIFY(item("macroTile_" + saved.at(1)) != nullptr);
+    away();
+    QVERIFY(moveTo("macroTile_" + saved.at(1)));
+    QTRY_VERIFY(isOpen("tileTip"));
+    {
+        QQuickItem *tipText = popup("tileTip")->property("contentItem").value<QQuickItem *>();
+        QVERIFY(tipText != nullptr);
+        QCOMPARE(tipText->property("textFormat").toInt(), 0);
+        QCOMPARE(tipText->property("text").toString(), item("macroTile_" + saved.at(1))->property("tip").toString());
+        QVERIFY(tipText->property("text").toString().startsWith(marked + "\n"));
+    }
+    QVERIFY(openOn(saved.at(1)));
+    QTRY_VERIFY(isOpen("tileTip") == false);
+    {
+        std::function<QQuickItem *(QQuickItem *)> withName = [&](QQuickItem *at) -> QQuickItem * {
+            if (at->inherits("QQuickText") && at->property("text").toString() == marked)
+                return at;
+            for (QQuickItem *child : at->childItems())
+                if (QQuickItem *found = withName(child))
+                    return found;
+            return nullptr;
+        };
+        QQuickItem *menuItems = popup("macroMenu")->property("contentItem").value<QQuickItem *>();
+        QVERIFY(menuItems != nullptr);
+        QQuickItem *title = withName(menuItems);
+        QVERIFY(title != nullptr);
+        QCOMPARE(title->property("textFormat").toInt(), 0);
+    }
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+    away();
+
+    // narrow: the kinds in a menu, under a button that names the one shown
+    root->setProperty("browserWidth", 200);
+    QTRY_VERIFY(shown("macroChipPicker") && shown("macroChips") == false);
+    QVERIFY(click("macroChipPicker"));
+    QTRY_VERIFY(isOpen("chipMenu"));
+    nextFrame();
+    for (const char *chip : { "all", "favourites", "position", "intensity", "colour", "beam", "any", "user", "show" })
+        QVERIFY2(enabled(QString("chipItem_") + chip), chip);
+    QVERIFY(click("chipItem_beam"));
+    QTRY_COMPARE(tiles(), idsOf("beam"));
+    QTRY_VERIFY(isOpen("chipMenu") == false);
+    QCOMPARE(text("macroChipPicker"), QString("Beam"));
+    away();
+    QTRY_VERIFY(running() == false);
+    // narrower still (the window at 1100 px): smaller tiles, two a row
+    QCOMPARE(browser->property("columns").toInt(), 3);
+    root->setProperty("browserWidth", 120);
+    QTRY_VERIFY(browser->property("compact").toBool());
+    QCOMPARE(browser->property("columns").toInt(), 2);
+    QTRY_COMPARE(item("macroTile_" + idsOf("beam").first())->height(), 46.0);
+    QVERIFY(item("macroTile_" + idsOf("beam").first())->width() >= 40.0);
+    // ... its ⋯ only under the mouse: a finger held on it (or the mouse)
+    // opens its menu, and the macro doesn't go on the selection
+    const QString held = idsOf("beam").first();
+    QQuickItem *heldTile = item("macroTile_" + held);
+    QVERIFY(heldTile != nullptr && shown("macroMore_" + held) == false);
+    prog.clear();
+    prog.selectFixtures(all);
+    nextFrame();
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, centre(heldTile));
+    QTRY_VERIFY(isOpen("macroMenu"));
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, centre(heldTile));
+    nextFrame();
+    QVERIFY(prog.fxLayerList().isEmpty());
+    QCOMPARE(fxbPlain(popup("macroMenu")->property("macro")).toMap().value("id").toString(), held);
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(isOpen("macroMenu") == false);
+
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+    prog.clear();
 }
 
 #include "backend_test.moc"

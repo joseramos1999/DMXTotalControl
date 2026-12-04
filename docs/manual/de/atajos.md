@@ -65,6 +65,7 @@ Sie funktionieren auf der Seite Playbacks, solange Sie nicht in ein Textfeld sch
 | **Eingabe** | Führt den Befehl aus |
 | **↑** / **↓** | Die letzten Befehle |
 | **Esc** | Leert die Befehlszeile (bei leerer Zeile und im Plan isolierten Gruppen: beendet die Isolierung; sonst: Alles stoppen) |
+| **Esc** in „Suchen…“ der FX-Makros | Leert die Suche und gibt die Tastatur an die Befehlszeile zurück (ist sie schon leer, bleibt die Befehlszeile unberührt: bei im Plan isolierten Gruppen beendet es die Isolierung; sonst: Alles stoppen) |
 
 Siehe [die Befehlszeile](programar.md#befehlszeile).
 
@@ -128,6 +129,7 @@ Nachdem Sie auf einen Fader oder Schieberegler geklickt haben:
 |---|---|---|
 | **Alt+Klick** | Fast jedes Bedienelement | Bringt es auf die geöffnete SHOW-Seite |
 | **Umschalt+Klick** | Lernmodus | Bedient das Bedienelement, statt es zuzuordnen |
+| **Umschalt+Klick** | Ein FX-Makro (Programmieren) | Legt es obendrauf, ohne die anderen FX der Auswahl zu entfernen (einen auf denselben Kanälen ersetzt es aber) |
 | **Strg+Klick** | Flash-Tasten des Mischers | Lassen den Flash bis zum nächsten Klick eingerastet |
 | **Strg+Klick** / **Umschalt+Klick** | Fixtures, Gruppen und 2D-Plan (Programmieren und Patch), Szenenliste, Blöcke einer Superszene | Fügt der Auswahl hinzu oder entfernt daraus |
 | **Alt+Klick** / **Alt** beim Zeichnen | Kacheln von Programmieren, 2D-Plan und seine Legende (Programmieren und Patch) | Entfernt aus der Auswahl |
@@ -135,6 +137,7 @@ Nachdem Sie auf einen Fader oder Schieberegler geklickt haben:
 | Ziehen mit der rechten oder mittleren Maustaste | 2D-Plan | Verschiebt die Ansicht (Doppelklick: zentriert sie) |
 | Rechtsklick | Taste 15° im 2D-Plan | Dreht andersherum |
 | Rechtsklick oder Finger darauf halten | Ein Fixture im 2D-Plan | Öffnet sein Menü |
+| Rechtsklick oder sein **⋯** | Ein FX-Makro (Programmieren) | Öffnet sein Menü: Favorit, Form ändern, duplizieren… |
 | Rechtsklick | Taste des SHOW (live) | Stoppt, was sie abspielt (ihre Szene, Gruppe, ihr Playback oder ihre Palette), auch mit GO; die von „Effekte scharf schalten“ entschärft sie |
 | „Entsperren“ gedrückt halten | Gesperrte SHOW | Entsperrt |
 | 1 s gedrückt halten | SHOW-Taste „Show-Stopp“, ein zugeordnetes Pad oder eine zugeordnete Taste, die Hand des Smartphones, „Halten zum Aufheben“ | Löst den Show-Stopp aus oder hebt ihn auf |
