@@ -103,6 +103,9 @@ set(QML_FILES
     qml/components/FxShape.qml
     qml/components/FxShapePicker.qml
     qml/components/FxControls.qml
+    # FX ola A: the shape of an FX by name, the timing chips (FxShapePicker,
+    # FxControls, the backend test)
+    qml/components/fxshapes.js
     qml/components/FxFixtureOffsets.qml
     qml/components/ReleaseNotes.qml
     qml/components/UpdateBanner.qml

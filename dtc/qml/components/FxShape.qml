@@ -20,6 +20,7 @@
 import QtQuick
 import DMXTotalControl
 import DMXTotalControl.Backend
+import "fxshapes.js" as Shapes
 
 /** The drawing of an FX mode (the wave around the base line) or of a pan/tilt figure */
 Canvas {
@@ -31,15 +32,30 @@ Canvas {
     /** a figure (pan/tilt) instead of a mode */
     property bool figure: false
     property int value: 1
+    /** a figure turned (degrees, anticlockwise, as FXScene::panTiltPoint) */
+    property int rotate: 0
     property color color: Theme.accent
     property real lineWidth: 1.6
 
     implicitWidth: 56
     implicitHeight: 32
 
-    readonly property var points: figure ? Core.effects.fxFigurePath(value, 64) : Core.effects.fxModeCurve(value, 64)
     /** a mode that goes from the last fixture to the first: an arrow */
     readonly property bool reversed: !figure && Core.effects.fxModeReversed(value)
+    // (a mode from the last fixture to the first drawn as its twin the other
+    // way, with the arrow: a square that way is still a square)
+    readonly property var points: {
+        if (!figure)
+            return Core.effects.fxModeCurve(reversed && Shapes.travelTwin(value) > 0 ? Shapes.travelTwin(value) : value, 64)
+        const path = Core.effects.fxFigurePath(value, 64)
+        if (rotate % 360 === 0)
+            return path
+        const r = rotate * Math.PI / 180, c = Math.cos(r), s = Math.sin(r)
+        let turned = []
+        for (let i = 0; i < path.length; i++)
+            turned.push({ x: path[i].x * c - path[i].y * s, y: path[i].x * s + path[i].y * c })
+        return turned
+    }
     onPointsChanged: requestPaint()
     onReversedChanged: requestPaint()
     onColorChanged: requestPaint()

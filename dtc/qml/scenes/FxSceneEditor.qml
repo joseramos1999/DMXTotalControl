@@ -92,6 +92,7 @@ RowLayout {
                             Layout.preferredHeight: 38
                             figure: !!row.modelData.panTilt
                             value: row.modelData.panTilt ? row.modelData.figure : row.modelData.mode
+                            rotate: row.modelData.panTilt ? (row.modelData.rotate || 0) : 0
                             color: Theme.functionColor(row.modelData.panTilt ? "EFX" : "FXScene")
                         }
                         Column {

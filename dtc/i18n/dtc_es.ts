@@ -4122,16 +4122,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
 <context>
     <name>FxControls</name>
     <message>
-        <source>Mode %1</source>
-        <translation>Modo %1</translation>
-    </message>
-    <message>
         <source>Figure: click to choose another</source>
         <translation>Figura: clic para elegir otra</translation>
-    </message>
-    <message>
-        <source>Mode: click to choose another</source>
-        <translation>Modo: clic para elegir otro</translation>
     </message>
     <message>
         <source>Swing pan</source>
@@ -4202,8 +4194,104 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Solo algunas luminarias de este FX. Un clic lo activa en todas</translation>
     </message>
     <message>
+        <source>Together</source>
+        <translation>A la vez</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>Ola</translation>
+    </message>
+    <message>
+        <source>Odd / even</source>
+        <translation>Pares / impares</translation>
+    </message>
+    <message>
+        <source>In threes</source>
+        <translation>De 3 en 3</translation>
+    </message>
+    <message>
+        <source>Chase</source>
+        <translation>Persecución</translation>
+    </message>
+    <message>
+        <source>Inside out</source>
+        <translation>De dentro a fuera</translation>
+    </message>
+    <message>
+        <source>Snap / soft</source>
+        <translation>Corte / Suave</translation>
+    </message>
+    <message>
+        <source>All at the same time: no wave, no step, no grouping</source>
+        <translation>Todas a la vez: sin ola, sin paso, sin agrupar</translation>
+    </message>
+    <message>
+        <source>A wave over all of them: «Wave per X» on all, no grouping</source>
+        <translation>Una ola sobre todas: «Ola por X» en «Todas», sin agrupar</translation>
+    </message>
+    <message>
+        <source>The odd and the even ones half a cycle apart: «Wave per X» 2</source>
+        <translation>Las impares y las pares, a medio ciclo: «Ola por X» 2</translation>
+    </message>
+    <message>
+        <source>One in every three together, in three parts: «Every X» 3 and a wave over them</source>
+        <translation>Una de cada tres a la vez, en tres partes: «Cada X» 3 y una ola sobre ellas</translation>
+    </message>
+    <message>
+        <source>One after the other: «Step per X» on all</source>
+        <translation>Una tras otra: «Paso por X» en «Todas»</translation>
+    </message>
+    <message>
+        <source>One after the other, in a random order</source>
+        <translation>Una tras otra, en orden aleatorio</translation>
+    </message>
+    <message>
+        <source>From the outside in: the ends first, the centre last (a wave, or a step if it had one)</source>
+        <translation>De fuera a dentro: primero los extremos, el centro al final (una ola, o un paso si lo tenía)</translation>
+    </message>
+    <message>
+        <source>From the inside out: the centre first; the shape travels the other way</source>
+        <translation>De dentro a fuera: primero el centro; la forma va en el otro sentido</translation>
+    </message>
+    <message>
+        <source>The other way round: the order reversed (with «Outside in», in and out swap)</source>
+        <translation>Al revés: el orden invertido (con «De fuera a dentro», se cambian dentro y fuera)</translation>
+    </message>
+    <message>
+        <source>Swaps a snap shape and its smooth twin: square and sine, pulse and bump</source>
+        <translation>Cambia una forma al corte por su gemela suave: cuadrada y seno, pulso y campana</translation>
+    </message>
+    <message>
+        <source>Off: it would change the shape, and not all the fixtures of this FX are selected</source>
+        <translation>Desactivado: cambiaría la forma, y no están seleccionadas todas las luminarias de este FX</translation>
+    </message>
+    <message>
+        <source>Off: it would change the shape, and the fixtures don&apos;t all have the same one</source>
+        <translation>Desactivado: cambiaría la forma, y las luminarias no tienen todas la misma</translation>
+    </message>
+    <message>
+        <source>Off: it would change the shape of this FX alone, and it is linked to others</source>
+        <translation>Desactivado: cambiaría la forma solo de este FX, y está enlazado con otros</translation>
+    </message>
+    <message>
+        <source>Off: this shape has no such other version</source>
+        <translation>Desactivado: esta forma no tiene esa otra versión</translation>
+    </message>
+    <message>
+        <source>Off: the order «Random» or «By number» can&apos;t be reversed</source>
+        <translation>Desactivado: el orden «Aleatorio» o «Por número» no se puede invertir</translation>
+    </message>
+    <message>
+        <source>Off: the selected fixtures are in FX with another grouping or order</source>
+        <translation>Desactivado: las luminarias seleccionadas están en FX con otra agrupación u otro orden</translation>
+    </message>
+    <message>
         <source>mixed</source>
         <translation>varios</translation>
+    </message>
+    <message>
+        <source>Shape: %1. Click to choose another</source>
+        <translation>Forma: %1. Clic para elegir otra</translation>
     </message>
     <message>
         <source>Rotate</source>
@@ -4451,6 +4539,42 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Trébol</translation>
     </message>
     <message>
+        <source>Diamond</source>
+        <translation>Diamante</translation>
+    </message>
+    <message>
+        <source>Vertical eight</source>
+        <translation>Ocho vertical</translation>
+    </message>
+    <message>
+        <source>Tilt wave</source>
+        <translation>Ola de tilt</translation>
+    </message>
+    <message>
+        <source>Tilt saw</source>
+        <translation>Sierra de tilt</translation>
+    </message>
+    <message>
+        <source>Circle in mirror</source>
+        <translation>Círculo en espejo</translation>
+    </message>
+    <message>
+        <source>Criss-cross</source>
+        <translation>Cruzados</translation>
+    </message>
+    <message>
+        <source>Breathing fan</source>
+        <translation>Abanico que respira</translation>
+    </message>
+    <message>
+        <source>Zig-zag</source>
+        <translation>Zigzag</translation>
+    </message>
+    <message>
+        <source>Tilt and light</source>
+        <translation>Tilt con luz</translation>
+    </message>
+    <message>
         <source>Dimmer wave</source>
         <translation>Ola de dimmer</translation>
     </message>
@@ -4479,6 +4603,42 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>De fuera a dentro</translation>
     </message>
     <message>
+        <source>Odd / even</source>
+        <translation>Pares / impares</translation>
+    </message>
+    <message>
+        <source>Snap wave</source>
+        <translation>Ola al corte</translation>
+    </message>
+    <message>
+        <source>Saw wave</source>
+        <translation>Ola en sierra</translation>
+    </message>
+    <message>
+        <source>Inside out</source>
+        <translation>De dentro a fuera</translation>
+    </message>
+    <message>
+        <source>Centre-out chase</source>
+        <translation>Persecución desde el centro</translation>
+    </message>
+    <message>
+        <source>Chase in threes</source>
+        <translation>De tres en tres</translation>
+    </message>
+    <message>
+        <source>Random strobe</source>
+        <translation>Estrobo aleatorio</translation>
+    </message>
+    <message>
+        <source>Dip chase</source>
+        <translation>Persecución restando</translation>
+    </message>
+    <message>
+        <source>Dip wave</source>
+        <translation>Ola restando</translation>
+    </message>
+    <message>
         <source>Rainbow</source>
         <translation>Arcoíris</translation>
     </message>
@@ -4495,6 +4655,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Cian / magenta</translation>
     </message>
     <message>
+        <source>Colour snap wave</source>
+        <translation>Colores al corte</translation>
+    </message>
+    <message>
+        <source>White flash chase</source>
+        <translation>Destello blanco</translation>
+    </message>
+    <message>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
@@ -4505,6 +4673,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Focus</source>
         <translation>Foco</translation>
+    </message>
+    <message>
+        <source>Zoom wave</source>
+        <translation>Ola de zoom</translation>
+    </message>
+    <message>
+        <source>Iris chase</source>
+        <translation>Persecución de iris</translation>
     </message>
     <message>
         <source>Macro %1</source>
@@ -4771,16 +4947,88 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
 <context>
     <name>FxShapePicker</name>
     <message>
+        <source>Sine</source>
+        <translation>Seno</translation>
+    </message>
+    <message>
+        <source>Bump</source>
+        <translation>Campana</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Triángulo</translation>
+    </message>
+    <message>
+        <source>Saw up</source>
+        <translation>Sierra que sube</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Cuadrada</translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <translation>Pulso</translation>
+    </message>
+    <message>
+        <source>Inverted square</source>
+        <translation>Cuadrada inversa</translation>
+    </message>
+    <message>
+        <source>Saw down</source>
+        <translation>Sierra que baja</translation>
+    </message>
+    <message>
+        <source>Around</source>
+        <translation>A ambos lados</translation>
+    </message>
+    <message>
+        <source>Above</source>
+        <translation>Por encima</translation>
+    </message>
+    <message>
+        <source>Below</source>
+        <translation>Por debajo</translation>
+    </message>
+    <message>
+        <source>Last to first</source>
+        <translation>De la última a la primera</translation>
+    </message>
+    <message>
+        <source>First to last</source>
+        <translation>De la primera a la última</translation>
+    </message>
+    <message>
+        <source>%1 · %2 · %3 · mode %4</source>
+        <translation>%1 · %2 · %3 · modo %4</translation>
+    </message>
+    <message>
         <source>Figure</source>
         <translation>Figura</translation>
     </message>
     <message>
-        <source>Mode</source>
-        <translation>Modo</translation>
+        <source>Shape</source>
+        <translation>Forma</translation>
     </message>
     <message>
-        <source>The dotted line is the base value: the wave goes above it, below it or both. With an arrow (←), it goes from the last fixture to the first. Modes 9 to 12 are for chases, with a step.</source>
-        <translation>La línea de puntos es el valor base: la onda va por encima, por debajo o por los dos lados. Con una flecha (←), va de la última luminaria a la primera. Los modos 9 a 12 son para persecuciones, con paso.</translation>
+        <source>The dotted line is the base value. Choose the shape, the side of the base it goes on and the way it travels over the fixtures; the show keeps its mode number.</source>
+        <translation>La línea de puntos es el valor base. Elige la forma, el lado de la base por el que va y el sentido en que recorre las luminarias; el show guarda su número de modo.</translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation>Lado</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Sentido</translation>
+    </message>
+    <message>
+        <source>Off: this shape doesn&apos;t go on that side of the base</source>
+        <translation>Desactivado: esta forma no va por ese lado de la base</translation>
+    </message>
+    <message>
+        <source>Off: this shape only goes from the first fixture to the last</source>
+        <translation>Desactivado: esta forma solo va de la primera luminaria a la última</translation>
     </message>
 </context>
 <context>

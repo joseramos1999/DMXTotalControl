@@ -143,7 +143,7 @@ class FxMacros : public QObject
 {
     Q_OBJECT
 
-    /** [{ id, name, category, factory, panTilt, figure, mode, params,
+    /** [{ id, name, category, factory, panTilt, figure, rotate, mode, params,
      *  perFixture (saved fixture by fixture), fixtureCount (how many) }] */
     Q_PROPERTY(QVariantList macros READ macros NOTIFY macrosChanged)
 
@@ -164,6 +164,12 @@ public:
     Q_INVOKABLE QString saveNote() const;
     Q_INVOKABLE void rename(const QString &id, const QString &name);
     Q_INVOKABLE void remove(const QString &id);
+
+    /** DMX Total Control: what a macro puts on, { id, category, layers
+     *  (FxTools::layerToMap without "fixtures"), bases { param: 0-255 },
+     *  looks (by layer: [{ bases, own }]) }; {} for none (tests pin the
+     *  factory ones with it) */
+    QVariantMap recipe(const QString &id) const;
 
     /** Where the user's macros are (tests use another file) */
     QString filePath() const;

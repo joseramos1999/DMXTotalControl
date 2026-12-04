@@ -669,6 +669,7 @@ void Programmer::clear()
     // (DMX Total Control: nor links)
     m_linkGroup = 0;
     m_lastLink = 0;
+    m_sharedPlaces.clear();
     // (no fan either)
     m_fanFixtures.clear();
     m_fanBases.clear();
@@ -1000,6 +1001,7 @@ void Programmer::slotDocCleared()
     m_fxLayers.clear();
     m_linkGroup = 0;
     m_lastLink = 0;
+    m_sharedPlaces.clear();
     syncFx();
 
     emit selectionChanged();
@@ -1401,6 +1403,8 @@ void Programmer::loadState(const QMap<QPair<quint32, quint32>, uchar> &values, c
     m_fxLayers.clear();
     m_linkGroup = 0;
     m_lastLink = 0;
+    // (DMX Total Control: the places of a look are its own)
+    m_sharedPlaces.clear();
     for (FXScene::Layer layer : fx)
     {
         QList<quint32> ids;
@@ -2336,7 +2340,12 @@ void Programmer::linkFx(const QList<int> &indexes)
     {
         if (m_fxLayers.at(i).link == group)
             continue;
+        // (DMX Total Control: the places of the group it shared them with
+        // stay there; the one it joins may give it others: sharePlaces)
+        const bool shared = m_sharedPlaces.contains(m_fxLayers.at(i).link);
         m_fxLayers[i] = FxTools::layerFromMap(timing, m_fxLayers.at(i));
+        if (shared)
+            m_fxLayers[i].spread.clear();
         m_fxLayers[i].link = group;
     }
     m_linkGroup = group;
@@ -2530,6 +2539,14 @@ QVariantMap Programmer::fxOf(const QString &param) const
     // and the level it dims them from
     map.insert(FxTools::virtualDimmer(m_doc, layer, index >= 0 ? layer.fixtures : with,
                                       autoVirtualDimmer(layer) ? valueHash() : QHash<QPair<quint32, quint32>, uchar>()));
+    // DMX Total Control: linked to an FX a change here doesn't reach (its
+    // mode would go apart from it: the timing chips)
+    bool linkedOthers = false;
+    for (int i : spans)
+        for (int j = 0; j < m_fxLayers.count() && linkedOthers == false; j++)
+            linkedOthers = m_fxLayers.at(i).link > 0 && spans.contains(j) == false &&
+                           m_fxLayers.at(j).link == m_fxLayers.at(i).link;
+    map.insert("linkedOthers", linkedOthers);
     map.insert("active", index >= 0);
     map.insert("exact", fxLayerFor(param, true) >= 0);
     map.insert("partial", partial);
@@ -2660,7 +2677,14 @@ void Programmer::setFx(const QString &param, const QVariantMap &props)
     else if (linking)
     {
         for (int index : std::as_const(indexes))
-            m_fxLayers[index].link = 0;
+        {
+            FXScene::Layer &layer = m_fxLayers[index];
+            // (DMX Total Control: the places it shared were its link
+            // group's: on its own it goes over its own fixtures)
+            if (m_sharedPlaces.contains(layer.link))
+                layer.spread.clear();
+            layer.link = 0;
+        }
     }
 
     // linked FX share the speed and the timing: the ones of their link group
@@ -2728,14 +2752,26 @@ void Programmer::sortFxByNumber(const QString &param)
     // DMX Total Control: the fixtures of each FX the selection is on (and the
     // places it keeps for the ones that left it) by number
     bool changed = false;
-    for (int index : fxLayersFor(param))
-    {
-        FXScene::Layer &layer = m_fxLayers[index];
+    auto sortLayer = [this, &changed](FXScene::Layer &layer) {
         const QList<quint32> fixtures = layer.fixtures, spread = layer.spread;
         FXScene::sortByNumber(m_doc, layer.fixtures);
         FXScene::sortByNumber(m_doc, layer.spread);
         changed = changed || layer.fixtures != fixtures || layer.spread != spread;
+    };
+    QList<int> groups;
+    for (int index : fxLayersFor(param))
+    {
+        sortLayer(m_fxLayers[index]);
+        // DMX Total Control: the FX that share their places (a macro on RGB
+        // pars and CMY heads) go by number together: sharePlaces would put
+        // the old places back from the first one of them
+        const int group = m_fxLayers.at(index).link;
+        if (m_sharedPlaces.contains(group) && groups.contains(group) == false)
+            groups.append(group);
     }
+    for (int i = 0; i < m_fxLayers.count() && groups.isEmpty() == false; i++)
+        if (groups.contains(m_fxLayers.at(i).link))
+            sortLayer(m_fxLayers[i]);
     if (changed)
         syncFx();
 }
@@ -2895,41 +2931,124 @@ QVariantList Programmer::fxPreviewAt(const QString &param, qreal cyclePos, bool 
 }
 
 int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QString, int> &bases,
-                             const QList<QList<FxTools::FixtureLook>> &looks)
+                             const QList<QList<FxTools::FixtureLook>> &looks, bool factory, const QString &category)
 {
     if (m_selection.isEmpty())
         return 0;
+
+    static const QStringList rgb = { "red", "green", "blue" }, cmy = { "cyan", "magenta", "yellow" };
+    // DMX Total Control: a layer linked to a pan/tilt layer of a macro of the
+    // factory goes only on the fixtures that move («Tilt and light»): the
+    // same places, so its light stays at the top of each one's tilt (one of
+    // the user keeps the fixtures each FX had)
+    QSet<int> movingLinks;
+    // DMX Total Control: a link group with a colour in red, green and blue
+    // and again in cyan, magenta and yellow («Rainbow», «White flash chase»,
+    // a copy of them in «Mine»): an RGB fixture takes the first, a CMY head
+    // the second. The cyan LED of a fixture with red, green and blue stays
+    // out (it would wash the colours in cyan); FX not linked so stay as saved
+    QSet<int> rgbLinks, cmyLinks;
+    // DMX Total Control: what it moves (pan/tilt is the pan and the tilt)
+    QSet<QString> moved;
+    for (const FXScene::Layer &l : layers)
+    {
+        if (factory && l.link > 0 && l.isPanTilt())
+            movingLinks.insert(l.link);
+        if (l.link > 0 && rgb.contains(l.param))
+            rgbLinks.insert(l.link);
+        if (l.link > 0 && cmy.contains(l.param))
+            cmyLinks.insert(l.link);
+        if (l.isPanTilt())
+            moved.unite({ "pan", "tilt", "pantilt" });
+        else
+            moved.insert(l.param);
+    }
+    const QSet<int> bothLinks = rgbLinks & cmyLinks;
+    auto cmyOff = [this, &bothLinks](quint32 fid, const FXScene::Layer &layer) {
+        if (bothLinks.contains(layer.link) == false || cmy.contains(layer.param) == false)
+            return false;
+        // (a CMY head with a red LED alone keeps its cyan, magenta and yellow)
+        const Fixture *fxi = m_doc->fixture(fid);
+        for (const QString &colour : rgb)
+            if (FXScene::hasParam(fxi, colour) == false)
+                return false;
+        return true;
+    };
+
+    // the selected fixtures of each layer that have its parameter (DMX Total
+    // Control: a dimmer FX also on the ones without a dimmer; never on a
+    // protected special effect)
+    QList<QList<quint32>> chosen;
+    // DMX Total Control: the protected special effects it leaves out
+    QSet<quint32> leftOut;
+    // DMX Total Control: the fixtures it keeps out of a layer they have the
+    // parameter of (a light that doesn't move): its base stays off them too
+    QSet<QPair<quint32, QString>> keptOut;
+    bool goesOn = false;
+    for (const FXScene::Layer &layer : layers)
+    {
+        QList<quint32> fixtures;
+        for (quint32 fid : m_selection)
+        {
+            const Fixture *fxi = m_doc->fixture(fid);
+            if (FXScene::hasParam(fxi, layer.param) == false)
+                continue;
+            if (isProtected(fid))
+            {
+                leftOut.insert(fid);
+                continue;
+            }
+            if ((layer.isPanTilt() == false && layer.link > 0 && movingLinks.contains(layer.link) &&
+                 FXScene::hasParam(fxi, QStringLiteral("pantilt")) == false) ||
+                cmyOff(fid, layer))
+            {
+                keptOut.insert(qMakePair(fid, layer.param));
+                continue;
+            }
+            fixtures.append(fid);
+        }
+        goesOn = goesOn || fixtures.isEmpty() == false;
+        chosen.append(fixtures);
+    }
+    tellLeftOut(int(leftOut.count()));
+    if (goesOn == false)
+        return 0;
+
+    // DMX Total Control: the FX of the selection on what it gives a base to
+    // without moving it go (a base under such an FX made it flash: «Fire»
+    // after «Colour snap wave»); a position macro of the factory takes the
+    // whole movement (a pan FX went on under «Tilt saw»)
+    QSet<QString> gone;
+    for (auto it = bases.cbegin(); it != bases.cend(); ++it)
+        if (moved.contains(it.key()) == false)
+            gone.insert(it.key());
+    if (factory && category == QLatin1String("position"))
+        gone.unite({ "pan", "tilt", "pantilt" });
+    QList<quint32> unprotected;
+    for (quint32 fid : std::as_const(m_selection))
+        if (isProtected(fid) == false)
+            unprotected.append(fid);
+    for (const QString &param : std::as_const(gone))
+        removeFromFx(param, unprotected);
 
     int applied = 0;
     QString first;
     // DMX Total Control: whether it puts on a dimmer layer (a dimmer base on
     // the fixtures without a dimmer is the level of its virtual dimmer)
     bool dimmerApplied = false;
+    // DMX Total Control: the fixtures of its dimmer FX that only lower the light
+    QList<quint32> dipped;
     // DMX Total Control: a macro saved fixture by fixture: the parameters
     // its looks give, and the bases each fixture takes from its place
     QSet<QString> lookParams;
     QList<QPair<quint32, QMap<QString, int>>> lookBases;
-    // DMX Total Control: the protected special effects it leaves out
-    QSet<quint32> leftOut;
     // DMX Total Control: its links, each one a link group of its own (not
     // the one of other FX), each time it goes on
     QHash<int, int> links;
     for (int i = 0; i < layers.count(); i++)
     {
         FXScene::Layer layer = layers.at(i);
-        // the selected fixtures that have the parameter (DMX Total Control:
-        // a dimmer FX also on the ones without a dimmer; never on a
-        // protected special effect)
-        QList<quint32> fixtures;
-        for (quint32 fid : m_selection)
-        {
-            if (FXScene::hasParam(m_doc->fixture(fid), layer.param) == false)
-                continue;
-            if (isProtected(fid))
-                leftOut.insert(fid);
-            else
-                fixtures.append(fid);
-        }
+        const QList<quint32> fixtures = chosen.at(i);
         if (fixtures.isEmpty())
             continue;
         const QList<FxTools::FixtureLook> placed = looks.value(i);
@@ -2942,6 +3061,9 @@ int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QSt
         // (DMX Total Control: and from the FX on the same channels)
         removeFromOverlapping(layer.param, fixtures);
         layer.fixtures = fixtures;
+        // (DMX Total Control: places of its own, below: never the ones of
+        // the fixtures of another time)
+        layer.spread.clear();
         // (a macro is for any fixtures: what some did their own way stays out.
         // DMX Total Control: one saved fixture by fixture gives each one what
         // the one in its place did)
@@ -2961,28 +3083,93 @@ int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QSt
         }
         m_fxLayers.append(layer);
         dimmerApplied = dimmerApplied || layer.param == QLatin1String("dimmer");
+        if (layer.param == QLatin1String("dimmer"))
+        {
+            for (quint32 fid : fixtures)
+            {
+                // (below the base all the time: never above it)
+                const int mode = layer.shapeOf(fid).mode;
+                bool lowers = true;
+                for (int k = 0; k < 64 && lowers; k++)
+                    lowers = FXScene::modeValue(mode, k / 64.0) <= 0.0;
+                if (lowers)
+                    dipped.append(fid);
+            }
+        }
         if (first.isEmpty())
             first = layer.param;
         applied++;
     }
-    tellLeftOut(int(leftOut.count()));
     if (applied == 0)
         return 0;
+    // DMX Total Control: its linked RGB and CMY FX that went on different
+    // fixtures (RGB pars, CMY heads) share the places of all of them, in the
+    // order of the selection: one wave, one chase over it (sharePlaces keeps
+    // them). Other linked FX keep their own places, as saved
+    for (auto it = links.cbegin(); it != links.cend(); ++it)
+    {
+        if (bothLinks.contains(it.key()) == false)
+            continue;
+        const int group = it.value();
+        QSet<quint32> all;
+        QList<QList<quint32>> theirs;
+        for (const FXScene::Layer &l : std::as_const(m_fxLayers))
+        {
+            if (l.link != group)
+                continue;
+            all.unite(QSet<quint32>(l.fixtures.cbegin(), l.fixtures.cend()));
+            if (theirs.contains(l.fixtures) == false)
+                theirs.append(l.fixtures);
+        }
+        if (theirs.count() < 2)
+            continue;
+        QList<quint32> places;
+        for (quint32 fid : std::as_const(m_selection))
+            if (all.contains(fid))
+                places.append(fid);
+        for (FXScene::Layer &l : m_fxLayers)
+            if (l.link == group)
+                l.spread = l.fixtures == places ? QList<quint32>() : places;
+        m_sharedPlaces.insert(group);
+    }
     // (the last dimmer layer: the next layers may have taken FX out before it)
     int dimmerLayer = -1;
     for (int i = int(m_fxLayers.count()) - 1; dimmerApplied && dimmerLayer < 0 && i >= 0; i--)
         if (m_fxLayers.at(i).param == QLatin1String("dimmer"))
             dimmerLayer = i;
 
+    // DMX Total Control: a dimmer FX that only lowers the light and no dimmer
+    // base («Dip chase»): it lowers the one there is. A dimmer at 0 in the
+    // programmer (another macro left it) goes to full, or it would never show
+    if (bases.contains(QStringLiteral("dimmer")) == false)
+    {
+        for (quint32 fid : std::as_const(dipped))
+        {
+            QList<quint32> fines;
+            const QList<quint32> channels = FXScene::channelsFor(m_doc->fixture(fid), QStringLiteral("dimmer"), &fines);
+            for (int i = 0; i < channels.count(); i++)
+            {
+                auto it = m_values.constFind(qMakePair(fid, channels.at(i)));
+                if (it == m_values.constEnd() || it.value() != 0)
+                    continue;
+                setValue(fid, channels.at(i), 255);
+                if (fines.at(i) != QLCChannel::invalid())
+                    setValue(fid, fines.at(i), 0);
+            }
+        }
+    }
+
     // its base values (DMX Total Control: but the ones its looks give: they
-    // would reach the fixtures out of their FX)
+    // would reach the fixtures out of their FX; nor on the fixtures it kept
+    // out of the FX of their parameter)
     for (auto it = bases.cbegin(); it != bases.cend(); ++it)
     {
         if (lookParams.contains(it.key()))
             continue;
         bool virtualSet = false;
         for (quint32 fid : m_selection)
-            setMacroBase(fid, it.key(), it.value(), dimmerLayer, virtualSet);
+            if (keptOut.contains(qMakePair(fid, it.key())) == false)
+                setMacroBase(fid, it.key(), it.value(), dimmerLayer, virtualSet);
     }
     // DMX Total Control: the ones of each fixture, from its place
     bool virtualSet = false;
@@ -3024,6 +3211,44 @@ void Programmer::setMacroBase(quint32 fixtureId, const QString &param, int value
     }
 }
 
+void Programmer::sharePlaces()
+{
+    for (auto group = m_sharedPlaces.begin(); group != m_sharedPlaces.end();)
+    {
+        QList<int> members;
+        QSet<quint32> all;
+        for (int i = 0; i < m_fxLayers.count(); i++)
+        {
+            if (m_fxLayers.at(i).link != *group)
+                continue;
+            members.append(i);
+            all.unite(QSet<quint32>(m_fxLayers.at(i).fixtures.cbegin(), m_fxLayers.at(i).fixtures.cend()));
+        }
+        if (members.isEmpty())
+        {
+            group = m_sharedPlaces.erase(group);
+            continue;
+        }
+        // the places they had that one of them still has (a fixture that left
+        // them all takes its place away), then a fixture that came since
+        QList<quint32> places;
+        for (int i : std::as_const(members))
+            for (quint32 fid : m_fxLayers.at(i).spread)
+                if (all.contains(fid) && places.contains(fid) == false)
+                    places.append(fid);
+        for (int i : std::as_const(members))
+            for (quint32 fid : m_fxLayers.at(i).fixtures)
+                if (places.contains(fid) == false)
+                    places.append(fid);
+        for (int i : std::as_const(members))
+        {
+            FXScene::Layer &layer = m_fxLayers[i];
+            layer.spread = layer.fixtures == places ? QList<quint32>() : places;
+        }
+        ++group;
+    }
+}
+
 QList<FxTools::FixtureLook> Programmer::fxFixtureLooks(const FXScene::Layer &layer) const
 {
     QList<FxTools::FixtureLook> looks;
@@ -3048,6 +3273,9 @@ QList<FxTools::FixtureLook> Programmer::fxFixtureLooks(const FXScene::Layer &lay
 
 void Programmer::syncFx()
 {
+    // DMX Total Control: the FX of a macro that share their places keep
+    // sharing the ones left (fixtures came or went since)
+    sharePlaces();
     // DMX Total Control: what plays: the FX without their protected special
     // effects (a look loaded may have one on a CO2: m_fxLayers keeps it, to
     // be saved again; an FX left with only them doesn't play)

@@ -321,7 +321,7 @@ public:
      *  (selected ones) with a shift or a delay. "spans": how many FX of
      *  $param the selection is on (the first one is shown; "partial", the
      *  counts, "rows" and "mirror" are of all of them, "linked" when they
-     *  all are) */
+     *  all are, "linkedOthers" when one is linked to an FX not among them) */
     Q_INVOKABLE QVariantMap fxOf(const QString &param) const;
     /** Change (or start) the FX of $param on the selection. An FX stays one, on
      *  one clock: the shape, size and direction (FxTools::ownKeys) go to the
@@ -333,7 +333,8 @@ public:
     Q_INVOKABLE void setFx(const QString &param, const QVariantMap &props);
     /** DMX Total Control: the fixtures of each FX of $param the selection is
      *  on go in the order of their numbers in the patch (their places in the
-     *  wave, the sets and the mirror follow it) */
+     *  wave, the sets and the mirror follow it); the FX that share their
+     *  places with it (m_sharedPlaces) too */
     Q_INVOKABLE void sortFxByNumber(const QString &param);
     /** DMX Total Control: the FX of $param the selection is on become one, the
      *  first one, with the selected fixtures in none of them: each fixture
@@ -379,9 +380,17 @@ public:
      *  FxTools::lookAt) gives the selected fixtures with its parameter, in
      *  order, what the one in their place did: their bases (the top-level
      *  ones of its parameters stay out), their own way, their shift and delay.
+     *  DMX Total Control: the FX of the selection on a parameter it gives a
+     *  base without moving it go. A macro of the factory ($factory) puts a
+     *  layer linked to a pan/tilt layer only on the fixtures that move, and
+     *  one of $category "position" takes the whole movement (the pan, tilt
+     *  and pan/tilt FX of the selection go). A link group with R/G/B and
+     *  C/M/Y layers (any macro) keeps the C/M/Y off a fixture with red, green
+     *  and blue, and its FX on different fixtures share their places.
      *  @return how many layers went on */
     int applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QString, int> &bases,
-                     const QList<QList<FxTools::FixtureLook>> &looks = {});
+                     const QList<QList<FxTools::FixtureLook>> &looks = {}, bool factory = false,
+                     const QString &category = QString());
     /** DMX Total Control: what each fixture of $layer does, in its order: the
      *  programmer values of the parameter (pan and tilt for pan/tilt; none for
      *  a virtual dimmer, whose level is the layer's) and its own way */
@@ -522,6 +531,10 @@ private:
      *  a dimmer base on a fixture without a dimmer is the level of the
      *  virtual dimmer of the FX layer $dimmerLayer, once ($virtualSet) */
     void setMacroBase(quint32 fixtureId, const QString &param, int value, int dimmerLayer, bool &virtualSet);
+    /** DMX Total Control: the FX of each link group of m_sharedPlaces spread
+     *  over the fixtures of all of them (none for an FX that has them all), in
+     *  the order of their places; a group with no FX left is forgotten */
+    void sharePlaces();
     /** The fixtures whose FX channels (or their fine channels) are in $keys
      *  leave the FX of the programmer. @return true if any did */
     bool releaseFxOn(const QSet<QPair<quint32, quint32>> &keys);
@@ -563,6 +576,10 @@ private:
      *  next "Link" on other fixtures joins it), and the last one given */
     int m_linkGroup = 0;
     int m_lastLink = 0;
+    /** DMX Total Control: the link groups of a macro whose FX went on
+     *  different fixtures (RGB pars and CMY heads): they share the places of
+     *  all of them, so one wave or one chase goes over the selection */
+    QSet<int> m_sharedPlaces;
 
     PaletteManager *m_palettes;
     /** The palette each value comes from */

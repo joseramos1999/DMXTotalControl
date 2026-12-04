@@ -4121,16 +4121,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
 <context>
     <name>FxControls</name>
     <message>
-        <source>Mode %1</source>
-        <translation>Modo %1</translation>
-    </message>
-    <message>
         <source>Figure: click to choose another</source>
         <translation>Figura: clique para escolher outra</translation>
-    </message>
-    <message>
-        <source>Mode: click to choose another</source>
-        <translation>Modo: clique para escolher outro</translation>
     </message>
     <message>
         <source>Swing pan</source>
@@ -4201,8 +4193,104 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Só alguns fixtures deste FX. Um clique o ativa em todos</translation>
     </message>
     <message>
+        <source>Together</source>
+        <translation>Ao mesmo tempo</translation>
+    </message>
+    <message>
+        <source>Wave</source>
+        <translation>Onda</translation>
+    </message>
+    <message>
+        <source>Odd / even</source>
+        <translation>Pares / ímpares</translation>
+    </message>
+    <message>
+        <source>In threes</source>
+        <translation>De 3 em 3</translation>
+    </message>
+    <message>
+        <source>Chase</source>
+        <translation>Sequência</translation>
+    </message>
+    <message>
+        <source>Inside out</source>
+        <translation>De dentro para fora</translation>
+    </message>
+    <message>
+        <source>Snap / soft</source>
+        <translation>Corte / Suave</translation>
+    </message>
+    <message>
+        <source>All at the same time: no wave, no step, no grouping</source>
+        <translation>Todos ao mesmo tempo: sem onda, sem passo, sem agrupar</translation>
+    </message>
+    <message>
+        <source>A wave over all of them: «Wave per X» on all, no grouping</source>
+        <translation>Uma onda sobre todos: “Onda por X” em “Todos”, sem agrupar</translation>
+    </message>
+    <message>
+        <source>The odd and the even ones half a cycle apart: «Wave per X» 2</source>
+        <translation>Os ímpares e os pares a meio ciclo de distância: “Onda por X” 2</translation>
+    </message>
+    <message>
+        <source>One in every three together, in three parts: «Every X» 3 and a wave over them</source>
+        <translation>Um a cada três juntos, em três partes: “A cada X” 3 e uma onda sobre eles</translation>
+    </message>
+    <message>
+        <source>One after the other: «Step per X» on all</source>
+        <translation>Um depois do outro: “Passo por X” em “Todos”</translation>
+    </message>
+    <message>
+        <source>One after the other, in a random order</source>
+        <translation>Um depois do outro, em ordem aleatória</translation>
+    </message>
+    <message>
+        <source>From the outside in: the ends first, the centre last (a wave, or a step if it had one)</source>
+        <translation>De fora para dentro: primeiro as pontas, o centro por último (uma onda, ou um passo se já tinha)</translation>
+    </message>
+    <message>
+        <source>From the inside out: the centre first; the shape travels the other way</source>
+        <translation>De dentro para fora: primeiro o centro; a forma vai no outro sentido</translation>
+    </message>
+    <message>
+        <source>The other way round: the order reversed (with «Outside in», in and out swap)</source>
+        <translation>Ao contrário: a ordem invertida (com “De fora para dentro”, dentro e fora se trocam)</translation>
+    </message>
+    <message>
+        <source>Swaps a snap shape and its smooth twin: square and sine, pulse and bump</source>
+        <translation>Troca uma forma em corte pela sua gêmea suave: quadrada e seno, pulso e arco</translation>
+    </message>
+    <message>
+        <source>Off: it would change the shape, and not all the fixtures of this FX are selected</source>
+        <translation>Desativado: mudaria a forma, e nem todos os fixtures deste FX estão selecionados</translation>
+    </message>
+    <message>
+        <source>Off: it would change the shape, and the fixtures don&apos;t all have the same one</source>
+        <translation>Desativado: mudaria a forma, e os fixtures não têm todos a mesma</translation>
+    </message>
+    <message>
+        <source>Off: it would change the shape of this FX alone, and it is linked to others</source>
+        <translation>Desativado: mudaria a forma só deste FX, e ele está vinculado a outros</translation>
+    </message>
+    <message>
+        <source>Off: this shape has no such other version</source>
+        <translation>Desativado: esta forma não tem essa outra versão</translation>
+    </message>
+    <message>
+        <source>Off: the order «Random» or «By number» can&apos;t be reversed</source>
+        <translation>Desativado: a ordem “Aleatório” ou “Por número” não pode ser invertida</translation>
+    </message>
+    <message>
+        <source>Off: the selected fixtures are in FX with another grouping or order</source>
+        <translation>Desativado: os fixtures selecionados estão em FX com outro agrupamento ou outra ordem</translation>
+    </message>
+    <message>
         <source>mixed</source>
         <translation>vários</translation>
+    </message>
+    <message>
+        <source>Shape: %1. Click to choose another</source>
+        <translation>Forma: %1. Clique para escolher outra</translation>
     </message>
     <message>
         <source>Rotate</source>
@@ -4450,6 +4538,42 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Trevo</translation>
     </message>
     <message>
+        <source>Diamond</source>
+        <translation>Diamante</translation>
+    </message>
+    <message>
+        <source>Vertical eight</source>
+        <translation>Oito vertical</translation>
+    </message>
+    <message>
+        <source>Tilt wave</source>
+        <translation>Onda de tilt</translation>
+    </message>
+    <message>
+        <source>Tilt saw</source>
+        <translation>Serra de tilt</translation>
+    </message>
+    <message>
+        <source>Circle in mirror</source>
+        <translation>Círculo em espelho</translation>
+    </message>
+    <message>
+        <source>Criss-cross</source>
+        <translation>Cruzados</translation>
+    </message>
+    <message>
+        <source>Breathing fan</source>
+        <translation>Leque que respira</translation>
+    </message>
+    <message>
+        <source>Zig-zag</source>
+        <translation>Zigue-zague</translation>
+    </message>
+    <message>
+        <source>Tilt and light</source>
+        <translation>Tilt com luz</translation>
+    </message>
+    <message>
         <source>Dimmer wave</source>
         <translation>Onda de dimmer</translation>
     </message>
@@ -4478,6 +4602,42 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>De fora para dentro</translation>
     </message>
     <message>
+        <source>Odd / even</source>
+        <translation>Pares / ímpares</translation>
+    </message>
+    <message>
+        <source>Snap wave</source>
+        <translation>Onda em corte</translation>
+    </message>
+    <message>
+        <source>Saw wave</source>
+        <translation>Onda em serra</translation>
+    </message>
+    <message>
+        <source>Inside out</source>
+        <translation>De dentro para fora</translation>
+    </message>
+    <message>
+        <source>Centre-out chase</source>
+        <translation>Sequência do centro</translation>
+    </message>
+    <message>
+        <source>Chase in threes</source>
+        <translation>De três em três</translation>
+    </message>
+    <message>
+        <source>Random strobe</source>
+        <translation>Strobo aleatório</translation>
+    </message>
+    <message>
+        <source>Dip chase</source>
+        <translation>Sequência subtraindo</translation>
+    </message>
+    <message>
+        <source>Dip wave</source>
+        <translation>Onda subtraindo</translation>
+    </message>
+    <message>
         <source>Rainbow</source>
         <translation>Arco-íris</translation>
     </message>
@@ -4494,6 +4654,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Ciano / magenta</translation>
     </message>
     <message>
+        <source>Colour snap wave</source>
+        <translation>Cores em corte</translation>
+    </message>
+    <message>
+        <source>White flash chase</source>
+        <translation>Flash branco</translation>
+    </message>
+    <message>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
@@ -4504,6 +4672,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Focus</source>
         <translation>Foco</translation>
+    </message>
+    <message>
+        <source>Zoom wave</source>
+        <translation>Onda de zoom</translation>
+    </message>
+    <message>
+        <source>Iris chase</source>
+        <translation>Sequência de iris</translation>
     </message>
     <message>
         <source>Macro %1</source>
@@ -4770,16 +4946,88 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
 <context>
     <name>FxShapePicker</name>
     <message>
+        <source>Sine</source>
+        <translation>Seno</translation>
+    </message>
+    <message>
+        <source>Bump</source>
+        <translation>Arco</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Triângulo</translation>
+    </message>
+    <message>
+        <source>Saw up</source>
+        <translation>Serra subindo</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Quadrada</translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <translation>Pulso</translation>
+    </message>
+    <message>
+        <source>Inverted square</source>
+        <translation>Quadrada inversa</translation>
+    </message>
+    <message>
+        <source>Saw down</source>
+        <translation>Serra descendo</translation>
+    </message>
+    <message>
+        <source>Around</source>
+        <translation>Dos dois lados</translation>
+    </message>
+    <message>
+        <source>Above</source>
+        <translation>Acima</translation>
+    </message>
+    <message>
+        <source>Below</source>
+        <translation>Abaixo</translation>
+    </message>
+    <message>
+        <source>Last to first</source>
+        <translation>Do último ao primeiro</translation>
+    </message>
+    <message>
+        <source>First to last</source>
+        <translation>Do primeiro ao último</translation>
+    </message>
+    <message>
+        <source>%1 · %2 · %3 · mode %4</source>
+        <translation>%1 · %2 · %3 · modo %4</translation>
+    </message>
+    <message>
         <source>Figure</source>
         <translation>Figura</translation>
     </message>
     <message>
-        <source>Mode</source>
-        <translation>Modo</translation>
+        <source>Shape</source>
+        <translation>Forma</translation>
     </message>
     <message>
-        <source>The dotted line is the base value: the wave goes above it, below it or both. With an arrow (←), it goes from the last fixture to the first. Modes 9 to 12 are for chases, with a step.</source>
-        <translation>A linha pontilhada é o valor base: a onda vai acima dela, abaixo ou dos dois lados. Com uma seta (←), vai do último fixture ao primeiro. Os modos 9 a 12 são para sequências, com passo.</translation>
+        <source>The dotted line is the base value. Choose the shape, the side of the base it goes on and the way it travels over the fixtures; the show keeps its mode number.</source>
+        <translation>A linha pontilhada é o valor base. Escolha a forma, o lado da base por onde ela passa e o sentido em que percorre os fixtures; o show guarda o número do modo.</translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation>Lado</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Sentido</translation>
+    </message>
+    <message>
+        <source>Off: this shape doesn&apos;t go on that side of the base</source>
+        <translation>Desativado: esta forma não passa por esse lado da base</translation>
+    </message>
+    <message>
+        <source>Off: this shape only goes from the first fixture to the last</source>
+        <translation>Desativado: esta forma só vai do primeiro fixture ao último</translation>
     </message>
 </context>
 <context>

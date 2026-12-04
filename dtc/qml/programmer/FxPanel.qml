@@ -190,6 +190,7 @@ RowLayout {
                         Layout.preferredHeight: 22
                         figure: !!runRow.modelData.panTilt
                         value: runRow.modelData.panTilt ? runRow.modelData.figure : runRow.modelData.mode
+                        rotate: runRow.modelData.panTilt ? (runRow.modelData.rotate || 0) : 0
                         lineWidth: 1.2
                     }
                     Column {
@@ -480,6 +481,7 @@ RowLayout {
                                         height: 22
                                         figure: !!macro.modelData.panTilt
                                         value: macro.modelData.panTilt ? macro.modelData.figure : macro.modelData.mode
+                                        rotate: macro.modelData.panTilt ? (macro.modelData.rotate || 0) : 0
                                         color: Theme.functionColor(macro.modelData.panTilt ? "EFX" : "FXScene")
                                         lineWidth: 1.2
                                     }

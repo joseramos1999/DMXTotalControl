@@ -22,11 +22,13 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import DMXTotalControl
 import DMXTotalControl.Backend
+import "fxshapes.js" as Shapes
 
 /**
  * The controls of one FX: the FX (shape, swing, speed, multiplier)
- * and the FX timing (wave or step per X, grouping, order, wait, phase).
- * Pan/tilt FX have a figure, a swing for each axis, rotation and inversions.
+ * and the FX timing (chips, wave or step per X, grouping, order, wait,
+ * phase). Pan/tilt FX have a figure, a swing for each axis, rotation and
+ * inversions.
  */
 ColumnLayout {
     id: controls
@@ -60,9 +62,10 @@ ColumnLayout {
     // the speed slider: 0..1 -> 0..360 BPM, finer at the slow end
     function bpmToSlider(bpm) { return Math.sqrt(Math.max(0, Math.min(360, bpm)) / 360) }
     function sliderToBpm(v) { return Math.round(v * v * 360 * 10) / 10 }
-    readonly property var multipliers: [0.125, 0.25, 1 / 3, 0.5, 2 / 3, 1, 2, 3, 4, 8]
+    // (⅙: «Colour snap wave», a colour a beat)
+    readonly property var multipliers: [0.125, 1 / 6, 0.25, 1 / 3, 0.5, 2 / 3, 1, 2, 3, 4, 8]
     // the list, with the multiplier of the FX when it is another one (a Move
-    // FX converted: x0.17), so the combo shows what it goes at
+    // FX converted: x0.4), so the combo shows what it goes at
     readonly property var multiplierList: {
         const m = controls.fx.multiplier || 1
         let list = multipliers.slice()
@@ -72,8 +75,51 @@ ColumnLayout {
         }
         return list
     }
+    // the timing chips (Shapes.chips)
+    function chipName(key) {
+        switch (key) {
+        case "together": return qsTr("Together")
+        case "wave": return qsTr("Wave")
+        case "oddEven": return qsTr("Odd / even")
+        case "threes": return qsTr("In threes")
+        case "chase": return qsTr("Chase")
+        case "random": return qsTr("Random")
+        case "outsideIn": return qsTr("Outside in")
+        case "insideOut": return qsTr("Inside out")
+        case "backwards": return qsTr("Backwards")
+        case "snapSoft": return qsTr("Snap / soft")
+        }
+        return ""
+    }
+    function chipTip(key) {
+        switch (key) {
+        case "together": return qsTr("All at the same time: no wave, no step, no grouping")
+        case "wave": return qsTr("A wave over all of them: «Wave per X» on all, no grouping")
+        case "oddEven": return qsTr("The odd and the even ones half a cycle apart: «Wave per X» 2")
+        case "threes": return qsTr("One in every three together, in three parts: «Every X» 3 and a wave over them")
+        case "chase": return qsTr("One after the other: «Step per X» on all")
+        case "random": return qsTr("One after the other, in a random order")
+        case "outsideIn": return qsTr("From the outside in: the ends first, the centre last (a wave, or a step if it had one)")
+        case "insideOut": return qsTr("From the inside out: the centre first; the shape travels the other way")
+        case "backwards": return qsTr("The other way round: the order reversed (with «Outside in», in and out swap)")
+        case "snapSoft": return qsTr("Swaps a snap shape and its smooth twin: square and sine, pulse and bump")
+        }
+        return ""
+    }
+    // why a chip is off (Shapes.chipBlocked)
+    function blockedTip(reason) {
+        switch (reason) {
+        case "partial": return qsTr("Off: it would change the shape, and not all the fixtures of this FX are selected")
+        case "mixed": return qsTr("Off: it would change the shape, and the fixtures don't all have the same one")
+        case "linked": return qsTr("Off: it would change the shape of this FX alone, and it is linked to others")
+        case "noTwin": return qsTr("Off: this shape has no such other version")
+        case "order": return qsTr("Off: the order «Random» or «By number» can't be reversed")
+        case "mixedTiming": return qsTr("Off: the selected fixtures are in FX with another grouping or order")
+        }
+        return ""
+    }
     function multiplierText(m) {
-        const fractions = [[0.125, "⅛"], [0.25, "¼"], [1 / 3, "⅓"], [0.5, "½"], [2 / 3, "⅔"]]
+        const fractions = [[0.125, "⅛"], [1 / 6, "⅙"], [0.25, "¼"], [1 / 3, "⅓"], [0.5, "½"], [2 / 3, "⅔"]]
         for (const f of fractions)
             if (Math.abs(f[0] - m) < 1e-6)
                 return "×" + f[1]
@@ -100,8 +146,9 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 10
 
-        // the shape: click to pick another
+        // the shape (its name: fxshapes.js): click to pick another
         Rectangle {
+            objectName: "shapeBox"
             Layout.preferredWidth: 92
             Layout.preferredHeight: 62
             radius: Theme.radiusSmall
@@ -111,13 +158,16 @@ ColumnLayout {
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: shapeLabel.top; margins: 4 }
                 figure: controls.panTilt
                 value: controls.panTilt ? (controls.fx.figure || 0) : (controls.fx.mode || 1)
+                rotate: controls.panTilt ? (controls.fx.rotate || 0) : 0
             }
             Text {
                 id: shapeLabel
+                objectName: "shapeName"
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 3 }
                 horizontalAlignment: Text.AlignHCenter
                 text: controls.mixed(controls.panTilt ? "figure" : "mode") ? qsTr("mixed")
-                      : controls.panTilt ? Theme.fxFigureNames[controls.fx.figure || 0] : qsTr("Mode %1").arg(controls.fx.mode || 1)
+                      : controls.panTilt ? Theme.fxFigureNames[controls.fx.figure || 0]
+                      : shapePicker.shapeName((Shapes.axesOf(controls.fx.mode || 1) || {}).shape)
                 color: Theme.textDim
                 font.pixelSize: 10
                 elide: Text.ElideRight
@@ -127,10 +177,13 @@ ColumnLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: shapePicker.openFor(controls.panTilt, controls.panTilt ? (controls.fx.figure || 0) : (controls.fx.mode || 1))
+                // (fixtures with different shapes, or no FX yet: the shape shown sends too)
+                onClicked: shapePicker.openFor(controls.panTilt, controls.panTilt ? (controls.fx.figure || 0) : (controls.fx.mode || 1),
+                                               !controls.panTilt && (controls.mixed("mode") || controls.fx.active === false))
             }
             ToolTip.visible: shapeMouse.containsMouse
-            ToolTip.text: controls.panTilt ? qsTr("Figure: click to choose another") : qsTr("Mode: click to choose another")
+            ToolTip.text: controls.panTilt ? qsTr("Figure: click to choose another")
+                                           : qsTr("Shape: %1. Click to choose another").arg(controls.mixed("mode") ? qsTr("mixed") : shapePicker.describe(controls.fx.mode || 1))
         }
 
         GridLayout {
@@ -330,6 +383,49 @@ ColumnLayout {
         font.weight: Font.DemiBold
         elide: Text.ElideRight
     }
+    // one click fills the timing fields below (and, for some, the
+    // direction or the snap of the shape: fxshapes.js); nothing changes
+    // until a click. Lit: what the FX already is
+    Flow {
+        objectName: "timingChips"
+        Layout.fillWidth: true
+        spacing: 4
+        Repeater {
+            model: Shapes.chips
+            delegate: Item {
+                id: chip
+                required property string modelData
+                readonly property var changes: Shapes.chipChanges(modelData, controls.fx)
+                // (off: why, in its tip)
+                readonly property string blocked: Shapes.chipBlocked(modelData, controls.fx)
+                visible: Shapes.chipShown(modelData, controls.fx)
+                implicitWidth: chipButton.implicitWidth
+                implicitHeight: chipButton.implicitHeight
+                width: implicitWidth
+                height: implicitHeight
+                AppButton {
+                    id: chipButton
+                    objectName: "chip_" + chip.modelData
+                    anchors.fill: parent
+                    enabled: chip.changes !== null
+                    highlighted: controls.fx.active !== false && Shapes.chipOn(chip.modelData, controls.fx)
+                    text: controls.chipName(chip.modelData)
+                    textSize: Theme.fontSmall
+                    implicitHeight: 26
+                    leftPadding: 8
+                    rightPadding: 8
+                    onClicked: if (chip.changes !== null) controls.edit(chip.changes)
+                }
+                // (on the item, not the button: disabled, it says why)
+                HoverHandler { id: chipHover }
+                ToolTip {
+                    objectName: "chipTip_" + chip.modelData
+                    visible: chipHover.hovered
+                    text: controls.chipTip(chip.modelData) + (chip.blocked.length > 0 ? "\n" + controls.blockedTip(chip.blocked) : "")
+                }
+            }
+        }
+    }
 
     GridLayout {
         Layout.fillWidth: true
@@ -462,6 +558,7 @@ ColumnLayout {
 
     FxShapePicker {
         id: shapePicker
+        objectName: "shapePicker"
         onPicked: (v) => controls.edit(controls.panTilt ? { figure: v } : { mode: v })
     }
 }

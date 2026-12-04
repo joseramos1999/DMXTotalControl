@@ -258,6 +258,28 @@ QVariantMap EffectEditor::info(quint32 id) const
             for (quint32 fid : fixtures)
                 shapes.append(list.at(i).shapeOf(fid));
             layer.insert("mixed", FxTools::mixedKeys(shapes));
+            // DMX Total Control: what its first fixture plays (its own way
+            // included), as Programmer::fxOf: all of them their own way the
+            // same is what the FX does
+            if (shapes.isEmpty() == false)
+            {
+                const FXScene::Shape &s = shapes.constFirst();
+                layer.insert("mode", s.mode);
+                layer.insert("figure", s.figure);
+                layer.insert("swing", s.swing);
+                layer.insert("swingTilt", s.swingTilt);
+                layer.insert("phase", s.phase);
+                layer.insert("rotate", s.rotate);
+                layer.insert("panInvert", s.panInvert);
+                layer.insert("tiltInvert", s.tiltInvert);
+                layer.insert("reverse", s.reverse);
+            }
+            // DMX Total Control: linked to another FX of the scene (its mode
+            // would go apart from it: the timing chips)
+            bool linkedOthers = false;
+            for (int j = 0; j < list.count() && list.at(i).isLinked() && linkedOthers == false; j++)
+                linkedOthers = j != i && list.at(j).link == list.at(i).link;
+            layer.insert("linkedOthers", linkedOthers);
             // DMX Total Control: the fixtures without a dimmer it dims, and from what level
             layer.insert(FxTools::virtualDimmer(m_doc, list.at(i), fixtures, values));
             layers.append(layer);

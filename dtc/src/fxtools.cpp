@@ -955,6 +955,15 @@ void FxMacros::buildFactory()
         m.bases = bases;
         m_factory.append(m);
     };
+    // DMX Total Control: a rhythmic one on the BPM of the show, $multiplier
+    // cycles a beat. Its own speed (120 BPM) is the one it has at 120 BPM of
+    // the show, so it goes on alike without it
+    auto onBeat = [&wave](const QString &param, int mode, int swing, qreal multiplier) {
+        FXScene::Layer l = wave(param, mode, swing, 120);
+        l.syncBpm = true;
+        l.multiplier = multiplier;
+        return l;
+    };
 
     // position
     add("circle", tr("Circle"), "position", { pantilt(FXScene::Circle, 20, 20, 30) });
@@ -981,6 +990,59 @@ void FxMacros::buildFactory()
     add("square", tr("Square"), "position", { pantilt(FXScene::Square, 20, 20, 20) });
     add("triangle", tr("Triangle"), "position", { pantilt(FXScene::Triangle, 20, 20, 20) });
     add("leaf", tr("Leaf"), "position", { pantilt(FXScene::Leaf, 25, 25, 15) });
+    // DMX Total Control: more of them, each one at its own speed (a movement
+    // doesn't speed up with the music)
+    add("diamond", tr("Diamond"), "position", { pantilt(FXScene::Diamond, 20, 20, 20) });
+    // (turned before the size: an eight standing up, taller than wide)
+    FXScene::Layer eightUp = pantilt(FXScene::Eight, 15, 25, 24);
+    eightUp.rotate = 90;
+    add("eight-vertical", tr("Vertical eight"), "position", { eightUp });
+    FXScene::Layer tiltWave = pantilt(FXScene::TiltLine, 0, 25, 20);
+    tiltWave.wave = -1;
+    add("tilt-wave", tr("Tilt wave"), "position", { tiltWave });
+    // up slowly, back at once
+    FXScene::Layer tiltSaw = wave("tilt", 16, 40, 30);
+    tiltSaw.wave = -1;
+    add("tilt-saw", tr("Tilt saw"), "position", { tiltSaw });
+    // the second half backwards: a mirror, its wave too
+    FXScene::Layer circleMirror = pantilt(FXScene::Circle, 20, 20, 30);
+    circleMirror.wave = -1;
+    add("circle-mirror", tr("Circle in mirror"), "position", { circleMirror });
+    FxTools::FixtureLook backwards;
+    backwards.own.reverse = true;
+    m_factory.last().looks = { { FxTools::FixtureLook(), backwards } };
+    // every other one with its pan inverted: the beams cross
+    add("criss-cross", tr("Criss-cross"), "position", { pantilt(FXScene::Diagonal, 25, 25, 20) });
+    m_factory.last().looks = { { FxTools::FixtureLook(), inverted, FxTools::FixtureLook(), inverted } };
+    // a fan that opens and closes in mirror, the outer ones the widest
+    add("breathing-fan", tr("Breathing fan"), "position", { pantilt(FXScene::PanLine, 45, 0, 15) });
+    QList<FxTools::FixtureLook> fan;
+    for (int swing : { 45, 27, 9, -9, -27, -45 })
+    {
+        FxTools::FixtureLook look;
+        look.own.swing = std::abs(swing);
+        if (swing < 0)
+            look.own.panInvert = true;
+        fan.append(look);
+    }
+    m_factory.last().looks = { fan };
+    // a slow pan sweep with quick tilt bounces (not linked: a link would give
+    // the tilt the multiplier of the pan)
+    FXScene::Layer zigPan = wave("pan", 19, 35, 10);
+    FXScene::Layer zigTilt = wave("tilt", 19, 15, 10);
+    zigTilt.multiplier = 4;
+    add("zigzag", tr("Zig-zag"), "position", { zigPan, zigTilt });
+    // the light at the top of the tilt (a phase of 270: at its bottom).
+    // Linked: the light goes on the clock of the movement, at its speed, and
+    // only on the fixtures that move (Programmer::applyFxMacro)
+    FXScene::Layer tiltLight = pantilt(FXScene::TiltLine, 0, 25, 20);
+    tiltLight.wave = -1;
+    tiltLight.link = 1;
+    FXScene::Layer tiltLightDimmer = wave("dimmer", 3, 200, 20);
+    tiltLightDimmer.wave = -1;
+    tiltLightDimmer.phase = 90;
+    tiltLightDimmer.link = 1;
+    add("tilt-light", tr("Tilt and light"), "position", { tiltLight, tiltLightDimmer }, { { "dimmer", 0 } });
 
     // intensity
     FXScene::Layer dimmerWave = wave("dimmer", 3, 200, 40);
@@ -1003,6 +1065,47 @@ void FxMacros::buildFactory()
     inOut.grouping = FXScene::Mirror;
     inOut.groupSize = 2;
     add("dimmer-mirror", tr("Outside in"), "intensity", { inOut }, { { "dimmer", 0 } });
+    // DMX Total Control: more of them, on the BPM of the show. At 120 BPM:
+    // odd / even 60 cycles a minute, the waves 30, inside out 40, the chases
+    // 120, the strobe 480 (sixteenths)
+    FXScene::Layer oddEven = onBeat("dimmer", 9, 200, 0.5);
+    oddEven.wave = 2;
+    add("odd-even", tr("Odd / even"), "intensity", { oddEven }, { { "dimmer", 0 } });
+    FXScene::Layer snapWave = onBeat("dimmer", 9, 200, 0.25);
+    snapWave.wave = -1;
+    add("snap-wave", tr("Snap wave"), "intensity", { snapWave }, { { "dimmer", 0 } });
+    FXScene::Layer sawWave = onBeat("dimmer", 15, 200, 0.25);
+    sawWave.wave = -1;
+    add("saw-wave", tr("Saw wave"), "intensity", { sawWave }, { { "dimmer", 0 } });
+    // the twin of «Outside in»: the pair in the middle first
+    FXScene::Layer insideOut = onBeat("dimmer", 4, 200, 1.0 / 3.0);
+    insideOut.wave = -1;
+    insideOut.grouping = FXScene::Mirror;
+    insideOut.groupSize = 2;
+    add("dimmer-inside-out", tr("Inside out"), "intensity", { insideOut }, { { "dimmer", 0 } });
+    FXScene::Layer centreOut = onBeat("dimmer", 10, 200, 1);
+    centreOut.step = -1;
+    centreOut.grouping = FXScene::Mirror;
+    centreOut.groupSize = 2;
+    add("centre-out-chase", tr("Centre-out chase"), "intensity", { centreOut }, { { "dimmer", 0 } });
+    // 1-4-7, then 2-5-8, then 3-6-9
+    FXScene::Layer threes = onBeat("dimmer", 9, 200, 1);
+    threes.step = -1;
+    threes.grouping = FXScene::Every;
+    threes.groupSize = 3;
+    add("chase-threes", tr("Chase in threes"), "intensity", { threes }, { { "dimmer", 0 } });
+    FXScene::Layer randomStrobe = onBeat("dimmer", 9, 200, 4);
+    randomStrobe.step = -1;
+    randomStrobe.order = FXScene::Shuffled;
+    add("random-strobe", tr("Random strobe"), "intensity", { randomStrobe }, { { "dimmer", 0 } });
+    // no base: down from the light under them, which is their top (a dimmer
+    // at 0 in the programmer goes to full: Programmer::applyFxMacro)
+    FXScene::Layer dipChase = onBeat("dimmer", 11, 200, 1);
+    dipChase.step = -1;
+    add("dip-chase", tr("Dip chase"), "intensity", { dipChase });
+    FXScene::Layer dipWave = onBeat("dimmer", 5, 200, 0.25);
+    dipWave.wave = -1;
+    add("dip-wave", tr("Dip wave"), "intensity", { dipWave });
 
     // colour
     QList<FXScene::Layer> rainbow;
@@ -1015,11 +1118,28 @@ void FxMacros::buildFactory()
         l.link = 1;
         rainbow.append(l);
     }
+    // DMX Total Control: and the CMY heads: their cyan, magenta and yellow
+    // out where the red, the green and the blue come in (C = 255 - R). Not
+    // on a fixture with red, green and blue: its cyan is a LED
+    // (Programmer::applyFxMacro, for the layers of one link group)
+    const QStringList cmy = { "cyan", "magenta", "yellow" };
+    for (int i = 0; i < cmy.count(); i++)
+    {
+        FXScene::Layer l = wave(cmy.at(i), 5, 200, 20);
+        l.phase = i * 120;
+        l.wave = -1;
+        l.link = 1;
+        rainbow.append(l);
+    }
     // DMX Total Control: the white, the amber and the UV out (a white below
     // made the colours pastel); a fixture without them is left alone
     const QMap<QString, int> rgbOnly = { { "red", 0 }, { "green", 0 }, { "blue", 0 },
                                          { "white", 0 }, { "amber", 0 }, { "uv", 0 } };
-    add("rainbow", tr("Rainbow"), "colour", rainbow, rgbOnly);
+    // (DMX Total Control: the CMY ones from all of their colour in: black)
+    QMap<QString, int> rgbAndCmy = rgbOnly;
+    for (const QString &param : cmy)
+        rgbAndCmy.insert(param, 255);
+    add("rainbow", tr("Rainbow"), "colour", rainbow, rgbAndCmy);
     FXScene::Layer red = wave("red", 9, 200, 60);
     red.link = 1;
     FXScene::Layer blue = wave("blue", 9, 200, 60);
@@ -1041,11 +1161,83 @@ void FxMacros::buildFactory()
     // (DMX Total Control: and no yellow)
     add("cyan-magenta", tr("Cyan / magenta"), "colour", { cyan, magenta },
         { { "cyan", 128 }, { "magenta", 128 }, { "yellow", 0 } });
+    // DMX Total Control: six colours that snap and roll (yellow, red,
+    // magenta, blue, cyan, green), one a beat: three half-on pulses 120°
+    // apart; on the CMY heads the same colours
+    QList<FXScene::Layer> snap;
+    for (int i = 0; i < rgb.count(); i++)
+    {
+        FXScene::Layer l = onBeat(rgb.at(i), 9, 200, 1.0 / 6.0);
+        l.phase = i * 120;
+        l.wave = -1;
+        l.link = 1;
+        snap.append(l);
+    }
+    for (int i = 0; i < cmy.count(); i++)
+    {
+        FXScene::Layer l = onBeat(cmy.at(i), 11, 200, 1.0 / 6.0);
+        l.phase = i * 120;
+        l.wave = -1;
+        l.link = 1;
+        snap.append(l);
+    }
+    add("colour-snap-wave", tr("Colour snap wave"), "colour", snap, rgbAndCmy);
+    // DMX Total Control: each fixture to white in turn over its colour (no
+    // base): the red, the green and the blue in full, the cyan, the magenta
+    // and the yellow out (white on every kind: no white layer). Linked, on
+    // RGB pars and CMY heads the six share the places of all of them: one
+    // chase over the selection (Programmer::applyFxMacro)
+    QList<FXScene::Layer> flash;
+    for (const QString &param : rgb)
+    {
+        FXScene::Layer l = onBeat(param, 9, 200, 1);
+        l.step = -1;
+        l.link = 1;
+        flash.append(l);
+    }
+    for (const QString &param : cmy)
+    {
+        FXScene::Layer l = onBeat(param, 11, 200, 1);
+        l.step = -1;
+        l.link = 1;
+        flash.append(l);
+    }
+    add("white-flash", tr("White flash chase"), "colour", flash);
 
     // beam
     add("zoom", tr("Zoom"), "beam", { wave("zoom", 1, 80, 20) });
     add("iris", tr("Iris"), "beam", { wave("iris", 3, 150, 30) });
     add("focus", tr("Focus"), "beam", { wave("focus", 1, 60, 15) });
+    // DMX Total Control: around the zoom and the iris there are (no base):
+    // the zoom in a wave, the iris in turn on the BPM of the show (it opens
+    // or closes, as the fixture has it)
+    FXScene::Layer zoomWave = wave("zoom", 1, 80, 20);
+    zoomWave.wave = -1;
+    add("zoom-wave", tr("Zoom wave"), "beam", { zoomWave });
+    FXScene::Layer irisChase = onBeat("iris", 9, 200, 0.5);
+    irisChase.step = -1;
+    add("iris-chase", tr("Iris chase"), "beam", { irisChase });
+}
+
+QVariantMap FxMacros::recipe(const QString &id) const
+{
+    const Macro *m = find(id);
+    if (m == nullptr)
+        return QVariantMap();
+    QVariantList layers;
+    for (const FXScene::Layer &layer : m->layers)
+    {
+        QVariantMap map = FxTools::layerToMap(layer);
+        map.remove("fixtures");
+        layers.append(map);
+    }
+    QVariantMap bases;
+    for (auto it = m->bases.cbegin(); it != m->bases.cend(); ++it)
+        bases.insert(it.key(), it.value());
+    QVariantList looks;
+    for (const QList<FxTools::FixtureLook> &places : m->looks)
+        looks.append(QVariant(looksToJson(places).toVariantList()));
+    return { { "id", m->id }, { "category", m->category }, { "layers", layers }, { "bases", bases }, { "looks", looks } };
 }
 
 QVariantList FxMacros::macros() const
@@ -1070,6 +1262,8 @@ QVariantList FxMacros::macros() const
                 { "factory", m.factory },
                 { "panTilt", first.isPanTilt() },
                 { "figure", first.figure },
+                // (DMX Total Control: its figure turned, as it plays: «Vertical eight»)
+                { "rotate", first.rotate },
                 { "mode", first.mode },
                 { "params", [&m]() { QStringList p; for (const FXScene::Layer &l : m.layers) p.append(l.param); return p; }() }
             }));
@@ -1092,7 +1286,9 @@ bool FxMacros::apply(const QString &id)
     const Macro *m = find(id);
     if (m == nullptr || m_programmer == nullptr)
         return false;
-    return m_programmer->applyFxMacro(m->layers, m->bases, m->looks) > 0;
+    // (DMX Total Control: some rules are for the ones of the factory alone:
+    // one of the user goes on as it was saved)
+    return m_programmer->applyFxMacro(m->layers, m->bases, m->looks, m->factory, m->category) > 0;
 }
 
 QString FxMacros::save(const QString &name)

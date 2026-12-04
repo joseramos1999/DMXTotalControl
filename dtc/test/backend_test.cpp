@@ -2695,6 +2695,42 @@ private slots:
     // nothing playing, a message on a narrow page; no warning
     void monitorOnScreen();
 
+    // FX macros, «Ola A» (A1): every factory macro pinned (the 24 of before
+    // as they were, but the CMY of «Arcoíris»; the 22 new ones after the old
+    // ones of their category), the rhythmic new ones on the BPM of the show
+    void fxFactoryMacroRecipes();
+    // ... each new one (and «Arcoíris») on an RGB par, a CMY head, a spot
+    // and an RGBW wash: the FX each fixture takes, the bases it sets
+    void fxNewMacrosOnFixtures();
+    // ... «Arcoíris»: on an RGB par as before; on a CMY head the cyan, the
+    // magenta and the yellow out where the red, the green and the blue come
+    // in. «Colores al corte»: six colours, the same on both
+    void fxRainbowAndSnapOnCmy();
+    // ... at work: «Destello blanco» over a colour (no base), «Persecución
+    // restando» under its level, «Tilt con luz» lit at the top of the tilt,
+    // the looks of «Círculo en espejo», «Cruzados», «Abanico que respira»
+    // and the pan and the tilt of «Zigzag» side by side
+    void fxNewMacrosAtWork();
+
+    // The shape of an FX by name, «Ola A» (A2): fxshapes.js gives each of the
+    // 22 modes a shape, a side of the base and a direction, one to one, named
+    // after what the engine draws
+    void fxShapeAxesJs();
+    // ... the timing chips: what each one sends (the timing fields, the mode
+    // for a few, never a mode of the fixtures' own), offered, lit
+    void fxTimingChipsJs();
+    // ... the modes it named anew: 13 and 14 the inverted square (14 from the
+    // last fixture to the first), 21 and 22 the saws through the base; their
+    // curves and four dimmers playing them
+    void fxModesInvertedSquareAndRamps();
+    // ... wired: the picker and the chips by name, nothing sent but by a
+    // click, in «Programar» and in the FX scene editor; built in
+    void fxShapePickerWired();
+    // ... on screen (the real FxControls and FxShapePicker): a click on a
+    // chip or on an axis changes only its fields, the fixtures' own values,
+    // shifts and delays kept; in «Programar» and in the FX scene editor
+    void fxTimingChipsOnScreen();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -41518,7 +41554,9 @@ void Backend_Test::interfaceTranslated()
                                                    // (Parte 2 · 5, w5a: the health pilot)
                                                    { "healthmonitor.cpp", "HealthMonitor" },
                                                    // (Parte 2 · 3b, w6a: the second copy)
-                                                   { "showbackup.cpp", "ShowBackup" } });
+                                                   { "showbackup.cpp", "ShowBackup" },
+                                                   // (FX ola A: the names of the macros of the factory)
+                                                   { "fxtools.cpp", "FxMacros" } });
     for (const auto &source : classes)
     {
         const QString code = readUtf8(QString("%1/%2").arg(DTC_SOURCES, source.first));
@@ -96184,6 +96222,2461 @@ void Backend_Test::monitorOnScreen()
     QTRY_COMPARE(inputs->property("narrow").toBool(), false);
     QTRY_COMPARE(item(QStringLiteral("inputTime"))->property("text").toString(), QString("12:34:56.789"));
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+/** A factory FX macro in a line: its layers with what differs from a new
+ *  FXScene::Layer, its bases and, by layer, what each place of its looks does */
+static QString fxRecipeText(const QVariantMap &recipe)
+{
+    static const QStringList keys = { "mode", "figure", "swing", "swingTilt", "bpm", "syncBpm", "multiplier", "wave",
+                                      "step", "grouping", "groupSize", "order", "seed", "phase", "wait", "rotate",
+                                      "panInvert", "tiltInvert", "reverse", "link", "virtualBase" };
+    const QVariantMap plain = FxTools::layerToMap(FXScene::Layer());
+    auto text = [](const QVariant &v) {
+        return v.typeId() == QMetaType::Double ? QString::number(v.toDouble(), 'g', 4) : v.toString();
+    };
+    auto pairs = [&text](const QVariantMap &map) {
+        QStringList list;
+        for (auto it = map.cbegin(); it != map.cend(); ++it)
+            list.append(it.key() + "=" + text(it.value()));
+        return list;
+    };
+    QStringList layers;
+    for (const QVariant &l : recipe.value("layers").toList())
+    {
+        const QVariantMap map = l.toMap();
+        QStringList fields;
+        for (const QString &key : keys)
+            if (map.value(key) != plain.value(key))
+                fields.append(key + "=" + text(map.value(key)));
+        layers.append(map.value("param").toString() + "(" + fields.join(", ") + ")");
+    }
+    QString line = QString("%1 [%2]: %3").arg(recipe.value("id").toString(), recipe.value("category").toString(),
+                                              layers.join(" + "));
+    if (recipe.value("bases").toMap().isEmpty() == false)
+        line += " | " + pairs(recipe.value("bases").toMap()).join(", ");
+    for (const QVariant &places : recipe.value("looks").toList())
+    {
+        QStringList looks;
+        for (const QVariant &place : places.toList())
+        {
+            const QVariantMap look = place.toMap();
+            looks.append("{" + (pairs(look.value("bases").toMap()) + pairs(look.value("own").toMap())).join(", ") + "}");
+        }
+        line += " | looks " + looks.join(" ");
+    }
+    return line;
+}
+
+void Backend_Test::fxFactoryMacroRecipes()
+{
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    QVERIFY(macros.recipe("no-such-macro").isEmpty());
+
+    // the 24 of before, as they were but «Arcoíris»: its red, green and blue
+    // the same, and the cyan, the magenta and the yellow of the CMY heads
+    const QStringList before = {
+        "circle [position]: pantilt(swing=20, swingTilt=20)",
+        "circle-wave [position]: pantilt(swing=20, swingTilt=20, wave=-1)",
+        "eight [position]: pantilt(figure=1, swing=25, swingTilt=15, bpm=24)",
+        "ballyhoo [position]: pantilt(figure=10, swing=35, swingTilt=30, bpm=18, wave=-1)",
+        "pan-sweep [position]: pantilt(figure=5, swing=40, swingTilt=0, bpm=15, wave=-1)",
+        "can-can [position]: pantilt(figure=6, swing=0, swingTilt=25, bpm=40, wave=2)",
+        "pan-mirror [position]: pantilt(figure=5, swing=30, swingTilt=0, bpm=20) | looks {} {panInvert=true}",
+        "square [position]: pantilt(figure=2, swing=20, swingTilt=20, bpm=20)",
+        "triangle [position]: pantilt(figure=3, swing=20, swingTilt=20, bpm=20)",
+        "leaf [position]: pantilt(figure=8, swing=25, swingTilt=25, bpm=15)",
+        "dimmer-wave [intensity]: dimmer(mode=3, swing=200, bpm=40, wave=-1) | dimmer=0",
+        "chase [intensity]: dimmer(mode=9, swing=200, bpm=120, step=-1) | dimmer=0",
+        "random [intensity]: dimmer(mode=9, swing=200, bpm=90, step=-1, order=2) | dimmer=0",
+        "pulse [intensity]: dimmer(mode=15, swing=200, bpm=60) | dimmer=0",
+        "breathe [intensity]: dimmer(mode=3, swing=200, bpm=12) | dimmer=0",
+        "strobe [intensity]: dimmer(mode=9, swing=200, bpm=300, multiplier=2) | dimmer=0",
+        "dimmer-mirror [intensity]: dimmer(mode=3, swing=200, bpm=40, wave=-1, grouping=4) | dimmer=0",
+        "rainbow [colour]: red(mode=3, swing=200, bpm=20, wave=-1, link=1)"
+        " + green(mode=3, swing=200, bpm=20, wave=-1, phase=120, link=1)"
+        " + blue(mode=3, swing=200, bpm=20, wave=-1, phase=240, link=1)"
+        " + cyan(mode=5, swing=200, bpm=20, wave=-1, link=1)"
+        " + magenta(mode=5, swing=200, bpm=20, wave=-1, phase=120, link=1)"
+        " + yellow(mode=5, swing=200, bpm=20, wave=-1, phase=240, link=1)"
+        " | amber=0, blue=0, cyan=255, green=0, magenta=255, red=0, uv=0, white=0, yellow=255",
+        "red-blue [colour]: red(mode=9, swing=200, bpm=60, link=1) + blue(mode=9, swing=200, bpm=60, phase=180, link=1)"
+        " | amber=0, blue=0, green=0, red=0, uv=0, white=0",
+        "fire [colour]: red(swing=20, bpm=90, wave=-1, order=2) + green(swing=60, bpm=70, wave=-1, order=2)"
+        " | amber=0, blue=0, green=40, red=230, uv=0, white=0",
+        "cyan-magenta [colour]: cyan(mode=13, swing=200, bpm=60, link=1) + magenta(mode=7, swing=200, bpm=60, link=1)"
+        " | cyan=128, magenta=128, yellow=0",
+        "zoom [beam]: zoom(swing=80, bpm=20)",
+        "iris [beam]: iris(mode=3, swing=150)",
+        "focus [beam]: focus(swing=60, bpm=15)",
+    };
+    // the 22 new ones: the rhythmic ones on the BPM of the show (their own
+    // BPM 120, a multiplier for the speed at 120 BPM), the movements and the
+    // zoom wave at their own speed
+    const QStringList added = {
+        "diamond [position]: pantilt(figure=4, swing=20, swingTilt=20, bpm=20)",
+        "eight-vertical [position]: pantilt(figure=1, swing=15, swingTilt=25, bpm=24, rotate=90)",
+        "tilt-wave [position]: pantilt(figure=6, swing=0, swingTilt=25, bpm=20, wave=-1)",
+        "tilt-saw [position]: tilt(mode=16, swing=40, wave=-1)",
+        "circle-mirror [position]: pantilt(swing=20, swingTilt=20, wave=-1) | looks {} {reverse=true}",
+        "criss-cross [position]: pantilt(figure=7, swing=25, swingTilt=25, bpm=20)"
+        " | looks {} {panInvert=true} {} {panInvert=true}",
+        "breathing-fan [position]: pantilt(figure=5, swing=45, swingTilt=0, bpm=15)"
+        " | looks {swing=45} {swing=27} {swing=9} {panInvert=true, swing=9} {panInvert=true, swing=27}"
+        " {panInvert=true, swing=45}",
+        "zigzag [position]: pan(mode=19, swing=35, bpm=10) + tilt(mode=19, swing=15, bpm=10, multiplier=4)",
+        "tilt-light [position]: pantilt(figure=6, swing=0, swingTilt=25, bpm=20, wave=-1, link=1)"
+        " + dimmer(mode=3, swing=200, bpm=20, wave=-1, phase=90, link=1) | dimmer=0",
+        "odd-even [intensity]: dimmer(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.5, wave=2) | dimmer=0",
+        "snap-wave [intensity]: dimmer(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.25, wave=-1) | dimmer=0",
+        "saw-wave [intensity]: dimmer(mode=15, swing=200, bpm=120, syncBpm=true, multiplier=0.25, wave=-1) | dimmer=0",
+        "dimmer-inside-out [intensity]: dimmer(mode=4, swing=200, bpm=120, syncBpm=true, multiplier=0.3333, wave=-1,"
+        " grouping=4) | dimmer=0",
+        "centre-out-chase [intensity]: dimmer(mode=10, swing=200, bpm=120, syncBpm=true, step=-1, grouping=4) | dimmer=0",
+        "chase-threes [intensity]: dimmer(mode=9, swing=200, bpm=120, syncBpm=true, step=-1, grouping=1, groupSize=3)"
+        " | dimmer=0",
+        "random-strobe [intensity]: dimmer(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=4, step=-1, order=2)"
+        " | dimmer=0",
+        "dip-chase [intensity]: dimmer(mode=11, swing=200, bpm=120, syncBpm=true, step=-1)",
+        "dip-wave [intensity]: dimmer(mode=5, swing=200, bpm=120, syncBpm=true, multiplier=0.25, wave=-1)",
+        "colour-snap-wave [colour]: red(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.1667, wave=-1, link=1)"
+        " + green(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.1667, wave=-1, phase=120, link=1)"
+        " + blue(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.1667, wave=-1, phase=240, link=1)"
+        " + cyan(mode=11, swing=200, bpm=120, syncBpm=true, multiplier=0.1667, wave=-1, link=1)"
+        " + magenta(mode=11, swing=200, bpm=120, syncBpm=true, multiplier=0.1667, wave=-1, phase=120, link=1)"
+        " + yellow(mode=11, swing=200, bpm=120, syncBpm=true, multiplier=0.1667, wave=-1, phase=240, link=1)"
+        " | amber=0, blue=0, cyan=255, green=0, magenta=255, red=0, uv=0, white=0, yellow=255",
+        "white-flash [colour]: red(mode=9, swing=200, bpm=120, syncBpm=true, step=-1, link=1)"
+        " + green(mode=9, swing=200, bpm=120, syncBpm=true, step=-1, link=1)"
+        " + blue(mode=9, swing=200, bpm=120, syncBpm=true, step=-1, link=1)"
+        " + cyan(mode=11, swing=200, bpm=120, syncBpm=true, step=-1, link=1)"
+        " + magenta(mode=11, swing=200, bpm=120, syncBpm=true, step=-1, link=1)"
+        " + yellow(mode=11, swing=200, bpm=120, syncBpm=true, step=-1, link=1)",
+        "zoom-wave [beam]: zoom(swing=80, bpm=20, wave=-1)",
+        "iris-chase [beam]: iris(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.5, step=-1)",
+    };
+    QCOMPARE(before.count(), 24);
+    QCOMPARE(added.count(), 22);
+    // as the panel lists them: by category, the old ones first
+    QStringList expected;
+    for (const char *category : { "position", "intensity", "colour", "beam" })
+        for (const QString &line : before + added)
+            if (line.contains(QString(" [%1]: ").arg(category)))
+                expected.append(line);
+    QCOMPARE(expected.count(), 46);
+    // ... their names (no translator here: the English of tr()), each one its own
+    const QHash<QString, QString> names = {
+        { "circle", "Circle" }, { "circle-wave", "Circle wave" }, { "eight", "Eight" }, { "ballyhoo", "Ballyhoo" },
+        { "pan-sweep", "Pan sweep" }, { "can-can", "Can-can" }, { "pan-mirror", "Pan in mirror" },
+        { "square", "Square" }, { "triangle", "Triangle" }, { "leaf", "Leaf" }, { "diamond", "Diamond" },
+        { "eight-vertical", "Vertical eight" }, { "tilt-wave", "Tilt wave" }, { "tilt-saw", "Tilt saw" },
+        { "circle-mirror", "Circle in mirror" }, { "criss-cross", "Criss-cross" }, { "breathing-fan", "Breathing fan" },
+        { "zigzag", "Zig-zag" }, { "tilt-light", "Tilt and light" }, { "dimmer-wave", "Dimmer wave" },
+        { "chase", "Chase" }, { "random", "Random" }, { "pulse", "Pulse" }, { "breathe", "Breathe" },
+        { "strobe", "Strobe" }, { "dimmer-mirror", "Outside in" }, { "odd-even", "Odd / even" },
+        { "snap-wave", "Snap wave" }, { "saw-wave", "Saw wave" }, { "dimmer-inside-out", "Inside out" },
+        { "centre-out-chase", "Centre-out chase" }, { "chase-threes", "Chase in threes" },
+        { "random-strobe", "Random strobe" }, { "dip-chase", "Dip chase" }, { "dip-wave", "Dip wave" },
+        { "rainbow", "Rainbow" }, { "red-blue", "Red / blue" }, { "fire", "Fire" }, { "cyan-magenta", "Cyan / magenta" },
+        { "colour-snap-wave", "Colour snap wave" }, { "white-flash", "White flash chase" }, { "zoom", "Zoom" },
+        { "iris", "Iris" }, { "focus", "Focus" }, { "zoom-wave", "Zoom wave" }, { "iris-chase", "Iris chase" },
+    };
+    QCOMPARE(int(names.count()), 46);
+    const QVariantList list = macros.macros();
+    QCOMPARE(list.count(), 46);
+    for (int i = 0; i < list.count(); i++)
+    {
+        const QVariantMap macro = list.at(i).toMap();
+        const QString id = macro.value("id").toString();
+        QVERIFY(macro.value("factory").toBool());
+        QVERIFY(macro.value("perFixture").toBool() == false);
+        QCOMPARE(fxRecipeText(macros.recipe(id)), expected.at(i));
+        QVERIFY2(names.contains(id) && macro.value("name").toString() == names.value(id), qPrintable(id));
+        // (its figure turned, as the panel draws it: «Vertical eight» stands up)
+        QCOMPARE(macro.value("rotate").toInt(), id == QLatin1String("eight-vertical") ? 90 : 0);
+    }
+}
+
+void Backend_Test::fxNewMacrosOnFixtures()
+{
+    // an RGB par (no dimmer: a virtual one), a CMY head (dimmer, CMY, iris,
+    // focus, zoom), a spot (pan/tilt, dimmer, colour wheel) and an RGBW wash
+    // with zoom. A macro puts each FX only on the fixtures that have its
+    // parameter: the CMY layers on the CMY head, the RGB ones on the others
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Rgb", 0, 1, 1), 1);
+    QVERIFY(m_doc->fixtureDefCache()->loadQXF(QDir(QStringLiteral(DTC_SYSTEM_FIXTURES)).filePath("Martin/Martin-MAC-2000-Profile-II.qxf")));
+    QCOMPARE(m_patch->addFixtures("Martin", "MAC 2000 Profile II", "24 Channel - 16 Bit", "Mac", 0, 11, 1), 1);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 41, 1), 1);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 51, 1), 1);
+    const quint32 rgb = fxFixtureAt(m_doc, 0), mac = fxFixtureAt(m_doc, 10), spot = fxFixtureAt(m_doc, 40),
+                  wash = fxFixtureAt(m_doc, 50);
+    QVERIFY(rgb != Fixture::invalidId() && mac != Fixture::invalidId() && spot != Fixture::invalidId() &&
+            wash != Fixture::invalidId());
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    const QHash<quint32, QString> names = { { rgb, "rgb" }, { mac, "mac" }, { spot, "spot" }, { wash, "wash" } };
+    // the parameters of the FX on each fixture, in their order
+    auto params = [&]() {
+        QStringList all;
+        for (quint32 fid : { rgb, mac, spot, wash })
+        {
+            QStringList list;
+            for (const FXScene::Layer &l : prog.fxLayerList())
+                if (l.fixtures.contains(fid))
+                    list.append(l.param);
+            all.append(names.value(fid) + ":" + list.join(' '));
+        }
+        return all.join(" / ");
+    };
+    // the values in the programmer, as fixture.channel=value
+    auto values = [&]() {
+        QStringList list;
+        const QMap<QPair<quint32, quint32>, uchar> map = prog.valueMap();
+        for (auto it = map.cbegin(); it != map.cend(); ++it)
+            list.append(QString("%1.%2=%3").arg(names.value(it.key().first),
+                                                m_doc->fixture(it.key().first)->channel(it.key().second)->name().toLower())
+                            .arg(int(it.value())));
+        list.sort();
+        return list.join(' ');
+    };
+    // the level the virtual dimmer of the par dims from (-1: auto)
+    auto virtualBase = [&]() {
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param == QLatin1String("dimmer") && l.fixtures.contains(rgb))
+                return l.virtualBase;
+        return -2;
+    };
+
+    // a macro: the FX each fixture takes, the values, the virtual dimmer (-2: none)
+    struct Expect
+    {
+        QString id;
+        QString params;
+        QString values;
+        int virtualBase;
+    };
+    const QString dimmers = "rgb:dimmer / mac:dimmer / spot:dimmer / wash:dimmer";
+    const QString atZero = "mac.dimmer=0 spot.dimmer=0 wash.dimmer=0";
+    const QString heads = "rgb: / mac:pantilt / spot:pantilt / wash:pantilt";
+    const QString colours = "rgb:red green blue / mac:cyan magenta yellow / spot: / wash:red green blue";
+    // mac.ctc: the colour bases' "white" also matches a CTO/CTC wheel (as before this wave)
+    const QString colourBases = "mac.ctc=0 mac.cyan=255 mac.magenta=255 mac.yellow=255 rgb.blue=0 rgb.green=0"
+                                " rgb.red=0 wash.blue=0 wash.green=0 wash.red=0 wash.white=0";
+    const QList<Expect> expected = {
+        { "diamond", heads, "", -2 },
+        { "eight-vertical", heads, "", -2 },
+        { "tilt-wave", heads, "", -2 },
+        { "tilt-saw", "rgb: / mac:tilt / spot:tilt / wash:tilt", "", -2 },
+        { "circle-mirror", heads, "", -2 },
+        { "criss-cross", heads, "", -2 },
+        { "breathing-fan", heads, "", -2 },
+        { "zigzag", "rgb: / mac:pan tilt / spot:pan tilt / wash:pan tilt", "", -2 },
+        // (its light only on the fixtures that move: in their places, at the
+        // top of their tilt; the par neither pulses nor takes its base)
+        { "tilt-light", "rgb: / mac:pantilt dimmer / spot:pantilt dimmer / wash:pantilt dimmer", atZero, -2 },
+        { "odd-even", dimmers, atZero, 0 },
+        { "snap-wave", dimmers, atZero, 0 },
+        { "saw-wave", dimmers, atZero, 0 },
+        { "dimmer-inside-out", dimmers, atZero, 0 },
+        { "centre-out-chase", dimmers, atZero, 0 },
+        { "chase-threes", dimmers, atZero, 0 },
+        { "random-strobe", dimmers, atZero, 0 },
+        // (no base: down from what is under them; the virtual one on auto)
+        { "dip-chase", dimmers, "", -1 },
+        { "dip-wave", dimmers, "", -1 },
+        { "rainbow", colours, colourBases, -2 },
+        { "colour-snap-wave", colours, colourBases, -2 },
+        // (no base: over the colour there is)
+        { "white-flash", colours, "", -2 },
+        { "zoom-wave", "rgb: / mac:zoom / spot: / wash:zoom", "", -2 },
+        { "iris-chase", "rgb: / mac:iris / spot: / wash:", "", -2 },
+    };
+    for (const Expect &e : expected)
+    {
+        prog.clear();
+        prog.selectFixtures({ rgb, mac, spot, wash });
+        QVERIFY2(prog.valueMap().isEmpty(), qPrintable(e.id));
+        QVERIFY2(macros.apply(e.id), qPrintable(e.id));
+        QVERIFY2(params() == e.params, qPrintable(QString("%1: %2").arg(e.id, params())));
+        QVERIFY2(values() == e.values, qPrintable(QString("%1: %2").arg(e.id, values())));
+        QVERIFY2(virtualBase() == e.virtualBase, qPrintable(QString("%1: %2").arg(e.id).arg(virtualBase())));
+    }
+    // on the par alone, a position macro has nothing to move
+    prog.clear();
+    prog.selectFixtures({ rgb });
+    for (const char *id : { "diamond", "tilt-saw", "zigzag", "zoom-wave", "iris-chase" })
+        QVERIFY2(macros.apply(id) == false, id);
+    QVERIFY(prog.fxLayerList().isEmpty());
+    prog.clear();
+}
+
+void Backend_Test::fxRainbowAndSnapOnCmy()
+{
+    // offline frames
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Rgb", 0, 1, 1), 1);
+    QVERIFY(m_doc->fixtureDefCache()->loadQXF(QDir(QStringLiteral(DTC_SYSTEM_FIXTURES)).filePath("Martin/Martin-MAC-2000-Profile-II.qxf")));
+    QCOMPARE(m_patch->addFixtures("Martin", "MAC 2000 Profile II", "24 Channel - 16 Bit", "Mac", 0, 11, 1), 1);
+    const quint32 rgb = fxFixtureAt(m_doc, 0), mac = fxFixtureAt(m_doc, 10);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    const QStringList rgbParams = { "red", "green", "blue" }, cmyParams = { "cyan", "magenta", "yellow" };
+    auto out = [this](quint32 fid, const QString &param) {
+        const Fixture *f = m_doc->fixture(fid);
+        return renderedValue(m_doc, int(f->address() + FXScene::channelFor(f, param)));
+    };
+    auto value = [&](quint32 fid, const QString &param) {
+        const QPair<quint32, quint32> key(fid, FXScene::channelFor(m_doc->fixture(fid), param));
+        return prog.valueMap().contains(key) ? int(prog.valueMap().value(key)) : -1;
+    };
+
+    // «Arcoíris» on the RGB par: as before, its three FX and its bases only
+    prog.selectFixtures({ rgb });
+    QVERIFY(macros.apply("rainbow"));
+    QList<FXScene::Layer> layers = prog.fxLayerList();
+    QCOMPARE(layers.count(), 3);
+    QVERIFY(layers.first().link > 0);
+    for (int i = 0; i < 3; i++)
+    {
+        FXScene::Layer was = FxTools::defaultLayer(rgbParams.at(i));
+        was.mode = 3;
+        was.swing = 200;
+        was.bpm = 20;
+        was.wave = -1;
+        was.phase = i * 120;
+        was.link = layers.first().link;
+        was.fixtures = { rgb };
+        QVERIFY2(layers.at(i) == was, qPrintable(rgbParams.at(i)));
+        QCOMPARE(value(rgb, rgbParams.at(i)), 0);
+    }
+    QCOMPARE(prog.valueMap().count(), 3);
+
+    // ... with a CMY head: the same three on the par, and on the head the
+    // cyan, the magenta and the yellow from 255, out where they come in. The
+    // six share the places of both (FX ola A review): one wave over the two,
+    // the head half a cycle after the par
+    prog.clear();
+    prog.selectFixtures({ rgb, mac });
+    QVERIFY(macros.apply("rainbow"));
+    layers = prog.fxLayerList();
+    QCOMPARE(layers.count(), 6);
+    for (int i = 0; i < 3; i++)
+    {
+        QCOMPARE(layers.at(i).param, rgbParams.at(i));
+        QCOMPARE(layers.at(i).fixtures, QList<quint32>({ rgb }));
+        QCOMPARE(layers.at(i + 3).param, cmyParams.at(i));
+        QCOMPARE(layers.at(i + 3).fixtures, QList<quint32>({ mac }));
+        QCOMPARE(layers.at(i + 3).link, layers.first().link);
+        QCOMPARE(layers.at(i).spread, QList<quint32>({ rgb, mac }));
+        QCOMPARE(layers.at(i + 3).spread, QList<quint32>({ rgb, mac }));
+        QCOMPARE(value(mac, cmyParams.at(i)), 255);
+    }
+    renderFrames(m_doc, 25);
+    // (20 BPM: 150 frames a cycle, the head 75 frames behind)
+    QList<QList<int>> parOut(3), headOut(3);
+    for (int f = 0; f < 300; f++)
+    {
+        renderFrames(m_doc);
+        for (int i = 0; i < 3; i++)
+        {
+            parOut[i].append(out(rgb, rgbParams.at(i)));
+            headOut[i].append(out(mac, cmyParams.at(i)));
+        }
+    }
+    int worst = 0, low = 255, high = 0;
+    for (int f = 75; f < 300; f++)
+        for (int i = 0; i < 3; i++)
+            worst = qMax(worst, qAbs(parOut.at(i).at(f - 75) + headOut.at(i).at(f) - 255));
+    for (int f = 0; f < 300; f++)
+    {
+        low = qMin(low, parOut.at(0).at(f));
+        high = qMax(high, parOut.at(0).at(f));
+    }
+    QVERIFY2(worst <= 3, qPrintable(QString::number(worst)));
+    QVERIFY2(low < 10 && high > 245, qPrintable(QString("%1-%2").arg(low).arg(high)));
+
+    // «Colores al corte»: yellow, red, magenta, blue, cyan and green, one a
+    // beat (25 frames at 120 BPM), never black nor white; the head the same,
+    // half a pass (three beats) behind
+    prog.clear();
+    prog.selectFixtures({ rgb, mac });
+    QVERIFY(macros.apply("colour-snap-wave"));
+    renderFrames(m_doc, 25);
+    QSet<QString> colours;
+    QList<int> runs;
+    QString last;
+    int run = 0;
+    QStringList parColours, headColours;
+    for (int f = 0; f < 300; f++)
+    {
+        renderFrames(m_doc);
+        QString colour, headColour;
+        for (int i = 0; i < 3; i++)
+        {
+            const int r = out(rgb, rgbParams.at(i)), c = out(mac, cmyParams.at(i));
+            QVERIFY2((r == 0 || r == 255) && (c == 0 || c == 255),
+                     qPrintable(QString("%1: %2 %3").arg(rgbParams.at(i)).arg(r).arg(c)));
+            colour += r > 0 ? '1' : '0';
+            headColour += c > 0 ? '0' : '1';
+        }
+        parColours.append(colour);
+        headColours.append(headColour);
+        colours.insert(colour);
+        if (colour != last && last.isEmpty() == false)
+        {
+            runs.append(run);
+            run = 0;
+        }
+        last = colour;
+        run++;
+    }
+    QCOMPARE(colours, QSet<QString>({ "110", "100", "101", "001", "011", "010" }));
+    // (the first run started before the frames counted)
+    QVERIFY2(runs.count() >= 6, qPrintable(QString::number(runs.count())));
+    runs.removeFirst();
+    for (int length : std::as_const(runs))
+        QVERIFY2(length >= 24 && length <= 26, qPrintable(QString::number(length)));
+    int behind = 0;
+    for (int f = 75; f < 300; f++)
+        behind += headColours.at(f) != parColours.at(f - 75) ? 1 : 0;
+    QVERIFY2(behind <= 2, qPrintable(QString::number(behind)));
+
+    // a par with red, green, blue and a cyan LED: «Arcoíris», «Colores al
+    // corte» and «Destello blanco» give it the red, the green and the blue,
+    // never the cyan nor a base on it (it washed the colours in cyan). «Cian /
+    // magenta» does move its cyan
+    QLCFixtureDef *def = new QLCFixtureDef();
+    def->setManufacturer("Test");
+    def->setModel("RGB and cyan");
+    def->setType(QLCFixtureDef::ColorChanger);
+    QLCFixtureMode *rgbcMode = new QLCFixtureMode(def);
+    rgbcMode->setName("Mode");
+    const QList<QPair<QString, QLCChannel::Preset>> rgbcChannels = {
+        { "Red", QLCChannel::IntensityRed }, { "Green", QLCChannel::IntensityGreen },
+        { "Blue", QLCChannel::IntensityBlue }, { "Cyan", QLCChannel::IntensityCyan } };
+    for (int i = 0; i < rgbcChannels.count(); i++)
+    {
+        QLCChannel *ch = new QLCChannel();
+        ch->setName(rgbcChannels.at(i).first);
+        ch->setPreset(rgbcChannels.at(i).second);
+        def->addChannel(ch);
+        rgbcMode->insertChannel(ch, quint32(i));
+    }
+    def->addMode(rgbcMode);
+    QVERIFY(m_doc->fixtureDefCache()->addFixtureDef(def));
+    QCOMPARE(m_patch->addFixtures("Test", "RGB and cyan", "Mode", "Rgbc", 0, 41, 1), 1);
+    const quint32 rgbc = fxFixtureAt(m_doc, 40);
+    QVERIFY(rgbc != Fixture::invalidId());
+    QVERIFY(FXScene::hasParam(m_doc->fixture(rgbc), "cyan"));
+    auto paramsOn = [&](quint32 fid) {
+        QStringList list;
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.fixtures.contains(fid))
+                list.append(l.param);
+        return list;
+    };
+    for (const char *id : { "rainbow", "colour-snap-wave", "white-flash" })
+    {
+        prog.clear();
+        prog.selectFixtures({ rgbc, mac });
+        QVERIFY2(macros.apply(id), id);
+        QVERIFY2(paramsOn(rgbc) == rgbParams, qPrintable(QString("%1: %2").arg(id, paramsOn(rgbc).join(' '))));
+        QVERIFY2(paramsOn(mac) == cmyParams, qPrintable(QString("%1: %2").arg(id, paramsOn(mac).join(' '))));
+        QVERIFY2(value(rgbc, "cyan") == -1, id);
+    }
+    prog.clear();
+    prog.selectFixtures({ rgbc });
+    QVERIFY(macros.apply("cyan-magenta"));
+    QCOMPARE(paramsOn(rgbc), QStringList({ "cyan" }));
+    QCOMPARE(value(rgbc, "cyan"), 128);
+    // ... a red FX and a cyan FX made on it, not linked, saved as a macro of
+    // the user: both go on again, as saved (FX ola A, second review)
+    prog.clear();
+    prog.selectFixtures({ rgbc });
+    prog.setFx("red", { { "mode", 3 } });
+    prog.setFx("cyan", { { "mode", 5 } });
+    QCOMPARE(paramsOn(rgbc), QStringList({ "red", "cyan" }));
+    const QString redCyan = macros.save("Red and cyan");
+    QVERIFY(redCyan.isEmpty() == false);
+    prog.clear();
+    prog.selectFixtures({ rgbc });
+    QVERIFY(macros.apply(redCyan));
+    QCOMPARE(paramsOn(rgbc), QStringList({ "red", "cyan" }));
+
+    // a CMY head with a red LED alone (not red, green and blue): «Arcoíris»
+    // gives it its cyan, magenta and yellow from 255, and the red to its LED
+    QLCFixtureDef *cmyrDef = new QLCFixtureDef();
+    cmyrDef->setManufacturer("Test");
+    cmyrDef->setModel("CMY and red");
+    cmyrDef->setType(QLCFixtureDef::MovingHead);
+    QLCFixtureMode *cmyrMode = new QLCFixtureMode(cmyrDef);
+    cmyrMode->setName("Mode");
+    const QList<QPair<QString, QLCChannel::Preset>> cmyrChannels = {
+        { "Cyan", QLCChannel::IntensityCyan }, { "Magenta", QLCChannel::IntensityMagenta },
+        { "Yellow", QLCChannel::IntensityYellow }, { "Red LED", QLCChannel::IntensityRed } };
+    for (int i = 0; i < cmyrChannels.count(); i++)
+    {
+        QLCChannel *ch = new QLCChannel();
+        ch->setName(cmyrChannels.at(i).first);
+        ch->setPreset(cmyrChannels.at(i).second);
+        cmyrDef->addChannel(ch);
+        cmyrMode->insertChannel(ch, quint32(i));
+    }
+    cmyrDef->addMode(cmyrMode);
+    QVERIFY(m_doc->fixtureDefCache()->addFixtureDef(cmyrDef));
+    QCOMPARE(m_patch->addFixtures("Test", "CMY and red", "Mode", "Cmyr", 0, 51, 1), 1);
+    const quint32 cmyr = fxFixtureAt(m_doc, 50);
+    QVERIFY(cmyr != Fixture::invalidId());
+    prog.clear();
+    prog.selectFixtures({ rgb, cmyr });
+    QVERIFY(macros.apply("rainbow"));
+    QCOMPARE(paramsOn(cmyr), QStringList({ "red", "cyan", "magenta", "yellow" }));
+    QCOMPARE(paramsOn(rgb), rgbParams);
+    for (const QString &param : cmyParams)
+        QCOMPARE(value(cmyr, param), 255);
+    prog.clear();
+    renderFrames(m_doc, 3);
+}
+
+void Backend_Test::fxNewMacrosAtWork()
+{
+    // offline frames
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Rgb", 0, 1, 1), 1);
+    QVERIFY(m_doc->fixtureDefCache()->loadQXF(QDir(QStringLiteral(DTC_SYSTEM_FIXTURES)).filePath("Martin/Martin-MAC-2000-Profile-II.qxf")));
+    QCOMPARE(m_patch->addFixtures("Martin", "MAC 2000 Profile II", "24 Channel - 16 Bit", "Mac", 0, 11, 1), 1);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 101, 6), 6);
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 201, 4), 4);
+    QCOMPARE(m_patch->addFixtures("Martin", "MAC 2000 Profile II", "24 Channel - 16 Bit", "Mac", 0, 221, 1), 1);
+    const quint32 rgb = fxFixtureAt(m_doc, 0), mac = fxFixtureAt(m_doc, 10), mac2 = fxFixtureAt(m_doc, 220);
+    QList<quint32> spots, pars;
+    for (int i = 0; i < 6; i++)
+        spots.append(fxFixtureAt(m_doc, 100 + 9 * i));
+    for (int i = 0; i < 4; i++)
+        pars.append(fxFixtureAt(m_doc, 200 + 3 * i));
+    QVERIFY(spots.contains(Fixture::invalidId()) == false && pars.contains(Fixture::invalidId()) == false);
+    QVERIFY(mac2 != Fixture::invalidId());
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    auto out = [this](quint32 fid, const QString &param) {
+        const Fixture *f = m_doc->fixture(fid);
+        return renderedValue(m_doc, int(f->address() + FXScene::channelFor(f, param)));
+    };
+    auto three = [&](quint32 fid, const QStringList &params) {
+        QStringList list;
+        for (const QString &p : params)
+            list.append(QString::number(out(fid, p)));
+        return list.join(',');
+    };
+
+    // «Destello blanco» over a blue: each one to white in turn, back to its
+    // blue; no base. The par and the head share their places (FX ola A
+    // review): one chase over the two, a beat each, never both white
+    prog.selectFixtures({ rgb, mac });
+    prog.setChannelValue("blue", 255);
+    prog.setChannelValue("cyan", 255);
+    prog.setChannelValue("magenta", 255);
+    const QMap<QPair<quint32, quint32>, uchar> blue = prog.valueMap();
+    QCOMPARE(blue.count(), 3);
+    QVERIFY(macros.apply("white-flash"));
+    QCOMPARE(prog.valueMap(), blue);
+    // (white: the red, the green and the blue in full, or the cyan, the
+    // magenta and the yellow out; else its blue)
+    auto isWhite = [&](quint32 fid) {
+        const QStringList rgbParams = { "red", "green", "blue" }, cmyParams = { "cyan", "magenta", "yellow" };
+        const bool rgbKind = FXScene::hasParam(m_doc->fixture(fid), "red");
+        const QString now = three(fid, rgbKind ? rgbParams : cmyParams);
+        if (now == QLatin1String(rgbKind ? "255,255,255" : "0,0,0"))
+            return 1;
+        return now == QLatin1String(rgbKind ? "0,0,255" : "255,255,0") ? 0 : -1;
+    };
+    renderFrames(m_doc, 25);
+    int parWhite = 0, headWhite = 0, blues = 0;
+    // (120 BPM: 25 frames a beat, white half of it; 100 frames: two passes)
+    for (int f = 0; f < 100; f++)
+    {
+        renderFrames(m_doc);
+        const int par = isWhite(rgb), head = isWhite(mac);
+        QVERIFY2(par >= 0 && head >= 0, qPrintable(QString("%1: %2 / %3").arg(f).arg(three(rgb, { "red", "green", "blue" }),
+                                                                                      three(mac, { "cyan", "magenta", "yellow" }))));
+        QVERIFY2(par + head < 2, qPrintable(QString::number(f)));
+        parWhite += par;
+        headWhite += head;
+        blues += par + head == 0 ? 1 : 0;
+    }
+    QVERIFY2(parWhite >= 20 && headWhite >= 20 && blues >= 40,
+             qPrintable(QString("%1 %2 %3").arg(parWhite).arg(headWhite).arg(blues)));
+
+    // ... on four pars and two heads: one white at a time, in the order of
+    // the selection, each one once a pass (six beats)
+    const QList<quint32> six = { pars.at(0), pars.at(1), mac, pars.at(2), pars.at(3), mac2 };
+    prog.clear();
+    prog.selectFixtures(idList(six));
+    prog.setChannelValue("blue", 255);
+    prog.setChannelValue("cyan", 255);
+    prog.setChannelValue("magenta", 255);
+    QVERIFY(macros.apply("white-flash"));
+    QCOMPARE(int(prog.fxLayerList().count()), 6);
+    for (const FXScene::Layer &l : prog.fxLayerList())
+        QCOMPARE(l.spread, six);
+    renderFrames(m_doc, 25);
+    QList<quint32> turns;
+    QList<int> whites(6, 0);
+    // (two passes)
+    for (int f = 0; f < 300; f++)
+    {
+        renderFrames(m_doc);
+        int now = -1;
+        for (int i = 0; i < 6; i++)
+        {
+            const int w = isWhite(six.at(i));
+            QVERIFY2(w >= 0, qPrintable(QString("%1: %2").arg(f).arg(i)));
+            if (w == 0)
+                continue;
+            QVERIFY2(now < 0, qPrintable(QString("%1: %2 and %3").arg(f).arg(now).arg(i)));
+            now = i;
+            whites[i]++;
+        }
+        if (now >= 0 && (turns.isEmpty() || turns.last() != six.at(now)))
+            turns.append(six.at(now));
+    }
+    QVERIFY2(turns.count() >= 11, qPrintable(QString::number(turns.count())));
+    for (int k = 1; k < turns.count(); k++)
+        QCOMPARE(six.indexOf(turns.at(k)), (six.indexOf(turns.at(k - 1)) + 1) % 6);
+    for (int i = 0; i < 6; i++)
+        QVERIFY2(whites.at(i) >= 20 && whites.at(i) <= 30, qPrintable(QString("%1: %2").arg(i).arg(whites.at(i))));
+    // ... the pars leave it: the heads chase over the two of them (a pass of
+    // two beats), their places no longer the ones of the pars
+    prog.selectFixtures(idList(pars));
+    prog.stopFx("red");
+    QCOMPARE(int(prog.fxLayerList().count()), 3);
+    for (const FXScene::Layer &l : prog.fxLayerList())
+    {
+        QCOMPARE(l.fixtures, QList<quint32>({ mac, mac2 }));
+        QVERIFY2(l.spread.isEmpty(), qPrintable(l.param));
+    }
+    renderFrames(m_doc, 25);
+    int firstWhite = 0, secondWhite = 0;
+    for (int f = 0; f < 100; f++)
+    {
+        renderFrames(m_doc);
+        const int a = isWhite(mac), b = isWhite(mac2);
+        QVERIFY2(a >= 0 && b >= 0 && a + b < 2, qPrintable(QString::number(f)));
+        firstWhite += a;
+        secondWhite += b;
+    }
+    QVERIFY2(firstWhite >= 20 && secondWhite >= 20, qPrintable(QString("%1 %2").arg(firstWhite).arg(secondWhite)));
+    // ... saved as a macro of the user, on the two heads alone: their own
+    // places, never the ones of the fixtures it was saved from
+    prog.clear();
+    prog.selectFixtures(idList(six));
+    QVERIFY(macros.apply("white-flash"));
+    const QString saved = macros.save("Flash");
+    QVERIFY(saved.isEmpty() == false);
+    prog.clear();
+    prog.selectFixtures({ mac, mac2 });
+    QVERIFY(macros.apply(saved));
+    QCOMPARE(int(prog.fxLayerList().count()), 3);
+    for (const FXScene::Layer &l : prog.fxLayerList())
+        QVERIFY2(l.spread.isEmpty(), qPrintable(l.param));
+    // ... a scene loaded after it, linked FX on the same link number with
+    // places of their own (a cue's, with fixtures that left them): they stay
+    // its own, the places a macro shared are forgotten
+    prog.clear();
+    prog.selectFixtures(idList(six));
+    QVERIFY(macros.apply("white-flash"));
+    const int flashLink = prog.fxLayerList().first().link;
+    QVERIFY(flashLink > 0);
+    FXScene::Layer partA = FxTools::defaultLayer("dimmer");
+    partA.link = flashLink;
+    partA.fixtures = { spots.at(0) };
+    partA.spread = spots.mid(0, 4);
+    FXScene::Layer partB = partA;
+    partB.param = "tilt";
+    partB.fixtures = { spots.at(1) };
+    FXScene *placed = new FXScene(m_doc);
+    placed->setFixtures(spots.mid(0, 4));
+    placed->setLayers({ partA, partB });
+    QVERIFY(m_doc->addFunction(placed));
+    QCOMPARE(placed->layers().first().spread, spots.mid(0, 4));
+    QVERIFY(prog.loadScene(placed->id()));
+    QCOMPARE(int(prog.fxLayerList().count()), 2);
+    for (const FXScene::Layer &l : prog.fxLayerList())
+        QVERIFY2(l.spread == spots.mid(0, 4), qPrintable(l.param));
+    // ... the cyan of the heads unlinked (FX ola A, second review): it leaves
+    // the places of the group; the pars leave it then: the cyan, the magenta
+    // and the yellow of the heads still together, over the two of them
+    prog.clear();
+    prog.selectFixtures(idList(six));
+    prog.setChannelValue("blue", 255);
+    prog.setChannelValue("cyan", 255);
+    prog.setChannelValue("magenta", 255);
+    QVERIFY(macros.apply("white-flash"));
+    prog.selectFixtures({ mac, mac2 });
+    prog.setFx("cyan", { { "linked", false } });
+    prog.selectFixtures(idList(pars));
+    prog.stopFx("red");
+    QCOMPARE(int(prog.fxLayerList().count()), 3);
+    for (const FXScene::Layer &l : prog.fxLayerList())
+    {
+        QCOMPARE(l.fixtures, QList<quint32>({ mac, mac2 }));
+        QVERIFY2(l.spread.isEmpty(), qPrintable(l.param));
+    }
+    renderFrames(m_doc, 25);
+    int apart = 0, cyanOut = 0;
+    for (int f = 0; f < 150; f++)
+    {
+        renderFrames(m_doc);
+        for (quint32 head : { mac, mac2 })
+        {
+            apart += out(head, "cyan") != out(head, "magenta") ? 1 : 0;
+            cyanOut += out(head, "cyan") == 0 ? 1 : 0;
+        }
+    }
+    // (a pass of two beats: each head out half a beat in it, about 37 frames)
+    QVERIFY2(apart <= 4 && cyanOut >= 50, qPrintable(QString("%1 %2").arg(apart).arg(cyanOut)));
+    // ... a cyan that joins another link group: the places of the group it
+    // left stay there
+    prog.clear();
+    prog.selectFixtures({ mac2 });
+    prog.setFx("cyan", { { "linked", true } });
+    const int ownGroup = prog.fxLayerList().first().link;
+    QVERIFY(ownGroup > 0);
+    prog.selectFixtures(idList({ pars.at(0), pars.at(1), mac, pars.at(2), pars.at(3) }));
+    QVERIFY(macros.apply("white-flash"));
+    QCOMPARE(int(prog.fxLayerList().count()), 7);
+    QCOMPARE(prog.fxLayerList().at(4).fixtures, QList<quint32>({ mac }));
+    QCOMPARE(int(prog.fxLayerList().at(4).spread.count()), 5);
+    prog.selectFixtures({ mac, mac2 });
+    prog.setFx("cyan", { { "linked", true } });
+    for (const FXScene::Layer &l : prog.fxLayerList())
+    {
+        if (l.param != QLatin1String("cyan"))
+            continue;
+        QCOMPARE(l.link, ownGroup);
+        QVERIFY2(l.spread.isEmpty(), qPrintable(QString::number(l.fixtures.count())));
+    }
+    // ... «Por número» on the cyan of the heads: every FX of the group goes
+    // by number, the places they share too (the first one's came back)
+    const QList<quint32> headsFirst = { mac2, mac, pars.at(0), pars.at(1), pars.at(2), pars.at(3) };
+    prog.clear();
+    prog.selectFixtures(idList(headsFirst));
+    QVERIFY(macros.apply("white-flash"));
+    for (const FXScene::Layer &l : prog.fxLayerList())
+        QCOMPARE(l.spread, headsFirst);
+    prog.selectFixtures({ mac2, mac });
+    prog.sortFxByNumber("cyan");
+    const QList<quint32> byNumber = { mac, pars.at(0), pars.at(1), pars.at(2), pars.at(3), mac2 };
+    QCOMPARE(int(prog.fxLayerList().count()), 6);
+    for (const FXScene::Layer &l : prog.fxLayerList())
+        QVERIFY2(l.spread == byNumber, qPrintable(l.param));
+    // a red FX on the pars linked by hand to a zoom FX on the heads, saved as
+    // a macro of the user: it goes on again as it was, each FX over its own
+    // fixtures (FX ola A, second review: they took the places of the six)
+    prog.clear();
+    prog.selectFixtures(idList(six));
+    prog.setFx("red", { { "wave", -1 }, { "linked", true } });
+    prog.setFx("zoom", { { "wave", -1 }, { "linked", true } });
+    QCOMPARE(int(prog.fxLayerList().count()), 2);
+    QVERIFY(prog.fxLayerList().at(0).link > 0 && prog.fxLayerList().at(1).link == prog.fxLayerList().at(0).link);
+    const QString redZoom = macros.save("Red and zoom");
+    QVERIFY(redZoom.isEmpty() == false);
+    prog.clear();
+    prog.selectFixtures(idList(six));
+    QVERIFY(macros.apply(redZoom));
+    QCOMPARE(int(prog.fxLayerList().count()), 2);
+    QCOMPARE(prog.fxLayerList().at(0).fixtures, pars);
+    QCOMPARE(prog.fxLayerList().at(1).fixtures, QList<quint32>({ mac, mac2 }));
+    QVERIFY(prog.fxLayerList().at(0).link > 0 && prog.fxLayerList().at(1).link == prog.fxLayerList().at(0).link);
+    for (const FXScene::Layer &l : prog.fxLayerList())
+        QVERIFY2(l.spread.isEmpty(), qPrintable(l.param));
+
+    // «Persecución restando» under a dimmer at half: down to 0 in turn, never
+    // above its level (no base)
+    prog.clear();
+    prog.selectFixtures(idList(spots.mid(0, 2)));
+    prog.setChannelValue("dimmer", 128);
+    QCOMPARE(prog.valueMap().count(), 2);
+    QVERIFY(macros.apply("dip-chase"));
+    QCOMPARE(prog.valueMap().count(), 2);
+    renderFrames(m_doc, 25);
+    int low = 255, high = 0, both = 0;
+    for (int f = 0; f < 50; f++)
+    {
+        renderFrames(m_doc);
+        const int a = out(spots.at(0), "dimmer"), b = out(spots.at(1), "dimmer");
+        low = qMin(low, qMin(a, b));
+        high = qMax(high, qMax(a, b));
+        both += a == 0 && b == 0 ? 1 : 0;
+    }
+    QVERIFY2(low == 0 && high == 128 && both == 0, qPrintable(QString("%1-%2, %3").arg(low).arg(high).arg(both)));
+
+    // ... after «Persecución» (its dimmer base at 0, FX ola A review): the
+    // dimmers at 0 go to full, or it would stay black; a par (a virtual
+    // dimmer) dims its red
+    prog.clear();
+    prog.selectFixtures(idList({ spots.at(0), spots.at(1), rgb }));
+    prog.setChannelValue("red", 255);
+    QVERIFY(macros.apply("chase"));
+    QVERIFY(macros.apply("dip-chase"));
+    QCOMPARE(int(prog.fxLayerList().count()), 1);
+    QCOMPARE(prog.fxLayerList().first().mode, 11);
+    renderFrames(m_doc, 25);
+    low = 255;
+    high = 0;
+    int redLow = 255, redHigh = 0;
+    for (int f = 0; f < 100; f++)
+    {
+        renderFrames(m_doc);
+        const int a = out(spots.at(0), "dimmer"), b = out(spots.at(1), "dimmer");
+        low = qMin(low, qMin(a, b));
+        high = qMax(high, qMax(a, b));
+        redLow = qMin(redLow, out(rgb, "red"));
+        redHigh = qMax(redHigh, out(rgb, "red"));
+    }
+    QVERIFY2(low == 0 && high == 255, qPrintable(QString("%1-%2").arg(low).arg(high)));
+    QVERIFY2(redLow < 10 && redHigh > 245, qPrintable(QString("%1-%2").arg(redLow).arg(redHigh)));
+    // ... and «Ola restando» too (a dimmer above 0 stays where it is: at half,
+    // above)
+    auto dimmerValue = [&](quint32 fid) {
+        const QPair<quint32, quint32> key(fid, FXScene::channelFor(m_doc->fixture(fid), "dimmer"));
+        return prog.valueMap().contains(key) ? int(prog.valueMap().value(key)) : -1;
+    };
+    prog.clear();
+    prog.selectFixtures(idList(spots.mid(0, 2)));
+    QVERIFY(macros.apply("snap-wave"));
+    QCOMPARE(dimmerValue(spots.at(0)), 0);
+    QVERIFY(macros.apply("dip-wave"));
+    QCOMPARE(dimmerValue(spots.at(0)), 255);
+    QCOMPARE(dimmerValue(spots.at(1)), 255);
+
+    // «Tilt con luz»: full at the top of the tilt, out at its bottom; after
+    // a par in the selection (it doesn't move: no light on it, FX ola A
+    // review) the light of each head at the top of its own tilt
+    prog.clear();
+    prog.selectFixtures(idList({ rgb, spots.at(0), spots.at(1) }));
+    prog.setPosition(0.5, 0.5);
+    QVERIFY(macros.apply("tilt-light"));
+    renderFrames(m_doc, 25);
+    for (int s = 0; s < 2; s++)
+    {
+        int top = -1, topLight = -1, bottom = 256, bottomLight = -1;
+        // (20 BPM: 150 frames a cycle)
+        for (int f = 0; f < 160; f++)
+        {
+            renderFrames(m_doc);
+            const int tilt = out(spots.at(s), "tilt"), light = out(spots.at(s), "dimmer");
+            if (tilt > top)
+            {
+                top = tilt;
+                topLight = light;
+            }
+            if (tilt < bottom)
+            {
+                bottom = tilt;
+                bottomLight = light;
+            }
+        }
+        QVERIFY2(top - bottom > 40, qPrintable(QString("%1: %2-%3").arg(s).arg(bottom).arg(top)));
+        QVERIFY2(topLight > 240 && bottomLight < 15, qPrintable(QString("%1: %2 %3").arg(s).arg(topLight).arg(bottomLight)));
+    }
+    // ... a circle on two heads linked by hand to a chase on them and two
+    // pars, saved as a macro of the user: the chase goes on the four again
+    // (FX ola A, second review: only on the heads that move, as «Tilt con luz»)
+    const QList<quint32> four = { spots.at(0), spots.at(1), pars.at(0), pars.at(1) };
+    prog.clear();
+    prog.selectFixtures(idList(spots.mid(0, 2)));
+    prog.setFx("pantilt", { { "linked", true } });
+    prog.selectFixtures(idList(four));
+    prog.setFx("dimmer", { { "step", -1 }, { "linked", true } });
+    QCOMPARE(int(prog.fxLayerList().count()), 2);
+    QCOMPARE(prog.fxLayerList().at(1).fixtures, four);
+    QVERIFY(prog.fxLayerList().at(0).link > 0 && prog.fxLayerList().at(1).link == prog.fxLayerList().at(0).link);
+    const QString circleChase = macros.save("Circle and chase");
+    QVERIFY(circleChase.isEmpty() == false);
+    prog.clear();
+    prog.selectFixtures(idList(four));
+    QVERIFY(macros.apply(circleChase));
+    QCOMPARE(int(prog.fxLayerList().count()), 2);
+    QCOMPARE(prog.fxLayerList().at(0).fixtures, spots.mid(0, 2));
+    QCOMPARE(prog.fxLayerList().at(1).fixtures, four);
+
+    // what a macro gives a base to without moving it leaves the FX it had
+    // (FX ola A review): «Fuego» after «Colores al corte» leaves no blue FX,
+    // «Rojo / azul» after «Destello blanco» no green one; a position macro
+    // takes the whole movement: «Sierra de tilt» after «Zigzag», no pan FX
+    auto fxParams = [&]() {
+        QStringList list;
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            list.append(l.param);
+        list.sort();
+        return list.join(' ');
+    };
+    prog.clear();
+    prog.selectFixtures({ rgb });
+    QVERIFY(macros.apply("colour-snap-wave"));
+    QCOMPARE(fxParams(), QString("blue green red"));
+    QVERIFY(macros.apply("fire"));
+    QCOMPARE(fxParams(), QString("green red"));
+    QVERIFY(macros.apply("white-flash"));
+    QVERIFY(macros.apply("red-blue"));
+    QCOMPARE(fxParams(), QString("blue red"));
+    prog.clear();
+    prog.selectFixtures(idList(spots.mid(0, 2)));
+    QVERIFY(macros.apply("zigzag"));
+    QCOMPARE(fxParams(), QString("pan tilt"));
+    QVERIFY(macros.apply("tilt-saw"));
+    QCOMPARE(fxParams(), QString("tilt"));
+
+    // the looks, on six heads: «Círculo en espejo» the second half backwards
+    // (a mirror, its wave too), «Cruzados» every other one with its pan
+    // inverted, «Abanico que respira» the outer ones widest, the second half
+    // inverted
+    prog.clear();
+    prog.selectFixtures(idList(spots));
+    QVERIFY(macros.apply("circle-mirror"));
+    FXScene::Layer layer = prog.fxLayerList().first();
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(layer.shapeOf(spots.at(i)).reverse, i >= 3);
+    QVERIFY(prog.fxOf("pantilt").value("mirror").toBool());
+    QVERIFY(macros.apply("criss-cross"));
+    QCOMPARE(prog.fxLayerList().count(), 1);
+    layer = prog.fxLayerList().first();
+    QCOMPARE(layer.figure, int(FXScene::Diagonal));
+    for (int i = 0; i < 6; i++)
+        QCOMPARE(layer.shapeOf(spots.at(i)).panInvert, i % 2 == 1);
+    QVERIFY(prog.fxOf("pantilt").value("mirror").toBool() == false);
+    QVERIFY(macros.apply("breathing-fan"));
+    layer = prog.fxLayerList().first();
+    const QList<int> fan = { 45, 27, 9, 9, 27, 45 };
+    for (int i = 0; i < 6; i++)
+    {
+        QCOMPARE(layer.shapeOf(spots.at(i)).swing, fan.at(i));
+        QCOMPARE(layer.shapeOf(spots.at(i)).panInvert, i >= 3);
+    }
+    // «Zigzag»: a pan FX and a tilt FX side by side, not linked (the tilt
+    // four times as fast); they take the heads out of the pan/tilt FX
+    QVERIFY(macros.apply("zigzag"));
+    QCOMPARE(prog.fxLayerList().count(), 2);
+    const FXScene::Layer pan = prog.fxLayerList().at(0), tilt = prog.fxLayerList().at(1);
+    QCOMPARE(pan.param, QString("pan"));
+    QCOMPARE(tilt.param, QString("tilt"));
+    QCOMPARE(pan.fixtures, spots);
+    QCOMPARE(tilt.fixtures, spots);
+    QVERIFY(pan.link == 0 && tilt.link == 0);
+    QCOMPARE(tilt.multiplier, 4.0);
+    prog.clear();
+    renderFrames(m_doc, 3);
+}
+
+/*********************************************************************
+ * The shape of an FX by name, the timing chips (FX «Ola A», A2)
+ *********************************************************************/
+
+/** components/fxshapes.js, read from the sources now, in $engine: "" done,
+ *  else what failed */
+static QString loadFxShapes(QJSEngine &engine)
+{
+    QFile file(QStringLiteral(DTC_QML "/components/fxshapes.js"));
+    if (file.open(QIODevice::ReadOnly) == false)
+        return file.fileName();
+    const QJSValue loaded = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+    return loaded.isError() ? loaded.toString() : QString();
+}
+
+void Backend_Test::fxShapeAxesJs()
+{
+    // components/fxshapes.js: the shape of an FX by three named axes (the
+    // shape, the side of the base, the direction over the fixtures) for the
+    // mode the show keeps (FXScene::modeValue), one to one
+    QJSEngine engine;
+    const QString failed = loadFxShapes(engine);
+    QVERIFY2(failed.isEmpty(), qPrintable(failed));
+    // (what an expression gives, as JSON; as a number, -100 for none)
+    auto js = [&engine](const QString &code) {
+        const QJSValue value = engine.evaluate(QStringLiteral("JSON.stringify(") + code + QLatin1Char(')'));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    auto number = [&engine](const QString &code) {
+        const QJSValue value = engine.evaluate(code);
+        return value.isNumber() ? value.toInt() : -100;
+    };
+    // (the axes of a mode in words: "shape side forward|back", "none")
+    const QJSValue helper = engine.evaluate(QStringLiteral(
+        "function axesText(m) {\n"
+        "    const a = axesOf(m)\n"
+        "    return a === null ? 'none' : a.shape + ' ' + a.side + ' ' + (a.reversed ? 'back' : 'forward')\n"
+        "}\n"));
+    QVERIFY2(helper.isError() == false, qPrintable(helper.toString()));
+    auto axes = [&engine](int mode) { return engine.evaluate(QString("axesText(%1)").arg(mode)).toString(); };
+
+    // the shapes in the order of the picker (four a row: the smooth ones over
+    // their snap twins), the sides of the base, the modes
+    const QStringList shapes = { "sine", "bump", "triangle", "sawUp", "square", "pulse", "invertedSquare", "sawDown" };
+    const QStringList sides = { "around", "above", "below" };
+    QCOMPARE(js("shapeKeys()"), QString("[\"%1\"]").arg(shapes.join("\",\"")));
+    QCOMPARE(js("sides"), QString("[\"%1\"]").arg(sides.join("\",\"")));
+    QCOMPARE(number("modeCount"), int(FXScene::ModeCount));
+
+    // each mode by name: the sine, the triangle, the square and the inverted
+    // square around the base, the bump and the pulse above or below it, the
+    // saws on each side (around it: through it); from the first fixture to
+    // the last, or back
+    const QStringList named = {
+        "",
+        "sine around forward", "sine around back",
+        "bump above forward", "bump above back", "bump below forward", "bump below back",
+        "square around forward", "square around back",
+        "pulse above forward", "pulse above back", "pulse below forward", "pulse below back",
+        "invertedSquare around forward", "invertedSquare around back",
+        "sawDown above forward", "sawUp above forward", "sawUp below forward", "sawDown below forward",
+        "triangle around forward", "triangle around back",
+        "sawDown around forward", "sawUp around forward",
+    };
+    QCOMPARE(int(named.count()), FXScene::ModeCount + 1);
+    for (int mode = 1; mode <= FXScene::ModeCount; mode++)
+        QVERIFY2(axes(mode) == named.at(mode), qPrintable(QString("%1: %2").arg(mode).arg(axes(mode))));
+    // ... a number that is no mode: none
+    for (int never : { 0, -1, 23, 99 })
+        QCOMPARE(axes(never), QString("none"));
+    QCOMPARE(js("[axesOf('3'), axesOf(2.5), axesOf(null), axesOf(undefined)]"), QString("[null,null,null,null]"));
+
+    // every triple the picker offers is one mode, every mode one triple; a
+    // side or a direction a shape doesn't have: none
+    QSet<int> modes;
+    for (const QString &shape : shapes)
+        for (const QString &side : sides)
+            for (bool back : { false, true })
+            {
+                const QString triple = QString("'%1', '%2', %3").arg(shape, side, QLatin1String(back ? "true" : "false"));
+                const int mode = number(QString("modeOf(%1)").arg(triple));
+                const bool has = js(QString("sidesOf('%1').indexOf('%2') >= 0").arg(shape, side)) == QLatin1String("true");
+                const bool goesBack = js(QString("canReverse('%1', '%2')").arg(shape, side)) == QLatin1String("true");
+                QVERIFY2(mode >= 0 && mode <= FXScene::ModeCount, qPrintable(triple));
+                QVERIFY2((mode > 0) == (has && (back == false || goesBack)), qPrintable(triple));
+                if (mode == 0)
+                    continue;
+                QVERIFY2(modes.contains(mode) == false, qPrintable(triple));
+                modes.insert(mode);
+                QCOMPARE(axes(mode), QString("%1 %2 %3").arg(shape, side, QLatin1String(back ? "back" : "forward")));
+            }
+    QCOMPARE(int(modes.count()), int(FXScene::ModeCount));
+    QCOMPARE(js("[sidesOf('sine'), sidesOf('bump'), sidesOf('sawUp'), sidesOf('pulse'), sidesOf('nothing')]"),
+             QString("[[\"around\"],[\"above\",\"below\"],[\"around\",\"above\",\"below\"],[\"above\",\"below\"],[]]"));
+    QCOMPARE(js("[modeOf('nothing', 'around', false), modeOf('sine', 'above', false), modeOf('sawUp', 'around', true)]"),
+             QString("[0,0,0]"));
+    // ... a shape clicked keeps the side and the direction chosen when it has
+    // them; else its first side, from the first fixture to the last
+    QCOMPARE(js("[pick('bump', 'around', false), pick('bump', 'below', true), pick('sine', 'below', true),"
+                " pick('sawUp', 'around', true), pick('sawDown', 'below', true), pick('pulse', 'above', true),"
+                " pick('triangle', 'above', false), pick('nothing', 'around', false)]"),
+             QString("[3,6,2,22,18,10,19,0]"));
+
+    // the names are what the engine plays (64 points of a cycle, none on an
+    // edge): the curve of the shape on its side of the base. From the last
+    // fixture to the first a sine, a triangle or a square runs backwards in
+    // time (it starts on the other side of the base); a bump or a pulse
+    // keeps its values
+    auto triangle = [](qreal p) { return p < 0.25 ? 4.0 * p : p < 0.75 ? 2.0 - 4.0 * p : 4.0 * p - 4.0; };
+    for (int mode = 1; mode <= FXScene::ModeCount; mode++)
+    {
+        const QStringList a = axes(mode).split(' ');
+        QCOMPARE(int(a.count()), 3);
+        const QString shape = a.at(0), side = a.at(1);
+        const bool back = a.at(2) == QLatin1String("back");
+        QCOMPARE(back, FXScene::modeReversed(mode));
+        QCOMPARE(js(QString("isReversed(%1)").arg(mode)), QString(back ? "true" : "false"));
+        const qreal sign = side == QLatin1String("below") ? -1.0 : 1.0;
+        qreal low = 1.0, high = -1.0;
+        for (int k = 0; k < 64; k++)
+        {
+            const qreal p = (k + 0.5) / 64.0;
+            const qreal t = back && side == QLatin1String("around") ? 1.0 - p : p;
+            qreal want = -9.0;
+            if (shape == QLatin1String("sine"))
+                want = qSin(2.0 * M_PI * t);
+            else if (shape == QLatin1String("triangle"))
+                want = triangle(t);
+            else if (shape == QLatin1String("square"))
+                want = t < 0.5 ? 1.0 : -1.0;
+            else if (shape == QLatin1String("invertedSquare"))
+                want = t < 0.5 ? -1.0 : 1.0;
+            else if (shape == QLatin1String("bump"))
+                want = sign * (1.0 - qCos(2.0 * M_PI * t)) / 2.0;
+            else if (shape == QLatin1String("pulse"))
+                want = sign * (t < 0.5 ? 1.0 : 0.0);
+            else if (shape == QLatin1String("sawUp"))
+                want = side == QLatin1String("around") ? 2.0 * t - 1.0 : side == QLatin1String("above") ? t : t - 1.0;
+            else if (shape == QLatin1String("sawDown"))
+                want = side == QLatin1String("around") ? 1.0 - 2.0 * t : side == QLatin1String("above") ? 1.0 - t : -t;
+            const qreal got = FXScene::modeValue(mode, p);
+            QVERIFY2(qAbs(got - want) < 1e-9, qPrintable(QString("mode %1 (%2) at %3: %4, not %5")
+                                                             .arg(mode).arg(axes(mode)).arg(p).arg(got).arg(want)));
+            low = qMin(low, got);
+            high = qMax(high, got);
+        }
+        // ... on its side of the base
+        const bool above = low > -1e-9 && high > 0.9, below = high < 1e-9 && low < -0.9, around = low < -0.9 && high > 0.9;
+        QVERIFY2(side == QLatin1String("above") ? above : side == QLatin1String("below") ? below : around,
+                 qPrintable(axes(mode)));
+    }
+
+    // the same shape the other way round (the chips «Inside out» and
+    // «Backwards»): two by two; the saws have none
+    for (int mode = 1; mode <= FXScene::ModeCount; mode++)
+    {
+        const int twin = number(QString("travelTwin(%1)").arg(mode));
+        const QStringList a = axes(mode).split(' ');
+        if (a.at(0).startsWith(QLatin1String("saw")))
+        {
+            QCOMPARE(twin, 0);
+            continue;
+        }
+        QVERIFY2(twin > 0 && twin != mode, qPrintable(QString::number(mode)));
+        QCOMPARE(number(QString("travelTwin(%1)").arg(twin)), mode);
+        const QStringList b = axes(twin).split(' ');
+        QCOMPARE(b.mid(0, 2), a.mid(0, 2));
+        QVERIFY(b.at(2) != a.at(2));
+    }
+    QCOMPARE(js("[travelTwin(0), travelTwin(23), snapSoftTwin(0), snapSoftTwin(23)]"), QString("[0,0,0,0]"));
+    // the snap shape of a smooth one and back (the chip «Snap / soft»): the
+    // square of a sine, the pulse of a bump, on its side and its way (high
+    // where the other is high); the others none
+    const QList<QPair<int, int>> snaps = { { 1, 7 }, { 2, 8 }, { 3, 9 }, { 4, 10 }, { 5, 11 }, { 6, 12 } };
+    for (int mode = 1; mode <= FXScene::ModeCount; mode++)
+    {
+        int twin = 0;
+        for (const QPair<int, int> &s : snaps)
+            twin = s.first == mode ? s.second : s.second == mode ? s.first : twin;
+        QCOMPARE(number(QString("snapSoftTwin(%1)").arg(mode)), twin);
+        if (twin == 0)
+            continue;
+        QCOMPARE(axes(twin).section(' ', 1), axes(mode).section(' ', 1));
+        qreal together = 0.0;
+        for (int k = 0; k < 64; k++)
+            together += FXScene::modeValue(mode, (k + 0.5) / 64.0) * FXScene::modeValue(twin, (k + 0.5) / 64.0);
+        QVERIFY2(together > 10.0, qPrintable(QString("%1 and %2: %3").arg(mode).arg(twin).arg(together)));
+    }
+}
+
+void Backend_Test::fxTimingChipsJs()
+{
+    // components/fxshapes.js: the timing chips of FxControls. What a click
+    // sends (the timing fields of the FX; the mode for a few, never a mode of
+    // the fixtures' own), whether a chip is offered, whether it is lit
+    QJSEngine engine;
+    const QString failed = loadFxShapes(engine);
+    QVERIFY2(failed.isEmpty(), qPrintable(failed));
+    auto js = [&engine](const QString &code) {
+        const QJSValue value = engine.evaluate(QStringLiteral("JSON.stringify(") + code + QLatin1Char(')'));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    // F: a bump above the base, all at once, as the controls get it
+    // (FxTools::layerToMap); on(): F with some fields of its own; what a chip
+    // sends, its fields by name ("null": it can't); the chips lit; the FX
+    // after a click
+    const QJSValue helper = engine.evaluate(QStringLiteral(
+        "var F = { mode: 3, panTilt: false, wave: 0, step: 0, grouping: 0, groupSize: 2, order: 0, mixed: {} }\n"
+        "function on(o) { return Object.assign({}, F, o) }\n"
+        "function sends(key, fx) {\n"
+        "    const c = chipChanges(key, fx)\n"
+        "    return c === null ? 'null' : Object.keys(c).sort().map(k => k + '=' + c[k]).join(' ')\n"
+        "}\n"
+        "function lit(fx) { return chips.filter(k => chipOn(k, fx)).join(' ') }\n"
+        "function after(key, fx) { return Object.assign({}, fx, chipChanges(key, fx)) }\n"));
+    QVERIFY2(helper.isError() == false, qPrintable(helper.toString()));
+    auto sends = [&engine](const QString &key, const QString &fx = QStringLiteral("F")) {
+        const QJSValue value = engine.evaluate(QString("sends('%1', %2)").arg(key, fx));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    auto lit = [&engine](const QString &fx) { return engine.evaluate(QString("lit(%1)").arg(fx)).toString(); };
+
+    const QStringList chips = { "together", "wave", "oddEven", "threes", "chase", "random", "outsideIn", "insideOut",
+                                "backwards", "snapSoft" };
+    QCOMPARE(js("chips"), QString("[\"%1\"]").arg(chips.join("\",\"")));
+    // the fields they fill: the timing of the FX (and its mode), all of the
+    // FX; never a fixture's own value, shift or delay
+    for (const char *key : { "wave", "step", "grouping", "groupSize", "order" })
+        QVERIFY2(FxTools::timingKeys().contains(QLatin1String(key)), key);
+    QVERIFY(FxTools::ownKeys().contains(QLatin1String("mode")));
+    QCOMPARE(js("[F, on({ order: 2 }), on({ step: 3, grouping: 2 }), on({ grouping: 4, mode: 8 }), on({ panTilt: true }),"
+                " on({ partial: true }), {}].every(fx => chips.every(k => {\n"
+                "    const c = chipChanges(k, fx)\n"
+                "    return c === null || Object.keys(c).every(f => ['wave', 'step', 'grouping', 'groupSize', 'order', 'mode'].indexOf(f) >= 0)\n"
+                "}))"),
+             QString("true"));
+
+    // on F, each one
+    QCOMPARE(sends("together"), QString("grouping=0 step=0 wave=0"));
+    QCOMPARE(sends("wave"), QString("grouping=0 step=0 wave=-1"));
+    QCOMPARE(sends("oddEven"), QString("grouping=0 step=0 wave=2"));
+    QCOMPARE(sends("threes"), QString("groupSize=3 grouping=1 step=0 wave=-1"));
+    QCOMPARE(sends("chase"), QString("grouping=0 step=-1 wave=0"));
+    QCOMPARE(sends("random"), QString("grouping=0 order=2 step=-1 wave=0"));
+    QCOMPARE(sends("outsideIn"), QString("groupSize=2 grouping=4 step=0 wave=-1"));
+    // ... from the inside out: the ends paired, the shape from the last fixture to the first
+    QCOMPARE(sends("insideOut"), QString("groupSize=2 grouping=4 mode=4 step=0 wave=-1"));
+    QCOMPARE(sends("backwards"), QString("order=1"));
+    QCOMPARE(sends("snapSoft"), QString("mode=9"));
+    QCOMPARE(sends("nothing"), QString("null"));
+
+    // a random order goes back to the order of the selection (not with
+    // «Together», which has none, nor with «Random»); another order stays
+    for (const char *key : { "wave", "oddEven", "threes", "chase", "outsideIn", "insideOut" })
+    {
+        QStringList fields = sends(key).split(' ');
+        fields.append("order=0");
+        fields.sort();
+        QCOMPARE(sends(key, "on({ order: 2 })"), fields.join(' '));
+        QCOMPARE(sends(key, "on({ order: 1 })"), sends(key));
+        QCOMPARE(sends(key, "on({ order: 3 })"), sends(key));
+    }
+    QCOMPARE(sends("together", "on({ order: 2 })"), sends("together"));
+    QCOMPARE(sends("random", "on({ order: 2 })"), sends("random"));
+    // ... «Backwards»: the order the other way round; a random order or the
+    // order by number has no other way
+    QCOMPARE(sends("backwards", "on({ order: 1 })"), QString("order=0"));
+    QCOMPARE(sends("backwards", "on({ order: 2 })"), QString("null"));
+    QCOMPARE(sends("backwards", "on({ order: 3 })"), QString("null"));
+
+    // from the outside in or back over a step: a step still, over all of them
+    QCOMPARE(sends("outsideIn", "on({ step: 3 })"), QString("groupSize=2 grouping=4 step=-1 wave=0"));
+    QCOMPARE(sends("insideOut", "on({ step: -1 })"), QString("groupSize=2 grouping=4 mode=4 step=-1 wave=0"));
+    // ... the shape from the first fixture to the last (the ends lead) or
+    // back (the centre leads): the twin of the mode when it goes the other way
+    QCOMPARE(sends("outsideIn", "on({ mode: 4 })"), QString("groupSize=2 grouping=4 mode=3 step=0 wave=-1"));
+    QCOMPARE(sends("insideOut", "on({ mode: 4 })"), QString("groupSize=2 grouping=4 step=0 wave=-1"));
+    QCOMPARE(sends("insideOut", "on({ mode: 19 })"), QString("groupSize=2 grouping=4 mode=20 step=0 wave=-1"));
+    QCOMPARE(sends("outsideIn", "on({ mode: 14 })"), QString("groupSize=2 grouping=4 mode=13 step=0 wave=-1"));
+    // ... a saw has no way back: from the outside in only
+    for (int saw : { 15, 16, 17, 18, 21, 22 })
+    {
+        const QString fx = QString("on({ mode: %1 })").arg(saw);
+        QCOMPARE(sends("insideOut", fx), QString("null"));
+        QCOMPARE(sends("outsideIn", fx), QString("groupSize=2 grouping=4 step=0 wave=-1"));
+        QCOMPARE(sends("snapSoft", fx), QString("null"));
+    }
+    // ... «Backwards» from the outside in: in and out swap (the order would
+    // change nothing there)
+    QCOMPARE(sends("backwards", "on({ grouping: 4 })"), QString("mode=4"));
+    QCOMPARE(sends("backwards", "on({ grouping: 4, mode: 2 })"), QString("mode=1"));
+    QCOMPARE(sends("backwards", "on({ grouping: 4, order: 2 })"), QString("mode=4"));
+    QCOMPARE(sends("backwards", "on({ grouping: 4, mode: 16 })"), QString("null"));
+
+    // «Snap / soft»: the square of a sine, the pulse of a bump and back, on
+    // their side and their way; nothing for the others
+    const QList<QPair<int, int>> snaps = { { 1, 7 }, { 2, 8 }, { 3, 9 }, { 4, 10 }, { 5, 11 }, { 6, 12 } };
+    for (const QPair<int, int> &s : snaps)
+    {
+        QCOMPARE(sends("snapSoft", QString("on({ mode: %1 })").arg(s.first)), QString("mode=%1").arg(s.second));
+        QCOMPARE(sends("snapSoft", QString("on({ mode: %1 })").arg(s.second)), QString("mode=%1").arg(s.first));
+    }
+    for (int mode = 13; mode <= FXScene::ModeCount; mode++)
+        QCOMPARE(sends("snapSoft", QString("on({ mode: %1 })").arg(mode)), QString("null"));
+
+    // the mode only when the fixtures shown share it and are all of the FX:
+    // a click never makes a mode of their own. Nor on an FX linked to others
+    // (FX ola A review: the mode to it alone, its link group apart). The
+    // timing still goes
+    for (const char *some : { "mixed: { mode: true }", "partial: true", "linkedOthers: true" })
+    {
+        auto fx = [some](const char *more) { return QString("on({ %1%2 })").arg(QLatin1String(some), QLatin1String(more)); };
+        QCOMPARE(sends("insideOut", fx("")), QString("null"));
+        QCOMPARE(sends("snapSoft", fx("")), QString("null"));
+        QCOMPARE(sends("backwards", fx(", grouping: 4")), QString("null"));
+        QCOMPARE(sends("outsideIn", fx(", mode: 4")), QString("null"));
+        QCOMPARE(sends("outsideIn", fx("")), QString("groupSize=2 grouping=4 step=0 wave=-1"));
+        QCOMPARE(sends("insideOut", fx(", mode: 4")), QString("groupSize=2 grouping=4 step=0 wave=-1"));
+        QCOMPARE(sends("backwards", fx("")), QString("order=1"));
+        QCOMPARE(sends("wave", fx("")), QString("grouping=0 step=0 wave=-1"));
+    }
+    // ... linked, alone in its link group (FX ola A, second review): none to
+    // go apart from, the mode goes
+    QCOMPARE(sends("insideOut", "on({ mode: 9, linked: true })"), QString("groupSize=2 grouping=4 mode=10 step=0 wave=-1"));
+    QCOMPARE(sends("snapSoft", "on({ mode: 9, linked: true })"), QString("mode=3"));
+    QCOMPARE(sends("snapSoft", "on({ mode: 9, linked: true, linkedOthers: false })"), QString("mode=3"));
+    // ... «Backwards» over FX that don't share their grouping, or their order
+    // when the order is what turns them round: nothing (FX ola A review: some
+    // turned by the order, some by the mode)
+    QCOMPARE(sends("backwards", "on({ mixed: { order: true } })"), QString("null"));
+    QCOMPARE(sends("backwards", "on({ mixed: { grouping: true } })"), QString("null"));
+    QCOMPARE(sends("backwards", "on({ grouping: 4, mixed: { grouping: true } })"), QString("null"));
+    QCOMPARE(sends("backwards", "on({ grouping: 4, mixed: { order: true } })"), QString("mode=4"));
+
+    // why a chip is off (its tip says it): "" when it is on or not offered
+    auto blocked = [&engine](const QString &key, const QString &fx) {
+        const QJSValue value = engine.evaluate(QString("chipBlocked('%1', %2)").arg(key, fx));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    QCOMPARE(js("chips.map(k => chipBlocked(k, F)).join(',')"), QString("\",,,,,,,,,\""));
+    QCOMPARE(blocked("insideOut", "on({ partial: true })"), QString("partial"));
+    QCOMPARE(blocked("snapSoft", "on({ mixed: { mode: true } })"), QString("mixed"));
+    QCOMPARE(blocked("outsideIn", "on({ mode: 4, linkedOthers: true })"), QString("linked"));
+    QCOMPARE(blocked("outsideIn", "on({ mode: 4, linkedOthers: true, mixed: { mode: true } })"), QString("linked"));
+    QCOMPARE(blocked("outsideIn", "on({ mode: 4, linked: true, mixed: { mode: true } })"), QString("mixed"));
+    QCOMPARE(blocked("insideOut", "on({ mode: 15 })"), QString("noTwin"));
+    QCOMPARE(blocked("snapSoft", "on({ mode: 13 })"), QString("noTwin"));
+    QCOMPARE(blocked("backwards", "on({ grouping: 4, mode: 16 })"), QString("noTwin"));
+    QCOMPARE(blocked("backwards", "on({ grouping: 4, partial: true })"), QString("partial"));
+    QCOMPARE(blocked("backwards", "on({ order: 2 })"), QString("order"));
+    QCOMPARE(blocked("backwards", "on({ order: 3 })"), QString("order"));
+    QCOMPARE(blocked("backwards", "on({ mixed: { order: true } })"), QString("mixedTiming"));
+    QCOMPARE(blocked("backwards", "on({ grouping: 4, mixed: { grouping: true } })"), QString("mixedTiming"));
+    QCOMPARE(blocked("backwards", "on({ panTilt: true })"), QString(""));
+    QCOMPARE(blocked("nothing", "F"), QString(""));
+
+    // a pan/tilt FX: no chip of the mode (its figure has a «Backwards» of its
+    // own); the others as for any FX
+    const QString panTilt = QStringLiteral("on({ panTilt: true, mode: 2 })");
+    QCOMPARE(js(QString("chips.filter(k => chipShown(k, %1))").arg(panTilt)),
+             QString("[\"together\",\"wave\",\"oddEven\",\"threes\",\"chase\",\"random\",\"outsideIn\"]"));
+    for (const char *key : { "insideOut", "backwards", "snapSoft" })
+        QCOMPARE(sends(key, panTilt), QString("null"));
+    QCOMPARE(sends("outsideIn", panTilt), QString("groupSize=2 grouping=4 step=0 wave=-1"));
+    QCOMPARE(js("chips.filter(k => chipShown(k, F)).length"), QString("10"));
+    QCOMPARE(js("[chipShown('nothing', F), chipOn('nothing', F), chipChanges('nothing', F)]"), QString("[false,false,null]"));
+
+    // lit: a click would change nothing. After a click, that chip alone,
+    // whatever the FX was
+    for (const char *from : { "F", "on({ order: 2 })", "on({ step: 3, grouping: 2, groupSize: 4 })", "on({ mode: 20, wave: 4 })" })
+        for (const char *key : { "together", "wave", "oddEven", "threes", "chase", "random", "outsideIn", "insideOut" })
+        {
+            const QString now = lit(QString("after('%1', %2)").arg(QLatin1String(key), QLatin1String(from)));
+            QVERIFY2(now == QLatin1String(key),
+                     qPrintable(QString("%1 from %2: %3").arg(QLatin1String(key), QLatin1String(from), now)));
+        }
+    QCOMPARE(lit("F"), QString("together"));
+    QCOMPARE(lit("{}"), QString("together"));
+    // ... the swaps never (a click always changes something); the fixtures
+    // shown not sharing a field of a chip: not lit
+    QCOMPARE(js("[chipOn('backwards', F), chipOn('snapSoft', F), chipOn('backwards', after('backwards', F))]"),
+             QString("[false,false,false]"));
+    QCOMPARE(lit("on({ mixed: { wave: true } })"), QString(""));
+    QCOMPARE(lit("on({ wave: -1, mixed: { grouping: true } })"), QString(""));
+    QCOMPARE(lit("on({ grouping: 4, wave: -1, mixed: { mode: true } })"), QString(""));
+    // ... the swaps undone by a second click
+    QCOMPARE(js("after('backwards', after('backwards', F))"), js("F"));
+    QCOMPARE(js("after('snapSoft', after('snapSoft', F))"), js("F"));
+    QCOMPARE(js("after('backwards', after('backwards', on({ grouping: 4, mode: 19 })))"), js("on({ grouping: 4, mode: 19 })"));
+}
+
+void Backend_Test::fxModesInvertedSquareAndRamps()
+{
+    // the modes the picker named anew: 13 the inverted square (below the
+    // base first), 14 the same from the last fixture to the first (above it
+    // first), 21 and 22 the saws through the base (down, up)
+    for (int k = 0; k < 16; k++)
+    {
+        const qreal p = (k + 0.5) / 16.0;
+        QCOMPARE(FXScene::modeValue(13, p), p < 0.5 ? -1.0 : 1.0);
+        QCOMPARE(FXScene::modeValue(14, p), p < 0.5 ? 1.0 : -1.0);
+        QCOMPARE(FXScene::modeValue(21, p), 1.0 - 2.0 * p);
+        QCOMPARE(FXScene::modeValue(22, p), 2.0 * p - 1.0);
+    }
+    QVERIFY(FXScene::modeReversed(13) == false && FXScene::modeReversed(14));
+    QVERIFY(FXScene::modeReversed(21) == false && FXScene::modeReversed(22) == false);
+
+    // four dimmers at half, a wave over them: each one a quarter of a cycle
+    // after the one before it (30 BPM: a cycle of 100 frames; a swing of 50:
+    // a quarter of the range on each side of the base). Offline frames
+    QCOMPARE(int(MasterTimer::tick()), 20);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 4), 4);
+    QList<quint32> spots;
+    for (int i = 0; i < 4; i++)
+        spots.append(fxFixtureAt(m_doc, 9 * i));
+    QVERIFY(spots.contains(Fixture::invalidId()) == false);
+    const quint32 dimmer = FXScene::channelFor(m_doc->fixture(spots.first()), "dimmer");
+    QVERIFY(dimmer != QLCChannel::invalid());
+    auto out = [this, &spots, dimmer](int i) {
+        return renderedValue(m_doc, int(m_doc->fixture(spots.at(i))->address() + dimmer));
+    };
+    // a run: below or above the base 12 frames after the start (L, H); then
+    // over a cycle the frame each one jumped up and down (-1: never), how
+    // many frames went up or down by a bit, the lowest and the highest values
+    struct Run
+    {
+        QString start;
+        QList<int> up = { -1, -1, -1, -1 };
+        QList<int> down = { -1, -1, -1, -1 };
+        int rising = 0;
+        int falling = 0;
+        int low = 255;
+        int high = 0;
+    };
+    auto play = [&](int mode) {
+        Run run;
+        FXScene::Layer layer;
+        layer.param = "dimmer";
+        layer.mode = mode;
+        layer.swing = 50;
+        layer.bpm = 30;
+        layer.wave = -1;
+        layer.fixtures = spots;
+        FXScene *fx = new FXScene(m_doc);
+        fx->setFixtures(spots);
+        for (quint32 fid : std::as_const(spots))
+            fx->setValue(fid, dimmer, 128);
+        fx->setLayers({ layer });
+        fx->setFadeInSpeed(0);
+        if (m_doc->addFunction(fx) == false)
+            return run;
+        fx->start(m_doc->masterTimer(), FunctionParent::master());
+        renderFrames(m_doc, 12);
+        QList<int> last;
+        for (int i = 0; i < 4; i++)
+        {
+            last.append(out(i));
+            run.start += last.at(i) < 128 ? QLatin1Char('L') : last.at(i) > 128 ? QLatin1Char('H') : QLatin1Char('=');
+        }
+        for (int f = 0; f < 100; f++)
+        {
+            renderFrames(m_doc);
+            for (int i = 0; i < 4; i++)
+            {
+                const int value = out(i), moved = value - last.at(i);
+                if (moved > 60)
+                    run.up[i] = f;
+                else if (moved < -60)
+                    run.down[i] = f;
+                else if (moved > 0)
+                    run.rising++;
+                else if (moved < 0)
+                    run.falling++;
+                run.low = qMin(run.low, value);
+                run.high = qMax(run.high, value);
+                last[i] = value;
+            }
+        }
+        fx->stop(FunctionParent::master());
+        renderFrames(m_doc, 3);
+        m_doc->deleteFunction(fx->id());
+        return run;
+    };
+    // (the frames from $a to $b in a cycle; close to $want)
+    auto lag = [](int a, int b) { return ((b - a) % 100 + 100) % 100; };
+    auto about = [](int frames, int want) { return qAbs(frames - want) <= 1; };
+    auto said = [](const Run &r) {
+        QStringList up, down;
+        for (int i = 0; i < 4; i++)
+        {
+            up << QString::number(r.up.at(i));
+            down << QString::number(r.down.at(i));
+        }
+        return QString("%1, up %2, down %3, %4 rising, %5 falling, %6-%7")
+            .arg(r.start, up.join(','), down.join(','))
+            .arg(r.rising)
+            .arg(r.falling)
+            .arg(r.low)
+            .arg(r.high);
+    };
+
+    // 13: below the base first, then a snap above it; the first fixture first
+    Run run = play(13);
+    QVERIFY2(run.start == QLatin1String("LHHL"), qPrintable(said(run)));
+    QVERIFY2(run.rising == 0 && run.falling == 0, qPrintable(said(run)));
+    QVERIFY2(run.low >= 62 && run.low <= 66 && run.high >= 190 && run.high <= 194, qPrintable(said(run)));
+    for (int i = 0; i < 4; i++)
+        QVERIFY2(run.up.at(i) >= 0 && run.down.at(i) >= 0 && about(lag(run.down.at(i), run.up.at(i)), 50), qPrintable(said(run)));
+    for (int i = 1; i < 4; i++)
+        QVERIFY2(about(lag(run.up.at(i - 1), run.up.at(i)), 25), qPrintable(said(run)));
+
+    // 14: above the base first; the last fixture first
+    run = play(14);
+    QVERIFY2(run.start == QLatin1String("HLLH"), qPrintable(said(run)));
+    QVERIFY2(run.rising == 0 && run.falling == 0, qPrintable(said(run)));
+    QVERIFY2(run.low >= 62 && run.low <= 66 && run.high >= 190 && run.high <= 194, qPrintable(said(run)));
+    for (int i = 0; i < 4; i++)
+        QVERIFY2(run.up.at(i) >= 0 && run.down.at(i) >= 0 && about(lag(run.down.at(i), run.up.at(i)), 50), qPrintable(said(run)));
+    for (int i = 1; i < 4; i++)
+        QVERIFY2(about(lag(run.up.at(i), run.up.at(i - 1)), 25), qPrintable(said(run)));
+
+    // 21: down from above the base to below it, a snap back up; the first
+    // fixture first
+    run = play(21);
+    QVERIFY2(run.start == QLatin1String("HLLH"), qPrintable(said(run)));
+    QVERIFY2(run.rising == 0 && run.falling > 300, qPrintable(said(run)));
+    QVERIFY2(run.low >= 62 && run.low <= 68 && run.high >= 188 && run.high <= 194, qPrintable(said(run)));
+    for (int i = 0; i < 4; i++)
+        QVERIFY2(run.up.at(i) >= 0 && run.down.at(i) == -1, qPrintable(said(run)));
+    for (int i = 1; i < 4; i++)
+        QVERIFY2(about(lag(run.up.at(i - 1), run.up.at(i)), 25), qPrintable(said(run)));
+
+    // 22: up from below the base to above it, a snap back down; the first
+    // fixture first
+    run = play(22);
+    QVERIFY2(run.start == QLatin1String("LHHL"), qPrintable(said(run)));
+    QVERIFY2(run.falling == 0 && run.rising > 300, qPrintable(said(run)));
+    QVERIFY2(run.low >= 62 && run.low <= 68 && run.high >= 188 && run.high <= 194, qPrintable(said(run)));
+    for (int i = 0; i < 4; i++)
+        QVERIFY2(run.down.at(i) >= 0 && run.up.at(i) == -1, qPrintable(said(run)));
+    for (int i = 1; i < 4; i++)
+        QVERIFY2(about(lag(run.down.at(i - 1), run.down.at(i)), 25), qPrintable(said(run)));
+}
+
+void Backend_Test::fxShapePickerWired()
+{
+    const QString picker = readUtf8(DTC_QML "/components/FxShapePicker.qml").replace("\r\n", "\n");
+    const QString controls = readUtf8(DTC_QML "/components/FxControls.qml").replace("\r\n", "\n");
+    const QString panel = readUtf8(DTC_QML "/programmer/FxPanel.qml").replace("\r\n", "\n");
+    const QString editor = readUtf8(DTC_QML "/scenes/FxSceneEditor.qml").replace("\r\n", "\n");
+    const QString shapes = readUtf8(DTC_QML "/components/fxshapes.js").replace("\r\n", "\n");
+    QVERIFY(picker.isEmpty() == false && controls.isEmpty() == false && panel.isEmpty() == false &&
+            editor.isEmpty() == false && shapes.isEmpty() == false);
+    QJSEngine engine;
+    const QString failed = loadFxShapes(engine);
+    QVERIFY2(failed.isEmpty(), qPrintable(failed));
+    auto list = [&engine](const QString &code) { return engine.evaluate(code).toVariant().toStringList(); };
+
+    // fxshapes.js: plain JavaScript (this test runs it), no text of its own
+    for (const char *never : { ".pragma", "Qt.", "import ", "qsTr(" })
+        QVERIFY2(shapes.contains(QLatin1String(never)) == false, never);
+    // the picker and the controls read it
+    QVERIFY(picker.contains("\nimport \"fxshapes.js\" as Shapes\n"));
+    QVERIFY(controls.contains("\nimport \"fxshapes.js\" as Shapes\n"));
+    // every shape, side and chip by its name (qsTr: in the catalogues), each
+    // key its own word (FX ola A review); a chip with its tip
+    const QStringList keys = list("shapeKeys()") + list("sides");
+    QCOMPARE(int(keys.count()), 11);
+    const QHash<QString, QString> pickerWords = {
+        { "sine", "Sine" }, { "bump", "Bump" }, { "triangle", "Triangle" }, { "sawUp", "Saw up" },
+        { "square", "Square" }, { "pulse", "Pulse" }, { "invertedSquare", "Inverted square" },
+        { "sawDown", "Saw down" }, { "around", "Around" }, { "above", "Above" }, { "below", "Below" } };
+    QCOMPARE(int(pickerWords.count()), 11);
+    for (const QString &key : keys)
+        QVERIFY2(picker.contains(QString("        case \"%1\": return qsTr(\"%2\")\n").arg(key, pickerWords.value(key, "?"))),
+                 qPrintable(key));
+    const QStringList chips = list("chips");
+    QCOMPARE(int(chips.count()), 10);
+    const QHash<QString, QString> chipWords = {
+        { "together", "Together" }, { "wave", "Wave" }, { "oddEven", "Odd / even" }, { "threes", "In threes" },
+        { "chase", "Chase" }, { "random", "Random" }, { "outsideIn", "Outside in" }, { "insideOut", "Inside out" },
+        { "backwards", "Backwards" }, { "snapSoft", "Snap / soft" } };
+    QCOMPARE(int(chipWords.count()), 10);
+    for (const QString &key : chips)
+    {
+        QVERIFY2(controls.count(QString("        case \"%1\": return qsTr(\"").arg(key)) == 2, qPrintable(key));
+        QVERIFY2(controls.contains(QString("        case \"%1\": return qsTr(\"%2\")\n").arg(key, chipWords.value(key, "?"))),
+                 qPrintable(key));
+    }
+    // ... and why one is off (Shapes.chipBlocked), each reason its words
+    for (const char *reason : { "partial", "mixed", "linked", "noTwin", "order", "mixedTiming" })
+        QVERIFY2(controls.contains(QString("        case \"%1\": return qsTr(\"Off: ").arg(QLatin1String(reason))), reason);
+    QVERIFY(shapes.contains("\nfunction chipBlocked(key, fx) {\n"));
+    // the mode: its number in the help, never the name
+    QVERIFY(picker.contains("qsTr(\"%1 · %2 · %3 · mode %4\")"));
+    QVERIFY(picker.contains("qsTr(\"Mode\")") == false && controls.contains("qsTr(\"Mode") == false);
+    QVERIFY(controls.contains(": shapePicker.shapeName((Shapes.axesOf(controls.fx.mode || 1) || {}).shape)\n"));
+    // ... the fixtures not sharing it: «mixed», and the picker opens with
+    // none chosen (a click sends even the shape shown)
+    QVERIFY(controls.contains("qsTr(\"Shape: %1. Click to choose another\").arg(controls.mixed(\"mode\") ? qsTr(\"mixed\")"
+                              " : shapePicker.describe(controls.fx.mode || 1))"));
+    QVERIFY(controls.contains("onClicked: shapePicker.openFor(controls.panTilt, controls.panTilt ? (controls.fx.figure || 0) : (controls.fx.mode || 1),\n"));
+    QVERIFY(controls.contains(" !controls.panTilt && (controls.mixed(\"mode\") || controls.fx.active === false))\n"));
+    // ... the multipliers: ⅙ («Colour snap wave») by its fraction
+    QVERIFY(controls.contains("readonly property var multipliers: [0.125, 1 / 6, 0.25, 1 / 3, 0.5, 2 / 3, 1, 2, 3, 4, 8]\n"));
+    QVERIFY(controls.contains("[1 / 6, \"⅙\"]"));
+    // ... the drawing of a figure turned (a vertical eight standing up), of a
+    // mode from the last fixture to the first its twin with the arrow
+    const QString shapeCode = qmlCode(readUtf8(DTC_QML "/components/FxShape.qml").replace("\r\n", "\n"));
+    QVERIFY(shapeCode.contains("    property int rotate: 0\n"));
+    QVERIFY(shapeCode.contains("return Core.effects.fxModeCurve(reversed && Shapes.travelTwin(value) > 0 ? Shapes.travelTwin(value) : value, 64)\n"));
+    QVERIFY(shapeCode.contains("turned.push({ x: path[i].x * c - path[i].y * s, y: path[i].x * s + path[i].y * c })\n"));
+    QVERIFY(controls.contains("rotate: controls.panTilt ? (controls.fx.rotate || 0) : 0\n"));
+    QVERIFY(panel.contains("rotate: runRow.modelData.panTilt ? (runRow.modelData.rotate || 0) : 0\n"));
+    QVERIFY(panel.contains("rotate: macro.modelData.panTilt ? (macro.modelData.rotate || 0) : 0\n"));
+    QVERIFY(editor.contains("rotate: row.modelData.panTilt ? (row.modelData.rotate || 0) : 0\n"));
+
+    // the picker: each axis a mode of Shapes (the ones a shape doesn't have
+    // off), chosen by a click only; it plays at once and stays open
+    QVERIFY(picker.contains("readonly property int mode: Shapes.pick(modelData, picker.axes.side, picker.axes.reversed)\n"));
+    QVERIFY(picker.contains("onClicked: picker.choose(shapeCell.mode)\n"));
+    QVERIFY(picker.contains("readonly property bool can: Shapes.sidesOf(picker.axes.shape).indexOf(modelData) >= 0\n"));
+    QVERIFY(picker.contains("enabled: sideItem.can\n"));
+    QVERIFY(picker.contains("onClicked: picker.choose(Shapes.pick(picker.axes.shape, sideItem.modelData, picker.axes.reversed))\n"));
+    QVERIFY(picker.contains("readonly property bool can: !modelData || Shapes.canReverse(picker.axes.shape, picker.axes.side)\n"));
+    QVERIFY(picker.contains("enabled: directionItem.can\n"));
+    QVERIFY(picker.contains("onClicked: picker.choose(Shapes.modeOf(picker.axes.shape, picker.axes.side, directionItem.modelData))\n"));
+    const QString pickerCode = qmlCode(picker);
+    // ... a tip on each tile (its name in full, with the mode a click sends)
+    // and on each side and direction, on the item: off, it says why (FX ola
+    // A, second review)
+    const QString tile = blockAround(pickerCode, "Rectangle", "objectName: \"shape_\" + modelData");
+    QVERIFY2(tile.contains("objectName: \"shapeTip_\" + shapeCell.modelData\n") &&
+                 tile.contains("visible: shapeMouse.containsMouse\n") && tile.contains("text: picker.describe(shapeCell.mode)\n"),
+             qPrintable(tile));
+    const QString sideRow = blockAround(pickerCode, "Repeater", "model: picker.figure ? [] : Shapes.sides");
+    for (const char *line : { "HoverHandler { id: sideHover }\n", "objectName: \"sideTip_\" + sideItem.modelData\n",
+                              "visible: sideHover.hovered\n",
+                              "text: sideItem.can ? picker.sideName(sideItem.modelData) : qsTr(\"Off: this shape doesn't go on that side of the base\")\n" })
+        QVERIFY2(sideRow.contains(QLatin1String(line)), line);
+    const QString directionRow = blockAround(pickerCode, "Repeater", "model: picker.figure ? [] : [false, true]");
+    for (const char *line : { "HoverHandler { id: directionHover }\n",
+                              "objectName: directionItem.modelData ? \"directionTip_back\" : \"directionTip_forward\"\n",
+                              "visible: directionHover.hovered\n",
+                              "text: directionItem.can ? picker.directionName(directionItem.modelData)\n",
+                              ": qsTr(\"Off: this shape only goes from the first fixture to the last\")\n" })
+        QVERIFY2(directionRow.contains(QLatin1String(line)), line);
+    QVERIFY(sideRow.contains("ToolTip.visible") == false && directionRow.contains("ToolTip.visible") == false);
+    QVERIFY(pickerCode.contains("Core.") == false);
+    // ... what it sends: picked() in choose() (not the mode it has) and on a
+    // figure; nothing else
+    QCOMPARE(int(pickerCode.count("picked(")), 3);
+    const QString choose = blockAround(pickerCode, "function choose(mode)", "picked(mode)");
+    QVERIFY2(choose.contains("if (mode <= 0 || (mode === current && !mixed))\n            return\n") &&
+                 choose.contains("mixed = false\n        current = mode\n        picked(mode)\n"),
+             qPrintable(choose));
+    QVERIFY(pickerCode.contains("onClicked: { picker.picked(cell.index); picker.close() }"));
+    // ... the fixtures not sharing the shape: none chosen, nor its words
+    QVERIFY(pickerCode.contains("function openFor(isFigure, value, isMixed) {\n        figure = isFigure\n        current = value\n"
+                                "        mixed = !!isMixed\n        open()\n"));
+    QVERIFY(pickerCode.contains("readonly property bool selected: !picker.mixed && modelData === picker.axes.shape\n"));
+    QVERIFY(pickerCode.contains("highlighted: !picker.mixed && sideItem.modelData === picker.axes.side\n"));
+    QVERIFY(pickerCode.contains("highlighted: !picker.mixed && directionItem.modelData === picker.axes.reversed\n"));
+    // ... its words hidden, their line kept (FX ola A, second review: the
+    // picker moved under the hand at the first click)
+    const QString shapeMode = blockAround(pickerCode, "Text", "objectName: \"shapeMode\"");
+    QVERIFY2(shapeMode.contains("visible: !picker.figure\n") && shapeMode.contains("opacity: picker.mixed ? 0 : 1\n") &&
+                 shapeMode.contains("picker.mixed\n") == false,
+             qPrintable(shapeMode));
+    // ... each shape drawn as the mode a click sends; the figures of a
+    // pan/tilt FX only for one
+    QVERIFY(pickerCode.contains("value: shapeCell.mode\n"));
+    QVERIFY(pickerCode.contains("model: picker.figure ? Theme.fxFigureNames.length : 0\n"));
+    QVERIFY(pickerCode.contains("model: picker.figure ? [] : Shapes.shapeKeys()\n"));
+
+    // the chips: of Shapes, what a click sends and whether it is lit computed
+    // by it; under «FX timing», before its fields. Off: its tip says why (on
+    // the item: a button off gets no hover)
+    const QString chipRow = blockAround(controls, "Repeater", "model: Shapes.chips");
+    for (const char *line : { "readonly property var changes: Shapes.chipChanges(modelData, controls.fx)\n",
+                              "readonly property string blocked: Shapes.chipBlocked(modelData, controls.fx)\n",
+                              "objectName: \"chip_\" + chip.modelData\n", "visible: Shapes.chipShown(modelData, controls.fx)\n",
+                              "enabled: chip.changes !== null\n",
+                              "highlighted: controls.fx.active !== false && Shapes.chipOn(chip.modelData, controls.fx)\n",
+                              "text: controls.chipName(chip.modelData)\n",
+                              "HoverHandler { id: chipHover }\n", "visible: chipHover.hovered\n",
+                              "text: controls.chipTip(chip.modelData) + (chip.blocked.length > 0 ? \"\\n\" + controls.blockedTip(chip.blocked) : \"\")\n",
+                              "onClicked: if (chip.changes !== null) controls.edit(chip.changes)\n" })
+        QVERIFY2(chipRow.contains(QLatin1String(line)), line);
+    QVERIFY(chipRow.contains("ToolTip.visible: hovered") == false);
+    QVERIFY(controls.indexOf("qsTr(\"FX timing\")") < controls.indexOf("model: Shapes.chips") &&
+            controls.indexOf("model: Shapes.chips") < controls.indexOf("qsTr(\"Wave per X\")"));
+    // ... the shape picked: the mode, or the figure of a pan/tilt FX
+    QVERIFY(controls.contains("onPicked: (v) => controls.edit(controls.panTilt ? { figure: v } : { mode: v })\n"));
+    // nothing sent but by the hand: every edit in a handler of a control
+    int edits = 0;
+    for (const QString &line : qmlCode(controls).split('\n'))
+    {
+        const int at = int(line.indexOf("controls.edit("));
+        if (at < 0)
+            continue;
+        edits++;
+        const QString code = line.trimmed();
+        QVERIFY2(code.startsWith(QLatin1String("on")) && code.size() > 2 && code.at(2).isUpper() &&
+                     code.indexOf(QLatin1Char(':')) < code.indexOf(QLatin1String("controls.edit(")),
+                 qPrintable(line));
+    }
+    QVERIFY2(edits >= 20, qPrintable(QString::number(edits)));
+
+    // where FX timing is edited: «Programar» (FxPanel, on the selection) and
+    // the FX scene editor (its layer); the picker only in the controls
+    QStringList users, pickers;
+    QDirIterator qml(DTC_QML, { "*.qml" }, QDir::Files, QDirIterator::Subdirectories);
+    while (qml.hasNext())
+    {
+        const QString path = qml.next();
+        const QString code = qmlCode(readUtf8(path));
+        if (code.contains("FxControls {"))
+            users << QFileInfo(path).fileName();
+        if (code.contains("FxShapePicker {"))
+            pickers << QFileInfo(path).fileName();
+    }
+    users.sort();
+    QCOMPARE(users, QStringList({ "FxPanel.qml", "FxSceneEditor.qml" }));
+    QCOMPARE(pickers, QStringList({ "FxControls.qml" }));
+    const QString inPanel = blockAround(panel, "FxControls", "selectionBased: true");
+    QVERIFY2(inPanel.contains("fx: panel.fx\n") && inPanel.contains("onEdit: (props) => panel.edit(props)\n"), qPrintable(inPanel));
+    QVERIFY(panel.contains("        Core.programmer.setFx(param, props)\n"));
+    const QString inEditor = blockAround(editor, "FxControls", "fx: editor.currentLayer");
+    QVERIFY2(inEditor.contains("onEdit: (props) => Core.effects.setFxLayer(editor.info.id, editor.current, props)\n"),
+             qPrintable(inEditor));
+
+    // built in
+    const QString cmake = readUtf8(DTC_SOURCES "/../CMakeLists.txt");
+    QVERIFY(cmake.contains("    qml/components/fxshapes.js"));
+}
+
+void Backend_Test::fxTimingChipsOnScreen()
+{
+    // the real FxControls, FxShapePicker, FxShape, HSlider, AppButton,
+    // TimeSpin, IconLabel, Theme and fxshapes.js, read from the sources now,
+    // in a module of their own (its Core: the theme, the real effects);
+    // wired as FxPanel wires them (Programmer::fxOf and setFx, on the
+    // selection) or as the FX scene editor (EffectEditor::info and
+    // setFxLayer). Nothing renders
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 4), 4);
+    QList<quint32> spots;
+    for (int i = 0; i < 4; i++)
+        spots.append(fxFixtureAt(m_doc, 9 * i));
+    QVERIFY(spots.contains(Fixture::invalidId()) == false);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor effects(m_doc, &prog, &zones);
+
+    // a dimmer FX on the four: a bump above the base, all at once; two of
+    // them with a swing of their own, one shifted, one delayed
+    prog.selectFixtures(idList(spots));
+    prog.setChannelValue("dimmer", 128);
+    prog.setFx("dimmer", { { "mode", 3 }, { "swing", 100 }, { "bpm", 60 }, { "phase", 30 }, { "wait", 200 },
+                           { "wave", 0 }, { "step", 0 }, { "grouping", 0 }, { "order", 0 } });
+    prog.selectFixtures(idList(spots.mid(0, 2)));
+    prog.setFx("dimmer", { { "swing", 40 } });
+    prog.selectFixtures(idList(spots));
+    prog.setFxOffset("dimmer", spots.at(2), "shift", 90);
+    prog.setFxOffset("dimmer", spots.at(3), "delay", 500);
+    // (the layer of $param; its fixtures' modes; their swing, shift and delay)
+    auto layerOf = [&prog](const QString &param) {
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param == param)
+                return l;
+        return FXScene::Layer();
+    };
+    auto modesOf = [&spots](const FXScene::Layer &layer) {
+        QStringList list;
+        for (quint32 fid : spots)
+            list << QString::number(layer.shapeOf(fid).mode);
+        return list.join(' ');
+    };
+    auto ownOf = [&spots](const FXScene::Layer &layer) {
+        QStringList list;
+        for (quint32 fid : spots)
+        {
+            const FXScene::Shape s = layer.shapeOf(fid);
+            list << QString("%1/%2/%3").arg(s.swing).arg(s.shift).arg(s.delay);
+        }
+        return list.join(' ');
+    };
+    auto words = [](const FXScene::Layer &l) {
+        return QString("mode %1, wave %2, step %3, grouping %4 of %5, order %6, bpm %7, phase %8, wait %9")
+            .arg(l.mode)
+            .arg(l.wave)
+            .arg(l.step)
+            .arg(l.grouping)
+            .arg(l.groupSize)
+            .arg(l.order)
+            .arg(l.bpm)
+            .arg(l.phase)
+            .arg(l.wait);
+    };
+    const QString own = QStringLiteral("40/0/0 40/0/0 100/90/0 100/0/500");
+    QCOMPARE(prog.fxLayerList().count(), 1);
+    FXScene::Layer want = layerOf("dimmer");
+    QCOMPARE(modesOf(want), QString("3 3 3 3"));
+    QCOMPARE(ownOf(want), own);
+    QVERIFY(want.wave == 0 && want.step == 0 && want.grouping == FXScene::NoGrouping && want.order == FXScene::SelectionOrder);
+    QVERIFY(want.phase == 30 && want.wait == 200u && qFuzzyCompare(want.bpm, 60.0));
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "components/FxControls.qml", "components/FxShapePicker.qml", "components/FxShape.qml",
+                              "components/HSlider.qml", "components/AppButton.qml", "components/TimeSpin.qml",
+                              "components/IconLabel.qml", "components/fxshapes.js", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property var effects: realEffects
+    function setControlValue(control, value) { }
+}
+)QML")));
+    // the controls as FxPanel has them (or, with a scene, as the FX scene
+    // editor); what they sent, as JSON
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("fx.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+
+Item {
+    id: root
+    width: 760
+    height: 900
+
+    property string param: "dimmer"
+    /** An FX scene: its first FX, as its editor has it (-1: the programmer) */
+    property int sceneId: -1
+    property var fx: ({})
+    property var sent: []
+
+    function refresh() {
+        fx = sceneId >= 0 ? realEffects.info(sceneId).layers[0] : realProgrammer.fxOf(param)
+    }
+    function edit(props) {
+        sent = sent.concat([JSON.stringify(props)])
+        if (sceneId >= 0)
+            realEffects.setFxLayer(sceneId, 0, props)
+        else
+            realProgrammer.setFx(param, props)
+        refresh()
+    }
+    function sentText() { return sent.join("\n") }
+
+    onParamChanged: refresh()
+    onSceneIdChanged: refresh()
+    Component.onCompleted: refresh()
+    Connections {
+        target: realProgrammer
+        function onFxChanged() { root.refresh() }
+    }
+
+    FxControls {
+        objectName: "controls"
+        x: 10
+        y: 10
+        width: root.width - 20
+        selectionBased: root.sceneId < 0
+        fx: root.fx
+        sets: root.fx.sets || 1
+        partial: !!root.fx.partial
+        onEdit: (props) => root.edit(props)
+    }
+    // (a vertical eight, as the macro tiles draw it)
+    FxShape {
+        objectName: "turnedEight"
+        visible: false
+        figure: true
+        value: 1
+        rotate: 90
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realProgrammer"), &prog);
+    view.rootContext()->setContextProperty(QStringLiteral("realEffects"), &effects);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(760, 900);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("fx.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+
+    auto item = [&view](const QString &name) { return quickItemNamed(view.contentItem(), name); };
+    auto centre = [](QQuickItem *item) {
+        return item == nullptr ? QPoint(-1, -1) : item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+    };
+    auto nextFrame = [&view]() {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.update();
+        return frames.wait(3000);
+    };
+    // a click on the item named $name, the hand over it first (laid out on
+    // the last frame)
+    auto click = [&](const QString &name) {
+        QQuickItem *at = item(name);
+        if (at == nullptr || at->isVisible() == false)
+            return false;
+        nextFrame();
+        QTest::mouseMove(&view, centre(at));
+        nextFrame();
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, centre(at));
+        return true;
+    };
+    // what the controls sent, each as "key=value …" by name
+    auto sent = [root]() {
+        QVariant all;
+        QMetaObject::invokeMethod(root, "sentText", Q_RETURN_ARG(QVariant, all));
+        QStringList list;
+        for (const QString &json : all.toString().split('\n', Qt::SkipEmptyParts))
+        {
+            const QVariantMap map = QJsonDocument::fromJson(json.toUtf8()).object().toVariantMap();
+            QStringList fields;
+            for (auto it = map.cbegin(); it != map.cend(); ++it)
+                fields << it.key() + QLatin1Char('=') + it.value().toString();
+            list << fields.join(' ');
+        }
+        return list;
+    };
+    const QStringList chips = { "together", "wave", "oddEven", "threes", "chase", "random", "outsideIn", "insideOut",
+                                "backwards", "snapSoft" };
+    auto litChips = [&]() {
+        QStringList on;
+        for (const QString &chip : chips)
+        {
+            QQuickItem *at = item(QStringLiteral("chip_") + chip);
+            if (at != nullptr && at->isVisible() && at->property("highlighted").toBool())
+                on << chip;
+        }
+        return on.join(' ');
+    };
+    auto shapeName = [&item]() { return item("shapeName") == nullptr ? QString() : item("shapeName")->property("text").toString(); };
+    // (a var of QML as a list; the drawing in a tile of the picker)
+    auto listOf = [](const QVariant &v) {
+        return v.metaType() == QMetaType::fromType<QJSValue>() ? v.value<QJSValue>().toVariant().toList() : v.toList();
+    };
+    auto tileShape = [&item](const QString &name) -> QQuickItem * {
+        QQuickItem *tile = item(name);
+        if (tile == nullptr)
+            return nullptr;
+        for (QQuickItem *child : tile->childItems())
+            if (child->property("figure").isValid())
+                return child;
+        return nullptr;
+    };
+    auto tileValue = [&tileShape](const QString &name) {
+        return tileShape(name) == nullptr ? -1 : tileShape(name)->property("value").toInt();
+    };
+    // (each chip its own word)
+    const QStringList chipWords = { "Together", "Wave", "Odd / even", "In threes", "Chase", "Random", "Outside in",
+                                    "Inside out", "Backwards", "Snap / soft" };
+
+    // shown: the ten chips, «Together» lit (what the FX is), the shape by
+    // its name; nothing sent
+    for (int i = 0; i < chips.count(); i++)
+    {
+        QQuickItem *at = item(QStringLiteral("chip_") + chips.at(i));
+        QVERIFY2(at != nullptr && at->isVisible() && at->isEnabled(), qPrintable(chips.at(i)));
+        QCOMPARE(at->property("text").toString(), chipWords.at(i));
+    }
+    QCOMPARE(litChips(), QString("together"));
+    QCOMPARE(shapeName(), QString("Bump"));
+    QVERIFY(sent().isEmpty());
+    QVERIFY(layerOf("dimmer") == want);
+    // ... the multipliers, ⅙ among them («Colour snap wave»), by its fraction
+    QQuickItem *controlsItem = item("controls");
+    QVERIFY(controlsItem != nullptr);
+    const QVariantList multipliers = listOf(controlsItem->property("multiplierList"));
+    QCOMPARE(int(multipliers.count()), 11);
+    QVERIFY2(qAbs(multipliers.at(1).toDouble() - 1.0 / 6.0) < 1e-9, qPrintable(multipliers.at(1).toString()));
+    QVariant sixth;
+    QVERIFY(QMetaObject::invokeMethod(controlsItem, "multiplierText", Q_RETURN_ARG(QVariant, sixth), Q_ARG(QVariant, 1.0 / 6.0)));
+    QCOMPARE(sixth.toString(), QString("×⅙"));
+    // ... a figure turned (the tile of «Vertical eight»): as the engine turns it
+    QQuickItem *turned = item("turnedEight");
+    QVERIFY(turned != nullptr);
+    const QVariantList turnedPoints = listOf(turned->property("points"));
+    QCOMPARE(int(turnedPoints.count()), 65);
+    FXScene::Shape eightUp{};
+    eightUp.figure = 1;
+    eightUp.rotate = 90;
+    for (int i = 0; i <= 64; i++)
+    {
+        const QPointF point = FXScene::panTiltPoint(eightUp, qreal(i) / 64.0);
+        const QVariantMap got = turnedPoints.at(i).toMap();
+        QVERIFY2(qAbs(got.value("x").toDouble() - point.x()) < 1e-6 && qAbs(got.value("y").toDouble() - point.y()) < 1e-6,
+                 qPrintable(QString("%1: %2,%3 not %4,%5").arg(i).arg(got.value("x").toDouble()).arg(got.value("y").toDouble())
+                                .arg(point.x()).arg(point.y())));
+    }
+
+    // a click on a chip: its fields, to the whole FX; the speed, the swing,
+    // the phase, the wait and the fixtures' own values, shifts and delays
+    // stay. Lit: that chip (or the one it makes the FX)
+    struct Click
+    {
+        const char *chip;
+        const char *sends;
+        const char *lit;
+        std::function<void(FXScene::Layer &)> change;
+    };
+    const QList<Click> clicks = {
+        { "wave", "grouping=0 step=0 wave=-1", "wave", [](FXScene::Layer &l) { l.wave = -1; } },
+        { "insideOut", "groupSize=2 grouping=4 mode=4 step=0 wave=-1", "insideOut",
+          [](FXScene::Layer &l) {
+              l.grouping = FXScene::Mirror;
+              l.groupSize = 2;
+              l.mode = 4;
+          } },
+        // ... «Backwards» from the outside in: in and out swap
+        { "backwards", "mode=3", "outsideIn", [](FXScene::Layer &l) { l.mode = 3; } },
+        { "snapSoft", "mode=9", "outsideIn", [](FXScene::Layer &l) { l.mode = 9; } },
+        { "chase", "grouping=0 step=-1 wave=0", "chase",
+          [](FXScene::Layer &l) {
+              l.step = -1;
+              l.wave = 0;
+              l.grouping = FXScene::NoGrouping;
+          } },
+        { "random", "grouping=0 order=2 step=-1 wave=0", "random", [](FXScene::Layer &l) { l.order = FXScene::Shuffled; } },
+        { "threes", "groupSize=3 grouping=1 order=0 step=0 wave=-1", "threes",
+          [](FXScene::Layer &l) {
+              l.wave = -1;
+              l.step = 0;
+              l.grouping = FXScene::Every;
+              l.groupSize = 3;
+              l.order = FXScene::SelectionOrder;
+          } },
+        // ... «Backwards» elsewhere: the order
+        { "backwards", "order=1", "threes", [](FXScene::Layer &l) { l.order = FXScene::Reversed; } },
+        { "oddEven", "grouping=0 step=0 wave=2", "oddEven",
+          [](FXScene::Layer &l) {
+              l.wave = 2;
+              l.grouping = FXScene::NoGrouping;
+          } },
+        { "together", "grouping=0 step=0 wave=0", "together", [](FXScene::Layer &l) { l.wave = 0; } },
+    };
+    for (const Click &c : clicks)
+    {
+        const int before = int(sent().count());
+        QVERIFY2(click(QStringLiteral("chip_") + QLatin1String(c.chip)), c.chip);
+        QTRY_COMPARE(int(sent().count()), before + 1);
+        QCOMPARE(sent().last(), QString(c.sends));
+        c.change(want);
+        const FXScene::Layer now = layerOf("dimmer");
+        QVERIFY2(now == want, qPrintable(QString("%1: %2, not %3").arg(QLatin1String(c.chip), words(now), words(want))));
+        QCOMPARE(ownOf(now), own);
+        QTRY_COMPARE(litChips(), QString(c.lit));
+    }
+    // ... «Snap / soft» made it a pulse
+    QCOMPARE(shapeName(), QString("Pulse"));
+
+    // the picker: the shape on its three axes; opened, nothing sent. A click
+    // on an axis plays its mode at once on the whole FX, the picker open
+    QObject *picker = root->findChild<QObject *>(QStringLiteral("shapePicker"));
+    QVERIFY(picker != nullptr);
+    // (the tip $tip of the tile or of the side or direction button $name)
+    auto pickerTip = [&item](const QString &name, const QString &tip) -> QObject * {
+        QQuickItem *at = item(name);
+        QQuickItem *holder = at == nullptr ? nullptr : name.startsWith(QLatin1String("shape_")) ? at : at->parentItem();
+        return holder == nullptr ? nullptr : holder->findChild<QObject *>(tip);
+    };
+    int count = int(sent().count());
+    QVERIFY(click("shapeBox"));
+    QTRY_VERIFY(picker->property("opened").toBool());
+    QTRY_VERIFY(item("shape_pulse") != nullptr && item("shape_pulse")->isVisible());
+    QCOMPARE(int(sent().count()), count);
+    QCOMPARE(item("shapeMode")->property("text").toString(), QString("Pulse · Above · First to last · mode 9"));
+    QVERIFY(item("shape_pulse")->property("selected").toBool() && item("shape_sine")->property("selected").toBool() == false);
+    QVERIFY(item("side_around")->isEnabled() == false && item("side_above")->isEnabled() && item("side_below")->isEnabled());
+    QVERIFY(item("side_above")->property("highlighted").toBool() && item("direction_forward")->property("highlighted").toBool());
+    QVERIFY(item("direction_back")->isEnabled());
+    struct Axis
+    {
+        const char *name;
+        int mode;
+        const char *words;
+        // (an axis the shape doesn't have: off)
+        const char *off;
+    };
+    const QList<Axis> picks = {
+        { "side_below", 11, "Pulse · Below · First to last · mode 11", "side_around" },
+        { "direction_back", 12, "Pulse · Below · Last to first · mode 12", nullptr },
+        // (a shape: the side and the way it has of the ones chosen)
+        { "shape_bump", 6, "Bump · Below · Last to first · mode 6", "side_around" },
+        { "shape_sine", 2,"Sine · Around · Last to first · mode 2", "side_below" },
+        { "shape_sawUp", 22, "Saw up · Around · First to last · mode 22", "direction_back" },
+        { "side_above", 16, "Saw up · Above · First to last · mode 16", "direction_back" },
+        { "shape_invertedSquare", 13, "Inverted square · Around · First to last · mode 13", "side_above" },
+        { "direction_back", 14, "Inverted square · Around · Last to first · mode 14", nullptr },
+        { "shape_square", 8, "Square · Around · Last to first · mode 8", "side_above" },
+    };
+    for (const Axis &a : picks)
+    {
+        count = int(sent().count());
+        QVERIFY2(click(a.name), a.name);
+        QTRY_COMPARE(int(sent().count()), count + 1);
+        QCOMPARE(sent().last(), QString("mode=%1").arg(a.mode));
+        want.mode = a.mode;
+        const FXScene::Layer now = layerOf("dimmer");
+        QVERIFY2(now == want, qPrintable(QString("%1: %2").arg(QLatin1String(a.name), words(now))));
+        QCOMPARE(ownOf(now), own);
+        QTRY_COMPARE(item("shapeMode")->property("text").toString(), QString(a.words));
+        if (a.off != nullptr)
+            QVERIFY2(item(a.off)->isEnabled() == false, a.off);
+        // (a saw: no way back, its tip says so)
+        if (a.off != nullptr && QLatin1String(a.off) == QLatin1String("direction_back"))
+        {
+            QObject *backTip = pickerTip("direction_back", "directionTip_back");
+            QVERIFY(backTip != nullptr);
+            QCOMPARE(backTip->property("text").toString(), QString("Off: this shape only goes from the first fixture to the last"));
+        }
+        QVERIFY(picker->property("opened").toBool());
+        // ... lit: its shape (drawn as its mode), its side, its direction;
+        // nothing else
+        const QStringList axisWords = QString(a.words).split(QStringLiteral(" · "));
+        QStringList lit;
+        for (const char *key : { "sine", "bump", "triangle", "sawUp", "square", "pulse", "invertedSquare", "sawDown" })
+            if (item(QStringLiteral("shape_") + QLatin1String(key))->property("selected").toBool())
+            {
+                lit << QLatin1String(key);
+                QCOMPARE(tileValue(QStringLiteral("shape_") + QLatin1String(key)), a.mode);
+            }
+        for (const char *side : { "around", "above", "below" })
+            if (item(QStringLiteral("side_") + QLatin1String(side))->property("highlighted").toBool())
+                lit << QLatin1String(side);
+        for (const char *way : { "forward", "back" })
+            if (item(QStringLiteral("direction_") + QLatin1String(way))->property("highlighted").toBool())
+                lit << QLatin1String(way);
+        QCOMPARE(int(lit.count()), 3);
+        QCOMPARE(lit.at(1), axisWords.at(1).toLower());
+        QCOMPARE(lit.at(2), QString(axisWords.at(2) == QLatin1String("Last to first") ? "back" : "forward"));
+        // ... each tile the mode a click on it sends; one from the last
+        // fixture to the first drawn as its twin the other way (with the arrow)
+        if (a.mode == 12)
+        {
+            QCOMPARE(tileValue("shape_pulse"), 12);
+            QCOMPARE(tileValue("shape_bump"), 6);
+            QCOMPARE(tileValue("shape_sine"), 2);
+            QCOMPARE(tileValue("shape_sawUp"), 17);
+        }
+        if (a.mode == 8)
+        {
+            // (a square that way is still a square: not a square upside down)
+            QCOMPARE(tileValue("shape_square"), 8);
+            QCOMPARE(tileValue("shape_invertedSquare"), 14);
+            const QVariantList drawn = listOf(tileShape("shape_square")->property("points"));
+            const QVariantList forward = effects.fxModeCurve(7, 64), played = effects.fxModeCurve(8, 64);
+            QCOMPARE(int(drawn.count()), int(forward.count()));
+            int differs = 0;
+            for (int i = 0; i < drawn.count(); i++)
+            {
+                QVERIFY2(qAbs(drawn.at(i).toDouble() - forward.at(i).toDouble()) < 1e-9, qPrintable(QString::number(i)));
+                differs += qAbs(drawn.at(i).toDouble() - played.at(i).toDouble()) > 0.5 ? 1 : 0;
+            }
+            QVERIFY2(differs > 10, qPrintable(QString::number(differs)));
+            QVERIFY(tileShape("shape_square")->property("reversed").toBool());
+        }
+    }
+    // ... the axes it has already: nothing
+    count = int(sent().count());
+    QVERIFY(click("side_around"));
+    QVERIFY(click("direction_back"));
+    QVERIFY(click("shape_square"));
+    QCOMPARE(int(sent().count()), count);
+    // ... the tips (FX ola A, second review): a tile its name in full, with
+    // the mode a click sends; a side or a direction its name, or why it is
+    // off; the hand over one off shows it
+    for (const char *name : { "shape_square", "shape_sawUp", "side_around", "side_above", "direction_back" })
+    {
+        const QString key = QString(QLatin1String(name)).section('_', 1);
+        const QString tip = QString(QLatin1String(name)).section('_', 0, 0) + QStringLiteral("Tip_") + key;
+        QVERIFY2(pickerTip(QLatin1String(name), tip) != nullptr, name);
+    }
+    QCOMPARE(pickerTip("shape_square", "shapeTip_square")->property("text").toString(),
+             QString("Square · Around · Last to first · mode 8"));
+    QCOMPARE(pickerTip("shape_sawUp", "shapeTip_sawUp")->property("text").toString(),
+             QString("Saw up · Around · First to last · mode 22"));
+    QCOMPARE(pickerTip("side_around", "sideTip_around")->property("text").toString(), QString("Around"));
+    QCOMPARE(pickerTip("side_above", "sideTip_above")->property("text").toString(),
+             QString("Off: this shape doesn't go on that side of the base"));
+    QCOMPARE(pickerTip("direction_back", "directionTip_back")->property("text").toString(), QString("Last to first"));
+    QObject *aboveTip = pickerTip("side_above", "sideTip_above");
+    QObject *squareTip = pickerTip("shape_square", "shapeTip_square");
+    // (the hand away from the tile clicked last)
+    QTest::mouseMove(&view, QPoint(2, 890));
+    QTRY_VERIFY(aboveTip->property("visible").toBool() == false && squareTip->property("visible").toBool() == false);
+    nextFrame();
+    QTest::mouseMove(&view, centre(item("side_above")));
+    QTRY_VERIFY(aboveTip->property("visible").toBool());
+    QTest::mouseMove(&view, centre(item("shape_square")));
+    QTRY_VERIFY(aboveTip->property("visible").toBool() == false);
+    QTRY_VERIFY(squareTip->property("visible").toBool());
+    QTest::mouseMove(&view, QPoint(2, 890));
+    QTRY_VERIFY(squareTip->property("visible").toBool() == false);
+    QVERIFY(QMetaObject::invokeMethod(picker, "close"));
+    QTRY_VERIFY(picker->property("opened").toBool() == false);
+    QCOMPARE(shapeName(), QString("Square"));
+
+    // ... the fixtures not sharing the shape (FX ola A review): «mixed»; the
+    // picker opens with nothing chosen, and a click on the shape shown (the
+    // first one's) sends it to all of them
+    prog.selectFixtures({ spots.at(3) });
+    prog.setFx("dimmer", { { "mode", 7 } });
+    prog.selectFixtures(idList(spots));
+    QVERIFY(QMetaObject::invokeMethod(root, "refresh"));
+    QCOMPARE(modesOf(layerOf("dimmer")), QString("8 8 8 7"));
+    QTRY_COMPARE(shapeName(), QString("mixed"));
+    count = int(sent().count());
+    QVERIFY(click("shapeBox"));
+    QTRY_VERIFY(picker->property("opened").toBool());
+    QTRY_VERIFY(item("shape_square") != nullptr && item("shape_square")->isVisible());
+    QCOMPARE(int(sent().count()), count);
+    for (const char *key : { "shape_sine", "shape_square", "shape_invertedSquare" })
+        QVERIFY2(item(key)->property("selected").toBool() == false, key);
+    for (const char *key : { "side_around", "side_above", "side_below", "direction_forward", "direction_back" })
+        QVERIFY2(item(key)->property("highlighted").toBool() == false, key);
+    // (its words hidden, their line kept: the picker doesn't move under the
+    // hand at the first click, FX ola A second review)
+    QVERIFY(item("shapeMode")->isVisible() && item("shapeMode")->property("opacity").toReal() == 0);
+    nextFrame();
+    const qreal pickerHeight = picker->property("height").toReal();
+    const QPoint squareAt = centre(item("shape_square"));
+    QCOMPARE(tileValue("shape_square"), 8);
+    QVERIFY(click("shape_square"));
+    QTRY_COMPARE(int(sent().count()), count + 1);
+    QCOMPARE(sent().last(), QString("mode=8"));
+    QCOMPARE(modesOf(layerOf("dimmer")), QString("8 8 8 8"));
+    QVERIFY2(layerOf("dimmer") == want, qPrintable(words(layerOf("dimmer"))));
+    QCOMPARE(ownOf(layerOf("dimmer")), own);
+    QTRY_VERIFY(item("shape_square")->property("selected").toBool());
+    QVERIFY(item("shapeMode")->isVisible() && item("shapeMode")->property("opacity").toReal() == 1);
+    nextFrame();
+    QCOMPARE(picker->property("height").toReal(), pickerHeight);
+    QCOMPARE(centre(item("shape_square")), squareAt);
+    QVERIFY(picker->property("opened").toBool());
+    QVERIFY(QMetaObject::invokeMethod(picker, "close"));
+    QTRY_VERIFY(picker->property("opened").toBool() == false);
+    QCOMPARE(shapeName(), QString("Square"));
+
+    // all four selected: every chip there. Two of the four: the chips that
+    // would change the mode off (never a mode of their own); the timing
+    // still to the whole FX
+    for (const QString &chip : chips)
+        QVERIFY2(item(QStringLiteral("chip_") + chip)->isEnabled(), qPrintable(chip));
+    prog.selectFixtures(idList(spots.mid(0, 2)));
+    QVERIFY(QMetaObject::invokeMethod(root, "refresh"));
+    QTRY_VERIFY(item("chip_snapSoft")->isEnabled() == false);
+    QVERIFY(item("chip_outsideIn")->isEnabled() == false);
+    QVERIFY(item("chip_insideOut")->isEnabled() && item("chip_backwards")->isEnabled() && item("chip_wave")->isEnabled());
+    // ... the tip of one off says why (FX ola A review); the hand over it,
+    // off, shows it
+    auto tipOf = [&item](const QString &chip) -> QObject * {
+        QQuickItem *at = item(QStringLiteral("chip_") + chip);
+        return at == nullptr || at->parentItem() == nullptr
+                   ? nullptr : at->parentItem()->findChild<QObject *>(QStringLiteral("chipTip_") + chip);
+    };
+    QVERIFY(tipOf("snapSoft") != nullptr && tipOf("wave") != nullptr);
+    QCOMPARE(tipOf("snapSoft")->property("text").toString(),
+             QString("Swaps a snap shape and its smooth twin: square and sine, pulse and bump\n"
+                     "Off: it would change the shape, and not all the fixtures of this FX are selected"));
+    QCOMPARE(tipOf("outsideIn")->property("text").toString().section('\n', 1),
+             QString("Off: it would change the shape, and not all the fixtures of this FX are selected"));
+    QVERIFY(tipOf("wave")->property("text").toString().contains('\n') == false);
+    QVERIFY(tipOf("snapSoft")->property("visible").toBool() == false);
+    nextFrame();
+    QTest::mouseMove(&view, centre(item("chip_snapSoft")));
+    QTRY_VERIFY(tipOf("snapSoft")->property("visible").toBool());
+    QTest::mouseMove(&view, QPoint(2, 890));
+    QTRY_VERIFY(tipOf("snapSoft")->property("visible").toBool() == false);
+    count = int(sent().count());
+    QVERIFY(click("chip_snapSoft"));
+    QCOMPARE(int(sent().count()), count);
+    QVERIFY(click("chip_wave"));
+    QTRY_COMPARE(int(sent().count()), count + 1);
+    QCOMPARE(sent().last(), QString("grouping=0 step=0 wave=-1"));
+    want.wave = -1;
+    QVERIFY2(layerOf("dimmer") == want, qPrintable(words(layerOf("dimmer"))));
+    QCOMPARE(modesOf(layerOf("dimmer")), QString("8 8 8 8"));
+    QCOMPARE(ownOf(layerOf("dimmer")), own);
+
+    // a pan/tilt FX: no chip of the mode (its figure has a «Backwards» of
+    // its own); the others as for any FX
+    prog.selectFixtures(idList(spots));
+    prog.setFx("pantilt", { { "swing", 20 } });
+    QVERIFY(root->setProperty("param", "pantilt"));
+    QTRY_VERIFY(item("chip_insideOut")->isVisible() == false);
+    QVERIFY(item("chip_backwards")->isVisible() == false && item("chip_snapSoft")->isVisible() == false);
+    for (const char *chip : { "together", "wave", "oddEven", "threes", "chase", "random", "outsideIn" })
+        QVERIFY2(item(QStringLiteral("chip_") + QLatin1String(chip))->isVisible(), chip);
+    FXScene::Layer move = layerOf("pantilt");
+    QCOMPARE(move.param, QString("pantilt"));
+    count = int(sent().count());
+    QVERIFY(click("chip_threes"));
+    QTRY_COMPARE(int(sent().count()), count + 1);
+    QCOMPARE(sent().last(), QString("groupSize=3 grouping=1 step=0 wave=-1"));
+    move.wave = -1;
+    move.grouping = FXScene::Every;
+    move.groupSize = 3;
+    QVERIFY2(layerOf("pantilt") == move, qPrintable(words(layerOf("pantilt"))));
+    // ... its picker: the twelve figures, the one it has lit, no shape nor
+    // side; a click sends the figure and closes it
+    QCOMPARE(move.figure, 0);
+    QCOMPARE(shapeName(), QString("Circle"));
+    count = int(sent().count());
+    QVERIFY(click("shapeBox"));
+    QTRY_VERIFY(picker->property("opened").toBool());
+    QTRY_VERIFY(item("figure_11") != nullptr && item("figure_11")->isVisible());
+    QCOMPARE(int(sent().count()), count);
+    for (int f = 0; f < 12; f++)
+    {
+        QQuickItem *cell = item(QString("figure_%1").arg(f));
+        QVERIFY2(cell != nullptr && cell->isVisible() && cell->property("selected").toBool() == (f == 0), qPrintable(QString::number(f)));
+    }
+    QVERIFY(item("figure_12") == nullptr);
+    QVERIFY(item("shapeMode")->isVisible() == false);
+    QTRY_VERIFY(item("shape_square") == nullptr || item("shape_square")->isVisible() == false);
+    QVERIFY(item("side_around") == nullptr || item("side_around")->isVisible() == false);
+    QVERIFY(click("figure_1"));
+    QTRY_COMPARE(int(sent().count()), count + 1);
+    QCOMPARE(sent().last(), QString("figure=1"));
+    QTRY_VERIFY(picker->property("opened").toBool() == false);
+    move.figure = 1;
+    QVERIFY2(layerOf("pantilt") == move, qPrintable(words(layerOf("pantilt"))));
+    QTRY_COMPARE(shapeName(), QString("Eight"));
+    QVERIFY(layerOf("dimmer") == want);
+
+    // the FX scene editor: the same controls on the first FX of a scene; its
+    // fixtures' own swing and shift stay
+    FXScene::Layer layer;
+    layer.param = "dimmer";
+    layer.mode = 1;
+    layer.swing = 80;
+    layer.fixtures = spots;
+    FXScene::Own swung;
+    swung.swing = 30;
+    layer.own.insert(spots.at(1), swung);
+    FXScene::Own shifted;
+    shifted.shift = 45;
+    layer.own.insert(spots.at(3), shifted);
+    FXScene *scene = new FXScene(m_doc);
+    scene->setFixtures(spots);
+    scene->setLayers({ layer });
+    QVERIFY(m_doc->addFunction(scene));
+    const quint32 sceneId = scene->id();
+    auto sceneLayer = [this, sceneId]() {
+        const FXScene *fx = qobject_cast<FXScene *>(m_doc->function(sceneId));
+        return fx == nullptr || fx->layers().isEmpty() ? FXScene::Layer() : fx->layers().first();
+    };
+    FXScene::Layer wantScene = sceneLayer();
+    const QString sceneOwn = QStringLiteral("80/0/0 30/0/0 80/0/0 80/45/0");
+    QCOMPARE(ownOf(wantScene), sceneOwn);
+    count = int(sent().count());
+    QVERIFY(root->setProperty("sceneId", int(sceneId)));
+    QTRY_COMPARE(litChips(), QString("together"));
+    QCOMPARE(shapeName(), QString("Sine"));
+    QVERIFY(item("chip_insideOut")->isVisible() && item("chip_insideOut")->isEnabled());
+    QCOMPARE(int(sent().count()), count);
+    const QList<Click> sceneClicks = {
+        { "outsideIn", "groupSize=2 grouping=4 step=0 wave=-1", "outsideIn",
+          [](FXScene::Layer &l) {
+              l.grouping = FXScene::Mirror;
+              l.groupSize = 2;
+              l.wave = -1;
+          } },
+        { "insideOut", "groupSize=2 grouping=4 mode=2 step=0 wave=-1", "insideOut", [](FXScene::Layer &l) { l.mode = 2; } },
+        { "snapSoft", "mode=8", "insideOut", [](FXScene::Layer &l) { l.mode = 8; } },
+    };
+    for (const Click &c : sceneClicks)
+    {
+        const int before = int(sent().count());
+        QVERIFY2(click(QStringLiteral("chip_") + QLatin1String(c.chip)), c.chip);
+        QTRY_COMPARE(int(sent().count()), before + 1);
+        QCOMPARE(sent().last(), QString(c.sends));
+        c.change(wantScene);
+        const FXScene::Layer now = sceneLayer();
+        QVERIFY2(now == wantScene,
+                 qPrintable(QString("%1: %2, not %3").arg(QLatin1String(c.chip), words(now), words(wantScene))));
+        QCOMPARE(ownOf(now), sceneOwn);
+        QTRY_COMPARE(litChips(), QString(c.lit));
+    }
+    QCOMPARE(shapeName(), QString("Square"));
+    // ... a scene whose fixtures all do its FX their own way, the same (a
+    // sine back over a sine, made in the programmer): that is the shape
+    // shown, and the one a chip goes from (FX ola A review: «Snap / soft»
+    // went from the mode under it)
+    FXScene::Layer ownWay;
+    ownWay.param = "dimmer";
+    ownWay.mode = 1;
+    ownWay.swing = 80;
+    ownWay.fixtures = spots;
+    FXScene::Own back;
+    back.mode = 2;
+    for (quint32 fid : std::as_const(spots))
+        ownWay.own.insert(fid, back);
+    FXScene *scene2 = new FXScene(m_doc);
+    scene2->setFixtures(spots);
+    scene2->setLayers({ ownWay });
+    QVERIFY(m_doc->addFunction(scene2));
+    const quint32 scene2Id = scene2->id();
+    const QVariantMap info2 = effects.info(scene2Id).value("layers").toList().value(0).toMap();
+    QCOMPARE(info2.value("mode").toInt(), 2);
+    QVERIFY(info2.value("mixed").toMap().value("mode").toBool() == false);
+    count = int(sent().count());
+    QVERIFY(root->setProperty("sceneId", int(scene2Id)));
+    QTRY_COMPARE(litChips(), QString("together"));
+    QVERIFY(item("chip_snapSoft")->isEnabled());
+    QVERIFY(click("chip_snapSoft"));
+    QTRY_COMPARE(int(sent().count()), count + 1);
+    QCOMPARE(sent().last(), QString("mode=8"));
+    const FXScene *played = qobject_cast<FXScene *>(m_doc->function(scene2Id));
+    QVERIFY(played != nullptr && played->layers().count() == 1);
+    for (quint32 fid : std::as_const(spots))
+        QCOMPARE(played->layers().first().shapeOf(fid).mode, 8);
+    // ... the programmer's FX untouched
+    QVERIFY(layerOf("dimmer") == want && layerOf("pantilt") == move);
+
+    // a linked FX alone in its link group (FX ola A, second review): the
+    // chips that change the mode on, none to go apart from; linked to
+    // another FX, off, and the tip says why
+    QVERIFY(root->setProperty("sceneId", -1));
+    QVERIFY(root->setProperty("param", "dimmer"));
+    prog.selectFixtures(idList(spots));
+    prog.setFx("dimmer", { { "linked", true } });
+    QVariantMap dimmerFx = prog.fxOf("dimmer");
+    QVERIFY(dimmerFx.value("linked").toBool() && dimmerFx.value("linkedOthers").toBool() == false);
+    QVERIFY(QMetaObject::invokeMethod(root, "refresh"));
+    QTRY_VERIFY(item("chip_snapSoft")->isEnabled());
+    QVERIFY(item("chip_outsideIn")->isEnabled());
+    prog.setFx("pantilt", { { "linked", true } });
+    dimmerFx = prog.fxOf("dimmer");
+    QVERIFY(dimmerFx.value("linked").toBool() && dimmerFx.value("linkedOthers").toBool());
+    QVERIFY(QMetaObject::invokeMethod(root, "refresh"));
+    QTRY_VERIFY(item("chip_snapSoft")->isEnabled() == false);
+    QVERIFY(item("chip_outsideIn")->isEnabled() == false);
+    QCOMPARE(tipOf("snapSoft")->property("text").toString().section('\n', 1),
+             QString("Off: it would change the shape of this FX alone, and it is linked to others"));
+    // ... in an FX scene: its two FX linked, then one of them alone
+    FXScene::Layer linkedDimmer = FxTools::defaultLayer("dimmer");
+    linkedDimmer.fixtures = spots;
+    linkedDimmer.link = 1;
+    FXScene::Layer linkedMove = FxTools::defaultLayer("pantilt");
+    linkedMove.fixtures = spots;
+    linkedMove.link = 1;
+    FXScene *scene3 = new FXScene(m_doc);
+    scene3->setFixtures(spots);
+    scene3->setLayers({ linkedDimmer, linkedMove });
+    QVERIFY(m_doc->addFunction(scene3));
+    const quint32 scene3Id = scene3->id();
+    QVariantMap firstOf3 = effects.info(scene3Id).value("layers").toList().value(0).toMap();
+    QVERIFY(firstOf3.value("linked").toBool() && firstOf3.value("linkedOthers").toBool());
+    QVERIFY(root->setProperty("sceneId", int(scene3Id)));
+    QTRY_VERIFY(item("chip_snapSoft")->isEnabled() == false);
+    effects.removeFxLayer(scene3Id, 1);
+    firstOf3 = effects.info(scene3Id).value("layers").toList().value(0).toMap();
+    QVERIFY(firstOf3.value("linked").toBool() && firstOf3.value("linkedOthers").toBool() == false);
+    QVERIFY(QMetaObject::invokeMethod(root, "refresh"));
+    QTRY_VERIFY(item("chip_snapSoft")->isEnabled());
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+    prog.clear();
+    renderFrames(m_doc, 3);
 }
 
 #include "backend_test.moc"
