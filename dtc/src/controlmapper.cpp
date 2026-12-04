@@ -1971,7 +1971,7 @@ bool ControlMapper::isButton(const QString &target) const
 static const QStringList &pageIds()
 {
     static const QStringList ids = { "live", "show", "playbacks", "program", "scenes", "patch", "fixtures",
-                                     "outputs", "mappings", "options" };
+                                     "outputs", "mappings", "monitor", "options" };
     return ids;
 }
 
@@ -1979,7 +1979,7 @@ QVariantList ControlMapper::pages(const QString &keep) const
 {
     // (the names of the tabs, in the order of pageIds())
     const QStringList names = { tr("Live"), tr("Show"), tr("Playbacks"), tr("Program"), tr("Scenes"), tr("Patch"),
-                                tr("Fixtures"), tr("Outputs"), tr("Mappings"), tr("Options") };
+                                tr("Fixtures"), tr("Outputs"), tr("Mappings"), tr("Monitor"), tr("Options") };
     QVariantList list;
     for (int i = 0; i < pageIds().count(); i++)
         list.append(QVariantMap({ { "id", pageIds().at(i) }, { "name", names.value(i) } }));

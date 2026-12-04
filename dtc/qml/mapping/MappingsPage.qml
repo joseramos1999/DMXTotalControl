@@ -95,7 +95,6 @@ Item {
      * the top: a colour picked for a mapping down the list lost it.) */
     ListModel { id: mappingRows }
     ListModel { id: deviceRows }
-    ListModel { id: monitorRows }
 
     /** $model gets $rows, row by row in place */
     function fillRows(model, rows) {
@@ -158,33 +157,6 @@ Item {
         reassignMenu.candidates = Core.mapping.reassignCandidates(row.devKey)
         reassignMenu.popupBelow(button, true)
     }
-    // the monitor, newest first: the new messages go on top (the rows being
-    // read stay where they are), the oldest go
-    readonly property bool monitorShown: page.visible && page.tab === "monitor"
-    property int monitorSerial: 0
-    function monitorRow(e) {
-        return { msgTime: e.time || "", direction: e.direction || "", device: e.device || "",
-                 msgText: e.text || "", value: e.value !== undefined ? e.value : 0 }
-    }
-    function readMonitor(all) {
-        const list = Core.mapping.monitor
-        let fresh = 0
-        while (fresh < list.length && list[fresh].serial > monitorSerial)
-            fresh++
-        if (all || list.length === 0 || fresh === list.length || monitorRows.count + fresh < list.length) {
-            monitorRows.clear()
-            for (const e of list)
-                monitorRows.append(monitorRow(e))
-        } else {
-            for (let i = fresh - 1; i >= 0; i--)
-                monitorRows.insert(0, monitorRow(list[i]))
-            if (monitorRows.count > list.length)
-                monitorRows.remove(list.length, monitorRows.count - list.length)
-        }
-        monitorSerial = list.length > 0 ? list[0].serial : monitorSerial
-    }
-    onMonitorShownChanged: if (monitorShown) readMonitor(true)
-
     /** The selected mapping in view (added, duplicated) */
     function showSelected() {
         for (let i = 0; i < mappingRows.count; i++) {
@@ -200,11 +172,6 @@ Item {
         target: Core.mapping
         function onMappingsChanged() { page.readMappings() }
         function onDevicesChanged() { page.readDevices() }
-    }
-    Connections {
-        target: Core.mapping
-        enabled: page.monitorShown
-        function onMonitorChanged() { page.readMonitor(false) }
     }
     Component.onCompleted: { readMappings(); readDevices() }
 
@@ -653,56 +620,14 @@ Item {
         }
 
         // ------------------------------------------------------------ monitor
-        Panel {
+        // (barra de pestañas · ola 5: the same monitor as the page «Monitor»;
+        // it reads only while this tab is on screen and the window not
+        // minimised: its own default)
+        InputMonitor {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: page.tab === "monitor"
             title: qsTr("Messages in and out")
-            headerItems: [
-                AppButton {
-                    text: qsTr("Clear")
-                    iconGlyph: Theme.iconEraser
-                    implicitHeight: 26
-                    onClicked: Core.mapping.clearMonitor()
-                }
-            ]
-
-            ListView {
-                id: monitor
-                anchors { fill: parent; margins: 6 }
-                clip: true
-                model: monitorRows
-                ScrollBar.vertical: ScrollBar {}
-                delegate: RowLayout {
-                    id: messageRow
-                    required property string msgTime
-                    required property string direction
-                    required property string device
-                    required property string msgText
-                    required property int value
-                    width: monitor.width
-                    height: 24
-                    spacing: 12
-                    Text { Layout.preferredWidth: 100; text: messageRow.msgTime; color: Theme.textFaint; font.family: Theme.monoFamily; font.pixelSize: Theme.fontSmall }
-                    Text {
-                        Layout.preferredWidth: 40
-                        text: messageRow.direction === "in" ? "IN" : "OUT"
-                        color: messageRow.direction === "in" ? Theme.success : Theme.warning
-                        font.family: Theme.monoFamily
-                        font.pixelSize: Theme.fontSmall
-                        font.weight: Font.Bold
-                    }
-                    Text { Layout.preferredWidth: 220; text: messageRow.device || qsTr("Keyboard"); color: Theme.textDim; elide: Text.ElideRight; font.pixelSize: Theme.fontSmall }
-                    Text { Layout.fillWidth: true; text: messageRow.msgText; color: Theme.text; font.family: Theme.monoFamily; font.pixelSize: Theme.fontSmall }
-                    Text { Layout.preferredWidth: 50; text: messageRow.value; color: Theme.text; horizontalAlignment: Text.AlignRight; font.family: Theme.monoFamily; font.pixelSize: Theme.fontSmall }
-                }
-                Text {
-                    anchors.centerIn: parent
-                    visible: monitor.count === 0
-                    text: qsTr("Move a control of an enabled device to see its messages")
-                    color: Theme.textDim
-                }
-            }
         }
     }
 

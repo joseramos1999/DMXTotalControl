@@ -1129,6 +1129,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Mapeamentos</translation>
     </message>
     <message>
+        <source>Monitor</source>
+        <translation>Monitor</translation>
+    </message>
+    <message>
         <source>Options</source>
         <translation>Opções</translation>
     </message>
@@ -2806,6 +2810,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>parked at %1, going down with the fade to black</source>
         <translation>estacionado em %1, descendo com o fade para preto</translation>
+    </message>
+    <message>
+        <source>Fixture names</source>
+        <translation>Nomes dos fixtures</translation>
+    </message>
+    <message>
+        <source>Parked</source>
+        <translation>Estacionado</translation>
+    </message>
+    <message>
+        <source>Protected special effect</source>
+        <translation>Efeito especial protegido</translation>
+    </message>
+    <message>
+        <source>Show stop</source>
+        <translation>Parada de show</translation>
     </message>
 </context>
 <context>
@@ -5466,6 +5486,21 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     </message>
 </context>
 <context>
+    <name>InputMonitor</name>
+    <message>
+        <source>Clear</source>
+        <translation>Limpar</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>Teclado</translation>
+    </message>
+    <message>
+        <source>Move a control of an enabled device to see its messages</source>
+        <translation>Mova um controle de um dispositivo ativado para ver suas mensagens</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPicker</name>
     <message>
         <source>Start from a library fixture</source>
@@ -5973,6 +6008,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Mappings</source>
         <translation>Mapeamentos</translation>
+    </message>
+    <message>
+        <source>Monitor</source>
+        <translation>Monitor</translation>
     </message>
     <message>
         <source>Options</source>
@@ -6943,18 +6982,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Mensagens de entrada e saída</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Limpar</translation>
-    </message>
-    <message>
-        <source>Keyboard</source>
-        <translation>Teclado</translation>
-    </message>
-    <message>
-        <source>Move a control of an enabled device to see its messages</source>
-        <translation>Mova um controle de um dispositivo ativado para ver suas mensagens</translation>
-    </message>
-    <message>
         <source>Each column of pads plays the scenes of a group (green: playing, yellow: ready), the faders are the masters of the groups and the last one the grand master. The buttons under the pads release the groups; the ones on the right are blackout, stop all, pause, tap, BeatGO, previous, next and flash. The mappings of this device are replaced.</source>
         <translation>Cada coluna de pads dispara as cenas de um grupo (verde: rodando, amarelo: pronta), os faders são os masters dos grupos e o último, o grand master. Os botões abaixo dos pads liberam os grupos; os da direita são blackout, parar tudo, pausa, tap, BeatGO, anterior, próxima e flash. Os mapeamentos deste dispositivo são substituídos.</translation>
     </message>
@@ -7282,6 +7309,29 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Full excl.</source>
         <translation>Full excl.</translation>
+    </message>
+</context>
+<context>
+    <name>MonitorPage</name>
+    <message>
+        <source>Monitor</source>
+        <translation>Monitor</translation>
+    </message>
+    <message>
+        <source>What goes out by DMX, what comes in and what is playing</source>
+        <translation>O que sai por DMX, o que entra e o que está tocando</translation>
+    </message>
+    <message>
+        <source>DMX output</source>
+        <translation>Saída DMX</translation>
+    </message>
+    <message>
+        <source>What is playing</source>
+        <translation>O que está tocando</translation>
+    </message>
+    <message>
+        <source>Inputs</source>
+        <translation>Entradas</translation>
     </message>
 </context>
 <context>
@@ -10566,6 +10616,41 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>The speed of every cuelist: fades, delays, Follow and Wait (double click: ×1)</source>
         <translation>A velocidade de todas as cuelists: fades, atrasos, Seguir e Esperar (clique duplo: ×1)</translation>
+    </message>
+</context>
+<context>
+    <name>PlayingList</name>
+    <message>
+        <source>Group %1</source>
+        <translation>Grupo %1</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Playback</translation>
+    </message>
+    <message>
+        <source>SHOW fader</source>
+        <translation>Fader do SHOW</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>Flash</translation>
+    </message>
+    <message>
+        <source>Cue %1</source>
+        <translation>Cue %1</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>Em pausa</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Nothing is playing</source>
+        <translation>Nada está rodando</translation>
     </message>
 </context>
 <context>

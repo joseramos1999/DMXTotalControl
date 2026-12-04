@@ -136,7 +136,7 @@ Beispiel: Die Pads der APC starten Szenen und wählen sie so aus. Ein Drehregler
 
 ### Zu einem Tab wechseln
 
-**„Zu einem Tab wechseln“** öffnet eine Seite des Programms mit einem Pad, einer Taste, OSC oder einem DMX-Eingang, auch wenn sie in der [Tab-Leiste](index.md#die-tab-leiste) ausgeblendet ist. Wählen Sie den Tab unter **Steuert**. So bekommt jeder Tab eine weitere Taste neben seiner F-Taste, oder eine Reihe Pads einer APC wird zur Tab-Leiste.
+**„Zu einem Tab wechseln“** öffnet eine Seite des Programms mit einem Pad, einer Taste, OSC oder einem DMX-Eingang, auch wenn sie in der [Tab-Leiste](index.md#die-tab-leiste) ausgeblendet ist. Wählen Sie den Tab unter **Steuert**. So kann jeder Tab eine Taste bekommen, auch die ohne F-Taste, wie der [Monitor](monitor.md). Und eine Reihe Pads einer APC kann zur Tab-Leiste werden.
 
 - Es wirkt beim Drücken und hat kein **Verhalten**.
 - Es fragt nie nach dem Passwort: Ist der Bildschirm dieser Seite gesperrt, wechselt die Seite nicht, und ein Hinweis sagt es.
@@ -256,7 +256,7 @@ Der APC mini mk2 wechselt von selbst in den Session-Modus und der APC40 mkII in 
 
 ## Monitor
 
-**„Monitor“** zeigt die **ein- und ausgehenden Nachrichten**: Uhrzeit, **IN** oder **OUT**, das Gerät (oder „Tastatur“), die Nachricht und ihren Wert. Bewegen Sie ein Bedienelement eines aktivierten Geräts, um zu sehen, was es sendet. **„Leeren“** leert die Liste.
+**„Monitor“** zeigt die **ein- und ausgehenden Nachrichten**: Uhrzeit, **IN** oder **OUT**, das Gerät (oder „Tastatur“), die Nachricht und ihren Wert. Bewegen Sie ein Bedienelement eines aktivierten Geräts, um zu sehen, was es sendet. **„Leeren“** leert die Liste. Derselbe Monitor mit derselben Liste ist auch auf der Seite [Monitor](monitor.md#eingänge), neben dem DMX-Ausgang und dem, was gerade läuft.
 
 Der Monitor zeigt die Moduswechsel, die das Programm sendet, als **OUT**: „SysEx · Session-Modus“ beim APC mini mk2 und „SysEx · Ableton-Modus“ beim APC40 mkII.
 

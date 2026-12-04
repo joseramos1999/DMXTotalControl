@@ -146,6 +146,9 @@ set(QML_FILES
     qml/components/railorder.js
     qml/components/NavRail.qml
     qml/components/RailDialog.qml
+    # Barra de pestañas ola 5: the names of the fixtures over the DMX levels
+    # (DmxMonitor, the backend test)
+    qml/components/dmxnames.js
     # Parte 2 · 6 (w6b): «Revisar» and the panel «Revisión del montaje»
     qml/components/CheckButton.qml
     qml/components/SetupCheckPanel.qml
@@ -220,6 +223,10 @@ set(QML_FILES
     qml/setup/DmxMonitor.qml
     qml/mapping/MappingsPage.qml
     qml/mapping/MappingEditor.qml
+    qml/mapping/InputMonitor.qml
+    # Barra de pestañas ola 5: the page «Monitor»
+    qml/monitor/MonitorPage.qml
+    qml/monitor/PlayingList.qml
     qml/settings/OptionsPage.qml
 )
 

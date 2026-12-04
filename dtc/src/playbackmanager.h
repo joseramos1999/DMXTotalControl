@@ -286,6 +286,9 @@ public:
     void resetLive();
     /** A flash press started it (it plays only while held) */
     bool startedByFlash(quint32 functionId) const { return m_startedByFlash.contains(functionId); }
+    /** A flash press holds it now, also one that was already playing (the
+     *  page «Monitor») */
+    bool flashHeld(quint32 functionId) const { return isFlashing(functionId); }
     /** The level of a function on the playbacks (its fader; 1.0 when none) */
     qreal functionLevel(quint32 functionId) const { return m_levels.value(functionId, 1.0); }
     /** Stop all undone (LiveRecall): $functionId, stopped, plays again from

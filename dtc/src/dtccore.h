@@ -508,6 +508,19 @@ public:
     /** Playback priority, 0 - 10 */
     Q_INVOKABLE void setFunctionPriority(quint32 id, int priority);
     Q_INVOKABLE QVariantMap functionInfo(quint32 id) const;
+    /** (Barra de pestañas · ola 5) «Lo que suena» of the page «Monitor»:
+     *  what plays on its own now, by the rule of Stop all (not the steps of
+     *  a chaser, the tracks of a super scene, the members of a collection:
+     *  they play inside it; nothing hidden, nothing that fades out after its
+     *  stop), in the order of their IDs. Each one { id, name, type (as
+     *  Function::typeToString), level (0-1: its Intensity, as its fader, the
+     *  master of its group, its dimmer or its playback leave it; before the
+     *  grand master), paused, group (the name of the first group that plays
+     *  it, else ""), playback (a playback started it), held (a fader of the
+     *  SHOW holds it up), flash (a flash holds it), cue and cueName (of a
+     *  cuelist: the cue on stage; else "") }. Read only (polled while the
+     *  page is on screen) */
+    Q_INVOKABLE QVariantList playingNow() const;
 
     /** Folders to sort the scenes: the ones created here (even empty)
      *  and the ones the scenes use (the function path), by name */

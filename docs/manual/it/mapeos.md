@@ -136,7 +136,7 @@ Esempio: i pad dell'APC avviano scene, e così le selezionano. Una manopola va s
 
 ### Vai a una scheda
 
-**«Vai a una scheda»** apre una pagina del programma da un pad, un tasto, OSC o un ingresso DMX, anche se è nascosta nella [barra delle schede](index.md#la-barra-delle-schede). Scegli la scheda sotto **Controlla**. Così qualsiasi scheda ha un altro tasto oltre al suo tasto F, o una fila di pad di una APC fa da barra delle schede.
+**«Vai a una scheda»** apre una pagina del programma da un pad, un tasto, OSC o un ingresso DMX, anche se è nascosta nella [barra delle schede](index.md#la-barra-delle-schede). Scegli la scheda sotto **Controlla**. Così qualsiasi scheda può avere un tasto, anche quelle senza tasto F, come [Monitor](monitor.md). E una fila di pad di una APC può fare da barra delle schede.
 
 - Agisce alla pressione e non ha **Comportamento**.
 - Non chiede mai la password: se la schermata di quella pagina è bloccata, la pagina non cambia e un avviso lo dice.
@@ -256,7 +256,7 @@ L'APC mini mk2 passa da solo in modalità Session, e l'APC40 mkII in modalità A
 
 ## Monitor
 
-**«Monitor»** mostra i **messaggi in entrata e in uscita**: l'ora, **IN** o **OUT**, il dispositivo (o «Tastiera»), il messaggio e il suo valore. Muovi un controllo di un dispositivo attivato per vedere cosa invia. **«Pulisci»** svuota l'elenco.
+**«Monitor»** mostra i **messaggi in entrata e in uscita**: l'ora, **IN** o **OUT**, il dispositivo (o «Tastiera»), il messaggio e il suo valore. Muovi un controllo di un dispositivo attivato per vedere cosa invia. **«Pulisci»** svuota l'elenco. Lo stesso monitor, con lo stesso elenco, è nella pagina [Monitor](monitor.md#ingressi), accanto all'uscita DMX e a ciò che suona.
 
 Il Monitor mostra come **OUT** i cambi di modalità che il programma invia: «SysEx · modalità Session» sull'APC mini mk2 e «SysEx · modalità Ableton» sull'APC40 mkII.
 

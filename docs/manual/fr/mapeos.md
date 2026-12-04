@@ -136,7 +136,7 @@ Exemple : les pads de l’APC lancent des scènes, et ainsi les sélectionnent.
 
 ### Aller à un onglet
 
-**« Aller à un onglet »** ouvre une page du programme depuis un pad, une touche, OSC ou une entrée DMX, même si elle est masquée dans la [barre d’onglets](index.md#la-barre-donglets). Choisissez l’onglet sous **Pilote**. Ainsi n’importe quel onglet a une autre touche en plus de sa touche F, ou une rangée de pads d’une APC sert de barre d’onglets.
+**« Aller à un onglet »** ouvre une page du programme depuis un pad, une touche, OSC ou une entrée DMX, même si elle est masquée dans la [barre d’onglets](index.md#la-barre-donglets). Choisissez l’onglet sous **Pilote**. Ainsi n’importe quel onglet peut avoir une touche, même ceux qui n’ont pas de touche F, comme [Moniteur](monitor.md). Et une rangée de pads d’une APC peut servir de barre d’onglets.
 
 - Il agit à l’appui et n’a pas de **Comportement**.
 - Il ne demande jamais le mot de passe : si l’écran de cette page est verrouillé, la page ne change pas et un avis le signale.
@@ -256,7 +256,7 @@ L’APC mini mk2 passe d’elle-même en mode Session, et l’APC40 mkII en mode
 
 ## Moniteur
 
-**« Moniteur »** affiche les **messages entrants et sortants** : l’heure, **IN** ou **OUT**, l’appareil (ou « Clavier »), le message et sa valeur. Bougez un contrôle d’un appareil activé pour voir ce qu’il envoie. **« Effacer »** vide la liste.
+**« Moniteur »** affiche les **messages entrants et sortants** : l’heure, **IN** ou **OUT**, l’appareil (ou « Clavier »), le message et sa valeur. Bougez un contrôle d’un appareil activé pour voir ce qu’il envoie. **« Effacer »** vide la liste. Le même moniteur, avec la même liste, se trouve sur la page [Moniteur](monitor.md#entrées), à côté de la sortie DMX et de ce qui joue.
 
 Le moniteur affiche en **OUT** les changements de mode envoyés par le programme : « SysEx · mode Session » sur l’APC mini mk2 et « SysEx · mode Ableton » sur l’APC40 mkII.
 

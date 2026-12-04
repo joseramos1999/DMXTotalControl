@@ -136,7 +136,7 @@ Exemplo: os pads da APC disparam cenas e, assim, as selecionam. Um botão girat�
 
 ### Ir para uma aba
 
-**“Ir para uma aba”** abre uma página do programa com um pad, uma tecla, OSC ou uma entrada DMX, também se estiver oculta na [barra de abas](index.md#a-barra-de-abas). Escolha a aba embaixo de **Controla**. Assim qualquer aba ganha outra tecla além da sua tecla F, ou uma fileira de pads de uma APC vira uma barra de abas.
+**“Ir para uma aba”** abre uma página do programa com um pad, uma tecla, OSC ou uma entrada DMX, também se estiver oculta na [barra de abas](index.md#a-barra-de-abas). Escolha a aba embaixo de **Controla**. Assim qualquer aba pode ter uma tecla, também as que não têm tecla F, como o [Monitor](monitor.md). E uma fileira de pads de uma APC pode virar uma barra de abas.
 
 - Age ao pressionar e não tem **Comportamento**.
 - Nunca pede a senha: se a tela dessa página está bloqueada, a página não muda e um aviso diz isso.
@@ -256,7 +256,7 @@ A APC mini mk2 entra sozinha no modo Session, e a APC40 mkII no modo Ableton: qu
 
 ## Monitor
 
-**“Monitor”** mostra as **mensagens de entrada e saída**: a hora, **IN** ou **OUT**, o dispositivo (ou “Teclado”), a mensagem e o valor dela. Mova um controle de um dispositivo ativado para ver o que ele envia. **“Limpar”** esvazia a lista.
+**“Monitor”** mostra as **mensagens de entrada e saída**: a hora, **IN** ou **OUT**, o dispositivo (ou “Teclado”), a mensagem e o valor dela. Mova um controle de um dispositivo ativado para ver o que ele envia. **“Limpar”** esvazia a lista. O mesmo monitor, com a mesma lista, está na página [Monitor](monitor.md#entradas), junto com a saída DMX e o que está tocando.
 
 O Monitor mostra como **OUT** as mudanças de modo que o programa envia: “SysEx · modo Session” na APC mini mk2 e “SysEx · modo Ableton” na APC40 mkII.
 

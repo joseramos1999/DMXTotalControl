@@ -45,6 +45,7 @@ La ventana tiene tres partes: la barra superior, la barra lateral con las págin
 | Fixtures | F6 | Crear tus propias definiciones de fixtures |
 | Salidas | F7 | Universos e interfaces DMX |
 | Mapeos | F8 | Controladores MIDI, OSC, entrada DMX y teclado |
+| Monitor | — | Lo que sale por DMX, lo que entra y lo que suena |
 | Opciones | F9 | Ajustes del programa, biblioteca de fixtures y actualizaciones |
 
 **F11** pone la ventana a pantalla completa o la devuelve a su tamaño. Si una página está bloqueada, en la barra lateral lleva un candado y al abrirla se pide la contraseña, si la hay (consulta [Opciones](opciones.md#show-y-bloqueo)).
@@ -63,7 +64,7 @@ Las pestañas de la barra lateral se pueden ordenar y ocultar en cada ordenador.
 - Con el Setup bloqueado, cambiar la barra (ocultar, añadir, mover, personalizar o restablecer) pide la contraseña. Fijar, quitar o mover una página del SHOW, o crear una, cambia el show: la pide también con la edición del SHOW bloqueada.
 - **Ctrl+1** a **Ctrl+9** abren de la primera a la novena pestaña de la barra, en su orden, también las de las páginas del SHOW. Las teclas F abren siempre su página, esté donde esté su pestaña.
 - Si las pestañas no caben, la barra se desplaza con la rueda o con el dedo. Cuando se mueve sola (abriste una página con una tecla, un enlace o un mapeo, o cambiaron sus pestañas), no hace caso a los toques durante medio segundo.
-- Las páginas nuevas que traiga una actualización llegan ocultas, marcadas «Nueva» en el menú y en Personalizar la barra.
+- Las páginas nuevas que traiga una actualización llegan ocultas, marcadas «Nueva» en el menú y en Personalizar la barra, como [Monitor](monitor.md).
 
 ### La barra superior
 
@@ -109,9 +110,10 @@ Empieza por **Primeros pasos** si es la primera vez. El resto de páginas explic
 8. [Fixtures](fixtures.md): la biblioteca, los fixtures que viajan con el show, el creador de fixtures, la Open Fixture Library, GDTF-Share, GDTF y tus fixtures.
 9. [Salidas](salidas.md): universos, interfaces DMX USB, Art-Net y sACN, y el monitor de niveles DMX.
 10. [Mapeos](mapeos.md): MIDI, OSC, entrada DMX y teclado, el modo Mapear y las plantillas para Akai APC.
-11. [Opciones](opciones.md): idioma, tema, tamaño, arranque, bloqueo, seguridad en el directo, autoguardado y cierres inesperados, versiones y segunda copia, prioridades, control remoto, biblioteca, actualizaciones.
-12. [Control remoto](remoto.md): el SHOW en el móvil o la tablet.
-13. [Atajos de teclado](atajos.md): todas las teclas y combinaciones.
+11. [Monitor](monitor.md): los niveles DMX de salida con los nombres de los fixtures y los canales aparcados, lo que suena y lo que entra de los controladores.
+12. [Opciones](opciones.md): idioma, tema, tamaño, arranque, bloqueo, seguridad en el directo, autoguardado y cierres inesperados, versiones y segunda copia, prioridades, control remoto, biblioteca, actualizaciones.
+13. [Control remoto](remoto.md): el SHOW en el móvil o la tablet.
+14. [Atajos de teclado](atajos.md): todas las teclas y combinaciones.
 
 ## Palabras que verás a menudo
 

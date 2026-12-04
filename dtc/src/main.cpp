@@ -144,8 +144,9 @@ static void tellStillStarting(const QString &text)
 }
 
 /** --page and the step page: of --keys: the page $page of the window, by
- *  its number (0 Live … 9 Playbacks) or by its name (live, show…: Main's
- *  pageOfId); an unknown name does nothing (barra de pestañas · ola 1) */
+ *  its number (0 Live … 9 Playbacks, 10 Monitor) or by its name (live,
+ *  show…: Main's pageOfId); an unknown name does nothing (barra de
+ *  pestañas · ola 1) */
 static void showPage(QObject *window, const QString &page)
 {
     bool number = false;
@@ -333,7 +334,7 @@ int main(int argc, char *argv[])
     parser.addOption(logFolderOption);
     QCommandLineOption toastOption("toast", "Developer: with --grab, messages at the bottom of the window as the program shows them: steps separated by ';', each ms|kind|key|text (ms after start; kind i for information, e for an error; key may be empty: a message with the same key replaces its own). Without --grab it does nothing.", "steps");
     parser.addOption(toastOption);
-    QCommandLineOption pageOption("page", "Page to show at startup: its number (0 Live, 1 Show, 2 Program, 3 Scenes, 4 Patch, 5 Fixtures, 6 Outputs, 7 Mappings, 8 Options, 9 Playbacks) or its name (live, show, program, scenes, patch, fixtures, outputs, mappings, options, playbacks).", "page");
+    QCommandLineOption pageOption("page", "Page to show at startup: its number (0 Live, 1 Show, 2 Program, 3 Scenes, 4 Patch, 5 Fixtures, 6 Outputs, 7 Mappings, 8 Options, 9 Playbacks, 10 Monitor) or its name (live, show, program, scenes, patch, fixtures, outputs, mappings, options, playbacks, monitor).", "page");
     parser.addOption(pageOption);
     // Parte 2 · 2 (w2b): after a crash, and its developer options
     QCommandLineOption afterFaultOption("after-fault", "Started again by its guardian after a fault (the guardian adds it: the start says what happened).");

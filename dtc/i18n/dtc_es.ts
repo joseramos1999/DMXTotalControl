@@ -1130,6 +1130,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Mapeos</translation>
     </message>
     <message>
+        <source>Monitor</source>
+        <translation>Monitor</translation>
+    </message>
+    <message>
         <source>Options</source>
         <translation>Opciones</translation>
     </message>
@@ -2807,6 +2811,22 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>parked at %1, going down with the fade to black</source>
         <translation>aparcado a %1, bajando con el fundido a negro</translation>
+    </message>
+    <message>
+        <source>Fixture names</source>
+        <translation>Nombres de los fixtures</translation>
+    </message>
+    <message>
+        <source>Parked</source>
+        <translation>Aparcado</translation>
+    </message>
+    <message>
+        <source>Protected special effect</source>
+        <translation>Efecto especial protegido</translation>
+    </message>
+    <message>
+        <source>Show stop</source>
+        <translation>Parada de show</translation>
     </message>
 </context>
 <context>
@@ -5467,6 +5487,21 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
 </context>
 <context>
+    <name>InputMonitor</name>
+    <message>
+        <source>Clear</source>
+        <translation>Limpiar</translation>
+    </message>
+    <message>
+        <source>Keyboard</source>
+        <translation>Teclado</translation>
+    </message>
+    <message>
+        <source>Move a control of an enabled device to see its messages</source>
+        <translation>Mueve un control de un dispositivo activado para ver sus mensajes</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPicker</name>
     <message>
         <source>Start from a library fixture</source>
@@ -5974,6 +6009,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Mappings</source>
         <translation>Mapeos</translation>
+    </message>
+    <message>
+        <source>Monitor</source>
+        <translation>Monitor</translation>
     </message>
     <message>
         <source>Options</source>
@@ -6944,18 +6983,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Mensajes de entrada y salida</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Limpiar</translation>
-    </message>
-    <message>
-        <source>Keyboard</source>
-        <translation>Teclado</translation>
-    </message>
-    <message>
-        <source>Move a control of an enabled device to see its messages</source>
-        <translation>Mueve un control de un dispositivo activado para ver sus mensajes</translation>
-    </message>
-    <message>
         <source>Each column of pads plays the scenes of a group (green: playing, yellow: ready), the faders are the masters of the groups and the last one the grand master. The buttons under the pads release the groups; the ones on the right are blackout, stop all, pause, tap, BeatGO, previous, next and flash. The mappings of this device are replaced.</source>
         <translation>Cada columna de pads lanza las escenas de un grupo (verde: sonando, amarillo: lista), los faders son los masters de los grupos y el último el gran master. Los botones de debajo de los pads liberan los grupos; los de la derecha son blackout, parar todo, pausa, tap, BeatGO, anterior, siguiente y flash. Los mapeos de este dispositivo se sustituyen.</translation>
     </message>
@@ -7283,6 +7310,29 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Full excl.</source>
         <translation>Full excl.</translation>
+    </message>
+</context>
+<context>
+    <name>MonitorPage</name>
+    <message>
+        <source>Monitor</source>
+        <translation>Monitor</translation>
+    </message>
+    <message>
+        <source>What goes out by DMX, what comes in and what is playing</source>
+        <translation>Lo que sale por DMX, lo que entra y lo que suena</translation>
+    </message>
+    <message>
+        <source>DMX output</source>
+        <translation>Salida DMX</translation>
+    </message>
+    <message>
+        <source>What is playing</source>
+        <translation>Lo que suena</translation>
+    </message>
+    <message>
+        <source>Inputs</source>
+        <translation>Entradas</translation>
     </message>
 </context>
 <context>
@@ -10567,6 +10617,41 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The speed of every cuelist: fades, delays, Follow and Wait (double click: ×1)</source>
         <translation>La velocidad de todas las cuelists: fundidos, retardos, Seguir y Esperar (doble clic: ×1)</translation>
+    </message>
+</context>
+<context>
+    <name>PlayingList</name>
+    <message>
+        <source>Group %1</source>
+        <translation>Grupo %1</translation>
+    </message>
+    <message>
+        <source>Playback</source>
+        <translation>Playback</translation>
+    </message>
+    <message>
+        <source>SHOW fader</source>
+        <translation>Fader del SHOW</translation>
+    </message>
+    <message>
+        <source>Flash</source>
+        <translation>Flash</translation>
+    </message>
+    <message>
+        <source>Cue %1</source>
+        <translation>Cue %1</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>En pausa</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>Nothing is playing</source>
+        <translation>No suena nada</translation>
     </message>
 </context>
 <context>

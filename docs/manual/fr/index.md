@@ -45,6 +45,7 @@ La fenêtre a trois parties : la barre du haut, la barre latérale avec les pag
 | Fixtures | F6 | Créer vos propres définitions de fixtures |
 | Sorties | F7 | Univers et interfaces DMX |
 | Mappages | F8 | Contrôleurs MIDI, OSC, entrée DMX et clavier |
+| Moniteur | — | Ce qui sort en DMX, ce qui entre et ce qui joue |
 | Options | F9 | Réglages du programme, bibliothèque de fixtures et mises à jour |
 
 **F11** met la fenêtre en plein écran ou lui rend sa taille. Si une page est verrouillée, elle porte un cadenas dans la barre latérale et, quand vous l’ouvrez, le mot de passe est demandé, s’il y en a un (voir [Options](opciones.md#show-et-verrouillage)).
@@ -63,7 +64,7 @@ Les onglets de la barre latérale peuvent être ordonnés et masqués sur chaque
 - Avec la Configuration verrouillée, changer la barre (masquer, ajouter, déplacer, personnaliser ou réinitialiser) demande le mot de passe. Fixer, retirer ou déplacer une page du SHOW, ou en créer une, change le show : le mot de passe est aussi demandé avec la Modification du SHOW verrouillée.
 - **Ctrl+1** à **Ctrl+9** ouvrent du premier au neuvième onglet de la barre, dans son ordre, ceux des pages du SHOW aussi. Les touches F ouvrent toujours leur page, où que soit son onglet.
 - Si les onglets ne tiennent pas, la barre défile avec la molette ou avec le doigt. Quand elle bouge toute seule (vous avez ouvert une page avec une touche, un lien ou un mappage, ou ses onglets ont changé), elle ignore les appuis pendant une demi-seconde.
-- Les pages nouvelles qu’apporte une mise à jour arrivent masquées, marquées « Nouveau » dans le menu et dans Personnaliser la barre.
+- Les pages nouvelles qu’apporte une mise à jour arrivent masquées, marquées « Nouveau » dans le menu et dans Personnaliser la barre, comme [Moniteur](monitor.md).
 
 ### La barre du haut
 
@@ -109,9 +110,10 @@ Commencez par **Premiers pas** si c’est la première fois. Les autres pages ex
 8. [Fixtures](fixtures.md) : la bibliothèque, les fixtures qui voyagent avec le show, le créateur de fixtures, l’Open Fixture Library, GDTF-Share, GDTF et vos fixtures.
 9. [Sorties](salidas.md) : univers, interfaces DMX USB, Art-Net et sACN, et le moniteur des niveaux DMX.
 10. [Mappages](mapeos.md) : MIDI, OSC, entrée DMX et clavier, le mode Mapper et les modèles pour Akai APC.
-11. [Options](opciones.md) : langue, thème, taille, démarrage, verrouillage, sécurité pendant le show, sauvegarde automatique et fermetures inattendues, versions et seconde copie, priorités, télécommande, bibliothèque, mises à jour.
-12. [Télécommande](remoto.md) : le SHOW sur le téléphone ou la tablette.
-13. [Raccourcis clavier](atajos.md) : toutes les touches et combinaisons.
+11. [Moniteur](monitor.md) : les niveaux DMX en sortie avec les noms des fixtures et les canaux parqués, ce qui joue et ce qui entre depuis les contrôleurs.
+12. [Options](opciones.md) : langue, thème, taille, démarrage, verrouillage, sécurité pendant le show, sauvegarde automatique et fermetures inattendues, versions et seconde copie, priorités, télécommande, bibliothèque, mises à jour.
+13. [Télécommande](remoto.md) : le SHOW sur le téléphone ou la tablette.
+14. [Raccourcis clavier](atajos.md) : toutes les touches et combinaisons.
 
 ## Les mots que vous verrez souvent
 

@@ -72,6 +72,8 @@ ApplicationWindow {
     readonly property int pageOptions: 8
     // (appended: the --page numbers and F1-F9 stay; the menu shows it after Show)
     readonly property int pagePlaybacks: 9
+    // (barra de pestañas · ola 5, appended: --page 10; no F key, none is free)
+    readonly property int pageMonitor: 10
 
     property int currentPage: pageLive
     /** (barra de pestañas · ola 1) The pages of the program, in the order of
@@ -94,6 +96,9 @@ ApplicationWindow {
         { id: "fixtures", page: pageFixtures, text: qsTr("Fixtures"), icon: Theme.iconPen, key: "F6", screen: "setup", manual: "fixtures" },
         { id: "outputs", page: pageOutputs, text: qsTr("Outputs"), icon: Theme.iconPlug, key: "F7", screen: "setup", manual: "salidas" },
         { id: "mappings", page: pageMappings, text: qsTr("Mappings"), icon: Theme.iconTarget, key: "F8", screen: "setup", manual: "mapeos" },
+        // (ola 5: only to look at, so never locked; an update brings it: off
+        // the rail, «New», until it is put on it)
+        { id: "monitor", page: pageMonitor, text: qsTr("Monitor"), icon: Theme.iconChart, key: "", screen: "", manual: "monitor", utility: true },
         { id: "options", page: pageOptions, text: qsTr("Options"), icon: Theme.iconGear, key: "F9", screen: "setup", manual: "opciones", always: true }
     ]
     /** The row of $page in pageTable (null: none) */
@@ -3107,11 +3112,13 @@ ApplicationWindow {
                     onShowFixturesWanted: window.showShowFixtures()
                     onCrashReportWanted: crashReportDialog.openChooser()
                 }
-                // (the last one: its index is pagePlaybacks)
+                // (index pagePlaybacks)
                 PlaybacksPage {
                     id: playbacksPage
                     onOpenScene: (id) => { scenesPage.select(id); window.goTo(window.pageScenes) }
                 }
+                // (barra de pestañas · ola 5; the last one: its index is pageMonitor)
+                MonitorPage { id: monitorPage }
             }
         }
     }

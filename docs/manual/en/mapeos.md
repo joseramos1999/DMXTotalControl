@@ -136,7 +136,7 @@ Example: the pads of the APC play scenes, and so they select them. A knob goes t
 
 ### Go to a tab
 
-**“Go to a tab”** opens a page of the program from a pad, a key, OSC or a DMX input, also when it is hidden on the [tab bar](index.md#the-tab-bar). Choose the tab below **Drives**. This way any tab gets another key besides its F key, or a row of pads of an APC works as a tab bar.
+**“Go to a tab”** opens a page of the program from a pad, a key, OSC or a DMX input, also when it is hidden on the [tab bar](index.md#the-tab-bar). Choose the tab below **Drives**. This way any tab can have a key, also those without an F key, such as [Monitor](monitor.md). And a row of pads of an APC can work as a tab bar.
 
 - It acts on the press and has no **Behaviour**.
 - It never asks for the password: if the screen of that page is locked, the page doesn't change and a notice says so.
@@ -256,7 +256,7 @@ The APC mini mk2 goes into Session mode on its own, and the APC40 mkII into Able
 
 ## Monitor
 
-**“Monitor”** shows the **messages in and out**: the time, **IN** or **OUT**, the device (or “Keyboard”), the message and its value. Move a control of an enabled device to see what it sends. **“Clear”** empties the list.
+**“Monitor”** shows the **messages in and out**: the time, **IN** or **OUT**, the device (or “Keyboard”), the message and its value. Move a control of an enabled device to see what it sends. **“Clear”** empties the list. The same monitor, with the same list, is on the [Monitor](monitor.md#inputs) page, next to the DMX output and what is playing.
 
 The Monitor shows the mode changes the program sends as **OUT**: “SysEx · Session mode” on the APC mini mk2 and “SysEx · Ableton mode” on the APC40 mkII.
 

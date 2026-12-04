@@ -45,6 +45,7 @@ The window has three parts: the top bar, the sidebar with the pages, and the pag
 | Fixtures | F6 | Create your own fixture definitions |
 | Outputs | F7 | Universes and DMX interfaces |
 | Mappings | F8 | MIDI controllers, OSC, DMX input and keyboard |
+| Monitor | — | What goes out by DMX, what comes in and what is playing |
 | Options | F9 | Program settings, fixture library and updates |
 
 **F11** puts the window in full screen or returns it to its size. If a page is locked, it shows a padlock in the sidebar and asks for the password when you open it, if there is one (see [Options](opciones.md#show-and-lock)).
@@ -63,7 +64,7 @@ The tabs of the sidebar can be ordered and hidden on each computer. Right-click 
 - With Setup locked, changing the bar (hide, add, move, customize or reset) asks for the password. Fixing, removing or moving a SHOW page, or making one, changes the show: it also asks for the password with SHOW editing locked.
 - **Ctrl+1** to **Ctrl+9** open the first to the ninth tab of the bar, in its order, the SHOW pages too. The F keys always open their page, wherever its tab is.
 - If the tabs don't fit, the bar scrolls with the wheel or with a finger. When it moves by itself (you opened a page with a key, a link or a mapping, or its tabs changed), it ignores taps for half a second.
-- New pages that an update brings arrive hidden, marked “New” in the menu and in Customize the bar.
+- New pages that an update brings arrive hidden, marked “New” in the menu and in Customize the bar, such as [Monitor](monitor.md).
 
 ### The top bar
 
@@ -109,9 +110,10 @@ Start with **First steps** if this is your first time. The other pages explain e
 8. [Fixtures](fixtures.md): the library, the fixtures that travel with the show, the fixture creator, the Open Fixture Library, GDTF-Share, GDTF and your fixtures.
 9. [Outputs](salidas.md): universes, DMX USB interfaces, Art-Net and sACN, and the DMX levels monitor.
 10. [Mappings](mapeos.md): MIDI, OSC, DMX input and keyboard, Learn mode and the templates for Akai APC.
-11. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave and unexpected closes, versions and second copy, priorities, remote control, library, updates.
-12. [Remote control](remoto.md): the SHOW on your phone or tablet.
-13. [Keyboard shortcuts](atajos.md): all the keys and combinations.
+11. [Monitor](monitor.md): the output DMX levels with the fixture names and the parked channels, what is playing and what comes in from the controllers.
+12. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave and unexpected closes, versions and second copy, priorities, remote control, library, updates.
+13. [Remote control](remoto.md): the SHOW on your phone or tablet.
+14. [Keyboard shortcuts](atajos.md): all the keys and combinations.
 
 ## Words you will see often
 

@@ -2658,6 +2658,42 @@ private slots:
     // it on the group chosen, the edit mode plays nothing, one class without
     // titles, the empty text; no warning
     void paletteSectionOnScreen();
+    // (barra de pestañas · ola 5) «Monitor» › «Lo que suena»: what plays on
+    // its own, by the rule of Stop all (a chaser, not its steps), in the
+    // order of the IDs: its type, its level (an override, the dimmer of the
+    // scene, a playback, a fader of the SHOW), the group that plays it, a
+    // playback, a fader of the SHOW that holds it, a flash (the SHOW, a pad,
+    // a playback, a group), the cue of a cuelist and its pause; never a
+    // hidden one, one stopped (also before its last tick) or one never
+    // started; after Stop all what a fader holds, then nothing
+    void playingNowList();
+    // (barra de pestañas · ola 5) «Monitor» › «Salida DMX»: the names of the
+    // fixtures over the levels (components/dmxnames.js): who has each
+    // channel (the last one over another, none past 512 or without an
+    // address, another universe not), each fixture once on each row of the
+    // grid, two neighbours of the same name apart
+    void dmxNamesJs();
+    // ... the tab an update brings (the real table of the pages): off the
+    // rail and «Nueva» on a new install and on a rail of before, put on it
+    // between «Mapeos» and «Opciones» (the tenth tab: no Ctrl key until it
+    // goes up), settled by any change of the rail, off again after a reset
+    void monitorTabArrives();
+    // ... wired: the page last of the stack (--page 10, by its name too), no
+    // F key, never a live page; it reads only while it is seen (on screen,
+    // the window not minimised), each part by that and nothing else of the
+    // backend; Mapeos with the same input monitor, read only while its tab is
+    // on screen; Salidas without the names; built in, its glyph in the font
+    void monitorWired();
+    // ... the real page with a Core that counts: hidden it reads nothing (the
+    // levels, the marks, the fixtures, what plays, the messages), also when
+    // they change; shown it reads them (the messages at once, then within a
+    // tenth of a second), hidden again it stops at once; minimised too
+    void monitorReadsOnlyShown();
+    // ... on screen: the names over their channels (cut at the end of a row),
+    // a parked channel with its lock and the legend, «Nombres de los fixtures»
+    // off and on, what plays (its type, group, playback, cue, pause, level),
+    // nothing playing, a message on a narrow page; no warning
+    void monitorOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -5306,7 +5342,7 @@ void Backend_Test::manualPages()
     QVERIFY(index.isEmpty() == false);
     QVERIFY(index.contains("programar.md"));
     for (const QString &page : QStringList({ "primeros-pasos", "directo", "show", "playbacks", "programar", "escenas", "patch",
-                                 "fixtures", "salidas", "mapeos", "opciones", "remoto", "atajos" }))
+                                 "fixtures", "salidas", "mapeos", "monitor", "opciones", "remoto", "atajos" }))
         QVERIFY2(core.manualPage(page).isEmpty() == false, qPrintable(page));
     QVERIFY(core.manualPage("../README").isEmpty());
     QVERIFY(core.manualPage(":/remote/index.html").isEmpty());
@@ -86237,7 +86273,7 @@ void Backend_Test::controllerUnplugged()
 
     // the flash held, from its pad
     w8Press(midi, map, 0, 128 + 1);
-    QVERIFY(mapper->flashScenes().contains(scene->id()));
+    QTRY_VERIFY(mapper->flashScenes().contains(scene->id()));
     QSignalSpy changed(mapper, &ControlMapper::controllerChanged);
     QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
     QTest::qWait(250);
@@ -86576,7 +86612,7 @@ void Backend_Test::aliasAfterPortChange()
     QVERIFY2(sent.contains("sysex 0 F0477F4F62000100F7"), qPrintable(sent.join(", ")));
     QVERIFY(core.blackout() == false);
     w8Press(midi, map, 0, 128 + 56);
-    QVERIFY(core.blackout());
+    QTRY_VERIFY(core.blackout());
     core.setBlackout(false);
     // saved: the show keeps its name
     const QString path = dir.filePath("Alias.qxw");
@@ -86653,7 +86689,7 @@ void Backend_Test::reassignDevice()
     // (its mappings work there; the APC row is gone)
     QVERIFY(core.blackout() == false);
     w8Press(midi, map, 0, 128 + 56);
-    QVERIFY(core.blackout());
+    QTRY_VERIFY(core.blackout());
     core.setBlackout(false);
     QCOMPARE(w8Rows(mapper, KW8Mk2), 0);
     // (a device used already: no)
@@ -86846,7 +86882,7 @@ void Backend_Test::uidMatchAdoptsNewName()
     QTRY_VERIFY2_WITH_TIMEOUT((sent << takeSent(midi)).contains("feedback 1 184 6"), qPrintable(sent.join(", ")), 3000);
     QVERIFY(core.blackout() == false);
     w8Press(midi, core.doc()->inputOutputMap(), 1, 128 + 56);
-    QVERIFY(core.blackout());
+    QTRY_VERIFY(core.blackout());
     core.setBlackout(false);
     midi->setProperty("uids", QVariant());
 }
@@ -86916,7 +86952,7 @@ void Backend_Test::queuedPressAfterUnplugDropped()
     QVERIFY(scene != nullptr);
     QVERIFY(w8Flash(mapper, KW8Mk2, scene, 128 + 1) > 0);
     w8Press(midi, map, 0, 128 + 1);
-    QVERIFY(mapper->flashScenes().contains(scene->id()));
+    QTRY_VERIFY(mapper->flashScenes().contains(scene->id()));
 
     // a press of the same pad on its way (queued from the timer thread)
     // when the controller goes: it comes after the release
@@ -86934,7 +86970,7 @@ void Backend_Test::queuedPressAfterUnplugDropped()
     // back: its pads play again
     QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
     w8Press(midi, map, 0, 128 + 1);
-    QVERIFY(mapper->flashScenes().contains(scene->id()));
+    QTRY_VERIFY(mapper->flashScenes().contains(scene->id()));
 }
 
 void Backend_Test::anyDevicePickupReset()
@@ -87047,7 +87083,7 @@ void Backend_Test::showStopHoldCancelledOnUnplug()
 
     // held, unplugged before its second: the hold is cancelled
     w8Press(midi, map, 0, 128 + 6);
-    QVERIFY(safety->holding());
+    QTRY_VERIFY(safety->holding());
     QVERIFY(w8Ports(midi, {}, {}));
     QVERIFY(safety->holding() == false);
     QTest::qWait(1300);
@@ -87880,7 +87916,7 @@ void Backend_Test::aliasSwitchReadies()
     // one there (a fast re-seat into the other USB port): the flash let go
     // of, the «2- » port ready, said
     w8Press(midi, map, 1, 128 + 1);
-    QVERIFY(mapper->flashScenes().contains(scene->id()));
+    QTRY_VERIFY(mapper->flashScenes().contains(scene->id()));
     QTest::qWait(400);
     takeSent(midi);
     changed.clear();
@@ -90212,6 +90248,15 @@ Item {
             list << f[i];
         root->setProperty("selection", list);
     };
+    // (a frame drawn since: the plan as the eyes see it. A Row places what
+    // turns visible in it only on that frame, and Qt Quick gives no click to
+    // an item hidden on the last frame before a new one shows it; the
+    // fixtures, always shown, follow their bindings at once)
+    auto nextFrame = [&view]() {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.update();
+        return frames.wait(3000);
+    };
 
     // a click: only it; Ctrl: in or out; Alt: out
     click(at(f[1]));
@@ -90304,7 +90349,9 @@ Item {
     QVERIFY(picked("remove:" + these({ 0, 1, 2 })));
     QCOMPARE(call("selectionText"), these({ 4, 5 }));
     // ... said on the plan by its zoom buttons: a click there asks to turn it
-    // off, never reaching the stage under it
+    // off, never reaching the stage under it. (Clicked once a frame drew it:
+    // before, the Row left it on a zoom button, which took the click)
+    QVERIFY(nextFrame());
     QQuickItem *chip = nullptr;
     for (QQuickItem *item : plan->findChildren<QQuickItem *>())
         if (item->property("text").toString() == QLatin1String("Removing") && item->isVisible())
@@ -91944,12 +91991,16 @@ void Backend_Test::railWired()
         { "fixtures", "pageFixtures", "Fixtures", "F6", "setup", "fixtures" },
         { "outputs", "pageOutputs", "Outputs", "F7", "setup", "salidas" },
         { "mappings", "pageMappings", "Mappings", "F8", "setup", "mapeos" },
+        // (ola 5: no F key, never locked (it only looks), brought by an update)
+        { "monitor", "pageMonitor", "Monitor", "", "", "monitor" },
         { "options", "pageOptions", "Options", "F9", "setup", "opciones" },
     };
     const int tableAt = int(qml.indexOf("\n    readonly property var pageTable: [\n"));
     QVERIFY(tableAt > 0);
     const int tableEnd = int(qml.indexOf("\n    ]\n", tableAt));
     QVERIFY(tableEnd > tableAt);
+    // (a page of the manual missing: said at the end, after every other check)
+    QStringList noManual;
     QStringList rows;
     for (const QString &line : qml.mid(tableAt, tableEnd - tableAt).split(QLatin1Char('\n')))
         if (line.startsWith(QLatin1String("        { id: ")))
@@ -91961,24 +92012,37 @@ void Backend_Test::railWired()
         if (i < rows.count() - 1)
             rows[i].chop(1);
     }
-    QCOMPARE(rows.count(), 10);
-    for (int i = 0; i < 10; i++)
+    QCOMPARE(rows.count(), 11);
+    for (int i = 0; i < 11; i++)
     {
         const Page &p = pages[i];
         const QString head = QString("{ id: \"%1\", page: %2, text: qsTr(\"%3\"), icon: Theme.icon").arg(p.id, p.page, p.text);
         QVERIFY2(rows[i].startsWith(head), qPrintable(rows[i]));
+        // (ola 5: «Monitor», a tab an update brings: off the rail, «Nueva»)
         const QString tail = QString(", key: \"%1\", screen: \"%2\", manual: \"%3\"").arg(p.key, p.screen, p.manual)
-                             + QLatin1String(i == 9 ? ", always: true }" : " }");
+                             + QLatin1String(i == 10 ? ", always: true }" : i == 9 ? ", utility: true }" : " }");
         QVERIFY2(rows[i].endsWith(tail), qPrintable(rows[i]));
         QVERIFY(qml.contains(QString("\n    readonly property int %1: ").arg(p.page)));
         // its F key: on its page, as before (ola 3: F2 as the tab «Show», the
-        // SHOW on a page not fixed on the rail)
-        const QString go = i == 0 ? QString("window.currentPage = window.%1").arg(p.page)
-                         : i == 1 ? QString("window.openShowTab()") : QString("window.goTo(window.%1)").arg(p.page);
-        QVERIFY2(qml.contains(QString("\n    Shortcut { sequence: \"%1\"; enabled: !window.locked; onActivated: %2 }\n").arg(p.key, go)),
-                 p.key);
+        // SHOW on a page not fixed on the rail); a page without one: no
+        // shortcut opens it by its number
+        if (QLatin1String(p.key).isEmpty())
+        {
+            for (const QString &line : qml.split(QLatin1Char('\n')))
+                QVERIFY2(line.contains(QLatin1String("Shortcut {")) == false || line.contains(QLatin1String(p.page)) == false,
+                         qPrintable(line));
+        }
+        else
+        {
+            const QString go = i == 0 ? QString("window.currentPage = window.%1").arg(p.page)
+                             : i == 1 ? QString("window.openShowTab()") : QString("window.goTo(window.%1)").arg(p.page);
+            QVERIFY2(qml.contains(QString("\n    Shortcut { sequence: \"%1\"; enabled: !window.locked; onActivated: %2 }\n")
+                                      .arg(p.key, go)),
+                     p.key);
+        }
         // its page of the manual
-        QVERIFY2(QFile::exists(QString(":/manual/%1.md").arg(p.manual)), p.manual);
+        if (QFile::exists(QString(":/manual/%1.md").arg(p.manual)) == false)
+            noManual << QLatin1String(p.manual);
     }
     // the lock and the manual of a page by its row, never by its number
     QCOMPARE(qmlBlock(qml, int(qml.indexOf("    function screenOf(page) {"))),
@@ -92132,6 +92196,8 @@ void Backend_Test::railWired()
     const QString cmake = readUtf8(DTC_SOURCES "/../CMakeLists.txt");
     for (const char *file : { "    qml/components/railorder.js", "    qml/components/NavRail.qml", "    qml/components/RailDialog.qml" })
         QVERIFY2(cmake.contains(QLatin1String(file)), file);
+    // ... with the page of the manual of each page (F12)
+    QVERIFY2(noManual.isEmpty(), qPrintable(noManual.join(", ")));
 }
 
 /** The item named $name under $from (itself too), the first in the order of
@@ -92603,14 +92669,17 @@ void Backend_Test::appPageTarget()
     QStringList ids;
     for (const QVariant &v : mapper->pages())
         ids << v.toMap().value("id").toString();
-    QCOMPARE(ids.join(','), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,options"));
-    QVERIFY(ControlMapper::isPage("program") && ControlMapper::isPage("monitor") == false
+    // (ola 5: «Monitor» before «Opciones»)
+    QCOMPARE(ids.join(','), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,monitor,options"));
+    QCOMPARE(mapper->pages().at(9).toMap().value("name").toString(), QString("Monitor"));
+    QVERIFY(ControlMapper::isPage("program") && ControlMapper::isPage("monitor") && ControlMapper::isPage("media") == false
             && ControlMapper::isPage(QString()) == false);
-    QCOMPARE(mapper->pages("program").count(), 10);
-    const QVariantList newer = mapper->pages("monitor");
-    QCOMPARE(newer.count(), 11);
-    QCOMPARE(newer.last().toMap().value("id").toString(), QString("monitor"));
-    QCOMPARE(newer.last().toMap().value("name").toString(), QString("monitor (not in this version)"));
+    QCOMPARE(mapper->pages("program").count(), 11);
+    QCOMPARE(mapper->pages("monitor").count(), 11);
+    const QVariantList newer = mapper->pages("media");
+    QCOMPARE(newer.count(), 12);
+    QCOMPARE(newer.last().toMap().value("id").toString(), QString("media"));
+    QCOMPARE(newer.last().toMap().value("name").toString(), QString("media (not in this version)"));
     QCOMPARE(mapper->ledStates("appPage").count(), 2);
     QCOMPARE(mapper->ledStates("appPage").first().toMap().value("name").toString(), QString("On screen"));
 
@@ -92638,10 +92707,10 @@ void Backend_Test::appPageTarget()
     QCOMPARE(wanted.last().value(0).toString(), QString("options"));
     QVERIFY(mapper->keyEvent("J", false));
     QCOMPARE(wanted.count(), 3);
-    mapper->addMapping({ { "target", "appPage" }, { "pageId", "patch" }, { "source", "osc" }, { "key", "/tab/patch" } });
-    mapper->handleInput("osc", "OSC|Tablet", 0, "/tab/patch", 255);
+    mapper->addMapping({ { "target", "appPage" }, { "pageId", "monitor" }, { "source", "osc" }, { "key", "/tab/monitor" } });
+    mapper->handleInput("osc", "OSC|Tablet", 0, "/tab/monitor", 255);
     QCOMPARE(wanted.count(), 4);
-    QCOMPARE(wanted.last().value(0).toString(), QString("patch"));
+    QCOMPARE(wanted.last().value(0).toString(), QString("monitor"));
     mapper->addMapping({ { "target", "appPage" }, { "pageId", "scenes" }, { "source", "dmx" }, { "channel", 4 } });
     mapper->handleInput("dmx", "E1.31|Desk", 4, QString(), 255);
     QCOMPARE(wanted.count(), 5);
@@ -92677,23 +92746,23 @@ void Backend_Test::appPageTarget()
 
     // a tab this version doesn't have (a show of a newer one), and none
     // chosen yet: nothing, dark, «Revisar» lists them as driving nothing
-    const int later = mapper->addMapping({ { "target", "appPage" }, { "pageId", "monitor" },
+    const int later = mapper->addMapping({ { "target", "appPage" }, { "pageId", "media" },
                                            { "source", "midi" }, { "channel", note60 + 1 } });
     const int none = mapper->addMapping({ { "target", "appPage" }, { "source", "midi" }, { "channel", note60 + 2 } });
     QCOMPARE(mapper->mapping(none).value("pageId"), QVariant(QString()));
     mapper->handleInput("midi", dev, note60 + 1, QString(), 254);
     mapper->handleInput("midi", dev, note60 + 2, QString(), 254);
     QCOMPARE(wanted.count(), 5);
-    mapper->setShownPage("monitor");
-    QCOMPARE(mapper->targetState({ { "target", "appPage" }, { "pageId", "monitor" } }), -1);
+    mapper->setShownPage("media");
+    QCOMPARE(mapper->targetState({ { "target", "appPage" }, { "pageId", "media" } }), -1);
     QCOMPARE(ledTextsOf(mapper, later), QStringList({ "0@1/189" }));
     mapper->setShownPage("live");
-    QCOMPARE(mapper->describeTarget(mapper->mapping(later)), QString("Go to a tab — monitor (not in this version)"));
+    QCOMPARE(mapper->describeTarget(mapper->mapping(later)), QString("Go to a tab — media (not in this version)"));
     QCOMPARE(mapper->describeTarget(mapper->mapping(none)), QString("Go to a tab"));
     QCOMPARE(mapper->deadMappings(), QList<int>({ later, none }));
     // ... the badges of learn mode: by its tab
     QCOMPARE(mapper->countFor(target), 1);
-    QCOMPARE(mapper->countFor({ { "target", "appPage" }, { "pageId", "monitor" } }), 1);
+    QCOMPARE(mapper->countFor({ { "target", "appPage" }, { "pageId", "media" } }), 1);
     QCOMPARE(mapper->countFor({ { "target", "appPage" }, { "pageId", "live" } }), 0);
 
     // never from the SHOW, the phone or a cue: no button of the SHOW is made
@@ -92711,13 +92780,13 @@ void Backend_Test::appPageTarget()
         QXmlStreamWriter writer(&xml);
         QVERIFY(mapper->saveXML(&writer));
     }
-    QVERIFY(xml.contains("pageId=\"program\"") && xml.contains("pageId=\"monitor\""));
+    QVERIFY(xml.contains("pageId=\"program\"") && xml.contains("pageId=\"media\""));
     QXmlStreamReader reader(xml);
     QVERIFY(reader.readNextStartElement());
     QVERIFY(mapper->loadXML(reader));
     QCOMPARE(mapper->mapping(pad).value("pageId"), QVariant(QString("program")));
     QCOMPARE(mapper->mapping(pad).value("mode").toString(), QString("flash"));
-    QCOMPARE(mapper->mapping(later).value("pageId"), QVariant(QString("monitor")));
+    QCOMPARE(mapper->mapping(later).value("pageId"), QVariant(QString("media")));
     QCOMPARE(mapper->mapping(none).value("pageId"), QVariant(QString()));
     QCOMPARE(mapper->deadMappings(), QList<int>({ later, none }));
     mapper->handleInput("midi", dev, note60, QString(), 254);
@@ -92946,7 +93015,7 @@ void Backend_Test::appPageWired()
         if (match.hasMatch())
             fromTable << match.captured(1) + QLatin1Char('=') + match.captured(2);
     }
-    QCOMPARE(fromTable.count(), 10);
+    QCOMPARE(fromTable.count(), 11);
     QCOMPARE(fromCore, fromTable);
 
     // Main.qml: the page on screen for the LEDs; a control's press goes there
@@ -95182,6 +95251,938 @@ Item {
     QTRY_VERIFY(inView(-1));
     QCOMPARE(row->property("contentX").toReal(), 0.0);
 
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::playingNowList()
+{
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    MasterTimer *timer = doc->masterTimer();
+    ShowSurface *surface = core.surface();
+    PlaybackManager *playbacks = core.playbacks();
+    ControlMapper *mapper = core.mapping();
+    QVERIFY(core.playingNow().isEmpty());
+    QList<quint32> par;
+    for (int i = 0; i < 12; i++)
+        par.append(patchSfx(core.patch(), doc, QString("PAR %1").arg(i + 1), i + 1));
+    // the IDs listed, in their order; a row as a text: name|type|group|cue|
+    // cue name|playback|held|flash|paused|level in %
+    auto ids = [&core]() {
+        QList<quint32> list;
+        for (const QVariant &v : core.playingNow())
+            list << v.toMap().value("id").toUInt();
+        return list;
+    };
+    auto row = [&core](const Function *f) {
+        for (const QVariant &v : core.playingNow())
+            if (v.toMap().value("id").toUInt() == f->id())
+                return v.toMap();
+        return QVariantMap();
+    };
+    auto text = [&row](const Function *f) {
+        const QVariantMap r = row(f);
+        QStringList parts;
+        for (const char *key : { "name", "type", "group", "cue", "cueName" })
+            parts << r.value(QLatin1String(key)).toString();
+        for (const char *key : { "playback", "held", "flash", "paused" })
+            parts << QLatin1String(r.value(QLatin1String(key)).toBool() ? key : "-");
+        parts << QString::number(qRound(r.value("level").toDouble() * 100));
+        return parts.join(QLatin1Char('|'));
+    };
+    auto named = [](Scene *scene, const char *name) {
+        scene->setName(QLatin1String(name));
+        return scene;
+    };
+
+    // a scene on its own (a button, an editor)
+    Scene *intro = named(dimmerScene(doc, par.at(0), 200), "Intro");
+    intro->start(timer, FunctionParent::master());
+    // a chaser of two steps: the chaser, never the step it plays
+    Scene *stepA = named(dimmerScene(doc, par.at(1), 10), "Step A");
+    Scene *stepB = named(dimmerScene(doc, par.at(1), 20), "Step B");
+    Chaser *chaser = new Chaser(doc);
+    chaser->setName("Steps");
+    chaser->setDurationMode(Chaser::PerStep);
+    for (Scene *scene : { stepA, stepB })
+    {
+        ChaserStep step(scene->id(), 0, 60000, 0);
+        step.duration = 60000;
+        chaser->addStep(step);
+    }
+    QVERIFY(doc->addFunction(chaser));
+    chaser->start(timer, FunctionParent::master());
+    // a cuelist on a playback at 50 %, on its cue 2 «Chorus»
+    Cuelist *cl = new Cuelist(doc);
+    cl->setName("Song");
+    cl->setFadeOutSpeed(0);
+    QVERIFY(doc->addFunction(cl));
+    for (int i = 0; i < 3; i++)
+    {
+        Cuelist::Cue cue = testCue(1000 * (i + 1), { { Cuelist::Key(par.at(2), 0), uchar(10 * (i + 1)) } });
+        cue.name = i == 1 ? QStringLiteral("Chorus") : QString();
+        QCOMPARE(cl->addCue(cue), i);
+    }
+    playbacks->assign(0, 0, int(cl->id()));
+    playbacks->setLevel(0, 0, 0.5);
+    playbacks->goToFunction(int(cl->id()), 1);
+    // a scene in two groups: the one that plays it
+    Zone *front = core.zones()->addZone("Front");
+    Zone *colours = core.zones()->addZone("Colours");
+    Scene *grouped = named(dimmerScene(doc, par.at(3), 40), "Blue");
+    front->addFunction(grouped->id());
+    colours->addFunction(grouped->id());
+    colours->start(grouped->id());
+    // one a fader of the SHOW holds up at 80 %
+    Scene *held = named(dimmerScene(doc, par.at(4), 50), "Haze");
+    const QVariantMap fader = holdingFader(surface, held->id());
+    surface->setLevel(fader, 0.8);
+    QVERIFY(surface->holds(held->id()));
+    // the flashes held: a button of the SHOW, a pad, a playback, a group
+    Scene *showFlash = named(dimmerScene(doc, par.at(5), 60), "Strobe");
+    const QVariantMap flashButton({ { "action", "scene" }, { "functionId", int(showFlash->id()) }, { "mode", "flash" } });
+    surface->press(flashButton);
+    Scene *padFlash = named(dimmerScene(doc, par.at(6), 70), "Pad");
+    const QVariantMap pad({ { "target", "scene" }, { "functionId", int(padFlash->id()) }, { "mode", "flash" } });
+    mapper->pressTarget(pad, true);
+    Scene *pbFlash = named(dimmerScene(doc, par.at(7), 80), "Hit");
+    playbacks->assign(0, 1, int(pbFlash->id()));
+    playbacks->flash(0, 1, true);
+    Scene *groupFlash = named(dimmerScene(doc, par.at(8), 90), "Blinder");
+    front->addFunction(groupFlash->id());
+    front->setOption(groupFlash->id(), "flash", true);
+    front->press(groupFlash->id());
+    // never: a hidden function that plays, one stopped, one never started
+    Scene *hidden = named(dimmerScene(doc, par.at(9), 100), "Hidden");
+    hidden->setVisible(false);
+    hidden->start(timer, FunctionParent::master());
+    Scene *gone = named(dimmerScene(doc, par.at(10), 110), "Gone");
+    gone->start(timer, FunctionParent::master());
+    Scene *idle = named(dimmerScene(doc, par.at(11), 120), "Idle");
+    QTRY_VERIFY_WITH_TIMEOUT(intro->isRunning() && stepA->isRunning() && cl->isRunning() && grouped->isRunning()
+                             && held->isRunning() && showFlash->isRunning() && padFlash->isRunning()
+                             && pbFlash->isRunning() && groupFlash->isRunning() && hidden->isRunning()
+                             && gone->isRunning(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(cl->status().current, 1, 3000);
+    // (stopped: out at once, also before its last tick)
+    gone->stop(FunctionParent::master());
+    const QList<quint32> atStop = ids();
+    QVERIFY(atStop.contains(gone->id()) == false);
+
+    // in the order of their IDs (here, a new show: as they were made)
+    const QList<quint32> playing = { intro->id(), chaser->id(), cl->id(), grouped->id(), held->id(),
+                                     showFlash->id(), padFlash->id(), pbFlash->id(), groupFlash->id() };
+    QVERIFY(std::is_sorted(playing.begin(), playing.end()));
+    QTRY_COMPARE_WITH_TIMEOUT(ids(), playing, 3000);
+    QVERIFY(stepA->isRunning() && hidden->isRunning() && idle->stopped());
+    QCOMPARE(row(intro).keys(), QStringList({ "cue", "cueName", "flash", "group", "held", "id", "level", "name",
+                                              "paused", "playback", "type" }));
+    QCOMPARE(row(intro).value("id").toUInt(), intro->id());
+    QCOMPARE(text(intro), QString("Intro|Scene||||-|-|-|-|100"));
+    QCOMPARE(text(chaser), QString("Steps|Chaser||||-|-|-|-|100"));
+    QCOMPARE(text(cl), QString("Song|Cuelist||2|Chorus|playback|-|-|-|50"));
+    QCOMPARE(text(grouped), QString("Blue|Scene|Colours|||-|-|-|-|100"));
+    QCOMPARE(text(held), QString("Haze|Scene||||-|held|-|-|80"));
+    QCOMPARE(text(showFlash), QString("Strobe|Scene||||-|-|flash|-|100"));
+    QCOMPARE(text(padFlash), QString("Pad|Scene||||-|-|flash|-|100"));
+    QCOMPARE(text(pbFlash), QString("Hit|Scene||||playback|-|flash|-|100"));
+    QCOMPARE(text(groupFlash), QString("Blinder|Scene|Front|||-|-|flash|-|100"));
+    // ... a scene two groups play: the first group in their order (Front,
+    // before Colours; its Blinder lets go, released by it in its group)
+    front->start(grouped->id());
+    QVERIFY(front->activeFunctions().contains(grouped->id()) && colours->activeFunctions().contains(grouped->id()));
+    QCOMPARE(text(grouped), QString("Blue|Scene|Front|||-|-|-|-|100"));
+    // its level: the override of its Intensity (a group, a fader, a
+    // playback), times the dimmer of the scene; never more than full
+    intro->requestAttributeOverride(Function::Intensity, 0.4);
+    QCOMPARE(row(intro).value("level").toDouble(), 0.4);
+    intro->adjustAttribute(0.5, Function::Intensity);
+    QCOMPARE(row(intro).value("level").toDouble(), 0.2);
+    // paused, another cue
+    cl->setPause(true);
+    QTRY_COMPARE_WITH_TIMEOUT(text(cl), QString("Song|Cuelist||2|Chorus|playback|-|-|paused|50"), 3000);
+    cl->setPause(false);
+    playbacks->goToFunction(int(cl->id()), 2);
+    QTRY_COMPARE_WITH_TIMEOUT(text(cl), QString("Song|Cuelist||3||playback|-|-|-|50"), 3000);
+    // a playback's flash held on a scene that already plays from its GO:
+    // flash while it is held, not after
+    playbacks->assign(0, 2, int(idle->id()));
+    playbacks->go(0, 2);
+    QTRY_COMPARE_WITH_TIMEOUT(text(idle), QString("Idle|Scene||||playback|-|-|-|100"), 3000);
+    playbacks->flash(0, 2, true);
+    QVERIFY(playbacks->startedByFlash(idle->id()) == false);
+    QCOMPARE(text(idle), QString("Idle|Scene||||playback|-|flash|-|100"));
+    playbacks->flash(0, 2, false);
+    QCOMPARE(text(idle), QString("Idle|Scene||||playback|-|-|-|100"));
+
+    // Stop all: what a fader of the SHOW holds up goes on; down, nothing
+    core.stopAll();
+    QCOMPARE(ids(), QList<quint32>({ held->id() }));
+    surface->release(flashButton);
+    mapper->pressTarget(pad, false);
+    front->unpress(groupFlash->id());
+    surface->setLevel(fader, 0.0);
+    QVERIFY(core.playingNow().isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(held->isRunning() == false && intro->isRunning() == false, 3000);
+    QVERIFY(core.playingNow().isEmpty());
+}
+
+/****************************************************************************
+ * Barra de pestañas ola 5: «Monitor»
+ ****************************************************************************/
+
+void Backend_Test::dmxNamesJs()
+{
+    QJSEngine engine;
+    QFile file(QStringLiteral(DTC_QML "/components/dmxnames.js"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJSValue loaded = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+    QVERIFY2(loaded.isError() == false, qPrintable(loaded.toString()));
+    // (what an expression gives, as JSON)
+    auto js = [&engine](const QString &code) {
+        const QJSValue value = engine.evaluate(QStringLiteral("JSON.stringify(") + code + QLatin1Char(')'));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    QCOMPARE(js("channelCount"), QString("512"));
+    // the fixtures of a show (as Core.patch.fixtures: the address from 1):
+    // a PAR at 1, a wash at 31 (it crosses the end of the first row of 32),
+    // one at 31 in the second universe, two of the same name side by side,
+    // two over each other, one past the end, one without an address
+    const QJSValue rig = engine.evaluate(QStringLiteral(
+        "var F = [{ id: 3, name: 'Par', universe: 0, address: 1, channels: 16 },\n"
+        "         { id: 7, name: 'Wash L', universe: 0, address: 31, channels: 4 },\n"
+        "         { id: 20, name: 'Other', universe: 1, address: 31, channels: 4 },\n"
+        "         { id: 10, name: 'Spot', universe: 0, address: 100, channels: 2 },\n"
+        "         { id: 11, name: 'Spot', universe: 0, address: 102, channels: 2 },\n"
+        "         { id: 30, name: 'A', universe: 0, address: 60, channels: 4 },\n"
+        "         { id: 31, name: 'B', universe: 0, address: 62, channels: 4 },\n"
+        "         { id: 40, name: 'End', universe: 0, address: 510, channels: 6 },\n"
+        "         { id: 50, name: 'Zero', universe: 0, address: 0, channels: 4 }];\n"));
+    QVERIFY2(rig.isError() == false, qPrintable(rig.toString()));
+
+    // who has each channel: the index of its fixture, -1 nobody
+    QCOMPARE(js("owners(F, 0).length"), QString("512"));
+    QCOMPARE(js("owners(F, 0).slice(0, 17)"), QString("[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1]"));
+    QCOMPARE(js("owners(F, 0).slice(29, 35)"), QString("[-1,1,1,1,1,-1]"));
+    // ... another universe: its own
+    QCOMPARE(js("owners(F, 1).slice(29, 35)"), QString("[-1,2,2,2,2,-1]"));
+    QCOMPARE(js("owners(F, 1).slice(0, 29).concat(owners(F, 1).slice(34)).filter(k => k !== -1).length"), QString("0"));
+    // ... two over a channel: the last one
+    QCOMPARE(js("owners(F, 0).slice(58, 66)"), QString("[-1,5,5,6,6,6,6,-1]"));
+    // ... past the last channel: cut; without an address: none
+    QCOMPARE(js("owners(F, 0).slice(507)"), QString("[-1,-1,7,7,7]"));
+    QCOMPARE(js("owners(F, 0).indexOf(8)"), QString("-1"));
+    // ... no fixtures (or a list of Core, a sequence)
+    QCOMPARE(js("[owners(null, 0).length, owners(null, 0).filter(k => k !== -1).length, owners([], 0).filter(k => k !== -1).length]"),
+             QString("[512,0,0]"));
+    QCOMPARE(js("owners({ length: 1, 0: F[1] }, 0).slice(29, 35)"), QString("[-1,0,0,0,0,-1]"));
+
+    // the names on rows of 32: each fixture once on each row, cut at its end
+    // (the wash on two rows, its first channel on the first), side by side
+    // apart (the two «Spot»), the one under another from where it shows
+    auto runs = [&js](const QString &args) {
+        return js(QString("runs(%1).map(r => [r.row, r.col, r.span, r.name, r.id, r.first].join(':'))").arg(args));
+    };
+    QCOMPARE(runs("F, 0, 32"),
+             QString("[\"0:0:16:Par:3:true\",\"0:30:2:Wash L:7:true\",\"1:0:2:Wash L:7:false\",\"1:27:2:A:30:true\","
+                     "\"1:29:3:B:31:true\",\"2:0:1:B:31:false\",\"3:3:2:Spot:10:true\",\"3:5:2:Spot:11:true\","
+                     "\"15:29:3:End:40:true\"]"));
+    QCOMPARE(runs("F, 1, 32"), QString("[\"0:30:2:Other:20:true\",\"1:0:2:Other:20:false\"]"));
+    // ... one inside another (a workspace made elsewhere may have it: A at
+    // 1-10, B at 5-8): A again after B, but not its first channel there (no
+    // second start line); one whose first channel another covers: none first
+    QCOMPARE(runs("[{ id: 1, name: 'A', universe: 0, address: 1, channels: 10 },"
+                  " { id: 2, name: 'B', universe: 0, address: 5, channels: 4 }], 0, 32"),
+             QString("[\"0:0:4:A:1:true\",\"0:4:4:B:2:true\",\"0:8:2:A:1:false\"]"));
+    QCOMPARE(runs("[{ id: 1, name: 'A', universe: 0, address: 1, channels: 4 },"
+                  " { id: 2, name: 'C', universe: 0, address: 1, channels: 2 }], 0, 32"),
+             QString("[\"0:0:2:C:2:true\",\"0:2:2:A:1:false\"]"));
+    // ... other rows
+    QCOMPARE(js("runs(F, 0, 16).slice(0, 3).map(r => [r.row, r.col, r.span, r.name, r.id, r.first].join(':'))"),
+             QString("[\"0:0:16:Par:3:true\",\"1:14:2:Wash L:7:true\",\"2:0:2:Wash L:7:false\"]"));
+    // ... nothing
+    QCOMPARE(js("[runs(null, 0, 32), runs([], 0, 32), runs(F, 2, 32)]"), QString("[[],[],[]]"));
+    // ... a fixture without a name
+    QCOMPARE(js("runs([{ id: 1, universe: 0, address: 5, channels: 1 }], 0, 32)"),
+             QString("[{\"row\":0,\"col\":4,\"span\":1,\"name\":\"\",\"id\":1,\"first\":true}]"));
+}
+
+void Backend_Test::monitorTabArrives()
+{
+    // the REAL table of the pages: its ids, the ones an update brought, the
+    // one always on the rail
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    const int tableAt = int(qml.indexOf("\n    readonly property var pageTable: [\n"));
+    QVERIFY(tableAt > 0);
+    const int tableEnd = int(qml.indexOf("\n    ]\n", tableAt));
+    QVERIFY(tableEnd > tableAt);
+    QStringList table;
+    static const QRegularExpression row(QStringLiteral("^        \\{ id: \"([a-z0-9-]+)\", "));
+    for (const QString &line : qml.mid(tableAt, tableEnd - tableAt).split(QLatin1Char('\n')))
+    {
+        const QRegularExpressionMatch match = row.match(line);
+        if (match.hasMatch())
+            table << QString("{ id: '%1', utility: %2, always: %3 }")
+                         .arg(match.captured(1), QLatin1String(line.contains(", utility: true }") ? "true" : "false"),
+                              QLatin1String(line.contains(", always: true }") ? "true" : "false"));
+    }
+    QCOMPARE(table.count(), 11);
+
+    QJSEngine engine;
+    QFile file(QStringLiteral(DTC_QML "/components/railorder.js"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJSValue loaded = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+    QVERIFY2(loaded.isError() == false, qPrintable(loaded.toString()));
+    auto js = [&engine](const QString &code) {
+        const QJSValue value = engine.evaluate(QStringLiteral("JSON.stringify(") + code + QLatin1Char(')'));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    // (a rail of olas 1-4: its ten tabs moved, «Show» hidden)
+    const QJSValue tables = engine.evaluate(QStringLiteral("var T = [") + table.join(QStringLiteral(",\n")) + QStringLiteral("];\n"
+        "var old = ['live', 'playbacks', 'show', 'program', 'scenes', 'patch', 'fixtures', 'outputs', 'mappings', 'options'];\n"
+        "var put = setHidden(T, [], [], 'monitor', false);\n"
+        "var putOld = setHidden(T, old, ['show'], 'monitor', false);\n"));
+    QVERIFY2(tables.isError() == false, qPrintable(tables.toString()));
+
+    // a new install: the ten tabs of before on the rail, «Monitor» off it,
+    // «Nueva»; it is the rail of a new install («Restablecer» does nothing)
+    const QString before("[\"live\",\"show\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\",\"mappings\",\"options\"]");
+    QCOMPARE(js("fresh(T, [])"), QString("[\"monitor\"]"));
+    QCOMPARE(js("visible(T, [], [])"), before);
+    QCOMPARE(js("offRail(T, [], [])"), QString("[\"monitor\"]"));
+    QCOMPARE(js("isHidden(T, [], [], 'monitor')"), QString("true"));
+    QCOMPARE(js("changed(T, [], [])"), QString("false"));
+    // ... opened (its key, a mapping, a link): the dimmed tab at the end
+    QCOMPARE(js("tabs(T, [], [], 'monitor').map(t => t.id + (t.temporary ? '*' : '')).slice(-2)"),
+             QString("[\"options\",\"monitor*\"]"));
+    // a rail of before (olas 1-4): the same
+    QCOMPARE(js("fresh(T, old)"), QString("[\"monitor\"]"));
+    QCOMPARE(js("offRail(T, old, ['show'])"), QString("[\"show\",\"monitor\"]"));
+    QCOMPARE(js("changed(T, old, ['show'])"), QString("true"));
+
+    // put on the rail: between «Mapeos» and «Opciones», no longer new; the
+    // tenth tab (Ctrl+1…9 reach the first nine)
+    const QString after("[\"live\",\"show\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\",\"mappings\","
+                        "\"monitor\",\"options\"]");
+    QCOMPARE(js("visible(T, put.order, put.hidden)"), after);
+    QCOMPARE(js("[put.hidden, fresh(T, put.order)]"), QString("[[],[]]"));
+    QCOMPARE(js("[nth(T, put.order, put.hidden, 8), nth(T, put.order, put.hidden, 9), nth(T, put.order, put.hidden, 10)]"),
+             QString("[\"mappings\",\"monitor\",\"options\"]"));
+    QCOMPARE(js("changed(T, put.order, put.hidden)"), QString("true"));
+    // ... on a rail of before: after «Mapeos» there too, «Show» still hidden
+    QCOMPARE(js("visible(T, putOld.order, putOld.hidden)"),
+             QString("[\"live\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\",\"mappings\",\"monitor\","
+                     "\"options\"]"));
+    QCOMPARE(js("putOld.hidden"), QString("[\"show\"]"));
+
+    // any other change of the rail settles it: still off, no longer new
+    QCOMPARE(js("setHidden(T, [], [], 'patch', true)"),
+             QString("{\"order\":[\"live\",\"show\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\","
+                     "\"mappings\",\"monitor\",\"options\"],\"hidden\":[\"patch\",\"monitor\"]}"));
+    QCOMPARE(js("fresh(T, setHidden(T, [], [], 'patch', true).order)"), QString("[]"));
+    QCOMPARE(js("move(T, [], [], 'show', 1).hidden"), QString("[\"monitor\"]"));
+    // «Restablecer la barra» ({ order: [], hidden: [] }): off and «Nueva» again
+    QCOMPARE(js("[fresh(T, []), offRail(T, [], [])]"), QString("[[\"monitor\"],[\"monitor\"]]"));
+}
+
+/** The real page «Monitor» (MonitorPage, PlayingList, DmxMonitor,
+ *  InputMonitor, dmxnames.js, Panel, AppButton, IconLabel and Theme), read
+ *  from the sources now, in a module of its own in $dir (in their folders,
+ *  as the app has them), with a Core that counts what is read: the levels,
+ *  the marks, what plays. And `monitor.qml`: another page, the monitor and
+ *  the levels and the messages with their own defaults (as Salidas and
+ *  Mapeos have them) in a StackLayout (the page on screen: its
+ *  currentIndex). @return "" done, else what failed */
+static QString monitorModuleIn(const QTemporaryDir &dir)
+{
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    if (QDir().mkpath(module + QStringLiteral("/Backend")) == false)
+        return module;
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "monitor/MonitorPage.qml", "monitor/PlayingList.qml", "setup/DmxMonitor.qml", "mapping/InputMonitor.qml",
+                              "components/dmxnames.js", "components/Panel.qml", "components/AppButton.qml",
+                              "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString target = module + QLatin1Char('/') + QLatin1String(name);
+        const QFileInfo info(target);
+        if (QDir().mkpath(info.path()) == false || QFile::copy(QStringLiteral(DTC_QML "/") + QLatin1String(name), target) == false)
+            return QLatin1String(name);
+        if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %2\n").arg(info.baseName(), QLatin1String(name));
+    }
+    if (writeUtf8(module + QStringLiteral("/qmldir"), qmldir) == false ||
+        writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n") == false)
+        return QStringLiteral("qmldir");
+    if (writeUtf8(module + QStringLiteral("/Backend/Core.qml"), QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+
+QtObject {
+    id: core
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    // what was read (not properties: a count read and written in a binding,
+    // the marks, would be a loop of the binding)
+    readonly property var counts: ({ values: 0, marks: 0, playing: 0 })
+    // what plays
+    property var playing: []
+    function playingNow() {
+        core.counts.playing++
+        return playing
+    }
+    readonly property QtObject io: QtObject {
+        property var universes: [{ index: 0, name: "Stage" }, { index: 1, name: "Side" }]
+        function channelValues(universe) {
+            core.counts.values++
+            const values = []
+            for (let c = 0; c < 512; c++)
+                values.push(universe === 0 && c === 30 ? 255 : universe === 0 && c === 31 ? 128 : 0)
+            return values
+        }
+    }
+    readonly property QtObject safety: QtObject {
+        property int revision: 0
+        // channel 32 parked
+        function channelMarks(universe) {
+            core.counts.marks++
+            if (universe !== 0)
+                return {}
+            return { "31": { kind: "park", value: 0, inBlackout: false, showStop: false, ramp: false } }
+        }
+    }
+    readonly property QtObject patch: QtObject {
+        property var fixtures: [{ id: 3, name: "Par 1", universe: 0, address: 1, channels: 8 },
+                                { id: 7, name: "Wash L", universe: 0, address: 31, channels: 4 },
+                                { id: 9, name: "Side", universe: 1, address: 1, channels: 4 }]
+    }
+    readonly property QtObject mapping: QtObject {
+        property var monitor: []
+        function clearMonitor() { monitor = [] }
+    }
+}
+)QML")) == false)
+        return QStringLiteral("Core.qml");
+    if (writeUtf8(dir.filePath(QStringLiteral("monitor.qml")), QStringLiteral(R"QML(
+import QtQuick
+import QtQuick.Layouts
+import DMXTotalControl
+import DMXTotalControl.Backend
+
+StackLayout {
+    id: root
+    currentIndex: 0
+
+    // how many times the levels ("values"), the marks ("marks") and what
+    // plays ("playing") were read
+    function count(what) { return Core.counts[what] }
+    function bumpRevision() { Core.safety.revision++ }
+    // the wash moved to another channel
+    function moveWash() {
+        Core.patch.fixtures = [{ id: 3, name: "Par 1", universe: 0, address: 1, channels: 8 },
+                               { id: 7, name: "Wash L", universe: 0, address: 41, channels: 4 }]
+    }
+    // the most messages kept, the oldest go (the backend: 200)
+    property int cap: 1000
+    function addMessage(serial, text) {
+        Core.mapping.monitor = [{ serial: serial, time: "12:34:56.789", direction: "in", device: "Pad", text: text,
+                                  value: 127 }].concat(Core.mapping.monitor).slice(0, root.cap)
+    }
+    function play() {
+        Core.playing = [{ id: 1, name: "Intro", type: "Scene", level: 0.5, paused: false, group: "Colours", playback: false,
+                          held: false, flash: false, cue: "", cueName: "" },
+                        { id: 2, name: "Song", type: "Cuelist", level: 1, paused: true, group: "", playback: true, held: false,
+                          flash: false, cue: "2", cueName: "Chorus" },
+                        { id: 4, name: "Haze", type: "Scene", level: 0.8, paused: false, group: "", playback: false, held: true,
+                          flash: true, cue: "", cueName: "" }]
+    }
+    function stopAll() { Core.playing = [] }
+    // a cuelist on a cue without a name
+    function playCue() {
+        Core.playing = [{ id: 5, name: "Outro", type: "Cuelist", level: 1, paused: false, group: "", playback: true,
+                          held: false, flash: false, cue: "3", cueName: "" }]
+    }
+    // the first $count universes left (removed in Salidas, another show)
+    function setUniverses(count) {
+        Core.io.universes = [{ index: 0, name: "Stage" }, { index: 1, name: "Side" }].slice(0, count)
+    }
+
+    Item {}
+    MonitorPage { objectName: "page" }
+    // the levels of Salidas and the monitor of Mapeos: their own defaults
+    ColumnLayout {
+        DmxMonitor {
+            objectName: "outLevels"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+        }
+        InputMonitor {
+            objectName: "mapInputs"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 150
+        }
+    }
+}
+)QML")) == false)
+        return QStringLiteral("monitor.qml");
+    return QString();
+}
+
+void Backend_Test::monitorWired()
+{
+    // (what spans lines is read with LF endings: the same on every checkout)
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    const QString page = readUtf8(DTC_QML "/monitor/MonitorPage.qml").remove(QLatin1Char('\r'));
+    const QString dmx = readUtf8(DTC_QML "/setup/DmxMonitor.qml").remove(QLatin1Char('\r'));
+    const QString playing = readUtf8(DTC_QML "/monitor/PlayingList.qml").remove(QLatin1Char('\r'));
+    const QString inputs = readUtf8(DTC_QML "/mapping/InputMonitor.qml").remove(QLatin1Char('\r'));
+    const QString mappings = readUtf8(DTC_QML "/mapping/MappingsPage.qml").remove(QLatin1Char('\r'));
+    const QString outputs = readUtf8(DTC_QML "/setup/OutputsPage.qml").remove(QLatin1Char('\r'));
+    const QString mainCpp = readUtf8(DTC_SOURCES "/main.cpp").remove(QLatin1Char('\r'));
+    QVERIFY(qml.isEmpty() == false && page.isEmpty() == false && dmx.isEmpty() == false && playing.isEmpty() == false
+            && inputs.isEmpty() == false && mappings.isEmpty() == false && outputs.isEmpty() == false && mainCpp.isEmpty() == false);
+    const QString code = qmlCode(qml);
+
+    // the page: appended, the last of the stack (its index is its number,
+    // --page 10); each page at the index of its number
+    const int stackAt = int(qml.indexOf("\n            StackLayout {\n                id: pageStack\n"));
+    QVERIFY(stackAt > 0);
+    const QString stack = qmlBlock(qml, stackAt + 1);
+    QStringList children;
+    static const QRegularExpression child(QStringLiteral("^                ([A-Z]\\w+) \\{"), QRegularExpression::MultilineOption);
+    for (auto it = child.globalMatch(stack); it.hasNext();)
+        children << it.next().captured(1);
+    QCOMPARE(children, QStringList({ "LivePage", "ShowPage", "ProgrammerPage", "ScenesPage", "PatchPage", "FixtureEditorPage",
+                                     "OutputsPage", "MappingsPage", "OptionsPage", "PlaybacksPage", "MonitorPage" }));
+    const char *numbers[] = { "pageLive", "pageShow", "pageProgram", "pageScenes", "pagePatch", "pageFixtures", "pageOutputs",
+                              "pageMappings", "pageOptions", "pagePlaybacks", "pageMonitor" };
+    for (int i = 0; i < 11; i++)
+        QVERIFY2(qml.contains(QString("\n    readonly property int %1: %2\n").arg(QLatin1String(numbers[i])).arg(i)), numbers[i]);
+    QVERIFY(stack.contains("\n                MonitorPage { id: monitorPage }\n"));
+    // ... no F key (none is free), nothing but its row opens it; only to look
+    // at: never locked, not a live page (the bars of the setup as on Salidas)
+    QCOMPARE(int(code.count(QRegularExpression("\\bpageMonitor\\b"))), 2);
+    QVERIFY(qml.contains("        { id: \"monitor\", page: pageMonitor, text: qsTr(\"Monitor\"), icon: Theme.iconChart, key: \"\", "
+                         "screen: \"\", manual: \"monitor\", utility: true },\n"));
+    QCOMPARE(int(code.count("utility: true")), 1);
+    QVERIFY(qml.contains("\n    readonly property bool livePage: window.locked || window.shownPage === window.pageShow\n"
+                         "                                     || window.shownPage === window.pageLive\n"));
+    // ... --page by its number and its name
+    QVERIFY(mainCpp.contains("9 Playbacks, 10 Monitor) or its name (live, show, program, scenes, patch, fixtures, outputs, mappings, "
+                             "options, playbacks, monitor)."));
+
+    // it reads only while it is seen: on screen (not another page, not the
+    // kiosk) and the window not minimised; each part by that, nothing else
+    // of the page reads the backend
+    QVERIFY(page.contains("\n    readonly property bool reading: visible && Window.visibility !== Window.Minimized "
+                          "&& Window.visibility !== Window.Hidden\n"));
+    const QString pageCode = qmlCode(page);
+    QVERIFY(pageCode.contains("Core.") == false && page.contains("DMXTotalControl.Backend") == false);
+    const QString levels = blockAround(page, "DmxMonitor", "objectName: \"dmxMonitor\"");
+    QVERIFY2(levels.contains("names: true\n") && levels.contains("reading: page.reading\n"), qPrintable(levels));
+    QVERIFY(blockAround(page, "PlayingList", "objectName: \"playingList\"").contains("reading: page.reading\n"));
+    QVERIFY(blockAround(page, "InputMonitor", "objectName: \"inputMonitor\"").contains("shown: page.reading\n"));
+    QCOMPARE(int(pageCode.count("page.reading")), 3);
+    // ... the bottom row takes its own height, the levels the rest
+    const QString bottom = blockAround(page, "RowLayout", "id: bottomRow");
+    QVERIFY2(bottom.contains("Layout.fillHeight: false\n")
+             && bottom.contains("Layout.preferredHeight: Math.max(180, Math.round(page.height * 0.36))\n"), qPrintable(bottom));
+
+    // the levels: the timer, the marks and the fixtures only while it reads
+    // (by default: on screen and the window not minimised, as the page); the
+    // names a choice; a universe that is no longer there: the last one
+    const QString dmxCode = qmlCode(dmx);
+    for (const char *line : { "\n    property bool reading: visible && Window.visibility !== Window.Minimized "
+                              "&& Window.visibility !== Window.Hidden\n",
+                              "\n    property bool names: false\n",
+                              "\n    readonly property int shownUniverse: Math.max(0, Math.min(universe, Core.io.universes.length - 1))\n",
+                              "\n    readonly property var fixtures: reading ? Core.patch.fixtures : []\n",
+                              "\n    readonly property var owners: Names.owners(fixtures, shownUniverse)\n",
+                              "\n    readonly property var runs: names ? Names.runs(fixtures, shownUniverse, columns) : []\n",
+                              "\n    readonly property var marks: {\n        if (!reading)\n            return ({})\n"
+                              "        Core.safety.revision\n        return Core.safety.channelMarks(shownUniverse)\n    }\n",
+                              "\nimport \"../components/dmxnames.js\" as Names\n" })
+        QVERIFY2(dmx.contains(QLatin1String(line)), line);
+    const QString levelTimer = blockAround(dmx, "Timer", "onTriggered: monitor.values = Core.io.channelValues(monitor.shownUniverse)");
+    QVERIFY2(levelTimer.contains("running: monitor.reading\n") && levelTimer.contains("interval: 100\n"), qPrintable(levelTimer));
+    const QString universeBox = blockAround(dmx, "ComboBox", "objectName: \"universeBox\"");
+    QVERIFY2(universeBox.contains("currentIndex: monitor.shownUniverse\n") && universeBox.contains("onActivated: (i) => monitor.universe = i\n"),
+             qPrintable(universeBox));
+    // (the one chosen: in its own line and that one only; the rest reads
+    // shownUniverse)
+    QCOMPARE(int(dmxCode.count(QRegularExpression("[^.\\w]universe\\b"))), 2);
+    // (the fixtures, the revision and the marks of the safety, the levels,
+    // the universes and how many: nothing else)
+    QCOMPARE(int(dmxCode.count("Core.")), 6);
+    QCOMPARE(int(dmxCode.count("Core.patch.fixtures")), 1);
+    QCOMPARE(int(dmxCode.count("Core.io.channelValues(")), 1);
+    const QString namesBox = blockAround(dmx, "CheckBox", "text: qsTr(\"Fixture names\")");
+    QVERIFY2(namesBox.contains("checked: monitor.names\n") && namesBox.contains("onToggled: monitor.names = checked\n"),
+             qPrintable(namesBox));
+    QVERIFY(blockAround(dmx, "Row", "objectName: \"legend\"").contains("visible: monitor.hasMarks\n"));
+    // ... a name on a narrow band keeps its end («Dimmer 12», «Dimmer 13»)
+    QVERIFY(blockAround(dmx, "Text", "text: run.name").contains("elide: Text.ElideMiddle\n"));
+    // ... Salidas: as before, the names off until ticked, reading by the
+    // default (monitorReadsOnlyShown: minimised, it stops)
+    const QString outLevels = blockAround(outputs, "DmxMonitor", "visible: page.levelsView");
+    QVERIFY2(outLevels.contains("names:") == false && outLevels.contains("reading:") == false, qPrintable(outLevels));
+
+    // what plays: four times a second while it reads; only to look at
+    QVERIFY(playing.contains("\n    property bool reading: visible\n"));
+    const QString playingTimer = blockAround(playing, "Timer", "onTriggered: box.read()");
+    QVERIFY2(playingTimer.contains("interval: 250\n") && playingTimer.contains("running: box.reading\n")
+             && playingTimer.contains("repeat: true\n"), qPrintable(playingTimer));
+    const QString playingCode = qmlCode(playing);
+    QCOMPARE(int(playingCode.count("Core.")), 1);
+    QVERIFY(playingCode.contains("        const list = Core.playingNow()\n"));
+    for (const char *never : { "AppButton", "MouseArea", "TapHandler", "onClicked", "MapTarget", "Button" })
+        QVERIFY2(playingCode.contains(QLatin1String(never)) == false, never);
+
+    // the messages: all of them when it is seen again, then at most ten
+    // times a second (a flood of DMX input too), nothing while hidden (by
+    // default: on screen and the window not minimised, as the page)
+    QVERIFY(inputs.contains("\n    property bool shown: visible && Window.visibility !== Window.Minimized "
+                            "&& Window.visibility !== Window.Hidden\n"));
+    QVERIFY(inputs.contains("\n    onShownChanged: if (shown) read(true)\n"));
+    const QString connections = blockAround(inputs, "Connections", "function onMonitorChanged() { throttle.start() }");
+    QVERIFY2(connections.contains("target: Core.mapping\n") && connections.contains("enabled: box.shown\n"), qPrintable(connections));
+    const QString throttle = blockAround(inputs, "Timer", "id: throttle");
+    QVERIFY2(throttle.contains("interval: 100\n") && throttle.contains("onTriggered: if (box.shown) box.read(false)\n")
+             && throttle.contains("repeat") == false, qPrintable(throttle));
+    const QString inputsCode = qmlCode(inputs);
+    QCOMPARE(int(inputsCode.count("Core.")), 3);
+    QCOMPARE(int(inputsCode.count("Core.mapping.monitor")), 1);
+    QVERIFY(inputsCode.contains("onClicked: Core.mapping.clearMonitor()\n"));
+    // ... Mapeos: the same monitor, read only while its tab is on screen and
+    // the window not minimised (its default: no binding of its own); no copy
+    // of it left there
+    const QString mine = blockAround(mappings, "InputMonitor", "title: qsTr(\"Messages in and out\")");
+    QVERIFY2(mine.contains("shown:") == false && mine.contains("visible: page.tab === \"monitor\"\n"), qPrintable(mine));
+    const QString mappingsCode = qmlCode(mappings);
+    QCOMPARE(int(mappingsCode.count("InputMonitor {")), 1);
+    for (const char *gone : { "monitorRows", "readMonitor", "monitorShown", "monitorSerial", "Core.mapping.monitor", "onMonitorChanged",
+                              "clearMonitor", "ListModel { id: monitor" })
+        QVERIFY2(mappingsCode.contains(QLatin1String(gone)) == false, gone);
+
+    // built in; its glyph in the icon font
+    const QString cmake = readUtf8(DTC_SOURCES "/../CMakeLists.txt").remove(QLatin1Char('\r'));
+    for (const char *file : { "\n    qml/monitor/MonitorPage.qml\n", "\n    qml/monitor/PlayingList.qml\n",
+                              "\n    qml/mapping/InputMonitor.qml\n", "\n    qml/components/dmxnames.js\n" })
+        QVERIFY2(cmake.contains(QLatin1String(file)), file);
+    const QString theme = readUtf8(QString("%1/Theme.qml").arg(DTC_QML));
+    const QRegularExpressionMatch chart = QRegularExpression("property string iconChart: \"\\\\u([0-9a-f]{4})\"").match(theme);
+    QVERIFY(chart.hasMatch());
+    QRawFont font(QString("%1/../../resources/fonts/FontAwesome7-Free-Solid-900.otf").arg(DTC_SOURCES), 16);
+    QVERIFY(font.isValid());
+    QVERIFY(font.supportsCharacter(chart.captured(1).toUInt(nullptr, 16)));
+}
+
+void Backend_Test::monitorReadsOnlyShown()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = monitorModuleIn(dir);
+    QVERIFY2(module.isEmpty(), qPrintable(module));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(1000, 600);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("monitor.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+    QQuickItem *page = quickItemNamed(root, QStringLiteral("page"));
+    QQuickItem *dmx = quickItemNamed(root, QStringLiteral("dmxMonitor"));
+    QQuickItem *messages = quickItemNamed(root, QStringLiteral("inputMessages"));
+    QVERIFY(page != nullptr && dmx != nullptr && messages != nullptr);
+    auto read = [root](const char *what) {
+        QVariant count;
+        QMetaObject::invokeMethod(root, "count", Q_RETURN_ARG(QVariant, count), Q_ARG(QVariant, QString::fromLatin1(what)));
+        return count.toInt();
+    };
+    auto call = [root](const char *function) { QVERIFY(QMetaObject::invokeMethod(root, function)); };
+    auto message = [root](int serial) {
+        QVERIFY(QMetaObject::invokeMethod(root, "addMessage", Q_ARG(QVariant, serial), Q_ARG(QVariant, QString("note %1").arg(serial))));
+    };
+    auto rows = [messages]() { return messages->property("count").toInt(); };
+    // the texts of the messages listed, top first (from the model: the rows
+    // out of sight too)
+    auto texts = [messages]() {
+        QStringList out;
+        auto *model = qobject_cast<QAbstractItemModel *>(messages->property("model").value<QObject *>());
+        if (model == nullptr)
+            return out;
+        const int role = model->roleNames().key("msgText", -1);
+        for (int i = 0; i < model->rowCount(); i++)
+            out << model->data(model->index(i, 0), role).toString();
+        return out;
+    };
+    auto runs = [dmx]() { return int(dmx->property("runs").toList().count()); };
+
+    // another page on screen: nothing read, also when the safety, the patch
+    // and the messages change
+    QVERIFY(page->isVisible() == false);
+    QCOMPARE(page->property("reading").toBool(), false);
+    QTest::qWait(300);
+    call("bumpRevision");
+    call("moveWash");
+    message(1);
+    QTest::qWait(400);
+    QCOMPARE(read("values"), 0);
+    QCOMPARE(read("marks"), 0);
+    QCOMPARE(read("playing"), 0);
+    QCOMPARE(rows(), 0);
+    QCOMPARE(runs(), 0);
+    QCOMPARE(dmx->property("ownerNames").toList().value(40).toString(), QString());
+
+    // on screen: the messages at once, the levels ten times a second, what
+    // plays four times, the marks, the names of the fixtures as they are now
+    root->setProperty("currentIndex", 1);
+    QVERIFY(page->property("reading").toBool());
+    QTRY_COMPARE_WITH_TIMEOUT(rows(), 1, 1000);
+    QTRY_VERIFY_WITH_TIMEOUT(read("values") >= 3, 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(read("playing") >= 2, 3000);
+    QVERIFY(read("marks") >= 1);
+    QCOMPARE(runs(), 2);
+    QCOMPARE(dmx->property("ownerNames").toList().value(40).toString(), QString("Wash L"));
+    // ... a new message within a tenth of a second; the marks again on a
+    // change of the safety only
+    message(2);
+    QTRY_COMPARE_WITH_TIMEOUT(rows(), 2, 1000);
+    const int marks = read("marks");
+    QTest::qWait(300);
+    QCOMPARE(read("marks"), marks);
+    call("bumpRevision");
+    QCOMPARE(read("marks"), marks + 1);
+
+    // another page again: it stops at once, and reads nothing while hidden
+    root->setProperty("currentIndex", 0);
+    QCOMPARE(page->property("reading").toBool(), false);
+    const int values = read("values");
+    const int playing = read("playing");
+    call("bumpRevision");
+    message(3);
+    QTest::qWait(500);
+    QCOMPARE(read("values"), values);
+    QCOMPARE(read("playing"), playing);
+    QCOMPARE(read("marks"), marks + 1);
+    QCOMPARE(rows(), 2);
+    QCOMPARE(runs(), 0);
+    // ... back: all of the messages
+    root->setProperty("currentIndex", 1);
+    QTRY_COMPARE_WITH_TIMEOUT(rows(), 3, 1000);
+    QTRY_VERIFY_WITH_TIMEOUT(read("values") > values, 3000);
+    QCOMPARE(texts(), QStringList({ "note 3", "note 2", "note 1" }));
+    // ... two messages in one tenth of a second (a moving fader): read
+    // together, newest first
+    message(4);
+    message(5);
+    QTRY_COMPARE_WITH_TIMEOUT(rows(), 5, 1000);
+    QCOMPARE(texts(), QStringList({ "note 5", "note 4", "note 3", "note 2", "note 1" }));
+    // ... the next one: on top, none of them twice (the list still under the
+    // cap: a full list is read again whole and would hide it)
+    message(6);
+    QTRY_COMPARE_WITH_TIMEOUT(texts().value(0), QString("note 6"), 1000);
+    QCOMPARE(texts(), QStringList({ "note 6", "note 5", "note 4", "note 3", "note 2", "note 1" }));
+    // ... the list at the most it keeps: the oldest row goes with it
+    root->setProperty("cap", 6);
+    message(7);
+    QTRY_COMPARE_WITH_TIMEOUT(texts().value(0), QString("note 7"), 1000);
+    QCOMPARE(rows(), 6);
+    QCOMPARE(texts(), QStringList({ "note 7", "note 6", "note 5", "note 4", "note 3", "note 2" }));
+
+    // the window minimised: the page on screen reads nothing either
+    view.setWindowState(Qt::WindowMinimized);
+    QTRY_COMPARE_WITH_TIMEOUT(page->property("reading").toBool(), false, 3000);
+    const int minimised = read("values");
+    const int playingMinimised = read("playing");
+    QTest::qWait(400);
+    QCOMPARE(read("values"), minimised);
+    QCOMPARE(read("playing"), playingMinimised);
+    view.setWindowState(Qt::WindowNoState);
+    QTRY_VERIFY_WITH_TIMEOUT(page->property("reading").toBool(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(read("values") > minimised, 3000);
+
+    // the levels of Salidas and the monitor of Mapeos (their own defaults):
+    // on screen they read; minimised, nothing either
+    root->setProperty("currentIndex", 2);
+    QQuickItem *outLevels = quickItemNamed(root, QStringLiteral("outLevels"));
+    QQuickItem *mapInputs = quickItemNamed(root, QStringLiteral("mapInputs"));
+    QVERIFY(outLevels != nullptr && mapInputs != nullptr);
+    QCOMPARE(page->property("reading").toBool(), false);
+    QVERIFY(outLevels->property("reading").toBool() && mapInputs->property("shown").toBool());
+    const int salidas = read("values");
+    QTRY_VERIFY_WITH_TIMEOUT(read("values") > salidas, 3000);
+    view.setWindowState(Qt::WindowMinimized);
+    QTRY_COMPARE_WITH_TIMEOUT(outLevels->property("reading").toBool(), false, 3000);
+    QCOMPARE(mapInputs->property("shown").toBool(), false);
+    const int salidasMinimised = read("values");
+    QTest::qWait(400);
+    QCOMPARE(read("values"), salidasMinimised);
+    view.setWindowState(Qt::WindowNoState);
+    QTRY_VERIFY_WITH_TIMEOUT(outLevels->property("reading").toBool() && mapInputs->property("shown").toBool(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(read("values") > salidasMinimised, 3000);
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::monitorOnScreen()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = monitorModuleIn(dir);
+    QVERIFY2(module.isEmpty(), qPrintable(module));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    // (the page in a window of 1100 x 680, the smallest: the rail beside it)
+    view.setInitialProperties({ { "currentIndex", 1 } });
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(1000, 600);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("monitor.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QVERIFY(root != nullptr);
+    auto item = [&view](const QString &name) { return quickItemNamed(view.contentItem(), name); };
+    auto text = [&item](const QString &row, const QString &name) {
+        QQuickItem *found = quickItemNamed(item(row), name);
+        return found != nullptr ? found->property("text").toString() : QStringLiteral("(none)");
+    };
+    auto scene = [](QQuickItem *it) { return it == nullptr ? QPointF(-1, -1) : it->mapToScene(QPointF()); };
+    QQuickItem *dmx = item(QStringLiteral("dmxMonitor"));
+    QVERIFY(dmx != nullptr);
+
+    // the three parts and their titles; the levels the most of the page
+    QCOMPARE(item(QStringLiteral("dmxPanel"))->property("title").toString(), QString("DMX output"));
+    QCOMPARE(item(QStringLiteral("playingList"))->property("title").toString(), QString("What is playing"));
+    QCOMPARE(item(QStringLiteral("inputMonitor"))->property("title").toString(), QString("Inputs"));
+    QVERIFY(item(QStringLiteral("dmxPanel"))->height() >= 200);
+    QVERIFY(item(QStringLiteral("bottomRow"))->height() >= 160);
+    QVERIFY(item(QStringLiteral("dmxPanel"))->height() > item(QStringLiteral("bottomRow"))->height());
+
+    // the levels, as they go out
+    QTRY_COMPARE_WITH_TIMEOUT(item(QStringLiteral("cell-30"))->property("value").toInt(), 255, 3000);
+    QCOMPARE(item(QStringLiteral("cell-31"))->property("value").toInt(), 128);
+    QCOMPARE(item(QStringLiteral("cell-32"))->property("value").toInt(), 0);
+    // ... the name of each fixture over its channels, once a row: the wash
+    // (31-34) on the two first rows, its first channel on the first
+    QQuickItem *cell30 = item(QStringLiteral("cell-30"));
+    QQuickItem *cell32 = item(QStringLiteral("cell-32"));
+    QQuickItem *washA = item(QStringLiteral("run-0-30"));
+    QQuickItem *washB = item(QStringLiteral("run-1-0"));
+    QVERIFY(washA != nullptr && washB != nullptr && item(QStringLiteral("run-0-0")) != nullptr);
+    QCOMPARE(int(dmx->property("runs").toList().count()), 3);
+    QCOMPARE(washA->property("name").toString(), QString("Wash L"));
+    QCOMPARE(washB->property("name").toString(), QString("Wash L"));
+    QCOMPARE(item(QStringLiteral("run-0-0"))->property("name").toString(), QString("Par 1"));
+    QCOMPARE(scene(washA), scene(cell30));
+    QCOMPARE(scene(washB), scene(cell32));
+    QVERIFY(qAbs(washA->width() - (2 * cell30->width() + 2)) < 0.5);
+    QVERIFY(qAbs(washB->width() - (2 * cell32->width() + 2)) < 0.5);
+    QCOMPARE(cell30->height(), 50.0);
+    // ... channel 32 parked: its lock, no other mark; the legend
+    QQuickItem *lock = item(QStringLiteral("mark-31"));
+    QVERIFY(lock != nullptr && lock->isVisible());
+    QCOMPARE(lock->property("text").toString(), QString(QChar(0xf023)));
+    QVERIFY(item(QStringLiteral("mark-30"))->isVisible() == false && item(QStringLiteral("mark-32"))->isVisible() == false);
+    QVERIFY(item(QStringLiteral("legend"))->isVisible());
+    // ... «Nombres de los fixtures» off: no names, the cells as in Salidas
+    QQuickItem *namesBox = item(QStringLiteral("namesBox"));
+    QVERIFY(namesBox != nullptr && namesBox->property("checked").toBool());
+    QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, namesBox->mapToScene(QPointF(12, namesBox->height() / 2)).toPoint());
+    QTRY_COMPARE(int(dmx->property("runs").toList().count()), 0);
+    QCOMPARE(cell30->height(), 36.0);
+    QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, namesBox->mapToScene(QPointF(12, namesBox->height() / 2)).toPoint());
+    QTRY_COMPARE(int(dmx->property("runs").toList().count()), 3);
+    // ... another universe: its levels and its names; no marks, no legend
+    auto firstRun = [dmx]() { return dmx->property("runs").toList().value(0).toMap().value("name").toString(); };
+    QQuickItem *universeBox = item(QStringLiteral("universeBox"));
+    QVERIFY(universeBox != nullptr);
+    QCOMPARE(universeBox->property("displayText").toString(), QString("1 — Stage"));
+    dmx->setProperty("universe", 1);
+    QCOMPARE(universeBox->property("displayText").toString(), QString("2 — Side"));
+    QTRY_COMPARE_WITH_TIMEOUT(cell30->property("value").toInt(), 0, 3000);
+    QCOMPARE(firstRun(), QString("Side"));
+    QVERIFY(lock->isVisible() == false);
+    QVERIFY(item(QStringLiteral("legend"))->isVisible() == false);
+    // ... that universe gone (removed in Salidas, another show opened): the
+    // last one there, in the box and in all it reads
+    QVERIFY(QMetaObject::invokeMethod(root, "setUniverses", Q_ARG(QVariant, 1)));
+    QCOMPARE(dmx->property("shownUniverse").toInt(), 0);
+    QCOMPARE(universeBox->property("displayText").toString(), QString("1 — Stage"));
+    QTRY_COMPARE_WITH_TIMEOUT(cell30->property("value").toInt(), 255, 3000);
+    QCOMPARE(firstRun(), QString("Par 1"));
+    QVERIFY(lock->isVisible() && item(QStringLiteral("legend"))->isVisible());
+    dmx->setProperty("universe", 0);
+    QVERIFY(QMetaObject::invokeMethod(root, "setUniverses", Q_ARG(QVariant, 2)));
+    QCOMPARE(universeBox->property("displayText").toString(), QString("1 — Stage"));
+
+    // what plays: its name, its type, its pause (next to the type: the end of
+    // a long line is cut off on a narrow window), where it comes from, its
+    // cue, its level (rounded)
+    QTRY_VERIFY(item(QStringLiteral("playingEmpty")) != nullptr && item(QStringLiteral("playingEmpty"))->isVisible());
+    QCOMPARE(item(QStringLiteral("playingEmpty"))->property("text").toString(), QString("Nothing is playing"));
+    QVERIFY(QMetaObject::invokeMethod(root, "play"));
+    QTRY_VERIFY_WITH_TIMEOUT(item(QStringLiteral("playing-4")) != nullptr, 3000);
+    QCOMPARE(text("playing-1", "playingName"), QString("Intro"));
+    QCOMPARE(text("playing-1", "playingInfo"), QString("Static · Group Colours"));
+    QCOMPARE(text("playing-1", "playingLevel"), QString("50 %"));
+    QCOMPARE(text("playing-2", "playingName"), QString("Song"));
+    QCOMPARE(text("playing-2", "playingInfo"), QString("Cuelist · Paused · Playback · Cue 2 · Chorus"));
+    QCOMPARE(text("playing-2", "playingLevel"), QString("100 %"));
+    QCOMPARE(text("playing-4", "playingInfo"), QString("Static · SHOW fader · Flash"));
+    QCOMPARE(text("playing-4", "playingLevel"), QString("80 %"));
+    QVERIFY(scene(item(QStringLiteral("playing-1"))).y() < scene(item(QStringLiteral("playing-2"))).y());
+    QVERIFY(item(QStringLiteral("playingEmpty"))->isVisible() == false);
+    // ... a cue without a name: its number, nothing after it
+    QVERIFY(QMetaObject::invokeMethod(root, "playCue"));
+    QTRY_COMPARE_WITH_TIMEOUT(item(QStringLiteral("playingRows"))->property("count").toInt(), 1, 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(item(QStringLiteral("playing-5")) != nullptr, 3000);
+    QCOMPARE(text("playing-5", "playingInfo"), QString("Cuelist · Playback · Cue 3"));
+    // ... nothing any more
+    QVERIFY(QMetaObject::invokeMethod(root, "stopAll"));
+    QTRY_VERIFY_WITH_TIMEOUT(item(QStringLiteral("playingEmpty"))->isVisible(), 3000);
+    QCOMPARE(item(QStringLiteral("playingRows"))->property("count").toInt(), 0);
+
+    // a message on a narrow page: the time without its milliseconds
+    QQuickItem *inputs = item(QStringLiteral("inputMonitor"));
+    QVERIFY(inputs->property("narrow").toBool());
+    QVERIFY(item(QStringLiteral("inputEmpty"))->isVisible());
+    QVERIFY(QMetaObject::invokeMethod(root, "addMessage", Q_ARG(QVariant, 1), Q_ARG(QVariant, QString("note 60 on"))));
+    QTRY_VERIFY_WITH_TIMEOUT(item(QStringLiteral("inputTime")) != nullptr, 1000);
+    QCOMPARE(item(QStringLiteral("inputTime"))->property("text").toString(), QString("12:34:56"));
+    QVERIFY(item(QStringLiteral("inputEmpty"))->isVisible() == false);
+    // ... wide (as in Mapeos, always wider): the time with its milliseconds
+    // (the layout redone on the next polish)
+    view.resize(1600, 600);
+    QTRY_VERIFY(inputs->width() >= 560);
+    QTRY_COMPARE(inputs->property("narrow").toBool(), false);
+    QTRY_COMPARE(item(QStringLiteral("inputTime"))->property("text").toString(), QString("12:34:56.789"));
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 

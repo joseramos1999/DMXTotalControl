@@ -136,7 +136,7 @@ Ejemplo: los pads de la APC lanzan escenas, y así las seleccionan. Un mando va 
 
 ### Ir a una pestaña
 
-**«Ir a una pestaña»** abre una página del programa desde un pad, una tecla, OSC o una entrada DMX, también si está oculta en la [barra de pestañas](index.md#la-barra-de-pestañas). Elige la pestaña debajo de **Controla**. Así cualquier pestaña tiene otra tecla además de su tecla F, o una fila de pads de una APC hace de barra de pestañas.
+**«Ir a una pestaña»** abre una página del programa desde un pad, una tecla, OSC o una entrada DMX, también si está oculta en la [barra de pestañas](index.md#la-barra-de-pestañas). Elige la pestaña debajo de **Controla**. Así cualquier pestaña puede tener una tecla, también las que no tienen tecla F, como [Monitor](monitor.md). Y una fila de pads de una APC puede hacer de barra de pestañas.
 
 - Actúa al pulsar y no tiene **Comportamiento**.
 - Nunca pide la contraseña: si la pantalla de esa página está bloqueada, no cambia de página y un aviso lo dice.
@@ -256,7 +256,7 @@ La APC mini mk2 se pone sola en modo Session, y la APC40 mkII en modo Ableton: a
 
 ## Monitor
 
-**«Monitor»** muestra los **mensajes de entrada y salida**: la hora, **IN** u **OUT**, el dispositivo (o «Teclado»), el mensaje y su valor. Mueve un control de un dispositivo activado para ver qué envía. **«Limpiar»** vacía la lista.
+**«Monitor»** muestra los **mensajes de entrada y salida**: la hora, **IN** u **OUT**, el dispositivo (o «Teclado»), el mensaje y su valor. Mueve un control de un dispositivo activado para ver qué envía. **«Limpiar»** vacía la lista. El mismo monitor, con la misma lista, está en la página [Monitor](monitor.md#entradas), junto a la salida DMX y lo que suena.
 
 El Monitor muestra como **OUT** los cambios de modo que envía el programa: «SysEx · modo Session» en la APC mini mk2 y «SysEx · modo Ableton» en la APC40 mkII.
 

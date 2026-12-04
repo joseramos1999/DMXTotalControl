@@ -45,6 +45,7 @@ Das Fenster hat drei Teile: die obere Leiste, die Seitenleiste mit den Seiten un
 | Fixtures | F6 | Eigene Fixture-Definitionen erstellen |
 | Ausgänge | F7 | Universen und DMX-Interfaces |
 | Zuordnungen | F8 | MIDI-Controller, OSC, DMX-Eingang und Tastatur |
+| Monitor | — | Was per DMX hinausgeht, was hereinkommt und was gerade läuft |
 | Optionen | F9 | Programmeinstellungen, Fixture-Bibliothek und Updates |
 
 **F11** schaltet das Fenster in den Vollbildmodus oder zurück auf seine Größe. Ist eine Seite gesperrt, trägt sie in der Seitenleiste ein Schloss, und beim Öffnen wird das Passwort abgefragt, falls es eines gibt (siehe [Optionen](opciones.md#show-und-sperre)).
@@ -63,7 +64,7 @@ Die Tabs der Seitenleiste lassen sich auf jedem Computer ordnen und ausblenden. 
 - Bei gesperrtem Setup fragt jede Änderung der Leiste (ausblenden, hinzufügen, verschieben, anpassen oder zurücksetzen) nach dem Passwort. Eine SHOW-Seite fixieren, herausnehmen oder verschieben oder eine anlegen ändert die Show: Das fragt auch bei gesperrter SHOW-Bearbeitung nach dem Passwort.
 - **Strg+1** bis **Strg+9** öffnen den ersten bis neunten Tab der Leiste, in ihrer Reihenfolge, auch die der SHOW-Seiten. Die F-Tasten öffnen immer ihre Seite, wo auch immer ihr Tab ist.
 - Passen die Tabs nicht hinein, scrollt die Leiste mit dem Mausrad oder mit dem Finger. Bewegt sie sich von selbst (Sie haben eine Seite mit einer Taste, einem Link oder einer Zuordnung geöffnet, oder ihre Tabs haben sich geändert), nimmt sie eine halbe Sekunde lang keine Berührung an.
-- Neue Seiten, die ein Update bringt, kommen ausgeblendet an, im Menü und in Leiste anpassen als „Neu“ markiert.
+- Neue Seiten, die ein Update bringt, kommen ausgeblendet an, im Menü und in Leiste anpassen als „Neu“ markiert, wie der [Monitor](monitor.md).
 
 ### Die obere Leiste
 
@@ -109,9 +110,10 @@ Beginnen Sie mit **Erste Schritte**, wenn Sie das Programm zum ersten Mal benutz
 8. [Fixtures](fixtures.md): die Bibliothek, die Fixtures, die mit der Show reisen, der Fixture-Editor, die Open Fixture Library, GDTF-Share, GDTF und Ihre Fixtures.
 9. [Ausgänge](salidas.md): Universen, DMX-USB-Interfaces, Art-Net und sACN sowie der Monitor für die DMX-Pegel.
 10. [Zuordnungen](mapeos.md): MIDI, OSC, DMX-Eingang und Tastatur, der Lernmodus und die Vorlagen für Akai APC.
-11. [Optionen](opciones.md): Sprache, Design, Größe, Start, Sperre, Sicherheit während der Show, automatisches Speichern und unerwartetes Beenden, Versionen und zweite Kopie, Prioritäten, Fernsteuerung, Bibliothek, Updates.
-12. [Fernsteuerung](remoto.md): die SHOW auf dem Smartphone oder Tablet.
-13. [Tastenkürzel](atajos.md): alle Tasten und Kombinationen.
+11. [Monitor](monitor.md): die DMX-Ausgangspegel mit den Fixture-Namen und den geparkten Kanälen, was gerade läuft und was von den Controllern hereinkommt.
+12. [Optionen](opciones.md): Sprache, Design, Größe, Start, Sperre, Sicherheit während der Show, automatisches Speichern und unerwartetes Beenden, Versionen und zweite Kopie, Prioritäten, Fernsteuerung, Bibliothek, Updates.
+13. [Fernsteuerung](remoto.md): die SHOW auf dem Smartphone oder Tablet.
+14. [Tastenkürzel](atajos.md): alle Tasten und Kombinationen.
 
 ## Wörter, die Ihnen oft begegnen
 

@@ -1004,6 +1004,67 @@ QVariantMap DtcCore::functionInfo(quint32 id) const
     return info;
 }
 
+QVariantList DtcCore::playingNow() const
+{
+    // where it comes from, as LiveRecall::take sees it: what a flash holds
+    // pressed (the SHOW, the phone, a pad, Live; a playback's also on a scene
+    // that was already playing), what a fader of the SHOW holds up, the
+    // first group that plays it
+    QSet<quint32> flashes = m_surface->flashScenes();
+    flashes.unite(m_mapping->flashScenes());
+    QHash<quint32, QString> groupOf;
+    for (int i = 0; i < m_zones->count(); i++)
+    {
+        Zone *zone = m_zones->zone(i);
+        flashes.unite(zone->pressedFlashes());
+        for (const quint32 fid : zone->activeFunctions())
+            if (groupOf.contains(fid) == false)
+                groupOf.insert(fid, zone->name());
+    }
+    const QSet<quint32> held = m_surface->heldScenes();
+
+    QVariantList list;
+    for (Function *f : m_doc->functions())
+    {
+        // (what Stop all stops: the same rule)
+        if (f->isVisible() == false || f->isRunning() == false || f->stopped() || playsOnItsOwn(f) == false)
+            continue;
+        const quint32 fid = f->id();
+        // its Intensity: the overrides (a playback, a group, a fader of the
+        // SHOW) times its own value (the dimmer of a scene). A super scene
+        // has one per track, all at the same level; one without tracks none
+        const qreal level = f->attributes().isEmpty() ? 1.0 : f->getAttributeValue(Function::Intensity);
+        QString cue;
+        QString cueName;
+        if (Cuelist *cuelist = qobject_cast<Cuelist *>(f))
+        {
+            // the cue on stage by its uid (cues recorded or deleted before it
+            // move it to another index)
+            const Cuelist::Status status = cuelist->status();
+            const int index = status.current >= 0 ? cuelist->indexOfUid(status.currentUid) : -1;
+            if (index >= 0)
+            {
+                const Cuelist::Cue on = cuelist->cueAt(index);
+                cue = Cuelist::numberToString(on.number);
+                cueName = on.name;
+            }
+        }
+        list.append(QVariantMap({ { "id", fid },
+                                  { "name", f->name() },
+                                  { "type", Function::typeToString(f->type()) },
+                                  { "level", qBound(0.0, level, 1.0) },
+                                  { "paused", f->isPaused() },
+                                  { "group", groupOf.value(fid) },
+                                  { "playback", f->isStartedBy(PlaybackManager::playbackParent()) },
+                                  { "held", held.contains(fid) },
+                                  { "flash", flashes.contains(fid) || m_playbacks->startedByFlash(fid)
+                                                 || m_playbacks->flashHeld(fid) },
+                                  { "cue", cue },
+                                  { "cueName", cueName } }));
+    }
+    return list;
+}
+
 void DtcCore::renameFunction(quint32 id, const QString &name)
 {
     Function *f = m_doc->function(id);
