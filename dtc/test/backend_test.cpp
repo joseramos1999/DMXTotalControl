@@ -92535,6 +92535,10 @@ Item {
     QTRY_VERIFY(opened(menu) == false);
     QTRY_VERIFY_WITH_TIMEOUT(guarding() == false, 2000);
     // ... the one always on the bar: never hidden; the first: never up
+    // (the rail back at its top first: how far the drag above carried it
+    // depends on the Qt version, and a tab out of sight takes no click)
+    QVERIFY(flick->setProperty("contentY", 0.0));
+    QVERIFY(rail->mapFromScene(centre(item("tab-live"))).y() > 0);
     click(centre(item("tab-live")), Qt::RightButton);
     QTRY_VERIFY(shown(menu));
     QVERIFY(item("hide")->isEnabled() && item("moveUp")->isEnabled() == false);
