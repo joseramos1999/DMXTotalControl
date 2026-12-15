@@ -70,6 +70,8 @@
 #include "healthmonitor.h"
 // Parte 2 · 3b: «Copia en una segunda carpeta»
 #include "showbackup.h"
+// «Visualizador 3D» (ola 1): the 3D visualizer, opened and fed from here
+#include "visualizerlink.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
@@ -170,6 +172,9 @@ class DtcCore : public QObject
     /** The copy of each Save in a second folder (a USB stick, the backup
      *  laptop), its state (Parte 2 · 3b) */
     Q_PROPERTY(ShowBackup *backup READ backup CONSTANT)
+    /** «Visualizador 3D»: the 3D visualizer (a program of its own) opened
+     *  from here, the show sent to it, the DMX output fed to it */
+    Q_PROPERTY(VisualizerLink *visualizer READ visualizer CONSTANT)
     /** Stop all fades the functions out now (Options): a second Stop all
      *  stops them at once */
     Q_PROPERTY(bool stopFading READ stopFading NOTIFY stopFadingChanged)
@@ -275,6 +280,8 @@ public:
     HealthMonitor *health() const { return m_health; }
     // (Parte 2 · 3b)
     ShowBackup *backup() const { return m_backup; }
+    // («Visualizador 3D»)
+    VisualizerLink *visualizer() const { return m_visualizer; }
     bool stopFading() const;
     int stopFadeMs() const;
     /** (w2fix) One more at every Stop all and «Liberar grupos», whatever
@@ -755,6 +762,8 @@ private:
     int m_systemCpuLoad = -1;
     // (Parte 2 · 3b) the second copy of each Save
     ShowBackup *m_backup = nullptr;
+    // («Visualizador 3D») the link to the 3D visualizer
+    VisualizerLink *m_visualizer = nullptr;
     // (Parte 2 · 3a)
     ShowVersions *m_versions = nullptr;
     /** The version open (invalid: none) */

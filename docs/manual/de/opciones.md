@@ -150,6 +150,19 @@ Um die SHOW-Seiten von einem Smartphone oder Tablet im selben WLAN zu bedienen, 
 
 Siehe [Fernsteuerung](remoto.md).
 
+## 3D-Visualizer
+
+Der **3D-Visualizer** ist ein eigenes Programm, das separat installiert wird: Er zeigt die Bühne in 3D mit dem Licht dieser Show, beim Programmieren und live. Ist er auf diesem Computer, hat die [obere Leiste](index.md#die-obere-leiste) die Schaltfläche mit dem **Würfel**:
+
+- **Ein Klick** auf den Würfel öffnet den Visualizer (oder verbindet sich mit dem Fenster, das er vorher geöffnet hat) und gibt ihm die gespeicherte Show. Liegt neben der Show ein Visualizer-Projekt mit demselben Namen (`.mvr`), öffnet er dieses Projekt: die Bühne, die Sie dort gespeichert haben, ohne die späteren Änderungen an der Show. Öffnen Sie hier eine andere Show, öffnet sie sich dort auch. Hat der Visualizer ungespeicherte Änderungen, behält er sein Projekt und meldet es: Sie gehen nie verloren.
+- **Verbunden** ist der Würfel hervorgehoben, und der Visualizer bekommt den DMX-Ausgang dieses Computers so, wie er hinausgeht (mit Grand Master, Blackout und geparkten Kanälen), auch wenn [Ausgänge](salidas.md) keinen Ausgang hat. Er läuft als sACN nur innerhalb des Computers, nie ins Netzwerk: Universum 1 ist sACN 1, 2 ist sACN 2 und so weiter. Seine Priorität ist 150, damit der Visualizer ihn einem E1.31-Ausgang derselben Universen vorzieht.
+- Verbunden hat das Menü des Würfels **„Diese Show im 3D-Visualizer öffnen“** (die Show, wie sie gespeichert ist: Speichern Sie vorher, um Ihre Änderungen zu sehen; oder ihr `.mvr`, falls es eins gibt) und **„3D-Visualizer trennen“** (er schickt kein DMX mehr; der Visualizer bleibt offen). Schließen Sie den Visualizer, erlischt der Würfel und meldet es. In Orange startet er gerade, oder er hat die Verbindung verloren und versucht es erneut.
+
+In diesem Abschnitt:
+
+- **Programm**: sagt, ob es der installierte Visualizer ist oder ein von Hand gewählter. **„Wählen…“** nimmt ein anderes Programm (`.exe`), zum Beispiel eine Testversion; **„Das installierte verwenden“** kehrt zum installierten zurück.
+- **Zustand**: verbunden (und wie viele Universen er bekommt) oder nicht verbunden, mit **„3D-Visualizer öffnen“** oder **„Trennen“**.
+
 ## Fixture-Bibliothek
 
 Zeigt, wie viele Fixture-Definitionen verfügbar sind (die integrierte Bibliothek, die generischen Fixtures und Ihre eigenen), und erlaubt, die Bibliothek zu erweitern:

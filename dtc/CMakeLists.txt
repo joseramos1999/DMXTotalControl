@@ -76,6 +76,8 @@ set(SRC_FILES
     src/showbackup.cpp src/showbackup.h
     # Parte 2 · prueba (w7): where it writes on its own, a test copy (--profile)
     src/dtcpaths.cpp src/dtcpaths.h
+    # «Visualizador 3D» (ola 1): the 3D visualizer opened and fed from here
+    src/visualizerlink.cpp src/visualizerlink.h
 )
 
 set(QML_FILES

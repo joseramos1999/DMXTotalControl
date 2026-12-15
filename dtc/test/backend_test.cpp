@@ -2753,6 +2753,17 @@ private slots:
     void fxMacroBrowserWired();
     void fxMacroBrowserOnScreen();
 
+    // «Visualizador 3D» (ola 1): the link to the 3D visualizer, a program of
+    // its own: the sACN packet byte by byte; its program (installed, chosen)
+    // and the project of a show; linked: hello, the show, the DMX (Blackout,
+    // each second, «stream terminated»), its refusals; started when nothing
+    // answers, given up, too old, lost and back; the wiring in the sources
+    void visualizerSacnPacket();
+    void visualizerProgram();
+    void visualizerLinks();
+    void visualizerStarts();
+    void visualizerWired();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -3010,6 +3021,13 @@ void Backend_Test::initTestCase()
     // the run finds its USB sticks in a table of the tests (empty but in
     // the tests of the second copy), never this computer's drives
     ShowBackup::setVolumesForTest({});
+
+    // («Visualizador 3D») nor its 3D visualizer: every core of the run finds
+    // none installed, starts nothing and talks to a pipe of this run, never
+    // the visualizer's (it may run on this computer). Its tests set their own
+    VisualizerLink::setDefaultsForTest([](const QString &, const QStringList &) { return false; },
+                                       []() { return QString(); },
+                                       QString("dtc-test-viz-none-%1").arg(QCoreApplication::applicationPid()));
 }
 
 void Backend_Test::cleanupTestCase()
@@ -3023,6 +3041,7 @@ void Backend_Test::cleanupTestCase()
     PowerGuard::setExecutionStateHookForTest({});
     MdnsResponder::setNetworkEnabled(true);
     AudioPluginCache::setDevicesEnabled(true);
+    VisualizerLink::setDefaultsForTest({}, {}, QString());
     if (m_oldProfile.isNull())
         qunsetenv("USERPROFILE");
     else
@@ -41578,7 +41597,9 @@ void Backend_Test::interfaceTranslated()
                                                    // (Parte 2 · 3b, w6a: the second copy)
                                                    { "showbackup.cpp", "ShowBackup" },
                                                    // (FX ola A: the names of the macros of the factory)
-                                                   { "fxtools.cpp", "FxMacros" } });
+                                                   { "fxtools.cpp", "FxMacros" },
+                                                   // («Visualizador 3D», ola 1: what the link says)
+                                                   { "visualizerlink.cpp", "VisualizerLink" } });
     for (const auto &source : classes)
     {
         const QString code = readUtf8(QString("%1/%2").arg(DTC_SOURCES, source.first));
@@ -85639,11 +85660,14 @@ void Backend_Test::profilePathsGoThroughTheHelper()
     // the format of the settings (a test copy: its INI files): none names a
     // format, a scope or an organization of its own. Only the size of the
     // interface, read before the application has its names, names its
-    // organization, in that format
+    // organization, in that format; and the 3D visualizer link reads (const,
+    // never writes) where Windows says the visualizer is installed: not a
+    // setting of this program
     const QRegularExpression construction("[^\\n]*\\bQSettings(\\s+\\w+)?\\s*\\((?!\\s*\\))[^\\n]*|[^\\n]*NativeFormat[^\\n]*");
     const QSet<QString> named({
         "appsettings.cpp: QSettings settings(QSettings::defaultFormat(), QSettings::UserScope, "
         "QStringLiteral(\"DMXTotalControl\"), QStringLiteral(APPNAME));",
+        "visualizerlink.cpp: const QSettings entry(root + QLatin1String(KInstallerKey), view);",
     });
     QStringList explicitSettings;
     int scanned = 0;
@@ -101447,6 +101471,765 @@ Item {
 
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
     prog.clear();
+}
+
+/*********************************************************************
+ * «Visualizador 3D» (ola 1): the link to the 3D visualizer
+ *********************************************************************/
+
+/** The pipe of the tests (never the link's own: a real visualizer may run) */
+static QString vizPipe()
+{
+    return QString("dtc-test-viz-%1").arg(QCoreApplication::applicationPid());
+}
+
+static bool vizWrite(const QString &path, const QByteArray &bytes = QByteArray("x"))
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size();
+}
+
+/** A fake 3D visualizer: its control API (JSON lines) on a pipe of the
+ *  tests, what each operation answers, what it was asked */
+class FakeVisualizer : public QObject
+{
+public:
+    explicit FakeVisualizer(const QString &pipe) : m_pipe(pipe) {}
+    ~FakeVisualizer() override { close(); }
+
+    bool listen()
+    {
+        close();
+        m_server = new QLocalServer(this);
+        m_server->setSocketOptions(QLocalServer::UserAccessOption);
+        connect(m_server, &QLocalServer::newConnection, this, [this]() {
+            while (QLocalSocket *socket = m_server->nextPendingConnection())
+            {
+                m_sockets.append(socket);
+                connect(socket, &QLocalSocket::readyRead, this, [this, socket]() { read(socket); });
+                connect(socket, &QLocalSocket::disconnected, this, [this, socket]() {
+                    m_sockets.removeAll(socket);
+                    socket->deleteLater();
+                });
+            }
+        });
+        return m_server->listen(m_pipe);
+    }
+    /** Closed as the program closing: no pipe, its connections cut */
+    void close()
+    {
+        for (QLocalSocket *socket : std::as_const(m_sockets))
+        {
+            socket->disconnect(this);
+            socket->abort();
+            socket->deleteLater();
+        }
+        m_sockets.clear();
+        delete m_server;
+        m_server = nullptr;
+    }
+    int connections() const { return int(m_sockets.size()); }
+    QStringList ops() const
+    {
+        QStringList list;
+        for (const QJsonObject &request : requests)
+            list << request.value("op").toString();
+        return list;
+    }
+
+    QStringList operations { "hello", "inventory", "project.get", "project.open", "screenshot" };
+    QJsonObject project { { "name", "" }, { "path", "" }, { "modified", false } };
+    /** project.open answers this error (empty: it opens) */
+    QString openError;
+    /** project.get and hello answer this error (empty: they answer) */
+    QString getError;
+    QString helloError;
+    /** Nothing answered (busy) */
+    bool silent = false;
+    /** A line written before each answer (an event of ola 2: no id) */
+    QByteArray before;
+    QList<QJsonObject> requests;
+
+private:
+    void read(QLocalSocket *socket)
+    {
+        while (socket->canReadLine())
+        {
+            const QJsonObject request = QJsonDocument::fromJson(socket->readLine()).object();
+            requests.append(request);
+            if (silent)
+                continue;
+            if (before.isEmpty() == false)
+                socket->write(before);
+            const QString op = request.value("op").toString();
+            QJsonObject answer { { "id", request.value("id") }, { "ok", true } };
+            const QString error = op == "hello" ? helloError : op == "project.get" ? getError : QString();
+            if (error.isEmpty() == false)
+            {
+                answer.insert("ok", false);
+                answer.insert("error", QJsonObject { { "code", error }, { "message", "no" } });
+            }
+            else if (op == "hello")
+            {
+                answer.insert("result", QJsonObject { { "protocol", 1 }, { "name", "Fake" },
+                                                      { "operations", QJsonArray::fromStringList(operations) } });
+            }
+            else if (op == "project.get")
+            {
+                answer.insert("result", project);
+            }
+            else if (op == "project.open" && openError.isEmpty())
+            {
+                const QString path = request.value("args").toObject().value("path").toString();
+                project = QJsonObject { { "name", QFileInfo(path).completeBaseName() },
+                                        { "path", QFileInfo(path).suffix() == "mvr" ? path : QString() },
+                                        { "modified", false } };
+                answer.insert("result", QJsonObject { { "name", project.value("name") }, { "path", project.value("path") } });
+            }
+            else
+            {
+                answer.insert("ok", false);
+                answer.insert("error", QJsonObject { { "code", op == "project.open" ? openError : QString("unknown-op") },
+                                                     { "message", op == "project.open" ? QString("bad file") : op } });
+            }
+            socket->write(QJsonDocument(answer).toJson(QJsonDocument::Compact) + '\n');
+            socket->flush();
+        }
+    }
+
+    QString m_pipe;
+    QLocalServer *m_server = nullptr;
+    QList<QLocalSocket *> m_sockets;
+};
+
+/** The sACN universe of a packet */
+static int vizUniverse(const QByteArray &packet)
+{
+    return packet.size() < 126 ? -1 : (int(uchar(packet.at(113))) << 8) | int(uchar(packet.at(114)));
+}
+
+void Backend_Test::visualizerSacnPacket()
+{
+    // one data packet of E1.31, byte by byte: the root layer, the framing
+    // layer and the DMP layer, always 512 slots
+    QByteArray cid(16, '\0');
+    for (int i = 0; i < 16; i++)
+        cid[i] = char(0xA0 + i);
+    const QByteArray dmx("\x01\x02\xff", 3);
+    const QByteArray p = VisualizerLink::sacnPacket(7, dmx, 42, 150, cid, "DMX Total Control");
+    auto at16 = [&p](int i) { return (int(uchar(p.at(i))) << 8) | int(uchar(p.at(i + 1))); };
+    auto at32 = [&at16](int i) { return (at16(i) << 16) | at16(i + 2); };
+    QCOMPARE(int(p.size()), 638);
+    QCOMPARE(at16(0), 0x0010);
+    QCOMPARE(at16(2), 0);
+    QCOMPARE(p.mid(4, 12), QByteArray("ASC-E1.17\0\0\0", 12));
+    QCOMPARE(at16(16), 0x7000 | (638 - 16));
+    QCOMPARE(at32(18), 4);
+    QCOMPARE(p.mid(22, 16), cid);
+    QCOMPARE(at16(38), 0x7000 | (638 - 38));
+    QCOMPARE(at32(40), 2);
+    QCOMPARE(p.mid(44, 64), QByteArray("DMX Total Control") + QByteArray(64 - 17, '\0'));
+    QCOMPARE(int(uchar(p.at(108))), 150);
+    QCOMPARE(at16(109), 0);
+    QCOMPARE(int(uchar(p.at(111))), 42);
+    QCOMPARE(int(uchar(p.at(112))), 0);
+    QCOMPARE(at16(113), 7);
+    QCOMPARE(vizUniverse(p), 7);
+    QCOMPARE(at16(115), 0x7000 | (638 - 115));
+    QCOMPARE(int(uchar(p.at(117))), 0x02);
+    QCOMPARE(int(uchar(p.at(118))), 0xA1);
+    QCOMPARE(at16(119), 0);
+    QCOMPARE(at16(121), 1);
+    QCOMPARE(at16(123), 513);
+    QCOMPARE(int(uchar(p.at(125))), 0);
+    QCOMPARE(p.mid(126, 3), dmx);
+    QCOMPARE(p.mid(129), QByteArray(509, '\0'));
+
+    // «stream terminated»; a frame of more than 512 cut; a long name cut at
+    // 63 bytes (the 64th a zero); a CID that isn't one: zeros
+    const QByteArray end = VisualizerLink::sacnPacket(1, QByteArray(600, '\x7f'), 255, 150, cid, QString(80, 'x'), 0x40);
+    QCOMPARE(int(end.size()), 638);
+    QCOMPARE(int(uchar(end.at(112))), 0x40);
+    QCOMPARE(int(uchar(end.at(111))), 255);
+    QCOMPARE(end.mid(126), QByteArray(512, '\x7f'));
+    QCOMPARE(end.mid(44, 63), QByteArray(63, 'x'));
+    QCOMPARE(int(end.at(107)), 0);
+    QCOMPARE(VisualizerLink::sacnPacket(1, QByteArray(), 0, 100, QByteArray("x"), "s").mid(22, 16), QByteArray(16, '\0'));
+    QCOMPARE(VisualizerLink::sourceName(), QString("DMX Total Control"));
+    QCOMPARE(int(KVisualizerPriority), 150);
+    QCOMPARE(int(KVisualizerSacnPort), 5568);
+}
+
+void Backend_Test::visualizerProgram()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    auto native = [](const QString &path) { return QDir::toNativeSeparators(QDir::cleanPath(path)); };
+
+    // the installer's entry: the program, quoted or not, with its icon's index
+    QCOMPARE(VisualizerLink::programFromIcon("\"C:\\Program Files\\Viz\\viz.exe\",0"), QString("C:\\Program Files\\Viz\\viz.exe"));
+    QCOMPARE(VisualizerLink::programFromIcon("C:\\Viz\\viz.exe,0"), QString("C:\\Viz\\viz.exe"));
+    QCOMPARE(VisualizerLink::programFromIcon(" \"C:/Viz/viz.exe\" "), QString("C:\\Viz\\viz.exe"));
+    QCOMPARE(VisualizerLink::programFromIcon("C:\\Viz,2\\viz.exe"), QString("C:\\Viz,2\\viz.exe"));
+    QCOMPARE(VisualizerLink::programFromIcon("viz.exe"), QString());
+    QCOMPARE(VisualizerLink::programFromIcon(QString()), QString());
+
+    // started with its control API on the pipe of the link (fixed: the
+    // window DMX Total Control started stays its own after a restart)
+    QCOMPARE(KVisualizerPipe, QString("dmxtotalcontrol-3d"));
+    QCOMPARE(VisualizerLink::launchArguments("dmxtotalcontrol-3d"),
+             QStringList({ "--control", "--control-name", "dmxtotalcontrol-3d" }));
+
+    // the project of a show: the .mvr beside it with its name (where the
+    // visualizer saves one made from it), else the show
+    const QString show = dir.filePath("Club.qxw");
+    QVERIFY(vizWrite(show));
+    QCOMPARE(VisualizerLink::projectFor(show), QDir::cleanPath(show));
+    QVERIFY(vizWrite(dir.filePath("Club 2.mvr")));
+    QCOMPARE(VisualizerLink::projectFor(show), QDir::cleanPath(show));
+    QVERIFY(vizWrite(dir.filePath("Club.mvr")));
+    QCOMPARE(VisualizerLink::projectFor(show), QDir::cleanPath(dir.filePath("Club.mvr")));
+    // ... (a folder of that name is no project)
+    QVERIFY(QDir(dir.path()).mkdir("Bar.mvr"));
+    QCOMPARE(VisualizerLink::projectFor(dir.filePath("Bar.qxw")), QDir::cleanPath(dir.filePath("Bar.qxw")));
+    QCOMPARE(VisualizerLink::projectFor(QString()), QString());
+
+    // its program: none; the installed one; one chosen (an .exe) before it
+    VisualizerLink link(m_doc);
+    link.setInstalledLookup([]() { return QString(); });
+    QVERIFY(link.available() == false);
+    QCOMPARE(link.program(), QString());
+    QCOMPARE(link.state(), QString("off"));
+    const QString installed = dir.filePath("installed/viz.exe");
+    QVERIFY(vizWrite(installed));
+    QSignalSpy changed(&link, &VisualizerLink::programChanged);
+    link.setInstalledLookup([&]() { return native(installed); });
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(link.available());
+    QCOMPARE(link.program(), native(installed));
+    QCOMPARE(link.installedProgram(), native(installed));
+    QCOMPARE(link.chosenProgram(), QString());
+    const QString chosen = dir.filePath("dev/viz-dev.exe");
+    QVERIFY(vizWrite(chosen));
+    link.chooseProgram(QUrl::fromLocalFile(chosen));
+    QCOMPARE(link.program(), native(chosen));
+    QCOMPARE(link.chosenProgram(), native(chosen));
+    QCOMPARE(QSettings().value("visualizer/program").toString(), QDir::cleanPath(chosen));
+    QCOMPARE(link.programFolder(), QUrl::fromLocalFile(QFileInfo(chosen).absolutePath()));
+    // ... not a program: refused and said, nothing changes
+    QSignalSpy notices(&link, &VisualizerLink::notice);
+    const QString notes = dir.filePath("notes.txt");
+    QVERIFY(vizWrite(notes));
+    link.chooseProgram(QUrl::fromLocalFile(notes));
+    QCOMPARE(notices.count(), 1);
+    QVERIFY(notices.first().at(1).toBool());
+    QCOMPARE(link.program(), native(chosen));
+    // ... the one chosen gone: the installed one (Options says so)
+    QVERIFY(QFile::remove(chosen));
+    link.refreshProgram();
+    QCOMPARE(link.program(), native(installed));
+    QCOMPARE(link.chosenProgram(), native(chosen));
+    // ... «Usar el instalado»
+    link.chooseProgram(QUrl());
+    QCOMPARE(link.chosenProgram(), QString());
+    QVERIFY(QSettings().contains("visualizer/program") == false);
+    QCOMPARE(link.program(), native(installed));
+
+    // what «Abrir este show…» opens: the show's own file (what is saved here
+    // is what it shows there), or the .mvr beside it
+    QVERIFY(link.opensShowFile() == false);
+    link.setShowFile(show);
+    QVERIFY(link.opensShowFile() == false);
+    const QString lone = dir.filePath("Lone.qxw");
+    QVERIFY(vizWrite(lone));
+    link.setShowFile(lone);
+    QVERIFY(link.opensShowFile());
+
+    // the run's own defaults: nothing installed, nothing started, a pipe of
+    // its own (initTestCase)
+    {
+        VisualizerLink plain(m_doc);
+        QCOMPARE(plain.installedProgram(), QString());
+        QVERIFY(plain.available() == false);
+    }
+
+    // the CID of this computer: 16 bytes, kept
+    QCOMPARE(int(link.cid().size()), 16);
+    QCOMPARE(QSettings().value("visualizer/cid").toString(), QString::fromLatin1(link.cid().toHex()));
+    VisualizerLink again(m_doc);
+    QCOMPARE(again.cid(), link.cid());
+}
+
+void Backend_Test::visualizerLinks()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString show = dir.filePath("Club.qxw");
+    QVERIFY(vizWrite(show));
+    // the DMX: a receiver of the test, on a free port of this computer
+    QUdpSocket receiver;
+    QVERIFY(receiver.bind(QHostAddress(QHostAddress::LocalHost), 0));
+    QList<QByteArray> packets;
+    QHash<int, QByteArray> last;
+    auto collect = [&]() {
+        while (receiver.hasPendingDatagrams())
+        {
+            QByteArray packet(int(receiver.pendingDatagramSize()), '\0');
+            receiver.readDatagram(packet.data(), packet.size());
+            packets << packet;
+            last[vizUniverse(packet)] = packet;
+        }
+        return true;
+    };
+    auto of = [&packets](int universe) {
+        QList<QByteArray> list;
+        for (const QByteArray &packet : std::as_const(packets))
+            if (vizUniverse(packet) == universe)
+                list << packet;
+        return list;
+    };
+    FakeVisualizer fake(vizPipe());
+    QVERIFY(fake.listen());
+
+    VisualizerLink link(m_doc);
+    link.setPipeName(vizPipe());
+    link.setSacnPort(receiver.localPort());
+    link.setInstalledLookup([]() { return QString(); });
+    QStringList launched;
+    link.setLauncher([&launched](const QString &program, const QStringList &) {
+        launched << program;
+        return false;
+    });
+    link.setShowFile(show);
+    QSignalSpy notices(&link, &VisualizerLink::notice);
+    QCOMPARE(link.state(), QString("off"));
+    QCOMPARE(link.universes(), 0);
+    // (nothing goes out before it is linked)
+    emit m_doc->inputOutputMap()->universeWritten(0, QByteArray("\x01", 1));
+    QTest::qWait(100);
+    QVERIFY(receiver.hasPendingDatagrams() == false);
+
+    // the button: the visualizer answering there (nothing started); hello,
+    // then the show
+    link.open();
+    QCOMPARE(link.state(), QString("starting"));
+    QTRY_COMPARE(link.state(), QString("linked"));
+    QTRY_COMPARE(fake.ops(), QStringList({ "hello", "project.get", "project.open" }));
+    QCOMPARE(fake.requests.last().value("args").toObject().value("path").toString(), QDir::toNativeSeparators(QDir::cleanPath(show)));
+    QVERIFY(fake.requests.last().value("args").toObject().contains("discard") == false);
+    QTRY_COMPARE(link.projectName(), QString("Club"));
+    QVERIFY(launched.isEmpty());
+    QCOMPARE(notices.count(), 1);
+    QCOMPARE(notices.first().at(1).toBool(), false);
+    const int count = int(m_doc->inputOutputMap()->universesCount());
+    QVERIFY(count >= 1);
+    QCOMPARE(link.universes(), count);
+
+    // the DMX: each universe at once, as sACN to this computer (universe 1
+    // = sACN 1, priority 150, the CID and the name of the link)
+    QTRY_VERIFY(collect() && last.size() == count);
+    for (int u = 1; u <= count; u++)
+    {
+        const QByteArray packet = last.value(u);
+        QCOMPARE(int(packet.size()), 638);
+        QCOMPARE(int(uchar(packet.at(108))), 150);
+        QCOMPARE(packet.mid(22, 16), link.cid());
+        QCOMPARE(packet.mid(44, 17), QByteArray("DMX Total Control"));
+        QCOMPARE(int(uchar(packet.at(112))), 0);
+    }
+    // ... a frame written: its values, the rest of the 512 at zero
+    emit m_doc->inputOutputMap()->universeWritten(0, QByteArray("\x10\x20\x30", 3));
+    QTRY_VERIFY(collect() && last.value(1).mid(126, 4) == QByteArray("\x10\x20\x30\x00", 4));
+    QCOMPARE(last.value(1).mid(130), QByteArray(508, '\0'));
+    // ... the same frame again: not sent again before its second
+    packets.clear();
+    emit m_doc->inputOutputMap()->universeWritten(0, QByteArray("\x10\x20\x30", 3));
+    QTest::qWait(150);
+    collect();
+    QVERIFY(of(1).isEmpty());
+    // ... each second again, the sequence one more each packet
+    QTRY_VERIFY_WITH_TIMEOUT(collect() && of(1).count() >= 2, 5000);
+    QCOMPARE(int(uchar(of(1).at(1).at(111))), (int(uchar(of(1).at(0).at(111))) + 1) % 256);
+    QCOMPARE(of(1).at(0).mid(126, 3), QByteArray("\x10\x20\x30", 3));
+    // ... three frames in one moment: one packet, the last (40 a second at most)
+    collect();
+    packets.clear();
+    emit m_doc->inputOutputMap()->universeWritten(0, QByteArray("\x01", 1));
+    emit m_doc->inputOutputMap()->universeWritten(0, QByteArray("\x02", 1));
+    emit m_doc->inputOutputMap()->universeWritten(0, QByteArray("\x03", 1));
+    QTRY_VERIFY(collect() && of(1).isEmpty() == false);
+    QTest::qWait(100);
+    collect();
+    QCOMPARE(int(of(1).count()), 1);
+    QCOMPARE(of(1).first().mid(126, 2), QByteArray("\x03\x00", 2));
+
+    // Blackout: what the outputs get then, without light (not the frame
+    // written): the intensity at 0, the pan where it is
+    InputOutputMap *io = m_doc->inputOutputMap();
+    Universe *first = io->universe(0);
+    first->setChannelCapability(0, QLCChannel::Intensity);
+    first->setChannelCapability(1, QLCChannel::Pan);
+    first->setChannelDefaultValue(0, 200);
+    first->setChannelDefaultValue(1, 77);
+    io->setBlackout(true);
+    emit io->universeWritten(0, QByteArray("\xff\xff\xff", 3));
+    QByteArray dark = first->outputValues(true).left(512);
+    dark.append(QByteArray(512 - int(dark.size()), '\0'));
+    QCOMPARE(dark.left(2), QByteArray("\x00\x4d", 2));
+    QTRY_VERIFY(collect() && last.value(1).mid(126) == dark);
+    // ... off: the frame of the universe again
+    io->setBlackout(false);
+    QTRY_VERIFY(collect() && last.value(1).mid(126, 2) == QByteArray("\xc8\x4d", 2));
+    // ... a new universe in the place of that one (another show): dark from
+    // the start, never the light of the old one
+    emit io->universeAdded(0);
+    QTRY_VERIFY(collect() && last.value(1).mid(126) == QByteArray(512, '\0'));
+
+    // another show opened here: it goes to the visualizer too; its project
+    // there (the .mvr beside it) when it has one
+    const QString other = dir.filePath("Theatre.qxw");
+    QVERIFY(vizWrite(other));
+    QVERIFY(vizWrite(dir.filePath("Theatre.mvr")));
+    link.setShowFile(other);
+    link.showOpened();
+    QTRY_COMPARE(int(fake.ops().count("project.open")), 2);
+    QCOMPARE(fake.requests.last().value("args").toObject().value("path").toString(),
+             QDir::toNativeSeparators(QDir::cleanPath(dir.filePath("Theatre.mvr"))));
+    QTRY_COMPARE(link.projectName(), QString("Theatre"));
+    // ... once more: open there already, left as it is (its views). Lines of
+    // its own (events, no id) on the way change nothing
+    fake.project.insert("name", "Theatre (open)");
+    fake.before = "{\"event\":\"selection\",\"dtcIds\":[1]}\n";
+    link.showOpened();
+    QTRY_COMPARE(link.projectName(), QString("Theatre (open)"));
+    QCOMPARE(int(fake.ops().count("project.open")), 2);
+    QCOMPARE(notices.count(), 1);
+    fake.before.clear();
+    // ... what it has open not known: opened anyway
+    fake.getError = "busy";
+    link.openShow();
+    QTRY_COMPARE(int(fake.ops().count("project.open")), 3);
+    fake.getError.clear();
+    QCOMPARE(notices.count(), 1);
+    // ... asked: it says so
+    link.openShow();
+    QTRY_COMPARE(notices.count(), 2);
+    QCOMPARE(notices.last().at(0).toString(), QString("The 3D visualizer has this show open already"));
+    QCOMPARE(notices.last().at(1).toBool(), false);
+
+    // its unsaved changes: never opened over them (no "discard"), said; busy;
+    // a file it can't read
+    fake.project.insert("modified", true);
+    fake.openError = "unsaved-changes";
+    link.setShowFile(show);
+    link.openShow();
+    QTRY_COMPARE(notices.count(), 3);
+    QVERIFY(notices.last().at(1).toBool());
+    QVERIFY2(notices.last().at(0).toString().contains("changes not saved"), qPrintable(notices.last().at(0).toString()));
+    fake.openError = "busy";
+    link.openShow();
+    QTRY_COMPARE(notices.count(), 4);
+    QVERIFY(notices.last().at(0).toString().contains("busy"));
+    fake.openError = "failed";
+    link.openShow();
+    QTRY_COMPARE(notices.count(), 5);
+    QCOMPARE(notices.last().at(0).toString(), QString("The 3D visualizer could not open the show: bad file"));
+    for (const QJsonObject &request : std::as_const(fake.requests))
+        QVERIFY(request.value("args").toObject().contains("discard") == false);
+    fake.openError.clear();
+    QCOMPARE(link.state(), QString("linked"));
+
+    // untitled: nothing to open; asked, it says why
+    const int asked = int(fake.requests.count());
+    link.setShowFile(QString());
+    link.showOpened();
+    link.openShow();
+    QTRY_COMPARE(notices.count(), 6);
+    QCOMPARE(notices.last().at(0).toString(), QString("Save the show first: the 3D visualizer opens its file"));
+    // ... its file gone: said, nothing asked either
+    link.setShowFile(dir.filePath("Gone.qxw"));
+    link.openShow();
+    QCOMPARE(notices.count(), 7);
+    QCOMPARE(notices.last().at(0).toString(), QString("The file of the show is not there any more: save it again"));
+    QTest::qWait(200);
+    QCOMPARE(int(fake.requests.count()), asked);
+
+    // a universe more while linked: its DMX too
+    QVERIFY(io->addUniverse());
+    const int more = count + 1;
+    QCOMPARE(int(io->universesCount()), more);
+    QTRY_COMPARE(link.universes(), more);
+    QTRY_VERIFY(collect() && last.contains(more));
+
+    // unlinked: three «stream terminated» packets of each universe, then no
+    // more DMX; its connection closed, the visualizer left open
+    collect();
+    packets.clear();
+    auto terminated = [&packets]() {
+        int n = 0;
+        for (const QByteArray &packet : std::as_const(packets))
+            n += uchar(packet.at(112)) == 0x40 ? 1 : 0;
+        return n;
+    };
+    link.unlink();
+    QCOMPARE(link.state(), QString("off"));
+    QCOMPARE(link.universes(), 0);
+    QCOMPARE(link.projectName(), QString());
+    QTRY_VERIFY(collect() && terminated() == 3 * more);
+    emit io->universeWritten(0, QByteArray("\x44", 1));
+    QTest::qWait(1200);
+    collect();
+    QCOMPARE(terminated(), 3 * more);
+    // ... (a packet of the last tick may come before them, never after)
+    int firstEnd = 0;
+    while (firstEnd < packets.count() && uchar(packets.at(firstEnd).at(112)) != 0x40)
+        firstEnd++;
+    QCOMPARE(int(packets.count()) - firstEnd, 3 * more);
+    QTRY_COMPARE(fake.connections(), 0);
+    QVERIFY(launched.isEmpty());
+    QCOMPARE(notices.count(), 7);
+}
+
+void Backend_Test::visualizerStarts()
+{
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString program = dir.filePath("viz/viz.exe");
+    QVERIFY(vizWrite(program));
+    QUdpSocket receiver;
+    QVERIFY(receiver.bind(QHostAddress(QHostAddress::LocalHost), 0));
+    QList<QByteArray> packets;
+    auto collect = [&]() {
+        while (receiver.hasPendingDatagrams())
+        {
+            QByteArray packet(int(receiver.pendingDatagramSize()), '\0');
+            receiver.readDatagram(packet.data(), packet.size());
+            packets << packet;
+        }
+        return true;
+    };
+    auto withValue = [&packets](char value) {
+        for (const QByteArray &packet : std::as_const(packets))
+            if (vizUniverse(packet) == 1 && packet.at(126) == value && packet.at(112) == 0)
+                return true;
+        return false;
+    };
+    auto terminated = [&packets]() {
+        int n = 0;
+        for (const QByteArray &packet : std::as_const(packets))
+            n += uchar(packet.at(112)) == 0x40 ? 1 : 0;
+        return n;
+    };
+    const QString show = dir.filePath("Club.qxw");
+    QVERIFY(vizWrite(show));
+    const int count = int(m_doc->inputOutputMap()->universesCount());
+    FakeVisualizer fake(vizPipe());
+
+    VisualizerLink link(m_doc);
+    link.setPipeName(vizPipe());
+    link.setSacnPort(receiver.localPort());
+    link.setInstalledLookup([]() { return QString(); });
+    link.setStartTimeout(5000);
+    link.setShowFile(show);
+    QSignalSpy notices(&link, &VisualizerLink::notice);
+    QList<QPair<QString, QStringList>> launched;
+    link.setLauncher([&launched](const QString &started, const QStringList &arguments) {
+        launched.append({ started, arguments });
+        return true;
+    });
+
+    // not on this computer: said; nothing started
+    link.open();
+    QTRY_COMPARE(link.state(), QString("off"));
+    QVERIFY(launched.isEmpty());
+    QCOMPARE(notices.count(), 1);
+    QVERIFY(notices.last().at(1).toBool());
+    QVERIFY(notices.last().at(0).toString().contains("Options › 3D visualizer"));
+
+    // its program: started once, with the control API on the link's pipe;
+    // linked once it answers there; the show opened there
+    link.chooseProgram(QUrl::fromLocalFile(program));
+    link.setLauncher([&launched, &fake](const QString &started, const QStringList &arguments) {
+        launched.append({ started, arguments });
+        QTimer::singleShot(700, &fake, [&fake]() { fake.listen(); });
+        return true;
+    });
+    link.open();
+    QCOMPARE(link.state(), QString("starting"));
+    link.open();
+    QTRY_COMPARE(launched.count(), 1);
+    QCOMPARE(launched.first().first, QDir::toNativeSeparators(program));
+    QCOMPARE(launched.first().second, VisualizerLink::launchArguments(vizPipe()));
+    QTRY_COMPARE(link.state(), QString("linked"));
+    QCOMPARE(int(launched.count()), 1);
+    QTRY_COMPARE(fake.ops(), QStringList({ "hello", "project.get", "project.open" }));
+    QTRY_COMPARE(link.projectName(), QString("Club"));
+    QCOMPARE(notices.count(), 2);
+    QCOMPARE(notices.last().at(1).toBool(), false);
+
+    // the connection lost: tried again, the DMX going on; back: linked
+    // again (no notice, the show not sent again: its project as it was)
+    link.setLostTimeout(3000);
+    fake.close();
+    QTRY_COMPARE(link.state(), QString("lost"));
+    QCOMPARE(link.universes(), count);
+    collect();
+    packets.clear();
+    emit m_doc->inputOutputMap()->universeWritten(0, QByteArray("\x55", 1));
+    QTRY_VERIFY(collect() && withValue('\x55'));
+    QVERIFY(fake.listen());
+    QTRY_COMPARE(link.state(), QString("linked"));
+    QTest::qWait(200);
+    QCOMPARE(fake.ops(), QStringList({ "hello", "project.get", "project.open", "hello" }));
+    QCOMPARE(notices.count(), 2);
+    // ... another show opened here meanwhile: it goes once back
+    fake.close();
+    QTRY_COMPARE(link.state(), QString("lost"));
+    const QString other = dir.filePath("Theatre.qxw");
+    QVERIFY(vizWrite(other));
+    link.setShowFile(other);
+    link.showOpened();
+    QVERIFY(fake.listen());
+    QTRY_COMPARE(link.state(), QString("linked"));
+    QTRY_COMPARE(fake.ops(), QStringList({ "hello", "project.get", "project.open", "hello", "hello", "project.get", "project.open" }));
+    QCOMPARE(fake.requests.last().value("args").toObject().value("path").toString(), QDir::toNativeSeparators(QDir::cleanPath(other)));
+    QTRY_COMPARE(link.projectName(), QString("Theatre"));
+    QCOMPARE(notices.count(), 2);
+    // ... closed for good: off, said, no more DMX («stream terminated»)
+    link.setLostTimeout(1200);
+    collect();
+    packets.clear();
+    fake.close();
+    QTRY_COMPARE_WITH_TIMEOUT(link.state(), QString("off"), 5000);
+    QCOMPARE(link.universes(), 0);
+    QCOMPARE(notices.count(), 3);
+    QCOMPARE(notices.last().at(0).toString(), QString("The 3D visualizer was closed: it gets no DMX any more"));
+    QCOMPARE(int(launched.count()), 1);
+    QTRY_VERIFY(collect() && terminated() == 3 * count);
+
+    // it never answers: given up, said
+    link.setStartTimeout(800);
+    link.setLauncher([&launched](const QString &started, const QStringList &arguments) {
+        launched.append({ started, arguments });
+        return true;
+    });
+    link.open();
+    QTRY_COMPARE_WITH_TIMEOUT(link.state(), QString("off"), 5000);
+    QCOMPARE(int(launched.count()), 2);
+    QCOMPARE(notices.count(), 4);
+    QVERIFY(notices.last().at(0).toString().contains("did not answer"));
+
+    // it can't start: said
+    link.setLauncher([](const QString &, const QStringList &) { return false; });
+    link.open();
+    QTRY_COMPARE(notices.count(), 5);
+    QCOMPARE(link.state(), QString("off"));
+    QVERIFY(notices.last().at(0).toString().contains("could not start"));
+
+    // a visualizer without what the link needs: not linked, said
+    fake.operations = QStringList({ "hello", "project.get" });
+    QVERIFY(fake.listen());
+    link.open();
+    QTRY_COMPARE(notices.count(), 6);
+    QCOMPARE(notices.last().at(0).toString(), QString("This 3D visualizer is too old for DMX Total Control: update it"));
+    QCOMPARE(link.state(), QString("off"));
+    QTRY_COMPARE(fake.connections(), 0);
+    // ... one that refuses the hello: not linked, said
+    fake.operations = QStringList({ "hello", "project.get", "project.open" });
+    fake.helloError = "bad-args";
+    link.open();
+    QTRY_COMPARE(notices.count(), 7);
+    QCOMPARE(notices.last().at(0).toString(), QString("The 3D visualizer did not answer as expected: update it"));
+    QCOMPARE(link.state(), QString("off"));
+    fake.helloError.clear();
+
+    // disconnected while it starts (its hello not answered yet): nothing
+    // started, nothing said
+    int launches = int(launched.count());
+    link.setLauncher([&launched](const QString &started, const QStringList &arguments) {
+        launched.append({ started, arguments });
+        return true;
+    });
+    fake.silent = true;
+    const int hellos = int(fake.ops().count("hello"));
+    link.open();
+    QTRY_COMPARE(int(fake.ops().count("hello")), hellos + 1);
+    QCOMPARE(link.state(), QString("starting"));
+    link.unlink();
+    QCOMPARE(link.state(), QString("off"));
+    QTest::qWait(500);
+    QCOMPARE(link.state(), QString("off"));
+    QCOMPARE(int(launched.count()), launches);
+    QCOMPARE(notices.count(), 7);
+    fake.silent = false;
+}
+
+void Backend_Test::visualizerWired()
+{
+    const QString qml = readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r'));
+    const QString options = readUtf8(DTC_QML "/settings/OptionsPage.qml").remove(QLatin1Char('\r'));
+    const QString theme = readUtf8(DTC_QML "/Theme.qml").remove(QLatin1Char('\r'));
+    const QString core = readUtf8(DTC_SOURCES "/dtccore.cpp").remove(QLatin1Char('\r'));
+    const QString mainCpp = readUtf8(DTC_SOURCES "/main.cpp").remove(QLatin1Char('\r'));
+    QVERIFY(qml.isEmpty() == false && options.isEmpty() == false && theme.isEmpty() == false && core.isEmpty() == false
+            && mainCpp.isEmpty() == false);
+
+    // the cube on the top bar: after the file buttons, not one of them (the
+    // setup lock leaves it); never in the kiosk; only with its program or
+    // linked. Off it opens it, else its menu
+    const QString buttonStart = "            AppButton {\n                id: visualizerButton\n";
+    const QString buttonEnd = "\n            Item { Layout.fillWidth: true }";
+    QVERIFY(qml.contains(buttonStart) && qml.indexOf(buttonEnd, qml.indexOf(buttonStart)) > 0);
+    const QString button = codeBetween(qml, buttonStart, buttonEnd);
+    QVERIFY(button.isEmpty() == false && button.size() < 5000);
+    QVERIFY(qml.indexOf("id: fileButtons") > 0 && qml.indexOf("id: fileButtons") < qml.indexOf("id: visualizerButton"));
+    QVERIFY(codeBetween(qml, "id: fileButtons", "id: visualizerButton").count("\n            }\n") >= 1);
+    QVERIFY(button.contains("visible: !window.locked && (Core.visualizer.available || linkState !== \"off\")"));
+    QVERIFY(button.contains("iconGlyph: Theme.iconCube"));
+    QVERIFY(button.contains("ToolTip.visible: hovered && !visualizerMenu.visible"));
+    QVERIFY(button.contains("onClicked: linkState === \"off\" ? Core.visualizer.open() : visualizerMenu.popupBelow(visualizerButton)"));
+    QVERIFY(button.contains("Core.visualizer.openShow()"));
+    // ... (the toast «save it» only when it opens the show's own file)
+    QVERIFY(button.contains("if (Core.modified && Core.visualizer.opensShowFile())"));
+    QVERIFY(button.contains("Core.visualizer.unlink()"));
+    QVERIFY(theme.contains("readonly property string iconCube: \"\\uf1b2\""));
+    // ... what the link says, as toasts; installed meanwhile: seen when
+    // this program comes back to the front, and in Options
+    QVERIFY(qml.contains("        target: Core.visualizer\n        function onNotice(text, isError) { window.showMessage(text, isError) }\n"));
+    QVERIFY(codeBetween(qml, "        target: Qt.application\n", "\n    }\n").contains("Core.visualizer.refreshProgram()"));
+    QVERIFY(codeBetween(options, "    onVisibleChanged: if (visible) {", "\n    }\n").contains("Core.visualizer.refreshProgram()"));
+    // Options: its program chosen (an .exe; never its path on screen), the
+    // state, open and disconnect
+    QVERIFY(options.contains("onAccepted: Core.visualizer.chooseProgram(selectedFile)"));
+    QVERIFY(options.contains("nameFilters: [qsTr(\"Programs (*.exe)\")]"));
+    QVERIFY(options.contains("onClicked: Core.visualizer.chooseProgram(\"\")"));
+    QVERIFY(options.contains("onClicked: Core.visualizer.open()"));
+    QVERIFY(options.contains("? Core.visualizer.program") == false && options.contains(": Core.visualizer.program\n") == false);
+
+    // Core: made after the Doc, the show's file followed, a show opened sent
+    // (at the end of loadShow, once its file is set); gone before the output
+    // is released and before the Doc (its last packets, «stream terminated»)
+    QVERIFY(core.contains("m_visualizer = new VisualizerLink(m_doc, this);"));
+    QVERIFY(codeBetween(core, "DtcCore::DtcCore(", "m_visualizer = new VisualizerLink(").contains("    initDoc();"));
+    QVERIFY(core.contains("connect(this, &DtcCore::fileNameChanged, m_visualizer, [this]() { m_visualizer->setShowFile(m_fileName); });"));
+    const QString load = codeBetween(core, "bool DtcCore::loadShow(", "\n}\n");
+    QVERIFY(load.endsWith("        m_visualizer->showOpened();\n    return true;"));
+    QVERIFY(load.indexOf("setFileName(") > 0 && load.indexOf("setFileName(") < load.indexOf("m_visualizer->showOpened();"));
+    const QString teardown = codeBetween(core, "DtcCore::~DtcCore()", "\n}\n");
+    QVERIFY(teardown.indexOf("delete m_visualizer;") > 0);
+    QVERIFY(teardown.indexOf("delete m_visualizer;") < teardown.indexOf("releaseOutput();"));
+    QVERIFY(mainCpp.contains("qmlRegisterUncreatableType<VisualizerLink>(DTC_QML_BACKEND, 1, 0, \"VisualizerLink\", \"Owned by Core\");"));
+
+    // Core.visualizer, its own
+    ScopedTestSettings settings;
+    DtcCore dtc;
+    QVERIFY(dtc.visualizer() != nullptr);
+    QCOMPARE(dtc.visualizer()->state(), QString("off"));
+    QCOMPARE(dtc.property("visualizer").value<VisualizerLink *>(), dtc.visualizer());
 }
 
 #include "backend_test.moc"

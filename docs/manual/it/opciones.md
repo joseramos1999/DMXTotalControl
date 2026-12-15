@@ -150,6 +150,19 @@ Per usare le pagine dello SHOW da un telefono o un tablet sulla stessa rete wifi
 
 Vedi [Controllo remoto](remoto.md).
 
+## Visualizzatore 3D
+
+Il **visualizzatore 3D** è un programma a parte, che si installa per conto suo: mostra il palco in 3D con la luce di questo show, mentre lo programmi e dal vivo. Quando è su questo computer, la [barra superiore](index.md#la-barra-superiore) ha il tasto del **cubo**:
+
+- **Un clic** sul cubo apre il visualizzatore (o si collega alla finestra che ha aperto prima) e gli passa lo show salvato. Se accanto allo show c'è un progetto del visualizzatore con lo stesso nome (`.mvr`), apre quel progetto: il palco che hai salvato lì, senza le modifiche che fai dopo allo show. Quando apri un altro show qui, si apre anche lì. Se il visualizzatore ha modifiche non salvate, tiene il suo progetto e lo avvisa: non si perdono mai.
+- **Collegato**, il cubo è evidenziato e il visualizzatore riceve l'uscita DMX di questo computer così come esce (con il grand master, il Blackout e i canali parcheggiati), anche se [Uscite](salidas.md) non ha nessuna uscita. Va in sACN solo dentro il computer, mai sulla rete: l'universo 1 è il sACN 1, il 2 il sACN 2, e così via. Ha priorità 150, perché il visualizzatore lo preferisca a un'uscita E1.31 degli stessi universi.
+- Collegato, il menu del cubo ha **«Apri questo show nel visualizzatore 3D»** (lo show com'è salvato: salva prima per vedere le tue modifiche; o il suo `.mvr`, se ce l'ha) e **«Scollega il visualizzatore 3D»** (smette di inviargli DMX; il visualizzatore resta aperto). Se chiudi il visualizzatore, il cubo si spegne e lo avvisa. In arancione, si sta avviando, o ha perso la connessione e riprova.
+
+In questa sezione:
+
+- **Programma**: dice se è il visualizzatore installato o uno scelto a mano. **«Scegli…»** usa un altro programma (`.exe`), per esempio una versione di prova; **«Usa quello installato»** torna a quello installato.
+- **Stato**: collegato (e quanti universi riceve) o non collegato, con **«Apri il visualizzatore 3D»** o **«Scollega»**.
+
 ## Libreria di fixture
 
 Indica quante definizioni di fixture sono disponibili (la libreria integrata, le generiche e le tue) e permette di ampliarla:

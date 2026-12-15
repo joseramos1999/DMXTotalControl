@@ -94,6 +94,8 @@ add_executable(dtc_backend_test
     ../src/showbackup.cpp ../src/showbackup.h
     # Parte 2 · prueba (w7): where it writes on its own, a test copy (--profile)
     ../src/dtcpaths.cpp ../src/dtcpaths.h
+    # «Visualizador 3D» (ola 1): the 3D visualizer opened and fed from here
+    ../src/visualizerlink.cpp ../src/visualizerlink.h
     # Parte 2 · 4 (w8): the MIDI ports matched by name (the plugins' rule)
     ../../plugins/midi/src/common/midilinematch.cpp ../../plugins/midi/src/common/midilinematch.h
 )

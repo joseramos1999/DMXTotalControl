@@ -150,6 +150,19 @@ To use the SHOW pages from a phone or a tablet on the same Wi-Fi network, withou
 
 See [Remote control](remoto.md).
 
+## 3D visualizer
+
+The **3D visualizer** is a separate program, installed on its own: it shows the stage in 3D with the light of this show, while you program it and during the show. When it is on this computer, the [top bar](index.md#the-top-bar) has the **cube** button:
+
+- **A click** on the cube opens the visualizer (or connects to the window it opened before) and gives it the saved show. If next to the show there is a visualizer project with the same name (`.mvr`), it opens that project: the stage you saved there, without the changes you make to the show later. When you open another show here, it opens there too. If the visualizer has unsaved changes, it keeps its project and says so: they are never lost.
+- **Connected**, the cube is highlighted and the visualizer gets the DMX output of this computer as it goes out (with the grand master, Blackout and the parked channels), even if [Outputs](salidas.md) has no output. It goes as sACN only inside the computer, never to the network: universe 1 is sACN 1, 2 is sACN 2, and so on. Its priority is 150, so that the visualizer prefers it to an E1.31 output of the same universes.
+- Connected, the cube's menu has **“Open this show in the 3D visualizer”** (the show as it is saved: save first to see your changes; or its `.mvr`, if it has one) and **“Disconnect the 3D visualizer”** (it stops sending DMX; the visualizer stays open). If you close the visualizer, the cube goes off and says so. In orange, it is starting, or it lost the connection and is trying again.
+
+In this section:
+
+- **Program**: says whether it is the installed visualizer or one chosen by hand. **“Choose…”** uses another program (`.exe`), for example a test version; **“Use the installed one”** goes back to the installed one.
+- **State**: connected (and how many universes it gets) or not connected, with **“Open the 3D visualizer”** or **“Disconnect”**.
+
 ## Fixture library
 
 It tells you how many fixture definitions are available (the built-in library, the generic fixtures and your own) and lets you extend it:

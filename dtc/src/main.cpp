@@ -660,6 +660,8 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<HealthMonitor>(DTC_QML_BACKEND, 1, 0, "HealthMonitor", "Owned by Core");
     // (Parte 2 · 3b)
     qmlRegisterUncreatableType<ShowBackup>(DTC_QML_BACKEND, 1, 0, "ShowBackup", "Owned by Core");
+    // («Visualizador 3D»)
+    qmlRegisterUncreatableType<VisualizerLink>(DTC_QML_BACKEND, 1, 0, "VisualizerLink", "Owned by Core");
     // (--check-notice: only for a screenshot, before the start-up show opens)
     if (grabbing && parser.isSet(grabOption) && parser.isSet(checkNoticeOption))
         core.check()->setSettleMs(0);

@@ -3205,6 +3205,65 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
 </context>
 <context>
+    <name>VisualizerLink</name>
+    <message>
+        <source>That is not a program (.exe): the 3D visualizer stays as it was</source>
+        <translation>Eso no es un programa (.exe): el visualizador 3D sigue como estaba</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer was closed: it gets no DMX any more</source>
+        <translation>Se ha cerrado el visualizador 3D: ya no recibe DMX</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer is not on this computer: install it, or choose its program in Options › 3D visualizer</source>
+        <translation>El visualizador 3D no está en este ordenador: instálalo o elige su programa en Opciones › Visualizador 3D</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer could not start: check its program in Options › 3D visualizer</source>
+        <translation>El visualizador 3D no ha podido arrancar: revisa su programa en Opciones › Visualizador 3D</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer did not answer. Close it and try again; with another program chosen in Options › 3D visualizer, check it is the right one</source>
+        <translation>El visualizador 3D no ha respondido. Ciérralo y vuelve a probar; si elegiste otro programa en Opciones › Visualizador 3D, comprueba que es el correcto</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer did not answer as expected: update it</source>
+        <translation>El visualizador 3D no ha respondido como se esperaba: actualízalo</translation>
+    </message>
+    <message>
+        <source>This 3D visualizer is too old for DMX Total Control: update it</source>
+        <translation>Este visualizador 3D es demasiado antiguo para DMX Total Control: actualízalo</translation>
+    </message>
+    <message>
+        <source>3D visualizer connected: it shows the DMX output of this computer</source>
+        <translation>Visualizador 3D conectado: muestra la salida DMX de este ordenador</translation>
+    </message>
+    <message>
+        <source>Save the show first: the 3D visualizer opens its file</source>
+        <translation>Guarda primero el show: el visualizador 3D abre su archivo</translation>
+    </message>
+    <message>
+        <source>The file of the show is not there any more: save it again</source>
+        <translation>El archivo del show ya no está: vuelve a guardarlo</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer has this show open already</source>
+        <translation>El visualizador 3D ya tiene abierto este show</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer has changes not saved, so it keeps its project: save them there, then «Open this show in the 3D visualizer»</source>
+        <translation>El visualizador 3D tiene cambios sin guardar, así que mantiene su proyecto: guárdalos allí y luego «Abrir este show en el visualizador 3D»</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer is busy (one of its windows is open): close it, then «Open this show in the 3D visualizer»</source>
+        <translation>El visualizador 3D está ocupado (tiene abierta una de sus ventanas): ciérrala y luego «Abrir este show en el visualizador 3D»</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer could not open the show: %1</source>
+        <translation>El visualizador 3D no ha podido abrir el show: %1</translation>
+    </message>
+</context>
+<context>
     <name>EditFixtureDialog</name>
     <message>
         <source>Edit fixture</source>
@@ -7012,6 +7071,38 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>%1: its screen is locked (a control never asks for the password)</source>
         <translation>%1: su pantalla está bloqueada (un control nunca pide la contraseña)</translation>
     </message>
+    <message>
+        <source>3D visualizer: connected, it shows the DMX output of this computer</source>
+        <translation>Visualizador 3D: conectado, muestra la salida DMX de este ordenador</translation>
+    </message>
+    <message>
+        <source>3D visualizer: starting…</source>
+        <translation>Visualizador 3D: arrancando…</translation>
+    </message>
+    <message>
+        <source>3D visualizer: the connection was lost, trying again…</source>
+        <translation>Visualizador 3D: se ha perdido la conexión, volviendo a intentarlo…</translation>
+    </message>
+    <message>
+        <source>3D visualizer: see the show in 3D with the DMX output live</source>
+        <translation>Visualizador 3D: mira el show en 3D con la salida DMX en directo</translation>
+    </message>
+    <message>
+        <source>Open this show in the 3D visualizer</source>
+        <translation>Abrir este show en el visualizador 3D</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer opens the show as it was last saved: save it to see your changes there</source>
+        <translation>El visualizador 3D abre el show tal como se guardó por última vez: guárdalo para ver allí tus cambios</translation>
+    </message>
+    <message>
+        <source>Disconnect the 3D visualizer</source>
+        <translation>Desconectar el visualizador 3D</translation>
+    </message>
+    <message>
+        <source>Save the show first</source>
+        <translation>Guarda antes el show</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -8904,6 +8995,77 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Customize…</source>
         <translation>Personalizar…</translation>
+    </message>
+    <message>
+        <source>3D visualizer</source>
+        <translation>Visualizador 3D</translation>
+    </message>
+    <message>
+        <source>See the show in 3D while you program or play it. The 3D visualizer is a program of its own: the cube button of the top bar opens it with this show and sends it the DMX output of this computer, as sACN that never leaves this computer (universe 1 is sACN 1).</source>
+        <translation>Mira el show en 3D mientras lo programas y en directo. El visualizador 3D es un programa aparte: el botón del cubo de la barra superior lo abre con este show y le manda la salida DMX de este ordenador, como sACN que nunca sale de este ordenador (el universo 1 es el sACN 1).</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programa</translation>
+    </message>
+    <message>
+        <source>The program chosen is not there any more</source>
+        <translation>El programa elegido ya no está</translation>
+    </message>
+    <message>
+        <source>Not installed on this computer</source>
+        <translation>No está instalado en este ordenador</translation>
+    </message>
+    <message>
+        <source>Use the installed one</source>
+        <translation>Usar el instalado</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Estado</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connected: it gets %n universe(s)</source>
+        <translation>
+            <numerusform>Conectado: recibe %n universo</numerusform>
+            <numerusform>Conectado: recibe %n universos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>Arrancando…</translation>
+    </message>
+    <message>
+        <source>The connection was lost: trying again…</source>
+        <translation>Se ha perdido la conexión: volviendo a intentarlo…</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Sin conectar</translation>
+    </message>
+    <message>
+        <source>Open the 3D visualizer</source>
+        <translation>Abrir el visualizador 3D</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>Desconectar</translation>
+    </message>
+    <message>
+        <source>Program of the 3D visualizer</source>
+        <translation>Programa del visualizador 3D</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe)</source>
+        <translation>Programas (*.exe)</translation>
+    </message>
+    <message>
+        <source>Chosen by hand</source>
+        <translation>Elegido a mano</translation>
+    </message>
+    <message>
+        <source>Installed on this computer</source>
+        <translation>Instalado en este ordenador</translation>
     </message>
 </context>
 <context>

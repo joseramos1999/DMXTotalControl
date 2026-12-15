@@ -1648,6 +1648,21 @@ ApplicationWindow {
             window.showMessage(qsTr("%n fixture(s) have a newer revision on GDTF-Share: update them in Options", "", count))
         }
     }
+    // «Visualizador 3D»: what the link says (connected, closed, a show it
+    // could not open)
+    Connections {
+        target: Core.visualizer
+        function onNotice(text, isError) { window.showMessage(text, isError) }
+    }
+    // (installed or removed while this program was in the background: the
+    // cube of the top bar follows)
+    Connections {
+        target: Qt.application
+        function onStateChanged() {
+            if (Qt.application.state === Qt.ApplicationActive)
+                Core.visualizer.refreshProgram()
+        }
+    }
 
     AppFileDialog {
         id: openDialog
@@ -2033,6 +2048,47 @@ ApplicationWindow {
                     ToolTip.visible: hovered
                     ToolTip.delay: window.compactBar ? 0 : 500
                     onClicked: window.saveAs()
+                }
+            }
+
+            // «Visualizador 3D»: only when its program is on this computer (or
+            // it is linked), never in the kiosk. Off: opens it; else its menu.
+            // Amber while it starts or the connection is lost
+            AppButton {
+                id: visualizerButton
+                readonly property string linkState: Core.visualizer.state
+                visible: !window.locked && (Core.visualizer.available || linkState !== "off")
+                iconGlyph: Theme.iconCube
+                flat: true
+                highlighted: linkState !== "off"
+                accentColor: linkState === "linked" ? Theme.accent : Theme.warning
+                ToolTip.text: linkState === "linked" ? qsTr("3D visualizer: connected, it shows the DMX output of this computer")
+                            : linkState === "starting" ? qsTr("3D visualizer: starting…")
+                            : linkState === "lost" ? qsTr("3D visualizer: the connection was lost, trying again…")
+                            : qsTr("3D visualizer: see the show in 3D with the DMX output live")
+                ToolTip.visible: hovered && !visualizerMenu.visible
+                onClicked: linkState === "off" ? Core.visualizer.open() : visualizerMenu.popupBelow(visualizerButton)
+                ActionMenu {
+                    id: visualizerMenu
+                    ActionMenuItem {
+                        text: qsTr("Open this show in the 3D visualizer")
+                        glyph: Theme.iconOpen
+                        enabled: visualizerButton.linkState === "linked" && Core.fileName !== ""
+                        hint: Core.fileName === "" ? qsTr("Save the show first") : ""
+                        onTriggered: {
+                            // (with its project beside the show, the .mvr, that
+                            // one opens: saving here changes nothing there)
+                            if (Core.modified && Core.visualizer.opensShowFile())
+                                window.showMessage(qsTr("The 3D visualizer opens the show as it was last saved: save it to see your changes there"), false, "", true)
+                            Core.visualizer.openShow()
+                        }
+                    }
+                    MenuSection {}
+                    ActionMenuItem {
+                        text: qsTr("Disconnect the 3D visualizer")
+                        glyph: Theme.iconStop
+                        onTriggered: Core.visualizer.unlink()
+                    }
                 }
             }
 

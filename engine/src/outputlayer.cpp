@@ -538,6 +538,21 @@ QByteArray Universe::finalValues() const
     return QByteArray(preSwap.constData(), preSwap.size());
 }
 
+QByteArray Universe::outputValuesLocked(bool blackout)
+{
+    const QSharedPointer<const OutputLayer> layer = outputLayer();
+    QMutexLocker locker(&m_outputMutex);
+    // the normal frame: the one sent last, whole (the faders rewrite postGM
+    // without this lock: composed here, it could be half a frame). It is
+    // also what universeWritten tells changes from
+    if (blackout == false)
+        return QByteArray(m_lastSent[0].constData(), m_lastSent[0].size());
+    // without light: composed (it reads the output stage, which the thread
+    // of the universe steps under this lock), a copy
+    const QByteArray values = composeFrame(true, layer.data());
+    return QByteArray(values.constData(), values.size());
+}
+
 uchar Universe::finalValue(int address) const
 {
     const QByteArray values = finalValues();

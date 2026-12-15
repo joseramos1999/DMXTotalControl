@@ -250,6 +250,8 @@ QtObject {
     readonly property string iconZoomIn: "\uf00e"
     readonly property string iconZoomOut: "\uf010"
     readonly property string iconEye: "\uf06e"
+    /** (the 3D visualizer) */
+    readonly property string iconCube: "\uf1b2"
     readonly property string iconShapes: "\uf61f"
     readonly property string iconChevronRight: "\uf054"
     readonly property string iconChevronDown: "\uf078"

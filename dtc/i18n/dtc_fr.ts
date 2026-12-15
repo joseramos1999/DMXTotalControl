@@ -3204,6 +3204,65 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     </message>
 </context>
 <context>
+    <name>VisualizerLink</name>
+    <message>
+        <source>That is not a program (.exe): the 3D visualizer stays as it was</source>
+        <translation>Ce n’est pas un programme (.exe)&#xa0;: le visualiseur 3D reste tel qu’il était</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer was closed: it gets no DMX any more</source>
+        <translation>Le visualiseur 3D a été fermé&#xa0;: il ne reçoit plus de DMX</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer is not on this computer: install it, or choose its program in Options › 3D visualizer</source>
+        <translation>Le visualiseur 3D n’est pas sur cet ordinateur&#xa0;: installez-le ou choisissez son programme dans Options › Visualiseur 3D</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer could not start: check its program in Options › 3D visualizer</source>
+        <translation>Le visualiseur 3D n’a pas pu démarrer&#xa0;: vérifiez son programme dans Options › Visualiseur 3D</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer did not answer. Close it and try again; with another program chosen in Options › 3D visualizer, check it is the right one</source>
+        <translation>Le visualiseur 3D n’a pas répondu. Fermez-le et réessayez&#xa0;; si vous avez choisi un autre programme dans Options › Visualiseur 3D, vérifiez que c’est le bon</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer did not answer as expected: update it</source>
+        <translation>Le visualiseur 3D n’a pas répondu comme prévu&#xa0;: mettez-le à jour</translation>
+    </message>
+    <message>
+        <source>This 3D visualizer is too old for DMX Total Control: update it</source>
+        <translation>Ce visualiseur 3D est trop ancien pour DMX Total Control&#xa0;: mettez-le à jour</translation>
+    </message>
+    <message>
+        <source>3D visualizer connected: it shows the DMX output of this computer</source>
+        <translation>Visualiseur 3D connecté&#xa0;: il montre la sortie DMX de cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Save the show first: the 3D visualizer opens its file</source>
+        <translation>Enregistrez d’abord le show&#xa0;: le visualiseur 3D ouvre son fichier</translation>
+    </message>
+    <message>
+        <source>The file of the show is not there any more: save it again</source>
+        <translation>Le fichier du show n’est plus là&#xa0;: enregistrez-le à nouveau</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer has this show open already</source>
+        <translation>Le visualiseur 3D a déjà ce show ouvert</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer has changes not saved, so it keeps its project: save them there, then «Open this show in the 3D visualizer»</source>
+        <translation>Le visualiseur 3D a des modifications non enregistrées, il garde donc son projet&#xa0;: enregistrez-les là-bas, puis «&#xa0;Ouvrir ce show dans le visualiseur 3D&#xa0;»</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer is busy (one of its windows is open): close it, then «Open this show in the 3D visualizer»</source>
+        <translation>Le visualiseur 3D est occupé (une de ses fenêtres est ouverte)&#xa0;: fermez-la, puis «&#xa0;Ouvrir ce show dans le visualiseur 3D&#xa0;»</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer could not open the show: %1</source>
+        <translation>Le visualiseur 3D n’a pas pu ouvrir le show&#xa0;: %1</translation>
+    </message>
+</context>
+<context>
     <name>EditFixtureDialog</name>
     <message>
         <source>Edit fixture</source>
@@ -7011,6 +7070,38 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>%1: its screen is locked (a control never asks for the password)</source>
         <translation>%1&#xa0;: son écran est verrouillé (un contrôle ne demande jamais le mot de passe)</translation>
     </message>
+    <message>
+        <source>3D visualizer: connected, it shows the DMX output of this computer</source>
+        <translation>Visualiseur 3D&#xa0;: connecté, il montre la sortie DMX de cet ordinateur</translation>
+    </message>
+    <message>
+        <source>3D visualizer: starting…</source>
+        <translation>Visualiseur 3D&#xa0;: démarrage…</translation>
+    </message>
+    <message>
+        <source>3D visualizer: the connection was lost, trying again…</source>
+        <translation>Visualiseur 3D&#xa0;: la connexion a été perdue, nouvel essai…</translation>
+    </message>
+    <message>
+        <source>3D visualizer: see the show in 3D with the DMX output live</source>
+        <translation>Visualiseur 3D&#xa0;: voyez le show en 3D avec la sortie DMX en direct</translation>
+    </message>
+    <message>
+        <source>Open this show in the 3D visualizer</source>
+        <translation>Ouvrir ce show dans le visualiseur 3D</translation>
+    </message>
+    <message>
+        <source>The 3D visualizer opens the show as it was last saved: save it to see your changes there</source>
+        <translation>Le visualiseur 3D ouvre le show tel qu’il a été enregistré la dernière fois&#xa0;: enregistrez-le pour y voir vos modifications</translation>
+    </message>
+    <message>
+        <source>Disconnect the 3D visualizer</source>
+        <translation>Déconnecter le visualiseur 3D</translation>
+    </message>
+    <message>
+        <source>Save the show first</source>
+        <translation>Enregistrez d’abord le show</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -8903,6 +8994,77 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Customize…</source>
         <translation>Personnaliser…</translation>
+    </message>
+    <message>
+        <source>3D visualizer</source>
+        <translation>Visualiseur 3D</translation>
+    </message>
+    <message>
+        <source>See the show in 3D while you program or play it. The 3D visualizer is a program of its own: the cube button of the top bar opens it with this show and sends it the DMX output of this computer, as sACN that never leaves this computer (universe 1 is sACN 1).</source>
+        <translation>Voyez le show en 3D pendant que vous le programmez ou le jouez. Le visualiseur 3D est un programme à part&#xa0;: le bouton du cube de la barre du haut l’ouvre avec ce show et lui envoie la sortie DMX de cet ordinateur, en sACN qui ne quitte jamais cet ordinateur (l’univers 1 est le sACN 1).</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Programme</translation>
+    </message>
+    <message>
+        <source>The program chosen is not there any more</source>
+        <translation>Le programme choisi n’est plus là</translation>
+    </message>
+    <message>
+        <source>Not installed on this computer</source>
+        <translation>Pas installé sur cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Use the installed one</source>
+        <translation>Utiliser celui installé</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>État</translation>
+    </message>
+    <message numerus="yes">
+        <source>Connected: it gets %n universe(s)</source>
+        <translation>
+            <numerusform>Connecté&#xa0;: il reçoit %n univers</numerusform>
+            <numerusform>Connecté&#xa0;: il reçoit %n univers</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>Démarrage…</translation>
+    </message>
+    <message>
+        <source>The connection was lost: trying again…</source>
+        <translation>La connexion a été perdue&#xa0;: nouvel essai…</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Non connecté</translation>
+    </message>
+    <message>
+        <source>Open the 3D visualizer</source>
+        <translation>Ouvrir le visualiseur 3D</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>Déconnecter</translation>
+    </message>
+    <message>
+        <source>Program of the 3D visualizer</source>
+        <translation>Programme du visualiseur 3D</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe)</source>
+        <translation>Programmes (*.exe)</translation>
+    </message>
+    <message>
+        <source>Chosen by hand</source>
+        <translation>Choisi à la main</translation>
+    </message>
+    <message>
+        <source>Installed on this computer</source>
+        <translation>Installé sur cet ordinateur</translation>
     </message>
 </context>
 <context>

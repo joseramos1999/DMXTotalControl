@@ -365,6 +365,12 @@ DtcCore::DtcCore(QObject *parent)
     m_backup->setFilesSource([this](const QString &show) { return backupFilesOf(this, show); });
     connect(this, &DtcCore::fileNameChanged, m_backup, [this]() { m_backup->setCurrentShow(m_fileName); });
 
+    // «Visualizador 3D» (ola 1): the 3D visualizer, a program of its own,
+    // opened from here; linked, it gets the DMX output (sACN to this
+    // computer only) and the show's file (loadShow: showOpened)
+    m_visualizer = new VisualizerLink(m_doc, this);
+    connect(this, &DtcCore::fileNameChanged, m_visualizer, [this]() { m_visualizer->setShowFile(m_fileName); });
+
     // Parte 2 · 6: «Revisar el montaje» (after all it looks at)
     m_check = new SetupCheck(this, this);
 
@@ -449,6 +455,10 @@ DtcCore::~DtcCore()
         m_liveSnapshot->stop();
     delete m_liveResume;
     m_liveResume = nullptr;
+    // («Visualizador 3D»: no more DMX to it, its source let go at once; the
+    // visualizer stays open. Before the Doc, which goes before the children)
+    delete m_visualizer;
+    m_visualizer = nullptr;
 
     // everything stops before the program goes: the fixtures keep the stage
     // at rest, not the last look (most keep the last frame they got). While
@@ -1789,6 +1799,9 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     openFailure = nullptr;
     emit functionsChanged();
     emit modifiedChanged();
+    // («Visualizador 3D»: linked, the show opened goes to it too)
+    if (m_visualizer != nullptr)
+        m_visualizer->showOpened();
     return true;
 }
 

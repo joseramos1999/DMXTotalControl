@@ -68,6 +68,8 @@ Item {
         rememberVersions()
         // (3b: the files of the show open, by where they are: strings only)
         Core.backup.refreshOutsideFiles()
+        // («Visualizador 3D»: installed or removed meanwhile)
+        Core.visualizer.refreshProgram()
         // (w6fix: why «Elegir…» refused a folder was for that moment)
         page.backupRefusal = ""
     }
@@ -283,6 +285,13 @@ Item {
         id: backupFolderDialog
         title: qsTr("Folder of the second copy")
         onAccepted: page.backupRefusal = Core.backup.chooseFolder(selectedFolder)
+    }
+    // («Visualizador 3D») its program, chosen by hand
+    FileDialog {
+        id: visualizerDialog
+        title: qsTr("Program of the 3D visualizer")
+        nameFilters: [qsTr("Programs (*.exe)")]
+        onAccepted: Core.visualizer.chooseProgram(selectedFile)
     }
 
     ColumnLayout {
@@ -1171,6 +1180,69 @@ Item {
                                     Layout.alignment: Qt.AlignRight
                                     text: qsTr("Close")
                                     onClicked: qrPopup.close()
+                                }
+                            }
+                        }
+                    }
+
+                    // «Visualizador 3D»: its program (the installed one, or one
+                    // chosen) and the link (Core.visualizer)
+                    Panel {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: visualizerColumn.implicitHeight + 24
+
+                        ColumnLayout {
+                            id: visualizerColumn
+                            readonly property string linkState: Core.visualizer.state
+                            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                            spacing: 12
+
+                            SectionTitle { text: qsTr("3D visualizer") }
+                            Text {
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                text: qsTr("See the show in 3D while you program or play it. The 3D visualizer is a program of its own: the cube button of the top bar opens it with this show and sends it the DMX output of this computer, as sACN that never leaves this computer (universe 1 is sACN 1).")
+                                color: Theme.text
+                            }
+                            OptionRow {
+                                label: qsTr("Program")
+                                // (never its path: the folder of the program is
+                                // not a text of this program)
+                                hint: Core.visualizer.chosenProgram !== "" && Core.visualizer.program !== Core.visualizer.chosenProgram
+                                      ? qsTr("The program chosen is not there any more")
+                                      : Core.visualizer.chosenProgram !== "" ? qsTr("Chosen by hand")
+                                      : Core.visualizer.program !== "" ? qsTr("Installed on this computer")
+                                      : qsTr("Not installed on this computer")
+                                AppButton {
+                                    text: qsTr("Use the installed one")
+                                    visible: Core.visualizer.chosenProgram !== "" && Core.visualizer.installedProgram !== ""
+                                    onClicked: Core.visualizer.chooseProgram("")
+                                }
+                                AppButton {
+                                    text: qsTr("Choose…")
+                                    onClicked: {
+                                        visualizerDialog.currentFolder = Core.visualizer.programFolder
+                                        visualizerDialog.open()
+                                    }
+                                }
+                            }
+                            OptionRow {
+                                label: qsTr("State")
+                                hint: visualizerColumn.linkState === "linked" ? qsTr("Connected: it gets %n universe(s)", "", Core.visualizer.universes)
+                                      : visualizerColumn.linkState === "starting" ? qsTr("Starting…")
+                                      : visualizerColumn.linkState === "lost" ? qsTr("The connection was lost: trying again…")
+                                      : qsTr("Not connected")
+                                AppButton {
+                                    visible: visualizerColumn.linkState === "off"
+                                    enabled: Core.visualizer.available
+                                    text: qsTr("Open the 3D visualizer")
+                                    iconGlyph: Theme.iconCube
+                                    onClicked: Core.visualizer.open()
+                                }
+                                AppButton {
+                                    visible: visualizerColumn.linkState !== "off"
+                                    text: qsTr("Disconnect")
+                                    onClicked: Core.visualizer.unlink()
                                 }
                             }
                         }

@@ -150,6 +150,19 @@ Para usar las páginas del SHOW desde un móvil o una tablet en la misma red wif
 
 Consulta [Control remoto](remoto.md).
 
+## Visualizador 3D
+
+El **visualizador 3D** es un programa aparte, que se instala por su cuenta: muestra el escenario en 3D con la luz de este show, mientras lo programas y en directo. Si está en este ordenador, la [barra superior](index.md#la-barra-superior) tiene el botón del **cubo**:
+
+- **Un clic** en el cubo abre el visualizador (o se conecta a la ventana que abrió antes) y le pasa el show guardado. Si junto al show hay un proyecto del visualizador con el mismo nombre (`.mvr`), abre ese proyecto: el escenario que guardaste allí, sin los cambios que hagas después en el show. Al abrir aquí otro show, se abre también allí. Si el visualizador tiene cambios sin guardar, se queda con su proyecto y lo avisa: nunca se pierden.
+- **Conectado**, el cubo se ve resaltado y el visualizador recibe la salida DMX de este ordenador tal como sale (con el gran master, el Blackout y los canales aparcados), aunque [Salidas](salidas.md) no tenga ninguna salida. Va por sACN solo dentro del ordenador, nunca a la red: el universo 1 es el sACN 1, el 2 el sACN 2, y así. Lleva prioridad 150, para que el visualizador lo prefiera a una salida E1.31 de los mismos universos.
+- Conectado, el menú del cubo tiene **«Abrir este show en el visualizador 3D»** (el show como está guardado: guarda antes para ver tus cambios; o su `.mvr`, si lo tiene) y **«Desconectar el visualizador 3D»** (deja de mandarle DMX; el visualizador sigue abierto). Si cierras el visualizador, el cubo se apaga y se avisa. En naranja, está arrancando o ha perdido la conexión y lo vuelve a intentar.
+
+En esta sección:
+
+- **Programa**: dice si es el visualizador instalado o uno elegido a mano. **«Elegir…»** usa otro programa (`.exe`), por ejemplo una versión de prueba; **«Usar el instalado»** vuelve al instalado.
+- **Estado**: conectado (y cuántos universos recibe) o sin conectar, con **«Abrir el visualizador 3D»** o **«Desconectar»**.
+
 ## Biblioteca de fixtures
 
 Indica cuántas definiciones de fixtures hay disponibles (la biblioteca incluida, los genéricos y los tuyos) y permite ampliarla:

@@ -150,6 +150,19 @@ Pour utiliser les pages du SHOW depuis un téléphone ou une tablette sur le mê
 
 Voir [Télécommande](remoto.md).
 
+## Visualiseur 3D
+
+Le **visualiseur 3D** est un programme à part, qui s’installe séparément : il montre la scène en 3D avec la lumière de ce show, pendant que vous le programmez et en direct. Quand il est sur cet ordinateur, la [barre du haut](index.md#la-barre-du-haut) a le bouton du **cube** :
+
+- **Un clic** sur le cube ouvre le visualiseur (ou se connecte à la fenêtre qu’il a ouverte avant) et lui passe le show enregistré. Si à côté du show il y a un projet du visualiseur du même nom (`.mvr`), il ouvre ce projet : la scène que vous y avez enregistrée, sans les modifications faites ensuite au show. Quand vous ouvrez un autre show ici, il s’ouvre là-bas aussi. Si le visualiseur a des modifications non enregistrées, il garde son projet et le signale : elles ne se perdent jamais.
+- **Connecté**, le cube est mis en évidence et le visualiseur reçoit la sortie DMX de cet ordinateur telle qu’elle sort (avec le grand master, le Blackout et les canaux parqués), même si [Sorties](salidas.md) n’a aucune sortie. Elle passe en sACN seulement à l’intérieur de l’ordinateur, jamais sur le réseau : l’univers 1 est le sACN 1, le 2 le sACN 2, et ainsi de suite. Sa priorité est 150, pour que le visualiseur la préfère à une sortie E1.31 des mêmes univers.
+- Connecté, le menu du cube a **« Ouvrir ce show dans le visualiseur 3D »** (le show tel qu’il est enregistré : enregistrez d’abord pour voir vos modifications ; ou son `.mvr`, s’il en a un) et **« Déconnecter le visualiseur 3D »** (il arrête d’envoyer du DMX ; le visualiseur reste ouvert). Si vous fermez le visualiseur, le cube s’éteint et le signale. En orange, il démarre, ou il a perdu la connexion et réessaie.
+
+Dans cette section :
+
+- **Programme** : indique s’il s’agit du visualiseur installé ou d’un programme choisi à la main. **« Choisir… »** utilise un autre programme (`.exe`), par exemple une version d’essai ; **« Utiliser celui installé »** revient à celui installé.
+- **État** : connecté (et combien d’univers il reçoit) ou non connecté, avec **« Ouvrir le visualiseur 3D »** ou **« Déconnecter »**.
+
 ## Bibliothèque de fixtures
 
 Indique combien de définitions de fixtures sont disponibles (la bibliothèque intégrée, les génériques et les vôtres) et permet de l’enrichir :

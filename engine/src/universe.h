@@ -303,6 +303,11 @@ public:
      *  channels (pan/tilt). $blackout: without light (the other channels
      *  through their modifiers: limits, invert) */
     QByteArray outputValues(bool blackout) const;
+    /** DMX Total Control: for another thread than the universe's (the 3D
+     *  visualizer link), under the output lock, a copy. $blackout false: the
+     *  normal frame sent last (512 bytes, the base of universeWritten);
+     *  true: outputValues(true). Never with that lock held */
+    QByteArray outputValuesLocked(bool blackout);
 
     void flushInput();
 

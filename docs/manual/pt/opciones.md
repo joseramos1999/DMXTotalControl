@@ -150,6 +150,19 @@ Para usar as páginas do SHOW em um celular ou um tablet na mesma rede Wi-Fi, se
 
 Veja [Controle remoto](remoto.md).
 
+## Visualizador 3D
+
+O **visualizador 3D** é um programa à parte, instalado separadamente: mostra o palco em 3D com a luz deste show, enquanto você programa e ao vivo. Quando está neste computador, a [barra superior](index.md#a-barra-superior) tem o botão do **cubo**:
+
+- **Um clique** no cubo abre o visualizador (ou se conecta à janela que ele abriu antes) e passa a ele o show salvo. Se ao lado do show houver um projeto do visualizador com o mesmo nome (`.mvr`), abre esse projeto: o palco que você salvou lá, sem as alterações que fizer depois no show. Ao abrir outro show aqui, ele se abre lá também. Se o visualizador tiver alterações não salvas, ele fica com o projeto dele e avisa: nunca se perdem.
+- **Conectado**, o cubo fica destacado e o visualizador recebe a saída DMX deste computador como ela sai (com o grand master, o Blackout e os canais estacionados), mesmo que [Saídas](salidas.md) não tenha nenhuma saída. Vai por sACN só dentro do computador, nunca para a rede: o universo 1 é o sACN 1, o 2 é o sACN 2, e assim por diante. Tem prioridade 150, para que o visualizador o prefira a uma saída E1.31 dos mesmos universos.
+- Conectado, o menu do cubo tem **“Abrir este show no visualizador 3D”** (o show como está salvo: salve antes para ver suas alterações; ou o `.mvr` dele, se tiver) e **“Desconectar o visualizador 3D”** (deixa de enviar DMX; o visualizador continua aberto). Se você fechar o visualizador, o cubo se apaga e avisa. Em laranja, está iniciando ou perdeu a conexão e está tentando de novo.
+
+Nesta seção:
+
+- **Programa**: diz se é o visualizador instalado ou um escolhido manualmente. **“Escolher…”** usa outro programa (`.exe`), por exemplo uma versão de teste; **“Usar o instalado”** volta ao instalado.
+- **Estado**: conectado (e quantos universos recebe) ou não conectado, com **“Abrir o visualizador 3D”** ou **“Desconectar”**.
+
 ## Biblioteca de fixtures
 
 Indica quantas definições de fixtures estão disponíveis (a biblioteca incluída, os genéricos e os seus) e permite ampliá-la:
