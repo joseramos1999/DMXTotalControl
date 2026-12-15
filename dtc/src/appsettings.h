@@ -287,6 +287,11 @@ signals:
 
 private:
     QSettings m_settings;
+    /** The recent shows that were there when first read: the disk is looked
+     *  at once (the menus read them again at every Save, and a show on a
+     *  network share that doesn't answer froze it) */
+    mutable QStringList m_recent;
+    mutable bool m_recentRead = false;
     QString m_themeOverride;
     bool m_railOverride = false;
     QStringList m_railOrderOverride;

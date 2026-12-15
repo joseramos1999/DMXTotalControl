@@ -111,6 +111,10 @@ public:
     static QStringList restartArguments();
     /** AppLocalData of the organization of the application, profile or not */
     static QString normalDataFolder();
+
+    /** A file or folder as one key, however its path is written (relative,
+     *  '\' or '/', upper or lower case on Windows); empty for none */
+    static QString fileKey(const QString &path);
 };
 
 #endif

@@ -159,7 +159,9 @@ void Fixture::setAddress(quint32 address)
         return;
 
     /* The address part is stored in the lowest 9 bits */
-    m_address = (m_address & 0xFE00) | (address & 0x01FF);
+    // DMX Total Control: the universe in every bit above them (0xFE00 kept
+    // 7 bits: universe 129 and up went back to universe 1)
+    m_address = (m_address & ~quint32(0x01FF)) | (address & 0x01FF);
 
     emit changed(m_id);
 }

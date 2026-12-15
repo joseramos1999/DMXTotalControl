@@ -278,6 +278,7 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
     // the functions and the groups deleted: their mappings drive nothing (a
     // new function or group may get their ID)
     connect(m_core->doc(), SIGNAL(functionRemoved(quint32)), this, SLOT(slotFunctionRemoved(quint32)));
+    connect(m_core->doc(), SIGNAL(fixtureGroupRemoved(quint32)), this, SLOT(slotFixtureGroupRemoved(quint32)));
     // the actions of the cues of the cuelists, here in the GUI thread (they
     // come from the timer thread, after the frame of the cue)
     m_actionClock.start();
@@ -2212,9 +2213,12 @@ bool ControlMapper::drivesNothing(const QVariantMap &m) const
     {
         if (m_core->palettes() == nullptr || m_core->palettes()->palette(m.value("paletteId", -1).toInt()).isEmpty())
             return true;
+        // (-1: its own fixtures; -2: a group deleted since)
         const int groupId = m.value("groupId", -1).toInt();
-        return groupId >= 0 && m_core->doc()->fixtureGroup(quint32(groupId)) == nullptr;
+        return groupId < -1 || (groupId >= 0 && m_core->doc()->fixtureGroup(quint32(groupId)) == nullptr);
     }
+    if (target.startsWith(QLatin1String("mixer")))
+        return m_core->mixer() == nullptr || m_core->mixer()->hasMixer(m.value("mixerId", -1).toInt()) == false;
     if (target == QLatin1String("surfaceFader"))
         return m_core->surface() == nullptr || surfacePageOf(m) < 0;
     // (barra de pestañas · ola 2) no page chosen, or one this version
@@ -2522,6 +2526,32 @@ void ControlMapper::slotFunctionRemoved(quint32 functionId)
             m.insert("slot", -1);
         m_sentFeedback.remove(m.value("id").toInt());
         changed = true;
+    }
+    if (changed)
+        emit mappingsChanged();
+}
+
+void ControlMapper::slotFixtureGroupRemoved(quint32 groupId)
+{
+    // a mixer or a palette on that group drives nothing (-2), not the next
+    // group made, which may get its ID (-1 is all the fixtures: not that either)
+    bool changed = false;
+    for (QVariantMap &m : m_mappings)
+    {
+        bool gone = false;
+        for (const char *key : { "mixerId", "groupId" })
+        {
+            if (m.value(key, -1).toInt() >= 0 && m.value(key).toUInt() == groupId)
+            {
+                m.insert(key, -2);
+                gone = true;
+            }
+        }
+        if (gone)
+        {
+            m_sentFeedback.remove(m.value("id").toInt());
+            changed = true;
+        }
     }
     if (changed)
         emit mappingsChanged();
@@ -2989,18 +3019,11 @@ bool ControlMapper::keyEvent(const QString &key, bool pressed)
     return used;
 }
 
-void ControlMapper::releaseShowStopKeys()
+void ControlMapper::releaseHeldKeys()
 {
     const QSet<QString> down = m_keysDown;
     for (const QString &key : down)
-    {
-        bool showStop = false;
-        for (const QVariantMap &m : std::as_const(m_mappings))
-            showStop = showStop || (m.value("source") == "key" && m.value("target") == "showStop" &&
-                                    m.value("key").toString().compare(key, Qt::CaseInsensitive) == 0);
-        if (showStop)
-            keyEvent(key, false);
-    }
+        keyEvent(key, false);
 }
 
 bool ControlMapper::onPauseKey(const QVariantMap &m)
@@ -3057,13 +3080,14 @@ bool ControlMapper::eventFilter(QObject *obj, QEvent *event)
     if (type == QEvent::LanguageChange)
         m_targetNames.clear();
     // the window lost the keyboard (another program, a dialog of the
-    // system): the release of a key held now goes elsewhere. The keys that
-    // hold the show stop are let go of (held on, it would toggle all the same)
+    // system): the release of a key held now goes elsewhere. The keys held
+    // are let go of (a show stop held on would toggle all the same; a flash
+    // would stay on)
     if ((type == QEvent::FocusOut && obj->isWindowType()) ||
         (type == QEvent::ApplicationStateChange &&
          static_cast<QApplicationStateChangeEvent *>(event)->applicationState() != Qt::ApplicationActive))
     {
-        releaseShowStopKeys();
+        releaseHeldKeys();
         return false;
     }
     if (type != QEvent::KeyPress && type != QEvent::KeyRelease && type != QEvent::ShortcutOverride)

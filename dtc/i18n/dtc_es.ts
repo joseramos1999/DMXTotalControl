@@ -2848,10 +2848,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>línea %1: %2</translation>
     </message>
     <message>
-        <source>Error while loading %1</source>
-        <translation>Error al cargar %1</translation>
-    </message>
-    <message>
         <source>%1 is damaged (%2): only part of it was loaded. Save it under another name to keep this part.</source>
         <translation>%1 está dañado (%2): solo se ha cargado una parte. Guárdalo con otro nombre para conservar esta parte.</translation>
     </message>

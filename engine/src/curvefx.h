@@ -121,6 +121,8 @@ public:
 
 public slots:
     void slotFixtureRemoved(quint32 fxi_id) override;
+    /** A fixture of the curve moved to another universe or changed its mode */
+    void slotFixtureChanged(quint32 fxi_id);
 
 private:
     QList<quint32> m_fixtures;

@@ -22,6 +22,7 @@
 
 #include <QNetworkInterface>
 #include <QElapsedTimer>
+#include <QDeadlineTimer>
 #include <QHostAddress>
 #include <QObject>
 #include <QVariant>
@@ -319,6 +320,14 @@ private:
     QWebSocketServer *m_ws;
     QList<QWebSocket *> m_sockets;
     QSet<QWebSocket *> m_authorized;
+    /** The wrong PINs of an address, the last one, and the wait it is in */
+    struct PinTries
+    {
+        int wrong = 0;
+        QString last;
+        QDeadlineTimer wait;
+    };
+    QHash<QString, PinTries> m_pinTries;
     QTimer *m_tick;
     /** Looks at the networks every 5 s while it runs */
     QTimer *m_network;

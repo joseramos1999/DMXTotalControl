@@ -51,6 +51,10 @@ CurveFX::CurveFX(Doc *doc)
     registerAttribute(tr("Size"), Function::LastWins, 0.0, 2.0, 1.0);
     registerAttribute(tr("Phase"), Function::LastWins, 0.0, 359.0, 0.0);
 
+    // a fixture moved to another universe, or in another mode, while it
+    // plays: its channels are found again (as FXScene)
+    if (doc != NULL)
+        connect(doc, SIGNAL(fixtureChanged(quint32)), this, SLOT(slotFixtureChanged(quint32)));
 }
 
 CurveFX::~CurveFX()
@@ -489,14 +493,26 @@ void CurveFX::updateTargets()
     // the channels it doesn't drive any more leave its faders
     for (const Target &old : std::as_const(m_targets))
     {
+        // (in another universe it leaves the fader of the old one)
         bool kept = false;
         for (const Target &t : std::as_const(targets))
-            kept = kept || (t.fixture == old.fixture && t.channel == old.channel);
+            kept = kept || (t.fixture == old.fixture && t.channel == old.channel && t.universe == old.universe);
         if (kept == false)
             m_droppedTargets.append(old);
     }
     m_targets = targets;
     m_targetCount = count;
+}
+
+void CurveFX::slotFixtureChanged(quint32 fxi_id)
+{
+    bool mine;
+    {
+        QMutexLocker locker(&m_targetsMutex);
+        mine = m_fixtures.contains(fxi_id);
+    }
+    if (mine)
+        updateTargets();
 }
 
 void CurveFX::preRun(MasterTimer *timer)

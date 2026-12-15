@@ -1098,7 +1098,8 @@ QList<quint32> PaletteManager::liveFixtures(const Palette &p, int groupId) const
         if (FixtureGroup *group = m_doc->fixtureGroup(quint32(groupId)))
             candidates = group->fixtureList();
     }
-    else
+    // (-1: its own fixtures; -2: a group deleted since, none)
+    else if (groupId == -1)
     {
         for (const Entry &e : p.entries)
             candidates.append(e.fixture);

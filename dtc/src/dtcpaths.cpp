@@ -292,3 +292,15 @@ QString DtcPaths::normalDataFolder()
 {
     return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
 }
+
+QString DtcPaths::fileKey(const QString &path)
+{
+    if (path.isEmpty())
+        return QString();
+    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+#ifdef Q_OS_WIN
+    return key.toCaseFolded();
+#else
+    return key;
+#endif
+}

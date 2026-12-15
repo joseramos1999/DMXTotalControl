@@ -25,6 +25,7 @@
 #include <QUrl>
 
 #include "startupstate.h"
+#include "dtcpaths.h"
 #include "livesnapshot.h"
 #include "liveresume.h"
 #include "safetymanager.h"
@@ -44,26 +45,13 @@ const char *const KDmxUsb = "DMX USB";
 /* «Volver a abrir el programa tras un fallo» */
 const char *const KRestartOption = "crash/restartAfterFault";
 
-/* A file as one key, however its path is written (as DtcCore keeps them) */
-QString keyOf(const QString &path)
-{
-    if (path.isEmpty())
-        return QString();
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
-
 /* $file is in $folder or below */
 bool isUnder(const QString &file, const QString &folder)
 {
     if (file.isEmpty() || folder.isEmpty())
         return false;
-    const QString key = keyOf(file);
-    const QString root = keyOf(folder);
+    const QString key = DtcPaths::fileKey(file);
+    const QString root = DtcPaths::fileKey(folder);
     return key.startsWith(root + QLatin1Char('/'));
 }
 
@@ -183,7 +171,7 @@ StartupState::Decision StartupState::decide(const Input &in)
     d.heldSnapshot = in.snapshot.isEmpty() == false && takenAt > 0 && p.startedAt > 0 && takenAt < p.startedAt;
     if (d.heldSnapshot)
     {
-        d.showStopOn = p.showStop && shotReopen.isEmpty() == false && keyOf(p.showStopShow) == keyOf(shotReopen);
+        d.showStopOn = p.showStop && shotReopen.isEmpty() == false && DtcPaths::fileKey(p.showStopShow) == DtcPaths::fileKey(shotReopen);
         closedAt = -1;
     }
     else
@@ -195,9 +183,9 @@ StartupState::Decision StartupState::decide(const Input &in)
     // that version, never with a plain untitled show's, nor the other way)
     if (in.hasCopy && in.snapshot.isEmpty() == false)
         sameShow = shotVersion.isEmpty() == false ? in.copyShow.isEmpty() && in.copyVersion.isEmpty() == false &&
-                                                        keyOf(in.copyVersion) == keyOf(shotVersion)
+                                                        DtcPaths::fileKey(in.copyVersion) == DtcPaths::fileKey(shotVersion)
                  : shotShow.isEmpty() ? in.copyShow.isEmpty() && in.copyVersion.isEmpty()
-                                      : in.copyShow.isEmpty() == false && keyOf(in.copyShow) == keyOf(shotShow);
+                                      : in.copyShow.isEmpty() == false && DtcPaths::fileKey(in.copyShow) == DtcPaths::fileKey(shotShow);
     const LiveResume::Evaluation e = LiveResume::evaluate(in.snapshot, in.nowMs, closedAt, sameShow);
     d.why = e.reason;
     if (e.resumable && (in.hasCopy == false || sameShow))
@@ -233,7 +221,7 @@ QString StartupState::startupShow(const Decision &decision, const QString &recen
     if (safeStart >= 1)
         return QString();
     const QString show = decision.preferShow.isEmpty() ? recentFirst : decision.preferShow;
-    if (decision.heldBack && show.isEmpty() == false && keyOf(show) == keyOf(heldBackFile))
+    if (decision.heldBack && show.isEmpty() == false && DtcPaths::fileKey(show) == DtcPaths::fileKey(heldBackFile))
         return QString();
     return show;
 }
@@ -302,7 +290,7 @@ void StartupState::start(const SessionGuard::Previous &previous, const QString &
     if (SessionGuard::copyGoesAside(previous, m_end))
     {
         const QString file = previous.openingFile;
-        if (m_core->hasRecovery() && keyOf(m_core->pendingRecoveryFile()) == keyOf(file))
+        if (m_core->hasRecovery() && DtcPaths::fileKey(m_core->pendingRecoveryFile()) == DtcPaths::fileKey(file))
             m_copyAsidePath = m_core->keepRecoveryAside();
         else if (SessionGuard::isRecoveryCopyFile(file) && QFileInfo::exists(file))
             m_copyAsidePath = SessionGuard::putCopyAside(file);

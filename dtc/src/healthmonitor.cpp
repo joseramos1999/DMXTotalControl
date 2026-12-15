@@ -26,6 +26,7 @@
 #include <cmath>
 
 #include "healthmonitor.h"
+#include "dtcpaths.h"
 #include "sessionlog.h"
 #include "crashfilter.h"
 #include "dtccore.h"
@@ -68,17 +69,6 @@ static const qint64 KQuietGapMs = 200;
 static const qint64 KSleepGapMs = 30000;
 /** Two looks of the pilot this far apart: it didn't look meanwhile */
 static const qint64 KLookGapMs = 2500;
-
-/** A file as one key (case aside on Windows) */
-static QString fileKey(const QString &path)
-{
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
 
 /** The model of a known controller (not private), empty else */
 static QString controllerModel(const QString &name)
@@ -136,15 +126,15 @@ HealthMonitor::HealthMonitor(DtcCore *core, QObject *parent)
                     [this](const QString &show, const QString &error, const QString &, bool, const QString &) {
                 // (of the show open: a worker that ends after another show
                 // was opened says nothing of this one)
-                const QString key = fileKey(show);
-                if (key != fileKey(m_core->fileName()) && key != fileKey(m_core->versionOf()))
+                const QString key = DtcPaths::fileKey(show);
+                if (key != DtcPaths::fileKey(m_core->fileName()) && key != DtcPaths::fileKey(m_core->versionOf()))
                     return;
                 m_versionShow = show;
                 m_versionError = error;
             });
             connect(core->versions(), &ShowVersions::versionWritten, this,
                     [this](const QString &show, const QString &, int) {
-                if (m_versionShow.isEmpty() == false && fileKey(show) == fileKey(m_versionShow))
+                if (m_versionShow.isEmpty() == false && DtcPaths::fileKey(show) == DtcPaths::fileKey(m_versionShow))
                 {
                     m_versionShow.clear();
                     m_versionError.clear();
@@ -330,20 +320,15 @@ void HealthMonitor::report(const QString &key, const QString &level, const QStri
     if (page.isEmpty() == false)
         c.target = QVariantMap({ { "page", page } });
     c.publicText = publicText.isEmpty() ? QStringLiteral("A problem reported (%1)").arg(key) : publicText;
-    addReport(c);
+    m_reports.insert(c.key, c);
+    // (at once: a report has no delays of its own)
+    tick();
 }
 
 void HealthMonitor::clearReport(const QString &key)
 {
     if (m_reports.remove(QStringLiteral("report:") + key) > 0)
         tick();
-}
-
-void HealthMonitor::addReport(const Candidate &candidate)
-{
-    m_reports.insert(candidate.key, candidate);
-    // (at once: a report has no delays of its own)
-    tick();
 }
 
 /*********************************************************************

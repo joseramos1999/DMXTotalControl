@@ -565,6 +565,7 @@ private slots:
     void slotUniverseAboutToBeRemoved(int universe);
     /** The mappings of a deleted function or group drive nothing */
     void slotFunctionRemoved(quint32 functionId);
+    void slotFixtureGroupRemoved(quint32 groupId);
     void slotZonesAboutToBeRemoved(const QModelIndex &parent, int first, int last);
     /** The SHOW faders mapped follow their pages */
     void slotSurfacePagesChanged();
@@ -819,9 +820,9 @@ private:
     QElapsedTimer m_actionClock;
     /** The mapped keys held down now (lower case) */
     QSet<QString> m_keysDown;
-    /** The window lost the keyboard: the keys held down on the show stop
-     *  are let go of (their release won't come) */
-    void releaseShowStopKeys();
+    /** The window lost the keyboard: the keys held down are let go of
+     *  (their release won't come) */
+    void releaseHeldKeys();
     /** The show maps Pause (onPauseKey): it keeps the key */
     bool pauseMapped() const;
     /** The mappings on Pause, said once (a show opened with them) */

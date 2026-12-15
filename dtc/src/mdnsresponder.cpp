@@ -583,7 +583,8 @@ void MdnsResponder::handlePacket(const QByteArray &packet, const QHostAddress &s
                 return;
             }
         }
-        qInfo() << "[mDNS]" << candidate(m_name, m_attempt) << "is used by" << other.toString();
+        // (never the address of another machine in the log)
+        qInfo() << "[mDNS]" << candidate(m_name, m_attempt) << "is used by another machine";
         const bool told = m_hostName.isEmpty() == false;
         m_hostName.clear();
         nextCandidate();

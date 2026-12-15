@@ -355,8 +355,10 @@ Flickable {
                 visible: editor.targetInfo.needs === "mixer"
                 textRole: "name"
                 model: Core.mixer.mixers
-                currentIndex: Math.max(0, Core.mixer.mixers.findIndex(m => m.id === editor.mapping.mixerId))
-                onModelChanged: currentIndex = Qt.binding(() => Math.max(0, Core.mixer.mixers.findIndex(m => m.id === editor.mapping.mixerId)))
+                // (-2: its group was deleted, it drives nothing)
+                currentIndex: Core.mixer.mixers.findIndex(m => m.id === (editor.mapping.mixerId !== undefined ? editor.mapping.mixerId : -1))
+                onModelChanged: currentIndex = Qt.binding(() => Core.mixer.mixers.findIndex(m => m.id === (editor.mapping.mixerId !== undefined ? editor.mapping.mixerId : -1)))
+                displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                 onActivated: (i) => editor.set("mixerId", Core.mixer.mixers[i].id)
             }
             readonly property var paletteList: Core.palettes.palettes.map(p => ({
@@ -377,8 +379,9 @@ Flickable {
                 visible: editor.targetInfo.needs === "palette"
                 textRole: "name"
                 model: parent.paletteGroups
-                currentIndex: Math.max(0, parent.paletteGroups.findIndex(g => g.id === editor.mapping.groupId))
-                onModelChanged: currentIndex = Qt.binding(() => Math.max(0, parent.paletteGroups.findIndex(g => g.id === editor.mapping.groupId)))
+                currentIndex: parent.paletteGroups.findIndex(g => g.id === (editor.mapping.groupId !== undefined ? editor.mapping.groupId : -1))
+                onModelChanged: currentIndex = Qt.binding(() => parent.paletteGroups.findIndex(g => g.id === (editor.mapping.groupId !== undefined ? editor.mapping.groupId : -1)))
+                displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                 onActivated: (i) => editor.set("groupId", parent.paletteGroups[i].id)
             }
 

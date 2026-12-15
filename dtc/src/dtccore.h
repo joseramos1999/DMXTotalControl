@@ -646,7 +646,7 @@ private:
     void clearShow(bool restart = true);
     /** Look at which files of the show are missing (missingFiles) */
     void checkFiles();
-    bool loadWorkspace(QXmlStreamReader &reader);
+    void loadWorkspace(QXmlStreamReader &reader);
     void loadSection(QXmlStreamReader &reader);
     /** The QLC+ Virtual Console of the show, empty when it has none */
     QByteArray virtualConsole() const;
@@ -782,7 +782,7 @@ private:
     bool m_newerShowSafetyDropped = false;
     QString m_newerShowSafetyKeptIn;
     QVariantMap m_saveConfirmation;
-    /** The files (showKey) that may be saved over this session although a
+    /** The files (DtcPaths::fileKey) that may be saved over this session although a
      *  newer version saved them */
     QSet<QString> m_overwriteConfirmed;
     /** The failures of a version told this session (show and error) */
@@ -809,7 +809,7 @@ private:
     QStringList m_missingFiles;
     /** See setUiLanguage(): null until it is set */
     QString m_uiLanguage;
-    /** The shows (paths, see showKey) whose version before the first save
+    /** The shows (paths, see DtcPaths::fileKey) whose version before the first save
      *  of this session is kept as .bak: once per show and session */
     QSet<QString> m_backedUp;
     /** The recovery copy of the show open, made by the autosave (or the one

@@ -30,6 +30,7 @@
 #include <QUrl>
 
 #include "liveresume.h"
+#include "dtcpaths.h"
 #include "livesnapshot.h"
 #include "liverecall.h"
 #include "playbackmanager.h"
@@ -67,19 +68,6 @@
 
 namespace
 {
-
-/** A file as one key, however its path is written (as DtcCore keeps them) */
-QString showKeyOf(const QString &path)
-{
-    if (path.isEmpty())
-        return QString();
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
 
 /** When the program closed: the snapshot's time, or a later one (the last
  *  line of the session log) */
@@ -287,7 +275,7 @@ LiveResume::Evaluation LiveResume::evaluate(const QJsonObject &snapshot, qint64 
 bool LiveResume::sameShow(const QJsonObject &snapshot, const QString &path)
 {
     const QString shown = snapshot.value("show").toObject().value("path").toString();
-    return shown.isEmpty() == false && path.isEmpty() == false && showKeyOf(shown) == showKeyOf(path);
+    return shown.isEmpty() == false && path.isEmpty() == false && DtcPaths::fileKey(shown) == DtcPaths::fileKey(path);
 }
 
 bool LiveResume::fileChanged(const QJsonObject &snapshot)
@@ -397,7 +385,7 @@ bool LiveResume::isOpen(const QJsonObject &snapshot) const
     const QString version = versionOf(snapshot);
     if (version.isEmpty() == false && showPathOf(snapshot).isEmpty())
         return m_core->isVersion() && m_core->fileName().isEmpty() &&
-               showKeyOf(m_core->versionFile()) == showKeyOf(version);
+               DtcPaths::fileKey(m_core->versionFile()) == DtcPaths::fileKey(version);
     return sameShow(snapshot, m_core->fileName());
 }
 

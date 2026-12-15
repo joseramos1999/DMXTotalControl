@@ -560,17 +560,6 @@ int Programmer::releaseChannels(const QList<quint32> &fixtures, const std::funct
     return count;
 }
 
-/** The dimmers a dimmer level sets on a fixture (FXScene::levelDimmerChannels):
- *  its master dimmer, the dimmer of each head, and the other dimmers of the
- *  whole fixture that are a plain level of light (twin lamps, pixels, a
- *  background layer); not the flash intensity of a strobe with an aura, an
- *  effect, the fog of a fogger with LEDs, a lamp control, nor the hue or
- *  saturation of an HSI fixture */
-static QList<quint32> dimmerChannels(const Fixture *fxi)
-{
-    return FXScene::levelDimmerChannels(fxi);
-}
-
 int Programmer::setDimmer(int value)
 {
     uchar dmx = uchar(qBound(0, value, 255));
@@ -578,7 +567,7 @@ int Programmer::setDimmer(int value)
 
     for (quint32 fxid : m_selection)
     {
-        const QList<quint32> dimmers = dimmerChannels(m_doc->fixture(fxid));
+        const QList<quint32> dimmers = FXScene::levelDimmerChannels(m_doc->fixture(fxid));
         // (DMX Total Control: a protected special effect left out isn't counted)
         bool set = false;
         for (quint32 c : dimmers)
@@ -1211,7 +1200,7 @@ void Programmer::setBeam(bool on)
 
         // the dimmers a dimmer level sets (not the flash of a strobe with an
         // aura, the fog of a fogger with LEDs or a lamp control)
-        const QList<quint32> dimmers = dimmerChannels(fxi);
+        const QList<quint32> dimmers = FXScene::levelDimmerChannels(fxi);
         const bool hasDimmer = dimmers.isEmpty() == false;
 
         for (quint32 c = 0; c < fxi->channels(); c++)
@@ -3866,7 +3855,7 @@ int Programmer::nudgeDimmer(int delta)
     int fixtures = 0;
     for (quint32 fxid : std::as_const(m_selection))
     {
-        const QList<quint32> dimmers = dimmerChannels(m_doc->fixture(fxid));
+        const QList<quint32> dimmers = FXScene::levelDimmerChannels(m_doc->fixture(fxid));
         // (DMX Total Control: a protected special effect left out isn't counted)
         bool set = false;
         for (quint32 c : dimmers)

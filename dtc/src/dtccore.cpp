@@ -103,18 +103,6 @@
 #define KXMLDTCNewerSafetyDropped QStringLiteral("DtcNewerSafetyDropped")
 #define KXMLDTCNewerSafetyKeptIn  QStringLiteral("DtcNewerSafetyKeptIn")
 
-/** A file as one key, however its path is written (relative, '\' or '/',
- *  upper or lower case on Windows) */
-static QString showKey(const QString &path)
-{
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
-
 /** Where the autosave keeps its recovery copies */
 static QString recoveryFolder()
 {
@@ -126,8 +114,8 @@ static QString recoveryFolder()
  *  recent shows, nor where the file dialogs start) */
 static bool isRecoveryCopy(const QString &path)
 {
-    const QString folder = showKey(recoveryFolder());
-    const QString parent = showKey(QFileInfo(path).absolutePath());
+    const QString folder = DtcPaths::fileKey(recoveryFolder());
+    const QString parent = DtcPaths::fileKey(QFileInfo(path).absolutePath());
     return parent == folder || parent == folder + "/autosave";
 }
 
@@ -188,7 +176,7 @@ DtcCore::DtcCore(QObject *parent)
         }
         // (w3fix: by the failure in English, which names no file: the text
         // on the screen names the version, whose time changes at each Save)
-        const QString told = showKey(show) + QLatin1Char('\n') + (logError.isEmpty() ? error : logError);
+        const QString told = DtcPaths::fileKey(show) + QLatin1Char('\n') + (logError.isEmpty() ? error : logError);
         if (m_versionFailuresTold.contains(told))
             return;
         m_versionFailuresTold.insert(told);
@@ -1668,10 +1656,10 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
 
     // loading replaces the universes with the ones of the show: the new ones
     // must be started, or nothing reaches the outputs
-    bool ok = loadWorkspace(*reader);
+    loadWorkspace(*reader);
     // a damaged file (an XML error halfway, a truncated file) stops the
     // loading there without a word: what came after it is missing
-    const bool damaged = ok && reader->hasError();
+    const bool damaged = reader->hasError();
     const QString damage = damaged ? tr("line %1: %2").arg(reader->lineNumber()).arg(reader->errorString())
                                    : QString();
     // (the same for the log, in English: the reader's own text is)
@@ -1699,15 +1687,6 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     // the controllers were patched again: their LEDs get ready again
     m_mapping->initControllers();
 
-    if (ok == false)
-    {
-        setLastError(tr("Error while loading %1").arg(path));
-        openFailure = "error while loading";
-        // (what was cleared, and what was read)
-        emit functionsChanged();
-        emit modifiedChanged();
-        return false;
-    }
     // Parte 2 · 4: its MIDI controllers that aren't connected wait for their
     // ports, said once with the other messages of the opening; the notice of
     // «Revisar el montaje», when it is on, lists those with mappings instead
@@ -1930,15 +1909,9 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
     return tr("Imported: %1").arg(done.join(", "));
 }
 
-bool DtcCore::loadWorkspace(QXmlStreamReader &reader)
+void DtcCore::loadWorkspace(QXmlStreamReader &reader)
 {
-    // (openShow found the Workspace node)
-    if (reader.isStartElement() == false || reader.name() != KXMLDTCWorkspace)
-    {
-        qWarning() << Q_FUNC_INFO << "Workspace node not found";
-        return false;
-    }
-
+    // (loadShow found the Workspace node)
     while (reader.readNextStartElement())
     {
         if (reader.name() == KXMLQLCEngine)
@@ -1975,8 +1948,6 @@ bool DtcCore::loadWorkspace(QXmlStreamReader &reader)
                 m_foreignSections.append(section);
         }
     }
-
-    return true;
 }
 
 QByteArray DtcCore::virtualConsole() const
@@ -2250,7 +2221,7 @@ bool DtcCore::saveShowTo(QString path, bool restore)
 
     // ... the file it replaces read once (its version, its .bak, who saved
     // it; a show too large is copied aside for its version instead)...
-    const QString key = showKey(path);
+    const QString key = DtcPaths::fileKey(path);
     const ShowVersions::Previous previous =
         ShowVersions::readPrevious(path, restore || m_settings->versionsEnabled(), m_versions->language());
 
@@ -2290,8 +2261,11 @@ bool DtcCore::saveShowTo(QString path, bool restore)
     // has none...
     const QString backup = keepBackup(key, path, previous);
 
-    // ... the show written...
+    // ... the show written (from then on the file is this session's: never
+    // kept as its .bak)...
     const bool written = writeShowFile(path, bytes);
+    if (written)
+        m_backedUp.insert(key);
     // Parte 2 · 3b («Copia en una segunda carpeta»): its job, with these same
     // $bytes (never read back from the disk) and the files of the show under
     // its folder (the fixture definitions are inside the show), also when
@@ -2320,7 +2294,7 @@ bool DtcCore::saveShowTo(QString path, bool restore)
     if (m_newerShowSafety)
     {
         // (the file they came from written over: they are in its version now)
-        const bool over = newerTarget && m_newerShowFile.isEmpty() == false && showKey(path) == showKey(m_newerShowFile);
+        const bool over = newerTarget && m_newerShowFile.isEmpty() == false && DtcPaths::fileKey(path) == DtcPaths::fileKey(m_newerShowFile);
         if (over)
             m_newerShowSafetyKeptIn.clear();
         else if (m_newerShowSafetyDropped == false)
@@ -2411,9 +2385,11 @@ QString DtcCore::keepBackup(const QString &key, const QString &path, const ShowV
     // (the old backup goes only once the new one is there)
     if (m_backedUp.contains(key))
         return QString();
-    m_backedUp.insert(key);
     if (previous.exists == false)
+    {
+        m_backedUp.insert(key);
         return QString();
+    }
     const QString backup = path + ".bak";
     const QString fresh = backup + ".new";
     QFile::remove(fresh);
@@ -2431,11 +2407,14 @@ QString DtcCore::keepBackup(const QString &key, const QString &path, const ShowV
             file.setFileTime(previous.time, QFileDevice::FileModificationTime);
         file.close();
     }
+    // (not written: tried again at the next save, while the file is still
+    // the one from before this session; the caller marks it once it isn't)
     if (ok == false)
     {
         QFile::remove(fresh);
         return QString();
     }
+    m_backedUp.insert(key);
     QFile::remove(backup);
     // (not put in place: the new one stays as it is, never lost)
     if (QFile::rename(fresh, backup) == false)
@@ -2559,7 +2538,7 @@ void DtcCore::confirmOverwrite(const QUrl &url)
         return;
     if (path.endsWith(KExtWorkspace, Qt::CaseInsensitive) == false)
         path += KExtWorkspace;
-    m_overwriteConfirmed.insert(showKey(path));
+    m_overwriteConfirmed.insert(DtcPaths::fileKey(path));
     qCInfo(lcDtc).noquote() << "overwrite confirmed:" << QFileInfo(path).absoluteFilePath();
     clearSaveConfirmation();
 }
@@ -2710,8 +2689,8 @@ static bool sameFile(const QString &a, const QString &b)
     const QString realA = QFileInfo(a).canonicalFilePath();
     const QString realB = QFileInfo(b).canonicalFilePath();
     if (realA.isEmpty() == false && realB.isEmpty() == false)
-        return showKey(realA) == showKey(realB);
-    return showKey(a) == showKey(b);
+        return DtcPaths::fileKey(realA) == DtcPaths::fileKey(realB);
+    return DtcPaths::fileKey(a) == DtcPaths::fileKey(b);
 }
 
 QVariantList DtcCore::qlcExportInfo(const QString &format, bool controls) const
@@ -2940,10 +2919,13 @@ bool DtcCore::saveCopyForQlc(const QUrl &url, const QVariantList &ids, const QVa
         ShowVersions::readPrevious(path, m_settings->versionsEnabled(), m_versions->language());
     const bool newerTarget = previous.exists &&
                              ShowVersions::newerKind(ShowVersions::readCreator(previous.head)) == QLatin1String("format");
-    const QString backup = keepBackup(showKey(path), path, previous);
+    const QString backup = keepBackup(DtcPaths::fileKey(path), path, previous);
     const bool ok = writeShowFile(path, bytes);
     if (ok)
+    {
+        m_backedUp.insert(DtcPaths::fileKey(path));
         keepVersion(path, previous, bytes, newerTarget, backup);
+    }
     else
         ShowVersions::dropPrevious(previous);
 
@@ -3270,7 +3252,7 @@ QString DtcCore::recoveryFileFor(const QString &show)
     }
     // its name (cut short) and its path: the shows of the same name in other
     // folders have copies of their own
-    const QString hash = QString::fromLatin1(QCryptographicHash::hash(showKey(show).toUtf8(),
+    const QString hash = QString::fromLatin1(QCryptographicHash::hash(DtcPaths::fileKey(show).toUtf8(),
                                                                       QCryptographicHash::Sha1).toHex().left(8));
     dir.mkpath("autosave");
     return dir.filePath(QString("autosave/%1-%2%3").arg(QFileInfo(show).completeBaseName().left(60), hash, KExtWorkspace));
@@ -3322,7 +3304,7 @@ void DtcCore::removeRecoveries(const QStringList &keep, bool aside)
     QSet<QString> kept;
     for (const QString &file : keep)
         if (file.isEmpty() == false)
-            kept.insert(showKey(file));
+            kept.insert(DtcPaths::fileKey(file));
 
     QStringList copies({ recoveryFileFor(QString()) });
     const QDir dir(recoveryFolder() + "/autosave");
@@ -3337,7 +3319,7 @@ void DtcCore::removeRecoveries(const QStringList &keep, bool aside)
     }
     for (const QString &copy : std::as_const(copies))
     {
-        if (kept.contains(showKey(copy)))
+        if (kept.contains(DtcPaths::fileKey(copy)))
             continue;
         // (Parte 2 · 2, w2b: aside, never deleted; a name without its copy
         // is of no use)
@@ -3409,7 +3391,7 @@ void DtcCore::discardRecovery()
 {
     qCInfo(lcDtc) << "recovery copy discarded";
     // (the one offered, asked; Parte 2 · 2, w2b: older ones aside)
-    if (m_hasRecovery && m_pendingRecovery.isEmpty() == false && showKey(m_pendingRecovery) != showKey(m_recoveryFile))
+    if (m_hasRecovery && m_pendingRecovery.isEmpty() == false && DtcPaths::fileKey(m_pendingRecovery) != DtcPaths::fileKey(m_recoveryFile))
         removeRecovery(m_pendingRecovery);
     removeRecoveries({ m_recoveryFile }, true);
     m_hasRecovery = false;
@@ -3431,7 +3413,7 @@ QString DtcCore::keepRecoveryAside()
     m_pendingTime = QDateTime();
     m_pendingVersion = ShowVersions::Origin();
     // (the copy of the show open now stays where it is: the autosave's)
-    const QString aside = showKey(file) == showKey(m_recoveryFile) ? QString() : SessionGuard::putCopyAside(file);
+    const QString aside = DtcPaths::fileKey(file) == DtcPaths::fileKey(m_recoveryFile) ? QString() : SessionGuard::putCopyAside(file);
     // (whole paths in the log: the report takes them out whole, w2fix)
     qCInfo(lcDtc).noquote() << "recovery copy put aside:" << (aside.isEmpty() ? QStringLiteral("(not moved)")
                                                                               : QFileInfo(aside).absoluteFilePath());
@@ -3517,7 +3499,7 @@ static ShowBackup::ShowFiles backupFilesOf(const DtcCore *core, const QString &s
     {
         const QString path = localFile(image);
         if (path.isEmpty() == false)
-            pictures.insert(showKey(QDir(folder).absoluteFilePath(path)));
+            pictures.insert(DtcPaths::fileKey(QDir(folder).absoluteFilePath(path)));
     }
     for (const QString &name : core->showFilePaths())
     {
@@ -3526,7 +3508,7 @@ static ShowBackup::ShowFiles backupFilesOf(const DtcCore *core, const QString &s
             files.outside.append(path);
         else
             files.companions.append(path);
-        if (pictures.contains(showKey(path)))
+        if (pictures.contains(DtcPaths::fileKey(path)))
             files.pictures.append(path);
     }
     return files;
@@ -3644,7 +3626,7 @@ void DtcCore::slotAutosave()
     // modified: closing without saving leaves the file as it was
     const QString path = recoveryFilePath();
     // (not over the copy a crashed session left, while it is offered)
-    if (m_hasRecovery && showKey(path) == showKey(m_pendingRecovery))
+    if (m_hasRecovery && DtcPaths::fileKey(path) == DtcPaths::fileKey(m_pendingRecovery))
         return;
 
     bool ok;
@@ -3709,7 +3691,7 @@ void DtcCore::slotAutosave()
     if (ok)
     {
         // (the copy of what the show was before: untitled, a damaged file)
-        if (m_recoveryFile.isEmpty() == false && showKey(m_recoveryFile) != showKey(path))
+        if (m_recoveryFile.isEmpty() == false && DtcPaths::fileKey(m_recoveryFile) != DtcPaths::fileKey(path))
             removeRecovery(m_recoveryFile);
         m_recoveryFile = path;
         m_lastAutosave = QTime::currentTime().toString("HH:mm");
@@ -3766,7 +3748,7 @@ static QString userShowFolder(const QString &show)
         return QString();
     const QString folder = QFileInfo(show).absolutePath();
     const QString examples = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("Examples"));
-    if (showKey(folder) == showKey(examples) || QFileInfo(folder).isDir() == false)
+    if (DtcPaths::fileKey(folder) == DtcPaths::fileKey(examples) || QFileInfo(folder).isDir() == false)
         return QString();
     return folder;
 }

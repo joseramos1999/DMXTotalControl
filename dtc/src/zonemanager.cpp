@@ -261,6 +261,20 @@ void ZoneManager::setAllFolded(bool folded)
 void ZoneManager::follow(Zone *zone)
 {
     connect(zone, SIGNAL(foldedChanged()), this, SIGNAL(foldedChanged()));
+    // a new name or other scenes: its row changed (the views, «Revisar»)
+    auto changed = [this, zone]() {
+        const int row = int(m_zones.indexOf(zone));
+        if (row >= 0)
+            emit dataChanged(index(row), index(row));
+    };
+    connect(zone, &Zone::nameChanged, this, changed);
+    // (functionsChanged comes at each start and stop too: only another list)
+    connect(zone, &Zone::functionsChanged, this, [changed, zone, ids = zone->functionIDs()]() mutable {
+        if (zone->functionIDs() == ids)
+            return;
+        ids = zone->functionIDs();
+        changed();
+    });
 }
 
 int ZoneManager::selectedScene() const

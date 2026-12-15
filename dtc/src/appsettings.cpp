@@ -168,14 +168,17 @@ void AppSettings::setDefaultPriority(int priority)
 
 QStringList AppSettings::recentShows() const
 {
-    QStringList list;
-    // forget the shows that have been moved or deleted
-    for (const QString &path : m_settings.value(KSettingRecent).toStringList())
+    // forget the shows that have been moved or deleted (once: m_recent)
+    if (m_recentRead == false)
     {
-        if (QFileInfo::exists(path))
-            list.append(path);
+        m_recentRead = true;
+        for (const QString &path : m_settings.value(KSettingRecent).toStringList())
+        {
+            if (QFileInfo::exists(path))
+                m_recent.append(path);
+        }
     }
-    return list;
+    return m_recent;
 }
 
 void AppSettings::addRecentShow(const QString &path)
@@ -188,14 +191,21 @@ void AppSettings::addRecentShow(const QString &path)
     list.prepend(path);
     while (list.count() > MAX_RECENT_SHOWS)
         list.removeLast();
-
     m_settings.setValue(KSettingRecent, list);
+
+    recentShows();
+    m_recent.removeAll(path);
+    m_recent.prepend(path);
+    while (m_recent.count() > MAX_RECENT_SHOWS)
+        m_recent.removeLast();
     emit recentShowsChanged();
 }
 
 void AppSettings::clearRecentShows()
 {
     m_settings.remove(KSettingRecent);
+    m_recent.clear();
+    m_recentRead = true;
     emit recentShowsChanged();
 }
 

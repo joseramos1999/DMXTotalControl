@@ -459,7 +459,9 @@ Flickable {
                                                 .concat(Core.patch.groups)
                 textRole: "name"
                 model: choices
-                currentIndex: Math.max(0, choices.findIndex(g => g.id === (props.section.groupId !== undefined ? props.section.groupId : -1)))
+                // (-2: its group was deleted, it drives nothing)
+                currentIndex: choices.findIndex(g => g.id === (props.section.groupId !== undefined ? props.section.groupId : -1))
+                displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                 onActivated: (i) => props.setSection({ groupId: choices[i].id })
             }
             Text {
@@ -759,7 +761,8 @@ Flickable {
                                 visible: targetBox.modelData.target === "mixerDimmer"
                                 textRole: "name"
                                 model: Core.mixer.mixers
-                                currentIndex: Math.max(0, Core.mixer.mixers.findIndex(m => m.id === (targetBox.modelData.mixerId !== undefined ? targetBox.modelData.mixerId : -1)))
+                                currentIndex: Core.mixer.mixers.findIndex(m => m.id === (targetBox.modelData.mixerId !== undefined ? targetBox.modelData.mixerId : -1))
+                                displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                                 onActivated: (i) => props.setTarget(targetBox.index, { mixerId: Core.mixer.mixers[i].id })
                             }
                             ComboBox {
@@ -767,7 +770,8 @@ Flickable {
                                 visible: targetBox.modelData.target === "moveSpeed"
                                 textRole: "name"
                                 model: props.fixtureGroupChoices
-                                currentIndex: Math.max(0, props.fixtureGroupChoices.findIndex(g => g.id === (targetBox.modelData.groupId !== undefined ? targetBox.modelData.groupId : -1)))
+                                currentIndex: props.fixtureGroupChoices.findIndex(g => g.id === (targetBox.modelData.groupId !== undefined ? targetBox.modelData.groupId : -1))
+                                displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                                 onActivated: (i) => props.setTarget(targetBox.index, { groupId: props.fixtureGroupChoices[i].id })
                             }
                         }
@@ -914,7 +918,8 @@ Flickable {
                     visible: parent.needsPalette
                     textRole: "name"
                     model: parent.paletteGroups
-                    currentIndex: props.item ? Math.max(0, parent.paletteGroups.findIndex(g => g.id === (props.item.groupId !== undefined ? props.item.groupId : -1))) : 0
+                    currentIndex: props.item ? parent.paletteGroups.findIndex(g => g.id === (props.item.groupId !== undefined ? props.item.groupId : -1)) : 0
+                    displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                     onActivated: (i) => props.setItemKey("groupId", parent.paletteGroups[i].id)
                 }
                 Text {

@@ -979,30 +979,6 @@ OutputPatch *Universe::feedbackPatch() const
     return m_fbPatch;
 }
 
-void Universe::dumpOutput(const QByteArray &data, bool dataChanged)
-{
-    if (m_outputPatchList.count() == 0)
-        return;
-
-    QByteArray blackout;
-    foreach (OutputPatch *op, m_outputPatchList)
-    {
-        if (m_totalChannelsChanged == true)
-            op->setPluginParameter(PLUGIN_UNIVERSECHANNELS, m_totalChannels);
-
-        if (op->blackout())
-        {
-            // DMX Total Control: with the modifiers and swaps of the channels
-            if (blackout.isNull())
-                blackout = outputValues(true);
-            op->dump(m_id, blackout, dataChanged);
-        }
-        else
-            op->dump(m_id, data, dataChanged);
-    }
-    m_totalChannelsChanged = false;
-}
-
 QByteArray Universe::outputValues(bool blackout) const
 {
     // DMX Total Control: what the outputs get, with the output stage
@@ -1298,6 +1274,15 @@ void Universe::setChannelProtectedFromGrandMaster(ushort channel, bool protect)
     char mask = m_channelsMask->at(channel);
     (*m_channelsMask)[channel] = protect ? char(mask | NoGrandMaster) : char(mask & ~NoGrandMaster);
     updatePostGMValue(channel);
+}
+
+void Universe::setChannelCarriesLight(ushort channel, bool carries)
+{
+    if (channel >= (ushort)m_channelsMask->length())
+        return;
+
+    char mask = m_channelsMask->at(channel);
+    (*m_channelsMask)[channel] = carries ? char(mask | CarriesLight) : char(mask & ~CarriesLight);
 }
 
 void Universe::setOutputSource(ushort channel, int source)

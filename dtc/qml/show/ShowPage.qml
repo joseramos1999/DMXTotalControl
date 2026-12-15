@@ -117,7 +117,7 @@ Item {
     }
     function dropScene(id, cell, functionId) {
         let node = findNode(rootNode, id)
-        let props = node && node.type === "faders" ? { target: "scene", functionId: functionId, targets: [{ target: "scene", functionId: functionId }] }
+        let props = node && (node.type === "faders" || node.type === "dials") ? { target: "scene", functionId: functionId, targets: [{ target: "scene", functionId: functionId }] }
                                                    : { action: "scene", functionId: functionId }
         Core.surface.setItem(currentPage, id, cell, props)
         selectCell(id, cell)

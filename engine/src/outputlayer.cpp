@@ -645,8 +645,9 @@ QByteArray Universe::composeFrame(bool blackout, const OutputLayer *layer, QByte
             d[park.address] = char(park.value);
         }
 
-        // 2. the fade to black, on the intensities (not on the special
-        // effects, nor on the parks that stay in blackout)
+        // 2. the fade to black, on the amount of light (not on a colour, as
+        // the grand master; not on the special effects, nor on the parks that
+        // stay in blackout)
         if (blackout == false)
         {
             const int ramp = m_stage->rampPermille();
@@ -654,7 +655,7 @@ QByteArray Universe::composeFrame(bool blackout, const OutputLayer *layer, QByte
             {
                 for (int a = 0; a < size; a++)
                 {
-                    if ((m_channelsMask->at(a) & HTP) == 0 || layer->role(a) != OutputLayer::Free ||
+                    if ((m_channelsMask->at(a) & CarriesLight) == 0 || layer->role(a) != OutputLayer::Free ||
                         layer->parkMode(a) == 2)
                         continue;
                     d[a] = char((int(uchar(d[a])) * ramp + 500) / 1000);

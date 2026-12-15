@@ -1417,6 +1417,11 @@ QVariantList ShowSurface::faderTargets(const QVariantMap &item)
     QVariantList targets = item.value("targets").toList();
     if (targets.isEmpty())
     {
+        // a button drives no fader (a fader made a button keeps its mapping:
+        // never the grand master); a dial with targets and a scene dropped on
+        // it keeps them
+        if (item.contains("action"))
+            return QVariantList();
         // an item of before: one target, with its keys in the item
         QVariantMap single;
         single.insert("target", item.value("target", "grandMaster"));
@@ -2062,6 +2067,9 @@ void ShowSurface::applyMotion()
 QSet<quint32> ShowSurface::motionFixtures(int groupId) const
 {
     QSet<quint32> fixtures;
+    // (-1: all the moving heads; -2: a group deleted since, none)
+    if (groupId < -1)
+        return fixtures;
     if (groupId >= 0)
     {
         if (FixtureGroup *group = m_doc->fixtureGroup(quint32(groupId)))
@@ -3034,7 +3042,7 @@ QList<quint32> ShowSurface::sectionFixtures(const Node *node) const
         if (FixtureGroup *group = m_doc->fixtureGroup(quint32(groupId)))
             candidates = group->fixtureList();
     }
-    else
+    else if (groupId == -1) // (-2: a group deleted since, nothing)
     {
         for (Fixture *f : m_doc->fixtures())
             candidates.append(f->id());
@@ -3194,6 +3202,86 @@ void ShowSurface::slotGroupRemoved(quint32 id)
     };
     for (const Page &page : m_pages)
         walk(page.root.get());
+
+    // the items on that group (a mixer fader, a movement speed, a palette
+    // button) drive nothing (-2), not the next group made with its ID
+    auto drop = [id](QVariantMap &map) {
+        bool hit = false;
+        for (const char *key : { "mixerId", "groupId" })
+        {
+            if (map.value(key, -1).toInt() >= 0 && map.value(key).toUInt() == id)
+            {
+                map.insert(key, -2);
+                hit = true;
+            }
+        }
+        return hit;
+    };
+    auto gone = [&drop](QVariantMap &map) {
+        bool hit = drop(map);
+        // (an Alt+click mixer control: {action or target "map", map {mixerId}})
+        QVariantMap inner = map.value("map").toMap();
+        if (drop(inner))
+        {
+            map.insert("map", inner);
+            hit = true;
+        }
+        return hit;
+    };
+    bool edited = false;
+    std::function<void(Node *)> fix = [&](Node *node) {
+        if (node == nullptr)
+            return;
+        if (node->split != "none")
+        {
+            fix(node->a.get());
+            fix(node->b.get());
+            return;
+        }
+        // (the «Fixtures» of a colour or xy section; a palettes one keeps the
+        // group it starts at, set live above)
+        if (node->props.value("type").toString() != QLatin1String("palettes") && drop(node->props))
+            edited = true;
+        QVariantMap items = node->props.value("items").toMap();
+        bool hit = false;
+        for (auto it = items.begin(); it != items.end(); ++it)
+        {
+            QVariantMap item = it.value().toMap();
+            bool itemHit = gone(item);
+            if (item.contains("targets"))
+            {
+                QVariantList targets = item.value("targets").toList();
+                for (QVariant &v : targets)
+                {
+                    QVariantMap t = v.toMap();
+                    if (gone(t))
+                    {
+                        v = t;
+                        itemHit = true;
+                    }
+                }
+                item.insert("targets", targets);
+            }
+            if (itemHit)
+            {
+                it.value() = item;
+                hit = true;
+            }
+        }
+        if (hit)
+        {
+            node->props.insert("items", items);
+            edited = true;
+        }
+    };
+    for (Page &page : m_pages)
+        fix(page.root.get());
+    // (and the speed its fader gave: not to the heads of that next group)
+    m_speedLevels.remove(int(id));
+    if (m_speedOrder.removeAll(int(id)) > 0)
+        applyMotion();
+    if (edited)
+        changed();
     if (any)
         slotChanged();
 }

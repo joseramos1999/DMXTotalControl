@@ -464,7 +464,6 @@ private:
     static QString levelName(Level level);
     static QString durationText(qint64 ms);
     static QString firstSentence(const QString &text);
-    void addReport(const Candidate &candidate);
 
 private:
     DtcCore *m_core;

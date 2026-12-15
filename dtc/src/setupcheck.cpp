@@ -27,6 +27,7 @@
 #include <climits>
 
 #include "setupcheck.h"
+#include "dtcpaths.h"
 #include "sessionlog.h"
 #include "dtccore.h"
 #include "iomanager.h"
@@ -57,17 +58,6 @@ static const char *KDmxUsbPlugin = "DMX USB";
 
 /** The folder of the example shows of the tests (empty: the program's) */
 static QString s_examplesFolder;
-
-/** A folder as one key (case aside on Windows) */
-static QString folderKey(const QString &path)
-{
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
 
 static qint64 nowMs()
 {
@@ -687,7 +677,7 @@ bool SetupCheck::isExampleShow(const QString &path)
     const QString folder = s_examplesFolder.isEmpty()
             ? QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("Examples"))
             : s_examplesFolder;
-    return folderKey(QFileInfo(path).absolutePath()) == folderKey(folder);
+    return DtcPaths::fileKey(QFileInfo(path).absolutePath()) == DtcPaths::fileKey(folder);
 }
 
 void SetupCheck::afterLoad(const QList<quint32> &autoPlaced, const QString &path)

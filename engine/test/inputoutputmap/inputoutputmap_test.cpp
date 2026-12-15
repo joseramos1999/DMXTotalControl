@@ -657,11 +657,9 @@ void InputOutputMap_Test::claimReleaseDumpReset()
         unis[3]->write(i, 'd');
     iom.releaseUniverses();
 
+    // DMX Total Control: the frame as the outputs get it (no dumpOutput)
     foreach (Universe *universe, unis)
-    {
-        const QByteArray postGM = universe->postGMValues()->mid(0, universe->usedChannels());
-        universe->dumpOutput(postGM, true);
-    }
+        universe->requestFrame();
 
     for (int i = 0; i < 512; i++)
         QCOMPARE(stub->m_universe.data()[i], 'a');
@@ -712,20 +710,16 @@ void InputOutputMap_Test::blackout()
         unis[3]->write(i, 'd');
     iom.releaseUniverses();
 
+    // DMX Total Control: the frame as the outputs get it (no dumpOutput)
     foreach (Universe *universe, unis)
-    {
-        const QByteArray postGM = universe->postGMValues()->mid(0, universe->usedChannels());
-        universe->dumpOutput(postGM, true);
-    }
+        universe->requestFrame();
 
     iom.setBlackout(true);
     QVERIFY(iom.blackout() == true);
 
+    // DMX Total Control: the frame as the outputs get it (no dumpOutput)
     foreach (Universe *universe, unis)
-    {
-        const QByteArray postGM = universe->postGMValues()->mid(0, universe->usedChannels());
-        universe->dumpOutput(postGM, true);
-    }
+        universe->requestFrame();
 
     int offset = 0;
 
@@ -751,11 +745,9 @@ void InputOutputMap_Test::blackout()
     iom.setBlackout(true);
     QVERIFY(iom.blackout() == true);
 
+    // DMX Total Control: the frame as the outputs get it (no dumpOutput)
     foreach (Universe *universe, unis)
-    {
-        const QByteArray postGM = universe->postGMValues()->mid(0, universe->usedChannels());
-        universe->dumpOutput(postGM, true);
-    }
+        universe->requestFrame();
 
     offset = 0;
 
@@ -781,11 +773,9 @@ void InputOutputMap_Test::blackout()
     iom.toggleBlackout();
     QVERIFY(iom.blackout() == false);
 
+    // DMX Total Control: the frame as the outputs get it (no dumpOutput)
     foreach (Universe *universe, unis)
-    {
-        const QByteArray postGM = universe->postGMValues()->mid(0, universe->usedChannels());
-        universe->dumpOutput(postGM, true);
-    }
+        universe->requestFrame();
 
     for (int i = 0; i < 512; i++)
         QVERIFY(stub->m_universe[i] == 'a');
@@ -799,11 +789,9 @@ void InputOutputMap_Test::blackout()
     iom.setBlackout(false);
     QVERIFY(iom.blackout() == false);
 
+    // DMX Total Control: the frame as the outputs get it (no dumpOutput)
     foreach (Universe *universe, unis)
-    {
-        const QByteArray postGM = universe->postGMValues()->mid(0, universe->usedChannels());
-        universe->dumpOutput(postGM, true);
-    }
+        universe->requestFrame();
 
     for (int i = 0; i < 512; i++)
         QVERIFY(stub->m_universe[i] == 'a');
@@ -817,11 +805,9 @@ void InputOutputMap_Test::blackout()
     iom.toggleBlackout();
     QVERIFY(iom.blackout() == true);
 
+    // DMX Total Control: the frame as the outputs get it (no dumpOutput)
     foreach (Universe *universe, unis)
-    {
-        const QByteArray postGM = universe->postGMValues()->mid(0, universe->usedChannels());
-        universe->dumpOutput(postGM, true);
-    }
+        universe->requestFrame();
 
     offset = 0;
 

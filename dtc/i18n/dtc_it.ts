@@ -2847,10 +2847,6 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>riga %1: %2</translation>
     </message>
     <message>
-        <source>Error while loading %1</source>
-        <translation>Errore durante il caricamento di %1</translation>
-    </message>
-    <message>
         <source>%1 is damaged (%2): only part of it was loaded. Save it under another name to keep this part.</source>
         <translation>%1 è danneggiato (%2): ne è stata caricata solo una parte. Salvalo con un altro nome per conservare questa parte.</translation>
     </message>

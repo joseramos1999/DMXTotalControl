@@ -135,6 +135,9 @@ bool LiveMixer::isActive() const
 
 void LiveMixer::set(int mixerId, const QString &key, const QVariant &value)
 {
+    // (a group deleted, or one of colour FX: no mixer, never all the fixtures)
+    if (hasMixer(mixerId) == false)
+        return;
     State &s = m_states[mixerId];
     if (key == "dimmer")
         s.dimmer = qBound(0.0, value.toDouble(), 1.0);

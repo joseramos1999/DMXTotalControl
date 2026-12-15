@@ -2847,10 +2847,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Zeile %1: %2</translation>
     </message>
     <message>
-        <source>Error while loading %1</source>
-        <translation>Fehler beim Laden von %1</translation>
-    </message>
-    <message>
         <source>%1 is damaged (%2): only part of it was loaded. Save it under another name to keep this part.</source>
         <translation>%1 ist beschädigt (%2): nur ein Teil wurde geladen. Speichern Sie die Show unter einem anderen Namen, um diesen Teil zu behalten.</translation>
     </message>

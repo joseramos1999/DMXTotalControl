@@ -18,6 +18,7 @@
 */
 
 #include <QNetworkInterface>
+#include <QHostInfo>
 #include <QWebSocketServer>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -60,6 +61,12 @@
 #define KSettingRemotePort    QStringLiteral("remote/port")
 #define KSettingRemotePin     QStringLiteral("remote/pin")
 #define KSettingRemoteName    QStringLiteral("remote/name")
+
+// the biggest message a phone may send (its commands are a few hundred bytes)
+static const qint64 KMaxMessageBytes = 64 * 1024;
+// wrong PINs from one address before it waits, and how long
+static const int KPinTries = 5;
+static const qint64 KPinWaitMs = 60000;
 
 RemoteServer::RemoteServer(DtcCore *core, QObject *parent)
     : QObject(parent)
@@ -160,9 +167,16 @@ QString RemoteServer::pin() const
 
 void RemoteServer::setPin(const QString &pin)
 {
-    if (pin == this->pin())
+    // (the same PIN with a space: nothing changes, nobody goes out)
+    const QString wanted = pin.trimmed();
+    if (wanted == this->pin())
         return;
-    QSettings().setValue(KSettingRemotePin, pin.trimmed());
+    QSettings().setValue(KSettingRemotePin, wanted);
+    // the phones in go out (they come back with the PIN they know)
+    m_authorized.clear();
+    const QList<QWebSocket *> sockets = m_sockets;
+    for (QWebSocket *socket : sockets)
+        socket->close();
     emit settingsChanged();
 }
 
@@ -439,6 +453,7 @@ void RemoteServer::stop()
     }
     m_sockets.clear();
     m_authorized.clear();
+    m_pinTries.clear();
     m_watch.clear();
     m_sentLevels.clear();
     // (the flashes and the SHOW buttons the phones held go up)
@@ -500,6 +515,27 @@ void RemoteServer::slotHttpReadyRead()
     }
     if (head.toLower().contains("upgrade: websocket"))
     {
+        // only from the page of this computer: a page of another site open
+        // on any machine of the network never drives the console
+        auto header = [&head](const QByteArray &name) {
+            for (const QByteArray &line : head.split('\n'))
+                if (line.toLower().startsWith(name))
+                    return QString::fromLatin1(line.mid(name.size()).trimmed());
+            return QString();
+        };
+        const QString origin = header("origin:");
+        // nor a foreign name pointed at this computer ("DNS rebinding"): only an
+        // address, a name of one word or .local, or this computer's own name
+        // shortcut: "<this pc>.foreign.example" passes, the attacker must know the name
+        const QString host = QUrl("http://" + header("host:")).host().toLower();
+        const QString pc = QHostInfo::localHostName().toLower();
+        const bool ours = QHostAddress(host).isNull() == false || host.contains('.') == false
+                          || host.endsWith(".local") || host.startsWith(pc + '.');
+        if (ours == false || (origin.isEmpty() == false && QUrl(origin).authority().compare(header("host:"), Qt::CaseInsensitive) != 0))
+        {
+            socket->abort();
+            return;
+        }
         disconnect(socket, nullptr, this, nullptr);
         disconnect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
         if (m_ws != nullptr)
@@ -621,6 +657,9 @@ void RemoteServer::slotWebSocket()
     while (m_ws != nullptr && m_ws->hasPendingConnections())
     {
         QWebSocket *socket = m_ws->nextPendingConnection();
+        // (a bigger one closes it: never gigabytes in memory)
+        socket->setMaxAllowedIncomingFrameSize(KMaxMessageBytes);
+        socket->setMaxAllowedIncomingMessageSize(KMaxMessageBytes);
         connect(socket, &QWebSocket::textMessageReceived, this, &RemoteServer::slotTextMessage);
         connect(socket, &QWebSocket::disconnected, this, &RemoteServer::slotSocketGone);
         m_sockets.append(socket);
@@ -932,8 +971,40 @@ void RemoteServer::slotTextMessage(const QString &text)
 
     if (message.value("cmd").toString() == "hello")
     {
-        // the PIN, when there is one
-        bool ok = pin().isEmpty() || message.value("pin").toString().trimmed() == pin();
+        // the PIN, when there is one; after KPinTries wrong ones an address
+        // waits (never all the PINs tried in a few seconds)
+        bool ok = pin().isEmpty();
+        if (ok == false)
+        {
+            const QString peer = socket->peerAddress().toString();
+            PinTries &tries = m_pinTries[peer];
+            if (tries.wait.hasExpired() == false)
+            {
+                // (the page shows it is offline and comes back by itself)
+                socket->close();
+                return;
+            }
+            const QString typed = message.value("pin").toString().trimmed();
+            ok = typed == pin();
+            if (ok)
+            {
+                m_pinTries.remove(peer);
+            }
+            // (no PIN, or the last wrong one again, as a page sends each time
+            // it reconnects, is no new guess)
+            else if (typed.isEmpty() == false && typed != tries.last)
+            {
+                tries.last = typed;
+                if (++tries.wrong >= KPinTries)
+                {
+                    tries.wrong = 0;
+                    tries.wait.setRemainingTime(KPinWaitMs);
+                }
+            }
+            // (many addresses: the ones not waiting are forgotten)
+            if (m_pinTries.size() > 256)
+                m_pinTries.removeIf([](const std::pair<const QString &, PinTries &> &entry) { return entry.second.wait.hasExpired(); });
+        }
         send(socket, { { "type", "auth" }, { "ok", ok }, { "pin", pin().isEmpty() == false } });
         if (ok)
         {

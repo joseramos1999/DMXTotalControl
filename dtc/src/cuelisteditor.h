@@ -289,6 +289,7 @@ signals:
 private slots:
     void slotFunctionRemoved(quint32 id);
     void slotFunctionReplaced(quint32 id);
+    void slotFixtureRemoved(quint32 id);
 
 private:
     Cuelist *cuelist(quint32 id) const;

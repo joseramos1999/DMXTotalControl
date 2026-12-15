@@ -136,7 +136,10 @@ public:
         HTP        = 1 << 1,
         Intensity  = 1 << 2,
         // DMX Total Control: the grand master never scales it, in any mode
-        NoGrandMaster = 1 << 3
+        NoGrandMaster = 1 << 3,
+        // DMX Total Control: the amount of light (Fixture::channelCarriesLight,
+        // protected from the grand master or not): what a fade to black lowers
+        CarriesLight = 1 << 4
     };
 
     static quint32 invalid() { return UINT_MAX; }
@@ -293,11 +296,8 @@ public:
      */
     Q_INVOKABLE OutputPatch *feedbackPatch() const;
 
-    /**
-     * This is the actual function that writes data to an output patch
-     * A flag indicates if data has changed since previous iteration
-     */
-    void dumpOutput(const QByteArray& data, bool dataChanged);
+    // DMX Total Control: no dumpOutput(): every frame goes through the
+    // output stage (sendFrame, requestFrame), never around its gate
 
     /** DMX Total Control: the values the outputs get, with the swapped
      *  channels (pan/tilt). $blackout: without light (the other channels
@@ -440,6 +440,10 @@ public:
      *  even when it acts on all the channels (a fixture protected from it;
      *  call it after setChannelCapability) */
     void setChannelProtectedFromGrandMaster(ushort channel, bool protect);
+
+    /** DMX Total Control: whether the channel is the amount of light (the
+     *  fade to black lowers it; call it after setChannelCapability) */
+    void setChannelCarriesLight(ushort channel, bool carries);
 
     /** DMX Total Control: the output $channel sends the value of $source
      *  instead of its own (pan/tilt swap). -1: its own value */

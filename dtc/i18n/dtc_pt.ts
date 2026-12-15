@@ -2847,10 +2847,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>linha %1: %2</translation>
     </message>
     <message>
-        <source>Error while loading %1</source>
-        <translation>Erro ao carregar %1</translation>
-    </message>
-    <message>
         <source>%1 is damaged (%2): only part of it was loaded. Save it under another name to keep this part.</source>
         <translation>%1 está danificado (%2): só uma parte foi carregada. Salve-o com outro nome para manter esta parte.</translation>
     </message>

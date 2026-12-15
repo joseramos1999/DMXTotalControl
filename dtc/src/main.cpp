@@ -872,6 +872,10 @@ int main(int argc, char *argv[])
         QObject::connect(&app, &QGuiApplication::commitDataRequest, &core, [&core](QSessionManager &) {
             qCInfo(lcDtc) << "Windows asks to end the session";
             SessionGuard::windowsEnding();
+            // the changes since the last recovery copy: one more now (Windows
+            // may close the program before anyone answers «Save changes?»)
+            if (core.settings()->autosaveEnabled())
+                QMetaObject::invokeMethod(&core, "slotAutosave", Qt::DirectConnection);
             // (it didn't: a program that said no, the user who cancelled)
             QTimer::singleShot(30000, &core, []() {
                 if (SessionGuard::endedBy() == QLatin1String("windows"))

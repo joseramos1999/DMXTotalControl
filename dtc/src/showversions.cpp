@@ -37,6 +37,7 @@
 #include <cstring>
 
 #include "showversions.h"
+#include "dtcpaths.h"
 #include "updatechecker.h"
 #include "sessionlog.h"
 #include "qlcconfig.h"
@@ -136,19 +137,6 @@ bool matchName(const QRegularExpression &pattern, const QString &fileName, QDate
     return true;
 }
 
-/* A file as one key, however its path is written */
-QString fileKey(const QString &path)
-{
-    if (path.isEmpty())
-        return QString();
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
-
 /* The text of a file error: its number and the system's text */
 QString fileErrorText(const QFileDevice &file, const char *what)
 {
@@ -221,7 +209,7 @@ QString newCopyName(const QString &folder, const QString &base)
 void forgetCopy(const QString &copy)
 {
     QMutexLocker locker(&hookMutex());
-    pendingCopies().remove(fileKey(copy));
+    pendingCopies().remove(DtcPaths::fileKey(copy));
 }
 
 /* The copies of $base in $folder no version waits for (a session that
@@ -238,7 +226,7 @@ void removeLeftoverCopies(const QString &folder, const QString &base)
         bool pending;
         {
             QMutexLocker locker(&hookMutex());
-            pending = pendingCopies().contains(fileKey(file));
+            pending = pendingCopies().contains(DtcPaths::fileKey(file));
         }
         if (pending == false)
             QFile::remove(file);
@@ -491,7 +479,7 @@ ShowVersions::Previous ShowVersions::readPrevious(const QString &show, bool copy
                 const QString copy = newCopyName(folder, info.completeBaseName());
                 {
                     QMutexLocker locker(&hookMutex());
-                    pendingCopies().insert(fileKey(copy));
+                    pendingCopies().insert(DtcPaths::fileKey(copy));
                 }
                 if (QFile::copy(show, copy))
                     previous.copy = copy;
@@ -635,10 +623,10 @@ QStringList ShowVersions::prune(const QString &show, int keep, int days, const Q
     // (w3fix) the version just written counts as the newest: it always stays
     if (justWritten.isEmpty() == false)
     {
-        const QString written = fileKey(justWritten);
+        const QString written = DtcPaths::fileKey(justWritten);
         for (int i = 0; i < entries.count(); i++)
         {
-            if (fileKey(entries.at(i).file) == written)
+            if (DtcPaths::fileKey(entries.at(i).file) == written)
             {
                 entries.move(i, 0);
                 break;
@@ -904,10 +892,10 @@ QList<ShowVersions::Entry> ShowVersions::entries() const
 
 void ShowVersions::setShow(const QString &show, const QString &current)
 {
-    if (fileKey(show) == fileKey(m_show))
+    if (DtcPaths::fileKey(show) == DtcPaths::fileKey(m_show))
     {
         // (the same show: only the one ticked)
-        if (fileKey(current) != fileKey(m_current))
+        if (DtcPaths::fileKey(current) != DtcPaths::fileKey(m_current))
         {
             m_current = current;
             rebuildList();
@@ -1009,7 +997,7 @@ void ShowVersions::applyListing(const Listing &listing)
 {
     m_listing = false;
     m_lastListingThread = listing.thread;
-    if (listing.generation != m_generation || fileKey(listing.show) != fileKey(m_show))
+    if (listing.generation != m_generation || DtcPaths::fileKey(listing.show) != DtcPaths::fileKey(m_show))
     {
         // a newer request came meanwhile: its own result counts
         m_dropped++;
@@ -1034,7 +1022,7 @@ void ShowVersions::applyListing(const Listing &listing)
 void ShowVersions::rebuildList()
 {
     const QDateTime now = ShowVersions::now();
-    const QString current = fileKey(m_current);
+    const QString current = DtcPaths::fileKey(m_current);
     m_list.clear();
     for (const Entry &entry : std::as_const(m_entries))
     {
@@ -1045,7 +1033,7 @@ void ShowVersions::rebuildList()
         item.insert(QStringLiteral("time"), entry.time);
         item.insert(QStringLiteral("label"), label(entry.time, now));
         item.insert(QStringLiteral("savedWith"), entry.savedWith);
-        item.insert(QStringLiteral("current"), current.isEmpty() == false && fileKey(entry.file) == current);
+        item.insert(QStringLiteral("current"), current.isEmpty() == false && DtcPaths::fileKey(entry.file) == current);
         m_list.append(item);
     }
 }
@@ -1115,7 +1103,7 @@ void ShowVersions::applyWrite(const Result &result)
     else if (result.error.isEmpty() == false)
         emit versionFailed(result.show, result.error, result.logError, result.forced, result.backup);
     // (the list of the show open, with it)
-    if (fileKey(result.show) == fileKey(m_show) && (result.file.isEmpty() == false || result.pruned.isEmpty() == false))
+    if (DtcPaths::fileKey(result.show) == DtcPaths::fileKey(m_show) && (result.file.isEmpty() == false || result.pruned.isEmpty() == false))
         refresh();
 }
 

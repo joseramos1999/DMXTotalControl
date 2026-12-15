@@ -86,14 +86,23 @@ struct Node
 
 std::unique_ptr<Node> parseXml(const QByteArray &data, QString *error)
 {
+    // (a description nested deeper than any real one is refused: its tree,
+    // freed or walked, would run out of stack)
+    constexpr int depthMax = 256;
     QXmlStreamReader xml(data);
     auto root = std::make_unique<Node>();
     Node *current = root.get();
+    int depth = 0;
     while (xml.atEnd() == false)
     {
         xml.readNext();
         if (xml.isStartElement())
         {
+            if (++depth > depthMax)
+            {
+                *error = QObject::tr("description.xml can't be read: %1").arg(QStringLiteral("too deeply nested"));
+                return nullptr;
+            }
             auto node = std::make_unique<Node>();
             node->tag = xml.name().toString();
             for (const QXmlStreamAttribute &a : xml.attributes())
@@ -105,6 +114,7 @@ std::unique_ptr<Node> parseXml(const QByteArray &data, QString *error)
         }
         else if (xml.isEndElement())
         {
+            depth--;
             if (current->parent != nullptr)
                 current = current->parent;
         }

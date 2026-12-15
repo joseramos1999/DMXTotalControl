@@ -2763,6 +2763,15 @@ private slots:
     void visualizerLinks();
     void visualizerStarts();
     void visualizerWired();
+    void remoteGuards();
+    void groupGoneMappings();
+    void fixtureAddressKeepsUniverse();
+    void curveFxFollowsPatch();
+    void carriedPicturePathsNeverRead();
+    void xmlNestingRefused();
+    void bakAfterFailedFirstSave();
+    void zoneRowChanges();
+    void recentShowsReadOnce();
 
 private:
     Doc *m_doc = nullptr;
@@ -24718,6 +24727,17 @@ void Backend_Test::sectionTypeKeepsWhatItDrives()
     QCOMPARE(button.value("label").toString(), QString("Front"));
     // (no button drives the grand master)
     QVERIFY(surface.item(page, sid, 1).isEmpty());
+    // a mapping of the fader it was moves nothing now (never the grand master)
+    QVERIFY(ShowSurface::faderTargets(button).isEmpty());
+    m_doc->inputOutputMap()->setGrandMasterValue(255);
+    surface.setLevel(button, 0.0);
+    QCOMPARE(int(m_doc->inputOutputMap()->grandMasterValue()), 255);
+    // a dial with its targets and a scene dropped on it (an action): it keeps them
+    {
+        QVariantMap dial = button;
+        dial.insert("targets", QVariantList({ QVariantMap({ { "target", "scene" }, { "functionId", scene->id() } }) }));
+        QCOMPARE(ShowSurface::faderTargets(dial).count(), 1);
+    }
 
     // back to faders: the scene on a fader, the release of a group its
     // master (not with the name of the action), no fader for a blackout
@@ -48243,6 +48263,14 @@ void Backend_Test::cuelistUndoOutsideChanges()
     QVERIFY(holdsSecond());
     QVERIFY(core.doc()->deleteFixture(p2));
     QVERIFY(holdsSecond() == false);
+    // (another fixture gets its ID, as Doc gives it: never its old values)
+    Fixture *other = new Fixture(core.doc());
+    other->setName("Other");
+    other->setUniverse(3);
+    other->setAddress(100);
+    other->setChannels(6);
+    QVERIFY(core.doc()->addFixture(other, p2));
+    QCOMPARE(other->id(), p2);
     editor->undo(id);
     QCOMPARE(cl->cueAt(0).note, QString("Warm"));
     QVERIFY(holdsSecond() == false);
@@ -65052,6 +65080,14 @@ void Backend_Test::showStopMappingAndKey()
     QTest::qWait(1200);
     QVERIFY(mapper->keyEvent("X", false));
     QVERIFY(safety->showStop() == false);
+    // a key that flashes (Blackout while held): let go of too, never left on
+    QVERIFY(mapper->addMapping({ { "source", "key" }, { "key", "b" }, { "target", "blackout" }, { "mode", "flash" } }) > 0);
+    QVERIFY(mapper->keyEvent("B", true));
+    QVERIFY(core.blackout());
+    QVERIFY(mapper->eventFilter(&window, &focusOut) == false);
+    QVERIFY(core.blackout() == false);
+    QVERIFY(mapper->keyEvent("B", false));
+    QVERIFY(core.blackout() == false);
     // (an item that loses the focus, the program active again: nothing)
     QVERIFY(mapper->keyEvent("X", true));
     QFocusEvent itemOut(QEvent::FocusOut, Qt::OtherFocusReason);
@@ -66038,13 +66074,17 @@ void Backend_Test::fadeToBlackRamp()
     const quint32 p3 = patchSfx(m_patch, m_doc, "PAR 3", 3);
     QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 101, 1), 1);
     const quint32 spot = fixtureAtAddress(m_doc, 100);    // pan 100, dimmer 103
+    // (a colour: dimmer 200, red 201, dimmed by its dimmer)
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "4ch DRGB", "Wash", 0, 201, 1), 1);
+    const quint32 wash = fixtureAtAddress(m_doc, 200);
     const quint32 co2 = patchSfx(m_patch, m_doc, "CO2 1", 61);
     QVERIFY(m_patch->setEffectSetting({ co2 }, "maxFireMs", 30000));
     Universe *universe = sfxUniverse(m_doc);
     InputOutputMap *map = m_doc->inputOutputMap();
     Scene *scene = new Scene(m_doc);
     for (const auto &v : QList<std::tuple<quint32, quint32, uchar>>({
-             { p1, 0, 255 }, { p2, 0, 200 }, { p3, 0, 100 }, { spot, 0, 128 }, { spot, 3, 255 } }))
+             { p1, 0, 255 }, { p2, 0, 200 }, { p3, 0, 100 }, { spot, 0, 128 }, { spot, 3, 255 },
+             { wash, 0, 255 }, { wash, 1, 255 } }))
         scene->setValue(std::get<0>(v), std::get<1>(v), std::get<2>(v));
     QVERIFY(m_doc->addFunction(scene));
     Scene *fire = dimmerScene(m_doc, co2, 255);
@@ -66075,10 +66115,13 @@ void Backend_Test::fadeToBlackRamp()
     QCOMPARE(finalOut(m_doc, 0), 255);
     QCOMPARE(finalOut(m_doc, 60), 0);
     // half way (500 ms): the intensities at half, the park in blackout not,
-    // the park without it at half, a pan as it was
+    // the park without it at half, a pan as it was, a colour as it was (its
+    // dimmer goes down, as the grand master does)
     renderFrames(m_doc, 25);
     QVERIFY2(qAbs(finalOut(m_doc, 0) - 127) <= 3, qPrintable(QString::number(finalOut(m_doc, 0))));
     QVERIFY2(qAbs(finalOut(m_doc, 103) - 127) <= 3, qPrintable(QString::number(finalOut(m_doc, 103))));
+    QVERIFY2(qAbs(finalOut(m_doc, 200) - 127) <= 3, qPrintable(QString::number(finalOut(m_doc, 200))));
+    QCOMPARE(finalOut(m_doc, 201), 255);
     QCOMPARE(finalOut(m_doc, 1), 200);
     QVERIFY2(qAbs(finalOut(m_doc, 2) - 50) <= 2, qPrintable(QString::number(finalOut(m_doc, 2))));
     QCOMPARE(finalOut(m_doc, 100), 128);
@@ -102230,6 +102273,408 @@ void Backend_Test::visualizerWired()
     QVERIFY(dtc.visualizer() != nullptr);
     QCOMPARE(dtc.visualizer()->state(), QString("off"));
     QCOMPARE(dtc.property("visualizer").value<VisualizerLink *>(), dtc.visualizer());
+}
+
+void Backend_Test::remoteGuards()
+{
+    // the phone remote against a stranger on the network: a huge message
+    // closes its socket, a page of another site can't open one, a new PIN
+    // puts out the phones in, and 5 wrong PINs make the address wait
+    ScopedPortLock ports;
+    ScopedTestSettings settings;
+    DtcCore core;
+    RemoteServer *remote = core.remote();
+    remote->setPin("1234");
+    remote->startOn(18951);
+    QVERIFY(remote->running());
+    const QUrl url("ws://127.0.0.1:18951/");
+    auto send = [](QWebSocket &socket, const QVariantMap &m) {
+        socket.sendTextMessage(QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(m)).toJson(QJsonDocument::Compact)));
+    };
+    // (the answers to the hellos of a socket)
+    auto auths = [](QWebSocket &socket, QList<bool> *answers) {
+        QObject::connect(&socket, &QWebSocket::textMessageReceived, &socket, [answers](const QString &text) {
+            const QVariantMap m = QJsonDocument::fromJson(text.toUtf8()).object().toVariantMap();
+            if (m.value("type").toString() == "auth")
+                answers->append(m.value("ok").toBool());
+        });
+    };
+
+    // a message bigger than any command: its socket closes, the program goes on
+    {
+        QWebSocket big;
+        big.open(url);
+        QTRY_COMPARE_WITH_TIMEOUT(big.state(), QAbstractSocket::ConnectedState, 3000);
+        big.sendTextMessage(QString(100 * 1024, QLatin1Char('a')));
+        QTRY_COMPARE_WITH_TIMEOUT(big.state(), QAbstractSocket::UnconnectedState, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(remote->clients(), 0, 3000);
+    }
+
+    // a page of another site: no socket; the page of the computer: one
+    QWebSocket stranger(QStringLiteral("http://pages.example"));
+    QSignalSpy strangerIn(&stranger, &QWebSocket::connected);
+    stranger.open(url);
+    QTRY_COMPARE_WITH_TIMEOUT(stranger.state(), QAbstractSocket::UnconnectedState, 3000);
+    QCOMPARE(strangerIn.count(), 0);
+    QCOMPARE(remote->clients(), 0);
+    // a name of another site pointed at this computer (DNS rebinding): Origin
+    // and Host agree, and still no socket; a name of one word: one
+    auto upgrade = [](const QByteArray &host) {
+        return "GET / HTTP/1.1\r\nHost: " + host + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+               "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n"
+               "Origin: http://" + host + "\r\n\r\n";
+    };
+    {
+        QTcpSocket rebound;
+        rebound.connectToHost(QHostAddress::LocalHost, 18951);
+        QVERIFY(rebound.waitForConnected(3000));
+        rebound.write(upgrade("pages.example:18951"));
+        QTRY_COMPARE_WITH_TIMEOUT(rebound.state(), QAbstractSocket::UnconnectedState, 3000);
+        QVERIFY(rebound.readAll().contains(" 101 ") == false);
+        QTcpSocket named;
+        named.connectToHost(QHostAddress::LocalHost, 18951);
+        QVERIFY(named.waitForConnected(3000));
+        named.write(upgrade("localhost:18951"));
+        QByteArray got;
+        QTRY_VERIFY_WITH_TIMEOUT((got += named.readAll()).contains(" 101 "), 3000);
+        named.abort();
+        QTRY_COMPARE_WITH_TIMEOUT(remote->clients(), 0, 3000);
+    }
+    QWebSocket own(QStringLiteral("http://127.0.0.1:18951"));
+    QList<bool> ownAnswers;
+    auths(own, &ownAnswers);
+    own.open(url);
+    QTRY_COMPARE_WITH_TIMEOUT(own.state(), QAbstractSocket::ConnectedState, 3000);
+    send(own, { { "cmd", "hello" }, { "pin", "1234" } });
+    QTRY_COMPARE_WITH_TIMEOUT(ownAnswers, QList<bool>({ true }), 3000);
+
+    // a new PIN: the phones in go out
+    remote->setPin("5678");
+    QTRY_COMPARE_WITH_TIMEOUT(own.state(), QAbstractSocket::UnconnectedState, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(remote->clients(), 0, 3000);
+
+    // a phone with an old PIN, coming back again and again with it (and with
+    // none): no new guesses, the right one still gets in
+    QWebSocket phone;
+    QList<bool> answers;
+    auths(phone, &answers);
+    phone.open(url);
+    QTRY_COMPARE_WITH_TIMEOUT(phone.state(), QAbstractSocket::ConnectedState, 3000);
+    for (int i = 0; i < 6; i++)
+        send(phone, { { "cmd", "hello" }, { "pin", "1234" } });
+    for (int i = 0; i < 3; i++)
+        send(phone, { { "cmd", "hello" }, { "pin", "" } });
+    send(phone, { { "cmd", "hello" }, { "pin", "5678" } });
+    QTRY_COMPARE_WITH_TIMEOUT(answers.count(), 10, 3000);
+    QCOMPARE(answers, QList<bool>({ false, false, false, false, false, false, false, false, false, true }));
+
+    // 5 wrong in a row: the address waits, even with the right PIN (its
+    // socket closes: the page shows it is offline and comes back by itself)
+    answers.clear();
+    for (int i = 0; i < 5; i++)
+        send(phone, { { "cmd", "hello" }, { "pin", QString::number(1000 + i) } });
+    QTRY_COMPARE_WITH_TIMEOUT(answers.count(), 5, 3000);
+    send(phone, { { "cmd", "hello" }, { "pin", "5678" } });
+    QTRY_COMPARE_WITH_TIMEOUT(phone.state(), QAbstractSocket::UnconnectedState, 3000);
+    QCOMPARE(answers, QList<bool>({ false, false, false, false, false }));
+}
+
+void Backend_Test::groupGoneMappings()
+{
+    // a fixture group deleted: the mappings and the SHOW items on it (a
+    // mixer, a palette) drive nothing, not the next group made, which Doc
+    // gives the same ID; "all the fixtures" (-1) stays
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 2), 2);
+    const quint32 first = doc->fixtures().at(0)->id(), second = doc->fixtures().at(1)->id();
+    core.programmer()->selectFixtures({ first, second });
+    core.programmer()->setColor(QColor(255, 0, 0));
+    const int red = core.palettes()->record("colour", "Red");
+    QVERIFY(red > 0);
+    core.programmer()->clear();
+    ControlMapper *mapper = core.mapping();
+    const int wash = core.patch()->createGroup("Wash", { first });
+    QVERIFY(wash >= 0);
+    const int dimmer = mapper->addMapping({ { "source", "key" }, { "key", "F1" }, { "target", "mixerDimmer" }, { "mixerId", wash } });
+    const int pad = mapper->addMapping({ { "source", "key" }, { "key", "F2" }, { "target", "palette" },
+                                         { "paletteId", red }, { "groupId", wash } });
+    const int all = mapper->addMapping({ { "source", "key" }, { "key", "F3" }, { "target", "mixerDimmer" }, { "mixerId", -1 } });
+    ShowSurface *surface = core.surface();
+    const int page = surface->addPage("P", "faders");
+    const QString sid = surface->pages().at(page).toMap().value("root").toMap().value("id").toString();
+    surface->setItem(page, sid, 0, { { "targets", QVariantList({ QVariantMap({ { "target", "mixerDimmer" }, { "mixerId", wash } }) }) },
+                                     { "target", "mixerDimmer" } });
+    QVERIFY(mapper->deadMappings().isEmpty());
+    // (an Alt+click mixer fader: {target "map", map {mixerId}}; a colour section on the group)
+    surface->setItem(page, sid, 1, { { "target", "map" }, { "map", QVariantMap({ { "target", "mixerHue" }, { "mixerId", wash } }) } });
+    const int colours = surface->addPage("C", "colour");
+    const QString cid = surface->pages().at(colours).toMap().value("root").toMap().value("id").toString();
+    surface->updateSection(colours, cid, { { "groupId", wash } });
+
+    core.patch()->deleteGroup(quint32(wash));
+    const int beams = core.patch()->createGroup("Beams", { second });
+    QCOMPARE(beams, wash);
+    QCOMPARE(surface->item(page, sid, 1).value("map").toMap().value("mixerId").toInt(), -2);
+    QCOMPARE(surface->section(colours, cid).value("groupId").toInt(), -2);
+    surface->setColour(colours, cid, QColor(0, 0, 255));
+    QVERIFY(core.programmer()->colorFor({ second }) != QColor(0, 0, 255));
+    QCOMPARE(mapper->mapping(dimmer).value("mixerId").toInt(), -2);
+    QCOMPARE(mapper->mapping(pad).value("groupId").toInt(), -2);
+    QCOMPARE(mapper->mapping(all).value("mixerId").toInt(), -1);
+    QCOMPARE(mapper->deadMappings(), QList<int>({ dimmer, pad }));
+    const QVariantMap item = surface->item(page, sid, 0);
+    QCOMPARE(ShowSurface::faderTargets(item).first().toMap().value("mixerId").toInt(), -2);
+
+    // the fader of the mapping and the one of the SHOW: «Beams» as it was
+    mapper->setTargetLevel(mapper->mapping(dimmer), 0.2);
+    surface->setLevel(item, 0.3);
+    QCOMPARE(core.mixer()->value(beams, "dimmer").toDouble(), 1.0);
+    QVERIFY(core.mixer()->isActive() == false);
+    // the palette: on no fixture (-1 is still its own ones)
+    QVERIFY(core.palettes()->canGoLive(red, -2) == false);
+    QVERIFY(core.palettes()->canGoLive(red, -1));
+}
+void Backend_Test::fixtureAddressKeepsUniverse()
+{
+    // a new address keeps the universe, however high (the patch edits set
+    // the universe first, then the address: universe 129 and up went back
+    // to universe 1 and on top of its fixtures)
+    Fixture fixture(m_doc);
+    for (quint32 universe : { 0u, 1u, 127u, 128u, 130u, 1000u })
+    {
+        fixture.setUniverse(universe);
+        fixture.setAddress(511);
+        QCOMPARE(fixture.universe(), universe);
+        QCOMPARE(fixture.address(), 511u);
+        fixture.setAddress(0);
+        QCOMPARE(fixture.universe(), universe);
+        QCOMPARE(fixture.universeAddress(), universe << 9);
+    }
+}
+void Backend_Test::curveFxFollowsPatch()
+{
+    // a curve playing on a fixture moved to another universe: it plays there
+    // and leaves the old one (it stayed at the old universe). Offline frames
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "4ch DRGB", "Par", 0, 1, 1), 1);
+    const quint32 par = m_doc->fixtures().at(0)->id();
+    QVERIFY(m_doc->inputOutputMap()->universesCount() >= 2);
+    auto out = [this](int universe, int address) {
+        const QList<Universe *> universes = m_doc->inputOutputMap()->claimUniverses();
+        const int value = universes.at(universe)->preGMValue(address);
+        m_doc->inputOutputMap()->releaseUniverses(false);
+        return value;
+    };
+
+    CurveFX *curve = new CurveFX(m_doc);
+    curve->setFixtures({ par });
+    curve->setFeatures({ "dimmer" });
+    curve->setLow(200);
+    curve->setHigh(200);
+    curve->setDuration(1000);
+    QVERIFY(m_doc->addFunction(curve));
+    curve->start(m_doc->masterTimer(), FunctionParent::master());
+    renderFrames(m_doc, 3);
+    QCOMPARE(out(0, 0), 200);
+    QCOMPARE(out(1, 0), 0);
+
+    QVERIFY(m_patch->setFixtureAddress(par, 1, 1));
+    renderFrames(m_doc, 3);
+    QCOMPARE(out(1, 0), 200);
+    QCOMPARE(out(0, 0), 0);
+
+    curve->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+}
+void Backend_Test::carriedPicturePathsNeverRead()
+{
+    // a show whose carried definition names its picture by a path (of
+    // another computer, a network share) instead of its token: that file is
+    // never read nor touched, and the definition goes without it
+    QTemporaryDir dir;
+    const QByteArray picture("\x89PNG a picture to carry");
+    const QString sha1 = sfSha1(picture);
+    const QString show = dir.filePath("Paths.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        const QString path = a.home.home.filePath("wheels/dot.png");
+        QVERIFY(sfWrite(path, picture));
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Path-Spot.qxf"),
+                        sfDefinition("DTC Path", "Spot", { { "Std", { "Dimmer", "Gobo" } } }, path)));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Path", "Spot", "Std", "Spot", 0, 1, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // the token turned into a path of this computer: a file dated long ago
+    const QString victim = dir.filePath("victim.png");
+    QVERIFY(sfWrite(victim, QByteArray("\x89PNG not to be read")));
+    const QDateTime old = QDateTime::currentDateTime().addDays(-30);
+    {
+        QFile file(victim);
+        QVERIFY(file.open(QIODevice::ReadWrite));
+        QVERIFY(file.setFileTime(old, QFileDevice::FileModificationTime));
+    }
+    QByteArray bytes = fileBytes(show);
+    const QByteArray token = QString("dtc-picture:%1.png").arg(sha1).toUtf8();
+    QVERIFY2(bytes.contains(token), bytes.constData());
+    bytes.replace(token, QDir::toNativeSeparators(victim).toUtf8());
+    // (and the old Res attribute, read after Res1 on any capability)
+    const QByteArray res1 = "Res1=\"" + QDir::toNativeSeparators(victim).toUtf8() + "\"";
+    QVERIFY2(bytes.contains(res1), bytes.constData());
+    bytes.replace(res1, "Res=\"" + QDir::toNativeSeparators(dir.filePath("victim2.png")).toUtf8() + "\" " + res1);
+    QVERIFY(sfWrite(show, bytes));
+    {
+        SfComputer c;
+        DtcCore *core = c.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        const Fixture *spot = sfFixture(core->doc(), "Spot");
+        QVERIFY(spot != nullptr);
+        QVERIFY2(qAbs(QFileInfo(victim).lastModified().secsTo(old)) <= 2,
+                 qPrintable(QFileInfo(victim).lastModified().toString(Qt::ISODate)));
+        if (spot->isStandIn() == false)
+        {
+            const QByteArray extracted = fileBytes(spot->fixtureDef()->definitionSourceFile());
+            QVERIFY(extracted.isEmpty() == false);
+            QVERIFY2(extracted.contains("victim") == false, extracted.constData());
+        }
+    }
+}
+void Backend_Test::xmlNestingRefused()
+{
+    // XML nested deeper than any real one (made to run the reader out of
+    // stack) is refused: a GDTF description, a definition carried in a show.
+    // (1000 levels: deep enough to pass the limits, never deep enough to
+    // crash a reader without them)
+    QByteArray nest;
+    for (int i = 0; i < 1000; i++)
+        nest += "<x>";
+    for (int i = 0; i < 1000; i++)
+        nest += "</x>";
+    QString error;
+    std::unique_ptr<QLCFixtureDef> gdtf(GdtfImporter::read(
+        changedGdtf({ { "<AttributeDefinitions/>", "<AttributeDefinitions>" + nest + "</AttributeDefinitions>" } }),
+        &error, nullptr));
+    QVERIFY(gdtf == nullptr);
+    QVERIFY2(error.contains("description.xml"), qPrintable(error));
+
+    QTemporaryDir dir;
+    const QString show = dir.filePath("Deep.qxw");
+    {
+        SfComputer a;
+        if (a.home.active() == false)
+            QSKIP("the user folder can't be moved in this environment");
+        QVERIFY(sfWrite(QDir(a.fixtures()).filePath("DTC-Deep-Spot.qxf"),
+                        sfDefinition("DTC Deep", "Spot", { { "Std", { "Dimmer", "Pan" } } })));
+        DtcCore *core = a.start();
+        QCOMPARE(core->patch()->addFixtures("DTC Deep", "Spot", "Std", "Spot", 0, 1, 1), 1);
+        QVERIFY2(core->saveShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+    }
+    // the nest inside the definition carried (not in the workspace)
+    QByteArray bytes = fileBytes(show);
+    const qsizetype at = bytes.indexOf("<Manufacturer>DTC Deep</Manufacturer>", bytes.indexOf("<DMXTotalControl"));
+    QVERIFY2(at > 0, bytes.constData());
+    bytes.insert(at, nest);
+    QVERIFY(sfWrite(show, bytes));
+    {
+        // a computer without it: the definition can't be read, a stand-in
+        SfComputer c;
+        DtcCore *core = c.start();
+        QVERIFY2(core->openShow(QUrl::fromLocalFile(show)), qPrintable(core->lastError()));
+        const Fixture *spot = sfFixture(core->doc(), "Spot");
+        QVERIFY(spot != nullptr);
+        QVERIFY(spot->isStandIn());
+    }
+}
+void Backend_Test::bakAfterFailedFirstSave()
+{
+    // the first save of the session fails before its .bak is written: the
+    // next one still keeps the show from before the session as its .bak
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Show.qxw");
+    {
+        DtcCore before;
+        QVERIFY(before.saveShow(QUrl::fromLocalFile(path)));
+    }
+    const QByteArray original = fileBytes(path);
+    QVERIFY(original.isEmpty() == false);
+
+    DtcCore core;
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    // neither the show nor its .bak can be written
+    QVERIFY(QDir(dir.path()).mkdir("Show.qxw.bak.new"));
+    QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ReadUser));
+    core.addSceneFolder("Changed");
+    QVERIFY(core.saveShow() == false);
+    QVERIFY(QFileInfo::exists(path + ".bak") == false);
+
+    // both writable again: the .bak of the show as it was, then the show
+    QVERIFY(QDir(dir.path()).rmdir("Show.qxw.bak.new"));
+    QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                        QFileDevice::ReadUser | QFileDevice::WriteUser));
+    QVERIFY2(core.saveShow(), qPrintable(core.lastError()));
+    QCOMPARE(fileBytes(path + ".bak"), original);
+    QVERIFY(fileBytes(path).contains("Changed"));
+    // (once a session: a later save leaves it)
+    core.addSceneFolder("Again");
+    QVERIFY2(core.saveShow(), qPrintable(core.lastError()));
+    QCOMPARE(fileBytes(path + ".bak"), original);
+}
+void Backend_Test::zoneRowChanges()
+{
+    // a group renamed, or given other scenes: its row changes (the views
+    // and «Revisar», which reads the names and the scenes of the groups)
+    ZoneManager zones(m_doc);
+    Zone *wash = zones.addZone("A");
+    zones.addZone("B");
+    QSignalSpy spy(&zones, &QAbstractItemModel::dataChanged);
+    wash->setName("Wash");
+    QCOMPARE(spy.count(), 1);
+    QCOMPARE(spy.first().at(0).toModelIndex().row(), 0);
+    QCOMPARE(spy.first().at(1).toModelIndex().row(), 0);
+    Scene *scene = new Scene(m_doc);
+    QVERIFY(m_doc->addFunction(scene));
+    wash->addFunction(scene->id());
+    QVERIFY(spy.count() >= 2);
+    QCOMPARE(spy.last().at(0).toModelIndex().row(), 0);
+}
+void Backend_Test::recentShowsReadOnce()
+{
+    // the recent shows look at the disk once (the menus read them again at
+    // every Save, and a show on a share that didn't answer froze it): a show
+    // gone since stays listed until the next start
+    ScopedTestSettings scoped;
+    QTemporaryDir dir;
+    const QString a = dir.filePath("A.qxw");
+    const QString b = dir.filePath("B.qxw");
+    const QString c = dir.filePath("C.qxw");
+    QVERIFY(writeBytes(a, "x"));
+    QVERIFY(writeBytes(b, "x"));
+    QVERIFY(writeBytes(c, "x"));
+    {
+        AppSettings writer;
+        writer.addRecentShow(dir.filePath("Never there.qxw"));
+        writer.addRecentShow(b);
+        writer.addRecentShow(a);
+    }
+    AppSettings settings;
+    QCOMPARE(settings.recentShows(), QStringList({ a, b }));
+    QVERIFY(QFile::remove(b));
+    QCOMPARE(settings.recentShows(), QStringList({ a, b }));
+    QSignalSpy changed(&settings, SIGNAL(recentShowsChanged()));
+    settings.addRecentShow(c);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(settings.recentShows(), QStringList({ c, a, b }));
+    // the next start: without it
+    QCOMPARE(AppSettings().recentShows(), QStringList({ c, a }));
+    settings.clearRecentShows();
+    QVERIFY(settings.recentShows().isEmpty());
+    QVERIFY(AppSettings().recentShows().isEmpty());
 }
 
 #include "backend_test.moc"

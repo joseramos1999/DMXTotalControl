@@ -391,7 +391,7 @@ QVariantMap SafetyManager::channelMarks(int universe) const
     for (const OutputLayer::Park &park : layer->parks)
     {
         const bool ramp = layer->rampId != 0 && park.inBlackout == false &&
-                          (u->channelCapabilities(park.address) & Universe::HTP);
+                          (u->channelCapabilities(park.address) & Universe::CarriesLight);
         marks.insert(QString::number(park.address), QVariantMap({ { "kind", "park" }, { "value", int(park.value) },
                                                                   { "inBlackout", park.inBlackout },
                                                                   { "showStop", forced.contains(park.address) },

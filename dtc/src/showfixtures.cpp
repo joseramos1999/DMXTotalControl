@@ -77,6 +77,9 @@ constexpr qint64 kPictureMax = 2 * 1024 * 1024;
 constexpr qint64 kShowPicturesMax = 16 * 1024 * 1024;
 /* (a picture file bigger than this one isn't even read for its hash) */
 constexpr qint64 kPictureReadMax = 64 * 1024 * 1024;
+/* A definition is a few elements deep: one nested deeper isn't read (a
+ * show made to run the reader out of stack) */
+constexpr int kNodeDepthMax = 64;
 
 /* An element and what is in it, as read (whitespace between elements left
  * out): the definitions are small, and are changed here before they are
@@ -90,9 +93,11 @@ struct XmlNode
     std::vector<XmlNode> children;
 };
 
-/* The element $reader is at, to its end */
-bool readNode(QXmlStreamReader &reader, XmlNode *node)
+/* The element $reader is at, to its end (false: not read) */
+bool readNode(QXmlStreamReader &reader, XmlNode *node, int depth = 0)
 {
+    if (depth > kNodeDepthMax)
+        return false;
     node->name = reader.name().toString();
     node->attributes = reader.attributes();
     while (reader.atEnd() == false)
@@ -102,7 +107,7 @@ bool readNode(QXmlStreamReader &reader, XmlNode *node)
         case QXmlStreamReader::StartElement:
         {
             XmlNode child;
-            if (readNode(reader, &child) == false)
+            if (readNode(reader, &child, depth + 1) == false)
                 return false;
             node->children.push_back(std::move(child));
             break;
@@ -217,21 +222,10 @@ void setAttribute(XmlNode *node, const QString &name, const QString &value)
     node->attributes = attributes;
 }
 
-/* A path as one key (relative, '\' or '/', upper or lower case on Windows) */
-QString pathKey(const QString &path)
-{
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
-
 bool isUnder(const QString &path, const QDir &dir)
 {
-    const QString folder = pathKey(dir.absolutePath());
-    const QString key = pathKey(path);
+    const QString folder = DtcPaths::fileKey(dir.absolutePath());
+    const QString key = DtcPaths::fileKey(path);
     return key == folder || key.startsWith(folder + QLatin1Char('/'));
 }
 
@@ -339,7 +333,7 @@ bool pictureOf(const QString &res1, ShowFixtures::Picture *picture, bool *keep)
     }
     const QFileInfo info(res1);
     const QRegularExpressionMatch match = pictureName().match(info.fileName());
-    if (match.hasMatch() && pathKey(info.absolutePath()) == pathKey(picturesFolder()))
+    if (match.hasMatch() && DtcPaths::fileKey(info.absolutePath()) == DtcPaths::fileKey(picturesFolder()))
     {
         picture->sha1 = match.captured(1);
         picture->ext = match.captured(2);
@@ -913,7 +907,26 @@ struct Candidate
  * written anywhere; null when it can't be used */
 QLCFixtureDef *loadCopy(const XmlNode &definition, Candidate *candidate)
 {
-    candidate->xml = canonicalOf(definition, &candidate->pictures);
+    // a picture of a definition the show carries is a token or relative (one
+    // of <app>/Gobos): any other path (this disk's, a network share's) is
+    // dropped, never read, whatever the Preset says; the old Res too
+    XmlNode copy = definition;
+    std::function<void(XmlNode *)> clean = [&clean](XmlNode *node) {
+        if (node->name == KXMLQLCCapability)
+        {
+            for (const QString &name : { KXMLQLCCapabilityRes1, KXMLQLCCapabilityResource })
+            {
+                const QString path = attribute(*node, name);
+                const bool token = name == KXMLQLCCapabilityRes1 && path.startsWith(kPictureScheme);
+                if (path.isEmpty() == false && token == false && QFileInfo(path).isRelative() == false)
+                    setAttribute(node, name, QString());
+            }
+        }
+        for (XmlNode &child : node->children)
+            clean(&child);
+    };
+    clean(&copy);
+    candidate->xml = canonicalOf(std::move(copy), &candidate->pictures);
     candidate->hash = sha1Hex(candidate->xml);
     std::unique_ptr<QLCFixtureDef> def(new QLCFixtureDef());
     QXmlStreamReader reader(ShowFixtures::qxfFile(candidate->xml, picturesFolder()));
@@ -1276,7 +1289,7 @@ QString ShowFixtures::originOf(const QLCFixtureDef *def)
         return QStringLiteral("ofl");
     if (isUnder(path, FixtureLibrary::genericDefinitionDirectory()))
         return QStringLiteral("generic");
-    if (pathKey(path) == pathKey(QLCFixtureDefCache::userDefinitionDirectory().absolutePath()))
+    if (DtcPaths::fileKey(path) == DtcPaths::fileKey(QLCFixtureDefCache::userDefinitionDirectory().absolutePath()))
         return QStringLiteral("user");
     return QStringLiteral("folder");
 }

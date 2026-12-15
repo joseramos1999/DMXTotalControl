@@ -379,6 +379,7 @@ CuelistEditor::CuelistEditor(Doc *doc, Programmer *programmer, ZoneManager *zone
     // engine signals go by name (MinGW)
     connect(m_doc, SIGNAL(functionRemoved(quint32)), this, SLOT(slotFunctionRemoved(quint32)));
     connect(m_doc, SIGNAL(functionReplaced(quint32)), this, SLOT(slotFunctionReplaced(quint32)));
+    connect(m_doc, SIGNAL(fixtureRemoved(quint32)), this, SLOT(slotFixtureRemoved(quint32)));
     // a cleared programmer doesn't hold the cue any more (loading a look is
     // not a clear), nor one where a scene or a step was loaded since
     connect(m_programmer, &Programmer::cleared, this, &CuelistEditor::stopEditing);
@@ -461,6 +462,53 @@ void CuelistEditor::slotFunctionRemoved(quint32 id)
     // the show is emptied: a loaded show is read again in afterLoad())
     if (m_doc->isClearing() == false)
         forgetActionsOn([id](quint32 fid) { return fid == id; });
+}
+
+void CuelistEditor::slotFixtureRemoved(quint32 id)
+{
+    // its values leave the history now: Doc gives its ID to the next fixture
+    // patched, and an undo would put them on that one
+    if (m_doc->isClearing())
+        return;
+    // (read first: a state that never names it is not copied nor walked again)
+    auto names = [id](const QList<Cuelist::Cue> &cues) {
+        for (const Cuelist::Cue &cue : cues)
+        {
+            for (auto it = cue.values.cbegin(); it != cue.values.cend(); ++it)
+                if (it.key().first == id)
+                    return true;
+            for (auto it = cue.palettes.cbegin(); it != cue.palettes.cend(); ++it)
+                if (it.key().first == id)
+                    return true;
+            for (const Key &key : cue.releases)
+                if (key.first == id)
+                    return true;
+            for (const FXScene::Layer &layer : cue.fx)
+                if (layer.fixtures.contains(id))
+                    return true;
+            for (const FxKey &key : cue.fxReleases)
+                if (key.second == id)
+                    return true;
+            if (cue.fixtureTimes.contains(id))
+                return true;
+        }
+        return false;
+    };
+    for (QHash<quint32, QList<UndoEntry>> *history : { &m_undo, &m_redo })
+    {
+        for (auto it = history->begin(); it != history->end(); ++it)
+        {
+            for (int e = 0; e < it->count(); e++)
+            {
+                const UndoEntry &entry = std::as_const(*it).at(e);
+                const bool before = names(entry.before.cues), after = names(entry.after.cues);
+                if (before)
+                    pruneMissing((*it)[e].before.cues);
+                if (after)
+                    pruneMissing((*it)[e].after.cues);
+            }
+        }
+    }
 }
 
 void CuelistEditor::slotFunctionReplaced(quint32 id)

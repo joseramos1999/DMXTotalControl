@@ -696,6 +696,8 @@ void Doc::applyChannelCapabilities(Fixture *fixture, const QList<Universe *> &un
         // none of its channels, also when it acts on all of them
         universe->setChannelFollowsDimmer(addr, fixture->channelFollowsGrandMaster(int(i)));
         universe->setChannelProtectedFromGrandMaster(addr, fixture->protectedFromGrandMaster());
+        // (the fade to black: the light only, never a colour)
+        universe->setChannelCarriesLight(addr, fixture->channelCarriesLight(int(i)));
         if (crossUniverse == false)
         {
             quint32 out = fixture->outputChannel(i);

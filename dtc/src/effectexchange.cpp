@@ -273,13 +273,6 @@ Doc *loadTemporary(const QByteArray &xml, Doc *source, quint32 *root, QString *e
     return tmp;
 }
 
-/* The type of a fixture: a stand-in is of the type the show saved (Parte 2
- * · 1), so it matches a fixture of that type and its channels go by index */
-QString defKey(Fixture *fxi)
-{
-    return fxi->typeKey();
-}
-
 QString modelKey(Fixture *fxi)
 {
     return fxi->typeManufacturer() + "/" + fxi->typeModel();
@@ -421,9 +414,9 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
             }
         }
     };
-    match([](Fixture *s, Fixture *d) { return s->universeAddress() == d->universeAddress() && defKey(s) == defKey(d); });
+    match([](Fixture *s, Fixture *d) { return s->universeAddress() == d->universeAddress() && s->typeKey() == d->typeKey(); });
     match([](Fixture *s, Fixture *d) { return s->name() == d->name() && modelKey(s) == modelKey(d); });
-    match([](Fixture *s, Fixture *d) { return defKey(s) == defKey(d); });
+    match([](Fixture *s, Fixture *d) { return s->typeKey() == d->typeKey(); });
     match([](Fixture *s, Fixture *d) { return s->name() == d->name(); });
 
     if (missing)
@@ -441,7 +434,7 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
         Fixture *src = tmp->fixture(it.key());
         Fixture *dst = doc->fixture(it.value());
         QHash<quint32, quint32> &map = channelMap[it.key()];
-        bool identical = defKey(src) == defKey(dst) && src->channels() == dst->channels();
+        bool identical = src->typeKey() == dst->typeKey() && src->channels() == dst->channels();
         for (quint32 c = 0; c < src->channels(); c++)
         {
             if (identical)

@@ -90,19 +90,6 @@ State &state()
     return s;
 }
 
-/* A file as one key, however its path is written (as DtcCore keeps them) */
-QString fileKey(const QString &path)
-{
-    if (path.isEmpty())
-        return QString();
-    const QString key = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-#ifdef Q_OS_WIN
-    return key.toCaseFolded();
-#else
-    return key;
-#endif
-}
-
 /* One marker written at once (only by the program that holds the lock) */
 void writeMarker(const char *key, const QVariant &value)
 {
@@ -292,7 +279,7 @@ bool SessionGuard::begin(const SingleInstance *lock, const QString &logFile, boo
     s.safeStart = startingCrashes >= 3 ? 2 : startingCrashes >= 2 ? 1 : 0;
     // the unclean ends in a row while opening the same file
     if (p.unclean && p.opening && p.openingFile.isEmpty() == false)
-        s.openingCrashes = fileKey(p.openingCrashesFile) == fileKey(p.openingFile) ? p.openingCrashes + 1 : 1;
+        s.openingCrashes = DtcPaths::fileKey(p.openingCrashesFile) == DtcPaths::fileKey(p.openingFile) ? p.openingCrashes + 1 : 1;
     else
         s.openingCrashes = 0;
     s.endedBy.clear();
@@ -666,7 +653,7 @@ int SessionGuard::runGuardian(int argc, char *argv[])
     wchar_t image[1024];
     DWORD length = DWORD(sizeof(image) / sizeof(image[0]));
     const bool same = QueryFullProcessImageNameW(process, 0, image, &length) &&
-                      fileKey(QString::fromWCharArray(image, int(length))) == fileKey(program);
+                      DtcPaths::fileKey(QString::fromWCharArray(image, int(length))) == DtcPaths::fileKey(program);
     QSettings before;
     if (same == false || quint64(before.value(QLatin1String(KPid), 0).toLongLong()) != pid)
     {
@@ -831,10 +818,10 @@ bool SessionGuard::isRecoveryCopyFile(const QString &file)
     if (info.suffix().compare(QLatin1String("qxw"), Qt::CaseInsensitive) != 0)
         return false;
     const QString data = dataFolder();
-    if (fileKey(file) == fileKey(data + QStringLiteral("/autosave.qxw")))
+    if (DtcPaths::fileKey(file) == DtcPaths::fileKey(data + QStringLiteral("/autosave.qxw")))
         return true;
-    const QString parent = fileKey(info.absolutePath());
-    return parent == fileKey(data + QStringLiteral("/autosave")) || parent == fileKey(asideCopiesFolder());
+    const QString parent = DtcPaths::fileKey(info.absolutePath());
+    return parent == DtcPaths::fileKey(data + QStringLiteral("/autosave")) || parent == DtcPaths::fileKey(asideCopiesFolder());
 }
 
 QString SessionGuard::putCopyAside(const QString &copy)
@@ -846,7 +833,7 @@ QString SessionGuard::putCopyAside(const QString &copy)
     QDir dir(asideCopiesFolder());
     dir.mkpath(QStringLiteral("."));
     // already there (a copy put aside, opened again): it stays where it is
-    if (fileKey(info.absolutePath()) == fileKey(dir.absolutePath()))
+    if (DtcPaths::fileKey(info.absolutePath()) == DtcPaths::fileKey(dir.absolutePath()))
         return info.absoluteFilePath();
     const QString base = info.completeBaseName() + QLatin1Char('-') + stampNow();
     QString target = dir.filePath(base + QLatin1Char('.') + info.suffix());
@@ -954,13 +941,13 @@ int SessionGuard::removeAsideCopiesOf(const QString &show)
 {
     if (show.isEmpty())
         return 0;
-    const QString key = fileKey(show);
+    const QString key = DtcPaths::fileKey(show);
     int removed = 0;
     for (const QVariant &value : asideCopies())
     {
         const QVariantMap entry = value.toMap();
         const QString of = entry.value(QStringLiteral("show")).toString();
-        if (of.isEmpty() || fileKey(of) != key)
+        if (of.isEmpty() || DtcPaths::fileKey(of) != key)
             continue;
         const QString file = entry.value(QStringLiteral("file")).toString();
         QFile::remove(file);
