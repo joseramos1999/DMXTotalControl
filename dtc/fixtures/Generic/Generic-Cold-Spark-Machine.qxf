@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>DMX Total Control</Name>
+  <Version>0.1.0</Version>
+  <Author>DMX Total Control</Author>
+ </Creator>
+ <Manufacturer>Generic</Manufacturer>
+ <Model>Cold Spark Machine</Model>
+ <Type>Effect</Type>
+ <Channel Name="Height">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="0">Off</Capability>
+  <Capability Min="1" Max="255">Height 1 m to 5 m</Capability>
+ </Channel>
+ <Channel Name="Safety">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Safe</Capability>
+  <Capability Min="128" Max="255">Armed</Capability>
+ </Channel>
+ <Mode Name="1ch Height">
+  <Channel Number="0">Height</Channel>
+ </Mode>
+ <Mode Name="2ch Height+Safety">
+  <Channel Number="0">Height</Channel>
+  <Channel Number="1">Safety</Channel>
+ </Mode>
+</FixtureDefinition>

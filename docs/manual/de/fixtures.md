@@ -9,7 +9,7 @@ Um ein Gerät zu patchen, braucht das Programm seine **Definition**: welche Kan�
 Beim Hinzufügen von Fixtures im [Patch](patch.md#fixtures-hinzufügen) wählen Sie aus all diesen Definitionen:
 
 - **Die integrierte Bibliothek**: Tausende Fixtures vieler Hersteller, im Format `.qxf`.
-- **Die generischen Fixtures**: 16 Basis-Fixtures beim Hersteller **Generic** (LED-PAR RGB, RGBA, RGBW, RGBWA, RGBWA+UV und Weiß, LED-Bar mit 8 Segmenten, Spot-, Beam- und Wash-Moving-Heads, Scanner, Stroboskop, Blinder, Laser, Nebelmaschine und Hazer), dazu der **Generic Dimmer**.
+- **Die generischen Fixtures**: 36 Fixtures beim Hersteller **Generic**: die Basis-Fixtures (LED-PAR RGB, RGBA, RGBW, RGBWA, RGBWA+UV und Weiß, LED-Bar mit 8 Segmenten, Spot-, Beam- und Wash-Moving-Heads, Scanner, Stroboskop, Blinder, Laser, Nebelmaschine und Hazer), dazu der **Generic Dimmer**, und die Spezialeffekt-Maschinen des 3D-Visualizers mit denselben Kanälen: CO2-Jet (auch mit Farb-LEDs), Flammenmaschine, Kaltfunkenmaschine, Konfettikanone und -gebläse, RGB-Scanlaser und Pyrotechnik (Gerb, Wasserfall, Komet, Mine, Airburst, Flash-Pot, Rauchtopf, Cake, Fächer und Reihe aus Gerbs und eine Feuerwerksbatterie mit 24 Kanälen). Die Pyrotechnik hat „Pyro“ im Namen und ist wie die Flammen ein geschützter Effekt.
 - **Die Open Fixture Library**, wenn Sie sie herunterladen.
 - **Die GDTF-Fixtures**, die Sie von GDTF-Share herunterladen oder importieren.
 - **Ihre Fixtures**: die Sie auf dieser Seite erstellen oder importieren.

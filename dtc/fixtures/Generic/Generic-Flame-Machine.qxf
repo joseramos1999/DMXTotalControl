@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>DMX Total Control</Name>
+  <Version>0.1.0</Version>
+  <Author>DMX Total Control</Author>
+ </Creator>
+ <Manufacturer>Generic</Manufacturer>
+ <Model>Flame Machine</Model>
+ <Type>Effect</Type>
+ <Channel Name="Fire">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Safety">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Safe</Capability>
+  <Capability Min="128" Max="255">Armed</Capability>
+ </Channel>
+ <Channel Name="Height">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="0">Off</Capability>
+  <Capability Min="1" Max="255">Height 2 m to 8 m</Capability>
+ </Channel>
+ <Mode Name="2ch Fire+Safety">
+  <Channel Number="0">Fire</Channel>
+  <Channel Number="1">Safety</Channel>
+ </Mode>
+ <Mode Name="3ch Fire+Safety+Height">
+  <Channel Number="0">Fire</Channel>
+  <Channel Number="1">Safety</Channel>
+  <Channel Number="2">Height</Channel>
+ </Mode>
+</FixtureDefinition>

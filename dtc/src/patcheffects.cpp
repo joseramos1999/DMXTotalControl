@@ -39,6 +39,7 @@
 #include "patchmanager.h"
 #include "qlcfixturemode.h"
 #include "qlcchannel.h"
+#include "qlccapability.h"
 #include "universe.h"
 #include "fixture.h"
 #include "doc.h"
@@ -451,6 +452,16 @@ bool PatchManager::setEffectSetting(const QVariantList &ids, const QString &key,
             // (and which one it is: another mode may put another one there)
             const QLCChannel *ch = number >= 0 ? fxi->channel(quint32(number)) : nullptr;
             setup.safetyName = ch != nullptr ? ch->name() : QString();
+            // a channel that says where it arms («Armed»): that is its window
+            // (from 1 a generic machine would stay safe while it fires)
+            for (const QLCCapability *cap : ch != nullptr ? ch->capabilities() : QList<QLCCapability *>())
+            {
+                if (cap->name().compare(QLatin1String("Armed"), Qt::CaseInsensitive) == 0)
+                {
+                    setup.safetyFrom = cap->min();
+                    setup.safetyTo = cap->max();
+                }
+            }
         }
         else if (key == QLatin1String("safetyFrom") || key == QLatin1String("safetyTo"))
         {

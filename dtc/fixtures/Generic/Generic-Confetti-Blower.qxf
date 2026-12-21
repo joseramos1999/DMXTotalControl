@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>DMX Total Control</Name>
+  <Version>0.1.0</Version>
+  <Author>DMX Total Control</Author>
+ </Creator>
+ <Manufacturer>Generic</Manufacturer>
+ <Model>Confetti Blower</Model>
+ <Type>Effect</Type>
+ <Channel Name="Output">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="0">Off</Capability>
+  <Capability Min="1" Max="255">Output 10% to 100%</Capability>
+ </Channel>
+ <Mode Name="1ch">
+  <Channel Number="0">Output</Channel>
+ </Mode>
+</FixtureDefinition>

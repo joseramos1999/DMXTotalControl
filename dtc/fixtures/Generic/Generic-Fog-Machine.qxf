@@ -14,7 +14,16 @@
   <Capability Min="0" Max="9">Off</Capability>
   <Capability Min="10" Max="255">Fog output</Capability>
  </Channel>
+ <Channel Name="Fan">
+  <Group Byte="0">Speed</Group>
+  <Capability Min="0" Max="9">Off</Capability>
+  <Capability Min="10" Max="255">Fan speed</Capability>
+ </Channel>
  <Mode Name="1ch">
   <Channel Number="0">Fog</Channel>
+ </Mode>
+ <Mode Name="2ch Fog+Fan">
+  <Channel Number="0">Fog</Channel>
+  <Channel Number="1">Fan</Channel>
  </Mode>
 </FixtureDefinition>

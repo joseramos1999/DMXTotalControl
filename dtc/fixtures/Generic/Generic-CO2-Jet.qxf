@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>DMX Total Control</Name>
+  <Version>0.1.0</Version>
+  <Author>DMX Total Control</Author>
+ </Creator>
+ <Manufacturer>Generic</Manufacturer>
+ <Model>CO2 Jet</Model>
+ <Type>Effect</Type>
+ <Channel Name="Fire">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Safety">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Safe</Capability>
+  <Capability Min="128" Max="255">Armed</Capability>
+ </Channel>
+ <Mode Name="1ch">
+  <Channel Number="0">Fire</Channel>
+ </Mode>
+ <Mode Name="2ch Fire+Safety">
+  <Channel Number="0">Fire</Channel>
+  <Channel Number="1">Safety</Channel>
+ </Mode>
+</FixtureDefinition>

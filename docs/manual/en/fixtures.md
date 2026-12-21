@@ -9,7 +9,7 @@ To patch a fixture, the program needs its **definition**: which channels it has,
 When you add fixtures in the [Patch](patch.md#adding-fixtures) you choose from all these definitions:
 
 - **The built-in library**: thousands of fixtures from many manufacturers, in `.qxf` format.
-- **The generic fixtures**: 16 basic fixtures under the manufacturer **Generic** (RGB, RGBA, RGBW, RGBWA, RGBWA+UV and white LED PARs, an 8-segment LED bar, spot, beam and wash heads, scanner, strobe, blinder, laser, smoke machine and hazer), plus the **Generic Dimmer**.
+- **The generic fixtures**: 36 fixtures under the manufacturer **Generic**: the basic ones (RGB, RGBA, RGBW, RGBWA, RGBWA+UV and white LED PARs, an 8-segment LED bar, spot, beam and wash heads, scanner, strobe, blinder, laser, smoke machine and hazer), plus the **Generic Dimmer**, and the special-effect machines of the 3D visualizer, with the same channels: CO2 jet (also with colour LEDs), flame machine, cold spark machine, confetti cannon and blower, RGB scan laser and pyrotechnics (gerb, waterfall, comet, mine, airburst, flash pot, smoke pot, cake, fan and line of gerbs, and a 24-channel fireworks battery). The pyrotechnics have “Pyro” in their name and are protected effects, like flames.
 - **The Open Fixture Library**, if you download it.
 - **The GDTF fixtures** you download from GDTF-Share or import.
 - **Your fixtures**: the ones you create on this page or import.

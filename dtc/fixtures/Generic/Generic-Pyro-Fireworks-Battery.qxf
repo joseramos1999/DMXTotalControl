@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE FixtureDefinition>
+<FixtureDefinition xmlns="http://www.qlcplus.org/FixtureDefinition">
+ <Creator>
+  <Name>DMX Total Control</Name>
+  <Version>0.1.0</Version>
+  <Author>DMX Total Control</Author>
+ </Creator>
+ <Manufacturer>Generic</Manufacturer>
+ <Model>Pyro Fireworks Battery</Model>
+ <Type>Effect</Type>
+ <Channel Name="Red peony">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Green peony">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Blue peony">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Purple peony">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Orange peony">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="White peony">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Silver chrysanthemum">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Gold willow">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Silver willow">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Kamuro">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Gold palm">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Crossette">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="White strobe">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Crackling stars">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Ring">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Pistil">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Colour change">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Horsetail">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Fan of 9 comets">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Crossed comets">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Green mine">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Double blue mine">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Salute">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Channel Name="Finale: 7 kamuros">
+  <Group Byte="0">Effect</Group>
+  <Capability Min="0" Max="127">Off</Capability>
+  <Capability Min="128" Max="255">Fire</Capability>
+ </Channel>
+ <Mode Name="24ch">
+  <Channel Number="0">Red peony</Channel>
+  <Channel Number="1">Green peony</Channel>
+  <Channel Number="2">Blue peony</Channel>
+  <Channel Number="3">Purple peony</Channel>
+  <Channel Number="4">Orange peony</Channel>
+  <Channel Number="5">White peony</Channel>
+  <Channel Number="6">Silver chrysanthemum</Channel>
+  <Channel Number="7">Gold willow</Channel>
+  <Channel Number="8">Silver willow</Channel>
+  <Channel Number="9">Kamuro</Channel>
+  <Channel Number="10">Gold palm</Channel>
+  <Channel Number="11">Crossette</Channel>
+  <Channel Number="12">White strobe</Channel>
+  <Channel Number="13">Crackling stars</Channel>
+  <Channel Number="14">Ring</Channel>
+  <Channel Number="15">Pistil</Channel>
+  <Channel Number="16">Colour change</Channel>
+  <Channel Number="17">Horsetail</Channel>
+  <Channel Number="18">Fan of 9 comets</Channel>
+  <Channel Number="19">Crossed comets</Channel>
+  <Channel Number="20">Green mine</Channel>
+  <Channel Number="21">Double blue mine</Channel>
+  <Channel Number="22">Salute</Channel>
+  <Channel Number="23">Finale: 7 kamuros</Channel>
+ </Mode>
+</FixtureDefinition>

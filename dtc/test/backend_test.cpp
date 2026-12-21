@@ -2772,6 +2772,9 @@ private slots:
     void bakAfterFailedFirstSave();
     void zoneRowChanges();
     void recentShowsReadOnce();
+    // the generic special-effect machines, one mode per machine of the 3D
+    // visualizer, with its channels and the kind (and protection) they get here
+    void visualizerEffectFixtures();
 
 private:
     Doc *m_doc = nullptr;
@@ -102675,6 +102678,88 @@ void Backend_Test::recentShowsReadOnce()
     settings.clearRecentShows();
     QVERIFY(settings.recentShows().isEmpty());
     QVERIFY(AppSettings().recentShows().isEmpty());
+}
+
+void Backend_Test::visualizerEffectFixtures()
+{
+    // the 27 machines of the 3D visualizer (fixtures/generate-generic.pl),
+    // each patched: its channels, the kind here (every pyrotechnic a flame,
+    // so protected), a capability at every value, fire and arm from 128
+    struct Machine
+    {
+        const char *model;
+        const char *mode;
+        int channels;
+        const char *kind;
+    };
+    const Machine machines[] = {
+        { "CO2 Jet", "1ch", 1, "co2" }, { "CO2 Jet", "2ch Fire+Safety", 2, "co2" },
+        { "CO2 Jet RGB", "4ch Fire+RGB", 4, "co2" },
+        { "Flame Machine", "2ch Fire+Safety", 2, "flame" }, { "Flame Machine", "3ch Fire+Safety+Height", 3, "flame" },
+        { "Cold Spark Machine", "1ch Height", 1, "spark" }, { "Cold Spark Machine", "2ch Height+Safety", 2, "spark" },
+        { "Confetti Cannon", "1ch", 1, "confetti" }, { "Confetti Blower", "1ch", 1, "confetti" },
+        { "Fog Machine", "1ch", 1, "smoke" }, { "Fog Machine", "2ch Fog+Fan", 2, "smoke" },
+        { "Hazer", "2ch Haze+Fan", 2, "hazer" },
+        { "Pyro Gerb", "1ch", 1, "flame" }, { "Pyro Waterfall", "1ch", 1, "flame" },
+        { "Pyro Comet", "1ch", 1, "flame" }, { "Pyro Mine", "1ch", 1, "flame" },
+        { "Pyro Airburst", "1ch", 1, "flame" }, { "Pyro Flash Pot", "1ch", 1, "flame" },
+        { "Pyro Ring Airburst", "1ch", 1, "flame" }, { "Pyro Half Airburst", "1ch", 1, "flame" },
+        { "Pyro Smoke Pot", "4ch Fire+RGB", 4, "flame" }, { "Pyro Cake", "1ch", 1, "flame" },
+        { "Pyro Gerb Fan", "8ch", 8, "flame" }, { "Pyro Gerb Line", "8ch", 8, "flame" },
+        { "Pyro Fireworks Battery", "24ch", 24, "flame" },
+        { "RGB Scan Laser", "12ch", 12, "laser" }, { "RGB Scan Laser", "16ch", 16, "laser" },
+    };
+    QCOMPARE(int(sizeof(machines) / sizeof(*machines)), 27);
+    quint32 address = 1;
+    for (const Machine &m : machines)
+    {
+        const QString what = QString("%1 · %2").arg(m.model, m.mode);
+        QSet<quint32> before;
+        for (const Fixture *f : m_doc->fixtures())
+            before.insert(f->id());
+        QVERIFY2(m_patch->addFixtures("Generic", m.model, m.mode, "Machine", 0, address, 1) == 1, qPrintable(what));
+        const Fixture *fxi = nullptr;
+        for (const Fixture *f : m_doc->fixtures())
+            fxi = before.contains(f->id()) ? fxi : f;
+        QVERIFY2(fxi != nullptr, qPrintable(what));
+        QVERIFY2(int(fxi->channels()) == m.channels, qPrintable(what));
+        QVERIFY2(m_patch->kindOf(fxi) == m.kind, qPrintable(what + " is " + m_patch->kindOf(fxi)));
+        const bool fires = QString(m.kind) != "smoke" && QString(m.kind) != "hazer" && QString(m.kind) != "laser";
+        QVERIFY2(PatchManager::protectedByDefault(m.kind) == fires, qPrintable(what));
+        for (quint32 c = 0; c < fxi->channels(); c++)
+        {
+            const QLCChannel *ch = fxi->channel(c);
+            for (int v = 0; v < 256; v++)
+                QVERIFY2(ch->searchCapability(uchar(v)) != nullptr, qPrintable(what + " " + ch->name()));
+            const QString on = ch->searchCapability(255)->name();
+            if (on == "Fire" || on == "Armed")
+                QVERIFY2(ch->searchCapability(128)->name() == on &&
+                             ch->searchCapability(127)->name() == (on == "Fire" ? "Off" : "Safe"),
+                         qPrintable(what + " " + ch->name()));
+            // chosen as the safety channel, its window is where it arms
+            // (the default from 1 would write «Safe» while it fires)
+            if (on == "Armed")
+            {
+                QVERIFY(m_patch->setEffectSetting({ fxi->id() }, "safetyChannel", int(c)));
+                const QVariantMap setup = m_patch->effectSettings({ fxi->id() });
+                QVERIFY2(setup.value("safetyFrom").toInt() == 128 && setup.value("safetyTo").toInt() == 255,
+                         qPrintable(what));
+            }
+        }
+        address += quint32(m.channels);
+    }
+    // the battery's fireworks in the visualizer's order; the laser's patterns
+    // 8 values each, then the same ones as beams
+    const QLCFixtureDef *battery = m_doc->fixtureDefCache()->fixtureDef("Generic", "Pyro Fireworks Battery");
+    QVERIFY(battery != nullptr);
+    QCOMPARE(battery->channels().first()->name(), QString("Red peony"));
+    QCOMPARE(battery->channels().last()->name(), QString("Finale: 7 kamuros"));
+    QLCFixtureDef *laser = m_doc->fixtureDefCache()->fixtureDef("Generic", "RGB Scan Laser");
+    QVERIFY(laser != nullptr);
+    const QLCChannel *pattern = laser->channel("Pattern");
+    QVERIFY(pattern != nullptr);
+    QCOMPARE(pattern->searchCapability(40)->name(), QString("Circle"));
+    QCOMPARE(pattern->searchCapability(168)->name(), QString("Circle, drawn as beams"));
 }
 
 #include "backend_test.moc"
