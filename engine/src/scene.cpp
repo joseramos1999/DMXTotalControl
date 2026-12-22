@@ -140,26 +140,35 @@ void Scene::setValue(const SceneValue& scv, bool blind, bool checkHTP)
         }
 
         // if the scene is running, we must
-        // update/add the changed channel
-        if (blind == false && m_fadersMap.isEmpty() == false)
+        // update/add the changed channel. DMX Total Control: without the HTP
+        // check only what changed (a fade under way goes on), in its place (a
+        // fine channel stays with its coarse one)
+        if (blind == false && m_fadersMap.isEmpty() == false && (checkHTP || valChanged))
         {
             Fixture *fixture = doc()->fixture(scv.fxi);
-            if (fixture != NULL)
+            if (fixture != NULL && m_fadersMap.contains(fixture->universe()))
             {
-                quint32 universe = fixture->universe();
-
-                FadeChannel fc(doc(), scv.fxi, scv.channel);
-                fc.setStart(scv.value);
-                fc.setTarget(scv.value);
-                fc.setCurrent(scv.value);
-                fc.setFadeTime(0);
-
-                if (m_fadersMap.contains(universe))
+                const QSharedPointer<GenericFader> fader = m_fadersMap.value(fixture->universe());
+                if (checkHTP == false)
                 {
-                    if (checkHTP == false)
-                        m_fadersMap[universe]->replace(fc);
-                    else
-                        m_fadersMap[universe]->add(fc);
+                    fader->updateChannel(doc(), nullptr, scv.fxi, scv.channel, [&scv](FadeChannel &fc)
+                    {
+                        const int index = fc.channelIndex(scv.channel);
+                        fc.setStart(scv.value, index);
+                        fc.setTarget(scv.value, index);
+                        fc.setCurrent(scv.value, index);
+                        fc.setFadeTime(0);
+                        fc.setDelay(0);
+                    });
+                }
+                else
+                {
+                    FadeChannel fc(doc(), scv.fxi, scv.channel);
+                    fc.setStart(scv.value);
+                    fc.setTarget(scv.value);
+                    fc.setCurrent(scv.value);
+                    fc.setFadeTime(0);
+                    fader->add(fc);
                 }
             }
         }
@@ -172,7 +181,9 @@ void Scene::setValue(const SceneValue& scv, bool blind, bool checkHTP)
 
 void Scene::setValue(quint32 fxi, quint32 ch, uchar value)
 {
-    setValue(SceneValue(fxi, ch, value));
+    // DMX Total Control: playing, it goes down too (with the HTP check a lower
+    // value never reached the output)
+    setValue(SceneValue(fxi, ch, value), false, false);
 }
 
 void Scene::unsetValue(quint32 fxi, quint32 ch)

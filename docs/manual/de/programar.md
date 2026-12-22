@@ -18,7 +18,7 @@ Die Seite enthält von oben nach unten: den Kopf mit seinen Tasten, die [Befehls
 - **„Alles zurücksetzen“**: gibt alle Live-Änderungen frei (Werte und FX). Die Szenen sind wieder zu sehen.
 - **„Auswahl zurücksetzen“**: gibt nur die Änderungen der ausgewählten Fixtures frei.
 - **„Parken“**: parkt die Programmer-Werte der ausgewählten Fixtures am Ausgang (siehe [Parken](programar.md#parken)).
-- **„Snapshot“** und **„Aufnehmen…“**: siehe [Aufnehmen](programar.md#aufnehmen).
+- **„Snapshot“**, **„Aktualisieren…“** und **„Aufnehmen…“**: siehe [Aufnehmen](programar.md#aufnehmen).
 
 In einem schmalen Fenster zeigen einige Tasten nur ihr Symbol; fahren Sie mit der Maus darüber, um ihren Namen zu sehen.
 
@@ -414,6 +414,18 @@ Das Menü **„Snapshot“** enthält:
 
 - **Eine statische oder FX-Szene**: Unter Live oder Szenen lädt **„Im Programmer bearbeiten“** sie in den Programmer. Ändern Sie, was Sie möchten, und drücken Sie unter [Szenen](escenas.md) **„Programmer in dieser Szene speichern“**.
 - **Ein Cue**: Wenn Sie ihn laden (Doppelklick auf den Cue unter Szenen, „Laden“ oder `CUE 3`), erscheint eine Leiste „Cue 3 von ‚Song 1‘ wird bearbeitet“. Ändern Sie die Werte und drücken Sie **„Aktualisieren ▾“**: **„Cue 3 aktualisieren (auch für die folgenden Cues)“** oder **„Nur dieser Cue (die folgenden Cues behalten ihren Look)“**. Das **×** beendet die Bearbeitung des Cues (der Programmer behält seine Werte). **„Nur einige Attribute…“** übernimmt nur die gewählten in den Cue (zum Beispiel die Farbe), und der Rest des Cues ändert sich nicht.
+
+### Aktualisieren, was läuft
+
+Ändern Sie während einer Show in Programmieren, was Sie möchten, und drücken Sie in der Kopfzeile **„Aktualisieren…“**. Ein Fenster listet auf, was läuft und einen der geänderten Kanäle oder FX enthält:
+
+- Statische und FX-**Szenen**, mit der Gruppe, die sie abspielt.
+- **Den laufenden Cue** jeder Cuelist. Wählen Sie einen Cue, erscheint **„Nur diese Cues (die folgenden behalten ihren Look)“**; ohne diese Option gilt die Änderung auch für die folgenden Cues.
+- **Die Paletten**, aus denen diese Werte kommen. Aktualisieren Sie eine, ändern sich alle Szenen und Cuelists, die sie verwenden; das Fenster sagt, wie viele es sind.
+
+Ausgewählt ist, was die Scheinwerfer jetzt zeigen. Was unter einer anderen Szene liegt, trägt den Hinweis „etwas anderes liegt darüber“ und ist nicht ausgewählt, ebenso die Paletten. Jeder Eintrag bekommt nur die Kanäle und FX, die er schon hatte: „Aktualisieren“ fügt nie neue Fixtures oder Kanäle hinzu. Haben Sie etwas geändert, das nichts Laufendes enthält, zählt das Fenster es, und es bleibt im Programmer; um es zu behalten, nehmen Sie **„Aufnehmen…“**. Dort bleiben auch Änderungen an geschützten Spezialeffekten (eine Aktualisierung löst nie einen aus) und ein FX nur für Pan oder nur für Tilt, wo ein Pan/Tilt-FX läuft.
+
+Schritt-Szenen, Superszenen und Colour FX (auch Mappings) stehen nicht in der Liste: Ändern Sie sie unter [Szenen](escenas.md). Mit **„Programmer nach dem Aufnehmen leeren“** wird der Programmer nur geleert, wenn alles, was er enthielt, in dem gespeichert ist, was Sie aktualisiert haben.
 
 ## Den Programmer leeren
 

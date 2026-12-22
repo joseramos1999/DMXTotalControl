@@ -18,7 +18,7 @@ La pagina ha, dall'alto in basso: l'intestazione con i suoi tasti, la [riga di c
 - **«Azzera tutto»**: rilascia tutte le modifiche dal vivo (valori e FX). Le scene tornano visibili.
 - **«Azzera selezione»**: rilascia solo quelle delle fixture selezionate.
 - **«Parcheggia»**: parcheggia in uscita i valori del programmatore delle fixture selezionate (vedi [Parcheggiare](programar.md#parcheggiare)).
-- **«Snapshot»** e **«Registra…»**: vedi [Registrare](programar.md#registrare).
+- **«Snapshot»**, **«Aggiorna…»** e **«Registra…»**: vedi [Registrare](programar.md#registrare).
 
 In una finestra stretta alcuni tasti mostrano solo la loro icona; passando il mouse se ne vede il nome.
 
@@ -414,6 +414,18 @@ Il menu **«Snapshot»** ha:
 
 - **Una scena statica o FX**: da Live o da Scene, **«Modifica nel programmatore»** la carica nel programmatore. Cambia ciò che vuoi e, in [Scene](escenas.md), premi **«Salva il programmatore in questa scena»**.
 - **Una cue**: quando la carichi (doppio clic sulla cue in Scene, «Carica», o `CUE 3`), compare una barra «Modifica della cue 3 di «Canzone 1»». Cambia i valori e premi **«Aggiorna ▾»**: **«Aggiorna la cue 3 (vale anche per le successive)»** o **«Solo questa cue (le successive mantengono il loro aspetto)»**. La **×** smette di modificare la cue (il programmatore mantiene i suoi valori). **«Solo alcuni attributi…»** mette nella cue solo quelli che scegli (per esempio il colore), e il resto della cue non cambia.
+
+### Aggiornare ciò che è in esecuzione
+
+Con uno show in corso, cambia ciò che vuoi in Programma e premi **«Aggiorna…»**, nell'intestazione. Una finestra elenca ciò che è in esecuzione e contiene qualcuno dei canali o degli FX che hai cambiato:
+
+- **Le scene** statiche e FX, con il gruppo che le esegue.
+- **La cue in corso** di ogni cuelist. Se spunti una cue, compare **«Solo queste cue (le successive mantengono il loro aspetto)»**; senza, la modifica vale anche per le cue successive.
+- **Le palette** da cui vengono quei valori. Quando ne aggiorni una, cambiano tutte le scene e le cuelist che la usano; la finestra dice quante sono.
+
+È spuntato ciò che le luci mostrano adesso. Ciò che sta sotto un'altra scena dice «un'altra prevale» e non è spuntato, e nemmeno le palette. Ogni elemento riceve solo i canali e gli FX che aveva già: «Aggiorna» non gli aggiunge mai fixture né canali nuovi. Se hai cambiato qualcosa che niente di ciò che è in esecuzione contiene, la finestra lo conta e resta nel programmatore; per tenerlo, usa **«Registra…»**. Restano lì anche le modifiche agli effetti speciali protetti (un aggiornamento non ne attiva mai uno) e un FX solo di pan o solo di tilt dove ne è in esecuzione uno di pan/tilt.
+
+Le scene a passi, le super scene e i Colour FX (anche i mapping) non sono nell'elenco: cambiali in [Scene](escenas.md). Con **«Svuota il programmatore dopo la registrazione»**, il programmatore si svuota solo se tutto ciò che conteneva è salvato in ciò che hai aggiornato.
 
 ## Svuotare il programmatore
 

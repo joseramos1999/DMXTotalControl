@@ -2832,6 +2832,10 @@ private slots:
     void outputSettingsOnPage();
     void blindPreview();
     void blindPreviewOutput();
+    void updatePlaying();
+    void updatePlayingCue();
+    void updatePlayingOnScreen();
+    void updatePlayingRules();
 
 private:
     Doc *m_doc = nullptr;
@@ -109306,6 +109310,630 @@ void Backend_Test::blindPreviewOutput()
     QVERIFY(QString::fromUtf8(fileBytes(path)).contains("blindPreview") == false);
     const QStringList sent = takeNetSent(net);
     QVERIFY(sent.contains("param 1 outputUni=2") && sent.filter("blindPreview").isEmpty());
+}
+
+/** The row $key of an offer of LiveUpdate (empty: it isn't there) */
+static QVariantMap offered(const QVariantMap &offer, const QString &key)
+{
+    for (const QVariant &v : offer.value("rows").toList())
+        if (v.toMap().value("key").toString() == key)
+            return v.toMap();
+    return QVariantMap();
+}
+
+void Backend_Test::updatePlaying()
+{
+    // what was changed goes into the scenes that play, each one only what it
+    // has already
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 3), 3);
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 21, 1), 1);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5), c = fixtureAtAddress(doc, 10);
+    const quint32 head = fixtureAtAddress(doc, 20);
+    const quint32 pan = doc->fixture(head)->channelNumber(QLCChannel::Pan, QLCChannel::MSB);
+    QVERIFY(pan != QLCChannel::invalid());
+    Programmer *prog = core.programmer();
+    LiveUpdate *update = core.liveUpdate();
+    const Universe *universe = doc->inputOutputMap()->universes().at(0);
+    const auto start = [doc](const char *name, const QList<SceneValue> &values) {
+        Scene *scene = new Scene(doc);
+        scene->setName(QLatin1String(name));
+        for (const SceneValue &v : values)
+            scene->setValue(v);
+        if (doc->addFunction(scene) == false)
+            return static_cast<Scene *>(nullptr);
+        scene->start(doc->masterTimer(), FunctionParent::master());
+        return scene;
+    };
+    const auto program = [prog](quint32 fixture, const char *channel, int value) {
+        prog->selectFixtures({ fixture });
+        prog->setChannelValue(QLatin1String(channel), value);
+    };
+
+    Scene *low = start("Low", { SceneValue(a, 0, 100), SceneValue(a, 1, 50), SceneValue(b, 0, 80), SceneValue(head, pan, 200) });
+    QVERIFY(low != nullptr);
+    QTRY_COMPARE(int(universe->finalValue(1)), 50);
+    Scene *high = start("High", { SceneValue(a, 0, 200), SceneValue(head, pan, 10) });
+    QVERIFY(high != nullptr);
+    QTRY_COMPARE(int(universe->finalValue(0)), 200);
+    QTRY_COMPARE(int(universe->finalValue(ushort(20 + pan))), 10);
+    // (one that doesn't play is never there)
+    Scene *idle = new Scene(doc);
+    idle->setValue(a, 0, 5);
+    QVERIFY(doc->addFunction(idle));
+    const QString lowKey = QString("scene:%1").arg(low->id()), highKey = QString("scene:%1").arg(high->id());
+
+    QVERIFY(update->offer().value("rows").toList().isEmpty());
+    QCOMPARE(update->offer().value("left").toInt(), 0);
+
+    program(a, "dimmer", 150);
+    program(a, "red", 10);
+    program(c, "dimmer", 255);
+    program(head, "pan", 120);
+    QVariantMap offer = update->offer();
+    QCOMPARE(offer.value("rows").toList().size(), 2);
+    QCOMPARE(offered(offer, lowKey).value("channels").toInt(), 3);
+    QCOMPARE(offered(offer, highKey).value("channels").toInt(), 2);
+    // who shows them: the red of the first, the dimmer of the highest, the pan
+    // of the last one started
+    QCOMPARE(offered(offer, lowKey).value("top").toInt(), 1);
+    QCOMPARE(offered(offer, highKey).value("top").toInt(), 2);
+    // (the par nobody has)
+    QCOMPARE(offer.value("left").toInt(), 1);
+
+    QVariantMap result = update->apply({ lowKey }, false);
+    QCOMPARE(result.value("done").toStringList(), QStringList({ lowKey }));
+    QVERIFY(result.value("all").toBool() == false);
+    QCOMPARE(int(low->value(a, 0)), 150);
+    QCOMPARE(int(low->value(a, 1)), 10);
+    QCOMPARE(int(low->value(b, 0)), 80);
+    QCOMPARE(int(low->value(head, pan)), 120);
+    QVERIFY(low->checkValue(SceneValue(c, 0)) == false);
+    QCOMPARE(int(high->value(a, 0)), 200);
+    QCOMPARE(int(high->value(head, pan)), 10);
+    QCOMPARE(int(idle->value(a, 0)), 5);
+    // an offer is good for one update
+    QVERIFY(update->apply({ lowKey }, false).value("done").toStringList().isEmpty());
+
+    // the stage keeps what was updated without the programmer
+    QVERIFY(low->isRunning());
+    prog->clear();
+    QTRY_COMPARE(int(universe->finalValue(1)), 10);
+    QTRY_COMPARE(int(universe->finalValue(10)), 0);
+
+    // the same values: nothing to update, and nothing left out
+    program(a, "red", 10);
+    offer = update->offer();
+    QVERIFY(offer.value("rows").toList().isEmpty());
+    QCOMPARE(offer.value("left").toInt(), 0);
+    // all of it somewhere: the one it had already counts
+    program(b, "dimmer", 60);
+    update->offer();
+    result = update->apply({ lowKey }, false);
+    QVERIFY(result.value("all").toBool());
+    QCOMPARE(int(low->value(b, 0)), 60);
+
+    // an FX: only where the scene has one
+    prog->clear();
+    prog->selectFixtures({ a, b });
+    for (const char *param : { "dimmer", "red" })
+        prog->setFx(QLatin1String(param), { { "linked", true }, { "mode", 1 }, { "swing", 100 }, { "bpm", 60 } });
+    const quint32 fxId = quint32(prog->recordScene("Wave"));
+    prog->clear();
+    FXScene *wave = qobject_cast<FXScene *>(doc->function(fxId));
+    QVERIFY(wave != nullptr);
+    low->stop(FunctionParent::master());
+    high->stop(FunctionParent::master());
+    wave->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_VERIFY(wave->isRunning() && low->isRunning() == false && high->isRunning() == false);
+    prog->selectFixtures({ a, c });
+    for (const char *param : { "dimmer", "red" })
+        prog->setFx(QLatin1String(param), { { "linked", true }, { "mode", 2 }, { "swing", 40 }, { "bpm", 120 } });
+    const QString waveKey = QString("scene:%1").arg(fxId);
+    offer = update->offer();
+    QCOMPARE(offered(offer, waveKey).value("fx").toInt(), 2);
+    QCOMPARE(offered(offer, waveKey).value("channels").toInt(), 0);
+    QCOMPARE(offer.value("left").toInt(), 2);
+    QVERIFY(update->apply({ waveKey }, false).value("all").toBool() == false);
+    // the par of both has the new ones, the other its own, the third none;
+    // each pair linked on its own
+    QHash<quint32, int> modes;
+    QHash<quint32, QSet<int>> links;
+    for (const FXScene::Layer &layer : wave->layers())
+    {
+        for (quint32 fixture : layer.fixtures)
+        {
+            modes.insert(fixture, layer.mode);
+            links[fixture].insert(layer.link);
+        }
+    }
+    QCOMPARE(modes, (QHash<quint32, int>({ { a, 2 }, { b, 1 } })));
+    QCOMPARE(links.value(a).size(), 1);
+    QCOMPARE(links.value(b).size(), 1);
+    QVERIFY(links.value(a) != links.value(b) && links.value(a).contains(0) == false && links.value(b).contains(0) == false);
+    QVERIFY(wave->isRunning());
+}
+
+void Backend_Test::updatePlayingCue()
+{
+    // the cue on stage, with the next ones or alone; the palette its values
+    // come from
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5);
+    typedef Cuelist::Key Key;
+    Programmer *prog = core.programmer();
+    LiveUpdate *update = core.liveUpdate();
+    Cuelist *list = new Cuelist(doc);
+    list->setName("Song");
+    QVERIFY(doc->addFunction(list));
+    list->addCue(testCue(1000, { { Key(a, 0), 255 }, { Key(a, 1), 10 } }));
+    list->addCue(testCue(2000, { { Key(b, 0), 100 } }));
+    list->addCue(testCue(3000, { { Key(b, 0), 50 } }));
+    list->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_COMPARE(list->status().current, 0);
+    list->goToCue(1, true);
+    QTRY_COMPARE(list->status().current, 1);
+
+    prog->selectFixtures({ a });
+    prog->setChannelValue("red", 99);
+    QVariantMap offer = update->offer();
+    QCOMPARE(offer.value("rows").toList().size(), 1);
+    QVariantMap row = offer.value("rows").toList().first().toMap();
+    QCOMPARE(row.value("kind").toString(), QString("cue"));
+    QCOMPARE(row.value("cue").toString(), QString("2"));
+    QCOMPARE(row.value("channels").toInt(), 1);
+    QCOMPARE(row.value("top").toInt(), 1);
+    // alone: the next one keeps what it showed
+    QVERIFY(update->apply({ row.value("key").toString() }, true).value("all").toBool());
+    QCOMPARE(int(list->trackedState(0).values.value(Key(a, 1))), 10);
+    QCOMPARE(int(list->trackedState(1).values.value(Key(a, 1))), 99);
+    QCOMPARE(int(list->trackedState(2).values.value(Key(a, 1))), 10);
+    // a cue recorded before it meanwhile: still the one on stage
+    prog->setChannelValue("dimmer", 77);
+    update->offer();
+    list->addCue(testCue(500, { { Key(b, 1), 5 } }));
+    QVERIFY(update->apply({ row.value("key").toString() }, false).value("all").toBool());
+    QCOMPARE(int(list->trackedState(1).values.value(Key(a, 0))), 255);
+    QCOMPARE(int(list->trackedState(2).values.value(Key(a, 0))), 77);
+    QCOMPARE(int(list->trackedState(3).values.value(Key(a, 0))), 77);
+    list->stop(FunctionParent::master());
+
+    // two scenes with one palette, one of them playing
+    prog->clear();
+    prog->selectFixtures({ a, b });
+    prog->setColor(QColor(255, 0, 0));
+    const int palette = core.palettes()->record("colour", "Warm");
+    QVERIFY(palette > 0);
+    const quint32 one = quint32(prog->recordScene("One")), two = quint32(prog->recordScene("Two"));
+    const auto red = [doc](quint32 scene, quint32 fixture) { return int(qobject_cast<Scene *>(doc->function(scene))->value(fixture, 1)); };
+    QCOMPARE(red(one, a), 255);
+    doc->function(one)->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_VERIFY(doc->function(one)->isRunning() && list->isRunning() == false);
+    prog->clear();
+    prog->selectFixtures({ a });
+    prog->setChannelValue("red", 120);
+    const QString sceneKey = QString("scene:%1").arg(one), paletteKey = QString("palette:%1").arg(palette);
+    offer = update->offer();
+    QCOMPARE(offered(offer, sceneKey).value("channels").toInt(), 1);
+    QCOMPARE(offered(offer, paletteKey).value("channels").toInt(), 1);
+    QCOMPARE(offered(offer, paletteKey).value("uses").toInt(), 2);
+    // the scene alone: its value is its own now, the other keeps the palette
+    QVERIFY(update->apply({ sceneKey }, false).value("all").toBool());
+    QCOMPARE(red(one, a), 120);
+    QCOMPARE(red(two, a), 255);
+    // (another value of the same one: no palette any more)
+    prog->setChannelValue("red", 130);
+    QVERIFY(offered(update->offer(), paletteKey).isEmpty());
+    // the palette, from a channel that still comes from it: every scene with it
+    prog->clear();
+    prog->selectFixtures({ b });
+    prog->setChannelValue("red", 60);
+    update->offer();
+    QVariantMap result = update->apply({ sceneKey, paletteKey }, false);
+    QCOMPARE(result.value("done").toStringList(), QStringList({ paletteKey, sceneKey }));
+    QVERIFY(result.value("all").toBool());
+    QCOMPARE(red(one, b), 60);
+    QCOMPARE(red(two, b), 60);
+    // (and it still comes from it)
+    prog->clear();
+    prog->setChannelValue("red", 61);
+    QCOMPARE(offered(update->offer(), paletteKey).value("channels").toInt(), 1);
+}
+
+void Backend_Test::updatePlayingOnScreen()
+{
+    // the real dialog: the scene that plays is ticked, its palette not
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 1), 1);
+    const quint32 a = fixtureAtAddress(doc, 0);
+    Programmer *prog = core.programmer();
+    prog->selectFixtures({ a });
+    prog->setColor(QColor(255, 0, 0));
+    const int palette = core.palettes()->record("colour", "Warm");
+    const quint32 id = quint32(prog->recordScene("One"));
+    Scene *scene = qobject_cast<Scene *>(doc->function(id));
+    QVERIFY(palette > 0 && scene != nullptr);
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    QTRY_VERIFY(scene->isRunning());
+    prog->clear();
+    prog->selectFixtures({ a });
+    prog->setChannelValue("red", 120);
+
+    QTemporaryDir dir;
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QCOMPARE(railModuleIn(dir), QString());
+    QVERIFY(QFile::copy(QStringLiteral(DTC_QML "/programmer/LiveUpdateDialog.qml"), module + QStringLiteral("/LiveUpdateDialog.qml")));
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"),
+                      readUtf8(module + QStringLiteral("/qmldir")) + QStringLiteral("LiveUpdateDialog 1.0 LiveUpdateDialog.qml\n")));
+    const QString stub = QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject {
+        readonly property string theme: "dark"
+        readonly property bool clearAfterRecord: true
+    }
+    readonly property var liveUpdate: realUpdate
+    readonly property var programmer: realProgrammer
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), stub));
+    const QString page = QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+Item {
+    id: root
+    property string told
+    function ask() { dialog.ask() }
+    LiveUpdateDialog { id: dialog; onUpdated: (text) => root.told = text }
+}
+)QML");
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("page.qml")), page));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realUpdate"), core.liveUpdate());
+    view.rootContext()->setContextProperty(QStringLiteral("realProgrammer"), prog);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(800, 600);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("page.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QLatin1String(name)); };
+    const auto click = [&view](QQuickItem *item) {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.requestUpdate();
+        QTRY_VERIFY(frames.count() > 0);
+        QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    };
+
+    QVERIFY(QMetaObject::invokeMethod(view.rootObject(), "ask"));
+    QTRY_VERIFY(named("update scene") != nullptr && named("update scene")->isVisible());
+    QTRY_VERIFY(named("update palette") != nullptr);
+    QVERIFY(named("update scene")->property("checked").toBool());
+    QVERIFY(named("update palette")->property("checked").toBool() == false);
+    QVERIFY(named("updateCueOnly") == nullptr || named("updateCueOnly")->isVisible() == false);
+    // none: nothing to accept
+    click(named("update scene"));
+    QTRY_VERIFY(named("updateAccept")->isEnabled() == false);
+    click(named("update palette"));
+    QTRY_VERIFY(named("updateAccept")->isEnabled());
+    click(named("updateAccept"));
+    QTRY_COMPARE(int(scene->value(a, 1)), 120);
+    QVERIFY(view.rootObject()->property("told").toString().contains("Warm"));
+    QVERIFY(prog->hasValues() == false);
+    QCOMPARE(core.palettes()->scenePalettes(id).size(), 1);
+
+    // nothing changed: it says so, without the button
+    QVERIFY(QMetaObject::invokeMethod(view.rootObject(), "ask"));
+    QTRY_VERIFY(named("updateAccept") != nullptr && named("updateAccept")->isVisible() == false);
+    QCOMPARE(warnings, QStringList());
+}
+
+void Backend_Test::updatePlayingRules()
+{
+    // what an update leaves as it was
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 4), 4);
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 21, 1), 1);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5), c = fixtureAtAddress(doc, 10);
+    const quint32 d = fixtureAtAddress(doc, 15), head = fixtureAtAddress(doc, 20);
+    typedef Cuelist::Key Key;
+    Programmer *prog = core.programmer();
+    LiveUpdate *update = core.liveUpdate();
+    const Universe *universe = doc->inputOutputMap()->universes().at(0);
+    const auto start = [doc](Function *function) {
+        function->start(doc->masterTimer(), FunctionParent::master());
+        return QTest::qWaitFor([function]() { return function->isRunning(); });
+    };
+    const auto stop = [](Function *function) {
+        function->stop(FunctionParent::master());
+        return QTest::qWaitFor([function]() { return function->isRunning() == false; });
+    };
+    const auto make = [doc](const QList<SceneValue> &values) {
+        Scene *scene = new Scene(doc);
+        for (const SceneValue &v : values)
+            scene->setValue(v);
+        return doc->addFunction(scene) ? scene : nullptr;
+    };
+    const auto keyOf = [](const Function *function) { return QString("scene:%1").arg(function->id()); };
+    const auto program = [prog](quint32 fixture, const char *channel, int value) {
+        prog->selectFixtures({ fixture });
+        prog->setChannelValue(QLatin1String(channel), value);
+    };
+
+    // a palette on a fixture it wasn't recorded on: it isn't offered (it
+    // would become a fan, and its other fixtures would change)
+    prog->selectFixtures({ a });
+    prog->setColor(QColor(255, 0, 0));
+    const int warm = core.palettes()->record("colour", "Warm");
+    prog->selectFixtures({ a, b });
+    QCOMPARE(core.palettes()->apply(warm), 2);
+    Scene *one = qobject_cast<Scene *>(doc->function(quint32(prog->recordScene("One"))));
+    QVERIFY(warm > 0 && one != nullptr);
+    Scene *plain = make({ SceneValue(a, 2, 0) });
+    QVERIFY(plain != nullptr && start(one) && start(plain));
+    prog->clear();
+    program(b, "green", 100);
+    const QString palette = QString("palette:%1").arg(warm);
+    QVERIFY(offered(update->offer(), palette).isEmpty());
+    QCOMPARE(offered(update->offer(), keyOf(one)).value("channels").toInt(), 1);
+    prog->clear();
+    program(a, "green", 100);
+    QVERIFY(offered(update->offer(), palette).isEmpty() == false);
+    const QVariantMap both = update->apply({ palette, keyOf(one), keyOf(plain) }, false);
+    QCOMPARE(both.value("done").toStringList().size(), 3);
+    QVERIFY(both.value("all").toBool());
+    QCOMPARE(core.palettes()->valuesFor(warm, a).value(1), uchar(255));
+    QCOMPARE(core.palettes()->valuesFor(warm, a).value(2), uchar(100));
+    QCOMPARE(core.palettes()->sceneRefs(one->id()).value(Key(a, 2), -1), warm);
+    QCOMPARE(int(one->value(a, 2)), 100);
+    // (the scene with a value of its own takes it, not the palette)
+    QCOMPARE(int(plain->value(a, 2)), 100);
+    QVERIFY(core.palettes()->sceneRefs(plain->id()).isEmpty());
+    QVERIFY(stop(one) && stop(plain));
+
+    // a scene that fades in: only what is updated jumps, and its fixtures
+    // keep their order
+    Scene *slow = make({ SceneValue(c, 0, 250), SceneValue(a, 0, 250) });
+    QVERIFY(slow != nullptr);
+    slow->setFadeInSpeed(60000);
+    QCOMPARE(slow->fixtures(), QList<quint32>({ c, a }));
+    QVERIFY(start(slow));
+    prog->clear();
+    program(c, "dimmer", 200);
+    update->offer();
+    QVERIFY(update->apply({ keyOf(slow) }, false).value("all").toBool());
+    prog->clear();
+    QTRY_COMPARE(int(universe->finalValue(10)), 200);
+    // (what a palette writes again as it was fades on)
+    slow->setValue(a, 0, 250);
+    QTest::qWait(100);
+    QVERIFY(universe->finalValue(0) < 100);
+    QCOMPARE(slow->fixtures(), QList<quint32>({ c, a }));
+    QVERIFY(stop(slow));
+    // the same with an FX in it, on a third one
+    FXScene *moving = new FXScene(doc);
+    moving->setFixtures({ a, b, c });
+    moving->setValues({ { Key(a, 0), 250 }, { Key(b, 0), 250 }, { Key(c, 0), 250 } });
+    FXScene::Layer onB;
+    onB.param = "dimmer";
+    onB.fixtures = { b };
+    onB.swing = 0;
+    moving->setLayers({ onB });
+    moving->setFadeInSpeed(60000);
+    QVERIFY(doc->addFunction(moving) && start(moving));
+    QTest::qWait(100);
+    moving->setValue(c, 0, 200);
+    moving->setValue(a, 0, 250);
+    QTRY_COMPARE(int(universe->finalValue(10)), 200);
+    QVERIFY(universe->finalValue(0) < 100);
+    QVERIFY(universe->finalValue(5) < 100);
+    QVERIFY(stop(moving));
+
+    // a coarse channel on its own: the fine one stays
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "11ch Standard", "Fine", 0, 41, 1), 1);
+    const quint32 fine = fixtureAtAddress(doc, 40);
+    const quint32 coarseCh = doc->fixture(fine)->channelNumber(QLCChannel::Pan, QLCChannel::MSB);
+    const quint32 fineCh = doc->fixture(fine)->channelNumber(QLCChannel::Pan, QLCChannel::LSB);
+    QVERIFY(coarseCh != QLCChannel::invalid() && fineCh != QLCChannel::invalid());
+    Scene *aim = make({ SceneValue(fine, coarseCh, 100), SceneValue(fine, fineCh, 50) });
+    QVERIFY(aim != nullptr && start(aim));
+    QTRY_COMPARE(int(universe->finalValue(ushort(40 + fineCh))), 50);
+    aim->setValue(fine, coarseCh, 30);
+    QTRY_COMPARE(int(universe->finalValue(ushort(40 + coarseCh))), 30);
+    QCOMPARE(int(universe->finalValue(ushort(40 + fineCh))), 50);
+    QVERIFY(stop(aim));
+
+    // the one on top already has it: the one below isn't what the lights show
+    Scene *low = make({ SceneValue(a, 0, 100), SceneValue(a, 1, 30) }), *high = make({ SceneValue(a, 0, 220) });
+    QVERIFY(low != nullptr && high != nullptr && start(low) && start(high));
+    QTRY_COMPARE(int(universe->finalValue(0)), 220);
+    QTRY_COMPARE(int(universe->finalValue(1)), 30);
+    program(a, "dimmer", 150);
+    QVariantMap offer = update->offer();
+    QCOMPARE(offered(offer, keyOf(high)).value("top").toInt(), 1);
+    QCOMPARE(offered(offer, keyOf(low)).value("top").toInt(), 0);
+    QVERIFY(update->apply({ keyOf(high) }, false).value("all").toBool());
+    offer = update->offer();
+    QVERIFY(offered(offer, keyOf(high)).isEmpty());
+    QCOMPARE(offered(offer, keyOf(low)).value("top").toInt(), 0);
+    // what changes after the offer isn't given for recorded
+    program(a, "red", 30);
+    update->offer();
+    program(a, "red", 90);
+    QVERIFY(update->apply({ keyOf(low) }, false).value("all").toBool() == false);
+    QCOMPARE(int(low->value(a, 0)), 150);
+    QCOMPARE(int(low->value(a, 1)), 30);
+    QVERIFY(stop(high));
+    // one that has the same on what it shows, and another thing on what it
+    // doesn't: not what the lights show either
+    Scene *under = make({ SceneValue(a, 0, 220), SceneValue(a, 1, 5) });
+    QVERIFY(stop(low) && under != nullptr && start(under));
+    QTRY_COMPARE(int(universe->finalValue(0)), 220);
+    QVERIFY(start(low));
+    QTRY_COMPARE(int(universe->finalValue(1)), 30);
+    prog->clear();
+    program(a, "dimmer", 220);
+    program(a, "red", 90);
+    offer = update->offer();
+    QCOMPARE(offered(offer, keyOf(under)).value("channels").toInt(), 1);
+    QCOMPARE(offered(offer, keyOf(under)).value("top").toInt(), 0);
+    QCOMPARE(offered(offer, keyOf(low)).value("top").toInt(), 1);
+    QVERIFY(stop(under));
+
+    // a cue with an FX of its own, or of an Override list, shows it
+    for (const bool over : { false, true })
+    {
+        Cuelist *list = new Cuelist(doc);
+        QVERIFY(doc->addFunction(list));
+        Cuelist::Cue cue = testCue(1000, { { Key(a, 0), uchar(over ? 40 : 250) } });
+        if (over)
+        {
+            list->setMode(Cuelist::ModeOverride);
+        }
+        else
+        {
+            FXScene::Layer layer;
+            layer.param = "dimmer";
+            layer.fixtures = { a };
+            cue.fx.append(layer);
+        }
+        list->addCue(cue);
+        QVERIFY(start(list));
+        QTRY_COMPARE(list->status().current, 0);
+        prog->clear();
+        program(a, "dimmer", 77);
+        const QString cueKey = QString("cue:%1:%2").arg(list->id()).arg(list->cueAt(0).uid);
+        QTRY_COMPARE(offered(update->offer(), cueKey).value("top").toInt(), 1);
+        QCOMPARE(offered(update->offer(), keyOf(low)).value("top").toInt(), 0);
+        QVERIFY(stop(list));
+    }
+    QVERIFY(stop(low));
+
+    // one FX over the fixtures of two scenes: each half stays in its place
+    QList<FXScene *> halves;
+    for (const QVariantList &fixtures : { QVariantList({ a, b }), QVariantList({ c, d }) })
+    {
+        prog->clear();
+        prog->selectFixtures(fixtures);
+        prog->setFx("dimmer", { { "mode", 1 }, { "swing", 100 }, { "bpm", 60 }, { "wave", -1 } });
+        halves.append(qobject_cast<FXScene *>(doc->function(quint32(prog->recordScene("Half")))));
+        QVERIFY(halves.last() != nullptr && start(halves.last()));
+    }
+    prog->clear();
+    prog->selectFixtures({ a, b, c, d });
+    prog->setFx("dimmer", { { "mode", 1 }, { "swing", 60 }, { "bpm", 60 }, { "wave", -1 } });
+    offer = update->offer();
+    QCOMPARE(offered(offer, keyOf(halves.at(0))).value("top").toInt(), 2);
+    QCOMPARE(offered(offer, keyOf(halves.at(1))).value("top").toInt(), 2);
+    QVERIFY(update->apply({ keyOf(halves.at(0)), keyOf(halves.at(1)) }, false).value("all").toBool());
+    for (FXScene *half : std::as_const(halves))
+    {
+        QCOMPARE(half->layers().size(), 1);
+        QCOMPARE(half->layers().first().swing, 60);
+        QCOMPARE(half->layers().first().spread, QList<quint32>({ a, b, c, d }));
+        QVERIFY(stop(half));
+    }
+
+    // the FX of a cue on some of its fixtures: the others keep their places,
+    // until the same FX is only theirs
+    prog->clear();
+    prog->selectFixtures({ a, b, c, d });
+    const QVariantMap quad({ { "mode", 1 }, { "swing", 100 }, { "bpm", 60 }, { "wave", -1 } });
+    prog->setFx("dimmer", quad);
+    Cuelist *song = new Cuelist(doc);
+    QVERIFY(doc->addFunction(song));
+    Cuelist::Cue chorus = testCue(1000, { { Key(a, 1), 10 } });
+    chorus.fx = prog->fxIn(QStringList());
+    QCOMPARE(chorus.fx.size(), 1);
+    song->addCue(chorus);
+    QVERIFY(start(song));
+    QTRY_COMPARE(song->status().current, 0);
+    const QString chorusKey = QString("cue:%1:%2").arg(song->id()).arg(song->cueAt(0).uid);
+    prog->clear();
+    prog->selectFixtures({ a });
+    prog->setFx("dimmer", { { "mode", 2 }, { "swing", 30 }, { "bpm", 60 } });
+    QCOMPARE(offered(update->offer(), chorusKey).value("fx").toInt(), 1);
+    QVERIFY(update->apply({ chorusKey }, false).value("all").toBool());
+    QCOMPARE(song->cueAt(0).fx.size(), 2);
+    QCOMPARE(song->cueAt(0).fx.first().fixtures, QList<quint32>({ b, c, d }));
+    QCOMPARE(song->cueAt(0).fx.first().spread, QList<quint32>({ a, b, c, d }));
+    prog->clear();
+    prog->selectFixtures({ b, c, d });
+    prog->setFx("dimmer", quad);
+    QCOMPARE(offered(update->offer(), chorusKey).value("fx").toInt(), 1);
+    QVERIFY(update->apply({ chorusKey }, false).value("all").toBool());
+    QCOMPARE(song->cueAt(0).fx.size(), 2);
+    for (const FXScene::Layer &layer : song->cueAt(0).fx)
+        QVERIFY(layer.spread.isEmpty() || layer.spread == layer.fixtures);
+    QVERIFY(stop(song));
+
+    // an FX on pan alone doesn't take the tilt of a pan/tilt one
+    prog->clear();
+    prog->selectFixtures({ head });
+    prog->setFx("pantilt", { { "swing", 30 } });
+    FXScene *circle = qobject_cast<FXScene *>(doc->function(quint32(prog->recordScene("Circle"))));
+    QVERIFY(circle != nullptr && start(circle));
+    prog->clear();
+    prog->selectFixtures({ head });
+    prog->setFx("pan", { { "swing", 80 } });
+    offer = update->offer();
+    QVERIFY(offered(offer, keyOf(circle)).isEmpty());
+    QCOMPARE(offer.value("left").toInt(), 1);
+    QVERIFY(stop(circle));
+
+    // a protected special effect: what plays never fires it from here
+    // (nor through a palette that the light beside it has too)
+    prog->clear();
+    prog->selectFixtures({ a, d });
+    prog->setColor(QColor(0, 0, 255));
+    const int blue = core.palettes()->record("colour", "Blue");
+    Scene *mixed = qobject_cast<Scene *>(doc->function(quint32(prog->recordScene("Mixed"))));
+    QVERIFY(blue > 0 && mixed != nullptr && start(mixed));
+    prog->clear();
+    program(a, "red", 90);
+    const QString blueKey = QString("palette:%1").arg(blue);
+    QVERIFY(offered(update->offer(), blueKey).isEmpty() == false);
+    QVERIFY(core.patch()->setEffectSetting({ d }, "protected", true));
+    offer = update->offer();
+    QCOMPARE(offered(offer, keyOf(mixed)).value("channels").toInt(), 1);
+    QVERIFY(offered(offer, blueKey).isEmpty());
+    QVERIFY(stop(mixed));
+    Scene *safe = make({ SceneValue(d, 0, 0) });
+    QVERIFY(safe != nullptr && start(safe));
+    prog->clear();
+    program(d, "dimmer", 255);
+    QCOMPARE(int(prog->valueMap().value(Key(d, 0))), 255);
+    offer = update->offer();
+    QVERIFY(offer.value("rows").toList().isEmpty());
+    QCOMPARE(offer.value("left").toInt(), 1);
+    QVERIFY(update->apply({ keyOf(safe) }, false).value("done").toStringList().isEmpty());
+    QCOMPARE(int(safe->value(d, 0)), 0);
 }
 
 #include "backend_test.moc"

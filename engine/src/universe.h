@@ -541,6 +541,11 @@ public:
     bool isTopOfPriority(const QSharedPointer<GenericFader> &fader,
                          const QList<QSharedPointer<GenericFader>> &ignore = QList<QSharedPointer<GenericFader>>());
 
+    /** DMX Total Control: which function of $among shows the channel of a
+     *  fixture: the one that writes it last, or the highest of its priority
+     *  (HTP). Function::invalidId(): none has it */
+    quint32 topFunction(quint32 fixtureID, quint32 channel, const QSet<quint32> &among);
+
     /** DMX Total Control: $fader goes after the other faders of its priority */
     void raiseFader(const QSharedPointer<GenericFader> &fader);
 

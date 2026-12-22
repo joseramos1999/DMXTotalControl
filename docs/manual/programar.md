@@ -18,7 +18,7 @@ La página tiene, de arriba abajo: la cabecera con sus botones, la [línea de co
 - **«Restablecer todo»**: libera todas las ediciones en vivo (valores y FX). Las escenas vuelven a verse.
 - **«Restablecer selección»**: libera solo las de los fixtures seleccionados.
 - **«Aparcar»**: aparca en la salida los valores del programador de los fixtures seleccionados (consulta [Aparcar](programar.md#aparcar)).
-- **«Snapshot»** y **«Grabar…»**: consulta [Grabar](programar.md#grabar).
+- **«Snapshot»**, **«Actualizar…»** y **«Grabar…»**: consulta [Grabar](programar.md#grabar).
 
 En una ventana estrecha algunos botones muestran solo su icono; al pasar el ratón se ve su nombre.
 
@@ -414,6 +414,18 @@ El menú **«Snapshot»** tiene:
 
 - **Una escena estática o FX**: desde Directo o Escenas, **«Editar en el programador»** la carga en el programador. Cambia lo que quieras y, en [Escenas](escenas.md), pulsa **«Guardar el programador en esta escena»**.
 - **Una cue**: al cargarla (doble clic en la cue en Escenas, «Cargar», o `CUE 3`), aparece una barra «Editando la cue 3 de «Canción 1»». Cambia los valores y pulsa **«Actualizar ▾»**: **«Actualizar la cue 3 (sigue en las siguientes)»** o **«Solo esta cue (las siguientes mantienen su aspecto)»**. La **×** deja de editar la cue (el programador mantiene sus valores). **«Solo unos atributos…»** mete en la cue solo los que elijas (por ejemplo, el color), y el resto de la cue no cambia.
+
+### Actualizar lo que suena
+
+Con un show en marcha, cambia lo que quieras en Programar y pulsa **«Actualizar…»**, en la cabecera. Una ventana lista lo que está sonando y tiene alguno de los canales o FX que has cambiado:
+
+- **Escenas** estáticas y FX, con el grupo que las toca.
+- **La cue en curso** de cada cuelist. Si marcas una cue, aparece **«Solo estas cues (las siguientes mantienen su aspecto)»**; sin marcarlo, el cambio sigue en las cues siguientes.
+- **Las paletas** de las que vienen esos valores. Al actualizar una, cambian todas las escenas y cuelists que la usan; la ventana dice cuántas son.
+
+Sale marcado lo que ahora manda en las luces. Lo que queda por debajo de otra escena dice «otra manda por encima» y sale sin marcar, y las paletas también. Cada elemento recibe solo los canales y los FX que ya tenía: «Actualizar» nunca le añade fixtures ni canales nuevos. Si has cambiado algo que nada de lo que suena tiene, la ventana lo cuenta y se queda en el programador; para guardarlo, usa **«Grabar…»**. También se quedan ahí los cambios en efectos especiales protegidos (actualizar nunca dispara uno) y un FX solo de pan o solo de tilt donde suena uno de pan/tilt.
+
+Las escenas de pasos, las super escenas y los Colour FX (también los mappings) no salen en la lista: cámbialas en [Escenas](escenas.md). Con **«Limpiar el programador después de grabar»**, el programador se vacía solo si todo lo que tenía está guardado en lo que has actualizado.
 
 ## Limpiar el programador
 

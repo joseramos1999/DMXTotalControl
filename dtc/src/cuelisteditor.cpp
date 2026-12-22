@@ -1039,16 +1039,28 @@ int CuelistEditor::newCueTime(const Cuelist *cl, int index)
     return 0;
 }
 
+FXScene::Layer CuelistEditor::layerWithout(FXScene::Layer layer, const QSet<FxKey> &keys)
+{
+    const QList<quint32> places = layer.spread.isEmpty() ? layer.fixtures : layer.spread;
+    if (trimLayer(layer, keys))
+        layer.spread = places;
+    return layer;
+}
+
 bool CuelistEditor::updateCue(quint32 id, int index, const QVariantMap &opts)
+{
+    const QStringList parts = opts.value("parts").toStringList();
+    return updateCue(id, index, opts, programmerValues(parts), programmerRefs(), m_programmer->fxIn(parts));
+}
+
+bool CuelistEditor::updateCue(quint32 id, int index, const QVariantMap &opts, const QHash<Key, uchar> &values,
+                              const QHash<Key, int> &refs, QList<FXScene::Layer> layers)
 {
     Cuelist *cl = cuelist(id);
     if (cl == nullptr || index < 0 || index >= cl->cueCount())
         return false;
 
     EditScope scope(this, id, tr("Update cue %1").arg(Cuelist::numberToString(cl->cueAt(index).number)));
-    const QStringList parts = opts.value("parts").toStringList();
-    const QHash<Key, uchar> values = programmerValues(parts);
-    QList<FXScene::Layer> layers = m_programmer->fxIn(parts);
     if (values.isEmpty() && layers.isEmpty())
     {
         emit message(tr("The programmer is empty: there is nothing to update"));
@@ -1061,7 +1073,6 @@ bool CuelistEditor::updateCue(quint32 id, int index, const QVariantMap &opts)
         cue.block = true;
     const Cuelist::State before = cl->stateBefore(index);
     const Cuelist::State previous = cl->trackedState(index);
-    const QHash<Key, int> refs = programmerRefs();
 
     for (auto it = values.cbegin(); it != values.cend(); ++it)
     {
@@ -1132,13 +1143,13 @@ bool CuelistEditor::updateCue(quint32 id, int index, const QVariantMap &opts)
         QList<FXScene::Layer> fx;
         for (FXScene::Layer own : std::as_const(cue.fx))
         {
-            if (kept == false && tracked == false && own == layer)
+            if (kept == false && tracked == false && own == layer && own.samePlaces(layer))
             {
                 kept = true;
                 fx.append(own);
                 continue;
             }
-            trimLayer(own, slotKeys);
+            own = layerWithout(own, slotKeys);
             if (own.fixtures.isEmpty() == false)
                 fx.append(own);
         }

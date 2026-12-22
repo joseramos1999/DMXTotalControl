@@ -298,11 +298,12 @@ void PaletteManager::slotStatesChanged()
     emit statesChanged();
 }
 
-QList<PaletteManager::Entry> PaletteManager::entriesFromProgrammer(const QString &type) const
+QList<PaletteManager::Entry> PaletteManager::entriesFromProgrammer(const QString &type,
+                                                                   const QSet<QPair<quint32, quint32>> *channels) const
 {
     QList<Entry> list;
     const QMap<QPair<quint32, quint32>, uchar> &values = m_programmer->valueMap();
-    for (quint32 fid : m_programmer->selectionIds())
+    for (quint32 fid : channels != nullptr ? m_programmer->valueFixturesInOrder() : m_programmer->selectionIds())
     {
         Fixture *fxi = m_doc->fixture(fid);
         if (fxi == nullptr)
@@ -319,7 +320,8 @@ QList<PaletteManager::Entry> PaletteManager::entriesFromProgrammer(const QString
         {
             auto it = values.constFind(qMakePair(fid, c));
             const QLCChannel *ch = fxi->channel(c);
-            if (it == values.constEnd() || records(type, ch) == false)
+            if (it == values.constEnd() || records(type, ch) == false ||
+                (channels != nullptr && channels->contains(it.key()) == false))
                 continue;
 
             Value v;
@@ -770,7 +772,7 @@ int PaletteManager::record(const QString &type, const QString &name, int number)
     return p.id;
 }
 
-void PaletteManager::linkProgrammer(int id)
+void PaletteManager::linkProgrammer(int id, const QSet<QPair<quint32, quint32>> *channels)
 {
     const Palette *p = find(id);
     if (p == nullptr)
@@ -779,21 +781,42 @@ void PaletteManager::linkProgrammer(int id)
     const QList<quint32> selection = m_programmer->selectionIds();
     for (const Entry &e : p->entries)
     {
-        if (selection.contains(e.fixture) == false)
+        if (channels == nullptr && selection.contains(e.fixture) == false)
             continue;
         for (const Value &v : e.values)
-            if (m_programmer->valueMap().contains(qMakePair(e.fixture, v.channel)))
-                refs.insert(qMakePair(e.fixture, v.channel), id);
+        {
+            const QPair<quint32, quint32> key(e.fixture, v.channel);
+            if (m_programmer->valueMap().contains(key) && (channels == nullptr || channels->contains(key)))
+                refs.insert(key, id);
+        }
     }
     m_programmer->setPaletteRefs(refs);
 }
 
 bool PaletteManager::update(int id)
 {
+    return updateWith(id, nullptr);
+}
+
+bool PaletteManager::updateChannels(int id, const QSet<QPair<quint32, quint32>> &channels)
+{
+    return updateWith(id, &channels);
+}
+
+bool PaletteManager::recordedOn(int id, quint32 fixture) const
+{
+    const Palette *p = find(id);
+    return p != nullptr && std::any_of(p->entries.cbegin(), p->entries.cend(), [this, fixture](const Entry &e) {
+        return e.fixture == fixture && sameType(e, m_doc->fixture(fixture));
+    });
+}
+
+bool PaletteManager::updateWith(int id, const QSet<QPair<quint32, quint32>> *channels)
+{
     Palette *p = find(id);
     if (p == nullptr)
         return false;
-    const QList<Entry> entries = entriesFromProgrammer(p->type);
+    const QList<Entry> entries = entriesFromProgrammer(p->type, channels);
     if (entries.isEmpty())
         return false;
 
@@ -827,7 +850,7 @@ bool PaletteManager::update(int id)
     for (const Entry &entry : entries)
         p->places.remove(entry.fixture);
 
-    linkProgrammer(id);
+    linkProgrammer(id, channels);
     propagate(id);
     m_doc->setModified();
     emit palettesChanged();

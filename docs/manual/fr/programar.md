@@ -18,7 +18,7 @@ La page contient, de haut en bas : l’en-tête avec ses boutons, la [ligne de 
 - **« Tout réinitialiser »** : libère toutes les modifications en direct (valeurs et FX). Les scènes se voient à nouveau.
 - **« Réinitialiser sél. »** : ne libère que celles des fixtures sélectionnés.
 - **« Parquer »** : parque en sortie les valeurs du programmeur des fixtures sélectionnés (voir [Parquer](programar.md#parquer)).
-- **« Snapshot »** et **« Enregistrer… »** : voir [Enregistrer](programar.md#enregistrer).
+- **« Snapshot »**, **« Mettre à jour… »** et **« Enregistrer… »** : voir [Enregistrer](programar.md#enregistrer).
 
 Dans une fenêtre étroite, certains boutons n’affichent que leur icône ; leur nom apparaît au survol de la souris.
 
@@ -414,6 +414,18 @@ Le menu **« Snapshot »** contient :
 
 - **Une scène statique ou FX** : depuis Direct ou Scènes, **« Modifier dans le programmeur »** la charge dans le programmeur. Changez ce que vous voulez puis, dans [Scènes](escenas.md), appuyez sur **« Enregistrer le programmeur dans cette scène »**.
 - **Une cue** : quand vous la chargez (double-clic sur la cue dans Scènes, « Charger », ou `CUE 3`), une barre « Modification de la cue 3 de « Chanson 1 » » apparaît. Changez les valeurs et appuyez sur **« Mettre à jour ▾ »** : **« Mettre à jour la cue 3 (se propage aux suivantes) »** ou **« Cette cue seulement (les suivantes gardent leur aspect) »**. La **×** arrête la modification de la cue (le programmeur garde ses valeurs). **« Seulement certains attributs… »** ne met dans la cue que ceux que vous choisissez (la couleur, par exemple), et le reste de la cue ne change pas.
+
+### Mettre à jour ce qui est en cours
+
+Pendant un show, changez ce que vous voulez dans Programmer et appuyez sur **« Mettre à jour… »**, dans l’en-tête. Une fenêtre liste ce qui est en cours et contient certains des canaux ou des FX que vous avez changés :
+
+- **Les scènes** statiques et FX, avec le groupe qui les joue.
+- **La cue en cours** de chaque cuelist. Si vous cochez une cue, **« Ces cues seulement (les suivantes gardent leur aspect) »** apparaît ; sans cette option, le changement se propage aux cues suivantes.
+- **Les palettes** d’où viennent ces valeurs. Quand vous en mettez une à jour, toutes les scènes et cuelists qui l’utilisent changent ; la fenêtre dit combien il y en a.
+
+Ce que montrent les projecteurs maintenant est coché. Ce qui est sous une autre scène indique « une autre passe par-dessus » et n’est pas coché, et les palettes non plus. Chaque élément ne reçoit que les canaux et les FX qu’il avait déjà : « Mettre à jour » ne lui ajoute jamais de fixtures ni de canaux. Si vous avez changé quelque chose que rien de ce qui est en cours ne contient, la fenêtre le compte et cela reste dans le programmeur ; pour le garder, utilisez **« Enregistrer… »**. Y restent aussi les changements sur des effets spéciaux protégés (une mise à jour n’en déclenche jamais) et un FX de pan seul ou de tilt seul là où un FX pan/tilt est en cours.
+
+Les scènes à pas, les super scènes et les Colour FX (mappings compris) ne sont pas dans la liste : changez-les dans [Scènes](escenas.md). Avec **« Vider le programmeur après l’enregistrement »**, le programmeur n’est vidé que si tout ce qu’il contenait est enregistré dans ce que vous avez mis à jour.
 
 ## Vider le programmeur
 

@@ -64,6 +64,7 @@ add_executable(dtc_backend_test
     ../src/clockout.cpp ../src/clockout.h
     ../src/musiclevels.cpp ../src/musiclevels.h
     ../src/messagesender.cpp ../src/messagesender.h
+    ../src/liveupdate.cpp ../src/liveupdate.h
     ../src/stageitems.cpp ../src/stageitems.h
     ../src/effectexchange.cpp ../src/effectexchange.h
     ../src/qlcexchange.cpp ../src/qlcexchange.h

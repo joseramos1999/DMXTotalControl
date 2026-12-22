@@ -28,6 +28,7 @@
 #include "channelmodifier.h"
 #include "inputoutputmap.h"
 #include "genericfader.h"
+#include "fadechannel.h"
 #include "qlcioplugin.h"
 #include "outputpatch.h"
 #include "grandmaster.h"
@@ -320,6 +321,38 @@ bool Universe::isTopOfPriority(const QSharedPointer<GenericFader> &fader,
             return false;
     }
     return true;
+}
+
+quint32 Universe::topFunction(quint32 fixtureID, quint32 channel, const QSet<quint32> &among)
+{
+    // DMX Total Control
+    QMutexLocker fadersLocker(&m_fadersMutex);
+    quint32 top = Function::invalidId();
+    int priority = 0;
+    qreal level = -1;
+    for (int i = int(m_faders.count()) - 1; i >= 0; i--)
+    {
+        const QSharedPointer<GenericFader> &f = m_faders.at(i);
+        if (f.isNull() || f->deleteRequested() || f->isFadingOut() || among.contains(f->ownerFunctionID()) == false)
+            continue;
+        if (level >= 0 && f->priority() != priority)
+            break;
+        FadeChannel fc;
+        if (f->channelCopy(fixtureID, channel, &fc) == false)
+            continue;
+        // (a fade under way: where it goes)
+        const qreal its = qMax(fc.target(), fc.current()) * f->intensity();
+        if (its > level)
+        {
+            top = f->ownerFunctionID();
+            priority = f->priority();
+            level = its;
+        }
+        // (an Override cuelist takes the place of what is below, HTP too)
+        if ((fc.flags() & FadeChannel::HTP) == 0 || (fc.flags() & FadeChannel::MixBelow))
+            break;
+    }
+    return top;
 }
 
 void Universe::raiseFader(const QSharedPointer<GenericFader> &fader)

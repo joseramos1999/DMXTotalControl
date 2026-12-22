@@ -108,6 +108,10 @@ public:
     /** Update: the programmer values of the selection go into the palette,
      *  the other fixtures keep theirs. The scenes that use it follow */
     Q_INVOKABLE bool update(int id);
+    /** The same with the programmer values of $channels, whatever is selected */
+    bool updateChannels(int id, const QSet<QPair<quint32, quint32>> &channels);
+    /** Whether the palette has values of $fixture itself (not only of its type) */
+    bool recordedOn(int id, quint32 fixture) const;
     /** Record over: the palette gets exactly the values of the selection */
     Q_INVOKABLE bool replace(int id);
     Q_INVOKABLE void rename(int id, const QString &name);
@@ -221,8 +225,9 @@ private:
     Palette *find(int id);
     const Palette *find(int id) const;
     QVariantMap toMap(const Palette &palette) const;
-    /** The programmer values of $type on the selection, as entries */
-    QList<Entry> entriesFromProgrammer(const QString &type) const;
+    /** The programmer values of $type on the selection (or only $channels), as entries */
+    QList<Entry> entriesFromProgrammer(const QString &type, const QSet<QPair<quint32, quint32>> *channels = nullptr) const;
+    bool updateWith(int id, const QSet<QPair<quint32, quint32>> *channels);
     bool sameType(const Entry &entry, const Fixture *fixture) const;
     /** A fan: recorded on two fixtures of the same type at least (one
      *  fixture of each type gives what it gives on its own) */
@@ -258,8 +263,8 @@ private:
     int liveState(const Palette &palette, int groupId, const QHash<QPair<quint32, quint32>, int> &refs) const;
     /** The palette changed: the programmer and the scenes that use it follow */
     void propagate(int id);
-    /** The programmer values of the selection now come from the palette */
-    void linkProgrammer(int id);
+    /** The programmer values of the selection (or of $channels) now come from the palette */
+    void linkProgrammer(int id, const QSet<QPair<quint32, quint32>> *channels = nullptr);
     int nextNumber(const QString &type) const;
     void sort();
 

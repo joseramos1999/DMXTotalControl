@@ -409,6 +409,17 @@ Item {
                 }
             }
             AppButton {
+                objectName: "updatePlaying"
+                text: page.tight ? "" : qsTr("Update…")
+                iconGlyph: Theme.iconSave
+                enabled: page.hasContent
+                ToolTip.text: Theme.labelled(page.tight ? qsTr("Update…") : "",
+                                             qsTr("Put what you changed into the scenes, the cues and the palettes that are playing"))
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                onClicked: updateDialog.ask()
+            }
+            AppButton {
                 text: qsTr("Record…")
                 iconGlyph: Theme.iconRecord
                 ToolTip.text: qsTr("Record the programmer into a new scene, a new cuelist or a cue of a cuelist")
@@ -1097,6 +1108,10 @@ Item {
     }
 
     PartsDialog { id: partsDialog }
+    LiveUpdateDialog {
+        id: updateDialog
+        onUpdated: (text) => page.message(text, false)
+    }
     RecordDialog {
         id: recordDialog
         onRecorded: (text) => page.message(text, false)

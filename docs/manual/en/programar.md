@@ -18,7 +18,7 @@ From top to bottom, the page has: the header with its buttons, the [command line
 - **“Reset all”**: releases all the live edits (values and FX). The scenes show again.
 - **“Reset selected”**: releases only those of the selected fixtures.
 - **“Park”**: parks the programmer's values of the selected fixtures at the output (see [Parking](programar.md#parking)).
-- **“Snapshot”** and **“Record…”**: see [Recording](programar.md#recording).
+- **“Snapshot”**, **“Update…”** and **“Record…”**: see [Recording](programar.md#recording).
 
 In a narrow window some buttons show only their icon; hover over them to see their name.
 
@@ -414,6 +414,18 @@ The **“Snapshot”** menu has:
 
 - **A static or FX scene**: from Live or Scenes, **“Edit in the programmer”** loads it into the programmer. Change what you want and, in [Scenes](escenas.md), press **“Save the programmer in this scene”**.
 - **A cue**: when you load it (double click the cue in Scenes, “Load”, or `CUE 3`), a bar appears: “Editing cue 3 of “Song 1””. Change the values and press **“Update ▾”**: **“Update cue 3 (the next cues follow)”** or **“Only this cue (the next cues keep their look)”**. The **×** stops editing the cue (the programmer keeps its values). **“Only some attributes…”** puts only the ones you choose into the cue (the colour, for example), and the rest of the cue doesn't change.
+
+### Updating what is playing
+
+With a show running, change what you want in Program and press **“Update…”**, in the header. A window lists what is playing and has some of the channels or FX you changed:
+
+- Static and FX **scenes**, with the group that plays them.
+- **The current cue** of each cuelist. If you tick a cue, **“Only these cues (the next ones keep their look)”** appears; without it, the change goes on in the next cues.
+- **The palettes** those values come from. When you update one, every scene and cuelist that uses it changes; the window says how many there are.
+
+What the lights show now comes ticked. What is under another scene says “another one shows over it” and comes unticked, and so do the palettes. Each item gets only the channels and the FX it already had: “Update” never adds new fixtures or channels to it. If you changed something that nothing playing has, the window counts it and it stays in the programmer; to keep it, use **“Record…”**. Changes to protected special effects stay there too (an update never fires one), and so does an FX on pan alone or tilt alone where a pan/tilt one plays.
+
+Steps scenes, super scenes and Colour FX (mappings too) aren't in the list: change them in [Scenes](escenas.md). With **“Clear the programmer after recording”**, the programmer is cleared only if all it had is saved in what you updated.
 
 ## Clearing the programmer
 

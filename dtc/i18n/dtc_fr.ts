@@ -12739,6 +12739,14 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Blind: the plan shows what you program, the lights don&apos;t</source>
         <translation>Aveugle : le plan montre ce que vous programmez, les projecteurs non</translation>
     </message>
+    <message>
+        <source>Update…</source>
+        <translation>Mettre à jour…</translation>
+    </message>
+    <message>
+        <source>Put what you changed into the scenes, the cues and the palettes that are playing</source>
+        <translation>Met ce que vous avez changé dans les scènes, les cues et les palettes en cours</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -18362,6 +18370,85 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>For a visualizer, not for real lights. What you program of the protected special effects isn&apos;t sent</source>
         <translation>Pour un visualiseur, pas pour de vrais projecteurs. Ce que vous programmez des effets spéciaux protégés n’est pas envoyé</translation>
+    </message>
+</context>
+<context>
+    <name>LiveUpdateDialog</name>
+    <message>
+        <source>Cue %1 of %2</source>
+        <translation>Cue %1 de %2</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n channel(s)</source>
+        <translation>
+            <numerusform>%n canal</numerusform>
+            <numerusform>%n canaux</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n FX</source>
+        <translation>
+            <numerusform>%n FX</numerusform>
+            <numerusform>%n FX</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>changes all that use it: %n scene(s) or cuelist(s)</source>
+        <translation>
+            <numerusform>change tout ce qui l’utilise : %n scène ou cuelist</numerusform>
+            <numerusform>change tout ce qui l’utilise : %n scènes ou cuelists</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>another one shows over it</source>
+        <translation>une autre passe par-dessus</translation>
+    </message>
+    <message>
+        <source>Updated: %1</source>
+        <translation>Mis à jour : %1</translation>
+    </message>
+    <message>
+        <source>Update what is playing</source>
+        <translation>Mettre à jour ce qui est en cours</translation>
+    </message>
+    <message>
+        <source>What plays and has what you changed. Each one gets only the channels and the FX it already has.</source>
+        <translation>Ce qui est en cours et contient ce que vous avez changé. Chacun ne reçoit que les canaux et les FX qu’il avait déjà.</translation>
+    </message>
+    <message>
+        <source>Nothing was updated: what was playing has changed since</source>
+        <translation>Rien n’a été mis à jour : ce qui était en cours a changé entre-temps</translation>
+    </message>
+    <message>
+        <source>What plays already has all that you changed.</source>
+        <translation>Ce qui est en cours contient déjà tout ce que vous avez changé.</translation>
+    </message>
+    <message>
+        <source>Nothing that plays has what you changed. Record it to keep it.</source>
+        <translation>Rien de ce qui est en cours ne contient ce que vous avez changé. Enregistrez-le pour le garder.</translation>
+    </message>
+    <message>
+        <source>Only these cues (the next ones keep their look)</source>
+        <translation>Ces cues seulement (les suivantes gardent leur aspect)</translation>
+    </message>
+    <message numerus="yes">
+        <source>Not in anything that plays, it stays in the programmer: %n channel(s) or FX</source>
+        <translation>
+            <numerusform>Dans rien de ce qui est en cours, reste dans le programmeur : %n canal ou FX</numerusform>
+            <numerusform>Dans rien de ce qui est en cours, restent dans le programmeur : %n canaux ou FX</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Mettre à jour</translation>
     </message>
 </context>
 </TS>

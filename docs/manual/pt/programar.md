@@ -18,7 +18,7 @@ A página tem, de cima para baixo: o cabeçalho com seus botões, a [linha de co
 - **“Redefinir tudo”**: libera todas as edições ao vivo (valores e FX). As cenas voltam a aparecer.
 - **“Redefinir seleção”**: libera só as dos fixtures selecionados.
 - **“Estacionar”**: estaciona na saída os valores do programador dos fixtures selecionados (veja [Estacionar](programar.md#estacionar)).
-- **“Snapshot”** e **“Gravar…”**: veja [Gravar](programar.md#gravar).
+- **“Snapshot”**, **“Atualizar…”** e **“Gravar…”**: veja [Gravar](programar.md#gravar).
 
 Em uma janela estreita alguns botões mostram só o ícone; ao passar o mouse aparece o nome deles.
 
@@ -414,6 +414,18 @@ O menu **“Snapshot”** tem:
 
 - **Uma cena estática ou FX**: na página Ao vivo ou em Cenas, **“Editar no programador”** a carrega no programador. Mude o que quiser e, em [Cenas](escenas.md), pressione **“Salvar o programador nesta cena”**.
 - **Uma cue**: ao carregá-la (clique duplo na cue em Cenas, “Carregar”, ou `CUE 3`), aparece uma barra “Editando a cue 3 de “Música 1””. Mude os valores e pressione **“Atualizar ▾”**: **“Atualizar a cue 3 (as seguintes acompanham)”** ou **“Só esta cue (as seguintes mantêm o visual)”**. O **×** para de editar a cue (o programador mantém os valores). **“Só alguns atributos…”** coloca na cue só os que você escolher (a cor, por exemplo), e o resto da cue não muda.
+
+### Atualizar o que está tocando
+
+Com um show em andamento, mude o que quiser em Programar e pressione **“Atualizar…”**, no cabeçalho. Uma janela lista o que está tocando e tem algum dos canais ou FX que você mudou:
+
+- **Cenas** estáticas e FX, com o grupo que as toca.
+- **A cue atual** de cada cuelist. Se você marcar uma cue, aparece **“Só estas cues (as seguintes mantêm o visual)”**; sem marcar, a mudança continua nas cues seguintes.
+- **As paletas** de onde vêm esses valores. Ao atualizar uma, mudam todas as cenas e cuelists que a usam; a janela diz quantas são.
+
+Aparece marcado o que agora manda nas luzes. O que fica por baixo de outra cena diz “outra aparece por cima” e vem desmarcado, e as paletas também. Cada item recebe só os canais e os FX que já tinha: “Atualizar” nunca acrescenta fixtures nem canais novos. Se você mudou algo que nada do que toca tem, a janela conta isso e ele fica no programador; para guardá-lo, use **“Gravar…”**. Também ficam lá as mudanças em efeitos especiais protegidos (atualizar nunca dispara um) e um FX só de pan ou só de tilt onde toca um de pan/tilt.
+
+As cenas de passos, as super cenas e os Colour FX (também os mapeamentos) não aparecem na lista: mude-os em [Cenas](escenas.md). Com **“Limpar o programador depois de gravar”**, o programador só é esvaziado se tudo o que tinha está salvo no que você atualizou.
 
 ## Limpar o programador
 

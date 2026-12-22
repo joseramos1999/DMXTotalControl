@@ -62,6 +62,10 @@ public:
      *  VC widgets won't set this. */
     quint32 parentFunctionID() const;
     void setParentFunctionID(quint32 fid);
+    /** DMX Total Control: the function the user sees behind this fader: the
+     *  cuelist whose FX it plays (they have no parent), else the parent */
+    quint32 ownerFunctionID() const { return m_owner != 0xFFFFFFFF ? m_owner : m_fid; }
+    void setOwnerFunctionID(quint32 fid) { m_owner = fid; }
 
     /** Get/Set a priority for this fader.
      *  The Universe class is in charge of sorting faders by priority */
@@ -212,6 +216,7 @@ signals:
 private:
     QString m_name;
     quint32 m_fid;
+    quint32 m_owner = 0xFFFFFFFF;   // DMX Total Control: Function::invalidId()
     int m_priority;
     bool m_handleSecondary;
     QHash <quint32,FadeChannel> m_channels;

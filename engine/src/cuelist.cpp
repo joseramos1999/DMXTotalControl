@@ -241,11 +241,13 @@ Cuelist::ChainEnd Cuelist::walkLocked(quint64 *ms, int *last) const
 
 bool Cuelist::Cue::operator==(const Cue &o) const
 {
+    const auto samePlaces = [](const FXScene::Layer &a, const FXScene::Layer &b) { return a.samePlaces(b); };
     return uid == o.uid && number == o.number && name == o.name && note == o.note &&
            trigger == o.trigger && triggerTime == o.triggerTime && fade == o.fade &&
            downFade == o.downFade && delay == o.delay && curve == o.curve && skip == o.skip && block == o.block &&
            values == o.values && palettes == o.palettes && releases == o.releases &&
-           fx == o.fx && fxReleases == o.fxReleases && groupTimes == o.groupTimes &&
+           fx == o.fx && std::equal(fx.cbegin(), fx.cend(), o.fx.cbegin(), o.fx.cend(), samePlaces) &&
+           fxReleases == o.fxReleases && groupTimes == o.groupTimes &&
            fixtureTimes == o.fixtureTimes && link == o.link && linkCount == o.linkCount && actions == o.actions &&
            noMib == o.noMib && time == o.time;
 }
@@ -4252,6 +4254,7 @@ void Cuelist::playFxLocked(const QList<Universe *> &universes, const QList<FXSce
             // runs it from the next frame on (this one included). DMX Total
             // Control: the change fades it in, each channel in its time
             m_fxPlayer->setName(name() + QStringLiteral(" (FX)"));
+            m_fxPlayer->setOwnerID(id());
             m_fxPlayer->setFadeInSpeed(mode == ApplyLiveReapply ? fadeMs : 0);
             m_fxPlayer->setFadeOutSpeed(fadeMs);
             m_fxPlayer->setParentPriority(playbackPriority());

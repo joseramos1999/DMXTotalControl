@@ -122,6 +122,12 @@ public:
      * $opts.cueOnly: the next cue keeps what it showed before (values)
      */
     Q_INVOKABLE bool updateCue(quint32 id, int index, const QVariantMap &opts = QVariantMap());
+    /** The same with only $values, from the palettes $refs, and $layers */
+    bool updateCue(quint32 id, int index, const QVariantMap &opts, const QHash<Cuelist::Key, uchar> &values,
+                   const QHash<Cuelist::Key, int> &refs, QList<FXScene::Layer> layers);
+    /** $layer without the fixtures that have one of $keys: the others stay in
+     *  their place in its wave */
+    static FXScene::Layer layerWithout(FXScene::Layer layer, const QSet<Cuelist::FxKey> &keys);
     /** Put a cue in the programmer to edit it: what the stage shows on it
      *  ($tracked), or only what the cue holds. Only $parts of it: over what
      *  the programmer holds, which goes on editing the cue it edits */

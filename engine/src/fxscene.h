@@ -233,6 +233,9 @@ public:
          *  what $own has in vain (tidyOwn) */
         bool operator==(const Layer &other) const;
         bool operator!=(const Layer &other) const { return !(*this == other); }
+        /** DMX Total Control: whether its fixtures have the same places in the
+         *  wave (the spread, which operator== leaves out) */
+        bool samePlaces(const Layer &other) const;
     };
 
 public:
@@ -483,6 +486,7 @@ private:
     QList<Layer> m_layers;
     /** layers and values change from the UI while the effect runs */
     mutable QMutex m_mutex;
+    quint32 m_ownerID = Function::invalidId();
     bool m_targetsDirty;
 
     /*********************************************************************
@@ -524,6 +528,10 @@ public:
      *  scene inside its own frames and doesn't write it while paused (the FX
      *  player of a cuelist) calls it itself */
     void setFadersPaused(bool paused);
+
+    /** DMX Total Control: the cuelist this scene plays the FX of (it isn't
+     *  in the show itself), for its faders (GenericFader::ownerFunctionID) */
+    void setOwnerID(quint32 id) { m_ownerID = id; }
 
     /** DMX Total Control: the next change of what it plays (setFixtures,
      *  setValues, setLayers before its next frame) fades instead of snapping

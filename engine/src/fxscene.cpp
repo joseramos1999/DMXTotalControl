@@ -192,6 +192,11 @@ bool FXScene::Layer::operator==(const Layer &o) const
            (own.isEmpty() && o.own.isEmpty() ? true : tidyOwn() == o.tidyOwn());
 }
 
+bool FXScene::Layer::samePlaces(const Layer &o) const
+{
+    return (spread.isEmpty() ? fixtures : spread) == (o.spread.isEmpty() ? o.fixtures : o.spread);
+}
+
 bool FXScene::Layer::samePlan(const Layer &o) const
 {
     return plan == o.plan && (plan == NoPlan || (planRepeat == o.planRepeat && planWidth == o.planWidth &&
@@ -313,6 +318,9 @@ void FXScene::setValue(quint32 fixture, quint32 channel, uchar value)
 {
     {
         QMutexLocker locker(&m_mutex);
+        const auto old = m_values.constFind(qMakePair(fixture, channel));
+        if (old != m_values.cend() && old.value() == value)
+            return;
         keepLookLocked();
         m_values.insert(qMakePair(fixture, channel), value);
         if (m_fixtures.contains(fixture) == false)
@@ -2709,6 +2717,7 @@ QSharedPointer<GenericFader> FXScene::getFader(Universe *universe, bool relative
         fader->setBlendMode(blendMode());
         fader->setName(name());
         fader->setParentFunctionID(id());
+        fader->setOwnerFunctionID(m_ownerID);
         // DMX Total Control: the static values of an FX scene of the show may
         // fire a special effect, never its layers (Modulated); the FX of the
         // programmer, not in the show, never does
@@ -3258,6 +3267,8 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
         // DMX Total Control: a change that fades takes the time of the
         // channel, the start the fade in; a live edit applies at once
         const bool first = m_valuesStarted == false;
+        // (and leaves the fade of what it doesn't change alone)
+        const bool live = first == false && changing == false;
         const QPair<uint, uint> time = changing ? change.timeOf(key) : qMakePair(first ? fadeIn : 0u, 0u);
         const int curve = changing ? change.curve : int(FadeChannel::CurveLinear);
 
@@ -3272,6 +3283,8 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
             fader->updateChannel(doc(), universe, t.fixture, channel, [=](FadeChannel &fc)
             {
                 int chIndex = fc.channelIndex(channel);
+                if (live && (fc.flags() & FadeChannel::Modulated) == 0 && fc.target(chIndex) == value)
+                    return;
                 // DMX Total Control: it was an FX: from what it sent
                 if (fc.flags() & FadeChannel::Modulated)
                 {
@@ -3325,7 +3338,9 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
             // DMX Total Control: played again, it stays
             if (fc.modulationLeaving())
                 fc.cancelModulationFade();
-            if (fresh || setBase)
+            const bool there = live && fresh == false && hasBase && fc.modulatesBelow() == false &&
+                               (fc.flags() & FadeChannel::SetTarget) == 0 && fc.target() == base;
+            if (fresh || (setBase && there == false))
             {
                 fc.addFlag(FadeChannel::Modulated);
                 if (hasBase)
