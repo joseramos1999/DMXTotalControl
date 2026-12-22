@@ -141,6 +141,10 @@ Se você mover a cruz, o leque ou “Centralizar”, ou mudar a seleção, o pon
 
 Com **“Cego”** ativo, o programador edita **sem enviar nada para as luzes**: o palco continua mostrando o que está rodando e você prepara o próximo visual. O subtítulo avisa: “Cego: as luzes não mostram o que você programa”. Você pode gravar como sempre. Ao desativá-lo, o que está no programador sai.
 
+Com a visualização **“Plano 2D”**, o plano mostra então o que você programa, com os FX em movimento, e não o que sai: os fixtures em que você não mexeu aparecem apagados. O plano ganha uma borda na cor dos avisos e o subtítulo diz “Cego: o plano mostra o que você programa, as luzes não”.
+
+Para ver o que você programa em um visualizador, ative **“Com “Cego”, enviar o que você programa”** nos [ajustes de uma saída de rede](salidas.md#várias-saídas-e-ajustes-de-rede).
+
 ## Efeitos especiais protegidos
 
 O programador nunca envia um [efeito especial protegido](directo.md#efeitos-especiais-protegidos) (um CO2, uma chama…) para a saída, nem com os efeitos armados:

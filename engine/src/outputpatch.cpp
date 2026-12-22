@@ -88,7 +88,10 @@ bool OutputPatch::set(QLCIOPlugin* plugin, quint32 output, const QString &expect
     // forgotten
     const bool carry = m_lineGone && m_plugin != NULL && m_plugin == plugin;
     if (carry == false)
+    {
         m_parametersCache.clear();
+        m_blindPreview = false;
+    }
 
     m_plugin = plugin;
     m_pluginLine = output;
@@ -127,11 +130,7 @@ bool OutputPatch::set(QLCIOPlugin* plugin, quint32 output, const QString &expect
 
     // (DMX Total Control: the settings it kept while it waited)
     if (carry && m_isOpen)
-    {
-        QMap<QString, QVariant>::iterator it = m_parametersCache.begin();
-        for (; it != m_parametersCache.end(); it++)
-            m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, it.key(), it.value());
-    }
+        giveParameters();
 
     return m_isOpen;
 }
@@ -185,14 +184,18 @@ bool OutputPatch::reopen()
         return m_isOpen;
     m_plugin->closeOutput(m_pluginLine, m_universe);
     m_isOpen = m_plugin->openOutput(m_pluginLine, m_universe);
+    // (a port closed forgets what it was given)
     if (m_isOpen)
-    {
-        // (a port closed forgets what it was given)
-        QMap<QString, QVariant>::iterator it = m_parametersCache.begin();
-        for (; it != m_parametersCache.end(); it++)
-            m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, it.key(), it.value());
-    }
+        giveParameters();
     return m_isOpen;
+}
+
+void OutputPatch::giveParameters()
+{
+    const QMap<QString, QVariant> kept = getPluginParameters();
+    for (auto it = kept.cbegin(); it != kept.cend(); ++it)
+        if (it.key() != QLatin1String(KOutputBlindPreview))
+            m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, it.key(), it.value());
 }
 
 bool OutputPatch::reconnect()
@@ -277,9 +280,7 @@ bool OutputPatch::reconnect()
         m_isOpen = ret;
         if (ret == true)
         {
-            QMap<QString, QVariant>::iterator it = m_parametersCache.begin();
-            for (; it != m_parametersCache.end(); it++)
-                m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, it.key(), it.value());
+            giveParameters();
             // (DMX Total Control: one set while its interface wasn't there
             // learns the name of its line now)
             if (m_lineName.isEmpty())
@@ -351,6 +352,11 @@ void OutputPatch::setPluginParameter(QString prop, QVariant value)
         QMutexLocker locker(&m_parametersMutex);
         m_parametersCache[prop] = value;
     }
+    if (prop == QLatin1String(KOutputBlindPreview))
+    {
+        m_blindPreview = value.toBool();
+        return;
+    }
     // (a line gone: it gets them when it comes back)
     if (m_plugin != NULL && m_lineGone == false)
         m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, prop, value);
@@ -370,6 +376,11 @@ void OutputPatch::unsetPluginParameter(const QString &prop)
     {
         QMutexLocker locker(&m_parametersMutex);
         m_parametersCache.remove(prop);
+    }
+    if (prop == QLatin1String(KOutputBlindPreview))
+    {
+        m_blindPreview = false;
+        return;
     }
     if (m_plugin != NULL && m_lineGone == false)
         m_plugin->unSetParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, prop);

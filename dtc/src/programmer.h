@@ -33,6 +33,8 @@
 #include <QPointF>
 #include <QScopedValueRollback>
 #include <QTimer>
+#include <QElapsedTimer>
+#include <QVector>
 
 #include "fxscene.h"
 #include "fxtools.h"
@@ -302,6 +304,12 @@ public:
 
     bool blind() const;
     void setBlind(bool blind);
+    /** What it would send alone, blind (its FX moving), the rest of each
+     *  fixture at rest: each universe, before the pan/tilt swaps. $ms since the
+     *  last time (-1: the real time) */
+    QVector<QByteArray> previewFrames(int ms = -1);
+    /** The same as the plan shows it (PatchManager::liveStates) */
+    Q_INVOKABLE QVariantList previewStates();
 
     /*********************************************************************
      * Record
@@ -664,6 +672,9 @@ private:
     /** Programmer values by (fixture, channel) */
     QMap<QPair<quint32, quint32>, uchar> m_values;
     bool m_blind;
+    /** From the last previewFrames() */
+    QElapsedTimer m_previewClock;
+    qint64 m_previewed = 0;
     int m_fade = 0;
     /** The time of what is being set or released now (jump) */
     uint m_fadeNow = 0;

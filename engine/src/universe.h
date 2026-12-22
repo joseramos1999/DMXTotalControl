@@ -309,6 +309,14 @@ public:
      *  normal frame sent last (512 bytes, the base of universeWritten);
      *  true: outputValues(true). Never with that lock held */
     QByteArray outputValuesLocked(bool blackout);
+    /** DMX Total Control: $values (512 bytes) through the modifiers of its
+     *  channels: limits, invert. $dark: not the ones of the light (blackout) */
+    QByteArray modified(const QByteArray &values, bool dark = false) const;
+    /** DMX Total Control: Blind: the outputs for its preview
+     *  (OutputPatch::blindPreview) get $values instead (before the pan/tilt
+     *  swaps); empty: like the others. Never the protected special effects,
+     *  nor in a blackout or a show stop */
+    void setPreview(const QByteArray &values);
 
     void flushInput();
 
@@ -664,6 +672,9 @@ private:
     /** Composes with $layer and sends both frames (m_outputMutex held).
      *  $written gets the normal frame when it changed (universeWritten) */
     void sendComposedLocked(const OutputLayer *layer, bool forced, QByteArray *written);
+    /** $preSwap with the values of setPreview() (m_outputMutex held); empty:
+     *  no preview now */
+    QByteArray previewFrame(const QByteArray &preSwap, const OutputLayer *layer) const;
     void watchdog(bool live, uint elapsedMs);
 
     QSharedPointer<const OutputLayer> m_outputLayer;    // under m_outputLayerMutex
@@ -674,7 +685,9 @@ private:
     bool m_writeMayFire = false;
     QMutex m_outputMutex;                               // the stage, the composition and the dump
     std::unique_ptr<OutputStage> m_stage;
-    QByteArray m_lastSent[2];                           // normal, blackout (after the swaps)
+    QByteArray m_lastSent[3];                           // normal, blackout, preview (after the swaps)
+    QByteArray m_preview;                               // setPreview()
+    bool m_previewed = false;                           // whether the last frame had it
     QByteArray m_finalFrame;                            // the normal frame before the swaps
     mutable QMutex m_finalMutex;                        // (a leaf)
     std::atomic<bool> m_forceDump { false };

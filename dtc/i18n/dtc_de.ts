@@ -9787,6 +9787,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Add output</source>
         <translation>Ausgang hinzufügen</translation>
     </message>
+    <message>
+        <source>with Blind, what you program</source>
+        <translation>mit „Blind“ das, was Sie programmieren</translation>
+    </message>
 </context>
 <context>
     <name>PaletteManager</name>
@@ -12730,6 +12734,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>The time palettes, colour swatches, @ 50, Beam on, Centre, Follow and the resets take. What you move by hand goes at once; gobos, wheels and the shutter jump</source>
         <translation>Die Zeit, die Paletten, Farbfelder, @ 50, Beam on, Zentrieren, Follow und das Zurücksetzen brauchen. Was Sie von Hand bewegen, geht sofort; Gobos, Räder und der Shutter springen</translation>
+    </message>
+    <message>
+        <source>Blind: the plan shows what you program, the lights don&apos;t</source>
+        <translation>Blind: Der Plan zeigt, was Sie programmieren, die Scheinwerfer nicht</translation>
     </message>
 </context>
 <context>
@@ -18346,6 +18354,14 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Save</source>
         <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>With Blind, send what you program</source>
+        <translation>Mit „Blind“ senden, was Sie programmieren</translation>
+    </message>
+    <message>
+        <source>For a visualizer, not for real lights. What you program of the protected special effects isn&apos;t sent</source>
+        <translation>Für einen Visualisierer, nicht für echte Scheinwerfer. Was Sie an geschützten Spezialeffekten programmieren, wird nicht gesendet</translation>
     </message>
 </context>
 </TS>

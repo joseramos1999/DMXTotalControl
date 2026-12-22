@@ -253,7 +253,8 @@ Item {
                     readonly property int held: Core.programmer.heldEffects
                     readonly property string heldText: qsTr("%n special effect channel(s): recorded, not sent", "", held)
                     text: Core.programmer.blind
-                          ? qsTr("Blind: the lights don't show what you program")
+                          ? fixturesPanel.planView ? qsTr("Blind: the plan shows what you program, the lights don't")
+                                                   : qsTr("Blind: the lights don't show what you program")
                           : Core.programmer.hasValues && held === Core.programmer.valuesCount
                           ? heldText + (Core.programmer.fxLayers.length > 0 ? " · " + qsTr("%n FX", "", Core.programmer.fxLayers.length) : "")
                           : Core.programmer.hasValues
@@ -768,6 +769,7 @@ Item {
                         Layout.fillHeight: true
                         visible: fixturesPanel.planView
                         live: true
+                        programmed: Core.programmer.blind
                         fixtures: Core.patch.fixtures
                         selection: Core.programmer.selection
                         // groups isolated: the other fixtures locked, as on the plan of the Patch

@@ -44,6 +44,7 @@ Debajo de una salida de red (Art-Net o sACN) ves adónde va. El botón del engra
 - **Universo:** el número que tiene en la red. En Art-Net empieza en 0, y al lado lo ves como net, subred y universo, que es como lo piden muchos nodos. En sACN empieza en 1. Si no lo cambias, el universo 1 del programa es el 0 de Art-Net y el 1 de sACN.
 - **Enviar a:** **«Todos»** los equipos de la red o **«Una dirección»**, la IP de un solo equipo. En Art-Net salen debajo los nodos que han respondido: haz clic en uno para poner su dirección.
 - **Prioridad** (solo sACN): si dos equipos envían el mismo universo, los receptores hacen caso a la más alta. Lo normal es 100; el máximo es 200.
+- **Con «Ciego», enviar lo que programas:** mientras «Ciego» está activo en Programar, esta salida envía lo que hay en el programador, con sus FX, y las demás siguen con el escenario. Es para un visualizador: **no lo marques en una salida con luces reales**. Al quitar «Ciego», vuelve a enviar lo mismo que las otras. Los efectos especiales protegidos nunca salen del programador tampoco aquí, y Blackout y la parada del show también la apagan.
 
 Las salidas y sus ajustes se guardan con el show. Sin un show guardado, el programa solo recuerda la primera salida de cada universo, sin sus ajustes.
 

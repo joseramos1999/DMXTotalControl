@@ -44,6 +44,7 @@ Sotto un'uscita di rete (Art-Net o sACN) vedi dove va. Il pulsante con l'ingrana
 - **Universo:** il numero che ha sulla rete. In Art-Net comincia da 0, e accanto lo vedi come net, subnet e universo, il modo in cui lo chiedono molti nodi. In sACN comincia da 1. Se non lo cambi, l'universo 1 del programma è lo 0 in Art-Net e l'1 in sACN.
 - **Invia a:** **«Tutti»** i dispositivi della rete o **«Un indirizzo»**, l'IP di un solo dispositivo. In Art-Net, i nodi che hanno risposto compaiono sotto: fai clic su uno per usare il suo indirizzo.
 - **Priorità** (solo sACN): se due dispositivi inviano lo stesso universo, i ricevitori seguono la più alta. Di solito è 100; il massimo è 200.
+- **Con «Cieco», inviare ciò che programmi:** finché «Cieco» è attivo in Programma, questa uscita invia ciò che c'è nel programmatore, con i suoi FX, e le altre continuano con il palco. È per un visualizzatore: **non attivarlo su un'uscita con luci reali**. Quando disattivi «Cieco», torna a inviare lo stesso delle altre. Gli effetti speciali protetti non escono mai dal programmatore nemmeno qui, e il Blackout e l'arresto dello show spengono anche lei.
 
 Le uscite e le loro impostazioni si salvano con lo show. Senza uno show salvato, il programma ricorda solo la prima uscita di ogni universo, senza le sue impostazioni.
 

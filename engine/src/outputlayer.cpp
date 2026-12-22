@@ -582,6 +582,54 @@ QByteArray Universe::swapped(const QByteArray &values, const OutputLayer *layer)
     return out;
 }
 
+QByteArray Universe::modified(const QByteArray &from, bool dark) const
+{
+    QByteArray values(from.constData(), from.size());
+    for (int ch = 0; ch < m_usedChannels && ch < values.size(); ch++)
+    {
+        ChannelModifier *modifier = m_modifiers.at(ch);
+        if (modifier == NULL || (dark && (m_channelsMask->at(ch) & HTP)))
+            continue;
+        // a coarse channel with a range and its fine one: on the 16-bit value
+        const int fine = m_rangeFine.at(ch);
+        if (fine >= 0 && fine < values.size())
+        {
+            const int out = qMax(0, rangeOf16(modifier, (int(uchar(from.at(ch))) << 8) | int(uchar(from.at(fine)))));
+            values[ch] = char(out >> 8);
+            values[fine] = char(out & 0xFF);
+        }
+        else if (m_rangeCoarse.at(ch) < 0)
+        {
+            values[ch] = char(modifier->getValue(uchar(from.at(ch))));
+        }
+    }
+    return values;
+}
+
+void Universe::setPreview(const QByteArray &values)
+{
+    bool switched = false;
+    {
+        QMutexLocker locker(&m_outputMutex);
+        switched = m_preview.isEmpty() != values.isEmpty();
+        m_preview = values;
+    }
+    // (whole: its outputs have the other frame)
+    if (switched)
+        requestFrame();
+}
+
+QByteArray Universe::previewFrame(const QByteArray &preSwap, const OutputLayer *layer) const
+{
+    if (m_preview.isEmpty() || (layer != nullptr && layer->showStop))
+        return QByteArray();
+    QByteArray values(preSwap.constData(), preSwap.size());
+    for (int a = 0; a < values.size() && a < m_preview.size(); a++)
+        if (layer == nullptr || layer->role(a) == OutputLayer::Free)
+            values[a] = m_preview.at(a);
+    return swapped(values, layer);
+}
+
 QByteArray Universe::composeFrame(bool blackout, const OutputLayer *layer, QByteArray *preSwap) const
 {
     const bool overlay = layer != nullptr && layer->isEmpty() == false;
@@ -598,26 +646,7 @@ QByteArray Universe::composeFrame(bool blackout, const OutputLayer *layer, QByte
     {
         // without light, the other channels stay: through their modifiers
         // (limits, invert) as when the light is on
-        values = QByteArray(m_blackoutValues->constData(), m_blackoutValues->size());
-        for (int ch = 0; ch < m_usedChannels && ch < values.size(); ch++)
-        {
-            ChannelModifier *modifier = m_modifiers.at(ch);
-            if (modifier == NULL || (m_channelsMask->at(ch) & HTP))
-                continue;
-            // a coarse channel with a range and its fine one: on the 16-bit value
-            const int fine = m_rangeFine.at(ch);
-            if (fine >= 0 && fine < values.size())
-            {
-                const int out = qMax(0, rangeOf16(modifier, (int(uchar(m_blackoutValues->at(ch))) << 8) |
-                                                            int(uchar(m_blackoutValues->at(fine)))));
-                values[ch] = char(out >> 8);
-                values[fine] = char(out & 0xFF);
-            }
-            else if (m_rangeCoarse.at(ch) < 0)
-            {
-                values[ch] = char(modifier->getValue(uchar(m_blackoutValues->at(ch))));
-            }
-        }
+        values = modified(*m_blackoutValues, true);
     }
     else
     {
@@ -723,15 +752,25 @@ void Universe::sendComposedLocked(const OutputLayer *layer, bool forced, QByteAr
         anyDark = anyDark || dark[i];
     }
     const QByteArray black = anyDark ? composeFrame(true, layer) : QByteArray();
+    const QByteArray preview = previewFrame(preSwap, layer);
     const bool changedNormal = frameChanged(m_lastSent[0], normal) || forced;
     const bool changedBlack = anyDark && (frameChanged(m_lastSent[1], black) || forced);
+    // (an output goes between the preview and the stage with a show stop: whole)
+    const bool changedPreview = frameChanged(m_lastSent[2], preview) || forced;
+    const bool turned = m_previewed != (preview.isEmpty() == false);
+    m_previewed = preview.isEmpty() == false;
 
     for (int i = 0; i < count; i++)
     {
         OutputPatch *op = m_outputPatchList.at(i);
         if (m_totalChannelsChanged == true)
             op->setPluginParameter(PLUGIN_UNIVERSECHANNELS, m_totalChannels);
-        op->dump(m_id, dark[i] ? black : normal, dark[i] ? changedBlack : changedNormal);
+        if (dark[i])
+            op->dump(m_id, black, changedBlack);
+        else if (op->blindPreview() && m_previewed)
+            op->dump(m_id, preview, changedPreview || turned);
+        else
+            op->dump(m_id, normal, changedNormal || (turned && op->blindPreview()));
     }
     if (count > 0)
         m_totalChannelsChanged = false;
@@ -882,10 +921,11 @@ void Universe::watchdog(bool live, uint elapsedMs)
                 }
                 // (the blackout frame has every protected channel at 0 already)
                 const QByteArray normal = swapped(frame, layer);
+                const QByteArray preview = previewFrame(frame, layer);
                 const bool changed = frameChanged(m_lastSent[0], normal);
                 for (OutputPatch *op : std::as_const(m_outputPatchList))
                     if (op->blackout() == false)
-                        op->dump(m_id, normal, changed);
+                        op->dump(m_id, op->blindPreview() && preview.isEmpty() == false ? preview : normal, changed);
                 if (changed)
                     written = QByteArray(normal.constData(), normal.size());
             }

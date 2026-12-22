@@ -81,6 +81,7 @@ Universe::Universe(quint32 id, GrandMaster *gm, QObject *parent)
     m_stage.reset(new OutputStage());
     m_lastSent[0] = QByteArray(UNIVERSE_SIZE, char(0));
     m_lastSent[1] = QByteArray(UNIVERSE_SIZE, char(0));
+    m_lastSent[2] = QByteArray(UNIVERSE_SIZE, char(0));
     m_modifiers.fill(NULL, UNIVERSE_SIZE);
     m_outputSource.fill(-1, UNIVERSE_SIZE);
     m_outputSourceCount = 0;
@@ -584,6 +585,8 @@ void Universe::reset()
     {
         QMutexLocker outputLocker(&m_outputMutex);
         m_stage->reset();
+        // (what was programmed, Blind, was for those fixtures)
+        m_preview.clear();
     }
     m_forceDump = true;
 }

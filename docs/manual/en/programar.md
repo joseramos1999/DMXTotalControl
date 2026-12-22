@@ -141,6 +141,10 @@ If you move the cross, the fan or “Centre”, or change the selection, the poi
 
 With **“Blind”** on, the programmer edits **without sending anything to the lights**: the stage keeps showing what is playing and you prepare the next look. The subtitle warns you: “Blind: the lights don't show what you program”. You can record as usual. When you turn it off, what is in the programmer goes out.
 
+With the **“2D plan”** view, the plan then shows what you program, with its FX moving, and not what goes out: the fixtures you haven't touched look dark. The plan gets a border in the colour of the warnings and the subtitle says “Blind: the plan shows what you program, the lights don't”.
+
+To see what you program in a visualizer, turn on **“With Blind, send what you program”** in the [settings of a network output](salidas.md#several-outputs-and-network-settings).
+
 ## Protected special effects
 
 The programmer never sends a [protected special effect](directo.md#protected-special-effects) (a CO2, a flame…) out, not even with the effects armed:

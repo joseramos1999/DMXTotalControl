@@ -44,6 +44,7 @@ Unter einem Netzwerkausgang (Art-Net oder sACN) sehen Sie, wohin er geht. Der Bu
 - **Universum:** die Nummer, die es im Netzwerk hat. Bei Art-Net beginnt sie bei 0, und daneben sehen Sie sie als Net, Subnet und Universum, so wie viele Nodes sie verlangen. Bei sACN beginnt sie bei 1. Ohne Änderung ist Universum 1 des Programms die 0 bei Art-Net und die 1 bei sACN.
 - **Senden an:** **„Alle“** Geräte im Netzwerk oder **„Eine Adresse“**, die IP eines einzelnen Geräts. Bei Art-Net stehen darunter die Nodes, die geantwortet haben: Klicken Sie auf einen, um seine Adresse zu übernehmen.
 - **Priorität** (nur sACN): Senden zwei Geräte dasselbe Universum, folgen die Empfänger der höchsten. Üblich ist 100, das Maximum ist 200.
+- **Mit „Blind“ senden, was Sie programmieren:** Solange „Blind“ in Programmieren aktiv ist, sendet dieser Ausgang den Inhalt des Programmers mit seinen FX, und die anderen bleiben bei der Bühne. Das ist für einen Visualisierer: **Schalten Sie es nicht für einen Ausgang mit echten Scheinwerfern ein**. Schalten Sie „Blind“ aus, sendet er wieder dasselbe wie die anderen. Die geschützten Spezialeffekte gehen auch hier nie aus dem Programmer hinaus, und Blackout und der Show-Stopp verdunkeln ihn ebenfalls.
 
 Die Ausgänge und ihre Einstellungen werden mit der Show gespeichert. Ohne gespeicherte Show merkt sich das Programm nur den ersten Ausgang jedes Universums, ohne seine Einstellungen.
 

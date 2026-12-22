@@ -9787,6 +9787,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Add output</source>
         <translation>Ajouter une sortie</translation>
     </message>
+    <message>
+        <source>with Blind, what you program</source>
+        <translation>avec « Aveugle », ce que vous programmez</translation>
+    </message>
 </context>
 <context>
     <name>PaletteManager</name>
@@ -12730,6 +12734,10 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>The time palettes, colour swatches, @ 50, Beam on, Centre, Follow and the resets take. What you move by hand goes at once; gobos, wheels and the shutter jump</source>
         <translation>La durée que prennent les palettes, les pastilles de couleur, @ 50, Beam on, Centrer, Follow et les boutons de réinitialisation. Ce que vous bougez à la main part aussitôt ; les gobos, les roues et le shutter sautent</translation>
+    </message>
+    <message>
+        <source>Blind: the plan shows what you program, the lights don&apos;t</source>
+        <translation>Aveugle : le plan montre ce que vous programmez, les projecteurs non</translation>
     </message>
 </context>
 <context>
@@ -18346,6 +18354,14 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Save</source>
         <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>With Blind, send what you program</source>
+        <translation>Avec « Aveugle », envoyer ce que vous programmez</translation>
+    </message>
+    <message>
+        <source>For a visualizer, not for real lights. What you program of the protected special effects isn&apos;t sent</source>
+        <translation>Pour un visualiseur, pas pour de vrais projecteurs. Ce que vous programmez des effets spéciaux protégés n’est pas envoyé</translation>
     </message>
 </context>
 </TS>

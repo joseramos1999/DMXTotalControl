@@ -44,6 +44,7 @@ Embaixo de uma saída de rede (Art-Net ou sACN) você vê para onde ela vai. O b
 - **Universo:** o número que ele tem na rede. No Art-Net começa em 0, e ao lado você o vê como net, subnet e universo, que é como muitos nós o pedem. No sACN começa em 1. Se você não mudar, o universo 1 do programa é o 0 do Art-Net e o 1 do sACN.
 - **Enviar para:** **“Todos”** os equipamentos da rede ou **“Um endereço”**, o IP de um só equipamento. No Art-Net, os nós que responderam aparecem embaixo: clique em um para usar o endereço dele.
 - **Prioridade** (só sACN): se dois equipamentos enviam o mesmo universo, os receptores seguem a mais alta. O normal é 100; o máximo é 200.
+- **Com “Cego”, enviar o que você programa:** enquanto “Cego” está ativo em Programar, esta saída envia o que está no programador, com os FX, e as outras continuam com o palco. É para um visualizador: **não ative em uma saída com luzes reais**. Ao desativar “Cego”, ela volta a enviar o mesmo que as outras. Os efeitos especiais protegidos também aqui nunca saem do programador, e o Blackout e a parada do show também a apagam.
 
 As saídas e seus ajustes são salvos com o show. Sem um show salvo, o programa só lembra a primeira saída de cada universo, sem os ajustes.
 

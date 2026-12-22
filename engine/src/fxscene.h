@@ -463,6 +463,10 @@ public:
      *  goes out (its speed, the speed of the movement, its delays); stopped,
      *  at $cyclePos */
     QVariantList livePreviewLayer(int index, qreal cyclePos) const;
+    /** DMX Total Control: what it would send $ms after the last time this was
+     *  asked, without playing (Blind): its values and its FX, over what $below
+     *  gives for a fixture and a channel. Empty while it plays */
+    QHash<QPair<quint32, quint32>, uchar> previewValues(uint ms, const std::function<uchar(quint32, quint32)> &below);
 
 private slots:
     void slotFixtureRemoved(quint32 fxi_id) override;
@@ -681,6 +685,9 @@ private:
     };
 
     void buildTargets();
+    /** DMX Total Control: the cycles each layer goes in $ms, at $synced BPM the
+     *  ones that follow the show */
+    QList<qreal> layerCycles(qreal ms, qreal synced) const;
     /** DMX Total Control: where each target is in the pattern of its layer
      *  over the plan, without new targets: what fades goes on */
     void refreshSpots();

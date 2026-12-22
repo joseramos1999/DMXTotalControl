@@ -2830,6 +2830,8 @@ private slots:
     void severalOutputs();
     void outputSettings();
     void outputSettingsOnPage();
+    void blindPreview();
+    void blindPreviewOutput();
 
 private:
     Doc *m_doc = nullptr;
@@ -108853,6 +108855,20 @@ void Backend_Test::severalOutputs()
     xml = saved("Removed.qxw");
     QVERIFY(xml.contains("Name=\"Node 7\"") && xml.contains("Name=\"127.0.0.1\""));
     QVERIFY(xml.contains("Name=\"10.0.0.5\"") == false);
+
+    // one that waits for its address, marked for Blind: the one chosen
+    // instead takes its settings, not that
+    const QString gone = dir.filePath("Gone.qxw");
+    QVERIFY(w6aShow(gone, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"10.0.0.9\" UID=\"\" Line=\"3\">"
+                                         "<PluginParameters outputUni=\"4\" blindPreview=\"1\"/></Output>" })
+                          + w6aFixture(0, "Par 1", 0, 0)));
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(gone)), qPrintable(core.lastError()));
+    QVERIFY(core.io()->universes().first().toMap().value("waiting").toBool());
+    QVERIFY(outputs(core).first().toMap().value("blindPreview").toBool());
+    core.io()->setOutput(0, "Test Net", 0);
+    QCOMPARE(line(core, 0), 0);
+    QCOMPARE(number(core, 0), 4);
+    QVERIFY(outputs(core).first().toMap().value("blindPreview").toBool() == false);
 }
 
 void Backend_Test::outputSettings()
@@ -109030,11 +109046,266 @@ QtObject {
     }
     named("outputAddress")->setProperty("text", "10.0.0.50");
     QVERIFY(named("outputAddress")->property("acceptableInput").toBool());
+    QVERIFY(named("outputBlind") != nullptr && named("outputBlind")->property("checked").toBool() == false);
+    click(named("outputBlind"));
     click(named("outputSave"));
     QTRY_COMPARE(outputs().at(1).toMap().value("settings").toMap().value("universe").toInt(), 12);
     QCOMPARE(outputs().at(1).toMap().value("settings").toMap().value("address").toString(), QString("10.0.0.50"));
+    QVERIFY(outputs().at(1).toMap().value("blindPreview").toBool());
+    QVERIFY(outputs().at(0).toMap().value("blindPreview").toBool() == false);
     QCOMPARE(outputs().at(0).toMap().value("settings").toMap().value("address").toString(), QString());
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::blindPreview()
+{
+    // blind: the plan shows what is programmed, its FX moving, and the lights
+    // nothing of it
+    ScopedTestSettings settings;
+    DtcCore core;
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 1), 1);
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 21, 2), 2);
+    const quint32 spot = fixtureAtAddress(core.doc(), 0), par = fixtureAtAddress(core.doc(), 20), other = fixtureAtAddress(core.doc(), 25);
+    Programmer *prog = core.programmer();
+    const auto states = [](const QVariantList &list) {
+        QHash<quint32, QVariantMap> all;
+        for (const QVariant &v : list)
+            all.insert(v.toMap().value("id").toUInt(), v.toMap());
+        return all;
+    };
+
+    prog->setBlind(true);
+    prog->selectFixtures({ par });
+    prog->setDimmer(255);
+    prog->setColor(QColor(255, 0, 0));
+    QHash<quint32, QVariantMap> seen = states(prog->previewStates());
+    QCOMPARE(seen.size(), 3);
+    QCOMPARE(seen.value(par).value("dimmer").toDouble(), 1.0);
+    QCOMPARE(seen.value(par).value("colors").toList().first().toString(), QString("#ff0000"));
+    // (what isn't programmed: dark, as at rest)
+    QCOMPARE(seen.value(other).value("dimmer").toDouble(), 0.0);
+    QCOMPARE(seen.value(spot).value("dimmer").toDouble(), 0.0);
+    QTest::qWait(100);
+    seen = states(core.patch()->liveStates());
+    QCOMPARE(seen.value(par).value("dimmer").toDouble(), 0.0);
+
+    // at rest, as the stage without a scene, also when its definition starts
+    // with light; a limit of the patch counts
+    addSfxDef(core.doc(), "Lit", { { "Dimmer", QLCChannel::Intensity, false }, { "Zoom", QLCChannel::Beam, false } }, 255);
+    QCOMPARE(core.patch()->addFixtures("Test", "Lit", "2ch", "Lit", 0, 41, 1), 1);
+    core.patch()->setLimits({ par }, { { "dimmerMax", 50 } });
+    Universe *universe = core.doc()->inputOutputMap()->universes().at(0);
+    QTest::qWait(100);
+    QByteArray frame = prog->previewFrames(0).at(0);
+    QCOMPARE(int(uchar(frame.at(40))), 0);
+    for (int at = 0; at < 45; at++)
+        if (at < 20 || at >= 25)
+            QCOMPARE(int(uchar(frame.at(at))), int(universe->finalValue(ushort(at))));
+    QVERIFY(uchar(frame.at(20)) > 100 && uchar(frame.at(20)) < 155);
+    core.patch()->setLimits({ par }, { { "dimmerMax", 100 } });
+
+    // an FX: it moves by the time that goes by, and only there
+    prog->selectFixtures({ other });
+    prog->setDimmer(0);
+    prog->setFx("dimmer", { { "mode", 3 }, { "swing", 200 }, { "bpm", 60 } });
+    int low = 255, high = 0;
+    prog->previewFrames(0);
+    for (int i = 0; i < 20; i++)
+    {
+        const int value = uchar(prog->previewFrames(50).at(0).at(25));
+        low = qMin(low, value);
+        high = qMax(high, value);
+        QCOMPARE(int(uchar(prog->previewFrames(0).at(0).at(25))), value);
+    }
+    QVERIFY2(low < 40 && high > 215, qPrintable(QString("%1-%2").arg(low).arg(high)));
+    QVERIFY(prog->isFxRunning() == false);
+    QCOMPARE(int(universe->finalValue(25)), 0);
+
+    // an output for it: what is programmed, while the stage goes on; live
+    // again, both the same
+    WirePlugin *stage = new WirePlugin(), *visualizer = new WirePlugin();
+    stage->setParent(core.doc());
+    visualizer->setParent(core.doc());
+    QVERIFY(universe->setOutputPatch(stage, 0, 0));
+    QVERIFY(universe->setOutputPatch(visualizer, 0, 1));
+    QTest::qWait(150);
+    QCOMPARE(visualizer->wireAt(20), 0);
+    universe->outputPatch(1)->setPluginParameter(KOutputBlindPreview, 1);
+    QTRY_COMPARE(visualizer->wireAt(20), 255);
+    QCOMPARE(visualizer->wireAt(21), 255);
+    QTRY_VERIFY(visualizer->wireAt(25) > 100);
+    QTRY_VERIFY(visualizer->wireAt(25) < 100);
+    QCOMPARE(stage->wireAt(20), 0);
+    prog->clear();
+    QTRY_COMPARE(visualizer->wireAt(20), 0);
+    prog->selectFixtures({ par });
+    prog->setDimmer(200);
+    QTRY_COMPARE(visualizer->wireAt(20), 200);
+    QCOMPARE(stage->wireAt(20), 0);
+    prog->setBlind(false);
+    QTRY_COMPARE(stage->wireAt(20), 200);
+    prog->setDimmer(90);
+    QTRY_COMPARE(stage->wireAt(20), 90);
+    QTRY_COMPARE(visualizer->wireAt(20), 90);
+
+    // a protected effect programmed alone: never in the frame (its address
+    // may be another fixture's in the next one)
+    const quint32 co2 = patchSfx(core.patch(), core.doc(), "CO2 1", 61);
+    QVERIFY(core.patch()->isProtected(co2));
+    prog->clear(true);
+    prog->setBlind(true);
+    prog->selectFixtures({ co2 });
+    prog->setChannelValue("dimmer", 255);
+    QVERIFY(prog->hasValues());
+    QCOMPARE(int(uchar(prog->previewFrames(0).at(0).at(60))), 0);
+    // a new show: nothing of the one before
+    prog->selectFixtures({ par });
+    prog->setDimmer(255);
+    QTRY_COMPARE(visualizer->wireAt(20), 255);
+    {
+        // (before the next feed)
+        universe->reset();
+        QTest::qSleep(60);
+        QCOMPARE(visualizer->wireAt(20), 0);
+    }
+    prog->setBlind(false);
+    universe->setOutputPatch(nullptr, QLCIOPlugin::invalidLine(), 1);
+    universe->setOutputPatch(nullptr, QLCIOPlugin::invalidLine(), 0);
+
+    // the plan of Programar asks for it
+    QVERIFY(readUtf8(DTC_QML "/programmer/ProgrammerPage.qml").contains("programmed: Core.programmer.blind"));
+    QVERIFY(readUtf8(DTC_QML "/components/StagePlan.qml")
+            .contains("plan.programmed ? Core.programmer.previewStates() : Core.patch.liveStates()"));
+}
+
+void Backend_Test::blindPreviewOutput()
+{
+    // what the output for Blind gets, frame by frame
+    const quint32 co2 = patchSfx(m_patch, m_doc, "CO2 1", 61);
+    const quint32 par = patchSfx(m_patch, m_doc, "PAR", 62);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 101, 1), 1);
+    m_patch->setLimits({ fixtureAtAddress(m_doc, 100) }, { { "swapPanTilt", true } });
+    Universe *universe = sfxUniverse(m_doc);
+    WirePlugin *stage = new WirePlugin(), *visualizer = new WirePlugin();
+    stage->setParent(m_doc);
+    visualizer->setParent(m_doc);
+    QVERIFY(universe->setOutputPatch(stage, 0, 0));
+    QVERIFY(universe->setOutputPatch(visualizer, 0, 1));
+    universe->outputPatch(1)->setPluginParameter(KOutputBlindPreview, 1);
+    QVERIFY(universe->outputPatch(1)->blindPreview());
+    universe->setOutputLayer(sfxLayer(1, { sfxUnit(co2, { 60 }, 30000, 0) }));
+
+    Scene *scene = new Scene(m_doc);
+    scene->setValue(par, 0, 100);
+    QVERIFY(m_doc->addFunction(scene));
+    scene->start(m_doc->masterTimer(), FunctionParent::master());
+    renderFrames(m_doc, 2);
+    // not blind: as the others
+    QCOMPARE(stage->wireAt(61), 100);
+    QCOMPARE(visualizer->wire, stage->wire);
+
+    // blind: at once and whole, with the pan and the tilt swapped as on the
+    // stage; never a protected effect
+    QByteArray blind(UNIVERSE_SIZE, char(0));
+    blind[60] = char(255);
+    blind[61] = char(200);
+    blind[100] = char(30);
+    universe->setPreview(blind);
+    QVERIFY(visualizer->lastChanged);
+    QCOMPARE(visualizer->wireAt(61), 200);
+    QCOMPARE(visualizer->wireAt(60), 0);
+    QCOMPARE(visualizer->wireAt(100), 0);
+    QCOMPARE(visualizer->wireAt(101), 30);
+    QCOMPARE(stage->wireAt(61), 100);
+    QCOMPARE(finalOut(m_doc, 61), 100);
+    renderFrames(m_doc, 2);
+    QVERIFY(visualizer->lastChanged == false);
+    blind[61] = char(210);
+    universe->setPreview(blind);
+    renderFrames(m_doc);
+    QVERIFY(visualizer->lastChanged);
+    QCOMPARE(visualizer->wireAt(61), 210);
+    QVERIFY(stage->lastChanged == false);
+
+    // Blackout darkens it too
+    QVERIFY(m_doc->inputOutputMap()->setBlackout(true));
+    QCOMPARE(visualizer->wireAt(61), 0);
+    QCOMPARE(stage->wireAt(61), 0);
+    QVERIFY(m_doc->inputOutputMap()->setBlackout(false));
+    QCOMPARE(visualizer->wireAt(61), 210);
+    QCOMPARE(stage->wireAt(61), 100);
+
+    // the watchdog that cuts an effect: only the stage gets the stage
+    scene->setValue(co2, 0, 255);
+    renderFrames(m_doc, 2);
+    QCOMPARE(stage->wireAt(60), 255);
+    universe->setOutputLayer(sfxLayer(0, { sfxUnit(co2, { 60 }, 30000, 0) }));
+    universe->watchdogFrame(20);
+    QCOMPARE(stage->wireAt(60), 0);
+    QCOMPARE(visualizer->wireAt(60), 0);
+    QCOMPARE(visualizer->wireAt(61), 210);
+    scene->unsetValue(co2, 0);
+    universe->setOutputLayer(sfxLayer(1, { sfxUnit(co2, { 60 }, 30000, 0) }));
+    renderFrames(m_doc, 2);
+
+    // a show stop: the frame of the stage, and back
+    universe->setOutputLayer(sfxLayer(1, { sfxUnit(co2, { 60 }, 30000, 0) }, {}, {}, true));
+    renderFrames(m_doc, 2);
+    QCOMPARE(visualizer->wire, stage->wire);
+    universe->setOutputLayer(sfxLayer(1, { sfxUnit(co2, { 60 }, 30000, 0) }));
+    renderFrames(m_doc, 2);
+    QCOMPARE(visualizer->wireAt(61), 210);
+    QCOMPARE(stage->wireAt(61), 100);
+
+    // live again: the frame of the stage, whole
+    universe->setPreview(QByteArray());
+    QVERIFY(visualizer->lastChanged);
+    QCOMPARE(visualizer->wire, stage->wire);
+    scene->stop(FunctionParent::master());
+    renderFrames(m_doc);
+    universe->setOutputPatch(nullptr, QLCIOPlugin::invalidLine(), 1);
+    universe->setOutputPatch(nullptr, QLCIOPlugin::invalidLine(), 0);
+
+    // the option: with the settings of a network output, in the show; the
+    // plugin never gets it, and another line starts without it
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("Blind.qxw");
+    const auto marked = [](DtcCore &core) {
+        return core.io()->universes().first().toMap().value("outputs").toList().value(0).toMap().value("blindPreview").toBool();
+    };
+    {
+        DtcCore core;
+        QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+        net->setProperty("settingsKind", "artnet");
+        core.io()->setOutput(0, "Test Net", 1);
+        QVERIFY(marked(core) == false);
+        QVERIFY(core.io()->setOutputSettings(0, 0, { { "universe", 2 }, { "blindPreview", true } }));
+        QVERIFY(marked(core));
+        // (chosen again: kept)
+        core.io()->setOutput(0, "Test Net", 1);
+        QVERIFY(marked(core));
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+        core.io()->setOutput(0, "Test Net", 0);
+        QVERIFY(marked(core) == false);
+        core.io()->setOutput(0, "Test Net", 1);
+        QVERIFY(marked(core) == false);
+        QVERIFY(takeNetSent(net).filter("blindPreview").isEmpty());
+    }
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    net->setProperty("settingsKind", "artnet");
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    QVERIFY(marked(core));
+    QVERIFY(core.io()->setOutputSettings(0, 0, { { "universe", 2 } }));
+    QVERIFY(marked(core) == false);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    QVERIFY(QString::fromUtf8(fileBytes(path)).contains("blindPreview") == false);
+    const QStringList sent = takeNetSent(net);
+    QVERIFY(sent.contains("param 1 outputUni=2") && sent.filter("blindPreview").isEmpty());
 }
 
 #include "backend_test.moc"

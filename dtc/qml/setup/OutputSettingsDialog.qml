@@ -47,6 +47,7 @@ Popup {
         sendTo.currentIndex = out.settings.address.length > 0 ? 1 : 0
         addressField.text = out.settings.address
         prioritySpin.value = kind === "sacn" ? out.settings.priority : 100
+        blindSwitch.checked = out.blindPreview
         open()
     }
 
@@ -149,6 +150,23 @@ Popup {
                 }
             }
         }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                Text { text: qsTr("With Blind, send what you program"); color: Theme.text }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("For a visualizer, not for real lights. What you program of the protected special effects isn't sent")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                    wrapMode: Text.WordWrap
+                }
+            }
+            AppSwitch { id: blindSwitch; objectName: "outputBlind" }
+        }
         // the nodes: a click sends only to that one
         Text {
             visible: dialog.kind === "artnet"
@@ -197,7 +215,7 @@ Popup {
                     commitEdits()
                     if (Core.io.setOutputSettings(dialog.universe, dialog.output,
                                                   { universe: numberSpin.value, address: sendTo.currentIndex === 0 ? "" : addressField.text,
-                                                    priority: prioritySpin.value }))
+                                                    priority: prioritySpin.value, blindPreview: blindSwitch.checked }))
                         dialog.close()
                 }
             }

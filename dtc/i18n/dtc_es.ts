@@ -9788,6 +9788,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Add output</source>
         <translation>Añadir salida</translation>
     </message>
+    <message>
+        <source>with Blind, what you program</source>
+        <translation>con «Ciego», lo que programas</translation>
+    </message>
 </context>
 <context>
     <name>PaletteManager</name>
@@ -12731,6 +12735,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>The time palettes, colour swatches, @ 50, Beam on, Centre, Follow and the resets take. What you move by hand goes at once; gobos, wheels and the shutter jump</source>
         <translation>El tiempo que tardan las paletas, las muestras de color, @ 50, Beam on, Centrar, Follow y los botones de restablecer. Lo que mueves a mano va al momento; los gobos, las ruedas y el shutter saltan</translation>
+    </message>
+    <message>
+        <source>Blind: the plan shows what you program, the lights don&apos;t</source>
+        <translation>Modo ciego: el plano muestra lo que programas, las luces no</translation>
     </message>
 </context>
 <context>
@@ -18347,6 +18355,14 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Save</source>
         <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>With Blind, send what you program</source>
+        <translation>Con «Ciego», enviar lo que programas</translation>
+    </message>
+    <message>
+        <source>For a visualizer, not for real lights. What you program of the protected special effects isn&apos;t sent</source>
+        <translation>Para un visualizador, no para luces reales. Lo que programes de los efectos especiales protegidos no se envía</translation>
     </message>
 </context>
 </TS>

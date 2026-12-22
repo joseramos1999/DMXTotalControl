@@ -191,6 +191,7 @@ DtcCore::DtcCore(QObject *parent)
     m_programmer->setPalettes(m_palettes);
     // Follow: where the heads are
     m_programmer->setPatch(m_patch);
+    connect(m_programmer, &Programmer::blindChanged, this, &DtcCore::feedBlind);
     // cuelists record from the programmer, with its palettes
     m_cuelists = new CuelistEditor(m_doc, m_programmer, m_zones, m_palettes, this);
     m_commands = new CommandLine(m_doc, m_programmer, m_patch, m_palettes, this);
@@ -933,8 +934,27 @@ void DtcCore::setPressMode(const QString &mode)
     emit pressModeChanged();
 }
 
+void DtcCore::feedBlind()
+{
+    // (Blind just now: its FX stop at the next tick, then they come here)
+    if (m_programmer->blind() && m_programmer->isFxRunning())
+        return;
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    bool wanted = false;
+    for (int u = 0; m_programmer->blind() && wanted == false && u < universes.count(); u++)
+        for (int i = 0; i < universes.at(u)->outputPatchesCount(); i++)
+            wanted = wanted || universes.at(u)->outputPatch(i)->blindPreview();
+    if (wanted == false && m_blindFed == false)
+        return;
+    m_blindFed = wanted;
+    const QVector<QByteArray> frames = wanted ? m_programmer->previewFrames() : QVector<QByteArray>();
+    for (int u = 0; u < universes.count(); u++)
+        universes.at(u)->setPreview(frames.value(u));
+}
+
 void DtcCore::slotStepsTick()
 {
+    feedBlind();
     // the step (cue) of every scene with steps that plays (a playing one with
     // no step yet: 0, so its bar shows); an FX scene at the BPM of the show,
     // its beats
@@ -1309,6 +1329,7 @@ void DtcCore::releaseOutput()
     m_doc->masterTimer()->stopAllFunctions();
     m_patch->stopIdentify();
     m_programmer->clear();
+    feedBlind();
     if (live == false || m_doc->masterTimer()->isTicking() == false)
         return;
 

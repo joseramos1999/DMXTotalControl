@@ -2576,6 +2576,64 @@ void FXScene::refreshSpots()
         s.spot = spots.value(s.layer).value(s.index);
 }
 
+QList<qreal> FXScene::layerCycles(qreal ms, qreal synced) const
+{
+    QList<int> movingLinks;
+    for (const Layer &layer : std::as_const(m_layers))
+        if (layer.link > 0 && isMotion(layer.param))
+            movingLinks.append(layer.link);
+    QList<qreal> cycles;
+    for (const Layer &layer : std::as_const(m_layers))
+    {
+        const bool moves = isMotion(layer.param) || (layer.link > 0 && movingLinks.contains(layer.link));
+        const qreal bpm = layer.syncBpm ? synced : layer.bpm;
+        cycles.append(ms / 60000.0 * qMax(0.0, bpm) * layer.multiplier * (moves ? motionSpeed() : 1.0));
+    }
+    return cycles;
+}
+
+QHash<QPair<quint32, quint32>, uchar> FXScene::previewValues(uint ms, const std::function<uchar(quint32, quint32)> &below)
+{
+    QHash<Key, uchar> values;
+    QMutexLocker locker(&m_mutex);
+    // (its targets are the timer's while it plays)
+    if (isRunning())
+        return values;
+    if (m_targetsDirty)
+        buildTargets();
+    else if (m_placesSeen != patchPlacesChanges.loadAcquire())
+        refreshSpots();
+
+    const qreal bpm = syncedBpm();
+    const QList<qreal> cycles = layerCycles(qreal(ms), bpm);
+    for (int l = 0; l < cycles.count(); l++)
+    {
+        m_layerPos[l] += cycles.at(l);
+        m_layerAge[l] += cycles.at(l);
+    }
+
+    // as a frame of write(), all faded in
+    const Look look = currentLookLocked();
+    const qreal size = getAttributeValue(Size);
+    const qreal phase = getAttributeValue(Phase) / 360.0;
+    const QList<qreal> scales = scalerLevels(look, phase, bpm, size, 1.0);
+    for (int i = 0; i < m_targets.count(); i++)
+    {
+        const Target &t = m_targets.at(i);
+        const bool wide = t.fine != QLCChannel::invalid();
+        const qreal range = wide ? 65535.0 : 255.0;
+        quint32 base = t.base;
+        if (t.hasBase == false)
+            base = wide ? (quint32(below(t.fixture, t.channel)) << 8) + below(t.fixture, t.fine) : below(t.fixture, t.channel);
+        const Wave w = waveIn(look, scales, i, phase, bpm);
+        const quint32 value = quint32(std::round(qBound(0.0, qreal(base) + w.wave * range * size, range) * w.scale));
+        values.insert(Key(t.fixture, t.channel), uchar(wide ? value >> 8 : value));
+        if (wide)
+            values.insert(Key(t.fixture, t.fine), uchar(value & 0xFF));
+    }
+    return values;
+}
+
 void FXScene::preRun(MasterTimer *timer)
 {
     // DMX Total Control: a start in the middle (a super-scene block played
@@ -2585,20 +2643,14 @@ void FXScene::preRun(MasterTimer *timer)
     const qreal synced = tapPeriodMs() > 0 ? 60000.0 / tapPeriodMs() : (timer != nullptr ? timer->bpm() : 120.0);
     {
         QMutexLocker locker(&m_mutex);
-        QList<int> movingLinks;
-        for (const Layer &layer : std::as_const(m_layers))
-            if (layer.link > 0 && isMotion(layer.param))
-                movingLinks.append(layer.link);
+        const QList<qreal> started = layerCycles(startMs, synced);
         m_layerPos.clear();
         m_layerAge.clear();
         m_layerPass.clear();
         m_layerOnBeat.clear();
         m_layerRate.clear();
-        for (const Layer &layer : std::as_const(m_layers))
+        for (qreal cycles : started)
         {
-            const bool moves = isMotion(layer.param) || (layer.link > 0 && movingLinks.contains(layer.link));
-            const qreal bpm = layer.syncBpm ? synced : layer.bpm;
-            const qreal cycles = startMs / 60000.0 * qMax(0.0, bpm) * layer.multiplier * (moves ? motionSpeed() : 1.0);
             m_layerPos.append(cycles);
             m_layerAge.append(cycles);
             m_layerPass.append(0.0);

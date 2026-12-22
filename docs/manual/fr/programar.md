@@ -141,6 +141,10 @@ Si vous bougez la croix ou l’éventail, si vous appuyez sur « Centrer », o
 
 Avec **« Aveugle »** actif, le programmeur modifie **sans rien envoyer aux projecteurs** : le plateau continue de montrer ce qui joue et vous préparez le look suivant. Le sous-titre prévient : « Aveugle : les projecteurs ne montrent pas ce que vous programmez ». Vous pouvez enregistrer comme d’habitude. Quand vous le désactivez, ce qui est dans le programmeur sort.
 
+Avec la vue **« Plan 2D »**, le plan montre alors ce que vous programmez, avec ses FX en mouvement, et non ce qui sort : les fixtures que vous n’avez pas touchés apparaissent éteints. Le plan prend une bordure de la couleur des avertissements et le sous-titre dit « Aveugle : le plan montre ce que vous programmez, les projecteurs non ».
+
+Pour voir ce que vous programmez dans un visualiseur, activez **« Avec « Aveugle », envoyer ce que vous programmez »** dans les [réglages d’une sortie réseau](salidas.md#plusieurs-sorties-et-réglages-du-réseau).
+
 ## Effets spéciaux protégés
 
 Le programmeur n’envoie jamais un [effet spécial protégé](directo.md#effets-spéciaux-protégés) (un CO2, une flamme…) en sortie, même avec les effets armés :

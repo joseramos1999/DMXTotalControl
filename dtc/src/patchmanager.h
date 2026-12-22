@@ -460,6 +460,8 @@ public:
     /** What each fixture shows now: [{ id, dimmer (0-1), colors: ["#rrggbb"
      *  per head, dimmer included], strobe, gobo, goboImage }] */
     Q_INVOKABLE QVariantList liveStates() const;
+    /** The same with $sent, the values of each universe */
+    QVariantList statesOf(const QVector<QByteArray> &sent) const;
 
     /*********************************************************************
      * Protected special effects (patcheffects.cpp): CO2, flames, sparks and

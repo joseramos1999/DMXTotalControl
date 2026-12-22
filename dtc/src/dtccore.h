@@ -644,6 +644,8 @@ signals:
 
 private slots:
     void slotStepsTick();
+    /** Blind: what is programmed, to the universes with an output for it */
+    void feedBlind();
     void slotCpuTick();
     void slotAutosave();
     void slotAutosaveSettingsChanged();
@@ -833,6 +835,8 @@ private:
     /** The steps of the scenes with steps that play (the beats of the FX at
      *  the BPM of the show), looked at every frame or so */
     QTimer *m_stepsTimer = nullptr;
+    /** feedBlind() gave the universes something */
+    bool m_blindFed = false;
     QHash<quint32, int> m_steps;
     int m_stepsRevision = 0;
     QTimer *m_cpuTimer = nullptr;

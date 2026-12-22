@@ -1838,6 +1838,53 @@ void Programmer::setBlind(bool blind)
     emit blindChanged();
 }
 
+QVector<QByteArray> Programmer::previewFrames(int ms)
+{
+    if (m_previewClock.isValid() == false)
+        m_previewClock.start();
+    const qint64 now = m_previewClock.elapsed();
+    const qint64 since = now - m_previewed;
+    m_previewed = now;
+
+    const QList<Universe *> universes = m_doc->inputOutputMap()->universes();
+    // (as the universe leaves what nobody writes: no light)
+    auto rest = [&universes](const Fixture *fxi, quint32 channel) -> uchar {
+        const QLCChannel *ch = fxi != nullptr ? fxi->channel(channel) : nullptr;
+        const int at = fxi != nullptr ? int(fxi->universeAddress() + channel) : 0;
+        if (ch == nullptr || at / UNIVERSE_SIZE >= universes.count() ||
+            (universes.at(at / UNIVERSE_SIZE)->channelCapabilities(ushort(at % UNIVERSE_SIZE)) & Universe::HTP))
+            return 0;
+        return ch->defaultValue();
+    };
+    QHash<QPair<quint32, quint32>, uchar> values = valueHash();
+    values.insert(m_fx->previewValues(uint(ms < 0 ? since : ms), [this, &rest](quint32 fixtureId, quint32 channel) {
+        return rest(m_doc->fixture(fixtureId), channel);
+    }));
+
+    QVector<QByteArray> frames(universes.count(), QByteArray(UNIVERSE_SIZE, char(0)));
+    for (const Fixture *fxi : m_doc->fixtures())
+    {
+        // (never fired from here, nor in the frame: its channels may be
+        // somebody else's before the next one)
+        if (isProtected(fxi->id()))
+            continue;
+        for (quint32 c = 0; c < fxi->channels(); c++)
+        {
+            const int at = int(fxi->universeAddress() + c);
+            if (at / UNIVERSE_SIZE < frames.count())
+                frames[at / UNIVERSE_SIZE][at % UNIVERSE_SIZE] = char(values.value(qMakePair(fxi->id(), c), rest(fxi, c)));
+        }
+    }
+    for (int u = 0; u < frames.count(); u++)
+        frames[u] = universes.at(u)->modified(frames.at(u));
+    return frames;
+}
+
+QVariantList Programmer::previewStates()
+{
+    return m_patch != nullptr ? m_patch->statesOf(previewFrames()) : QVariantList();
+}
+
 QList<SceneValue> Programmer::sceneValues() const
 {
     QList<SceneValue> list;

@@ -52,6 +52,8 @@ Rectangle {
     property bool editable: false
     /** Show what each fixture outputs */
     property bool live: false
+    /** Live, what is programmed instead (Blind) */
+    property bool programmed: false
     /** What a drag on the empty stage draws: "band" (a rectangle: its
      *  fixtures numbered the way it is drawn, planpick.js sense), "lasso"
      *  (around them: the reading order of the plan) or "stroke" (across
@@ -459,6 +461,8 @@ Rectangle {
     }
 
     color: Theme.background
+    border.color: Theme.warning
+    border.width: programmed ? 1 : 0
     radius: Theme.radius
     clip: true
 
@@ -469,7 +473,7 @@ Rectangle {
         triggeredOnStart: true
         onTriggered: {
             let map = {}
-            for (let s of Core.patch.liveStates())
+            for (let s of plan.programmed ? Core.programmer.previewStates() : Core.patch.liveStates())
                 map[s.id] = s
             plan.states = map
         }

@@ -141,6 +141,10 @@ Si mueves la cruz, el abanico o «Centrar», o cambias la selección, el punto d
 
 Con **«Ciego»** activo, el programador edita **sin sacar nada a las luces**: el escenario sigue mostrando lo que suena y tú preparas el siguiente look. El subtítulo avisa: «Modo ciego: las luces no muestran lo que programas». Puedes grabar igual que siempre. Al desactivarlo, lo que hay en el programador sale.
 
+Con la vista **«Plano 2D»**, el plano enseña entonces lo que programas, con sus FX en movimiento, y no lo que sale: los fixtures que no has tocado aparecen apagados. El plano lleva un borde del color de los avisos y el subtítulo dice «Modo ciego: el plano muestra lo que programas, las luces no».
+
+Para ver lo que programas en un visualizador, marca **«Con «Ciego», enviar lo que programas»** en los [ajustes de una salida de red](salidas.md#varias-salidas-y-ajustes-de-la-red).
+
 ## Efectos especiales protegidos
 
 El programador nunca saca un [efecto especial protegido](directo.md#efectos-especiales-protegidos) (un CO2, una llama…), ni con los efectos armados:

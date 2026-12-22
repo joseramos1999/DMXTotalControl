@@ -44,6 +44,7 @@ Under a network output (Art-Net or sACN) you see where it goes. The gear button 
 - **Universe:** the number it has on the network. In Art-Net it starts at 0, and beside it you see it as net, subnet and universe, the way many nodes ask for it. In sACN it starts at 1. If you don't change it, universe 1 of the program is 0 in Art-Net and 1 in sACN.
 - **Send to:** **“Everybody”** on the network or **“One address”**, the IP of a single device. In Art-Net, the nodes that have answered are listed below: click one to use its address.
 - **Priority** (sACN only): if two devices send the same universe, the receivers follow the highest one. The usual value is 100; the maximum is 200.
+- **With Blind, send what you program:** while “Blind” is on in Program, this output sends what is in the programmer, with its FX, and the others go on with the stage. It is for a visualizer: **don't turn it on for an output with real lights**. When you turn “Blind” off, it sends the same as the others again. The protected special effects never go out of the programmer here either, and Blackout and the show stop darken it too.
 
 The outputs and their settings are saved with the show. Without a saved show, the program only remembers the first output of each universe, without its settings.
 

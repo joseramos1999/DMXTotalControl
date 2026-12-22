@@ -141,6 +141,10 @@ Se muovi la croce, il ventaglio o «Centra», o cambi la selezione, il punto sco
 
 Con **«Cieco»** attivo, il programmatore modifica **senza mandare niente alle luci**: il palco continua a mostrare ciò che è in riproduzione e tu prepari il look successivo. Il sottotitolo avvisa: «Cieco: le luci non mostrano ciò che programmi». Puoi registrare come sempre. Quando lo disattivi, ciò che c'è nel programmatore esce.
 
+Con la vista **«Pianta 2D»**, la pianta mostra allora ciò che programmi, con i suoi FX in movimento, e non ciò che esce: le fixture che non hai toccato appaiono spente. La pianta prende un bordo del colore degli avvisi e il sottotitolo dice «Cieco: la pianta mostra ciò che programmi, le luci no».
+
+Per vedere ciò che programmi in un visualizzatore, attiva **«Con «Cieco», inviare ciò che programmi»** nelle [impostazioni di un'uscita di rete](salidas.md#più-uscite-e-impostazioni-di-rete).
+
 ## Effetti speciali protetti
 
 Il programmatore non manda mai in uscita un [effetto speciale protetto](directo.md#effetti-speciali-protetti) (un CO2, una fiamma…), nemmeno con gli effetti armati:

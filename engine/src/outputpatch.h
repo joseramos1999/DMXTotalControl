@@ -21,6 +21,7 @@
 #define OUTPUTPATCH_H
 
 #include <QObject>
+#include <atomic>
 #include <QMutex>
 #include <QMap>
 
@@ -49,6 +50,11 @@ class QLCIOPlugin;
 /** DMX Total Control: the plugin parameter that sends a SysEx message on
  *  a line (MIDI) at once. It is never kept: see OutputPatch::sendSysEx() */
 #define KPluginSendSysEx "DTCSendSysEx"
+
+/** DMX Total Control: the parameter of an output that sends what is programmed
+ *  while Blind is on (Universe::setPreview). Kept and saved with the ones of
+ *  its plugin, which never gets it */
+#define KOutputBlindPreview "blindPreview"
 
 #define KXMLQLCOutputPatch          QStringLiteral("Patch")
 #define KXMLQLCOutputPatchUniverse  QStringLiteral("Universe")
@@ -181,6 +187,8 @@ private:
     bool m_lineGone;
     bool m_isOpen;
     void rememberLineName();
+    /** DMX Total Control: the parameters kept, given to its line */
+    void giveParameters();
     /** DMX Total Control: the alias offered (setLineAlias()) and whether the
      *  patch is on it now */
     QString m_lineAlias;
@@ -198,6 +206,10 @@ public:
     bool blackout() const;
     void setBlackout(bool blackout);
 
+    /** DMX Total Control: with Blind on, it sends what is programmed
+     *  (KOutputBlindPreview) */
+    bool blindPreview() const { return m_blindPreview; }
+
     /** Write the contents of a 512 channel value buffer to the plugin.
       * Called periodically by OutputMap. No need to call manually. */
     void dump(quint32 universe, const QByteArray &data, bool dataChanged);
@@ -211,6 +223,7 @@ private:
     QByteArray m_pauseBuffer;
     bool m_paused;
     bool m_blackout;
+    std::atomic<bool> m_blindPreview { false };
 };
 
 /** @} */

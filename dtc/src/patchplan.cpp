@@ -607,7 +607,6 @@ void PatchManager::setAimSetting(const QVariantList &ids, const QString &key, co
 
 QVariantList PatchManager::liveStates() const
 {
-    QVariantList list;
     QList<Universe *> universes = m_doc->inputOutputMap()->claimUniverses();
     // what each universe sends: dimmer limits, grand master and the output
     // stage included (a protected special effect disarmed sends 0, parks,
@@ -615,10 +614,16 @@ QVariantList PatchManager::liveStates() const
     QVector<QByteArray> sent(universes.count());
     for (int u = 0; u < universes.count(); u++)
         sent[u] = universes.at(u)->finalValues();
+    m_doc->inputOutputMap()->releaseUniverses(false);
+    return statesOf(sent);
+}
 
+QVariantList PatchManager::statesOf(const QVector<QByteArray> &sent) const
+{
+    QVariantList list;
     for (Fixture *fxi : m_doc->fixtures())
     {
-        if (fxi->universe() >= quint32(universes.count()))
+        if (fxi->universe() >= quint32(sent.count()))
             continue;
         const QByteArray &values = sent.at(int(fxi->universe()));
         auto value = [&](quint32 channel) -> int {
@@ -742,7 +747,5 @@ QVariantList PatchManager::liveStates() const
         state.insert("goboImage", goboImage);
         list.append(state);
     }
-
-    m_doc->inputOutputMap()->releaseUniverses(false);
     return list;
 }

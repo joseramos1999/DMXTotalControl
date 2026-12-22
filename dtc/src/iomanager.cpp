@@ -259,6 +259,7 @@ static QVariantMap outputRow(OutputPatch *patch, quint32 universe)
         row.insert("settings", QVariantMap({ { "universe", kept.value("universe", universe + 1).toInt() },
                                              { "address", kept.value("multicast", 1).toInt() != 0 ? QString() : kept.value("ucastIP").toString() },
                                              { "priority", kept.value("priority", 100).toInt() } }));
+    row.insert("blindPreview", patch->blindPreview());
     return row;
 }
 
@@ -383,6 +384,10 @@ void IOManager::setOutput(int universe, const QString &plugin, int line, int ind
     m_ioMap->setOutputPatch(universe, plugin, QString(), QString(), quint32(line), false, place);
     for (auto it = kept.constBegin(); it != kept.constEnd(); ++it)
         m_ioMap->outputPatch(quint32(universe), index)->setPluginParameter(it.key(), it.value());
+    // (one that waited gives its settings to the next one: not this, there
+    // may be real lights on it)
+    if (OutputPatch *now = before != wanted && index < count ? m_ioMap->outputPatch(quint32(universe), index) : nullptr)
+        now->unsetPluginParameter(KOutputBlindPreview);
     // (a still look too: a network output sends only what changes)
     m_ioMap->universes().at(universe)->requestFrame();
     saveDefaults();
@@ -437,6 +442,10 @@ bool IOManager::setOutputSettings(int universe, int index, const QVariantMap &se
             patch->setPluginParameter("ucastIP", address);
         patch->setPluginParameter("priority", qBound(0, settings.value("priority", 100).toInt(), 200));
     }
+    if (settings.value("blindPreview").toBool())
+        patch->setPluginParameter(KOutputBlindPreview, 1);
+    else
+        patch->unsetPluginParameter(KOutputBlindPreview);
     m_ioMap->universes().at(universe)->requestFrame();
     m_doc->setModified();
     emit universesChanged();

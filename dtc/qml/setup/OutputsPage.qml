@@ -90,6 +90,8 @@ Item {
                        out.settings.address.length > 0 ? out.settings.address : qsTr("to everybody")]
         if (out.kind === "sacn")
             parts.push(qsTr("priority %1").arg(out.settings.priority))
+        if (out.blindPreview)
+            parts.push(qsTr("with Blind, what you program"))
         return parts.join(" · ")
     }
 

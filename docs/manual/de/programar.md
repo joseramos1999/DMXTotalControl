@@ -141,6 +141,10 @@ Bewegen Sie das Fadenkreuz, den Fächer oder „Zentrieren“, oder ändern Sie 
 
 Ist **„Blind“** aktiv, bearbeitet der Programmer, **ohne etwas an die Scheinwerfer auszugeben**: Die Bühne zeigt weiter, was läuft, und Sie bereiten den nächsten Look vor. Der Untertitel warnt: „Blind: die Scheinwerfer zeigen nicht, was Sie programmieren“. Sie können ganz normal aufnehmen. Schalten Sie es aus, wird der Inhalt des Programmers ausgegeben.
 
+In der Ansicht **„2D-Plan“** zeigt der Plan dann, was Sie programmieren, mit laufenden FX, und nicht, was hinausgeht: Fixtures, die Sie nicht angefasst haben, erscheinen dunkel. Der Plan bekommt einen Rand in der Farbe der Warnungen, und der Untertitel sagt „Blind: Der Plan zeigt, was Sie programmieren, die Scheinwerfer nicht“.
+
+Um in einem Visualisierer zu sehen, was Sie programmieren, schalten Sie **„Mit „Blind“ senden, was Sie programmieren“** in den [Einstellungen eines Netzwerkausgangs](salidas.md#mehrere-ausgänge-und-netzwerkeinstellungen) ein.
+
 ## Geschützte Spezialeffekte
 
 Der Programmer sendet nie einen [geschützten Spezialeffekt](directo.md#geschützte-spezialeffekte) (ein CO2, eine Flamme…) hinaus, auch nicht bei scharf geschalteten Effekten:

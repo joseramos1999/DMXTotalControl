@@ -44,6 +44,7 @@ Sous une sortie réseau (Art-Net ou sACN), vous voyez où elle va. Le bouton de 
 - **Univers :** le numéro qu’il a sur le réseau. En Art-Net il commence à 0, et à côté vous le voyez en net, subnet et univers, comme le demandent beaucoup de nœuds. En sACN il commence à 1. Si vous ne le changez pas, l’univers 1 du programme est le 0 en Art-Net et le 1 en sACN.
 - **Envoyer à :** **« Tous »** les appareils du réseau ou **« Une adresse »**, l’IP d’un seul appareil. En Art-Net, les nœuds qui ont répondu apparaissent en dessous : cliquez sur l’un d’eux pour prendre son adresse.
 - **Priorité** (sACN seulement) : si deux appareils envoient le même univers, les récepteurs suivent la plus haute. D’habitude c’est 100 ; le maximum est 200.
+- **Avec « Aveugle », envoyer ce que vous programmez :** tant que « Aveugle » est actif dans Programmer, cette sortie envoie ce qui est dans le programmeur, avec ses FX, et les autres continuent avec le plateau. C’est pour un visualiseur : **ne l’activez pas sur une sortie avec de vrais projecteurs**. Quand vous désactivez « Aveugle », elle envoie de nouveau la même chose que les autres. Les effets spéciaux protégés ne sortent jamais du programmeur ici non plus, et le Blackout et l’arrêt du show l’éteignent aussi.
 
 Les sorties et leurs réglages sont enregistrés avec le show. Sans show enregistré, le programme ne retient que la première sortie de chaque univers, sans ses réglages.
 
