@@ -39,6 +39,21 @@ Bei eingeschalteter Fernsteuerung erscheint unter den Adressen ein **QR-Code**. 
 - **„Größer“** zeigt den Code groß, um ihn aus ein paar Metern zu scannen.
 - Im Design **Nacht** ist der Code gedämpft, damit er nicht blendet.
 
+## Profile: eine PIN für jede Person
+
+Unter Optionen › Fernsteuerung legt **„Profil hinzufügen“** eine weitere PIN an, die nur einen Teil der Fernsteuerung öffnet: Die Inspizienz sieht den Timer und was läuft, wer die Effekte fährt, hat die eigene Seite und das Scharfschalten, und die PIN oben öffnet weiterhin alles.
+
+- **Seiten:** Wählen Sie, welche SHOW-Seiten es bekommt, oder **„Alle Seiten“**. **„Playbacks“** ist die Playback-Seite der Fernsteuerung.
+- **„Bedienen“:** Ausgeschaltet sieht das Smartphone seine Seiten, kann aber nichts ändern.
+- **„Blackout, Show-Stopp und „Zurückholen““** und **„Spezialeffekte scharf schalten“:** die Tasten in der Leiste der Fernsteuerung. Ohne sie erscheinen sie nicht, und auch der Computer nimmt sie von diesem Smartphone nicht an.
+- Die Profile werden auf diesem Computer gespeichert, nicht in der Show. Die Seiten gehen nach ihrem **Namen**, ein Profil gilt also für alle Shows, die eine gleichnamige Seite haben. Benennen Sie eine Seite um, sieht das Profil sie nicht mehr.
+- Ist die PIN oben leer und hat ein Profil eine PIN, fragt die Fernsteuerung nach einer PIN, und nur die Profile kommen hinein.
+- Ein Profil ohne PIN oder mit einer schon vergebenen lässt niemanden hinein: Das steht dann darunter.
+- Ändern Sie ein Profil, ändern sich die Smartphones, die es nutzen, sofort. Ändern Sie seine PIN, fliegen sie hinaus.
+- Unter den Adressen können Sie wählen, für wen der **QR-Code** ist: Er enthält die PIN dieses Profils.
+
+> **Wichtig:** Eine SHOW-Taste tut auf dem Smartphone dasselbe wie auf dem Computer. Hat eine Seite des Profils eine Taste für Blackout oder zum Scharfschalten, funktioniert sie auch ohne die Berechtigung des Profils.
+
 ## Über den Namen finden
 
 Der Router kann dem Computer von einem Tag auf den anderen eine andere Adresse geben. Der Name ändert sich nicht: Bei eingeschalteter Fernsteuerung öffnet das Smartphone `http://dmxtotalcontrol.local:8800/`, auch wenn die Adresse eine andere ist. So funktioniert das Symbol auf dem Startbildschirm weiter.

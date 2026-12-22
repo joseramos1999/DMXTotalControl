@@ -935,8 +935,14 @@ Item {
                         readonly property string qrText: {
                             // (read here: it follows the PIN too, which goes in the code)
                             void Core.remote.pin
-                            return qrAddress.length ? Core.remote.shareUrl(qrAddress) : ""
+                            return qrAddress.length ? Core.remote.shareUrl(qrAddress, qrPin) : ""
                         }
+                        /** The profiles that let somebody in, the PIN chosen
+                         *  for the code and whose it is (-1: the whole remote) */
+                        readonly property var qrProfiles: Core.remote.profiles.filter(p => p.pin !== "")
+                        property string qrChosen: ""
+                        readonly property int qrProfile: qrProfiles.findIndex(p => p.pin === qrChosen)
+                        readonly property string qrPin: qrProfile >= 0 ? qrChosen : ""
 
                         // (Parte 2 · 5, w5fix) flashing for the health pilot
                         // (reveal())
@@ -987,6 +993,25 @@ Item {
                                     placeholderText: qsTr("None")
                                     onEditingFinished: Core.remote.pin = text
                                 }
+                            }
+                            // more PINs, each with a part of the remote
+                            OptionRow {
+                                label: qsTr("Profiles")
+                                hint: qsTr("Another PIN for each person: only the SHOW pages you choose, to see them or to touch them too. The PIN above opens everything; with none there, only the profiles get in")
+                                AppButton {
+                                    objectName: "addProfile"
+                                    text: qsTr("Add a profile")
+                                    iconGlyph: Theme.iconPlus
+                                    onClicked: {
+                                        commitEdits()
+                                        Core.remote.profiles = Core.remote.profiles.concat([{ name: "", pin: "", touch: true, pages: [] }])
+                                    }
+                                }
+                            }
+                            Repeater {
+                                // (their count: the field being typed in stays)
+                                model: Core.remote.profiles.length
+                                RemoteProfile { Layout.fillWidth: true }
                             }
                             // the name the phones open, whatever the address of
                             // the computer: <name>.local
@@ -1123,9 +1148,20 @@ Item {
                                         text: qsTr("Scan it with the camera of the phone or the tablet to open the remote control. It must be on the same Wi-Fi network.")
                                         color: Theme.text
                                     }
+                                    // who scans it: the PIN the code carries
+                                    ComboBox {
+                                        id: qrFor
+                                        Layout.fillWidth: true
+                                        Layout.maximumWidth: 260
+                                        visible: remotePanel.qrProfiles.length > 0
+                                        model: [qsTr("The whole remote control")].concat(remotePanel.qrProfiles.map(p => p.name || p.pin))
+                                        currentIndex: remotePanel.qrProfile + 1
+                                        onModelChanged: currentIndex = Qt.binding(() => remotePanel.qrProfile + 1)
+                                        onActivated: (i) => remotePanel.qrChosen = i > 0 ? remotePanel.qrProfiles[i - 1].pin : ""
+                                    }
                                     Text {
                                         Layout.fillWidth: true
-                                        visible: Core.remote.pin.length > 0
+                                        visible: remotePanel.qrText.indexOf("#pin=") > 0
                                         wrapMode: Text.WordWrap
                                         text: qsTr("The PIN goes in the code: whoever scans it gets in without typing it")
                                         color: Theme.textDim
@@ -1179,6 +1215,14 @@ Item {
                                     Layout.preferredHeight: 360
                                     Layout.alignment: Qt.AlignHCenter
                                     text: remotePanel.qrText
+                                }
+                                // (whose it is: this one is shown to people)
+                                Text {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    visible: qrFor.visible
+                                    text: qrFor.displayText
+                                    color: Theme.text
+                                    font.weight: Font.Bold
                                 }
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter

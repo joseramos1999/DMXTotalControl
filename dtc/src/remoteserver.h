@@ -57,6 +57,9 @@ class DtcCore;
  * {cmd: "hello", pin}, then press/release/level/encoder (page, section, cell),
  * faderFlash (page, section, cell, down: the Flash of a SHOW fader, full
  * while it is down, back to its level after),
+ * (A phone in with the PIN of a profile gets only its pages, each with its
+ * index in the SHOW, index, which its messages carry; the layout says what it
+ * may do, may {touch, stops, arm}, and what it may not is ignored: mayDo.)
  * colour/xy/releaseSection (page, section), timer (page, section, action:
  * toggle, reset; a timer section only), scene/groupMaster (zone),
  * global (action: blackout, stopAll, tap, beatgo), grandMaster (value),
@@ -115,6 +118,12 @@ class RemoteServer : public QObject
     Q_PROPERTY(int port READ port WRITE setPort NOTIFY settingsChanged)
     /** Empty: no PIN asked */
     Q_PROPERTY(QString pin READ pin WRITE setPin NOTIFY settingsChanged)
+    /** More PINs, each with a part of the remote: [{name, pin, touch (else it
+     *  only sees), stops (Blackout, the show stop, «Recover»), arm (the
+     *  special effects), allPages, pages: the names of its SHOW pages, in any
+     *  show, playbacks: the page of the playbacks too}]. One without a PIN,
+     *  or with that of another, lets nobody in */
+    Q_PROPERTY(QVariantList profiles READ profiles WRITE setProfiles NOTIFY settingsChanged)
     /** The name of this computer on the network: the phones open
      *  http://<name>.local:<port>/ (lower case, digits and '-'). Empty: no
      *  name */
@@ -153,6 +162,8 @@ public:
     void setPort(int port);
     QString pin() const;
     void setPin(const QString &pin);
+    QVariantList profiles() const;
+    void setProfiles(const QVariantList &profiles);
     QString name() const;
     /** Kept as a name of the network can be: lower case, spaces and '_' as
      *  '-', the other characters out, no '-' at the ends, 63 at most ("DMX
@@ -178,8 +189,9 @@ public:
     /** The address a QR code carries: $url, and the PIN after a '#' when
      *  there is one ("#pin=1234"), so that whoever scans it gets in without
      *  typing it. The fragment never reaches this server: the page reads it
-     *  and takes it out of the address bar of the phone */
-    Q_INVOKABLE QString shareUrl(const QString &url) const;
+     *  and takes it out of the address bar of the phone. $pin: the one of a
+     *  profile, instead */
+    Q_INVOKABLE QString shareUrl(const QString &url, const QString &pin = QString()) const;
 
     /** An address of a network of this computer: the name of the network
      *  as the system calls it, its kind and the address */
@@ -268,6 +280,20 @@ private:
     void serveHttp(QTcpSocket *socket, const QByteArray &request);
     /** The answer of GET /whoami: {id: the instance, host: the name} */
     QByteArray whoAmI() const;
+    /** Is a PIN asked: the one of the whole remote, or that of a profile */
+    bool needsPin() const;
+    /** What a phone that typed $typed gets: its profile, or {all: true}, with
+     *  the PIN typed (pin). Empty: it doesn't get in */
+    QVariantMap accessOf(const QString &typed) const;
+    /** The PINs or the profiles changed: the phones that got in with one that
+     *  isn't any more go out, the others get what is theirs now */
+    void checkPhones();
+    /** The sections of the pages a phone sees */
+    QVariantList sectionsOf(const QVariantMap &access) const;
+    /** May a phone do what a message of it asks? */
+    bool mayDo(const QVariantMap &access, const QVariantMap &message) const;
+    QVariantMap layoutFor(const QVariantMap &access, QVariantMap layout) const;
+    QVariantMap stateFor(const QVariantMap &access, QVariantMap state) const;
     void send(QWebSocket *socket, const QVariantMap &message);
     void broadcast(const QVariantMap &message);
     QVariantMap itemAt(int page, const QString &section, int cell) const;
@@ -319,7 +345,8 @@ private:
     QTcpServer *m_server;
     QWebSocketServer *m_ws;
     QList<QWebSocket *> m_sockets;
-    QSet<QWebSocket *> m_authorized;
+    /** The phones in, and what each one gets (accessOf) */
+    QHash<QWebSocket *, QVariantMap> m_authorized;
     /** The wrong PINs of an address, the last one, and the wait it is in */
     struct PinTries
     {

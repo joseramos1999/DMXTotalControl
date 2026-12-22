@@ -39,6 +39,21 @@ Con il controllo remoto attivo, sotto gli indirizzi compare un **codice QR**. Co
 - **«Più grande»** mostra il codice in grande, per inquadrarlo da un paio di metri.
 - Nel tema **Notte** il codice è più tenue, per non abbagliare.
 
+## Profili: un PIN per ogni persona
+
+In Opzioni › Controllo remoto, **«Aggiungi un profilo»** crea un altro PIN che apre solo una parte del remoto: il direttore di scena vede il timer e ciò che suona, chi si occupa degli effetti ha la sua pagina e il suo tasto per armarli, e il PIN qui sopra continua ad aprire tutto.
+
+- **Pagine:** scegli quali pagine dello SHOW riceve, oppure **«Tutte le pagine»**. **«Playback»** è la pagina dei playback del remoto.
+- **«Toccare»:** disattivato, il telefono vede le sue pagine ma non può cambiare niente.
+- **«Blackout, arresto dello show e «Recupera»»** e **«Armare gli effetti speciali»:** i tasti della barra del remoto. Senza di essi non compaiono, e nemmeno il computer li accetta da quel telefono.
+- I profili si salvano su questo computer, non nello show. Le pagine vanno per **nome**, quindi un profilo serve per tutti gli show che hanno una pagina con lo stesso nome. Se rinomini una pagina, il profilo non la vede più.
+- Con il PIN qui sopra vuoto e un profilo con PIN, il remoto chiede un PIN ed entrano solo i profili.
+- Un profilo senza PIN, o con uno che un altro usa già, non fa entrare nessuno: lo dice sotto.
+- Se cambi un profilo, i telefoni che lo usano cambiano subito. Se cambi il suo PIN, escono.
+- Sotto gli indirizzi puoi scegliere per chi è il **codice QR**: contiene il PIN di quel profilo.
+
+> **Importante:** un tasto dello SHOW fa sul telefono la stessa cosa che sul computer. Se una pagina del profilo ha un tasto Blackout o uno per armare, quel tasto funziona anche se il profilo non ha il permesso.
+
 ## Trovarlo per nome
 
 Il router può dare al computer un altro indirizzo da un giorno all'altro. Il nome non cambia: con il controllo remoto attivo, il telefono apre `http://dmxtotalcontrol.local:8800/` anche se l'indirizzo è un altro. Così l'icona nella schermata Home continua a funzionare.

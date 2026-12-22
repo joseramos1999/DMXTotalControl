@@ -39,6 +39,21 @@ With the remote control on, a **QR code** appears under the addresses. With it, 
 - **“Bigger”** shows the code large, to scan it from a couple of metres away.
 - In the **Night** theme the code is dimmer, so that it does not dazzle.
 
+## Profiles: a PIN for each person
+
+In Options › Remote control, **“Add a profile”** makes another PIN that opens only a part of the remote: the stage manager sees the timer and what is playing, whoever runs the effects has their page and their arming, and the PIN above still opens everything.
+
+- **Pages:** choose which SHOW pages it gets, or **“Every page”**. **“Playbacks”** is the playbacks page of the remote.
+- **“Touch”:** when it is off, the phone sees its pages but cannot change anything.
+- **“Blackout, show stop and “Recover””** and **“Arm the special effects”:** the buttons on the bar of the remote. Without them they do not appear, and the computer does not take them from that phone either.
+- The profiles are saved on this computer, not in the show. The pages go by their **name**, so a profile works for every show that has a page called the same. If you rename a page, the profile no longer sees it.
+- With the PIN above empty and a profile with a PIN, the remote asks for a PIN and only the profiles get in.
+- A profile without a PIN, or with one another already uses, lets nobody in: it says so below.
+- If you change a profile, the phones that use it change at once. If you change its PIN, they go out.
+- Below the addresses you can choose who the **QR code** is for: it holds the PIN of that profile.
+
+> **Important:** a SHOW button does on the phone the same as on the computer. If a page of the profile has a Blackout or an arming button, that button works even if the profile does not have the permission.
+
 ## Finding it by name
 
 The router may give the computer another address from one day to the next. The name does not change: with the remote control on, the phone opens `http://dmxtotalcontrol.local:8800/` even when the address is a different one. So the icon on the home screen keeps working.

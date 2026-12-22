@@ -39,6 +39,21 @@ Quand la télécommande est activée, un **code QR** apparaît sous les adresses
 - **« Plus grand »** affiche le code en grand, pour le scanner à quelques mètres.
 - Avec le thème **Nuit**, le code est atténué, pour ne pas éblouir.
 
+## Profils : un PIN pour chaque personne
+
+Dans Options › Télécommande, **« Ajouter un profil »** crée un autre PIN qui n’ouvre qu’une partie de la télécommande : le régisseur voit le minuteur et ce qui joue, la personne aux effets a sa page et son armement, et le PIN du dessus ouvre toujours tout.
+
+- **Pages :** choisissez les pages du SHOW qu’il reçoit, ou **« Toutes les pages »**. **« Playbacks »** est la page des playbacks de la télécommande.
+- **« Toucher » :** désactivé, le téléphone voit ses pages mais ne peut rien changer.
+- **« Blackout, arrêt du show et « Ramener » »** et **« Armer les effets spéciaux » :** les boutons de la barre de la télécommande. Sans eux, ils n’apparaissent pas, et l’ordinateur ne les accepte pas non plus de ce téléphone.
+- Les profils sont enregistrés sur cet ordinateur, pas dans le show. Les pages vont par leur **nom**, donc un profil sert pour tous les shows qui ont une page du même nom. Si vous renommez une page, le profil ne la voit plus.
+- Avec le PIN du dessus vide et un profil avec un PIN, la télécommande demande un PIN et seuls les profils entrent.
+- Un profil sans PIN, ou avec un PIN déjà utilisé, ne laisse entrer personne : il l’indique en dessous.
+- Si vous modifiez un profil, les téléphones qui l’utilisent changent aussitôt. Si vous changez son PIN, ils sortent.
+- Sous les adresses, vous pouvez choisir pour qui est le **code QR** : il contient le PIN de ce profil.
+
+> **Important :** un bouton du SHOW fait la même chose sur le téléphone que sur l’ordinateur. Si une page du profil a un bouton de Blackout ou d’armement, ce bouton fonctionne même si le profil n’a pas l’autorisation.
+
 ## Le trouver par son nom
 
 Le routeur peut donner une autre adresse à l’ordinateur d’un jour à l’autre. Le nom, lui, ne change pas : quand la télécommande est activée, le téléphone ouvre `http://dmxtotalcontrol.local:8800/` même si l’adresse a changé. Ainsi, l’icône de l’écran d’accueil continue de fonctionner.

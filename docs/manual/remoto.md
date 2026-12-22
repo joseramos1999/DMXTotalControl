@@ -39,6 +39,21 @@ Con el control remoto activado, debajo de las direcciones aparece un **código Q
 - **«Más grande»** muestra el código en grande, para escanearlo a un par de metros.
 - En el tema **Noche** el código se ve más tenue, para no deslumbrar.
 
+## Perfiles: un PIN para cada persona
+
+En Opciones › Control remoto, **«Añadir un perfil»** crea otro PIN que abre solo una parte del remoto: el regidor ve el temporizador y lo que suena, quien lleva los efectos tiene su página y su armado, y el PIN de arriba lo sigue abriendo todo.
+
+- **Páginas:** elige qué páginas del SHOW recibe, o **«Todas las páginas»**. **«Playbacks»** es la página de playbacks del remoto.
+- **«Tocar»:** desactivado, el móvil ve sus páginas pero no puede cambiar nada.
+- **«Blackout, parada de show y «Recuperar»»** y **«Armar los efectos especiales»:** los botones de la barra del remoto. Sin ellos no aparecen, y el ordenador tampoco los acepta de ese móvil.
+- Los perfiles se guardan en este ordenador, no en el show. Las páginas van por su **nombre**, así que un perfil sirve para todos los shows que tengan una página llamada igual. Si cambias el nombre de una página, el perfil deja de verla.
+- Con el PIN de arriba vacío y algún perfil con PIN, el remoto pide un PIN y solo entran los perfiles.
+- Un perfil sin PIN, o con uno que ya usa otro, no deja entrar a nadie: lo dice debajo.
+- Si cambias un perfil, los móviles que lo usan cambian en el momento. Si cambias su PIN, salen.
+- Debajo de las direcciones puedes elegir para quién es el **código QR**: lleva el PIN de ese perfil.
+
+> **Importante:** un botón del SHOW hace en el móvil lo mismo que en el ordenador. Si una página del perfil tiene un botón de Blackout o de armar, ese botón funciona aunque el perfil no tenga el permiso.
+
 ## Encontrarlo por nombre
 
 El router puede dar al ordenador otra dirección de un día para otro. El nombre no cambia: con el control remoto activado, el móvil abre `http://dmxtotalcontrol.local:8800/` aunque la dirección sea otra. Así, el icono de la pantalla de inicio sigue funcionando.

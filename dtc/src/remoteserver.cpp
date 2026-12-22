@@ -22,6 +22,7 @@
 #include <QWebSocketServer>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QWebSocket>
@@ -61,6 +62,7 @@
 #define KSettingRemotePort    QStringLiteral("remote/port")
 #define KSettingRemotePin     QStringLiteral("remote/pin")
 #define KSettingRemoteName    QStringLiteral("remote/name")
+#define KSettingRemoteProfiles QStringLiteral("remote/profiles")
 
 // the biggest message a phone may send (its commands are a few hundred bytes)
 static const qint64 KMaxMessageBytes = 64 * 1024;
@@ -172,12 +174,88 @@ void RemoteServer::setPin(const QString &pin)
     if (wanted == this->pin())
         return;
     QSettings().setValue(KSettingRemotePin, wanted);
-    // the phones in go out (they come back with the PIN they know)
-    m_authorized.clear();
+    checkPhones();
+    emit settingsChanged();
+}
+
+QVariantList RemoteServer::profiles() const
+{
+    return QJsonDocument::fromJson(QSettings().value(KSettingRemoteProfiles).toByteArray()).array().toVariantList();
+}
+
+void RemoteServer::setProfiles(const QVariantList &profiles)
+{
+    QVariantList wanted;
+    for (const QVariant &v : profiles)
+    {
+        const QVariantMap given = v.toMap();
+        QVariantMap profile({ { "name", given.value("name").toString().trimmed() },
+                              { "pin", given.value("pin").toString().trimmed() },
+                              { "pages", given.value("pages").toStringList() } });
+        for (const char *key : { "touch", "stops", "arm", "allPages", "playbacks" })
+            profile.insert(key, given.value(key).toBool());
+        wanted.append(profile);
+    }
+    const QByteArray json = QJsonDocument(QJsonArray::fromVariantList(wanted)).toJson(QJsonDocument::Compact);
+    if (json == QSettings().value(KSettingRemoteProfiles).toByteArray())
+        return;
+    QSettings().setValue(KSettingRemoteProfiles, json);
+    checkPhones();
+    emit settingsChanged();
+}
+
+bool RemoteServer::needsPin() const
+{
+    if (pin().isEmpty() == false)
+        return true;
+    for (const QVariant &v : profiles())
+        if (v.toMap().value("pin").toString().isEmpty() == false)
+            return true;
+    return false;
+}
+
+QVariantMap RemoteServer::accessOf(const QString &typed) const
+{
+    const QVariantMap all({ { "all", true }, { "pin", typed } });
+    if (needsPin() == false)
+        return all;
+    if (typed.isEmpty())
+        return QVariantMap();
+    // (two with the same PIN: the whole remote, then the first profile)
+    if (typed == pin())
+        return all;
+    for (const QVariant &v : profiles())
+        if (v.toMap().value("pin").toString() == typed)
+            return v.toMap();
+    return QVariantMap();
+}
+
+void RemoteServer::checkPhones()
+{
     const QList<QWebSocket *> sockets = m_sockets;
     for (QWebSocket *socket : sockets)
-        socket->close();
-    emit settingsChanged();
+    {
+        const QVariantMap before = m_authorized.value(socket);
+        const QVariantMap now = before.isEmpty() ? before : accessOf(before.value("pin").toString());
+        if (now.isEmpty())
+        {
+            // (it comes back by itself with the PIN it knows)
+            m_authorized.remove(socket);
+            socket->close();
+            continue;
+        }
+        if (now == before)
+            continue;
+        // (what it holds down may not be its any more)
+        releaseFlashes(socket);
+        releasePresses(socket);
+        releaseMixerFlashes(socket);
+        releaseShowStop(socket);
+        watchLevels(socket, QVariantList());
+        m_authorized.insert(socket, now);
+        send(socket, layoutFor(now, layoutMessage()));
+        send(socket, stateFor(now, stateMessage()));
+    }
 }
 
 QString RemoteServer::name() const
@@ -379,11 +457,12 @@ QStringList RemoteServer::qrCode(const QString &text) const
     return QrCode::encode(text.toUtf8()).rows();
 }
 
-QString RemoteServer::shareUrl(const QString &url) const
+QString RemoteServer::shareUrl(const QString &url, const QString &pin) const
 {
-    if (pin().isEmpty())
+    const QString given = pin.isEmpty() ? this->pin() : pin;
+    if (given.isEmpty())
         return url;
-    return url + "#pin=" + QString::fromLatin1(QUrl::toPercentEncoding(pin()));
+    return url + "#pin=" + QString::fromLatin1(QUrl::toPercentEncoding(given));
 }
 
 void RemoteServer::apply()
@@ -973,8 +1052,11 @@ void RemoteServer::slotTextMessage(const QString &text)
     {
         // the PIN, when there is one; after KPinTries wrong ones an address
         // waits (never all the PINs tried in a few seconds)
-        bool ok = pin().isEmpty();
-        if (ok == false)
+        const QString typed = message.value("pin").toString().trimmed();
+        const QVariantMap access = accessOf(typed);
+        const bool ok = access.isEmpty() == false;
+        const bool asked = needsPin();
+        if (asked)
         {
             const QString peer = socket->peerAddress().toString();
             PinTries &tries = m_pinTries[peer];
@@ -984,11 +1066,12 @@ void RemoteServer::slotTextMessage(const QString &text)
                 socket->close();
                 return;
             }
-            const QString typed = message.value("pin").toString().trimmed();
-            ok = typed == pin();
             if (ok)
             {
-                m_pinTries.remove(peer);
+                // (not that of a profile: its owner would try the others
+                // without ever waiting)
+                if (access.value("all").toBool())
+                    m_pinTries.remove(peer);
             }
             // (no PIN, or the last wrong one again, as a page sends each time
             // it reconnects, is no new guess)
@@ -1005,24 +1088,38 @@ void RemoteServer::slotTextMessage(const QString &text)
             if (m_pinTries.size() > 256)
                 m_pinTries.removeIf([](const std::pair<const QString &, PinTries &> &entry) { return entry.second.wait.hasExpired(); });
         }
-        send(socket, { { "type", "auth" }, { "ok", ok }, { "pin", pin().isEmpty() == false } });
+        send(socket, { { "type", "auth" }, { "ok", ok }, { "pin", asked } });
         if (ok)
         {
-            m_authorized.insert(socket);
-            send(socket, layoutMessage());
-            send(socket, stateMessage());
+            m_authorized.insert(socket, access);
+            send(socket, layoutFor(access, layoutMessage()));
+            send(socket, stateFor(access, stateMessage()));
         }
         return;
     }
-    if (m_authorized.contains(socket) == false)
+    const QVariantMap access = m_authorized.value(socket);
+    if (access.isEmpty())
         return;
 
     // (the DMX levels a phone shows: its own, not a command of the show)
     if (message.value("cmd").toString() == "monitor")
     {
-        // (the page shown: its levels at once)
-        watchLevels(socket, message.value("universes").toList());
+        // (the page shown: its levels at once; a profile, those of its pages)
+        QVariantList universes = message.value("universes").toList();
+        if (access.value("all").toBool() == false)
+        {
+            QSet<int> shown;
+            for (const QVariant &v : sectionsOf(access))
+                if (v.toMap().value("type").toString() == "monitor")
+                    shown.insert(v.toMap().value("universe").toInt());
+            universes.removeIf([&shown](const QVariant &u) { return shown.contains(u.toInt()) == false; });
+        }
+        watchLevels(socket, universes);
         sendLevels();
+    }
+    else if (mayDo(access, message) == false)
+    {
+        return;
     }
     else if (trackPress(socket, message) == false && trackMixerFlash(socket, message) == false &&
              trackShowStop(socket, message) == false)
@@ -1159,7 +1256,10 @@ void RemoteServer::sendState()
     if (m_layoutDirty)
     {
         m_layoutDirty = false;
-        broadcast(layoutMessage());
+        const QVariantMap layout = layoutMessage();
+        for (QWebSocket *socket : std::as_const(m_sockets))
+            if (m_authorized.contains(socket))
+                send(socket, layoutFor(m_authorized.value(socket), layout));
         m_lastState.clear();
     }
     // the clock while a timer runs: when it starts, then every 10 s
@@ -1180,8 +1280,13 @@ void RemoteServer::sendState()
     m_lastState = json;
     const QString text = QString::fromUtf8(json);
     for (QWebSocket *socket : std::as_const(m_sockets))
-        if (m_authorized.contains(socket))
+    {
+        const QVariantMap access = m_authorized.value(socket);
+        if (access.value("all").toBool())
             socket->sendTextMessage(text);
+        else if (access.isEmpty() == false)
+            send(socket, stateFor(access, state));
+    }
 }
 
 void RemoteServer::sendLevels()
@@ -1209,6 +1314,161 @@ void RemoteServer::sendLevels()
         if (universes.isEmpty() == false)
             send(socket, { { "type", "levels" }, { "universes", universes } });
     }
+}
+
+/*********************************************************************
+ * The profiles
+ *********************************************************************/
+
+/** Does a phone see the page $page of the SHOW? */
+static bool seesPage(const QVariantMap &access, const QVariant &page)
+{
+    return page.isValid() && (access.value("allPages").toBool() ||
+                              access.value("pages").toStringList().contains(page.toMap().value("name").toString()));
+}
+
+/** Does $section show a playback? (one that isn't fixed on a page goes to all) */
+static bool showsPlayback(const QVariantMap &section, int page, int slot)
+{
+    if (section.value("type").toString() != "playbacks")
+        return false;
+    const int fixed = section.value("playbackPage", -1).toInt(), first = section.value("first").toInt();
+    return (fixed < 0 || fixed == page) && slot >= first && slot < first + section.value("cols", 8).toInt();
+}
+
+QVariantList RemoteServer::sectionsOf(const QVariantMap &access) const
+{
+    QVariantList sections;
+    const std::function<void(const QVariantMap &)> walk = [&](const QVariantMap &node) {
+        const QString split = node.value("split").toString();
+        if (split != "h" && split != "v")
+        {
+            sections.append(node);
+            return;
+        }
+        walk(node.value("a").toMap());
+        walk(node.value("b").toMap());
+    };
+    const QVariantList pages = m_core->surface()->pages();
+    for (const QVariant &page : pages)
+        if (seesPage(access, page))
+            walk(page.toMap().value("root").toMap());
+    // (the page of the playbacks: layoutMessage)
+    if (access.value("allPages").toBool() || access.value("playbacks").toBool())
+        sections.append(QVariantMap({ { "type", "playbacks" }, { "cols", PlaybackManager::maxSlots() } }));
+    return sections;
+}
+
+bool RemoteServer::mayDo(const QVariantMap &access, const QVariantMap &message) const
+{
+    if (access.value("all").toBool())
+        return true;
+    const QString cmd = message.value("cmd").toString(), action = message.value("action").toString();
+    // letting go always: nothing stays held when its page is no longer the
+    // profile's (an up of what the phone doesn't hold does nothing)
+    const bool held = cmd == "faderFlash" || cmd == "mixerFlash" || (cmd == "global" && action == "showStop") ||
+                      (cmd == "playback" && action == "flash");
+    if (cmd == "release" || (held && message.value("down").toBool() == false))
+        return true;
+    if (access.value("touch").toBool() == false)
+        return false;
+
+    static const QStringList onPage({ "press", "level", "encoder", "faderFlash", "colour", "xy", "releaseSection",
+                                      "paletteGroup", "palette", "timer" });
+    if (onPage.contains(cmd))
+        return seesPage(access, m_core->surface()->pages().value(message.value("page", -1).toInt()));
+    if (cmd == "global" && action == "arm")
+        return access.value("arm").toBool();
+    static const QStringList stops({ "blackout", "stopAll", "showStop", "recall", "resume" });
+    if (cmd == "global" && stops.contains(action))
+        return access.value("stops").toBool();
+    // the rest, from a section of its pages
+    for (const QVariant &v : sectionsOf(access))
+    {
+        const QVariantMap section = v.toMap();
+        const QString type = section.value("type").toString();
+        if ((cmd == "global" && type == "bpm") || ((cmd == "mixer" || cmd == "mixerFlash") && type == "mixer"))
+            return true;
+        // (to another page: only from a section that follows it)
+        if (cmd == "playback" && (action.startsWith("page") ? type == "playbacks" && section.value("playbackPage", -1).toInt() < 0
+                                                            : showsPlayback(section, message.value("pbPage", -1).toInt(),
+                                                                            message.value("slot").toInt())))
+            return true;
+        if ((cmd == "scene" || cmd == "groupMaster") &&
+            (type == "groups" || (type == "group" && section.value("zoneId").toInt() == message.value("zone", -2).toInt())))
+            return true;
+    }
+    return false;
+}
+
+QVariantMap RemoteServer::layoutFor(const QVariantMap &access, QVariantMap layout) const
+{
+    if (access.value("all").toBool())
+        return layout;
+    QVariantList pages = layout.value("pages").toList();
+    const int count = m_core->surface()->pageCount();
+    pages.removeIf([&](const QVariant &v) {
+        const int page = v.toMap().value("index").toInt();
+        return page < count ? seesPage(access, v) == false
+                            : access.value("allPages").toBool() == false && access.value("playbacks").toBool() == false;
+    });
+    layout.insert("pages", pages);
+    const bool touch = access.value("touch").toBool();
+    layout.insert("may", QVariantMap({ { "touch", touch }, { "stops", touch && access.value("stops").toBool() },
+                                       { "arm", touch && access.value("arm").toBool() } }));
+    return layout;
+}
+
+QVariantMap RemoteServer::stateFor(const QVariantMap &access, QVariantMap state) const
+{
+    if (access.value("all").toBool())
+        return state;
+    QSet<int> pages;
+    const QVariantList all = m_core->surface()->pages();
+    for (int p = 0; p < all.count(); p++)
+        if (seesPage(access, all.at(p)))
+            pages.insert(p);
+    // the controls of its pages ("page/section/cell")
+    for (const char *key : { "items", "colours", "xy", "palettes" })
+    {
+        if (state.contains(key) == false)
+            continue;
+        QVariantMap shown = state.value(key).toMap();
+        shown.removeIf([&](const std::pair<const QString &, QVariant &> &entry) {
+            return pages.contains(entry.first.section('/', 0, 0).toInt()) == false;
+        });
+        state.insert(key, shown);
+    }
+    // and what its sections show
+    QSet<QString> types, ids;
+    const QVariantList sections = sectionsOf(access);
+    for (const QVariant &v : sections)
+    {
+        types.insert(v.toMap().value("type").toString());
+        ids.insert(v.toMap().value("id").toString());
+    }
+    QVariantMap timers = state.value("timers").toMap();
+    timers.removeIf([&](const std::pair<const QString &, QVariant &> &entry) { return ids.contains(entry.first) == false; });
+    state.insert("timers", timers);
+    QVariantMap playbacks = state.value("playbacks").toMap();
+    playbacks.removeIf([&](const std::pair<const QString &, QVariant &> &entry) {
+        const int page = entry.first.section('/', 0, 0).toInt(), slot = entry.first.section('/', 1, 1).toInt();
+        return std::none_of(sections.cbegin(), sections.cend(),
+                            [&](const QVariant &v) { return showsPlayback(v.toMap(), page, slot); });
+    });
+    state.insert("playbacks", playbacks);
+    if (types.contains("group") == false && types.contains("groups") == false)
+        state.remove("zones");
+    if (types.contains("mixer") == false)
+        state.remove("mixers");
+    if (types.contains("running") == false)
+        state.remove("running");
+    if (access.value("touch").toBool() == false || access.value("stops").toBool() == false)
+    {
+        state.remove("recall");
+        state.remove("resume");
+    }
+    return state;
 }
 
 /*********************************************************************
@@ -1435,7 +1695,7 @@ QVariantMap RemoteServer::layoutMessage() const
     for (int p = 0; p < surfacePages.count(); p++)
     {
         const QVariantMap page = surfacePages.at(p).toMap();
-        pages.append(QVariantMap({ { "name", page.value("name") },
+        pages.append(QVariantMap({ { "name", page.value("name") }, { "index", p },
                                    { "root", describeNode(page.value("root").toMap(), p) } }));
     }
 
@@ -1448,7 +1708,7 @@ QVariantMap RemoteServer::layoutMessage() const
                                  { "title", QString() }, { "cols", playbacks->slotsPerPage() },
                                  { "playbackPage", -1 }, { "first", 0 }, { "showBack", true },
                                  { "showFlash", true }, { "showCue", true }, { "items", QVariantMap() } });
-        pages.append(QVariantMap({ { "name", tr("Playbacks") }, { "root", root } }));
+        pages.append(QVariantMap({ { "name", tr("Playbacks") }, { "index", int(pages.count()) }, { "root", root } }));
     }
     // (and the clock the timers count on, for the phone to count on it too;
     // this program and its name, for a phone on an address to go to the name)

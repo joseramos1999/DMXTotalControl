@@ -2822,6 +2822,8 @@ private slots:
     void oscDevicePorts();
     void sendMessagesWired();
     void tempoOut();
+    void remoteProfiles();
+    void remoteProfilesWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -108042,6 +108044,352 @@ void Backend_Test::tempoOut()
     const QString clockSwitch = blockAround(page, "AppSwitch", "id: clockSwitch");
     QVERIFY2(clockSwitch.contains("Core.mapping.setDeviceClock(deviceRow.devKey, checked)") && clockSwitch.contains("checked: deviceRow.clockOn\n")
              && clockSwitch.contains("enabled: deviceRow.inputOn && deviceRow.feedbackOn\n"), qPrintable(clockSwitch));
+}
+
+void Backend_Test::remoteProfiles()
+{
+    // more PINs for the phone remote: each one gets the pages of its profile,
+    // to see them or to touch them, and the rest it asks for does nothing
+    ScopedPortLock ports;
+    ScopedTestSettings settings;
+    DtcCore core;
+    ShowSurface *surface = core.surface();
+    RemoteServer *remote = core.remote();
+    // (a page with a button that holds the blackout)
+    const auto pageWith = [surface](const QString &name) {
+        const int page = surface->addPage(name, "buttons");
+        const QString id = surface->pages().at(page).toMap().value("root").toMap().value("id").toString();
+        surface->setItem(page, id, 0, { { "action", "map" }, { "map", QVariantMap({ { "target", "blackout" }, { "mode", "flash" } }) } });
+        return qMakePair(page, id);
+    };
+    const QPair<int, QString> desk = pageWith("Desk"), stage = pageWith("Stage");
+    const auto profile = [](const QString &name, const QString &pin, QVariantMap more) {
+        more.insert("name", name);
+        more.insert("pin", pin);
+        return QVariant(more);
+    };
+    const QVariantMap everything({ { "touch", true }, { "stops", true }, { "arm", true }, { "allPages", true } });
+    const QVariant seer = profile("Looks", "22", { { "pages", QStringList("Stage") } });
+    remote->setPin("1234");
+    remote->setProfiles({ profile(" Stage manager ", " 11 ", { { "touch", true }, { "pages", QStringList({ "Stage", "Of another show" }) } }),
+                          seer, profile("No PIN", "", everything), profile("Taken", "11", everything), profile("Main", "1234", {}) });
+    QCOMPARE(remote->profiles().count(), 5);
+    QCOMPARE(remote->profiles().at(0).toMap().value("name").toString(), QString("Stage manager"));
+    QCOMPARE(remote->profiles().at(0).toMap().value("pages").toStringList(), QStringList({ "Stage", "Of another show" }));
+    QCOMPARE(remote->shareUrl("http://a/"), QString("http://a/#pin=1234"));
+    QCOMPARE(remote->shareUrl("http://a/", "11"), QString("http://a/#pin=11"));
+    remote->startOn(18961);
+    QVERIFY(remote->running());
+
+    struct Phone
+    {
+        QWebSocket socket;
+        QList<QVariantMap> received;
+        void send(const QVariantMap &m)
+        {
+            socket.sendTextMessage(QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(m)).toJson(QJsonDocument::Compact)));
+        }
+        int count(const QString &type) const
+        {
+            int n = 0;
+            for (const QVariantMap &m : received)
+                n += m.value("type").toString() == type ? 1 : 0;
+            return n;
+        }
+        QVariantMap last(const QString &type) const
+        {
+            for (int i = int(received.count()) - 1; i >= 0; i--)
+                if (received.at(i).value("type").toString() == type)
+                    return received.at(i);
+            return QVariantMap();
+        }
+        QStringList pages() const
+        {
+            QStringList list;
+            for (const QVariant &v : last("layout").value("pages").toList())
+                list.append(v.toMap().value("name").toString() + ' ' + v.toMap().value("index").toString());
+            return list;
+        }
+        QVariantMap may() const { return last("layout").value("may").toMap(); }
+    };
+    // (its answer: the server has taken what it sent before, in order)
+    const auto hello = [](Phone &phone, const QString &pin) {
+        const int before = phone.count("auth");
+        phone.send({ { "cmd", "hello" }, { "pin", pin } });
+        QTRY_COMPARE_WITH_TIMEOUT(phone.count("auth"), before + 1, 3000);
+    };
+    const auto open = [&hello](Phone &phone, const QString &pin) {
+        QObject::connect(&phone.socket, &QWebSocket::textMessageReceived, &phone.socket, [&phone](const QString &text) {
+            phone.received.append(QJsonDocument::fromJson(text.toUtf8()).object().toVariantMap());
+        });
+        phone.socket.open(QUrl("ws://127.0.0.1:18961/"));
+        QTRY_COMPARE_WITH_TIMEOUT(phone.socket.state(), QAbstractSocket::ConnectedState, 3000);
+        hello(phone, pin);
+    };
+    const auto touch = [](Phone &phone, const QString &cmd, const QPair<int, QString> &at) {
+        phone.send({ { "cmd", cmd }, { "page", at.first }, { "section", at.second }, { "cell", 0 } });
+    };
+    const QString deskPage = QString("Desk %1").arg(desk.first), stagePage = QString("Stage %1").arg(stage.first);
+    const QVariantMap blackout({ { "cmd", "global" }, { "action", "blackout" } });
+    const QVariantMap levels({ { "cmd", "monitor" }, { "universes", QVariantList({ 0 }) } });
+
+    // what each one gets: the pages with their number in the SHOW, and only
+    // what is on them
+    Phone whole, one, two, stranger;
+    open(whole, "1234");
+    open(one, "11");
+    open(two, "22");
+    open(stranger, "33");
+    hello(stranger, "");
+    QCOMPARE(stranger.last("auth").value("ok").toBool(), false);
+    QCOMPARE(stranger.count("layout") + stranger.count("state"), 0);
+    QTRY_VERIFY_WITH_TIMEOUT(whole.count("state") > 0 && one.count("state") > 0 && two.count("state") > 0, 3000);
+    QCOMPARE(whole.pages().count(), surface->pageCount());
+    QVERIFY(whole.last("layout").contains("may") == false);
+    QCOMPARE(one.pages(), QStringList(stagePage));
+    QCOMPARE(two.pages(), QStringList(stagePage));
+    QCOMPARE(one.may(), QVariantMap({ { "touch", true }, { "stops", false }, { "arm", false } }));
+    QCOMPARE(two.may(), QVariantMap({ { "touch", false }, { "stops", false }, { "arm", false } }));
+    const QStringList all = whole.last("state").value("items").toMap().keys(), its = one.last("state").value("items").toMap().keys();
+    QCOMPARE(all.count(), 2);
+    QCOMPARE(its.count(), 1);
+    QVERIFY2(its.first().startsWith(QString::number(stage.first) + '/'), qPrintable(its.first()));
+
+    // its pages only, and only if it may touch
+    touch(one, "press", desk);
+    one.send(blackout);
+    one.send({ { "cmd", "mixer" }, { "mixer", -1 }, { "key", "blackout" }, { "toggle", true } });
+    one.send(levels);
+    hello(one, "11");
+    touch(two, "press", stage);
+    hello(two, "22");
+    QVERIFY(core.blackout() == false);
+    QVERIFY(core.mixer()->value(-1, "blackout").toBool() == false);
+    QCOMPARE(one.count("levels"), 0);
+    whole.send(levels);
+    hello(whole, "1234");
+    QCOMPARE(whole.count("levels"), 1);
+    touch(one, "press", stage);
+    hello(one, "11");
+    QVERIFY(core.blackout());
+
+    // the profile changes with its phone in: it gets what is its now, and
+    // what it held down is let go of; the others stay as they were
+    const int before = two.count("layout");
+    remote->setProfiles({ profile("Stage manager", "11", { { "touch", true }, { "stops", true }, { "pages", QStringList("Desk") } }), seer });
+    QVERIFY(core.blackout() == false);
+    QTRY_COMPARE_WITH_TIMEOUT(one.pages(), QStringList(deskPage), 3000);
+    QVERIFY(one.may().value("stops").toBool());
+    one.send(blackout);
+    hello(one, "11");
+    QVERIFY(core.blackout());
+    one.send(blackout);
+    hello(one, "11");
+    QVERIFY(core.blackout() == false);
+    QCOMPARE(two.count("layout"), before);
+    // the name of a page: the SHOW changes, and the layouts with it
+    surface->renamePage(stage.first, "Front");
+    QTRY_COMPARE_WITH_TIMEOUT(two.pages(), QStringList(), 3000);
+    surface->renamePage(stage.first, "Stage");
+    QTRY_COMPARE_WITH_TIMEOUT(two.pages(), QStringList(stagePage), 3000);
+
+    // a section fixed on a page of playbacks: those it shows, not the others
+    PlaybackManager *playbacks = core.playbacks();
+    while (playbacks->pageCount() < 2)
+        playbacks->addPage("More");
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 1), 1);
+    QList<Scene *> scenes;
+    for (const QPair<int, int> &at : { qMakePair(1, 2), qMakePair(1, 5), qMakePair(0, 2) })
+    {
+        scenes.append(new Scene(core.doc()));
+        // (an empty one stops at once)
+        scenes.last()->setValue(core.doc()->fixtures().first()->id(), 0, 255);
+        QVERIFY(core.doc()->addFunction(scenes.last()));
+        playbacks->assign(at.first, at.second, int(scenes.last()->id()));
+    }
+    const int bumps = surface->addPage("Bumps", "playbacks");
+    surface->updateSection(bumps, surface->pages().at(bumps).toMap().value("root").toMap().value("id").toString(),
+                           { { "playbackPage", 1 }, { "first", 2 }, { "cols", 2 } });
+    remote->setProfiles({ profile("Stage manager", "11", { { "touch", true }, { "pages", QStringList("Bumps") } }), seer });
+    QTRY_COMPARE_WITH_TIMEOUT(one.last("state").value("playbacks").toMap().keys(), QStringList("1/2"), 3000);
+    const auto go = [&](int page, int slot, const QString &action) {
+        one.send({ { "cmd", "playback" }, { "action", action }, { "pbPage", page }, { "slot", slot } });
+        hello(one, "11");
+    };
+    const int shown = playbacks->currentPage();
+    go(1, 5, "go");
+    go(0, 2, "go");
+    go(1 - shown, 2, "page");
+    QCOMPARE(playbacks->currentPage(), shown);
+    go(1, 2, "go");
+    QTRY_VERIFY(scenes.at(0)->isRunning());
+    QVERIFY(scenes.at(1)->isRunning() == false && scenes.at(2)->isRunning() == false);
+
+    // no PIN for the whole remote: only the profiles get in
+    remote->setPin("");
+    QTRY_COMPARE_WITH_TIMEOUT(whole.socket.state(), QAbstractSocket::UnconnectedState, 3000);
+    QCOMPARE(one.socket.state(), QAbstractSocket::ConnectedState);
+    hello(one, "");
+    QCOMPARE(one.last("auth").value("ok").toBool(), false);
+    QCOMPARE(one.last("auth").value("pin").toBool(), true);
+    // no profiles either: everybody, everything
+    remote->setProfiles(QVariantList());
+    // (and the page of the playbacks, which hold something now)
+    QTRY_COMPARE_WITH_TIMEOUT(two.pages().count(), surface->pageCount() + 1, 3000);
+    QVERIFY(two.last("layout").contains("may") == false);
+
+    // the PIN of a profile doesn't forget the wrong ones before it: after five
+    // its address waits, whoever has one doesn't find that of the whole remote
+    remote->setProfiles({ seer });
+    remote->setPin("1234");
+    for (const char *guess : { "41", "42", "43", "44", "22" })
+        hello(two, guess);
+    QVERIFY(two.last("auth").value("ok").toBool());
+    hello(two, "45");
+    two.send({ { "cmd", "hello" }, { "pin", "1234" } });
+    QTRY_COMPARE_WITH_TIMEOUT(two.socket.state(), QAbstractSocket::UnconnectedState, 3000);
+}
+
+void Backend_Test::remoteProfilesWired()
+{
+    const auto page = [](const char *file) { return qmlCode(readUtf8(QString(DTC_QML) + file).remove(QLatin1Char('\r'))); };
+    const QString options = page("/settings/OptionsPage.qml");
+    QVERIFY(blockAround(options, "AppButton", "objectName: \"addProfile\"").contains("concat([{ name: \"\", pin: \"\", touch: true, pages: [] }])"));
+    QVERIFY(options.contains("model: Core.remote.profiles.length\n"));
+    QVERIFY(options.contains("Core.remote.shareUrl(qrAddress, qrPin)"));
+    QVERIFY(blockAround(options, "AppButton", "objectName: \"addProfile\"").contains("commitEdits()"));
+    QVERIFY(blockAround(options, "ComboBox", "id: qrFor").contains("onModelChanged: currentIndex = Qt.binding("));
+    // the phone: a page by its number in the SHOW, not among the ones it has
+    QFile script(":/remote/remote.js");
+    QVERIFY(script.open(QIODevice::ReadOnly));
+    const QString js = QString::fromUtf8(script.readAll()).remove(QLatin1Char('\r'));
+    QCOMPARE(js.count("page: pageNo()"), 7);
+    QVERIFY(js.contains("page: pageIndex") == false);
+    QVERIFY(js.contains("return pageNo() + \"/\" + node.id"));
+    QCOMPARE(js.count("noPagesYours:"), 6);
+    // (its layout comes before its state: what it didn't have isn't there yet)
+    QVERIFY(js.contains("(s.zones || {})[") && js.contains("s.running || []"));
+
+    // a profile on screen: its pages, what it may do, and why nobody gets in
+    ScopedTestSettings scoped;
+    QTemporaryDir moduleDir;
+    QVERIFY(moduleDir.isValid());
+    const QString module = moduleDir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "settings/RemoteProfile.qml", "components/AppButton.qml", "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    const QString core = QStringLiteral(R"QML(
+pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property QtObject surface: QtObject { readonly property var pages: [{ name: "Desk" }, { name: "Stage" }] }
+    readonly property QtObject remote: QtObject {
+        property string pin: "1234"
+        property var profiles: [{ name: "Looks", pin: "22", pages: [] },
+                                { name: "Manager", pin: "", touch: true, stops: false, arm: false, allPages: false, playbacks: false, pages: ["Stage", "Old"] }]
+    }
+}
+)QML");
+    const QString screen = QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+Item {
+    width: 700
+    height: 400
+    readonly property string kept: JSON.stringify(Core.remote.profiles)
+    readonly property bool problem: repeater.count > 1 && repeater.itemAt(1).problem !== ""
+    Column {
+        width: parent.width
+        Repeater { id: repeater; model: Core.remote.profiles.length; RemoteProfile { width: 700 } }
+    }
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), core));
+    QVERIFY(writeUtf8(moduleDir.filePath(QStringLiteral("screen.qml")), screen));
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickView view;
+    QStringList warnings;
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &list) {
+        for (const QQmlError &error : list)
+            warnings.append(error.toString());
+    });
+    view.engine()->addImportPath(moduleDir.path());
+    view.setSource(QUrl::fromLocalFile(moduleDir.filePath(QStringLiteral("screen.qml"))));
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().isEmpty() ? QString() : view.errors().first().toString()));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    const auto kept = [root](int index) {
+        return QJsonDocument::fromJson(root->property("kept").toString().toUtf8()).array().at(index).toObject();
+    };
+    // (the items of the last profile: the first ones are of the others)
+    const auto item = [&view](const QString &name) -> QQuickItem * {
+        QList<QQuickItem *> pending({ view.contentItem() });
+        QQuickItem *found = nullptr;
+        while (pending.isEmpty() == false)
+        {
+            QQuickItem *next = pending.takeFirst();
+            if (next->objectName() == name)
+                found = next;
+            pending.append(next->childItems());
+        }
+        return found;
+    };
+    QVERIFY(root->property("problem").toBool());
+    item("profilePin")->setProperty("text", "1234");
+    QMetaObject::invokeMethod(item("profilePin"), "editingFinished");
+    QCOMPARE(kept(1).value("pin").toString(), QString("1234"));
+    QVERIFY(root->property("problem").toBool());
+    item("profilePin")->setProperty("text", "22");
+    QMetaObject::invokeMethod(item("profilePin"), "editingFinished");
+    QVERIFY(root->property("problem").toBool());
+    item("profilePin")->setProperty("text", "33");
+    QMetaObject::invokeMethod(item("profilePin"), "editingFinished");
+    QVERIFY(root->property("problem").toBool() == false);
+    QCOMPARE(kept(0).value("pin").toString(), QString("22"));
+
+    // (a page this show doesn't have stays, to take it away or not)
+    QVERIFY(item("profilePage_Stage")->property("highlighted").toBool());
+    QVERIFY(item("profilePage_Old")->property("highlighted").toBool());
+    QVERIFY(item("profilePage_Desk")->property("highlighted").toBool() == false);
+    QMetaObject::invokeMethod(item("profilePage_Desk"), "clicked");
+    QMetaObject::invokeMethod(item("profilePage_Stage"), "clicked");
+    QCOMPARE(kept(1).value("pages").toArray(), QJsonArray({ "Old", "Desk" }));
+    // a PIN being typed is kept when a button, which takes no focus, is clicked
+    for (const char *button : { "profilePage_Old", "profilePlaybacks" })
+    {
+        const QString typed = QString("7") + button;
+        item("profilePin")->forceActiveFocus();
+        item("profilePin")->setProperty("text", typed);
+        QMetaObject::invokeMethod(item(button), "clicked");
+        QCOMPARE(kept(1).value("pin").toString(), typed);
+    }
+    QCOMPARE(kept(1).value("pages").toArray(), QJsonArray({ "Desk" }));
+    QCOMPARE(kept(1).value("playbacks").toBool(), true);
+    QMetaObject::invokeMethod(item("profileStops"), "click");
+    QCOMPARE(kept(1).value("stops").toBool(), true);
+    QMetaObject::invokeMethod(item("profileTouch"), "click");
+    QCOMPARE(kept(1).value("touch").toBool(), false);
+    QTRY_VERIFY(item("profileStops")->isEnabled() == false && item("profileArm")->isEnabled() == false);
+    QMetaObject::invokeMethod(item("profileAllPages"), "clicked");
+    QCOMPARE(kept(1).value("allPages").toBool(), true);
+    QTRY_VERIFY(item("profilePage_Desk")->isEnabled() == false);
+    QMetaObject::invokeMethod(item("profileDelete"), "clicked");
+    QTRY_VERIFY(kept(1).isEmpty());
+    QCOMPARE(kept(0).value("name").toString(), QString("Looks"));
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 #include "backend_test.moc"

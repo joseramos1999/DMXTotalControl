@@ -39,6 +39,21 @@ Com o controle remoto ativado, embaixo dos endereços aparece um **código QR**.
 - **“Maior”** mostra o código em tamanho grande, para escaneá-lo a alguns metros.
 - No tema **Noite** o código fica mais suave, para não ofuscar.
 
+## Perfis: um PIN para cada pessoa
+
+Em Opções › Controle remoto, **“Adicionar um perfil”** cria outro PIN que abre só uma parte do remoto: o diretor de palco vê o temporizador e o que está tocando, quem cuida dos efeitos tem a sua página e o seu armar, e o PIN de cima continua abrindo tudo.
+
+- **Páginas:** escolha quais páginas do SHOW ele recebe, ou **“Todas as páginas”**. **“Playbacks”** é a página de playbacks do remoto.
+- **“Tocar”:** desativado, o celular vê as suas páginas, mas não pode mudar nada.
+- **“Blackout, parada de show e “Recuperar””** e **“Armar os efeitos especiais”:** os botões da barra do remoto. Sem eles, não aparecem, e o computador também não os aceita desse celular.
+- Os perfis são salvos neste computador, não no show. As páginas vão pelo **nome**, então um perfil serve para todos os shows que tenham uma página com o mesmo nome. Se você mudar o nome de uma página, o perfil deixa de vê-la.
+- Com o PIN de cima vazio e algum perfil com PIN, o remoto pede um PIN e só entram os perfis.
+- Um perfil sem PIN, ou com um que outro já usa, não deixa ninguém entrar: ele avisa embaixo.
+- Se você mudar um perfil, os celulares que o usam mudam na hora. Se mudar o PIN dele, eles saem.
+- Embaixo dos endereços você pode escolher para quem é o **código QR**: ele leva o PIN desse perfil.
+
+> **Importante:** um botão do SHOW faz no celular o mesmo que no computador. Se uma página do perfil tiver um botão de Blackout ou de armar, esse botão funciona mesmo que o perfil não tenha a permissão.
+
 ## Encontrá-lo pelo nome
 
 O roteador pode dar outro endereço ao computador de um dia para o outro. O nome não muda: com o controle remoto ativado, o celular abre `http://dmxtotalcontrol.local:8800/` mesmo que o endereço seja outro. Assim, o ícone da tela inicial continua funcionando.

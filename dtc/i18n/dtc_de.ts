@@ -9648,6 +9648,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Tempo of the show</source>
         <translation>Tempo der Show</translation>
     </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Profile</translation>
+    </message>
+    <message>
+        <source>Another PIN for each person: only the SHOW pages you choose, to see them or to touch them too. The PIN above opens everything; with none there, only the profiles get in</source>
+        <translation>Eine eigene PIN für jede Person: nur die SHOW-Seiten, die Sie wählen, zum Ansehen oder auch zum Bedienen. Die PIN oben öffnet alles; ist sie leer, kommen nur die Profile hinein</translation>
+    </message>
+    <message>
+        <source>Add a profile</source>
+        <translation>Profil hinzufügen</translation>
+    </message>
+    <message>
+        <source>The whole remote control</source>
+        <translation>Die ganze Fernsteuerung</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -18073,6 +18089,53 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Close</source>
         <translation>Schließen</translation>
+    </message>
+</context>
+<context>
+    <name>RemoteProfile</name>
+    <message>
+        <source>Without a PIN nobody gets in with this profile</source>
+        <translation>Ohne PIN kommt mit diesem Profil niemand hinein</translation>
+    </message>
+    <message>
+        <source>This PIN is already taken: nobody gets in with this profile</source>
+        <translation>Diese PIN ist schon vergeben: Mit diesem Profil kommt niemand hinein</translation>
+    </message>
+    <message>
+        <source>Name (stage manager, effects…)</source>
+        <translation>Name (Inspizienz, Effekte…)</translation>
+    </message>
+    <message>
+        <source>PIN</source>
+        <translation>PIN</translation>
+    </message>
+    <message>
+        <source>Delete the profile</source>
+        <translation>Profil löschen</translation>
+    </message>
+    <message>
+        <source>Touch (if not, only see)</source>
+        <translation>Bedienen (sonst nur ansehen)</translation>
+    </message>
+    <message>
+        <source>Blackout, show stop and “Recover”</source>
+        <translation>Blackout, Show-Stopp und „Zurückholen“</translation>
+    </message>
+    <message>
+        <source>Arm the special effects</source>
+        <translation>Spezialeffekte scharf schalten</translation>
+    </message>
+    <message>
+        <source>Every page</source>
+        <translation>Alle Seiten</translation>
+    </message>
+    <message>
+        <source>This show has no page with this name</source>
+        <translation>Diese Show hat keine Seite mit diesem Namen</translation>
+    </message>
+    <message>
+        <source>Playbacks</source>
+        <translation>Playbacks</translation>
     </message>
 </context>
 </TS>

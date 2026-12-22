@@ -9,6 +9,7 @@ const STRINGS = {
   es: {
     connecting: "Conectando…", offline: "Sin conexión con DMX Total Control. Reintentando…",
     wrongPin: "PIN incorrecto", noPages: "Este show no tiene páginas de SHOW todavía.",
+    noPagesYours: "Este show no tiene páginas para tu perfil.",
     release: "Liberar", centre: "Centro", flash: "Flash", tap: "Tap", one: "Al 1", nothing: "No suena nada",
     onComputer: "Solo en el ordenador", master: "Master", noGroup: "Sin grupo",
     go: "GO", back: "Atrás", empty: "Vacío", page: "Página", playbacks: "Playbacks",
@@ -31,6 +32,7 @@ const STRINGS = {
   en: {
     connecting: "Connecting…", offline: "No connection with DMX Total Control. Trying again…",
     wrongPin: "Wrong PIN", noPages: "This show has no SHOW pages yet.",
+    noPagesYours: "This show has no pages for your profile.",
     release: "Release", centre: "Centre", flash: "Flash", tap: "Tap", one: "On the 1", nothing: "Nothing plays",
     onComputer: "On the computer only", master: "Master", noGroup: "No group",
     go: "GO", back: "Back", empty: "Empty", page: "Page", playbacks: "Playbacks",
@@ -53,6 +55,7 @@ const STRINGS = {
   pt: {
     connecting: "Conectando…", offline: "Sem conexão com o DMX Total Control. Tentando de novo…",
     wrongPin: "PIN incorreto", noPages: "Este show ainda não tem páginas de SHOW.",
+    noPagesYours: "Este show não tem páginas para o seu perfil.",
     release: "Liberar", centre: "Centro", flash: "Flash", tap: "Tap", one: "No 1", nothing: "Nada tocando",
     onComputer: "Só no computador", master: "Master", noGroup: "Sem grupo",
     go: "GO", back: "Voltar", empty: "Vazio", page: "Página", playbacks: "Playbacks",
@@ -75,6 +78,7 @@ const STRINGS = {
   fr: {
     connecting: "Connexion…", offline: "Pas de connexion avec DMX Total Control. Nouvel essai…",
     wrongPin: "PIN incorrect", noPages: "Ce show n'a pas encore de pages SHOW.",
+    noPagesYours: "Ce show n'a pas de pages pour votre profil.",
     release: "Libérer", centre: "Centre", flash: "Flash", tap: "Tap", one: "Sur le 1", nothing: "Rien ne joue",
     onComputer: "Sur l'ordinateur seulement", master: "Master", noGroup: "Sans groupe",
     go: "GO", back: "Retour", empty: "Vide", page: "Page", playbacks: "Playbacks",
@@ -97,6 +101,7 @@ const STRINGS = {
   it: {
     connecting: "Connessione…", offline: "Nessuna connessione con DMX Total Control. Nuovo tentativo…",
     wrongPin: "PIN errato", noPages: "Questo show non ha ancora pagine SHOW.",
+    noPagesYours: "Questo show non ha pagine per il tuo profilo.",
     release: "Rilascia", centre: "Centro", flash: "Flash", tap: "Tap", one: "Sull’1", nothing: "Non suona niente",
     onComputer: "Solo sul computer", master: "Master", noGroup: "Nessun gruppo",
     go: "GO", back: "Indietro", empty: "Vuoto", page: "Pagina", playbacks: "Playback",
@@ -119,6 +124,7 @@ const STRINGS = {
   de: {
     connecting: "Verbinden…", offline: "Keine Verbindung mit DMX Total Control. Neuer Versuch…",
     wrongPin: "Falsche PIN", noPages: "Diese Show hat noch keine SHOW-Seiten.",
+    noPagesYours: "Diese Show hat keine Seiten für Ihr Profil.",
     release: "Freigeben", centre: "Mitte", flash: "Flash", tap: "Tap", one: "Auf die 1", nothing: "Nichts läuft",
     onComputer: "Nur am Computer", master: "Master", noGroup: "Keine Gruppe",
     go: "GO", back: "Zurück", empty: "Leer", page: "Seite", playbacks: "Playbacks",
@@ -187,6 +193,10 @@ let state = null;
 let pageIndex = Number(localStorage.getItem("dtc.page") || 0);
 let pin = localStorage.getItem("dtc.pin") || "";
 let updaters = [];
+// a phone in with the PIN of a profile gets some of the pages: the number of
+// the one shown in the SHOW, and what it may do (touch, stops, arm)
+const pageNo = () => layout.pages[pageIndex].index;
+const may = (what) => !layout || !layout.may || layout.may[what];
 // the DMX levels of the universes the page shows (universe -> 512 bytes),
 // sent by the computer only while they are on screen; the sections that
 // draw them, and the universes they show
@@ -361,6 +371,9 @@ window.addEventListener("hashchange", () => {
   pin = localStorage.getItem("dtc.pin") || "";
   send({ cmd: "hello", pin: pin });
 });
+// a profile that only sees: its pages are looked at (and scrolled), no more
+for (const type of ["pointerdown", "click"])
+  $("surface").addEventListener(type, (e) => { if (!may("touch")) e.stopPropagation(); }, true);
 $("blackout").addEventListener("click", () => send({ cmd: "global", action: "blackout" }));
 // the special effects: the state wanted, not a toggle (a late message, or
 // two phones, never arm what was just disarmed)
@@ -645,6 +658,9 @@ function render() {
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   if (pageIndex >= pages.length) pageIndex = 0;
+  for (const id of ["blackout", "showStop", "showStopRelease"])
+    $(id).classList.toggle("hidden", !may("stops"));
+  $("disarm").classList.toggle("hidden", !may("arm"));
 
   const tabs = $("pages");
   tabs.innerHTML = "";
@@ -661,7 +677,7 @@ function render() {
   const surface = $("surface");
   surface.innerHTML = "";
   if (pages.length === 0) {
-    surface.appendChild(el("div", "placeholder", tr("noPages")));
+    surface.appendChild(el("div", "placeholder", tr(layout && layout.may ? "noPagesYours" : "noPages")));
     watchLevels();
     return;
   }
@@ -699,7 +715,7 @@ function buildNode(node) {
 }
 
 function key(node, cell) {
-  return pageIndex + "/" + node.id + (cell === undefined ? "" : "/" + cell);
+  return pageNo() + "/" + node.id + (cell === undefined ? "" : "/" + cell);
 }
 
 /* A SHOW fader or dial: the value at a position of its travel (its range,
@@ -1089,7 +1105,7 @@ const BUILDERS = {
           b.classList.add("hold");
         if (item.functionId !== undefined)
           rhythmBar(b, item.functionId);
-        const at = { page: pageIndex, section: node.id, cell: c };
+        const at = { page: pageNo(), section: node.id, cell: c };
         // pressed while a finger is on it: its release reaches the computer
         // wherever the finger is let go (see holdDown)
         const k = key(node, c), held = "show/" + k;
@@ -1123,7 +1139,7 @@ const BUILDERS = {
         f.appendChild(track);
         const value = el("div", "value", "");
         f.appendChild(value);
-        const at = { page: pageIndex, section: node.id, cell: c };
+        const at = { page: pageNo(), section: node.id, cell: c };
         let level = 0, dragging = false;
         // the knob at the position, the text the value
         const show = (v, raw) => {
@@ -1187,7 +1203,7 @@ const BUILDERS = {
         d.appendChild(canvas);
         const value = el("div", "value", "");
         d.appendChild(value);
-        const at = { page: pageIndex, section: node.id, cell: c };
+        const at = { page: pageNo(), section: node.id, cell: c };
         const tint = showColour(item.color || "#3d8bfd");
         // level is the position (the arc), raw the value (the text)
         let level = 0, raw = 0, wheel = 0, dragging = false, lastY = 0, rest = 0;
@@ -1336,7 +1352,7 @@ const BUILDERS = {
       }, () => { dragging = false; });
       col.appendChild(master);
       updaters.push((s) => {
-        const zs = s.zones[String(z.id)];
+        const zs = (s.zones || {})[String(z.id)];
         if (!zs) return;
         buttons.forEach((x) => x.b.classList.toggle("active", zs.active.indexOf(x.id) >= 0));
         if (!dragging) fill.style.width = (zs.master * 100) + "%";
@@ -1376,7 +1392,7 @@ const BUILDERS = {
     const countdown = node.mode === "countdown", total = (node.minutes || 5) * 60000;
     const box = el("div", "timer"), time = el("div", "time"), row = el("div", "row");
     const toggle = el("button"), reset = el("button");
-    const at = { cmd: "timer", page: pageIndex, section: node.id };
+    const at = { cmd: "timer", page: pageNo(), section: node.id };
     toggle.addEventListener("click", () => send(Object.assign({ action: "toggle" }, at)));
     reset.addEventListener("click", () => send(Object.assign({ action: "reset" }, at)));
     reset.appendChild(el("span", "icon", ""));
@@ -1457,8 +1473,9 @@ const BUILDERS = {
     const box = el("div", "running");
     updaters.push((s) => {
       box.innerHTML = "";
-      if (s.running.length === 0) box.appendChild(el("div", "placeholder", tr("nothing")));
-      s.running.forEach((name) => box.appendChild(el("div", "", name)));
+      const names = s.running || [];
+      if (names.length === 0) box.appendChild(el("div", "placeholder", tr("nothing")));
+      names.forEach((name) => box.appendChild(el("div", "", name)));
     });
     content.appendChild(box);
   },
@@ -1502,7 +1519,7 @@ const BUILDERS = {
     const box = el("div", "pad"), canvas = el("canvas"), row = el("div", "row");
     box.appendChild(canvas);
     box.appendChild(row);
-    const at = { page: pageIndex, section: node.id };
+    const at = { page: pageNo(), section: node.id };
     let current = "";
     const draw = () => {
       const { ctx, w, h } = sizeCanvas(canvas);
@@ -1557,7 +1574,7 @@ const BUILDERS = {
   // above (the one chosen is the same on the computer and on every phone):
   // a tap puts a palette on that group or takes it off
   palettes(content, node) {
-    const at = { page: pageIndex, section: node.id };
+    const at = { page: pageNo(), section: node.id };
     const k = key(node);
     const box = el("div", "palettes"), top = el("div", "palTop"), chips = el("div", "chips");
     const chipButtons = [{ id: -1, name: tr("ownFixtures") }].concat(node.groups || []).map((g) => {
@@ -1618,7 +1635,7 @@ const BUILDERS = {
     const box = el("div", "pad"), canvas = el("canvas"), row = el("div", "row");
     box.appendChild(canvas);
     box.appendChild(row);
-    const at = { page: pageIndex, section: node.id };
+    const at = { page: pageNo(), section: node.id };
     let pos = { x: 0.5, y: 0.5, available: false };
     const draw = () => {
       const { ctx, w, h } = sizeCanvas(canvas);
@@ -1662,7 +1679,7 @@ const BUILDERS = {
 function updateSafety() {
   const safety = state.safety || {};
   const armed = !!safety.armed;
-  $("arm").classList.toggle("hidden", !safety.hasProtected && !armed);
+  $("arm").classList.toggle("hidden", !may("arm") || (!safety.hasProtected && !armed));
   $("arm").classList.toggle("on", armed);
   // (a phone held upright shows the flame alone: the label in its title)
   $("armLabel").textContent = armed ? tr("armed") : tr("arm");

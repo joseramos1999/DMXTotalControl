@@ -9648,6 +9648,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Tempo of the show</source>
         <translation>Tempo do show</translation>
     </message>
+    <message>
+        <source>Profiles</source>
+        <translation>Perfis</translation>
+    </message>
+    <message>
+        <source>Another PIN for each person: only the SHOW pages you choose, to see them or to touch them too. The PIN above opens everything; with none there, only the profiles get in</source>
+        <translation>Outro PIN para cada pessoa: só as páginas do SHOW que você escolher, para vê-las ou também para tocá-las. O PIN de cima abre tudo; se estiver vazio, só entram os perfis</translation>
+    </message>
+    <message>
+        <source>Add a profile</source>
+        <translation>Adicionar um perfil</translation>
+    </message>
+    <message>
+        <source>The whole remote control</source>
+        <translation>Todo o controle remoto</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -18073,6 +18089,53 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>Close</source>
         <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>RemoteProfile</name>
+    <message>
+        <source>Without a PIN nobody gets in with this profile</source>
+        <translation>Sem um PIN ninguém entra com este perfil</translation>
+    </message>
+    <message>
+        <source>This PIN is already taken: nobody gets in with this profile</source>
+        <translation>Este PIN já está em uso: ninguém entra com este perfil</translation>
+    </message>
+    <message>
+        <source>Name (stage manager, effects…)</source>
+        <translation>Nome (diretor de palco, efeitos…)</translation>
+    </message>
+    <message>
+        <source>PIN</source>
+        <translation>PIN</translation>
+    </message>
+    <message>
+        <source>Delete the profile</source>
+        <translation>Excluir o perfil</translation>
+    </message>
+    <message>
+        <source>Touch (if not, only see)</source>
+        <translation>Tocar (se não, só ver)</translation>
+    </message>
+    <message>
+        <source>Blackout, show stop and “Recover”</source>
+        <translation>Blackout, parada de show e “Recuperar”</translation>
+    </message>
+    <message>
+        <source>Arm the special effects</source>
+        <translation>Armar os efeitos especiais</translation>
+    </message>
+    <message>
+        <source>Every page</source>
+        <translation>Todas as páginas</translation>
+    </message>
+    <message>
+        <source>This show has no page with this name</source>
+        <translation>Este show não tem uma página com este nome</translation>
+    </message>
+    <message>
+        <source>Playbacks</source>
+        <translation>Playbacks</translation>
     </message>
 </context>
 </TS>
