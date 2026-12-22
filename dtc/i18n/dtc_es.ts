@@ -1253,6 +1253,22 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>On the 1 (the FX at the BPM start again)</source>
         <translation>Al 1 (los FX en BPM empiezan de nuevo)</translation>
     </message>
+    <message>
+        <source>Can't read %1</source>
+        <translation>No se puede leer %1</translation>
+    </message>
+    <message>
+        <source>%1 is not a mapping template</source>
+        <translation>%1 no es una plantilla de mapeos</translation>
+    </message>
+    <message>
+        <source>Nothing is mapped on this device yet</source>
+        <translation>Este dispositivo todavía no tiene mapeos</translation>
+    </message>
+    <message>
+        <source>Can't write %1: %2</source>
+        <translation>No se puede escribir %1: %2</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -8200,6 +8216,48 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Take them</source>
         <translation>Tomarlos</translation>
+    </message>
+    <message>
+        <source>With a template of mine…</source>
+        <translation>Con una plantilla mía…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template…</source>
+        <translation>Guardar sus mapeos como plantilla…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template</source>
+        <translation>Guardar sus mapeos como plantilla</translation>
+    </message>
+    <message>
+        <source>Mapping templates (*.dtcmap)</source>
+        <translation>Plantillas de mapeos (*.dtcmap)</translation>
+    </message>
+    <message>
+        <source>Template saved: use it from “Map it all” in any show</source>
+        <translation>Plantilla guardada: úsala desde «Mapear todo» en cualquier show</translation>
+    </message>
+    <message>
+        <source>Choose the mapping template</source>
+        <translation>Elige la plantilla de mapeos</translation>
+    </message>
+    <message>
+        <source>Map all of %1 with this template?</source>
+        <translation>¿Mapear todo %1 con esta plantilla?</translation>
+    </message>
+    <message numerus="yes">
+        <source>The template “%1” has %n control(s). Each one goes to what has the same name in this show: its scene, its group, its palette or its page; what isn't here is left with nothing to do. The mappings of this device are replaced.</source>
+        <translation>
+            <numerusform>La plantilla «%1» tiene %n control. Va a lo que en este show tiene el mismo nombre: su escena, su grupo, su paleta o su página; si no está, se queda sin hacer nada. Los mapeos de este dispositivo se sustituyen.</numerusform>
+            <numerusform>La plantilla «%1» tiene %n controles. Cada uno va a lo que en este show tiene el mismo nombre: su escena, su grupo, su paleta o su página; lo que no está se queda sin hacer nada. Los mapeos de este dispositivo se sustituyen.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) of the template not found in this show</source>
+        <translation>
+            <numerusform>%n cosa de la plantilla no está en este show</numerusform>
+            <numerusform>%n cosas de la plantilla no están en este show</numerusform>
+        </translation>
     </message>
 </context>
 <context>

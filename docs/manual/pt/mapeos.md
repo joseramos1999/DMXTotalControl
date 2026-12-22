@@ -254,6 +254,8 @@ A APC mini mk2 entra sozinha no modo Session, e a APC40 mkII no modo Ableton: qu
 
 > **Dica:** depois de “Mapear tudo”, cada controle aparece como um mapeamento normal na lista: você pode mudar qualquer um, ou apagá-lo, sem mexer nos outros.
 
+**Os seus modelos:** no mesmo menu, **“Salvar os mapeamentos dele como modelo…”** salva em um arquivo `.dtcmap` os mapeamentos do controlador, com as cores dos LEDs. **“Com um modelo meu…”** aplica o modelo a qualquer controlador, neste show ou em outro, e substitui os mapeamentos desse dispositivo. Cada controle vai para o que nesse show tem o mesmo nome (a sua cena, o seu grupo, a sua paleta ou a sua página do SHOW); os playbacks vão pela página e pelo número. O que não estiver fica sem fazer nada, e um aviso diz quantas coisas faltam. Os mapeamentos de faders do SHOW só passam entre shows com as mesmas páginas, como duas versões do mesmo show. Use-o em um controlador do mesmo modelo: cada modelo tem as suas notas e as suas cores.
+
 ## Monitor
 
 **“Monitor”** mostra as **mensagens de entrada e saída**: a hora, **IN** ou **OUT**, o dispositivo (ou “Teclado”), a mensagem e o valor dela. Mova um controle de um dispositivo ativado para ver o que ele envia. **“Limpar”** esvazia a lista. O mesmo monitor, com a mesma lista, está na página [Monitor](monitor.md#entradas), junto com a saída DMX e o que está tocando.

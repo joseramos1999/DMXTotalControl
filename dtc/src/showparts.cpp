@@ -20,6 +20,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QScopedValueRollback>
 #include <QVariantMap>
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
@@ -72,6 +73,10 @@ QHash<QString, QByteArray> ShowParts::read(const QString &path, QHash<int, QStri
 /** What $key says in this show, when it's $value in the other one */
 static QString mapped(const QString &key, const QString &value, ShowParts::Ids &ids)
 {
+    if (key == QLatin1String("device") && ids.device.isEmpty() == false)
+        return ids.device;
+    if (key == QLatin1String("showPageId") && ids.pages.contains(value))
+        return ids.pages.value(value);
     // a page or a section of the SHOW («p3», «s12»)
     if (key == QLatin1String("section") || key == QLatin1String("ledSection") || key == QLatin1String("showPageId"))
     {
@@ -79,6 +84,8 @@ static QString mapped(const QString &key, const QString &value, ShowParts::Ids &
         const int number = value.mid(1).toInt(&ok);
         if (ok == false || number < 0)
             return value;
+        if (ids.surfaceShift < 0)
+            ids.missing++;
         return value.left(1) + QString::number(ids.surfaceShift < 0 ? -1 : number + ids.surfaceShift);
     }
 
@@ -114,6 +121,11 @@ static QString mapped(const QString &key, const QString &value, ShowParts::Ids &
 static bool translate(const QString &element, QXmlStreamAttributes &attrs, ShowParts::Ids &ids)
 {
     const bool page = element == QLatin1String("Page") || element == QLatin1String("Split") || element == QLatin1String("Section");
+    auto isOther = [&](const char *section, const char *cell) {
+        return ids.otherCells.contains(attrs.value(section).toString() + ' ' + attrs.value(cell).toString());
+    };
+    const QScopedValueRollback<int> shift(ids.surfaceShift, isOther("section", "cell") || isOther("ledSection", "ledCell")
+                                                                ? -1 : ids.surfaceShift);
     QXmlStreamAttributes out;
     for (const QXmlStreamAttribute &attr : std::as_const(attrs))
     {

@@ -254,6 +254,8 @@ Der APC mini mk2 wechselt von selbst in den Session-Modus und der APC40 mkII in 
 
 > **Tipp:** Nach „Alles zuordnen“ erscheint jedes Bedienelement als normale Zuordnung in der Liste: Sie können jede einzelne ändern oder löschen, ohne die anderen zu berühren.
 
+**Eigene Vorlagen:** Im selben Menü speichert **„Zuordnungen als Vorlage speichern…“** die Zuordnungen des Controllers mit den Farben seiner LEDs in einer `.dtcmap`-Datei. **„Mit einer eigenen Vorlage…“** wendet sie auf jeden Controller an, in dieser oder einer anderen Show, und ersetzt die Zuordnungen dieses Geräts. Jedes Bedienelement geht an das, was in jener Show denselben Namen hat (seine Szene, seine Gruppe, seine Palette oder seine SHOW-Seite); Playbacks gehen nach Seite und Nummer. Was fehlt, tut nichts, und eine Meldung sagt, wie viel fehlt. Zuordnungen von SHOW-Fadern gehen nur zwischen Shows mit denselben Seiten über, etwa zwei Versionen derselben Show. Nutzen Sie sie auf einem Controller desselben Modells: Jedes Modell hat eigene Noten und Farben.
+
 ## Monitor
 
 **„Monitor“** zeigt die **ein- und ausgehenden Nachrichten**: Uhrzeit, **IN** oder **OUT**, das Gerät (oder „Tastatur“), die Nachricht und ihren Wert. Bewegen Sie ein Bedienelement eines aktivierten Geräts, um zu sehen, was es sendet. **„Leeren“** leert die Liste. Derselbe Monitor mit derselben Liste ist auch auf der Seite [Monitor](monitor.md#eingänge), neben dem DMX-Ausgang und dem, was gerade läuft.

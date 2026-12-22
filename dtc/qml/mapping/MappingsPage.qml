@@ -20,6 +20,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import DMXTotalControl
 import DMXTotalControl.Backend
 import "../components/devicetoasts.js" as DeviceToasts
@@ -581,6 +582,18 @@ Item {
                                     hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apc40mk2", "playbacks")
                                 }
+                                // one of the user: any controller
+                                MenuSection {}
+                                ActionMenuItem {
+                                    text: qsTr("With a template of mine…")
+                                    glyph: Theme.iconImport
+                                    onTriggered: templateOpen.ask(deviceRow.device)
+                                }
+                                ActionMenuItem {
+                                    text: qsTr("Save its mappings as a template…")
+                                    glyph: Theme.iconSaveAs
+                                    onTriggered: templateSave.ask(deviceRow.device)
+                                }
                                 // (the colours of the SHOW) its pads take the
                                 // colours of the buttons of the SHOW they do
                                 MenuSection { shown: deviceRow.controller.length > 0 }
@@ -657,19 +670,68 @@ Item {
         }
     }
 
+    // the templates of the user: the mappings of a controller in a file
+    AppFileDialog {
+        id: templateSave
+        property var device: ({})
+        function ask(device) {
+            templateSave.device = device
+            selectedFile = String(Core.dialogFolder("mappings")).replace(/\/$/, "") + "/"
+                         + encodeURIComponent(device.name.replace(/[\\/:*?\x22<>|]/g, "_")) + ".dtcmap"
+            start()
+        }
+        kind: "mappings"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "dtcmap"
+        title: qsTr("Save its mappings as a template")
+        nameFilters: [qsTr("Mapping templates (*.dtcmap)")]
+        onAccepted: {
+            const error = Core.mapping.saveTemplate(device.key, selectedFile)
+            page.message(error || qsTr("Template saved: use it from “Map it all” in any show"), error.length > 0)
+        }
+    }
+    AppFileDialog {
+        id: templateOpen
+        property var device: ({})
+        function ask(device) {
+            templateOpen.device = device
+            start()
+        }
+        kind: "mappings"
+        title: qsTr("Choose the mapping template")
+        nameFilters: [qsTr("Mapping templates (*.dtcmap)")]
+        onAccepted: {
+            const info = Core.mapping.templateInfo(selectedFile)
+            if (info.error)
+                page.message(info.error, true)
+            else
+                templateConfirm.askFile(device, selectedFile, info)
+        }
+    }
+
     // mapping a whole controller replaces the mappings of that device
     Popup {
         id: templateConfirm
         property var device: ({})
         property string controller: ""
         property string layout: "groups"
+        /** A template of the user ($layout «file»): its file and what it has */
+        property url file
+        property var info: ({})
+        function askFile(device, file, info) {
+            templateConfirm.file = file
+            templateConfirm.info = info
+            ask(device, "", "file")
+        }
         function ask(device, controller, layout) {
             templateConfirm.device = device
             templateConfirm.controller = controller
             templateConfirm.layout = layout
             open()
         }
-        readonly property string explanation: layout === "groups"
+        readonly property string explanation: layout === "file"
+            ? qsTr("The template “%1” has %n control(s). Each one goes to what has the same name in this show: its scene, its group, its palette or its page; what isn't here is left with nothing to do. The mappings of this device are replaced.", "", info.count || 0).arg(info.name || "")
+            : layout === "groups"
             ? qsTr("Each column of pads plays the scenes of a group (green: playing, yellow: ready), the faders are the masters of the groups and the last one the grand master. The buttons under the pads release the groups; the ones on the right are blackout, stop all, pause, tap, BeatGO, previous, next and flash. The mappings of this device are replaced.")
             : controller === "apc40mk2"
             ? qsTr("Each track is a playback 1-8 of the current playback page: its fader, GO on the track button, Pause/Back on S, Flash on the record arm, select and release, and its first 5 cues on the clips. The scene buttons go to pages 1-5, the bank buttons change the page and the group, Play and Record are GO and Back of the selected playback. The device knobs are the faders of the playbacks 9-16, the track knobs the masters of the first groups. The mappings of this device are replaced.")
@@ -685,7 +747,8 @@ Item {
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: templateConfirm.layout === "groups" ? qsTr("Map all of %1 to the groups?").arg(templateConfirm.device.name || "")
+                text: templateConfirm.layout === "file" ? qsTr("Map all of %1 with this template?").arg(templateConfirm.device.name || "")
+                    : templateConfirm.layout === "groups" ? qsTr("Map all of %1 to the groups?").arg(templateConfirm.device.name || "")
                                                           : qsTr("Map all of %1 to the playbacks?").arg(templateConfirm.device.name || "")
                 color: Theme.text
                 font.pixelSize: Theme.fontLarge
@@ -707,8 +770,15 @@ Item {
                     onClicked: {
                         if (!templateConfirm.device.enabled)
                             Core.mapping.setDeviceEnabled(templateConfirm.device.key, true)
-                        let n = Core.mapping.applyTemplate(templateConfirm.device.key, templateConfirm.controller, templateConfirm.layout)
-                        page.message(qsTr("%n control(s) mapped", "", n), false)
+                        if (templateConfirm.layout === "file") {
+                            const done = Core.mapping.applyTemplateFile(templateConfirm.device.key, templateConfirm.file)
+                            page.message(done.error || qsTr("%n control(s) mapped", "", done.made)
+                                         + (done.missing > 0 ? " · " + qsTr("%n thing(s) of the template not found in this show", "", done.missing) : ""),
+                                         done.error.length > 0)
+                        } else {
+                            let n = Core.mapping.applyTemplate(templateConfirm.device.key, templateConfirm.controller, templateConfirm.layout)
+                            page.message(qsTr("%n control(s) mapped", "", n), false)
+                        }
                         templateConfirm.close()
                         page.tab = "mappings"
                     }

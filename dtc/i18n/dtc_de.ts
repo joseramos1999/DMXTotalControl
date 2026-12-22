@@ -1252,6 +1252,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>On the 1 (the FX at the BPM start again)</source>
         <translation>Auf die 1 (die FX auf BPM beginnen neu)</translation>
     </message>
+    <message>
+        <source>Can't read %1</source>
+        <translation>%1 kann nicht gelesen werden</translation>
+    </message>
+    <message>
+        <source>%1 is not a mapping template</source>
+        <translation>%1 ist keine Zuordnungsvorlage</translation>
+    </message>
+    <message>
+        <source>Nothing is mapped on this device yet</source>
+        <translation>Dieses Gerät hat noch keine Zuordnungen</translation>
+    </message>
+    <message>
+        <source>Can't write %1: %2</source>
+        <translation>%1 kann nicht geschrieben werden: %2</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -8199,6 +8215,48 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Take them</source>
         <translation>Übernehmen</translation>
+    </message>
+    <message>
+        <source>With a template of mine…</source>
+        <translation>Mit einer eigenen Vorlage…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template…</source>
+        <translation>Zuordnungen als Vorlage speichern…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template</source>
+        <translation>Zuordnungen als Vorlage speichern</translation>
+    </message>
+    <message>
+        <source>Mapping templates (*.dtcmap)</source>
+        <translation>Zuordnungsvorlagen (*.dtcmap)</translation>
+    </message>
+    <message>
+        <source>Template saved: use it from “Map it all” in any show</source>
+        <translation>Vorlage gespeichert: Nutzen Sie sie über „Alles zuordnen“ in jeder Show</translation>
+    </message>
+    <message>
+        <source>Choose the mapping template</source>
+        <translation>Wählen Sie die Zuordnungsvorlage</translation>
+    </message>
+    <message>
+        <source>Map all of %1 with this template?</source>
+        <translation>%1 komplett mit dieser Vorlage zuordnen?</translation>
+    </message>
+    <message numerus="yes">
+        <source>The template “%1” has %n control(s). Each one goes to what has the same name in this show: its scene, its group, its palette or its page; what isn't here is left with nothing to do. The mappings of this device are replaced.</source>
+        <translation>
+            <numerusform>Die Vorlage „%1“ hat %n Bedienelement. Es geht an das, was in dieser Show denselben Namen hat: seine Szene, seine Gruppe, seine Palette oder seine Seite; fehlt es hier, tut es nichts. Die Zuordnungen dieses Geräts werden ersetzt.</numerusform>
+            <numerusform>Die Vorlage „%1“ hat %n Bedienelemente. Jedes geht an das, was in dieser Show denselben Namen hat: seine Szene, seine Gruppe, seine Palette oder seine Seite; was hier fehlt, tut nichts. Die Zuordnungen dieses Geräts werden ersetzt.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) of the template not found in this show</source>
+        <translation>
+            <numerusform>%n Element der Vorlage in dieser Show nicht gefunden</numerusform>
+            <numerusform>%n Elemente der Vorlage in dieser Show nicht gefunden</numerusform>
+        </translation>
     </message>
 </context>
 <context>

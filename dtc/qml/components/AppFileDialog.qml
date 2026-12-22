@@ -29,7 +29,7 @@ import DMXTotalControl.Backend
  * Open it with start(), not open().
  */
 FileDialog {
-    /** "show" (open, save, import from a show), "image", "audio", "effects", "fixtures" */
+    /** "show" (open, save, import from a show), "image", "audio", "effects", "fixtures", "mappings" */
     property string kind: "show"
 
     function start() {

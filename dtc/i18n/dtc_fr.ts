@@ -1252,6 +1252,22 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>On the 1 (the FX at the BPM start again)</source>
         <translation>Sur le 1 (les FX en BPM recommencent)</translation>
     </message>
+    <message>
+        <source>Can't read %1</source>
+        <translation>Impossible de lire %1</translation>
+    </message>
+    <message>
+        <source>%1 is not a mapping template</source>
+        <translation>%1 n’est pas un modèle de mappages</translation>
+    </message>
+    <message>
+        <source>Nothing is mapped on this device yet</source>
+        <translation>Cet appareil n’a pas encore de mappages</translation>
+    </message>
+    <message>
+        <source>Can't write %1: %2</source>
+        <translation>Impossible d’écrire %1 : %2</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -8199,6 +8215,48 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Take them</source>
         <translation>Les prendre</translation>
+    </message>
+    <message>
+        <source>With a template of mine…</source>
+        <translation>Avec un de mes modèles…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template…</source>
+        <translation>Enregistrer ses mappages comme modèle…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template</source>
+        <translation>Enregistrer ses mappages comme modèle</translation>
+    </message>
+    <message>
+        <source>Mapping templates (*.dtcmap)</source>
+        <translation>Modèles de mappages (*.dtcmap)</translation>
+    </message>
+    <message>
+        <source>Template saved: use it from “Map it all” in any show</source>
+        <translation>Modèle enregistré : utilisez-le depuis « Tout mapper » dans n’importe quel show</translation>
+    </message>
+    <message>
+        <source>Choose the mapping template</source>
+        <translation>Choisissez le modèle de mappages</translation>
+    </message>
+    <message>
+        <source>Map all of %1 with this template?</source>
+        <translation>Mapper tout %1 avec ce modèle ?</translation>
+    </message>
+    <message numerus="yes">
+        <source>The template “%1” has %n control(s). Each one goes to what has the same name in this show: its scene, its group, its palette or its page; what isn't here is left with nothing to do. The mappings of this device are replaced.</source>
+        <translation>
+            <numerusform>Le modèle « %1 » a %n contrôle. Il va à ce qui porte le même nom dans ce show : sa scène, son groupe, sa palette ou sa page ; s’il n’y est pas, il ne fait rien. Les mappages de cet appareil sont remplacés.</numerusform>
+            <numerusform>Le modèle « %1 » a %n contrôles. Chacun va à ce qui porte le même nom dans ce show : sa scène, son groupe, sa palette ou sa page ; ce qui n’y est pas ne fait rien. Les mappages de cet appareil sont remplacés.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) of the template not found in this show</source>
+        <translation>
+            <numerusform>%n élément du modèle introuvable dans ce show</numerusform>
+            <numerusform>%n éléments du modèle introuvables dans ce show</numerusform>
+        </translation>
     </message>
 </context>
 <context>

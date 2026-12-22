@@ -31,6 +31,8 @@
 #include <QSet>
 #include <QDateTime>
 #include <QRegularExpression>
+#include <QSaveFile>
+#include <QFileInfo>
 #include <qmath.h>
 #include <algorithm>
 #include <functional>
@@ -48,6 +50,9 @@
 #include "zonemanager.h"
 #include "livemixer.h"
 #include "showsurface.h"
+#include "showparts.h"
+#include "qlcexchange.h"
+#include "palettemanager.h"
 #include "dtccore.h"
 #include "liverecall.h"
 #include "zone.h"
@@ -749,17 +754,8 @@ static void apc40PlaybacksTemplate(ZoneManager *zones, const TemplateAdd &add)
         add("groupMaster", midiCC(48 + i), { { "zoneId", int(zones->zone(i)->id()) }, { "feedback", true } });
 }
 
-int ControlMapper::applyTemplate(const QString &deviceKey, const QString &controller, const QString &layout)
+void ControlMapper::clearDevice(const QString &deviceKey)
 {
-    const bool mini = controller == "apcmini" || controller == "apcmini2";
-    const bool known = layout == "groups" ? mini
-                     : layout == "playbacks" ? mini || controller == "apc40mk2"
-                     : false;
-    if (known == false)
-        return 0;
-
-    // the mappings of this device are replaced; their LEDs go off first (the
-    // new layout may leave some controls free)
     for (int i = m_mappings.count() - 1; i >= 0; i--)
     {
         const QVariantMap m = m_mappings.at(i);
@@ -777,6 +773,18 @@ int ControlMapper::applyTemplate(const QString &deviceKey, const QString &contro
         if (id == m_learnSourceOf)
             dropPendingLearn();
     }
+}
+
+int ControlMapper::applyTemplate(const QString &deviceKey, const QString &controller, const QString &layout)
+{
+    const bool mini = controller == "apcmini" || controller == "apcmini2";
+    const bool known = layout == "groups" ? mini
+                     : layout == "playbacks" ? mini || controller == "apc40mk2"
+                     : false;
+    if (known == false)
+        return 0;
+
+    clearDevice(deviceKey);
 
     int made = 0;
     const TemplateAdd add = [&](const QString &target, quint32 channel, const QVariantMap &props) {
@@ -805,6 +813,254 @@ int ControlMapper::applyTemplate(const QString &deviceKey, const QString &contro
     m_core->doc()->setModified();
     emit mappingsChanged();
     return made;
+}
+
+/** The keys added after 1.0 are not saved at their default value: a show
+ *  that doesn't use them saves as it did (the link of a LED to a colour of
+ *  the SHOW: none) */
+static bool unsavedDefault(const QString &key, const QVariant &value)
+{
+    static const QHash<QString, QVariant> defaults = {
+        { "fadeValue", -1 }, { "fadeChannel", 0 },
+        { "ledFrom", QString() }, { "ledSection", QString() }, { "ledCell", -1 } };
+    const auto it = defaults.constFind(key);
+    if (it == defaults.constEnd())
+        return false;
+    if (it.value().typeId() == QMetaType::QString)
+        return value.toString() == it.value().toString();
+    return value.toInt() == it.value().toInt();
+}
+
+/** $mappings as the show saves them */
+static void writeMappings(QXmlStreamWriter *doc, const QList<QVariantMap> &mappings)
+{
+    doc->writeStartElement(KXMLDTCMappings);
+    for (const QVariantMap &m : mappings)
+    {
+        doc->writeStartElement(KXMLDTCMapping);
+        for (auto it = m.cbegin(); it != m.cend(); ++it)
+        {
+            if (unsavedDefault(it.key(), it.value()))
+                continue;
+            QVariant v = it.value();
+            doc->writeAttribute(it.key(), v.typeId() == QMetaType::Bool ? (v.toBool() ? "true" : "false")
+                                                                        : v.toString());
+        }
+        doc->writeEndElement();
+    }
+    doc->writeEndElement();
+}
+
+/** What the mappings of a template are on, and its name in the show it is from */
+struct TemplateName
+{
+    QString kind;
+    QString id;
+    QString name;
+    QString type;
+};
+
+/** @return why $url isn't a template (empty: it is), its $mappings and their $names */
+static QString readTemplate(const QUrl &url, QByteArray *mappings, QList<TemplateName> *names)
+{
+    QFile file(url.isLocalFile() ? url.toLocalFile() : url.toString());
+    if (file.open(QIODevice::ReadOnly) == false)
+        return ControlMapper::tr("Can't read %1").arg(QFileInfo(file).fileName());
+    QXmlStreamReader reader(&file);
+    if (reader.readNextStartElement() && reader.name() == KXMLDTCMappingTemplate)
+    {
+        while (reader.readNextStartElement())
+        {
+            if (reader.name() == KXMLDTCMappings)
+            {
+                *mappings = QlcExchange::copyElement(reader);
+                continue;
+            }
+            const QXmlStreamAttributes attrs = reader.attributes();
+            names->append({ reader.name().toString(), attrs.value("ID").toString(), attrs.value("Name").toString(),
+                            attrs.value("Type").toString() });
+            reader.skipCurrentElement();
+        }
+    }
+    if (reader.hasError() || mappings->count("<Mapping ") == 0)
+        return ControlMapper::tr("%1 is not a mapping template").arg(QFileInfo(file).fileName());
+    return QString();
+}
+
+/** What the control $cell of the section $sectionId of the SHOW is, by the names
+ *  of what it drives: a show made alike has its ID on another thing */
+static QString cellText(const DtcCore *core, const QString &sectionId, int cell)
+{
+    const ShowSurface *surface = core->surface();
+    int page = 0;
+    while (page < surface->pageCount() && surface->section(page, sectionId).isEmpty())
+        page++;
+    const QVariantMap item = surface->item(page, sectionId, cell);
+    QStringList text({ surface->section(page, sectionId).value("type").toString(), item.value("label").toString() });
+    for (const QVariant &v : QVariantList({ item }) + ShowSurface::faderTargets(item))
+    {
+        const QVariantMap part = v.toMap();
+        auto idOf = [&part](const char *key) { return quint32(part.value(key, -1).toInt()); };
+        const Function *function = core->doc()->function(idOf("functionId"));
+        const Zone *zone = core->zones()->zoneById(idOf("zoneId"));
+        text << part.value("action").toString() << part.value("target").toString()
+             << (function != nullptr ? function->name() : QString()) << (zone != nullptr ? zone->name() : QString());
+        for (const char *key : { "groupId", "mixerId" })
+            if (const FixtureGroup *group = core->doc()->fixtureGroup(idOf(key)))
+                text << group->name();
+    }
+    return text.join('/');
+}
+
+QString ControlMapper::saveTemplate(const QString &deviceKey, const QUrl &url) const
+{
+    QList<QVariantMap> mine;
+    for (QVariantMap m : m_mappings)
+    {
+        if (m.value("device").toString() != deviceKey)
+            continue;
+        // (it is for any device: the name of this one stays here)
+        m.insert("device", QString());
+        mine.append(m);
+    }
+    if (mine.isEmpty())
+        return tr("Nothing is mapped on this device yet");
+
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    QSaveFile file(path);
+    if (file.open(QIODevice::WriteOnly) == false)
+        return tr("Can't write %1: %2").arg(QFileInfo(path).fileName(), file.errorString());
+    QXmlStreamWriter doc(&file);
+    doc.setAutoFormatting(true);
+    doc.writeStartDocument();
+    doc.writeStartElement(KXMLDTCMappingTemplate);
+    doc.writeAttribute("Version", "1");
+    QSet<QString> named;
+    auto name = [&doc, &named](const QString &kind, const QString &id, const QString &text, const QString &type = QString()) {
+        if (named.contains(kind + id))
+            return;
+        named.insert(kind + id);
+        doc.writeStartElement(kind);
+        doc.writeAttribute("ID", id);
+        doc.writeAttribute("Name", text);
+        if (type.isEmpty() == false)
+            doc.writeAttribute("Type", type);
+        doc.writeEndElement();
+    };
+    const ShowSurface *surface = m_core->surface();
+    for (const QVariantMap &m : std::as_const(mine))
+    {
+        auto idOf = [&m](const char *key) { return m.value(key, -1).toInt(); };
+        if (const Function *f = m_core->doc()->function(quint32(idOf("functionId"))))
+            name("Function", QString::number(f->id()), f->name(), Function::typeToString(f->type()));
+        if (const Zone *zone = m_core->zones()->zoneById(quint32(idOf("zoneId"))))
+            name("Zone", QString::number(zone->id()), zone->name());
+        for (const char *key : { "groupId", "mixerId" })
+            if (const FixtureGroup *group = m_core->doc()->fixtureGroup(quint32(idOf(key))))
+                name("Group", QString::number(group->id()), group->name());
+        const QVariantMap palette = m_core->palettes()->palette(idOf("paletteId"));
+        if (palette.isEmpty() == false)
+            name("Palette", QString::number(idOf("paletteId")), palette.value("name").toString(), palette.value("type").toString());
+        // (its SHOW: all its pages, to know it again)
+        const bool onShow = m.contains("section") || m.contains("showPageId") || m.contains("ledSection");
+        for (int i = 0; onShow && i < surface->pageCount(); i++)
+            name("Page", surface->pageId(i), surface->pages().at(i).toMap().value("name").toString());
+        for (const auto &[section, cell] : { qMakePair("section", "cell"), qMakePair("ledSection", "ledCell") })
+        {
+            const QString id = m.value(section).toString();
+            if (id.isEmpty() == false)
+                name("Cell", id + ' ' + QString::number(idOf(cell)), cellText(m_core, id, idOf(cell)));
+        }
+    }
+    writeMappings(&doc, mine);
+    doc.writeEndElement();
+    doc.writeEndDocument();
+    if (file.commit() == false)
+        return tr("Can't write %1: %2").arg(QFileInfo(path).fileName(), file.errorString());
+    return QString();
+}
+
+QVariantMap ControlMapper::templateInfo(const QUrl &url) const
+{
+    QByteArray mappings;
+    QList<TemplateName> names;
+    const QString error = readTemplate(url, &mappings, &names);
+    return { { "error", error },
+             { "name", QFileInfo(url.isLocalFile() ? url.toLocalFile() : url.toString()).completeBaseName() },
+             { "count", int(mappings.count("<Mapping ")) } };
+}
+
+QVariantMap ControlMapper::applyTemplateFile(const QString &deviceKey, const QUrl &url)
+{
+    QByteArray mappings;
+    QList<TemplateName> names;
+    const QString error = readTemplate(url, &mappings, &names);
+    if (error.isEmpty() == false)
+        return { { "error", error }, { "made", 0 }, { "missing", 0 } };
+
+    // each thing: the one with its name here (a scene of its type first)
+    ShowParts::Ids ids;
+    ids.device = deviceKey;
+    const ShowSurface *surface = m_core->surface();
+    int same = 0;
+    int pages = 0;
+    for (const TemplateName &n : std::as_const(names))
+    {
+        const int id = n.id.toInt();
+        if (n.kind == QLatin1String("Function"))
+        {
+            for (const Function *f : m_core->doc()->functions())
+                if (f->isVisible() && f->name() == n.name &&
+                    (ids.functions.contains(id) == false || Function::typeToString(f->type()) == n.type))
+                    ids.functions.insert(id, int(f->id()));
+        }
+        else if (n.kind == QLatin1String("Zone"))
+        {
+            for (int i = m_core->zones()->count() - 1; i >= 0; i--)
+                if (m_core->zones()->zone(i)->name() == n.name)
+                    ids.zones.insert(id, int(m_core->zones()->zone(i)->id()));
+        }
+        else if (n.kind == QLatin1String("Group"))
+        {
+            for (const FixtureGroup *group : m_core->doc()->fixtureGroups())
+                if (group->name() == n.name && ids.groups.contains(id) == false)
+                    ids.groups.insert(id, int(group->id()));
+        }
+        else if (n.kind == QLatin1String("Palette"))
+        {
+            for (const QVariant &v : m_core->palettes()->palettes())
+                if (v.toMap().value("name") == n.name && v.toMap().value("type") == n.type)
+                    ids.palettes.insert(id, v.toMap().value("id").toInt());
+        }
+        else if (n.kind == QLatin1String("Page"))
+        {
+            pages++;
+            for (int i = surface->pageCount() - 1; i >= 0; i--)
+            {
+                if (surface->pages().at(i).toMap().value("name").toString() != n.name)
+                    continue;
+                ids.pages.insert(n.id, surface->pageId(i));
+                same += surface->pageId(i) == n.id ? 1 : 0;
+            }
+        }
+        else if (n.kind == QLatin1String("Cell") &&
+                 cellText(m_core, n.id.section(' ', 0, 0), n.id.section(' ', 1).toInt()) != n.name)
+        {
+            ids.otherCells.insert(n.id);
+        }
+    }
+    // the SHOW it is from (or a copy of it): its sections are the ones here
+    if (pages > 0 && same == pages)
+        ids.surfaceShift = 0;
+
+    clearDevice(deviceKey);
+    const int before = int(m_mappings.count());
+    QXmlStreamReader reader(ShowParts::translated(mappings, ids));
+    if (reader.readNextStartElement())
+        loadXML(reader, true);
+    initControllers();
+    m_core->doc()->setModified();
+    return { { "error", QString() }, { "made", int(m_mappings.count()) - before }, { "missing", ids.missing } };
 }
 
 QList<QByteArray> ControlMapper::modeMessages(const QString &controller)
@@ -5075,39 +5331,9 @@ QVariantMap ControlMapper::takeShowColours(const QString &deviceKey)
  * Load & Save
  *********************************************************************/
 
-/** The keys added after 1.0 are not saved at their default value: a show
- *  that doesn't use them saves as it did (the link of a LED to a colour of
- *  the SHOW: none) */
-static bool unsavedDefault(const QString &key, const QVariant &value)
-{
-    static const QHash<QString, QVariant> defaults = {
-        { "fadeValue", -1 }, { "fadeChannel", 0 },
-        { "ledFrom", QString() }, { "ledSection", QString() }, { "ledCell", -1 } };
-    const auto it = defaults.constFind(key);
-    if (it == defaults.constEnd())
-        return false;
-    if (it.value().typeId() == QMetaType::QString)
-        return value.toString() == it.value().toString();
-    return value.toInt() == it.value().toInt();
-}
-
 bool ControlMapper::saveXML(QXmlStreamWriter *doc) const
 {
-    doc->writeStartElement(KXMLDTCMappings);
-    for (const QVariantMap &m : m_mappings)
-    {
-        doc->writeStartElement(KXMLDTCMapping);
-        for (auto it = m.cbegin(); it != m.cend(); ++it)
-        {
-            if (unsavedDefault(it.key(), it.value()))
-                continue;
-            QVariant v = it.value();
-            doc->writeAttribute(it.key(), v.typeId() == QMetaType::Bool ? (v.toBool() ? "true" : "false")
-                                                                        : v.toString());
-        }
-        doc->writeEndElement();
-    }
-    doc->writeEndElement();
+    writeMappings(doc, m_mappings);
     return true;
 }
 

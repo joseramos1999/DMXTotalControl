@@ -27,6 +27,7 @@
 #include <QPair>
 #include <QSet>
 #include <QElapsedTimer>
+#include <QUrl>
 
 #include <QModelIndex>
 
@@ -38,6 +39,7 @@ class Function;
 class Zone;
 
 #define KXMLDTCMappings QStringLiteral("Mappings")
+#define KXMLDTCMappingTemplate QStringLiteral("DMXTotalControlMappings")
 
 /**
  * External control through mappings: MIDI, OSC, DMX input and
@@ -211,6 +213,17 @@ public:
      */
     Q_INVOKABLE int applyTemplate(const QString &deviceKey, const QString &controller,
                                   const QString &layout = QStringLiteral("groups"));
+
+    /** The mappings of the device, with the colours of their LEDs, into the
+     *  file $url: a template of the user, for «Map it all» in any show. What
+     *  each one is on goes with its name. @return why not (empty: done) */
+    Q_INVOKABLE QString saveTemplate(const QString &deviceKey, const QUrl &url) const;
+    /** What the template $url has: { error, name (of its file), count } */
+    Q_INVOKABLE QVariantMap templateInfo(const QUrl &url) const;
+    /** The mappings of the template $url instead of the ones of the device,
+     *  on what has the same names in this show. @return { error (nothing
+     *  changed), made, missing (things that aren't here) } */
+    Q_INVOKABLE QVariantMap applyTemplateFile(const QString &deviceKey, const QUrl &url);
 
     /** The SysEx messages that put a controller in the mode its mappings
      *  use: the APC mini mk2 in Session mode (its pads play notes 0-63 on
@@ -659,6 +672,9 @@ private:
                        const QList<QVariantMap> *enabled = nullptr);
     /** Turn off the LED of a button mapping (motorised faders stay where they are) */
     void lightOff(const QVariantMap &m, const QString &onlyDevice = QString());
+    /** Before a template: the mappings of the device go, their LEDs off first
+     *  (the new ones may leave some controls free) */
+    void clearDevice(const QString &deviceKey);
 
     /** A button of the SHOW a LED can take its colour from: where it is, its
      *  colour, its item and the target of the mappings it is; $hidden, in a

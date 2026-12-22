@@ -2808,6 +2808,8 @@ private slots:
     void editorUndo();
     void surfaceUndo();
     void editorUndoWired();
+    void mappingTemplateFile();
+    void mappingTemplateWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -106630,6 +106632,172 @@ void Backend_Test::editorUndoWired()
     const QString pages = blockAround(show, "HistoryButtons", "history: Core.surface.history");
     QVERIFY2(pages.contains("visible: page.editing\n") && pages.contains("onUndo: page.travel(false)\n")
              && pages.contains("onRedo: page.travel(true)\n"), qPrintable(pages));
+}
+
+void Backend_Test::mappingTemplateFile()
+{
+    // «Save its mappings as a template»: on another controller, in this show
+    // or in another one, each control is on what has the same name there,
+    // never on what has its ID; a file that isn't one changes nothing
+    ScopedTestSettings scoped;
+    QTemporaryDir dir;
+    const QUrl file = QUrl::fromLocalFile(dir.filePath("Pads.dtcmap"));
+    const QString pad = "MIDI|Pad One", second = "MIDI|Pad Two";
+    const auto mappingOf = [](DtcCore &core, const QString &device, quint32 channel) {
+        for (const QVariant &m : core.mapping()->mappings())
+            if (m.toMap().value("device").toString() == device && m.toMap().value("channel").toUInt() == channel)
+                return m.toMap();
+        return QVariantMap();
+    };
+    const auto addScene = [](DtcCore &core, const QString &name) {
+        Scene *scene = new Scene(core.doc());
+        scene->setName(name);
+        core.doc()->addFunction(scene);
+        return int(scene->id());
+    };
+    {
+        DtcCore core;
+        ControlMapper *mapper = core.mapping();
+        QVERIFY(mapper->saveTemplate(pad, file).isEmpty() == false);
+        QVERIFY(QFile::exists(file.toLocalFile()) == false);
+        const int red = addScene(core, "Red");
+        const int lost = addScene(core, "Only here");
+        const Zone *wash = core.zones()->addZone("Wash");
+        const int page = core.surface()->addPage("Front");
+        const QString section = core.surface()->pages().at(page).toMap().value("root").toMap().value("id").toString();
+        core.surface()->updateSection(page, section, { { "type", "faders" } });
+        core.surface()->setItem(page, section, 0, { { "targets", QVariantList({ QVariantMap({ { "target", "scene" }, { "functionId", red } }) }) } });
+        auto add = [mapper](const QString &device, int channel, QVariantMap m) {
+            m.insert("source", "midi");
+            m.insert("device", device);
+            m.insert("channel", channel);
+            mapper->addMapping(m);
+        };
+        add(pad, 200, { { "target", "scene" }, { "functionId", red }, { "onValue", 77 } });
+        add(pad, 201, { { "target", "scene" }, { "functionId", lost } });
+        add(pad, 202, { { "target", "groupRelease" }, { "zoneId", int(wash->id()) } });
+        add(pad, 203, { { "target", "showPage" }, { "showPageId", core.surface()->pageId(page) } });
+        add(pad, 204, { { "target", "surfaceFader" }, { "page", page }, { "section", section }, { "cell", 0 } });
+        add(pad, 205, { { "target", "tap" } });
+        add(second, 200, { { "target", "blackout" } });
+        add(second, 299, { { "target", "blackout" } });
+        QCOMPARE(mapper->mappings().count(), 8);
+        QCOMPARE(mapper->saveTemplate(pad, file), QString());
+        const QString saved = readUtf8(file.toLocalFile());
+        // (the name of the device isn't for who gets the file)
+        QVERIFY(saved.contains("Pad One") == false && saved.contains("Only here"));
+        const QVariantMap info = mapper->templateInfo(file);
+        QCOMPARE(info.value("error").toString(), QString());
+        QCOMPARE(info.value("name").toString(), QString("Pads"));
+        QCOMPARE(info.value("count").toInt(), 6);
+
+        // here, on another device: its mappings go, the rest stays
+        core.doc()->resetModified();
+        const QVariantMap done = mapper->applyTemplateFile(second, file);
+        QCOMPARE(done.value("error").toString(), QString());
+        QCOMPARE(done.value("made").toInt(), 6);
+        QCOMPARE(done.value("missing").toInt(), 0);
+        QVERIFY(core.doc()->isModified());
+        QCOMPARE(mapper->mappings().count(), 12);
+        QVERIFY(mappingOf(core, second, 299).isEmpty());
+        QSet<int> ids;
+        for (const QVariant &m : mapper->mappings())
+            ids.insert(m.toMap().value("id").toInt());
+        QCOMPARE(ids.count(), 12);
+        for (quint32 channel : { 200u, 201u, 202u, 203u, 204u, 205u })
+        {
+            QVariantMap was = mappingOf(core, pad, channel), is = mappingOf(core, second, channel);
+            for (QVariantMap *m : { &was, &is })
+            {
+                m->remove("id");
+                m->remove("device");
+                // (it names the device)
+                m->remove("sourceText");
+                // (a number of another kind once it is read)
+                m->insert("channel", channel);
+            }
+            QCOMPARE(is, was);
+        }
+
+        // not a template: said, and nothing goes
+        const QUrl other = QUrl::fromLocalFile(dir.filePath("other.dtcmap"));
+        for (const char *text : { "", "nothing", "<Workspace/>", "<DMXTotalControlMappings Version=\"1\"><Mappings/></DMXTotalControlMappings>",
+                                  "<DMXTotalControlMappings><Mappings><Mapping id=\"1\"" })
+        {
+            QVERIFY(writeUtf8(other.toLocalFile(), text));
+            QVERIFY2(mapper->templateInfo(other).value("error").toString().isEmpty() == false, text);
+            QVERIFY(mapper->applyTemplateFile(pad, other).value("error").toString().isEmpty() == false);
+        }
+        QVERIFY(mapper->applyTemplateFile(pad, QUrl::fromLocalFile(dir.filePath("none.dtcmap"))).value("error").toString().isEmpty() == false);
+        QCOMPARE(mapper->mappings().count(), 12);
+    }
+
+    // another show, with other IDs
+    DtcCore core;
+    const int intruder = addScene(core, "Intruder");
+    addScene(core, "Another");
+    const int red = addScene(core, "Red");
+    core.zones()->addZone("Not this");
+    const Zone *wash = core.zones()->addZone("Wash");
+    core.surface()->addPage("Not this");
+    const int page = core.surface()->addPage("Front");
+    const QVariantMap done = core.mapping()->applyTemplateFile(pad, file);
+    QCOMPARE(done.value("made").toInt(), 6);
+    QVERIFY(done.value("missing").toInt() >= 1);
+    const QVariantMap scene = mappingOf(core, pad, 200);
+    QCOMPARE(scene.value("functionId").toInt(), red);
+    QCOMPARE(scene.value("onValue").toInt(), 77);
+    QVERIFY(red != intruder && mappingOf(core, pad, 201).value("functionId").toInt() < 0);
+    QCOMPARE(mappingOf(core, pad, 202).value("zoneId").toInt(), int(wash->id()));
+    QCOMPARE(mappingOf(core, pad, 203).value("showPageId").toString(), core.surface()->pageId(page));
+    QCOMPARE(mappingOf(core, pad, 204).value("section").toString(), QString("s-1"));
+    QCOMPARE(mappingOf(core, pad, 205).value("target").toString(), QString("tap"));
+
+    // a show made alike: its page and its section have the same names and IDs,
+    // but its fader is of another scene; then of the one with that name
+    DtcCore alike;
+    addScene(alike, "Filler");
+    const int blue = addScene(alike, "Blue");
+    const int sameRed = addScene(alike, "Red");
+    const int front = alike.surface()->addPage("Front");
+    const QString section = rootSection(alike.surface(), front);
+    QVERIFY(readUtf8(file.toLocalFile()).contains(QString("section=\"%1\"").arg(section)));
+    alike.surface()->updateSection(front, section, { { "type", "faders" } });
+    for (int id : { blue, sameRed })
+    {
+        alike.surface()->setItem(front, section, 0, { { "targets", QVariantList({ QVariantMap({ { "target", "scene" }, { "functionId", id } }) }) } });
+        const int missing = alike.mapping()->applyTemplateFile(pad, file).value("missing").toInt();
+        QCOMPARE(mappingOf(alike, pad, 204).value("section").toString(), id == blue ? QString("s-1") : section);
+        // (the scene «Only here», its group and, with the other one, the fader)
+        QCOMPARE(missing, id == blue ? 3 : 2);
+    }
+}
+
+void Backend_Test::mappingTemplateWired()
+{
+    const QString page = qmlCode(readUtf8(DTC_QML "/mapping/MappingsPage.qml").remove(QLatin1Char('\r')));
+    QVERIFY(blockAround(page, "ActionMenuItem", "text: qsTr(\"With a template of mine…\")").contains("onTriggered: templateOpen.ask(deviceRow.device)\n"));
+    QVERIFY(blockAround(page, "ActionMenuItem", "text: qsTr(\"Save its mappings as a template…\")").contains("onTriggered: templateSave.ask(deviceRow.device)\n"));
+    const QString save = blockAround(page, "AppFileDialog", "id: templateSave");
+    QVERIFY2(save.contains("Core.mapping.saveTemplate(device.key, selectedFile)") && save.contains("fileMode: FileDialog.SaveFile\n"), qPrintable(save));
+    // (told what it has before anything is replaced)
+    const QString open = blockAround(page, "AppFileDialog", "id: templateOpen");
+    QVERIFY2(open.contains("Core.mapping.templateInfo(selectedFile)") && open.contains("templateConfirm.askFile(device, selectedFile, info)")
+             && open.contains("applyTemplateFile") == false, qPrintable(open));
+    QVERIFY(blockAround(page, "Popup", "id: templateConfirm").contains("Core.mapping.applyTemplateFile(templateConfirm.device.key, templateConfirm.file)"));
+    // no page asks the theme for an icon it doesn't have (undefined: no icon)
+    const QString theme = readUtf8(DTC_QML "/Theme.qml");
+    static const QRegularExpression icon(QStringLiteral("Theme\\.(icon\\w+)"));
+    QDirIterator pages(DTC_QML, { "*.qml" }, QDir::Files, QDirIterator::Subdirectories);
+    while (pages.hasNext())
+    {
+        const QString file = pages.next(), text = readUtf8(file);
+        for (auto it = icon.globalMatch(text); it.hasNext();)
+        {
+            const QString name = it.next().captured(1);
+            QVERIFY2(theme.contains("property string " + name + ':'), qPrintable(name + " in " + file));
+        }
+    }
 }
 
 #include "backend_test.moc"

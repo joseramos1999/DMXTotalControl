@@ -1252,6 +1252,22 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>On the 1 (the FX at the BPM start again)</source>
         <translation>Sull’1 (gli FX in BPM ripartono)</translation>
     </message>
+    <message>
+        <source>Can't read %1</source>
+        <translation>Impossibile leggere %1</translation>
+    </message>
+    <message>
+        <source>%1 is not a mapping template</source>
+        <translation>%1 non è un modello di mappature</translation>
+    </message>
+    <message>
+        <source>Nothing is mapped on this device yet</source>
+        <translation>Questo dispositivo non ha ancora mappature</translation>
+    </message>
+    <message>
+        <source>Can't write %1: %2</source>
+        <translation>Impossibile scrivere %1: %2</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -8199,6 +8215,48 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Take them</source>
         <translation>Prendili</translation>
+    </message>
+    <message>
+        <source>With a template of mine…</source>
+        <translation>Con un mio modello…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template…</source>
+        <translation>Salva le sue mappature come modello…</translation>
+    </message>
+    <message>
+        <source>Save its mappings as a template</source>
+        <translation>Salva le sue mappature come modello</translation>
+    </message>
+    <message>
+        <source>Mapping templates (*.dtcmap)</source>
+        <translation>Modelli di mappature (*.dtcmap)</translation>
+    </message>
+    <message>
+        <source>Template saved: use it from “Map it all” in any show</source>
+        <translation>Modello salvato: usalo da «Mappa tutto» in qualsiasi show</translation>
+    </message>
+    <message>
+        <source>Choose the mapping template</source>
+        <translation>Scegli il modello di mappature</translation>
+    </message>
+    <message>
+        <source>Map all of %1 with this template?</source>
+        <translation>Mappare tutto %1 con questo modello?</translation>
+    </message>
+    <message numerus="yes">
+        <source>The template “%1” has %n control(s). Each one goes to what has the same name in this show: its scene, its group, its palette or its page; what isn't here is left with nothing to do. The mappings of this device are replaced.</source>
+        <translation>
+            <numerusform>Il modello «%1» ha %n controllo. Va a ciò che in questo show ha lo stesso nome: la sua scena, il suo gruppo, la sua palette o la sua pagina; se non c’è, resta senza fare nulla. Le mappature di questo dispositivo vengono sostituite.</numerusform>
+            <numerusform>Il modello «%1» ha %n controlli. Ognuno va a ciò che in questo show ha lo stesso nome: la sua scena, il suo gruppo, la sua palette o la sua pagina; ciò che non c’è resta senza fare nulla. Le mappature di questo dispositivo vengono sostituite.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) of the template not found in this show</source>
+        <translation>
+            <numerusform>%n cosa del modello non è in questo show</numerusform>
+            <numerusform>%n cose del modello non sono in questo show</numerusform>
+        </translation>
     </message>
 </context>
 <context>

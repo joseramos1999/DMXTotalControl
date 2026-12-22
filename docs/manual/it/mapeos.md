@@ -254,6 +254,8 @@ L'APC mini mk2 passa da solo in modalità Session, e l'APC40 mkII in modalità A
 
 > **Consiglio:** dopo «Mappa tutto», ogni controllo compare come una normale mappatura nell'elenco: puoi cambiarne una qualsiasi, o cancellarla, senza toccare le altre.
 
+**I tuoi modelli:** nello stesso menu, **«Salva le sue mappature come modello…»** salva in un file `.dtcmap` le mappature del controller, con i colori dei suoi LED. **«Con un mio modello…»** lo applica a qualsiasi controller, in questo show o in un altro, e sostituisce le mappature di quel dispositivo. Ogni controllo va a ciò che in quello show ha lo stesso nome (la sua scena, il suo gruppo, la sua palette o la sua pagina dello SHOW); i playback vanno per pagina e per numero. Ciò che non c'è resta senza fare nulla, e un avviso dice quante cose mancano. Le mappature dei fader dello SHOW passano solo tra show con le stesse pagine, come due versioni dello stesso show. Usalo su un controller dello stesso modello: ogni modello ha le sue note e i suoi colori.
+
 ## Monitor
 
 **«Monitor»** mostra i **messaggi in entrata e in uscita**: l'ora, **IN** o **OUT**, il dispositivo (o «Tastiera»), il messaggio e il suo valore. Muovi un controllo di un dispositivo attivato per vedere cosa invia. **«Pulisci»** svuota l'elenco. Lo stesso monitor, con lo stesso elenco, è nella pagina [Monitor](monitor.md#ingressi), accanto all'uscita DMX e a ciò che suona.

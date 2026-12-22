@@ -38,6 +38,10 @@ namespace ShowParts
     struct Ids
     {
         QHash<int, int> functions, fixtures, groups, zones, palettes;
+        /** The pages of its SHOW that are here too, though its SHOW doesn't come */
+        QHash<QString, QString> pages;
+        /** The device its mappings go to (empty: the one each says) */
+        QString device;
         /** The functions copied from it now, not some of this show with their
          *  name: what the show says of them comes too */
         QSet<int> copied;
@@ -49,6 +53,8 @@ namespace ShowParts
          *  sections (-1: its SHOW pages don't come) */
         int firstPlaybackPage = 0;
         int surfaceShift = -1;
+        /** The controls of its SHOW ("section cell") that are something else here */
+        QSet<QString> otherCells;
         /** How many times something it names has nothing here */
         int missing = 0;
     };

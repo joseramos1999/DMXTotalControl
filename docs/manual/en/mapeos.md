@@ -254,6 +254,8 @@ The APC mini mk2 goes into Session mode on its own, and the APC40 mkII into Able
 
 > **Tip:** after “Map it all”, each control appears as a normal mapping in the list: you can change any of them, or delete it, without touching the others.
 
+**Your templates:** in the same menu, **“Save its mappings as a template…”** saves the mappings of the controller, with the colours of its LEDs, in a `.dtcmap` file. **“With a template of mine…”** applies it to any controller, in this show or in another one, and replaces the mappings of that device. Each control goes to what has the same name in that show (its scene, its group, its palette or its SHOW page); playbacks go by their page and their number. What is not there is left with nothing to do, and a message says how many things are missing. The mappings of SHOW faders only pass between shows with the same pages, such as two versions of the same show. Use it on a controller of the same model: each model has its own notes and colours.
+
 ## Monitor
 
 **“Monitor”** shows the **messages in and out**: the time, **IN** or **OUT**, the device (or “Keyboard”), the message and its value. Move a control of an enabled device to see what it sends. **“Clear”** empties the list. The same monitor, with the same list, is on the [Monitor](monitor.md#inputs) page, next to the DMX output and what is playing.
