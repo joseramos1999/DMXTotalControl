@@ -2792,6 +2792,8 @@ private slots:
     void fxMacroScenes();
     void fxMacroDialogOnScreen();
     void beatOneAndTempo();
+    void patchSearchJs();
+    void libraryFindModels();
 
 private:
     Doc *m_doc = nullptr;
@@ -104749,6 +104751,86 @@ void Backend_Test::beatOneAndTempo()
     core.setBpm(20);
     core.nudgeBpm(-0.1);
     QCOMPARE(core.exactBpm(), 20.0);
+}
+
+void Backend_Test::patchSearchJs()
+{
+    // «Buscar» of the patch list: every word on the fixture, by its texts, its
+    // number or its address
+    QJSEngine engine;
+    QFile file(QStringLiteral(DTC_QML "/patch/patchsearch.js"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QJSValue loaded = engine.evaluate(QString::fromUtf8(file.readAll()), file.fileName());
+    QVERIFY2(loaded.isError() == false, qPrintable(loaded.toString()));
+    const QJSValue rig = engine.evaluate(QString::fromUtf8(
+        "var F = [{ id: 1, number: 12, name: 'Cañón', manufacturer: '', model: '', mode: '', universe: 0, address: 1, channels: 1 },\n"
+        "         { id: 2, number: 1, name: 'Wash 1', manufacturer: 'Robin', model: 'LEDBeam 150', mode: '22ch', universe: 0, address: 101, channels: 22 },\n"
+        "         { id: 3, number: 2, name: 'Wash 2', manufacturer: 'Robin', model: 'LEDBeam 150', mode: '22ch', universe: 1, address: 91, channels: 22 },\n"
+        "         { id: 4, number: 112, name: 'Bar', manufacturer: 'Other', model: 'Strip', mode: '4ch', universe: 11, address: 12, channels: 4 }];\n"
+        "var K = { 1: 'Dimmer', 2: 'Cabeza móvil', 3: 'Cabeza móvil', 4: 'Barra LED' };\n"
+        "function ids(text) { const w = words(text); return F.filter(f => matches(f, w, K[f.id])).map(f => f.id).join() }\n"));
+    QVERIFY2(rig.isError() == false, qPrintable(rig.toString()));
+    auto ids = [&engine](const char *text) {
+        const QJSValue value = engine.evaluate(QStringLiteral("ids(") + QString::fromUtf8(text) + QLatin1Char(')'));
+        return value.isError() ? QStringLiteral("error: ") + value.toString() : value.toString();
+    };
+    // nothing typed: all of them; no case, no accents; the model, the kind
+    QCOMPARE(ids("''"), QString("1,2,3,4"));
+    QCOMPARE(ids("'   '"), QString("1,2,3,4"));
+    QCOMPARE(ids("'canon'"), QString("1"));
+    QCOMPARE(ids("'CAÑÓN'"), QString("1"));
+    QCOMPARE(ids("'ledbeam'"), QString("2,3"));
+    QCOMPARE(ids("'movil robin'"), QString("2,3"));
+    QCOMPARE(ids("'wash 2'"), QString("3"));
+    QCOMPARE(ids("'robin strip'"), QString());
+    // a number: its number, its address, or in its texts; with #, its number only
+    QCOMPARE(ids("'12'"), QString("1,4"));
+    QCOMPARE(ids("'#12'"), QString("1"));
+    QCOMPARE(ids("'101'"), QString("2"));
+    // a channel of a universe: the one that uses it; the whole universe
+    QCOMPARE(ids("'1.101'"), QString("2"));
+    QCOMPARE(ids("'1.122'"), QString("2"));
+    QCOMPARE(ids("'1.123'"), QString());
+    QCOMPARE(ids("'2.101'"), QString("3"));
+    QCOMPARE(ids("'1.'"), QString("1,2"));
+    QCOMPARE(ids("'12.'"), QString("4"));
+    QCOMPARE(ids("'2. wash'"), QString("3"));
+    // (what is no address is a text like any other)
+    QCOMPARE(ids("'(2.'"), QString());
+}
+
+void Backend_Test::libraryFindModels()
+{
+    // «Añadir fixtures»: a fixture found in the whole library by its model,
+    // without its manufacturer; first those of the show
+    auto names = [this](const QString &text) {
+        QStringList list;
+        for (const QVariant &v : m_patch->findModels(text))
+        {
+            const QVariantMap m = v.toMap();
+            list.append(m.value("manufacturer").toString() + "/" + m.value("model").toString() + (m.value("inShow").toBool() ? "*" : ""));
+        }
+        return list;
+    };
+    QVERIFY(names("").isEmpty());
+    const QStringList washes = names("moving  WASH");
+    QVERIFY2(washes.contains("Generic/Moving Head Wash RGBW"), qPrintable(washes.join(", ")));
+    for (const QString &name : washes)
+        QVERIFY2(name.contains("wash", Qt::CaseInsensitive) && name.contains("moving", Qt::CaseInsensitive), qPrintable(name));
+    // (the manufacturer counts too; every word)
+    QCOMPARE(names("generic moving wash"), washes);
+    QVERIFY(names("wash nothing-like-this").isEmpty());
+    const QStringList generic = names("generic");
+    QVERIFY(generic.count() > 10 && generic.contains("Generic/Generic Dimmer"));
+
+    // those of the show: once each, the dimmers made on the fly too; first in a search
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 2), 2);
+    QCOMPARE(names(""), QStringList({ "Generic/Moving Head Wash RGBW*" }));
+    QCOMPARE(m_patch->addFixtures("Generic", "Generic Dimmer", "", "Dim", 0, 101, 2), 2);
+    QCOMPARE(names(""), QStringList({ "Generic/Generic Dimmer*", "Generic/Moving Head Wash RGBW*" }));
+    const QStringList now = names("generic");
+    QCOMPARE(now.mid(0, 2), names(""));
+    QCOMPARE(now.count(), generic.count());
 }
 
 #include "backend_test.moc"

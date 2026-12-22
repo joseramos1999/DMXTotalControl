@@ -16,7 +16,7 @@ In the header you choose the view and you have the tools to add things:
 ## Adding fixtures
 
 1. Press **“Add fixtures”**.
-2. Choose the **Manufacturer** (type in “Search manufacturer…” to filter) and the **Model**.
+2. Choose the **Manufacturer** and the **Model**. Or type in “Search manufacturer or model…” and search the whole library, without knowing the manufacturer: those already in the show come first. **“In this show”**, the first of the manufacturers, shows only those.
 3. In the **Patch** panel:
    - **Name**: the one you will see throughout the program (by default, the name of the model).
    - **Mode**: the DMX mode, with its number of channels.
@@ -37,7 +37,7 @@ For single dimmers, choose **Generic › Generic Dimmer**: instead of a mode, yo
 
 ## The list
 
-Columns: selection checkbox, **#** (number), **NAME**, **ADDRESS** (universe . address), **CH**, **FIXTURE** (manufacturer and model), **MODE**, **INVERT** (pan and tilt) and the identify button. After the name, a **shield** marks a [protected special effect](patch.md#protected-special-effects) and a **padlock** a fixture with [parked](patch.md#parking-channels) channels.
+Columns: selection checkbox, **#** (number), **NAME**, **ADDRESS** (universe . address), **CH**, **FIXTURE** (manufacturer and model), **MODE**, **INVERT** (pan and tilt) and the identify button. After the name, a **shield** marks a [protected special effect](patch.md#protected-special-effects) and a **padlock** a fixture with [parked](patch.md#parking-channels) channels. Above it, **“Search”** leaves in the list only the fixtures that have everything you type: part of the name, the manufacturer, the model, the mode or the type (“wash”), the number (`12` or `#12`), the address (`101`), a channel of a universe (`2.101`: the fixture that uses it) or a whole universe (`2.`). Beside it, how many there are. While you search, **“All”** selects the ones shown; what was already selected stays selected even if it is not shown. **Esc** or the **×** empties it.
 
 - **“Group by fixture”** groups them by model, with a checkbox to select all the fixtures of each model. A click on the header of a model folds it (hides its fixtures) or unfolds it.
 - A **double click** on a fixture edits it.

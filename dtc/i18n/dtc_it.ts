@@ -23,8 +23,8 @@
         <translation>Aggiungi fixture</translation>
     </message>
     <message>
-        <source>Search manufacturer…</source>
-        <translation>Cerca produttore…</translation>
+        <source>Search manufacturer or model…</source>
+        <translation>Cerca produttore o modello…</translation>
     </message>
     <message>
         <source>Manufacturer</source>
@@ -128,6 +128,14 @@
     <message>
         <source>Use this fixture</source>
         <translation>Usa questa fixture</translation>
+    </message>
+    <message>
+        <source>In this show</source>
+        <translation>In questo show</translation>
+    </message>
+    <message>
+        <source>Nothing in the library has that name</source>
+        <translation>Niente nella libreria ha questo nome</translation>
     </message>
 </context>
 <context>
@@ -10839,6 +10847,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>What the plan says under each fixture</source>
         <translation>Cosa mostra la pianta sotto ogni fixture</translation>
+    </message>
+    <message>
+        <source>Search: name, fixture, number or address (2.101)…</source>
+        <translation>Cerca: nome, fixture, numero o indirizzo (2.101)…</translation>
     </message>
 </context>
 <context>

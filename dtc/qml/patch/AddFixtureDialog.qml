@@ -32,6 +32,17 @@ Popup {
     property string model: ""
     property var modes: []
     property var allManufacturers: []
+    /** What the models are: "maker", those of the manufacturer chosen;
+     *  "search", what the search finds in the whole library, those of this
+     *  show first; "show", those of this show */
+    property string scope: "maker"
+    readonly property var listed: {
+        // (read again after an import: a fixture of GDTF-Share joins the library)
+        Core.library.definitionsCount
+        if (scope !== "maker")
+            return Core.patch.findModels(scope === "search" ? search.text : "")
+        return manufacturer.length ? Core.patch.models(manufacturer).map(m => ({ manufacturer: manufacturer, model: m, inShow: false })) : []
+    }
     /** Why the last patch did nothing */
     property string error: ""
     /** Only choose a fixture and its mode, for $pickFor (the patch import:
@@ -75,6 +86,7 @@ Popup {
         if (manufacturer.length === 0)
             manufacturer = "Generic"
         search.text = ""
+        scope = "maker"
         search.forceActiveFocus()
     }
     onChannelsPerFixtureChanged: refreshAddress()
@@ -93,17 +105,19 @@ Popup {
     function choose(maker, name) {
         allManufacturers = Core.patch.manufacturers()
         search.text = ""
+        scope = "maker"
         manufacturer = maker
         pickModel(name)
         Qt.callLater(() => {
             manufList.positionViewAtIndex(allManufacturers.indexOf(maker), ListView.Contain)
-            modelList.positionViewAtIndex(modelList.model.indexOf(name), ListView.Contain)
+            modelList.positionViewAtIndex(listed.findIndex(m => m.model === name), ListView.Contain)
         })
     }
     /** The models of $maker, none chosen */
     function showManufacturer(maker) {
         allManufacturers = Core.patch.manufacturers()
         search.text = ""
+        scope = "maker"
         manufacturer = maker
         model = ""
         modes = []
@@ -176,7 +190,9 @@ Popup {
             TextField {
                 id: search
                 Layout.preferredWidth: 280
-                placeholderText: qsTr("Search manufacturer…")
+                objectName: "librarySearch"
+                placeholderText: qsTr("Search manufacturer or model…")
+                onTextEdited: dialog.scope = text.trim().length > 0 ? "search" : "maker"
                 color: Theme.text
                 background: Rectangle { radius: Theme.radiusSmall; color: Theme.background; border.color: search.activeFocus ? Theme.accent : Theme.border }
             }
@@ -199,13 +215,23 @@ Popup {
                     clip: true
                     model: dialog.allManufacturers.filter(m => m.toLowerCase().indexOf(search.text.toLowerCase()) >= 0)
                     ScrollBar.vertical: ScrollBar {}
+                    // the fixtures of this show, to add more of one of them
+                    header: ItemDelegate {
+                        visible: Core.patch.fixturesCount > 0
+                        width: manufList.width
+                        height: visible ? 32 : 0
+                        text: qsTr("In this show")
+                        font.weight: Font.DemiBold
+                        highlighted: dialog.scope === "show"
+                        onClicked: { search.text = ""; dialog.scope = "show"; dialog.model = ""; dialog.modes = [] }
+                    }
                     delegate: ItemDelegate {
                         required property string modelData
                         width: manufList.width
                         height: 32
                         text: modelData
-                        highlighted: modelData === dialog.manufacturer
-                        onClicked: { dialog.manufacturer = modelData; dialog.model = ""; dialog.modes = [] }
+                        highlighted: dialog.scope === "maker" && modelData === dialog.manufacturer
+                        onClicked: { dialog.scope = "maker"; dialog.manufacturer = modelData; dialog.model = ""; dialog.modes = [] }
                     }
                 }
             }
@@ -220,21 +246,30 @@ Popup {
                     id: modelList
                     anchors { fill: parent; margins: 4 }
                     clip: true
-                    // (read again after an import: a fixture of GDTF-Share joins the library)
-                    model: dialog.manufacturer.length && Core.library.definitionsCount >= 0 ? Core.patch.models(dialog.manufacturer) : []
+                    model: dialog.listed
                     ScrollBar.vertical: ScrollBar {}
                     delegate: ItemDelegate {
-                        required property string modelData
+                        id: modelRow
+                        required property var modelData
                         width: modelList.width
                         height: 32
-                        text: modelData
-                        highlighted: modelData === dialog.model
-                        onClicked: dialog.pickModel(modelData)
+                        text: dialog.scope === "maker" ? modelData.model : modelData.manufacturer + " · " + modelData.model
+                        rightPadding: showMark.visible ? showMark.width + 20 : 12
+                        highlighted: modelData.model === dialog.model && modelData.manufacturer === dialog.manufacturer
+                        onClicked: { dialog.manufacturer = modelData.manufacturer; dialog.pickModel(modelData.model) }
+                        Text {
+                            id: showMark
+                            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                            visible: dialog.scope === "search" && modelRow.modelData.inShow
+                            text: qsTr("In this show")
+                            color: Theme.textDim
+                            font.pixelSize: Theme.fontSmall
+                        }
                     }
                     Text {
                         anchors.centerIn: parent
                         visible: modelList.count === 0
-                        text: qsTr("Choose a manufacturer")
+                        text: dialog.scope === "search" ? qsTr("Nothing in the library has that name") : qsTr("Choose a manufacturer")
                         color: Theme.textFaint
                     }
                 }

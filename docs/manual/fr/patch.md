@@ -16,7 +16,7 @@ Dans l’en-tête, vous choisissez la vue et vous avez les outils pour ajouter 
 ## Ajouter des fixtures
 
 1. Appuyez sur **« Ajouter des fixtures »**.
-2. Choisissez le **Fabricant** (tapez dans « Rechercher un fabricant… » pour filtrer) et le **Modèle**.
+2. Choisissez le **Fabricant** et le **Modèle**. Ou tapez dans « Rechercher un fabricant ou un modèle… » pour chercher dans toute la bibliothèque, sans connaître le fabricant : ceux qui sont déjà dans le show viennent en premier. **« Dans ce show »**, le premier des fabricants, ne montre que ceux-là.
 3. Dans le panneau **Patch** :
    - **Nom** : celui que vous verrez dans tout le programme (par défaut, celui du modèle).
    - **Mode** : le mode DMX, avec son nombre de canaux.
@@ -37,7 +37,7 @@ Pour des dimmers isolés, choisissez **Generic › Generic Dimmer** : au lieu d
 
 ## La liste
 
-Colonnes : case de sélection, **#** (numéro), **NOM**, **ADRESSE** (univers . adresse), **CANAUX**, **FIXTURE** (fabricant et modèle), **MODE**, **INVERSER** (pan et tilt) et le bouton d’identification. Après le nom, un **bouclier** marque un [effet spécial protégé](patch.md#effets-spéciaux-protégés) et un **cadenas**, un fixture avec des canaux [parqués](patch.md#parquer-des-canaux).
+Colonnes : case de sélection, **#** (numéro), **NOM**, **ADRESSE** (univers . adresse), **CANAUX**, **FIXTURE** (fabricant et modèle), **MODE**, **INVERSER** (pan et tilt) et le bouton d’identification. Après le nom, un **bouclier** marque un [effet spécial protégé](patch.md#effets-spéciaux-protégés) et un **cadenas**, un fixture avec des canaux [parqués](patch.md#parquer-des-canaux). Au-dessus, **« Rechercher »** ne laisse dans la liste que les fixtures qui ont tout ce que vous tapez : une partie du nom, le fabricant, le modèle, le mode ou le type (« wash »), le numéro (`12` ou `#12`), l’adresse (`101`), le canal d’un univers (`2.101` : le fixture qui l’occupe) ou un univers entier (`2.`). À côté, leur nombre. Pendant la recherche, **« Tout »** sélectionne ceux qui s’affichent ; ce qui était déjà sélectionné le reste, même sans être affiché. **Échap** ou la **×** la vide.
 
 - **« Grouper par fixture »** les regroupe par modèle, avec une case pour sélectionner tous ceux de chaque modèle. Un clic sur l’en-tête d’un modèle le replie (masque ses fixtures) ou le déplie.
 - Un **double-clic** sur un fixture le modifie.

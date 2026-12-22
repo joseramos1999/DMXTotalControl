@@ -23,8 +23,8 @@
         <translation>Adicionar fixtures</translation>
     </message>
     <message>
-        <source>Search manufacturer…</source>
-        <translation>Buscar fabricante…</translation>
+        <source>Search manufacturer or model…</source>
+        <translation>Buscar fabricante ou modelo…</translation>
     </message>
     <message>
         <source>Manufacturer</source>
@@ -128,6 +128,14 @@
     <message>
         <source>Use this fixture</source>
         <translation>Usar este fixture</translation>
+    </message>
+    <message>
+        <source>In this show</source>
+        <translation>Neste show</translation>
+    </message>
+    <message>
+        <source>Nothing in the library has that name</source>
+        <translation>Nada na biblioteca tem esse nome</translation>
     </message>
 </context>
 <context>
@@ -10839,6 +10847,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>What the plan says under each fixture</source>
         <translation>O que a planta mostra sob cada fixture</translation>
+    </message>
+    <message>
+        <source>Search: name, fixture, number or address (2.101)…</source>
+        <translation>Buscar: nome, fixture, número ou endereço (2.101)…</translation>
     </message>
 </context>
 <context>

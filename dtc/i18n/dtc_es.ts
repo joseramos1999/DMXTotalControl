@@ -8,8 +8,8 @@
         <translation>Añadir fixtures</translation>
     </message>
     <message>
-        <source>Search manufacturer…</source>
-        <translation>Buscar fabricante…</translation>
+        <source>Search manufacturer or model…</source>
+        <translation>Buscar fabricante o modelo…</translation>
     </message>
     <message>
         <source>Manufacturer</source>
@@ -128,6 +128,14 @@
     <message>
         <source>Use this fixture</source>
         <translation>Usar este fixture</translation>
+    </message>
+    <message>
+        <source>In this show</source>
+        <translation>En este show</translation>
+    </message>
+    <message>
+        <source>Nothing in the library has that name</source>
+        <translation>Nada en la biblioteca se llama así</translation>
     </message>
 </context>
 <context>
@@ -10840,6 +10848,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>What the plan says under each fixture</source>
         <translation>Lo que dice el plano bajo cada fixture</translation>
+    </message>
+    <message>
+        <source>Search: name, fixture, number or address (2.101)…</source>
+        <translation>Buscar: nombre, fixture, número o dirección (2.101)…</translation>
     </message>
 </context>
 <context>

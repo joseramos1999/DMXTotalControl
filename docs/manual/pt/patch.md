@@ -16,7 +16,7 @@ No cabeçalho você escolhe a vista e tem as ferramentas para adicionar:
 ## Adicionar fixtures
 
 1. Pressione **“Adicionar fixtures”**.
-2. Escolha o **Fabricante** (digite em “Buscar fabricante…” para filtrar) e o **Modelo**.
+2. Escolha o **Fabricante** e o **Modelo**. Ou digite em “Buscar fabricante ou modelo…” e busque em toda a biblioteca, sem saber o fabricante: os que já estão no show aparecem primeiro. **“Neste show”**, o primeiro dos fabricantes, mostra só esses.
 3. No painel **Patch**:
    - **Nome**: o que você verá em todo o programa (por padrão, o do modelo).
    - **Modo**: o modo DMX, com o número de canais dele.
@@ -37,7 +37,7 @@ Para dimmers avulsos, escolha **Generic › Generic Dimmer**: em vez de modo, vo
 
 ## A lista
 
-Colunas: caixa de seleção, **#** (número), **NOME**, **ENDEREÇO** (universo . endereço), **CANAIS**, **FIXTURE** (fabricante e modelo), **MODO**, **INVERTER** (pan e tilt) e o botão de identificar. Depois do nome, um **escudo** marca um [efeito especial protegido](patch.md#efeitos-especiais-protegidos) e um **cadeado**, um fixture com canais [estacionados](patch.md#estacionar-canais).
+Colunas: caixa de seleção, **#** (número), **NOME**, **ENDEREÇO** (universo . endereço), **CANAIS**, **FIXTURE** (fabricante e modelo), **MODO**, **INVERTER** (pan e tilt) e o botão de identificar. Depois do nome, um **escudo** marca um [efeito especial protegido](patch.md#efeitos-especiais-protegidos) e um **cadeado**, um fixture com canais [estacionados](patch.md#estacionar-canais). Acima, **“Buscar”** deixa na lista só os fixtures que têm tudo o que você digita: parte do nome, o fabricante, o modelo, o modo ou o tipo (“wash”), o número (`12` ou `#12`), o endereço (`101`), o canal de um universo (`2.101`: o fixture que o ocupa) ou um universo inteiro (`2.`). Ao lado, diz quantos há. Enquanto você busca, **“Todos”** seleciona os que aparecem; o que já estava selecionado continua selecionado mesmo que não apareça. **Esc** ou o **×** a esvaziam.
 
 - **“Agrupar por fixture”** os agrupa por modelo, com uma caixa para selecionar todos os de cada modelo. Um clique no cabeçalho de um modelo o recolhe (oculta os fixtures dele) ou o expande.
 - **Clique duplo** em um fixture o edita.

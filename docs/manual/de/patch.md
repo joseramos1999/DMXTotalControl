@@ -16,7 +16,7 @@ Im Kopf der Seite wählen Sie die Ansicht und finden die Werkzeuge zum Hinzufüg
 ## Fixtures hinzufügen
 
 1. Drücken Sie **„Fixtures hinzufügen“**.
-2. Wählen Sie den **Hersteller** (tippen Sie in „Hersteller suchen…“, um zu filtern) und das **Modell**.
+2. Wählen Sie den **Hersteller** und das **Modell**. Oder tippen Sie in „Hersteller oder Modell suchen…“ und durchsuchen Sie die ganze Bibliothek, ohne den Hersteller zu kennen: Die schon in der Show vorhandenen stehen oben. **„In dieser Show“**, der erste der Hersteller, zeigt nur diese.
 3. Im Bereich **Patch**:
    - **Name**: der Name, den Sie im ganzen Programm sehen (standardmäßig der des Modells).
    - **Modus**: der DMX-Modus, mit seiner Kanalzahl.
@@ -37,7 +37,7 @@ Für einzelne Dimmer wählen Sie **Generic › Generic Dimmer**: Statt eines Mod
 
 ## Die Liste
 
-Spalten: Auswahlkästchen, **#** (Nummer), **NAME**, **ADRESSE** (Universum . Adresse), **KANÄLE**, **FIXTURE** (Hersteller und Modell), **MODUS**, **INVERT.** (Pan und Tilt) und die Taste zum Identifizieren. Nach dem Namen kennzeichnet ein **Schild** einen [geschützten Spezialeffekt](patch.md#geschützte-spezialeffekte) und ein **Schloss** ein Fixture mit [geparkten](patch.md#kanäle-parken) Kanälen.
+Spalten: Auswahlkästchen, **#** (Nummer), **NAME**, **ADRESSE** (Universum . Adresse), **KANÄLE**, **FIXTURE** (Hersteller und Modell), **MODUS**, **INVERT.** (Pan und Tilt) und die Taste zum Identifizieren. Nach dem Namen kennzeichnet ein **Schild** einen [geschützten Spezialeffekt](patch.md#geschützte-spezialeffekte) und ein **Schloss** ein Fixture mit [geparkten](patch.md#kanäle-parken) Kanälen. Darüber lässt **„Suchen“** in der Liste nur die Fixtures, die alles haben, was Sie tippen: einen Teil des Namens, den Hersteller, das Modell, den Modus oder den Typ („wash“), die Nummer (`12` oder `#12`), die Adresse (`101`), den Kanal eines Universums (`2.101`: das Fixture, das ihn belegt) oder ein ganzes Universum (`2.`). Daneben steht, wie viele es sind. Während der Suche wählt **„Alle“** die angezeigten aus; was schon ausgewählt war, bleibt ausgewählt, auch wenn es nicht zu sehen ist. **Esc** oder das **×** leert sie.
 
 - **„Nach Fixture gruppieren“** gruppiert sie nach Modell, mit einem Kästchen, um alle eines Modells auszuwählen. Ein Klick auf die Kopfzeile eines Modells klappt es ein (blendet seine Fixtures aus) oder wieder auf.
 - Ein **Doppelklick** auf ein Fixture bearbeitet es.

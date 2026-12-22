@@ -48,6 +48,7 @@
 #include "fixture.h"
 #include "programmer.h"
 #include "fxscene.h"
+#include "fxtools.h"
 #include "doc.h"
 
 /* Spacing of the automatic 2D layout, in millimeters */
@@ -377,6 +378,36 @@ QStringList PatchManager::models(const QString &manufacturer) const
     if (manufacturer == "Generic")
         list.prepend(KGenericDimmerModel);
     return list;
+}
+
+QVariantList PatchManager::findModels(const QString &text) const
+{
+    // (the generic dimmers are made on the fly: their definition says nothing)
+    QSet<QPair<QString, QString>> shown;
+    for (const Fixture *fxi : m_doc->fixtures())
+    {
+        const QLCFixtureDef *def = fxi->isStandIn() ? nullptr : fxi->fixtureDef();
+        if (def != nullptr && (def->manufacturer() != "Generic" || def->model() != "Generic"))
+            shown.insert({ def->manufacturer(), def->model() });
+        else if (fxi->isStandIn() == false && fxi->type() == QLCFixtureDef::Dimmer)
+            shown.insert({ "Generic", KGenericDimmerModel });
+    }
+
+    const QStringList words = FxTools::searchFold(text).split(' ', Qt::SkipEmptyParts);
+    QVariantList first, rest;
+    for (const QString &manufacturer : manufacturers())
+    {
+        for (const QString &model : models(manufacturer))
+        {
+            const bool inShow = shown.contains({ manufacturer, model });
+            const QString name = FxTools::searchFold(manufacturer + ' ' + model);
+            if ((words.isEmpty() && inShow == false) ||
+                std::any_of(words.cbegin(), words.cend(), [&name](const QString &word) { return name.contains(word) == false; }))
+                continue;
+            (inShow ? first : rest).append(QVariantMap{{"manufacturer", manufacturer}, {"model", model}, {"inShow", inShow}});
+        }
+    }
+    return (first + rest).mid(0, 300);
 }
 
 QVariantList PatchManager::modes(const QString &manufacturer, const QString &model) const

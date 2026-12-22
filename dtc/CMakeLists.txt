@@ -145,6 +145,7 @@ set(QML_FILES
     # «Programar» ola 2: picking fixtures on the stage plan (StagePlan, the
     # pages of «Programar» and the Patch, the backend test), its tools and labels
     qml/components/planpick.js
+    qml/patch/patchsearch.js
     qml/components/PlanPickTools.qml
     qml/components/PlanLabelsMenu.qml
     # Barra de pestañas ola 1: the rail of this computer (Main.qml, the

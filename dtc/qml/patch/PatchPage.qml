@@ -24,6 +24,7 @@ import QtQuick.Dialogs
 import DMXTotalControl
 import DMXTotalControl.Backend
 import "../components/planpick.js" as Pick
+import "patchsearch.js" as Search
 
 /**
  * Patch: the fixtures of the rig, as a list or placed on a 2D stage plan,
@@ -51,6 +52,11 @@ Item {
     readonly property bool parkChipCompact: compact || headerFullWidth > headerRow.width
 
     readonly property var fixtures: Core.patch.fixtures
+    /** The words typed in «Search» of the list ([]: none), and the fixtures
+     *  that have them: those the list shows */
+    readonly property var searchWords: Search.words(patchSearch.text)
+    readonly property var found: searchWords.length === 0 ? fixtures
+                                 : fixtures.filter(f => Search.matches(f, searchWords, Theme.kindName(f.kind)))
 
     function isSelected(id) { return selectedIds.indexOf(id) >= 0 }
 
@@ -201,9 +207,10 @@ Item {
             isolate(groupId)
         select(Core.patch.patternSelection(groupFixtures, pattern), false)
     }
-    /** «All»: every fixture, or those of the group isolated */
+    /** «All»: every fixture, those of the group isolated, or in the list
+     *  those the search finds */
     function selectAll() {
-        selectedIds = fixtures.filter(f => !isLocked(f.id)).map(f => f.id)
+        selectedIds = (view === "list" ? found : fixtures).filter(f => !isLocked(f.id)).map(f => f.id)
     }
 
     /** $ids selected (additive: added; a single one asked for toggles), never
@@ -296,6 +303,7 @@ Item {
             return
         }
         page.view = "list"
+        patchSearch.text = ""
         // (their types unfolded: else their rows aren't in the list)
         const keys = rows.filter(r => r.header && r.ids.some(id => wanted.indexOf(id) >= 0)).map(r => r.key)
         if (keys.some(k => foldedTypes.indexOf(k) >= 0))
@@ -483,9 +491,10 @@ Item {
     // identifying is a patch tool: it stops when leaving the page
     onVisibleChanged: if (!visible) Core.patch.stopIdentify()
 
-    // rows of the list: fixtures sorted by address, optionally under a header per fixture type
+    // rows of the list: the fixtures found sorted by address, optionally under
+    // a header per fixture type (none folded during a search)
     readonly property var rows: {
-        let sorted = fixtures.slice().sort((a, b) => (a.universe - b.universe) || (a.address - b.address))
+        let sorted = found.slice().sort((a, b) => (a.universe - b.universe) || (a.address - b.address))
         if (!groupByType)
             return sorted.map(f => ({ header: false, fixture: f }))
 
@@ -501,7 +510,7 @@ Item {
         }
         let out = []
         for (let key of order) {
-            const folded = foldedTypes.indexOf(key) >= 0
+            const folded = searchWords.length === 0 && foldedTypes.indexOf(key) >= 0
             const first = groups[key][0]
             out.push({ header: true, key: key, standIn: !!first.standIn,
                        title: first.manufacturer.length ? first.manufacturer + " — " + first.model : first.type,
@@ -1103,6 +1112,53 @@ Item {
                 ColumnLayout {
                     anchors { fill: parent; margins: 1 }
                     spacing: 0
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.margins: 8
+                        Layout.bottomMargin: 0
+                        spacing: 10
+                        TextField {
+                            id: patchSearch
+                            objectName: "patchSearch"
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: 460
+                            implicitHeight: 28
+                            placeholderText: qsTr("Search: name, fixture, number or address (2.101)…")
+                            color: Theme.text
+                            font.pixelSize: Theme.fontSmall
+                            leftPadding: 26
+                            rightPadding: 26
+                            background: Rectangle { radius: Theme.radiusSmall; color: Theme.background; border.color: patchSearch.activeFocus ? Theme.accent : Theme.border }
+                            // (Esc empties it first, then Stop all)
+                            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && text.length > 0 && !Core.stopFading
+                            Keys.onEscapePressed: text = ""
+                            IconLabel {
+                                anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                                icon: Theme.iconSearch
+                                size: 11
+                                color: Theme.textFaint
+                            }
+                            AppButton {
+                                anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter }
+                                visible: patchSearch.text.length > 0
+                                iconGlyph: Theme.iconClose
+                                iconSize: 10
+                                flat: true
+                                implicitHeight: 22
+                                leftPadding: 5
+                                rightPadding: 5
+                                onClicked: patchSearch.text = ""
+                            }
+                        }
+                        Text {
+                            visible: page.searchWords.length > 0
+                            text: page.found.length + " / " + page.fixtures.length
+                            color: page.found.length > 0 ? Theme.textDim : Theme.readable(Theme.warning)
+                            font.pixelSize: Theme.fontSmall
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
 
                     Rectangle {
                         Layout.fillWidth: true

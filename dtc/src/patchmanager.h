@@ -96,6 +96,11 @@ public:
 
     Q_INVOKABLE QStringList manufacturers() const;
     Q_INVOKABLE QStringList models(const QString &manufacturer) const;
+    /** The fixtures of the library with every word of $text in their
+     *  manufacturer or model (no case, no accents), first those of this show
+     *  and 300 at most; with no text, those of this show:
+     *  [{ manufacturer, model, inShow }] */
+    Q_INVOKABLE QVariantList findModels(const QString &text) const;
     /** [{ name, channels }] */
     Q_INVOKABLE QVariantList modes(const QString &manufacturer, const QString &model) const;
 

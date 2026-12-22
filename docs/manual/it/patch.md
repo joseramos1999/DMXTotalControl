@@ -16,7 +16,7 @@ Nell'intestazione scegli la vista e trovi gli strumenti per aggiungere:
 ## Aggiungere fixture
 
 1. Premi **«Aggiungi fixture»**.
-2. Scegli il **Produttore** (scrivi in «Cerca produttore…» per filtrare) e il **Modello**.
+2. Scegli il **Produttore** e il **Modello**. Oppure scrivi in «Cerca produttore o modello…» e cerca in tutta la libreria, senza conoscere il produttore: prima vengono quelli già nello show. **«In questo show»**, il primo dei produttori, mostra solo quelli.
 3. Nel pannello **Patch**:
    - **Nome**: quello che vedrai in tutto il programma (di default, quello del modello).
    - **Modalità**: la modalità DMX, con il suo numero di canali.
@@ -37,7 +37,7 @@ Per dimmer singoli, scegli **Generic › Generic Dimmer**: al posto della modali
 
 ## L'elenco
 
-Colonne: casella di selezione, **#** (numero), **NOME**, **INDIRIZZO** (universo . indirizzo), **CAN**, **FIXTURE** (produttore e modello), **MODALITÀ**, **INVERTI** (pan e tilt) e il tasto per identificare. Dopo il nome, uno **scudo** indica un [effetto speciale protetto](patch.md#effetti-speciali-protetti) e un **lucchetto** una fixture con canali [parcheggiati](patch.md#parcheggiare-i-canali).
+Colonne: casella di selezione, **#** (numero), **NOME**, **INDIRIZZO** (universo . indirizzo), **CAN**, **FIXTURE** (produttore e modello), **MODALITÀ**, **INVERTI** (pan e tilt) e il tasto per identificare. Dopo il nome, uno **scudo** indica un [effetto speciale protetto](patch.md#effetti-speciali-protetti) e un **lucchetto** una fixture con canali [parcheggiati](patch.md#parcheggiare-i-canali). Sopra, **«Cerca»** lascia nella lista solo le fixture che hanno tutto ciò che scrivi: parte del nome, il produttore, il modello, la modalità o il tipo («wash»), il numero (`12` o `#12`), l’indirizzo (`101`), il canale di un universo (`2.101`: la fixture che lo occupa) o un universo intero (`2.`). Accanto dice quante sono. Mentre cerchi, **«Tutte»** seleziona quelle mostrate; ciò che era già selezionato resta selezionato anche se non si vede. **Esc** o la **×** la svuotano.
 
 - **«Raggruppa per fixture»** le raggruppa per modello, con una casella per selezionare tutte quelle di ogni modello. Un clic sull'intestazione di un modello lo comprime (nasconde le sue fixture) o lo espande.
 - **Doppio clic** su una fixture la modifica.
