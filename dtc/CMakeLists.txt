@@ -225,6 +225,7 @@ set(QML_FILES
     qml/scenes/CuelistView.qml
     qml/scenes/CueTimeField.qml
     qml/scenes/CueTimesView.qml
+    qml/scenes/AttributeTimes.qml
     qml/scenes/CueActionsView.qml
     qml/scenes/TrackingSheet.qml
     qml/scenes/CuelistOptions.qml

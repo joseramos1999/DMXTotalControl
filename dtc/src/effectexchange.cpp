@@ -1074,7 +1074,9 @@ quint32 EffectExchange::renderToSteps(Doc *doc, quint32 id, uint stepMs, QString
     // DMX Total Control: steps in beats start on a beat of the clock
     if (stepBeats > 0)
         tmp->masterTimer()->anchorBeat();
-    function->start(tmp->masterTimer(), FunctionParent::master());
+    // (without the times of its attributes: the steps would loop its way in)
+    function->start(tmp->masterTimer(), FunctionParent::master(), 0, Function::defaultSpeed(),
+                    Function::defaultSpeed(), Function::defaultSpeed(), Function::Original, -1.0);
 
     // DMX Total Control: the fixtures with a delay start one after the other:
     // the steps record the cycle once they all go (they loop: else every cycle

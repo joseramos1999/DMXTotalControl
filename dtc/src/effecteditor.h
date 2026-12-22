@@ -186,6 +186,10 @@ public:
      *  divisions, startMode ("play"/"paused"), stagger (ms), tap (ms a step of
      *  its own rhythm, 0: its own times) */
     Q_INVOKABLE void setPlayback(quint32 id, const QString &key, const QVariant &value);
+    /** A time of an attribute ("intensity", "colour", "position", "beam") of a
+     *  static or FX scene. keys: delay, fadeIn, fadeOut (ms, -1: the scene's),
+     *  curve ("": the scene's) */
+    Q_INVOKABLE void setAttributeTime(quint32 id, const QString &attribute, const QString &key, const QVariant &value);
 
     /*********************************************************************
      * Effect rack

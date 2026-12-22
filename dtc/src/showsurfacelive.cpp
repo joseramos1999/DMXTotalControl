@@ -160,7 +160,8 @@ bool ShowSurface::restoreHold(quint32 fid, qreal level, qreal speed, uint fadeMs
     }
     if (f->stopped())
         f->start(m_doc->masterTimer(), FunctionParent::master(), 0,
-                 f->tempoType() == Function::Beats ? Function::defaultSpeed() : fadeMs);
+                 f->tempoType() == Function::Beats ? Function::defaultSpeed() : fadeMs, Function::defaultSpeed(),
+                 Function::defaultSpeed(), Function::Original, -1.0);
     slotChanged();
     return true;
 }

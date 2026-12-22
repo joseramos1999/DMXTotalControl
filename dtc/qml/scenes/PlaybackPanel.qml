@@ -41,6 +41,13 @@ Panel {
     readonly property bool timed: ["EFX", "RGBMatrix", "CurveFX"].indexOf(type) >= 0
     readonly property bool hasLoops: ["Sequence", "EFX", "RGBMatrix", "Chaser", "CurveFX"].indexOf(type) >= 0
     readonly property bool staggers: type === "Scene" || type === "Sequence"
+    // a static or FX scene: times of its own for each attribute, open once it has one
+    readonly property bool timesAttributes: type === "Scene" || type === "FXScene"
+    readonly property bool ownTimes: hasOwnTimes()
+    property bool timesOpen: false
+    onFidChanged: timesOpen = hasOwnTimes()
+    // (the last one taken off: the table stays open)
+    onOwnTimesChanged: if (ownTimes) timesOpen = true
 
     readonly property var drives: ["off", "bpm", "beatgo", "pulse"]
     readonly property var driveNames: [qsTr("Duration"), qsTr("BPM"), qsTr("BeatGO"), qsTr("Pulse")]
@@ -56,6 +63,9 @@ Panel {
     }
 
     function set(key, value) { Core.effects.setPlayback(fid, key, value) }
+    function hasOwnTimes() {
+        return (info.attributeTimes || []).some(t => t.delay >= 0 || t.fadeIn >= 0 || t.fadeOut >= 0 || t.curve !== "")
+    }
 
     implicitHeight: (cuelist ? cuelistOptions.implicitHeight : grid.implicitHeight) + 20
 
@@ -75,48 +85,81 @@ Panel {
         rowSpacing: 8
 
         // ---------------------------------------------------------------- times
-        RowLayout {
+        // (each time with its name: a narrow window has them in two lines)
+        Flow {
             Layout.columnSpan: 2
+            Layout.fillWidth: true
             spacing: 10
 
-            Text { text: qsTr("Fade in"); color: Theme.textDim; visible: panel.type !== "Sequence" && panel.type !== "Collection" }
-            TimeSpin {
+            Row {
                 visible: panel.type !== "Sequence" && panel.type !== "Collection"
-                beats: panel.info.drive === "bpm"
-                engineValue: panel.info.fadeIn || 0
-                onEdited: (v) => Core.effects.setTiming(panel.fid, v, -1, -1)
+                spacing: 10
+                Text { height: fadeInSpin.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fade in"); color: Theme.textDim }
+                TimeSpin {
+                    id: fadeInSpin
+                    beats: panel.info.drive === "bpm"
+                    engineValue: panel.info.fadeIn || 0
+                    onEdited: (v) => Core.effects.setTiming(panel.fid, v, -1, -1)
+                }
             }
-            Text { text: qsTr("Fade out"); color: Theme.textDim; visible: panel.type !== "Sequence" && panel.type !== "Collection" }
-            TimeSpin {
+            Row {
                 visible: panel.type !== "Sequence" && panel.type !== "Collection"
-                beats: panel.info.drive === "bpm"
-                engineValue: panel.info.fadeOut || 0
-                onEdited: (v) => Core.effects.setTiming(panel.fid, -1, v, -1)
+                spacing: 10
+                Text { height: fadeInSpin.height; verticalAlignment: Text.AlignVCenter; text: qsTr("Fade out"); color: Theme.textDim }
+                TimeSpin {
+                    beats: panel.info.drive === "bpm"
+                    engineValue: panel.info.fadeOut || 0
+                    onEdited: (v) => Core.effects.setTiming(panel.fid, -1, v, -1)
+                }
             }
-            Text {
-                text: panel.type === "RGBMatrix" ? qsTr("Step time") : qsTr("Cycle time")
-                color: Theme.textDim
+            Row {
                 visible: panel.timed
+                spacing: 10
+                Text {
+                    height: fadeInSpin.height
+                    verticalAlignment: Text.AlignVCenter
+                    text: panel.type === "RGBMatrix" ? qsTr("Step time") : qsTr("Cycle time")
+                    color: Theme.textDim
+                }
+                TimeSpin {
+                    beats: panel.info.drive === "bpm"
+                    engineValue: panel.info.duration || 0
+                    onEdited: (v) => Core.effects.setTiming(panel.fid, -1, -1, v)
+                }
             }
-            TimeSpin {
-                visible: panel.timed
-                beats: panel.info.drive === "bpm"
-                engineValue: panel.info.duration || 0
-                onEdited: (v) => Core.effects.setTiming(panel.fid, -1, -1, v)
-            }
-            Text {
-                text: qsTr("Staggered fade")
-                color: Theme.textDim
+            Row {
                 visible: panel.staggers
-                ToolTip.text: qsTr("Each fixture starts its fade this long after the previous one, in selection order")
-                ToolTip.visible: staggerMouse.containsMouse
-                MouseArea { id: staggerMouse; anchors.fill: parent; hoverEnabled: true }
+                spacing: 10
+                Text {
+                    height: fadeInSpin.height
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Staggered fade")
+                    color: Theme.textDim
+                    ToolTip.text: qsTr("Each fixture starts its fade this long after the previous one, in selection order")
+                    ToolTip.visible: staggerMouse.containsMouse
+                    MouseArea { id: staggerMouse; anchors.fill: parent; hoverEnabled: true }
+                }
+                TimeSpin {
+                    engineValue: panel.info.stagger || 0
+                    onEdited: (v) => panel.set("stagger", v)
+                }
             }
-            TimeSpin {
-                visible: panel.staggers
-                engineValue: panel.info.stagger || 0
-                onEdited: (v) => panel.set("stagger", v)
+            AppButton {
+                visible: panel.timesAttributes
+                text: qsTr("Times per attribute")
+                highlighted: panel.ownTimes || panel.timesOpen
+                ToolTip.text: qsTr("Intensity, colour, position and beam, each with its own delay, fades and curve. They win over the crossfade of the group")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                // (with times of its own they are always on view)
+                onClicked: panel.timesOpen = !panel.timesOpen
             }
+        }
+
+        AttributeTimes {
+            Layout.columnSpan: 2
+            visible: panel.timesAttributes && (panel.ownTimes || panel.timesOpen)
+            info: panel.info
         }
 
         // speed: slow on the left (a cycle a minute), fast on the right (ten a second)

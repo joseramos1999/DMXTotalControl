@@ -1457,8 +1457,10 @@ void DtcCore::stopAll()
         // (a function in beats would read the time as beats: its own fade out)
         for (Function *f : m_doc->functions())
         {
-            if (f->stopped() == false && keep.contains(f->id()) == false && playsOnItsOwn(f) &&
-                f->tempoType() != Function::Beats)
+            if (f->stopped() || keep.contains(f->id()) || playsOnItsOwn(f) == false)
+                continue;
+            f->ignoreOwnFadeOuts();
+            if (f->tempoType() != Function::Beats)
                 f->setOverrideFadeOutSpeed(uint(fade));
         }
         if (fading)

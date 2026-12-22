@@ -31,12 +31,15 @@
 #include <QIcon>
 #include <QMap>
 
+#include <array>
+
 #include "universe.h"
 #include "functionparent.h"
 
 class QXmlStreamReader;
 
 class GenericFader;
+class QLCChannel;
 class MasterTimer;
 class Function;
 class Doc;
@@ -801,12 +804,13 @@ public:
      * @param overrideFadeOut Override the function's default fade out speed
      * @param overrideDuration Override the function's default duration
      * @param overrideTempoType Override the tempo type of the function
+     * @param attributeScale DMX Total Control: attributeScale() of this run
      */
     void start(MasterTimer* timer, FunctionParent parent, quint32 startTime = 0,
                uint overrideFadeIn = defaultSpeed(),
                uint overrideFadeOut = defaultSpeed(),
                uint overrideDuration = defaultSpeed(),
-               TempoType overrideTempoType = Original);
+               TempoType overrideTempoType = Original, qreal attributeScale = 1.0);
 
     /**
      * Pause a running Function. Subclasses should check the paused state
@@ -1136,6 +1140,35 @@ public:
     void setStagger(uint ms);
     uint stagger() const;
 
+    /** DMX Total Control: the fades of an attribute (a Cuelist::TimeGroup) of
+     *  a static or FX scene, in ms; -1: the ones of the scene. They win over
+     *  the crossfade of its group too */
+    struct AttributeTime
+    {
+        int delay = -1;
+        int fadeIn = -1;
+        int fadeOut = -1;
+        /** a FadeChannel::Curve, of its fade in */
+        int curve = -1;
+
+        bool isEmpty() const { return delay < 0 && fadeIn < 0 && fadeOut < 0 && curve < 0; }
+        bool operator==(const AttributeTime &other) const
+        {
+            return delay == other.delay && fadeIn == other.fadeIn && fadeOut == other.fadeOut && curve == other.curve;
+        }
+    };
+    void setAttributeTime(int group, const AttributeTime &time);
+    AttributeTime attributeTime(int group) const;
+    bool hasAttributeTimes() const;
+    /** How long they last in the run under way: 0.5 half as long; negative:
+     *  none of them on its way in (it is brought back in a given time) */
+    qreal attributeScale() const { return m_attributeScale; }
+    /** The run under way leaves without its own fades out (a Stop all with a
+     *  fade). Its way in stays: a wave still coming in would jump to full */
+    void ignoreOwnFadeOuts() { m_ownFadeOuts = false; }
+    /** What a fade of $fade ms (the scene's) lasts with them, delays included */
+    uint attributeLength(uint fade, bool out) const;
+
     /** Live speed: 2 plays twice as fast, 0.5 half as fast. Not saved */
     void setSpeedFactor(qreal factor);
     qreal speedFactor() const;
@@ -1204,6 +1237,14 @@ protected:
     /** DMX Total Control: the beat tapped since the last call (TappedBeat) */
     TappedBeat takeTapBeat();
 
+    /** DMX Total Control: the times of its attribute $channel takes on its way
+     *  in, in this run; empty: the ones of the scene */
+    AttributeTime timesOf(const QLCChannel *channel) const;
+    AttributeTime scaledTime(int group, bool out = false) const;
+    /** DMX Total Control: the fade out of the channels of its faders with one
+     *  of their own, by the key of the fader (GenericFader::setFadeOut) */
+    QHash<quint32, uint> fadeOutTimes() const;
+
     bool saveXMLPlayback(QXmlStreamWriter *doc) const;
     void loadXMLPlayback(const QXmlStreamAttributes &attrs);
 
@@ -1215,6 +1256,10 @@ private:
     int m_divisions;
     StartMode m_startMode;
     uint m_stagger;
+    /** (by Cuelist::TimeGroup) */
+    std::array<AttributeTime, 4> m_attributeTimes;
+    qreal m_attributeScale = 1.0;
+    bool m_ownFadeOuts = true;
 
     qreal m_speedFactor;
     qreal m_motionSpeed = 1.0;

@@ -179,8 +179,10 @@ public:
 
     /** Set this fader to fade out. If $fadeTime is non-zero,
       * all the intensity channels will be updated */
-    /** DMX Total Control: $delays per fixture ID, for staggered fade outs */
-    void setFadeOut(bool enable, uint fadeTime, const QHash<quint32, uint> &delays = QHash<quint32, uint>());
+    /** DMX Total Control: $delays per fixture ID, for staggered fade outs;
+     *  $times of the channels with a fade out of their own, by their key in channels() */
+    void setFadeOut(bool enable, uint fadeTime, const QHash<quint32, uint> &delays = QHash<quint32, uint>(),
+                    const QHash<quint32, uint> &times = QHash<quint32, uint>());
 
     /**
      * Set the blend mode to be applied in the write method

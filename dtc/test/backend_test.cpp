@@ -2877,6 +2877,8 @@ private slots:
     void ltcTimecode();
     void artNetTimecode();
     void superSceneTimecode();
+    void attributeTimes();
+    void attributeTimesFx();
 
 private:
     Doc *m_doc = nullptr;
@@ -31312,6 +31314,8 @@ void buildRichShow(DtcCore &core)
     palettes->apply(full);
     palettes->apply(colours.at(0));
     const int red = prog->recordScene("Rojo", 0);
+    core.effects()->setAttributeTime(quint32(red), "position", "fadeIn", 3000);
+    core.effects()->setAttributeTime(quint32(red), "position", "curve", "smooth");
     prog->clear();
     prog->selectFixtures(persistIds(pars));
     prog->setDimmer(200);
@@ -66147,8 +66151,9 @@ void Backend_Test::stopAllWithFade()
     recall->clear();
     taken.clear();
 
-    // a fade of 3 s: a PAR, a scene a SHOW fader holds, a parked PAR, a CO2
-    // that fires
+    // a fade of 3 s: a PAR (whose scene has a fade out of its own, at once),
+    // a scene a SHOW fader holds, a parked PAR, a CO2 that fires
+    core.effects()->setAttributeTime(scene->id(), "intensity", "fadeOut", 0);
     settings->setStopAllFadeMs(3000);
     scene->start(doc->masterTimer(), FunctionParent::master());
     surface->setLevel(fader, 1.0);
@@ -66169,6 +66174,7 @@ void Backend_Test::stopAllWithFade()
     QCOMPARE(core.stopFadeMs(), 3000);
     QCOMPARE(fading.count(), 1);
     QCOMPARE(taken.count(), 1);
+    QCOMPARE(scene->attributeLength(3000, true), 3000u);
     // the CO2 at once (disarmed), the PAR fades, the held scene and the park stay
     QVERIFY(safety->armed() == false);
     QTRY_COMPARE_WITH_TIMEOUT(out(60), 0, 1000);
@@ -77277,7 +77283,7 @@ void Backend_Test::showFormatFingerprint()
         "Definition/FixtureDefinition xmlns",
         "Engine/Fixture",
         "Engine/FixtureGroup ID",
-        "Engine/Function BoundScene Drive Hidden ID JumpTo Loops Name Path Priority Type",
+        "Engine/Function AttributeTimes BoundScene Drive Hidden ID JumpTo Loops Name Path Priority Type",
         "Engine/InputOutputMap",
         "Engine/Monitor DisplayMode ShowLabels",
         "Fixture/Address",
@@ -113295,6 +113301,268 @@ void Backend_Test::superSceneTimecode()
     show->setMsTimeline(false);
     QCOMPARE(timeline.show(quint32(id)).value("canFollow").toBool(), false);
     QVERIFY(show->followsTimecode() == false);
+}
+
+void Backend_Test::attributeTimes()
+{
+    // a static scene whose attributes have times of their own, in offline
+    // frames of 20 ms: the colour at once, the intensity in 1 s, the position
+    // 200 ms later and in 1 s; the rest of it in the time of the scene
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 1), 1);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 40, 1), 1);
+    const quint32 par = m_doc->fixtures().at(0)->id(), spot = m_doc->fixtures().at(1)->id();
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor fx(m_doc, &prog, &zones);
+    MasterTimer *timer = m_doc->masterTimer();
+    auto at = [&](int address) { return renderedValue(m_doc, address); };
+
+    Scene *scene = new Scene(m_doc);
+    scene->setValue(par, 0, 200);
+    scene->setValue(par, 1, 200);
+    const Fixture *head = m_doc->fixture(spot);
+    int pan = -1;
+    for (int c = 0; c < int(head->channels()) && pan < 0; c++)
+        if (head->channel(quint32(c))->group() == QLCChannel::Pan)
+            pan = c;
+    QVERIFY(pan >= 0);
+    scene->setValue(spot, quint32(pan), 200);
+    QVERIFY(m_doc->addFunction(scene));
+    const quint32 id = scene->id();
+    pan += int(head->address());
+    renderFrames(m_doc);
+    const int rest = at(pan);
+    scene->setFadeInSpeed(4000);
+    fx.setAttributeTime(id, "colour", "fadeIn", 0);
+    fx.setAttributeTime(id, "intensity", "fadeIn", 1000);
+    fx.setAttributeTime(id, "position", "delay", 200);
+    fx.setAttributeTime(id, "position", "fadeIn", 1000);
+    fx.setAttributeTime(id, "position", "curve", "smooth");
+    fx.setAttributeTime(id, "nothing", "fadeIn", 1000);
+    fx.setAttributeTime(id, "beam", "nothing", 1000);
+    QVERIFY(scene->attributeTime(Cuelist::TimeBeam).isEmpty());
+    QVariantMap row = fx.info(id).value("attributeTimes").toList().at(Cuelist::TimePosition).toMap();
+    QCOMPARE(row.value("attribute").toString(), QString("position"));
+    QCOMPARE(row.value("delay").toInt(), 200);
+    QCOMPARE(row.value("fadeOut").toInt(), -1);
+    QCOMPARE(scene->attributeLength(4000, false), 4000u);
+    QCOMPARE(scene->attributeLength(0, false), 1200u);
+
+    scene->start(timer, FunctionParent::master());
+    renderFrames(m_doc, 9);
+    QCOMPARE(at(1), 200);
+    QVERIFY2(at(0) > 20 && at(0) < 50, qPrintable(QString::number(at(0))));
+    QCOMPARE(at(pan), rest);
+    renderFrames(m_doc, 17);
+    QVERIFY2(at(0) > 90 && at(0) < 115, qPrintable(QString::number(at(0))));
+    // (a third of the way in: on the smooth curve, a quarter of it)
+    QVERIFY2(at(pan) - rest > (200 - rest) * 0.17 && at(pan) - rest < (200 - rest) * 0.275,
+             qPrintable(QString("%1 from %2").arg(at(pan)).arg(rest)));
+    renderFrames(m_doc, 26);
+    QCOMPARE(at(0), 200);
+    renderFrames(m_doc, 10);
+    QCOMPARE(at(pan), 200);
+
+    // released: the intensity goes in its own time, the rest at once
+    fx.setAttributeTime(id, "intensity", "fadeOut", 1000);
+    scene->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+    QCOMPARE(at(1), 0);
+    QVERIFY2(at(0) > 180, qPrintable(QString::number(at(0))));
+    renderFrames(m_doc, 25);
+    QVERIFY2(at(0) > 70 && at(0) < 115, qPrintable(QString::number(at(0))));
+    renderFrames(m_doc, 26);
+    QCOMPARE(at(0), 0);
+    // (the times left out of this run: all of it goes in the time of the scene)
+    scene->setFadeInSpeed(0);
+    scene->start(timer, FunctionParent::master(), 0, 0, Function::defaultSpeed(), Function::defaultSpeed(),
+                 Function::Original, -1.0);
+    renderFrames(m_doc, 2);
+    QCOMPARE(at(0), 200);
+    QCOMPARE(at(pan), 200);
+    scene->ignoreOwnFadeOuts();
+    scene->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+    QCOMPARE(at(0), 0);
+
+    // in a group with a crossfade: its own times win, what has none takes the
+    // crossfade; the live fade speed stretches both
+    fx.setAttributeTime(id, "position", "delay", -1);
+    fx.setAttributeTime(id, "position", "fadeIn", -1);
+    fx.setAttributeTime(id, "position", "curve", "");
+    QVERIFY(scene->attributeTime(Cuelist::TimePosition).isEmpty());
+    Zone *zone = zones.addZone("Group");
+    zone->addFunction(id);
+    zone->setFadeTime(2000);
+    zone->start(id);
+    renderFrames(m_doc, 26);
+    QVERIFY2(at(0) > 90 && at(0) < 115, qPrintable(QString::number(at(0))));
+    renderFrames(m_doc, 26);
+    QCOMPARE(at(0), 200);
+    QVERIFY2(at(pan) < 190, qPrintable(QString::number(at(pan))));
+    zone->stop(id);
+    renderFrames(m_doc, 120);
+    zone->setOption(id, "fadeSpeed", 0.5);
+    zone->start(id);
+    renderFrames(m_doc, 51);
+    QVERIFY2(at(0) > 90 && at(0) < 115, qPrintable(QString::number(at(0))));
+    zone->stop(id);
+    renderFrames(m_doc, 220);
+    QCOMPARE(at(0), 0);
+    // brought back in 100 ms: in that time, all of it
+    zone->recall(id, 100, 0);
+    renderFrames(m_doc, 8);
+    QCOMPARE(at(0), 200);
+    QCOMPARE(at(pan), 200);
+    // (and it leaves in its own time)
+    zone->stop(id);
+    renderFrames(m_doc, 51);
+    QVERIFY2(at(0) > 90 && at(0) < 115, qPrintable(QString::number(at(0))));
+    renderFrames(m_doc, 170);
+    // in a rack too
+    Collection *rack = new Collection(m_doc);
+    QVERIFY(rack->addFunction(id) && m_doc->addFunction(rack));
+    zone->addFunction(rack->id());
+    zone->recall(rack->id(), 100, 0);
+    renderFrames(m_doc, 10);
+    QCOMPARE(at(0), 200);
+    QCOMPARE(at(pan), 200);
+    zone->stop(rack->id());
+    renderFrames(m_doc, 170);
+    QCOMPARE(at(0), 0);
+    // started again every 400 ms (a steps scene), its delay goes on too
+    fx.setAttributeTime(id, "intensity", "delay", 600);
+    fx.setAttributeTime(id, "intensity", "fadeIn", 100);
+    scene->start(timer, FunctionParent::master());
+    for (int i = 0; i < 2; i++)
+    {
+        renderFrames(m_doc, 20);
+        scene->stop(FunctionParent::master());
+        scene->start(timer, FunctionParent::master());
+    }
+    QCOMPARE(at(0), 200);
+    scene->stop(FunctionParent::master());
+    renderFrames(m_doc, 120);
+    fx.setAttributeTime(id, "intensity", "delay", -1);
+    fx.setAttributeTime(id, "intensity", "fadeIn", 1000);
+
+    // saved, loaded and copied with them; a damaged one is the scene's
+    fx.setAttributeTime(id, "beam", "curve", "smooth");
+    QByteArray xml;
+    {
+        QXmlStreamWriter writer(&xml);
+        QVERIFY(scene->saveXML(&writer));
+    }
+    QVERIFY2(xml.contains("AttributeTimes=\"intensity,,1000,1000,;colour,,0,,;beam,,,,smooth\""), xml.constData());
+    auto loaded = [&](const QByteArray &text) {
+        QXmlStreamReader reader(text);
+        reader.readNextStartElement();
+        Doc other(this);
+        Function::loader(reader, &other);
+        const Function *f = other.functions().value(0);
+        QList<Function::AttributeTime> times;
+        for (int group = 0; f != nullptr && group < Cuelist::TimeGroupCount; group++)
+            times << f->attributeTime(group);
+        return times;
+    };
+    QList<Function::AttributeTime> times;
+    for (int group = 0; group < Cuelist::TimeGroupCount; group++)
+        times << scene->attributeTime(group);
+    QVERIFY(loaded(xml) == times);
+    const QList<Function::AttributeTime> damaged =
+        loaded(QByteArray(xml).replace("intensity,,1000,1000,", "intensity,x,-5,1000;nothing,1,1,1,"));
+    QCOMPARE(damaged.count(), 4);
+    QVERIFY(damaged.at(0) == (Function::AttributeTime { -1, -1, 1000, -1 }));
+    Function *copy = scene->createCopy(m_doc);
+    QVERIFY(copy != nullptr && copy->attributeTime(Cuelist::TimeIntensity) == times.at(0));
+}
+
+void Backend_Test::attributeTimesFx()
+{
+    // an FX scene: its static values and its waves come in, and go, in the
+    // times of their attribute. Colour at once, intensity in 2 s; released,
+    // the colour goes on moving 1 s and the intensity leaves at once
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    const quint32 a = m_doc->fixtures().at(0)->id(), b = m_doc->fixtures().at(1)->id();
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor fx(m_doc, &prog, &zones);
+    MasterTimer *timer = m_doc->masterTimer();
+
+    FXScene *scene = new FXScene(m_doc);
+    // $b: static values; $a: the same wave on its dimmer and on its red
+    scene->setValue(b, 0, 200);
+    scene->setValue(b, 1, 200);
+    QList<FXScene::Layer> layers;
+    for (const char *param : { "dimmer", "red" })
+    {
+        FXScene::Layer layer;
+        layer.param = param;
+        layer.fixtures = { a };
+        layer.syncBpm = false;
+        layer.bpm = 300;
+        layer.swing = 100;
+        layers << layer;
+    }
+    scene->setLayers(layers);
+    scene->setValue(a, 0, 128);
+    scene->setValue(a, 1, 128);
+    QVERIFY(m_doc->addFunction(scene));
+    const quint32 id = scene->id();
+    fx.setAttributeTime(id, "intensity", "fadeIn", 2000);
+    fx.setAttributeTime(id, "intensity", "curve", "slowstart");
+    fx.setAttributeTime(id, "colour", "fadeOut", 1000);
+    const int first = int(m_doc->fixture(a)->address()), second = int(m_doc->fixture(b)->address());
+
+    // how far a channel moves in $frames
+    auto travel = [&](int frames, int *dimmer, int *red) {
+        int low[2] = { 255, 255 }, high[2] = { 0, 0 };
+        for (int i = 0; i < frames; i++)
+        {
+            renderFrames(m_doc);
+            for (int c = 0; c < 2; c++)
+            {
+                low[c] = qMin(low[c], renderedValue(m_doc, first + c));
+                high[c] = qMax(high[c], renderedValue(m_doc, first + c));
+            }
+        }
+        *dimmer = high[0] - low[0];
+        *red = high[1] - low[1];
+    };
+    int dimmer = 0, red = 0;
+    scene->start(timer, FunctionParent::master());
+    travel(12, &dimmer, &red);
+    QCOMPARE(renderedValue(m_doc, second + 1), 200);
+    QVERIFY2(renderedValue(m_doc, second) < 10, qPrintable(QString::number(renderedValue(m_doc, second))));
+    QVERIFY2(red > 200 && dimmer < 15, qPrintable(QString("%1 %2").arg(red).arg(dimmer)));
+    renderFrames(m_doc, 95);
+    travel(12, &dimmer, &red);
+    QCOMPARE(renderedValue(m_doc, second), 200);
+    QVERIFY2(red > 200 && dimmer > 200, qPrintable(QString("%1 %2").arg(red).arg(dimmer)));
+
+    scene->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+    QCOMPARE(renderedValue(m_doc, first), 0);
+    QCOMPARE(renderedValue(m_doc, second), 0);
+    QVERIFY(renderedValue(m_doc, second + 1) > 150);
+    travel(12, &dimmer, &red);
+    QVERIFY2(red > 100, qPrintable(QString::number(red)));
+    renderFrames(m_doc, 45);
+    QCOMPARE(renderedValue(m_doc, first + 1), 0);
+    QCOMPARE(renderedValue(m_doc, second + 1), 0);
+
+    // a Stop all with a fade while the intensity comes in: it leaves from
+    // where it is, in that time
+    scene->start(timer, FunctionParent::master());
+    renderFrames(m_doc, 12);
+    scene->ignoreOwnFadeOuts();
+    scene->setOverrideFadeOutSpeed(500);
+    QCOMPARE(scene->attributeLength(500, true), 500u);
+    scene->stop(FunctionParent::master());
+    travel(12, &dimmer, &red);
+    QVERIFY2(red > 50 && dimmer < 15, qPrintable(QString("%1 %2").arg(red).arg(dimmer)));
+    renderFrames(m_doc, 16);
+    QCOMPARE(renderedValue(m_doc, first + 1), 0);
 }
 
 #include "backend_test.moc"

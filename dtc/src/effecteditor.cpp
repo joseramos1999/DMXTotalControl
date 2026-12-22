@@ -386,6 +386,18 @@ QVariantMap EffectEditor::info(quint32 id) const
     map.insert("divisions", f->divisions());
     map.insert("startMode", f->startMode() == Function::StartPaused ? "paused" : "play");
     map.insert("stagger", f->stagger());
+    if (f->type() == Function::SceneType || f->type() == Function::FXSceneType)
+    {
+        QVariantList times;
+        for (int group = 0; group < Cuelist::TimeGroupCount; group++)
+        {
+            const Function::AttributeTime time = f->attributeTime(group);
+            times.append(QVariantMap({ { "attribute", Cuelist::timeGroupToString(group) }, { "delay", time.delay },
+                                       { "fadeIn", time.fadeIn }, { "fadeOut", time.fadeOut },
+                                       { "curve", time.curve < 0 ? QString() : Cuelist::curveToString(time.curve) } }));
+        }
+        map.insert("attributeTimes", times);
+    }
     // its own rhythm, tapped on its button (ms a step, 0: none), and whether
     // it takes one (steps, cuelists, FX at the BPM of the show)
     const bool tappable = SceneTaps::tappable(f);
@@ -1813,6 +1825,29 @@ void EffectEditor::setPlayback(quint32 id, const QString &key, const QVariant &v
     {
         return;
     }
+    touch(id);
+}
+
+void EffectEditor::setAttributeTime(quint32 id, const QString &attribute, const QString &key, const QVariant &value)
+{
+    Function *f = m_doc->function(id);
+    const int group = Cuelist::stringToTimeGroup(attribute);
+    if (f == nullptr || group < 0)
+        return;
+
+    Function::AttributeTime time = f->attributeTime(group);
+    const int ms = qBound(-1, value.toInt(), 3600000);
+    if (key == "delay")
+        time.delay = ms;
+    else if (key == "fadeIn")
+        time.fadeIn = ms;
+    else if (key == "fadeOut")
+        time.fadeOut = ms;
+    else if (key == "curve")
+        time.curve = value.toString().isEmpty() ? -1 : Cuelist::stringToCurve(value.toString());
+    else
+        return;
+    f->setAttributeTime(group, time);
     touch(id);
 }
 

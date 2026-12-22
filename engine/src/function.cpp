@@ -222,6 +222,7 @@ bool Function::copyFrom(const Function* function)
     m_divisions = function->divisions();
     m_startMode = function->startMode();
     m_stagger = function->stagger();
+    m_attributeTimes = function->m_attributeTimes;
     m_tapPeriod.storeRelaxed(function->m_tapPeriod.loadRelaxed());
     m_uiState = function->uiStateMap();
 
@@ -1235,7 +1236,8 @@ void Function::roundElapsed(quint32 roundTime)
  *****************************************************************************/
 
 void Function::start(MasterTimer* timer, FunctionParent source, quint32 startTime,
-                     uint overrideFadeIn, uint overrideFadeOut, uint overrideDuration, TempoType overrideTempoType)
+                     uint overrideFadeIn, uint overrideFadeOut, uint overrideDuration, TempoType overrideTempoType,
+                     qreal attributeScale)
 {
     qDebug() << "Function start(). Name:" << m_name << "ID: " << m_id << "source:" << source.type() << source.id() << ", startTime:" << startTime;
 
@@ -1275,6 +1277,8 @@ void Function::start(MasterTimer* timer, FunctionParent source, quint32 startTim
     m_overrideFadeOutSpeed = overrideFadeOut;
     m_overrideDuration = overrideDuration;
     m_overrideTempoType = overrideTempoType == Original ? tempoType() : overrideTempoType;
+    m_attributeScale = attributeScale;
+    m_ownFadeOuts = true;
 
     m_stop = false;
     timer->startFunction(this);
@@ -1732,6 +1736,7 @@ void Function::raiseFaders()
 #define KXMLDTCDivisions QStringLiteral("Divisions")
 #define KXMLDTCStart     QStringLiteral("StartMode")
 #define KXMLDTCStagger   QStringLiteral("Stagger")
+#define KXMLDTCTimes     QStringLiteral("AttributeTimes")
 #define KXMLDTCTap       QStringLiteral("Tap")
 #define KXMLDTCTapExact  QStringLiteral("TapExact")
 
@@ -1828,6 +1833,82 @@ void Function::setStagger(uint ms)
 uint Function::stagger() const
 {
     return m_stagger;
+}
+
+static_assert(int(Cuelist::TimeGroupCount) == 4, "Function::m_attributeTimes has one for each");
+
+void Function::setAttributeTime(int group, const AttributeTime &time)
+{
+    if (group < 0 || group >= Cuelist::TimeGroupCount || m_attributeTimes[size_t(group)] == time)
+        return;
+    m_attributeTimes[size_t(group)] = time;
+    emit changed(m_id);
+}
+
+Function::AttributeTime Function::attributeTime(int group) const
+{
+    return group < 0 || group >= Cuelist::TimeGroupCount ? AttributeTime() : m_attributeTimes[size_t(group)];
+}
+
+bool Function::hasAttributeTimes() const
+{
+    for (const AttributeTime &time : m_attributeTimes)
+        if (time.isEmpty() == false)
+            return true;
+    return false;
+}
+
+Function::AttributeTime Function::scaledTime(int group, bool out) const
+{
+    if (out ? m_ownFadeOuts == false : m_attributeScale < 0)
+        return AttributeTime();
+    AttributeTime time = attributeTime(group);
+    for (int *ms : { &time.delay, &time.fadeIn, &time.fadeOut })
+        if (*ms > 0)
+            *ms = int(qMin(qreal(INT_MAX), std::round(*ms * qAbs(m_attributeScale))));
+    return time;
+}
+
+Function::AttributeTime Function::timesOf(const QLCChannel *channel) const
+{
+    return hasAttributeTimes() ? scaledTime(Cuelist::timeGroupOf(channel)) : AttributeTime();
+}
+
+uint Function::attributeLength(uint fade, bool out) const
+{
+    if (hasAttributeTimes() == false)
+        return fade;
+    uint longest = 0;
+    for (int group = 0; group < Cuelist::TimeGroupCount; group++)
+    {
+        const AttributeTime time = scaledTime(group, out);
+        const int own = out ? time.fadeOut : time.fadeIn;
+        longest = qMax(longest, (own >= 0 ? uint(own) : fade) + (out ? 0u : uint(qMax(0, time.delay))));
+    }
+    return longest;
+}
+
+QHash<quint32, uint> Function::fadeOutTimes() const
+{
+    QHash<quint32, uint> times;
+    if (hasAttributeTimes() == false)
+        return times;
+    for (const QSharedPointer<GenericFader> &fader : m_fadersMap)
+    {
+        // (one a Stop all fades out already goes in the time of that one)
+        if (fader.isNull() || fader->isFadingOut())
+            continue;
+        const QHash<quint32, FadeChannel> channels = fader->channels();
+        for (auto it = channels.cbegin(); it != channels.cend(); ++it)
+        {
+            const Fixture *fxi = doc()->fixture(it->fixture());
+            const QLCChannel *channel = fxi != nullptr ? fxi->channel(it->channel()) : nullptr;
+            const AttributeTime time = scaledTime(Cuelist::timeGroupOf(channel), true);
+            if (time.fadeOut >= 0)
+                times.insert(it.key(), uint(time.fadeOut));
+        }
+    }
+    return times;
 }
 
 void Function::setSpeedFactor(qreal factor)
@@ -1992,6 +2073,22 @@ bool Function::saveXMLPlayback(QXmlStreamWriter *doc) const
         doc->writeAttribute(KXMLDTCStart, "Paused");
     if (m_stagger > 0)
         doc->writeAttribute(KXMLDTCStagger, QString::number(m_stagger));
+    // "intensity,500,1000,,smooth;colour,,0,,": delay, fade in, fade out and
+    // curve; nothing: the scene's
+    if (hasAttributeTimes())
+    {
+        auto text = [](int ms) { return ms < 0 ? QString() : QString::number(ms); };
+        QStringList times;
+        for (int group = 0; group < Cuelist::TimeGroupCount; group++)
+        {
+            const AttributeTime time = attributeTime(group);
+            if (time.isEmpty() == false)
+                times << QStringList({ Cuelist::timeGroupToString(group), text(time.delay), text(time.fadeIn),
+                                       text(time.fadeOut),
+                                       time.curve < 0 ? QString() : Cuelist::curveToString(time.curve) }).join(',');
+        }
+        doc->writeAttribute(KXMLDTCTimes, times.join(';'));
+    }
     if (tapPeriod() > 0)
     {
         doc->writeAttribute(KXMLDTCTap, QString::number(tapPeriod()));
@@ -2023,6 +2120,21 @@ void Function::loadXMLPlayback(const QXmlStreamAttributes &attrs)
         m_startMode = attrs.value(KXMLDTCStart) == QLatin1String("Paused") ? StartPaused : StartPlaying;
     if (attrs.hasAttribute(KXMLDTCStagger))
         m_stagger = attrs.value(KXMLDTCStagger).toUInt();
+    const QStringList times = attrs.value(KXMLDTCTimes).toString().split(';', Qt::SkipEmptyParts);
+    for (const QString &text : times)
+    {
+        // (what isn't a time, in a damaged file, is the scene's)
+        const QStringList parts = text.split(',');
+        const int group = Cuelist::stringToTimeGroup(parts.first());
+        auto ms = [&parts](int index) {
+            bool ok = false;
+            const int value = parts.value(index).toInt(&ok);
+            return ok && value >= 0 ? value : -1;
+        };
+        if (group >= 0)
+            m_attributeTimes[size_t(group)] = { ms(1), ms(2), ms(3), parts.value(4).isEmpty() ? -1
+                                                                     : Cuelist::stringToCurve(parts.value(4)) };
+    }
     // its own rhythm (no number: none)
     bool tapOk = false;
     const uint tap = attrs.value(KXMLDTCTap).toUInt(&tapOk);

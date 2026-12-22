@@ -221,6 +221,61 @@
     </message>
 </context>
 <context>
+    <name>AttributeTimes</name>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensidad</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Posición</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Haz</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Lineal</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <translation>Suave</translation>
+    </message>
+    <message>
+        <source>Slow start</source>
+        <translation>Arranque lento</translation>
+    </message>
+    <message>
+        <source>Fast start</source>
+        <translation>Arranque rápido</translation>
+    </message>
+    <message>
+        <source>Attribute</source>
+        <translation>Atributo</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Retardo</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Fundido de entrada</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translation>Fundido de salida</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Curva</translation>
+    </message>
+</context>
+<context>
     <name>CapabilitiesDialog</name>
     <message>
         <source>Value ranges of %1</source>
@@ -12022,6 +12077,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>and play</source>
         <translation>y reproducir</translation>
+    </message>
+    <message>
+        <source>Times per attribute</source>
+        <translation>Tiempos por atributo</translation>
+    </message>
+    <message>
+        <source>Intensity, colour, position and beam, each with its own delay, fades and curve. They win over the crossfade of the group</source>
+        <translation>Intensidad, color, posición y haz, cada uno con su retardo, sus fundidos y su curva. Mandan sobre el fundido del grupo</translation>
     </message>
 </context>
 <context>

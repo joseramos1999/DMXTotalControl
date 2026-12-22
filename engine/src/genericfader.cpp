@@ -582,7 +582,8 @@ bool GenericFader::isFadingOut() const
     return m_fadeOut;
 }
 
-void GenericFader::setFadeOut(bool enable, uint fadeTime, const QHash<quint32, uint> &delays)
+void GenericFader::setFadeOut(bool enable, uint fadeTime, const QHash<quint32, uint> &delays,
+                              const QHash<quint32, uint> &times)
 {
     m_fadeOut = enable;
 
@@ -592,28 +593,29 @@ void GenericFader::setFadeOut(bool enable, uint fadeTime, const QHash<quint32, u
     if (keep)
     {
         QWriteLocker l(&m_channelsLock);
-        for (FadeChannel &fc : m_channels)
+        for (auto it = m_channels.begin(); it != m_channels.end(); ++it)
         {
-            if ((fc.flags() & FadeChannel::Modulated) && fc.modulationLeaving() == false)
-                fc.setModulationFade(fadeTime, delays.value(fc.fixture(), 0));
+            if ((it->flags() & FadeChannel::Modulated) && it->modulationLeaving() == false)
+                it->setModulationFade(times.value(it.key(), fadeTime), delays.value(it->fixture(), 0));
         }
     }
 
-    if (fadeTime == 0 && delays.isEmpty())
+    if (fadeTime == 0 && delays.isEmpty() && times.isEmpty())
         return;
 
     QWriteLocker l(&m_channelsLock);
     QMutableHashIterator <quint32,FadeChannel> it(m_channels);
     while (it.hasNext() == true)
     {
-        FadeChannel& fc(it.next().value());
+        it.next();
+        FadeChannel& fc(it.value());
 
         // DMX Total Control: every channel fades to what the faders below
         // write (the write method sets the target), intensities too: from
         // the value it sends now, master included
         if ((fc.flags() & FadeChannel::Modulated) && keep)
             continue;
-        uint time = fadeTime;
+        uint time = times.value(it.key(), fadeTime);
         uint delay = delays.value(fc.fixture(), 0);
         if (fc.flags() & FadeChannel::Modulated)
         {

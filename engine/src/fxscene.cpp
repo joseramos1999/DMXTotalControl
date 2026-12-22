@@ -42,6 +42,7 @@
 #include "qlccapability.h"
 #include "qlcchannel.h"
 #include "universe.h"
+#include "cuelist.h"
 #include "fxscene.h"
 #include "fixture.h"
 #include "doc.h"
@@ -2909,8 +2910,47 @@ void FXScene::advanceLooks(QList<Look> &looks, const QList<qreal> &lastPos, cons
     }
 }
 
+/** How far in a fade is at $p (0..1) of its time, on $curve (a FadeChannel::Curve) */
+static qreal onCurve(qreal p, int curve)
+{
+    switch (curve)
+    {
+        case FadeChannel::CurveSmooth: return p * p * (3.0 - 2.0 * p);
+        case FadeChannel::CurveSlowStart: return p * p;
+        case FadeChannel::CurveFastStart: return 1.0 - (1.0 - p) * (1.0 - p);
+        default: return p;
+    }
+}
+
+qreal FXScene::Growth::of(const QLCChannel *channel) const
+{
+    return groups.isEmpty() ? scene : of(Cuelist::timeGroupOf(channel));
+}
+
+FXScene::Growth FXScene::growthLocked(uint fadeIn) const
+{
+    auto at = [this](uint fade, uint delay) {
+        if (m_fadeElapsed < delay)
+            return 0.0;
+        return fade == 0 ? 1.0 : qMin(1.0, qreal(m_fadeElapsed - delay) / qreal(fade));
+    };
+    Growth growth;
+    growth.scene = at(fadeIn, 0);
+    // (once all of them are in, nothing to look up for each channel)
+    if (hasAttributeTimes() && m_fadeElapsed < qMax(fadeIn, attributeLength(fadeIn, false)))
+    {
+        for (int group = 0; group < Cuelist::TimeGroupCount; group++)
+        {
+            const AttributeTime own = scaledTime(group);
+            growth.groups.append(onCurve(at(own.fadeIn >= 0 ? uint(own.fadeIn) : fadeIn, uint(qMax(0, own.delay))),
+                                         own.curve));
+        }
+    }
+    return growth;
+}
+
 void FXScene::writeLeaving(const QList<QSharedPointer<GenericFader>> &faders, const QHash<Key, Wave> &waves,
-                           qreal size, qreal fadeFactor)
+                           qreal size, const Growth &growth) const
 {
     // (only the channels still there: the fader drops each one at the end of its fade)
     for (const QSharedPointer<GenericFader> &fader : faders)
@@ -2925,7 +2965,9 @@ void FXScene::writeLeaving(const QList<QSharedPointer<GenericFader>> &faders, co
                 return;
             const quint32 fine = fc.modulationFine();
             const qreal range = fine != QLCChannel::invalid() && fine < UNIVERSE_SIZE ? 65535.0 : 255.0;
-            const qint32 offset = qint32(std::round(it->wave * range * size * fadeFactor));
+            const Fixture *fxi = growth.groups.isEmpty() ? nullptr : doc()->fixture(fc.fixture());
+            const qreal grown = fxi != nullptr ? growth.of(fxi->channel(fc.channel())) : growth.scene;
+            const qint32 offset = qint32(std::round(it->wave * range * size * grown));
             fc.setModulation(offset, fc.modulatesBelow(), fine, it->scale);
         });
     }
@@ -2938,15 +2980,7 @@ qreal FXScene::Look::progress(const Key &key) const
         return 0.0;
     if (time.first == 0)
         return 1.0;
-    const qreal p = qMin(1.0, qreal(elapsed - time.second) / qreal(time.first));
-    // (as a fade on the curve of the change)
-    switch (change.curve)
-    {
-        case FadeChannel::CurveSmooth: return p * p * (3.0 - 2.0 * p);
-        case FadeChannel::CurveSlowStart: return p * p;
-        case FadeChannel::CurveFastStart: return 1.0 - (1.0 - p) * (1.0 - p);
-        default: return p;
-    }
+    return onCurve(qMin(1.0, qreal(elapsed - time.second) / qreal(time.first)), change.curve);
 }
 
 bool FXScene::Look::done() const
@@ -3107,7 +3141,8 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
     const uint fadeIn = fadeInTime(timer);
     // DMX Total Control: in real ms, as the bases fade (FadeChannels): at a
     // live speed the waves still grow in with them
-    const qreal fadeFactor = fadeIn == 0 ? 1.0 : qMin(1.0, qreal(m_fadeElapsed) / qreal(fadeIn));
+    const Growth growth = growthLocked(fadeIn);
+    const qreal dimming = growth.of(Cuelist::TimeIntensity);
     const qreal size = getAttributeValue(Size);
     const qreal phaseShift = getAttributeValue(Phase) / 360.0;
     const qreal dt = qreal(frameTick());
@@ -3254,10 +3289,10 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
     for (const Look &look : std::as_const(m_looks))
     {
         chain.append(&look);
-        scales.append(scalerLevels(look, phaseShift, syncedBpm, size, fadeFactor));
+        scales.append(scalerLevels(look, phaseShift, syncedBpm, size, dimming));
     }
     chain.append(&now);
-    scales.append(scalerLevels(now, phaseShift, syncedBpm, size, fadeFactor));
+    scales.append(scalerLevels(now, phaseShift, syncedBpm, size, dimming));
     const int last = int(chain.count()) - 1;
 
     const bool startValues = m_valuesStarted == false || rebuilt;
@@ -3275,8 +3310,14 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
         const bool first = m_valuesStarted == false;
         // (and leaves the fade of what it doesn't change alone)
         const bool live = first == false && changing == false;
-        const QPair<uint, uint> time = changing ? change.timeOf(key) : qMakePair(first ? fadeIn : 0u, 0u);
-        const int curve = changing ? change.curve : int(FadeChannel::CurveLinear);
+        // (the start: the times of its attribute, when it has them)
+        const Fixture *its = first || growth.groups.isEmpty() == false ? doc()->fixture(t.fixture) : nullptr;
+        const QLCChannel *moved = its != nullptr ? its->channel(t.channel) : nullptr;
+        const AttributeTime own = first && changing == false ? timesOf(moved) : AttributeTime();
+        const QPair<uint, uint> time = changing ? change.timeOf(key)
+                                                : qMakePair(own.fadeIn >= 0 ? uint(own.fadeIn) : first ? fadeIn : 0u,
+                                                            uint(qMax(0, own.delay)));
+        const int curve = changing ? change.curve : own.curve >= 0 ? own.curve : int(FadeChannel::CurveLinear);
 
         if (t.layer < 0 && t.scaler < 0)
         {
@@ -3323,7 +3364,7 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
         // without a wave
         const Wave w = chainWave(chain, scales, key, last, phaseShift, syncedBpm);
         const qreal range = wide ? 65535.0 : 255.0;
-        const qint32 offset = qint32(std::round(w.wave * range * size * fadeFactor));
+        const qint32 offset = qint32(std::round(w.wave * range * size * growth.of(moved)));
         const qreal scale = w.scale;
         const bool hasBase = t.hasBase;
         const quint32 base = t.base;
@@ -3422,7 +3463,7 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
     {
         const QHash<Key, Wave> leaving = leavingWaves(chain, scales, phaseShift, syncedBpm);
         if (leaving.isEmpty() == false)
-            writeLeaving(m_fadersMap.values(), leaving, size, fadeFactor);
+            writeLeaving(m_fadersMap.values(), leaving, size, growth);
     }
     chain.clear();
     // the looks that are all in go
@@ -3451,7 +3492,8 @@ void FXScene::postRun(MasterTimer *timer, QList<Universe *> universes)
     uint fadeout = overridden ? overrideFadeOutSpeed() : fadeOutSpeed();
     // DMX Total Control: the faders that fade out, whose FX go on moving
     QList<QSharedPointer<GenericFader>> fading;
-    if (fadeout == 0)
+    const QHash<quint32, uint> times = fadeOutTimes();
+    if (fadeout == 0 && times.isEmpty())
     {
         // (DMX Total Control: the ones a stop all fades out already stay in
         // the universe to the end of it)
@@ -3472,7 +3514,7 @@ void FXScene::postRun(MasterTimer *timer, QList<Universe *> universes)
         {
             if (!fader.isNull())
             {
-                fader->setFadeOut(true, fadeout);
+                fader->setFadeOut(true, fadeout, QHash<quint32, uint>(), times);
                 fading.append(fader);
             }
         }
@@ -3500,8 +3542,7 @@ void FXScene::postRun(MasterTimer *timer, QList<Universe *> universes)
             tail.faders = fading;
             tail.phaseShift = getAttributeValue(Phase) / 360.0;
             tail.size = getAttributeValue(Size);
-            const uint fadeIn = fadeInTime(timer);
-            tail.fadeFactor = fadeIn == 0 ? 1.0 : qMin(1.0, qreal(m_fadeElapsed) / qreal(fadeIn));
+            tail.growth = growthLocked(fadeInTime(timer));
             tail.syncedBpm = tapPeriodMs() > 0 ? 60000.0 / tapPeriodMs()
                                                : (timer != nullptr ? qMax(0.0, timer->bpm()) : 120.0);
             m_tails.append(tail);
@@ -3555,12 +3596,13 @@ void FXScene::writeDMX(MasterTimer *timer, QList<Universe *> universes)
         for (const Look &look : std::as_const(tail.looks))
         {
             chain.append(&look);
-            scales.append(scalerLevels(look, tail.phaseShift, tail.syncedBpm, tail.size, tail.fadeFactor));
+            scales.append(scalerLevels(look, tail.phaseShift, tail.syncedBpm, tail.size,
+                                       tail.growth.of(Cuelist::TimeIntensity)));
         }
         chain.append(&none);
         scales.append(QList<qreal>());
         const QHash<Key, Wave> waves = leavingWaves(chain, scales, tail.phaseShift, tail.syncedBpm);
-        writeLeaving(tail.faders, waves, tail.size, tail.fadeFactor);
+        writeLeaving(tail.faders, waves, tail.size, tail.growth);
         chain.clear();
         // (the last look stays to the end)
         while (tail.looks.count() > 1 && tail.looks.first().done())

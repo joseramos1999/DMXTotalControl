@@ -285,7 +285,8 @@ LiveRecall::Report LiveRecall::relaunch(const Snapshot &shot, uint fadeMs)
         }
         else
         {
-            f->start(timer, FunctionParent::master(), run.startMs, fadeOf(f));
+            f->start(timer, FunctionParent::master(), run.startMs, fadeOf(f), Function::defaultSpeed(),
+                     Function::defaultSpeed(), Function::Original, -1.0);
         }
         done.scenes++;
         if (run.paused)

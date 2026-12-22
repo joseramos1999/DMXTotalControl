@@ -288,6 +288,7 @@ private:
         quint32 start;
         quint32 target;
         uint fadeTime;
+        uint delay;
         uint elapsed;
     };
     QHash<QPair<quint32, quint32>, RunningFade> m_runningFades;

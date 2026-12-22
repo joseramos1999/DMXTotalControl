@@ -5029,14 +5029,15 @@ QVariantList ControlMapper::ledStates(const QString &target) const
     return states;
 }
 
-qint64 ControlMapper::fadeTimeMs(const Function *f, uint fade) const
+qint64 ControlMapper::fadeTimeMs(const Function *f, uint fade, bool out) const
 {
-    if (fade == 0 || fade == Function::infiniteSpeed())
+    if (fade == Function::infiniteSpeed() || (fade == 0 && f->hasAttributeTimes() == false))
         return 0;
     // a scene reads its fades in its own tempo, the others in that of the run
     const bool beats = qobject_cast<const Scene *>(f) != nullptr ? f->tempoType() == Function::Beats
                                                                   : f->overrideTempoType() == Function::Beats;
     qint64 ms = beats ? Function::beatsToTime(fade, m_core->doc()->masterTimer()->beatTimeDuration()) : fade;
+    ms = f->attributeLength(uint(qMin(ms, qint64(UINT_MAX))), out);
     // a staggered scene: its last fixture starts later
     if (const Scene *scene = qobject_cast<const Scene *>(f))
         ms += qint64(scene->stagger()) * qMax(0, int(scene->fixtures().count()) - 1);
@@ -5052,14 +5053,14 @@ bool ControlMapper::fadingIn(const Function *f) const
         return cuelist->isRunning() && cuelist->status().fading;
     // the fade in of this run (the crossfade of its group), else its own
     const uint fade = f->overrideFadeInSpeed() == Function::defaultSpeed() ? f->fadeInSpeed() : f->overrideFadeInSpeed();
-    return qint64(f->elapsed()) < fadeTimeMs(f, fade);
+    return qint64(f->elapsed()) < fadeTimeMs(f, fade, false);
 }
 
 qint64 ControlMapper::fadeOutMs(const Function *f) const
 {
     // (the fade out of its last run: start() keeps it after the stop)
     const uint fade = f->overrideFadeOutSpeed() == Function::defaultSpeed() ? f->fadeOutSpeed() : f->overrideFadeOutSpeed();
-    return fadeTimeMs(f, fade);
+    return fadeTimeMs(f, fade, true);
 }
 
 void ControlMapper::trackFades()

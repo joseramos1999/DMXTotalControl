@@ -221,6 +221,61 @@
     </message>
 </context>
 <context>
+    <name>AttributeTimes</name>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensité</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Faisceau</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Linéaire</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <translation>Douce</translation>
+    </message>
+    <message>
+        <source>Slow start</source>
+        <translation>Départ lent</translation>
+    </message>
+    <message>
+        <source>Fast start</source>
+        <translation>Départ rapide</translation>
+    </message>
+    <message>
+        <source>Attribute</source>
+        <translation>Attribut</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Délai</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Montée</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translation>Descente</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Courbe</translation>
+    </message>
+</context>
+<context>
     <name>CapabilitiesDialog</name>
     <message>
         <source>Value ranges of %1</source>
@@ -12021,6 +12076,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>and play</source>
         <translation>et jouer</translation>
+    </message>
+    <message>
+        <source>Times per attribute</source>
+        <translation>Temps par attribut</translation>
+    </message>
+    <message>
+        <source>Intensity, colour, position and beam, each with its own delay, fades and curve. They win over the crossfade of the group</source>
+        <translation>Intensité, couleur, position et faisceau, chacun avec son délai, ses fondus et sa courbe. Ils l’emportent sur le fondu du groupe</translation>
     </message>
 </context>
 <context>

@@ -672,8 +672,9 @@ private:
     bool fadingIn(const Function *f) const;
     /** How long a function that stops fades out, in ms (0: none) */
     qint64 fadeOutMs(const Function *f) const;
-    /** A fade time of $f in ms (in beats when $f reads its fades in beats) */
-    qint64 fadeTimeMs(const Function *f, uint fade) const;
+    /** A fade time of $f in ms (in beats when $f reads its fades in beats),
+     *  with the times of its attributes */
+    qint64 fadeTimeMs(const Function *f, uint fade, bool out) const;
     /** The scenes the LEDs show the fades of: when each one stops, the
      *  time its fade out ends (on every feedback tick, before the LEDs) */
     void trackFades();

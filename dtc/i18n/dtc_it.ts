@@ -221,6 +221,61 @@
     </message>
 </context>
 <context>
+    <name>AttributeTimes</name>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensità</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Colore</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Posizione</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Fascio</translation>
+    </message>
+    <message>
+        <source>Linear</source>
+        <translation>Lineare</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <translation>Morbida</translation>
+    </message>
+    <message>
+        <source>Slow start</source>
+        <translation>Partenza lenta</translation>
+    </message>
+    <message>
+        <source>Fast start</source>
+        <translation>Partenza veloce</translation>
+    </message>
+    <message>
+        <source>Attribute</source>
+        <translation>Attributo</translation>
+    </message>
+    <message>
+        <source>Delay</source>
+        <translation>Ritardo</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Entrata</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translation>Uscita</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Curva</translation>
+    </message>
+</context>
+<context>
     <name>CapabilitiesDialog</name>
     <message>
         <source>Value ranges of %1</source>
@@ -12021,6 +12076,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>and play</source>
         <translation>e riproduci</translation>
+    </message>
+    <message>
+        <source>Times per attribute</source>
+        <translation>Tempi per attributo</translation>
+    </message>
+    <message>
+        <source>Intensity, colour, position and beam, each with its own delay, fades and curve. They win over the crossfade of the group</source>
+        <translation>Intensità, colore, posizione e fascio, ognuno con il suo ritardo, le sue dissolvenze e la sua curva. Prevalgono sulla dissolvenza del gruppo</translation>
     </message>
 </context>
 <context>

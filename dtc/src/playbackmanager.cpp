@@ -857,7 +857,7 @@ void PlaybackManager::startFunction(Function *f, int cueIndex, int fadeIn, quint
     applyLevel(f);
     m_held.insert(f->id());
     f->start(m_doc->masterTimer(), playbackParent(), startMs, fadeIn >= 0 ? uint(fadeIn) : Function::defaultSpeed(),
-             Function::defaultSpeed());
+             Function::defaultSpeed(), Function::defaultSpeed(), Function::Original, fadeIn >= 0 ? -1.0 : 1.0);
     ensurePolling();
 }
 

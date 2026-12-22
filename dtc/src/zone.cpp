@@ -435,7 +435,8 @@ void Zone::startScene(quint32 fid, bool release, int fadeMs, quint32 startMs)
     // (the crossfade of the group is ms: a sequence in beats doesn't read
     // them as beats. Without one, the function's own fades, in its tempo)
     f->start(m_doc->masterTimer(), FunctionParent(FunctionParent::ManualVCWidget, m_id), startMs, in, out,
-             Function::defaultSpeed(), m_fadeTime >= 0 ? Function::Time : Function::Original);
+             Function::defaultSpeed(), m_fadeTime >= 0 ? Function::Time : Function::Original,
+             (fadeMs >= 0 ? -1.0 : 1.0) / opt.fadeSpeed);
 
     m_active.insert(fid);
     m_lastStarted = fid;

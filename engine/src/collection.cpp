@@ -332,7 +332,7 @@ void Collection::preRun(MasterTimer *timer)
             function->setParentPriority(playbackPriority());
             // DMX Total Control: the fades it was given, in the tempo they came in
             function->start(timer, functionParent(), 0, overrideFadeInSpeed(), overrideFadeOutSpeed(), overrideDuration(),
-                            overrideTempoType());
+                            overrideTempoType(), attributeScale());
         }
         m_tick = 1;
     }

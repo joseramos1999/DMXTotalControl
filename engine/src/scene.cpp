@@ -788,13 +788,21 @@ void Scene::processValue(MasterTimer *timer, QList<Universe*> ua, uint fadeIn, c
         fc.setStart(fc.current(chIndex), chIndex);
         fc.setTarget(scv.value, chIndex);
 
-        // DMX Total Control: staggered fade, one fixture after the other
-        if (stagger() > 0)
-            fc.setDelay(stagger() * uint(qMax(0, int(fixtures().indexOf(scv.fxi)))));
+        // DMX Total Control: staggered fade, one fixture after the other, and
+        // the times of its attribute
+        const AttributeTime own = timesOf(fixture->channel(scv.channel));
+        if (stagger() > 0 || own.delay > 0)
+            fc.setDelay(stagger() * uint(qMax(0, int(fixtures().indexOf(scv.fxi)))) + uint(qMax(0, own.delay)));
+        if (own.curve >= 0)
+            fc.setCurve(own.curve);
 
         if (fc.canFade() == false)
         {
             fc.setFadeTime(0);
+        }
+        else if (own.fadeIn >= 0)
+        {
+            fc.setFadeTime(uint(own.fadeIn));
         }
         else
         {
@@ -822,9 +830,11 @@ void Scene::processValue(MasterTimer *timer, QList<Universe*> ua, uint fadeIn, c
         // here, a fade longer than its steps would never get there
         auto running = m_runningFades.constFind(qMakePair(scv.fxi, scv.channel));
         if (running != m_runningFades.constEnd() && fc.channelCount() == 1 &&
-            running->target == fc.target() && running->fadeTime - running->elapsed <= fc.fadeTime())
+            running->target == fc.target() &&
+            quint64(running->delay) + running->fadeTime - running->elapsed <= quint64(fc.delay()) + fc.fadeTime())
         {
             fc.setStart(running->start);
+            fc.setDelay(running->delay);
             fc.setFadeTime(running->fadeTime);
             fc.setElapsed(running->elapsed);
         }
@@ -843,12 +853,13 @@ void Scene::keepRunningFades()
         for (const FadeChannel &fc : channels)
         {
             if (fc.channelCount() > 1 || fc.fixture() == Fixture::invalidId() || fc.isReady() ||
-                fc.canFade() == false || fc.elapsed() >= fc.fadeTime())
+                fc.elapsed() >= quint64(fc.delay()) + fc.fadeTime())
                 continue;
             RunningFade fade;
             fade.start = fc.start();
             fade.target = fc.target();
             fade.fadeTime = fc.fadeTime();
+            fade.delay = fc.delay();
             fade.elapsed = fc.elapsed();
             m_runningFades.insert(qMakePair(fc.fixture(), fc.channel()), fade);
         }
@@ -862,7 +873,8 @@ void Scene::handleFadersEnd(MasterTimer *timer)
     /* If no fade out is needed, dismiss all the requested faders.
      * Otherwise, set all the faders to fade out and let Universe dismiss them
      * when done */
-    if (fadeout == 0 && stagger() == 0)
+    const QHash<quint32, uint> times = fadeOutTimes();
+    if (fadeout == 0 && stagger() == 0 && times.isEmpty())
     {
         dismissAllFaders();
     }
@@ -885,7 +897,7 @@ void Scene::handleFadersEnd(MasterTimer *timer)
         foreach (QSharedPointer<GenericFader> fader, m_fadersMap)
         {
             if (!fader.isNull())
-                fader->setFadeOut(true, fadeout, delays);
+                fader->setFadeOut(true, fadeout, delays, times);
         }
     }
 

@@ -677,6 +677,18 @@ private:
         bool done() const;
     };
 
+    /** DMX Total Control: how far in (0..1) the waves are since the start: in
+     *  the time of the scene, and of each attribute with one of its own
+     *  (Cuelist::TimeGroup) while they grow */
+    struct Growth
+    {
+        qreal scene = 1;
+        QList<qreal> groups;
+        qreal of(int group) const { return group >= 0 && group < groups.count() ? groups.at(group) : scene; }
+        qreal of(const QLCChannel *channel) const;
+    };
+    Growth growthLocked(uint fadeIn) const;
+
     /** DMX Total Control: what a stop with a fade out left: it goes on moving
      *  in its faders while they fade out (writeDMX) */
     struct Tail
@@ -685,7 +697,7 @@ private:
         QList<QSharedPointer<GenericFader>> faders;
         qreal phaseShift = 0;
         qreal size = 1;
-        qreal fadeFactor = 1;
+        Growth growth;
         qreal syncedBpm = 120;
     };
 
@@ -727,8 +739,8 @@ private:
     static void advanceLooks(QList<Look> &looks, const QList<qreal> &lastPos, const QList<qreal> &lastAge, uint ms);
     /** DMX Total Control: the waves of $waves into the channels of $faders
      *  that leave their FX */
-    static void writeLeaving(const QList<QSharedPointer<GenericFader>> &faders, const QHash<Key, Wave> &waves,
-                             qreal size, qreal fadeFactor);
+    void writeLeaving(const QList<QSharedPointer<GenericFader>> &faders, const QHash<Key, Wave> &waves,
+                      qreal size, const Growth &growth) const;
     /** DMX Total Control: what plays now, as a look */
     Look currentLookLocked() const;
     /** DMX Total Control: its fade in, ms (in beats when it was given in
