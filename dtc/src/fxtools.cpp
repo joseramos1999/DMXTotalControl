@@ -27,6 +27,7 @@
 #include <QDebug>
 #include <QTimer>
 #include <QColor>
+#include <QPolygonF>
 #include <QFileInfo>
 #include <algorithm>
 #include <climits>
@@ -522,62 +523,74 @@ static int repeatPeriod(int m, const std::function<bool(int, int)> &same)
     return 0;
 }
 
-FxTools::FixtureLook FxTools::lookAt(const QList<FixtureLook> &looks, int i, int n)
+QList<FxTools::FixtureLook> FxTools::looksFor(const QList<FixtureLook> &looks, int n)
 {
     const int m = int(looks.count());
+    QList<FixtureLook> row;
     if (m == 0)
-        return FixtureLook();
+        return row;
 
     // the shape and the slots of its nearest place: a mirror stays a mirror.
     // DMX Total Control: what repeats every 2 or 3 places repeats (every
     // other one backwards stretched into N R R N R N N R, or N N R R: a mirror)
-    const int nearest = nearestPlace(i, n, m);
     auto shapeAt = [&looks](int j) {
         FXScene::Own own = looks.at(j).own;
         own.shift.reset();
         own.delay.reset();
         return own;
     };
-    const int shapeRepeat = repeatPeriod(m, [&shapeAt](int a, int b) { return shapeAt(a) == shapeAt(b); });
-    FixtureLook look;
-    look.own = shapeAt(shapeRepeat > 0 ? i % shapeRepeat : nearest);
-
-    // the numbers in between the two places around it: a fan stays a fan
-    qreal t = 0;
-    if (n == m)
-        t = nearestPlace(i, n, m);
-    else if (n > 1 && m > 1)
-        t = qBound(0.0, qreal(i) * (m - 1) / (n - 1), qreal(m - 1));
-    const int low = int(std::floor(t));
-    const int high = qMin(m - 1, int(std::ceil(t)));
-    const qreal f = t - low;
-    auto between = [f](int from, int to) { return qRound(from + (to - from) * f); };
-    // each base: repeated, in between (a fan), or from its nearest place (a slot)
-    QSet<QString> params;
+    auto shiftAt = [&looks](int j) { return looks.at(j).own.shift.value_or(0); };
+    auto delayAt = [&looks](int j) { return looks.at(j).own.delay.value_or(0); };
+    auto baseAt = [&looks](const QString &param, int j) { return looks.at(j).bases.value(param, -1); };
+    // (what repeats is the same for all of them)
+    auto repeatOf = [m](const auto &value) {
+        return repeatPeriod(m, [&value](int a, int b) { return value(a) == value(b); });
+    };
+    const int shapeRepeat = repeatOf(shapeAt), shiftRepeat = repeatOf(shiftAt), delayRepeat = repeatOf(delayAt);
+    QMap<QString, int> baseRepeats;
     for (const FixtureLook &each : looks)
         for (auto it = each.bases.cbegin(); it != each.bases.cend(); ++it)
-            params.insert(it.key());
-    for (const QString &param : std::as_const(params))
+            if (baseRepeats.contains(it.key()) == false)
+                baseRepeats.insert(it.key(), repeatOf([&](int j) { return baseAt(it.key(), j); }));
+
+    for (int i = 0; i < n; i++)
     {
-        auto value = [&looks, &param](int j) { return looks.at(j).bases.value(param, -1); };
-        const int repeat = repeatPeriod(m, [&value](int a, int b) { return value(a) == value(b); });
-        int v = value(nearest);
-        if (repeat > 0)
-            v = value(i % repeat);
-        else if (interpolates(param) && value(low) >= 0 && value(high) >= 0)
-            v = between(value(low), value(high));
-        if (v >= 0)
-            look.bases.insert(param, v);
+        const int nearest = nearestPlace(i, n, m);
+        FixtureLook look;
+        look.own = shapeAt(shapeRepeat > 0 ? i % shapeRepeat : nearest);
+
+        // the numbers in between the two places around it: a fan stays a fan
+        qreal t = 0;
+        if (n == m)
+            t = nearest;
+        else if (n > 1 && m > 1)
+            t = qBound(0.0, qreal(i) * (m - 1) / (n - 1), qreal(m - 1));
+        const int low = int(std::floor(t));
+        const int high = qMin(m - 1, int(std::ceil(t)));
+        const qreal f = t - low;
+        auto between = [f](int from, int to) { return qRound(from + (to - from) * f); };
+        // each base: repeated, in between (a fan), or from its nearest place (a slot)
+        for (auto it = baseRepeats.cbegin(); it != baseRepeats.cend(); ++it)
+        {
+            const QString &param = it.key();
+            int v = baseAt(param, nearest);
+            if (it.value() > 0)
+                v = baseAt(param, i % it.value());
+            else if (interpolates(param) && baseAt(param, low) >= 0 && baseAt(param, high) >= 0)
+                v = between(baseAt(param, low), baseAt(param, high));
+            if (v >= 0)
+                look.bases.insert(param, v);
+        }
+        // the shift and the delay: repeated, or in between
+        auto offset = [&](const auto &value, int repeat) {
+            const int v = repeat > 0 ? value(i % repeat) : between(value(low), value(high));
+            return v > 0 ? std::optional<int>(v) : std::nullopt;
+        };
+        look.own.shift = offset(shiftAt, shiftRepeat);
+        look.own.delay = offset(delayAt, delayRepeat);
+        row.append(look);
     }
-    // the shift and the delay: repeated, or in between
-    auto offset = [&](const std::function<int(int)> &value) {
-        const int repeat = repeatPeriod(m, [&value](int a, int b) { return value(a) == value(b); });
-        const int v = repeat > 0 ? value(i % repeat) : between(value(low), value(high));
-        return v > 0 ? std::optional<int>(v) : std::nullopt;
-    };
-    look.own.shift = offset([&looks](int j) { return looks.at(j).own.shift.value_or(0); });
-    look.own.delay = offset([&looks](int j) { return looks.at(j).own.delay.value_or(0); });
-    return look;
+    return row;
 }
 
 QVariantList FxTools::modeCurve(int mode, int samples)
@@ -684,8 +697,9 @@ struct Sampled
 
 /** DMX Total Control: $layer (its fixtures: the places 0.. of a row) at
  *  $cyclePos, the way FXScene::previewLayer reads a stopped scene, in the
- *  order of the effect */
-QList<Sampled> sampleRow(const FXScene::Layer &layer, qreal cyclePos, qreal bpm)
+ *  order of the effect. $hung: where each one hangs, for a pattern over the
+ *  plan (none: as if they hung in that row) */
+QList<Sampled> sampleRow(const FXScene::Layer &layer, qreal cyclePos, qreal bpm, const QHash<quint32, QPointF> &hung = {})
 {
     QList<Sampled> row;
     const QList<quint32> order = FXScene::orderedFixtures(layer, layer.fixtures, nullptr);
@@ -693,8 +707,7 @@ QList<Sampled> sampleRow(const FXScene::Layer &layer, qreal cyclePos, qreal bpm)
     const QList<int> setOf = FXScene::groupSets(nullptr, order, layer.grouping, layer.groupSize, &sets);
     // a mirror: the ones on the other side go with their twins
     const QList<bool> twins = FXScene::mirrorTwins(layer, order);
-    // (a row is no plan: a pattern as if they hung in it)
-    const QList<FXScene::PlanSpot> spots = FXScene::planSpots(layer, order, {});
+    const QList<FXScene::PlanSpot> spots = FXScene::planSpots(layer, order, hung);
     for (int i = 0; i < order.count(); i++)
     {
         Sampled s;
@@ -715,7 +728,7 @@ QList<Sampled> sampleRow(const FXScene::Layer &layer, qreal cyclePos, qreal bpm)
 }
 
 /** DMX Total Control: $layer on a row of $count fixtures (IDs 0..), each
- *  one its own way from the place it takes in $looks */
+ *  one its own way ($looks: FxTools::looksFor them) */
 FXScene::Layer rowLayer(const FXScene::Layer &from, const QList<FxTools::FixtureLook> &looks, int count)
 {
     FXScene::Layer layer = from;
@@ -726,7 +739,7 @@ FXScene::Layer rowLayer(const FXScene::Layer &from, const QList<FxTools::Fixture
     {
         layer.fixtures.append(quint32(j));
         if (looks.isEmpty() == false)
-            layer.own.insert(quint32(j), FxTools::lookAt(looks, j, count).own);
+            layer.own.insert(quint32(j), looks.at(j).own);
     }
     layer.own = layer.tidyOwn();
     return layer;
@@ -746,7 +759,7 @@ QVariantList FxTools::sampleLayer(const FXScene::Layer &from, const QList<Fixtur
                                   qreal cyclePos, qreal bpm)
 {
     count = qBound(0, count, 256);
-    const FXScene::Layer layer = rowLayer(from, looks, count);
+    const FXScene::Layer layer = rowLayer(from, looksFor(looks, count), count);
     const QList<Sampled> row = sampleRow(layer, cyclePos, bpm);
     // pan/tilt: -1..1 is the widest swing of its fixtures, as the previews draw it
     const int scale = widestSwing(layer);
@@ -1169,6 +1182,14 @@ FxMacros::FxMacros(Programmer *programmer, QObject *parent)
         });
     }
     m_shown = showMacros();
+
+    if (programmer != nullptr)
+    {
+        auto forget = [this]() { m_stages.clear(); };
+        connect(programmer, &Programmer::selectionChanged, this, forget);
+        connect(programmer, &Programmer::valuesChanged, this, forget);
+        connect(programmer, &Programmer::channelsChanged, this, forget);
+    }
 }
 
 void FxMacros::buildFactory()
@@ -1477,6 +1498,46 @@ void FxMacros::buildFactory()
     add("any-saw-down", tr("Saw down", "FX macro for any parameter"), "any", { any(15) });
     add("any-triangle", tr("Triangle", "FX macro for any parameter"), "any", { any(19) });
     add("any-pulse", tr("Pulse", "FX macro for any parameter"), "any", { any(9) });
+
+    // DMX Total Control (FX ola C): «En el plano»: patterns over the 2D plan
+    // for the parameter chosen too (resolveAny), a pass or a turn every
+    // 1 / $multiplier beats of the show: soft ones (3) and hits with a tail (15)
+    auto pattern = [&onBeat](int plan, int mode, int width, qreal multiplier, int repeat = 1) {
+        FXScene::Layer l = onBeat(QStringLiteral("*"), mode, 100, multiplier);
+        l.wave = -1;
+        l.plan = plan;
+        l.planWidth = width;
+        l.planRepeat = repeat;
+        return l;
+    };
+    add("plan-spiral", tr("Spiral"), "plan", { pattern(FXScene::PlanSpiral, 3, 50, 0.25, 2) });
+    add("plan-burst", tr("Burst"), "plan", { pattern(FXScene::PlanCentre, 15, 30, 0.5) });
+    FXScene::Layer implode = pattern(FXScene::PlanCentre, 15, 30, 0.5);
+    implode.order = FXScene::Reversed;
+    add("plan-implode", tr("Implosion"), "plan", { implode });
+    add("plan-rings", tr("Rings"), "plan", { pattern(FXScene::PlanCentre, 3, 100, 0.25, 3) });
+    FXScene::Layer bounce = pattern(FXScene::PlanLine, 15, 30, 0.25);
+    bounce.planBounce = true;
+    add("plan-bounce", tr("There and back"), "plan", { bounce });
+    add("plan-sweep", tr("Sweep"), "plan", { pattern(FXScene::PlanLine, 15, 30, 0.5) });
+    FXScene::Layer backFront = pattern(FXScene::PlanLine, 3, 50, 0.25);
+    backFront.planAngle = 90;
+    add("plan-back-front", tr("Back to front"), "plan", { backFront });
+    FXScene::Layer diagonal = pattern(FXScene::PlanLine, 3, 100, 0.25);
+    diagonal.planAngle = 45;
+    add("plan-diagonal", tr("Diagonal"), "plan", { diagonal });
+    add("plan-beacon", tr("Lighthouse"), "plan", { pattern(FXScene::PlanAround, 15, 30, 0.25) });
+    add("plan-propeller", tr("Propeller"), "plan", { pattern(FXScene::PlanAround, 3, 50, 0.25, 3) });
+    // (a colour: «Rainbow», whatever the parameter chosen)
+    QList<FXScene::Layer> turning = rainbow;
+    for (FXScene::Layer &l : turning)
+    {
+        l.bpm = 120;
+        l.syncBpm = true;
+        l.multiplier = 0.125;
+        l.plan = FXScene::PlanSpiral;
+    }
+    add("plan-rainbow", tr("Rainbow spiral"), "plan", turning, rgbAndCmy);
 }
 
 QVariantMap FxMacros::recipe(const QString &id) const
@@ -1529,6 +1590,7 @@ QVariantMap FxMacros::entryOf(const Macro &m) const
         // DMX Total Control (FX ola B): the browser
         { "favourite", m.category != QLatin1String("show") && m_favourites.contains(m.id) },
         { "anyParam", anyParam(m) },
+        { "onPlan", onPlan(m) },
         { "search", FxTools::searchFold(m.name) }
     };
 }
@@ -1707,12 +1769,63 @@ bool FxMacros::resolveAny(Macro &m, const QString &param) const
         if (l.param != QLatin1String("*"))
             continue;
         l.param = on;
+        // (over the plan: as the macros of intensity; or 3 to 5, 15 to 17)
+        if (l.plan != FXScene::NoPlan && on == QLatin1String("dimmer"))
+        {
+            l.swing = 200;
+            m.bases.insert(on, 0);
+        }
+        else if (l.plan != FXScene::NoPlan)
+        {
+            const QList<int> bases = stageOf({ on }).bases.value(on);
+            if (std::count_if(bases.cbegin(), bases.cend(), [](int value) { return value > 128; }) * 2 > bases.count())
+                l.mode += 2;
+        }
         // (the pan or the tilt alone: a movement at the size of «Tilt saw»,
         // never the whole turn of the head)
         if (FXScene::isMotion(on))
             l.swing = qMin(l.swing, 40);
     }
     return true;
+}
+
+bool FxMacros::onPlan(const Macro &m)
+{
+    bool plan = false;
+    for (const FXScene::Layer &l : m.layers)
+    {
+        if (l.isPanTilt())
+            return false;
+        plan = plan || l.plan != FXScene::NoPlan;
+    }
+    return plan;
+}
+
+FxMacros::Stage FxMacros::stageOf(const QStringList &params) const
+{
+    const auto known = m_stages.constFind(params);
+    if (known != m_stages.constEnd())
+        return known.value();
+    Stage stage;
+    if (m_programmer != nullptr)
+    {
+        QSet<quint32> with;
+        for (const QString &param : params)
+            for (quint32 fid : m_programmer->selectionWith(param))
+                with.insert(fid);
+        for (quint32 fid : m_programmer->selectionIds())
+            if (with.contains(fid))
+                stage.fixtures.append(fid);
+        QSet<QString> read(params.cbegin(), params.cend());
+        for (const QSet<QString> &colour : { QSet<QString>({ "red", "green", "blue" }), QSet<QString>({ "cyan", "magenta", "yellow" }) })
+            if (read.intersects(colour))
+                read.unite(colour);
+        for (const QString &param : std::as_const(read))
+            for (quint32 fid : std::as_const(stage.fixtures))
+                stage.bases[param].append(m_programmer->fxBase(fid, param));
+    }
+    m_stages.insert(params, stage);
+    return stage;
 }
 
 QString FxMacros::applyBlocked(const QString &id, const QString &param) const
@@ -1878,9 +1991,10 @@ QString FxMacros::duplicate(const QString &id, const QString &param)
     if (resolve(id, &m) == false || resolveAny(m, param) == false || mineFull())
         return QString();
     // a copy of one of the factory goes on by its rules (one for any
-    // parameter has none: it is a plain FX on its parameter now)
+    // parameter, or over the plan, has none: it is a plain FX on its
+    // parameter now)
     if (m.factory)
-        m.rules = m.category == QLatin1String("any") ? QString() : m.category;
+        m.rules = m.category == QLatin1String("any") || m.category == QLatin1String("plan") ? QString() : m.category;
     m.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
     m.name = uniqueName(m_user, cleanName(tr("%1 (copy)").arg(m.name)));
     m.category = QStringLiteral("user");
@@ -1968,22 +2082,73 @@ bool isMotionParam(const QString &param)
 }
 }
 
-QVariantMap FxMacros::sample(const QString &id, qreal ms) const
+QVariantMap FxMacros::sample(const QString &id, qreal ms, const QString &param) const
 {
     Macro m;
     if (resolve(id, &m) == false || m.layers.isEmpty())
         return QVariantMap();
-    const int n = PreviewCount;
+    int n = PreviewCount;
+    // over the plan: the fixtures it would go on, by their place in the
+    // selection: where they hang, the values they have
+    const bool hanging = onPlan(m);
+    Stage stage;
+    QHash<quint32, QPointF> hung;
+    if (hanging)
+    {
+        // (one for any parameter that has none, or pan/tilt: as a light)
+        const QString dimmer = QStringLiteral("dimmer");
+        const Macro whole = m;
+        if (resolveAny(m, param) == false)
+            resolveAny(m, dimmer);
+        QStringList params;
+        for (const FXScene::Layer &l : std::as_const(m.layers))
+            params.append(l.param);
+        stage = stageOf(params);
+        n = int(stage.fixtures.count());
+        const QHash<quint32, QPointF> places = FXScene::patchPlaces(m_doc);
+        for (int j = 0; j < n; j++)
+            if (places.contains(stage.fixtures.at(j)))
+                hung.insert(quint32(j), places.value(stage.fixtures.at(j)));
+        if (n == 0)
+        {
+            // nothing to go on: a stage of 8 x 4
+            m = whole;
+            resolveAny(m, dimmer);
+            n = 32;
+            for (int j = 0; j < n; j++)
+                hung.insert(quint32(j), QPointF(1000.0 * (j % 8), 1000.0 * (j / 8)));
+        }
+    }
+    // where each one is drawn
+    QHash<quint32, QPointF> spots = hung;
+    QRectF area = QPolygonF(hung.values()).boundingRect();
+    if (hanging && area.width() < 50 && area.height() < 50)
+    {
+        // (all in one place: in a row, as FXScene::planSpots plays them)
+        for (int j = 0; j < n; j++)
+            spots.insert(quint32(j), QPointF(1000.0 * j, 0));
+        area = QRectF(0, 0, 1000.0 * (n - 1), 0);
+    }
+    // the value a parameter starts from: the macro's, the one it has, the one
+    // of its virtual dimmer ($virtualBase), or a likely one
+    auto baseOf = [&m, &stage](const QString &on, int place, int virtualBase = -1) {
+        const int now = m.bases.contains(on) ? m.bases.value(on) : stage.bases.value(on).value(place, -1);
+        return now >= 0 ? qreal(now) : virtualBase >= 0 ? qreal(virtualBase) : previewBase(on);
+    };
     const qreal showBpm = m_doc != nullptr && m_doc->masterTimer() != nullptr ? qMax(0.0, m_doc->masterTimer()->bpm())
                                                                              : 120.0;
     static const QStringList rgb = { "red", "green", "blue" }, cmy = { "cyan", "magenta", "yellow" };
 
     // each layer on a row of n, each fixture from its place
+    // shortcut: all of its layers on all of the fixtures, when macros of «Mías»
+    // with several parameters get used over rigs where some lack one, each on its own
     QList<FXScene::Layer> rows;
+    QList<QList<FxTools::FixtureLook>> placed;
     int scale = 1;
     for (int i = 0; i < m.layers.count(); i++)
     {
-        rows.append(rowLayer(m.layers.at(i), m.looks.value(i), n));
+        placed.append(FxTools::looksFor(m.looks.value(i), n));
+        rows.append(rowLayer(m.layers.at(i), placed.last(), n));
         // (the movement: -1..1 is the widest swing of all of it)
         if (isMotionParam(rows.last().param))
             scale = qMax(scale, widestSwing(rows.last()));
@@ -1999,11 +2164,12 @@ QVariantMap FxMacros::sample(const QString &id, qreal ms) const
         const FXScene::Layer &row = rows.at(i);
         const qreal bpm = row.syncBpm ? showBpm : row.bpm;
         const qreal cycle = ms / 60000.0 * bpm * row.multiplier;
-        layers.append(QVariantMap({ { "param", row.param },
-                                    { "cycle", cycle },
-                                    { "values", FxTools::sampleLayer(m.layers.at(i), m.looks.value(i), n, cycle, bpm) } }));
-        const QList<Sampled> sampled = sampleRow(row, cycle, bpm);
-        if (isMotionParam(row.param))
+        if (hanging == false)
+            layers.append(QVariantMap({ { "param", row.param },
+                                        { "cycle", cycle },
+                                        { "values", FxTools::sampleLayer(m.layers.at(i), m.looks.value(i), n, cycle, bpm) } }));
+        const QList<Sampled> sampled = sampleRow(row, cycle, bpm, hung);
+        if (hanging == false && isMotionParam(row.param))
         {
             position = true;
             for (const Sampled &s : sampled)
@@ -2021,14 +2187,13 @@ QVariantMap FxMacros::sample(const QString &id, qreal ms) const
         // (one by parameter: the first one)
         if (levels.contains(row.param))
             continue;
-        const QList<FxTools::FixtureLook> looks = m.looks.value(i);
+        const int virtualBase = row.param == QLatin1String("dimmer") ? row.virtualBase : -1;
         QList<qreal> values(n, 0.0);
         for (const Sampled &s : sampled)
         {
-            const FxTools::FixtureLook look = looks.isEmpty() ? FxTools::FixtureLook() : FxTools::lookAt(looks, s.place, n);
+            const FxTools::FixtureLook look = placed.at(i).value(s.place);
             const qreal base = look.bases.contains(row.param) ? qreal(look.bases.value(row.param))
-                               : m.bases.contains(row.param) ? qreal(m.bases.value(row.param))
-                                                             : previewBase(row.param);
+                                                              : baseOf(row.param, s.place, virtualBase);
             // (as FXScene writes it: the base and the wave around it)
             values[s.place] = qBound(0.0, base + s.value * qreal(s.shape.swing) / 100.0 * 0.5 * 255.0, 255.0) / 255.0;
         }
@@ -2044,14 +2209,28 @@ QVariantMap FxMacros::sample(const QString &id, qreal ms) const
         hasCmy = hasCmy || levels.contains(c);
     const QString kind = position ? QStringLiteral("position") : hasRgb || hasCmy ? QStringLiteral("colour")
                                                                                   : QStringLiteral("level");
-    QVariantList dots;
+    // (one that is not on the plan has no dot)
+    QList<int> drawn;
     for (int j = 0; j < n; j++)
+        if (hanging == false || spots.contains(quint32(j)))
+            drawn.append(j);
+    // (many of them: one of every few, line by line, whatever the order they
+    // were selected in)
+    const int every = hanging ? (int(drawn.count()) + PlanDots - 1) / PlanDots : 1;
+    if (every > 1)
     {
-        auto channel = [&](const QString &param) {
-            if (levels.contains(param))
-                return levels.value(param).at(j);
-            return (m.bases.contains(param) ? qreal(m.bases.value(param)) : previewBase(param)) / 255.0;
+        const bool rowsFirst = area.width() >= area.height();
+        auto line = [&spots, rowsFirst](int j) {
+            const QPointF p = spots.value(quint32(j));
+            return rowsFirst ? std::make_pair(p.y(), p.x()) : std::make_pair(p.x(), p.y());
         };
+        std::sort(drawn.begin(), drawn.end(), [&line](int a, int b) { return line(a) < line(b); });
+    }
+    QVariantList dots;
+    for (int k = 0; k < drawn.count(); k += every)
+    {
+        const int j = drawn.at(k);
+        auto channel = [&](const QString &on) { return levels.contains(on) ? levels.value(on).at(j) : baseOf(on, j) / 255.0; };
         // the brightness: its dimmer, else (a level) its first parameter
         qreal level = 1.0;
         if (levels.contains(QStringLiteral("dimmer")))
@@ -2065,11 +2244,14 @@ QVariantMap FxMacros::sample(const QString &id, qreal ms) const
             colour = QColor::fromRgbF(float(1.0 - channel("cyan")), float(1.0 - channel("magenta")),
                                       float(1.0 - channel("yellow")))
                          .name();
+        const QPointF at = hanging ? spots.value(quint32(j)) - area.topLeft() : points.at(j);
         dots.append(QVariantMap({ { "level", level },
                                   { "colour", colour },
-                                  { "x", points.at(j).x() },
-                                  { "y", points.at(j).y() } }));
+                                  { "x", at.x() },
+                                  { "y", at.y() } }));
     }
+    if (hanging)
+        return { { "kind", kind }, { "dots", dots }, { "width", area.width() }, { "depth", area.height() } };
     return { { "kind", kind }, { "dots", dots }, { "layers", layers } };
 }
 

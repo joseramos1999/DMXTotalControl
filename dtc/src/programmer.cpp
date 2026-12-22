@@ -3025,7 +3025,7 @@ int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QSt
         const QList<quint32> fixtures = chosen.at(i);
         if (fixtures.isEmpty())
             continue;
-        const QList<FxTools::FixtureLook> placed = looks.value(i);
+        const QList<FxTools::FixtureLook> placed = FxTools::looksFor(looks.value(i), int(fixtures.count()));
         if (placed.isEmpty() == false)
         {
             const QStringList params = layer.isPanTilt() ? QStringList({ "pan", "tilt" }) : QStringList({ layer.param });
@@ -3044,9 +3044,8 @@ int Programmer::applyFxMacro(const QList<FXScene::Layer> &layers, const QMap<QSt
         layer.own.clear();
         for (int j = 0; j < fixtures.count() && placed.isEmpty() == false; j++)
         {
-            const FxTools::FixtureLook look = FxTools::lookAt(placed, j, int(fixtures.count()));
-            layer.own.insert(fixtures.at(j), look.own);
-            lookBases.append(qMakePair(fixtures.at(j), look.bases));
+            layer.own.insert(fixtures.at(j), placed.at(j).own);
+            lookBases.append(qMakePair(fixtures.at(j), placed.at(j).bases));
         }
         layer.own = layer.tidyOwn();
         if (layer.link > 0)
@@ -3225,6 +3224,17 @@ QList<FxTools::FixtureLook> Programmer::fxFixtureLooks(const FXScene::Layer &lay
         auto it = m_values.constFind(qMakePair(fid, channel));
         return it != m_values.constEnd() ? int(it.value()) : -1;
     });
+}
+
+int Programmer::fxBase(quint32 fixtureId, const QString &param) const
+{
+    const Fixture *fxi = m_doc->fixture(fixtureId);
+    const quint32 c = FXScene::channelFor(fxi, param);
+    const QLCChannel *ch = fxi != nullptr ? fxi->channel(c) : nullptr;
+    if (ch == nullptr)
+        return -1;
+    auto it = m_values.constFind(qMakePair(fixtureId, c));
+    return it != m_values.constEnd() ? int(it.value()) : int(ch->defaultValue());
 }
 
 int Programmer::swapFxShape(const QString &param, const QVariantMap &shape)

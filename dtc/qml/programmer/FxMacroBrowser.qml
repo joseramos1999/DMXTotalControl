@@ -29,8 +29,10 @@ import "fxbrowser.js" as Browser
  * (FX ola B) The FX macros of Programar › FX: a search, the category chips
  * and the tiles. A click puts a macro on the selection, Shift+click adds it
  * on top of the other FX; the tile under the mouse plays it on a row of 8
- * dots. A menu on each tile (a right click, its ⋯) and on the library (the
- * ⋯ of the title: export and import .dtcfxlib files).
+ * dots. (FX ola C) «On the plan» is a gallery: its tiles, bigger, all play at
+ * once on the selected fixtures where they hang. A menu on each tile (a right
+ * click, its ⋯) and on the library (the ⋯ of the title: export and import
+ * .dtcfxlib files).
  */
 ColumnLayout {
     id: browser
@@ -53,7 +55,9 @@ ColumnLayout {
     /** Narrow (1100 px): smaller tiles, the drawing under the ★ and the ⋯,
      *  two of them a row as the old column had */
     readonly property bool compact: width < 250
-    readonly property int columns: Browser.columns(width - 10, compact ? 48 : 118, 4)
+    /** The patterns over the plan: every tile plays, no mouse needed */
+    readonly property bool gallery: chip === "plan"
+    readonly property int columns: Browser.columns(width - 10, gallery ? 110 : compact ? 48 : 118, 4)
     /** A short line under the tiles, for 4 s */
     property string status: ""
     readonly property bool menuOpen: macroMenu.visible || libraryMenu.visible || chipMenu.visible
@@ -67,6 +71,9 @@ ColumnLayout {
     property real previewMs: 0
     /** Core.fxMacros.sample of the tile under the mouse, previewMs after it came */
     property var sampled: ({})
+    /** Core.fxMacros.sample of each tile of the gallery, by id */
+    property var scenes: ({})
+    property double galleryStart: 0
     /** The last dots of a movement: their trail */
     property var trail: []
     readonly property var dotColours: ["#ae3ec9", "#3d8bfd", "#30a46c", "#f5a524", "#e5484d", "#17a2b8", "#d6336c", "#adb5bd"]
@@ -93,6 +100,7 @@ ColumnLayout {
         case "colour": return qsTr("Colour")
         case "beam": return qsTr("Beam")
         case "any": return qsTr("Any parameter")
+        case "plan": return qsTr("On the plan")
         case "user": return qsTr("Mine")
         case "show": return qsTr("This show")
         default: return key
@@ -107,8 +115,26 @@ ColumnLayout {
         case "colour": return Theme.iconPalette
         case "beam": return Theme.iconTarget
         case "any": return Theme.iconAsterisk
+        case "plan": return Theme.iconLocate
         case "user": return Theme.iconFolder
         case "show": return Theme.iconFile
+        default: return ""
+        }
+    }
+    /** What a macro over the plan does, in a sentence ("": another one) */
+    function helpOf(id) {
+        switch (id) {
+        case "plan-spiral": return qsTr("Two arms that turn around the centre")
+        case "plan-burst": return qsTr("A hit that starts in the centre and opens out")
+        case "plan-implode": return qsTr("A hit that starts at the edges and closes in on the centre")
+        case "plan-rings": return qsTr("Three soft rings that open from the centre")
+        case "plan-bounce": return qsTr("A hit that crosses from side to side and comes back")
+        case "plan-sweep": return qsTr("A hit that crosses from side to side, always the same way")
+        case "plan-back-front": return qsTr("A soft wave from the back of the stage to the audience")
+        case "plan-diagonal": return qsTr("A soft wave from corner to corner")
+        case "plan-beacon": return qsTr("One arm that turns around the centre, with a tail")
+        case "plan-propeller": return qsTr("Three soft blades that turn around the centre")
+        case "plan-rainbow": return qsTr("The colours of the rainbow in a spiral that turns")
         default: return ""
         }
     }
@@ -151,8 +177,13 @@ ColumnLayout {
     }
     function samplePreview() {
         previewMs = Date.now() - previewStart
-        sampled = Core.fxMacros.sample(hoveredId, previewMs)
+        sampled = Core.fxMacros.sample(hoveredId, previewMs, param)
         trail = sampled.kind === "position" ? trail.concat([sampled.dots]).slice(-10) : []
+    }
+    function sampleGallery() {
+        let now = {}
+        groups.forEach(g => g.items.forEach(m => now[m.id] = Core.fxMacros.sample(m.id, Date.now() - galleryStart, param)))
+        scenes = now
     }
 
     /** The menu of macro $m: by a right click at $x, $y of $item, or under
@@ -218,9 +249,19 @@ ColumnLayout {
         interval: 40
         repeat: true
         triggeredOnStart: true
-        running: browser.hoveredId.length > 0 && browser.visible && !browser.menuOpen
+        running: browser.hoveredId.length > 0 && browser.visible && !browser.menuOpen && !browser.gallery
         onTriggered: browser.samplePreview()
         onRunningChanged: if (!running) { browser.sampled = ({}); browser.trail = [] }
+    }
+    // the gallery, while it is seen (a menu open: it holds still)
+    Timer {
+        objectName: "galleryTimer"
+        interval: 50
+        repeat: true
+        triggeredOnStart: true
+        running: browser.gallery && browser.visible && !browser.menuOpen && browser.Window.visibility !== Window.Minimized
+        onRunningChanged: if (running) browser.galleryStart = Date.now()
+        onTriggered: browser.sampleGallery()
     }
     // (the tiles made again: the one under the mouse says so again)
     onGroupsChanged: hoveredId = ""
@@ -371,9 +412,18 @@ ColumnLayout {
                     width: tilesColumn.width
                     spacing: 4
                     visible: modelData.items.length > 0
+                    /** Why its macros, for the parameter chosen, are faded; or "" */
+                    readonly property string blocked: {
+                        const any = browser.hasSelection && ["any", "plan"].includes(modelData.key)
+                                  ? modelData.items.find(m => m.anyParam) : undefined
+                        return any === undefined ? "" : browser.blockedOf(any)
+                    }
 
                     Text {
-                        text: browser.chipName(group.modelData.key)
+                        objectName: "macroGroup_" + group.modelData.key
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: browser.chipName(group.modelData.key) + (group.blocked.length > 0 ? " · " + group.blocked : "")
                         color: Theme.textFaint
                         font.pixelSize: 10
                     }
@@ -394,6 +444,9 @@ ColumnLayout {
                                 /** What its tip says */
                                 readonly property string tip: {
                                     let lines = [modelData.name]
+                                    const help = browser.helpOf(modelData.id)
+                                    if (help.length > 0)
+                                        lines.push(help)
                                     if (fromShow)
                                         lines.push(qsTr("An FX scene of this show"))
                                     if (!browser.hasSelection)
@@ -408,7 +461,7 @@ ColumnLayout {
                                     return lines.join("\n")
                                 }
                                 width: (tilesColumn.width - (browser.columns - 1) * 4) / browser.columns
-                                height: browser.compact ? 46 : 54
+                                height: browser.gallery ? Math.round(width * 0.6) + 24 : browser.compact ? 46 : 54
                                 radius: Theme.radiusSmall
                                 color: tileHover.hovered ? Theme.surfaceHover : Theme.surfaceRaised
                                 border.color: Theme.border
@@ -453,7 +506,7 @@ ColumnLayout {
                                     }
                                 }
                                 FxShape {
-                                    visible: !tile.previewing
+                                    visible: !tile.previewing && !browser.gallery
                                     anchors { left: parent.left; right: parent.right; top: parent.top }
                                     // (the drawing between the badges and the ⋯; a
                                     // small tile: under them)
@@ -475,7 +528,16 @@ ColumnLayout {
                                     anchors.topMargin: browser.compact ? 13 : 4
                                     height: browser.compact ? 16 : 26
                                     active: tile.previewing
-                                    sourceComponent: previewComponent
+                                    sourceComponent: browser.sampled.width === undefined ? previewComponent : planPreview
+                                }
+                                // the gallery: the macro on the plan
+                                Loader {
+                                    anchors { fill: parent; margins: 4; bottomMargin: 20 }
+                                    active: browser.gallery
+                                    sourceComponent: PlanDots {
+                                        objectName: "planDots_" + tile.modelData.id
+                                        scene: browser.scenes[tile.modelData.id] || ({})
+                                    }
                                 }
                                 Text {
                                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 }
@@ -694,6 +756,45 @@ ColumnLayout {
                 }
             }
         }
+    }
+
+    // ... or, one over the plan, the fixtures where they hang (seen from above,
+    // the audience below)
+    component PlanDots: Canvas {
+        id: planDots
+        /** Core.fxMacros.sample */
+        property var scene: ({})
+        onSceneChanged: requestPaint()
+        onPaint: {
+            let ctx = getContext("2d")
+            ctx.reset()
+            const dots = scene.dots || []
+            if (dots.length === 0)
+                return
+            const margin = Math.min(7, height / 8), w = width - 2 * margin, h = height - 2 * margin
+            const scale = Math.min(w / Math.max(1, scene.width), h / Math.max(1, scene.depth))
+            const left = (width - scene.width * scale) / 2, top = (height - scene.depth * scale) / 2
+            // (as big as they fit without touching)
+            const room = Math.sqrt(Math.max(1, scene.width * scale) * Math.max(1, scene.depth * scale) / dots.length)
+            const alone = Math.max(scene.width, scene.depth) * scale / dots.length
+            const r = dots.length < 2 ? Math.min(6, h / 2) : Math.max(1.2, Math.min(6, Math.max(room, alone) * 0.36))
+            ctx.lineWidth = 1
+            ctx.strokeStyle = Theme.borderStrong
+            for (let i = 0; i < dots.length; i++) {
+                const d = dots[i]
+                ctx.beginPath()
+                ctx.arc(left + d.x * scale, top + d.y * scale, r, 0, Math.PI * 2)
+                ctx.globalAlpha = 1
+                ctx.stroke()
+                ctx.globalAlpha = Math.max(0, Math.min(1, d.level))
+                ctx.fillStyle = d.colour.length > 0 ? d.colour : browser.lampColour
+                ctx.fill()
+            }
+        }
+    }
+    Component {
+        id: planPreview
+        PlanDots { objectName: "planPreview"; scene: browser.sampled }
     }
 
     // ------------------------------------------------------------ menus

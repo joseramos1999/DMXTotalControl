@@ -25,10 +25,10 @@
 // the search is folded by Core.fxMacros.searchKey (no case, no accents).
 
 /** The category chips, in their order */
-var chips = ["all", "favourites", "position", "intensity", "colour", "beam", "any", "user", "show"]
+var chips = ["all", "favourites", "position", "intensity", "colour", "beam", "any", "plan", "user", "show"]
 
 /** The groups «all» shows, in their order */
-var kinds = ["position", "intensity", "colour", "beam", "any", "user", "show"]
+var kinds = ["position", "intensity", "colour", "beam", "any", "plan", "user", "show"]
 
 /** Whether macro $m matches $query (folded): its name holds it */
 function matches(m, query) {

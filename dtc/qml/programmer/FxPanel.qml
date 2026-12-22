@@ -281,6 +281,8 @@ RowLayout {
                 font.pixelSize: Theme.fontLarge
                 font.weight: Font.Bold
                 elide: Text.ElideRight
+                // (no room left: nothing, never over the count)
+                clip: true
             }
             Text {
                 // (FX ola B: as wide for any count, or none selected, so the

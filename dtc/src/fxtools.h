@@ -122,12 +122,12 @@ namespace FxTools
     /** The place (0..m-1) of $m looks the fixture $i of $n takes: the first
      *  the first, the last the last, the ones in between spread */
     int nearestPlace(int i, int n, int m);
-    /** What the fixture $i of $n takes from $looks: the shape and the slots
-     *  from its nearest place, the other bases, the shift and the delay in
+    /** What each one of $n fixtures takes from $looks (none: none): the shape
+     *  and the slots from its nearest place, the other bases, the shift and the delay in
      *  between the two places around it. DMX Total Control: what repeats
      *  every 2 or 3 places (twice at least: every other one backwards, two
      *  colours) repeats so on any count; halves, fans and delays stretch */
-    FixtureLook lookAt(const QList<FixtureLook> &looks, int i, int n);
+    QList<FixtureLook> looksFor(const QList<FixtureLook> &looks, int n);
 
     /** $samples values (-1..1) of a mode, to draw it */
     QVariantList modeCurve(int mode, int samples);
@@ -177,9 +177,10 @@ class FxMacros : public QObject
     /** [{ id, name, category, factory, panTilt, figure, rotate, mode, params,
      *  perFixture (saved fixture by fixture), fixtureCount (how many).
      *  DMX Total Control (FX ola B): favourite, anyParam (a shape for the
-     *  parameter chosen when it goes on: category "any"), search (the name
-     *  as a search compares it: searchKey) }]: the factory ones, then the
-     *  user's ("user") */
+     *  parameter chosen when it goes on: categories "any" and "plan"),
+     *  onPlan (a pattern over the 2D plan: its preview has the fixtures
+     *  where they hang), search (the name as a search compares it:
+     *  searchKey) }]: the factory ones, then the user's ("user") */
     Q_PROPERTY(QVariantList macros READ macros NOTIFY macrosChanged)
     /** DMX Total Control (FX ola B): «Este show»: the FX scenes of the show
      *  as macros, the same keys as macros() (category "show", id
@@ -246,9 +247,15 @@ public:
      *  blue, else its cyan, magenta and yellow) or "position" (pan/tilt),
      *  dots: [{ level 0..1, colour "#rrggbb" ("" but a colour), x, y
      *  (-1..1, by the widest swing) }], layers: [{ param, cycle,
-     *  values (FxTools::sampleLayer) }] }; {} for no macro */
-    Q_INVOKABLE QVariantMap sample(const QString &id, qreal ms) const;
+     *  values (FxTools::sampleLayer) }] }; {} for no macro.
+     *  One over the 2D plan (onPlan): on the selected fixtures it would go
+     *  on, from the values they have (one for any parameter: on $param, as
+     *  apply), PlanDots of them at most; with none, on a stage of 8 x 4.
+     *  Its x and y are mm from the first one of the left and of the back;
+     *  width and depth, what they take; no layers */
+    Q_INVOKABLE QVariantMap sample(const QString &id, qreal ms, const QString &param = QString()) const;
     static const int PreviewCount = 8;
+    static const int PlanDots = 100;
 
     /** DMX Total Control (FX ola B): the library. A .dtcfxlib file
      *  { format "dtc-fx-library", version 1, macros: [the objects of the
@@ -344,8 +351,24 @@ private:
     bool fromProgrammer(Macro &m);
     /** A layer on "*": a macro for any parameter */
     static bool anyParam(const Macro &m);
-    /** Its "*" on $param (else the last one touched); false when it can't */
+    /** Its "*" on $param (else the last one touched); false when it can't.
+     *  DMX Total Control: with a pattern over the plan, the dimmer from dark
+     *  to full, another one from the value it has: down when most of the
+     *  fixtures have it above half */
     bool resolveAny(Macro &m, const QString &param) const;
+    /** DMX Total Control: a pattern over the 2D plan, but on pan/tilt (whose
+     *  preview is the movement) */
+    static bool onPlan(const Macro &m);
+    /** DMX Total Control: the selected fixtures an FX on one of $params goes
+     *  on, in their order, and the value each one has of them (and of the
+     *  rest of a colour). Kept until the selection or a value changes: the
+     *  previews ask for it many times a second */
+    struct Stage
+    {
+        QList<quint32> fixtures;
+        QHash<QString, QList<int>> bases;
+    };
+    Stage stageOf(const QStringList &params) const;
     static QJsonObject macroToJson(const Macro &m);
     /** $obj as a macro. $strict (an import): anything wrong in it, false */
     static bool macroFromJson(const QJsonObject &obj, Macro *m, bool strict);
@@ -376,6 +399,7 @@ private:
     QStringList m_favourites;
     QTimer *m_showTimer = nullptr;
     QVariantList m_shown;
+    mutable QHash<QStringList, Stage> m_stages;
 };
 
 #endif

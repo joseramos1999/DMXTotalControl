@@ -4872,6 +4872,54 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Nothing of the file comes in</source>
         <translation>No entra nada del archivo</translation>
     </message>
+    <message>
+        <source>On the plan</source>
+        <translation>En el plano</translation>
+    </message>
+    <message>
+        <source>Two arms that turn around the centre</source>
+        <translation>Dos brazos que giran alrededor del centro</translation>
+    </message>
+    <message>
+        <source>A hit that starts in the centre and opens out</source>
+        <translation>Un golpe que sale del centro y se abre</translation>
+    </message>
+    <message>
+        <source>A hit that starts at the edges and closes in on the centre</source>
+        <translation>Un golpe que sale de los bordes y se cierra hacia el centro</translation>
+    </message>
+    <message>
+        <source>Three soft rings that open from the centre</source>
+        <translation>Tres anillos suaves que se abren desde el centro</translation>
+    </message>
+    <message>
+        <source>A hit that crosses from side to side and comes back</source>
+        <translation>Un golpe que cruza de lado a lado y vuelve</translation>
+    </message>
+    <message>
+        <source>A hit that crosses from side to side, always the same way</source>
+        <translation>Un golpe que cruza de lado a lado, siempre en el mismo sentido</translation>
+    </message>
+    <message>
+        <source>A soft wave from the back of the stage to the audience</source>
+        <translation>Una ola suave del fondo del escenario al público</translation>
+    </message>
+    <message>
+        <source>A soft wave from corner to corner</source>
+        <translation>Una ola suave de esquina a esquina</translation>
+    </message>
+    <message>
+        <source>One arm that turns around the centre, with a tail</source>
+        <translation>Un brazo que gira alrededor del centro, con estela</translation>
+    </message>
+    <message>
+        <source>Three soft blades that turn around the centre</source>
+        <translation>Tres palas suaves que giran alrededor del centro</translation>
+    </message>
+    <message>
+        <source>The colours of the rainbow in a spiral that turns</source>
+        <translation>Los colores del arcoíris en una espiral que gira</translation>
+    </message>
 </context>
 <context>
     <name>FxMacros</name>
@@ -5191,6 +5239,50 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>%n macro exportada a %1</numerusform>
             <numerusform>%n macros exportadas a %1</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Espiral</translation>
+    </message>
+    <message>
+        <source>Burst</source>
+        <translation>Explosión</translation>
+    </message>
+    <message>
+        <source>Implosion</source>
+        <translation>Implosión</translation>
+    </message>
+    <message>
+        <source>Rings</source>
+        <translation>Anillos</translation>
+    </message>
+    <message>
+        <source>There and back</source>
+        <translation>Ida y vuelta</translation>
+    </message>
+    <message>
+        <source>Sweep</source>
+        <translation>Barrido</translation>
+    </message>
+    <message>
+        <source>Back to front</source>
+        <translation>De atrás adelante</translation>
+    </message>
+    <message>
+        <source>Diagonal</source>
+        <translation>Diagonal</translation>
+    </message>
+    <message>
+        <source>Lighthouse</source>
+        <translation>Faro</translation>
+    </message>
+    <message>
+        <source>Propeller</source>
+        <translation>Hélice</translation>
+    </message>
+    <message>
+        <source>Rainbow spiral</source>
+        <translation>Arcoíris en espiral</translation>
     </message>
 </context>
 <context>

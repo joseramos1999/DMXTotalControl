@@ -414,6 +414,12 @@ public:
      *  programmer values of the parameter (pan and tilt for pan/tilt; none for
      *  a virtual dimmer, whose level is the layer's) and its own way */
     QList<FxTools::FixtureLook> fxFixtureLooks(const FXScene::Layer &layer) const;
+    /** The selected fixtures that have $param (DMX Total Control: that an FX
+     *  can play on) */
+    QList<quint32> selectionWith(const QString &param) const;
+    /** DMX Total Control: the value $param has on $fixtureId, 0-255: the one
+     *  in the programmer, else the default of its channel (-1: it has none) */
+    int fxBase(quint32 fixtureId, const QString &param) const;
     /** Start the FX again after everything was stopped */
     void restartFx();
     bool isFxRunning() const;
@@ -527,8 +533,6 @@ private:
 
     /** The FX parameter of a programmer channel key (pan and tilt: "pantilt") */
     QString paramOfKey(const QString &key) const;
-    /** The selected fixtures that have $param */
-    QList<quint32> selectionWith(const QString &param) const;
     /** The FX of $param on exactly the selection, or (not $exact) on part of it; -1 */
     int fxLayerFor(const QString &param, bool exact) const;
     /** DMX Total Control: every FX of $param the selection is on */

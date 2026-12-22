@@ -2786,6 +2786,8 @@ private slots:
     void fxPlanPlays();
     void fxPlanInTheApp();
     void fxPlanControlsOnScreen();
+    // DMX Total Control (FX ola C, part 2): the eleven macros of «En el plano»
+    void fxPlanMacros();
 
 private:
     Doc *m_doc = nullptr;
@@ -19997,7 +19999,7 @@ void Backend_Test::fxMacroRepeatsPattern()
         FXScene::Layer layer = FxTools::defaultLayer("pantilt");
         for (int i = 0; i < n; i++)
         {
-            const FxTools::FixtureLook look = FxTools::lookAt(alternate, i, n);
+            const FxTools::FixtureLook look = FxTools::looksFor(alternate, n).value(i);
             QVERIFY2(look.own.reverse.value_or(false) == (i % 2 == 1), qPrintable(QString("%1 of %2").arg(i).arg(n)));
             QCOMPARE(look.bases.value("gobo"), i % 2 ? 90 : 10);
             // the fan of pan and the delays stretch
@@ -20017,14 +20019,14 @@ void Backend_Test::fxMacroRepeatsPattern()
         three.append(look);
     }
     for (int i = 0; i < 8; i++)
-        QCOMPARE(FxTools::lookAt(three, i, 8).own.swing.value_or(0), 10 * (i % 3 + 1));
+        QCOMPARE(FxTools::looksFor(three, 8).value(i).own.swing.value_or(0), 10 * (i % 3 + 1));
     // halves stretch: the last half backwards on 6 is the last half on 8
     QList<FxTools::FixtureLook> halves = { normal, normal, normal, backwards, backwards, backwards };
     for (int i = 0; i < 8; i++)
-        QCOMPARE(FxTools::lookAt(halves, i, 8).own.reverse.value_or(false), i >= 4);
+        QCOMPARE(FxTools::looksFor(halves, 8).value(i).own.reverse.value_or(false), i >= 4);
     // two looks: halves too (not every other one)
     for (int i = 0; i < 6; i++)
-        QCOMPARE(FxTools::lookAt({ normal, backwards }, i, 6).own.reverse.value_or(false), i >= 3);
+        QCOMPARE(FxTools::looksFor({ normal, backwards }, 6).value(i).own.reverse.value_or(false), i >= 3);
 }
 
 void Backend_Test::programmerFxOnlyReleased()
@@ -47541,13 +47543,13 @@ void Backend_Test::fxMacroLooks()
     right.own.delay = 300;
     const QList<FxTools::FixtureLook> looks = { left, right };
     // as many fixtures: each its own
-    QVERIFY(FxTools::lookAt(looks, 0, 2) == left);
-    QVERIFY(FxTools::lookAt(looks, 1, 2) == right);
+    QVERIFY(FxTools::looksFor(looks, 2).value(0) == left);
+    QVERIFY(FxTools::looksFor(looks, 2).value(1) == right);
     // five: the pan, the shift and the delay spread; the gobo, the reverse
     // and the tilt come from the nearest place
     for (int i = 0; i < 5; i++)
     {
-        const FxTools::FixtureLook look = FxTools::lookAt(looks, i, 5);
+        const FxTools::FixtureLook look = FxTools::looksFor(looks, 5).value(i);
         QCOMPARE(look.bases.value("pan"), 40 + 30 * i);
         QCOMPARE(look.bases.value("gobo"), i < 2 ? 10 : 90);
         QCOMPARE(look.bases.contains("tilt"), i < 2);
@@ -47556,14 +47558,14 @@ void Backend_Test::fxMacroLooks()
         QCOMPARE(look.own.delay.value_or(0), 75 * i);
     }
     // one fixture: the first; one look, or none
-    QVERIFY(FxTools::lookAt(looks, 0, 1) == left);
-    QVERIFY(FxTools::lookAt({ right }, 3, 6) == right);
-    QVERIFY(FxTools::lookAt({}, 0, 3) == FxTools::FixtureLook());
+    QVERIFY(FxTools::looksFor(looks, 1).value(0) == left);
+    QVERIFY(FxTools::looksFor({ right }, 6).value(3) == right);
+    QVERIFY(FxTools::looksFor({}, 3).isEmpty());
     // fewer: the first and the last
     FxTools::FixtureLook middle;
     middle.bases = { { "pan", 100 } };
-    QVERIFY(FxTools::lookAt({ left, middle, right }, 0, 2) == left);
-    QVERIFY(FxTools::lookAt({ left, middle, right }, 1, 2) == right);
+    QVERIFY(FxTools::looksFor({ left, middle, right }, 2).value(0) == left);
+    QVERIFY(FxTools::looksFor({ left, middle, right }, 2).value(1) == right);
 
     // their own way in a macro file: what they have, also through JSON, bounded
     FXScene::Own own;
@@ -96368,7 +96370,8 @@ static QString fxRecipeText(const QVariantMap &recipe)
 {
     static const QStringList keys = { "mode", "figure", "swing", "swingTilt", "bpm", "syncBpm", "multiplier", "wave",
                                       "step", "grouping", "groupSize", "order", "seed", "phase", "wait", "rotate",
-                                      "panInvert", "tiltInvert", "reverse", "link", "virtualBase" };
+                                      "panInvert", "tiltInvert", "reverse", "link", "virtualBase", "plan", "planRepeat",
+                                      "planWidth", "planBounce", "planAngle", "planX", "planY" };
     const QVariantMap plain = FxTools::layerToMap(FXScene::Layer());
     auto text = [](const QVariant &v) {
         return v.typeId() == QMetaType::Double ? QString::number(v.toDouble(), 'g', 4) : v.toString();
@@ -96509,6 +96512,28 @@ void Backend_Test::fxFactoryMacroRecipes()
         "any-triangle [any]: *(mode=19, swing=100, wave=-1)",
         "any-pulse [any]: *(mode=9, swing=100, wave=-1)",
     };
+    // (FX ola C): the 11 over the plan (1 side to side, 2 from the centre, 3
+    // around, 4 a spiral), on the BPM of the show
+    const QString planned = "swing=100, bpm=120, syncBpm=true, multiplier=";
+    const QStringList overPlan = {
+        "plan-spiral [plan]: *(mode=3, " + planned + "0.25, wave=-1, plan=4, planRepeat=2, planWidth=50)",
+        "plan-burst [plan]: *(mode=15, " + planned + "0.5, wave=-1, plan=2, planWidth=30)",
+        "plan-implode [plan]: *(mode=15, " + planned + "0.5, wave=-1, order=1, plan=2, planWidth=30)",
+        "plan-rings [plan]: *(mode=3, " + planned + "0.25, wave=-1, plan=2, planRepeat=3)",
+        "plan-bounce [plan]: *(mode=15, " + planned + "0.25, wave=-1, plan=1, planWidth=30, planBounce=true)",
+        "plan-sweep [plan]: *(mode=15, " + planned + "0.5, wave=-1, plan=1, planWidth=30)",
+        "plan-back-front [plan]: *(mode=3, " + planned + "0.25, wave=-1, plan=1, planWidth=50, planAngle=90)",
+        "plan-diagonal [plan]: *(mode=3, " + planned + "0.25, wave=-1, plan=1, planAngle=45)",
+        "plan-beacon [plan]: *(mode=15, " + planned + "0.25, wave=-1, plan=3, planWidth=30)",
+        "plan-propeller [plan]: *(mode=3, " + planned + "0.25, wave=-1, plan=3, planRepeat=3, planWidth=50)",
+        "plan-rainbow [plan]: red(mode=3, swing=200, bpm=120, syncBpm=true, multiplier=0.125, wave=-1, link=1, plan=4)"
+        " + green(mode=3, swing=200, bpm=120, syncBpm=true, multiplier=0.125, wave=-1, phase=120, link=1, plan=4)"
+        " + blue(mode=3, swing=200, bpm=120, syncBpm=true, multiplier=0.125, wave=-1, phase=240, link=1, plan=4)"
+        " + cyan(mode=5, swing=200, bpm=120, syncBpm=true, multiplier=0.125, wave=-1, link=1, plan=4)"
+        " + magenta(mode=5, swing=200, bpm=120, syncBpm=true, multiplier=0.125, wave=-1, phase=120, link=1, plan=4)"
+        " + yellow(mode=5, swing=200, bpm=120, syncBpm=true, multiplier=0.125, wave=-1, phase=240, link=1, plan=4)"
+        " | amber=0, blue=0, cyan=255, green=0, magenta=255, red=0, uv=0, white=0, yellow=255",
+    };
     QCOMPARE(before.count(), 24);
     QCOMPARE(added.count(), 22);
     // as the panel lists them: by category, the old ones first
@@ -96518,7 +96543,7 @@ void Backend_Test::fxFactoryMacroRecipes()
             if (line.contains(QString(" [%1]: ").arg(category)))
                 expected.append(line);
     QCOMPARE(expected.count(), 46);
-    expected += forAny;
+    expected += forAny + overPlan;
     // ... their names (no translator here: the English of tr()), each one its own
     const QHash<QString, QString> names = {
         { "circle", "Circle" }, { "circle-wave", "Circle wave" }, { "eight", "Eight" }, { "ballyhoo", "Ballyhoo" },
@@ -96537,10 +96562,14 @@ void Backend_Test::fxFactoryMacroRecipes()
         { "iris", "Iris" }, { "focus", "Focus" }, { "zoom-wave", "Zoom wave" }, { "iris-chase", "Iris chase" },
         { "any-sine", "Sine" }, { "any-bump", "Bump" }, { "any-saw-up", "Saw up" }, { "any-saw-down", "Saw down" },
         { "any-triangle", "Triangle" }, { "any-pulse", "Pulse" },
+        { "plan-spiral", "Spiral" }, { "plan-burst", "Burst" }, { "plan-implode", "Implosion" }, { "plan-rings", "Rings" },
+        { "plan-bounce", "There and back" }, { "plan-sweep", "Sweep" }, { "plan-back-front", "Back to front" },
+        { "plan-diagonal", "Diagonal" }, { "plan-beacon", "Lighthouse" }, { "plan-propeller", "Propeller" },
+        { "plan-rainbow", "Rainbow spiral" },
     };
-    QCOMPARE(int(names.count()), 52);
+    QCOMPARE(int(names.count()), 63);
     const QVariantList list = macros.macros();
-    QCOMPARE(list.count(), 52);
+    QCOMPARE(list.count(), 63);
     for (int i = 0; i < list.count(); i++)
     {
         const QVariantMap macro = list.at(i).toMap();
@@ -96552,7 +96581,7 @@ void Backend_Test::fxFactoryMacroRecipes()
         // (its figure turned, as the panel draws it: «Vertical eight» stands up)
         QCOMPARE(macro.value("rotate").toInt(), id == QLatin1String("eight-vertical") ? 90 : 0);
         // (FX ola B: the ones for any parameter say so)
-        QCOMPARE(macro.value("anyParam").toBool(), i >= 46);
+        QCOMPARE(macro.value("anyParam").toBool(), i >= 46 && id != QLatin1String("plan-rainbow"));
     }
 }
 
@@ -100407,7 +100436,7 @@ void Backend_Test::fxMacrosFileRoundTrip()
     Programmer prog(m_doc, &zones);
     FxMacros macros(&prog);
     macros.setFilePath(path);
-    QCOMPARE(macros.macros().count(), 54);
+    QCOMPARE(macros.macros().count(), 65);
     QCOMPARE(macros.recipe("b2").value("layers").toList().first().toMap().value("virtualBase").toInt(), 40);
     QCOMPARE(macros.recipe("a1").value("looks").toList().first().toList().count(), 2);
     // a change and back: written again, as it was
@@ -100511,10 +100540,10 @@ void Backend_Test::fxMacroBrowserJs()
     };
 
     // the chips, in their order
-    QCOMPARE(run("chips.join(' ')"), QString("all favourites position intensity colour beam any user show"));
+    QCOMPARE(run("chips.join(' ')"), QString("all favourites position intensity colour beam any plan user show"));
     // «all»: a group a kind, in that order, each with its macros in theirs
     QStringList everything;
-    for (const char *kind : { "position", "intensity", "colour", "beam", "any", "user" })
+    for (const char *kind : { "position", "intensity", "colour", "beam", "any", "plan", "user" })
     {
         QVERIFY2(idsOf(kind).isEmpty() == false, kind);
         everything << group(kind, idsOf(kind));
@@ -100653,8 +100682,9 @@ void Backend_Test::fxMacroBrowserWired()
     QJSEngine engine;
     QVERIFY(engine.evaluate(readUtf8(DTC_QML "/programmer/fxbrowser.js")).isError() == false);
     const QStringList chips = engine.evaluate("chips").toVariant().toStringList();
-    QCOMPARE(int(chips.count()), 9);
+    QCOMPARE(int(chips.count()), 10);
     const QHash<QString, QString> chipWords = {
+        { "plan", "On the plan" },
         { "all", "All" }, { "favourites", "Favourites" }, { "position", "Position" }, { "intensity", "Intensity" },
         { "colour", "Colour" }, { "beam", "Beam" }, { "any", "Any parameter" }, { "user", "Mine" }, { "show", "This show" } };
     for (const QString &key : chips)
@@ -100700,7 +100730,7 @@ void Backend_Test::fxMacroBrowserWired()
                           "                                        lines.push(qsTr(\"Select fixtures first\"))\n"));
     // (narrow, as at 1100 px: smaller tiles, two of them a row)
     QVERIFY(code.contains("    readonly property bool compact: width < 250\n"));
-    QVERIFY(code.contains("    readonly property int columns: Browser.columns(width - 10, compact ? 48 : 118, 4)\n"));
+    QVERIFY(code.contains("    readonly property int columns: Browser.columns(width - 10, gallery ? 110 : compact ? 48 : 118, 4)\n"));
     // (the names as they are, never read as rich text: the tip of a tile
     // too, one for all of them, and the top of the menu)
     QCOMPARE(int(code.count("textFormat: Text.PlainText\n")), 6);
@@ -100717,18 +100747,36 @@ void Backend_Test::fxMacroBrowserWired()
     QVERIFY(code.contains("    onGroupsChanged: hoveredId = \"\"\n"));
 
     // the preview: one timer, only while a tile is under the mouse, the
-    // panel shown and no menu open; Core.fxMacros.sample, nothing else
-    QCOMPARE(int(code.count("Timer {")), 2);
-    QCOMPARE(int(code.count("repeat: true")), 1);
+    // panel shown and no menu open; Core.fxMacros.sample, nothing else. And
+    // the one of the gallery, only while it is seen
+    QCOMPARE(int(code.count("Timer {")), 3);
+    QCOMPARE(int(code.count("repeat: true")), 2);
+    const QString gallery = block("Timer", "objectName: \"galleryTimer\"");
+    QVERIFY2(gallery.contains("running: browser.gallery && browser.visible && !browser.menuOpen && browser.Window.visibility !== Window.Minimized\n") &&
+                 gallery.contains("onTriggered: browser.sampleGallery()\n"),
+             qPrintable(gallery));
+    // ... each of the eleven says what it does
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    int helps = 0;
+    for (const QVariant &v : macros.macros())
+    {
+        const QVariantMap m = v.toMap();
+        const bool help = code.contains(QString("        case \"%1\": return qsTr(\"").arg(m.value("id").toString()));
+        QVERIFY2(help == m.value("onPlan").toBool(), qPrintable(m.value("id").toString()));
+        helps += help ? 1 : 0;
+    }
+    QCOMPARE(helps, 11);
     const QString preview = block("Timer", "objectName: \"previewTimer\"");
     QVERIFY2(preview.contains("repeat: true\n") &&
-                 preview.contains("running: browser.hoveredId.length > 0 && browser.visible && !browser.menuOpen\n") &&
+                 preview.contains("running: browser.hoveredId.length > 0 && browser.visible && !browser.menuOpen && !browser.gallery\n") &&
                  preview.contains("onTriggered: browser.samplePreview()\n"),
              qPrintable(preview));
     QVERIFY(code.contains("    readonly property bool menuOpen: macroMenu.visible || libraryMenu.visible || chipMenu.visible\n"));
     QVERIFY(code.contains("onHoveredChanged: browser.hover(tile.modelData.id, hovered, tile)\n"));
-    QVERIFY(code.contains("        sampled = Core.fxMacros.sample(hoveredId, previewMs)\n"));
-    QCOMPARE(int(code.count("Core.fxMacros.sample(")), 1);
+    QVERIFY(code.contains("        sampled = Core.fxMacros.sample(hoveredId, previewMs, param)\n"));
+    QCOMPARE(int(code.count("Core.fxMacros.sample(")), 2);
     for (const char *never : { "Animation {", "running: true", "Behavior on" })
         QVERIFY2(code.contains(QLatin1String(never)) == false, never);
 
@@ -101028,8 +101076,9 @@ Item {
     };
 
     // opened: every macro of the factory, by kind; nothing runs, nothing written
-    const QStringList factory = idsOf("position") + idsOf("intensity") + idsOf("colour") + idsOf("beam") + idsOf("any");
-    QCOMPARE(int(factory.count()), 52);
+    const QStringList factory = idsOf("position") + idsOf("intensity") + idsOf("colour") + idsOf("beam") + idsOf("any") +
+                                idsOf("plan");
+    QCOMPARE(int(factory.count()), 63);
     QCOMPARE(tiles(), factory);
     QVERIFY(item("macroChip_all")->property("highlighted").toBool());
     QVERIFY(shown("macroChips") && shown("macroChipPicker") == false);
@@ -101244,18 +101293,169 @@ Item {
     QCOMPARE(sine->opacity(), 0.5);
     QVERIFY(sine->property("tip").toString().contains("Not for pan/tilt: choose another parameter"));
     QVERIFY(sine->property("tip").toString().contains("Shift+click") == false);
+    QCOMPARE(text("macroGroup_any"), QString("Any parameter · Not for pan/tilt: choose another parameter"));
     QVERIFY(click("macroTile_any-sine"));
     QCOMPARE(text("macroStatus"), QString("Not for pan/tilt: choose another parameter"));
     QVERIFY(prog.fxLayerList().isEmpty());
     root->setProperty("param", "dimmer");
     QTRY_COMPARE(sine->property("blocked").toString(), QString());
     QCOMPARE(sine->opacity(), 1.0);
+    QCOMPARE(text("macroGroup_any"), QString("Any parameter"));
     const QString label = browser->property("paramLabel").toString();
     QVERIFY(label.isEmpty() == false);
     QVERIFY(sine->property("tip").toString().contains(QString("On the parameter chosen on the left: %1").arg(label)));
     QVERIFY(click("macroTile_any-sine"));
     QCOMPARE(fxbParams(prog), QStringList({ "dimmer" }));
     QCOMPARE(prog.fxLayerList().first().mode, 1);
+
+    // «En el plano»: a gallery: every tile bigger and playing, no mouse
+    // needed, on the fixtures selected where they hang
+    QObject *galleryTimer = browser->findChild<QObject *>(QStringLiteral("galleryTimer"));
+    QVERIFY(galleryTimer != nullptr);
+    auto playing = [galleryTimer]() { return galleryTimer->property("running").toBool(); };
+    auto scene = [&](const QString &id) {
+        QQuickItem *dots = item("planDots_" + id);
+        return dots == nullptr ? QVariantMap() : fxbPlain(dots->property("scene")).toMap();
+    };
+    for (int i = 0; i < 4; i++)
+        m_patch->setFixturePosition(fixtureIds.at(i), 1000 + 2000 * (i % 2), 1000 + 1000 * (i / 2));
+    prog.clear();
+    prog.selectFixtures(all);
+    prog.setChannelValue("zoom", 200);
+    root->setProperty("param", "zoom");
+    QVERIFY(playing() == false);
+    const qreal small = item("macroTile_any-sine")->height();
+    QVERIFY(click("macroChip_plan"));
+    QTRY_COMPARE(tiles(), idsOf("plan"));
+    away();
+    QTRY_VERIFY(playing());
+    QCOMPARE(running(), false);
+    QCOMPARE(browser->property("hoveredId").toString(), QString());
+    QVERIFY(item("macroTile_plan-burst")->height() > 1.5 * small);
+    for (const QString &id : idsOf("plan"))
+    {
+        QTRY_COMPARE(scene(id).value("dots").toList().count(), 4);
+        QCOMPARE(scene(id).value("width").toDouble(), 2000.0);
+        QCOMPARE(scene(id).value("depth").toDouble(), 1000.0);
+        // (it moves by itself)
+        const QVariantList first = scene(id).value("dots").toList();
+        QTRY_VERIFY2(scene(id).value("dots").toList() != first, qPrintable(id));
+    }
+    // ... drawn there: the left dots on the left, lit as the zoom is
+    {
+        QQuickItem *dots = item("planDots_plan-diagonal");
+        QVERIFY(dots != nullptr && dots->isVisible() && dots->width() > 80 && dots->height() > 50);
+        const QImage frame = view.grabWindow();
+        const QRect at = dots->mapRectToScene(QRectF(0, 0, dots->width(), dots->height())).toRect();
+        const QRgb background = frame.pixel(at.center());
+        for (const QPoint &corner : { at.topLeft(), at.topRight(), at.bottomLeft(), at.bottomRight() })
+        {
+            const QRect quarter = QRect(corner, at.center()).normalized();
+            int lit = 0;
+            for (int y = quarter.top(); y < quarter.bottom(); y++)
+                for (int x = quarter.left(); x < quarter.right(); x++)
+                    lit += frame.pixel(x, y) != background ? 1 : 0;
+            QVERIFY2(lit > 20, qPrintable(QString("%1,%2: %3").arg(corner.x()).arg(corner.y()).arg(lit)));
+        }
+    }
+    // ... each one lit as its level (held still to look at it): the
+    // brightest shines more than the darkest
+    {
+        // how much of $part (0-1) of the drawing is not its background: the
+        // pixels, and how far from it they are
+        auto ink = [&](const QRectF &part) {
+            QQuickItem *dots = item("planDots_plan-diagonal");
+            const QImage frame = view.grabWindow();
+            const QSizeF size(dots->width(), dots->height());
+            const QRect at = dots->mapRectToScene(QRectF(part.x() * size.width(), part.y() * size.height(),
+                                                         part.width() * size.width(), part.height() * size.height()))
+                                 .toRect();
+            const int background = qGray(frame.pixel(dots->mapToScene(QPointF(2, 2)).toPoint()));
+            QPair<int, int> found(0, 0);
+            for (int y = at.top(); y < at.bottom(); y++)
+            {
+                for (int x = at.left(); x < at.right(); x++)
+                {
+                    const int apart = qAbs(qGray(frame.pixel(x, y)) - background);
+                    found.first += apart > 8 ? 1 : 0;
+                    found.second += apart;
+                }
+            }
+            return found;
+        };
+        int bright = 0, dark = 0;
+        auto apart = [&]() {
+            const QVariantList dots = scene("plan-diagonal").value("dots").toList();
+            auto level = [&dots](int i) { return dots.value(i).toMap().value("level").toDouble(); };
+            bright = dark = 0;
+            for (int i = 1; i < 4; i++)
+            {
+                bright = level(i) > level(bright) ? i : bright;
+                dark = level(i) < level(dark) ? i : dark;
+            }
+            return dots.count() == 4 && level(bright) - level(dark) > 0.3;
+        };
+        QTRY_VERIFY(apart());
+        galleryTimer->setProperty("interval", 600000);
+        QVERIFY(apart());
+        QTest::qWait(150);
+        nextFrame();
+        auto quarter = [](int i) { return QRectF(0.5 * (i % 2), 0.5 * (i / 2), 0.5, 0.5); };
+        const int most = ink(quarter(bright)).second, least = ink(quarter(dark)).second;
+        QVERIFY2(most > least * 1.15, qPrintable(QString("%1, %2").arg(most).arg(least)));
+        // ... one alone: as big as a dot gets
+        galleryTimer->setProperty("interval", 50);
+        prog.selectFixtures(idList({ fixtureIds.first() }));
+        QTRY_COMPARE(scene("plan-diagonal").value("dots").toList().count(), 1);
+        QTest::qWait(150);
+        nextFrame();
+        const int alone = ink(QRectF(0, 0, 1, 1)).first;
+        QVERIFY2(alone > 60, qPrintable(QString::number(alone)));
+        prog.selectFixtures(all);
+        QTRY_COMPARE(scene("plan-diagonal").value("dots").toList().count(), 4);
+    }
+    // ... its tip says what it does; a menu open, or hidden: it holds still
+    QVERIFY(item("macroTile_plan-burst")->property("tip").toString().contains("A hit that starts in the centre and opens out"));
+    QVERIFY(click("macroTile_plan-burst", Qt::RightButton));
+    QTRY_VERIFY(isOpen("macroMenu"));
+    QVERIFY(playing() == false);
+    QCOMPARE(scene("plan-burst").value("dots").toList().count(), 4);
+    QVERIFY(closePopup("macroMenu"));
+    QTRY_VERIFY(playing());
+    browser->setVisible(false);
+    QVERIFY(playing() == false);
+    browser->setVisible(true);
+    QTRY_VERIFY(playing());
+    // ... a search stays in it; nobody selected: an example stage; a click:
+    // on the parameter, from the value it has
+    item("macroSearch")->setProperty("text", "spiral");
+    QTRY_COMPARE(tiles(), QStringList({ "plan-spiral", "plan-rainbow" }));
+    QVERIFY(playing());
+    item("macroSearch")->setProperty("text", "");
+    QTRY_COMPARE(tiles(), idsOf("plan"));
+    prog.selectFixtures({});
+    QTRY_COMPARE(scene("plan-burst").value("dots").toList().count(), 32);
+    prog.selectFixtures(all);
+    QVERIFY(click("macroTile_plan-burst"));
+    QCOMPARE(fxbParams(prog), QStringList({ "zoom" }));
+    QCOMPARE(prog.fxLayerList().first().plan, int(FXScene::PlanCentre));
+    QCOMPARE(prog.fxLayerList().first().mode, 17);
+    // ... in another view: as any other macro, under the mouse, on the plan
+    QVERIFY(click("macroChip_all"));
+    QTRY_COMPARE(tiles(), factory);
+    QVERIFY(playing() == false);
+    item("macroSearch")->setProperty("text", "burst");
+    QTRY_COMPARE(tiles(), QStringList({ "plan-burst" }));
+    away();
+    QVERIFY(item("planDots_plan-burst") == nullptr);
+    QVERIFY(moveTo("macroTile_plan-burst"));
+    QTRY_VERIFY(item("planPreview") != nullptr);
+    QTRY_COMPARE(fxbPlain(item("planPreview")->property("scene")).toMap().value("dots").toList().count(), 4);
+    QVERIFY(item("previewDot_0") == nullptr);
+    away();
+    QTRY_VERIFY(item("planPreview") == nullptr);
+    item("macroSearch")->setProperty("text", "");
+    QTRY_COMPARE(tiles(), factory);
 
     // the menu of a macro of the factory: its favourite, its shape, a copy;
     // nothing of the user's
@@ -101387,12 +101587,12 @@ Item {
 
     // one of «Este show»: read only (no favourite, nothing of its own); a
     // copy in «Mías»
-    FXScene *scene = new FXScene(m_doc);
-    scene->setName("Show wave");
-    scene->setFixtures(fixtureIds);
-    scene->setLayers({ FxTools::defaultLayer("dimmer") });
-    QVERIFY(m_doc->addFunction(scene));
-    const QString showId = QString("show:%1").arg(scene->id());
+    FXScene *showWave = new FXScene(m_doc);
+    showWave->setName("Show wave");
+    showWave->setFixtures(fixtureIds);
+    showWave->setLayers({ FxTools::defaultLayer("dimmer") });
+    QVERIFY(m_doc->addFunction(showWave));
+    const QString showId = QString("show:%1").arg(showWave->id());
     QVERIFY(click("macroChip_show"));
     QTRY_COMPARE(tiles(), QStringList({ showId }));
     QVERIFY(item("macroTile_" + showId)->property("tip").toString().contains("An FX scene of this show"));
@@ -103749,6 +103949,285 @@ Item {
     QVERIFY(qmlCode(readUtf8(DTC_QML "/programmer/FxPanel.qml")).contains("onCentreMoved: (x, y) => panel.edit({ planX: x, planY: y })"));
     QVERIFY(qmlCode(readUtf8(DTC_QML "/scenes/FxSceneEditor.qml"))
                 .contains("onCentreMoved: (x, y) => Core.effects.setFxLayer(editor.info.id, editor.current, { planX: x, planY: y })"));
+}
+
+void Backend_Test::fxPlanMacros()
+{
+    // «En el plano»: the eleven macros over the 2D plan, on the parameter
+    // chosen, from the value it has; and their preview, on the fixtures
+    // selected where they hang, which is what they do once they are on
+    m_patch->setStageSize(10000, 8000);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 8), 8);
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 201, 1), 1);
+    QList<quint32> heads;
+    for (int i = 0; i < 8; i++)
+    {
+        heads.append(fxFixtureAt(m_doc, 14 * i));
+        // two rows of four, 1 m apart
+        m_patch->setFixturePosition(heads.at(i), 1000 + 1000 * (i % 4), i < 4 ? 1000 : 3000);
+    }
+    const quint32 par = fxFixtureAt(m_doc, 200);
+    m_patch->setFixturePosition(par, 5000, 4000);
+    QVERIFY(heads.contains(Fixture::invalidId()) == false && par != Fixture::invalidId());
+    const QList<quint32> everything = heads + QList<quint32>({ par });
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("macros.json");
+    macros.setFilePath(path);
+    m_doc->masterTimer()->requestBpm(96);
+
+    QStringList ids;
+    for (const QVariant &v : macros.macros())
+    {
+        const QVariantMap m = v.toMap();
+        QCOMPARE(m.value("onPlan").toBool(), m.value("category").toString() == QLatin1String("plan"));
+        if (m.value("onPlan").toBool())
+            ids.append(m.value("id").toString());
+    }
+    QCOMPARE(ids.count(), 11);
+    QCOMPARE(ids.last(), QString("plan-rainbow"));
+
+    auto dotsOf = [&macros](const QString &id, qreal ms, const QString &param) {
+        return macros.sample(id, ms, param).value("dots").toList();
+    };
+    // each fixture of the FX on $param now ($ms after it started): what its
+    // channel gets, 0-1, as the engine plays it
+    auto played = [&](const QString &param, qreal ms) {
+        QHash<quint32, qreal> levels;
+        const QList<FXScene::Layer> playing = prog.fxScene()->layers();
+        for (int i = 0; i < playing.count(); i++)
+        {
+            const FXScene::Layer &l = playing.at(i);
+            if (l.param != param)
+                continue;
+            for (const QVariant &v : prog.fxScene()->previewLayer(i, ms / 60000.0 * 96.0 * l.multiplier))
+            {
+                const quint32 fid = v.toMap().value("fixture").toUInt();
+                levels.insert(fid, qBound(0.0, prog.fxBase(fid, param) + v.toMap().value("value").toDouble() * l.swing / 100.0 * 127.5,
+                                          255.0) / 255.0);
+            }
+        }
+        return levels;
+    };
+    QList<qreal> times = { 9876.5 };
+    for (int ms = 0; ms < 5000; ms += 211)
+        times.append(ms);
+
+    // a value in the lower half: the shape goes up; in the upper one, down.
+    // The dimmer, from dark to full; the pan or the tilt alone, small
+    struct Case { QString param; int base; bool down; int swing; int after; };
+    const QList<Case> cases = { { "dimmer", 255, false, 200, 0 }, { "dimmer", 30, false, 200, 0 },
+                                { "zoom", 40, false, 100, 40 }, { "zoom", 200, true, 100, 200 },
+                                { "red", 0, false, 100, 0 }, { "red", 255, true, 100, 255 },
+                                { "tilt", 60, false, 40, 60 }, { "tilt", 220, true, 40, 220 } };
+    for (const Case &c : cases)
+    {
+        for (const QString &id : ids.mid(0, 10))
+        {
+            const QByteArray what = QString("%1 on %2 at %3").arg(id, c.param).arg(c.base).toUtf8();
+            prog.clear();
+            prog.selectFixtures(idList(heads));
+            // (looked at before the value was there: it doesn't stay)
+            dotsOf(id, 0, c.param);
+            prog.setChannelValue(c.param, c.base);
+            QVERIFY2(prog.fxBase(heads.first(), c.param) == c.base, what);
+            QList<QVariantList> before;
+            for (qreal ms : times)
+                before.append(dotsOf(id, ms, c.param));
+            QVERIFY2(macros.apply(id, { { "param", c.param } }), what);
+            const FXScene::Layer on = prog.fxLayerList().value(0);
+            const QVariantMap recipe = macros.recipe(id).value("layers").toList().first().toMap();
+            QVERIFY2(prog.fxLayerList().count() == 1 && on.param == c.param && on.fixtures == heads, what);
+            QVERIFY2(on.mode == recipe.value("mode").toInt() + (c.down ? 2 : 0), what);
+            QVERIFY2(on.swing == c.swing && on.plan == recipe.value("plan").toInt() && on.syncBpm, what);
+            QVERIFY2(prog.fxBase(heads.first(), c.param) == c.after, what);
+            QSet<int> seen;
+            for (int t = 0; t < times.count(); t++)
+            {
+                const QHash<quint32, qreal> levels = played(c.param, times.at(t));
+                QVERIFY2(before.at(t).count() == 8 && levels.count() == 8, what);
+                for (int i = 0; i < 8; i++)
+                {
+                    const QVariantMap dot = before.at(t).at(i).toMap();
+                    // (the red one is lit, in more or less red)
+                    const bool red = c.param == QLatin1String("red");
+                    const qreal shown = red ? qreal(QColor(dot.value("colour").toString()).redF()) : dot.value("level").toDouble();
+                    QVERIFY2(qAbs(shown - levels.value(heads.at(i))) < (red ? 0.003 : 1e-9), what);
+                    QVERIFY2(dot.value("x").toInt() == 1000 * (i % 4) && dot.value("y").toInt() == (i < 4 ? 0 : 2000), what);
+                    seen.insert(qRound(shown * 50));
+                }
+            }
+            // (it moves, whatever it starts from)
+            QVERIFY2(seen.count() > 3, what);
+        }
+    }
+    // half of them above the middle: up; one more: down
+    prog.clear();
+    prog.selectFixtures(idList(heads.mid(0, 4)));
+    prog.setChannelValue("zoom", 200);
+    prog.selectFixtures(idList(heads));
+    QVERIFY(macros.apply("plan-spiral", { { "param", "zoom" } }));
+    QCOMPARE(prog.fxLayerList().first().mode, 3);
+    prog.selectFixtures(idList(heads.mid(0, 5)));
+    prog.setChannelValue("zoom", 200);
+    prog.selectFixtures(idList(heads));
+    QVERIFY(macros.apply("plan-spiral", { { "param", "zoom" } }));
+    QCOMPARE(prog.fxLayerList().first().mode, 5);
+
+    // the rainbow: the colour, whatever the parameter; as «Rainbow» but its
+    // speed and its pattern
+    for (const QString &param : { QString("dimmer"), QString("pantilt"), QString() })
+    {
+        prog.clear();
+        prog.selectFixtures(idList(everything));
+        const QVariantMap sample = macros.sample("plan-rainbow", 2345, param);
+        QCOMPARE(sample.value("kind").toString(), QString("colour"));
+        QCOMPARE(sample.value("width").toDouble(), 4000.0);
+        QCOMPARE(sample.value("depth").toDouble(), 3000.0);
+        QCOMPARE(macros.applyBlocked("plan-rainbow", param), QString());
+        QVERIFY(macros.apply("plan-rainbow", { { "param", param } }));
+        QCOMPARE(fxbParams(prog), QStringList({ "blue", "green", "red" }));
+        const QHash<quint32, qreal> red = played("red", 2345), green = played("green", 2345), blue = played("blue", 2345);
+        QSet<QString> colours;
+        for (int i = 0; i < 9; i++)
+        {
+            const quint32 fid = everything.at(i);
+            const QString colour = sample.value("dots").toList().value(i).toMap().value("colour").toString();
+            QCOMPARE(colour, QColor::fromRgbF(float(red.value(fid)), float(green.value(fid)), float(blue.value(fid))).name());
+            colours.insert(colour);
+        }
+        QVERIFY(colours.count() > 4);
+    }
+
+    // who is drawn: the ones it would go on; pan/tilt, or no parameter, as a
+    // light (it can't go on); nobody: an example stage
+    prog.clear();
+    prog.selectFixtures(idList(everything));
+    QCOMPARE(dotsOf("plan-burst", 0, "zoom").count(), 8);
+    QCOMPARE(dotsOf("plan-burst", 0, "dimmer").count(), 9);
+    QCOMPARE(dotsOf("plan-burst", 0, "pantilt"), dotsOf("plan-burst", 0, "dimmer"));
+    QVERIFY(macros.applyBlocked("plan-burst", "pantilt").isEmpty() == false);
+    QVERIFY(macros.apply("plan-burst", { { "param", "pantilt" } }) == false);
+    for (const QVariantList &nobody : { QVariantList(), idList({ par }) })
+    {
+        prog.selectFixtures(nobody);
+        const QVariantMap stage = macros.sample("plan-burst", 700, "zoom");
+        QCOMPARE(stage.value("dots").toList().count(), 32);
+        QCOMPARE(stage.value("width").toDouble(), 7000.0);
+        QCOMPARE(stage.value("depth").toDouble(), 3000.0);
+    }
+    // all in one place: in a row; one alone: a dot
+    prog.selectFixtures(idList(heads));
+    for (quint32 fid : heads)
+        m_patch->setFixturePosition(fid, 2000, 2000);
+    const QVariantMap row = macros.sample("plan-sweep", 0, "dimmer");
+    QCOMPARE(row.value("width").toDouble(), 7000.0);
+    QCOMPARE(row.value("depth").toDouble(), 0.0);
+    QCOMPARE(row.value("dots").toList().at(3).toMap().value("x").toDouble(), 3000.0);
+    // ... and lit as the FX plays them: along that row, whatever its angle
+    prog.clear();
+    prog.selectFixtures(idList(heads));
+    const QVariantList together = dotsOf("plan-back-front", 333, "dimmer");
+    QCOMPARE(together.count(), 8);
+    QVERIFY(macros.apply("plan-back-front", { { "param", "dimmer" } }));
+    const QHash<quint32, qreal> along = played("dimmer", 333);
+    QSet<int> heights;
+    for (int i = 0; i < 8; i++)
+    {
+        const qreal level = together.at(i).toMap().value("level").toDouble();
+        QVERIFY2(qAbs(level - along.value(heads.at(i))) < 1e-9, qPrintable(QString("%1: %2").arg(i).arg(level)));
+        heights.insert(qRound(level * 100));
+    }
+    QVERIFY(heights.count() > 1);
+    prog.selectFixtures(idList({ par }));
+    QCOMPARE(dotsOf("plan-sweep", 0, "dimmer").count(), 1);
+    // one of «Mías» that dips a dimmer that is not there: from full, as the
+    // FX does
+    prog.clear();
+    prog.selectFixtures(idList({ par }));
+    QCOMPARE(prog.fxBase(par, "dimmer"), -1);
+    prog.setFx("dimmer", { { "mode", 5 }, { "swing", 100 }, { "plan", int(FXScene::PlanLine) } });
+    const QString dip = macros.save("Dip");
+    QVERIFY(dip.isEmpty() == false);
+    qreal top = 0, bottom = 1;
+    for (int ms = 0; ms < 4000; ms += 50)
+    {
+        const qreal level = dotsOf(dip, ms, "dimmer").value(0).toMap().value("level").toDouble();
+        top = qMax(top, level);
+        bottom = qMin(bottom, level);
+    }
+    QVERIFY2(top > 0.99 && bottom < 0.6, qPrintable(QString("%1 to %2").arg(bottom).arg(top)));
+
+    // a copy in «Mías»: a plain FX on the parameter, with its pattern, as it
+    // would go on; drawn on the plan too
+    prog.clear();
+    prog.selectFixtures(idList(heads));
+    prog.setChannelValue("zoom", 200);
+    const QString copy = macros.duplicate("plan-spiral", "zoom");
+    QVERIFY(copy.isEmpty() == false);
+    const QVariantMap copied = macros.recipe(copy).value("layers").toList().first().toMap();
+    QCOMPARE(copied.value("param").toString(), QString("zoom"));
+    QCOMPARE(copied.value("mode").toInt(), 5);
+    QCOMPARE(copied.value("plan").toInt(), int(FXScene::PlanSpiral));
+    QVERIFY(macros.duplicate("plan-rainbow").isEmpty() == false);
+    QVERIFY(fxbBytes(path).contains("\"rules\"") == false && fxbBytes(path).contains("\"*\"") == false);
+    QCOMPARE(macros.sample(copy, 0).value("width").toDouble(), 7000.0);
+
+    // a big rig: a hundred dots at most, of all its width, and quick (the
+    // gallery draws eleven of them many times a second)
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Many", 1, 1, 150), 150);
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Many", 2, 1, 150), 150);
+    QList<quint32> many;
+    for (const Fixture *fxi : m_doc->fixtures())
+        if (fxi->universe() > 0)
+            many.append(fxi->id());
+    QCOMPARE(many.count(), 300);
+    for (int i = 0; i < 300; i++)
+        m_patch->setFixturePosition(many.at(i), 200 * (i % 30), 500 * (i / 30));
+    prog.selectFixtures(idList(many));
+    const QVariantMap wide = macros.sample("plan-rings", 0, "dimmer");
+    QCOMPARE(wide.value("dots").toList().count(), int(FxMacros::PlanDots));
+    QCOMPARE(wide.value("width").toDouble(), 5800.0);
+    QElapsedTimer clock;
+    clock.start();
+    for (int frame = 0; frame < 10; frame++)
+        for (const QString &id : ids)
+            macros.sample(id, 50 * frame, "dimmer");
+    const qint64 ms = clock.elapsed();
+    qInfo() << "the gallery on 300 fixtures:" << ms / 10.0 << "ms a frame";
+    // (a frame each 50 ms)
+    QVERIFY2(ms < 500, qPrintable(QString::number(ms)));
+    // ... one saved fixture by fixture too, on as many and on one less
+    prog.clear();
+    prog.selectFixtures(idList(many.mid(0, 150)));
+    prog.setChannelValue("red", 40);
+    prog.selectFixtures(idList(many));
+    prog.setFx("red", { { "plan", int(FXScene::PlanSpiral) } });
+    const QString each = macros.save("Each its own");
+    QCOMPARE(macros.recipe(each).value("looks").toList().value(0).toList().count(), 300);
+    for (int count : { 300, 299 })
+    {
+        prog.selectFixtures(idList(many.mid(0, count)));
+        clock.restart();
+        for (int frame = 0; frame < 10; frame++)
+            macros.sample(each, 40 * frame, "red");
+        const qint64 one = clock.elapsed();
+        qInfo() << "one with" << count << "looks:" << one / 10.0 << "ms a frame";
+        QVERIFY2(one < 400, qPrintable(QString::number(one)));
+    }
+    // the ones drawn: of both lines, though they were selected one of each in
+    // turn
+    for (int i = 0; i < 150; i++)
+        m_patch->setFixturePosition(many.at(i), i % 2 ? 4000 : 0, 60 * (i / 2));
+    prog.selectFixtures(idList(many.mid(0, 150)));
+    QMap<int, int> sides;
+    for (const QVariant &dot : dotsOf("plan-rings", 0, "dimmer"))
+        sides[qRound(dot.toMap().value("x").toDouble())]++;
+    QCOMPARE(sides.count(), 2);
+    QVERIFY(qAbs(sides.first() - sides.last()) <= 1);
 }
 
 #include "backend_test.moc"

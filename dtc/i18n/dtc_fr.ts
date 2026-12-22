@@ -4871,6 +4871,54 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Nothing of the file comes in</source>
         <translation>Rien du fichier n’entre</translation>
     </message>
+    <message>
+        <source>On the plan</source>
+        <translation>Sur le plan</translation>
+    </message>
+    <message>
+        <source>Two arms that turn around the centre</source>
+        <translation>Deux bras qui tournent autour du centre</translation>
+    </message>
+    <message>
+        <source>A hit that starts in the centre and opens out</source>
+        <translation>Un impact qui part du centre et s’ouvre</translation>
+    </message>
+    <message>
+        <source>A hit that starts at the edges and closes in on the centre</source>
+        <translation>Un impact qui part des bords et se referme sur le centre</translation>
+    </message>
+    <message>
+        <source>Three soft rings that open from the centre</source>
+        <translation>Trois anneaux doux qui s’ouvrent depuis le centre</translation>
+    </message>
+    <message>
+        <source>A hit that crosses from side to side and comes back</source>
+        <translation>Un impact qui traverse d’un côté à l’autre et revient</translation>
+    </message>
+    <message>
+        <source>A hit that crosses from side to side, always the same way</source>
+        <translation>Un impact qui traverse d’un côté à l’autre, toujours dans le même sens</translation>
+    </message>
+    <message>
+        <source>A soft wave from the back of the stage to the audience</source>
+        <translation>Une vague douce du fond de la scène vers le public</translation>
+    </message>
+    <message>
+        <source>A soft wave from corner to corner</source>
+        <translation>Une vague douce d’un coin à l’autre</translation>
+    </message>
+    <message>
+        <source>One arm that turns around the centre, with a tail</source>
+        <translation>Un bras qui tourne autour du centre, avec une traînée</translation>
+    </message>
+    <message>
+        <source>Three soft blades that turn around the centre</source>
+        <translation>Trois pales douces qui tournent autour du centre</translation>
+    </message>
+    <message>
+        <source>The colours of the rainbow in a spiral that turns</source>
+        <translation>Les couleurs de l’arc-en-ciel dans une spirale qui tourne</translation>
+    </message>
 </context>
 <context>
     <name>FxMacros</name>
@@ -5190,6 +5238,50 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
             <numerusform>%n macro exportée dans %1</numerusform>
             <numerusform>%n macros exportées dans %1</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Spirale</translation>
+    </message>
+    <message>
+        <source>Burst</source>
+        <translation>Explosion</translation>
+    </message>
+    <message>
+        <source>Implosion</source>
+        <translation>Implosion</translation>
+    </message>
+    <message>
+        <source>Rings</source>
+        <translation>Anneaux</translation>
+    </message>
+    <message>
+        <source>There and back</source>
+        <translation>Aller-retour</translation>
+    </message>
+    <message>
+        <source>Sweep</source>
+        <translation>Balayage</translation>
+    </message>
+    <message>
+        <source>Back to front</source>
+        <translation>Du fond vers l’avant</translation>
+    </message>
+    <message>
+        <source>Diagonal</source>
+        <translation>Diagonale</translation>
+    </message>
+    <message>
+        <source>Lighthouse</source>
+        <translation>Phare</translation>
+    </message>
+    <message>
+        <source>Propeller</source>
+        <translation>Hélice</translation>
+    </message>
+    <message>
+        <source>Rainbow spiral</source>
+        <translation>Arc-en-ciel en spirale</translation>
     </message>
 </context>
 <context>
