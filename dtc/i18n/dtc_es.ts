@@ -9848,6 +9848,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>The Timecode cuelists follow the LTC that comes in on the audio input</source>
         <translation>Las cuelists Timecode siguen el LTC que llega por la entrada de audio</translation>
     </message>
+    <message>
+        <source>Page to focus the lights</source>
+        <translation>Página para enfocar las luces</translation>
+    </message>
+    <message>
+        <source>One more page on the phone: pick a fixture by its number or a group, move it, highlight it and update its position palette from the stage. It moves the same selection as Program</source>
+        <translation>Una página más en el móvil: elige un fixture por su número o un grupo, muévelo, resáltalo y actualiza su paleta de posición desde el escenario. Mueve la misma selección que Programar</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -13991,6 +13999,22 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>On the 1</source>
         <translation>Al 1</translation>
+    </message>
+    <message>
+        <source>There is no fixture %1</source>
+        <translation>No hay ningún fixture %1</translation>
+    </message>
+    <message>
+        <source>“%1” updated</source>
+        <translation>«%1» actualizada</translation>
+    </message>
+    <message>
+        <source>Nothing to update: move the lights first</source>
+        <translation>Nada que actualizar: mueve antes las luces</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>Enfocar</translation>
     </message>
 </context>
 <context>
@@ -18787,6 +18811,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Playbacks</source>
         <translation>Playbacks</translation>
+    </message>
+    <message>
+        <source>Focus the lights</source>
+        <translation>Enfocar las luces</translation>
     </message>
 </context>
 <context>

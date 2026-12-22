@@ -109,6 +109,20 @@ class DtcCore;
  * {cmd: "palette", page, section, palette} (on that group or off it, as its
  * button) and {cmd: "releaseSection", page, section} (every one of them off
  * it).
+ *
+ * The focus page (ola AM): a page of its own at the end of the layout, a
+ * "focus" section with the fixture groups, groups [{id, name}], and the
+ * position palettes, palettes [{id, name}], only for the phones that may
+ * (focusPage; focus in a profile). It works on the selection of the
+ * programmer, the same one the computer shows. The state carries focus
+ * {count, number, name (of the first one), stepping {active, index, count},
+ * highlight, blind, position {x, y, available}, attributes [{key, name,
+ * value, text: what a wheel is on}] (its zoom, focus, iris, gobos...), live:
+ * [the position palettes on all of it], note, notes: the last answer and how
+ * many there were}. The phone sends {cmd: "focus", action}: fixture (number),
+ * group (group), next, previous, all, highlight (on), position (x, y), value
+ * (key, value), step (key, by), release, palette (palette: goes there) and
+ * update (palette: it takes where the selection is).
  */
 class RemoteServer : public QObject
 {
@@ -121,9 +135,13 @@ class RemoteServer : public QObject
     /** More PINs, each with a part of the remote: [{name, pin, touch (else it
      *  only sees), stops (Blackout, the show stop, «Recover»), arm (the
      *  special effects), allPages, pages: the names of its SHOW pages, in any
-     *  show, playbacks: the page of the playbacks too}]. One without a PIN,
-     *  or with that of another, lets nobody in */
+     *  show, playbacks: the page of the playbacks too, focus: the page to
+     *  focus the lights}]. One without a PIN, or with that of another, lets
+     *  nobody in */
     Q_PROPERTY(QVariantList profiles READ profiles WRITE setProfiles NOTIFY settingsChanged)
+    /** The page to focus the lights, for the phones of the whole remote. Off
+     *  until it is asked for: it moves the programmer. A profile has its own */
+    Q_PROPERTY(bool focusPage READ focusPage WRITE setFocusPage NOTIFY settingsChanged)
     /** The name of this computer on the network: the phones open
      *  http://<name>.local:<port>/ (lower case, digits and '-'). Empty: no
      *  name */
@@ -164,6 +182,8 @@ public:
     void setPin(const QString &pin);
     QVariantList profiles() const;
     void setProfiles(const QVariantList &profiles);
+    bool focusPage() const;
+    void setFocusPage(bool on);
     QString name() const;
     /** Kept as a name of the network can be: lower case, spaces and '_' as
      *  '-', the other characters out, no '-' at the ends, 63 at most ("DMX
@@ -251,6 +271,9 @@ private slots:
     /** (ola 4) The programmer, the palettes or the patch changed: how the
      *  palettes are live on each group is read again */
     void slotPaletteStatesChanged();
+    /** The programmer, the palettes or the fixtures changed: what the focus
+     *  page shows is read again */
+    void slotFocusChanged();
     void slotTick();
     /** A network joined or left, a new address: the addresses follow, and
      *  the name is told there */
@@ -294,6 +317,13 @@ private:
     bool mayDo(const QVariantMap &access, const QVariantMap &message) const;
     QVariantMap layoutFor(const QVariantMap &access, QVariantMap layout) const;
     QVariantMap stateFor(const QVariantMap &access, QVariantMap state) const;
+    /** Is there a phone the focus page could be for? */
+    bool focusWanted() const;
+    QVariantMap focusState() const;
+    /** A message of the focus page */
+    void focusCommand(const QVariantMap &message);
+    /** Whether all that is selected are protected effects: the page leaves them */
+    bool focusBarred() const;
     void send(QWebSocket *socket, const QVariantMap &message);
     void broadcast(const QVariantMap &message);
     QVariantMap itemAt(int page, const QString &section, int cell) const;
@@ -380,6 +410,11 @@ private:
      *  were on (group -> palette -> PaletteManager::liveStates), read when
      *  the state needs it, until slotPaletteStatesChanged */
     mutable QHash<int, QHash<int, int>> m_paletteStates;
+    /** What the focus page shows, until slotFocusChanged */
+    mutable QVariantMap m_focusState;
+    /** The last answer to the focus page ("“Centre” updated"), and how many */
+    QString m_focusNote;
+    int m_focusNotes = 0;
     /** The playback flashes each phone holds down: (page, slot) as the phone
      *  sent them -> how many times (each down holds it once more in the
      *  playbacks), the page they are on now, and whether that page was

@@ -46,6 +46,7 @@ In Options › Remote control, **“Add a profile”** makes another PIN that op
 - **Pages:** choose which SHOW pages it gets, or **“Every page”**. **“Playbacks”** is the playbacks page of the remote.
 - **“Touch”:** when it is off, the phone sees its pages but cannot change anything.
 - **“Blackout, show stop and “Recover””** and **“Arm the special effects”:** the buttons on the bar of the remote. Without them they do not appear, and the computer does not take them from that phone either.
+- **“Focus the lights”:** adds the [“Focus”](remoto.md#focus-from-the-stage) page. It needs “Touch” too.
 - The profiles are saved on this computer, not in the show. The pages go by their **name**, so a profile works for every show that has a page called the same. If you rename a page, the profile no longer sees it.
 - With the PIN above empty and a profile with a PIN, the remote asks for a PIN and only the profiles get in.
 - A profile without a PIN, or with one another already uses, lets nobody in: it says so below.
@@ -102,6 +103,24 @@ Below it, the page with its sections, as on the computer:
 If any playback has something assigned, the remote adds a **“Playbacks”** page with the strips of the current playback page.
 
 The remote uses the same [theme](opciones.md#general) as the program and comes up in the language of the phone if it is Spanish, Portuguese, French, Italian or German (otherwise, in English).
+
+## Focus from the stage
+
+A page of the phone to move the lights while you are on the stage. Turn it on in **Options › Remote control › “Page to focus the lights”**, or in the profile of whoever focuses. The remote adds it at the end, called **“Focus”**:
+
+1. Type the **number** of a fixture and press **OK**, or tap a **group**.
+2. **◀** and **▶** go to the previous and the next one: one by one inside the group or, with a single fixture, by its number. **“All”** goes back to the whole group.
+3. **“Highlight”** turns it white and full, to find it.
+4. Drag the point of the **grid** to move it. With **“Fine”**, the finger moves it from where it is and ten times slower. **“Centre”** takes it to the centre.
+5. The bars have the zoom, the focus, the iris, the gobo and whatever else shapes the beam, if the fixture has it. **−** and **+** go step by step; on a wheel, from gobo to gobo.
+6. Tap a **position palette** to take the lights there. Correct the position and hold **“Hold to update”** for a second: the palette keeps the new one.
+
+- It is the **same selection** and the same programmer as in Program: what you do on the phone shows on the computer, and the other way round. Two people focusing at once move the same lights.
+- What you move stays in the programmer until you press **“Release”** or record it on the computer. “Release” lets go of everything the programmer has of those fixtures, also the colour or the dimmer set on the computer.
+- Updating a palette changes every scene that uses it, and it can't be undone.
+- It works even when Program is locked with a password on the computer: the permission is this option or the profile.
+- When Program is in Blind the lights don't move, and the page says so.
+- Protected special effects can't be moved from here.
 
 ## Safety on the phone
 

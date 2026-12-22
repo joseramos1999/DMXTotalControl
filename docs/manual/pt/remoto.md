@@ -46,6 +46,7 @@ Em Opções › Controle remoto, **“Adicionar um perfil”** cria outro PIN qu
 - **Páginas:** escolha quais páginas do SHOW ele recebe, ou **“Todas as páginas”**. **“Playbacks”** é a página de playbacks do remoto.
 - **“Tocar”:** desativado, o celular vê as suas páginas, mas não pode mudar nada.
 - **“Blackout, parada de show e “Recuperar””** e **“Armar os efeitos especiais”:** os botões da barra do remoto. Sem eles, não aparecem, e o computador também não os aceita desse celular.
+- **“Afinar as luzes”:** adiciona a página [“Afinar”](remoto.md#afinar-do-palco). Precisa também de “Tocar”.
 - Os perfis são salvos neste computador, não no show. As páginas vão pelo **nome**, então um perfil serve para todos os shows que tenham uma página com o mesmo nome. Se você mudar o nome de uma página, o perfil deixa de vê-la.
 - Com o PIN de cima vazio e algum perfil com PIN, o remoto pede um PIN e só entram os perfis.
 - Um perfil sem PIN, ou com um que outro já usa, não deixa ninguém entrar: ele avisa embaixo.
@@ -102,6 +103,24 @@ Embaixo, a página com suas seções, como no computador:
 Se algum playback tiver algo atribuído, o remoto adiciona uma página **“Playbacks”** com as tiras da página de playbacks atual.
 
 O remoto usa o mesmo [tema](opciones.md#geral) que o programa e aparece no idioma do celular se for espanhol, português, francês, italiano ou alemão (se não, em inglês).
+
+## Afinar do palco
+
+Uma página do celular para mover as luzes enquanto você está no palco. Ative-a em **Opções › Controle remoto › “Página para afinar as luzes”**, ou no perfil de quem afina. O remoto a adiciona no final, com o nome **“Afinar”**:
+
+1. Escreva o **número** de um fixture e pressione **OK**, ou toque em um **grupo**.
+2. Com **◀** e **▶** você passa ao anterior e ao seguinte: um a um dentro do grupo ou, com um só fixture, pelo número. **“Todos”** volta ao grupo inteiro.
+3. **“Destacar”** o deixa branco e no máximo, para encontrá-lo.
+4. Arraste o ponto da **grade** para movê-lo. Com **“Fino”**, o dedo o move de onde está e dez vezes mais devagar. **“Centro”** o leva ao centro.
+5. Nas barras estão o zoom, o foco, a íris, o gobo e o que mais dá forma ao feixe, se o fixture tiver. **−** e **+** vão passo a passo; em uma roda, de gobo em gobo.
+6. Toque em uma **paleta de posição** para levar as luzes até lá. Corrija a posição e mantenha por um segundo **“Mantenha para atualizar”**: a paleta guarda a nova.
+
+- É a **mesma seleção** e o mesmo programador que em Programar: o que você faz no celular aparece no computador, e vice-versa. Duas pessoas afinando ao mesmo tempo movem as mesmas luzes.
+- O que você move fica no programador até pressionar **“Liberar”** ou gravar no computador. “Liberar” solta tudo o que o programador tem desses fixtures, também a cor ou o dimmer definidos no computador.
+- Atualizar uma paleta muda todas as cenas que a usam, e não pode ser desfeito.
+- Funciona mesmo com Programar bloqueado com senha no computador: a permissão é esta opção ou o perfil.
+- Se Programar está em Cego, as luzes não se movem, e a página avisa.
+- Os efeitos especiais protegidos não podem ser movidos daqui.
 
 ## Segurança no celular
 

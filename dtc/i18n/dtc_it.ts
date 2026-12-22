@@ -9847,6 +9847,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>The Timecode cuelists follow the LTC that comes in on the audio input</source>
         <translation>Le cuelist Timecode seguono l'LTC che arriva dall'ingresso audio</translation>
     </message>
+    <message>
+        <source>Page to focus the lights</source>
+        <translation>Pagina per puntare le luci</translation>
+    </message>
+    <message>
+        <source>One more page on the phone: pick a fixture by its number or a group, move it, highlight it and update its position palette from the stage. It moves the same selection as Program</source>
+        <translation>Una pagina in più sul telefono: scegli una fixture con il suo numero o un gruppo, muovila, evidenziala e aggiorna la sua palette di posizione dal palco. Muove la stessa selezione di Programma</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -13990,6 +13998,22 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>On the 1</source>
         <translation>Sull’1</translation>
+    </message>
+    <message>
+        <source>There is no fixture %1</source>
+        <translation>Non c’è nessuna fixture %1</translation>
+    </message>
+    <message>
+        <source>“%1” updated</source>
+        <translation>«%1» aggiornata</translation>
+    </message>
+    <message>
+        <source>Nothing to update: move the lights first</source>
+        <translation>Niente da aggiornare: prima muovi le luci</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>Puntamento</translation>
     </message>
 </context>
 <context>
@@ -18786,6 +18810,10 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Playbacks</source>
         <translation>Playback</translation>
+    </message>
+    <message>
+        <source>Focus the lights</source>
+        <translation>Puntare le luci</translation>
     </message>
 </context>
 <context>

@@ -9847,6 +9847,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>The Timecode cuelists follow the LTC that comes in on the audio input</source>
         <translation>Les cuelists Timecode suivent le LTC qui arrive par l’entrée audio</translation>
     </message>
+    <message>
+        <source>Page to focus the lights</source>
+        <translation>Page pour régler les lumières</translation>
+    </message>
+    <message>
+        <source>One more page on the phone: pick a fixture by its number or a group, move it, highlight it and update its position palette from the stage. It moves the same selection as Program</source>
+        <translation>Une page de plus sur le téléphone&#xa0;: choisissez un fixture par son numéro ou un groupe, déplacez-le, mettez-le en surbrillance et mettez à jour sa palette de position depuis la scène. Elle déplace la même sélection que Programmer</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -13990,6 +13998,22 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>On the 1</source>
         <translation>Sur le 1</translation>
+    </message>
+    <message>
+        <source>There is no fixture %1</source>
+        <translation>Il n’y a pas de fixture %1</translation>
+    </message>
+    <message>
+        <source>“%1” updated</source>
+        <translation>«&#xa0;%1&#xa0;» mise à jour</translation>
+    </message>
+    <message>
+        <source>Nothing to update: move the lights first</source>
+        <translation>Rien à mettre à jour&#xa0;: déplacez d’abord les lumières</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>Réglage</translation>
     </message>
 </context>
 <context>
@@ -18786,6 +18810,10 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Playbacks</source>
         <translation>Playbacks</translation>
+    </message>
+    <message>
+        <source>Focus the lights</source>
+        <translation>Régler les lumières</translation>
     </message>
 </context>
 <context>

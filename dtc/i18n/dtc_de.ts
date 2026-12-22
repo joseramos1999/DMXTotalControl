@@ -9847,6 +9847,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>The Timecode cuelists follow the LTC that comes in on the audio input</source>
         <translation>Die Timecode-Cuelists folgen dem LTC, das am Audioeingang ankommt</translation>
     </message>
+    <message>
+        <source>Page to focus the lights</source>
+        <translation>Seite zum Einleuchten</translation>
+    </message>
+    <message>
+        <source>One more page on the phone: pick a fixture by its number or a group, move it, highlight it and update its position palette from the stage. It moves the same selection as Program</source>
+        <translation>Eine Seite mehr auf dem Smartphone: Wählen Sie ein Fixture über seine Nummer oder eine Gruppe, bewegen Sie es, heben Sie es hervor und aktualisieren Sie seine Positionspalette von der Bühne aus. Sie bewegt dieselbe Auswahl wie Programmieren</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -13990,6 +13998,22 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>On the 1</source>
         <translation>Auf die 1</translation>
+    </message>
+    <message>
+        <source>There is no fixture %1</source>
+        <translation>Es gibt kein Fixture %1</translation>
+    </message>
+    <message>
+        <source>“%1” updated</source>
+        <translation>„%1“ aktualisiert</translation>
+    </message>
+    <message>
+        <source>Nothing to update: move the lights first</source>
+        <translation>Nichts zu aktualisieren: Bewegen Sie zuerst die Lichter</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>Einleuchten</translation>
     </message>
 </context>
 <context>
@@ -18786,6 +18810,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Playbacks</source>
         <translation>Playbacks</translation>
+    </message>
+    <message>
+        <source>Focus the lights</source>
+        <translation>Lichter einleuchten</translation>
     </message>
 </context>
 <context>

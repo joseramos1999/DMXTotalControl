@@ -63,12 +63,24 @@
 #define KSettingRemotePin     QStringLiteral("remote/pin")
 #define KSettingRemoteName    QStringLiteral("remote/name")
 #define KSettingRemoteProfiles QStringLiteral("remote/profiles")
+#define KSettingRemoteFocus   QStringLiteral("remote/focusPage")
 
 // the biggest message a phone may send (its commands are a few hundred bytes)
 static const qint64 KMaxMessageBytes = 64 * 1024;
 // wrong PINs from one address before it waits, and how long
 static const int KPinTries = 5;
 static const qint64 KPinWaitMs = 60000;
+
+/** Does a phone get the page to focus the lights? */
+static bool mayFocus(const QVariantMap &access)
+{
+    return access.value("focus").toBool() && (access.value("all").toBool() || access.value("touch").toBool());
+}
+
+static bool isFocusPage(const QVariant &page)
+{
+    return page.toMap().value("root").toMap().value("type").toString() == "focus";
+}
 
 RemoteServer::RemoteServer(DtcCore *core, QObject *parent)
     : QObject(parent)
@@ -100,6 +112,17 @@ RemoteServer::RemoteServer(DtcCore *core, QObject *parent)
     connect(m_core->patch(), &PatchManager::fixturesChanged, this, &RemoteServer::slotPaletteStatesChanged);
     connect(m_core->patch(), &PatchManager::protectionChanged, this, &RemoteServer::slotPaletteStatesChanged);
     connect(m_core->surface(), &ShowSurface::cleared, this, &RemoteServer::slotPaletteStatesChanged);
+    // the focus page follows the programmer, whoever moves it
+    Programmer *programmer = m_core->programmer();
+    connect(programmer, &Programmer::selectionChanged, this, &RemoteServer::slotFocusChanged);
+    connect(programmer, &Programmer::channelsChanged, this, &RemoteServer::slotFocusChanged);
+    connect(programmer, &Programmer::valuesChanged, this, &RemoteServer::slotFocusChanged);
+    connect(programmer, &Programmer::highlightChanged, this, &RemoteServer::slotFocusChanged);
+    connect(programmer, &Programmer::blindChanged, this, &RemoteServer::slotFocusChanged);
+    connect(m_core->palettes(), &PaletteManager::statesChanged, this, &RemoteServer::slotFocusChanged);
+    connect(m_core->palettes(), &PaletteManager::palettesChanged, this, &RemoteServer::slotFocusChanged);
+    connect(m_core->patch(), &PatchManager::fixturesChanged, this, &RemoteServer::slotFocusChanged);
+    connect(m_core->patch(), &PatchManager::protectionChanged, this, &RemoteServer::slotFocusChanged);
     connect(m_core, &DtcCore::fileNameChanged, this, &RemoteServer::slotLayoutChanged);
     // the theme of the program is the theme of the remote
     connect(m_core->settings(), &AppSettings::themeChanged, this, &RemoteServer::slotLayoutChanged);
@@ -192,7 +215,7 @@ void RemoteServer::setProfiles(const QVariantList &profiles)
         QVariantMap profile({ { "name", given.value("name").toString().trimmed() },
                               { "pin", given.value("pin").toString().trimmed() },
                               { "pages", given.value("pages").toStringList() } });
-        for (const char *key : { "touch", "stops", "arm", "allPages", "playbacks" })
+        for (const char *key : { "touch", "stops", "arm", "allPages", "playbacks", "focus" })
             profile.insert(key, given.value(key).toBool());
         wanted.append(profile);
     }
@@ -200,6 +223,20 @@ void RemoteServer::setProfiles(const QVariantList &profiles)
     if (json == QSettings().value(KSettingRemoteProfiles).toByteArray())
         return;
     QSettings().setValue(KSettingRemoteProfiles, json);
+    checkPhones();
+    emit settingsChanged();
+}
+
+bool RemoteServer::focusPage() const
+{
+    return QSettings().value(KSettingRemoteFocus, false).toBool();
+}
+
+void RemoteServer::setFocusPage(bool on)
+{
+    if (on == focusPage())
+        return;
+    QSettings().setValue(KSettingRemoteFocus, on);
     checkPhones();
     emit settingsChanged();
 }
@@ -216,7 +253,7 @@ bool RemoteServer::needsPin() const
 
 QVariantMap RemoteServer::accessOf(const QString &typed) const
 {
-    const QVariantMap all({ { "all", true }, { "pin", typed } });
+    const QVariantMap all({ { "all", true }, { "pin", typed }, { "focus", focusPage() } });
     if (needsPin() == false)
         return all;
     if (typed.isEmpty())
@@ -1129,8 +1166,11 @@ void RemoteServer::slotTextMessage(const QString &text)
         handleCommand(message);
     }
     // what changed goes back at once. The levels wait for the tick: a finger
-    // on a fader sends a command at every frame
-    sendState();
+    // on a fader sends a command at every frame; and so do the moves of the
+    // focus page, whose state takes the whole programmer
+    const QString action = message.value("cmd").toString() == "focus" ? message.value("action").toString() : QString();
+    if (action != "position" && action != "value")
+        sendState();
 }
 
 void RemoteServer::watchLevels(QWebSocket *socket, const QVariantList &universes)
@@ -1243,6 +1283,11 @@ void RemoteServer::slotPaletteStatesChanged()
     m_paletteStates.clear();
 }
 
+void RemoteServer::slotFocusChanged()
+{
+    m_focusState.clear();
+}
+
 void RemoteServer::slotTick()
 {
     if (m_authorized.isEmpty())
@@ -1282,7 +1327,7 @@ void RemoteServer::sendState()
     for (QWebSocket *socket : std::as_const(m_sockets))
     {
         const QVariantMap access = m_authorized.value(socket);
-        if (access.value("all").toBool())
+        if (access.value("all").toBool() && (mayFocus(access) || state.contains("focus") == false))
             socket->sendTextMessage(text);
         else if (access.isEmpty() == false)
             send(socket, stateFor(access, state));
@@ -1361,6 +1406,8 @@ QVariantList RemoteServer::sectionsOf(const QVariantMap &access) const
 
 bool RemoteServer::mayDo(const QVariantMap &access, const QVariantMap &message) const
 {
+    if (message.value("cmd").toString() == "focus")
+        return mayFocus(access);
     if (access.value("all").toBool())
         return true;
     const QString cmd = message.value("cmd").toString(), action = message.value("action").toString();
@@ -1403,11 +1450,16 @@ bool RemoteServer::mayDo(const QVariantMap &access, const QVariantMap &message) 
 
 QVariantMap RemoteServer::layoutFor(const QVariantMap &access, QVariantMap layout) const
 {
+    QVariantList pages = layout.value("pages").toList();
+    if (mayFocus(access) == false)
+        pages.removeIf(isFocusPage);
+    layout.insert("pages", pages);
     if (access.value("all").toBool())
         return layout;
-    QVariantList pages = layout.value("pages").toList();
     const int count = m_core->surface()->pageCount();
     pages.removeIf([&](const QVariant &v) {
+        if (isFocusPage(v))
+            return false;
         const int page = v.toMap().value("index").toInt();
         return page < count ? seesPage(access, v) == false
                             : access.value("allPages").toBool() == false && access.value("playbacks").toBool() == false;
@@ -1421,6 +1473,8 @@ QVariantMap RemoteServer::layoutFor(const QVariantMap &access, QVariantMap layou
 
 QVariantMap RemoteServer::stateFor(const QVariantMap &access, QVariantMap state) const
 {
+    if (mayFocus(access) == false)
+        state.remove("focus");
     if (access.value("all").toBool())
         return state;
     QSet<int> pages;
@@ -1469,6 +1523,188 @@ QVariantMap RemoteServer::stateFor(const QVariantMap &access, QVariantMap state)
         state.remove("resume");
     }
     return state;
+}
+
+/*********************************************************************
+ * The focus page
+ *********************************************************************/
+
+bool RemoteServer::focusWanted() const
+{
+    if (focusPage())
+        return true;
+    const QVariantList all = profiles();
+    return std::any_of(all.cbegin(), all.cend(), [](const QVariant &v) { return mayFocus(v.toMap()); });
+}
+
+QVariantMap RemoteServer::focusState() const
+{
+    if (m_focusState.isEmpty() == false)
+        return m_focusState;
+    const Programmer *programmer = m_core->programmer();
+    const QList<quint32> selection = programmer->selectionIds();
+    QString name;
+    int number = 0;
+    if (const Fixture *first = selection.isEmpty() ? nullptr : m_core->doc()->fixture(selection.first()))
+    {
+        name = first->name();
+        number = m_core->patch()->fixtureNumber(first->id());
+    }
+    // the zoom, the focus, the iris (a shutter, for many definitions), the
+    // gobos, the prism...: what shapes the beam. Never the ones of a protected
+    // effect
+    QVariantList attributes;
+    for (const QVariant &v : programmer->channels())
+    {
+        const QVariantMap channel = v.toMap();
+        static const QStringList beam({ "focus", "beam", "gobo" });
+        const bool iris = channel.value("key").toString().startsWith("iris");
+        if ((beam.contains(channel.value("tab").toString()) == false && iris == false) || channel.value("fine").toBool() ||
+            channel.value("held").toBool())
+            continue;
+        // (a wheel says what it is on; the others, their percentage)
+        QString text;
+        const int value = channel.value("value").toInt();
+        if (channel.contains("fan") == false)
+            for (const QVariant &c : channel.value("capabilities").toList())
+                if (value >= c.toMap().value("min").toInt() && value <= c.toMap().value("max").toInt())
+                    text = c.toMap().value("name").toString();
+        attributes.append(QVariantMap({ { "key", channel.value("key") }, { "name", channel.value("name") },
+                                        { "value", value }, { "text", text } }));
+    }
+    QVariantList live;
+    const QVariantMap states = m_core->palettes()->states();
+    for (const QVariant &v : m_core->palettes()->briefs("position"))
+        if (states.value(v.toMap().value("id").toString()).toInt() == 2)
+            live.append(v.toMap().value("id"));
+    QVariantMap position = programmer->position();
+    position.remove("points");
+    if (focusBarred())
+        position.insert("available", false);
+    m_focusState = QVariantMap({ { "count", int(selection.count()) }, { "number", number }, { "name", name },
+                                 { "stepping", programmer->stepping() }, { "highlight", programmer->highlight() },
+                                 { "blind", programmer->blind() }, { "position", position },
+                                 { "attributes", attributes }, { "live", live },
+                                 { "note", m_focusNote }, { "notes", m_focusNotes } });
+    return m_focusState;
+}
+
+bool RemoteServer::focusBarred() const
+{
+    const QList<quint32> selection = m_core->programmer()->selectionIds();
+    return selection.isEmpty() == false &&
+           std::all_of(selection.cbegin(), selection.cend(), [this](quint32 id) { return m_core->patch()->isProtected(id); });
+}
+
+void RemoteServer::focusCommand(const QVariantMap &message)
+{
+    Programmer *programmer = m_core->programmer();
+    PaletteManager *palettes = m_core->palettes();
+    PatchManager *patch = m_core->patch();
+    const QString action = message.value("action").toString();
+    const auto say = [this](const QString &note) {
+        m_focusNote = note;
+        m_focusNotes++;
+        slotFocusChanged();
+    };
+    // (among others, the programmer skips the protected ones)
+    static const QStringList moves({ "position", "value", "step", "palette", "update" });
+    if (moves.contains(action) && focusBarred())
+        return;
+    if (action == "fixture")
+    {
+        const int number = message.value("number").toInt(), id = patch->fixtureByNumber(number);
+        if (id < 0)
+            say(tr("There is no fixture %1").arg(number));
+        else
+            programmer->select(quint32(id));
+    }
+    else if (action == "group")
+    {
+        bool ok = false;
+        const quint32 id = message.value("group").toUInt(&ok);
+        for (const QVariant &v : patch->groups())
+            if (ok && v.toMap().value("id").toUInt() == id)
+                programmer->selectFixtures(v.toMap().value("fixtures").toList());
+    }
+    else if (action == "next" || action == "previous")
+    {
+        // through the selection, one at a time; with a single fixture (or
+        // none), the one that follows it by its number
+        const bool next = action == "next";
+        if (programmer->selectionIds().count() > 1 || programmer->stepping().value("count").toInt() > 1)
+        {
+            if (next)
+                programmer->nextFixture();
+            else
+                programmer->previousFixture();
+            return;
+        }
+        const QList<quint32> all = patch->fixturesByNumber(), selected = programmer->selectionIds();
+        if (all.isEmpty())
+            return;
+        const int count = int(all.count()), at = selected.isEmpty() ? -1 : int(all.indexOf(selected.first()));
+        programmer->select(all.at(at < 0 ? (next ? 0 : count - 1) : (at + (next ? 1 : count - 1)) % count));
+    }
+    else if (action == "all")
+        programmer->allFixtures();
+    else if (action == "highlight")
+        programmer->setHighlight(message.value("on").toBool());
+    else if (action == "position")
+    {
+        bool okX = false, okY = false;
+        const double x = message.value("x").toDouble(&okX), y = message.value("y").toDouble(&okY);
+        if (okX && okY)
+            programmer->setPosition(qBound(0.0, x, 1.0), qBound(0.0, y, 1.0));
+    }
+    else if (action == "release")
+        programmer->resetSelected();
+    else if (action == "value" || action == "step")
+    {
+        // (one of those the page has, nothing else of the fixture)
+        const QString key = message.value("key").toString();
+        const QVariantList shown = focusState().value("attributes").toList();
+        if (std::none_of(shown.cbegin(), shown.cend(), [&key](const QVariant &v) { return v.toMap().value("key") == key; }))
+            return;
+        if (action == "value")
+        {
+            programmer->setChannelValue(key, message.value("value").toInt());
+            return;
+        }
+        const int by = message.value("by").toInt() < 0 ? -1 : 1;
+        for (const QVariant &v : programmer->channels())
+        {
+            const QVariantMap channel = v.toMap();
+            if (channel.value("key") != key)
+                continue;
+            int value = channel.value("value").toInt() + by;
+            // (a wheel goes to its next gobo)
+            const QVariantList caps = channel.value("capabilities").toList();
+            if (channel.contains("fan") == false && caps.isEmpty() == false)
+            {
+                int at = 0;
+                for (int i = 0; i < caps.count(); i++)
+                    if (value - by >= caps.at(i).toMap().value("min").toInt())
+                        at = i;
+                value = caps.at(qBound(0, at + by, int(caps.count()) - 1)).toMap().value("min").toInt();
+            }
+            programmer->setChannelValue(key, value);
+            return;
+        }
+    }
+    else if (action == "palette" || action == "update")
+    {
+        const QVariantMap palette = palettes->palette(message.value("palette", -1).toInt());
+        if (palette.value("type").toString() != "position")
+            return;
+        const int id = palette.value("id").toInt();
+        if (action == "palette")
+            palettes->apply(id);
+        else if (palettes->update(id))
+            say(tr("“%1” updated").arg(palette.value("name").toString()));
+        else
+            say(tr("Nothing to update: move the lights first"));
+    }
 }
 
 /*********************************************************************
@@ -1709,6 +1945,22 @@ QVariantMap RemoteServer::layoutMessage() const
                                  { "playbackPage", -1 }, { "first", 0 }, { "showBack", true },
                                  { "showFlash", true }, { "showCue", true }, { "items", QVariantMap() } });
         pages.append(QVariantMap({ { "name", tr("Playbacks") }, { "index", int(pages.count()) }, { "root", root } }));
+    }
+    // the page to focus the lights, last: layoutFor takes it out of the
+    // phones that don't get it
+    if (focusWanted())
+    {
+        const auto named = [](const QVariantList &list) {
+            QVariantList out;
+            for (const QVariant &v : list)
+                out.append(QVariantMap({ { "id", v.toMap().value("id") }, { "name", v.toMap().value("name") } }));
+            return out;
+        };
+        pages.append(QVariantMap({ { "name", tr("Focus") }, { "index", -1 },
+                                   { "root", QVariantMap({ { "id", "focus" }, { "split", "none" }, { "type", "focus" },
+                                                           { "title", QString() }, { "items", QVariantMap() },
+                                                           { "groups", named(m_core->patch()->groups()) },
+                                                           { "palettes", named(m_core->palettes()->briefs("position")) } }) } }));
     }
     // (and the clock the timers count on, for the phone to count on it too;
     // this program and its name, for a phone on an address to go to the name)
@@ -1965,6 +2217,8 @@ QVariantMap RemoteServer::stateMessage() const
     // never a path, an address or a device's own name
     if (HealthMonitor *health = m_core->health())
         state.insert("health", health->remoteState());
+    if (focusWanted())
+        state.insert("focus", focusState());
     return state;
 }
 
@@ -1988,7 +2242,9 @@ void RemoteServer::handleCommand(const QVariantMap &message)
     const QString section = message.value("section").toString();
     const int cell = message.value("cell").toInt();
 
-    if (cmd == "press" || cmd == "release")
+    if (cmd == "focus")
+        focusCommand(message);
+    else if (cmd == "press" || cmd == "release")
     {
         QVariantMap item = itemAt(page, section, cell);
         if (item.isEmpty())

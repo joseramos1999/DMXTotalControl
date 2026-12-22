@@ -46,6 +46,7 @@ En Opciones › Control remoto, **«Añadir un perfil»** crea otro PIN que abre
 - **Páginas:** elige qué páginas del SHOW recibe, o **«Todas las páginas»**. **«Playbacks»** es la página de playbacks del remoto.
 - **«Tocar»:** desactivado, el móvil ve sus páginas pero no puede cambiar nada.
 - **«Blackout, parada de show y «Recuperar»»** y **«Armar los efectos especiales»:** los botones de la barra del remoto. Sin ellos no aparecen, y el ordenador tampoco los acepta de ese móvil.
+- **«Enfocar las luces»:** añade la página [«Enfocar»](remoto.md#enfocar-desde-el-escenario). Necesita también «Tocar».
 - Los perfiles se guardan en este ordenador, no en el show. Las páginas van por su **nombre**, así que un perfil sirve para todos los shows que tengan una página llamada igual. Si cambias el nombre de una página, el perfil deja de verla.
 - Con el PIN de arriba vacío y algún perfil con PIN, el remoto pide un PIN y solo entran los perfiles.
 - Un perfil sin PIN, o con uno que ya usa otro, no deja entrar a nadie: lo dice debajo.
@@ -102,6 +103,24 @@ Debajo, la página con sus secciones, como en el ordenador:
 Si algún playback tiene algo asignado, el remoto añade una página **«Playbacks»** con las tiras de la página de playbacks actual.
 
 El remoto usa el mismo [tema](opciones.md#general) que el programa y sale en el idioma del móvil si es español, portugués, francés, italiano o alemán (si no, en inglés).
+
+## Enfocar desde el escenario
+
+Una página del móvil para mover las luces mientras estás en el escenario. Actívala en **Opciones › Control remoto › «Página para enfocar las luces»**, o en el perfil de quien enfoca. El remoto la añade al final, con el nombre **«Enfocar»**:
+
+1. Escribe el **número** de un fixture y pulsa **OK**, o toca un **grupo**.
+2. Con **◀** y **▶** pasas al anterior y al siguiente: uno a uno dentro del grupo o, con un solo fixture, por su número. **«Todos»** vuelve al grupo entero.
+3. **«Resaltar»** lo pone en blanco y al máximo, para encontrarlo.
+4. Arrastra el punto de la **rejilla** para moverlo. Con **«Fino»**, el dedo lo mueve desde donde está y diez veces más despacio. **«Centro»** lo lleva al centro.
+5. En las barras están el zoom, el foco, el iris, el gobo y lo demás que da forma al haz, si el fixture lo tiene. **−** y **+** van paso a paso; en una rueda, de gobo en gobo.
+6. Toca una **paleta de posición** para llevar las luces allí. Corrige la posición y mantén un segundo **«Mantén para actualizar»**: la paleta guarda la nueva.
+
+- Es la **misma selección** y el mismo programador que en Programar: lo que haces en el móvil se ve en el ordenador, y al revés. Dos personas enfocando a la vez mueven las mismas luces.
+- Lo que mueves se queda en el programador hasta que pulsas **«Liberar»** o lo grabas en el ordenador. «Liberar» suelta todo lo que el programador tiene de esos fixtures, también el color o el dimmer puestos en el ordenador.
+- Actualizar una paleta cambia todas las escenas que la usan, y no se puede deshacer.
+- Funciona aunque Programar esté bloqueado con contraseña en el ordenador: el permiso es esta opción o el perfil.
+- Si Programar está en Ciego, las luces no se mueven, y la página lo dice.
+- Los efectos especiales protegidos no se pueden mover desde aquí.
 
 ## Seguridad en el móvil
 

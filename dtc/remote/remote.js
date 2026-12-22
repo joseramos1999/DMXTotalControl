@@ -27,7 +27,9 @@ const STRINGS = {
     healthTitle: "Estado del ordenador", healthFix: "Arréglalo en el ordenador.", healthCount: "Problemas: %1",
     healthMore: "y %1 más",
     ownFixtures: "Sus propias fixtures", palIntensity: "Intensidad", palPosition: "Posición", palColour: "Color", palBeam: "Haz", palAll: "Todo",
-    removeAll: "Quitar todas", noPalettes: "No hay paletas: grábalas en Programar, en el ordenador."
+    removeAll: "Quitar todas", noPalettes: "No hay paletas: grábalas en Programar, en el ordenador.",
+    number: "N.º", nothingSelected: "Nada seleccionado", highlight: "Resaltar", fineMove: "Fino", wholeSelection: "Todos",
+    deskBlind: "Programar está en Ciego: las luces no se mueven", holdToUpdate: "Mantén para actualizar «%1»"
   },
   en: {
     connecting: "Connecting…", offline: "No connection with DMX Total Control. Trying again…",
@@ -50,7 +52,9 @@ const STRINGS = {
     healthTitle: "Computer status", healthFix: "Fix it on the computer.", healthCount: "Problems: %1",
     healthMore: "and %1 more",
     ownFixtures: "Its own fixtures", palIntensity: "Intensity", palPosition: "Position", palColour: "Colour", palBeam: "Beam", palAll: "All",
-    removeAll: "Remove all", noPalettes: "No palettes: record them in Program, on the computer."
+    removeAll: "Remove all", noPalettes: "No palettes: record them in Program, on the computer.",
+    number: "No.", nothingSelected: "Nothing selected", highlight: "Highlight", fineMove: "Fine", wholeSelection: "All",
+    deskBlind: "Program is in Blind: the lights don't move", holdToUpdate: "Hold to update “%1”"
   },
   pt: {
     connecting: "Conectando…", offline: "Sem conexão com o DMX Total Control. Tentando de novo…",
@@ -73,7 +77,9 @@ const STRINGS = {
     healthTitle: "Estado do computador", healthFix: "Corrija no computador.", healthCount: "Problemas: %1",
     healthMore: "e mais %1",
     ownFixtures: "Os próprios fixtures", palIntensity: "Intensidade", palPosition: "Posição", palColour: "Cor", palBeam: "Feixe", palAll: "Tudo",
-    removeAll: "Tirar todas", noPalettes: "Não há paletas: grave-as em Programar, no computador."
+    removeAll: "Tirar todas", noPalettes: "Não há paletas: grave-as em Programar, no computador.",
+    number: "N.º", nothingSelected: "Nada selecionado", highlight: "Destacar", fineMove: "Fino", wholeSelection: "Todos",
+    deskBlind: "Programar está em Cego: as luzes não se movem", holdToUpdate: "Mantenha para atualizar “%1”"
   },
   fr: {
     connecting: "Connexion…", offline: "Pas de connexion avec DMX Total Control. Nouvel essai…",
@@ -96,7 +102,9 @@ const STRINGS = {
     healthTitle: "État de l’ordinateur", healthFix: "Corrigez-le sur l’ordinateur.", healthCount: "Problèmes : %1",
     healthMore: "et %1 de plus",
     ownFixtures: "Ses propres fixtures", palIntensity: "Intensité", palPosition: "Position", palColour: "Couleur", palBeam: "Faisceau", palAll: "Tout",
-    removeAll: "Tout retirer", noPalettes: "Aucune palette : enregistrez-les dans Programmer, sur l’ordinateur."
+    removeAll: "Tout retirer", noPalettes: "Aucune palette : enregistrez-les dans Programmer, sur l’ordinateur.",
+    number: "N°", nothingSelected: "Rien de sélectionné", highlight: "Surbrillance", fineMove: "Fin", wholeSelection: "Tous",
+    deskBlind: "Programmer est en Aveugle : les lumières ne bougent pas", holdToUpdate: "Maintenir pour mettre à jour « %1 »"
   },
   it: {
     connecting: "Connessione…", offline: "Nessuna connessione con DMX Total Control. Nuovo tentativo…",
@@ -119,7 +127,9 @@ const STRINGS = {
     healthTitle: "Stato del computer", healthFix: "Correggilo sul computer.", healthCount: "Problemi: %1",
     healthMore: "e altri %1",
     ownFixtures: "Le sue fixture", palIntensity: "Intensità", palPosition: "Posizione", palColour: "Colore", palBeam: "Fascio", palAll: "Tutto",
-    removeAll: "Togli tutte", noPalettes: "Nessuna palette: registrale in Programma, sul computer."
+    removeAll: "Togli tutte", noPalettes: "Nessuna palette: registrale in Programma, sul computer.",
+    number: "N.", nothingSelected: "Niente di selezionato", highlight: "Evidenzia", fineMove: "Fine", wholeSelection: "Tutte",
+    deskBlind: "Programma è in Cieco: le luci non si muovono", holdToUpdate: "Tieni premuto per aggiornare «%1»"
   },
   de: {
     connecting: "Verbinden…", offline: "Keine Verbindung mit DMX Total Control. Neuer Versuch…",
@@ -142,7 +152,9 @@ const STRINGS = {
     healthTitle: "Zustand des Computers", healthFix: "Beheben Sie es am Computer.", healthCount: "Probleme: %1",
     healthMore: "und %1 weitere",
     ownFixtures: "Eigene Fixtures", palIntensity: "Intensität", palPosition: "Position", palColour: "Farbe", palBeam: "Beam", palAll: "Alles",
-    removeAll: "Alle entfernen", noPalettes: "Keine Paletten: nehmen Sie sie in Programmieren am Computer auf."
+    removeAll: "Alle entfernen", noPalettes: "Keine Paletten: nehmen Sie sie in Programmieren am Computer auf.",
+    number: "Nr.", nothingSelected: "Nichts ausgewählt", highlight: "Hervorheben", fineMove: "Fein", wholeSelection: "Alle",
+    deskBlind: "Programmieren ist in Blind: die Lichter bewegen sich nicht", holdToUpdate: "Halten, um „%1“ zu aktualisieren"
   }
 };
 // the language of the phone, if the remote has it
@@ -206,6 +218,9 @@ let watched = [];
 // the timers count on the clock of the computer (ms): the clock of the
 // phone minus clockOffset (set by the layout and the "clock" messages)
 let clockOffset = 0;
+// the focus page: fine moves, the palette tapped last, and the answers of the
+// computer seen (they stay when the page is laid out again)
+let focusFine = false, focusPalette = null, focusNotes = null, focusNoteUntil = 0;
 function serverNow() {
   return performance.now() - clockOffset;
 }
@@ -249,7 +264,11 @@ function connect() {
     } else if (m.type === "layout") {
       if (m.clock !== undefined)
         clockOffset = performance.now() - m.clock;
+      // (the focus page is the last one, wherever that is now: it stays)
+      const focusAt = (l) => l ? l.pages.findIndex((p) => p.root.type === "focus") : -1;
+      const wasThere = focusAt(layout) >= 0 && focusAt(layout) === pageIndex;
       layout = m;
+      if (wasThere && focusAt(m) >= 0) pageIndex = focusAt(m);
       render();
       moveToName();
     } else if (m.type === "clock") {
@@ -402,28 +421,8 @@ $("recallButton").addEventListener("click", () => {
 });
 // after an unexpected close, what played then (Parte 2 · 2): the same bar,
 // its button held a second (a strip fills along it); let go before, nothing
-let resumeTimer = null;
-function resumeHoldEnd() {
-  if (resumeTimer !== null) {
-    clearTimeout(resumeTimer);
-    resumeTimer = null;
-  }
-  $("recallButton").classList.remove("holding");
-}
-$("recallButton").addEventListener("pointerdown", (e) => {
-  if (!resumeMode || performance.now() - recallShownAt < 500)
-    return;
-  capture($("recallButton"), e.pointerId);
-  resumeHoldEnd();
-  $("recallButton").classList.add("holding");
-  resumeTimer = setTimeout(() => {
-    resumeTimer = null;
-    $("recallButton").classList.remove("holding");
-    send({ cmd: "global", action: "resume" });
-  }, 1000);
-});
-for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
-  $("recallButton").addEventListener(type, resumeHoldEnd);
+const resumeHoldEnd = holdSecond($("recallButton"), () => resumeMode && performance.now() - recallShownAt >= 500,
+                                 () => send({ cmd: "global", action: "resume" }));
 $("recallButton").textContent = tr("recallButton");
 $("recallText").textContent = tr("recallText");
 $("fullscreen").addEventListener("click", () => {
@@ -673,6 +672,7 @@ function render() {
     });
     tabs.appendChild(b);
   });
+  if (tabs.children[pageIndex]) tabs.children[pageIndex].scrollIntoView({ block: "nearest", inline: "nearest" });
 
   const surface = $("surface");
   surface.innerHTML = "";
@@ -936,6 +936,79 @@ function hbar(rainbow, onMove, onEnd) {
       knob.style.left = "calc(" + (v * 100) + "% - " + (v * 10) + "px)";
     }
   };
+}
+
+/* A square to drag pan and tilt on. fine(): the finger moves the point from
+   where it is, a tenth of the way, instead of taking it under itself. While
+   it is down the point is the finger's: what the computer says of it is late */
+function xyGrid(onMove, fine) {
+  const canvas = el("canvas");
+  let pos = { x: 0.5, y: 0.5, available: false }, from = null, held = false;
+  const draw = () => {
+    const { ctx, w, h } = sizeCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+    // a square in the middle of the canvas
+    const side = Math.min(w, h), ox = (w - side) / 2, oy = (h - side) / 2;
+    ctx.translate(ox, oy);
+    ctx.fillStyle = "#0e1014";
+    ctx.fillRect(0, 0, side, side);
+    ctx.strokeStyle = "#2b303c"; ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(side * i / 4, 0); ctx.lineTo(side * i / 4, side); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, side * i / 4); ctx.lineTo(side, side * i / 4); ctx.stroke();
+    }
+    ctx.fillStyle = pos.available ? "#ae3ec9" : "#5d6475";
+    ctx.beginPath(); ctx.arc(pos.x * side, (1 - pos.y) * side, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.stroke();
+  };
+  const inside = (v) => Math.max(0, Math.min(1, v));
+  drag(canvas, (e, first) => {
+    const rect = canvas.getBoundingClientRect();
+    const side = Math.min(rect.width, rect.height), ox = (rect.width - side) / 2, oy = (rect.height - side) / 2;
+    const x = (e.clientX - rect.left - ox) / side, y = 1 - (e.clientY - rect.top - oy) / side;
+    held = true;
+    if (first) from = null;
+    if (fine && fine() && !from) {
+      from = { x: x, y: y, pos: pos };
+      return;
+    }
+    pos = from ? { x: inside(from.pos.x + (x - from.x) / 10), y: inside(from.pos.y + (y - from.y) / 10), available: true }
+               : { x: inside(x), y: inside(y), available: true };
+    draw();
+    onMove(pos.x, pos.y);
+  }, () => { held = false; });
+  return {
+    canvas: canvas,
+    // others: they are other lights now, with a point of their own
+    show(p, others) {
+      if (p && (!held || others)) pos = p;
+      if (others) from = null;
+      draw();
+    }
+  };
+}
+
+/* A button held a second (a strip fills along it); let go before, or taken
+   away by a new layout, nothing.
+   Returns what stops the hold */
+function holdSecond(button, may, done) {
+  let timer = null;
+  const end = () => {
+    clearTimeout(timer);
+    timer = null;
+    button.classList.remove("holding");
+  };
+  button.addEventListener("pointerdown", (e) => {
+    if (!may())
+      return;
+    capture(button, e.pointerId);
+    end();
+    button.classList.add("holding");
+    timer = setTimeout(() => { end(); if (button.isConnected) done(); }, 1000);
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+    button.addEventListener(type, end);
+  return end;
 }
 
 // "1 fixture", "3 fixtures" (French and Portuguese: 0 is singular too, as the program says)
@@ -1632,36 +1705,11 @@ const BUILDERS = {
   },
 
   xy(content, node) {
-    const box = el("div", "pad"), canvas = el("canvas"), row = el("div", "row");
-    box.appendChild(canvas);
-    box.appendChild(row);
+    const box = el("div", "pad"), row = el("div", "row");
     const at = { page: pageNo(), section: node.id };
-    let pos = { x: 0.5, y: 0.5, available: false };
-    const draw = () => {
-      const { ctx, w, h } = sizeCanvas(canvas);
-      ctx.clearRect(0, 0, w, h);
-      // a square in the middle of the canvas
-      const side = Math.min(w, h), ox = (w - side) / 2, oy = (h - side) / 2;
-      ctx.translate(ox, oy);
-      ctx.fillStyle = "#0e1014";
-      ctx.fillRect(0, 0, side, side);
-      ctx.strokeStyle = "#2b303c"; ctx.lineWidth = 1;
-      for (let i = 1; i < 4; i++) {
-        ctx.beginPath(); ctx.moveTo(side * i / 4, 0); ctx.lineTo(side * i / 4, side); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, side * i / 4); ctx.lineTo(side, side * i / 4); ctx.stroke();
-      }
-      ctx.fillStyle = pos.available ? "#ae3ec9" : "#5d6475";
-      ctx.beginPath(); ctx.arc(pos.x * side, (1 - pos.y) * side, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.stroke();
-    };
-    drag(canvas, (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const side = Math.min(rect.width, rect.height), ox = (rect.width - side) / 2, oy = (rect.height - side) / 2;
-      pos = { x: Math.max(0, Math.min(1, (e.clientX - rect.left - ox) / side)),
-              y: Math.max(0, Math.min(1, 1 - (e.clientY - rect.top - oy) / side)), available: true };
-      draw();
-      sendSoon(key(node), Object.assign({ cmd: "xy", x: pos.x, y: pos.y }, at));
-    });
+    const grid = xyGrid((x, y) => sendSoon(key(node), Object.assign({ cmd: "xy", x: x, y: y }, at)));
+    box.appendChild(grid.canvas);
+    box.appendChild(row);
     const centre = el("button", "", tr("centre"));
     centre.addEventListener("click", () => send(Object.assign({ cmd: "xy", x: 0.5, y: 0.5 }, at)));
     const release = el("button", "", tr("release"));
@@ -1669,7 +1717,149 @@ const BUILDERS = {
     row.appendChild(centre);
     row.appendChild(release);
     const k = key(node);
-    updaters.push((s) => { if (s.xy[k]) pos = s.xy[k]; draw(); });
+    updaters.push((s) => grid.show(s.xy[k]));
+    content.appendChild(box);
+  },
+
+  /* the lights focused from the stage (ola AM): it moves the selection of
+     Program, the same one the computer shows */
+  focus(content, node) {
+    const say = (action, more) => ({ cmd: "focus", action: action, ...more });
+    const button = (text, onClick) => {
+      const b = el("button", "", text);
+      b.addEventListener("click", onClick);
+      return b;
+    };
+    const box = el("div", "focus"), top = el("div", "fTop"), pad = el("div", "pad"), side = el("div", "fSide");
+
+    // which ones: by its number, a group, the next one
+    const pick = el("div", "row"), form = el("form", "row"), number = el("input");
+    number.inputMode = "numeric";
+    number.autocomplete = "off";
+    number.placeholder = tr("number");
+    form.appendChild(number);
+    form.appendChild(el("button", "", "OK"));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n = parseInt(number.value, 10);
+      if (n > 0) send(say("fixture", { number: n }));
+      number.value = "";
+      number.blur();
+    });
+    const light = button(tr("highlight"), () => send(say("highlight", { on: !(state.focus || {}).highlight })));
+    pick.appendChild(form);
+    pick.appendChild(button("◀", () => send(say("previous"))));
+    pick.appendChild(button("▶", () => send(say("next"))));
+    pick.appendChild(light);
+    top.appendChild(pick);
+    const groups = el("div", "chips");
+    (node.groups || []).forEach((g) => {
+      const chip = button(g.name, () => send(say("group", { group: g.id })));
+      chip.className = "chip";
+      groups.appendChild(chip);
+    });
+    if (groups.children.length > 0) top.appendChild(groups);
+    const now = el("div", "row"), which = el("div", "which"), whole = button(tr("wholeSelection"), () => send(say("all")));
+    now.appendChild(which);
+    now.appendChild(whole);
+    top.appendChild(now);
+    const note = el("div", "fNote hidden");
+    top.appendChild(note);
+
+    // where they point
+    const grid = xyGrid((x, y) => sendSoon("focus", say("position", { x: x, y: y })), () => focusFine);
+    const row = el("div", "row"), fine = button(tr("fineMove"), () => {
+      focusFine = !focusFine;
+      fine.classList.toggle("on", focusFine);
+    });
+    fine.classList.toggle("on", focusFine);
+    row.appendChild(fine);
+    row.appendChild(button(tr("centre"), () => send(say("position", { x: 0.5, y: 0.5 }))));
+    row.appendChild(button(tr("release"), () => send(say("release"))));
+    pad.appendChild(grid.canvas);
+    pad.appendChild(row);
+
+    // the position palettes: a tap goes there, and the last one tapped takes
+    // where the lights are now, held a second (the scenes with it change)
+    const palettes = node.palettes || [], chips = [];
+    const list = el("div", "chips wrap"), take = el("button", "update");
+    const showUpdate = () => {
+      const chosen = palettes.find((p) => p.id === focusPalette);
+      take.classList.toggle("hidden", !chosen);
+      if (chosen) take.textContent = tr("holdToUpdate").replace("%1", () => chosen.name);
+    };
+    palettes.forEach((p) => {
+      const chip = button(p.name, () => {
+        focusPalette = p.id;
+        showUpdate();
+        send(say("palette", { palette: p.id }));
+      });
+      chip.className = "chip";
+      list.appendChild(chip);
+      chips.push({ b: chip, id: p.id });
+    });
+    holdSecond(take, () => true, () => send(say("update", { palette: focusPalette })));
+    showUpdate();
+    // the zoom, the focus, the iris, the gobos... of the ones selected
+    const attributes = el("div");
+    let laid = null, rows = [], lights = null;
+    const lay = (wanted) => {
+      attributes.innerHTML = "";
+      rows = wanted.map((a) => {
+        const line = el("div", "fAttr"), text = el("span"), r = { held: false, text: text };
+        const bar = r.bar = hbar(false, (x) => {
+          r.held = true;
+          bar.show(x);
+          sendSoon("focus" + a.key, say("value", { key: a.key, value: Math.round(x * 255) }));
+        }, () => { r.held = false; });
+        bar.bar.appendChild(text);
+        line.appendChild(el("div", "label", a.name));
+        line.appendChild(button("−", () => send(say("step", { key: a.key, by: -1 }))));
+        line.appendChild(bar.bar);
+        line.appendChild(button("+", () => send(say("step", { key: a.key, by: 1 }))));
+        attributes.appendChild(line);
+        return r;
+      });
+    };
+    side.appendChild(attributes);
+    side.appendChild(list);
+    side.appendChild(take);
+
+    for (const part of [top, pad, side])
+      box.appendChild(part);
+    updaters.push((s) => {
+      const f = s.focus;
+      if (!f) return;
+      const step = f.stepping || {};
+      which.textContent = f.count === 0 ? tr("nothingSelected")
+        : (step.active ? (step.index + 1) + "/" + step.count + " · " : "") +
+          (f.count === 1 ? f.number + " · " + f.name : fixturesText(f.count));
+      whole.classList.toggle("hidden", !(step.active && step.count > 1));
+      light.classList.toggle("on", !!f.highlight);
+      const wanted = f.attributes || [], keys = JSON.stringify(wanted.map((a) => [a.key, a.name]));
+      if (keys !== laid) {
+        laid = keys;
+        lay(wanted);
+      }
+      wanted.forEach((a, i) => {
+        if (!rows[i].held) rows[i].bar.show(a.value / 255);
+        rows[i].text.textContent = a.text || Math.round(a.value / 2.55) + "%";
+      });
+      chips.forEach((c) => c.b.classList.toggle("current", (f.live || []).indexOf(c.id) >= 0));
+      // what the computer answered, a few seconds; and why nothing moves
+      if (focusNotes !== null && f.notes !== focusNotes) {
+        focusNoteUntil = performance.now() + 4000;
+        setTimeout(update, 4050);
+      }
+      focusNotes = f.notes;
+      const said = performance.now() < focusNoteUntil ? f.note : f.blind ? tr("deskBlind") : "";
+      note.textContent = said;
+      note.classList.toggle("hidden", said === "");
+      // (the canvas last: the note may have changed its height)
+      const these = [f.count, f.number, f.name, step.index].join();
+      grid.show(f.position, these !== lights);
+      lights = these;
+    });
     content.appendChild(box);
   }
 };

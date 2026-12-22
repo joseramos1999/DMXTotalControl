@@ -9847,6 +9847,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>The Timecode cuelists follow the LTC that comes in on the audio input</source>
         <translation>As cuelists Timecode seguem o LTC que chega pela entrada de áudio</translation>
     </message>
+    <message>
+        <source>Page to focus the lights</source>
+        <translation>Página para afinar as luzes</translation>
+    </message>
+    <message>
+        <source>One more page on the phone: pick a fixture by its number or a group, move it, highlight it and update its position palette from the stage. It moves the same selection as Program</source>
+        <translation>Mais uma página no celular: escolha um fixture pelo número ou um grupo, mova-o, destaque-o e atualize a sua paleta de posição do palco. Ela move a mesma seleção que Programar</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -13990,6 +13998,22 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>On the 1</source>
         <translation>No 1</translation>
+    </message>
+    <message>
+        <source>There is no fixture %1</source>
+        <translation>Não há nenhum fixture %1</translation>
+    </message>
+    <message>
+        <source>“%1” updated</source>
+        <translation>“%1” atualizada</translation>
+    </message>
+    <message>
+        <source>Nothing to update: move the lights first</source>
+        <translation>Nada para atualizar: mova as luzes antes</translation>
+    </message>
+    <message>
+        <source>Focus</source>
+        <translation>Afinar</translation>
     </message>
 </context>
 <context>
@@ -18786,6 +18810,10 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>Playbacks</source>
         <translation>Playbacks</translation>
+    </message>
+    <message>
+        <source>Focus the lights</source>
+        <translation>Afinar as luzes</translation>
     </message>
 </context>
 <context>

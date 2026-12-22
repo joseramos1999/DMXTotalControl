@@ -46,6 +46,7 @@ Unter Optionen › Fernsteuerung legt **„Profil hinzufügen“** eine weitere 
 - **Seiten:** Wählen Sie, welche SHOW-Seiten es bekommt, oder **„Alle Seiten“**. **„Playbacks“** ist die Playback-Seite der Fernsteuerung.
 - **„Bedienen“:** Ausgeschaltet sieht das Smartphone seine Seiten, kann aber nichts ändern.
 - **„Blackout, Show-Stopp und „Zurückholen““** und **„Spezialeffekte scharf schalten“:** die Tasten in der Leiste der Fernsteuerung. Ohne sie erscheinen sie nicht, und auch der Computer nimmt sie von diesem Smartphone nicht an.
+- **„Lichter einleuchten“:** fügt die Seite [„Einleuchten“](remoto.md#von-der-bühne-einleuchten) hinzu. „Bedienen“ ist auch nötig.
 - Die Profile werden auf diesem Computer gespeichert, nicht in der Show. Die Seiten gehen nach ihrem **Namen**, ein Profil gilt also für alle Shows, die eine gleichnamige Seite haben. Benennen Sie eine Seite um, sieht das Profil sie nicht mehr.
 - Ist die PIN oben leer und hat ein Profil eine PIN, fragt die Fernsteuerung nach einer PIN, und nur die Profile kommen hinein.
 - Ein Profil ohne PIN oder mit einer schon vergebenen lässt niemanden hinein: Das steht dann darunter.
@@ -102,6 +103,24 @@ Darunter die Seite mit ihren Bereichen, wie auf dem Computer:
 Hat ein Playback etwas zugewiesen, fügt die Fernsteuerung eine Seite **„Playbacks“** mit den Streifen der aktuellen Playback-Seite hinzu.
 
 Die Fernsteuerung verwendet dasselbe [Design](opciones.md#allgemein) wie das Programm und erscheint in der Sprache des Smartphones, wenn diese Spanisch, Portugiesisch, Französisch, Italienisch oder Deutsch ist (sonst auf Englisch).
+
+## Von der Bühne einleuchten
+
+Eine Seite auf dem Smartphone, um die Lichter zu bewegen, während Sie auf der Bühne stehen. Aktivieren Sie sie unter **Optionen › Fernsteuerung › „Seite zum Einleuchten“** oder im Profil der Person, die einleuchtet. Die Fernsteuerung fügt sie am Ende hinzu, mit dem Namen **„Einleuchten“**:
+
+1. Geben Sie die **Nummer** eines Fixtures ein und drücken Sie **OK**, oder tippen Sie auf eine **Gruppe**.
+2. Mit **◀** und **▶** gehen Sie zum vorherigen und zum nächsten: eins nach dem anderen in der Gruppe oder, bei einem einzelnen Fixture, nach seiner Nummer. **„Alle“** kehrt zur ganzen Gruppe zurück.
+3. **„Hervorheben“** stellt es auf Weiß und volle Helligkeit, um es zu finden.
+4. Ziehen Sie den Punkt im **Raster**, um es zu bewegen. Mit **„Fein“** bewegt der Finger ihn von seiner Stelle aus und zehnmal langsamer. **„Mitte“** bringt ihn in die Mitte.
+5. Die Balken haben Zoom, Fokus, Iris, Gobo und was sonst den Strahl formt, falls das Fixture es hat. **−** und **+** gehen Schritt für Schritt; bei einem Rad von Gobo zu Gobo.
+6. Tippen Sie auf eine **Positionspalette**, um die Lichter dorthin zu bringen. Korrigieren Sie die Position und halten Sie eine Sekunde **„Halten, um zu aktualisieren“**: Die Palette behält die neue.
+
+- Es ist **dieselbe Auswahl** und derselbe Programmer wie in Programmieren: Was Sie auf dem Smartphone tun, sieht man am Computer, und umgekehrt. Zwei Personen, die gleichzeitig einleuchten, bewegen dieselben Lichter.
+- Was Sie bewegen, bleibt im Programmer, bis Sie **„Freigeben“** drücken oder es am Computer aufnehmen. „Freigeben“ löst alles, was der Programmer von diesen Fixtures hat, auch die am Computer gesetzte Farbe oder den Dimmer.
+- Eine Palette zu aktualisieren ändert alle Szenen, die sie verwenden, und lässt sich nicht rückgängig machen.
+- Sie funktioniert auch, wenn Programmieren am Computer mit einem Passwort gesperrt ist: Die Erlaubnis ist diese Option oder das Profil.
+- Ist Programmieren in Blind, bewegen sich die Lichter nicht, und die Seite sagt es.
+- Geschützte Spezialeffekte lassen sich von hier nicht bewegen.
 
 ## Sicherheit auf dem Smartphone
 

@@ -999,6 +999,15 @@ Item {
                                     onEditingFinished: Core.remote.pin = text
                                 }
                             }
+                            OptionRow {
+                                label: qsTr("Page to focus the lights")
+                                hint: qsTr("One more page on the phone: pick a fixture by its number or a group, move it, highlight it and update its position palette from the stage. It moves the same selection as Program")
+                                AppSwitch {
+                                    objectName: "remoteFocus"
+                                    checked: Core.remote.focusPage
+                                    onToggled: Core.remote.focusPage = checked
+                                }
+                            }
                             // more PINs, each with a part of the remote
                             OptionRow {
                                 label: qsTr("Profiles")

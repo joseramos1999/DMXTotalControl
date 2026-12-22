@@ -121,6 +121,13 @@ Rectangle {
                 checked: card.profile.arm === true
                 onToggled: card.change({ arm: checked })
             }
+            CheckBox {
+                objectName: "profileFocus"
+                enabled: card.profile.touch === true
+                text: qsTr("Focus the lights")
+                checked: card.profile.focus === true
+                onToggled: card.change({ focus: checked })
+            }
         }
         Flow {
             Layout.fillWidth: true

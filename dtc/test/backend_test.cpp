@@ -2885,6 +2885,7 @@ private slots:
     void dmxInputsLive();
     void dmxInputsOnPage();
     void mvrExport();
+    void remoteFocus();
 
 private:
     Doc *m_doc = nullptr;
@@ -108409,6 +108410,35 @@ void Backend_Test::remoteProfiles()
     QTRY_VERIFY(scenes.at(0)->isRunning());
     QVERIFY(scenes.at(1)->isRunning() == false && scenes.at(2)->isRunning() == false);
 
+    // the page to focus the lights: for the profile that has it and may
+    // touch, and for the whole remote once it is on
+    const auto focusPages = [](const Phone &phone) { return phone.pages().filter("Focus").count(); };
+    const auto pick = [&hello](Phone &phone, const QString &pin) {
+        phone.send({ { "cmd", "focus" }, { "action", "fixture" }, { "number", 1 } });
+        hello(phone, pin);
+    };
+    QVERIFY(whole.last("state").contains("focus") == false);
+    remote->setProfiles({ profile("Stage manager", "11", { { "touch", true }, { "focus", true } }),
+                          profile("Looks", "22", { { "focus", true }, { "pages", QStringList("Stage") } }) });
+    QTRY_COMPARE_WITH_TIMEOUT(one.pages(), QStringList("Focus -1"), 3000);
+    pick(whole, "1234");
+    pick(two, "22");
+    QCOMPARE(core.programmer()->selectionIds().count(), 0);
+    QCOMPARE(focusPages(whole), 0);
+    QCOMPARE(focusPages(two), 0);
+    QVERIFY(whole.last("state").contains("focus") == false && two.last("state").contains("focus") == false);
+    QVERIFY(one.last("state").contains("focus"));
+    pick(one, "11");
+    QCOMPARE(core.programmer()->selectionIds().count(), 1);
+    core.programmer()->clearSelection();
+    remote->setFocusPage(true);
+    QTRY_COMPARE_WITH_TIMEOUT(focusPages(whole), 1, 3000);
+    QVERIFY(whole.last("state").contains("focus"));
+    pick(whole, "1234");
+    QCOMPARE(core.programmer()->selectionIds().count(), 1);
+    remote->setFocusPage(false);
+    QTRY_COMPARE_WITH_TIMEOUT(focusPages(whole), 0, 3000);
+
     // no PIN for the whole remote: only the profiles get in
     remote->setPin("");
     QTRY_COMPARE_WITH_TIMEOUT(whole.socket.state(), QAbstractSocket::UnconnectedState, 3000);
@@ -108451,6 +108481,11 @@ void Backend_Test::remoteProfilesWired()
     QVERIFY(js.contains("page: pageIndex") == false);
     QVERIFY(js.contains("return pageNo() + \"/\" + node.id"));
     QCOMPARE(js.count("noPagesYours:"), 6);
+    QCOMPARE(js.count("holdToUpdate:"), 6);
+    // (a palette isn't updated by a button that a new layout took away)
+    QVERIFY(js.contains("if (button.isConnected) done();"));
+    QVERIFY(blockAround(page("/settings/RemoteProfile.qml"), "CheckBox", "objectName: \"profileFocus\"").contains("card.change({ focus: checked })"));
+    QVERIFY(blockAround(options, "AppSwitch", "objectName: \"remoteFocus\"").contains("Core.remote.focusPage = checked"));
     // (its layout comes before its state: what it didn't have isn't there yet)
     QVERIFY(js.contains("(s.zones || {})[") && js.contains("s.running || []"));
 
@@ -114416,6 +114451,153 @@ void Backend_Test::mvrExport()
     QFile file(dir.filePath("rig.MVR"));
     QVERIFY(file.open(QIODevice::ReadOnly));
     QCOMPARE(read(file.readAll()).rows.count(), ids.count());
+}
+
+void Backend_Test::remoteFocus()
+{
+    // the lights focused from the phone: the selection of the programmer, its
+    // position, what shapes its beam and the position palettes
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 3), 3);
+    RemoteServer *remote = core.remote();
+    Programmer *programmer = core.programmer();
+    core.surface()->addPage("Page");
+    const auto page = [remote]() { return remote->layoutMessage().value("pages").toList().last().toMap().value("root").toMap(); };
+    QVERIFY(page().value("type").toString() != "focus");
+    QVERIFY(remote->stateMessage().contains("focus") == false);
+    remote->setFocusPage(true);
+    QCOMPARE(page().value("type").toString(), QString("focus"));
+
+    const auto state = [remote]() { return remote->stateMessage().value("focus").toMap(); };
+    const auto say = [remote](const QString &action, QVariantMap more = QVariantMap()) {
+        more.insert("cmd", "focus");
+        more.insert("action", action);
+        remote->handleCommand(more);
+    };
+    const auto selected = [&]() {
+        QStringList numbers;
+        for (quint32 id : programmer->selectionIds())
+            numbers.append(QString::number(core.patch()->fixtureNumber(id)));
+        return numbers.join(' ');
+    };
+    // by its number, and the ones that follow it
+    QCOMPARE(state().value("count").toInt(), 0);
+    say("fixture", { { "number", 2 } });
+    QCOMPARE(selected(), QString("2"));
+    QCOMPARE(state().value("number").toInt(), 2);
+    QCOMPARE(state().value("name").toString(), doc->fixture(programmer->selectionIds().first())->name());
+    say("fixture", { { "number", 99 } });
+    QCOMPARE(selected(), QString("2"));
+    QCOMPARE(state().value("note").toString(), QString("There is no fixture 99"));
+    QCOMPARE(state().value("notes").toInt(), 1);
+    say("next");
+    say("next");
+    QCOMPARE(selected(), QString("1"));
+    say("previous");
+    QCOMPARE(selected(), QString("3"));
+    // a group, and its fixtures one at a time
+    QVariantList all;
+    for (quint32 id : core.patch()->fixturesByNumber())
+        all.append(id);
+    const quint32 group = core.patch()->createGroup("Heads", all);
+    QCOMPARE(page().value("groups").toList().count(), 1);
+    say("group", { { "group", group } });
+    QCOMPARE(selected(), QString("1 2 3"));
+    say("previous");
+    QCOMPARE(selected(), QString("3"));
+    QCOMPARE(state().value("stepping").toMap().value("count").toInt(), 3);
+    say("all");
+    QCOMPARE(selected(), QString("1 2 3"));
+    say("highlight", { { "on", true } });
+    QVERIFY(programmer->highlight() && state().value("highlight").toBool());
+    say("highlight", { { "on", false } });
+    QVERIFY(programmer->highlight() == false);
+
+    // where they point: a palette recorded there, left, taken again, changed
+    const auto at = [&]() { return qRound(state().value("position").toMap().value("x").toDouble() * 100); };
+    say("position", { { "x", 0.2 }, { "y", 0.7 } });
+    QCOMPARE(at(), 20);
+    const int palette = core.palettes()->record("position", "Singer");
+    QVERIFY(palette >= 0);
+    QCOMPARE(page().value("palettes").toList().first().toMap().value("name").toString(), QString("Singer"));
+    QCOMPARE(state().value("live").toList().count(), 1);
+    say("position", { { "x", 7.0 }, { "y", 0.7 } });
+    QCOMPARE(at(), 100);
+    QCOMPARE(state().value("live").toList().count(), 0);
+    say("palette", { { "palette", palette } });
+    QCOMPARE(at(), 20);
+    say("position", { { "x", 0.6 }, { "y", 0.7 } });
+    say("update", { { "palette", palette } });
+    QCOMPARE(state().value("note").toString(), QStringLiteral("\u201cSinger\u201d updated"));
+    say("position", { { "x", 0.9 }, { "y", 0.7 } });
+    say("palette", { { "palette", palette } });
+    QCOMPARE(at(), 60);
+    say("release");
+    QVERIFY(programmer->hasValues() == false);
+    say("update", { { "palette", palette } });
+    QCOMPARE(state().value("note").toString(), QString("Nothing to update: move the lights first"));
+    // (never a palette of another class)
+    programmer->setChannelValue("colorwheel", 40);
+    const int colour = core.palettes()->record("colour", "Red");
+    QVERIFY(colour >= 0);
+    say("release");
+    say("palette", { { "palette", colour } });
+    QVERIFY(programmer->hasValues() == false);
+
+    // what shapes the beam: a wheel by its gobos, the others step by step;
+    // nothing else of the fixture
+    const auto attribute = [&](const QString &name) {
+        for (const QVariant &v : state().value("attributes").toList())
+            if (v.toMap().value("name").toString() == name)
+                return v.toMap();
+        return QVariantMap();
+    };
+    QCOMPARE(attribute("Dimmer"), QVariantMap());
+    QVERIFY(attribute("Focus").value("text").toString().isEmpty());
+    say("value", { { "key", attribute("Focus").value("key") }, { "value", 100 } });
+    say("step", { { "key", attribute("Focus").value("key") }, { "by", -1 } });
+    QCOMPARE(attribute("Focus").value("value").toInt(), 99);
+    const QString wheel = attribute("Gobo wheel").value("key").toString();
+    QCOMPARE(attribute("Gobo wheel").value("text").toString(), QString("Open"));
+    say("step", { { "key", wheel }, { "by", 1 } });
+    QCOMPARE(attribute("Gobo wheel").value("text").toString(), QString("Gobo 1"));
+    say("step", { { "key", wheel }, { "by", 1 } });
+    QCOMPARE(attribute("Gobo wheel").value("text").toString(), QString("Gobo 2"));
+    say("step", { { "key", wheel }, { "by", -1 } });
+    QCOMPARE(attribute("Gobo wheel").value("text").toString(), QString("Gobo 1"));
+    const int values = programmer->valuesCount();
+    say("value", { { "key", "dimmer" }, { "value", 255 } });
+    QCOMPARE(programmer->valuesCount(), values);
+    // (half a position is none)
+    say("release");
+    say("position", { { "x", 0.3 } });
+    QVERIFY(programmer->hasValues() == false);
+
+    // a protected effect alone isn't moved from here; among others, only the others
+    const quint32 flame = core.patch()->fixtureByNumber(3);
+    QVERIFY(core.patch()->setEffectSetting({ flame }, "protected", true));
+    say("fixture", { { "number", 3 } });
+    QVERIFY(state().value("position").toMap().value("available").toBool() == false);
+    say("position", { { "x", 0.2 }, { "y", 0.2 } });
+    say("palette", { { "palette", palette } });
+    QVERIFY(programmer->hasValues() == false);
+    say("group", { { "group", group } });
+    QVERIFY(state().value("position").toMap().value("available").toBool());
+    say("position", { { "x", 0.2 }, { "y", 0.2 } });
+    QVERIFY(programmer->hasValues());
+    const quint32 pan = 0;
+    QVERIFY(programmer->valueMap().contains({ core.patch()->fixtureByNumber(1), pan }));
+    QVERIFY(programmer->valueMap().contains({ flame, pan }) == false);
+
+    // the iris, a shutter for its definition
+    QVERIFY(doc->fixtureDefCache()->loadQXF(QDir(QStringLiteral(DTC_SYSTEM_FIXTURES)).filePath("Martin/Martin-MAC-2000-Profile-II.qxf")));
+    QCOMPARE(core.patch()->addFixtures("Martin", "MAC 2000 Profile II", "20 Channel - 8 Bit", "Profile", 1, 1, 1), 1);
+    say("fixture", { { "number", 4 } });
+    QVERIFY(attribute("Iris").isEmpty() == false);
+    QVERIFY(attribute("Shutter").isEmpty());
 }
 
 #include "backend_test.moc"

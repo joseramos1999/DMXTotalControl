@@ -46,6 +46,7 @@ In Opzioni › Controllo remoto, **«Aggiungi un profilo»** crea un altro PIN c
 - **Pagine:** scegli quali pagine dello SHOW riceve, oppure **«Tutte le pagine»**. **«Playback»** è la pagina dei playback del remoto.
 - **«Toccare»:** disattivato, il telefono vede le sue pagine ma non può cambiare niente.
 - **«Blackout, arresto dello show e «Recupera»»** e **«Armare gli effetti speciali»:** i tasti della barra del remoto. Senza di essi non compaiono, e nemmeno il computer li accetta da quel telefono.
+- **«Puntare le luci»:** aggiunge la pagina [«Puntamento»](remoto.md#puntare-dal-palco). Serve anche «Toccare».
 - I profili si salvano su questo computer, non nello show. Le pagine vanno per **nome**, quindi un profilo serve per tutti gli show che hanno una pagina con lo stesso nome. Se rinomini una pagina, il profilo non la vede più.
 - Con il PIN qui sopra vuoto e un profilo con PIN, il remoto chiede un PIN ed entrano solo i profili.
 - Un profilo senza PIN, o con uno che un altro usa già, non fa entrare nessuno: lo dice sotto.
@@ -102,6 +103,24 @@ Sotto, la pagina con le sue sezioni, come sul computer:
 Se un playback ha qualcosa assegnato, il controllo remoto aggiunge una pagina **«Playback»** con le strisce della pagina di playback attuale.
 
 Il controllo remoto usa lo stesso [tema](opciones.md#generale) del programma ed è nella lingua del telefono se è spagnolo, portoghese, francese, italiano o tedesco (altrimenti, in inglese).
+
+## Puntare dal palco
+
+Una pagina del telefono per muovere le luci mentre sei sul palco. Attivala in **Opzioni › Controllo remoto › «Pagina per puntare le luci»**, o nel profilo di chi punta. Il remoto la aggiunge alla fine, con il nome **«Puntamento»**:
+
+1. Scrivi il **numero** di una fixture e premi **OK**, o tocca un **gruppo**.
+2. Con **◀** e **▶** passi alla precedente e alla successiva: una alla volta dentro il gruppo o, con una sola fixture, per numero. **«Tutte»** torna al gruppo intero.
+3. **«Evidenzia»** la mette in bianco e al massimo, per trovarla.
+4. Trascina il punto della **griglia** per muoverla. Con **«Fine»**, il dito la muove da dove si trova e dieci volte più piano. **«Centro»** la porta al centro.
+5. Nelle barre ci sono lo zoom, il fuoco, l’iris, il gobo e il resto di ciò che dà forma al fascio, se la fixture ce l’ha. **−** e **+** vanno passo a passo; su una ruota, di gobo in gobo.
+6. Tocca una **palette di posizione** per portarci le luci. Correggi la posizione e tieni premuto per un secondo **«Tieni premuto per aggiornare»**: la palette conserva quella nuova.
+
+- È la **stessa selezione** e lo stesso programmatore di Programma: ciò che fai sul telefono si vede sul computer, e viceversa. Due persone che puntano insieme muovono le stesse luci.
+- Ciò che muovi resta nel programmatore finché non premi **«Rilascia»** o lo registri sul computer. «Rilascia» lascia tutto ciò che il programmatore ha di quelle fixture, anche il colore o il dimmer impostati sul computer.
+- Aggiornare una palette cambia tutte le scene che la usano, e non si può annullare.
+- Funziona anche se Programma è bloccato con password sul computer: il permesso è questa opzione o il profilo.
+- Se Programma è in Cieco, le luci non si muovono, e la pagina lo dice.
+- Gli effetti speciali protetti non si possono muovere da qui.
 
 ## Sicurezza sul telefono
 

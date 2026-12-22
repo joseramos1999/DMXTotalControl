@@ -46,6 +46,7 @@ Dans Options › Télécommande, **« Ajouter un profil »** crée un autre PI
 - **Pages :** choisissez les pages du SHOW qu’il reçoit, ou **« Toutes les pages »**. **« Playbacks »** est la page des playbacks de la télécommande.
 - **« Toucher » :** désactivé, le téléphone voit ses pages mais ne peut rien changer.
 - **« Blackout, arrêt du show et « Ramener » »** et **« Armer les effets spéciaux » :** les boutons de la barre de la télécommande. Sans eux, ils n’apparaissent pas, et l’ordinateur ne les accepte pas non plus de ce téléphone.
+- **« Régler les lumières » :** ajoute la page [« Réglage »](remoto.md#régler-depuis-la-scène). Il faut aussi « Toucher ».
 - Les profils sont enregistrés sur cet ordinateur, pas dans le show. Les pages vont par leur **nom**, donc un profil sert pour tous les shows qui ont une page du même nom. Si vous renommez une page, le profil ne la voit plus.
 - Avec le PIN du dessus vide et un profil avec un PIN, la télécommande demande un PIN et seuls les profils entrent.
 - Un profil sans PIN, ou avec un PIN déjà utilisé, ne laisse entrer personne : il l’indique en dessous.
@@ -102,6 +103,24 @@ En dessous, la page avec ses sections, comme sur l’ordinateur :
 Si un playback a quelque chose d’assigné, la télécommande ajoute une page **« Playbacks »** avec les bandes de la page de playbacks actuelle.
 
 La télécommande utilise le même [thème](opciones.md#général) que le programme et s’affiche dans la langue du téléphone si c’est l’espagnol, le portugais, le français, l’italien ou l’allemand (sinon, en anglais).
+
+## Régler depuis la scène
+
+Une page du téléphone pour déplacer les lumières pendant que vous êtes sur scène. Activez-la dans **Options › Télécommande › « Page pour régler les lumières »**, ou dans le profil de la personne qui règle. La télécommande l’ajoute à la fin, sous le nom **« Réglage »** :
+
+1. Écrivez le **numéro** d’un fixture et appuyez sur **OK**, ou touchez un **groupe**.
+2. **◀** et **▶** passent au précédent et au suivant : un par un dans le groupe ou, avec un seul fixture, par son numéro. **« Tous »** revient au groupe entier.
+3. **« Surbrillance »** le met en blanc et au maximum, pour le trouver.
+4. Faites glisser le point de la **grille** pour le déplacer. Avec **« Fin »**, le doigt le déplace depuis sa place et dix fois plus lentement. **« Centre »** le ramène au centre.
+5. Les barres ont le zoom, la mise au point, l’iris, le gobo et ce qui donne sa forme au faisceau, si le fixture l’a. **−** et **+** vont pas à pas ; sur une roue, de gobo en gobo.
+6. Touchez une **palette de position** pour y amener les lumières. Corrigez la position et maintenez une seconde **« Maintenir pour mettre à jour »** : la palette garde la nouvelle.
+
+- C’est la **même sélection** et le même programmeur que dans Programmer : ce que vous faites sur le téléphone se voit sur l’ordinateur, et inversement. Deux personnes qui règlent en même temps déplacent les mêmes lumières.
+- Ce que vous déplacez reste dans le programmeur jusqu’à ce que vous appuyiez sur **« Libérer »** ou que vous l’enregistriez sur l’ordinateur. « Libérer » lâche tout ce que le programmeur a de ces fixtures, aussi la couleur ou le dimmer réglés sur l’ordinateur.
+- Mettre à jour une palette change toutes les scènes qui l’utilisent, et cela ne s’annule pas.
+- Elle fonctionne même si Programmer est verrouillé par mot de passe sur l’ordinateur : l’autorisation est cette option ou le profil.
+- Si Programmer est en Aveugle, les lumières ne bougent pas, et la page le dit.
+- Les effets spéciaux protégés ne se déplacent pas d’ici.
 
 ## Sécurité sur le téléphone
 

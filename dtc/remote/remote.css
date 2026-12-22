@@ -233,7 +233,7 @@ body.recall.armed #surface, body.recall.stopped #surface { top: 132px; }
 /* after an unexpected close (Parte 2 · 2): the same bar offers what played
    then, its button held a second (a strip fills along its bottom), no time */
 #recallButton { position: relative; overflow: hidden; }
-#recallButton.holding::after {
+#recallButton.holding::after, .update.holding::after {
   content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 0;
   background: currentColor; animation: holdFill 1s linear forwards;
 }
@@ -364,7 +364,7 @@ body.recall.armed #surface, body.recall.stopped #surface { top: 132px; }
 /* the live mixer: a strip per mixer, side by side (sideways when they don't
    fit); its border lights while a flash or a full is on, red on blackout */
 .mixers { display: flex; gap: 4px; width: 100%; height: 100%; overflow-x: auto; touch-action: pan-x; }
-.mixers, .mstrip { scrollbar-width: thin; scrollbar-color: var(--strong) transparent; }
+.mixers, .mstrip, .fSide { scrollbar-width: thin; scrollbar-color: var(--strong) transparent; }
 .mstrip { flex: 1; min-width: 120px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
   background: var(--raised); border: 1px solid var(--border); border-radius: 6px; padding: 6px; }
 .mstrip > * { flex-shrink: 0; }
@@ -381,7 +381,7 @@ body.recall.armed #surface, body.recall.stopped #surface { top: 132px; }
 .mstrip .side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
 .mstrip .side .value { color: var(--text); font-size: 14px; margin-bottom: auto; }
 .mstrip .hbar { height: 30px; }
-.mstrip .hbar .fill { background: var(--accent); opacity: 0.85; }
+.mstrip .hbar .fill, .fAttr .hbar .fill { background: var(--accent); opacity: 0.85; }
 .mstrip button { width: 100%; min-height: 36px; padding: 0 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mstrip button:disabled { opacity: 0.4; }
 .mstrip button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
@@ -435,6 +435,33 @@ body.recall.armed #surface, body.recall.stopped #surface { top: 132px; }
 .pad { display: flex; flex-direction: column; align-items: center; height: 100%; gap: 6px; }
 .pad canvas { flex: 1; min-height: 0; width: 100%; touch-action: none; }
 .pad .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+/* the lights focused from the stage: what is selected, the grid and what
+   shapes the beam, one under another; on its side, the grid on the left */
+.focus { display: flex; flex-direction: column; height: 100%; gap: 6px; }
+.fTop { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.fTop .row { display: flex; gap: 6px; align-items: center; }
+.focus button { min-height: 44px; }
+.focus button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.fTop .row > button { flex: 1 1 auto; }
+.fTop input { width: 4.2em; min-height: 44px; font-size: 18px; text-align: center; background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; }
+.fTop .which { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fTop .row > .which + button { flex: none; }
+.fNote { color: var(--warning); }
+.focus .pad { flex: 1 1 200px; min-height: 160px; height: auto; }
+.fSide { flex: 0 1 auto; max-height: 42%; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.fAttr { display: grid; grid-template-columns: 44px 1fr 44px; gap: 2px 6px; align-items: center; margin-bottom: 6px; }
+.fAttr .label { grid-column: 1 / -1; font-size: 12px; color: var(--dim); }
+.fAttr .hbar { height: 44px; }
+.chips.wrap { flex: none; flex-wrap: wrap; overflow: visible; touch-action: auto; }
+.update { position: relative; overflow: hidden; touch-action: none; }
+@media (orientation: landscape) {
+  .focus { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+  .focus .pad { grid-row: 1 / 3; }
+  .fTop, .fSide { grid-column: 2; }
+  .fSide { max-height: none; min-height: 0; }
+}
 .swatch { width: 34px; height: 34px; border-radius: 17px; border: 1px solid var(--border); padding: 0; }
 
 /* (ola 4) the palettes: the fixture groups on one line (sideways when they
