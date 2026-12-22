@@ -594,7 +594,52 @@ Item {
                 iconGlyph: Theme.iconRefresh
                 implicitHeight: 30
                 highlighted: !!editor.timeline.loop
+                enabled: !editor.timeline.timecode
                 onClicked: Core.timeline.setSettings(editor.showId, { loop: !editor.timeline.loop })
+            }
+            // the timecode that comes in, in place of its own clock: where its
+            // 00:00 is on it, and what comes in
+            AppButton {
+                visible: !!editor.timeline.canFollow
+                text: qsTr("Timecode")
+                iconGlyph: Theme.iconClock
+                implicitHeight: 30
+                highlighted: !!editor.timeline.timecode
+                ToolTip.text: qsTr("The super scene waits for the external timecode (MTC, Art-Net or LTC) and goes where it goes. Play, here, uses its own clock")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                onClicked: Core.timeline.setSettings(editor.showId, { timecode: !editor.timeline.timecode })
+            }
+            TimecodeField {
+                visible: !!editor.timeline.timecode
+                implicitHeight: 30
+                owner: editor.showId
+                ms: editor.timeline.timecodeOffset || 0
+                fps: timecodeStatus.fps
+                onTyped: (ms) => Core.timeline.setSettings(editor.showId, { timecodeOffset: ms })
+                ToolTip.text: qsTr("The timecode where the super scene's 00:00 is")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+            }
+            Text {
+                id: timecodeStatus
+                property int fps: 25
+                visible: !!editor.timeline.timecode
+                height: 30
+                verticalAlignment: Text.AlignVCenter
+                color: Theme.textDim
+                font.pixelSize: Theme.fontSmall
+                Timer {
+                    interval: 100
+                    repeat: true
+                    triggeredOnStart: true
+                    running: timecodeStatus.visible
+                    onTriggered: {
+                        timecodeStatus.text = Core.timecode.status()
+                        timecodeStatus.color = Core.timecode.receiving() ? Theme.text : Theme.textDim
+                        timecodeStatus.fps = Core.timecode.frameRate()
+                    }
+                }
             }
             Rectangle { width: 1; height: 30; color: Theme.border }
             AppButton {

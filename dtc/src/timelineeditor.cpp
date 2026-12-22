@@ -235,6 +235,10 @@ QVariantMap TimelineEditor::show(quint32 id) const
     info.insert("bpm", show->timeDivisionBPM());
     info.insert("beatsPerBar", show->timeDivisionType() == Show::Time ? 4 : show->beatsDivision());
     info.insert("gridOffset", show->gridOffset());
+    // (a show of QLC+ edited here has parts in beats: it keeps its own clock)
+    info.insert("canFollow", show->msTimeline());
+    info.insert("timecode", show->followsTimecode());
+    info.insert("timecodeOffset", show->timecodeOffset());
     info.insert("staticValues", values != nullptr ? values->values().count() : 0);
     info.insert("tracks", tracks);
     return info;
@@ -854,6 +858,10 @@ void TimelineEditor::setSettings(quint32 showId, const QVariantMap &settings, bo
         show->setLoop(settings.value("loop").toBool());
     if (settings.contains("gridOffset"))
         show->setGridOffset(quint32(qMax(0, settings.value("gridOffset").toInt())));
+    if (settings.contains("timecode"))
+        show->setTimecode(settings.value("timecode").toBool() && show->msTimeline());
+    if (settings.contains("timecodeOffset"))
+        show->setTimecodeOffset(quint32(qMax(0, settings.value("timecodeOffset").toInt())));
 
     QString grid = settings.value("grid", show->timeDivisionType() == Show::Time ? "time" : "bars").toString();
     int bpm = qBound(20, settings.value("bpm", show->timeDivisionBPM()).toInt(), 300);
@@ -1000,6 +1008,8 @@ TimelineEditor::ShowState TimelineEditor::capture(const Show *show) const
     state.endTime = show->endTime();
     state.gridOffset = show->gridOffset();
     state.loop = show->loop();
+    state.timecode = show->followsTimecode();
+    state.timecodeOffset = show->timecodeOffset();
     state.division = int(show->timeDivisionType());
     state.bpm = show->timeDivisionBPM();
     if (Scene *values = qobject_cast<Scene *>(m_doc->function(show->staticScene())))
@@ -1061,6 +1071,7 @@ static bool sameValues(const QList<SceneValue> &a, const QList<SceneValue> &b)
 bool TimelineEditor::same(const ShowState &a, const ShowState &b)
 {
     if (a.endTime != b.endTime || a.gridOffset != b.gridOffset || a.loop != b.loop || a.division != b.division ||
+        a.timecode != b.timecode || a.timecodeOffset != b.timecodeOffset ||
         a.bpm != b.bpm || a.hasStatic != b.hasStatic || sameValues(a.staticValues, b.staticValues) == false ||
         a.tracks.count() != b.tracks.count())
         return false;
@@ -1231,6 +1242,10 @@ void TimelineEditor::apply(Show *show, ShowState state)
         show->setLoop(state.loop);
     if (show->gridOffset() != state.gridOffset)
         show->setGridOffset(state.gridOffset);
+    if (show->followsTimecode() != state.timecode)
+        show->setTimecode(state.timecode);
+    if (show->timecodeOffset() != state.timecodeOffset)
+        show->setTimecodeOffset(state.timecodeOffset);
     show->setTimeDivision(Show::TimeDivision(state.division), state.bpm);
 
     // folding is not undone: a track keeps it, also where undo takes it (a
@@ -1507,6 +1522,7 @@ void TimelineEditor::play(quint32 showId, int from)
     connect(show, SIGNAL(stopped(quint32)), this, SLOT(slotShowStopped(quint32)), Qt::UniqueConnection);
     m_position = qMax(0, from);
     m_playingId = int(showId);
+    show->setOwnClock(true);
     show->start(m_doc->masterTimer(), FunctionParent::master(), quint32(m_position));
     emit playingChanged();
     emit positionChanged();
@@ -1521,6 +1537,8 @@ void TimelineEditor::stop()
         // (one a fader of the SHOW holds up: only that fader stops it)
         if (m_heldByFader == nullptr || m_heldByFader(show->id()) == false)
             show->stop(FunctionParent::master());
+        // (once stopped: its last frame doesn't go looking for the timecode)
+        show->setOwnClock(false);
         // (played elsewhere later, it doesn't move the playhead)
         disconnect(show, SIGNAL(timeChanged(quint32)), this, SLOT(slotTimeChanged(quint32)));
     }
@@ -1550,7 +1568,10 @@ void TimelineEditor::slotShowStopped(quint32 id)
     if (show != nullptr && show->stopped() == false)
         return;
     if (show != nullptr)
+    {
+        show->setOwnClock(false);
         disconnect(show, SIGNAL(timeChanged(quint32)), this, SLOT(slotTimeChanged(quint32)));
+    }
     m_playingId = -1;
     emit playingChanged();
 }

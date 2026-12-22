@@ -23,6 +23,7 @@
 #include <QMutex>
 #include <QList>
 #include <QSet>
+#include <atomic>
 
 #include "function.h"
 #include "track.h"
@@ -109,6 +110,19 @@ public:
     void setGridOffset(quint32 ms);
     quint32 gridOffset() const;
 
+    /** The timeline follows the timecode that comes in (MasterTimer::timecode)
+     *  in place of its own clock (only one in ms): it waits for it, goes where
+     *  it goes and holds what plays when it stops. Its 00:00 is at
+     *  $timecodeOffset ms of the timecode. It doesn't loop, and at its end it
+     *  goes on waiting */
+    void setTimecode(bool on);
+    bool followsTimecode() const;
+    void setTimecodeOffset(quint32 ms);
+    quint32 timecodeOffset() const;
+    /** It plays on its own clock all the same (Play in the editor) */
+    void setOwnClock(bool on);
+    bool ownClock() const { return m_ownClock; }
+
     /** Blocks are placed in milliseconds whatever the tempo of their
      *  functions (the shows made in DMX Total Control) */
     void setMsTimeline(bool ms);
@@ -122,6 +136,9 @@ private:
     quint32 m_endTime;
     bool m_loop;
     quint32 m_gridOffset;
+    bool m_timecode = false;
+    quint32 m_timecodeOffset = 0;
+    std::atomic_bool m_ownClock { false };
     bool m_msTimeline;
     quint32 m_staticScene;
 

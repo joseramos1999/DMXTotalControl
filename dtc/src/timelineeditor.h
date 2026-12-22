@@ -172,7 +172,8 @@ public:
      *********************************************************************/
     /** $lane "dimmer" or "phase": [{ time, value (0-1), smooth }] */
     Q_INVOKABLE void setAutomation(quint32 showId, int trackId, const QString &lane, const QVariantList &points);
-    /** Some of: endTime, loop, grid ("time"/"bars"), bpm, beatsPerBar (2-4), gridOffset */
+    /** Some of: endTime, loop, grid ("time"/"bars"), bpm, beatsPerBar (2-4),
+     *  gridOffset, timecode (it follows the external one) and timecodeOffset (ms) */
     Q_INVOKABLE void setSettings(quint32 showId, const QVariantMap &settings, bool merge = false);
 
     /** The static values of the super scene: the values of the programmer.
@@ -272,6 +273,8 @@ private:
         quint32 endTime = 0;
         quint32 gridOffset = 0;
         bool loop = false;
+        bool timecode = false;
+        quint32 timecodeOffset = 0;
         int division = 0;
         int bpm = 120;
         bool hasStatic = false;

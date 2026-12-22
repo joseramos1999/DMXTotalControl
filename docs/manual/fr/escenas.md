@@ -144,6 +144,7 @@ Une **super scène** est une timeline avec des pistes de scènes et d’audio. E
 - **« Temps »** / **« Mesures »** : la grille. En mesures, le **BPM**, la signature (**4/4**, **3/4**, **2/4**) et **« Mesure 1 ici »** pour que la première mesure commence au curseur et tombe juste avec la musique.
 - **« Magnétisme »** : les blocs et les points s’alignent sur la grille.
 - **« Fin ici »** : la super scène se termine au curseur (la **×** retire le marqueur : elle se termine avec son dernier bloc). **« Boucle »** : elle recommence.
+- **« Timecode »** : la super scène suit le [timecode externe](escenas.md#options-de-la-cuelist) au lieu de sa propre horloge. Une fois lancée, elle attend, avec ses valeurs statiques, et va où va le timecode, aussi lors d’un saut. S’il est coupé, ce qui joue reste tel quel. À côté, on règle l’heure du timecode où se trouve son 00:00 et on voit celle qui arrive. Avant cette heure et après la fin, rien ne joue ; elle ne boucle pas et continue d’attendre jusqu’à ce que vous l’arrêtiez. Ce que vous changez sur la timeline pendant qu’elle attend compte au prochain lancement. **« Lecture »**, dans l’éditeur, utilise sa propre horloge.
 - **« + Piste »** et **« + Audio »** (un fichier audio sur la piste sélectionnée, au curseur).
 - **« Valeurs statiques »** : **« Prendre les valeurs du programmeur »** (elles jouent tant que la super scène tourne) ou **« Effacer les valeurs statiques »**.
 - **Zoom** − et +.

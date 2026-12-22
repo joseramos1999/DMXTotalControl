@@ -132,6 +132,8 @@ bool Show::copyFrom(const Function* function)
     m_loop = show->m_loop;
     m_gridOffset = show->m_gridOffset;
     m_msTimeline = show->m_msTimeline;
+    m_timecode = show->m_timecode;
+    m_timecodeOffset = show->m_timecodeOffset;
     if (Function *values = doc()->function(show->m_staticScene))
     {
         Function *copy = values->createCopy(doc());
@@ -278,6 +280,33 @@ void Show::setGridOffset(quint32 ms)
 quint32 Show::gridOffset() const
 {
     return m_gridOffset;
+}
+
+void Show::setTimecode(bool on)
+{
+    m_timecode = on;
+    emit changed(id());
+}
+
+bool Show::followsTimecode() const
+{
+    return m_timecode && m_msTimeline;
+}
+
+void Show::setTimecodeOffset(quint32 ms)
+{
+    m_timecodeOffset = ms;
+    emit changed(id());
+}
+
+quint32 Show::timecodeOffset() const
+{
+    return m_timecodeOffset;
+}
+
+void Show::setOwnClock(bool on)
+{
+    m_ownClock = on;
 }
 
 void Show::setMsTimeline(bool ms)
@@ -520,6 +549,10 @@ bool Show::saveXML(QXmlStreamWriter *doc) const
             doc->writeAttribute("Loop", "1");
         if (m_gridOffset > 0)
             doc->writeAttribute("GridOffset", QString::number(m_gridOffset));
+        if (m_timecode)
+            doc->writeAttribute("Timecode", "1");
+        if (m_timecodeOffset > 0)
+            doc->writeAttribute("TimecodeOffset", QString::number(m_timecodeOffset));
         if (m_staticScene != Function::invalidId())
             doc->writeAttribute("Static", QString::number(m_staticScene));
         doc->writeEndElement();
@@ -572,6 +605,8 @@ bool Show::loadXML(QXmlStreamReader &root)
             m_endTime = attrs.value("End").toString().toUInt();
             m_loop = attrs.value("Loop").toString() == "1";
             m_gridOffset = attrs.value("GridOffset").toString().toUInt();
+            m_timecode = attrs.value("Timecode").toString() == "1";
+            m_timecodeOffset = attrs.value("TimecodeOffset").toString().toUInt();
             if (attrs.hasAttribute("Static"))
                 m_staticScene = attrs.value("Static").toString().toUInt();
             root.skipCurrentElement();

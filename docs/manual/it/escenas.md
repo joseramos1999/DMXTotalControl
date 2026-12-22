@@ -144,6 +144,7 @@ Una **super scena** è una timeline con tracce di scene e di audio. Si avvia com
 - **«Tempo»** / **«Battute»**: la griglia. In battute, i **BPM**, il metro (**4/4**, **3/4**, **2/4**) e **«Battuta 1 qui»** perché la prima battuta inizi al cursore e coincida con la musica.
 - **«Aggancia»**: i blocchi e i punti si agganciano alla griglia.
 - **«Fine qui»**: la super scena finisce al cursore (la **×** rimuove il marcatore: finisce con il suo ultimo blocco). **«Ciclo»**: ricomincia da capo.
+- **«Timecode»**: la super scena segue il [timecode esterno](escenas.md#opzioni-della-cuelist) al posto del suo orologio. Quando la avvii aspetta, con i suoi valori statici, e va dove va il timecode, anche in un salto. Se si interrompe, ciò che è in riproduzione resta com'è. Accanto si imposta l'ora del timecode in cui si trova il suo 00:00 e si vede quella che arriva. Prima di quell'ora e dopo la fine non suona nulla; non fa il ciclo e continua ad aspettare finché non la fermi. Ciò che cambi sulla timeline mentre aspetta vale dal prossimo avvio. **«Riproduci»**, nell'editor, usa il suo orologio.
 - **«+ Traccia»** e **«+ Audio»** (un file audio sulla traccia selezionata, al cursore).
 - **«Valori statici»**: **«Prendi i valori del programmatore»** (vengono riprodotti mentre la super scena è in esecuzione) o **«Cancella i valori statici»**.
 - **Zoom** − e +.

@@ -59,6 +59,13 @@ ChaserRunner::ChaserRunner(const Doc *doc, const Chaser *chaser, quint32 startTi
     if (startTime > 0)
     {
         qDebug() << "[ChaserRunner] startTime:" << startTime;
+        // DMX Total Control: past its first round, a loop is in a later one
+        quint64 round = 0;
+        for (const ChaserStep &step : chaser->steps())
+            round += m_chaser->durationMode() == Chaser::Common ? m_chaser->duration() : step.duration;
+        if (round > 0 && m_chaser->runOrder() == Function::Loop)
+            startTime = quint32(startTime % round);
+
         int idx = 0;
         quint32 stepsTime = 0;
         foreach (ChaserStep step, chaser->steps())

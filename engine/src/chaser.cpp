@@ -743,8 +743,14 @@ void Chaser::postRun(MasterTimer* timer, QList<Universe *> universes)
         QMutexLocker runnerLocker(&m_runnerMutex);
         Q_ASSERT(m_runner != NULL);
 
-        if (isPaused())
+        // DMX Total Control: also when it was resumed and stopped in the same
+        // frame: what fades out would stay so, and the next run would take
+        // the request in place of its first step
+        if (isPaused() || m_startupAction.m_action == ChaserPauseRequest)
+        {
             m_runner->setPause(false, universes);
+            m_startupAction.m_action = ChaserNoAction;
+        }
 
         m_runner->postRun(timer, universes);
 

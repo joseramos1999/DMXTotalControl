@@ -144,6 +144,7 @@ Uma **super cena** é uma linha do tempo com faixas de cenas e de áudio. Ela é
 - **“Tempo”** / **“Compassos”**: a grade. Em compassos, o **BPM**, a fórmula de compasso (**4/4**, **3/4**, **2/4**) e **“Compasso 1 aqui”** para que o primeiro compasso comece no cursor e coincida com a música.
 - **“Ajustar”**: os blocos e pontos se ajustam à grade.
 - **“Fim aqui”**: a super cena termina no cursor (o **×** remove o marcador: ela termina com o último bloco). **“Loop”**: recomeça.
+- **“Timecode”**: a super cena segue o [timecode externo](escenas.md#opções-da-cuelist) em vez do próprio relógio. Ao ser iniciada, ela espera, com os seus valores estáticos, e vai aonde o timecode vai, também em um salto. Se ele for cortado, o que está tocando fica como está. Ao lado, você define a hora do timecode em que está o 00:00 dela e vê a que chega. Antes dessa hora e depois do fim, nada toca; ela não faz loop e continua esperando até você pará-la. O que você mudar na linha do tempo enquanto ela espera vale na próxima vez que iniciá-la. **“Reproduzir”**, no editor, usa o próprio relógio dela.
 - **“+ Faixa”** e **“+ Áudio”** (um arquivo de áudio na faixa selecionada, no cursor).
 - **“Valores estáticos”**: **“Pegar os valores do programador”** (rodam enquanto a super cena está em andamento) ou **“Limpar os valores estáticos”**.
 - **Zoom** − e +.

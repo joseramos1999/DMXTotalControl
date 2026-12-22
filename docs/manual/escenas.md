@@ -144,6 +144,7 @@ Una **super escena** es una línea de tiempo con pistas de escenas y de audio. S
 - **«Tiempo»** / **«Compases»**: la rejilla. En compases, el **BPM**, el compás (**4/4**, **3/4**, **2/4**) y **«Compás 1 aquí»** para que el primer compás empiece en el cursor y cuadre con la música.
 - **«Ajustar»**: los bloques y puntos se ajustan a la rejilla.
 - **«Fin aquí»**: la super escena acaba en el cursor (la **×** quita el marcador: acaba con su último bloque). **«Bucle»**: vuelve a empezar.
+- **«Timecode»**: la super escena sigue el [timecode externo](escenas.md#opciones-de-la-cuelist) en lugar de su reloj. Al lanzarla espera, con sus valores estáticos, y va a donde va el timecode, también en un salto. Si se corta, lo que suena se queda como está. Al lado se pone la hora del timecode en la que está su 00:00 y se ve la que llega. Antes de esa hora y después del final no suena nada; no hace bucle y sigue esperando hasta que la paras. Lo que cambies en la línea de tiempo mientras espera vale la próxima vez que la lances. **«Reproducir»**, en el editor, usa su propio reloj.
 - **«+ Pista»** y **«+ Audio»** (un archivo de audio en la pista seleccionada, en el cursor).
 - **«Valores estáticos»**: **«Tomar los valores del programador»** (suenan mientras la super escena está en marcha) o **«Borrar los valores estáticos»**.
 - **Zoom** − y +.

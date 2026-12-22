@@ -613,7 +613,8 @@ QJsonObject LiveSnapshot::build()
     // never paused; paused: how far it got)
     auto position = [&](Function *f, QJsonObject &entry) {
         Show *show = qobject_cast<Show *>(f);
-        if (show == nullptr)
+        // (one on the timecode goes where that is)
+        if (show == nullptr || show->followsTimecode())
             return;
         quint32 ms = 0;
         if (show->position(&ms) == false)

@@ -144,6 +144,7 @@ Eine **Superszene** ist eine Zeitleiste mit Spuren für Szenen und Audio. Sie wi
 - **„Zeit“** / **„Takte“**: das Raster. Bei Takten: die **BPM**, die Taktart (**4/4**, **3/4**, **2/4**) und **„Takt 1 hier“**, damit der erste Takt am Cursor beginnt und zur Musik passt.
 - **„Einrasten“**: Blöcke und Punkte rasten am Raster ein.
 - **„Ende hier“**: Die Superszene endet am Cursor (das **×** entfernt die Marke: Sie endet mit ihrem letzten Block). **„Schleife“**: beginnt von vorn.
+- **„Timecode“**: Die Superszene folgt dem [externen Timecode](escenas.md#optionen-der-cuelist) statt ihrer eigenen Uhr. Gestartet wartet sie mit ihren statischen Werten und geht dorthin, wo der Timecode ist, auch bei einem Sprung. Bricht er ab, bleibt stehen, was gerade läuft. Daneben stellen Sie die Zeit des Timecodes ein, bei der ihr 00:00 liegt, und sehen die ankommende. Vor dieser Zeit und nach dem Ende spielt nichts; sie läuft nicht in einer Schleife und wartet weiter, bis Sie sie stoppen. Was Sie auf der Zeitleiste ändern, während sie wartet, gilt ab dem nächsten Start. **„Abspielen“** nutzt im Editor ihre eigene Uhr.
 - **„+ Spur“** und **„+ Audio“** (eine Audiodatei auf der ausgewählten Spur, am Cursor).
 - **„Statische Werte“**: **„Werte des Programmers übernehmen“** (sie laufen, solange die Superszene läuft) oder **„Statische Werte löschen“**.
 - **Zoom** − und +.

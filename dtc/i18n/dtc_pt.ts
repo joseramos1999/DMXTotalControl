@@ -17005,6 +17005,18 @@ Adicione alguns na página Patch.</translation>
         <source>Ctrl+X</source>
         <translation>Ctrl+X</translation>
     </message>
+    <message>
+        <source>Timecode</source>
+        <translation>Timecode</translation>
+    </message>
+    <message>
+        <source>The super scene waits for the external timecode (MTC, Art-Net or LTC) and goes where it goes. Play, here, uses its own clock</source>
+        <translation>A super cena espera o timecode externo (MTC, Art-Net ou LTC) e vai aonde ele vai. Reproduzir, aqui, usa o próprio relógio dela</translation>
+    </message>
+    <message>
+        <source>The timecode where the super scene's 00:00 is</source>
+        <translation>O timecode em que está o 00:00 da super cena</translation>
+    </message>
 </context>
 <context>
     <name>SurfaceButton</name>

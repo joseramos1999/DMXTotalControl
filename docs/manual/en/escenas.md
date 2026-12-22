@@ -144,6 +144,7 @@ A **super scene** is a timeline with scene tracks and audio tracks. You play it 
 - **“Time”** / **“Bars”**: the grid. In bars, the **BPM**, the time signature (**4/4**, **3/4**, **2/4**) and **“Bar 1 here”** so that the first bar starts at the cursor and lines up with the music.
 - **“Snap”**: blocks and points snap to the grid.
 - **“End here”**: the super scene ends at the cursor (the **×** removes the marker: it ends with its last block). **“Loop”**: it starts again.
+- **“Timecode”**: the super scene follows the [external timecode](escenas.md#cuelist-options) instead of its own clock. When started it waits, with its static values, and goes where the timecode goes, also on a jump. If it is cut, what plays stays as it is. Next to it you set the time of the timecode where its 00:00 is, and see the one that comes in. Before that time and after its end nothing plays; it doesn’t loop, and it goes on waiting until you stop it. What you change on the timeline while it waits counts the next time you start it. **“Play”**, in the editor, uses its own clock.
 - **“+ Track”** and **“+ Audio”** (an audio file on the selected track, at the cursor).
 - **“Static values”**: **“Take the values of the programmer”** (they play while the super scene is running) or **“Clear the static values”**.
 - **Zoom** − and +.

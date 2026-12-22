@@ -135,6 +135,7 @@ set(QML_FILES
     qml/components/ShowFixturesDialog.qml
     qml/components/TimeSpin.qml
     qml/components/LiveTimeBar.qml
+    qml/components/TimecodeField.qml
     qml/components/VFader.qml
     qml/components/HoldButton.qml
     qml/components/HoldDialog.qml

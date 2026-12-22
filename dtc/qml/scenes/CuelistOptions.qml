@@ -261,36 +261,12 @@ Item {
             visible: options.mtc
             label: qsTr("Offset")
             tip: qsTr("The timecode where the cuelist's 00:00 is")
-            TextField {
-                id: offsetField
-                // hh:mm:ss:ff, in frames of the timecode that comes in
-                readonly property string shown: {
-                    options.mtcFps
-                    return Core.timecode.offsetText(options.values.tcOffset || 0)
-                }
-                /** Something was typed: only then leaving the field sets it */
-                property bool typed: false
-                function commit() {
-                    if (typed) {
-                        const ms = Core.timecode.parseOffset(text)
-                        if (ms >= 0)
-                            options.set("tcOffset", ms)
-                    }
-                    typed = false
-                    text = Qt.binding(() => offsetField.shown)
-                }
+            TimecodeField {
                 anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: 120
-                text: shown
-                font.family: Theme.monoFamily
-                color: Theme.text
-                selectByMouse: true
-                validator: RegularExpressionValidator { regularExpression: /[0-9]{0,2}([:;.][0-9]{0,2}){0,3}/ }
-                onTextEdited: typed = true
-                onEditingFinished: commit()
-                onActiveFocusChanged: if (activeFocus) selectAll()
-                Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
-                Keys.onEscapePressed: { typed = false; text = Qt.binding(() => offsetField.shown); focus = false }
+                owner: options.fid
+                ms: options.values.tcOffset || 0
+                fps: options.mtcFps
+                onTyped: (ms) => options.set("tcOffset", ms)
             }
         }
         // what comes in: the time and its frame rate, else where to turn it on

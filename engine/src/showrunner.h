@@ -143,7 +143,17 @@ private:
     void startBlock(ShowFunction *sf, Function *f, quint32 offset);
     void endBlock(const RunningBlock &block);
     void applyAutomation();
-    void restart();
+    void restart(quint32 from = 0);
+
+    /** DMX Total Control: the timeline goes where the timecode is; false when
+     *  this frame plays nothing new: no timecode (what plays holds), out of
+     *  the timeline, or a jump (the next frame plays from there) */
+    bool followTimecode(const MasterTimer *timer);
+    /** The last time that came, and the ms since then (another one) */
+    qint64 m_lastTimecode = -1;
+    qint64 m_sinceTimecode = 0;
+    /** The timecode stopped: what plays is paused */
+    bool m_held = false;
 
 public:
     /** DMX Total Control: a block or a track (with its blocks) goes away:

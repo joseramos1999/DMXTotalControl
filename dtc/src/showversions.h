@@ -57,7 +57,8 @@ class QThread;
  * 3): the ID of each page and <Pinned> in <Surface>; an older version
  * drops only them.
  * 3 = the patterns of the FX over the 2D plan: Plan, PlanRepeat... in a
- * <Layer>; an older version plays the plain wave and drops them.
+ * <Layer>; an older version plays the plain wave and drops them. Also a
+ * super scene on the timecode (Timecode, TimecodeOffset): on its own clock.
  * Not raised by a new type of section of the SHOW («Paletas», ola 4): an
  * older version (1.1.2 too) keeps a section of a type it doesn't know with
  * every attribute, shows it empty and saves it back as it was.

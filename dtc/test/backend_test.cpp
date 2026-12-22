@@ -2876,6 +2876,7 @@ private slots:
     void mvrImportEdges();
     void ltcTimecode();
     void artNetTimecode();
+    void superSceneTimecode();
 
 private:
     Doc *m_doc = nullptr;
@@ -31405,7 +31406,8 @@ void buildRichShow(DtcCore &core)
     timeline->setAutomation(quint32(super), t0, "dimmer", {
         QVariantMap({ { "time", 0 }, { "value", 1.0 } }),
         QVariantMap({ { "time", 2000 }, { "value", 0.5 }, { "smooth", true } }) });
-    timeline->setSettings(quint32(super), { { "grid", "bars" }, { "bpm", 120 }, { "endTime", 8000 }, { "loop", true } });
+    timeline->setSettings(quint32(super), { { "grid", "bars" }, { "bpm", 120 }, { "endTime", 8000 }, { "loop", true },
+                                            { "timecode", true }, { "timecodeOffset", 5000 } });
     prog->selectFixtures(persistIds(dimmers));
     prog->setDimmer(128);
     QVERIFY(timeline->captureStatic(quint32(super)) > 0);
@@ -71952,6 +71954,15 @@ void Backend_Test::liveSnapshotGroupSuperScene()
         QTest::qWait(100);
         halted = livePosition(pausedShow);
         QVERIFY(halted >= 1500);
+        // (one on the timecode says nothing of where it is)
+        intro->setMsTimeline(true);
+        intro->setTimecode(true);
+        QVERIFY(intro->followsTimecode());
+        core.liveSnapshot()->tick();
+        QVERIFY(core.liveSnapshot()->waitForWriter());
+        const QJsonObject waiting = liveEntries(LiveSnapshot::read(folder).snapshot).value("Intro");
+        QVERIFY(waiting.isEmpty() == false && waiting.contains("originMs") == false && waiting.contains("elapsedMs") == false);
+        intro->setTimecode(false);
         QTRY_VERIFY_WITH_TIMEOUT(livePosition(intro) >= 800, 5000);
         core.liveSnapshot()->tick();
         QVERIFY(core.liveSnapshot()->waitForWriter());
@@ -77300,7 +77311,7 @@ void Backend_Test::showFormatFingerprint()
         "Function/Cue Block Delay DownFade Fade Name Number Skip Trigger TriggerTime Uid",
         "Function/Cuelist AtEnd BackTime NextUid ReleaseOnNextGo ResetOnRelease Tracking",
         "Function/Curve Duty High Low Phase Spread Wave",
-        "Function/DMXTotalControl End Loop Static",
+        "Function/DMXTotalControl End Loop Static Timecode TimecodeOffset",
         "Function/DimmerControl",
         "Function/Direction",
         "Function/Feature",
@@ -113060,6 +113071,230 @@ void Backend_Test::artNetTimecode()
     // (the buttons of a DJ program come on channels past the 512)
     emit io->inputValueChanged(0, 40000, 5, QStringLiteral("Drop"));
     QCOMPARE(mapping->monitor().count(), 2);
+}
+
+void Backend_Test::superSceneTimecode()
+{
+    // a super scene on the timecode that comes in (its 00:00 at 01:00:00:00),
+    // in offline frames of 20 ms: without a timecode it waits, with nothing;
+    // it plays the block of its time, goes on between two times that come,
+    // holds when the timecode stops, and a jump goes there. Before its start
+    // and after its end it plays nothing, and goes on waiting
+    QCOMPARE(m_patch->addFixtures("Generic", KGenericDimmerModel, "", "Dimmer", 0, 1, 1, 0, 3), 1);
+    const quint32 dimmer = m_doc->fixtures().first()->id();
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor fx(m_doc, &prog, &zones);
+    TimelineEditor timeline(m_doc, &prog);
+    MasterTimer *timer = m_doc->masterTimer();
+
+    const int id = fx.createSuperScene("Song");
+    const int track = timeline.show(quint32(id)).value("tracks").toList().first().toMap().value("id").toInt();
+    // A from 0 to 1 s, B from 1 to 2 s, nothing, C from 3 to 4 s
+    QList<Scene *> scenes;
+    for (int i = 0; i < 3; i++)
+    {
+        Scene *scene = new Scene(m_doc);
+        scene->setValue(dimmer, quint32(i), 200);
+        m_doc->addFunction(scene);
+        scenes << scene;
+        const int start = i == 2 ? 3000 : i * 1000;
+        timeline.resizeBlock(quint32(id), timeline.addBlock(quint32(id), track, scene->id(), start), start, 1000);
+    }
+    timeline.setSettings(quint32(id), { { "timecode", true }, { "timecodeOffset", 3600000 }, { "loop", true } });
+    Show *show = qobject_cast<Show *>(m_doc->function(quint32(id)));
+    QVERIFY(show != nullptr && show->followsTimecode());
+    auto lit = [&]() {
+        QString on;
+        for (int c = 0; c < 3; c++)
+        {
+            if (renderedValue(m_doc, c) == 200)
+                on += QChar('A' + c);
+        }
+        return on;
+    };
+    auto at = [&]() { quint32 ms = 0; return show->position(&ms) ? int(ms) : -1; };
+    qint64 tc = 0;
+    auto run = [&](int frames, int every = 1) {
+        for (int i = 0; i < frames; i++)
+        {
+            if (i % every == 0)
+                timer->setTimecode(3600000 + tc, 25);
+            renderFrames(m_doc);
+            tc += MasterTimer::tick();
+        }
+    };
+
+    show->start(timer, FunctionParent::master());
+    renderFrames(m_doc, 10);
+    QVERIFY(show->isRunning());
+    QCOMPARE(lit(), QString());
+    QCOMPARE(at(), 0);
+    // before its 00:00: nothing
+    tc = -400;
+    run(10);
+    QCOMPARE(lit(), QString());
+
+    // from its start to B, on time
+    tc = 0;
+    run(5);
+    QCOMPARE(lit(), QString("A"));
+    run(43);
+    QCOMPARE(lit(), QString("A"));
+    run(5);
+    QCOMPARE(lit(), QString("B"));
+    // (a time every fourth frame, as MIDI's: it goes on between them)
+    const int before = at();
+    run(8, 4);
+    QCOMPARE(at(), before + 8 * int(MasterTimer::tick()));
+
+    // it stops: what plays holds, however long
+    QTest::qWait(300);
+    QCOMPARE(timer->timecode(), qint64(-1));
+    renderFrames(m_doc, 80);
+    QCOMPARE(lit(), QString("B"));
+    QVERIFY2(at() <= int(tc) + 100, qPrintable(QString::number(at())));
+    QVERIFY(scenes.at(1)->isPaused());
+    // and it goes on from there
+    run(2);
+    QCOMPARE(lit(), QString("B"));
+    QVERIFY(scenes.at(1)->isPaused() == false);
+    run(10);
+    QVERIFY2(qAbs(at() - int(tc)) <= 20, qPrintable(QString("%1 not %2").arg(at()).arg(tc)));
+    // a source that stops and goes on sending its last time has stopped too
+    for (int i = 0; i < 20; i++)
+    {
+        timer->setTimecode(3600000 + tc, 25);
+        renderFrames(m_doc);
+    }
+    QVERIFY(scenes.at(1)->isPaused());
+    QVERIFY2(at() <= int(tc) + 100, qPrintable(QString::number(at())));
+    run(2);
+    QVERIFY(scenes.at(1)->isPaused() == false);
+
+    // a jump forwards, over the gap, and back
+    tc = 3500;
+    run(3);
+    QCOMPARE(lit(), QString("C"));
+    QVERIFY(qAbs(at() - int(tc)) <= 40);
+    tc = 2500;
+    run(3);
+    QCOMPARE(lit(), QString());
+    tc = 200;
+    run(3);
+    QCOMPARE(lit(), QString("A"));
+
+    // its end: nothing plays, it doesn't loop and it waits
+    tc = 3900;
+    run(20);
+    QCOMPARE(lit(), QString());
+    QVERIFY(show->isRunning());
+    tc = 1200;
+    run(3);
+    QCOMPARE(lit(), QString("B"));
+    // it doesn't follow it any more: it goes on by itself
+    timeline.setSettings(quint32(id), { { "timecode", false }, { "loop", false } });
+    QTest::qWait(300);
+    renderFrames(m_doc, 10);
+    QVERIFY(at() > 1300);
+    show->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+    QVERIFY(show->isRunning() == false);
+    QCOMPARE(lit(), QString());
+
+    // Play in the editor uses its own clock; the same super scene played
+    // elsewhere next, the timecode
+    QVERIFY(timeline.undo(quint32(id)));
+    QVERIFY(show->followsTimecode() && show->loop());
+    timeline.play(quint32(id), 1000);
+    renderFrames(m_doc, 5);
+    QCOMPARE(lit(), QString("B"));
+    timeline.stop();
+    renderFrames(m_doc, 3);
+    show->start(timer, FunctionParent::master());
+    renderFrames(m_doc, 5);
+    QCOMPARE(lit(), QString());
+    QVERIFY(show->isRunning());
+    // (and Play while it waits there)
+    timeline.play(quint32(id), 0);
+    renderFrames(m_doc, 5);
+    QCOMPARE(lit(), QString("A"));
+    timeline.stop();
+    renderFrames(m_doc, 3);
+    QVERIFY(show->isRunning() == false);
+
+    // what a group plays too goes on when the super scene that holds it stops
+    show->start(timer, FunctionParent::master());
+    tc = 100;
+    run(3);
+    scenes.first()->start(timer, FunctionParent(FunctionParent::ManualVCWidget, 7));
+    QTest::qWait(300);
+    renderFrames(m_doc, 3);
+    QVERIFY(scenes.first()->isPaused());
+    show->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+    QVERIFY(scenes.first()->isRunning() && scenes.first()->isPaused() == false);
+    scenes.first()->stop(FunctionParent(FunctionParent::ManualVCWidget, 7));
+    renderFrames(m_doc, 3);
+    QCOMPARE(lit(), QString());
+
+    // steps (A and B, 400 ms each, out in 300) held while A goes out, and a
+    // jump: the step of that time, and A ends going out
+    Chaser *steps = new Chaser(m_doc);
+    steps->setFadeOutMode(Chaser::PerStep);
+    steps->setDurationMode(Chaser::PerStep);
+    steps->addStep(ChaserStep(scenes.at(0)->id(), 0, 400, 300));
+    steps->addStep(ChaserStep(scenes.at(1)->id(), 0, 400, 300));
+    QVERIFY(m_doc->addFunction(steps));
+    const quint32 other = quint32(fx.createSuperScene("Steps"));
+    const int row = timeline.show(other).value("tracks").toList().first().toMap().value("id").toInt();
+    timeline.resizeBlock(other, timeline.addBlock(other, row, steps->id(), 0), 0, 4000);
+    timeline.setSettings(other, { { "timecode", true }, { "timecodeOffset", 3600000 } });
+    Show *second = qobject_cast<Show *>(m_doc->function(other));
+    second->start(timer, FunctionParent::master());
+    tc = 0;
+    run(26);
+    QCOMPARE(lit(), QString("B"));
+    const int going = renderedValue(m_doc, 0);
+    QVERIFY2(going > 0 && going < 200, qPrintable(QString::number(going)));
+    QTest::qWait(300);
+    renderFrames(m_doc, 30);
+    QCOMPARE(renderedValue(m_doc, 0), going);
+    tc = 2020;
+    run(17);
+    QCOMPARE(lit(), QString("B"));
+    QCOMPARE(renderedValue(m_doc, 0), 0);
+    second->stop(FunctionParent::master());
+    renderFrames(m_doc, 20);
+    QCOMPARE(renderedValue(m_doc, 1), 0);
+
+    // saved, copied, and undone as one step each
+    QBuffer buffer;
+    buffer.open(QIODevice::WriteOnly);
+    QXmlStreamWriter writer(&buffer);
+    show->saveXML(&writer);
+    buffer.close();
+    QXmlStreamReader reader(buffer.data());
+    reader.readNextStartElement();
+    Show loaded(m_doc);
+    QVERIFY(loaded.loadXML(reader));
+    QVERIFY(loaded.followsTimecode());
+    QCOMPARE(loaded.timecodeOffset(), 3600000u);
+    Show copy(m_doc);
+    QVERIFY(copy.copyFrom(show));
+    QVERIFY(copy.followsTimecode());
+    QCOMPARE(copy.timecodeOffset(), 3600000u);
+    QVERIFY(timeline.undo(quint32(id)));
+    QVERIFY(show->followsTimecode() == false);
+    QCOMPARE(show->timecodeOffset(), 0u);
+    QCOMPARE(timeline.show(quint32(id)).value("timecode").toBool(), false);
+    QVERIFY(timeline.redo(quint32(id)));
+    QCOMPARE(timeline.show(quint32(id)).value("timecodeOffset").toInt(), 3600000);
+
+    // a show of QLC+ edited here keeps its own clock
+    show->setMsTimeline(false);
+    QCOMPARE(timeline.show(quint32(id)).value("canFollow").toBool(), false);
+    QVERIFY(show->followsTimecode() == false);
 }
 
 #include "backend_test.moc"

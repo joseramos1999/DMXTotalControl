@@ -33,6 +33,14 @@
 
 #define TIMER_INTERVAL 50
 
+/** DMX Total Control: the timecode this far (ms) from the timeline has jumped;
+ *  nearer, its frames came late */
+static const qint64 kTimecodeJump = 500;
+/** How long (ms) the timeline goes on without another time, and how long
+ *  until the timecode has stopped (some sources go on sending the same one) */
+static const qint64 kTimecodeAhead = 80;
+static const qint64 kTimecodeStopped = 250;
+
 static bool compareShowFunctions(const ShowFunction *sf1, const ShowFunction *sf2)
 {
     if (sf1->startTime() < sf2->startTime())
@@ -166,7 +174,7 @@ void ShowRunner::setPause(bool enable)
         // may be playing that one)
         Function *f = blockFunction(rb);
         if (f != NULL)
-            f->setPause(enable);
+            f->setPause(enable || m_held);
     }
 }
 
@@ -184,6 +192,9 @@ void ShowRunner::stop()
         if (f == NULL)
             continue;
         f->stop(functionParent());
+        // (a group or a playback plays it too: it goes on there)
+        if (m_held && f->stopped() == false)
+            f->setPause(false);
         if (rb.stretched)
             f->setSpeedFactor(1.0);
     }
@@ -291,6 +302,8 @@ void ShowRunner::endBlock(const RunningBlock &block)
     else
     {
         f->stop(functionParent());
+        if (m_held && f->stopped() == false)
+            f->setPause(false);
     }
     if (block.stretched && stretchedElsewhere == false)
         f->setSpeedFactor(1.0);
@@ -313,9 +326,42 @@ void ShowRunner::applyAutomation()
     }
 }
 
-void ShowRunner::restart()
+bool ShowRunner::followTimecode(const MasterTimer *timer)
 {
-    // what plays stops, and the show plays again from the start
+    const qint64 timecode = timer->timecode();
+    m_sinceTimecode = timecode == m_lastTimecode ? qMin(m_sinceTimecode + MasterTimer::tick(), kTimecodeStopped + 1) : 0;
+    m_lastTimecode = timecode;
+    const bool stopped = timecode < 0 || m_sinceTimecode > kTimecodeStopped;
+    if (m_held != stopped)
+    {
+        m_held = stopped;
+        setPause(m_held);
+    }
+    if (m_held)
+        return false;
+
+    const qint64 wanted = timecode - qint64(m_show->timecodeOffset());
+    if (wanted < 0 || wanted >= qint64(m_totalRunTime))
+    {
+        if (m_running.isEmpty() == false || m_elapsedTime > 0)
+            restart();
+        return false;
+    }
+
+    const qint64 late = wanted - qint64(m_elapsedTime);
+    if (qAbs(late) > kTimecodeJump)
+    {
+        restart(quint32(wanted));
+        return false;
+    }
+    if (late > 0)
+        m_elapsedTime = quint32(wanted);
+    return true;
+}
+
+void ShowRunner::restart(quint32 from)
+{
+    // what plays stops, and the show plays again from there
     for (const RunningBlock &rb : std::as_const(m_running))
     {
         Function *f = blockFunction(rb);
@@ -329,14 +375,16 @@ void ShowRunner::restart()
     m_replacedBlocks.clear();
 
     m_timeFunctions = m_allTimeFunctions;
+    if (from > 0)
+        m_timeFunctions.removeIf([&](const ShowFunction *sf) { return sf->startTime() + sf->duration(m_doc) <= from; });
     m_beatFunctions = m_allBeatFunctions;
     m_currentTimeFunctionIndex = 0;
     m_currentBeatFunctionIndex = 0;
-    m_elapsedTime = 0;
+    m_elapsedTime = from;
     m_elapsedBeats = 0;
     // the beats start again at the next beat
     beatSynced = false;
-    emit timeChanged(0);
+    emit timeChanged(from);
 }
 
 void ShowRunner::forgetBlock(ShowFunction *sf)
@@ -438,6 +486,17 @@ void ShowRunner::write(MasterTimer *timer)
     // m_timeFunctions is ordered by startup time, so when we found an entry
     // with start time greater than m_elapsed, this phase is over
     bool startFunctionsDone = false;
+
+    // DMX Total Control: a super scene on the timecode that comes in
+    const bool following = m_show->followsTimecode() && m_show->ownClock() == false;
+    if (following && followTimecode(timer) == false)
+        return;
+    if (following == false && m_held)
+    {
+        // (it doesn't follow it any more)
+        m_held = false;
+        setPause(false);
+    }
 
     // A Show can freely mix time-based and beat-based Functions on its
     // tracks (e.g. a beat-synced Chaser next to a Time-based Audio track),
@@ -578,6 +637,16 @@ void ShowRunner::write(MasterTimer *timer)
                       (beatSynced && m_elapsedBeats >= m_totalRunBeats);
     // DMX Total Control: the end marker cuts the beats too
     bool cut = m_endTime > 0 && m_elapsedTime >= m_endTime;
+
+    if (following)
+    {
+        // DMX Total Control: it goes on until the next time comes, not much
+        // further, and never ends by itself
+        if (qint64(m_elapsedTime) + qint64(m_show->timecodeOffset()) <= m_lastTimecode + qMin(m_sinceTimecode, kTimecodeAhead))
+            m_elapsedTime += MasterTimer::tick();
+        emit timeChanged(m_elapsedTime);
+        return;
+    }
 
     if ((timeDone && beatsDone) || cut)
     {
