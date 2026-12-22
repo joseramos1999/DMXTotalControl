@@ -3142,6 +3142,48 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>“%1” is a previous version of “%2”: choose another name</source>
         <translation>«%1» es una versión anterior de «%2»: elige otro nombre</translation>
     </message>
+    <message numerus="yes">
+        <source>%n palette(s)</source>
+        <translation>
+            <numerusform>%n paleta</numerusform>
+            <numerusform>%n paletas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playback page(s)</source>
+        <translation>
+            <numerusform>%n página de playbacks</numerusform>
+            <numerusform>%n páginas de playbacks</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n SHOW page(s)</source>
+        <translation>
+            <numerusform>%n página del SHOW</numerusform>
+            <numerusform>%n páginas del SHOW</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s)</source>
+        <translation>
+            <numerusform>%n mapeo</numerusform>
+            <numerusform>%n mapeos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s) left out, on controls this show already uses</source>
+        <translation>
+            <numerusform>%n mapeo sin traer, en un control que este show ya usa</numerusform>
+            <numerusform>%n mapeos sin traer, en controles que este show ya usa</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) they use not found in this show</source>
+        <translation>
+            <numerusform>%n cosa que usan no está en este show</numerusform>
+            <numerusform>%n cosas que usan no están en este show</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>ShowVersions</name>
@@ -10397,6 +10439,30 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>FX</source>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Patch</source>
+        <translation>Patch</translation>
+    </message>
+    <message>
+        <source>Scenes</source>
+        <translation>Escenas</translation>
+    </message>
+    <message>
+        <source>Palettes</source>
+        <translation>Paletas</translation>
+    </message>
+    <message>
+        <source>Playback pages</source>
+        <translation>Páginas de playbacks</translation>
+    </message>
+    <message>
+        <source>SHOW pages</source>
+        <translation>Páginas del SHOW</translation>
+    </message>
+    <message>
+        <source>Mappings</source>
+        <translation>Mapeos</translation>
+    </message>
 </context>
 <context>
     <name>PartsDialog</name>
@@ -11089,6 +11155,22 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
         <translation>Hoja de patch: los fixtures en papel (PDF) o para una hoja de cálculo (CSV)</translation>
+    </message>
+    <message>
+        <source>Choose what to bring from another show…</source>
+        <translation>Elegir qué traer de otro show…</translation>
+    </message>
+    <message>
+        <source>Choose the show to import from</source>
+        <translation>Elige el show del que importar</translation>
+    </message>
+    <message>
+        <source>What to bring from that show</source>
+        <translation>Qué traer de ese show</translation>
+    </message>
+    <message>
+        <source>It is added to this show. What the palettes, the pages and the mappings use is what comes with them; otherwise, what has the same name here.</source>
+        <translation>Se añade a este show. Las paletas, las páginas y los mapeos usan lo que viene con ellos; si no viene, lo que aquí tiene el mismo nombre.</translation>
     </message>
 </context>
 <context>

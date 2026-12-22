@@ -381,15 +381,9 @@ quint32 EffectExchange::importXml(Doc *doc, const QByteArray &xml, QString *erro
     return functionMap.value(root, Function::invalidId());
 }
 
-QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, const QList<quint32> &roots, int *missing,
-                                                        const QHash<quint32, quint32> &knownFixtures)
+QHash<quint32, quint32> EffectExchange::matchFixtures(Doc *doc, Doc *tmp, const QList<quint32> &usedFixtures,
+                                                      const QHash<quint32, quint32> &knownFixtures)
 {
-    // the functions and what they play, the fixtures and groups they use
-    QList<quint32> order, usedGroups, usedFixtures;
-    QSet<quint32> seen;
-    for (quint32 root : roots)
-        collect(tmp, root, order, usedGroups, usedFixtures, seen);
-
     /* Fixtures: the copies of the fixtures imported with them, then the same
      * address and model, then same name and model, then the same model in
      * address order, then the same name */
@@ -428,6 +422,21 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
     match([](Fixture *s, Fixture *d) { return s->name() == d->name() && modelKey(s) == modelKey(d); });
     match([](Fixture *s, Fixture *d) { return s->typeKey() == d->typeKey(); });
     match([](Fixture *s, Fixture *d) { return s->name() == d->name(); });
+    return fixtureMap;
+}
+
+QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, const QList<quint32> &roots, int *missing,
+                                                        const QHash<quint32, quint32> &knownFixtures,
+                                                        QHash<quint32, quint32> *fixtures)
+{
+    // the functions and what they play, the fixtures and groups they use
+    QList<quint32> order, usedGroups, usedFixtures;
+    QSet<quint32> seen;
+    for (quint32 root : roots)
+        collect(tmp, root, order, usedGroups, usedFixtures, seen);
+    const QHash<quint32, quint32> fixtureMap = matchFixtures(doc, tmp, usedFixtures, knownFixtures);
+    if (fixtures != nullptr)
+        *fixtures = fixtureMap;
 
     if (missing)
     {

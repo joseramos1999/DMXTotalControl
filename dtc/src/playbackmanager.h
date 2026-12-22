@@ -306,7 +306,10 @@ public:
     /** A new show: one empty page */
     void clear();
 
-    bool loadXML(QXmlStreamReader &root);
+    /** $add: after the pages there are (those of another show: ShowParts) */
+    bool loadXML(QXmlStreamReader &root, bool add = false);
+    /** No playback on any page */
+    bool isEmpty() const;
     bool saveXML(QXmlStreamWriter *doc) const;
 
 signals:

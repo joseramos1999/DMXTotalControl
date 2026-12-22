@@ -430,7 +430,10 @@ public:
     /*********************************************************************
      * Load & Save
      *********************************************************************/
-    bool loadXML(QXmlStreamReader &root);
+    /** $add: after the pages there are (those of another show: ShowParts) */
+    bool loadXML(QXmlStreamReader &root, bool add = false);
+    /** The highest ID given to a page or a section */
+    int lastId() const { return m_lastId; }
     bool saveXML(QXmlStreamWriter *doc) const;
 
 signals:

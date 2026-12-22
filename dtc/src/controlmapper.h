@@ -512,7 +512,9 @@ public:
     /*********************************************************************
      * Load & Save
      *********************************************************************/
-    bool loadXML(QXmlStreamReader &root);
+    /** $add: to the mappings there are (those of another show: ShowParts),
+     *  but on a control that has one already */
+    bool loadXML(QXmlStreamReader &root, bool add = false);
     bool saveXML(QXmlStreamWriter *doc) const;
 
 signals:

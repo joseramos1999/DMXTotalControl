@@ -320,6 +320,15 @@ Item {
         select(ids, false)
         aimDialog.openFor(page.selectedIds)
     }
+    /** Parts of another show into this one (Core.importFromShow) */
+    function importShow(file, patch, scenes, parts) {
+        const done = Core.importFromShow(file, patch, scenes, parts)
+        if (done.length)
+            page.message(done, false)
+        else
+            page.message(Core.lastError, true)
+    }
+
     /** «Importar otra vez…» (a row of the check): the file of the table */
     function importTableAgain() {
         tableFileDialog.start()
@@ -696,6 +705,12 @@ Item {
                         text: qsTr("Patch and scenes of another show…")
                         glyph: Theme.iconLayers
                         onTriggered: { importDialog.patch = true; importDialog.scenes = true; importDialog.start() }
+                    }
+                    // (also its palettes, playback pages, SHOW pages, mappings)
+                    ActionMenuItem {
+                        text: qsTr("Choose what to bring from another show…")
+                        glyph: Theme.iconImport
+                        onTriggered: importChoiceDialog.start()
                     }
                     MenuSection {}
                     // the fixture table a visualizer exports
@@ -2110,12 +2125,21 @@ Item {
         title: patch && scenes ? qsTr("Import the patch and the scenes of a show")
              : patch ? qsTr("Import the patch of a show") : qsTr("Import the scenes of a show")
         nameFilters: [qsTr("Show files (*.qxw)"), qsTr("All files (*)")]
-        onAccepted: {
-            let done = Core.importFromShow(selectedFile, patch, scenes)
-            if (done.length)
-                page.message(done, false)
-            else
-                page.message(Core.lastError, true)
-        }
+        onAccepted: page.importShow(selectedFile, patch, scenes, [])
+    }
+    AppFileDialog {
+        id: importChoiceDialog
+        title: qsTr("Choose the show to import from")
+        nameFilters: [qsTr("Show files (*.qxw)"), qsTr("All files (*)")]
+        onAccepted: importPartsDialog.ask(
+            qsTr("What to bring from that show"),
+            qsTr("It is added to this show. What the palettes, the pages and the mappings use is what comes with them; otherwise, what has the same name here."),
+            qsTr("Import"), importPartsDialog.all,
+            parts => page.importShow(selectedFile, parts.indexOf("patch") >= 0, parts.indexOf("scenes") >= 0,
+                                     parts.filter(p => p !== "patch" && p !== "scenes")))
+    }
+    PartsDialog {
+        id: importPartsDialog
+        all: ["patch", "scenes", "palettes", "playbacks", "surface", "mappings"]
     }
 }

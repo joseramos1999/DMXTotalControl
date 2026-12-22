@@ -3141,6 +3141,48 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>“%1” is a previous version of “%2”: choose another name</source>
         <translation>„%1“ ist eine frühere Version von „%2“: Wählen Sie einen anderen Namen</translation>
     </message>
+    <message numerus="yes">
+        <source>%n palette(s)</source>
+        <translation>
+            <numerusform>%n Palette</numerusform>
+            <numerusform>%n Paletten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playback page(s)</source>
+        <translation>
+            <numerusform>%n Playback-Seite</numerusform>
+            <numerusform>%n Playback-Seiten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n SHOW page(s)</source>
+        <translation>
+            <numerusform>%n SHOW-Seite</numerusform>
+            <numerusform>%n SHOW-Seiten</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s)</source>
+        <translation>
+            <numerusform>%n Zuordnung</numerusform>
+            <numerusform>%n Zuordnungen</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s) left out, on controls this show already uses</source>
+        <translation>
+            <numerusform>%n Zuordnung ausgelassen, auf einem Bedienelement, das diese Show schon nutzt</numerusform>
+            <numerusform>%n Zuordnungen ausgelassen, auf Bedienelementen, die diese Show schon nutzt</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) they use not found in this show</source>
+        <translation>
+            <numerusform>%n von ihnen genutztes Element in dieser Show nicht gefunden</numerusform>
+            <numerusform>%n von ihnen genutzte Elemente in dieser Show nicht gefunden</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>ShowVersions</name>
@@ -10396,6 +10438,30 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>FX</source>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Patch</source>
+        <translation>Patch</translation>
+    </message>
+    <message>
+        <source>Scenes</source>
+        <translation>Szenen</translation>
+    </message>
+    <message>
+        <source>Palettes</source>
+        <translation>Paletten</translation>
+    </message>
+    <message>
+        <source>Playback pages</source>
+        <translation>Playback-Seiten</translation>
+    </message>
+    <message>
+        <source>SHOW pages</source>
+        <translation>SHOW-Seiten</translation>
+    </message>
+    <message>
+        <source>Mappings</source>
+        <translation>Zuordnungen</translation>
+    </message>
 </context>
 <context>
     <name>PartsDialog</name>
@@ -11088,6 +11154,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
         <translation>Patchblatt: die Fixtures auf Papier (PDF) oder für eine Tabellenkalkulation (CSV)</translation>
+    </message>
+    <message>
+        <source>Choose what to bring from another show…</source>
+        <translation>Auswählen, was aus einer anderen Show kommt…</translation>
+    </message>
+    <message>
+        <source>Choose the show to import from</source>
+        <translation>Wählen Sie die Show, aus der importiert wird</translation>
+    </message>
+    <message>
+        <source>What to bring from that show</source>
+        <translation>Was aus dieser Show kommen soll</translation>
+    </message>
+    <message>
+        <source>It is added to this show. What the palettes, the pages and the mappings use is what comes with them; otherwise, what has the same name here.</source>
+        <translation>Es wird zu dieser Show hinzugefügt. Paletten, Seiten und Zuordnungen nutzen, was mit ihnen kommt; sonst das, was hier denselben Namen hat.</translation>
     </message>
 </context>
 <context>

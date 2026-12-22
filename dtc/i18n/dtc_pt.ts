@@ -3141,6 +3141,48 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>“%1” is a previous version of “%2”: choose another name</source>
         <translation>“%1” é uma versão anterior de “%2”: escolha outro nome</translation>
     </message>
+    <message numerus="yes">
+        <source>%n palette(s)</source>
+        <translation>
+            <numerusform>%n paleta</numerusform>
+            <numerusform>%n paletas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playback page(s)</source>
+        <translation>
+            <numerusform>%n página de playbacks</numerusform>
+            <numerusform>%n páginas de playbacks</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n SHOW page(s)</source>
+        <translation>
+            <numerusform>%n página do SHOW</numerusform>
+            <numerusform>%n páginas do SHOW</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s)</source>
+        <translation>
+            <numerusform>%n mapeamento</numerusform>
+            <numerusform>%n mapeamentos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s) left out, on controls this show already uses</source>
+        <translation>
+            <numerusform>%n mapeamento não trazido, em um controle que este show já usa</numerusform>
+            <numerusform>%n mapeamentos não trazidos, em controles que este show já usa</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) they use not found in this show</source>
+        <translation>
+            <numerusform>%n coisa que usam não está neste show</numerusform>
+            <numerusform>%n coisas que usam não estão neste show</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>ShowVersions</name>
@@ -10396,6 +10438,30 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>FX</source>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Patch</source>
+        <translation>Patch</translation>
+    </message>
+    <message>
+        <source>Scenes</source>
+        <translation>Cenas</translation>
+    </message>
+    <message>
+        <source>Palettes</source>
+        <translation>Paletas</translation>
+    </message>
+    <message>
+        <source>Playback pages</source>
+        <translation>Páginas de playbacks</translation>
+    </message>
+    <message>
+        <source>SHOW pages</source>
+        <translation>Páginas do SHOW</translation>
+    </message>
+    <message>
+        <source>Mappings</source>
+        <translation>Mapeamentos</translation>
+    </message>
 </context>
 <context>
     <name>PartsDialog</name>
@@ -11088,6 +11154,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
         <translation>Folha de patch: os fixtures no papel (PDF) ou para uma planilha (CSV)</translation>
+    </message>
+    <message>
+        <source>Choose what to bring from another show…</source>
+        <translation>Escolher o que trazer de outro show…</translation>
+    </message>
+    <message>
+        <source>Choose the show to import from</source>
+        <translation>Escolha o show do qual importar</translation>
+    </message>
+    <message>
+        <source>What to bring from that show</source>
+        <translation>O que trazer desse show</translation>
+    </message>
+    <message>
+        <source>It is added to this show. What the palettes, the pages and the mappings use is what comes with them; otherwise, what has the same name here.</source>
+        <translation>É adicionado a este show. As paletas, as páginas e os mapeamentos usam o que vem com eles; se não vier, o que aqui tem o mesmo nome.</translation>
     </message>
 </context>
 <context>

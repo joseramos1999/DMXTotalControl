@@ -2798,7 +2798,7 @@ void ShowSurface::loadVersion1Page(QXmlStreamReader &root, Page &page)
     }
 }
 
-bool ShowSurface::loadXML(QXmlStreamReader &root)
+bool ShowSurface::loadXML(QXmlStreamReader &root, bool add)
 {
     if (root.name() != KXMLDTCSurface)
     {
@@ -2807,21 +2807,27 @@ bool ShowSurface::loadXML(QXmlStreamReader &root)
     }
 
     bool version1 = root.attributes().hasAttribute("Version") == false;
-    m_pages.clear();
-    m_pinned.clear();
-    m_madeAtLoad.clear();
     QStringList pinned;
-    m_lastId = 0;
+    m_madeAtLoad.clear();
+    if (add == false)
+    {
+        m_pages.clear();
+        m_pinned.clear();
+        m_lastId = 0;
+    }
     // (barra de pestañas · ola 3) the last ID the show gave out, as written
     // (a wrong one: none; the IDs read raise it anyway)
     bool lastOk = false;
     const int last = root.attributes().value("LastId").toInt(&lastOk);
     if (lastOk && last > 0 && last < INT_MAX / 2)
-        m_lastId = last;
-    clearSceneDimmers();
-    clearTimers();
-    // (ola 4: the palettes sections start at their own group)
-    m_paletteGroups.clear();
+        m_lastId = qMax(m_lastId, last);
+    if (add == false)
+    {
+        clearSceneDimmers();
+        clearTimers();
+        // (ola 4: the palettes sections start at their own group)
+        m_paletteGroups.clear();
+    }
 
     while (root.readNextStartElement())
     {

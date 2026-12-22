@@ -21,11 +21,12 @@ import QtQuick
 import DMXTotalControl
 
 /** The parts of a look (Programmer::partOf), to record, update or load only
- *  some of them: a chip each; the ones there is nothing of ($offered) are off */
+ *  some of them, or those of a show, to import: a chip each; the ones there is
+ *  nothing of ($offered) are off */
 Flow {
     id: chips
 
-    readonly property var all: ["intensity", "colour", "position", "beam", "fx"]
+    property var all: ["intensity", "colour", "position", "beam", "fx"]
     property var offered: all
     property var chosen: all
 
@@ -42,6 +43,12 @@ Flow {
         case "colour": return qsTr("Colour")
         case "position": return qsTr("Position")
         case "beam": return qsTr("Beam")
+        case "patch": return qsTr("Patch")
+        case "scenes": return qsTr("Scenes")
+        case "palettes": return qsTr("Palettes")
+        case "playbacks": return qsTr("Playback pages")
+        case "surface": return qsTr("SHOW pages")
+        case "mappings": return qsTr("Mappings")
         default: return qsTr("FX")
         }
     }

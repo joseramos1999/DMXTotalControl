@@ -5111,27 +5111,44 @@ bool ControlMapper::saveXML(QXmlStreamWriter *doc) const
     return true;
 }
 
-bool ControlMapper::loadXML(QXmlStreamReader &root)
+bool ControlMapper::loadXML(QXmlStreamReader &root, bool add)
 {
     if (root.name() != KXMLDTCMappings)
         return false;
 
-    // (a control being learnt was for the show before: its IDs are reused)
-    dropPendingLearn();
-    m_mappings.clear();
-    m_unpainted.clear();
-    m_pressed.clear();
-    m_flashScene.clear();
-    m_flashPressed.clear();
-    m_mixerFlashes.clear();
-    m_applied.clear();
-    m_physical.clear();
-    m_touch.clear();
-    m_sceneOn.clear();
-    m_fadeOutUntil.clear();
-    m_animatedLed.clear();
-    m_lastId = 0;
     QSet<int> ids;
+    // the controls that have a mapping
+    auto controlOf = [](const QVariantMap &m) {
+        return QStringList({ m.value("source").toString(), m.value("device").toString(), m.value("channel").toString(),
+                             m.value("key").toString() }).join(QLatin1Char('\n'));
+    };
+    QSet<QString> mapped;
+    if (add)
+    {
+        for (const QVariantMap &m : std::as_const(m_mappings))
+        {
+            ids.insert(m.value("id").toInt());
+            mapped.insert(controlOf(m));
+        }
+    }
+    else
+    {
+        // (a control being learnt was for the show before: its IDs are reused)
+        dropPendingLearn();
+        m_mappings.clear();
+        m_unpainted.clear();
+        m_pressed.clear();
+        m_flashScene.clear();
+        m_flashPressed.clear();
+        m_mixerFlashes.clear();
+        m_applied.clear();
+        m_physical.clear();
+        m_touch.clear();
+        m_sceneOn.clear();
+        m_fadeOutUntil.clear();
+        m_animatedLed.clear();
+        m_lastId = 0;
+    }
     QList<int> renumbered;
     while (root.readNextStartElement())
     {
@@ -5160,6 +5177,11 @@ bool ControlMapper::loadXML(QXmlStreamReader &root)
                     m.insert(key, text);
             }
             normalizeMapping(m);
+            if (mapped.contains(controlOf(m)))
+            {
+                root.skipCurrentElement();
+                continue;
+            }
             // (the keys of the link of a LED at their defaults, a damaged
             // file: as none, as they save)
             for (const char *key : { "ledFrom", "ledSection", "ledCell" })

@@ -2804,6 +2804,7 @@ private slots:
     void fadeWired();
     void programmerUndo();
     void undoWired();
+    void importShowParts();
 
 private:
     Doc *m_doc = nullptr;
@@ -106034,6 +106035,272 @@ void Backend_Test::undoWired()
     // a cue loaded to edit: nothing of before can be put in it
     const QString cues = readUtf8(DTC_SOURCES "/cuelisteditor.cpp").remove(QLatin1Char('\r'));
     QVERIFY(cues.contains("m_programmer->loadState(sorted, fixtures, fx, refs);\n    m_programmer->forgetHistory();\n"));
+}
+
+void Backend_Test::importShowParts()
+{
+    // The palettes, the playback pages, the SHOW pages and the mappings of
+    // another show: added to those here, each on what it used there (what came
+    // with them, else what has its name here), never on what has its ID here
+    ScopedTestSettings scoped;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("other.qxw");
+    const auto patchPars = [](DtcCore &core) {
+        core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        return core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 2, 0, 1, "Pars");
+    };
+    const auto sectionOf = [](ShowSurface *surface, int page) {
+        return surface->pages().at(page).toMap().value("root").toMap().value("id").toString();
+    };
+    const auto mappingOn = [](DtcCore &core, const QString &key) {
+        for (const QVariant &m : core.mapping()->mappings())
+            if (m.toMap().value("key").toString() == key)
+                return m.toMap();
+        return QVariantMap();
+    };
+    {
+        DtcCore other;
+        QCOMPARE(patchPars(other), 2);
+        const quint32 par = other.doc()->fixtures().first()->id();
+        const int pars = int(other.doc()->fixtureGroups().first()->id());
+        Programmer *prog = other.programmer();
+        prog->selectFixtures({ par });
+        prog->setColor(QColor(0, 0, 255));
+        QVERIFY(other.palettes()->record("colour", "Shared") > 0);
+        prog->setColor(QColor(255, 0, 0));
+        const int red = other.palettes()->record("colour", "Red");
+        QVERIFY(other.palettes()->apply(red) > 0);
+        const int scene = prog->recordScene("Wash red");
+        QVERIFY(scene >= 0);
+        QCOMPARE(other.palettes()->scenePalettes(quint32(scene)).count(), 1);
+        Zone *wash = other.zones()->addZone("Wash");
+        wash->addFunction(quint32(scene));
+        other.playbacks()->assign(0, 0, scene);
+
+        ShowSurface *surface = other.surface();
+        const int page = surface->addPage("Theirs");
+        const QString buttons = sectionOf(surface, page);
+        surface->setItem(page, buttons, 0, { { "action", "scene" }, { "functionId", scene } });
+        surface->setItem(page, buttons, 1, { { "action", "palette" }, { "paletteId", red }, { "groupId", pars } });
+        surface->setItem(page, buttons, 2, { { "action", "palette" }, { "paletteId", red }, { "groupId", -1 } });
+        const QString faders = surface->splitSection(page, buttons, "h");
+        surface->updateSection(page, faders, { { "type", "faders" }, { "cols", 2 } });
+        const QVariantList targets = { QVariantMap({ { "target", "group" }, { "zoneId", int(wash->id()) } }),
+                                       QVariantMap({ { "target", "sceneDimmer" }, { "functionId", scene } }) };
+        surface->setItem(page, faders, 0, { { "targets", targets } });
+        surface->setSceneDimmer(quint32(scene), 0.5);
+        surface->setPinned(surface->pageId(page), true);
+
+        ControlMapper *mapper = other.mapping();
+        mapper->addMapping({ { "source", "key" }, { "key", "v" }, { "target", "scene" }, { "functionId", scene } });
+        mapper->addMapping({ { "source", "key" }, { "key", "x" }, { "target", "scene" }, { "functionId", scene } });
+        mapper->addMapping({ { "source", "key" }, { "key", "g" }, { "target", "groupRelease" }, { "zoneId", int(wash->id()) } });
+        mapper->addMapping({ { "source", "key" }, { "key", "f" }, { "target", "surfaceFader" }, { "page", page },
+                             { "section", faders }, { "cell", 0 } });
+        mapper->addMapping({ { "source", "key" }, { "key", "s" }, { "target", "showPage" }, { "showPageId", surface->pageId(page) } });
+        mapper->addMapping({ { "source", "key" }, { "key", "p" }, { "target", "playbackGo" }, { "pbPage", 0 }, { "slot", 0 } });
+        mapper->addMapping({ { "source", "key" }, { "key", "o" }, { "target", "playbackGo" }, { "pbPage", -1 }, { "slot", 0 } });
+        QVERIFY(other.saveShow(QUrl::fromLocalFile(path)));
+    }
+    const QStringList all({ "palettes", "playbacks", "surface", "mappings" });
+
+    // everything, into a show with things of its own on those IDs
+    {
+        DtcCore core;
+        core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Mine", 0, 1, 1, 0, 1, "Own group"), 1);
+        const quint32 mine = core.doc()->fixtures().first()->id();
+        core.programmer()->selectFixtures({ mine });
+        core.programmer()->setColor(QColor(0, 255, 0));
+        const int shared = core.palettes()->record("colour", "Shared");
+        const int own = core.programmer()->recordScene("Own");
+        core.programmer()->clear();
+        core.zones()->addZone("Own zone")->addFunction(quint32(own));
+        core.playbacks()->assign(0, 0, own);
+        ShowSurface *surface = core.surface();
+        surface->addPage("Mine");
+        const QString ownPage = surface->pageId(0);
+        surface->setItem(0, sectionOf(surface, 0), 0, { { "action", "scene" }, { "functionId", own } });
+        core.mapping()->addMapping({ { "source", "key" }, { "key", "v" }, { "target", "scene" }, { "functionId", own } });
+
+        const QString done = core.importFromShow(QUrl::fromLocalFile(path), true, true, all);
+        QVERIFY2(done.isEmpty() == false, qPrintable(core.lastError()));
+        int scene = -1;
+        for (const Function *f : core.doc()->functions())
+            if (f->name() == QLatin1String("Wash red"))
+                scene = int(f->id());
+        QVERIFY(scene >= 0 && scene != own);
+
+        // its new palette, on the fixture that came; the one of the same class
+        // and name is the one here, as it was
+        QCOMPARE(core.palettes()->palettes().count(), 2);
+        int red = -1;
+        for (const QVariant &p : core.palettes()->palettes())
+            if (p.toMap().value("name").toString() == QLatin1String("Red"))
+                red = p.toMap().value("id").toInt();
+        QVERIFY(red > 0 && red != shared);
+        const QVariantList refs = core.palettes()->scenePalettes(quint32(scene));
+        QCOMPARE(refs.count(), 1);
+        QCOMPARE(core.surface()->sceneDimmer(quint32(scene)), 0.5);
+        QCOMPARE(core.surface()->sceneDimmer(quint32(own)), 1.0);
+
+        // its playback page after the one here
+        QCOMPARE(core.playbacks()->pageCount(), 2);
+        QCOMPARE(core.playbacks()->functionAt(0, 0), own);
+        QCOMPARE(core.playbacks()->functionAt(1, 0), scene);
+
+        // its SHOW page after the one here, not on the tab bar
+        QCOMPARE(surface->pageCount(), 2);
+        QCOMPARE(surface->pageId(0), ownPage);
+        QCOMPARE(surface->item(0, sectionOf(surface, 0), 0).value("functionId").toInt(), own);
+        const QString theirs = surface->pageId(1);
+        QVERIFY(theirs != ownPage && surface->isPinned(theirs) == false);
+        const QVariantMap root = surface->pages().at(1).toMap().value("root").toMap();
+        const QString buttons = root.value("a").toMap().value("id").toString();
+        const QString faders = root.value("b").toMap().value("id").toString();
+        QVERIFY(buttons.isEmpty() == false && faders.isEmpty() == false);
+        QCOMPARE(surface->item(1, buttons, 0).value("functionId").toInt(), scene);
+        QCOMPARE(surface->item(1, buttons, 1).value("paletteId").toInt(), red);
+        const FixtureGroup *group = core.doc()->fixtureGroup(surface->item(1, buttons, 1).value("groupId").toUInt());
+        QVERIFY(group != nullptr);
+        QCOMPARE(group->name(), QString("Pars"));
+        QCOMPARE(surface->item(1, buttons, 2).value("groupId").toInt(), -1);
+        const QVariantList targets = ShowSurface::faderTargets(surface->item(1, faders, 0));
+        QCOMPARE(targets.count(), 2);
+        Zone *wash = core.zones()->zone(1);
+        QCOMPARE(wash->name(), QString("Wash"));
+        QCOMPARE(targets.at(0).toMap().value("zoneId").toInt(), int(wash->id()));
+        QCOMPARE(targets.at(1).toMap().value("functionId").toInt(), scene);
+
+        // its mappings, but on the key this show already uses
+        QCOMPARE(core.mapping()->mappings().count(), 7);
+        QCOMPARE(mappingOn(core, "v").value("functionId").toInt(), own);
+        QCOMPARE(mappingOn(core, "x").value("functionId").toInt(), scene);
+        QCOMPARE(mappingOn(core, "g").value("zoneId").toInt(), int(wash->id()));
+        QCOMPARE(mappingOn(core, "f").value("section").toString(), faders);
+        QCOMPARE(mappingOn(core, "s").value("showPageId").toString(), theirs);
+        QCOMPARE(mappingOn(core, "p").value("pbPage").toInt(), 1);
+        QCOMPARE(mappingOn(core, "o").value("pbPage").toInt(), -1);
+        QVERIFY2(done.contains("1 mapping(s) left out") && done.contains("not found") == false, qPrintable(done));
+
+        // saved and opened, the same
+        const QString copy = dir.filePath("copy.qxw");
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(copy)));
+        DtcCore again;
+        again.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QVERIFY(again.openShow(QUrl::fromLocalFile(copy)));
+        QCOMPARE(again.surface()->pageId(1), theirs);
+        QCOMPARE(mappingOn(again, "f").value("section").toString(), faders);
+        QCOMPARE(mappingOn(again, "s").value("showPageId").toString(), theirs);
+    }
+
+    // only the mappings and the SHOW pages, into a show that has the scene by
+    // its name and lacks its group and its palette: those let go, never on all
+    // of them; its first playback page stays the first one
+    {
+        DtcCore core;
+        QCOMPARE(patchPars(core), 2);
+        core.doc()->fixtureGroups().first()->setName("Not theirs");
+        core.programmer()->selectAll();
+        core.programmer()->setColor(QColor(0, 255, 0));
+        const int filler = core.programmer()->recordScene("Filler");
+        const int scene = core.programmer()->recordScene("Wash red");
+        QVERIFY(filler >= 0 && scene >= 0);
+        const QString done = core.importFromShow(QUrl::fromLocalFile(path), false, false, { "surface", "mappings" });
+        QVERIFY2(done.contains("not found in this show"), qPrintable(done));
+        QCOMPARE(core.doc()->functions().count(), 2);
+        QCOMPARE(core.palettes()->palettes().count(), 0);
+        QCOMPARE(core.surface()->pageCount(), 1);
+        QCOMPARE(core.surface()->sceneDimmer(quint32(scene)), 1.0);
+        const QString buttons = core.surface()->pages().at(0).toMap().value("root").toMap().value("a").toMap().value("id").toString();
+        QCOMPARE(core.surface()->item(0, buttons, 1).value("groupId").toInt(), -2);
+        QCOMPARE(core.surface()->item(0, buttons, 1).value("paletteId").toInt(), -1);
+        QCOMPARE(core.surface()->item(0, buttons, 2).value("groupId").toInt(), -1);
+        QCOMPARE(mappingOn(core, "x").value("functionId").toInt(), scene);
+        const QVariant zone = mappingOn(core, "g").value("zoneId");
+        QVERIFY(zone.toInt() >= 0 && core.zones()->zoneById(zone.toUInt()) == nullptr);
+        QCOMPARE(mappingOn(core, "p").value("pbPage").toInt(), 0);
+        QCOMPARE(mappingOn(core, "s").value("showPageId").toString(), core.surface()->pageId(0));
+    }
+
+    // only the mappings: what they had in its SHOW pages drives nothing, also
+    // when a page is made later; the playback pages fill the empty one
+    {
+        DtcCore core;
+        QCOMPARE(patchPars(core), 2);
+        core.programmer()->selectAll();
+        core.programmer()->setColor(QColor(0, 255, 0));
+        const int scene = core.programmer()->recordScene("Wash red");
+        QVERIFY(core.importFromShow(QUrl::fromLocalFile(path), false, false, { "playbacks", "mappings" }).isEmpty() == false);
+        QCOMPARE(core.playbacks()->pageCount(), 1);
+        QCOMPARE(core.playbacks()->functionAt(0, 0), scene);
+        for (int i = 0; i < 4; i++)
+            core.surface()->addPage();
+        QVERIFY(core.surface()->pageIndex(mappingOn(core, "s").value("showPageId").toString()) < 0);
+        const QString section = mappingOn(core, "f").value("section").toString();
+        for (int i = 0; i < core.surface()->pageCount(); i++)
+            QVERIFY(core.surface()->section(i, section).isEmpty());
+    }
+
+    // the patch too, into a show that deleted a group: the copy of its group
+    // gets that ID and comes before the one here with its name
+    {
+        const QString own = dir.filePath("own.qxw");
+        {
+            DtcCore core;
+            core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+            QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Gap", 0, 101, 1, 0, 1, "Gap"), 1);
+            const quint32 gap = core.doc()->fixtureGroups().first()->id();
+            QCOMPARE(patchPars(core), 2);
+            core.patch()->deleteGroup(gap);
+            QCOMPARE(core.doc()->fixtureGroups().count(), 1);
+            QVERIFY(core.saveShow(QUrl::fromLocalFile(own)));
+        }
+        DtcCore core;
+        core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QVERIFY(core.openShow(QUrl::fromLocalFile(own)));
+        const quint32 mine = core.doc()->fixtureGroups().first()->id();
+        QVERIFY(core.importFromShow(QUrl::fromLocalFile(path), true, false, { "palettes", "surface" }).isEmpty() == false);
+        QCOMPARE(core.doc()->fixtureGroups().count(), 2);
+        QVERIFY(core.doc()->fixtureGroups().first()->id() < mine);
+        const QString buttons = core.surface()->pages().at(0).toMap().value("root").toMap().value("a").toMap().value("id").toString();
+        QCOMPARE(core.surface()->item(0, buttons, 1).value("groupId").toInt(), int(core.doc()->fixtureGroups().first()->id()));
+    }
+
+    // the scenes without the patch: the palettes of their values are on the
+    // fixtures their values went to
+    {
+        const QString four = dir.filePath("four.qxw");
+        {
+            DtcCore other;
+            other.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+            QCOMPARE(other.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 4), 4);
+            other.programmer()->selectFixtures({ other.doc()->fixtures().at(2)->id() });
+            other.programmer()->setColor(QColor(255, 0, 0));
+            QVERIFY(other.palettes()->apply(other.palettes()->record("colour", "Red")) > 0);
+            QVERIFY(other.programmer()->recordScene("Third") >= 0);
+            QVERIFY(other.saveShow(QUrl::fromLocalFile(four)));
+        }
+        DtcCore core;
+        core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Mine", 0, 101, 4), 4);
+        QVERIFY(core.importFromShow(QUrl::fromLocalFile(four), false, true, { "palettes" }).isEmpty() == false);
+        QCOMPARE(core.doc()->functions().count(), 1);
+        const Scene *scene = qobject_cast<Scene *>(core.doc()->functions().first());
+        QVERIFY(scene != nullptr);
+        const auto refs = core.palettes()->sceneRefs(scene->id());
+        QCOMPARE(int(refs.count()), 3);
+        for (auto it = refs.cbegin(); it != refs.cend(); ++it)
+            QVERIFY(scene->checkValue(SceneValue(it.key().first, it.key().second)));
+    }
+
+    // the menu of the Patch asks which, and hands each to its place
+    const QString page = readUtf8(DTC_QML "/patch/PatchPage.qml").remove(QLatin1Char('\r'));
+    QVERIFY(page.contains("all: [\"patch\", \"scenes\", \"palettes\", \"playbacks\", \"surface\", \"mappings\"]"));
+    QVERIFY(page.contains("onTriggered: importChoiceDialog.start()"));
+    const QString chips = readUtf8(DTC_QML "/components/PartChips.qml");
+    for (const QString &part : all)
+        QVERIFY2(chips.contains(QString("case \"%1\": return qsTr(").arg(part)), qPrintable(part));
 }
 
 #include "backend_test.moc"

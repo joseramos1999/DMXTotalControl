@@ -52,6 +52,7 @@
 #include "programmer.h"
 #include "effectexchange.h"
 #include "qlcexchange.h"
+#include "showparts.h"
 #include "timelineeditor.h"
 #include "zone.h"
 #include "scenetaps.h"
@@ -1798,7 +1799,137 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     return true;
 }
 
-QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
+QStringList DtcCore::importParts(const QString &path, const QStringList &parts, Doc *other,
+                                 const QHash<quint32, quint32> &functions, const QHash<quint32, quint32> &fixtures,
+                                 const QSet<quint32> &groups)
+{
+    QHash<int, QString> zones;
+    const QHash<QString, QByteArray> sections = ShowParts::read(path, &zones);
+    ShowParts::Ids ids;
+
+    // what came with them, else what has the same name here (of its type first)
+    QHash<QPair<int, QString>, int> typed;
+    QHash<QString, int> named;
+    for (const Function *f : m_doc->functions())
+    {
+        if (f->isVisible() == false)
+            continue;
+        typed.insert({ f->type(), f->name() }, int(f->id()));
+        named.insert(f->name(), int(f->id()));
+    }
+    for (const Function *f : other->functions())
+    {
+        const int id = int(f->id());
+        if (functions.contains(f->id()))
+        {
+            ids.functions.insert(id, int(functions.value(f->id())));
+            ids.copied.insert(id);
+        }
+        else if (f->isVisible() && named.contains(f->name()))
+        {
+            ids.functions.insert(id, typed.value({ f->type(), f->name() }, named.value(f->name())));
+        }
+    }
+    QList<quint32> all;
+    for (const Fixture *f : other->fixtures())
+        all.append(f->id());
+    const QHash<quint32, quint32> matches = EffectExchange::matchFixtures(m_doc, other, all, fixtures);
+    for (auto it = matches.cbegin(); it != matches.cend(); ++it)
+    {
+        ids.fixtures.insert(int(it.key()), int(it.value()));
+        if (other->fixture(it.key())->typeKey() == m_doc->fixture(it.value())->typeKey())
+            ids.sameType.insert(int(it.key()));
+    }
+    for (const FixtureGroup *source : other->fixtureGroups())
+    {
+        // (its copy, before one of this show with its name)
+        for (const FixtureGroup *group : m_doc->fixtureGroups())
+        {
+            if (group->name() == source->name() &&
+                (groups.contains(group->id()) || ids.groups.contains(int(source->id())) == false))
+                ids.groups.insert(int(source->id()), int(group->id()));
+        }
+    }
+    for (auto it = zones.cbegin(); it != zones.cend(); ++it)
+    {
+        for (int i = m_zones->count() - 1; i >= 0; i--)
+        {
+            if (m_zones->zone(i)->name() == it.value())
+                ids.zones.insert(it.key(), int(m_zones->zone(i)->id()));
+        }
+    }
+    // a palette of the same class and name is the one here
+    QHash<QPair<QString, QString>, int> palettes;
+    for (const QVariant &v : m_palettes->palettes())
+    {
+        const QVariantMap p = v.toMap();
+        palettes.insert({ p.value("type").toString(), p.value("name").toString() }, p.value("id").toInt());
+    }
+    QXmlStreamReader reader(sections.value(KXMLDTCPalettes));
+    reader.readNextStartElement();
+    while (reader.readNextStartElement())
+    {
+        const QXmlStreamAttributes attrs = reader.attributes();
+        const QPair<QString, QString> key(attrs.value("Type").toString(), attrs.value("Name").toString());
+        const int id = attrs.value("ID").toInt();
+        if (palettes.contains(key))
+        {
+            ids.palettes.insert(id, palettes.value(key));
+        }
+        else if (parts.contains(QLatin1String("palettes")) && reader.name() == QLatin1String("Palette"))
+        {
+            ids.palettes.insert(id, id + m_palettes->lastId());
+            ids.newPalettes.insert(id);
+        }
+        reader.skipCurrentElement();
+    }
+    const int pages = m_playbacks->isEmpty() ? 0 : m_playbacks->pageCount();
+    if (parts.contains(QLatin1String("playbacks")))
+        ids.firstPlaybackPage = pages;
+    if (parts.contains(QLatin1String("surface")))
+        ids.surfaceShift = m_surface->lastId();
+
+    // each one after what it names
+    auto add = [&](const QString &name, const auto &load) {
+        const QByteArray part = ShowParts::translated(sections.value(name), ids);
+        QXmlStreamReader reader(part);
+        if (reader.readNextStartElement())
+            load(reader);
+    };
+    QStringList done;
+    if (parts.contains(QLatin1String("palettes")))
+    {
+        const int before = int(m_palettes->palettes().count());
+        add(KXMLDTCPalettes, [this](QXmlStreamReader &r) { m_palettes->loadXML(r, true); });
+        done.append(tr("%n palette(s)", "", int(m_palettes->palettes().count()) - before));
+    }
+    if (parts.contains(QLatin1String("playbacks")))
+    {
+        add(KXMLDTCPlaybacks, [this](QXmlStreamReader &r) { m_playbacks->loadXML(r, true); });
+        done.append(tr("%n playback page(s)", "", m_playbacks->isEmpty() ? 0 : m_playbacks->pageCount() - pages));
+    }
+    if (parts.contains(QLatin1String("surface")))
+    {
+        const int before = m_surface->pageCount();
+        add(KXMLDTCSurface, [this](QXmlStreamReader &r) { m_surface->loadXML(r, true); });
+        done.append(tr("%n SHOW page(s)", "", m_surface->pageCount() - before));
+    }
+    if (parts.contains(QLatin1String("mappings")))
+    {
+        const int before = int(m_mapping->mappings().count());
+        add(KXMLDTCMappings, [this](QXmlStreamReader &r) { m_mapping->loadXML(r, true); });
+        const int added = int(m_mapping->mappings().count()) - before;
+        done.append(tr("%n mapping(s)", "", added));
+        const int left = int(sections.value(KXMLDTCMappings).count("<Mapping ")) - added;
+        if (left > 0)
+            done.append(tr("%n mapping(s) left out, on controls this show already uses", "", left));
+    }
+    if (ids.missing > 0)
+        done.append(tr("%n thing(s) they use not found in this show", "", ids.missing));
+    return done;
+}
+
+QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes, const QStringList &parts)
 {
     QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
     QList<EffectExchange::ShowZone> zones;
@@ -1827,15 +1958,21 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
     // the patch first: the scenes then go on the copies of their fixtures
     // (not on fixtures of this show at the same address)
     QHash<quint32, quint32> copies;
+    QSet<quint32> groups;
     if (patch)
     {
+        const QList<FixtureGroup *> before = m_doc->fixtureGroups();
         done.append(tr("%n fixture(s)", "", m_patch->importFixtures(other, &copies, ours)));
         // their icons and the protected special effects go with them (a CO2
         // protected by hand there is one here too), before any of their
         // scenes can play
         m_patch->importPlanSettings(copies, plan);
+        for (FixtureGroup *group : m_doc->fixtureGroups())
+            if (before.contains(group) == false)
+                groups.insert(group->id());
     }
 
+    QHash<quint32, quint32> functionMap;
     if (scenes)
     {
         // what can be played: the hidden channels of steps come with their steps
@@ -1859,7 +1996,10 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
         }
 
         int missing = 0;
-        QHash<quint32, quint32> functionMap = EffectExchange::importFunctions(m_doc, other, roots, &missing, copies);
+        QHash<quint32, quint32> used;
+        functionMap = EffectExchange::importFunctions(m_doc, other, roots, &missing, copies, &used);
+        // (the palettes of their values go where they went)
+        copies.insert(used);
         int imported = 0;
         for (quint32 fid : std::as_const(roots))
             imported += functionMap.contains(fid) ? 1 : 0;
@@ -1909,6 +2049,8 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes)
         if (missing > 0)
             done.append(tr("%n fixture(s) not found in this show", "", missing));
     }
+    if (parts.isEmpty() == false)
+        done.append(importParts(path, parts, other, functionMap, copies, groups));
     if (newTypes > 0)
         done.append(tr("%n fixture type(s) that weren't in your library", "", newTypes));
     if (newer.isEmpty() == false)

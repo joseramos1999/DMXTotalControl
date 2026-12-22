@@ -2231,7 +2231,12 @@ void PlaybackManager::clear()
  * Load & save
  *********************************************************************/
 
-bool PlaybackManager::loadXML(QXmlStreamReader &root)
+bool PlaybackManager::isEmpty() const
+{
+    return std::all_of(m_pages.cbegin(), m_pages.cend(), [](const Page &page) { return page.slotMap.isEmpty(); });
+}
+
+bool PlaybackManager::loadXML(QXmlStreamReader &root, bool add)
 {
     if (root.name() != KXMLDTCPlaybacks)
     {
@@ -2239,16 +2244,19 @@ bool PlaybackManager::loadXML(QXmlStreamReader &root)
         return false;
     }
 
-    clear();
-    m_pages.clear();
+    if (add == false)
+        clear();
+    // (pages with nothing make room for those that come)
+    if (add == false || isEmpty())
+        m_pages.clear();
 
     // (a value that isn't a number, in a damaged file, keeps the default)
     const QXmlStreamAttributes attrs = root.attributes();
     bool slotsOk = false;
     const int slotCount = attrs.value(KXMLDTCPlaybackSlotsPerPage).toInt(&slotsOk);
     if (slotsOk)
-        m_slotsPerPage = qBound(kMinSlots, slotCount, maxSlots());
-    const int current = attrs.value(KXMLDTCPlaybackCurrentPage).toInt();
+        m_slotsPerPage = qBound(add ? m_slotsPerPage : kMinSlots, slotCount, maxSlots());
+    const int current = add ? m_currentPage : attrs.value(KXMLDTCPlaybackCurrentPage).toInt();
 
     while (root.readNextStartElement())
     {
@@ -2308,7 +2316,8 @@ bool PlaybackManager::loadXML(QXmlStreamReader &root)
                 // clones carry the same level: the last one read wins (a
                 // level that isn't a number is full, not a fader down)
                 const qreal level = slotAttrs.value(KXMLDTCPlaybackLevel).toDouble(&levelOk);
-                m_levels.insert(fid, levelOk && qIsFinite(level) ? qBound(0.0, level, 1.0) : 1.0);
+                if (add == false || m_levels.contains(fid) == false)
+                    m_levels.insert(fid, levelOk && qIsFinite(level) ? qBound(0.0, level, 1.0) : 1.0);
             }
             root.skipCurrentElement();
         }

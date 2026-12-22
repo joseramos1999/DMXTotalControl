@@ -1325,17 +1325,20 @@ void PaletteManager::clear()
     slotStatesChanged();
 }
 
-bool PaletteManager::loadXML(QXmlStreamReader &root)
+bool PaletteManager::loadXML(QXmlStreamReader &root, bool add)
 {
     if (root.name() != KXMLDTCPalettes)
         return false;
 
-    m_palettes.clear();
-    m_sceneRefs.clear();
-    // the IDs of deleted palettes are not given again: the SHOW buttons and
-    // mappings that still name one would apply another palette
-    // (an ID out of range, in a damaged file, would overflow the next ones)
-    m_lastId = qBound(0, root.attributes().value("LastId").toInt(), kMaxPaletteId);
+    if (add == false)
+    {
+        m_palettes.clear();
+        m_sceneRefs.clear();
+        // the IDs of deleted palettes are not given again: the SHOW buttons and
+        // mappings that still name one would apply another palette
+        // (an ID out of range, in a damaged file, would overflow the next ones)
+        m_lastId = qBound(0, root.attributes().value("LastId").toInt(), kMaxPaletteId);
+    }
     QHash<quint32, QHash<QPair<quint32, quint32>, int>> refs;
     while (root.readNextStartElement())
     {

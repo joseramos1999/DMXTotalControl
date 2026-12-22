@@ -22,7 +22,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import DMXTotalControl
 
-/** Which parts of a look to update or to load: ask() */
+/** Which parts of a look to update or to load, or of a show to import: ask() */
 Popup {
     id: dialog
 
@@ -30,6 +30,8 @@ Popup {
     property string note: ""
     property string action: ""
     property var done: null
+    /** The parts there can be, in their order */
+    property alias all: chips.all
 
     parent: Overlay.overlay
     anchors.centerIn: parent

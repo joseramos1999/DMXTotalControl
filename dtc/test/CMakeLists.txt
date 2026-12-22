@@ -57,6 +57,7 @@ add_executable(dtc_backend_test
     ../remote/remote.qrc
     ../icons/icons.qrc
     ../../resources/fonts/fonts.qrc
+    ../src/showparts.cpp ../src/showparts.h
     ../src/showsurface.cpp ../src/showsurface.h
     ../src/drivecontrol.cpp ../src/drivecontrol.h
     ../src/effectexchange.cpp ../src/effectexchange.h

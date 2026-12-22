@@ -60,10 +60,18 @@ namespace EffectExchange
      * @param missing set to the number of used fixtures with no match
      * @param knownFixtures fixtures of $from already copied into $doc (the
      *        patch imported with them), by their ID in $from: they go there
+     * @param fixtures set to the fixtures of $doc they went on, by their ID in $from
      * @return the new ID of each copied function, by its ID in $from
      */
     QHash<quint32, quint32> importFunctions(Doc *doc, Doc *from, const QList<quint32> &roots, int *missing,
-                                            const QHash<quint32, quint32> &knownFixtures = QHash<quint32, quint32>());
+                                            const QHash<quint32, quint32> &knownFixtures = QHash<quint32, quint32>(),
+                                            QHash<quint32, quint32> *fixtures = nullptr);
+
+    /** The fixtures of $doc that $fixtures of $from are: $known first, then
+     *  the same address and model, the same name and model, the same model in
+     *  address order, the same name */
+    QHash<quint32, quint32> matchFixtures(Doc *doc, Doc *from, const QList<quint32> &fixtures,
+                                          const QHash<quint32, quint32> &known = QHash<quint32, quint32>());
 
     /** A group of scenes of another show */
     struct ShowZone

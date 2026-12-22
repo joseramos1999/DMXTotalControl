@@ -347,8 +347,11 @@ public:
     Q_INVOKABLE bool saveShow(const QUrl &url = QUrl());
     /** Bring the patch and/or the scenes (with their groups) of another show
      *  into this one. The scenes go on the fixtures of this show that match
-     *  theirs. @return what was imported, empty on error (see lastError) */
-    Q_INVOKABLE QString importFromShow(const QUrl &url, bool patch, bool scenes);
+     *  theirs. $parts: also its "palettes", "playbacks" (pages), "surface"
+     *  (the SHOW pages) and "mappings", added to those of this show: what they
+     *  name is what comes with them, else what has its name here.
+     *  @return what was imported, empty on error (see lastError) */
+    Q_INVOKABLE QString importFromShow(const QUrl &url, bool patch, bool scenes, const QStringList &parts = QStringList());
 
     /** Every cuelist, for a copy for QLC+, by name: [{ id, name, cues, lost }],
      *  lost: what QLC+ won't get of it in $format ("sequence" or "chaser"),
@@ -657,6 +660,12 @@ private:
     QByteArray virtualConsole() const;
     void setFileName(const QString &fileName);
     void setLastError(const QString &error);
+    /** $parts of the show $path ($other), for importFromShow: what of it came
+     *  with them ($functions, $fixtures and $groups, the copies of its groups).
+     *  @return what to say of each */
+    QStringList importParts(const QString &path, const QStringList &parts, Doc *other,
+                            const QHash<quint32, quint32> &functions, const QHash<quint32, quint32> &fixtures,
+                            const QSet<quint32> &groups);
     /** What a copy for QLC+ writes in place of the show (saveCopyForQlc) */
     struct QlcCopy;
     /** The show as its file (with $copy, the copy for QLC+ instead), its

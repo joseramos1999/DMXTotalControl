@@ -3141,6 +3141,48 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>“%1” is a previous version of “%2”: choose another name</source>
         <translation>«%1» è una versione precedente di «%2»: scegli un altro nome</translation>
     </message>
+    <message numerus="yes">
+        <source>%n palette(s)</source>
+        <translation>
+            <numerusform>%n palette</numerusform>
+            <numerusform>%n palette</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n playback page(s)</source>
+        <translation>
+            <numerusform>%n pagina di playback</numerusform>
+            <numerusform>%n pagine di playback</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n SHOW page(s)</source>
+        <translation>
+            <numerusform>%n pagina dello SHOW</numerusform>
+            <numerusform>%n pagine dello SHOW</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s)</source>
+        <translation>
+            <numerusform>%n mappatura</numerusform>
+            <numerusform>%n mappature</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mapping(s) left out, on controls this show already uses</source>
+        <translation>
+            <numerusform>%n mappatura non portata, su un controllo che questo show usa già</numerusform>
+            <numerusform>%n mappature non portate, su controlli che questo show usa già</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n thing(s) they use not found in this show</source>
+        <translation>
+            <numerusform>%n cosa che usano non è in questo show</numerusform>
+            <numerusform>%n cose che usano non sono in questo show</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>ShowVersions</name>
@@ -10396,6 +10438,30 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>FX</source>
         <translation>FX</translation>
     </message>
+    <message>
+        <source>Patch</source>
+        <translation>Patch</translation>
+    </message>
+    <message>
+        <source>Scenes</source>
+        <translation>Scene</translation>
+    </message>
+    <message>
+        <source>Palettes</source>
+        <translation>Palette</translation>
+    </message>
+    <message>
+        <source>Playback pages</source>
+        <translation>Pagine di playback</translation>
+    </message>
+    <message>
+        <source>SHOW pages</source>
+        <translation>Pagine dello SHOW</translation>
+    </message>
+    <message>
+        <source>Mappings</source>
+        <translation>Mappature</translation>
+    </message>
 </context>
 <context>
     <name>PartsDialog</name>
@@ -11088,6 +11154,22 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
         <translation>Foglio del patch: le fixture su carta (PDF) o per un foglio di calcolo (CSV)</translation>
+    </message>
+    <message>
+        <source>Choose what to bring from another show…</source>
+        <translation>Scegli cosa portare da un altro show…</translation>
+    </message>
+    <message>
+        <source>Choose the show to import from</source>
+        <translation>Scegli lo show da cui importare</translation>
+    </message>
+    <message>
+        <source>What to bring from that show</source>
+        <translation>Cosa portare da quello show</translation>
+    </message>
+    <message>
+        <source>It is added to this show. What the palettes, the pages and the mappings use is what comes with them; otherwise, what has the same name here.</source>
+        <translation>Viene aggiunto a questo show. Le palette, le pagine e le mappature usano ciò che arriva con loro; altrimenti, ciò che qui ha lo stesso nome.</translation>
     </message>
 </context>
 <context>

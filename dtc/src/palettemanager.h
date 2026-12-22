@@ -159,7 +159,10 @@ public:
     Q_INVOKABLE QVariantList scenePalettes(quint32 functionId) const;
 
     void clear();
-    bool loadXML(QXmlStreamReader &root);
+    /** $add: to what there is (those of another show: ShowParts) */
+    bool loadXML(QXmlStreamReader &root, bool add = false);
+    /** The highest ID given to a palette */
+    int lastId() const { return m_lastId; }
     bool saveXML(QXmlStreamWriter *doc) const;
     /** Once a show is loaded: the cues and steps that name a palette that isn't
      *  there (a damaged or edited file) keep their values as plain values, like
