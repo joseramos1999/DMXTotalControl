@@ -168,10 +168,6 @@
         </translation>
     </message>
     <message>
-        <source>There are no moving heads in the selection.</source>
-        <translation>Não há moving heads na seleção.</translation>
-    </message>
-    <message>
         <source>Height</source>
         <translation>Altura</translation>
     </message>
@@ -218,6 +214,10 @@
     <message>
         <source>Close</source>
         <translation>Fechar</translation>
+    </message>
+    <message>
+        <source>The height is for every selected fixture: the plan seen from the front shows it.</source>
+        <translation>A altura vale para todos os fixtures selecionados: o plano visto de frente a mostra.</translation>
     </message>
 </context>
 <context>
@@ -4828,6 +4828,18 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Fixtures without a dimmer (RGB only): the FX dims their colour from this level. Auto: like the dimmers of the FX, or full</source>
         <translation>Fixtures sem dimmer (só RGB): o FX atenua a cor deles a partir deste nível. Auto: como os dimmers do FX, ou no máximo</translation>
+    </message>
+    <message>
+        <source>From the front</source>
+        <translation>De frente</translation>
+    </message>
+    <message>
+        <source>Over the plan seen from the front: by how high each fixture hangs, not by how far back</source>
+        <translation>Sobre o plano visto de frente: conforme a altura em que cada fixture está pendurado, não conforme a profundidade</translation>
+    </message>
+    <message>
+        <source>0°: from left to right. 90°: from the top down</source>
+        <translation>0°: da esquerda para a direita. 90°: de cima para baixo</translation>
     </message>
 </context>
 <context>
@@ -10206,10 +10218,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>De frente</translation>
     </message>
     <message>
-        <source>As the audience sees the rig: the highest fixtures at the top of the plan. Follow aims with the plan seen from above.</source>
-        <translation>Como o público vê a montagem: os fixtures mais altos no alto da planta. O Follow mira com a planta vista de cima.</translation>
-    </message>
-    <message>
         <source>Seen from above, the audience at the bottom of the plan.</source>
         <translation>Visto de cima, com o público embaixo da planta.</translation>
     </message>
@@ -10313,6 +10321,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>(from its name in the table)</source>
         <translation>(pelo nome na tabela)</translation>
+    </message>
+    <message>
+        <source>The plan opens as the audience sees the rig: the highest fixtures at the top. “From the front”, on the plan, changes the view.</source>
+        <translation>A planta abre como o público vê a montagem: os fixtures mais altos no alto. “De frente”, na planta, muda a vista.</translation>
     </message>
 </context>
 <context>
@@ -11132,10 +11144,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Altura e orientação</translation>
     </message>
     <message>
-        <source>Where the selected moving heads hang, so Follow can aim them</source>
-        <translation>Onde estão penduradas as moving heads selecionadas, para que o Follow possa apontá-las</translation>
-    </message>
-    <message>
         <source>Rename</source>
         <translation>Renomear</translation>
     </message>
@@ -11566,6 +11574,26 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Another model or mode for them: they go on doing what they did</source>
         <translation>Outro modelo ou modo para eles: continuam fazendo o que faziam</translation>
+    </message>
+    <message>
+        <source>Line, up and down</source>
+        <translation>Linha, de cima para baixo</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Em cima</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Embaixo</translation>
+    </message>
+    <message>
+        <source>Distribute up and down</source>
+        <translation>Distribuir na altura</translation>
+    </message>
+    <message>
+        <source>How high the selected fixtures hang and the way the moving heads face, so Follow can aim them</source>
+        <translation>A que altura estão pendurados os fixtures selecionados e para onde os moving heads estão virados, para que o Follow possa apontá-los</translation>
     </message>
 </context>
 <context>
@@ -16505,6 +16533,18 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>Adding</source>
         <translation>Adicionando</translation>
+    </message>
+    <message>
+        <source>FLOOR</source>
+        <translation>CHÃO</translation>
+    </message>
+    <message>
+        <source>From the front</source>
+        <translation>De frente</translation>
+    </message>
+    <message>
+        <source>As the audience sees the rig: each fixture by how high it hangs. In the Patch, «Move» also takes them up and down</source>
+        <translation>Como o público vê a montagem: cada fixture conforme a altura em que está pendurado. No Patch, “Mover” também os sobe e desce</translation>
     </message>
 </context>
 <context>

@@ -230,8 +230,8 @@ public:
     int importFixtures(Doc *from, QHash<quint32, quint32> *copies = nullptr, bool fromOurs = true);
     /** What the plan of that show says of the fixtures copied ($copies, as
      *  importFixtures gives them; $plan, as EffectExchange::loadShow reads
-     *  it): the icon chosen for each one, and a protected special effect
-     *  with its times and safety channel. Protection only ever comes with
+     *  it): how each one hangs, the icon chosen for it, and a protected
+     *  special effect with its times and safety channel. Protection only ever comes with
      *  them: a copy whose kind is a protected one stays protected, whatever
      *  that show said */
     void importPlanSettings(const QHash<quint32, quint32> &copies, const QHash<quint32, QXmlStreamAttributes> &plan);
@@ -436,27 +436,30 @@ public:
                                   int universe, int address, const QString &wiring, const QString &start);
 
     /*********************************************************************
-     * 2D plan tools
+     * 2D plan tools. With $front (an option of arrange()), on the plan seen
+     * from the front: its "vertical" is how high each fixture hangs (the top
+     * first) instead of how far back it is, which stays as it is
      *********************************************************************/
     /** Place fixtures $ids, in this order, around their centre: $shape "line"
      *  (option vertical), "circle" (radius), "grid" (columns, order: "rows",
      *  "snake", "columns", "snakeColumns"). Option spacing: in mm */
     Q_INVOKABLE void arrange(const QVariantList &ids, const QString &shape, const QVariantMap &options);
     /** $how: "left", "right", "centerX", "top", "bottom", "centerY" */
-    Q_INVOKABLE void align(const QVariantList &ids, const QString &how);
+    Q_INVOKABLE void align(const QVariantList &ids, const QString &how, bool front = false);
     /** Evenly from $from to $to (mm), in their order, half a gap from each end */
     void placeAlong(const QVariantList &ids, const QPointF &from, const QPointF &to);
     /** Same space between fixtures, $axis "horizontal" or "vertical" */
-    Q_INVOKABLE void distribute(const QVariantList &ids, const QString &axis);
+    Q_INVOKABLE void distribute(const QVariantList &ids, const QString &axis, bool front = false);
     /** DMX Total Control: $ids in the order a rubber band drawn over the plan
      *  gives them: by rows (PlanOrder::byRows), or by $columns
      *  (PlanOrder::byColumns), the way it was drawn (to the right:
      *  $leftFirst; down, from the back towards the audience: $backFirst) */
-    Q_INVOKABLE QVariantList planOrder(const QVariantList &ids, bool columns, bool leftFirst, bool backFirst) const;
-    /** Turn fixtures around their centre (and each one on itself) */
-    Q_INVOKABLE void rotate(const QVariantList &ids, qreal degrees);
+    Q_INVOKABLE QVariantList planOrder(const QVariantList &ids, bool columns, bool leftFirst, bool backFirst,
+                                       bool front = false) const;
+    /** Turn fixtures around their centre (and each one on itself, seen from above) */
+    Q_INVOKABLE void rotate(const QVariantList &ids, qreal degrees, bool front = false);
     /** Move fixtures by $dx, $dy (mm); with a $snap they land on a grid of that step */
-    Q_INVOKABLE void moveFixtures(const QVariantList &ids, qreal dx, qreal dy, qreal snap = 0);
+    Q_INVOKABLE void moveFixtures(const QVariantList &ids, qreal dx, qreal dy, qreal snap = 0, bool front = false);
     /** How fixtures look in the plan: "round", "square" or "rectangle" */
     Q_INVOKABLE void setFixtureShape(const QVariantList &ids, const QString &shape);
     void clearPlan();
@@ -587,20 +590,23 @@ public:
      * Follow: where the moving heads hang and how they move, so they can
      * all aim at a point of the plan (Programmer::aimAt)
      *********************************************************************/
-    /** What fixtures $ids have (the ones with pan or tilt): { count, height
-     *  (mm), standing, facing (degrees, clockwise; 0: the audience),
+    /** What fixtures $ids have: { heights (how many fixtures), height (mm),
+     *  mixed: [the keys that differ between them] } and, the ones with pan or
+     *  tilt, { count, standing, facing (degrees, clockwise; 0: the audience),
      *  panRange, tiltRange (their own, degrees; 0: the definition's),
      *  panDefinition, tiltDefinition (0: it says none), panInverted,
-     *  tiltInverted, mixed: [the keys that differ between them] } */
+     *  tiltInverted } */
     Q_INVOKABLE QVariantMap aimSettings(const QVariantList &ids) const;
-    /** One of them on fixtures $ids: "height" (mm), "standing", "facing",
+    /** One of them on fixtures $ids: "height" (mm, of any fixture), "standing", "facing",
      *  "panRange", "tiltRange", "panInverted", "tiltInverted" */
     Q_INVOKABLE void setAimSetting(const QVariantList &ids, const QString &key, const QVariant &value);
     /** Where fixture $id is and how it moves; $guessed: its pan or tilt
      *  travel comes from nowhere (the usual one of a moving head) */
     AimMount aimMount(quint32 id, bool *guessed = nullptr, const Fixture *as = nullptr) const;
-    /** The height of a hung head without one (mm) */
+    /** The height of a hung fixture without one (mm) */
     static int defaultHeight() { return 4000; }
+    /** How high fixture $id hangs (mm over the floor of the stage) */
+    int heightOf(quint32 id) const;
     /** Parte 2 · 6: fixture $id hangs and has no height of its own (Follow
      *  takes defaultHeight()) */
     bool aimHeightGuessed(quint32 id) const;
@@ -698,8 +704,10 @@ private:
     /** Set the range modifier on the channels of a group */
     void setChannelRange(Fixture *fxi, int group, int from, int to, int colour = -1);
     bool isInverted(Fixture *fxi, int group) const;
-    void setPositions(const QHash<quint32, QPointF> &positions);
-    QPointF position(quint32 id) const;
+    /** Of the plan; $front: seen from the front, minus the height for the
+     *  depth (down, as on the plan) */
+    void setPositions(const QHash<quint32, QPointF> &positions, bool front = false);
+    QPointF position(quint32 id, bool front = false) const;
     void writeIdentify();
     /** A fixture type of fixtureTypes() */
     struct TypeEntry
@@ -809,6 +817,8 @@ private:
             return height < 0 && standing == false && panRange == 0 && tiltRange == 0 &&
                    panInverted == false && tiltInverted == false;
         }
+        /** As the plan of a show says it */
+        static AimSetup from(const QXmlStreamAttributes &attrs);
     };
     QHash<quint32, AimSetup> m_aims;
     std::function<QVariantMap(const QList<NewType> &, const std::function<void()> &)> m_retyper;

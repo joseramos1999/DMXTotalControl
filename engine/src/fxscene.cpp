@@ -200,8 +200,8 @@ bool FXScene::Layer::samePlaces(const Layer &o) const
 bool FXScene::Layer::samePlan(const Layer &o) const
 {
     return plan == o.plan && (plan == NoPlan || (planRepeat == o.planRepeat && planWidth == o.planWidth &&
-                                                 planBounce == o.planBounce && planAngle == o.planAngle &&
-                                                 planX == o.planX && planY == o.planY));
+                                                 planBounce == o.planBounce && planFront == o.planFront &&
+                                                 planAngle == o.planAngle && planX == o.planX && planY == o.planY));
 }
 
 void FXScene::Layer::settlePlan()
@@ -1212,8 +1212,9 @@ struct PatchOrder
 {
     QHash<quint32, int> numbers;
     QList<quint32> groups;
-    /** the plan: mm */
+    /** the plan: mm; and seen from the front */
     QHash<quint32, QPointF> places;
+    QHash<quint32, QPointF> fronts;
 };
 
 /** Counts the changes of the places: the FX look at it each frame */
@@ -1269,19 +1270,21 @@ void FXScene::copyPatchOrder(const Doc *from, const Doc *to)
         patchOrders().insert(to, it.value());
 }
 
-void FXScene::setPatchPlaces(const Doc *doc, const QHash<quint32, QPointF> &places)
+void FXScene::setPatchPlaces(const Doc *doc, const QHash<quint32, QPointF> &places, const QHash<quint32, QPointF> &fronts)
 {
     QMutexLocker locker(&patchOrderMutex());
     PatchOrder &order = patchOrders()[doc];
-    if (order.places == places)
+    if (order.places == places && order.fronts == fronts)
         return;
     order.places = places;
+    order.fronts = fronts;
     patchPlacesChanges.ref();
 }
 
-QHash<quint32, QPointF> FXScene::patchPlaces(const Doc *doc)
+QHash<quint32, QPointF> FXScene::patchPlaces(const Doc *doc, bool front)
 {
-    return patchOrderOf(doc).places;
+    const PatchOrder order = patchOrderOf(doc);
+    return front ? order.fronts : order.places;
 }
 
 int FXScene::fixtureNumber(const Doc *doc, quint32 fixture)
@@ -1836,7 +1839,7 @@ QVariantList FXScene::previewLocked(int index, qreal cyclePos, qreal live) const
     // DMX Total Control: live, how far it went since it started (its delays)
     const qreal age = live >= 0 ? live : cyclePos;
     // DMX Total Control: by its pattern over the plan
-    const QHash<quint32, QPointF> places = layer.plan != NoPlan ? patchPlaces(doc()) : QHash<quint32, QPointF>();
+    const QHash<quint32, QPointF> places = layer.plan != NoPlan ? patchPlaces(doc(), layer.planFront) : QHash<quint32, QPointF>();
     const QList<PlanSpot> spots = planSpots(layer, order, places);
     // (the rectangle it goes over: the ones that left it too)
     QPolygonF hung;
@@ -2070,6 +2073,8 @@ void FXScene::saveLayerXML(QXmlStreamWriter *doc, const Layer &layer)
         doc->writeAttribute("PlanWidth", QString::number(layer.planWidth));
         if (layer.planBounce)
             doc->writeAttribute("PlanBounce", "1");
+        if (layer.planFront)
+            doc->writeAttribute("PlanFront", "1");
         doc->writeAttribute("PlanAngle", QString::number(layer.planAngle));
         doc->writeAttribute("PlanX", QString::number(layer.planX));
         doc->writeAttribute("PlanY", QString::number(layer.planY));
@@ -2158,6 +2163,7 @@ FXScene::Layer FXScene::loadLayerXML(const QXmlStreamAttributes &attrs)
         layer.planRepeat = number("PlanRepeat", 1);
         layer.planWidth = number("PlanWidth", 100);
         layer.planBounce = attrs.value("PlanBounce") == QLatin1String("1");
+        layer.planFront = attrs.value("PlanFront") == QLatin1String("1");
         layer.planAngle = number("PlanAngle", 0);
         layer.planX = number("PlanX", 50);
         layer.planY = number("PlanY", 50);
@@ -2574,10 +2580,10 @@ void FXScene::refreshSpots()
 {
     // (first which change of the places: one that comes meanwhile does it again)
     m_placesSeen = patchPlacesChanges.loadAcquire();
-    const QHash<quint32, QPointF> places = patchPlaces(doc());
+    const PatchOrder patch = patchOrderOf(doc());
     QList<QList<PlanSpot>> spots;
     for (int l = 0; l < m_layers.count(); l++)
-        spots.append(planSpots(m_layers.at(l), m_layerOrders.value(l), places));
+        spots.append(planSpots(m_layers.at(l), m_layerOrders.value(l), m_layers.at(l).planFront ? patch.fronts : patch.places));
     for (Target &t : m_targets)
         t.spot = spots.value(t.layer).value(t.index);
     for (Scaler &s : m_scalers)

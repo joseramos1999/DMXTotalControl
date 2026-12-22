@@ -58,8 +58,9 @@ namespace
 
     /** The fixtures of $ids placed on the plan of $doc and those without a
      *  place (by universe and address), each one once; the ids that aren't
-     *  fixtures of $doc left out */
-    void collect(Doc *doc, const QList<quint32> &ids, QList<Place> &placed, QList<Place> &unplaced)
+     *  fixtures of $doc left out. With $heights, seen from the front */
+    void collect(Doc *doc, const QList<quint32> &ids, QList<Place> &placed, QList<Place> &unplaced,
+                 const QHash<quint32, int> &heights = QHash<quint32, int>())
     {
         if (doc == nullptr)
             return;
@@ -77,7 +78,7 @@ namespace
                 const QVector3D pos = monitor->fixturePosition(id, 0, 0);
                 // (a broken number in a show file would break the sort too)
                 place.x = qIsFinite(pos.x()) ? pos.x() : 0;
-                place.y = qIsFinite(pos.y()) ? pos.y() : 0;
+                place.y = heights.isEmpty() == false ? float(-heights.value(id)) : qIsFinite(pos.y()) ? pos.y() : 0;
                 place.px = samePlace(place.x);
                 place.py = samePlace(place.y);
                 placed.append(place);
@@ -144,11 +145,12 @@ QList<quint32> PlanOrder::readingOrder(Doc *doc)
     return readingOrder(doc, ids);
 }
 
-QList<quint32> PlanOrder::byRows(Doc *doc, const QList<quint32> &ids, bool backFirst, bool leftFirst)
+QList<quint32> PlanOrder::byRows(Doc *doc, const QList<quint32> &ids, bool backFirst, bool leftFirst,
+                                 const QHash<quint32, int> &heights)
 {
     QList<Place> placed;
     QList<Place> unplaced;
-    collect(doc, ids, placed, unplaced);
+    collect(doc, ids, placed, unplaced, heights);
     cut(placed, true);
     std::sort(placed.begin(), placed.end(), [backFirst, leftFirst](const Place &a, const Place &b) {
         if (a.band != b.band)
@@ -164,11 +166,12 @@ QList<quint32> PlanOrder::byRows(Doc *doc, const QList<quint32> &ids, bool backF
     return idsOf(placed, unplaced);
 }
 
-QList<quint32> PlanOrder::byColumns(Doc *doc, const QList<quint32> &ids, bool leftFirst, bool backFirst)
+QList<quint32> PlanOrder::byColumns(Doc *doc, const QList<quint32> &ids, bool leftFirst, bool backFirst,
+                                    const QHash<quint32, int> &heights)
 {
     QList<Place> placed;
     QList<Place> unplaced;
-    collect(doc, ids, placed, unplaced);
+    collect(doc, ids, placed, unplaced, heights);
     cut(placed, false);
     std::sort(placed.begin(), placed.end(), [leftFirst, backFirst](const Place &a, const Place &b) {
         if (a.band != b.band)

@@ -296,6 +296,8 @@ Item {
         }
         if (view === "plan") {
             page.view = "plan"
+            // (outside the stage, on one spot: it is seen from above)
+            stagePlan.front = false
             if (wanted.some(id => isLocked(id)))
                 endIsolation()
             select(wanted, false)
@@ -354,6 +356,7 @@ Item {
     function arrange(shape, options) {
         options.spacing = spacingSpin.value * 10
         options.columns = columnsSpin.value
+        options.front = stagePlan.front
         Core.patch.arrange(selectedIds, shape, options)
     }
     /** Developer option --patch-view: list, grid, plan, live, limits, limits-all, effect,
@@ -1528,7 +1531,7 @@ Item {
                         value: Math.round(Core.patch.stageSize.height / 1000)
                         onValueModified: Core.patch.setStageSize(Core.patch.stageSize.width, value * 1000)
                     },
-                    AppButton { text: qsTr("Auto arrange"); iconGlyph: Theme.iconWand; flat: true; onClicked: Core.patch.autoLayout(true) }
+                    AppButton { text: qsTr("Auto arrange"); iconGlyph: Theme.iconWand; flat: true; onClicked: { stagePlan.front = false; Core.patch.autoLayout(true) } }
                 ]
 
                 ColumnLayout {
@@ -1695,7 +1698,7 @@ Item {
                             ActionMenu {
                                 id: shapeMenu
                                 ActionMenuItem { text: qsTr("Line"); glyph: Theme.iconArrowsH; onTriggered: page.arrange("line", {}) }
-                                ActionMenuItem { text: qsTr("Line, front to back"); glyph: Theme.iconArrowsV; onTriggered: page.arrange("line", { vertical: true }) }
+                                ActionMenuItem { text: stagePlan.front ? qsTr("Line, up and down") : qsTr("Line, front to back"); glyph: Theme.iconArrowsV; onTriggered: page.arrange("line", { vertical: true }) }
                                 ActionMenuItem { text: qsTr("Circle"); glyph: Theme.iconCircle; onTriggered: page.arrange("circle", {}) }
                                 ActionMenuItem { text: qsTr("Grid, by rows"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "rows" }) }
                                 ActionMenuItem { text: qsTr("Grid, snake"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "snake" }) }
@@ -1703,7 +1706,7 @@ Item {
                                 ActionMenuItem { text: qsTr("Grid, snake by columns"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "snakeColumns" }) }
                                 // along a truss of the plan
                                 Instantiator {
-                                    model: Core.stage.items.filter(i => i.kind === "truss")
+                                    model: stagePlan.front ? [] : Core.stage.items.filter(i => i.kind === "truss")
                                     delegate: ActionMenuItem {
                                         required property var modelData
                                         text: qsTr("Along “%1”").arg(modelData.name)
@@ -1744,12 +1747,12 @@ Item {
                                 ActionMenuItem { text: qsTr("Centre"); onTriggered: Core.patch.align(page.selectedIds, "centerX") }
                                 ActionMenuItem { text: qsTr("Right"); glyph: Theme.iconChevronRight; onTriggered: Core.patch.align(page.selectedIds, "right") }
                                 MenuSection {}
-                                ActionMenuItem { text: qsTr("Back"); glyph: Theme.iconChevronUp; onTriggered: Core.patch.align(page.selectedIds, "top") }
-                                ActionMenuItem { text: qsTr("Middle"); onTriggered: Core.patch.align(page.selectedIds, "centerY") }
-                                ActionMenuItem { text: qsTr("Front"); glyph: Theme.iconChevronDown; onTriggered: Core.patch.align(page.selectedIds, "bottom") }
+                                ActionMenuItem { text: stagePlan.front ? qsTr("Top") : qsTr("Back"); glyph: Theme.iconChevronUp; onTriggered: Core.patch.align(page.selectedIds, "top", stagePlan.front) }
+                                ActionMenuItem { text: qsTr("Middle"); onTriggered: Core.patch.align(page.selectedIds, "centerY", stagePlan.front) }
+                                ActionMenuItem { text: stagePlan.front ? qsTr("Bottom") : qsTr("Front"); glyph: Theme.iconChevronDown; onTriggered: Core.patch.align(page.selectedIds, "bottom", stagePlan.front) }
                                 MenuSection {}
                                 ActionMenuItem { text: qsTr("Distribute across"); glyph: Theme.iconArrowsH; onTriggered: Core.patch.distribute(page.selectedIds, "horizontal") }
-                                ActionMenuItem { text: qsTr("Distribute front to back"); glyph: Theme.iconArrowsV; onTriggered: Core.patch.distribute(page.selectedIds, "vertical") }
+                                ActionMenuItem { text: stagePlan.front ? qsTr("Distribute up and down") : qsTr("Distribute front to back"); glyph: Theme.iconArrowsV; onTriggered: Core.patch.distribute(page.selectedIds, "vertical", stagePlan.front) }
                             }
                         }
                         AppButton {
@@ -1760,10 +1763,10 @@ Item {
                             ToolTip.text: qsTr("Turn the selection 15° (right click: the other way)")
                             ToolTip.visible: hovered
                             ToolTip.delay: 500
-                            onClicked: Core.patch.rotate(page.selectedIds, 15)
+                            onClicked: Core.patch.rotate(page.selectedIds, 15, stagePlan.front)
                             TapHandler {
                                 acceptedButtons: Qt.RightButton
-                                onTapped: Core.patch.rotate(page.selectedIds, -15)
+                                onTapped: Core.patch.rotate(page.selectedIds, -15, stagePlan.front)
                             }
                         }
                         AppButton {
@@ -1771,16 +1774,16 @@ Item {
                             text: "90°"
                             implicitHeight: 28
                             enabled: page.selectedIds.length > 0
-                            onClicked: Core.patch.rotate(page.selectedIds, 90)
+                            onClicked: Core.patch.rotate(page.selectedIds, 90, stagePlan.front)
                         }
                         Rectangle { width: 1; height: 28; color: Theme.border }
-                        // Follow: how high the moving heads hang and the way they face
+                        // how high they hang and, the moving heads, the way they face (Follow)
                         AppButton {
                             text: qsTr("Height and facing")
                             iconGlyph: Theme.iconLocate
                             implicitHeight: 28
-                            enabled: page.selectedFixtures().some(f => f.aimable)
-                            ToolTip.text: qsTr("Where the selected moving heads hang, so Follow can aim them")
+                            enabled: page.selectedIds.length > 0
+                            ToolTip.text: qsTr("How high the selected fixtures hang and the way the moving heads face, so Follow can aim them")
                             ToolTip.visible: hovered
                             ToolTip.delay: 500
                             onClicked: aimDialog.openFor(page.selectedIds)
@@ -1801,6 +1804,7 @@ Item {
                                 id: stageMenu
                                 readonly property bool picture: !!Core.stage.picture.file
                                 function add(kind, name) {
+                                    stagePlan.front = false
                                     stagePlan.tool = "move"
                                     Core.stage.locked = false
                                     itemDialog.openFor(Core.stage.add(kind, name), page.selectedIds)
@@ -1810,12 +1814,13 @@ Item {
                                 ActionMenuItem { text: qsTr("Add a riser"); glyph: Theme.iconLayers; onTriggered: stageMenu.add("riser", qsTr("Riser")) }
                                 ActionMenuItem { text: qsTr("Add a text"); glyph: Theme.iconTag; onTriggered: stageMenu.add("text", qsTr("Text")) }
                                 MenuSection {}
-                                ActionMenuItem { text: qsTr("Background picture…"); glyph: Theme.iconOpen; onTriggered: pictureDialog.start() }
+                                ActionMenuItem { text: qsTr("Background picture…"); glyph: Theme.iconOpen; onTriggered: { stagePlan.front = false; pictureDialog.start() } }
                                 ActionMenuItem {
                                     text: qsTr("Scale of the picture…")
                                     glyph: Theme.iconRuler
                                     enabled: stageMenu.picture
                                     onTriggered: {
+                                        stagePlan.front = false
                                         stagePlan.measuring = !stagePlan.measuring
                                         if (stagePlan.measuring)
                                             page.message(qsTr("Draw a line on the picture over a distance you know"), false)
@@ -1858,7 +1863,7 @@ Item {
                         labels: Core.settings.planLabelsPatch
                         onPickRequested: (ids, mode) => page.pick(ids, mode)
                         snap: snapCombo.steps[snapCombo.currentIndex]
-                        onMovedBy: (ids, dx, dy) => Core.patch.moveFixtures(ids, dx, dy, snap)
+                        onMovedBy: (ids, dx, dy) => Core.patch.moveFixtures(ids, dx, dy, snap, front)
                         // a right click on a fixture: its menu
                         onContextRequested: (id, x, y) => page.openFixtureMenu(id, stagePlan, x, y)
                         onStageItemRequested: (id) => itemDialog.openFor(id, page.selectedIds)
@@ -2238,6 +2243,7 @@ Item {
     PatchImportDialog {
         id: tableImportDialog
         focus: true
+        onPlaced: (view) => stagePlan.front = view === "front"
         onMessage: (text, isError) => page.message(text, isError)
     }
     AppFileDialog {

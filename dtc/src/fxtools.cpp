@@ -89,6 +89,7 @@ QVariantMap FxTools::layerToMap(const FXScene::Layer &layer)
         { "planRepeat", layer.planRepeat },
         { "planWidth", layer.planWidth },
         { "planBounce", layer.planBounce },
+        { "planFront", layer.planFront },
         { "planAngle", layer.planAngle },
         { "planX", layer.planX },
         { "planY", layer.planY },
@@ -133,6 +134,7 @@ FXScene::Layer FxTools::layerFromMap(const QVariantMap &map, const FXScene::Laye
     if (map.contains("planRepeat")) layer.planRepeat = map.value("planRepeat").toInt();
     if (map.contains("planWidth")) layer.planWidth = map.value("planWidth").toInt();
     if (map.contains("planBounce")) layer.planBounce = map.value("planBounce").toBool();
+    if (map.contains("planFront")) layer.planFront = map.value("planFront").toBool();
     if (map.contains("planAngle")) layer.planAngle = map.value("planAngle").toInt();
     if (map.contains("planX")) layer.planX = map.value("planX").toInt();
     if (map.contains("planY")) layer.planY = map.value("planY").toInt();
@@ -169,7 +171,7 @@ int FxTools::newLink(const QList<FXScene::Layer> &layers, int after)
 
 QStringList FxTools::planKeys()
 {
-    return { "plan", "planRepeat", "planWidth", "planBounce", "planAngle", "planX", "planY" };
+    return { "plan", "planRepeat", "planWidth", "planBounce", "planFront", "planAngle", "planX", "planY" };
 }
 
 QStringList FxTools::timingKeys()
@@ -336,6 +338,7 @@ QVariantMap FxTools::mixedTiming(const QList<FXScene::Layer> &layers)
         differs("planRepeat", other || (any && l.planRepeat != first.planRepeat));
         differs("planWidth", other || (any && l.planWidth != first.planWidth));
         differs("planBounce", other || (any && l.planBounce != first.planBounce));
+        differs("planFront", other || (any && l.planFront != first.planFront));
         differs("planAngle", other || (any && l.planAngle != first.planAngle));
     }
     return mixed;
@@ -376,7 +379,7 @@ QVariantList FxTools::fixtureRows(const Doc *doc, const FXScene::Layer &layer, c
     const QList<bool> twins = FXScene::mirrorTwins(layer, order);
     // DMX Total Control: with a pattern over the plan, by where it hangs (there
     // and back it goes by twice: no one place)
-    const QList<FXScene::PlanSpot> spots = FXScene::planSpots(layer, order, FXScene::patchPlaces(doc));
+    const QList<FXScene::PlanSpot> spots = FXScene::planSpots(layer, order, FXScene::patchPlaces(doc, layer.planFront));
     const int step = layer.step < 0 ? sets : layer.step;
     const int wave = layer.wave < 0 ? sets : layer.wave;
 
@@ -2144,7 +2147,7 @@ QVariantMap FxMacros::sample(const QString &id, qreal ms, const QString &param) 
             params.append(l.param);
         stage = stageOf(params);
         n = int(stage.fixtures.count());
-        const QHash<quint32, QPointF> places = FXScene::patchPlaces(m_doc);
+        const QHash<quint32, QPointF> places = FXScene::patchPlaces(m_doc, whole.layers.constFirst().planFront);
         for (int j = 0; j < n; j++)
             if (places.contains(stage.fixtures.at(j)))
                 hung.insert(quint32(j), places.value(stage.fixtures.at(j)));
@@ -2393,7 +2396,7 @@ bool FxMacros::macroFromJson(const QJsonObject &obj, Macro *macro, bool strict)
                                          "step", "grouping", "groupSize", "order", "seed", "phase", "wait",
                                          "rotate", "link", "virtualBase", "plan", "planRepeat", "planWidth",
                                          "planAngle", "planX", "planY" };
-    static const QStringList flags = { "panTilt", "syncBpm", "panInvert", "tiltInvert", "reverse", "linked", "planBounce" };
+    static const QStringList flags = { "panTilt", "syncBpm", "panInvert", "tiltInvert", "reverse", "linked", "planBounce", "planFront" };
     // (the categories of the factory with rules of their own)
     static const QStringList categories = { "position", "intensity", "colour", "beam" };
     Macro m;

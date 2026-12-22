@@ -53,8 +53,6 @@
 static const qreal kPlanMargin = 1000.0;
 /* The largest stage plan there is (setStageSize), mm */
 static const qreal kMaxStage = 200000.0;
-/* How far aside a fixture goes from another one on the same spot of the plan, mm */
-static const qreal kStackStep = 50.0;
 /* The highest universe a table may patch on: a fixture keeps its universe
  * in 7 bits (Fixture::setUniverse) */
 static const int kMaxTableUniverse = 128;
@@ -456,8 +454,8 @@ void PatchManager::planTable(const QByteArray &data, const QVariantMap &options,
         if (item.existing != Fixture::invalidId())
             claimed.insert(item.existing);
 
-        // how high a moving head hangs (its aim setup), placed on the plan or not
-        if (row.hasPosition && aimableMode(type.fxMode))
+        // how high it hangs, placed on the plan or not
+        if (row.hasPosition)
             item.height = qBound(0, qRound(row.position.y()), 100000);
         // and whether it stands on its base: turned upside down in the table
         if (row.hasRotation && aimableMode(type.fxMode))
@@ -628,8 +626,8 @@ void PatchManager::planTable(const QByteArray &data, const QVariantMap &options,
 
     /*
      * The plan: from above (x across, z towards the audience: the bottom of
-     * the plan) or from the front (x across, the highest at the top). The
-     * plan grows to hold the rig, which goes in its middle
+     * the plan). It grows to hold the rig, which goes in its middle. The view
+     * is only how it opens: seen from the front, each one by its height
      */
     plan->stageNow = stageSize();
     plan->stage = plan->stageNow;
@@ -660,11 +658,8 @@ void PatchManager::planTable(const QByteArray &data, const QVariantMap &options,
 
     if (plan->place && plan->hasPositions)
     {
-        const bool front = plan->view == QLatin1String("front");
         auto across = [](const PatchTable::Row &row) { return qreal(row.position.x()); };
-        auto down = [front](const PatchTable::Row &row) {
-            return front ? -qreal(row.position.y()) : qreal(row.position.z());
-        };
+        auto down = [](const PatchTable::Row &row) { return qreal(row.position.z()); };
         qreal minU = 0, maxU = 0, minV = 0, maxV = 0;
         bool first = true;
         for (const TablePlan::Item &item : std::as_const(plan->items))
@@ -694,31 +689,6 @@ void PatchManager::planTable(const QByteArray &data, const QVariantMap &options,
             item.hasPlan = true;
             item.plan = QPointF(qBound(0.0, plan->stage.width() / 2 + across(row) - cu, plan->stage.width()),
                                 qBound(0.0, plan->stage.height() / 2 + down(row) - cv, plan->stage.height()));
-        }
-
-        // fixtures one over the other (from above) on one spot: each one
-        // a few cm aside, so it keeps a spot of its own (the plan places
-        // again the fixtures that share one, see autoLayout)
-        QSet<QPair<int, int>> spots;
-        MonitorProperties *monitor = m_doc->monitorProperties();
-        for (Fixture *fxi : m_doc->fixtures())
-        {
-            if (updating.contains(fxi->id()) || removed.contains(fxi->id()) || monitor->containsFixture(fxi->id()) == false)
-                continue;
-            const QVector3D p = monitor->fixturePosition(fxi->id(), 0, 0);
-            spots.insert(qMakePair(qRound(p.x()), qRound(p.y())));
-        }
-        for (TablePlan::Item &item : plan->items)
-        {
-            if (item.hasPlan == false)
-                continue;
-            const QPointF spot = item.plan;
-            for (int k = 1; spots.contains(qMakePair(qRound(item.plan.x()), qRound(item.plan.y()))) && k < 1000; k++)
-            {
-                const qreal dx = (k % 2 == 1 ? 1 : -1) * ((k + 1) / 2) * kStackStep;
-                item.plan = QPointF(qBound(0.0, spot.x() + dx, plan->stage.width()), spot.y());
-            }
-            spots.insert(qMakePair(qRound(item.plan.x()), qRound(item.plan.y())));
         }
     }
 
@@ -985,22 +955,20 @@ QString PatchManager::importTableData(const QByteArray &data, const QVariantMap 
         else
             m_importTypes.remove(id);
 
-        if (aimableMode(plan.types.at(item.type).fxMode))
-        {
-            AimSetup setup = m_aims.value(id);
-            if (item.height >= 0)
-                setup.height = item.height;
-            if (item.standing >= 0)
-                setup.standing = item.standing == 1;
-            if (row.invertPanGiven)
-                setup.panInverted = row.invertPan;
-            if (row.invertTiltGiven)
-                setup.tiltInverted = row.invertTilt;
-            if (setup.isDefault())
-                m_aims.remove(id);
-            else
-                m_aims.insert(id, setup);
-        }
+        AimSetup setup = m_aims.value(id);
+        if (item.height >= 0)
+            setup.height = item.height;
+        if (item.standing >= 0)
+            setup.standing = item.standing == 1;
+        const bool head = aimableMode(plan.types.at(item.type).fxMode);
+        if (head && row.invertPanGiven)
+            setup.panInverted = row.invertPan;
+        if (head && row.invertTiltGiven)
+            setup.tiltInverted = row.invertTilt;
+        if (setup.isDefault())
+            m_aims.remove(id);
+        else
+            m_aims.insert(id, setup);
     }
     shareOrder();
 

@@ -168,10 +168,6 @@
         </translation>
     </message>
     <message>
-        <source>There are no moving heads in the selection.</source>
-        <translation>No hay cabezas móviles en la selección.</translation>
-    </message>
-    <message>
         <source>Height</source>
         <translation>Altura</translation>
     </message>
@@ -218,6 +214,10 @@
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>The height is for every selected fixture: the plan seen from the front shows it.</source>
+        <translation>La altura vale para todos los fixtures seleccionados: la enseña el plano visto de frente.</translation>
     </message>
 </context>
 <context>
@@ -4829,6 +4829,18 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Fixtures without a dimmer (RGB only): the FX dims their colour from this level. Auto: like the dimmers of the FX, or full</source>
         <translation>Fixtures sin dimmer (solo RGB): el FX atenúa su color desde este nivel. Auto: como los dimmers del FX, o a tope</translation>
+    </message>
+    <message>
+        <source>From the front</source>
+        <translation>De frente</translation>
+    </message>
+    <message>
+        <source>Over the plan seen from the front: by how high each fixture hangs, not by how far back</source>
+        <translation>Sobre el plano visto de frente: según la altura a la que cuelga cada fixture, no según lo atrás que está</translation>
+    </message>
+    <message>
+        <source>0°: from left to right. 90°: from the top down</source>
+        <translation>0°: de izquierda a derecha. 90°: de arriba abajo</translation>
     </message>
 </context>
 <context>
@@ -10207,10 +10219,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Frontal</translation>
     </message>
     <message>
-        <source>As the audience sees the rig: the highest fixtures at the top of the plan. Follow aims with the plan seen from above.</source>
-        <translation>Como ve el montaje el público: los fixtures más altos arriba del plano. Follow apunta con el plano visto desde arriba.</translation>
-    </message>
-    <message>
         <source>Seen from above, the audience at the bottom of the plan.</source>
         <translation>Visto desde arriba, con el público abajo del plano.</translation>
     </message>
@@ -10314,6 +10322,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>(from its name in the table)</source>
         <translation>(por su nombre en la tabla)</translation>
+    </message>
+    <message>
+        <source>The plan opens as the audience sees the rig: the highest fixtures at the top. “From the front”, on the plan, changes the view.</source>
+        <translation>El plano se abre como ve el montaje el público: los fixtures más altos arriba. «De frente», en el plano, cambia la vista.</translation>
     </message>
 </context>
 <context>
@@ -11129,10 +11141,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Altura y orientación</translation>
     </message>
     <message>
-        <source>Where the selected moving heads hang, so Follow can aim them</source>
-        <translation>Dónde cuelgan las cabezas móviles seleccionadas, para que Follow pueda apuntarlas</translation>
-    </message>
-    <message>
         <source>Rename</source>
         <translation>Renombrar</translation>
     </message>
@@ -11567,6 +11575,26 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Another model or mode for them: they go on doing what they did</source>
         <translation>Otro modelo o modo para ellos: siguen haciendo lo que hacían</translation>
+    </message>
+    <message>
+        <source>Line, up and down</source>
+        <translation>Línea, de arriba abajo</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Arriba</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Abajo</translation>
+    </message>
+    <message>
+        <source>Distribute up and down</source>
+        <translation>Repartir a lo alto</translation>
+    </message>
+    <message>
+        <source>How high the selected fixtures hang and the way the moving heads face, so Follow can aim them</source>
+        <translation>A qué altura cuelgan los fixtures seleccionados y hacia dónde miran las cabezas móviles, para que Follow pueda apuntarlas</translation>
     </message>
 </context>
 <context>
@@ -16506,6 +16534,18 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Adding</source>
         <translation>Sumando</translation>
+    </message>
+    <message>
+        <source>FLOOR</source>
+        <translation>SUELO</translation>
+    </message>
+    <message>
+        <source>From the front</source>
+        <translation>De frente</translation>
+    </message>
+    <message>
+        <source>As the audience sees the rig: each fixture by how high it hangs. In the Patch, «Move» also takes them up and down</source>
+        <translation>Como ve el montaje el público: cada fixture según la altura a la que cuelga. En el Patch, «Mover» también los sube y los baja</translation>
     </message>
 </context>
 <context>

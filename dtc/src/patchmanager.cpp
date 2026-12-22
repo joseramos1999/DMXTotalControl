@@ -136,11 +136,15 @@ void PatchManager::shareOrder()
 void PatchManager::sharePlaces()
 {
     MonitorProperties *monitor = m_doc->monitorProperties();
-    QHash<quint32, QPointF> places;
+    QHash<quint32, QPointF> places, fronts;
     for (const Fixture *fxi : m_doc->fixtures())
-        if (monitor->containsFixture(fxi->id()))
-            places.insert(fxi->id(), position(fxi->id()));
-    FXScene::setPatchPlaces(m_doc, places);
+    {
+        if (monitor->containsFixture(fxi->id()) == false)
+            continue;
+        places.insert(fxi->id(), position(fxi->id()));
+        fronts.insert(fxi->id(), position(fxi->id(), true));
+    }
+    FXScene::setPatchPlaces(m_doc, places, fronts);
 }
 
 void PatchManager::slotFixturesDirty()
@@ -333,17 +337,15 @@ QVariantList PatchManager::fixtures() const
         // the grand master doesn't lower it (the anchor of the list and the plan)
         info.insert("gmProtected", fxi->protectedFromGrandMaster());
         info.insert("crossUniverse", crossesUniverses(fxi));
-        // a moving head: the way it faces and how high it hangs (Follow)
+        // how high it hangs (the plan seen from the front, Follow); a moving
+        // head: whether it stands
+        info.insert("height", heightOf(fxi->id()));
         bool aimable = false;
         for (quint32 c = 0; c < fxi->channels() && aimable == false; c++)
             aimable = Programmer::isPositionChannel(fxi->channel(c));
         info.insert("aimable", aimable);
         if (aimable)
-        {
-            const AimMount mount = aimMount(fxi->id());
-            info.insert("height", qRound(mount.position.z()));
-            info.insert("standing", mount.hanging == false);
-        }
+            info.insert("standing", m_aims.value(fxi->id()).standing);
         list.append(info);
     }
     return list;
@@ -1788,11 +1790,11 @@ QList<QList<quint32>> PatchManager::fixturesOnSameSpot(qreal mm) const
     struct Spot
     {
         quint32 id;
-        QPointF at;
+        QVector3D at;
     };
     QList<Spot> spots;
     QHash<QPair<qint64, qint64>, QList<int>> cells;
-    auto cellOf = [mm](const QPointF &p) {
+    auto cellOf = [mm](const QVector3D &p) {
         return qMakePair(qint64(std::floor(p.x() / mm)), qint64(std::floor(p.y() / mm)));
     };
     QList<Fixture *> fixtures = m_doc->fixtures();
@@ -1801,9 +1803,10 @@ QList<QList<quint32>> PatchManager::fixturesOnSameSpot(qreal mm) const
     {
         if (monitor->containsFixture(fxi->id()) == false)
             continue;
-        // (a matrix or a bar by its base item: its pixels are 100 mm apart)
+        // (a matrix or a bar by its base item: its pixels are 100 mm apart;
+        // one hung over another isn't on its spot)
         const QVector3D p = monitor->fixturePosition(fxi->id(), 0, 0);
-        const Spot spot { fxi->id(), QPointF(p.x(), p.y()) };
+        const Spot spot { fxi->id(), QVector3D(p.x(), p.y(), float(heightOf(fxi->id()))) };
         cells[cellOf(spot.at)].append(int(spots.size()));
         spots.append(spot);
     }
@@ -1830,8 +1833,7 @@ QList<QList<quint32>> PatchManager::fixturesOnSameSpot(qreal mm) const
                 {
                     if (j <= i)
                         continue;
-                    const QPointF d = spots.at(i).at - spots.at(j).at;
-                    if (std::hypot(d.x(), d.y()) < mm)
+                    if ((spots.at(i).at - spots.at(j).at).length() < mm)
                         parent[root(j)] = root(i);
                 }
             }
@@ -2691,16 +2693,7 @@ bool PatchManager::loadXML(QXmlStreamReader &root)
                 const QString importType = attrs.value("ImportType").toString().trimmed();
                 if (importType.isEmpty() == false)
                     m_importTypes.insert(id, importType);
-                AimSetup setup;
-                bool ok = false;
-                const int height = attrs.value("Height").toInt(&ok);
-                if (ok)
-                    setup.height = qBound(0, height, 100000);
-                setup.standing = attrs.value("Mount") == QLatin1String("Standing");
-                setup.panRange = qBound(0, attrs.value("PanRange").toInt(), 1080);
-                setup.tiltRange = qBound(0, attrs.value("TiltRange").toInt(), 1080);
-                setup.panInverted = attrs.value("PanInverted") == QLatin1String("1");
-                setup.tiltInverted = attrs.value("TiltInverted") == QLatin1String("1");
+                const AimSetup setup = AimSetup::from(attrs);
                 if (setup.isDefault() == false)
                     m_aims.insert(id, setup);
                 // a protected special effect (after its icon: its kind)

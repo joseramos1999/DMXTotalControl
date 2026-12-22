@@ -87,6 +87,22 @@ Rectangle {
     property real dragDX: 0
     property real dragDY: 0
 
+    /** Seen from the front, as the audience sees the rig: each fixture by how
+     *  high it hangs, not by how far back. Moved up or down, its height
+     *  changes. (The stage below: its items have no height) */
+    property bool front: false
+    onFrontChanged: {
+        framed = null
+        measuring = false
+        resetView()
+    }
+    /** How high the front view goes (mm): a metre over the highest one */
+    readonly property real sky: front ? Math.max(6000, 1000 + 1000 * Math.ceil((plan.fixtures || []).reduce((top, f) => Math.max(top, f.height || 0), 0) / 1000)) : 0
+    /** The fixtures where this view has them: from the front, the one nearest
+     *  to the audience over the others */
+    readonly property var placed: !front ? plan.fixtures : Array.from(plan.fixtures || []).sort((a, b) => a.y - b.y)
+                                                               .map(f => Object.assign({}, f, { y: sky - (f.height || 0), rotation: 0 }))
+
     /** Follow: a click or a drag on the stage picks the point the moving
      *  heads aim at; the fixtures aren't selected nor moved */
     property bool aiming: false
@@ -160,7 +176,7 @@ Rectangle {
     signal pickModeOffRequested()
     /** Truss, screens... and the picture under them (Core.stage): dragged with
      *  «Move», not while locked; a click on an item asks for its settings */
-    readonly property bool stageMoves: editable && tool === "move" && !Core.stage.locked
+    readonly property bool stageMoves: editable && !front && tool === "move" && !Core.stage.locked
     signal stageItemRequested(int id)
     /** Drawing a line over a distance that is known: from x, y, how long (mm) */
     property bool measuring: false
@@ -179,7 +195,7 @@ Rectangle {
      *  of its centre; -1: none */
     function nearestAt(x, y) {
         let points = []
-        for (const f of plan.fixtures || []) {
+        for (const f of plan.placed || []) {
             if (lockedIds[f.id] !== true)
                 points.push({ id: f.id, x: stageX + f.x * mmScale, y: stageY + f.y * mmScale })
         }
@@ -213,7 +229,7 @@ Rectangle {
             resetView()
             return
         }
-        const list = (plan.fixtures || []).filter(f => ids.indexOf(f.id) >= 0 && f.positioned)
+        const list = (plan.placed || []).filter(f => ids.indexOf(f.id) >= 0 && f.positioned)
         if (list.length === 0 || width <= 80 || height <= 80) {
             framed = null
             resetView()
@@ -237,10 +253,10 @@ Rectangle {
     /** The view frame() made last and on which fixtures (null: none) */
     property var framed: null
 
-    readonly property size stage: Core.patch.stageSize
+    readonly property size stage: front ? Qt.size(Core.patch.stageSize.width, sky) : Core.patch.stageSize
     /** The «−» and «+» on each side of the stage: a metre less or more on
      *  that side (the Patch page) */
-    property bool sideControls: editable
+    property bool sideControls: editable && !front
     /** Core.patch.stageRoom: the room free of fixtures on each side (mm),
      *  the smallest and the largest stage */
     readonly property var room: sideControls ? Core.patch.stageRoom : ({})
@@ -334,7 +350,7 @@ Rectangle {
     /** The room of the name of each fixture, by id (px): up to the nearest
      *  fixture beside it, so the names don't run over each other */
     readonly property var labelRooms: {
-        const list = plan.fixtures || []
+        const list = plan.placed || []
         const s = plan.mmScale
         let rooms = {}
         for (let i = 0; i < list.length; i++) {
@@ -362,7 +378,7 @@ Rectangle {
             return
         }
         pendingReveal = null
-        const list = (plan.fixtures || []).filter(f => ids.indexOf(f.id) >= 0 && f.positioned)
+        const list = (plan.placed || []).filter(f => ids.indexOf(f.id) >= 0 && f.positioned)
         const room = width - Math.max(0, cover || 0)
         if (list.length === 0 || room <= 80)
             return
@@ -496,6 +512,7 @@ Rectangle {
             id: stagePicture
             readonly property var picture: Core.stage.picture
             objectName: "stagePicture"
+            visible: !plan.front
             autoTransform: true
             source: !picture.file ? "" : String(picture.file).indexOf("file:") === 0 ? picture.file : "file:///" + picture.file
             x: (picture.x || 0) * plan.mmScale + pictureMouse.dragX
@@ -533,10 +550,22 @@ Rectangle {
                 opacity: meter ? 0.6 : 0.25
             }
         }
+        // from the front: how high each metre is
+        Repeater {
+            model: plan.front && plan.mmScale * 1000 >= 14 ? plan.stage.height / 1000 - 1 : 0
+            Text {
+                required property int index
+                x: 4
+                y: floor.height - (index + 1) * 1000 * plan.mmScale - height
+                text: (index + 1) + " m"
+                color: Theme.textFaint
+                font.pixelSize: 10
+            }
+        }
 
         Text {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
-            text: qsTr("AUDIENCE")
+            text: plan.front ? qsTr("FLOOR") : qsTr("AUDIENCE")
             color: Theme.textFaint
             font.pixelSize: 10
             font.letterSpacing: 2
@@ -621,10 +650,10 @@ Rectangle {
             }
             const s = lasso ? { columns: false, leftFirst: true, backFirst: true }
                             : Pick.sense(ev.x - start.x, ev.y - start.y)
-            const key = ids.join(",") + "|" + s.columns + "|" + s.leftFirst + "|" + s.backFirst
+            const key = ids.join(",") + "|" + s.columns + "|" + s.leftFirst + "|" + s.backFirst + "|" + plan.front
             if (key !== caughtKey) {
                 caughtKey = key
-                caught = ids.length > 1 ? Array.from(Core.patch.planOrder(ids, s.columns, s.leftFirst, s.backFirst)) : ids
+                caught = ids.length > 1 ? Array.from(Core.patch.planOrder(ids, s.columns, s.leftFirst, s.backFirst, plan.front)) : ids
             }
             return caught
         }
@@ -826,7 +855,7 @@ Rectangle {
         onTapped: if (!plan.lockedAt(from.x, from.y)) plan.pickRequested([], "replace")
     }
     Repeater {
-        model: Core.stage.items
+        model: plan.front ? [] : Core.stage.items
         delegate: Item {
             id: thing
             required property var modelData
@@ -1179,7 +1208,7 @@ Rectangle {
 
     Repeater {
         id: fixtureItems
-        model: plan.fixtures
+        model: plan.placed
 
         delegate: Item {
             id: fxItem
@@ -1475,7 +1504,7 @@ Rectangle {
             // would cover its glyph
             Item {
                 id: facing
-                visible: !!fxItem.modelData.aimable && !fxItem.bar
+                visible: !!fxItem.modelData.aimable && !fxItem.bar && !plan.front
                 anchors.centerIn: parent
                 width: fxItem.bodyWidth
                 height: fxItem.bodyHeight
@@ -1694,6 +1723,22 @@ Rectangle {
             ToolTip.visible: hovered
             ToolTip.delay: 500
             onClicked: plan.frame()
+        }
+        // (Follow picks its point on the floor: from above)
+        AppButton {
+            objectName: "frontButton"
+            visible: !plan.aiming
+            text: plan.width < 480 ? "" : qsTr("From the front")
+            iconGlyph: Theme.iconEye
+            flat: true
+            highlighted: plan.front
+            implicitHeight: 26
+            Accessible.name: qsTr("From the front")
+            ToolTip.text: Theme.labelled(text.length > 0 ? "" : qsTr("From the front"),
+                                         qsTr("As the audience sees the rig: each fixture by how high it hangs. In the Patch, «Move» also takes them up and down"))
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+            onClicked: plan.front = !plan.front
         }
         // «Sumar» or «Quitar» on: said where the eyes are; a click on it
         // turns it off (and never reaches the stage under it)

@@ -204,11 +204,14 @@ public:
          *  planBounce (side to side and from the centre): there and back in a
          *  cycle, without repeats. planAngle: which way it goes, 0 left to
          *  right, 90 back to audience. planX, planY: its centre, % of the
-         *  rectangle of its fixtures */
+         *  rectangle of its fixtures. planFront: over the plan seen from the
+         *  front, by how high each one hangs instead of how far back (90: from
+         *  the top down) */
         int plan = NoPlan;
         int planRepeat = 1;
         int planWidth = 100;
         bool planBounce = false;
+        bool planFront = false;
         int planAngle = 0;
         int planX = 50;
         int planY = 50;
@@ -398,10 +401,12 @@ public:
     static void copyPatchOrder(const Doc *from, const Doc *to);
     /** DMX Total Control: the place of each fixture on the 2D plan of $doc
      *  (mm, the depth from the back; without the ones that are not on it), for
-     *  the patterns. The app tells it when they move: an FX with a pattern
+     *  the patterns; $fronts: seen from the front (minus how high it hangs, for
+     *  the depth). The app tells it when they move: an FX with a pattern
      *  follows them from its next frame */
-    static void setPatchPlaces(const Doc *doc, const QHash<quint32, QPointF> &places);
-    static QHash<quint32, QPointF> patchPlaces(const Doc *doc);
+    static void setPatchPlaces(const Doc *doc, const QHash<quint32, QPointF> &places,
+                               const QHash<quint32, QPointF> &fronts = QHash<quint32, QPointF>());
+    static QHash<quint32, QPointF> patchPlaces(const Doc *doc, bool front = false);
     /** DMX Total Control: where each fixture of $order (timingOrder) is in the
      *  pattern of $layer; empty without one. The ones that hang in one line
      *  have no angle: around and spiral go along it. All on one point, or none

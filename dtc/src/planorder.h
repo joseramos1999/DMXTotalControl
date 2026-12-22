@@ -22,6 +22,8 @@
 
 #include <QList>
 
+#include <QHash>
+
 class Doc;
 
 /**
@@ -60,15 +62,19 @@ namespace PlanOrder
      *  one left to right ($leftFirst) or right to left (one over another in
      *  a row: from the back, $backFirst, or from the front). So the reading
      *  order turned round is this with both false, always the same rows. The
-     *  ones without a place last, by universe and address */
-    QList<quint32> byRows(Doc *doc, const QList<quint32> &ids, bool backFirst, bool leftFirst);
+     *  ones without a place last, by universe and address. With $heights (mm,
+     *  by fixture) as the plan seen from the front: the highest row is the one
+     *  at the back */
+    QList<quint32> byRows(Doc *doc, const QList<quint32> &ids, bool backFirst, bool leftFirst,
+                          const QHash<quint32, int> &heights = QHash<quint32, int>());
     /** $ids by columns, cut from the left as the rows are from the back (up
      *  to 30 cm right of the first fixture of a column): the column on the
      *  left first ($leftFirst) or the one on the right, each one from the
      *  back ($backFirst) or from the front (side by side in a column: from
      *  the left, $leftFirst, or from the right). The ones without a place
-     *  last */
-    QList<quint32> byColumns(Doc *doc, const QList<quint32> &ids, bool leftFirst, bool backFirst);
+     *  last. $heights: as byRows */
+    QList<quint32> byColumns(Doc *doc, const QList<quint32> &ids, bool leftFirst, bool backFirst,
+                             const QHash<quint32, int> &heights = QHash<quint32, int>());
     /** $ids from both ends of the plan to the middle ($inwards), or from the
      *  middle to both ends: by how far each one is (to the centimetre) from
      *  the middle of their width, the one on the left first when two are as

@@ -510,6 +510,19 @@ ColumnLayout {
             checked: !!controls.fx.planBounce && !partial
             onClicked: controls.edit({ planBounce: checked })
         }
+        // by how high each one hangs, not by how far back
+        Item { visible: controls.plan > 0; implicitWidth: 1; implicitHeight: 1 }
+        AppButton {
+            objectName: "planFront"
+            visible: controls.plan > 0
+            text: qsTr("From the front")
+            implicitHeight: 28
+            checkable: true
+            partial: controls.mixed("planFront")
+            checked: !!controls.fx.planFront && !partial
+            onClicked: controls.edit({ planFront: checked })
+            ToolTip.text: qsTr("Over the plan seen from the front: by how high each fixture hangs, not by how far back"); ToolTip.visible: hovered
+        }
         Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; visible: controls.plan === 1; text: qsTr("Direction") }
         RowLayout {
             objectName: "planAngle"
@@ -521,7 +534,9 @@ ColumnLayout {
                 resetValue: 0
                 value: controls.fx.planAngle || 0
                 onMoved: controls.edit({ planAngle: Math.round(value) })
-                ToolTip.text: qsTr("0°: from left to right. 90°: from the back towards the audience"); ToolTip.visible: hovered
+                ToolTip.text: controls.fx.planFront ? qsTr("0°: from left to right. 90°: from the top down")
+                                                    : qsTr("0°: from left to right. 90°: from the back towards the audience")
+                ToolTip.visible: hovered
             }
             Value { Layout.preferredWidth: 62; Layout.minimumWidth: 62; text: controls.mixed("planAngle") ? qsTr("mixed") : (controls.fx.planAngle || 0) + "°" }
         }

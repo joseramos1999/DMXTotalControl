@@ -187,10 +187,10 @@ Item {
         fixtureMenu.fixture = fixture
         fixtureMenu.groups = Core.patch.groups.filter(g => g.fixtures.indexOf(id) >= 0)
         // (its type, as the legend: those that aren't locked; as the plan
-        // reads, the back row first)
+        // reads, the back row, or the highest one, first)
         const type = Core.patch.fixtureTypes.find(t => t.ids.indexOf(id) >= 0)
         fixtureMenu.sameType = type === undefined ? [id]
-            : Array.from(Core.patch.planOrder(type.ids.filter(fid => page.lockedIds[fid] !== true), false, true, true))
+            : Array.from(Core.patch.planOrder(type.ids.filter(fid => page.lockedIds[fid] !== true), false, true, true, item.front === true))
         fixtureMenu.popupAt(item, x, y)
     }
 

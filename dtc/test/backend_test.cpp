@@ -2857,6 +2857,15 @@ private slots:
     // get there is said; saved, opened and brought from another show
     void pointPalettes();
 
+    // (altura y vista de frente) every fixture has a height: the tools of the
+    // plan from the front change it and leave the depth; the check knows one
+    // hung over another isn't on its spot. An FX over the plan by the height,
+    // also while it plays. The plan on screen from the front, a drag up; the
+    // dialog of the heights with and without moving heads; the pages wired
+    void hangingHeights();
+    void fxPlanFromTheFront();
+    void frontViewOnPlan();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -34649,6 +34658,8 @@ void Backend_Test::followAim()
         reader.readNextStartElement();
         QVERIFY(m_patch->loadXML(reader));
     }
+    // (one that isn't a moving head hangs somewhere too)
+    QCOMPARE(m_patch->aimSettings({ int(par) }).value("height").toInt(), 2000);
     settings = m_patch->aimSettings({ int(spotA) });
     QCOMPARE(settings.value("standing").toBool(), true);
     QCOMPARE(settings.value("height").toInt(), 0);
@@ -56656,11 +56667,11 @@ void Backend_Test::patchImportRig()
     // (first: the universes added; the test runs without a translation)
     QCOMPARE(preview.value("problems").toStringList().first(),
              QString("%1 universe(s) will be added to the show").arg(6 - universes));
-    // hung at different heights: seen from the front; the plan grows
+    // hung at different heights: to be seen from the front; the plan grows
     QCOMPARE(preview.value("suggestedView").toString(), QString("front"));
     QCOMPARE(preview.value("view").toString(), QString("front"));
     QCOMPARE(preview.value("stage").toMap().value("width").toDouble(), 10000.0);
-    QCOMPARE(preview.value("stage").toMap().value("height").toDouble(), 8000.0);
+    QCOMPARE(preview.value("stage").toMap().value("height").toDouble(), 4000.0);
     const QVariantMap options = preview.value("options").toMap();
     QVERIFY(options.value("place").toBool());
     QVERIFY(options.value("groupsByType").toBool());
@@ -56717,15 +56728,18 @@ void Backend_Test::patchImportRig()
     QCOMPARE(groupNamed(patch, "Front"), ids({ "STROBE 2" }));
     QCOMPARE(groupNamed(patch, "Wash"), ids({ "STROBE 2" }));
 
-    // the plan from the front: x across as the audience sees it, the
-    // highest at the top; it grew to hold the rig, with a metre around
-    QCOMPARE(patch->stageSize(), QSizeF(10000, 8000));
-    QCOMPARE(planOf(doc, byName.value("STROBE 1")), QPointF(2500, 5000));
-    QCOMPARE(planOf(doc, byName.value("STROBE 2")), QPointF(7500, 5000));
+    // the plan: x across as the audience sees it, the audience (+z) at the
+    // bottom, whatever the view; it grew to hold the rig, with a metre
+    // around. How high each one hangs is what the front view shows
+    QCOMPARE(patch->stageSize(), QSizeF(10000, 4000));
+    QCOMPARE(planOf(doc, byName.value("STROBE 1")), QPointF(2500, 3000));
+    QCOMPARE(planOf(doc, byName.value("STROBE 2")), QPointF(7500, 3000));
     QCOMPARE(planOf(doc, byName.value("BEAM 1")), QPointF(1000, 1000));
     QCOMPARE(planOf(doc, byName.value("BEAM 2")), QPointF(9000, 1000));
-    QCOMPARE(planOf(doc, byName.value("BEAM 3")), QPointF(5000, 3000));
-    QCOMPARE(planOf(doc, byName.value("BLINDER 1")), QPointF(5000, 7000));
+    QCOMPARE(planOf(doc, byName.value("BEAM 3")), QPointF(5000, 1000));
+    QCOMPARE(planOf(doc, byName.value("BLINDER 1")), QPointF(5000, 2000));
+    QCOMPARE(patch->heightOf(byName.value("STROBE 1")->id()), 6000);
+    QCOMPARE(patch->heightOf(byName.value("BLINDER 1")->id()), 4000);
 
     // the moving heads: how high they hang, their pan or tilt the other way
     QVariantMap aim = patch->aimSettings({ byName.value("BEAM 1")->id() });
@@ -56744,8 +56758,8 @@ void Backend_Test::patchImportRig()
     QVERIFY(patch->fixtureOptions(byName.value("BEAM 1")->id()).value("invertPan").toBool() == false);
     QCOMPARE(patch->aimSettings({ byName.value("STROBE 1")->id() }).value("count").toInt(), 0);
 
-    // again, seen from above: the same fixtures, the audience (+z) at the
-    // bottom of the plan; the plan doesn't shrink
+    // again, to be seen from above: the same fixtures in the same places;
+    // the plan doesn't shrink
     preview = patch->tablePreviewData(csv, { { "view", "top" } });
     QCOMPARE(preview.value("updateCount").toInt(), 6);
     QCOMPARE(preview.value("newCount").toInt(), 0);
@@ -56753,11 +56767,11 @@ void Backend_Test::patchImportRig()
              QString("Imported 6 fixture(s): 0 new, 6 updated · 4 row(s) of the table not imported · 2 problem(s)"));
     QCOMPARE(doc->fixtures().count(), 7);
     QCOMPARE(fixtureNamed(doc, "STROBE 1"), byName.value("STROBE 1"));
-    QCOMPARE(patch->stageSize(), QSizeF(10000, 8000));
-    QCOMPARE(planOf(doc, byName.value("STROBE 1")), QPointF(2500, 5000));
-    QCOMPARE(planOf(doc, byName.value("BEAM 1")), QPointF(1000, 3000));
-    QCOMPARE(planOf(doc, byName.value("BEAM 3")), QPointF(5000, 3000));
-    QCOMPARE(planOf(doc, byName.value("BLINDER 1")), QPointF(5000, 4000));
+    QCOMPARE(patch->stageSize(), QSizeF(10000, 4000));
+    QCOMPARE(planOf(doc, byName.value("STROBE 1")), QPointF(2500, 3000));
+    QCOMPARE(planOf(doc, byName.value("BEAM 1")), QPointF(1000, 1000));
+    QCOMPARE(planOf(doc, byName.value("BEAM 3")), QPointF(5000, 1000));
+    QCOMPARE(planOf(doc, byName.value("BLINDER 1")), QPointF(5000, 2000));
     QCOMPARE(groupNamed(patch, "DTC Rig Beam 5R"), ids({ "BEAM 1", "BEAM 2", "BEAM 3" }));
     QCOMPARE(patch->groups().count(), 7);
 
@@ -77137,6 +77151,7 @@ void Backend_Test::showFormatFingerprint()
     QVERIFY(patternedLayers.isEmpty() == false);
     patternedLayers.first().plan = FXScene::PlanCentre;
     patternedLayers.first().planBounce = true;
+    patternedLayers.first().planFront = true;
     patternedLayers.first().settlePlan();
     patterned->setLayers(patternedLayers);
     // (paletas por punto) a position palette recorded with Follow
@@ -77258,7 +77273,7 @@ void Backend_Test::showFormatFingerprint()
         "Function/FixtureVal ID",
         "Function/Height",
         "Function/IsRelative",
-        "Function/Layer BPM Figure Fixtures Mode Param Plan PlanAngle PlanBounce PlanRepeat PlanWidth PlanX PlanY Swing "
+        "Function/Layer BPM Figure Fixtures Mode Param Plan PlanAngle PlanBounce PlanFront PlanRepeat PlanWidth PlanX PlanY Swing "
         "SwingTilt Wave",
         "Function/PropagationMode",
         "Function/Rotation",
@@ -77292,7 +77307,7 @@ void Backend_Test::showFormatFingerprint()
         "Palette/Fixture Aim ID Manufacturer Mode Model",
         "Palettes/Palette Color ID Name Number Type",
         "Palettes/Refs Function",
-        "Plan/Fixture ID ImportId ImportType MaxFire MinWait Protected Safety SafetyFrom SafetyName SafetyTo Shape",
+        "Plan/Fixture Height ID ImportId ImportType MaxFire MinWait Protected Safety SafetyFrom SafetyName SafetyTo Shape",
         "Playbacks/Page Name",
         "Safety/Park Blackout Channel Fixture Mode Value",
         "Safety/ShowStop Groups Level",
@@ -80381,6 +80396,27 @@ void Backend_Test::importLaysOutCopies()
             QVERIFY(QLineF(copy, at1).length() >= 50 && QLineF(copy, at2).length() >= 50);
             QVERIFY(copy != QPoint(0, 0));
         }
+    }
+
+    // how high each one hangs goes with it (one over another), and how a head
+    // is mounted
+    const QString tower = dir.filePath("Tower.qxw");
+    {
+        DtcCore other;
+        for (int i = 0; i < 2; i++)
+        {
+            const quint32 id = probeDimmer(other.doc(), 0, i)->id();
+            other.patch()->setFixturePosition(id, 2000, 1500);
+            other.patch()->setAimSetting({ id }, "height", 3000 + 4000 * i);
+        }
+        QVERIFY(other.saveShow(QUrl::fromLocalFile(tower)));
+    }
+    {
+        DtcCore core;
+        QVERIFY(core.importFromShow(QUrl::fromLocalFile(tower), true, false).isEmpty() == false);
+        QCOMPARE(core.patch()->heightOf(fixtureAtAddress(core.doc(), 0)), 3000);
+        QCOMPARE(core.patch()->heightOf(fixtureAtAddress(core.doc(), 1)), 7000);
+        QVERIFY(core.patch()->fixturesOnSameSpot(50).isEmpty());
     }
 
     // a pair of a show of ours on one spot (hung together there): together
@@ -90934,7 +90970,7 @@ void Backend_Test::programmerSelectionWired()
                             " Core.programmer.selectFixtures(Pick.apply(Core.programmer.selection, list, \"toggle\"), false) }"));
     // ... the fixtures of its type: those not locked, as the plan reads
     const QString menuOpen = codeBetween(page, "function openFixtureMenu(", "function syncChannels(");
-    QVERIFY2(menuOpen.contains("Core.patch.planOrder(type.ids.filter(fid => page.lockedIds[fid] !== true), false, true, true)")
+    QVERIFY2(menuOpen.contains("Core.patch.planOrder(type.ids.filter(fid => page.lockedIds[fid] !== true), false, true, true, item.front === true)")
              && menuOpen.contains("fixtureMenu.popupAt(item, x, y)"), qPrintable(menuOpen));
     const QString menu = blockAround(page, "ActionMenu", "id: fixtureMenu");
     // («Su grupo» with groups isolated: only its fixtures inside, the
@@ -96625,7 +96661,7 @@ static QString fxRecipeText(const QVariantMap &recipe)
     static const QStringList keys = { "mode", "figure", "swing", "swingTilt", "bpm", "syncBpm", "multiplier", "wave",
                                       "step", "grouping", "groupSize", "order", "seed", "phase", "wait", "rotate",
                                       "panInvert", "tiltInvert", "reverse", "link", "virtualBase", "plan", "planRepeat",
-                                      "planWidth", "planBounce", "planAngle", "planX", "planY" };
+                                      "planWidth", "planBounce", "planFront", "planAngle", "planX", "planY" };
     const QVariantMap plain = FxTools::layerToMap(FXScene::Layer());
     auto text = [](const QVariant &v) {
         return v.typeId() == QMetaType::Double ? QString::number(v.toDouble(), 'g', 4) : v.toString();
@@ -99182,7 +99218,7 @@ static QJsonObject fxbLayerJson(const FXScene::Layer &l)
     map.remove("panTilt");
     if (l.param != QLatin1String("dimmer") || l.virtualBase < 0)
         map.remove("virtualBase");
-    for (const char *key : { "plan", "planRepeat", "planWidth", "planBounce", "planAngle", "planX", "planY" })
+    for (const char *key : { "plan", "planRepeat", "planWidth", "planBounce", "planFront", "planAngle", "planX", "planY" })
         map.remove(key);
     return QJsonObject::fromVariantMap(map);
 }
@@ -103562,10 +103598,14 @@ void Backend_Test::fxPlanPatterns()
         saved.planRepeat = 3;
         saved.planWidth = 35;
         saved.planBounce = plan == FXScene::PlanCentre;
+        saved.planFront = plan != FXScene::PlanSpiral;
         saved.planAngle = 45;
         saved.planX = 20;
         saved.planY = 80;
         QVERIFY(read(written(saved)) == saved);
+        FXScene::Layer above = saved;
+        above.planFront = !saved.planFront;
+        QVERIFY(above != saved);
         for (int FXScene::Layer::*field : { &FXScene::Layer::plan, &FXScene::Layer::planRepeat, &FXScene::Layer::planWidth,
                                             &FXScene::Layer::planAngle, &FXScene::Layer::planX, &FXScene::Layer::planY })
         {
@@ -104094,7 +104134,7 @@ Item {
     // the ones of $names on screen
     auto seen = [&item]() {
         QStringList list;
-        for (const char *name : { "planRepeat", "planWidth", "planBounce", "planAngle", "planOrder", "fxOrder" })
+        for (const char *name : { "planRepeat", "planWidth", "planBounce", "planFront", "planAngle", "planOrder", "fxOrder" })
             if (item(name) != nullptr && item(name)->isVisible())
                 list << name;
         return list.join(' ');
@@ -104132,20 +104172,25 @@ Item {
     QVERIFY(choose(FXScene::PlanCentre));
     QCOMPARE(layer().plan, int(FXScene::PlanCentre));
     QCOMPARE(layer().wait, 0u);
-    QTRY_COMPARE(seen(), QString("planRepeat planWidth planBounce planOrder"));
+    QTRY_COMPARE(seen(), QString("planRepeat planWidth planBounce planFront planOrder"));
     QCOMPARE(timingOn(), 0);
     // ... there and back goes once: nothing to repeat
     QVERIFY(QMetaObject::invokeMethod(item("planBounce"), "click"));
     QVERIFY(layer().planBounce);
-    QTRY_COMPARE(seen(), QString("planWidth planBounce planOrder"));
+    QTRY_COMPARE(seen(), QString("planWidth planBounce planFront planOrder"));
     QVERIFY(QMetaObject::invokeMethod(item("planBounce"), "click"));
     QVERIFY(choose(FXScene::PlanLine));
-    QTRY_COMPARE(seen(), QString("planRepeat planWidth planBounce planAngle planOrder"));
+    QTRY_COMPARE(seen(), QString("planRepeat planWidth planBounce planFront planAngle planOrder"));
+    // ... by the height, and by the depth again
+    QVERIFY(QMetaObject::invokeMethod(item("planFront"), "click"));
+    QVERIFY(layer().planFront);
+    QVERIFY(QMetaObject::invokeMethod(item("planFront"), "click"));
+    QVERIFY(layer().planFront == false);
     // ... with a direction there is no centre to move
     press(20, 20);
     QCOMPARE(layer().planX, 50);
     QVERIFY(choose(FXScene::PlanSpiral));
-    QTRY_COMPARE(seen(), QString("planRepeat planWidth planOrder"));
+    QTRY_COMPARE(seen(), QString("planRepeat planWidth planFront planOrder"));
 
     // the fixtures where they hang, to scale: the corners of the rectangle;
     // the centre goes where the mouse takes it, never off it
@@ -111550,6 +111595,369 @@ void Backend_Test::pointPalettes()
     }
     QVERIFY(miss(a, palettes->valuesFor(90, a), moved) < 20);
     QCOMPARE(palettes->valuesFor(90, a), palettes->valuesFor(front, a));
+}
+
+void Backend_Test::hangingHeights()
+{
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 4), 4);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 101, 1), 1);
+    m_patch->setStageSize(10000, 8000);
+    const quint32 spot = fixtureAtAddress(m_doc, 100);
+    QVariantList ids;
+    for (int i = 0; i < 4; i++)
+    {
+        ids.append(fixtureAtAddress(m_doc, 3 * i));
+        m_patch->setFixturePosition(ids.last().toUInt(), 2000 + 1000 * i, 3000);
+    }
+    // x, depth, height
+    auto at = [&](int i) {
+        for (const QVariant &v : m_patch->fixtures())
+            if (v.toMap().value("id") == ids.at(i))
+                return QVector3D(v.toMap().value("x").toFloat(), v.toMap().value("y").toFloat(), v.toMap().value("height").toFloat());
+        return QVector3D();
+    };
+    auto heights = [&]() {
+        QList<int> list;
+        for (int i = 0; i < 4; i++)
+        {
+            list.append(qRound(at(i).z()));
+            if (qAbs(at(i).y() - 3000) > 1)
+                list.append(-qRound(at(i).y()));    // (the depth stays, always)
+        }
+        return list;
+    };
+    auto written = [&]() {
+        QByteArray xml;
+        QXmlStreamWriter writer(&xml);
+        m_patch->saveXML(&writer);
+        return xml;
+    };
+    // never set: hung at the usual height. Moved to a side only, still not set
+    QCOMPARE(heights(), QList<int>({ 4000, 4000, 4000, 4000 }));
+    m_patch->moveFixtures({ ids.at(1) }, 100, 0, 0, true);
+    QCOMPARE(at(1), QVector3D(3100, 3000, 4000));
+    QVERIFY2(written().contains("Height=\"4000\"") == false, written().constData());
+
+    // up and down; the floor stops it; to the grid; from above, the depth
+    m_patch->moveFixtures({ ids.at(0) }, 500, -1000, 0, true);
+    QCOMPARE(at(0), QVector3D(2500, 3000, 5000));
+    m_patch->moveFixtures({ ids.at(0) }, 0, 20000, 0, true);
+    QCOMPARE(at(0), QVector3D(2500, 3000, 0));
+    m_patch->moveFixtures({ ids.at(0) }, 0, -2300, 1000, true);
+    QCOMPARE(at(0).z(), 2000.0f);
+    m_patch->moveFixtures({ ids.at(0) }, 0, 500);
+    QCOMPARE(at(0).y(), 3500.0f);
+    QCOMPARE(at(0).z(), 2000.0f);
+    m_patch->moveFixtures({ ids.at(0) }, 0, -500);
+
+    // a line up and down, the first one at the top; one that would go under
+    // the floor stands on it, all of them higher
+    m_patch->arrange(ids, "line", { { "vertical", true }, { "spacing", 1000 }, { "front", true } });
+    QCOMPARE(heights(), QList<int>({ 5000, 4000, 3000, 2000 }));
+    QVERIFY(qAbs(at(0).x() - at(3).x()) < 1);
+    m_patch->arrange(ids, "line", { { "vertical", true }, { "spacing", 4000 }, { "front", true } });
+    QCOMPARE(heights(), QList<int>({ 12000, 8000, 4000, 0 }));
+    m_patch->align(ids, "top", true);
+    QCOMPARE(heights(), QList<int>({ 12000, 12000, 12000, 12000 }));
+    const QList<int> uneven({ 1000, 2000, 2500, 7000 }), even({ 1000, 3000, 5000, 7000 });
+    for (int i = 0; i < 4; i++)
+        m_patch->setAimSetting({ ids.at(i) }, "height", uneven.at(i));
+    m_patch->distribute(ids, "vertical", true);
+    QCOMPARE(heights(), even);
+    // the order of a selection: the top row first, or the bottom one
+    auto order = [&](bool columns, bool backFirst) {
+        QList<int> list;
+        for (const QVariant &v : m_patch->planOrder(ids, columns, true, backFirst, true))
+            list.append(int(ids.indexOf(v)));
+        return list;
+    };
+    QCOMPARE(order(false, true), QList<int>({ 3, 2, 1, 0 }));
+    QCOMPARE(order(false, false), QList<int>({ 0, 1, 2, 3 }));
+    QCOMPARE(order(true, true), QList<int>({ 3, 2, 1, 0 }));
+
+    // one over another isn't on its spot; at the same height, it is
+    QVERIFY(m_patch->fixturesOnSameSpot(50).isEmpty());
+    m_patch->setAimSetting({ ids.at(1) }, "height", 1000);
+    QCOMPARE(m_patch->fixturesOnSameSpot(50).count(), 1);
+    QCOMPARE(m_patch->fixturesOnSameSpot(50).first().count(), 2);
+    m_patch->setAimSetting({ ids.at(1) }, "height", 3000);
+
+    // turned: a column is a row, and none turns on itself
+    const float middle = at(0).x();
+    m_patch->rotate(ids, 90, true);
+    QCOMPARE(heights(), QList<int>({ 4000, 4000, 4000, 4000 }));
+    QVERIFY(qAbs(qAbs(at(0).x() - middle) - 3000) < 1 && qAbs(at(0).x() + at(3).x() - 2 * middle) < 2);
+    for (const QVariant &v : m_patch->fixtures())
+        QCOMPARE(v.toMap().value("rotation").toInt(), 0);
+
+    // (one that would go under the floor stands on it, all of them higher: it
+    // can be turned back)
+    m_patch->setAimSetting(ids, "height", 2000);
+    m_patch->arrange(ids, "line", { { "spacing", 2000 }, { "front", true } });
+    QCOMPARE(heights(), QList<int>({ 2000, 2000, 2000, 2000 }));
+    m_patch->rotate(ids, 90, true);
+    QCOMPARE(heights(), QList<int>({ 6000, 4000, 2000, 0 }));
+    // further back than the stage is now: moved up, it stays there
+    m_patch->setFixturePosition(ids.at(0).toUInt(), 2000, 7000);
+    m_patch->setStageSize(10000, 5000);
+    m_patch->moveFixtures({ ids.at(0) }, 0, -1000, 0, true);
+    QCOMPARE(at(0), QVector3D(2000, 7000, 7000));
+    m_patch->setStageSize(10000, 8000);
+
+    // the dialog: a height for all of them, the rest only for the heads
+    const QVariantList both({ ids.at(0), spot });
+    m_patch->setAimSetting({ spot }, "height", 6000);
+    QVariantMap settings = m_patch->aimSettings(both);
+    QCOMPARE(settings.value("heights").toInt(), 2);
+    QCOMPARE(settings.value("count").toInt(), 1);
+    QCOMPARE(settings.value("mixed").toStringList(), QStringList({ "height" }));
+    m_patch->setAimSetting(both, "height", 2500);
+    m_patch->setAimSetting(both, "facing", 90);
+    settings = m_patch->aimSettings(both);
+    QCOMPARE(settings.value("height").toInt(), 2500);
+    QVERIFY(settings.value("mixed").toStringList().isEmpty());
+    QCOMPARE(settings.value("facing").toInt(), 90);
+    QCOMPARE(m_doc->monitorProperties()->fixtureRotation(ids.at(0).toUInt(), 0, 0).z(), 0.0f);
+
+    // saved and opened
+    const QByteArray xml = written();
+    m_patch->clearPlan();
+    QCOMPARE(m_patch->heightOf(ids.at(0).toUInt()), PatchManager::defaultHeight());
+    QXmlStreamReader reader(xml);
+    reader.readNextStartElement();
+    QVERIFY(m_patch->loadXML(reader));
+    QCOMPARE(m_patch->heightOf(ids.at(0).toUInt()), 2500);
+}
+
+void Backend_Test::fxPlanFromTheFront()
+{
+    // 4 PARs one over another: on the plan, one spot; from the front, a column
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 4), 4);
+    const QList<int> high({ 3000, 1000, 4000, 2000 });
+    QList<quint32> pars;
+    for (int i = 0; i < 4; i++)
+    {
+        pars.append(fixtureAtAddress(m_doc, 5 * i));
+        m_patch->setFixturePosition(pars.at(i), 5000, 2000);
+        m_patch->setAimSetting({ pars.at(i) }, "height", high.at(i));
+    }
+    QCOMPARE(FXScene::patchPlaces(m_doc).value(pars.at(2)), QPointF(5000, 2000));
+    QCOMPARE(FXScene::patchPlaces(m_doc, true).value(pars.at(2)), QPointF(5000, -4000));
+
+    FXScene *fx = new FXScene(m_doc);
+    for (quint32 par : std::as_const(pars))
+        fx->setValue(par, 0, 0);
+    FXScene::Layer layer = FxTools::defaultLayer("dimmer");
+    layer.mode = 15;
+    layer.swing = 200;
+    layer.bpm = 60;
+    layer.fixtures = pars;
+    layer.wave = -1;
+    layer.plan = FXScene::PlanLine;
+    layer.planWidth = 25;
+    layer.planAngle = 90;
+    layer.planFront = true;
+    fx->setLayers({ layer });
+    fx->setFadeInSpeed(0);
+    QVERIFY(m_doc->addFunction(fx));
+    auto places = [&]() {
+        QList<int> list;
+        for (const QVariant &row : FxTools::fixtureRows(m_doc, layer, {}, {}))
+            list.append(row.toMap().value("place").toInt());
+        return list;
+    };
+    QCOMPARE(places(), QList<int>({ 90, 270, 0, 180 }));
+
+    // from the top down; one taken higher while it plays goes first
+    auto level = [&](int i) { return renderedValue(m_doc, 5 * i); };
+    auto sweep = [&]() {
+        QList<int> order;
+        for (int f = 0; f < 1000 / int(MasterTimer::tick()); f++)
+        {
+            renderFrames(m_doc);
+            for (int i = 0; i < 4; i++)
+                if (level(i) > 120 && order.contains(i) == false)
+                    order.append(i);
+        }
+        return order;
+    };
+    fx->start(m_doc->masterTimer(), FunctionParent::master());
+    QCOMPARE(sweep(), QList<int>({ 2, 0, 3, 1 }));
+    m_patch->setAimSetting({ pars.at(1) }, "height", 5000);
+    renderFrames(m_doc);
+    for (int f = 0; f < 100 && level(1) < 120; f++)
+        renderFrames(m_doc);
+    QCOMPARE(sweep(), QList<int>({ 1, 2, 0, 3 }));
+    fx->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+}
+
+void Backend_Test::frontViewOnPlan()
+{
+    // every tool of the Patch that goes up and down says which view it is
+    const QString patch = qmlCode(readUtf8(DTC_QML "/patch/PatchPage.qml").remove(QLatin1Char('\r')));
+    QVERIFY(blockAround(patch, "StagePlan", "id: stagePlan").contains("Core.patch.moveFixtures(ids, dx, dy, snap, front)"));
+    QVERIFY(patch.contains("options.front = stagePlan.front"));
+    int told = 0;
+    for (const QString &line : patch.split(QLatin1Char('\n')))
+    {
+        if (line.contains("Core.patch.rotate(") == false && line.contains("\"vertical\"") == false &&
+            line.contains("page.selectedIds, \"top\"") == false && line.contains("page.selectedIds, \"bottom\"") == false &&
+            line.contains("page.selectedIds, \"centerY\"") == false)
+            continue;
+        QVERIFY2(line.contains("stagePlan.front)"), qPrintable(line));
+        told++;
+    }
+    QCOMPARE(told, 7);
+    // a table imported opens the plan in the view chosen, when it places them
+    QVERIFY(patch.contains("onPlaced: (view) => stagePlan.front = view === \"front\""));
+    const QString import = qmlCode(readUtf8(DTC_QML "/patch/PatchImportDialog.qml").remove(QLatin1Char('\r')));
+    QVERIFY(import.contains("if (preview.hasPositions === true && options.place === true)\n                placed(options.view)"));
+
+    // the real plan: a par hung at 4 m over a head that stands
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 1), 1);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 101, 1), 1);
+    const quint32 par = fixtureAtAddress(m_doc, 0), spot = fixtureAtAddress(m_doc, 100);
+    m_patch->setStageSize(10000, 8000);
+    m_patch->setFixturePosition(par, 3000, 2000);
+    m_patch->setFixturePosition(spot, 7000, 5000);
+    m_patch->setAimSetting({ spot }, "standing", true);
+    StageItems stage(m_doc, m_patch);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml",
+                              "components/IconLabel.qml", "components/AppSwitch.qml", "patch/AimSettingsDialog.qml", "Theme.qml" })
+    {
+        const QFileInfo info(QStringLiteral(DTC_QML "/") + QLatin1String(name));
+        QVERIFY2(QFile::copy(info.filePath(), module + QLatin1Char('/') + info.fileName()), name);
+        if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    const QString core = QStringLiteral(R"QML(
+pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark"; property string planLegend: "closed" }
+    readonly property QtObject safety: QtObject {
+        readonly property var parkedFixtures: []
+        readonly property bool armed: false
+        readonly property var firing: []
+    }
+    readonly property var patch: realPatch
+    readonly property var stage: realStage
+}
+)QML");
+    const QString screen = QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+Item {
+    id: root
+    width: 700
+    height: 560
+    readonly property bool front: plan.front
+    readonly property real mmScale: plan.mmScale
+    readonly property real high: plan.stage.height
+    readonly property bool heads: dialog.heads
+    readonly property int shownHeight: dialog.settings.height || 0
+    function spotOf(id) {
+        const f = plan.placed.find(f => f.id === id)
+        return Qt.point(plan.stageX + f.x * plan.mmScale, plan.stageY + f.y * plan.mmScale)
+    }
+    function openHeights(id) { dialog.openFor([id]) }
+    StagePlan {
+        id: plan
+        anchors.fill: parent
+        fixtures: Core.patch.fixtures
+        editable: true
+        showLegend: false
+        tool: "move"
+        onMovedBy: (ids, dx, dy) => Core.patch.moveFixtures(ids, dx, dy, 0, front)
+    }
+    AimSettingsDialog { id: dialog }
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), core));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("screen.qml")), screen));
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &list) {
+        for (const QQmlError &error : list)
+            warnings.append(error.toString());
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realPatch"), m_patch);
+    view.rootContext()->setContextProperty(QStringLiteral("realStage"), &stage);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("screen.qml"))));
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().isEmpty() ? QString() : view.errors().first().toString()));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+    const auto settled = [&frames]() {
+        frames.clear();
+        return QTest::qWaitFor([&frames]() { return frames.count() > 1; });
+    };
+    const auto spotOf = [root](quint32 id) {
+        QVariant point;
+        QMetaObject::invokeMethod(root, "spotOf", Q_RETURN_ARG(QVariant, point), Q_ARG(QVariant, QVariant(id)));
+        return point.toPointF().toPoint();
+    };
+    const auto drag = [&](quint32 id, int dy) {
+        root->window()->update();
+        settled();
+        const QPoint from = spotOf(id);
+        QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, from);
+        // (the first move only starts the drag)
+        QTest::mouseMove(&view, from + QPoint(0, dy / 8));
+        QTest::mouseMove(&view, from + QPoint(0, dy / 8 + dy));
+        QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, from + QPoint(0, dy / 8 + dy));
+    };
+    const auto depth = [this](quint32 id) { return m_doc->monitorProperties()->fixturePosition(id, 0, 0).y(); };
+
+    // from above, as always: a drag changes how far back it is
+    QTRY_VERIFY(root->property("mmScale").toDouble() > 0.03);
+    QCOMPARE(root->property("high").toDouble(), 8000.0);
+    qreal scale = root->property("mmScale").toDouble();
+    drag(par, 40);
+    QTRY_VERIFY2(qAbs(depth(par) - (2000 + 40 / scale)) < 7 / scale, qPrintable(QString::number(depth(par))));
+    QCOMPARE(m_patch->heightOf(par), 4000);
+
+    // from the front: 6 m at least, the par 4 m up and the head on the floor;
+    // the same drag changes how high it hangs
+    QQuickItem *button = quickItemNamed(root, "frontButton");
+    QVERIFY(button != nullptr && button->isVisible());
+    QVERIFY(QMetaObject::invokeMethod(button, "click"));
+    QVERIFY(root->property("front").toBool());
+    QCOMPARE(root->property("high").toDouble(), 6000.0);
+    settled();
+    scale = root->property("mmScale").toDouble();
+    QVERIFY(qAbs((spotOf(spot).y() - spotOf(par).y()) - 4000 * scale) < 3);
+    const float back = depth(par);
+    drag(par, -40);
+    QTRY_VERIFY2(qAbs(m_patch->heightOf(par) - (4000 + 40 / scale)) < 7 / scale, qPrintable(QString::number(m_patch->heightOf(par))));
+    QCOMPARE(depth(par), back);
+    // a metre over the highest one
+    m_patch->setAimSetting({ par }, "height", 9200);
+    QTRY_COMPARE(root->property("high").toDouble(), 11000.0);
+    QVERIFY(QMetaObject::invokeMethod(button, "click"));
+    QCOMPARE(root->property("high").toDouble(), 8000.0);
+
+    // its dialog: only the height of what isn't a moving head
+    QMetaObject::invokeMethod(root, "openHeights", Q_ARG(QVariant, QVariant(par)));
+    QCOMPARE(root->property("heads").toBool(), false);
+    QCOMPARE(root->property("shownHeight").toInt(), 9200);
+    QMetaObject::invokeMethod(root, "openHeights", Q_ARG(QVariant, QVariant(spot)));
+    QCOMPARE(root->property("heads").toBool(), true);
+    settled();
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 #include "backend_test.moc"

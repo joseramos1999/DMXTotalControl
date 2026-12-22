@@ -641,6 +641,21 @@ void PatchManager::readEffectAttributes(quint32 id, const QXmlStreamAttributes &
         m_lostSafety.append(fxi->name());
 }
 
+PatchManager::AimSetup PatchManager::AimSetup::from(const QXmlStreamAttributes &attrs)
+{
+    AimSetup setup;
+    bool ok = false;
+    const int height = attrs.value("Height").toInt(&ok);
+    if (ok)
+        setup.height = qBound(0, height, 100000);
+    setup.standing = attrs.value("Mount") == QLatin1String("Standing");
+    setup.panRange = qBound(0, attrs.value("PanRange").toInt(), 1080);
+    setup.tiltRange = qBound(0, attrs.value("TiltRange").toInt(), 1080);
+    setup.panInverted = attrs.value("PanInverted") == QLatin1String("1");
+    setup.tiltInverted = attrs.value("TiltInverted") == QLatin1String("1");
+    return setup;
+}
+
 void PatchManager::importPlanSettings(const QHash<quint32, quint32> &copies,
                                       const QHash<quint32, QXmlStreamAttributes> &plan)
 {
@@ -654,6 +669,13 @@ void PatchManager::importPlanSettings(const QHash<quint32, quint32> &copies,
         if (fxi == nullptr || found == plan.constEnd())
             continue;
         const QXmlStreamAttributes &attrs = found.value();
+
+        const AimSetup aim = AimSetup::from(attrs);
+        if (aim.isDefault() == false)
+        {
+            m_aims.insert(id, aim);
+            changed = true;
+        }
 
         // the icon chosen for it there (a CO2 jet's makes it one here too)
         const QString icon = attrs.value(QLatin1String("Icon")).toString();

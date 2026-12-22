@@ -24,9 +24,9 @@ import DMXTotalControl
 import DMXTotalControl.Backend
 
 /**
- * Where the moving heads of the selection hang, for Follow: their height,
- * hung or standing, the way they face, the travel of their pan and tilt and
- * which way they turn. Applied at once, saved with the show.
+ * How high the fixtures of the selection hang and, the moving heads, for
+ * Follow: hung or standing, the way they face, the travel of their pan and
+ * tilt and which way they turn. Applied at once, saved with the show.
  */
 Popup {
     id: dialog
@@ -34,6 +34,8 @@ Popup {
     property var ids: []
     property var settings: ({})
     readonly property var mixed: settings.mixed || []
+    /** Some of them are moving heads */
+    readonly property bool heads: (settings.count || 0) > 0
 
     function openFor(list) {
         ids = list
@@ -58,12 +60,14 @@ Popup {
     // a value the selected heads don't share (always there: it keeps its cell)
     component Mixed: Text {
         property string key: ""
+        visible: key === "height" || dialog.heads
         text: dialog.mixed.indexOf(key) >= 0 ? qsTr("(they differ)") : ""
         color: Theme.warning
         font.pixelSize: Theme.fontSmall
     }
     // degrees of travel: 0, the one of its definition
     component TravelSpin: SpinBox {
+        visible: dialog.heads
         from: 0; to: 1080; stepSize: 5
         editable: true
         implicitWidth: 210
@@ -75,6 +79,7 @@ Popup {
     // beside it: what the definition says (none: the usual travel is used),
     // or that the heads differ
     component TravelNote: Text {
+        visible: dialog.heads
         property string axis: "pan"
         readonly property int definition: dialog.settings[axis + "Definition"] || 0
         readonly property bool differ: dialog.mixed.indexOf(axis + "Range") >= 0 ||
@@ -84,6 +89,11 @@ Popup {
                                       : qsTr("Not in the definition: %1°").arg(axis === "pan" ? 540 : 270)
         color: differ || definition <= 0 ? Theme.warning : Theme.textDim
         font.pixelSize: Theme.fontSmall
+    }
+
+    component HeadLabel: Text {
+        visible: dialog.heads
+        color: Theme.textDim
     }
 
     contentItem: ColumnLayout {
@@ -98,15 +108,14 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: (dialog.settings.count || 0) > 0
-                  ? qsTr("%n moving head(s) of the selection. Follow aims them at a point of the plan with this.", "", dialog.settings.count || 0)
-                  : qsTr("There are no moving heads in the selection.")
+            text: qsTr("The height is for every selected fixture: the plan seen from the front shows it.")
+                  + (dialog.heads ? " " + qsTr("%n moving head(s) of the selection. Follow aims them at a point of the plan with this.", "", dialog.settings.count) : "")
             color: Theme.textDim
         }
 
         GridLayout {
             Layout.fillWidth: true
-            visible: (dialog.settings.count || 0) > 0
+            visible: (dialog.settings.heights || 0) > 0
             columns: 3
             columnSpacing: 12
             rowSpacing: 10
@@ -114,7 +123,7 @@ Popup {
             Text { text: qsTr("Height"); color: Theme.textDim }
             // tenths of a metre, shown in metres
             SpinBox {
-                from: 0; to: 300; stepSize: 1
+                from: 0; to: 1000; stepSize: 1
                 editable: true
                 implicitWidth: 210
                 implicitHeight: 30
@@ -126,8 +135,9 @@ Popup {
             }
             Mixed { key: "height" }
 
-            Text { text: qsTr("Mounted"); color: Theme.textDim }
+            HeadLabel { text: qsTr("Mounted") }
             Row {
+                visible: dialog.heads
                 spacing: 0
                 AppButton {
                     text: qsTr("Hung")
@@ -144,8 +154,9 @@ Popup {
             }
             Mixed { key: "standing" }
 
-            Text { text: qsTr("Facing"); color: Theme.textDim }
+            HeadLabel { text: qsTr("Facing") }
             SpinBox {
+                visible: dialog.heads
                 from: 0; to: 359; stepSize: 15
                 editable: true
                 wrap: true
@@ -162,29 +173,31 @@ Popup {
             }
             Mixed { key: "facing" }
 
-            Text { text: qsTr("Pan travel"); color: Theme.textDim }
+            HeadLabel { text: qsTr("Pan travel") }
             TravelSpin {
                 value: dialog.settings.panRange || 0
                 onValueModified: dialog.set("panRange", value)
             }
             TravelNote { axis: "pan" }
 
-            Text { text: qsTr("Tilt travel"); color: Theme.textDim }
+            HeadLabel { text: qsTr("Tilt travel") }
             TravelSpin {
                 value: dialog.settings.tiltRange || 0
                 onValueModified: dialog.set("tiltRange", value)
             }
             TravelNote { axis: "tilt" }
 
-            Text { text: qsTr("Pan the other way"); color: Theme.textDim }
+            HeadLabel { text: qsTr("Pan the other way") }
             AppSwitch {
+                visible: dialog.heads
                 checked: !!dialog.settings.panInverted
                 onToggled: dialog.set("panInverted", checked)
             }
             Mixed { key: "panInverted" }
 
-            Text { text: qsTr("Tilt the other way"); color: Theme.textDim }
+            HeadLabel { text: qsTr("Tilt the other way") }
             AppSwitch {
+                visible: dialog.heads
                 checked: !!dialog.settings.tiltInverted
                 onToggled: dialog.set("tiltInverted", checked)
             }
@@ -193,7 +206,7 @@ Popup {
 
         Text {
             Layout.fillWidth: true
-            visible: (dialog.settings.count || 0) > 0
+            visible: dialog.heads
             wrapMode: Text.WordWrap
             text: qsTr("Facing is where the beam goes with the pan in the middle and the tilt leaning forward; the arrow on the plan shows it. If a head aims somewhere else with Follow, turn it 180° or make its pan or tilt turn the other way here (only for Follow).")
             color: Theme.textFaint

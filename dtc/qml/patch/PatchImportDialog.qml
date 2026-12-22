@@ -49,6 +49,8 @@ Popup {
     property var picking: null
 
     signal message(string text, bool isError)
+    /** Placed on the plan, to be seen from $view: "top" or "front" */
+    signal placed(string view)
 
     function openFile(url) {
         file = url
@@ -116,6 +118,8 @@ Popup {
         const done = Core.patch.importTable(file, opts)
         if (done.length) {
             close()
+            if (preview.hasPositions === true && options.place === true)
+                placed(options.view)
             message(done, false)
         } else {
             message(Core.patch.lastError(), true)
@@ -492,7 +496,7 @@ Popup {
                         Hint {
                             visible: dialog.preview.hasPositions === true && dialog.options.place === true
                             text: (dialog.options.view === "front"
-                                   ? qsTr("As the audience sees the rig: the highest fixtures at the top of the plan. Follow aims with the plan seen from above.")
+                                   ? qsTr("The plan opens as the audience sees the rig: the highest fixtures at the top. “From the front”, on the plan, changes the view.")
                                    : qsTr("Seen from above, the audience at the bottom of the plan."))
                                   + (dialog.preview.suggestedView !== dialog.options.view
                                      ? " " + (dialog.preview.suggestedView === "front"

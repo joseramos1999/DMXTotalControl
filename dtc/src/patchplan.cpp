@@ -203,24 +203,29 @@ QString PatchManager::addMatrix(const QString &name, int columns, int rows, cons
  * 2D plan tools
  *********************************************************************/
 
-QPointF PatchManager::position(quint32 id) const
+QPointF PatchManager::position(quint32 id, bool front) const
 {
     MonitorProperties *monitor = m_doc->monitorProperties();
     if (monitor->containsFixture(id) == false)
         return QPointF();
     QVector3D p = monitor->fixturePosition(id, 0, 0);
-    return QPointF(p.x(), p.y());
+    return QPointF(p.x(), front ? -heightOf(id) : p.y());
 }
 
-void PatchManager::setPositions(const QHash<quint32, QPointF> &positions)
+void PatchManager::setPositions(const QHash<quint32, QPointF> &positions, bool front)
 {
     MonitorProperties *monitor = m_doc->monitorProperties();
     QSizeF stage = stageSize();
     for (auto it = positions.cbegin(); it != positions.cend(); ++it)
     {
         qreal x = qBound(0.0, it.value().x(), stage.width());
-        qreal y = qBound(0.0, it.value().y(), stage.height());
+        // (from the front, the depth stays, also off the stage)
+        qreal y = front ? position(it.key()).y() : qBound(0.0, it.value().y(), stage.height());
         monitor->setFixturePosition(it.key(), 0, 0, QVector3D(float(x), float(y), 0));
+        // (moved to a side only: one without a height still has none)
+        const int height = qBound(0, qRound(-it.value().y()), 100000);
+        if (front && height != heightOf(it.key()))
+            m_aims[it.key()].height = height;
     }
     if (positions.isEmpty() == false)
     {
@@ -238,6 +243,16 @@ static QList<quint32> existing(Doc *doc, const QVariantList &ids)
     return list;
 }
 
+/** From the front: none of $positions under the floor, all of them higher */
+static void offTheFloor(QHash<quint32, QPointF> &positions)
+{
+    qreal under = 0;
+    for (const QPointF &p : std::as_const(positions))
+        under = qMax(under, p.y());
+    for (QPointF &p : positions)
+        p.ry() -= under;
+}
+
 void PatchManager::arrange(const QVariantList &ids, const QString &shape, const QVariantMap &options)
 {
     QList<quint32> fixtures = existing(m_doc, ids);
@@ -246,9 +261,10 @@ void PatchManager::arrange(const QVariantList &ids, const QString &shape, const 
         return;
 
     // around the centre of the fixtures, where they are now
+    const bool front = options.value("front").toBool();
     QPointF centre;
     for (quint32 id : fixtures)
-        centre += position(id);
+        centre += position(id, front);
     centre /= n;
 
     qreal spacing = options.value("spacing", ARRANGE_SPACING).toDouble();
@@ -293,7 +309,9 @@ void PatchManager::arrange(const QVariantList &ids, const QString &shape, const 
             positions.insert(fixtures.at(i), centre + (vertical ? QPointF(0, offset) : QPointF(offset, 0)));
         }
     }
-    setPositions(positions);
+    if (front)
+        offTheFloor(positions);
+    setPositions(positions, front);
 }
 
 void PatchManager::placeAlong(const QVariantList &ids, const QPointF &from, const QPointF &to)
@@ -322,7 +340,7 @@ void PatchManager::placeAlong(const QVariantList &ids, const QPointF &from, cons
     setPositions(positions);
 }
 
-void PatchManager::align(const QVariantList &ids, const QString &how)
+void PatchManager::align(const QVariantList &ids, const QString &how, bool front)
 {
     QList<quint32> fixtures = existing(m_doc, ids);
     if (fixtures.count() < 2)
@@ -332,7 +350,7 @@ void PatchManager::align(const QVariantList &ids, const QString &how)
     qreal target = how == "left" || how == "top" ? 1e9 : (how == "right" || how == "bottom" ? -1e9 : 0);
     for (quint32 id : fixtures)
     {
-        qreal v = horizontal ? position(id).x() : position(id).y();
+        qreal v = horizontal ? position(id).x() : position(id, front).y();
         if (how == "left" || how == "top")
             target = qMin(target, v);
         else if (how == "right" || how == "bottom")
@@ -344,13 +362,13 @@ void PatchManager::align(const QVariantList &ids, const QString &how)
     QHash<quint32, QPointF> positions;
     for (quint32 id : fixtures)
     {
-        QPointF p = position(id);
+        QPointF p = position(id, front);
         positions.insert(id, horizontal ? QPointF(target, p.y()) : QPointF(p.x(), target));
     }
-    setPositions(positions);
+    setPositions(positions, front);
 }
 
-void PatchManager::distribute(const QVariantList &ids, const QString &axis)
+void PatchManager::distribute(const QVariantList &ids, const QString &axis, bool front)
 {
     QList<quint32> fixtures = existing(m_doc, ids);
     if (fixtures.count() < 3)
@@ -358,37 +376,42 @@ void PatchManager::distribute(const QVariantList &ids, const QString &axis)
 
     bool horizontal = axis != "vertical";
     std::sort(fixtures.begin(), fixtures.end(), [&](quint32 a, quint32 b) {
-        return horizontal ? position(a).x() < position(b).x() : position(a).y() < position(b).y();
+        return horizontal ? position(a).x() < position(b).x() : position(a, front).y() < position(b, front).y();
     });
-    qreal first = horizontal ? position(fixtures.first()).x() : position(fixtures.first()).y();
-    qreal last = horizontal ? position(fixtures.last()).x() : position(fixtures.last()).y();
+    qreal first = horizontal ? position(fixtures.first()).x() : position(fixtures.first(), front).y();
+    qreal last = horizontal ? position(fixtures.last()).x() : position(fixtures.last(), front).y();
     qreal step = (last - first) / (fixtures.count() - 1);
 
     QHash<quint32, QPointF> positions;
     for (int i = 0; i < fixtures.count(); i++)
     {
-        QPointF p = position(fixtures.at(i));
+        QPointF p = position(fixtures.at(i), front);
         qreal v = first + step * i;
         positions.insert(fixtures.at(i), horizontal ? QPointF(v, p.y()) : QPointF(p.x(), v));
     }
-    setPositions(positions);
+    setPositions(positions, front);
 }
 
-QVariantList PatchManager::planOrder(const QVariantList &ids, bool columns, bool leftFirst, bool backFirst) const
+QVariantList PatchManager::planOrder(const QVariantList &ids, bool columns, bool leftFirst, bool backFirst, bool front) const
 {
     QList<quint32> list;
+    QHash<quint32, int> heights;
     for (const QVariant &v : ids)
+    {
         list.append(v.toUInt());
+        if (front)
+            heights.insert(v.toUInt(), heightOf(v.toUInt()));
+    }
     // (the rows and columns of the tools of «Programar»: one copy)
-    const QList<quint32> order = columns ? PlanOrder::byColumns(m_doc, list, leftFirst, backFirst)
-                                         : PlanOrder::byRows(m_doc, list, backFirst, leftFirst);
+    const QList<quint32> order = columns ? PlanOrder::byColumns(m_doc, list, leftFirst, backFirst, heights)
+                                         : PlanOrder::byRows(m_doc, list, backFirst, leftFirst, heights);
     QVariantList out;
     for (quint32 id : order)
         out.append(id);
     return out;
 }
 
-void PatchManager::rotate(const QVariantList &ids, qreal degrees)
+void PatchManager::rotate(const QVariantList &ids, qreal degrees, bool front)
 {
     QList<quint32> fixtures = existing(m_doc, ids);
     if (fixtures.isEmpty())
@@ -396,7 +419,7 @@ void PatchManager::rotate(const QVariantList &ids, qreal degrees)
 
     QPointF centre;
     for (quint32 id : fixtures)
-        centre += position(id);
+        centre += position(id, front);
     centre /= fixtures.count();
 
     qreal rad = qDegreesToRadians(degrees);
@@ -404,15 +427,19 @@ void PatchManager::rotate(const QVariantList &ids, qreal degrees)
     QHash<quint32, QPointF> positions;
     for (quint32 id : fixtures)
     {
-        QPointF d = position(id) - centre;
+        QPointF d = position(id, front) - centre;
         positions.insert(id, centre + QPointF(d.x() * qCos(rad) - d.y() * qSin(rad),
                                               d.x() * qSin(rad) + d.y() * qCos(rad)));
-        // each one turns on itself too
+        // each one turns on itself too (its turn is the one seen from above)
+        if (front)
+            continue;
         QVector3D rot = monitor->fixtureRotation(id, 0, 0);
         float z = float(std::fmod(rot.z() + degrees + 360.0, 360.0));
         monitor->setFixtureRotation(id, 0, 0, QVector3D(rot.x(), rot.y(), z));
     }
-    setPositions(positions);
+    if (front)
+        offTheFloor(positions);
+    setPositions(positions, front);
 }
 
 void PatchManager::placeBeside(const QList<QPair<quint32, quint32>> &made, int count)
@@ -468,17 +495,17 @@ void PatchManager::placeBeside(const QList<QPair<quint32, quint32>> &made, int c
     autoLayout(false);
 }
 
-void PatchManager::moveFixtures(const QVariantList &ids, qreal dx, qreal dy, qreal snap)
+void PatchManager::moveFixtures(const QVariantList &ids, qreal dx, qreal dy, qreal snap, bool front)
 {
     QHash<quint32, QPointF> positions;
     for (quint32 id : existing(m_doc, ids))
     {
-        QPointF p = position(id) + QPointF(dx, dy);
+        QPointF p = position(id, front) + QPointF(dx, dy);
         if (snap > 0)
             p = QPointF(qRound(p.x() / snap) * snap, qRound(p.y() / snap) * snap);
         positions.insert(id, p);
     }
-    setPositions(positions);
+    setPositions(positions, front);
 }
 
 void PatchManager::setFixtureShape(const QVariantList &ids, const QString &shape)
@@ -539,7 +566,7 @@ AimMount PatchManager::aimMount(quint32 id, bool *guessed, const Fixture *as) co
         mount.facing = monitor->fixtureRotation(id, 0, 0).z();
     }
     mount.hanging = setup.standing == false;
-    mount.position.setZ(setup.height >= 0 ? setup.height : (setup.standing ? 0 : defaultHeight()));
+    mount.position.setZ(heightOf(id));
 
     // the travel: its own, its definition's, or the usual one of a moving head
     int panDefinition = 0, tiltDefinition = 0;
@@ -560,6 +587,12 @@ AimMount PatchManager::aimMount(quint32 id, bool *guessed, const Fixture *as) co
     return mount;
 }
 
+int PatchManager::heightOf(quint32 id) const
+{
+    const AimSetup setup = m_aims.value(id);
+    return setup.height >= 0 ? setup.height : setup.standing ? 0 : defaultHeight();
+}
+
 bool PatchManager::aimHeightGuessed(quint32 id) const
 {
     const AimSetup setup = m_aims.value(id);
@@ -570,17 +603,26 @@ QVariantMap PatchManager::aimSettings(const QVariantList &ids) const
 {
     QVariantMap settings;
     QStringList mixed;
-    int count = 0;
+    auto add = [&settings, &mixed](const QVariantMap &one, bool first) {
+        for (auto it = one.cbegin(); it != one.cend(); ++it)
+        {
+            if (first)
+                settings.insert(it.key(), it.value());
+            else if (settings.value(it.key()) != it.value() && mixed.contains(it.key()) == false)
+                mixed.append(it.key());
+        }
+    };
+    int heights = 0, count = 0;
     for (quint32 id : existing(m_doc, ids))
     {
         const Fixture *fxi = m_doc->fixture(id);
+        add({ { "height", heightOf(id) } }, heights++ == 0);
         if (aimable(fxi) == false)
             continue;
         const AimSetup setup = m_aims.value(id);
         const AimMount mount = aimMount(id);
         const QLCPhysical physical = fxi->fixtureMode() != nullptr ? fxi->fixtureMode()->physical() : QLCPhysical();
-        const QVariantMap one = {
-            { "height", qRound(mount.position.z()) },
+        add({
             { "standing", setup.standing },
             { "facing", qRound(std::fmod(std::fmod(mount.facing, 360.0) + 360.0, 360.0)) % 360 },
             { "panRange", setup.panRange },
@@ -590,21 +632,9 @@ QVariantMap PatchManager::aimSettings(const QVariantList &ids) const
             { "panInverted", setup.panInverted },
             { "tiltInverted", setup.tiltInverted },
             { "mirror", mount.mirror },
-        };
-        if (count == 0)
-        {
-            settings = one;
-        }
-        else
-        {
-            for (auto it = one.cbegin(); it != one.cend(); ++it)
-            {
-                if (settings.value(it.key()) != it.value() && mixed.contains(it.key()) == false)
-                    mixed.append(it.key());
-            }
-        }
-        count++;
+        }, count++ == 0);
     }
+    settings.insert("heights", heights);
     settings.insert("count", count);
     settings.insert("mixed", mixed);
     return settings;
@@ -616,7 +646,7 @@ void PatchManager::setAimSetting(const QVariantList &ids, const QString &key, co
     bool changed = false;
     for (quint32 id : existing(m_doc, ids))
     {
-        if (aimable(m_doc->fixture(id)) == false)
+        if (key != "height" && aimable(m_doc->fixture(id)) == false)
             continue;
         // the way it faces is its turn in the plan
         if (key == "facing")
