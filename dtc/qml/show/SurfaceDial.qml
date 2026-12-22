@@ -41,6 +41,8 @@ Rectangle {
     readonly property bool isBpm: targets.length === 1 && first.target === "bpm"
     /** A speed (of the movement, of a scene, a scene played at a speed): x0.1 at the bottom, x1 in the middle, x10 at the top */
     readonly property bool isSpeed: Core.surface.isSpeed(item)
+    /** "sceneSize" (0 to 200 %, 100 % in the middle), "scenePhase" (0 to 359°) or empty */
+    readonly property string fxControl: Core.surface.fxControl(item)
     function speedText(v) {
         // (a scene played at a speed: stopped at zero)
         if (first.target === "sceneRun" && v <= 0)
@@ -68,6 +70,8 @@ Rectangle {
         case "scene": return Core.functionInfo(t.functionId).name || qsTr("Choose a scene")
         case "sceneDimmer": return qsTr("Dimmer of %1").arg(Core.functionInfo(t.functionId).name || "?")
         case "sceneSpeed": return qsTr("Speed of %1").arg(Core.functionInfo(t.functionId).name || "?")
+        case "sceneSize": return qsTr("Size of %1").arg(Core.functionInfo(t.functionId).name || "?")
+        case "scenePhase": return qsTr("Phase of %1").arg(Core.functionInfo(t.functionId).name || "?")
         case "sceneRun": return Core.functionInfo(t.functionId).name || qsTr("Choose a scene")
         case "mixerDimmer": {
             let m = Core.mixer.mixers.find(x => x.id === (t.mixerId !== undefined ? t.mixerId : -1))
@@ -217,7 +221,8 @@ Rectangle {
         Text {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: cell.isBpm ? Math.round(20 + cell.value * 280) : cell.isSpeed ? cell.speedText(cell.value) : Math.round(cell.value * 100) + "%"
+            text: cell.isBpm ? Math.round(20 + cell.value * 280) : cell.isSpeed ? cell.speedText(cell.value)
+                : cell.fxControl === "scenePhase" ? Math.round(cell.value * 359) + "°" : Math.round(cell.value * (cell.fxControl === "sceneSize" ? 200 : 100)) + "%"
             color: Theme.textDim
             font.family: Theme.monoFamily
             font.pixelSize: 10

@@ -728,6 +728,9 @@ function valueText(item, value) {
     const factor = Math.pow(10, value * 2 - 1);
     return "×" + factor.toFixed(factor < 1 ? 2 : 1);
   }
+  // the live size of an FX (100% in the middle), and its phase
+  if (item.fx === "sceneSize") return Math.round(value * 200) + "%";
+  if (item.fx === "scenePhase") return Math.round(value * 359) + "°";
   return Math.round(value * 100) + "%";
 }
 // the value of the state (an older computer: from the position)

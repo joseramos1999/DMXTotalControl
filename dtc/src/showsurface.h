@@ -99,6 +99,8 @@ class Doc;
  * (functionId: up from zero starts it, down to zero stops it, in between its
  * intensity), "sceneDimmer" (functionId: the dimmer of the scene, whoever
  * plays it; it never starts or stops it), "sceneSpeed" (functionId),
+ * "sceneSize" and "scenePhase" (functionId: the live size of its FX, 0 to
+ * 200 %, and their live phase, 0 to 359 degrees),
  * "sceneRun" (functionId: a scene and its speed: up from the end that stops
  * it starts it, as a scene fader does, and the travel is its speed, x0.1 to
  * x10, for that run only: stopped, it plays at its own speed again),
@@ -277,8 +279,12 @@ public:
     /** A fader or dial whose targets are all speeds (of the movement, of
      *  scenes, scenes and their speed): x0.1 to x10, x1 in the middle */
     Q_INVOKABLE static bool isSpeed(const QVariantMap &item);
-    /** Where a double click puts a fader or a dial (0..1): the BPM at 90, a
-     *  speed at x1 (or the nearest end of its range; one that plays a scene
+    /** A fader or dial whose targets are all the live size, or all the live
+     *  phase, of scenes: "sceneSize" (0 to 200 %) or "scenePhase" (0 to 359
+     *  degrees); empty: anything else */
+    Q_INVOKABLE static QString fxControl(const QVariantMap &item);
+    /** Where a double click puts a fader or a dial (0..1): the BPM at 90, the
+     *  size of an FX at 100 %, a speed at x1 (or the nearest end of its range; one that plays a scene
      *  plays it, off the end that stops it), anything else at the bottom */
     Q_INVOKABLE qreal resetLevel(const QVariantMap &item) const;
 

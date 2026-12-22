@@ -145,11 +145,13 @@ Flickable {
         const index = Core.mapping.cueIndexOf(item.map)
         return index < cueList.length ? index : -1
     }
-    readonly property var targets: ["scene", "sceneDimmer", "group", "grandMaster", "mixerDimmer", "moveSpeed", "sceneSpeed", "sceneRun", "bpm", "cueSpeed"]
+    readonly property var targets: ["scene", "sceneDimmer", "group", "grandMaster", "mixerDimmer", "moveSpeed", "sceneSpeed", "sceneSize", "scenePhase", "sceneRun", "bpm", "cueSpeed"]
     readonly property var targetNames: [qsTr("Play a scene (its intensity)"), qsTr("Dimmer of a scene (does not play it)"),
                                         qsTr("Master of a group"), qsTr("Grand master"), qsTr("Dimmer of fixtures"),
                                         qsTr("Movement speed of moving heads"), qsTr("Speed of a scene"),
+                                        qsTr("Size of the FX of a scene"), qsTr("Phase of the FX of a scene"),
                                         qsTr("Play a scene (its speed)"), qsTr("BPM"), qsTr("Cue speed (all cuelists)")]
+    readonly property var sceneTargets: ["scene", "sceneDimmer", "sceneSpeed", "sceneSize", "scenePhase", "sceneRun"]
     readonly property var fixtureGroupChoices: [{ id: -1, name: qsTr("All the moving heads") }].concat(Core.patch.groups)
 
     // the elements of a fader
@@ -161,7 +163,7 @@ Flickable {
         if (values.target !== undefined && values.target !== t.target) {
             // a new kind of element: start from its first choice
             t = { target: values.target }
-            if (["scene", "sceneDimmer", "sceneSpeed", "sceneRun"].indexOf(values.target) >= 0)
+            if (sceneTargets.indexOf(values.target) >= 0)
                 t.functionId = functionList.length ? functionList[0].id : -1
             else if (values.target === "group")
                 t.zoneId = zoneList.length ? zoneList[0].id : -1
@@ -740,7 +742,7 @@ Flickable {
                             }
                             ComboBox {
                                 Layout.fillWidth: true
-                                visible: ["scene", "sceneDimmer", "sceneSpeed", "sceneRun"].indexOf(targetBox.modelData.target) >= 0
+                                visible: props.sceneTargets.indexOf(targetBox.modelData.target) >= 0
                                 textRole: "name"
                                 model: props.functionList
                                 displayText: currentIndex < 0 ? qsTr("Choose a scene…") : currentText

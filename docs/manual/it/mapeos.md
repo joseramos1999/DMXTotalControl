@@ -110,7 +110,7 @@ I **fader**:
 |---|---|
 | Grand master | Il GM. |
 | Master di un gruppo | Il master di quel gruppo. |
-| Dimmer dal vivo di una scena / Velocità dal vivo di una scena | I cursori dal vivo della scena scelta (o «La scena selezionata»). |
+| Dimmer dal vivo di una scena / Velocità dal vivo di una scena / Dimensione dal vivo di una scena / Fase dal vivo di una scena | I cursori dal vivo della scena scelta (o «La scena selezionata»). La dimensione (0–200 %, 100 % a metà) e la fase (0–359°) sono quelle dei suoi FX. |
 | BPM | Il tempo. |
 | Mixer: dimmer, tonalità, saturazione, velocità strobo | Nella striscia scelta. |
 | Fader dello SHOW | Un fader dello SHOW intero. |
@@ -122,7 +122,7 @@ Per i playback si sceglie la **pagina** («Pagina attuale (segue)», che segue l
 
 ### La scena selezionata
 
-In «Avvia una scena», «Dimmer dal vivo di una scena» e «Velocità dal vivo di una scena», l'elenco delle scene inizia con **«La scena selezionata»**. Quella mappatura agisce sull'ultima scena che hai premuto.
+In «Avvia una scena», «Dimmer dal vivo di una scena», «Velocità dal vivo di una scena», «Dimensione dal vivo di una scena» e «Fase dal vivo di una scena», l'elenco delle scene inizia con **«La scena selezionata»**. Quella mappatura agisce sull'ultima scena che hai premuto.
 
 - **Selezionano una scena**: premerla in Live, su un tasto dello SHOW, su un controller o sul telefono, e avviarla con «Scena successiva di un gruppo» o «Scena precedente di un gruppo».
 - **Non la cambiano**: i fader dello SHOW, i playback, le azioni delle cue e «Prova» in Scene.

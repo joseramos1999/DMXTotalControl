@@ -1267,6 +1267,8 @@ QString RemoteServer::itemLabel(const QVariantMap &item, const QString &sectionT
         else if (target == "scene" || target == "sceneRun") names.append(functionName(t.value("functionId")));
         else if (target == "sceneDimmer") names.append(tr("Dimmer of %1").arg(functionName(t.value("functionId"))));
         else if (target == "sceneSpeed") names.append(tr("Speed of %1").arg(functionName(t.value("functionId"))));
+        else if (target == "sceneSize") names.append(tr("Size of %1").arg(functionName(t.value("functionId"))));
+        else if (target == "scenePhase") names.append(tr("Phase of %1").arg(functionName(t.value("functionId"))));
         else if (target == "mixerDimmer") names.append(tr("Dimmer"));
         else if (target == "moveSpeed") names.append(tr("Movement speed"));
         else if (target == "cueSpeed") names.append(tr("Cue speed"));
@@ -1342,6 +1344,8 @@ QVariantMap RemoteServer::describeNode(const QVariantMap &node, int page) const
             // speed), as on the SHOW; one that plays a scene first shows it
             // stopped at the end that stops it
             d.insert("speed", ShowSurface::isSpeed(item));
+            // the live size (0 to 200 %) or phase (0 to 359 degrees) of an FX
+            d.insert("fx", ShowSurface::fxControl(item));
             d.insert("run", targets.isEmpty() == false && targets.first().toMap().value("target").toString() == "sceneRun");
             d.insert("flash", type == "faders" && item.value("flash", true).toBool());
             d.insert("encoder", item.value("encoder", false));

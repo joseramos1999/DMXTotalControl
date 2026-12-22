@@ -2788,6 +2788,7 @@ private slots:
     void fxPlanControlsOnScreen();
     // DMX Total Control (FX ola C, part 2): the eleven macros of «En el plano»
     void fxPlanMacros();
+    void liveFxSizeAndPhase();
 
 private:
     Doc *m_doc = nullptr;
@@ -22440,6 +22441,7 @@ void Backend_Test::remoteFaderRanges()
     QVERIFY(layoutItem(dials, 3).value("speed").toBool() == false);
     QVERIFY(fader.value("speed").toBool() == false);
     QVERIFY(dimmer.value("speed").toBool() == false);
+    QCOMPARE(dimmer.value("fx").toString(), QString());
     // the state: the master at full, above the range (the top of the fader)
     QCOMPARE_LEVEL(stateItem(faders, 0).value("level").toDouble(), 1.0);
     QCOMPARE_LEVEL(stateItem(faders, 0).value("value").toDouble(), 1.0);
@@ -68617,6 +68619,121 @@ void Backend_Test::setupProbesWaitingAddressOffers()
     snapshot = netSnapshot(snapshot << netAddress("10.0.0.66", "eth4"));
     waiting = probeFind(SetupProbes::outputs(core.doc(), {}, snapshot, watcher), "output.waiting:Test Net|10.0.0.66");
     QCOMPARE(waiting.actions.size(), 1);
+}
+
+void Backend_Test::liveFxSizeAndPhase()
+{
+    // the live size (0 to 200 %) and phase (0 to 359 degrees) of an FX from a
+    // fader of the SHOW or a mapping: in a group, its option (as in
+    // Properties, saved); in no group, the FX itself (not saved)
+    DtcCore core;
+    SelectionShow show(core);
+    Doc *doc = core.doc();
+    ShowSurface *surface = core.surface();
+    ControlMapper *mapper = core.mapping();
+    ZoneManager *zones = core.zones();
+    const quint32 dimmer = doc->fixtures().first()->id();
+    auto addFx = [&](const QString &name) {
+        FXScene *fx = new FXScene(doc);
+        fx->setName(name);
+        fx->setFixtures({ dimmer });
+        fx->setLayers({ FxTools::defaultLayer("dimmer") });
+        doc->addFunction(fx);
+        return fx;
+    };
+    FXScene *grouped = addFx("Grouped"), *loose = addFx("Loose");
+    show.a->addFunction(grouped->id());
+    auto target = [](const char *kind, int fid) { return QVariantMap({ { "target", kind }, { "functionId", fid } }); };
+    auto fader = [](const QVariantList &targets) { return QVariantMap({ { "targets", targets } }); };
+    auto option = [&](const char *key) { return show.a->options(grouped->id()).value(key).toDouble(); };
+
+    for (FXScene *fx : { grouped, loose })
+    {
+        const QVariantMap size = fader({ target("sceneSize", int(fx->id())) });
+        const QVariantMap phase = fader({ target("scenePhase", int(fx->id())) });
+        // as it is: 100 %, 0 degrees; a double click puts it back there
+        QCOMPARE_LEVEL(surface->level(size), 0.5);
+        QCOMPARE_LEVEL(surface->level(phase), 0.0);
+        QCOMPARE_LEVEL(surface->resetLevel(size), 0.5);
+        QCOMPARE_LEVEL(surface->resetLevel(phase), 0.0);
+        QCOMPARE(ShowSurface::fxControl(size), QString("sceneSize"));
+        QCOMPARE(ShowSurface::fxControl(phase), QString("scenePhase"));
+        doc->resetModified();
+        for (int step = 0; step <= 4; step++)
+        {
+            surface->setLevel(size, step / 4.0);
+            QCOMPARE_LEVEL(surface->level(size), step / 4.0);
+            surface->setLevel(phase, step / 4.0);
+            QVERIFY(qAbs(surface->level(phase) - step / 4.0) < 0.002);
+        }
+        QCOMPARE(doc->isModified(), fx == grouped);
+    }
+    QCOMPARE_LEVEL(option("size"), 2.0);
+    QCOMPARE_LEVEL(option("phase"), 359);
+    QCOMPARE_LEVEL(loose->getAttributeValue(FXScene::Size), 2.0);
+    QCOMPARE_LEVEL(loose->getAttributeValue(FXScene::Phase), 359);
+    // several of the same control are that control; mixed, or anything else: none
+    const QVariantMap a = target("sceneSize", int(grouped->id())), b = target("sceneSize", int(loose->id()));
+    QCOMPARE(ShowSurface::fxControl(fader({ a, b })), QString("sceneSize"));
+    QCOMPARE(ShowSurface::fxControl(fader({ a, target("scenePhase", int(loose->id())) })), QString());
+    QCOMPARE(ShowSurface::fxControl(fader({ a, target("sceneDimmer", int(loose->id())) })), QString());
+    QCOMPARE(ShowSurface::fxControl(fader({})), QString());
+    // a scene without FX of its own: nothing to change
+    const QVariantMap plain = fader({ target("sceneSize", int(show.scenes[4])) });
+    surface->setLevel(plain, 1.0);
+    QCOMPARE_LEVEL(surface->level(plain), 0.5);
+
+    // while it plays, too
+    show.a->trigger(grouped->id());
+    QTRY_VERIFY(grouped->isRunning());
+    surface->setLevel(fader({ a }), 0.25);
+    QCOMPARE_LEVEL(grouped->getAttributeValue(FXScene::Size), 0.5);
+    surface->setLevel(fader({ target("scenePhase", int(grouped->id())) }), 90 / 359.0);
+    QCOMPARE_LEVEL(grouped->getAttributeValue(FXScene::Phase), 90);
+    show.a->stop(grouped->id());
+    QTRY_VERIFY(grouped->isRunning() == false);
+
+    // the selected scene, from a mapping: none, then each one
+    const int selected = mapper->selectedSceneId();
+    const int id = mapper->addMapping({ { "target", "sceneSize" }, { "functionId", selected }, { "source", "midi" },
+                                        { "channel", 7 } });
+    QCOMPARE(mapper->describeTarget(mapper->mapping(id)), QString("Live size of a scene — the selected scene"));
+    QVERIFY(mapper->usesSelectedScene());
+    zones->selectScene(show.scenes[0]);
+    mapper->handleInput("midi", "MIDI|Test", 7, QString(), 255);
+    QCOMPARE_LEVEL(option("size"), 0.5);
+    zones->selectScene(grouped->id());
+    mapper->handleInput("midi", "MIDI|Test", 7, QString(), 254);
+    QVERIFY(qAbs(option("size") - 2.0) < 0.01);
+    QVERIFY(qAbs(mapper->targetLevel(target("sceneSize", selected)) - 1.0) < 0.01);
+    QCOMPARE_LEVEL(loose->getAttributeValue(FXScene::Size), 2.0);
+    zones->selectScene(loose->id());
+    mapper->handleInput("midi", "MIDI|Test", 7, QString(), 0);
+    QCOMPARE_LEVEL(loose->getAttributeValue(FXScene::Size), 0.0);
+    QVERIFY(qAbs(option("size") - 2.0) < 0.01);
+
+    // Alt+click on it: a fader of that control
+    const QVariantMap where = surface->addFromTarget(target("scenePhase", int(loose->id())));
+    const QVariantList made = ShowSurface::faderTargets(surface->item(where.value("page").toInt(), where.value("section").toString(),
+                                                                      where.value("cell").toInt()));
+    QCOMPARE(made.count(), 1);
+    QCOMPARE(made.first().toMap().value("target").toString(), QString("scenePhase"));
+    QCOMPARE(made.first().toMap().value("functionId").toUInt(), loose->id());
+
+    // moved on its own, then in a group: it plays as the group says
+    show.b->addFunction(loose->id());
+    QCOMPARE_LEVEL(surface->level(fader({ b })), 0.5);
+    show.b->trigger(loose->id());
+    QTRY_VERIFY(loose->isRunning());
+    QCOMPARE_LEVEL(loose->getAttributeValue(FXScene::Size), 1.0);
+    QCOMPARE_LEVEL(loose->getAttributeValue(FXScene::Phase), 0);
+    show.b->stop(loose->id());
+    QTRY_VERIFY(loose->isRunning() == false);
+
+    // deleted: nothing left to move
+    QVERIFY(doc->deleteFunction(loose->id()));
+    surface->setLevel(fader({ b }), 1.0);
+    QCOMPARE_LEVEL(surface->level(fader({ b })), 0.5);
 }
 
 #undef QCOMPARE_LEVEL

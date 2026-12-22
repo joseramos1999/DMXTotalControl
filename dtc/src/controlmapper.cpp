@@ -125,12 +125,17 @@ static bool isLiveTimeTarget(const QString &target)
  *  last one pressed): a deleted function is -1, so this one stays */
 #define SELECTED_SCENE -2
 
-/** A scene, its live dimmer or speed, on the selected scene */
+/** A scene, or one of its live controls */
+static bool isSceneTarget(const QString &target)
+{
+    return target == "scene" || target == "sceneDimmer" || target == "sceneSpeed" ||
+           target == "sceneSize" || target == "scenePhase";
+}
+
+/** A scene, or one of its live controls, on the selected scene */
 static bool onSelectedScene(const QVariantMap &m)
 {
-    const QString target = m.value("target").toString();
-    return (target == "scene" || target == "sceneDimmer" || target == "sceneSpeed") &&
-           m.value("functionId", -1).toInt() == SELECTED_SCENE;
+    return isSceneTarget(m.value("target").toString()) && m.value("functionId", -1).toInt() == SELECTED_SCENE;
 }
 
 void ControlMapper::rangeOf(const QVariantMap &m, qreal &min, qreal &max, bool &invert)
@@ -1940,6 +1945,8 @@ QVariantList ControlMapper::targets() const
         << t("groupMaster", "fader", tr("Master of a group"), "zone")
         << t("sceneDimmer", "fader", tr("Live dimmer of a scene"), "function")
         << t("sceneSpeed", "fader", tr("Live speed of a scene"), "function")
+        << t("sceneSize", "fader", tr("Live size of a scene"), "function")
+        << t("scenePhase", "fader", tr("Live phase of a scene"), "function")
         << t("bpm", "fader", tr("BPM"), "")
         << t("mixerDimmer", "fader", tr("Mixer: dimmer"), "mixer")
         << t("mixerHue", "fader", tr("Mixer: hue"), "mixer")
@@ -2193,8 +2200,7 @@ bool ControlMapper::drivesNothing(const QVariantMap &m) const
     // (Parte 2 · 6) what describeTarget() names as gone
     const QString target = m.value("target").toString();
     const int functionId = m.value("functionId", -1).toInt();
-    if (target == QLatin1String("scene") || target == QLatin1String("sceneDimmer") ||
-        target == QLatin1String("sceneSpeed"))
+    if (isSceneTarget(target))
     {
         // (-2: the selected scene)
         if (functionId == SELECTED_SCENE)
@@ -2779,7 +2785,7 @@ QString ControlMapper::describeTarget(const QVariantMap &m) const
     QString detail;
     if (Function *f = m_core->doc()->function(m.value("functionId").toUInt()))
     {
-        if (target == "scene" || target == "sceneDimmer" || target == "sceneSpeed")
+        if (isSceneTarget(target))
             detail = f->name();
     }
     if (onSelectedScene(m))
@@ -4140,6 +4146,8 @@ qreal ControlMapper::faderValue(const QVariantMap &m) const
         // speed it plays at: that of a SHOW fader on this run, if any)
         return (std::log10(owner->speed(fid)) + 1.0) / 2.0;
     }
+    if (target == "sceneSize" || target == "scenePhase")
+        return m_core->surface()->level({ { "target", target }, { "functionId", fid } });
     if (target == "bpm")
         return (m_core->bpm() - 20) / 280.0;
     if (target == "playbackFader")
@@ -4208,6 +4216,8 @@ void ControlMapper::applyFader(const QVariantMap &m, qreal value)
             }
         }
     }
+    else if (target == "sceneSize" || target == "scenePhase")
+        m_core->surface()->setLevel({ { "target", target }, { "functionId", fid } }, value);
     else if (target == "bpm")
         m_core->setBpm(qRound(20 + value * 280));
     else if (target == "playbackFader")

@@ -1164,6 +1164,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>deleted page</source>
         <translation>page supprimée</translation>
     </message>
+    <message>
+        <source>Live size of a scene</source>
+        <translation>Taille en direct d’une scène</translation>
+    </message>
+    <message>
+        <source>Live phase of a scene</source>
+        <translation>Phase en direct d’une scène</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -12701,6 +12709,14 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Fade to black</source>
         <translation>Fondu au noir</translation>
     </message>
+    <message>
+        <source>Size of %1</source>
+        <translation>Taille de %1</translation>
+    </message>
+    <message>
+        <source>Phase of %1</source>
+        <translation>Phase de %1</translation>
+    </message>
 </context>
 <context>
     <name>SafetyManager</name>
@@ -13803,6 +13819,14 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>The light goes down in this time, then Blackout comes (Blackout off brings it back). Pressed again, or Blackout: at once. It disarms the special effects. Lit while it fades.</source>
         <translation>La lumière baisse pendant cette durée, puis le Blackout arrive (le Blackout enlevé, elle revient). Appuyé de nouveau, ou le Blackout&#xa0;: tout de suite. Il désarme les effets spéciaux. Allumé pendant le fondu.</translation>
+    </message>
+    <message>
+        <source>Size of the FX of a scene</source>
+        <translation>Taille du FX d’une scène</translation>
+    </message>
+    <message>
+        <source>Phase of the FX of a scene</source>
+        <translation>Phase du FX d’une scène</translation>
     </message>
 </context>
 <context>
@@ -15918,6 +15942,14 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Cue speed</source>
         <translation>Vitesse des cues</translation>
     </message>
+    <message>
+        <source>Size of %1</source>
+        <translation>Taille de %1</translation>
+    </message>
+    <message>
+        <source>Phase of %1</source>
+        <translation>Phase de %1</translation>
+    </message>
 </context>
 <context>
     <name>SurfaceFader</name>
@@ -15960,6 +15992,14 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Cue speed</source>
         <translation>Vitesse des cues</translation>
+    </message>
+    <message>
+        <source>Size of %1</source>
+        <translation>Taille de %1</translation>
+    </message>
+    <message>
+        <source>Phase of %1</source>
+        <translation>Phase de %1</translation>
     </message>
 </context>
 <context>

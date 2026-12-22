@@ -110,7 +110,7 @@ Les **faders** :
 |---|---|
 | Grand master | Le GM. |
 | Master d’un groupe | Le master de ce groupe. |
-| Dimmer en direct d’une scène / Vitesse en direct d’une scène | Les curseurs en direct de la scène choisie (ou « La scène sélectionnée »). |
+| Dimmer en direct d’une scène / Vitesse en direct d’une scène / Taille en direct d’une scène / Phase en direct d’une scène | Les curseurs en direct de la scène choisie (ou « La scène sélectionnée »). La taille (0–200 %, 100 % au milieu) et la phase (0–359°) sont celles de ses FX. |
 | BPM | Le tempo. |
 | Mixeur : dimmer, teinte, saturation, vitesse du stroboscope | Sur la bande choisie. |
 | Fader du SHOW | Un fader du SHOW entier. |
@@ -122,7 +122,7 @@ Pour les playbacks, vous choisissez la **page** (« Page actuelle (suit) », q
 
 ### La scène sélectionnée
 
-Dans « Lancer une scène », « Dimmer en direct d’une scène » et « Vitesse en direct d’une scène », la liste des scènes commence par **« La scène sélectionnée »**. Ce mappage agit sur la dernière scène sur laquelle vous avez appuyé.
+Dans « Lancer une scène », « Dimmer en direct d’une scène », « Vitesse en direct d’une scène », « Taille en direct d’une scène » et « Phase en direct d’une scène », la liste des scènes commence par **« La scène sélectionnée »**. Ce mappage agit sur la dernière scène sur laquelle vous avez appuyé.
 
 - **Sélectionnent une scène** : appuyer dessus dans Direct, sur un bouton du SHOW, sur un contrôleur ou sur le téléphone, et la lancer avec « Scène suivante d’un groupe » ou « Scène précédente d’un groupe ».
 - **Ne la changent pas** : les faders du SHOW, les playbacks, les actions des cues et « Essayer » dans Scènes.

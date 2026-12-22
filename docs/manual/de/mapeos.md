@@ -110,7 +110,7 @@ Die **Fader**:
 |---|---|
 | Grand Master | Den GM. |
 | Master einer Gruppe | Den Master dieser Gruppe. |
-| Live-Dimmer einer Szene / Live-Tempo einer Szene | Die Live-Schieberegler der gewählten Szene (oder „Die ausgewählte Szene“). |
+| Live-Dimmer einer Szene / Live-Tempo einer Szene / Live-Größe einer Szene / Live-Phase einer Szene | Die Live-Schieberegler der gewählten Szene (oder „Die ausgewählte Szene“). Die Größe (0–200 %, 100 % in der Mitte) und die Phase (0–359°) sind die ihrer FX. |
 | BPM | Das Tempo. |
 | Mischer: Dimmer, Farbton, Sättigung, Stroboskop-Tempo | Im gewählten Kanalzug. |
 | Fader der SHOW | Einen ganzen SHOW-Fader. |
@@ -122,7 +122,7 @@ Für die Playbacks wählen Sie die **Seite** („Aktuelle Seite (folgt)“, die 
 
 ### Die ausgewählte Szene
 
-Bei „Szene starten“, „Live-Dimmer einer Szene“ und „Live-Tempo einer Szene“ beginnt die Liste der Szenen mit **„Die ausgewählte Szene“**. Diese Zuordnung wirkt auf die Szene, die Sie zuletzt gedrückt haben.
+Bei „Szene starten“, „Live-Dimmer einer Szene“, „Live-Tempo einer Szene“, „Live-Größe einer Szene“ und „Live-Phase einer Szene“ beginnt die Liste der Szenen mit **„Die ausgewählte Szene“**. Diese Zuordnung wirkt auf die Szene, die Sie zuletzt gedrückt haben.
 
 - **So wird eine Szene ausgewählt**: Sie drücken sie in Live, auf einer Taste der SHOW, auf einem Controller oder auf dem Smartphone, oder Sie starten sie mit „Nächste Szene einer Gruppe“ oder „Vorherige Szene einer Gruppe“.
 - **Das ändert sie nicht**: die Fader der SHOW, die Playbacks, die Aktionen der Cues und „Testen“ in Szenen.

@@ -110,7 +110,7 @@ Os **faders**:
 |---|---|
 | Grand master | O GM. |
 | Master de um grupo | O master desse grupo. |
-| Dimmer ao vivo de uma cena / Velocidade ao vivo de uma cena | Os controles deslizantes ao vivo da cena escolhida (ou “A cena selecionada”). |
+| Dimmer ao vivo de uma cena / Velocidade ao vivo de uma cena / Tamanho ao vivo de uma cena / Fase ao vivo de uma cena | Os controles deslizantes ao vivo da cena escolhida (ou “A cena selecionada”). O tamanho (0–200 %, 100 % no meio) e a fase (0–359°) são os dos FX dela. |
 | BPM | O tempo. |
 | Mixer: dimmer, matiz, saturação, velocidade do strobo | Na tira escolhida. |
 | Fader do SHOW | Um fader do SHOW inteiro. |
@@ -122,7 +122,7 @@ Para os playbacks escolhe-se a **página** (“Página atual (acompanha)”, que
 
 ### A cena selecionada
 
-Em “Disparar uma cena”, “Dimmer ao vivo de uma cena” e “Velocidade ao vivo de uma cena”, a lista de cenas começa com **“A cena selecionada”**. Esse mapeamento atua sobre a última cena que você tocou.
+Em “Disparar uma cena”, “Dimmer ao vivo de uma cena”, “Velocidade ao vivo de uma cena”, “Tamanho ao vivo de uma cena” e “Fase ao vivo de uma cena”, a lista de cenas começa com **“A cena selecionada”**. Esse mapeamento atua sobre a última cena que você tocou.
 
 - **Selecionam uma cena**: tocá-la em Ao vivo, em um botão do SHOW, em um controlador ou no celular, e dispará-la com “Próxima cena de um grupo” ou “Cena anterior de um grupo”.
 - **Não a mudam**: os faders do SHOW, os playbacks, as ações das cues nem “Testar” em Cenas.

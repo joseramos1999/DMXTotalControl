@@ -988,13 +988,14 @@ void Zone::applyLiveControls(quint32 fid)
     QHash<int, int> &overrides = m_liveOverrides[fid];
 
     // request an override the first time a control moves from its default
+    // (or its scene doesn't have it: moved before it was in a group)
     auto set = [&](int attribute, qreal value, bool isDefault)
     {
         if (overrides.contains(attribute))
         {
             f->adjustAttribute(value, overrides.value(attribute));
         }
-        else if (isDefault == false)
+        else if (isDefault == false || qFuzzyCompare(1.0 + f->getAttributeValue(attribute), 1.0 + value) == false)
         {
             int id = f->requestAttributeOverride(attribute, value);
             if (id != Function::invalidAttributeId())

@@ -110,7 +110,7 @@ The **faders**:
 |---|---|
 | Grand master | The GM. |
 | Master of a group | The master of that group. |
-| Live dimmer of a scene / Live speed of a scene | The live sliders of the chosen scene (or “The selected scene”). |
+| Live dimmer of a scene / Live speed of a scene / Live size of a scene / Live phase of a scene | The live sliders of the chosen scene (or “The selected scene”). The size (0–200 %, 100 % in the middle) and the phase (0–359°) are those of its FX. |
 | BPM | The tempo. |
 | Mixer: dimmer, hue, saturation, strobe speed | On the chosen strip. |
 | Fader of the SHOW | A whole SHOW fader. |
@@ -122,7 +122,7 @@ For playbacks you choose the **page** (“Current page (follows)”, which follo
 
 ### The selected scene
 
-In “Play a scene”, “Live dimmer of a scene” and “Live speed of a scene”, the list of scenes starts with **“The selected scene”**. That mapping acts on the last scene you pressed.
+In “Play a scene”, “Live dimmer of a scene”, “Live speed of a scene”, “Live size of a scene” and “Live phase of a scene”, the list of scenes starts with **“The selected scene”**. That mapping acts on the last scene you pressed.
 
 - **These select a scene**: pressing it in Live, on a SHOW button, on a controller or on the phone, and starting it with “Next scene of a group” or “Previous scene of a group”.
 - **These don’t change it**: the SHOW faders, the playbacks, the actions of the cues and “Try” in Scenes.

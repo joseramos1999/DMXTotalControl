@@ -41,6 +41,7 @@
 
 #include "functionparent.h"
 #include "fxscene.h"
+#include "curvefx.h"
 #include "efx.h"
 #include "efxfixture.h"
 #include "chaser.h"
@@ -1445,9 +1446,26 @@ bool ShowSurface::isSpeed(const QVariantMap &item)
     return targets.isEmpty() == false;
 }
 
+QString ShowSurface::fxControl(const QVariantMap &item)
+{
+    QString control;
+    const QVariantList targets = faderTargets(item);
+    for (const QVariant &v : targets)
+    {
+        const QString kind = v.toMap().value("target").toString();
+        if ((kind != "sceneSize" && kind != "scenePhase") || (control.isEmpty() == false && control != kind))
+            return QString();
+        control = kind;
+    }
+    return control;
+}
+
 qreal ShowSurface::resetLevel(const QVariantMap &item) const
 {
     const QVariantList targets = faderTargets(item);
+    // (the size of the FX: 100 %)
+    if (fxControl(item) == "sceneSize")
+        return positionOf(item, 0.5);
     if (targets.count() == 1 && targets.first().toMap().value("target").toString() == "bpm")
         return positionOf(item, (90 - 20) / 280.0);
     if (isSpeed(item) == false)
@@ -1719,6 +1737,17 @@ void ShowSurface::applySceneDimmer(Function *f, qreal dimmer)
     f->adjustAttribute(dimmer, Function::Intensity);
 }
 
+/** The live size or phase of the FX of $f (-1: it has none of its own; the
+ *  size of a Move FX is saved with it, only its group changes it live) */
+static int fxAttribute(const Function *f, bool size)
+{
+    if (qobject_cast<const FXScene *>(f) != nullptr)
+        return size ? FXScene::Size : FXScene::Phase;
+    if (qobject_cast<const CurveFX *>(f) != nullptr)
+        return size ? CurveFX::Size : CurveFX::Phase;
+    return -1;
+}
+
 void ShowSurface::setTargetLevel(const QVariantMap &t, qreal level)
 {
     QString target = t.value("target").toString();
@@ -1762,6 +1791,23 @@ void ShowSurface::setTargetLevel(const QVariantMap &t, qreal level)
         // a scene in no group: its live speed (not saved with the show)
         else if (Function *f = m_doc->function(fid))
             f->setSpeedFactor(speed);
+    }
+    else if (target == "sceneSize" || target == "scenePhase")
+    {
+        // the size of its FX, 0 to 200 % (100 % in the middle), or their
+        // phase, 0 to 359 degrees (the top isn't the bottom again)
+        const quint32 fid = t.value("functionId").toUInt();
+        const bool size = target == "sceneSize";
+        const qreal live = size ? level * 2.0 : qRound(level * 359.0);
+        if (Zone *owner = zoneFor(fid))
+            owner->setOption(fid, size ? "size" : "phase", live);
+        // an FX scene in no group: its live value (not saved with the show)
+        else if (Function *f = m_doc->function(fid))
+        {
+            const int attribute = fxAttribute(f, size);
+            if (attribute >= 0)
+                f->adjustAttribute(live, attribute);
+        }
     }
     else if (target == "sceneRun")
     {
@@ -2192,6 +2238,21 @@ qreal ShowSurface::targetLevel(const QVariantMap &t) const
         else if (Function *f = m_doc->function(fid))
             speed = f->speedFactor();
         return qBound(0.0, (std::log10(speed) + 1.0) / 2.0, 1.0);
+    }
+    if (target == "sceneSize" || target == "scenePhase")
+    {
+        const quint32 fid = t.value("functionId").toUInt();
+        const bool size = target == "sceneSize";
+        qreal live = size ? 1.0 : 0.0;
+        if (Zone *owner = zoneFor(fid))
+            live = owner->options(fid).value(size ? "size" : "phase").toDouble();
+        else if (const Function *f = m_doc->function(fid))
+        {
+            const int attribute = fxAttribute(f, size);
+            if (attribute >= 0)
+                live = f->getAttributeValue(attribute);
+        }
+        return qBound(0.0, size ? live / 2.0 : live / 359.0, 1.0);
     }
     if (target == "sceneRun")
     {
@@ -3443,9 +3504,9 @@ QVariantMap ShowSurface::addFromTarget(const QVariantMap &origin, int page)
             t = QVariantMap({ { "target", "group" }, { "zoneId", target.value("zoneId", -1) } });
         else if (kind == "mixerDimmer")
             t = QVariantMap({ { "target", "mixerDimmer" }, { "mixerId", target.value("mixerId", -1) } });
-        // (the same speed: of its group, or of the scene alone)
-        else if (kind == "sceneSpeed")
-            t = QVariantMap({ { "target", "sceneSpeed" }, { "functionId", target.value("functionId", -1) } });
+        // (the same live control: of its group, or of the scene alone)
+        else if (kind == "sceneSpeed" || kind == "sceneSize" || kind == "scenePhase")
+            t = QVariantMap({ { "target", kind }, { "functionId", target.value("functionId", -1) } });
         else
         {
             t = QVariantMap({ { "target", "map" }, { "map", target } });
