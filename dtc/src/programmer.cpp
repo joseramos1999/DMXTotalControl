@@ -108,6 +108,13 @@ Programmer::Programmer(Doc *doc, ZoneManager *zones, QObject *parent)
     // the programmer values on the channels of the FX are their base
     connect(this, &Programmer::valuesChanged, this, &Programmer::syncFx);
     connect(this, &Programmer::selectionChanged, this, &Programmer::slotSelectionChanged);
+
+    // (each change starts it again: a fader that moves is one step)
+    m_settle.setSingleShot(true);
+    m_settle.setInterval(400);
+    connect(&m_settle, &QTimer::timeout, this, &Programmer::settle);
+    connect(this, &Programmer::fxChanged, &m_settle, qOverload<>(&QTimer::start));
+    connect(this, &Programmer::lookLoaded, this, &Programmer::forgetHistory);
 }
 
 Programmer::~Programmer()
@@ -119,6 +126,140 @@ Programmer::~Programmer()
     delete m_fx;
     delete m_source;
     delete m_highlightSource;
+}
+
+/*********************************************************************
+ * Undo
+ *********************************************************************/
+
+Programmer::Look Programmer::look() const
+{
+    return { m_values, m_paletteRefs, m_fxLayers, m_sharedPlaces };
+}
+
+void Programmer::settle()
+{
+    m_settle.stop();
+    const Look now = look();
+    if (now == m_settled)
+        return;
+    m_undo.append(m_settled);
+    if (m_undo.count() > 100)
+        m_undo.removeFirst();
+    m_redo.clear();
+    m_settled = now;
+    emit historyChanged();
+}
+
+void Programmer::forgetHistory()
+{
+    m_settle.stop();
+    m_settled = look();
+    if (m_undo.isEmpty() && m_redo.isEmpty())
+        return;
+    m_undo.clear();
+    m_redo.clear();
+    emit historyChanged();
+}
+
+QVariantMap Programmer::history() const
+{
+    return { { "canUndo", m_undo.isEmpty() == false },
+             { "canRedo", m_redo.isEmpty() == false },
+             { "undo", m_undo.isEmpty() ? QString() : changeText(m_undo.last(), m_settled) },
+             { "redo", m_redo.isEmpty() ? QString() : changeText(m_settled, m_redo.last()) } };
+}
+
+QString Programmer::undo()
+{
+    return step(m_undo, m_redo);
+}
+
+QString Programmer::redo()
+{
+    return step(m_redo, m_undo);
+}
+
+QString Programmer::step(QList<Look> &from, QList<Look> &to)
+{
+    // (what is still moving counts; a new change leaves nothing to redo)
+    settle();
+    if (from.isEmpty())
+        return QString();
+    const Look before = m_settled;
+    const Look wanted = from.takeLast();
+    const QString text = &from == &m_undo ? changeText(wanted, before) : changeText(before, wanted);
+    to.append(before);
+    putLook(wanted);
+    m_settle.stop();
+    m_settled = look();
+    emit historyChanged();
+    return text;
+}
+
+void Programmer::putLook(const Look &look)
+{
+    // (it was here: a protected special effect in it stays, still never sent,
+    // and so does a stand-in)
+    const QScopedValueRollback<ProtectedRule> rule(m_protectedRule, ProtectedRule::Keep);
+    const QScopedValueRollback<bool> loading(m_lookLoading, true);
+    m_fxLayers = look.fx;
+    m_sharedPlaces = look.shared;
+    for (auto it = m_values.begin(); it != m_values.end();)
+    {
+        if (look.values.contains(it.key()))
+        {
+            ++it;
+            continue;
+        }
+        m_source->unset(it.key().first, it.key().second);
+        it = m_values.erase(it);
+    }
+    for (auto it = look.values.cbegin(); it != look.values.cend(); ++it)
+    {
+        auto held = m_values.constFind(it.key());
+        if (held == m_values.constEnd() || held.value() != it.value())
+            setValue(it.key().first, it.key().second, it.value());
+    }
+    m_paletteRefs = look.refs;
+    // (it syncs the FX: their channels go from the source to them, or back)
+    notifyValues();
+}
+
+QString Programmer::changeText(const Look &from, const Look &to) const
+{
+    // what changed ("Colour, Position") and on how many fixtures
+    QStringList names;
+    QSet<quint32> fixtures;
+    const QString groups[] = { tr("Intensity"), tr("Colour"), tr("Position"), tr("Beam") };
+    bool changed[4] = { false, false, false, false };
+    auto compare = [&](const Look &a, const Look &b) {
+        for (auto it = a.values.cbegin(); it != a.values.cend(); ++it)
+        {
+            auto other = b.values.constFind(it.key());
+            if (other != b.values.constEnd() && other.value() == it.value() &&
+                a.refs.value(it.key(), -1) == b.refs.value(it.key(), -1))
+                continue;
+            fixtures.insert(it.key().first);
+            const Fixture *fxi = m_doc->fixture(it.key().first);
+            const int group = Cuelist::timeGroupOf(fxi != nullptr ? fxi->channel(it.key().second) : nullptr);
+            changed[group < 0 ? 3 : group] = true;
+        }
+    };
+    compare(from, to);
+    compare(to, from);
+    for (int i = 0; i < 4; i++)
+        if (changed[i])
+            names.append(groups[i]);
+    if (from.fx != to.fx)
+    {
+        names.append(tr("FX"));
+        for (const QList<FXScene::Layer> &layers : { from.fx, to.fx })
+            for (const FXScene::Layer &layer : layers)
+                if (from.fx.contains(layer) == false || to.fx.contains(layer) == false)
+                    fixtures.unite(QSet<quint32>(layer.fixtures.cbegin(), layer.fixtures.cend()));
+    }
+    return names.join(QLatin1String(", ")) + QStringLiteral(" · ") + tr("%n fixture(s)", "", int(fixtures.count()));
 }
 
 /*********************************************************************
@@ -1052,6 +1193,8 @@ bool Programmer::loadParts(const QMap<QPair<quint32, quint32>, uchar> &values, c
 
 void Programmer::slotFixtureRemoved(quint32 fixtureId)
 {
+    // (after what it does: a look with what was there can't come back)
+    const auto forget = qScopeGuard([this]() { forgetHistory(); });
     // a show cleared: everything goes at once (slotDocCleared), not a
     // fixture at a time, each one telling the selection, the values and
     // the FX again
@@ -1083,6 +1226,8 @@ void Programmer::slotFixtureRemoved(quint32 fixtureId)
 
 void Programmer::slotFixtureChanged(quint32 fixtureId)
 {
+    // (after what it does: a look with what was there can't come back)
+    const auto forget = qScopeGuard([this]() { forgetHistory(); });
     Fixture *fxi = m_doc->fixture(fixtureId);
     if (fxi == nullptr)
         return;
@@ -1191,6 +1336,7 @@ void Programmer::slotDocCleared()
     emit selectionChanged();
     emit valuesChanged();
     emit channelsChanged();
+    forgetHistory();
 }
 
 void Programmer::selectFixtures(const QVariantList &fixtureIds, bool additive)
@@ -4124,6 +4270,8 @@ void Programmer::slotGroupChanged(quint32 groupId)
 
 void Programmer::slotProtectionChanged()
 {
+    // (after what it does: a look with what was there can't come back)
+    const auto forget = qScopeGuard([this]() { forgetHistory(); });
     m_mixedValid = false;
     // (a show loading tells it often: nothing here then)
     if (m_selection.isEmpty() && m_values.isEmpty() && m_fxLayers.isEmpty() && m_highlight == false)
@@ -4416,10 +4564,13 @@ QHash<QPair<quint32, quint32>, int> Programmer::paletteRefs() const
 
 void Programmer::setPaletteRefs(const QHash<QPair<quint32, quint32>, int> &refs)
 {
+    // (a palette recorded from the values: nothing to undo by itself)
+    settle();
     m_paletteRefs.clear();
     for (auto it = refs.cbegin(); it != refs.cend(); ++it)
         if (m_values.contains(it.key()))
             m_paletteRefs.insert(it.key(), it.value());
+    m_settled.refs = m_paletteRefs;
     emit valuesChanged();
 }
 
@@ -4477,6 +4628,8 @@ void Programmer::setPaletteValue(quint32 fixtureId, quint32 channel, uchar value
 
 void Programmer::forgetPalette(int paletteId)
 {
+    // (after what it does: a look with what was there can't come back)
+    const auto forget = qScopeGuard([this]() { forgetHistory(); });
     for (auto it = m_paletteRefs.begin(); it != m_paletteRefs.end();)
     {
         if (it.value() == paletteId)

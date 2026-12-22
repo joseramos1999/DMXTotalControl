@@ -350,10 +350,11 @@ Die Befehlszeile funktioniert wie die eines Lichtpults. Beim Öffnen von Program
 | `REL` | Gibt die Änderungen der Auswahl frei. |
 | `CLEAR` | Leert den Programmer. |
 | `@ 50 TIME 3` | Kommt in 3 Sekunden an. `TIME 3` stellt die **„Zeit“** der Kopfzeile ein; `TIME 0` nimmt sie weg. |
+| `UNDO` / `REDO` | Macht die letzte Änderung des Programmers rückgängig oder stellt sie wieder her. |
 
 Befehle lassen sich verketten: `1 THRU 4 @ FULL COL 2` wählt aus, setzt den Dimmer auf voll und wendet die Farbpalette 2 an.
 
-Die Wörter funktionieren auch auf Spanisch: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… und abgekürzt: THR, FL, GRP (oder G), CLR, LOC, HI, SIG, ANT, REL.
+Die Wörter funktionieren auch auf Spanisch: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, DESHACER, REHACER, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… und abgekürzt: THR, FL, GRP (oder G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Cuelist-Befehle
 
@@ -415,6 +416,7 @@ Das Menü **„Snapshot“** enthält:
 - **„Alles zurücksetzen“** (oder `CLEAR`): gibt den ganzen Programmer frei, Werte und FX.
 - **„Auswahl zurücksetzen“** (oder `REL`): nur die ausgewählten Fixtures.
 - Das **×** einer Karte oder eines Faders: nur diesen Kanal.
+- Die Pfeile **Rückgängig** und **Wiederherstellen** neben der Befehlszeile (auch **Strg+Z** und **Strg+Y** oder `UNDO` und `REDO`) machen die Änderungen an Werten und FX eine nach der anderen rückgängig und stellen sie wieder her, bis zu 100; einen Fader zu bewegen ist eine einzige Änderung. Fahren Sie mit der Maus darüber, um zu sehen, was sie rückgängig machen: „Rückgängig: Farbe · 6 Fixtures“. Die Auswahl bleibt, wie sie ist. Es beginnt von vorn, wenn Sie eine Szene oder eine Cue laden, wenn sich der Patch ändert und wenn eine Palette aktualisiert oder gelöscht wird. Hatten Sie eine Cue geladen und machen **„Alles zurücksetzen“** rückgängig, kommen ihre Werte zurück, aber zum Aktualisieren müssen Sie sie erneut laden.
 
 Was mit den Live-Änderungen geschieht, wenn eine Szene gestartet wird, und welche Priorität sie gegenüber den Szenen haben, legen Sie unter [Optionen](opciones.md#wiedergabe) fest.
 

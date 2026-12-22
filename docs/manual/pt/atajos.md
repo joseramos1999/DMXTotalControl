@@ -66,6 +66,8 @@ Funcionam na página Playbacks sempre que você não estiver digitando em um cam
 | **↑** / **↓** | Os últimos comandos |
 | **Esc** | Esvazia a linha de comando (com a linha vazia e grupos isolados no plano, termina o isolamento; se não, Parar tudo) |
 | **Esc** em “Buscar…” das macros de FX | Esvazia a busca e devolve o teclado à linha de comando (se já está vazia, não mexe na linha de comando: com grupos isolados no plano, termina o isolamento; se não, Parar tudo) |
+| **Ctrl+Z** | Desfaz a última alteração do programador (com texto digitado na linha de comando, primeiro esse texto) |
+| **Ctrl+Y** / **Ctrl+Shift+Z** | Refaz o que foi desfeito |
 
 Veja [a linha de comando](programar.md#linha-de-comando).
 

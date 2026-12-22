@@ -117,6 +117,7 @@ static QString commandOf(const QString &typed)
         { "PLAYBACK", "PLAYBACK" }, { "PB", "PLAYBACK" },
         // the time of the jumps, in seconds
         { "TIME", "TIME" }, { "TIEMPO", "TIME" },
+        { "UNDO", "UNDO" }, { "DESHACER", "UNDO" }, { "REDO", "REDO" }, { "REHACER", "REDO" },
     };
     // without accents: POSICIÓN is POSICION
     QString word = typed.normalized(QString::NormalizationForm_D).toUpper();
@@ -333,7 +334,8 @@ QString CommandLine::syntaxError(const QList<Token> &t)
         }
         else if (word == QLatin1String("LOCATE") || word == QLatin1String("HIGHLIGHT") ||
                  word == QLatin1String("NEXT") || word == QLatin1String("PREV") || word == QLatin1String("ALL") ||
-                 word == QLatin1String("REL") || word == QLatin1String("CLEAR"))
+                 word == QLatin1String("REL") || word == QLatin1String("CLEAR") ||
+                 word == QLatin1String("UNDO") || word == QLatin1String("REDO"))
         {
             continue;
         }
@@ -711,6 +713,14 @@ bool CommandLine::execute(const QString &command)
             i++;
             m_programmer->clear(true);
             done.append(tr("The programmer is clear"));
+        }
+        else if (isWord(i, "UNDO") || isWord(i, "REDO"))
+        {
+            const bool redo = isWord(i++, "REDO");
+            const QString what = redo ? m_programmer->redo() : m_programmer->undo();
+            if (what.isEmpty())
+                return fail(redo ? tr("Nothing to redo") : tr("Nothing to undo"));
+            done.append((redo ? tr("Redone: %1") : tr("Undone: %1")).arg(what));
         }
         else if (isWord(i, "TIME"))
         {

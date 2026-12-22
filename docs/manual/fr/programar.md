@@ -350,10 +350,11 @@ La ligne de commande fonctionne comme celle d’une console. Quand vous ouvrez P
 | `REL` | Libère les modifications de la sélection. |
 | `CLEAR` | Vide le programmeur. |
 | `@ 50 TIME 3` | Y arrive en 3 secondes. `TIME 3` règle la **« Durée »** de l’en-tête ; `TIME 0` l’enlève. |
+| `UNDO` / `REDO` | Annule ou rétablit la dernière modification du programmeur. |
 
 Les commandes s’enchaînent : `1 THRU 4 @ FULL COL 2` sélectionne, met le dimmer à fond et applique la palette de couleur 2.
 
-Les mots sont aussi acceptés en espagnol : HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… et en abrégé : THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
+Les mots sont aussi acceptés en espagnol : HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, DESHACER, REHACER, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… et en abrégé : THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Commandes de cuelists
 
@@ -415,6 +416,7 @@ Le menu **« Snapshot »** contient :
 - **« Tout réinitialiser »** (ou `CLEAR`) : libère tout le programmeur, valeurs et FX.
 - **« Réinitialiser sél. »** (ou `REL`) : seulement les fixtures sélectionnés.
 - La **×** d’une carte ou d’un fader : seulement ce canal.
+- Les flèches **Annuler** et **Rétablir**, à côté de la ligne de commande (aussi **Ctrl+Z** et **Ctrl+Y**, ou `UNDO` et `REDO`), annulent et rétablissent les modifications de valeurs et de FX, une à une, jusqu’à 100 ; bouger un fader est une seule modification. Au survol de la souris, elles disent ce qu’elles annulent : « Annuler : Couleur · 6 fixtures ». La sélection reste telle quelle. On repart de zéro quand vous chargez une scène ou une cue, quand le Patch change et quand une palette est mise à jour ou supprimée. Si vous aviez chargé une cue et annulez un **« Tout réinitialiser »**, ses valeurs reviennent, mais pour la mettre à jour il faut la charger à nouveau.
 
 Ce qui arrive aux modifications en direct quand une scène est lancée, et leur priorité face aux scènes, se décide dans [Options](opciones.md#lecture).
 

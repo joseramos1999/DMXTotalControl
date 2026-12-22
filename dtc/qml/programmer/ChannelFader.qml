@@ -114,7 +114,7 @@ Rectangle {
                 implicitHeight: 24
                 iconGlyph: Theme.iconList
                 flat: true
-                visible: root.channel.capabilities && root.channel.capabilities.length > 1
+                visible: (root.channel.capabilities || []).length > 1
                 ToolTip.text: qsTr("Presets")
                 // (not beside its menu, which leaves the pointer on the button)
                 ToolTip.visible: hovered && !capMenu.visible

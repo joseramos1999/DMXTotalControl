@@ -350,10 +350,11 @@ The command line works like the one on a console. When you open Program it takes
 | `REL` | Releases the edits of the selection. |
 | `CLEAR` | Clears the programmer. |
 | `@ 50 TIME 3` | Gets there in 3 seconds. `TIME 3` sets the **“Time”** of the header; `TIME 0` takes it away. |
+| `UNDO` / `REDO` | Undoes or redoes the last change of the programmer. |
 
 You can chain them: `1 THRU 4 @ FULL COL 2` selects, sets the dimmer at full and applies colour palette 2.
 
-The words also work in Spanish: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… and abbreviated: THR, FL, GRP (or G), CLR, LOC, HI, SIG, ANT, REL.
+The words also work in Spanish: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, DESHACER, REHACER, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… and abbreviated: THR, FL, GRP (or G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Cuelist commands
 
@@ -415,6 +416,7 @@ The **“Snapshot”** menu has:
 - **“Reset all”** (or `CLEAR`): releases the whole programmer, values and FX.
 - **“Reset selected”** (or `REL`): only the selected fixtures.
 - The **×** of a card or of a fader: only that channel.
+- The **Undo** and **Redo** arrows, next to the command line (also **Ctrl+Z** and **Ctrl+Y**, or `UNDO` and `REDO`), undo and redo the changes of values and FX, one by one, up to 100; moving a fader is a single change. Hover over them to see what they undo: “Undo: Colour · 6 fixtures”. The selection stays as it is. They start afresh when you load a scene or a cue, when the Patch changes and when a palette is updated or deleted. If you had loaded a cue and undo a **“Reset all”**, its values come back, but to update it you have to load it again.
 
 What happens to the live edits when you play a scene, and their priority over the scenes, is decided in [Options](opciones.md#playback).
 

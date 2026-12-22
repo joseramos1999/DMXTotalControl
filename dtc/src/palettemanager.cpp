@@ -883,6 +883,8 @@ void PaletteManager::propagate(int id)
     }
     if (dropped)
         m_programmer->setPaletteRefs(refs);
+    // (what it held before has the values the palette had)
+    m_programmer->forgetHistory();
 
     // the scenes recorded with it
     for (auto f = m_sceneRefs.begin(); f != m_sceneRefs.end(); ++f)

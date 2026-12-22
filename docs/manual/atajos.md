@@ -66,6 +66,8 @@ Funcionan en la página Playbacks siempre que no estés escribiendo en un campo 
 | **↑** / **↓** | Los últimos comandos |
 | **Esc** | Vacía la línea de comandos (con la línea vacía y grupos aislados en el plano, termina el aislamiento; si no, Parar todo) |
 | **Esc** en «Buscar…» de las macros FX | Vacía la búsqueda y devuelve el teclado a la línea de comandos (si ya está vacía, no toca la línea de comandos: con grupos aislados en el plano, termina el aislamiento; si no, Parar todo) |
+| **Ctrl+Z** | Deshace el último cambio del programador (con texto escrito en la línea de comandos, primero ese texto) |
+| **Ctrl+Y** / **Ctrl+Mayús+Z** | Rehace lo deshecho |
 
 Consulta [la línea de comandos](programar.md#línea-de-comandos).
 

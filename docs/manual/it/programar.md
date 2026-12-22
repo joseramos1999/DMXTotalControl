@@ -350,10 +350,11 @@ La riga di comando funziona come quella di una console. Quando apri Programma ri
 | `REL` | Rilascia le modifiche della selezione. |
 | `CLEAR` | Svuota il programmatore. |
 | `@ 50 TIME 3` | Arriva in 3 secondi. `TIME 3` imposta il **«Tempo»** dell'intestazione; `TIME 0` lo toglie. |
+| `UNDO` / `REDO` | Annulla o ripete l'ultima modifica del programmatore. |
 
 Si possono concatenare: `1 THRU 4 @ FULL COL 2` seleziona, mette il dimmer al massimo e applica la palette colore 2.
 
-Valgono anche le parole in spagnolo: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e le abbreviazioni: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
+Valgono anche le parole in spagnolo: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, DESHACER, REHACER, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e le abbreviazioni: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Comandi delle cuelist
 
@@ -415,6 +416,7 @@ Il menu **«Snapshot»** ha:
 - **«Azzera tutto»** (o `CLEAR`): rilascia tutto il programmatore, valori e FX.
 - **«Azzera selezione»** (o `REL`): solo le fixture selezionate.
 - La **×** di un riquadro o di un fader: solo quel canale.
+- Le frecce **Annulla** e **Ripeti**, accanto alla riga di comando (anche **Ctrl+Z** e **Ctrl+Y**, o `UNDO` e `REDO`), annullano e ripetono le modifiche di valori e di FX, una alla volta, fino a 100; muovere un fader è una sola modifica. Passando il mouse dicono cosa annullano: «Annulla: Colore · 6 fixture». La selezione resta com'è. Si riparte da zero quando carichi una scena o una cue, quando cambia il Patch e quando una palette viene aggiornata o eliminata. Se avevi caricato una cue e annulli un **«Azzera tutto»**, i suoi valori tornano, ma per aggiornarla devi caricarla di nuovo.
 
 Cosa succede alle modifiche dal vivo quando avvii una scena, e la loro priorità rispetto alle scene, si decide in [Opzioni](opciones.md#riproduzione).
 

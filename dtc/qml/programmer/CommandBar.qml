@@ -53,8 +53,9 @@ Rectangle {
         const text = commandField.text.trim()
         if (text.length === 0)
             return
+        // (not clear(): its own undo would bring the line back, not the lights)
         if (Core.commands.execute(text))
-            commandField.clear()
+            commandField.text = ""
         // it stopped part way: what was done is not run again, only the
         // words left to correct stay on the line
         else if (Core.commands.rest.length > 0)
@@ -106,6 +107,30 @@ Rectangle {
     }
 
     readonly property var stepping: Core.programmer.stepping
+    readonly property var history: Core.programmer.history
+
+    // on the page only; with something typed to undo, the line keeps the keys
+    Shortcut {
+        sequences: [StandardKey.Undo]
+        enabled: bar.visible && bar.history.canUndo
+        onActivated: Core.programmer.undo()
+    }
+    Shortcut {
+        sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
+        enabled: bar.visible && bar.history.canRedo
+        onActivated: Core.programmer.redo()
+    }
+    /** Ctrl+Z and Ctrl+Y in the line with nothing of its own to undo */
+    function historyKey(event) {
+        const redo = event.matches(StandardKey.Redo)
+        if (event.matches(StandardKey.Undo) ? commandField.canUndo : (!redo || commandField.canRedo))
+            return false
+        if (redo)
+            Core.programmer.redo()
+        else
+            Core.programmer.undo()
+        return true
+    }
 
     implicitHeight: 44
     radius: Theme.radius
@@ -140,6 +165,7 @@ Rectangle {
             Keys.onReturnPressed: (event) => { event.accepted = true; bar.run() }
             Keys.onEnterPressed: (event) => { event.accepted = true; bar.run() }
             onTextEdited: bar.historyIndex = -1
+            Keys.onPressed: (event) => event.accepted = bar.historyKey(event)
             Keys.onUpPressed: bar.browseHistory(-1)
             Keys.onDownPressed: bar.browseHistory(1)
             // Esc empties the line; with nothing typed it is still "stop all",
@@ -149,7 +175,7 @@ Rectangle {
 
             ToolTip.visible: hovered && text.length === 0
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Type a command and press Enter:\n1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL\n@ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10\nPOS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5\nLOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3\nCuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3\n↑ ↓: the last commands")
+            ToolTip.text: qsTr("Type a command and press Enter:\n1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL\n@ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10\nPOS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5\nLOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3 · UNDO · REDO\nCuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3\n↑ ↓: the last commands")
         }
         Text {
             Layout.fillWidth: true
@@ -159,6 +185,21 @@ Rectangle {
             elide: Text.ElideRight
         }
 
+        CuelistView.HistoryButton {
+            objectName: "programmerUndo"
+            glyph: Theme.iconUndo
+            available: bar.history.canUndo
+            tip: available ? qsTr("Undo: %1 (Ctrl+Z)").arg(bar.history.undo) : qsTr("Nothing to undo")
+            onClicked: Core.programmer.undo()
+        }
+        CuelistView.HistoryButton {
+            objectName: "programmerRedo"
+            glyph: Theme.iconRedo
+            available: bar.history.canRedo
+            tip: available ? qsTr("Redo: %1 (Ctrl+Y)").arg(bar.history.redo) : qsTr("Nothing to redo")
+            onClicked: Core.programmer.redo()
+        }
+        Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Theme.border }
         // one fixture of the selection at a time (NEXT, PREV)
         AppButton {
             iconGlyph: Theme.iconStepBackward

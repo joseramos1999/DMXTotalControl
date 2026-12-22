@@ -66,6 +66,8 @@ Funzionano nella pagina Playback purché tu non stia scrivendo in un campo di te
 | **↑** / **↓** | Gli ultimi comandi |
 | **Esc** | Svuota la riga di comando (con la riga vuota e gruppi isolati nella pianta, termina l'isolamento; altrimenti, Ferma tutto) |
 | **Esc** in «Cerca…» delle macro FX | Svuota la ricerca e restituisce la tastiera alla riga di comando (se è già vuota, non tocca la riga di comando: con gruppi isolati nella pianta, termina l'isolamento; altrimenti, Ferma tutto) |
+| **Ctrl+Z** | Annulla l'ultima modifica del programmatore (con del testo scritto nella riga di comando, prima quel testo) |
+| **Ctrl+Y** / **Ctrl+Maiusc+Z** | Ripete ciò che è stato annullato |
 
 Vedi [la riga di comando](programar.md#riga-di-comando).
 

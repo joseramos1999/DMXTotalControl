@@ -66,6 +66,8 @@ They work on the Playbacks page as long as you are not typing in a text field.
 | **↑** / **↓** | The last commands |
 | **Esc** | Clears the command line (with the line empty and groups isolated on the plan, ends the isolation; otherwise, Stop all) |
 | **Esc** in “Search…” of the FX macros | Clears the search and gives the keyboard back to the command line (when it is already empty, it leaves the command line alone: with groups isolated on the plan, ends the isolation; otherwise, Stop all) |
+| **Ctrl+Z** | Undoes the last change of the programmer (with text typed in the command line, that text first) |
+| **Ctrl+Y** / **Ctrl+Shift+Z** | Redoes what was undone |
 
 See [the command line](programar.md#command-line).
 

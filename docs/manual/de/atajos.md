@@ -66,6 +66,8 @@ Sie funktionieren auf der Seite Playbacks, solange Sie nicht in ein Textfeld sch
 | **↑** / **↓** | Die letzten Befehle |
 | **Esc** | Leert die Befehlszeile (bei leerer Zeile und im Plan isolierten Gruppen: beendet die Isolierung; sonst: Alles stoppen) |
 | **Esc** in „Suchen…“ der FX-Makros | Leert die Suche und gibt die Tastatur an die Befehlszeile zurück (ist sie schon leer, bleibt die Befehlszeile unberührt: bei im Plan isolierten Gruppen beendet es die Isolierung; sonst: Alles stoppen) |
+| **Strg+Z** | Macht die letzte Änderung des Programmers rückgängig (mit getipptem Text in der Befehlszeile zuerst diesen Text) |
+| **Strg+Y** / **Strg+Umschalt+Z** | Stellt das Rückgängiggemachte wieder her |
 
 Siehe [die Befehlszeile](programar.md#befehlszeile).
 

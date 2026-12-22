@@ -2802,6 +2802,8 @@ private slots:
     void patchSheetDialog();
     void fadeTimes();
     void fadeWired();
+    void programmerUndo();
+    void undoWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -105836,6 +105838,202 @@ void Backend_Test::fadeWired()
     const QString mapping = qmlCode(readUtf8(DTC_QML "/mapping/MappingEditor.qml").remove(QLatin1Char('\r')));
     QVERIFY(mapping.contains("editor.set(\"fadeIn\", ms)\n") && mapping.contains("editor.set(\"fadeOut\", ms)\n"));
     QVERIFY(qmlCode(readUtf8(DTC_QML "/programmer/CommandBar.qml")).contains("CLEAR · TIME 3"));
+}
+
+void Backend_Test::programmerUndo()
+{
+    // Ctrl+Z in Program: the values, their palettes and the FX, a gesture at
+    // a time; the rest goes on. Nothing to undo past a look loaded to edit,
+    // a change of the patch or of a palette
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->masterTimer()->stop();
+    // (what plays at the end stops with the timer going)
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    const quint32 par = doc->fixtures().at(0)->id();
+    const quint32 other = doc->fixtures().at(1)->id();
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    auto out = [doc](int address) {
+        renderFrames(doc, 2);
+        return renderedValue(doc, address);
+    };
+    auto can = [prog](const char *what) { return prog->history().value(what).toBool(); };
+    QCOMPARE(prog->undo(), QString());
+    QCOMPARE(prog->redo(), QString());
+    QVERIFY(can("canUndo") == false && can("canRedo") == false);
+
+    // a fader that moves is one step, told once it rests
+    prog->selectFixtures({ par });
+    prog->setColor(QColor(255, 0, 0));
+    const int red = palettes->record("colour", "Rojo");
+    prog->clear();
+    prog->forgetHistory();
+    QSignalSpy told(prog, SIGNAL(historyChanged()));
+    for (int level : { 10, 20, 30 })
+        prog->setChannelValue("dimmer", level);
+    QVERIFY(can("canUndo") == false);
+    QTRY_VERIFY(can("canUndo"));
+    QCOMPARE(told.count(), 1);
+    QCOMPARE(prog->history().value("undo").toString(), QString("Intensity · 1 fixture(s)"));
+    prog->setChannelValue("dimmer", 60);
+    QTRY_COMPARE(told.count(), 2);
+    prog->undo();
+    QCOMPARE(out(0), 30);
+    QVERIFY(can("canUndo") && can("canRedo"));
+    // ... and undone before it rests, too
+    prog->setChannelValue("dimmer", 90);
+    QVERIFY(prog->undo().isEmpty() == false);
+    QCOMPARE(out(0), 30);
+    // (the 60 went with the 90)
+    prog->redo();
+    QCOMPARE(out(0), 90);
+    QCOMPARE(prog->redo(), QString());
+    prog->undo();
+    prog->undo();
+    QCOMPARE(out(0), 0);
+    QVERIFY(prog->hasValues() == false);
+    QVERIFY(can("canUndo") == false);
+    QCOMPARE(prog->undo(), QString());
+
+    // a palette on the wrong selection: its values and that they are its
+    prog->selectFixtures({ par, other });
+    prog->setChannelValue("dimmer", 200);
+    prog->settle();
+    QVERIFY(palettes->apply(red) > 0);
+    const int coloured = prog->valuesCount();
+    QVERIFY(prog->paletteRefs().values().contains(red));
+    QCOMPARE(out(1), 255);
+    QCOMPARE(prog->undo(), QString("Colour · 2 fixture(s)"));
+    QCOMPARE(out(1), 0);
+    QCOMPARE(out(0), 200);
+    QVERIFY(prog->paletteRefs().isEmpty());
+    QCOMPARE(prog->redo(), QString("Colour · 2 fixture(s)"));
+    QCOMPARE(prog->valuesCount(), coloured);
+    QVERIFY(prog->paletteRefs().values().contains(red));
+    // ... recorded into another one: no step of its own
+    const QVariantMap history = prog->history();
+    const int copy = palettes->record("colour", "Otro rojo");
+    prog->settle();
+    QCOMPARE(prog->history(), history);
+    QVERIFY(prog->paletteRefs().values().contains(copy));
+    palettes->apply(red);
+    // ... the selection isn't touched
+    prog->selectFixtures({ other });
+    prog->undo();
+    QCOMPARE(prog->selection(), (QVariantList{ other }));
+    prog->redo();
+
+    // «Reset all» by mistake: the values, the palettes and the FX, playing
+    prog->selectFixtures({ par, other });
+    prog->setFx("dimmer", { { "mode", 3 }, { "swing", 200 }, { "bpm", 120 } });
+    prog->settle();
+    const QVariantList layers = prog->fxLayers();
+    QCOMPARE(layers.count(), 1);
+    prog->clear();
+    QVERIFY(prog->hasValues() == false && prog->fxLayers().isEmpty());
+    renderFrames(doc, 3);
+    QCOMPARE(out(1), 0);
+    const QString what = prog->undo();
+    QVERIFY2(what.contains("Intensity") && what.contains("Colour") && what.contains("FX") && what.contains("2 fixture(s)"),
+             qPrintable(what));
+    QCOMPARE(prog->fxLayers(), layers);
+    QCOMPARE(prog->valuesCount(), coloured);
+    QVERIFY(prog->paletteRefs().values().contains(red));
+    QCOMPARE(out(1), 255);
+    QSet<int> levels;
+    for (int i = 0; i < 30; i++)
+        levels.insert(out(0));
+    QVERIFY2(levels.count() > 2, "the FX doesn't move the dimmer");
+    // ... only the FX: the dimmer is the programmer's again
+    QCOMPARE(prog->undo(), QString("FX · 2 fixture(s)"));
+    QVERIFY(prog->fxLayers().isEmpty());
+    renderFrames(doc, 3);
+    QCOMPARE(out(0), 200);
+
+    // the command line
+    CommandLine *line = core.commands();
+    QVERIFY(line->execute("1 THRU 2 @ FULL"));
+    QCOMPARE(out(0), 255);
+    QVERIFY(line->execute("UNDO"));
+    QVERIFY2(line->message().contains("Intensity"), qPrintable(line->message()));
+    QCOMPARE(out(0), 200);
+    QVERIFY(line->execute("REHACER"));
+    QCOMPARE(out(0), 255);
+    QVERIFY(line->execute("REDO") == false);
+    QVERIFY(line->error());
+
+    // up to 100 steps
+    for (int i = 0; i < 110; i++)
+    {
+        prog->setChannelValue("dimmer", i);
+        prog->settle();
+    }
+    int steps = 0;
+    while (prog->undo().isEmpty() == false)
+        steps++;
+    QCOMPARE(steps, 100);
+
+    // what can't come back
+    auto remembers = [&]() {
+        prog->selectFixtures({ par });
+        // (it may be at 40 already)
+        prog->setChannelValue("dimmer", 30);
+        prog->settle();
+        prog->setChannelValue("dimmer", 40);
+        prog->settle();
+        prog->setChannelValue("dimmer", 50);
+        prog->settle();
+        prog->undo();
+        return can("canUndo") && can("canRedo");
+    };
+    auto forgot = [&]() { return can("canUndo") == false && can("canRedo") == false && prog->undo().isEmpty(); };
+    QVERIFY(remembers());
+    QVERIFY(palettes->update(red));
+    QVERIFY(forgot());
+    prog->clear();
+    prog->selectFixtures({ par });
+    palettes->apply(red);
+    QVERIFY(remembers());
+    palettes->remove(red);
+    QVERIFY(forgot());
+    Scene *scene = new Scene(doc);
+    scene->addFixture(par);
+    scene->setValue(par, 0, 100);
+    QVERIFY(doc->addFunction(scene));
+    QVERIFY(remembers());
+    QVERIFY(prog->loadScene(scene->id()));
+    QVERIFY(forgot());
+    QCOMPARE(prog->valuesCount(), 1);
+    QVERIFY(remembers());
+    QVERIFY(doc->deleteFixture(other));
+    QVERIFY(forgot());
+    QVERIFY(remembers());
+    core.newShow();
+    QVERIFY(forgot());
+    QVERIFY(prog->hasValues() == false);
+}
+
+void Backend_Test::undoWired()
+{
+    // the arrows by the command line, and the keys: the ones of the line are
+    // for its own text while it has something to undo
+    const QString bar = qmlCode(readUtf8(DTC_QML "/programmer/CommandBar.qml").remove(QLatin1Char('\r')));
+    const QString undo = blockAround(bar, "CuelistView.HistoryButton", "objectName: \"programmerUndo\"");
+    QVERIFY2(undo.contains("available: bar.history.canUndo\n") && undo.contains("onClicked: Core.programmer.undo()\n"), qPrintable(undo));
+    const QString redo = blockAround(bar, "CuelistView.HistoryButton", "objectName: \"programmerRedo\"");
+    QVERIFY2(redo.contains("available: bar.history.canRedo\n") && redo.contains("onClicked: Core.programmer.redo()\n"), qPrintable(redo));
+    QVERIFY(blockAround(bar, "Shortcut", "sequences: [StandardKey.Undo]").contains("enabled: bar.visible && bar.history.canUndo\n"));
+    QVERIFY(blockAround(bar, "Shortcut", "sequences: [\"Ctrl+Y\", \"Ctrl+Shift+Z\"]").contains("enabled: bar.visible && bar.history.canRedo\n"));
+    QVERIFY(bar.contains("Keys.onPressed: (event) => event.accepted = bar.historyKey(event)\n"));
+    QVERIFY(bar.contains("if (event.matches(StandardKey.Undo) ? commandField.canUndo : (!redo || commandField.canRedo))\n"));
+    // (clear() would leave the line with something of its own to undo)
+    QVERIFY(bar.contains("if (Core.commands.execute(text))\n            commandField.text = \"\"\n"));
+    // a cue loaded to edit: nothing of before can be put in it
+    const QString cues = readUtf8(DTC_SOURCES "/cuelisteditor.cpp").remove(QLatin1Char('\r'));
+    QVERIFY(cues.contains("m_programmer->loadState(sorted, fixtures, fx, refs);\n    m_programmer->forgetHistory();\n"));
 }
 
 #include "backend_test.moc"

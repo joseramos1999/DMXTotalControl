@@ -66,6 +66,8 @@ Elles fonctionnent sur la page Playbacks tant que vous n’êtes pas en train de
 | **↑** / **↓** | Les dernières commandes |
 | **Échap** | Vide la ligne de commande (avec la ligne vide et des groupes isolés sur le plan, termine l’isolement ; sinon, Tout arrêter) |
 | **Échap** dans « Rechercher… » des macros FX | Vide la recherche et rend le clavier à la ligne de commande (si elle est déjà vide, ne touche pas à la ligne de commande : avec des groupes isolés sur le plan, termine l’isolement ; sinon, Tout arrêter) |
+| **Ctrl+Z** | Annule la dernière modification du programmeur (avec du texte saisi dans la ligne de commande, d’abord ce texte) |
+| **Ctrl+Y** / **Ctrl+Maj+Z** | Rétablit ce qui a été annulé |
 
 Voir [la ligne de commande](programar.md#ligne-de-commande).
 

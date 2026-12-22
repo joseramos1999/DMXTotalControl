@@ -1288,6 +1288,7 @@ bool CuelistEditor::loadCue(quint32 id, int index, bool tracked, const QStringLi
                 fixtures.append(fixture);
 
     m_programmer->loadState(sorted, fixtures, fx, refs);
+    m_programmer->forgetHistory();
 
     m_editId = id;
     m_editUid = cue.uid;

@@ -350,10 +350,11 @@ A linha de comando funciona como a de uma mesa de luz. Ao abrir Programar ela re
 | `REL` | Libera as edições da seleção. |
 | `CLEAR` | Esvazia o programador. |
 | `@ 50 TIME 3` | Chega em 3 segundos. `TIME 3` define o **“Tempo”** do cabeçalho; `TIME 0` o tira. |
+| `UNDO` / `REDO` | Desfaz ou refaz a última alteração do programador. |
 
 É possível encadear: `1 THRU 4 @ FULL COL 2` seleciona, coloca o dimmer no máximo e aplica a paleta de cor 2.
 
-As palavras também funcionam em espanhol: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e abreviadas: THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
+As palavras também funcionam em espanhol: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, DESHACER, REHACER, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e abreviadas: THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Comandos de cuelists
 
@@ -415,6 +416,7 @@ O menu **“Snapshot”** tem:
 - **“Redefinir tudo”** (ou `CLEAR`): libera todo o programador, valores e FX.
 - **“Redefinir seleção”** (ou `REL`): só os fixtures selecionados.
 - O **×** de um cartão ou de um fader: só esse canal.
+- As setas **Desfazer** e **Refazer**, ao lado da linha de comando (também **Ctrl+Z** e **Ctrl+Y**, ou `UNDO` e `REDO`), desfazem e refazem as alterações de valores e de FX, uma a uma, até 100; mover um fader é uma só alteração. Ao passar o mouse elas dizem o que desfazem: “Desfazer: Cor · 6 fixtures”. A seleção fica como está. Começa-se do zero ao carregar uma cena ou uma cue, ao mudar o Patch e ao atualizar ou excluir uma paleta. Se você tinha carregado uma cue e desfaz um **“Redefinir tudo”**, os valores dela voltam, mas para atualizá-la é preciso carregá-la de novo.
 
 O que acontece com a edição ao vivo ao disparar uma cena, e a prioridade dela frente às cenas, é decidido em [Opções](opciones.md#reprodução).
 

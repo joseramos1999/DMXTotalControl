@@ -350,10 +350,11 @@ La línea de comandos funciona como la de una consola. Al abrir Programar recibe
 | `REL` | Libera las ediciones de la selección. |
 | `CLEAR` | Vacía el programador. |
 | `@ 50 TIME 3` | Llega en 3 segundos. `TIME 3` deja puesto el **«Tiempo»** de la cabecera; `TIME 0` lo quita. |
+| `UNDO` / `REDO` | Deshace o rehace el último cambio del programador. |
 
 Se pueden encadenar: `1 THRU 4 @ FULL COL 2` selecciona, pone el dimmer a tope y aplica la paleta de color 2.
 
-Las palabras también valen en español: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… y abreviadas: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
+Las palabras también valen en español: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, DESHACER, REHACER, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… y abreviadas: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Comandos de cuelists
 
@@ -415,6 +416,7 @@ El menú **«Snapshot»** tiene:
 - **«Restablecer todo»** (o `CLEAR`): libera todo el programador, valores y FX.
 - **«Restablecer selección»** (o `REL`): solo los fixtures seleccionados.
 - La **×** de una tarjeta o de un fader: solo ese canal.
+- Las flechas **Deshacer** y **Rehacer**, al lado de la línea de comandos (también **Ctrl+Z** y **Ctrl+Y**, o `UNDO` y `REDO`), deshacen y rehacen los cambios de valores y de FX, uno a uno, hasta 100; mover un fader es un solo cambio. Al pasar el ratón dicen qué deshacen: «Deshacer: Color · 6 fixtures». La selección se queda como está. Se empieza de cero al cargar una escena o una cue, al cambiar el Patch y al actualizar o borrar una paleta. Si habías cargado una cue y deshaces un **«Restablecer todo»**, vuelven sus valores, pero para actualizarla hay que cargarla otra vez.
 
 Qué pasa con la edición en vivo al lanzar una escena, y su prioridad frente a las escenas, se decide en [Opciones](opciones.md#reproducción).
 

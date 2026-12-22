@@ -333,7 +333,7 @@ Popup {
                                 spacing: 2
                                 Text {
                                     Layout.fillWidth: true
-                                    text: problemRow.modelData.text
+                                    text: problemRow.modelData.text || ""
                                     color: Theme.text
                                     font.weight: Font.Bold
                                     wrapMode: Text.WordWrap

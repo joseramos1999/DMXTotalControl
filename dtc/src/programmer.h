@@ -32,6 +32,7 @@
 #include <QHash>
 #include <QPointF>
 #include <QScopedValueRollback>
+#include <QTimer>
 
 #include "fxscene.h"
 #include "fxtools.h"
@@ -69,6 +70,8 @@ class Programmer : public QObject
      *  Follow and the resets. 0, at once. What is moved by hand (a fader, the
      *  grid) always goes at once. It isn't saved */
     Q_PROPERTY(int fade READ fade WRITE setFade NOTIFY fadeChanged)
+    /** What undo() and redo() do: { canUndo, canRedo, undo, redo } (the texts) */
+    Q_PROPERTY(QVariantMap history READ history NOTIFY historyChanged)
     /** Pan and tilt of the selection, 0..1: { x, y, available } */
     Q_PROPERTY(QVariantMap position READ position NOTIFY channelsChanged)
     /** The fan of the position of the selection: { pan, tilt (-1..1), mode } */
@@ -191,6 +194,19 @@ public:
     Q_INVOKABLE void resetSelected();
     int fade() const;
     void setFade(int ms);
+
+    QVariantMap history() const;
+    /** The values and the FX as they were before the last change (one that
+     *  goes on, a fader that moves, is a single one). The selection stays.
+     *  @return what it undid, or an empty text */
+    Q_INVOKABLE QString undo();
+    Q_INVOKABLE QString redo();
+    /** Nothing to undo from here: a look was loaded to edit (its cue would be
+     *  updated with another one), or the patch or a palette changed */
+    void forgetHistory();
+    /** What the programmer holds now is a step of the history, if it changed
+     *  (said by itself when it rests) */
+    void settle();
     /** While what it returns lives, what is set or released takes $ms */
     QScopedValueRollback<uint> jump(int ms);
 
@@ -517,6 +533,7 @@ signals:
     void valuesChanged();
     void blindChanged();
     void fadeChanged();
+    void historyChanged();
     void fxChanged();
     void fxParamsChanged();
     void lastParamChanged();
@@ -642,6 +659,29 @@ private:
     int m_fade = 0;
     /** The time of what is being set or released now (jump) */
     uint m_fadeNow = 0;
+
+    /** What undo() gives back */
+    struct Look
+    {
+        QMap<QPair<quint32, quint32>, uchar> values;
+        QHash<QPair<quint32, quint32>, int> refs;
+        QList<FXScene::Layer> fx;
+        QSet<int> shared;
+        bool operator==(const Look &other) const
+        {
+            return values == other.values && refs == other.refs && fx == other.fx;
+        }
+    };
+    Look look() const;
+    /** Only what changes is sent: the rest goes on without a blink */
+    void putLook(const Look &look);
+    QString changeText(const Look &from, const Look &to) const;
+    QString step(QList<Look> &from, QList<Look> &to);
+    /** The last look that settled, and those before and after it */
+    Look m_settled;
+    QList<Look> m_undo, m_redo;
+    /** From the last change to a step */
+    QTimer m_settle;
     QString m_releaseMode;
 
     /** The FX of the programmer: a scene that is not in the show */
