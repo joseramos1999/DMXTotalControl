@@ -39,7 +39,7 @@ Pulsa **«Nueva»**:
 - **La carpeta** (icono de carpeta): mover la escena a una carpeta.
 - **«Probar»** / **«Parar»**: la reproduce ahora, fuera de los grupos. Las cuelists tienen su propio GO.
 - **«Añadir al grupo…»**: la añade a un grupo de Directo.
-- **Convertir a pasos** (racks, FX, Colour FX, Move FX, Curve FX y chasers): graba un ciclo en una escena de pasos nueva, solo con los canales a los que la escena da un valor: los demás, aunque tengan un valor por defecto (el pan o el zoom en el centro de muchas cabezas móviles), no entran en los pasos. Si un FX tiene retardos, graba el ciclo cuando ya han arrancado todas sus luminarias. El ciclo es el de cómo suena: en «BPM del show», al BPM del show o a su ritmo marcado, y con una espera, la pasada entera. Si todos sus FX siguen el BPM del show y la escena no tiene ritmo marcado, los pasos van en pulsos (modo BPM) y siguen el pulso del show; si no, van en segundos, al tempo de ahora.
+- **Convertir a pasos** (racks, FX, Colour FX, Move FX, Curve FX y chasers): graba un ciclo en una escena de pasos nueva, solo con los canales a los que la escena da un valor: los demás, aunque tengan un valor por defecto (el pan o el zoom en el centro de muchas cabezas móviles), no entran en los pasos. Si un FX tiene retardos, graba el ciclo cuando ya han arrancado todos sus fixtures. El ciclo es el de cómo suena: en «BPM del show», al BPM del show o a su ritmo marcado, y con una espera, la pasada entera. Si todos sus FX siguen el BPM del show y la escena no tiene ritmo marcado, los pasos van en pulsos (modo BPM) y siguen el pulso del show; si no, van en segundos, al tempo de ahora.
 - **Convertir en cuelist** (pasos y chasers): consulta [Cuelists](escenas.md#cuelists).
 - **«QLC+»** (cuelists): guarda una copia del show para QLC+; consulta [Cuelists y QLC+](escenas.md#cuelists-y-qlc).
 - **Exportar**, **«Duplicar»** y **«Eliminar»** (se quita también de sus grupos y racks).
@@ -89,8 +89,8 @@ Una escena FX tiene **valores base** y una o varias **capas de FX**. Se crea gra
 - A la izquierda, la lista de FX: parámetro, fixtures y velocidad (en «BPM del show», el ritmo marcado de la escena si lo tiene). La papelera quita una capa.
 - A la derecha, los controles de la capa elegida (los mismos que en Programar) y su vista previa animada. Los cambios se oyen en directo mientras la escena suena.
 - **«Enlazar»**: las capas enlazadas comparten velocidad y timing, y van sobre el mismo reloj. Una capa que enlazas aquí se une al primer grupo de enlace de la escena; si la escena tiene varios (hechos en el programador), cada capa enlazada muestra el número del suyo.
-- Si algunas luminarias hacen el FX a su manera, se avisa: si cambias aquí la forma, el tamaño, el sentido o la fase, todas harán lo mismo.
-- **«Por luminaria»**: el desfase y el retardo de cada luminaria, también en directo. Aquí «Repartir…» y «Sin desfase ni retardo» van sobre todas (consulta [Desfase y retardo por luminaria](programar.md#desfase-y-retardo-por-luminaria)).
+- Si algunos fixtures hacen el FX a su manera, se avisa: si cambias aquí la forma, el tamaño, el sentido o la fase, todos harán lo mismo.
+- **«Por fixture»**: el desfase y el retardo de cada fixture, también en directo. Aquí «Repartir…» y «Sin desfase ni retardo» van sobre todos (consulta [Desfase y retardo por fixture](programar.md#desfase-y-retardo-por-fixture)).
 - Para añadir capas o cambiar los valores base: **«Editar en el programador»** y luego **«Guardar el programador en esta escena»**.
 
 ### Colour FX y mappings
@@ -116,7 +116,7 @@ Los Colour FX, los mappings en el plano 2D, los Curve FX, los Move FX, «Usar la
 
 Son efectos del módulo anterior: los **Move FX** mueven pan/tilt con una forma y los **Curve FX** dan una onda (seno, triángulo, rampas, cuadrada, aleatoria, estrobo…) a canales. Los encontrarás en shows antiguos o en shows de QLC+; ya no se crean desde «Nueva».
 
-Siguen sonando igual y tienen su editor (forma, ancho, alto, rotación, posición, fase, reparto entre fixtures, simétrico, relativo…). Un aviso ofrece **«Convertir a FX»**: pasan al editor de FX, también en el programador, y los grupos, botones del SHOW y mapeos los conservan. La fase de un Move FX pasa a la «Fase» del FX, y el desfase de inicio de cada fixture, a su «Desfase» ([Desfase y retardo por luminaria](programar.md#desfase-y-retardo-por-luminaria)). Antes de convertir, una confirmación dice qué cambia, si algo cambia (una hoja pasa a ser un círculo, un Curve FX con otro ciclo de trabajo se enciende la mitad del ciclo…). El resto sigue igual: la figura, su giro y por dónde empieza, el sentido de cada fixture (su «Al revés» propio) y «Simétrico» (la segunda mitad con su pan invertido). No se puede deshacer.
+Siguen sonando igual y tienen su editor (forma, ancho, alto, rotación, posición, fase, reparto entre fixtures, simétrico, relativo…). Un aviso ofrece **«Convertir a FX»**: pasan al editor de FX, también en el programador, y los grupos, botones del SHOW y mapeos los conservan. La fase de un Move FX pasa a la «Fase» del FX, y el desfase de inicio de cada fixture, a su «Desfase» ([Desfase y retardo por fixture](programar.md#desfase-y-retardo-por-fixture)). Antes de convertir, una confirmación dice qué cambia, si algo cambia (una hoja pasa a ser un círculo, un Curve FX con otro ciclo de trabajo se enciende la mitad del ciclo…). El resto sigue igual: la figura, su giro y por dónde empieza, el sentido de cada fixture (su «Al revés» propio) y «Simétrico» (la segunda mitad con su pan invertido). No se puede deshacer.
 
 ### Rack de efectos
 

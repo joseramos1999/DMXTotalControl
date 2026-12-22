@@ -3315,8 +3315,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message numerus="yes">
         <source>%n fixture(s) in dimmer or RGB mode stay out</source>
         <translation>
-            <numerusform>%n luminaria en modo dimmer o RGB se queda fuera</numerusform>
-            <numerusform>%n luminarias en modo dimmer o RGB se quedan fuera</numerusform>
+            <numerusform>%n fixture en modo dimmer o RGB se queda fuera</numerusform>
+            <numerusform>%n fixtures en modo dimmer o RGB se quedan fuera</numerusform>
         </translation>
     </message>
     <message>
@@ -4242,11 +4242,11 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>Only some of the selected fixtures. A click turns it on for all of them</source>
-        <translation>Solo algunas de las luminarias seleccionadas. Un clic lo activa en todas</translation>
+        <translation>Solo algunos de los fixtures seleccionados. Un clic lo activa en todos</translation>
     </message>
     <message>
         <source>Only some fixtures of this FX. A click turns it on for all of them</source>
-        <translation>Solo algunas luminarias de este FX. Un clic lo activa en todas</translation>
+        <translation>Solo algunos fixtures de este FX. Un clic lo activa en todos</translation>
     </message>
     <message>
         <source>Together</source>
@@ -4278,27 +4278,27 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>All at the same time: no wave, no step, no grouping</source>
-        <translation>Todas a la vez: sin ola, sin paso, sin agrupar</translation>
+        <translation>Todos a la vez: sin ola, sin paso, sin agrupar</translation>
     </message>
     <message>
         <source>A wave over all of them: «Wave per X» on all, no grouping</source>
-        <translation>Una ola sobre todas: «Ola por X» en «Todas», sin agrupar</translation>
+        <translation>Una ola sobre todos: «Ola por X» en «Todos», sin agrupar</translation>
     </message>
     <message>
         <source>The odd and the even ones half a cycle apart: «Wave per X» 2</source>
-        <translation>Las impares y las pares, a medio ciclo: «Ola por X» 2</translation>
+        <translation>Los impares y los pares, a medio ciclo: «Ola por X» 2</translation>
     </message>
     <message>
         <source>One in every three together, in three parts: «Every X» 3 and a wave over them</source>
-        <translation>Una de cada tres a la vez, en tres partes: «Cada X» 3 y una ola sobre ellas</translation>
+        <translation>Uno de cada tres a la vez, en tres partes: «Cada X» 3 y una ola sobre ellas</translation>
     </message>
     <message>
         <source>One after the other: «Step per X» on all</source>
-        <translation>Una tras otra: «Paso por X» en «Todas»</translation>
+        <translation>Uno tras otro: «Paso por X» en «Todos»</translation>
     </message>
     <message>
         <source>One after the other, in a random order</source>
-        <translation>Una tras otra, en orden aleatorio</translation>
+        <translation>Uno tras otro, en orden aleatorio</translation>
     </message>
     <message>
         <source>From the outside in: the ends first, the centre last (a wave, or a step if it had one)</source>
@@ -4318,11 +4318,11 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>Off: it would change the shape, and not all the fixtures of this FX are selected</source>
-        <translation>Desactivado: cambiaría la forma, y no están seleccionadas todas las luminarias de este FX</translation>
+        <translation>Desactivado: cambiaría la forma, y no están seleccionados todos los fixtures de este FX</translation>
     </message>
     <message>
         <source>Off: it would change the shape, and the fixtures don&apos;t all have the same one</source>
-        <translation>Desactivado: cambiaría la forma, y las luminarias no tienen todas la misma</translation>
+        <translation>Desactivado: cambiaría la forma, y los fixtures no tienen todos la misma</translation>
     </message>
     <message>
         <source>Off: it would change the shape of this FX alone, and it is linked to others</source>
@@ -4338,7 +4338,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>Off: the selected fixtures are in FX with another grouping or order</source>
-        <translation>Desactivado: las luminarias seleccionadas están en FX con otra agrupación u otro orden</translation>
+        <translation>Desactivado: los fixtures seleccionados están en FX con otra agrupación u otro orden</translation>
     </message>
     <message>
         <source>mixed</source>
@@ -4366,7 +4366,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>All (%1)</source>
-        <translation>Todas (%1)</translation>
+        <translation>Todos (%1)</translation>
     </message>
     <message>
         <source>Wave per X</source>
@@ -4374,7 +4374,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>The shape spreads over X fixtures (or sets): each one a bit later</source>
-        <translation>La forma se reparte entre X fixtures (o conjuntos): cada una un poco más tarde</translation>
+        <translation>La forma se reparte entre X fixtures (o conjuntos): cada uno un poco más tarde</translation>
     </message>
     <message>
         <source>Step per X</source>
@@ -4382,7 +4382,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>One fixture (or set) after the other, X of them</source>
-        <translation>Una fixture (o conjunto) detrás de otra, de X en X</translation>
+        <translation>Un fixture (o conjunto) detrás de otro, de X en X</translation>
     </message>
     <message>
         <source>Grouping</source>
@@ -4406,15 +4406,15 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>From the outside in: the first and the last fixture are one set, then the second and the one before the last… It inverts nothing</source>
-        <translation>De fuera a dentro: la primera y la última luminaria son un conjunto, luego la segunda y la penúltima… No invierte nada</translation>
+        <translation>De fuera a dentro: el primer y el último fixture son un conjunto, luego el segundo y el penúltimo… No invierte nada</translation>
     </message>
     <message>
         <source>The groups of the Patch that split the fixtures of the FX without overlapping, not a group that has them all. «Per fixture» shows the group of each one</source>
-        <translation>Los grupos del Patch que reparten las luminarias del FX sin solaparse, no un grupo que las tiene todas. «Por luminaria» muestra el grupo de cada una</translation>
+        <translation>Los grupos del Patch que reparten los fixtures del FX sin solaparse, no un grupo que los tiene todos. «Por fixture» muestra el grupo de cada uno</translation>
     </message>
     <message>
         <source>Fixtures in each set, half from each end: with 2, the first goes with the last</source>
-        <translation>Luminarias de cada conjunto, la mitad de cada extremo: con 2, la primera va con la última</translation>
+        <translation>Fixtures de cada conjunto, la mitad de cada extremo: con 2, el primero va con el último</translation>
     </message>
     <message>
         <source>By group</source>
@@ -4477,7 +4477,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>Per fixture</source>
-        <translation>Por luminaria</translation>
+        <translation>Por fixture</translation>
     </message>
     <message numerus="yes">
         <source>%n with shift or delay</source>
@@ -4492,11 +4492,11 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>From 0 on the first to this on the last, in the order of the FX</source>
-        <translation>De 0 en la primera a este valor en la última, en el orden del FX</translation>
+        <translation>De 0 en el primero a este valor en el último, en el orden del FX</translation>
     </message>
     <message>
         <source>Shift of the last one (°)</source>
-        <translation>Desfase de la última (°)</translation>
+        <translation>Desfase del último (°)</translation>
     </message>
     <message>
         <source>Fan the delay…</source>
@@ -4504,7 +4504,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>Delay of the last one (s)</source>
-        <translation>Retardo de la última (s)</translation>
+        <translation>Retardo del último (s)</translation>
     </message>
     <message>
         <source>No shift or delay</source>
@@ -4516,7 +4516,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>The fixtures of the FX in the order of their numbers in the Patch: their places in the wave and in the mirror follow it</source>
-        <translation>Las luminarias del FX en el orden de sus números del Patch: sus sitios en la ola y en el espejo lo siguen</translation>
+        <translation>Los fixtures del FX en el orden de sus números del Patch: sus sitios en la ola y en el espejo lo siguen</translation>
     </message>
     <message>
         <source>Group</source>
@@ -4536,7 +4536,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>How far behind the others it goes in the wave: 360° is a whole cycle (in a step, one place)</source>
-        <translation>Cuánto va por detrás de las demás en la ola: 360° es un ciclo entero (en un paso, un sitio)</translation>
+        <translation>Cuánto va por detrás de los demás en la ola: 360° es un ciclo entero (en un paso, un sitio)</translation>
     </message>
     <message>
         <source>How much later it does the FX. When the FX starts, it waits that long at its base</source>
@@ -4591,7 +4591,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>None of the selected fixtures has what %1 moves</source>
-        <translation>Ninguna fixture seleccionada tiene lo que mueve %1</translation>
+        <translation>Ningún fixture seleccionado tiene lo que mueve %1</translation>
     </message>
     <message>
         <source>Not for pan/tilt</source>
@@ -4644,8 +4644,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message numerus="yes">
         <source>Saved fixture by fixture: %n fixture(s)</source>
         <translation>
-            <numerusform>Guardada luminaria a luminaria: %n luminaria</numerusform>
-            <numerusform>Guardada luminaria a luminaria: %n luminarias</numerusform>
+            <numerusform>Guardada fixture a fixture: %n fixture</numerusform>
+            <numerusform>Guardada fixture a fixture: %n fixtures</numerusform>
         </translation>
     </message>
     <message>
@@ -5154,8 +5154,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message numerus="yes">
         <source>%n own</source>
         <translation>
-            <numerusform>%n propia</numerusform>
-            <numerusform>%n propias</numerusform>
+            <numerusform>%n propio</numerusform>
+            <numerusform>%n propios</numerusform>
         </translation>
     </message>
     <message>
@@ -5207,13 +5207,13 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>This FX is also on other fixtures. The shape, size, direction and phase change only on the selected ones; the speed and the timing on the whole FX, so they all stay in sync.</source>
-        <translation>Este FX también está en otras luminarias. La forma, el tamaño, el sentido y la fase cambian solo en las seleccionadas; la velocidad y el timing, en todo el FX, así que siguen sincronizadas.</translation>
+        <translation>Este FX también está en otros fixtures. La forma, el tamaño, el sentido y la fase cambian solo en los seleccionados; la velocidad y el timing, en todo el FX, así que siguen sincronizados.</translation>
     </message>
     <message numerus="yes">
         <source>%n of the selected fixture(s) do this FX their own way.</source>
         <translation>
-            <numerusform>%n de las luminarias seleccionadas hace este FX a su manera.</numerusform>
-            <numerusform>%n de las luminarias seleccionadas hacen este FX a su manera.</numerusform>
+            <numerusform>%n de los fixtures seleccionados hace este FX a su manera.</numerusform>
+            <numerusform>%n de los fixtures seleccionados hacen este FX a su manera.</numerusform>
         </translation>
     </message>
     <message>
@@ -5233,15 +5233,15 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>One FX of them, on the clock of the first one: each fixture keeps its shape, not its place in the wave of its FX</source>
-        <translation>Un solo FX con ellos, sobre el reloj del primero: cada luminaria conserva su forma, no su sitio en la ola de su FX</translation>
+        <translation>Un solo FX con ellos, sobre el reloj del primero: cada fixture conserva su forma, no su sitio en la ola de su FX</translation>
     </message>
     <message>
         <source>The selected fixtures follow the FX again</source>
-        <translation>Las luminarias seleccionadas vuelven a hacer lo mismo que el FX</translation>
+        <translation>Los fixtures seleccionados vuelven a hacer lo mismo que el FX</translation>
     </message>
     <message>
         <source>Mirror: the inverted or backwards fixtures of one side follow the wave of their twin on the other side.</source>
-        <translation>Espejo: las luminarias invertidas o al revés de un lado siguen la ola de su pareja del otro lado.</translation>
+        <translation>Espejo: los fixtures invertidos o al revés de un lado siguen la ola de su pareja del otro lado.</translation>
     </message>
     <message>
         <source>virtual</source>
@@ -5311,8 +5311,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message numerus="yes">
         <source>%n fixture(s) do this FX their own way. A change of the shape, size, direction or phase here makes them all do the same.</source>
         <translation>
-            <numerusform>%n luminaria hace este FX a su manera. Si cambias aquí la forma, el tamaño, el sentido o la fase, todas harán lo mismo.</numerusform>
-            <numerusform>%n luminarias hacen este FX a su manera. Si cambias aquí la forma, el tamaño, el sentido o la fase, todas harán lo mismo.</numerusform>
+            <numerusform>%n fixture hace este FX a su manera. Si cambias aquí la forma, el tamaño, el sentido o la fase, todos harán lo mismo.</numerusform>
+            <numerusform>%n fixtures hacen este FX a su manera. Si cambias aquí la forma, el tamaño, el sentido o la fase, todos harán lo mismo.</numerusform>
         </translation>
     </message>
     <message>
@@ -5379,11 +5379,11 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>Last to first</source>
-        <translation>De la última a la primera</translation>
+        <translation>Del último al primero</translation>
     </message>
     <message>
         <source>First to last</source>
-        <translation>De la primera a la última</translation>
+        <translation>Del primero al último</translation>
     </message>
     <message>
         <source>%1 · %2 · %3 · mode %4</source>
@@ -5399,7 +5399,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>The dotted line is the base value. Choose the shape, the side of the base it goes on and the way it travels over the fixtures; the show keeps its mode number.</source>
-        <translation>La línea de puntos es el valor base. Elige la forma, el lado de la base por el que va y el sentido en que recorre las luminarias; el show guarda su número de modo.</translation>
+        <translation>La línea de puntos es el valor base. Elige la forma, el lado de la base por el que va y el sentido en que recorre los fixtures; el show guarda su número de modo.</translation>
     </message>
     <message>
         <source>Side</source>
@@ -5415,7 +5415,7 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
     <message>
         <source>Off: this shape only goes from the first fixture to the last</source>
-        <translation>Desactivado: esta forma solo va de la primera luminaria a la última</translation>
+        <translation>Desactivado: esta forma solo va del primer fixture al último</translation>
     </message>
 </context>
 <context>
