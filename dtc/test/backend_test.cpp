@@ -56,6 +56,7 @@
 #include "rgbtext.h"
 
 #include "patchmanager.h"
+#include "gdtfexporter.h"
 #include "patchtable.h"
 #include "fixturelibrary.h"
 #include "programmer.h"
@@ -2883,6 +2884,7 @@ private slots:
     void dmxInputs();
     void dmxInputsLive();
     void dmxInputsOnPage();
+    void mvrExport();
 
 private:
     Doc *m_doc = nullptr;
@@ -114091,6 +114093,329 @@ QtObject {
     view.rootObject()->setVisible(true);
     QTRY_VERIFY(seen("addInput0"));
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+/** What is wrong inside $gdtf: names given twice, links to nothing */
+static QStringList gdtfFaults(const QByteArray &gdtf)
+{
+    QBuffer buffer;
+    buffer.setData(gdtf);
+    buffer.open(QIODevice::ReadOnly);
+    QZipReader zip(&buffer);
+    QStringList faults;
+    QSet<QString> geometries, models, attributes, wheels, channels, functions;
+    QString mode, geometry, wanted;
+    auto once = [&faults](QSet<QString> &known, const QString &name) {
+        if (name.isEmpty() || known.contains(name))
+            faults.append("twice: " + name);
+        known.insert(name);
+    };
+    auto there = [&faults](const QSet<QString> &known, const QString &name) {
+        if (known.contains(name) == false)
+            faults.append("missing: " + name);
+    };
+    QXmlStreamReader xml(GdtfImporter::zipFileData(zip, "description.xml"));
+    while (xml.atEnd() == false)
+    {
+        xml.readNext();
+        const QString tag = xml.name().toString();
+        auto attr = [&xml](const char *name) { return xml.attributes().value(QLatin1String(name)).toString(); };
+        if (xml.isStartElement())
+        {
+            if (tag == "Attribute")
+                once(attributes, attr("Name"));
+            else if (tag == "Model")
+                once(models, attr("Name"));
+            else if (tag == "Wheel")
+                once(wheels, attr("Name"));
+            else if (tag == "Slot" && attr("MediaFileName").isEmpty() == false &&
+                     GdtfImporter::zipFileData(zip, "wheels/" + attr("MediaFileName") + ".png").isEmpty())
+                faults.append("no picture: " + attr("MediaFileName"));
+            else if (tag == "Geometry" || tag == "Axis" || tag == "Beam")
+            {
+                once(geometries, attr("Name"));
+                if (attr("Model").isEmpty() == false)
+                    there(models, attr("Model"));
+            }
+            else if (tag == "DMXMode")
+            {
+                mode = attr("Name");
+                there(geometries, attr("Geometry"));
+                channels.clear();
+            }
+            else if (tag == "DMXChannel")
+            {
+                geometry = attr("Geometry");
+                wanted = attr("InitialFunction");
+                there(geometries, geometry);
+                functions.clear();
+            }
+            else if (tag == "LogicalChannel")
+            {
+                const QString channel = geometry + "_" + attr("Attribute");
+                once(channels, channel);
+                there(attributes, attr("Attribute"));
+                geometry = channel + "." + attr("Attribute") + ".";
+            }
+            else if (tag == "ChannelFunction")
+            {
+                once(functions, geometry + attr("Name"));
+                there(attributes, attr("Attribute"));
+                if (attr("Wheel").isEmpty() == false)
+                    there(wheels, attr("Wheel"));
+            }
+        }
+        else if (xml.isEndElement() && tag == "DMXChannel")
+        {
+            there(functions, wanted);
+        }
+    }
+    if (xml.hasError())
+        faults.append(xml.errorString());
+    return faults;
+}
+
+void Backend_Test::mvrExport()
+{
+    // the rig of the show for a visualizer, read again: the same types with
+    // the same channels, and each fixture with its address and in its place
+    ScopedTestSettings settings;
+    TempUserFolder folder;
+    if (folder.active() == false)
+        QSKIP("the user folder can't be moved in this environment");
+    DtcCore core;
+    Doc *doc = core.doc();
+    PatchManager *patch = core.patch();
+    QLCFixtureDefCache *cache = doc->fixtureDefCache();
+    cache->load(QDir(DTC_GENERIC_FIXTURES));
+    QVERIFY(cache->loadQXF(QDir(QStringLiteral(DTC_SYSTEM_FIXTURES)).filePath("Martin/Martin-MAC-2000-Profile-II.qxf")));
+
+    auto what = [](const QLCChannel *ch) {
+        return QString("%1 %2 %3 %4").arg(QLCChannel::groupToString(ch->group())).arg(ch->colour())
+            .arg(ch->controlByte()).arg(ch->defaultValue());
+    };
+    QStringList different;
+    int count = 0;
+    for (const char *maker : { "Generic", "Martin" })
+    {
+        for (const QString &model : cache->models(maker))
+        {
+            QLCFixtureDef *def = cache->fixtureDef(maker, model);
+            QVERIFY(def != nullptr);
+            std::vector<std::unique_ptr<Fixture>> owned;
+            QList<QPair<QString, const Fixture *>> modes;
+            for (QLCFixtureMode *mode : def->modes())
+            {
+                owned.push_back(std::make_unique<Fixture>(doc));
+                owned.back()->setFixtureDefinition(def, mode);
+                modes.append({ GdtfExporter::plainName(mode->name()), owned.back().get() });
+            }
+            const QByteArray gdtf = GdtfExporter::write(modes);
+            QCOMPARE(gdtfFaults(gdtf), QStringList());
+            QString error;
+            std::unique_ptr<QLCFixtureDef> back(GdtfImporter::read(gdtf, &error, nullptr));
+            QVERIFY2(back != nullptr, qPrintable(model + ": " + error));
+            QCOMPARE(back->manufacturer(), def->manufacturer());
+            QCOMPARE(back->model(), GdtfExporter::plainName(def->model()));
+            QCOMPARE(back->modes().count(), def->modes().count());
+            for (qsizetype m = 0; m < modes.count(); m++)
+            {
+                const QLCFixtureMode *was = def->modes().at(m), *is = back->modes().at(m);
+                QCOMPARE(is->name(), modes.at(m).first);
+                QCOMPARE(is->channels().count(), was->channels().count());
+                // (the reader has no speeds but that of the pan and tilt)
+                for (qsizetype c = 0; c < was->channels().count(); c++, count++)
+                    if (was->channels().at(c)->group() != QLCChannel::Speed && what(is->channels().at(c)) != what(was->channels().at(c)))
+                        different.append(QString("%1, %2, %3: %4, not %5").arg(model, is->name(), was->channels().at(c)->name(),
+                                             what(is->channels().at(c)), what(was->channels().at(c))));
+            }
+        }
+    }
+    QVERIFY(count > 200);
+    QVERIFY2(different.isEmpty(), qPrintable(different.join('\n')));
+
+    // what a visualizer makes of them: the shutter closed and open by its
+    // names, the parts of a travel, the pan and the tilt as Follow has them,
+    // the two bytes together, and a gobo as the light that goes through it
+    auto description = [](const QByteArray &gdtf, QImage *picture = nullptr) {
+        QBuffer buffer;
+        buffer.setData(gdtf);
+        buffer.open(QIODevice::ReadOnly);
+        QZipReader zip(&buffer);
+        if (picture != nullptr)
+            picture->loadFromData(GdtfImporter::zipFileData(zip, "wheels/picture1.png"));
+        return QString::fromUtf8(GdtfImporter::zipFileData(zip, "description.xml"));
+    };
+    auto says = [](const QString &xml, const QString &tag, const QString &name) {
+        const QRegularExpressionMatch m = QRegularExpression("<" + tag + " Name=\"" + name +
+            "\"[^>]* DMXFrom=\"([^\"]*)\"[^>]* PhysicalFrom=\"([^\"]*)\" PhysicalTo=\"([^\"]*)\"").match(xml);
+        return m.hasMatch() ? QString("%1 %2 %3").arg(m.captured(1)).arg(m.captured(2).toDouble()).arg(m.captured(3).toDouble()) : QString();
+    };
+    {
+        QLCFixtureDef *spot = cache->fixtureDef("Generic", "Moving Head Spot");
+        Fixture fxi(doc);
+        fxi.setFixtureDefinition(spot, spot->mode("14ch Extended"));
+        const QString xml = description(GdtfExporter::write({ { "14ch", &fxi } }));
+        QCOMPARE(says(xml, "ChannelFunction", "Closed"), QString("0/1 0 0"));
+        QCOMPARE(says(xml, "ChannelFunction", "Open"), QString("8/1 1 1"));
+        QCOMPARE(says(xml, "ChannelFunction", "Pan 1"), QString("0/2 270 -270"));
+        QCOMPARE(says(xml, "ChannelFunction", "Tilt 1"), QString("0/2 135 -135"));
+        QCOMPARE(says(xml, "ChannelFunction", "Prism1PosRotate 1"), QString("0/1 0 360"));
+
+        QTemporaryDir gobos;
+        QImage star(32, 32, QImage::Format_ARGB32);
+        star.fill(Qt::transparent);
+        for (int i = 0; i < 32; i++)
+            for (int j = 0; j < 8; j++)
+                star.setPixelColor(j, i, Qt::black);
+        QVERIFY(star.save(gobos.filePath("star.png")));
+        QLCFixtureDef own;
+        own.setManufacturer("Maker");
+        own.setModel("Head");
+        QLCChannel *wheel = new QLCChannel();
+        wheel->setName("Gobo");
+        wheel->setGroup(QLCChannel::Gobo);
+        wheel->setPreset(QLCChannel::GoboWheel);
+        int from = 0;
+        for (const char *file : { "open.svg", "star.png", "star.png" })
+        {
+            QLCCapability *cap = new QLCCapability(from, from + 9, "One");
+            cap->setPreset(QLCCapability::GoboMacro);
+            cap->setResource(0, gobos.filePath(file));
+            QVERIFY(wheel->addCapability(cap));
+            from += 10;
+        }
+        QLCChannel *zoom = new QLCChannel();
+        zoom->setName("Zoom");
+        zoom->setGroup(QLCChannel::Beam);
+        QVERIFY(zoom->addCapability(new QLCCapability(0, 127, "Narrow")));
+        QVERIFY(zoom->addCapability(new QLCCapability(128, 255, "Wide")));
+        QVERIFY(own.addChannel(wheel) && own.addChannel(zoom));
+        QLCFixtureMode *mode = new QLCFixtureMode(&own);
+        mode->setName("2");
+        QVERIFY(mode->insertChannel(wheel, 0) && mode->insertChannel(zoom, 1));
+        QVERIFY(own.addMode(mode));
+        Fixture head(doc);
+        head.setFixtureDefinition(&own, mode);
+        QImage picture;
+        const QByteArray gdtf = GdtfExporter::write({ { "2", &head } });
+        QCOMPARE(gdtfFaults(gdtf), QStringList());
+        const QString wheels = description(gdtf, &picture);
+        QCOMPARE(wheels.count("<Slot "), 3);
+        QCOMPARE(wheels.count("MediaFileName=\"picture1\""), 2);
+        QCOMPARE(picture.pixelColor(10, 100), QColor(Qt::black));
+        QCOMPARE(picture.pixelColor(200, 100), QColor(Qt::white));
+        QCOMPARE(says(wheels, "ChannelSet", "Narrow").section(' ', 0, 1), QString("0/1 10"));
+        QVERIFY(says(wheels, "ChannelSet", "Wide").startsWith("128/1 35."));
+        QCOMPARE(says(wheels, "ChannelSet", "Wide").section(' ', 2), QString("60"));
+    }
+
+    // the names a GDTF can't take, a colour there and back
+    QCOMPARE(GdtfExporter::plainName(QString::fromUtf8(" Canci\u00f3n 1.5 & {2} ")), QString("Cancion 1 5 2"));
+    for (const QColor &colour : { QColor(255, 0, 0), QColor(255, 128, 64), QColor(255, 255, 255), QColor(0, 60, 255) })
+    {
+        const QColor back = GdtfImporter::cieToColor(GdtfExporter::colorToCie(colour));
+        QVERIFY2(qAbs(back.red() - colour.red()) < 4 && qAbs(back.green() - colour.green()) < 4 &&
+                     qAbs(back.blue() - colour.blue()) < 4, qPrintable(back.name() + " " + colour.name()));
+    }
+
+    // two heads, one standing and turned; a par on the floor; a dimmer at the
+    // end of the universe; a panel of LEDs; a fixture whose definition is gone
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 1, 101, 2), 2);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 1), 1);
+    QCOMPARE(patch->addFixtures("Generic", "Generic Dimmer", "", "Dimmer", 0, 512, 1), 1);
+    QCOMPARE(patch->addMatrix("Wall", 4, 3, "RGB", 2, 1, "snake", "topLeft"), QString());
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Gone", 0, 20, 1), 1);
+    QVariantList ids;
+    for (const Fixture *fxi : doc->fixtures())
+        ids.append(fxi->id());
+    Fixture *gone = doc->fixture(ids.last().toUInt());
+    gone->setStandIn("Maker", "Old Par", "3 Channel");
+    patch->autoLayout(true);
+    const QVariantList one = ids.mid(0, 1), two = ids.mid(1, 1), par = ids.mid(2, 1);
+    patch->setAimSetting(one, "height", 5500);
+    patch->setAimSetting(one, "facing", 30);
+    patch->setAimSetting(one, "panInverted", true);
+    patch->setAimSetting(two, "height", 1000);
+    patch->setAimSetting(two, "standing", true);
+    patch->setAimSetting(two, "facing", 200);
+    patch->setAimSetting(par, "height", 0);
+    patch->rotate(par, 90);
+    patch->setFixtureNumber(one.first().toUInt(), 101);
+    QVERIFY(patch->createGroup("Front", QVariantList({ ids.at(0), ids.at(2) })) >= 0);
+    QVERIFY(patch->createGroup("All", ids) >= 0);
+
+    auto read = [](const QByteArray &mvr) {
+        QBuffer buffer;
+        buffer.setData(mvr);
+        buffer.open(QIODevice::ReadOnly);
+        return PatchTable::readMvr(&buffer);
+    };
+    const QByteArray mvr = patch->sheetMvr(patch->sheetFixtures(ids));
+    const PatchTable::Table table = read(mvr);
+    QCOMPARE(table.error, PatchTable::NoError);
+    QCOMPARE(table.rows.count(), ids.count());
+    QCOMPARE(table.layers, QStringList({ "Wall", "Front", "All" }));
+    const QSizeF stage = patch->stageSize();
+    QSet<QString> identifiers;
+    for (const PatchTable::Row &row : table.rows)
+    {
+        const Fixture *fxi = fixtureNamed(doc, row.unit);
+        QVERIFY2(fxi != nullptr, qPrintable(row.unit));
+        identifiers.insert(row.identifier);
+        QCOMPARE(row.universe, int(fxi->universe()) + 1);
+        QCOMPARE(row.address, int(fxi->address()) + 1);
+        QCOMPARE(row.number, patch->fixtureNumber(fxi->id()));
+        // (which goes only by its name)
+        if (fxi == gone)
+        {
+            QCOMPARE(row.fixture, QString("Maker Old Par"));
+            continue;
+        }
+        QCOMPARE(row.channels, int(fxi->channels()));
+        QVERIFY(row.hasPosition);
+        QCOMPARE(qRound(row.position.x() + stage.width() / 2), qRound(planOf(doc, fxi).x()));
+        QCOMPARE(qRound(row.position.z() + stage.height() / 2), qRound(planOf(doc, fxi).y()));
+        const QVariantMap aim = patch->aimSettings({ fxi->id() });
+        QCOMPARE(qRound(row.position.y()), aim.value("height").toInt());
+        const int id = int(fxi->id());
+        const int facing = id == one.first().toInt() ? 30 : id == two.first().toInt() ? 200 : id == par.first().toInt() ? 90 : (qRound(patch->aimMount(fxi->id()).facing) + 360) % 360;
+        // (the second line of the snake runs the other way)
+        QCOMPARE((qRound(row.facing) + 360) % 360, facing);
+        // (the par, on the floor, points up)
+        QCOMPARE(PatchTable::upsideDown(row.rotation), id == two.first().toInt() || id == par.first().toInt());
+        QCOMPARE(row.invertPan, id == one.first().toInt());
+    }
+    QCOMPARE(identifiers.count(), ids.count());
+
+    // in another show: all of them, and its rig says the same identifiers
+    DtcCore other;
+    const QString done = other.patch()->importTableData(mvr);
+    QVERIFY2(done.startsWith(QString("Imported %1 fixture(s): %1 new").arg(ids.count())), qPrintable(done + other.patch()->lastError()));
+    QCOMPARE(other.doc()->fixtures().count(), ids.count());
+    QVERIFY(PatchManager::isGenericDef(fixtureNamed(other.doc(), fixtureNamed(doc, doc->fixture(ids.at(3).toUInt())->name())->name())->fixtureDef()));
+    for (const Fixture *fxi : other.doc()->fixtures())
+        if (fxi->name() != gone->name())
+            QCOMPARE(fxi->channels(), fixtureNamed(doc, fxi->name())->channels());
+    QVariantList theirs;
+    for (const Fixture *fxi : other.doc()->fixtures())
+        theirs.append(fxi->id());
+    QSet<QString> again;
+    for (const PatchTable::Row &row : read(other.patch()->sheetMvr(other.patch()->sheetFixtures(theirs))).rows)
+        again.insert(row.identifier);
+    QCOMPARE(again, identifiers);
+    // back in its own show, each row is the fixture that went
+    const QString back = patch->importTableData(mvr);
+    QVERIFY2(back.startsWith(QString("Imported %1 fixture(s): 0 new, %1 updated").arg(ids.count())), qPrintable(back + patch->lastError()));
+    QCOMPARE(doc->fixtures().count(), ids.count());
+
+    // to a file, by its name; DTC_SHEET_DIR keeps it, to try it elsewhere
+    QTemporaryDir temp;
+    const QDir dir(qEnvironmentVariable("DTC_SHEET_DIR", temp.path()));
+    QCOMPARE(patch->exportSheet(QUrl::fromLocalFile(dir.filePath("rig.MVR")), ids, "Show", false), QString());
+    QFile file(dir.filePath("rig.MVR"));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QCOMPARE(read(file.readAll()).rows.count(), ids.count());
 }
 
 #include "backend_test.moc"

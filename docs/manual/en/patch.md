@@ -315,8 +315,11 @@ The button of the sheet with an arrow, in the header of Patch, saves the **patch
 1. Choose which fixtures: all of them, the selection, a universe, a type or a group.
 2. Press **“PDF…”** to print it, with one more page with the **2D plan** and its legend if the fixtures are placed on it. With **“In the PDF, a label to stick on each fixture”**, it adds the labels to cut out at the end.
 3. Or press **“CSV…”** to open it in a spreadsheet.
+4. Or press **“MVR…”** to take the rig to a visualizer: each fixture with its type, mode, address, name, number, place on the plan, height and facing.
 
 > **DIP switches:** they are counted with 1 as the one worth 1 (address 101 is 1 + 3 + 6 + 7). Some manufacturers order them the other way round: check it in the manual of the fixture. Address 512 doesn't fit in nine switches.
+
+> **The MVR:** it carries a GDTF of each type, made from the definition in your library: channels, colours, gobos and range of movement, with a simple shape instead of the manufacturer's 3D model. If a type isn't in your library, only its name goes. The first group of each fixture is its layer. Each fixture carries an identifier that is saved with the show: when you import the rig back, it is updated instead of repeated. The truss, the screens and the background picture aren't exported. Don't save it with the name of the show in its same folder: the [3D visualizer](opciones.md#3d-visualizer) would open it instead of the show. Not tested yet with real visualizers.
 
 ## Deleting fixtures
 

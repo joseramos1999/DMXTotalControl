@@ -315,8 +315,11 @@ Die Schaltfläche mit dem Blatt und dem Pfeil in der Kopfzeile von Patch speiche
 1. Wählen Sie die Fixtures: alle, die Auswahl, ein Universum, einen Typ oder eine Gruppe.
 2. Klicken Sie auf **„PDF…“**, um es zu drucken, mit einer weiteren Seite mit dem **2D-Plan** und seiner Legende, wenn die Fixtures darauf platziert sind. Mit **„Im PDF ein Etikett zum Aufkleben für jedes Fixture“** kommen am Ende die Etiketten zum Ausschneiden dazu.
 3. Oder klicken Sie auf **„CSV…“**, um es in einer Tabellenkalkulation zu öffnen.
+4. Oder klicken Sie auf **„MVR…“**, um das Rig in eine Visualisierungssoftware zu bringen: jedes Fixture mit Typ, Modus, Adresse, Name, Nummer, Platz im Plan, Höhe und Ausrichtung.
 
 > **DIP-Schalter:** gezählt wird mit Schalter 1 als dem mit dem Wert 1 (Adresse 101 ist 1 + 3 + 6 + 7). Manche Hersteller ordnen sie andersherum an: im Handbuch des Fixtures nachsehen. Adresse 512 passt nicht in neun Schalter.
+
+> **Das MVR:** Es enthält ein GDTF jedes Typs, erstellt aus der Definition Ihrer Bibliothek: Kanäle, Farben, Gobos und Bewegungsbereich, mit einer einfachen Form statt des 3D-Modells des Herstellers. Ist ein Typ nicht in Ihrer Bibliothek, geht nur sein Name mit. Die erste Gruppe jedes Fixtures ist seine Ebene. Jedes Fixture trägt eine Kennung, die mit der Show gespeichert wird: Beim Zurückimportieren des Rigs wird es aktualisiert statt wiederholt. Traversen, Leinwände und das Hintergrundbild werden nicht exportiert. Speichern Sie es nicht unter dem Namen der Show im selben Ordner: Der [3D-Visualizer](opciones.md#3d-visualizer) würde es statt der Show öffnen. Noch nicht mit echter Visualisierungssoftware getestet.
 
 ## Fixtures löschen
 

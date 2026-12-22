@@ -25,7 +25,7 @@ import DMXTotalControl
 import DMXTotalControl.Backend
 import "../programmer/fxbrowser.js" as Browser
 
-/** The patch sheet: which fixtures, as a PDF to print or a CSV */
+/** The patch sheet: which fixtures, as a PDF to print, a CSV or the MVR of a visualizer */
 Popup {
     id: dialog
 
@@ -53,7 +53,10 @@ Popup {
     }
     function start(kind) {
         format = kind
-        const name = Browser.fileName(Core.showTitle + (scope.name.length ? " - " + scope.name : ""), "Patch")
+        // (an MVR with the name of the show beside it is its project of the 3D
+        // visualizer: VisualizerLink)
+        const what = scope.name.length ? scope.name : kind === "mvr" ? "patch" : ""
+        const name = Browser.fileName(Core.showTitle + (what.length ? " - " + what : ""), "Patch")
         fileDialog.selectedFile = String(Core.dialogFolder("patchsheet")).replace(/\/$/, "") + "/"
                                   + encodeURIComponent(name) + "." + kind
         fileDialog.start()
@@ -87,6 +90,7 @@ Popup {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: qsTr("The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.")
+                  + "\n\n" + qsTr("The MVR is the rig for a visualizer: each fixture with its type, its address and its place on the plan.")
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
         }
@@ -105,6 +109,7 @@ Popup {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Cancel"); onClicked: dialog.close() }
+            AppButton { text: "MVR…"; enabled: dialog.scope.ids.length > 0; onClicked: dialog.start("mvr") }
             AppButton { text: "CSV…"; enabled: dialog.scope.ids.length > 0; onClicked: dialog.start("csv") }
             AppButton { text: "PDF…"; primary: true; enabled: dialog.scope.ids.length > 0; onClicked: dialog.start("pdf") }
         }

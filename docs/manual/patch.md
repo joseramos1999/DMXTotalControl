@@ -315,8 +315,11 @@ El botón de la hoja con una flecha, en la cabecera de Patch, guarda la **hoja d
 1. Elige qué fixtures: todos, la selección, un universo, un tipo o un grupo.
 2. Pulsa **«PDF…»** para imprimirla, con una página más con el **plano 2D** y su leyenda si los fixtures están colocados en él. Con **«En el PDF, una etiqueta para pegar en cada fixture»**, añade al final las etiquetas para recortar.
 3. O pulsa **«CSV…»** para abrirla en una hoja de cálculo.
+4. O pulsa **«MVR…»** para llevar el montaje a un programa de visualización: cada fixture con su tipo, su modo, su dirección, su nombre, su número, su sitio en el plano, su altura y su giro.
 
 > **Interruptores DIP:** se cuentan con el 1 como el que vale 1 (la dirección 101 es 1 + 3 + 6 + 7). Hay fabricantes que los ordenan al revés: compruébalo en el manual del fixture. La dirección 512 no cabe en nueve interruptores.
+
+> **El MVR:** lleva dentro un GDTF de cada tipo, hecho con la definición de tu biblioteca: canales, colores, gobos y recorrido, con una forma sencilla en vez del modelo 3D del fabricante. Si un tipo no está en tu biblioteca, va solo su nombre. El primer grupo de cada fixture es su capa. Cada fixture lleva un identificador que se guarda con el show: al importar el montaje de vuelta, se actualiza en vez de repetirse. Los truss, las pantallas y la imagen de fondo no se exportan. No lo guardes con el nombre del show en su misma carpeta: el [visualizador 3D](opciones.md#visualizador-3d) lo abriría en lugar del show. Falta probarlo con programas de visualización reales.
 
 ## Eliminar fixtures
 

@@ -11795,8 +11795,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Hoja de patch</translation>
     </message>
     <message>
-        <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
-        <translation>Hoja de patch: los fixtures en papel (PDF) o para una hoja de cálculo (CSV)</translation>
+        <source>Patch sheet: the fixtures on paper (PDF), for a spreadsheet (CSV) or for a visualizer (MVR)</source>
+        <translation>Hoja de patch: los fixtures en papel (PDF), para una hoja de cálculo (CSV) o para un visualizador (MVR)</translation>
     </message>
     <message>
         <source>Choose what to bring from another show…</source>
@@ -11980,6 +11980,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.</source>
         <translation>El número, el nombre, el modo, la dirección, los grupos y los interruptores DIP de cada fixture. El PDF lleva además el plano 2D con su leyenda.</translation>
+    </message>
+    <message>
+        <source>The MVR is the rig for a visualizer: each fixture with its type, its address and its place on the plan.</source>
+        <translation>El MVR es el montaje para un visualizador: cada fixture con su tipo, su dirección y su sitio en el plano.</translation>
     </message>
     <message>
         <source>In the PDF, a label to stick on each fixture</source>

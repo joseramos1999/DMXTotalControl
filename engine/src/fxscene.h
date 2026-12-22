@@ -351,6 +351,9 @@ public:
     /** The head (0..) channel $channel of $fixture belongs to, on fixtures with
      *  several heads; -1 for the channels of the whole fixture */
     static int headOf(const Fixture *fixture, quint32 channel);
+    /** The fine channel of $msb on $fixture, as its mode pairs them;
+     *  invalid(): none */
+    static quint32 fineChannelOf(const Fixture *fixture, quint32 msb);
 
     /** DMX Total Control: the virtual dimmer of a fixture without a dimmer (RGB
      *  only...): its emitters (red, green, blue, white, amber, UV, lime,

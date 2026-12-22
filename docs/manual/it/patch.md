@@ -315,8 +315,11 @@ Il pulsante del foglio con una freccia, nell'intestazione di Patch, salva il **f
 1. Scegli quali fixture: tutte, la selezione, un universo, un tipo o un gruppo.
 2. Premi **«PDF…»** per stamparlo, con una pagina in più con la **pianta 2D** e la sua legenda se le fixture vi sono posizionate. Con **«Nel PDF, un’etichetta da incollare su ogni fixture»** aggiunge alla fine le etichette da ritagliare.
 3. Oppure premi **«CSV…»** per aprirlo in un foglio di calcolo.
+4. Oppure premi **«MVR…»** per portare l’impianto in un programma di visualizzazione: ogni fixture con il suo tipo, la sua modalità, il suo indirizzo, il suo nome, il suo numero, la sua posizione sulla pianta, la sua altezza e il suo orientamento.
 
 > **Interruttori DIP:** si contano con l'1 come quello che vale 1 (l'indirizzo 101 è 1 + 3 + 6 + 7). Alcuni produttori li ordinano al contrario: controllalo nel manuale della fixture. L'indirizzo 512 non sta in nove interruttori.
+
+> **L’MVR:** contiene un GDTF di ogni tipo, fatto con la definizione della tua libreria: canali, colori, gobo ed escursione, con una forma semplice al posto del modello 3D del produttore. Se un tipo non è nella tua libreria, va solo il suo nome. Il primo gruppo di ogni fixture è il suo livello. Ogni fixture porta un identificatore che si salva con lo show: reimportando l’impianto, viene aggiornata invece di ripetersi. Le americane, gli schermi e l’immagine di sfondo non vengono esportati. Non salvarlo con il nome dello show nella stessa cartella: il [visualizzatore 3D](opciones.md#visualizzatore-3d) lo aprirebbe al posto dello show. Non ancora provato con programmi di visualizzazione reali.
 
 ## Eliminare fixture
 

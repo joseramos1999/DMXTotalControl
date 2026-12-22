@@ -733,7 +733,7 @@ Item {
             AppButton {
                 iconGlyph: Theme.iconSaveAs
                 enabled: Core.patch.fixturesCount > 0
-                ToolTip.text: qsTr("Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)")
+                ToolTip.text: qsTr("Patch sheet: the fixtures on paper (PDF), for a spreadsheet (CSV) or for a visualizer (MVR)")
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 Accessible.name: qsTr("Patch sheet")

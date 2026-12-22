@@ -985,7 +985,7 @@ QList<quint32> FXScene::levelDimmerChannels(const Fixture *fixture)
  *  only channel of its group and colour takes the only LSB of them (Pan,
  *  Tilt, Pan fine, Tilt fine). Never the fine of another channel of its
  *  group (a zoom with the focus fine) */
-static quint32 fineChannelOf(const Fixture *fixture, quint32 msb)
+quint32 FXScene::fineChannelOf(const Fixture *fixture, quint32 msb)
 {
     const QLCChannel *coarse = fixture != NULL ? fixture->channel(msb) : NULL;
     if (coarse == NULL || coarse->controlByte() != QLCChannel::MSB)

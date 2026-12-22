@@ -315,8 +315,11 @@ O botão da folha com uma seta, no cabeçalho de Patch, salva a **folha de patch
 1. Escolha quais fixtures: todos, a seleção, um universo, um tipo ou um grupo.
 2. Pressione **“PDF…”** para imprimir, com mais uma página com o **plano 2D** e a legenda se os fixtures estiverem posicionados nele. Com **“No PDF, uma etiqueta para colar em cada fixture”**, acrescenta no final as etiquetas para recortar.
 3. Ou pressione **“CSV…”** para abrir em uma planilha.
+4. Ou pressione **“MVR…”** para levar a montagem a um programa de visualização: cada fixture com o seu tipo, o seu modo, o seu endereço, o seu nome, o seu número, o seu lugar na planta, a sua altura e o seu giro.
 
 > **Chaves DIP:** são contadas com a 1 como a que vale 1 (o endereço 101 é 1 + 3 + 6 + 7). Alguns fabricantes as ordenam ao contrário: confira no manual do fixture. O endereço 512 não cabe em nove chaves.
+
+> **O MVR:** leva dentro um GDTF de cada tipo, feito com a definição da sua biblioteca: canais, cores, gobos e percurso, com uma forma simples em vez do modelo 3D do fabricante. Se um tipo não está na sua biblioteca, vai só o nome dele. O primeiro grupo de cada fixture é a sua camada. Cada fixture leva um identificador que é salvo com o show: ao importar a montagem de volta, ele é atualizado em vez de repetido. As treliças, as telas e a imagem de fundo não são exportadas. Não o salve com o nome do show na mesma pasta: o [visualizador 3D](opciones.md#visualizador-3d) o abriria no lugar do show. Falta testar com programas de visualização reais.
 
 ## Excluir fixtures
 

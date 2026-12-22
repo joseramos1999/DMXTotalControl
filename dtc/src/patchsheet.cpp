@@ -18,6 +18,8 @@
 */
 
 #include <QAbstractTextDocumentLayout>
+#include <QRegularExpression>
+#include <QXmlStreamWriter>
 #include <QTextDocument>
 #include <QFontMetricsF>
 #include <QPdfWriter>
@@ -26,11 +28,26 @@
 #include <QPainter>
 #include <QBuffer>
 #include <QLocale>
+#include <QUuid>
+#include <QtMath>
 #include <QSet>
 #include <algorithm>
 #include <cmath>
 
+// (it moved from QtGui to QtCore, as the reader)
+#if __has_include(<QtCore/private/qzipwriter_p.h>)
+#include <QtCore/private/qzipwriter_p.h>
+#else
+#include <QtGui/private/qzipwriter_p.h>
+#endif
+
 #include "patchmanager.h"
+#include "gdtfexporter.h"
+#include "qlcfixturemode.h"
+#include "qlcfixturedef.h"
+#include "qlcconfig.h"
+#include "fixture.h"
+#include "doc.h"
 
 /*****************************************************************************
  * Patch sheet: the fixtures on paper (PDF) and for a spreadsheet (CSV)
@@ -122,6 +139,158 @@ QVariantList PatchManager::sheetFixtures(const QVariantList &ids) const
                qMakePair(y.value("universe").toInt(), y.value("address").toInt());
     });
     return list;
+}
+
+QByteArray PatchManager::sheetMvr(const QVariantList &fixtures)
+{
+    // a layer for each group; a fixture of several, in the first one
+    QStringList layers;
+    QHash<quint32, int> layerOf;
+    for (const QVariant &g : groups())
+    {
+        const QVariantMap group = g.toMap();
+        for (const QVariant &id : group.value("fixtures").toList())
+            if (layerOf.contains(id.toUInt()) == false)
+                layerOf.insert(id.toUInt(), int(layers.count()));
+        layers.append(group.value("name").toString());
+    }
+    layers.append(QStringLiteral("DMX Total Control"));
+    auto layer = [&layers, &layerOf](const QVariant &f) {
+        return layerOf.value(f.toMap().value("id").toUInt(), int(layers.count()) - 1);
+    };
+    QVariantList list = fixtures;
+    std::stable_sort(list.begin(), list.end(), [&layer](const QVariant &a, const QVariant &b) { return layer(a) < layer(b); });
+
+    QByteArray scene;
+    QXmlStreamWriter xml(&scene);
+    xml.writeStartDocument();
+    xml.writeStartElement("GeneralSceneDescription");
+    xml.writeAttribute("verMajor", "1");
+    xml.writeAttribute("verMinor", "6");
+    xml.writeAttribute("provider", "DMX Total Control");
+    xml.writeAttribute("providerVersion", QStringLiteral(APPVERSION));
+    xml.writeStartElement("Scene");
+    xml.writeStartElement("Layers");
+
+    static const QUuid ours(QStringLiteral("{0b9d3a52-7e64-4c1f-8f7b-5a3c9e2d1f60}"));
+    // the types: a file for each model, with the modes the fixtures use
+    QMap<QString, QList<QPair<QString, const Fixture *>>> types;
+    QSet<QUuid> used;
+    const QSizeF stage = stageSize();
+    int open = -1;
+    for (const QVariant &f : std::as_const(list))
+    {
+        const QVariantMap info = f.toMap();
+        const quint32 id = info.value("id").toUInt();
+        const Fixture *fxi = m_doc->fixture(id);
+        if (fxi == nullptr || fxi->fixtureDef() == nullptr || fxi->fixtureMode() == nullptr)
+            continue;
+        // (a definition that is missing here: only its name)
+        const bool standIn = fxi->isStandIn();
+        static const QRegularExpression unsafe(QStringLiteral("[\\\\/:*?\"<>|@.]+"));
+        const QString maker = standIn ? fxi->standInManufacturer() : fxi->fixtureDef()->manufacturer();
+        const QString model = standIn ? fxi->standInModel() : fxi->fixtureDef()->model();
+        const QString spec = QString(maker).replace(unsafe, QStringLiteral(" ")).simplified() + QLatin1Char('@') +
+                             QString(model).replace(unsafe, QStringLiteral(" ")).simplified() + QStringLiteral(".gdtf");
+        QString mode = GdtfExporter::plainName(fxi->fixtureMode()->name());
+        if (standIn == false)
+        {
+            // (two panels of LEDs may call their modes the same)
+            QList<QPair<QString, const Fixture *>> &modes = types[spec];
+            const QString name = mode.isEmpty() ? QStringLiteral("Mode") : mode;
+            mode = name;
+            for (int n = 2;; n++)
+            {
+                const auto same = std::find_if(modes.cbegin(), modes.cend(), [&mode](const auto &m) { return m.first == mode; });
+                if (same == modes.cend())
+                    modes.append({ mode, fxi });
+                else if (same->second->fixtureMode() != fxi->fixtureMode() &&
+                         (fxi->fixtureDef()->manufacturer() != KXMLFixtureGeneric || same->second->channels() != fxi->channels()))
+                {
+                    mode = QStringLiteral("%1 (%2)").arg(name).arg(n);
+                    continue;
+                }
+                break;
+            }
+        }
+        // the identifier it was imported with or went with before, so that the
+        // visualizer knows it, and so does the import of what comes back
+        QString known = m_importIds.value(id);
+        // (one of a table: not a UUID)
+        if (known.isEmpty() == false && QUuid(known).isNull())
+            known = QUuid::createUuidV5(ours, known).toString(QUuid::WithoutBraces).toUpper();
+        if (known.isEmpty() || used.contains(QUuid(known)))
+        {
+            known = QUuid::createUuid().toString(QUuid::WithoutBraces).toUpper();
+            m_importIds.insert(id, known);
+            m_doc->setModified();
+        }
+        used.insert(QUuid(known));
+
+        if (layer(f) != open)
+        {
+            if (open >= 0)
+            {
+                xml.writeEndElement();
+                xml.writeEndElement();
+            }
+            open = layer(f);
+            xml.writeStartElement("Layer");
+            xml.writeAttribute("name", layers.at(open));
+            // (two groups can have one name)
+            xml.writeAttribute("uuid", QUuid::createUuidV5(ours, QStringLiteral("layer %1 %2").arg(layers.at(open)).arg(layers.mid(0, open).count(layers.at(open))))
+                                           .toString(QUuid::WithoutBraces).toUpper());
+            xml.writeStartElement("ChildList");
+        }
+        xml.writeStartElement("Fixture");
+        xml.writeAttribute("name", info.value("name").toString());
+        xml.writeAttribute("uuid", known);
+        const AimMount mount = aimMount(id);
+        if (info.value("positioned").toBool())
+        {
+            // the scene is centred, in mm, with y away from the audience; the
+            // axes of a fixture as it hangs: x, its back and up
+            // (one that doesn't move, on the floor, stands on it)
+            const int height = heightOf(id);
+            const bool hanging = mount.hanging && (height > 0 || info.value("aimable").toBool());
+            const qreal turn = qDegreesToRadians(mount.facing), c = std::cos(turn), s = std::sin(turn);
+            const int way = hanging ? 1 : -1;
+            auto n = [](qreal v) { return QString::number(v, 'f', 6); };
+            xml.writeTextElement("Matrix", QStringLiteral("{%1,%2,%3}{%4,%5,%3}{%3,%3,%6}{%7,%8,%9}")
+                .arg(n(way * c), n(way * -s), n(0), n(s), n(c), n(way), n(info.value("x").toReal() - stage.width() / 2),
+                     n(stage.height() / 2 - info.value("y").toReal()), n(height)));
+        }
+        xml.writeTextElement("GDTFSpec", spec);
+        xml.writeTextElement("GDTFMode", mode);
+        if (mount.panInverted)
+            xml.writeTextElement("DMXInvertPan", "true");
+        if (mount.tiltInverted)
+            xml.writeTextElement("DMXInvertTilt", "true");
+        const QString number = QString::number(info.value("number").toInt());
+        xml.writeTextElement("FixtureID", number);
+        xml.writeTextElement("FixtureIDNumeric", number);
+        xml.writeTextElement("UnitNumber", "0");
+        xml.writeStartElement("Addresses");
+        xml.writeStartElement("Address");
+        xml.writeAttribute("break", "0");
+        // (counted from the first one of the first universe)
+        xml.writeCharacters(QString::number(fxi->universeAddress() + 1));
+        xml.writeEndElement();
+        xml.writeEndElement();
+        xml.writeEndElement();
+    }
+
+    // (it closes what is open)
+    xml.writeEndDocument();
+
+    QBuffer out;
+    out.open(QIODevice::WriteOnly);
+    QZipWriter zip(&out);
+    zip.addFile(QStringLiteral("GeneralSceneDescription.xml"), scene);
+    for (auto it = types.cbegin(); it != types.cend(); ++it)
+        zip.addFile(it.key(), GdtfExporter::write(it.value()));
+    zip.close();
+    return out.data();
 }
 
 QByteArray PatchManager::sheetCsv(const QVariantList &fixtures, QChar separator) const
@@ -330,13 +499,14 @@ QByteArray PatchManager::sheetPdf(const QVariantList &fixtures, const QString &t
     return bytes;
 }
 
-QString PatchManager::exportSheet(const QUrl &file, const QVariantList &ids, const QString &title, bool labels) const
+QString PatchManager::exportSheet(const QUrl &file, const QVariantList &ids, const QString &title, bool labels)
 {
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     const QVariantList list = sheetFixtures(ids);
     // (the separator the spreadsheets of this computer expect)
     const QByteArray bytes = path.endsWith(QLatin1String(".csv"), Qt::CaseInsensitive)
                                  ? sheetCsv(list, QLocale::system().decimalPoint() == QLatin1String(",") ? ';' : ',')
+                             : path.endsWith(QLatin1String(".mvr"), Qt::CaseInsensitive) ? sheetMvr(list)
                                  : sheetPdf(list, title, labels);
     QSaveFile out(path);
     if (path.isEmpty() || out.open(QIODevice::WriteOnly) == false || out.write(bytes) != bytes.size() ||

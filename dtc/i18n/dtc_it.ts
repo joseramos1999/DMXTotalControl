@@ -11794,8 +11794,8 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Foglio del patch</translation>
     </message>
     <message>
-        <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
-        <translation>Foglio del patch: le fixture su carta (PDF) o per un foglio di calcolo (CSV)</translation>
+        <source>Patch sheet: the fixtures on paper (PDF), for a spreadsheet (CSV) or for a visualizer (MVR)</source>
+        <translation>Foglio del patch: le fixture su carta (PDF), per un foglio di calcolo (CSV) o per un visualizzatore (MVR)</translation>
     </message>
     <message>
         <source>Choose what to bring from another show…</source>
@@ -11979,6 +11979,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.</source>
         <translation>Il numero, il nome, la modalità, l’indirizzo, i gruppi e gli interruttori DIP di ogni fixture. Il PDF ha anche la pianta 2D con la sua legenda.</translation>
+    </message>
+    <message>
+        <source>The MVR is the rig for a visualizer: each fixture with its type, its address and its place on the plan.</source>
+        <translation>L’MVR è l’impianto per un visualizzatore: ogni fixture con il suo tipo, il suo indirizzo e la sua posizione sulla pianta.</translation>
     </message>
     <message>
         <source>In the PDF, a label to stick on each fixture</source>

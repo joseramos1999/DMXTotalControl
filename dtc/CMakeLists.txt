@@ -46,7 +46,7 @@ set(SRC_FILES
     src/ledcolours.cpp src/ledcolours.h
     src/fixturelibrary.cpp src/fixturelibrary.h
     src/gdtfshare.cpp src/gdtfshare.h
-    src/gdtfimporter.cpp src/gdtfimporter.h
+    src/gdtfimporter.cpp src/gdtfimporter.h src/gdtfexporter.cpp src/gdtfexporter.h
     src/iomanager.cpp src/iomanager.h
     src/networkwatcher.cpp src/networkwatcher.h
     # Parte 2 · 4: when the MIDI ports are looked at again

@@ -31,7 +31,7 @@ add_executable(dtc_backend_test
     ../src/powerguard.cpp ../src/powerguard.h
     ../src/fixturelibrary.cpp ../src/fixturelibrary.h
     ../src/gdtfshare.cpp ../src/gdtfshare.h
-    ../src/gdtfimporter.cpp ../src/gdtfimporter.h
+    ../src/gdtfimporter.cpp ../src/gdtfimporter.h ../src/gdtfexporter.cpp ../src/gdtfexporter.h
     ../src/programmer.cpp ../src/programmer.h
     ../src/planorder.cpp ../src/planorder.h
     ../src/zone.cpp ../src/zone.h

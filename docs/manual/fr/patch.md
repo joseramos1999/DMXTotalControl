@@ -315,8 +315,11 @@ Le bouton de la feuille avec une flèche, dans l’en-tête de Patch, enregistre
 1. Choisissez quels fixtures : tous, la sélection, un univers, un type ou un groupe.
 2. Cliquez sur **« PDF… »** pour l’imprimer, avec une page de plus pour le **plan 2D** et sa légende si les fixtures y sont placés. Avec **« Dans le PDF, une étiquette à coller sur chaque fixture »**, les étiquettes à découper s’ajoutent à la fin.
 3. Ou cliquez sur **« CSV… »** pour l’ouvrir dans un tableur.
+4. Ou cliquez sur **« MVR… »** pour emmener l’installation dans un logiciel de visualisation : chaque fixture avec son type, son mode, son adresse, son nom, son numéro, sa place sur le plan, sa hauteur et son orientation.
 
 > **Interrupteurs DIP :** ils sont comptés avec le 1 comme celui qui vaut 1 (l’adresse 101 donne 1 + 3 + 6 + 7). Certains fabricants les rangent dans l’autre sens : vérifiez-le dans le manuel du fixture. L’adresse 512 ne tient pas sur neuf interrupteurs.
+
+> **Le MVR :** il contient un GDTF de chaque type, fait avec la définition de votre bibliothèque : canaux, couleurs, gobos et débattement, avec une forme simple au lieu du modèle 3D du fabricant. Si un type n’est pas dans votre bibliothèque, seul son nom y va. Le premier groupe de chaque fixture est son calque. Chaque fixture porte un identifiant enregistré avec le show : en réimportant l’installation, il est mis à jour au lieu d’être répété. Les structures, les écrans et l’image de fond ne sont pas exportés. Ne l’enregistrez pas avec le nom du show dans le même dossier : le [visualiseur 3D](opciones.md#visualiseur-3d) l’ouvrirait à la place du show. Pas encore testé avec de vrais logiciels de visualisation.
 
 ## Supprimer des fixtures
 

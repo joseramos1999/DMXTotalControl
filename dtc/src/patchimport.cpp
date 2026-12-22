@@ -319,6 +319,14 @@ void PatchManager::planTable(const QVariantMap &options, TablePlan *plan) const
         // the type comes in the file: that one, but for one of the library
         // that is the same (its channels may be another version's otherwise)
         const std::shared_ptr<QLCFixtureDef> own = table.definitions.value(type.key).def;
+        // (a generic dimmer of a rig of ours: not a type for the library)
+        if (own != nullptr && isGenericDef(own.get()))
+        {
+            type.status = QStringLiteral("generic");
+            type.generic = true;
+            type.dtcChannels = qBound(1, type.channels, UNIVERSE_SIZE);
+            return;
+        }
         if (own != nullptr && own->mode(type.mode) != nullptr && (match.how != PatchTable::Exact || match.channels != type.channels) &&
             FixtureLibrary::hasRoom(cache, own->manufacturer(), own->model()))
         {
