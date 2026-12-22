@@ -1085,7 +1085,11 @@ void Cuelist::applyPalette(int paletteId, const std::function<int(quint32, quint
 
     QHash<Key, int> newValues;
     for (const Key &key : std::as_const(keys))
-        newValues.insert(key, valueOf(key.first, key.second));
+    {
+        const int value = valueOf(key.first, key.second);
+        if (value > -2)
+            newValues.insert(key, value);
+    }
 
     bool modified = false;
     {

@@ -45,6 +45,13 @@ struct AimMount
     bool tiltInverted = false;
     /** A scanner: a mirror moves the beam, not the head (Follow leaves it) */
     bool mirror = false;
+
+    bool operator==(const AimMount &o) const
+    {
+        return position == o.position && facing == o.facing && hanging == o.hanging && panRange == o.panRange &&
+               tiltRange == o.tiltRange && panInverted == o.panInverted && tiltInverted == o.tiltInverted &&
+               mirror == o.mirror;
+    }
 };
 
 namespace Aim

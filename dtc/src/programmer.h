@@ -40,6 +40,7 @@
 #include "fxtools.h"
 
 class GenericDMXSource;
+class QVector3D;
 class SceneValue;
 class QLCChannel;
 class Cuelist;
@@ -280,6 +281,12 @@ public:
      *  scanners] }; active until the position is set another way, the
      *  selection changes or the programmer is cleared */
     QVariantMap aim() const;
+    /** The $point (mm) Follow aims $fixture at and its $angles (degrees):
+     *  false when it doesn't, or its pan and tilt are others since */
+    bool aimOf(quint32 fixture, QVector3D *point, QPointF *angles) const;
+    /** What the pan and tilt channels of $fixture take to be at $pan and $tilt
+     *  (0-1 of their travel) at the output (none: it has no pan nor tilt) */
+    static QMap<quint32, uchar> aimValues(Fixture *fixture, qreal pan, qreal tilt);
 
     /**
      * Spread a channel over the selection, in selection order: from $base

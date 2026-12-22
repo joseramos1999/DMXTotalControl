@@ -356,7 +356,8 @@ public:
     QList<State> trackedStates(QList<Cue> *cues = nullptr) const;
 
     /** A palette changed: every value that refers to $paletteId takes
-     *  valueOf(fixture, channel); -1 drops the reference and keeps the value */
+     *  valueOf(fixture, channel); -1 drops the reference and keeps the
+     *  value, -2 leaves both as they are */
     void applyPalette(int paletteId, const std::function<int(quint32, quint32)> &valueOf);
     /** A palette was deleted: its values stay, without the reference */
     void forgetPalette(int paletteId);

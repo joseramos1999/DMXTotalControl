@@ -29,6 +29,7 @@
 #include "fixtureclone.h"
 #include "patchmanager.h"
 #include "programmer.h"
+#include "monitorproperties.h"
 
 #include "qlcfixturemode.h"
 #include "qlcfixturedef.h"
@@ -65,6 +66,17 @@ PaletteManager::PaletteManager(Doc *doc, Programmer *programmer, PatchManager *p
     // the palettes lit on the selection follow the programmer
     connect(m_programmer, &Programmer::selectionChanged, this, &PaletteManager::slotStatesChanged);
     connect(m_programmer, &Programmer::valuesChanged, this, &PaletteManager::slotStatesChanged);
+    // the points of the plan follow it, and the heads aimed at them their places
+    if (m_patch != nullptr)
+    {
+        connect(m_patch, &PatchManager::fixturesChanged, this, &PaletteManager::slotPlanChanged);
+        connect(m_patch, &PatchManager::stageShifted, this, [this](qreal dx, qreal dy) {
+            for (Palette &p : m_palettes)
+                for (Entry &e : p.entries)
+                    if (e.aimed)
+                        e.point += QVector3D(float(dx), float(dy), 0);
+        });
+    }
 }
 
 QStringList PaletteManager::types()
@@ -187,6 +199,11 @@ QVariantMap PaletteManager::toMap(const Palette &p) const
     map.insert("fixtures", int(p.entries.count()));
     map.insert("fan", isFan(p));
     map.insert("spread", spread);
+    const auto aimed = [](const Entry &e) { return e.aimed; };
+    map.insert("aims", std::any_of(p.entries.cbegin(), p.entries.cend(), aimed));
+    map.insert("unreached", int(std::count_if(p.entries.cbegin(), p.entries.cend(), [this](const Entry &e) {
+        return e.aimed && e.reached == false && m_doc->fixture(e.fixture) != nullptr;
+    })));
     map.insert("scenes", scenes);
     return map;
 }
@@ -317,13 +334,20 @@ QList<PaletteManager::Entry> PaletteManager::entriesFromProgrammer(const QString
         entry.model = fxi->typeModel();
         entry.mode = fxi->typeMode();
 
+        // (with all of its pan and tilt, aimed by Follow: its point too)
+        bool whole = true;
         for (quint32 c = 0; c < fxi->channels(); c++)
         {
             auto it = values.constFind(qMakePair(fid, c));
             const QLCChannel *ch = fxi->channel(c);
             if (it == values.constEnd() || records(type, ch) == false ||
                 (channels != nullptr && channels->contains(it.key()) == false))
+            {
+                // (one only left out of $channels, as it is already: aimed all the same)
+                whole = whole && (Programmer::isPositionChannel(ch) == false ||
+                                  (it != values.constEnd() && records(type, ch)));
                 continue;
+            }
 
             Value v;
             v.channel = c;
@@ -335,6 +359,9 @@ QList<PaletteManager::Entry> PaletteManager::entriesFromProgrammer(const QString
                 v.capability = cap->name();
             entry.values.append(v);
         }
+        // (a protected special effect never moves by itself)
+        entry.aimed = whole && m_programmer->aimOf(fid, &entry.point, &entry.angles) &&
+                      (m_patch == nullptr || m_patch->isProtected(fid) == false);
         if (entry.values.isEmpty() == false)
             list.append(entry);
     }
@@ -372,7 +399,8 @@ bool PaletteManager::isFan(const Palette &p)
 
 bool PaletteManager::takesPlace(const Palette &p, const Fixture *fxi) const
 {
-    if (fxi == nullptr || isFan(p) == false)
+    // (at a point: nothing to share out)
+    if (fxi == nullptr || isFan(p) == false || aimsThere(p, fxi))
         return false;
     int same = 0;
     for (const Entry &e : p.entries)
@@ -632,10 +660,185 @@ QMap<quint32, uchar> PaletteManager::valuesFor(int id, quint32 fixtureId) const
             same.append(&e);
     const qreal place = p->places.value(fixtureId, -1.0);
     if (same.count() >= 2 && place >= 0.0)
-        return fanValues(same, fxi, place);
-    if (same.isEmpty() == false)
-        return valuesOf(*same.first());
-    return genericValues(*p, fxi, place);
+        values = fanValues(same, fxi, place);
+    else if (same.isEmpty() == false)
+        values = valuesOf(*same.first());
+    else
+        values = genericValues(*p, fxi, place);
+    // recorded with Follow: it aims at the point from where it is
+    if (aimsThere(*p, fxi))
+    {
+        const AimMount mount = m_mounts.value(fixtureId).first;
+        QPointF angles;
+        Aim::solve(mount, *pointOf(*p, fxi), QPointF(), false, &angles);
+        values.insert(Programmer::aimValues(fxi, angles.x() / mount.panRange, angles.y() / mount.tiltRange));
+    }
+    return values;
+}
+
+/*********************************************************************
+ * The point Follow aimed at
+ *********************************************************************/
+
+QHash<quint32, QPair<AimMount, QByteArray>> PaletteManager::mounts() const
+{
+    QHash<quint32, QPair<AimMount, QByteArray>> map;
+    MonitorProperties *plan = m_doc->monitorProperties();
+    const bool any = std::any_of(m_palettes.cbegin(), m_palettes.cend(), [](const Palette &p) {
+        return std::any_of(p.entries.cbegin(), p.entries.cend(), [](const Entry &e) { return e.aimed; });
+    });
+    if (any == false || m_patch == nullptr || plan == nullptr)
+        return map;
+    for (Fixture *fxi : m_doc->fixtures())
+    {
+        if (plan->containsFixture(fxi->id()) == false || m_patch->isProtected(fxi->id()))
+            continue;
+        const AimMount mount = m_patch->aimMount(fxi->id());
+        if (mount.mirror)
+            continue;
+        // (inverted, limited, swapped or in another mode, a few turns give others)
+        QByteArray turns;
+        for (qreal at : { 0.0, 0.3, 0.7, 1.0 })
+        {
+            const QMap<quint32, uchar> values = Programmer::aimValues(fxi, at, 1.0 - at);
+            for (auto it = values.cbegin(); it != values.cend(); ++it)
+                turns.append(char(it.key())).append(char(it.value()));
+        }
+        if (turns.isEmpty() == false)
+            map.insert(fxi->id(), { mount, turns });
+    }
+    return map;
+}
+
+const QVector3D *PaletteManager::pointOf(const Palette &p, const Fixture *fxi) const
+{
+    const QVector3D *point = nullptr;
+    for (const Entry &e : p.entries)
+    {
+        if (e.aimed && sameType(e, fxi))
+            return &e.point;
+        if (e.aimed && point == nullptr)
+            point = &e.point;
+    }
+    return point;
+}
+
+bool PaletteManager::aimsAt(int id, quint32 fixture) const
+{
+    const Palette *p = find(id);
+    return p != nullptr && aimsThere(*p, m_doc->fixture(fixture));
+}
+
+bool PaletteManager::aimsThere(const Palette &p, const Fixture *fxi) const
+{
+    if (fxi == nullptr || m_mounts.contains(fxi->id()) == false || pointOf(p, fxi) == nullptr ||
+        m_patch->isProtected(fxi->id()))
+        return false;
+    return std::none_of(p.entries.cbegin(), p.entries.cend(), [this, fxi](const Entry &e) {
+        return e.fixture == fxi->id() && sameType(e, fxi);
+    });
+}
+
+bool PaletteManager::aim(Entry &e) const
+{
+    Fixture *fxi = m_doc->fixture(e.fixture);
+    if (e.aimed == false || m_mounts.contains(e.fixture) == false || sameType(e, fxi) == false ||
+        m_patch->isProtected(e.fixture))
+        return false;
+    const AimMount mount = m_mounts.value(e.fixture).first;
+    QPointF angles;
+    e.reached = Aim::solve(mount, e.point, e.angles, true, &angles);
+    e.angles = angles;
+    const QMap<quint32, uchar> its =
+        Programmer::aimValues(fxi, angles.x() / mount.panRange, angles.y() / mount.tiltRange);
+    bool changed = false;
+    for (Value &v : e.values)
+    {
+        const auto it = its.constFind(v.channel);
+        if (it == its.cend() || it.value() == v.value)
+            continue;
+        v.value = it.value();
+        // (as recorded: the name of where it is, on a channel that has some)
+        const QLCChannel *ch = fxi->channel(v.channel);
+        const QLCCapability *cap = ch->capabilities().count() > 1 ? ch->searchCapability(v.value) : nullptr;
+        v.capability = cap != nullptr ? cap->name() : QString();
+        changed = true;
+    }
+    return changed;
+}
+
+void PaletteManager::keepAim(Entry &now, const Entry &had) const
+{
+    const Fixture *fxi = m_doc->fixture(now.fixture);
+    if (now.aimed || had.aimed == false || sameType(now, fxi) == false || sameType(had, fxi) == false)
+        return;
+    const QMap<quint32, uchar> is = valuesOf(now), was = valuesOf(had);
+    for (auto it = was.cbegin(); it != was.cend(); ++it)
+        if (Programmer::isPositionChannel(fxi->channel(it.key())) &&
+            (is.contains(it.key()) == false || is.value(it.key()) != it.value()))
+            return;
+    now.aimed = true;
+    now.point = had.point;
+    now.angles = had.angles;
+}
+
+void PaletteManager::settleAims()
+{
+    m_mounts = mounts();
+    for (Palette &p : m_palettes)
+        for (Entry &e : p.entries)
+        {
+            Entry there = e;
+            aim(there);
+            e.reached = there.reached;
+        }
+}
+
+void PaletteManager::slotPlanChanged()
+{
+    // (a show that opens: afterLoad())
+    if (m_patch->loading())
+        return;
+    const auto had = std::exchange(m_mounts, mounts());
+    // (the whole plan moved with a side of the stage, and the points with it)
+    if (m_patch->shiftingStage())
+        return;
+    QSet<quint32> moved;
+    for (auto it = m_mounts.cbegin(); it != m_mounts.cend(); ++it)
+        if (had.contains(it.key()) == false || had.value(it.key()) != it.value())
+            moved.insert(it.key());
+    if (moved.isEmpty() == false)
+        aimAgain(moved);
+}
+
+void PaletteManager::aimAgain(const QSet<quint32> &heads)
+{
+    QSet<int> changed;
+    QSet<quint32> lost;
+    QStringList names;
+    for (Palette &p : m_palettes)
+    {
+        if (std::any_of(heads.cbegin(), heads.cend(), [&](quint32 id) { return aimsThere(p, m_doc->fixture(id)); }))
+            changed.insert(p.id);
+        for (Entry &e : p.entries)
+        {
+            if (heads.contains(e.fixture) == false)
+                continue;
+            const bool reached = e.reached;
+            if (aim(e) || e.reached != reached)
+                changed.insert(p.id);
+            if (reached && e.reached == false)
+            {
+                lost.insert(e.fixture);
+                if (names.contains(p.name) == false)
+                    names.append(p.name);
+            }
+        }
+    }
+    refresh(changed, nullptr, &heads);
+    if (lost.isEmpty() == false)
+        emit m_programmer->message(tr("%n head(s) can't reach the point of: %1", "", int(lost.count()))
+                                   .arg(names.join(QStringLiteral(", "))));
 }
 
 QMap<quint32, uchar> PaletteManager::valuesOf(const Entry &entry)
@@ -778,6 +981,7 @@ int PaletteManager::record(const QString &type, const QString &name, int number)
     sort();
 
     // what was recorded now comes from the palette
+    settleAims();
     linkProgrammer(p.id);
     m_doc->setModified();
     emit palettesChanged();
@@ -845,6 +1049,10 @@ bool PaletteManager::updateWith(int id, const QSet<QPair<quint32, quint32>> *cha
             continue;
         }
         // the channels set now replace theirs, the others stay
+        const Entry had = *it;
+        it->aimed = entry.aimed;
+        it->point = entry.point;
+        it->angles = entry.angles;
         for (const Value &v : entry.values)
         {
             auto old = std::find_if(it->values.begin(), it->values.end(),
@@ -854,7 +1062,9 @@ bool PaletteManager::updateWith(int id, const QSet<QPair<quint32, quint32>> *cha
             else
                 it->values.append(v);
         }
+        keepAim(*it, had);
     }
+    settleAims();
     // (a palette that holds no colour any more keeps the one it had)
     const QColor colour = colourOf(p->type, p->entries);
     if (colour.isValid())
@@ -880,7 +1090,12 @@ bool PaletteManager::replace(int id)
     if (entries.isEmpty())
         return false;
 
-    p->entries = entries;
+    const QList<Entry> had = std::exchange(p->entries, entries);
+    for (Entry &e : p->entries)
+        for (const Entry &o : had)
+            if (o.fixture == e.fixture)
+                keepAim(e, o);
+    settleAims();
     p->color = colourOf(p->type, entries);
     for (const Entry &entry : entries)
         p->places.remove(entry.fixture);
@@ -893,14 +1108,19 @@ bool PaletteManager::replace(int id)
     return true;
 }
 
-void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
+void PaletteManager::propagate(int id, const QSet<quint32> *retyped, const QSet<quint32> *heads)
 {
+    // (heads that moved: on the others the palette says what it said, though
+    // their values come from the ones of a head that moved)
+    const auto stays = [heads](quint32 fixture) { return heads != nullptr && heads->contains(fixture) == false; };
+    bool used = heads == nullptr;
     // the programmer: its values of the palette take the new ones
     QHash<QPair<quint32, quint32>, int> refs = m_programmer->paletteRefs();
     bool dropped = false;
     for (auto it = refs.begin(); it != refs.end();)
     {
-        if (it.value() != id || (retyped != nullptr && retyped->contains(it.key().first) == false))
+        if (it.value() != id || stays(it.key().first) ||
+            (retyped != nullptr && retyped->contains(it.key().first) == false))
         {
             ++it;
             continue;
@@ -913,6 +1133,7 @@ void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
             dropped = true;
             continue;
         }
+        used = true;
         if (m_programmer->valueMap().value(it.key()) != values.value(it.key().second))
             m_programmer->setPaletteValue(it.key().first, it.key().second, values.value(it.key().second));
         ++it;
@@ -920,14 +1141,17 @@ void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
     if (dropped)
         m_programmer->setPaletteRefs(refs);
     // (what it held before has the values the palette had)
-    m_programmer->forgetHistory();
-    emit looksOutdated();
+    if (used)
+        m_programmer->forgetHistory();
+    if (heads == nullptr)
+        emit looksOutdated();
     // (fixtures that are another one now: what is recorded with it on them
     // has its values already, and on the others nothing changed)
     if (retyped != nullptr)
         return;
 
     // the scenes recorded with it
+    bool looks = false;
     for (auto f = m_sceneRefs.begin(); f != m_sceneRefs.end(); ++f)
     {
         Function *function = m_doc->function(f.key());
@@ -939,7 +1163,7 @@ void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
             // its palette as they are: what its channels do is unknown until
             // its definition comes back)
             const Fixture *standIn = m_doc->fixture(it.key().first);
-            if (it.value() != id || (standIn != nullptr && standIn->isDarkOnly()))
+            if (it.value() != id || stays(it.key().first) || (standIn != nullptr && standIn->isDarkOnly()))
             {
                 ++it;
                 continue;
@@ -951,6 +1175,7 @@ void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
                 continue;
             }
             const uchar value = values.value(it.key().second);
+            looks = true;
             if (scene != nullptr)
                 scene->setValue(it.key().first, it.key().second, value);
             else if (fx != nullptr)
@@ -963,6 +1188,9 @@ void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
     // new values at once, and the cues that track them follow
     QHash<quint32, QMap<quint32, uchar>> byFixture;
     auto valueOf = [&](quint32 fixture, quint32 channel) {
+        if (stays(fixture))
+            return -2;
+        looks = true;
         auto found = byFixture.constFind(fixture);
         if (found == byFixture.cend())
             found = byFixture.insert(fixture, valuesFor(id, fixture));
@@ -975,6 +1203,9 @@ void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
     for (Function *f : m_doc->functionsByType(Function::SequenceType))
         if (Sequence *sequence = qobject_cast<Sequence *>(f))
             sequence->applyPalette(id, valueOf);
+    // (a head no scene uses it on moved: the editors can go on undoing)
+    if (heads != nullptr && looks)
+        emit looksOutdated();
 }
 
 void PaletteManager::rename(int id, const QString &name)
@@ -1096,12 +1327,12 @@ void PaletteManager::forgetPlaces(const QList<QPair<int, quint32>> &placed)
     refresh(changed);
 }
 
-void PaletteManager::refresh(const QSet<int> &ids, const QSet<quint32> *retyped)
+void PaletteManager::refresh(const QSet<int> &ids, const QSet<quint32> *retyped, const QSet<quint32> *heads)
 {
     if (ids.isEmpty())
         return;
     for (int id : ids)
-        propagate(id, retyped);
+        propagate(id, retyped, heads);
     m_doc->setModified();
     emit palettesChanged();
     slotStatesChanged();
@@ -1143,6 +1374,15 @@ QSet<int> PaletteManager::retype(const QHash<quint32, FixtureMatch> &matches)
             // (one that says nothing there goes on saying what it said)
             if (now.values.isEmpty())
                 continue;
+            // (its point, if it can aim: slotPlanChanged() works it out again)
+            if (e.aimed && std::any_of(now.values.cbegin(), now.values.cend(), [&](const Value &v) {
+                    return Programmer::isPositionChannel(match->to()->channel(v.channel));
+                }))
+            {
+                now.aimed = true;
+                now.point = e.point;
+                now.angles = e.angles;
+            }
             e = now;
             changed.insert(p.id);
         }
@@ -1468,6 +1708,7 @@ void PaletteManager::slotFixtureRemoved(quint32 id)
 void PaletteManager::clear()
 {
     m_palettes.clear();
+    m_mounts.clear();
     m_sceneRefs.clear();
     m_lastId = 0;
     emit palettesChanged();
@@ -1482,6 +1723,7 @@ bool PaletteManager::loadXML(QXmlStreamReader &root, bool add)
     if (add == false)
     {
         m_palettes.clear();
+        m_mounts.clear();
         m_sceneRefs.clear();
         // the IDs of deleted palettes are not given again: the SHOW buttons and
         // mappings that still name one would apply another palette
@@ -1524,6 +1766,20 @@ bool PaletteManager::loadXML(QXmlStreamReader &root, bool add)
                 e.manufacturer = root.attributes().value("Manufacturer").toString();
                 e.model = root.attributes().value("Model").toString();
                 e.mode = root.attributes().value("Mode").toString();
+                // its point: x y z (mm), pan and tilt (degrees)
+                const QStringList aim = root.attributes().value("Aim").toString().split(' ', Qt::SkipEmptyParts);
+                double at[5] = {};
+                e.aimed = aim.count() == 5;
+                for (int i = 0; i < 5 && e.aimed; i++)
+                {
+                    at[i] = aim.at(i).toDouble(&e.aimed);
+                    e.aimed = e.aimed && qAbs(at[i]) <= 1e6;
+                }
+                if (e.aimed)
+                {
+                    e.point = QVector3D(float(at[0]), float(at[1]), float(at[2]));
+                    e.angles = QPointF(at[3], at[4]);
+                }
                 while (root.readNextStartElement())
                 {
                     if (root.name() != QLatin1String("Value"))
@@ -1603,6 +1859,12 @@ bool PaletteManager::loadXML(QXmlStreamReader &root, bool add)
             m_sceneRefs.insert(f.key(), kept);
     }
     sort();
+    // (from another show: its heads may be somewhere else in this one)
+    if (add)
+    {
+        m_mounts = mounts();
+        aimAgain(QSet<quint32>(m_mounts.keyBegin(), m_mounts.keyEnd()));
+    }
     emit palettesChanged();
     slotStatesChanged();
     return true;
@@ -1632,6 +1894,10 @@ bool PaletteManager::saveXML(QXmlStreamWriter *doc) const
             doc->writeAttribute("Manufacturer", e.manufacturer);
             doc->writeAttribute("Model", e.model);
             doc->writeAttribute("Mode", e.mode);
+            if (e.aimed)
+                doc->writeAttribute("Aim", QString("%1 %2 %3 %4 %5").arg(double(e.point.x()), 0, 'g', 9)
+                                    .arg(double(e.point.y()), 0, 'g', 9).arg(double(e.point.z()), 0, 'g', 9)
+                                    .arg(e.angles.x(), 0, 'g', 9).arg(e.angles.y(), 0, 'g', 9));
             for (const Value &v : e.values)
             {
                 doc->writeStartElement("Value");
@@ -1715,4 +1981,5 @@ void PaletteManager::afterLoad(int usedId)
     // it is never given again)
     if (usedId > m_lastId && usedId <= kMaxPaletteId)
         m_lastId = usedId;
+    settleAims();
 }

@@ -183,12 +183,12 @@ void Sequence::applyPalette(int paletteId, const std::function<int(quint32, quin
             QList<SceneValue> changedHere;
             for (auto it = step.palettes.begin(); it != step.palettes.end();)
             {
-                if (it.value() != paletteId)
+                const int value = newValues.value(it.key(), -1);
+                if (it.value() != paletteId || value < -1)
                 {
                     ++it;
                     continue;
                 }
-                const int value = newValues.value(it.key(), -1);
                 // the palette doesn't have this channel any more: a plain value
                 if (value < 0)
                 {

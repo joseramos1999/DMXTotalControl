@@ -181,6 +181,16 @@ La colonne **Tout** enregistre d’un coup toutes les valeurs que la sélection 
 
 Appliquée, elle met tout cela. Sur un autre type de fixture, elle mélange sa couleur et le reste passe par attributs, comme les autres palettes. Dans la ligne de commande, c’est `PAL 1` (ou PALETA 1), car `ALL` et `TODO` sélectionnent déjà tous les fixtures.
 
+### Palettes qui visent un point
+
+Une palette de **Position** (ou **Tout**) enregistrée pendant que [Follow](programar.md#follow-viser-un-point) oriente les lyres garde aussi **le point**. Une cible sur la palette l’indique.
+
+- Si vous changez la place d’une lyre sur le plan, sa hauteur, son orientation, sa course ou son inversion, ou si vous importez à nouveau le tableau avec un autre montage, la palette recalcule son pan et son tilt : les scènes, les cues et les pas qui l’utilisent visent toujours juste.
+- Sur une lyre qui n’y a pas été enregistrée, elle vise le même point depuis sa place.
+- Un message dit combien des lyres enregistrées dans la palette n’atteignent pas le point (elles restent au plus près), et la cible change de couleur.
+- Si vous corrigez une lyre à la main et mettez la palette à jour, cette lyre reste comme vous la laissez et ne suit plus le point. Pour le déplacer, visez à nouveau avec Follow et choisissez **« Mettre à jour avec le programmeur »**.
+- Les scanners et les effets spéciaux protégés ne bougent pas tout seuls.
+
 ### Utiliser une palette
 
 Sélectionnez des fixtures et cliquez sur la palette : elle s’applique à la sélection. Une palette est marquée quand elle est appliquée à la sélection (plus nettement si elle l’est à toute la sélection). Sur un fixture qui n’a pas été enregistré dans la palette, elle utilise les valeurs d’un autre fixture du même type (réparties si c’est un éventail, voir plus bas) ou ses attributs : une couleur se mélange en RGB ou CMY, ou va à l’emplacement le plus proche de la roue de couleur.

@@ -9843,6 +9843,13 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Number %1 is taken by %2</source>
         <translation>Nummer %1 ist von %2 belegt</translation>
     </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point of: %1</source>
+        <translation>
+            <numerusform>%n Kopf erreicht den Punkt nicht von: %1</numerusform>
+            <numerusform>%n Köpfe erreichen den Punkt nicht von: %1</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>PalettesSection</name>
@@ -10047,6 +10054,17 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Delete</source>
         <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Aims at a point of the plan: it follows its heads when they move</source>
+        <translation>Zielt auf einen Punkt im Plan: folgt ihren Köpfen, wenn sie versetzt werden</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point</source>
+        <translation>
+            <numerusform>%n Kopf erreicht den Punkt nicht</numerusform>
+            <numerusform>%n Köpfe erreichen den Punkt nicht</numerusform>
+        </translation>
     </message>
 </context>
 <context>

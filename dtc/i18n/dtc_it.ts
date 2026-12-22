@@ -9843,6 +9843,13 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>Number %1 is taken by %2</source>
         <translation>Il numero %1 è già usato da %2</translation>
     </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point of: %1</source>
+        <translation>
+            <numerusform>%n testa non arriva al punto di: %1</numerusform>
+            <numerusform>%n teste non arrivano al punto di: %1</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>PalettesSection</name>
@@ -10047,6 +10054,17 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Delete</source>
         <translation>Elimina</translation>
+    </message>
+    <message>
+        <source>Aims at a point of the plan: it follows its heads when they move</source>
+        <translation>Punta a un punto della pianta: segue le sue teste quando si spostano</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point</source>
+        <translation>
+            <numerusform>%n testa non arriva al punto</numerusform>
+            <numerusform>%n teste non arrivano al punto</numerusform>
+        </translation>
     </message>
 </context>
 <context>

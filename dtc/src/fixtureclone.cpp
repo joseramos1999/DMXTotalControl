@@ -500,9 +500,11 @@ void FixtureClone::giveValues(QMap<Key, uchar> &values, QHash<Key, int> &refs, c
                 continue;
             // (the palette says what it is there, and goes on saying it)
             const QList<quint32> named = part.value().keys();
-            const QSet<quint32> channels =
-                match.channels(QSet<quint32>(named.cbegin(), named.cend())) -
-                match.own(all, match.isSame() || m_core->palettes()->recordedOn(part.key(), taker, true));
+            QSet<quint32> own = match.own(all, match.isSame() || m_core->palettes()->recordedOn(part.key(), taker, true));
+            // (it aims it at its point from where it is, whatever its travel)
+            if (m_core->palettes()->aimsAt(part.key(), taker))
+                own.removeIf([&match](quint32 c) { return Programmer::isPositionChannel(match.to()->channel(c)); });
+            const QSet<quint32> channels = match.channels(QSet<quint32>(named.cbegin(), named.cend())) - own;
             const FixtureMatch::Values palette = pairs.early ? given : m_core->palettes()->valuesFor(part.key(), taker);
             for (auto it = palette.cbegin(); it != palette.cend(); ++it)
             {
@@ -1013,15 +1015,16 @@ void FixtureClone::undo()
 {
     if (m_kept.isEmpty() == false)
     {
-        // the fixtures, then the palettes, then what uses them
+        // the palettes, the fixtures, then what uses them
         const QList<PatchManager::Kept> kept = std::exchange(m_kept, QList<PatchManager::Kept>());
         QSet<quint32> ids;
         for (const PatchManager::Kept &was : kept)
             ids.insert(was.id);
-        m_core->patch()->putBack(kept);
-        m_core->safety()->putParks(ids, std::exchange(m_parks, QList<SafetyManager::ParkEntry>()));
+        // (the palettes before the plan is told: those with a point follow it)
         PaletteManager *palettes = m_core->palettes();
         palettes->m_palettes = std::exchange(m_palettes, QList<PaletteManager::Palette>());
+        m_core->patch()->putBack(kept);
+        m_core->safety()->putParks(ids, std::exchange(m_parks, QList<SafetyManager::ParkEntry>()));
         const QList<Was> were = std::exchange(m_were, QList<Was>());
         for (auto was = were.crbegin(); was != were.crend(); ++was)
         {

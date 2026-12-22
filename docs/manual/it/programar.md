@@ -181,6 +181,16 @@ La colonna **Tutto** registra in una volta tutti i valori che la selezione ha ne
 
 Applicandola, mette tutto questo. Su un altro tipo di fixture, mescola il suo colore e il resto va per attributi, come le altre palette. Nella riga di comando è `PAL 1` (o PALETA 1), perché `ALL` e `TODO` selezionano già tutte le fixture.
 
+### Palette che puntano a un punto
+
+Una palette di **Posizione** (o di **Tutto**) che registri mentre [Follow](programar.md#follow-puntare-a-un-punto) punta le teste conserva anche **il punto**. Un bersaglio sulla palette lo indica.
+
+- Se cambi il posto di una testa sulla pianta, la sua altezza, il suo orientamento, la sua corsa o se è invertita, o importi di nuovo la tabella con un altro montaggio, la palette ricalcola il suo pan e il suo tilt: le scene, le cue e i passi che la usano continuano a puntare bene.
+- Su una testa che non vi è stata registrata, punta allo stesso punto da dove si trova.
+- Un avviso dice quante delle teste registrate nella palette non arrivano al punto (restano il più vicino possibile), e il bersaglio cambia colore.
+- Se correggi una testa a mano e aggiorni la palette, quella testa resta come la lasci e non segue più il punto. Per spostarlo, punta di nuovo con Follow e scegli **«Aggiorna con il programmatore»**.
+- Gli scanner e gli effetti speciali protetti non si muovono da soli.
+
 ### Usare una palette
 
 Seleziona le fixture e fai clic sulla palette: si applica alla selezione. Una palette si segna quando è applicata alla selezione (più marcata se lo è su tutta). Su una fixture che non è stata registrata nella palette, usa i valori di un'altra dello stesso tipo (distribuiti se è un ventaglio, vedi sotto) o i suoi attributi: un colore si miscela in RGB o CMY, o va alla posizione più simile della ruota colori.

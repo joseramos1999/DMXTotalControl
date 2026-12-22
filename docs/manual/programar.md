@@ -181,6 +181,16 @@ La columna **Todo** graba de una vez todos los valores que la selección tiene e
 
 Al ponerla, pone todo eso. En otro tipo de fixture, mezcla su color y el resto va por atributos, como las demás paletas. En la línea de comandos es `PAL 1` (o PALETA 1), porque `ALL` y `TODO` ya seleccionan todos los fixtures.
 
+### Paletas que apuntan a un punto
+
+Una paleta de **Posición** (o de **Todo**) que grabas mientras [Follow](programar.md#follow-apuntar-a-un-punto) apunta las cabezas guarda también **el punto**. Una diana en la paleta lo indica.
+
+- Si cambias el sitio de una cabeza en el plano, su altura, su orientación, su recorrido o si va invertida, o vuelves a importar la tabla con otro montaje, la paleta calcula de nuevo su pan y su tilt: las escenas, las cues y los pasos que la usan siguen apuntando bien.
+- En una cabeza que no se grabó en ella, apunta al mismo punto desde su sitio.
+- Un aviso dice cuántas de las cabezas grabadas en ella no llegan al punto (se quedan lo más cerca que pueden), y la diana se pone de otro color.
+- Si corriges una cabeza a mano y actualizas la paleta, esa cabeza se queda como la dejas y ya no sigue al punto. Para moverlo, apunta otra vez con Follow y elige **«Actualizar con el programador»**.
+- Los escáneres y los efectos especiales protegidos no se mueven solos.
+
 ### Usar una paleta
 
 Selecciona fixtures y haz clic en la paleta: se aplica a la selección. Una paleta se marca cuando está puesta en la selección (más fuerte si lo está en toda). En un fixture que no se grabó en la paleta, usa los valores de otro del mismo tipo (repartidos si es un abanico, ver abajo) o sus atributos: un color se mezcla en RGB o CMY, o va al hueco más parecido de la rueda de color.

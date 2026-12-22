@@ -2849,6 +2849,14 @@ private slots:
     void secondWindowOnScreen();
     void secondWindowWired();
 
+    // (paletas de posición por punto) a position palette recorded with Follow
+    // keeps the point: a head that moves, hangs at another height or faces
+    // another way goes on aiming at it in the scenes, the cues and the
+    // programmer; one it was not recorded on aims at it too; one corrected by
+    // hand stays as it is; the point moves with the stage; a head that can't
+    // get there is said; saved, opened and brought from another show
+    void pointPalettes();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -77131,6 +77139,16 @@ void Backend_Test::showFormatFingerprint()
     patternedLayers.first().planBounce = true;
     patternedLayers.first().settlePlan();
     patterned->setLayers(patternedLayers);
+    // (paletas por punto) a position palette recorded with Follow
+    quint32 follower = Fixture::invalidId();
+    for (Fixture *fxi : core.doc()->fixtures())
+        if (Programmer::aimValues(fxi, 0, 0).isEmpty() == false && core.patch()->aimMount(fxi->id()).mirror == false)
+            follower = fxi->id();
+    QVERIFY(follower != Fixture::invalidId());
+    core.programmer()->selectFixtures({ follower });
+    QVERIFY(core.programmer()->aimAt(3000, 3000, 0).value("active").toBool());
+    QVERIFY(core.palettes()->record("position", "Point") > 0);
+    core.programmer()->clear();
     // the messages a scene sends to another program
     core.stage()->add("truss", "Front");
     core.stage()->setLocked(true);
@@ -77271,7 +77289,7 @@ void Backend_Test::showFormatFingerprint()
         "Page/Section ID cols first groupId paletteType playbackPage showBack showCue showFlash title type",
         "Page/Slot Button1 Color FaderReleases FaderStarts Function Index Label Level",
         "Page/Split ID Orientation Ratio",
-        "Palette/Fixture ID Manufacturer Mode Model",
+        "Palette/Fixture Aim ID Manufacturer Mode Model",
         "Palettes/Palette Color ID Name Number Type",
         "Palettes/Refs Function",
         "Plan/Fixture ID ImportId ImportType MaxFire MinWait Protected Safety SafetyFrom SafetyName SafetyTo Shape",
@@ -111284,6 +111302,254 @@ void Backend_Test::secondWindowWired()
     // the page of the SHOW in it isn't where Alt+click puts things
     const QString show = qmlCode(readUtf8(DTC_QML "/show/ShowPage.qml"));
     QVERIFY(lineWith(show, "Core.surface.currentPage = currentPage").contains("if (!apart)"));
+}
+
+void Backend_Test::pointPalettes()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    PatchManager *patch = core.patch();
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 3), 3);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 14), c = fixtureAtAddress(doc, 28);
+    patch->setStageSize(10000, 8000);
+    patch->setFixturePosition(a, 2000, 1000);
+    patch->setFixturePosition(b, 8000, 1000);
+    patch->setFixturePosition(c, 5000, 1000);
+
+    // how far (mm) the beam of $id passes from $point with its $values (pan,
+    // pan fine, tilt, tilt fine), worked out from what the head does
+    auto miss = [&](quint32 id, const QMap<quint32, uchar> &values, const QVector3D &point) {
+        const AimMount mount = patch->aimMount(id);
+        const double pan = (values.value(0) * 256 + values.value(1)) / 65535.0 * mount.panRange - mount.panRange / 2;
+        const double tilt = (values.value(2) * 256 + values.value(3)) / 65535.0 * mount.tiltRange - mount.tiltRange / 2;
+        const double turn = qDegreesToRadians(mount.hanging ? -pan : pan), lean = qDegreesToRadians(tilt);
+        const double facing = qDegreesToRadians(mount.facing);
+        const double ahead = std::sin(lean) * std::cos(turn), side = std::sin(lean) * std::sin(turn);
+        const QVector3D beam(float(-ahead * std::sin(facing) + side * std::cos(facing)),
+                             float(ahead * std::cos(facing) + side * std::sin(facing)),
+                             float(mount.hanging ? -std::cos(lean) : std::cos(lean)));
+        const QVector3D way = point - mount.position;
+        const float along = QVector3D::dotProduct(way, beam);
+        return along > 0 ? double((way - beam * along).length()) : 1e9;
+    };
+    auto inScene = [&](quint32 function, quint32 id) {
+        QMap<quint32, uchar> values;
+        const Scene *scene = qobject_cast<Scene *>(doc->function(function));
+        for (quint32 ch = 0; scene != nullptr && ch < 4; ch++)
+            values.insert(ch, scene->value(id, ch));
+        return values;
+    };
+    auto inProgrammer = [&](quint32 id) {
+        QMap<quint32, uchar> values;
+        for (quint32 ch = 0; ch < 4; ch++)
+            values.insert(ch, prog->valueMap().value(qMakePair(id, ch)));
+        return values;
+    };
+
+    // recorded with Follow, and a scene and a cue with it
+    const QVector3D singer(4000, 5000, 1600);
+    prog->selectFixtures({ a, b });
+    prog->aimAt(4000, 5000, 1600);
+    const int front = palettes->record("position", "Singer");
+    QVERIFY(front > 0);
+    QCOMPARE(palettes->palette(front).value("aims").toBool(), true);
+    QCOMPARE(palettes->palette(front).value("unreached").toInt(), 0);
+    const quint32 look = quint32(prog->recordScene("Look"));
+    QVERIFY(miss(a, inScene(look, a), singer) < 20);
+    QVERIFY(miss(b, inScene(look, b), singer) < 20);
+    // (a cue and a step with it too: what they hold on a head)
+    const quint32 list = quint32(core.cuelists()->create("List"));
+    const quint32 steps = quint32(core.effects()->createSteps("Steps"));
+    auto inCue = [&](quint32 id) {
+        QMap<quint32, uchar> values;
+        const Cuelist::Cue cue = qobject_cast<Cuelist *>(doc->function(list))->cues().first();
+        for (quint32 ch = 0; ch < 4; ch++)
+            values.insert(ch, cue.values.value(Cuelist::Key(id, ch)));
+        return values;
+    };
+    auto inStep = [&](quint32 id) {
+        QMap<quint32, uchar> values;
+        for (const SceneValue &v : qobject_cast<Sequence *>(doc->function(steps))->steps().first().values)
+            if (v.fxi == id && v.channel < 4)
+                values.insert(v.channel, v.value);
+        return values;
+    };
+    QCOMPARE(inCue(a), inScene(look, a));
+    QCOMPARE(inStep(a), inScene(look, a));
+    // one recorded from the grid keeps no point
+    prog->setPosition(0.4, 0.6);
+    const int plain = palettes->record("position", "Plain");
+    QCOMPARE(palettes->palette(plain).value("aims").toBool(), false);
+    prog->clear();
+
+    // moved: it aims there from its new place, in the programmer too; the
+    // other one and the palette without a point don't change
+    prog->selectFixtures({ a });
+    QCOMPARE(palettes->apply(front), 1);
+    const QMap<quint32, uchar> hadB = inScene(look, b), plainA = palettes->valuesFor(plain, a);
+    patch->setFixturePosition(a, 1000, 3000);
+    QVERIFY(miss(a, inScene(look, a), singer) < 20);
+    QVERIFY(miss(a, inProgrammer(a), singer) < 20);
+    QCOMPARE(inCue(a), inScene(look, a));
+    QCOMPARE(inStep(a), inScene(look, a));
+    QCOMPARE(inScene(look, b), hadB);
+    QCOMPARE(inCue(b), hadB);
+    QCOMPARE(inStep(b), hadB);
+    QCOMPARE(palettes->valuesFor(plain, a), plainA);
+    // another height, another way, standing
+    patch->setAimSetting({ b }, "height", 6000);
+    QVERIFY(miss(b, inScene(look, b), singer) < 20);
+    patch->setAimSetting({ b }, "facing", 70);
+    QVERIFY(miss(b, inScene(look, b), singer) < 20);
+    patch->setAimSetting({ b }, "standing", true);
+    patch->setAimSetting({ b }, "height", 0);
+    QVERIFY(miss(b, inScene(look, b), singer) < 20);
+    QCOMPARE(inCue(b), inScene(look, b));
+    QCOMPARE(inStep(b), inScene(look, b));
+
+    // one it was not recorded on aims there as well, with no place in a fan
+    prog->selectFixtures({ c });
+    QCOMPARE(palettes->apply(front), 1);
+    QVERIFY(miss(c, inProgrammer(c), singer) < 20);
+    QCOMPARE(palettes->palette(front).value("spread").toInt(), 0);
+    const quint32 other = quint32(prog->recordScene("Other"));
+    prog->clear();
+    patch->setFixturePosition(c, 6000, 2000);
+    QVERIFY(miss(c, inScene(other, c), singer) < 20);
+
+    // inverted in the patch, or in another mode of its own: what it is sent
+    // turns it to the same place
+    const QMap<quint32, uchar> straight = inScene(look, a);
+    patch->setInverted({ a }, "pan", true);
+    const QMap<quint32, uchar> mirrored = inScene(look, a);
+    QCOMPARE(int(mirrored.value(0)), 255 - int(straight.value(0)));
+    QCOMPARE(mirrored.value(2), straight.value(2));
+    patch->setInverted({ a }, "pan", false);
+    QCOMPARE(inScene(look, a), straight);
+
+    // one it was not recorded on that is a protected special effect stays as
+    // it is when another head moves (and when it does)
+    QVERIFY(patch->setEffectSetting({ c }, "protected", true));
+    const QMap<quint32, uchar> asItWas = inScene(other, c);
+    patch->setFixturePosition(a, 1200, 3500);
+    patch->setFixturePosition(c, 6500, 2500);
+    QCOMPARE(inScene(other, c), asItWas);
+    // (let go: it aims from where it is now)
+    QVERIFY(patch->setEffectSetting({ c }, "protected", false));
+    QVERIFY(miss(c, inScene(other, c), singer) < 20);
+
+    // a head nothing uses it on moves: what was done can still be undone
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Spare", 1, 1, 1), 1);
+    const quint32 spare = fixtureAtAddress(doc, 0, 1);
+    prog->selectFixtures({ spare });
+    prog->setChannelValue("tilt", 10);
+    QTRY_VERIFY(prog->history().value("canUndo").toBool());
+    patch->setFixturePosition(spare, 3000, 6000);
+    QVERIFY(prog->history().value("canUndo").toBool());
+    prog->clear();
+
+    // updated with the same pan and tilt it goes on aiming; corrected by hand
+    // it stays as it is, and the others go on
+    prog->selectFixtures({ a, b });
+    QCOMPARE(palettes->apply(front), 2);
+    QVERIFY(palettes->update(front));
+    prog->selectFixtures({ b });
+    prog->setChannelValue("tilt", 77);
+    QVERIFY(palettes->update(front));
+    prog->clear();
+    const QMap<quint32, uchar> byHand = inScene(look, b);
+    QCOMPARE(int(byHand.value(2)), 77);
+    patch->setFixturePosition(a, 1500, 2000);
+    patch->setFixturePosition(b, 7000, 2000);
+    patch->setFixturePosition(c, 5500, 1500);
+    QVERIFY(miss(a, inScene(look, a), singer) < 20);
+    QCOMPARE(inScene(look, b), byHand);
+    QVERIFY(miss(c, inScene(other, c), singer) < 20);
+
+    // two points in one: a head it was not recorded on goes to the first
+    prog->selectFixtures({ b });
+    prog->aimAt(2000, 6000, 0);
+    QVERIFY(palettes->update(front));
+    prog->clear();
+    QVERIFY(miss(a, inScene(look, a), singer) < 20);
+    QVERIFY(miss(b, inScene(look, b), QVector3D(2000, 6000, 0)) < 20);
+    QVERIFY(miss(c, inScene(other, c), singer) < 20);
+    // aimed a little further with what plays: the channels that change go in,
+    // and it goes on following
+    prog->selectFixtures({ b });
+    QCOMPARE(palettes->apply(front), 1);
+    prog->aimAt(2010, 6000, 0);
+    QSet<QPair<quint32, quint32>> given;
+    for (quint32 ch = 0; ch < 4; ch++)
+        if (prog->valueMap().value(qMakePair(b, ch)) != inScene(look, b).value(ch))
+            given.insert(qMakePair(b, ch));
+    QVERIFY(given.isEmpty() == false && given.count() < 4);
+    QVERIFY(palettes->updateChannels(front, given));
+    prog->clear();
+    patch->setFixturePosition(b, 6000, 1000);
+    QVERIFY(miss(b, inScene(look, b), QVector3D(2010, 6000, 0)) < 20);
+
+    // a metre more on the left: the plan moves, and the point with it
+    const QMap<quint32, uchar> hadA = inScene(look, a);
+    QVERIFY(patch->resizeStageSide("left", 1000));
+    const QVector3D moved = singer + QVector3D(1000, 0, 0);
+    QCOMPARE(inScene(look, a), hadA);
+    patch->setFixturePosition(a, 3000, 1000);
+    QVERIFY(miss(a, inScene(look, a), moved) < 20);
+
+    // a travel too short: the nearest it can, said once; and back
+    QSignalSpy messages(prog, SIGNAL(message(QString)));
+    patch->setAimSetting({ a }, "tiltRange", 20);
+    QCOMPARE(palettes->palette(front).value("unreached").toInt(), 1);
+    QCOMPARE(messages.count(), 1);
+    QCOMPARE(messages.first().first().toString(), QString("1 head(s) can't reach the point of: Singer"));
+    patch->setAimSetting({ a }, "height", 3000);
+    QCOMPARE(messages.count(), 1);
+    patch->setAimSetting({ a }, "tiltRange", 0);
+    QCOMPARE(palettes->palette(front).value("unreached").toInt(), 0);
+    QVERIFY(miss(a, inScene(look, a), moved) < 20);
+
+    // a protected special effect doesn't move by itself
+    const QMap<quint32, uchar> still = inScene(look, a);
+    QVERIFY(patch->setEffectSetting({ a }, "protected", true));
+    patch->setFixturePosition(a, 9000, 3000);
+    QCOMPARE(inScene(look, a), still);
+    QVERIFY(patch->setEffectSetting({ a }, "protected", false));
+    patch->setFixturePosition(a, 3000, 1000);
+    QVERIFY(miss(a, inScene(look, a), moved) < 20);
+
+    // saved and opened: the point is there, and nothing changes by itself
+    QByteArray xml;
+    {
+        QXmlStreamWriter writer(&xml);
+        QVERIFY(palettes->saveXML(&writer));
+    }
+    QVERIFY2(xml.contains(" Aim=\"5000 5000 1600 "), xml.constData());
+    const QMap<quint32, uchar> before = inScene(look, a);
+    {
+        QXmlStreamReader reader(xml);
+        reader.readNextStartElement();
+        QVERIFY(palettes->loadXML(reader));
+    }
+    palettes->afterLoad(0);
+    QCOMPARE(palettes->palette(front).value("aims").toBool(), true);
+    QCOMPARE(inScene(look, a), before);
+    patch->setFixturePosition(a, 2000, 4000);
+    QVERIFY(miss(a, inScene(look, a), moved) < 20);
+    // brought from another show, where the head was somewhere else
+    const QByteArray id = "<Palette ID=\"" + QByteArray::number(front) + '"';
+    QCOMPARE(xml.count(id), 1);
+    {
+        QXmlStreamReader reader(QByteArray(xml).replace(id, "<Palette ID=\"90\""));
+        reader.readNextStartElement();
+        QVERIFY(palettes->loadXML(reader, true));
+    }
+    QVERIFY(miss(a, palettes->valuesFor(90, a), moved) < 20);
+    QCOMPARE(palettes->valuesFor(90, a), palettes->valuesFor(front, a));
 }
 
 #include "backend_test.moc"

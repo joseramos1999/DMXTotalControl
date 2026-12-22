@@ -9843,6 +9843,13 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Number %1 is taken by %2</source>
         <translation>Le numéro %1 est déjà pris par %2</translation>
     </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point of: %1</source>
+        <translation>
+            <numerusform>%n lyre n’atteint pas le point de : %1</numerusform>
+            <numerusform>%n lyres n’atteignent pas le point de : %1</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>PalettesSection</name>
@@ -10047,6 +10054,17 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Delete</source>
         <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Aims at a point of the plan: it follows its heads when they move</source>
+        <translation>Vise un point du plan : elle suit ses lyres quand elles changent de place</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point</source>
+        <translation>
+            <numerusform>%n lyre n’atteint pas le point</numerusform>
+            <numerusform>%n lyres n’atteignent pas le point</numerusform>
+        </translation>
     </message>
 </context>
 <context>

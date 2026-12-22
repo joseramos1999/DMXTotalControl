@@ -27,6 +27,10 @@
 #include <QPair>
 #include <QSet>
 #include <QVariant>
+#include <QPointF>
+#include <QVector3D>
+
+#include "aim.h"
 
 class QXmlStreamReader;
 class QXmlStreamWriter;
@@ -54,6 +58,11 @@ class Doc;
  * selected: the fixtures it was not recorded on share it out in the order
  * of the selection (or of the group), and each one keeps its place in it.
  *
+ * Recorded while Follow aims its heads, a palette keeps the point of the
+ * plan too: when a head moves, hangs at another height or faces another way,
+ * its pan and tilt are worked out again, and the heads it was not recorded on
+ * aim at the point as well.
+ *
  * Palettes are part of the show (DMX Total Control section): the scenes keep
  * their plain values too, so QLC+ still plays them.
  */
@@ -65,6 +74,8 @@ class PaletteManager : public QObject
     /** [{ id, type, number, name, code, color, fixtures, spread, scenes }] by
      *  type and number (code: "COL 2", as the command line says it; spread:
      *  the fixtures it was not recorded on that have a place in its fan;
+     *  aims: it keeps a point of the plan; unreached: how many of its heads
+     *  don't get there;
      *  scenes: the scenes, the cuelists and the steps that use it) */
     Q_PROPERTY(QVariantList palettes READ palettes NOTIFY palettesChanged)
     /** (barra de pestañas · ola 4) How many times the palettes changed: what
@@ -115,6 +126,8 @@ public:
     /** Whether the palette has values of $fixture itself (with $itsType, of
      *  any fixture of its type) */
     bool recordedOn(int id, quint32 fixture, bool itsType = false) const;
+    /** Whether the palette, not recorded on $fixture, aims it at its point */
+    bool aimsAt(int id, quint32 fixture) const;
     /** Record over: the palette gets exactly the values of the selection */
     Q_INVOKABLE bool replace(int id);
     Q_INVOKABLE void rename(int id, const QString &name);
@@ -159,8 +172,10 @@ public:
     /** Fixtures that are of another type now ($matches): what was recorded on
      *  them is what it is there. @return the palettes it changed: refresh() */
     QSet<int> retype(const QHash<quint32, FixtureMatch> &matches);
-    /** What uses the palettes $ids follows them */
-    void refresh(const QSet<int> &ids, const QSet<quint32> *retyped = nullptr);
+    /** What uses the palettes $ids follows them (with $heads, on those only) */
+    void refresh(const QSet<int> &ids, const QSet<quint32> *retyped = nullptr, const QSet<quint32> *heads = nullptr);
+    /** The plan is this one: which heads don't get to their point (their values stay) */
+    void settleAims();
 
     /** The colour $fixture shows with $values (channel -> value): its emitters
      *  (white on the three), else the slot of its wheel */
@@ -230,6 +245,12 @@ private:
         QString model;
         QString mode;
         QList<Value> values;
+        /** Recorded with Follow: the point it aims at (mm), its pan and tilt
+         *  there (degrees), and whether it gets there */
+        bool aimed = false;
+        QVector3D point = QVector3D();
+        QPointF angles = QPointF();
+        bool reached = true;
     };
     struct Palette
     {
@@ -275,6 +296,25 @@ private:
      *  the fan of $palette (with $again, the ones that had one too). What
      *  uses them follows. @return how many got a place */
     int placeFixtures(Palette &palette, const QList<quint32> &ordered, bool again);
+    /** The moving heads on the plan, how they are there and what they give to
+     *  turn (an inversion, limits, another mode), if a palette aims at a point
+     *  (not the scanners nor the protected special effects) */
+    QHash<quint32, QPair<AimMount, QByteArray>> mounts() const;
+    /** The point $fixture, not recorded in $palette, aims at: the one of the
+     *  first head of its type recorded with Follow, else of the first of all
+     *  (nullptr: none) */
+    const QVector3D *pointOf(const Palette &palette, const Fixture *fixture) const;
+    /** $fixture, not recorded in $palette, aims at its point */
+    bool aimsThere(const Palette &palette, const Fixture *fixture) const;
+    /** $entry works out its pan and tilt from where it is now. True when they change */
+    bool aim(Entry &entry) const;
+    /** $now, that $had was, keeps its point if its pan and tilt are the same */
+    void keepAim(Entry &now, const Entry &had) const;
+    /** The palettes that aim $heads at a point follow them; the ones that
+     *  don't get there any more are said */
+    void aimAgain(const QSet<quint32> &heads);
+    /** The heads moved, or their height, their way or their travel changed */
+    void slotPlanChanged();
     QColor colourOf(const Entry &entry) const;
     /** The colour a palette of $type keeps (colour and "all" palettes): the
      *  one of the first of $entries that has one */
@@ -284,8 +324,9 @@ private:
     /** As liveStates, one palette, with the palettes of the programmer
      *  values $refs */
     int liveState(const Palette &palette, int groupId, const QHash<QPair<quint32, quint32>, int> &refs) const;
-    /** The palette changed: the programmer and the scenes that use it follow */
-    void propagate(int id, const QSet<quint32> *retyped = nullptr);
+    /** The palette changed: the programmer and the scenes that use it follow.
+     *  With $heads (they moved), only what they do: the others stay */
+    void propagate(int id, const QSet<quint32> *retyped = nullptr, const QSet<quint32> *heads = nullptr);
     /** The programmer values of the selection (or of $channels) now come from the palette */
     void linkProgrammer(int id, const QSet<QPair<quint32, quint32>> *channels = nullptr);
     int nextNumber(const QString &type) const;
@@ -296,6 +337,8 @@ private:
     Programmer *m_programmer;
     PatchManager *m_patch;
     QList<Palette> m_palettes;
+    /** The heads as the points were last worked out for */
+    QHash<quint32, QPair<AimMount, QByteArray>> m_mounts;
     int m_lastId;
     /** functionId -> (fixture, channel) -> palette */
     QHash<quint32, QHash<QPair<quint32, quint32>, int>> m_sceneRefs;

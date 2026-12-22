@@ -86,7 +86,8 @@ public:
      * DMX Total Control: palettes (ChaserStep::palettes)
      *********************************************************************/
     /** A palette changed: every step value that refers to $paletteId takes
-     *  valueOf(fixture, channel); -1 drops the reference and keeps the value.
+     *  valueOf(fixture, channel); -1 drops the reference and keeps the
+     *  value, -2 leaves both as they are.
      *  The step on stage plays the new values at once */
     void applyPalette(int paletteId, const std::function<int(quint32, quint32)> &valueOf);
     /** A palette was deleted: its values stay, without the reference */

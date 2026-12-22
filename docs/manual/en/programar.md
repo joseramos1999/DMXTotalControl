@@ -181,6 +181,16 @@ The **All** column records at once every value the selection has in the programm
 
 Applying it puts all of that. On another type of fixture, it mixes its colour and the rest goes by attribute, like the other palettes. In the command line it is `PAL 1` (or PALETTE 1), because `ALL` and `TODO` already select every fixture.
 
+### Palettes that aim at a point
+
+A **Position** palette (or an **All** one) you record while [Follow](programar.md#follow-aiming-at-a-point) aims the heads keeps **the point** too. A target on the palette shows it.
+
+- If you change a head’s place on the plan, its height, the way it faces, its travel or whether it is inverted, or import the table again with another rig, the palette works out its pan and tilt again: the scenes, cues and steps that use it go on aiming right.
+- On a head it wasn’t recorded on, it aims at the same point from where that head is.
+- A notice says how many of the heads recorded in it can’t reach the point (they stay as near as they can), and the target changes colour.
+- If you correct a head by hand and update the palette, that head stays as you leave it and no longer follows the point. To move it, aim again with Follow and choose **“Update with the programmer”**.
+- Scanners and protected special effects don’t move by themselves.
+
 ### Using a palette
 
 Select fixtures and click the palette: it is applied to the selection. A palette is marked when it is set on the selection (brighter if it is set on all of it). On a fixture that was not recorded in the palette, it uses the values of another fixture of the same type (spread out if it is a fan, see below) or its attributes: a colour is mixed in RGB or CMY, or goes to the closest slot of the colour wheel.

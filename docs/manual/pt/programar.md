@@ -181,6 +181,16 @@ A coluna **Tudo** grava de uma vez todos os valores que a seleção tem no progr
 
 Ao aplicá-la, ela põe tudo isso. Em outro tipo de fixture, mistura sua cor e o resto vai por atributos, como as outras paletas. Na linha de comando é `PAL 1` (ou PALETA 1), porque `ALL` e `TODO` já selecionam todos os fixtures.
 
+### Paletas que apontam para um ponto
+
+Uma paleta de **Posição** (ou de **Tudo**) que você grava enquanto o [Follow](programar.md#follow-apontar-para-um-ponto) aponta os moving heads guarda também **o ponto**. Um alvo na paleta indica isso.
+
+- Se você mudar o lugar de um moving head no plano, sua altura, sua orientação, seu curso ou se está invertido, ou importar de novo a tabela com outra montagem, a paleta calcula de novo seu pan e seu tilt: as cenas, as cues e os passos que a usam continuam apontando certo.
+- Em um moving head que não foi gravado nela, aponta para o mesmo ponto a partir do lugar dele.
+- Um aviso diz quantos dos moving heads gravados nela não alcançam o ponto (ficam o mais perto que podem), e o alvo muda de cor.
+- Se você corrigir um moving head à mão e atualizar a paleta, ele fica como você o deixou e não segue mais o ponto. Para mover o ponto, aponte de novo com o Follow e escolha **“Atualizar com o programador”**.
+- Os scanners e os efeitos especiais protegidos não se movem sozinhos.
+
 ### Usar uma paleta
 
 Selecione fixtures e clique na paleta: ela é aplicada à seleção. Uma paleta fica marcada quando está aplicada na seleção (mais forte se estiver em toda ela). Em um fixture que não foi gravado na paleta, ela usa os valores de outro do mesmo tipo (distribuídos se for um leque, veja abaixo) ou os atributos dele: uma cor é misturada em RGB ou CMY, ou vai para a posição mais parecida da roda de cores.

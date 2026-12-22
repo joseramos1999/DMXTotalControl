@@ -29,7 +29,8 @@ import DMXTotalControl.Backend
  * "+" records the values of the selection; a click puts a palette on the
  * selection. The scenes recorded with a palette follow it when it changes.
  * A palette recorded on several fixtures of one type is a fan: the others
- * share it out in the order of the selection.
+ * share it out in the order of the selection. One recorded with Follow keeps
+ * the point: it follows the heads when they move on the plan.
  */
 Item {
     id: view
@@ -181,6 +182,16 @@ Item {
                                         color: Theme.textFaint
                                     }
 
+                                    // it aims at a point of the plan
+                                    IconLabel {
+                                        visible: tile.modelData.aims
+                                        anchors { left: parent.left; top: parent.top; topMargin: 6
+                                                  leftMargin: (tile.wide ? 24 : 14) + (tile.modelData.scenes > 0 ? 14 : 0) }
+                                        icon: Theme.iconTarget
+                                        size: 9
+                                        color: tile.modelData.unreached > 0 ? Theme.warning : Theme.textFaint
+                                    }
+
                                     MouseArea {
                                         id: tileMouse
                                         anchors.fill: parent
@@ -192,6 +203,8 @@ Item {
                                         ToolTip.delay: 700
                                         ToolTip.text: qsTr("%1 — recorded on %n fixture(s)", "", tile.modelData.fixtures).arg(tile.modelData.name)
                                                       + (tile.modelData.spread > 0 ? "\n" + qsTr("Spread over %n more fixture(s)", "", tile.modelData.spread) : "")
+                                                      + (tile.modelData.aims ? "\n" + qsTr("Aims at a point of the plan: it follows its heads when they move") : "")
+                                                      + (tile.modelData.unreached > 0 ? "\n" + qsTr("%n head(s) can't reach the point", "", tile.modelData.unreached) : "")
                                                       + (tile.modelData.scenes > 0 ? "\n" + qsTr("Used by %n scene(s): they change with it", "", tile.modelData.scenes) : "")
                                                       + "\n" + qsTr("Click: on the selection · Right click: update, load, rename…")
                                         onClicked: (mouse) => {

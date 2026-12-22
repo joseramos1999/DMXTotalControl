@@ -1804,6 +1804,7 @@ bool DtcCore::loadShow(const QString &path, const QString &show, const ShowVersi
     // a show saved again by QLC+ has its Creator and no section)
     const bool ours = m_loadedDtcSection || m_loadedCreator.name == QLatin1String(APPNAME);
     const QList<quint32> autoPlaced = m_patch->autoLayoutPlaced(false, ours == false);
+    m_palettes->settleAims();
     // BPM, tap tempo and beat-following scenes need a beat generator:
     // shows coming from QLC+ often have it disabled
     if (m_doc->inputOutputMap()->beatGeneratorType() == InputOutputMap::Disabled)

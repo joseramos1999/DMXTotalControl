@@ -181,6 +181,16 @@ Die Spalte **Alles** nimmt auf einmal alle Werte auf, die die Auswahl im Program
 
 Angewendet setzt sie all das. Auf einem anderen Fixture-Typ mischt sie ihre Farbe, und der Rest geht nach Attributen, wie bei den anderen Paletten. In der Befehlszeile heißt sie `PAL 1` (oder PALETA 1), denn `ALL` und `TODO` wählen schon alle Fixtures.
 
+### Paletten, die auf einen Punkt zielen
+
+Eine Palette **Position** (oder **Alles**), die Sie aufnehmen, während [Follow](programar.md#follow-auf-einen-punkt-zielen) die Köpfe ausrichtet, behält auch **den Punkt**. Eine Zielscheibe auf der Palette zeigt es an.
+
+- Ändern Sie den Platz eines Kopfes im Plan, seine Höhe, seine Ausrichtung, seinen Weg oder ob er invertiert ist, oder importieren Sie die Tabelle mit einem anderen Aufbau erneut, berechnet die Palette Pan und Tilt neu: Die Szenen, Cues und Schritte, die sie verwenden, zielen weiter richtig.
+- Bei einem Kopf, der nicht darin aufgenommen wurde, zielt sie von seinem Platz aus auf denselben Punkt.
+- Eine Meldung sagt, wie viele der darin aufgenommenen Köpfe den Punkt nicht erreichen (sie bleiben so nah wie möglich), und die Zielscheibe wechselt die Farbe.
+- Korrigieren Sie einen Kopf von Hand und aktualisieren die Palette, bleibt dieser Kopf so, wie Sie ihn lassen, und folgt dem Punkt nicht mehr. Um den Punkt zu versetzen, zielen Sie noch einmal mit Follow und wählen **„Mit dem Programmer aktualisieren“**.
+- Scanner und geschützte Spezialeffekte bewegen sich nicht von selbst.
+
 ### Eine Palette verwenden
 
 Wählen Sie Fixtures aus und klicken Sie auf die Palette: Sie wird auf die Auswahl angewendet. Eine Palette wird markiert, wenn sie in der Auswahl gesetzt ist (stärker, wenn sie in der ganzen Auswahl gesetzt ist). Bei einem Fixture, das nicht in der Palette aufgenommen wurde, verwendet sie die Werte eines anderen Fixtures desselben Typs (verteilt, wenn es ein Fächer ist, siehe unten) oder seine Attribute: Eine Farbe wird in RGB oder CMY gemischt oder geht auf den ähnlichsten Platz des Farbrads.

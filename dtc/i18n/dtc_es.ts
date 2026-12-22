@@ -9844,6 +9844,13 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Number %1 is taken by %2</source>
         <translation>El número %1 ya lo tiene %2</translation>
     </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point of: %1</source>
+        <translation>
+            <numerusform>%n cabeza no llega al punto de: %1</numerusform>
+            <numerusform>%n cabezas no llegan al punto de: %1</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>PalettesSection</name>
@@ -10048,6 +10055,17 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Delete</source>
         <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Aims at a point of the plan: it follows its heads when they move</source>
+        <translation>Apunta a un punto del plano: sigue a sus cabezas cuando se mueven</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) can't reach the point</source>
+        <translation>
+            <numerusform>%n cabeza no llega al punto</numerusform>
+            <numerusform>%n cabezas no llegan al punto</numerusform>
+        </translation>
     </message>
 </context>
 <context>

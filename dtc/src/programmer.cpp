@@ -4548,6 +4548,25 @@ QVariantMap Programmer::aim() const
     return m_aim;
 }
 
+bool Programmer::aimOf(quint32 fixture, QVector3D *point, QPointF *angles) const
+{
+    bool written = false;
+    for (auto it = m_aimWritten.cbegin(); it != m_aimWritten.cend(); ++it)
+    {
+        if (it.key().first != fixture)
+            continue;
+        const auto value = m_values.constFind(it.key());
+        if (value == m_values.cend() || value.value() != it.value())
+            return false;
+        written = true;
+    }
+    if (m_aim.isEmpty() || written == false)
+        return false;
+    *point = QVector3D(m_aim.value("x").toFloat(), m_aim.value("y").toFloat(), m_aim.value("z").toFloat());
+    *angles = m_aimAngles.value(fixture);
+    return true;
+}
+
 bool Programmer::aimHolds() const
 {
     for (auto it = m_aimWritten.cbegin(); it != m_aimWritten.cend(); ++it)
@@ -4590,9 +4609,19 @@ static uchar beforeModifier(const ChannelModifier *modifier, uchar wanted)
 
 void Programmer::writeAim(quint32 fixtureId, qreal pan, qreal tilt)
 {
-    Fixture *fxi = m_doc->fixture(fixtureId);
+    const QMap<quint32, uchar> values = aimValues(m_doc->fixture(fixtureId), pan, tilt);
+    // (DMX Total Control: a protected special effect left out is not
+    // part of the aim: the aim would never hold)
+    for (auto it = values.cbegin(); it != values.cend(); ++it)
+        if (setValue(fixtureId, it.key(), it.value()))
+            m_aimWritten.insert(qMakePair(fixtureId, it.key()), it.value());
+}
+
+QMap<quint32, uchar> Programmer::aimValues(Fixture *fxi, qreal pan, qreal tilt)
+{
+    QMap<quint32, uchar> values;
     if (fxi == nullptr)
-        return;
+        return values;
     const int panValue = qRound(qBound(0.0, pan, 1.0) * 65535.0);
     const int tiltValue = qRound(qBound(0.0, tilt, 1.0) * 65535.0);
     for (quint32 c = 0; c < fxi->channels(); c++)
@@ -4607,12 +4636,9 @@ void Programmer::writeAim(quint32 fixtureId, qreal pan, qreal tilt)
             isPositionChannel(fxi->channel(out), &outPan, &outFine);
         const int value = outPan ? panValue : tiltValue;
         const uchar wanted = uchar(outFine ? value & 0xff : value >> 8);
-        const uchar given = beforeModifier(fxi->channelModifier(c), wanted);
-        // (DMX Total Control: a protected special effect left out is not
-        // part of the aim: the aim would never hold)
-        if (setValue(fixtureId, c, given))
-            m_aimWritten.insert(qMakePair(fixtureId, c), given);
+        values.insert(c, beforeModifier(fxi->channelModifier(c), wanted));
     }
+    return values;
 }
 
 PaletteManager *Programmer::palettes() const
