@@ -43,6 +43,7 @@
 #include <QPointer>
 #include <QImage>
 #include <QImageReader>
+#include <QImageWriter>
 #include <QStandardPaths>
 #include <QRandomGenerator>
 #include <QNetworkAccessManager>
@@ -2824,6 +2825,8 @@ private slots:
     void tempoOut();
     void remoteProfiles();
     void remoteProfilesWired();
+    void stageItems();
+    void stageItemsOnPlan();
 
 private:
     Doc *m_doc = nullptr;
@@ -77107,6 +77110,12 @@ void Backend_Test::showFormatFingerprint()
     patternedLayers.first().settlePlan();
     patterned->setLayers(patternedLayers);
     // the messages a scene sends to another program
+    core.stage()->add("truss", "Front");
+    core.stage()->setLocked(true);
+    QImage planPicture(4, 2, QImage::Format_RGB32);
+    planPicture.fill(Qt::white);
+    QVERIFY(planPicture.save(dir.filePath("plan.png")));
+    QVERIFY(core.stage()->setPicture(dir.filePath("plan.png")));
     core.messages()->setOfScene(int(patterned->id()), { { "start", QVariantList({ MessageSender::defaults("sendOsc") }) },
                                                         { "stop", QVariantList({ MessageSender::defaults("sendMidi") }) } });
     QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
@@ -77156,6 +77165,9 @@ void Backend_Test::showFormatFingerprint()
         "DMXTotalControl/Playbacks CurrentPage SlotsPerPage",
         "DMXTotalControl/Safety",
         "DMXTotalControl/SceneMessages",
+        "DMXTotalControl/StageItems Locked",
+        "StageItems/Item Kind Name depth rotation width x y",
+        "StageItems/Picture File height width x y",
         "DMXTotalControl/Selections",
         "DMXTotalControl/SetupCheck",
         "DMXTotalControl/Surface LastId Version",
@@ -90464,6 +90476,11 @@ void Backend_Test::stagePlanOnScreen()
                       "        readonly property var firing: []\n"
                       "    }\n"
                       "    readonly property var patch: realPatch\n"
+                      "    readonly property QtObject stage: QtObject {\n"
+                      "        readonly property var items: []\n"
+                      "        readonly property var picture: ({})\n"
+                      "        readonly property bool locked: false\n"
+                      "    }\n"
                       "}\n"));
     // the page: what it picks makes its selection (as the pages do), each
     // pick and each menu written down
@@ -108389,6 +108406,325 @@ Item {
     QMetaObject::invokeMethod(item("profileDelete"), "clicked");
     QTRY_VERIFY(kept(1).isEmpty());
     QCOMPARE(kept(0).value("name").toString(), QString("Looks"));
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::stageItems()
+{
+    // truss, screens, risers, texts and a picture on the 2D plan: only drawn,
+    // saved in the show, and moved with the sides of the stage
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    DtcCore core;
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    StageItems *stage = core.stage();
+    core.patch()->setStageSize(10000, 8000);
+    core.doc()->resetModified();
+    const auto item = [stage](int id) {
+        for (const QVariant &v : stage->items())
+            if (v.toMap().value("id").toInt() == id)
+                return v.toMap();
+        return QVariantMap();
+    };
+    // (a new one never wider than the stage)
+    core.patch()->setStageSize(5000, 3000);
+    const int small = stage->add("truss", "Small");
+    QCOMPARE(item(small).value("width").toDouble(), 5000.0);
+    stage->remove(small);
+    core.patch()->setStageSize(10000, 8000);
+    core.doc()->resetModified();
+    QCOMPARE(stage->add("speaker", "No"), -1);
+    QVERIFY(core.doc()->isModified() == false);
+    const int truss = stage->add("truss", " Front "), text = stage->add("text", "Bar");
+    QVERIFY(core.doc()->isModified());
+    QVERIFY(truss != text);
+    QCOMPARE(item(truss).value("name").toString(), QString("Front"));
+    QCOMPARE(item(truss).value("x").toDouble(), 5000.0);
+    QCOMPARE(item(truss).value("y").toDouble(), 4000.0);
+
+    // only what is asked for, and never out of what can be drawn
+    stage->change(truss, { { "width", 4000 }, { "rotation", -90 }, { "kind", "screen" }, { "id", 9 } });
+    QCOMPARE(item(truss).value("width").toDouble(), 4000.0);
+    QCOMPARE(item(truss).value("rotation").toDouble(), 270.0);
+    QCOMPARE(item(truss).value("kind").toString(), QString("truss"));
+    stage->change(text, { { "width", 0 }, { "depth", 1e12 }, { "x", qQNaN() } });
+    QCOMPARE(item(text).value("width").toDouble(), 100.0);
+    QCOMPARE(item(text).value("depth").toDouble(), PatchManager::stageMaximum());
+    QCOMPARE(item(text).value("x").toDouble(), 0.0);
+    stage->change(text, { { "x", 1000 }, { "y", 7000 }, { "depth", 400 } });
+
+    // the fixtures along the truss, in their order: turned -90°, its left end
+    // is at the front
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 4), 4);
+    QVariantList ids;
+    for (Fixture *fixture : core.doc()->fixtures())
+        ids.prepend(fixture->id());
+    stage->spread(truss, ids);
+    const auto place = [&core](const QVariant &id) {
+        const QVector3D p = core.doc()->monitorProperties()->fixturePosition(id.toUInt(), 0, 0);
+        return QPoint(qRound(p.x()), qRound(p.y()));
+    };
+    QCOMPARE(place(ids.at(0)), QPoint(5000, 5500));
+    QCOMPARE(place(ids.at(1)), QPoint(5000, 4500));
+    QCOMPARE(place(ids.at(3)), QPoint(5000, 2500));
+    // a truss half off the stage: along the part on it, none on another
+    const int edge = stage->add("truss", "Edge");
+    stage->change(edge, { { "x", 1000 } });
+    stage->spread(edge, ids);
+    QCOMPARE(place(ids.at(0)), QPoint(500, 4000));
+    QCOMPARE(place(ids.at(1)), QPoint(1500, 4000));
+    QCOMPARE(place(ids.at(3)), QPoint(3500, 4000));
+    stage->remove(edge);
+
+    // a picture: as big as fits on the stage, never stretched
+    QVERIFY(writeUtf8(dir.filePath("no.png"), "not a picture"));
+    QVERIFY(stage->setPicture(dir.filePath("no.png")) == false);
+    QVERIFY(stage->picture().isEmpty());
+    QImage picture(200, 50, QImage::Format_RGB32);
+    picture.fill(Qt::white);
+    // (a photo of a phone held upright)
+    QImageWriter phone(dir.filePath("phone.jpg"), "jpg");
+    phone.setTransformation(QImageIOHandler::TransformationRotate90);
+    QVERIFY(phone.write(picture));
+    QVERIFY(stage->setPicture(dir.filePath("phone.jpg")));
+    QCOMPARE(stage->picture().value("width").toDouble(), 2000.0);
+    QCOMPARE(stage->picture().value("height").toDouble(), 8000.0);
+    QVERIFY(QDir(dir.path()).mkdir("moved"));
+    QVERIFY(picture.save(dir.filePath("plan.png")));
+    const QString url = QUrl::fromLocalFile(dir.filePath("plan.png")).toString();
+    QVERIFY(stage->setPicture(url));
+    QCOMPARE(stage->picture().value("width").toDouble(), 10000.0);
+    QCOMPARE(stage->picture().value("height").toDouble(), 2500.0);
+    // a line from 1000, 500 that is twice as long as it was drawn
+    stage->scalePicture(1000, 500, 2);
+    QCOMPARE(stage->picture().value("width").toDouble(), 20000.0);
+    QCOMPARE(stage->picture().value("x").toDouble(), -1000.0);
+    QCOMPARE(stage->picture().value("y").toDouble(), -500.0);
+    const QVariantMap before = stage->picture();
+    for (const qreal factor : { 0.0, -1.0, 1e9, qQNaN() })
+        stage->scalePicture(0, 0, factor);
+    QCOMPARE(stage->picture(), before);
+    stage->movePicture(100, -1e9);
+    QCOMPARE(stage->picture().value("x").toDouble(), -900.0);
+    QCOMPARE(stage->picture().value("y").toDouble(), -4500.0);
+
+    // a metre more on the left: everything where it is on the real stage
+    QVERIFY(core.patch()->resizeStageSide("left", 1000));
+    QCOMPARE(item(truss).value("x").toDouble(), 6000.0);
+    QCOMPARE(stage->picture().value("x").toDouble(), 100.0);
+    // taken away and given back: also what was left off the stage
+    stage->change(text, { { "x", 300 } });
+    QVERIFY(core.patch()->resizeStageSide("left", -1000));
+    QVERIFY(core.patch()->resizeStageSide("left", 1000));
+    QCOMPARE(item(text).value("x").toDouble(), 300.0);
+    QCOMPARE(item(truss).value("x").toDouble(), 6000.0);
+    stage->change(truss, { { "x", 1e9 } });
+    QCOMPARE(item(truss).value("x").toDouble(), core.patch()->stageSize().width());
+    stage->change(truss, { { "x", 6000 } });
+    stage->setLocked(true);
+
+    // the show keeps it; a new show has none of it
+    const QString show = dir.filePath("show.qxw");
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(show)));
+    const QVariantMap savedTruss = item(truss), savedPicture = stage->picture();
+    QVERIFY(core.showFilePaths().contains(dir.filePath("plan.png")));
+    core.newShow();
+    QVERIFY(stage->items().isEmpty() && stage->picture().isEmpty() && stage->locked() == false);
+    QVERIFY(QFile::rename(dir.filePath("plan.png"), dir.filePath("moved/plan.png")));
+    QVERIFY(core.openShow(QUrl::fromLocalFile(show)));
+    QCOMPARE(stage->items().count(), 2);
+    QCOMPARE(item(truss), savedTruss);
+    QCOMPARE(stage->picture(), savedPicture);
+    QVERIFY(stage->locked());
+    // its picture went to another folder: found there, as those of the SHOW
+    QCOMPARE(core.missingFiles().count(), 1);
+    QCOMPARE(core.locateMissingFiles(QUrl::fromLocalFile(dir.filePath("moved"))), 1);
+    QCOMPARE(stage->picture().value("file").toString(), QUrl::fromLocalFile(dir.filePath("moved/plan.png")).toString());
+    QCOMPARE(stage->picture().value("width").toDouble(), 20000.0);
+    stage->remove(truss);
+    QCOMPARE(stage->items().count(), 1);
+    QVERIFY(stage->setPicture(QString()));
+    QVERIFY(stage->picture().isEmpty());
+}
+
+void Backend_Test::stageItemsOnPlan()
+{
+    const QString patch = qmlCode(readUtf8(DTC_QML "/patch/PatchPage.qml").remove(QLatin1Char('\r')));
+    const QString plan = blockAround(patch, "StagePlan", "id: stagePlan");
+    QVERIFY(plan.contains("onStageItemRequested: (id) => itemDialog.openFor(id, page.selectedIds)"));
+    QVERIFY(plan.contains("Core.stage.scalePicture(x, y, metres * 1000 / length)"));
+    QVERIFY(patch.contains("Core.stage.spread(modelData.id, page.selectedIds)"));
+    // (no picture any more, a new show: no ruler over the plan)
+    QVERIFY(plan.contains("if (!Core.stage.picture.file) stagePlan.measuring = false"));
+    // (a length typed counts for the spread; a double click doesn't close it)
+    const QString settings = qmlCode(readUtf8(DTC_QML "/patch/StageItemDialog.qml").remove(QLatin1Char('\r')));
+    QVERIFY(settings.contains("commitEdits(); Core.stage.spread(dialog.itemId, dialog.fixtures)"));
+    QVERIFY(settings.contains("closePolicy: Popup.CloseOnEscape"));
+
+    // the real plan with a real stage: a truss dragged with «Move», opened
+    // with a click, and neither while it is locked
+    StageItems stage(m_doc, m_patch);
+    m_patch->setStageSize(10000, 8000);
+    const int truss = stage.add("truss", "Front");
+    stage.change(truss, { { "x", 5000 }, { "y", 4000 }, { "depth", 1000 } });
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml",
+                              "components/IconLabel.qml", "patch/StageItemDialog.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + QFileInfo(source).fileName()), name);
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"),
+                      "module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\nAppButton 1.0 AppButton.qml\n"
+                      "IconLabel 1.0 IconLabel.qml\nStagePlan 1.0 StagePlan.qml\nStageItemDialog 1.0 StageItemDialog.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    const QString core = QStringLiteral(R"QML(
+pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark"; property string planLegend: "closed" }
+    readonly property QtObject safety: QtObject {
+        readonly property var parkedFixtures: []
+        readonly property bool armed: false
+        readonly property var firing: []
+    }
+    readonly property var patch: realPatch
+    readonly property var stage: realStage
+}
+)QML");
+    const QString screen = QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+Item {
+    id: root
+    width: 600
+    height: 500
+    property string tool: "move"
+    property bool measuring: false
+    property int asked: -1
+    property var line: []
+    readonly property point middle: Qt.point(plan.stageX + 5000 * plan.mmScale, plan.stageY + 4000 * plan.mmScale)
+    readonly property real mmScale: plan.mmScale
+    readonly property string itemName: dialog.item.name
+    readonly property bool itemOpen: dialog.visible
+    readonly property int pictureStatus: (picture(plan) || {}).status || 0
+    function picture(under) {
+        for (const child of under.children) {
+            const found = child.objectName === "stagePicture" ? child : picture(child)
+            if (found)
+                return found
+        }
+        return null
+    }
+    function openItem(id) { dialog.openFor(id, []) }
+    StagePlan {
+        id: plan
+        anchors.fill: parent
+        editable: true
+        sideControls: false
+        showLegend: false
+        tool: root.tool
+        measuring: root.measuring
+        onStageItemRequested: (id) => root.asked = id
+        onMeasured: (x, y, length) => root.line = [x, y, length]
+    }
+    StageItemDialog { id: dialog }
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), core));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("screen.qml")), screen));
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &list) {
+        for (const QQmlError &error : list)
+            warnings.append(error.toString());
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realPatch"), m_patch);
+    view.rootContext()->setContextProperty(QStringLiteral("realStage"), &stage);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("screen.qml"))));
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().isEmpty() ? QString() : view.errors().first().toString()));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QTRY_VERIFY(root->property("mmScale").toDouble() > 0.03);
+    const auto drag = [&view](const QPoint &from, const QPoint &by) {
+        QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, from);
+        QTest::mouseMove(&view, from + by / 2);
+        QTest::mouseMove(&view, from + by);
+        QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, from + by);
+    };
+    const QPoint middle = root->property("middle").toPointF().toPoint();
+    const qreal scale = root->property("mmScale").toDouble();
+    drag(middle, QPoint(60, 0));
+    const auto x = [&stage]() { return stage.items().first().toMap().value("x").toDouble(); };
+    QTRY_VERIFY2(qAbs(x() - (5000 + 60 / scale)) < 40, qPrintable(QString::number(x())));
+    QCOMPARE(root->property("asked").toInt(), -1);
+    QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, middle + QPoint(60, 0));
+    QTRY_COMPARE(root->property("asked").toInt(), truss);
+    // not with «Select», nor locked
+    const qreal moved = x();
+    root->setProperty("tool", "select");
+    drag(middle + QPoint(60, 0), QPoint(-60, 0));
+    root->setProperty("tool", "move");
+    stage.setLocked(true);
+    drag(middle + QPoint(60, 0), QPoint(-60, 0));
+    QCOMPARE(x(), moved);
+    stage.setLocked(false);
+
+    // the picture: dragged; one that isn't there, never (the view moves)
+    QImage picture(100, 80, QImage::Format_RGB32);
+    picture.fill(Qt::white);
+    QVERIFY(picture.save(dir.filePath("plan.png")));
+    QVERIFY(stage.setPicture(dir.filePath("plan.png")));
+    const auto pictureX = [&stage]() { return stage.picture().value("x").toDouble(); };
+    const auto spot = [root]() { return root->property("middle").toPointF().toPoint() + QPoint(0, 120); };
+    QTRY_COMPARE(root->property("pictureStatus").toInt(), 1);
+    drag(spot(), QPoint(40, 0));
+    QTRY_VERIFY(qAbs(pictureX() - 40 / scale) < 40);
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+    const qreal kept = pictureX();
+    const QPoint seen = spot();
+    stage.relocatePicture(dir.filePath("gone.png"));
+    QTRY_COMPARE(root->property("pictureStatus").toInt(), 3);
+    drag(seen, QPoint(40, 0));
+    QTRY_COMPARE(spot(), seen + QPoint(40, 0));
+    QCOMPARE(pictureX(), kept);
+    QVERIFY(stage.setPicture(QString()));
+    warnings.clear();
+
+    // the line of the scale, in millimetres of the plan (a tap: none). The
+    // drag above moved the view: where the middle is now
+    QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+    root->setProperty("measuring", true);
+    QTRY_VERIFY(frames.count() > 1);
+    const QPoint now = root->property("middle").toPointF().toPoint();
+    QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier, now);
+    QVERIFY(root->property("line").toList().isEmpty());
+    drag(now, QPoint(0, 100));
+    QTRY_COMPARE(root->property("line").toList().count(), 3);
+    const QVariantList line = root->property("line").toList();
+    QVERIFY(qAbs(line.at(0).toDouble() - 5000) < 40 && qAbs(line.at(1).toDouble() - 4000) < 40);
+    QVERIFY(qAbs(line.at(2).toDouble() - 100 / scale) < 40);
+
+    // its settings
+    QMetaObject::invokeMethod(root, "openItem", Q_ARG(QVariant, truss));
+    QTRY_COMPARE(root->property("itemName").toString(), QString("Front"));
+    QObject *name = nullptr;
+    QTRY_VERIFY((name = view.findChild<QObject *>("stageItemName")) != nullptr || (name = root->findChild<QObject *>("stageItemName")) != nullptr);
+    name->setProperty("text", "Back");
+    QMetaObject::invokeMethod(name, "editingFinished");
+    QCOMPARE(stage.items().first().toMap().value("name").toString(), QString("Back"));
+    // (another show: its items aren't this one)
+    QTRY_VERIFY(root->property("itemOpen").toBool());
+    stage.clear();
+    QTRY_VERIFY(root->property("itemOpen").toBool() == false);
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 

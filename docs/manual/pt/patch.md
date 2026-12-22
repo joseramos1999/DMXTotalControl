@@ -128,6 +128,18 @@ A **roda** do mouse faz zoom, o **botão direito** ou o do meio arrastam a vista
 
 > **Dica:** posicione os fixtures na ordem em que você quer que os efeitos corram: selecione-os da esquerda para a direita e use “Organizar › Linha”.
 
+### Treliças, telas e uma imagem de fundo
+
+O botão **“Palco”** adiciona ao plano o que não é um fixture: **“Adicionar uma treliça”**, **“Adicionar uma tela de LED”**, **“Adicionar um praticável”** e **“Adicionar um texto”**. São só desenhos: não mudam a saída DMX e não são selecionados com os fixtures. Também aparecem no plano de Programar.
+
+- Eles aparecem no centro do palco. Com **“Mover”**, arraste-os para o lugar (seguem a “Grade”); um clique abre os ajustes: **Nome**, **Comprimento**, **Profundidade**, **Giro** e **“Excluir”**.
+- **Distribuir fixtures em uma treliça:** selecione-os em ordem e use **“Organizar” › “Ao longo de…”** com o nome da treliça, ou **“Colocar a seleção aqui”** nos ajustes dela. Se depois você mover a treliça, os fixtures não vão com ela.
+- **“Imagem de fundo…”** põe uma imagem embaixo do plano, por exemplo o plano da produção. Não aceita PDF: salve-o antes como imagem.
+- **“Escala da imagem…”** a ajusta ao tamanho real: desenhe uma linha sobre uma distância que você conheça e escreva quantos metros ela mede. Depois, com **“Mover”**, arraste-a para o lugar.
+- **“Bloqueado”** deixa tudo isso parado enquanto você move os fixtures.
+
+É salvo com o show. A imagem não vai dentro: o show lembra onde está o arquivo, então copie-o junto do show se você o levar para outro computador. Lá, ao abrir o show, encontre-o com “Procurar em uma pasta…”.
+
 ### Ícones, cores e legenda
 
 Cada fixture mostra no plano o ícone do que ele é: moving head, scanner, wash ou PAR, barra de LED, strobo, blinder, dimmer ou convencional, laser, fumaça, hazer, jato de CO2, chama, faíscas frias, confete, bolhas, neve, ventilador, efeito ou outro. Quem diz é o tipo do fixture, a não ser que o nome do modelo diga mais: um “Effect” chamado “CO2 Jet” é um jato de CO2 e um dimmer chamado “Blinder” é um blinder, mas um moving head chamado “Beam” ou “Wash” continua sendo um moving head. Um dimmer genérico, que pode estar no lugar de qualquer fixture, recebe o ícone do seu próprio nome (“CO2 1”, “FLAME 3”, “BLINDER1”). As barras de LED e as matrizes mostram as suas células; os outros fixtures com várias células (um blinder de várias lâmpadas, um strobo de vários segmentos) têm o ícone ao lado das suas células.

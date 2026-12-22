@@ -391,6 +391,8 @@ public:
     Q_INVOKABLE void arrange(const QVariantList &ids, const QString &shape, const QVariantMap &options);
     /** $how: "left", "right", "centerX", "top", "bottom", "centerY" */
     Q_INVOKABLE void align(const QVariantList &ids, const QString &how);
+    /** Evenly from $from to $to (mm), in their order, half a gap from each end */
+    void placeAlong(const QVariantList &ids, const QPointF &from, const QPointF &to);
     /** Same space between fixtures, $axis "horizontal" or "vertical" */
     Q_INVOKABLE void distribute(const QVariantList &ids, const QString &axis);
     /** DMX Total Control: $ids in the order a rubber band drawn over the plan

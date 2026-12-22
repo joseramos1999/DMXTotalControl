@@ -296,6 +296,32 @@ void PatchManager::arrange(const QVariantList &ids, const QString &shape, const 
     setPositions(positions);
 }
 
+void PatchManager::placeAlong(const QVariantList &ids, const QPointF &from, const QPointF &to)
+{
+    const QList<quint32> fixtures = existing(m_doc, ids);
+    // along the part of the line on the stage: off it, they would pile up on
+    // its side
+    const QPointF way = to - from;
+    qreal first = 0, last = 1;
+    const auto within = [&first, &last](qreal start, qreal step, qreal most) {
+        if (qFuzzyIsNull(step))
+            return;
+        first = qMax(first, qMin(-start / step, (most - start) / step));
+        last = qMin(last, qMax(-start / step, (most - start) / step));
+    };
+    within(from.x(), way.x(), stageSize().width());
+    within(from.y(), way.y(), stageSize().height());
+    if (last <= first)
+    {
+        first = 0;
+        last = 1;
+    }
+    QHash<quint32, QPointF> positions;
+    for (int i = 0; i < fixtures.count(); i++)
+        positions.insert(fixtures.at(i), from + way * (first + (last - first) * ((i + 0.5) / fixtures.count())));
+    setPositions(positions);
+}
+
 void PatchManager::align(const QVariantList &ids, const QString &how)
 {
     QList<quint32> fixtures = existing(m_doc, ids);

@@ -128,6 +128,18 @@ The **wheel** zooms, the **right button** or the middle one drag the view and a 
 
 > **Tip:** place the fixtures in the order you want the effects to run: select them from left to right and use “Arrange › Line”.
 
+### Truss, screens and a background picture
+
+The **“Stage”** button adds to the plan what is not a fixture: **“Add a truss”**, **“Add an LED screen”**, **“Add a riser”** and **“Add a text”**. They are only drawings: they do not change the DMX output and are not selected with the fixtures. They also show on the plan in Program.
+
+- They appear in the middle of the stage. With **“Move”**, drag them to their place (they follow the “Grid”); a click opens their settings: **Name**, **Length**, **Depth**, **Turn** and **“Delete”**.
+- **Spreading fixtures on a truss:** select them in order and use **“Arrange” › “Along…”** with the name of the truss, or **“Put the selection on it”** in its settings. If you move the truss later, the fixtures do not go with it.
+- **“Background picture…”** puts a picture under the plan, for example the plan of the production. It does not take PDF: save it as a picture first.
+- **“Scale of the picture…”** sets it to its real size: draw a line over a distance you know and type how many metres it is. Then drag it to its place with **“Move”**.
+- **“Locked”** keeps all of this still while you move the fixtures.
+
+It is saved with the show. The picture does not go inside: the show remembers where the file is, so copy it next to the show if you take it to another computer. There, when you open the show, find it with “Look in a folder…”.
+
 ### Icons, colours and legend
 
 Each fixture shows on the plan the icon of what it is: moving head, scanner, wash or PAR, LED bar, strobe, blinder, dimmer or conventional, laser, smoke, hazer, CO2 jet, flame, cold spark, confetti, bubbles, snow, fan, effect or other. Its fixture type says it, unless the name of its model says more: an “Effect” called “CO2 Jet” is a CO2 jet and a dimmer called “Blinder” is a blinder, but a moving head called “Beam” or “Wash” is still a moving head. A generic dimmer, which can stand in for any fixture, takes the icon of its own name (“CO2 1”, “FLAME 3”, “BLINDER1”). LED bars and matrices show their cells; the other fixtures with several cells (a blinder with several lamps, a strobe with several segments) have the icon beside their cells.

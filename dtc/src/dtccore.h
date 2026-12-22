@@ -44,6 +44,7 @@
 #include "temposource.h"
 #include "musiclevels.h"
 #include "messagesender.h"
+#include "stageitems.h"
 #include "livemixer.h"
 #include "controlmapper.h"
 #include "palettemanager.h"
@@ -143,6 +144,8 @@ class DtcCore : public QObject
     Q_PROPERTY(TempoSource *tempo READ tempo CONSTANT)
     Q_PROPERTY(MusicLevels *music READ music CONSTANT)
     Q_PROPERTY(MessageSender *messages READ messages CONSTANT)
+    /** What the 2D plan shows besides the fixtures */
+    Q_PROPERTY(StageItems *stage READ stage CONSTANT)
     Q_PROPERTY(LiveMixer *mixer READ mixer CONSTANT)
     Q_PROPERTY(ControlMapper *mapping READ mapping CONSTANT)
     Q_PROPERTY(PaletteManager *palettes READ palettes CONSTANT)
@@ -266,6 +269,9 @@ public:
     TempoSource *tempo() const;
     MusicLevels *music() const;
     MessageSender *messages() const;
+    StageItems *stage() const;
+    /** The pictures of the show: the SHOW and the 2D plan */
+    QStringList pictures() const;
     LiveMixer *mixer() const;
     ControlMapper *mapping() const;
     PaletteManager *palettes() const;
@@ -758,6 +764,7 @@ private:
     TempoSource *m_tempo;
     MusicLevels *m_music;
     MessageSender *m_messages;
+    StageItems *m_stage;
     LiveMixer *m_mixer;
     ControlMapper *m_mapping;
     PaletteManager *m_palettes;

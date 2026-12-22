@@ -11377,6 +11377,86 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>It is added to this show. What the palettes, the pages and the mappings use is what comes with them; otherwise, what has the same name here.</source>
         <translation>C’est ajouté à ce show. Les palettes, les pages et les mappages utilisent ce qui vient avec eux ; sinon, ce qui porte ici le même nom.</translation>
     </message>
+    <message>
+        <source>Along “%1”</source>
+        <translation>Le long de « %1 »</translation>
+    </message>
+    <message>
+        <source>Stage</source>
+        <translation>Scène</translation>
+    </message>
+    <message>
+        <source>Truss, screens, risers, texts and a picture under the plan. With «Move» you drag them, and a click opens their settings</source>
+        <translation>Ponts, écrans, praticables, textes et une image sous le plan. Avec « Déplacer », vous les faites glisser, et un clic ouvre leurs réglages</translation>
+    </message>
+    <message>
+        <source>Add a truss</source>
+        <translation>Ajouter un pont</translation>
+    </message>
+    <message>
+        <source>Truss</source>
+        <translation>Pont</translation>
+    </message>
+    <message>
+        <source>Add an LED screen</source>
+        <translation>Ajouter un écran LED</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Écran</translation>
+    </message>
+    <message>
+        <source>Add a riser</source>
+        <translation>Ajouter un praticable</translation>
+    </message>
+    <message>
+        <source>Riser</source>
+        <translation>Praticable</translation>
+    </message>
+    <message>
+        <source>Add a text</source>
+        <translation>Ajouter un texte</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <source>Background picture…</source>
+        <translation>Image de fond…</translation>
+    </message>
+    <message>
+        <source>Scale of the picture…</source>
+        <translation>Échelle de l’image…</translation>
+    </message>
+    <message>
+        <source>Draw a line on the picture over a distance you know</source>
+        <translation>Tracez une ligne sur l’image le long d’une distance que vous connaissez</translation>
+    </message>
+    <message>
+        <source>Remove the picture</source>
+        <translation>Retirer l’image</translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation>Verrouillé</translation>
+    </message>
+    <message>
+        <source>How long is that line, in metres?</source>
+        <translation>Quelle est la longueur de cette ligne, en mètres ?</translation>
+    </message>
+    <message>
+        <source>Choose a picture for the plan</source>
+        <translation>Choisir une image pour le plan</translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.svg *.gif *.bmp *.webp)</source>
+        <translation>Images (*.png *.jpg *.jpeg *.svg *.gif *.bmp *.webp)</translation>
+    </message>
+    <message>
+        <source>This picture can&apos;t be opened</source>
+        <translation>Impossible d’ouvrir cette image</translation>
+    </message>
 </context>
 <context>
     <name>PatchSheetDialog</name>
@@ -18136,6 +18216,61 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Playbacks</source>
         <translation>Playbacks</translation>
+    </message>
+</context>
+<context>
+    <name>StageItemDialog</name>
+    <message>
+        <source>Truss</source>
+        <translation>Pont</translation>
+    </message>
+    <message>
+        <source>LED screen</source>
+        <translation>Écran LED</translation>
+    </message>
+    <message>
+        <source>Riser</source>
+        <translation>Praticable</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Texte</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Longueur</translation>
+    </message>
+    <message>
+        <source>Size of the letters</source>
+        <translation>Taille des lettres</translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation>Profondeur</translation>
+    </message>
+    <message>
+        <source>Turn</source>
+        <translation>Rotation</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Put the selection on it</source>
+        <translation>Y placer la sélection</translation>
+    </message>
+    <message>
+        <source>The selected fixtures along it, in the order of the selection</source>
+        <translation>Les fixtures sélectionnés, sur sa longueur, dans l’ordre de la sélection</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
     </message>
 </context>
 </TS>

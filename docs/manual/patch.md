@@ -128,6 +128,18 @@ La **rueda** hace zoom, el **botón derecho** o el central arrastran la vista y 
 
 > **Consejo:** coloca los fixtures en el orden en que quieres que corran los efectos: selecciónalos de izquierda a derecha y usa «Colocar › Línea».
 
+### Truss, pantallas y una imagen de fondo
+
+El botón **«Escenario»** añade al plano lo que no es un fixture: **«Añadir un truss»**, **«Añadir una pantalla LED»**, **«Añadir una tarima»** y **«Añadir un texto»**. Son solo dibujos: no cambian la salida DMX y no se seleccionan con los fixtures. También se ven en el plano de Programar.
+
+- Aparecen en el centro del escenario. Con **«Mover»**, arrástralos a su sitio (siguen la «Cuadrícula»); un clic abre sus ajustes: **Nombre**, **Largo**, **Fondo**, **Giro** y **«Eliminar»**.
+- **Repartir fixtures en un truss:** selecciónalos en orden y usa **«Colocar» › «A lo largo de…»** con el nombre del truss, o **«Colocar aquí la selección»** en sus ajustes. Si después mueves el truss, los fixtures no van con él.
+- **«Imagen de fondo…»** pone debajo del plano una imagen, por ejemplo el plano de la producción. No admite PDF: guárdalo antes como imagen.
+- **«Escala de la imagen…»** la ajusta a su tamaño real: dibuja una línea sobre una distancia que conozcas y escribe cuántos metros mide. Después, con **«Mover»**, arrástrala a su sitio.
+- **«Bloqueado»** deja todo esto quieto mientras mueves los fixtures.
+
+Se guarda con el show. La imagen no va dentro: el show recuerda dónde está el archivo, así que cópialo junto al show si lo llevas a otro ordenador. Allí, al abrir el show, elígelo con «Buscar en una carpeta…».
+
 ### Iconos, colores y leyenda
 
 Cada fixture lleva en el plano el icono de lo que es: cabeza móvil, escáner, wash o PAR, barra LED, estrobo, blinder, dimmer o convencional, láser, humo, hazer, chorro de CO2, llama, chispas frías, confeti, burbujas, nieve, ventilador, efecto u otro. Lo dice su tipo de fixture, salvo que el nombre de su modelo diga más: un «Effect» llamado «CO2 Jet» es un chorro de CO2 y un dimmer llamado «Blinder» es un blinder, pero una cabeza móvil llamada «Beam» o «Wash» sigue siendo una cabeza móvil. Un dimmer genérico, que puede estar en lugar de cualquier fixture, toma el icono de su propio nombre («CO2 1», «FLAME 3», «BLINDER1»). Las barras LED y las matrices muestran sus celdas; los demás fixtures con varias celdas (un blinder de varias lámparas, un estrobo de varios segmentos) llevan el icono al lado de sus celdas.

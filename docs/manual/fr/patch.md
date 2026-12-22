@@ -128,6 +128,18 @@ La **molette** zoome, le **bouton droit** ou celui du milieu déplacent la vue e
 
 > **Conseil :** placez les fixtures dans l’ordre dans lequel vous voulez que les effets se déplacent : sélectionnez-les de gauche à droite et utilisez « Placer › Ligne ».
 
+### Ponts, écrans et une image de fond
+
+Le bouton **« Scène »** ajoute au plan ce qui n’est pas un fixture : **« Ajouter un pont »**, **« Ajouter un écran LED »**, **« Ajouter un praticable »** et **« Ajouter un texte »**. Ce ne sont que des dessins : ils ne changent pas la sortie DMX et ne se sélectionnent pas avec les fixtures. Ils se voient aussi sur le plan de Programmer.
+
+- Ils apparaissent au centre de la scène. Avec **« Déplacer »**, faites-les glisser à leur place (ils suivent la « Grille ») ; un clic ouvre leurs réglages : **Nom**, **Longueur**, **Profondeur**, **Rotation** et **« Supprimer »**.
+- **Répartir des fixtures sur un pont :** sélectionnez-les dans l’ordre et utilisez **« Placer » › « Le long de… »** avec le nom du pont, ou **« Y placer la sélection »** dans ses réglages. Si vous déplacez ensuite le pont, les fixtures ne le suivent pas.
+- **« Image de fond… »** met une image sous le plan, par exemple le plan de la production. Le PDF n’est pas accepté : enregistrez-le d’abord comme image.
+- **« Échelle de l’image… »** la met à sa taille réelle : tracez une ligne le long d’une distance que vous connaissez et tapez sa longueur en mètres. Ensuite, avec **« Déplacer »**, faites-la glisser à sa place.
+- **« Verrouillé »** garde tout cela immobile pendant que vous déplacez les fixtures.
+
+C’est enregistré avec le show. L’image n’est pas à l’intérieur : le show retient où est le fichier, copiez-le donc à côté du show si vous l’emportez sur un autre ordinateur. Là-bas, à l’ouverture du show, retrouvez-le avec « Chercher dans un dossier… ».
+
 ### Icônes, couleurs et légende
 
 Chaque fixture porte sur le plan l’icône de ce qu’il est : lyre, scanner, wash ou PAR, barre LED, stroboscope, blinder, dimmer ou traditionnel, laser, fumée, hazer, jet de CO2, flamme, étincelles froides, confettis, bulles, neige, ventilateur, effet ou autre. C’est son type de fixture qui le dit, sauf si le nom de son modèle en dit plus : un « Effect » appelé « CO2 Jet » est un jet de CO2 et un dimmer appelé « Blinder » est un blinder, mais une lyre appelée « Beam » ou « Wash » reste une lyre. Un dimmer générique, qui peut tenir la place de n’importe quel fixture, prend l’icône de son propre nom (« CO2 1 », « FLAME 3 », « BLINDER1 »). Les barres LED et les matrices montrent leurs cellules ; les autres fixtures à plusieurs cellules (un blinder à plusieurs lampes, un stroboscope à plusieurs segments) ont l’icône à côté de leurs cellules.

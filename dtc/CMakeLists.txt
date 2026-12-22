@@ -32,6 +32,7 @@ set(SRC_FILES
     src/clockout.cpp src/clockout.h
     src/musiclevels.cpp src/musiclevels.h
     src/messagesender.cpp src/messagesender.h
+    src/stageitems.cpp src/stageitems.h
     src/effectexchange.cpp src/effectexchange.h
     src/qlcexchange.cpp src/qlcexchange.h
     src/livemixer.cpp src/livemixer.h
@@ -225,6 +226,7 @@ set(QML_FILES
     qml/playbacks/PlaybackAssignDialog.qml
     qml/playbacks/SelectedCuelist.qml
     qml/patch/PatchPage.qml
+    qml/patch/StageItemDialog.qml
     qml/patch/AddFixtureDialog.qml
     qml/patch/EditFixtureDialog.qml
     qml/patch/ReaddressDialog.qml

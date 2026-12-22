@@ -128,6 +128,18 @@ Das **Mausrad** zoomt, die **rechte** oder die mittlere Maustaste verschieben di
 
 > **Tipp:** Ordnen Sie die Fixtures in der Reihenfolge an, in der die Effekte laufen sollen: Wählen Sie sie von links nach rechts aus und verwenden Sie „Anordnen › Linie“.
 
+### Traversen, LED-Wände und ein Hintergrundbild
+
+Der Button **„Bühne“** fügt dem Plan hinzu, was kein Fixture ist: **„Traverse hinzufügen“**, **„LED-Wand hinzufügen“**, **„Podest hinzufügen“** und **„Text hinzufügen“**. Es sind nur Zeichnungen: Sie ändern die DMX-Ausgabe nicht und werden nicht mit den Fixtures ausgewählt. Man sieht sie auch auf dem Plan unter Programmieren.
+
+- Sie erscheinen in der Mitte der Bühne. Mit **„Verschieben“** ziehen Sie sie an ihren Platz (sie folgen dem „Raster“); ein Klick öffnet ihre Einstellungen: **Name**, **Länge**, **Tiefe**, **Drehung** und **„Löschen“**.
+- **Fixtures auf einer Traverse verteilen:** Wählen Sie sie der Reihe nach aus und nutzen Sie **„Anordnen“ › „Entlang …“** mit dem Namen der Traverse oder **„Auswahl darauf anordnen“** in ihren Einstellungen. Verschieben Sie die Traverse später, gehen die Fixtures nicht mit.
+- **„Hintergrundbild…“** legt ein Bild unter den Plan, zum Beispiel den Plan der Produktion. PDF geht nicht: Speichern Sie es vorher als Bild.
+- **„Maßstab des Bildes…“** bringt es auf die echte Größe: Ziehen Sie eine Linie über eine Strecke, deren Länge Sie kennen, und geben Sie die Meter ein. Ziehen Sie es danach mit **„Verschieben“** an seinen Platz.
+- **„Gesperrt“** hält das alles fest, während Sie die Fixtures verschieben.
+
+Es wird mit der Show gespeichert. Das Bild selbst ist nicht enthalten: Die Show merkt sich, wo die Datei liegt. Kopieren Sie sie also neben die Show, wenn Sie sie auf einen anderen Computer mitnehmen. Dort finden Sie sie beim Öffnen der Show mit „In einem Ordner suchen…“.
+
 ### Symbole, Farben und Legende
 
 Jedes Fixture zeigt auf dem Plan das Symbol dessen, was es ist: Moving Head, Scanner, Wash oder PAR, LED-Leiste, Stroboskop, Blinder, Dimmer oder konventionell, Laser, Nebel, Hazer, CO2-Jet, Flamme, Kaltfunken, Konfetti, Seifenblasen, Schnee, Ventilator, Effekt oder andere. Das sagt sein Fixture-Typ, außer der Name seines Modells sagt mehr: Ein „Effect“ namens „CO2 Jet“ ist ein CO2-Jet und ein Dimmer namens „Blinder“ ein Blinder, aber ein Moving Head namens „Beam“ oder „Wash“ bleibt ein Moving Head. Ein generischer Dimmer, der für jedes Fixture stehen kann, bekommt das Symbol seines eigenen Namens („CO2 1“, „FLAME 3“, „BLINDER1“). LED-Leisten und Matrizen zeigen ihre Zellen; die anderen Fixtures mit mehreren Zellen (ein Blinder mit mehreren Lampen, ein Stroboskop mit mehreren Segmenten) haben das Symbol neben ihren Zellen.

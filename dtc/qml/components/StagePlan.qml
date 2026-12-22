@@ -156,6 +156,13 @@ Rectangle {
     signal contextRequested(int id, real x, real y)
     /** A click on the «Sumando» or «Quitando» chip: «Sumar» or «Quitar» off */
     signal pickModeOffRequested()
+    /** Truss, screens... and the picture under them (Core.stage): dragged with
+     *  «Move», not while locked; a click on an item asks for its settings */
+    readonly property bool stageMoves: editable && tool === "move" && !Core.stage.locked
+    signal stageItemRequested(int id)
+    /** Drawing a line over a distance that is known: from x, y, how long (mm) */
+    property bool measuring: false
+    signal measured(real x, real y, real length)
 
     /** The fixture (not locked) at $x, $y of the plan, the one on top; -1: none */
     function fixtureAt(x, y) {
@@ -480,6 +487,22 @@ Rectangle {
         border.color: Theme.borderStrong
         radius: 4
 
+        // the picture under it all (dim: the fixtures are read over it)
+        Image {
+            id: stagePicture
+            readonly property var picture: Core.stage.picture
+            objectName: "stagePicture"
+            autoTransform: true
+            source: !picture.file ? "" : String(picture.file).indexOf("file:") === 0 ? picture.file : "file:///" + picture.file
+            x: (picture.x || 0) * plan.mmScale + pictureMouse.dragX
+            y: (picture.y || 0) * plan.mmScale + pictureMouse.dragY
+            width: (picture.width || 0) * plan.mmScale
+            height: (picture.height || 0) * plan.mmScale
+            sourceSize.width: 2048
+            asynchronous: true
+            opacity: 0.5
+        }
+
         // one line per meter, and the grid fixtures snap to
         readonly property real gridStep: plan.snap > 0 && plan.snap * plan.mmScale >= 6 ? plan.snap : 1000
         Repeater {
@@ -746,6 +769,114 @@ Rectangle {
         }
         onDoubleClicked: (ev) => { if (ev.button === Qt.RightButton || ev.button === Qt.MiddleButton) plan.resetView() }
         onWheel: (ev) => plan.zoomAt(ev.x, ev.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+    }
+
+    // what a hand moves on the plan, over the stage and under the fixtures:
+    // the picture, and each item of the stage
+    component StageHand: MouseArea {
+        property real dragX: 0
+        property real dragY: 0
+        property point from
+        property bool dragged: false
+        signal dropped(real dx, real dy)
+        signal tapped()
+        enabled: plan.stageMoves
+        cursorShape: Qt.SizeAllCursor
+        preventStealing: true
+        onPressed: (ev) => { from = mapToItem(plan, ev.x, ev.y); dragged = false }
+        onPositionChanged: (ev) => {
+            const p = mapToItem(plan, ev.x, ev.y)
+            dragged = dragged || Math.hypot(p.x - from.x, p.y - from.y) > 3
+            if (dragged) {
+                dragX = p.x - from.x
+                dragY = p.y - from.y
+            }
+        }
+        onReleased: {
+            const dx = dragX / plan.mmScale, dy = dragY / plan.mmScale
+            const moved = dragged
+            reset()
+            if (moved)
+                dropped(dx, dy)
+            else
+                tapped()
+        }
+        function reset() { dragX = 0; dragY = 0; dragged = false }
+        onCanceled: reset()
+        onWheel: (ev) => {
+            const p = mapToItem(plan, ev.x, ev.y)
+            plan.zoomAt(p.x, p.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+        }
+    }
+    StageHand {
+        id: pictureMouse
+        readonly property var picture: Core.stage.picture
+        // (a picture that isn't on this computer: nothing to take)
+        visible: !!picture.file && enabled && stagePicture.status === Image.Ready
+        x: plan.stageX + (picture.x || 0) * plan.mmScale
+        y: plan.stageY + (picture.y || 0) * plan.mmScale
+        width: (picture.width || 0) * plan.mmScale
+        height: (picture.height || 0) * plan.mmScale
+        onDropped: (dx, dy) => Core.stage.movePicture(dx, dy)
+        // (as a click on the empty stage)
+        onTapped: if (!plan.lockedAt(from.x, from.y)) plan.pickRequested([], "replace")
+    }
+    Repeater {
+        model: Core.stage.items
+        delegate: Item {
+            id: thing
+            required property var modelData
+            readonly property string kind: modelData.kind
+            objectName: "stageItem" + modelData.id
+            width: Math.max(4, kind === "text" ? label.implicitWidth : modelData.width * plan.mmScale)
+            height: Math.max(4, modelData.depth * plan.mmScale)
+            x: plan.stageX + modelData.x * plan.mmScale - width / 2 + thingMouse.dragX
+            y: plan.stageY + modelData.y * plan.mmScale - height / 2 + thingMouse.dragY
+            rotation: modelData.rotation
+
+            Rectangle {
+                anchors.fill: parent
+                visible: thing.kind !== "text"
+                radius: 2
+                color: Qt.alpha(thing.kind === "screen" ? Theme.accent : Theme.textDim, thing.kind === "truss" ? 0.12 : 0.25)
+                border.color: thing.kind === "screen" ? Theme.accent : Theme.textDim
+            }
+            // the braces of a truss: one every half a metre
+            Repeater {
+                model: thing.kind === "truss" && thing.height >= 6 ? Math.min(200, Math.floor(thing.modelData.width / 500)) : 0
+                Rectangle {
+                    required property int index
+                    readonly property real step: thing.width / Math.floor(thing.modelData.width / 500)
+                    x: (index + 0.5) * step - width / 2
+                    y: thing.height / 2
+                    width: Math.hypot(step, thing.height)
+                    height: 1
+                    rotation: (index % 2 ? -1 : 1) * Math.atan2(thing.height, step) * 180 / Math.PI
+                    color: Theme.textFaint
+                }
+            }
+            // its name: never upside down
+            Text {
+                id: label
+                anchors.centerIn: parent
+                rotation: thing.modelData.rotation > 90 && thing.modelData.rotation <= 270 ? 180 : 0
+                text: thing.modelData.name
+                textFormat: Text.PlainText
+                color: Theme.textDim
+                style: Text.Outline
+                styleColor: Theme.planGrid
+                font.pixelSize: thing.kind === "text" ? Math.max(8, Math.min(200, Math.round(thing.height))) : Theme.fontSmall
+            }
+            StageHand {
+                id: thingMouse
+                anchors { fill: parent; margins: -4 }
+                onDropped: (dx, dy) => {
+                    const on = v => plan.snap > 0 ? Math.round(v / plan.snap) * plan.snap : v
+                    Core.stage.change(thing.modelData.id, { x: on(thing.modelData.x + dx), y: on(thing.modelData.y + dy) })
+                }
+                onTapped: plan.stageItemRequested(thing.modelData.id)
+            }
+        }
     }
 
     /** The fixture (not locked) a stroke at $x, $y touches: under it (the
@@ -1506,6 +1637,38 @@ Rectangle {
         onPressed: (ev) => pick(ev)
         onPositionChanged: (ev) => { if (pressed) pick(ev) }
         onWheel: (ev) => plan.zoomAt(ev.x, ev.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+    }
+
+    // the line over a distance that is known (the scale of the picture)
+    MouseArea {
+        id: ruler
+        objectName: "ruler"
+        property point from
+        property point to
+        anchors.fill: parent
+        z: 25
+        visible: plan.measuring
+        cursorShape: Qt.CrossCursor
+        preventStealing: true
+        onPressed: (ev) => { from = Qt.point(ev.x, ev.y); to = from }
+        onPositionChanged: (ev) => to = Qt.point(ev.x, ev.y)
+        onReleased: {
+            const length = Math.hypot(to.x - from.x, to.y - from.y)
+            // (a tap: no line)
+            if (length > 8)
+                plan.measured((from.x - plan.stageX) / plan.mmScale, (from.y - plan.stageY) / plan.mmScale, length / plan.mmScale)
+        }
+        onWheel: (ev) => plan.zoomAt(ev.x, ev.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+        Rectangle {
+            visible: ruler.pressed
+            x: ruler.from.x
+            y: ruler.from.y - 1
+            width: Math.hypot(ruler.to.x - ruler.from.x, ruler.to.y - ruler.from.y)
+            height: 2
+            transformOrigin: Item.Left
+            rotation: Math.atan2(ruler.to.y - ruler.from.y, ruler.to.x - ruler.from.x) * 180 / Math.PI
+            color: Theme.warning
+        }
     }
 
     // zoom

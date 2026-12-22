@@ -223,6 +223,7 @@ DtcCore::DtcCore(QObject *parent)
     m_tempo = new TempoSource(m_doc, m_drive, this);
     m_music = new MusicLevels(m_drive, this);
     m_messages = new MessageSender(this, this);
+    m_stage = new StageItems(m_doc, m_patch, this);
     m_mixer = new LiveMixer(m_doc, this);
     m_surface->setMixer(m_mixer);
     // the protected special effects (CO2, flames...): the gate of the output
@@ -696,6 +697,20 @@ MusicLevels *DtcCore::music() const
 MessageSender *DtcCore::messages() const
 {
     return m_messages;
+}
+
+StageItems *DtcCore::stage() const
+{
+    return m_stage;
+}
+
+QStringList DtcCore::pictures() const
+{
+    QStringList pictures = m_surface->images();
+    const QString plan = m_stage->picture().value("file").toString();
+    if (plan.isEmpty() == false && pictures.contains(plan) == false)
+        pictures.append(plan);
+    return pictures;
 }
 
 LiveMixer *DtcCore::mixer() const
@@ -1500,6 +1515,7 @@ void DtcCore::clearShow(bool restart)
     m_mapping->clear();
     m_patch->clearSelections();
     m_patch->clearPlan();
+    m_stage->clear();
     m_palettes->clear();
     SceneTaps::clear();
     m_folders.clear();
@@ -2161,6 +2177,8 @@ void DtcCore::loadSection(QXmlStreamReader &reader)
             m_mapping->loadXML(reader);
         else if (reader.name() == KXMLDTCSceneMessages)
             m_messages->loadXML(reader);
+        else if (reader.name() == KXMLDTCStageItems)
+            m_stage->loadXML(reader);
         else if (reader.name() == KXMLDTCPalettes)
             m_palettes->loadXML(reader);
         else if (reader.name() == KXMLDTCSelections || reader.name() == KXMLDTCPlan ||
@@ -2295,6 +2313,7 @@ QByteArray DtcCore::workspaceBytes(const QlcCopy *copy, bool recoveryCopy)
     m_surface->saveXML(&doc);
     m_mapping->saveXML(&doc);
     m_messages->saveXML(&doc);
+    m_stage->saveXML(&doc);
     m_patch->saveXML(&doc);
     m_palettes->saveXML(&doc);
     m_safety->saveXML(&doc);
@@ -3667,7 +3686,7 @@ QStringList DtcCore::showFilePaths() const
                 add(image->filename());
         }
     }
-    for (const QString &image : m_surface->images())
+    for (const QString &image : pictures())
         add(image);
     return paths;
 }
@@ -3684,7 +3703,7 @@ static ShowBackup::ShowFiles backupFilesOf(const DtcCore *core, const QString &s
         return files;
     const QString folder = QDir::cleanPath(QFileInfo(show).absolutePath());
     QSet<QString> pictures;
-    for (const QString &image : core->surface()->images())
+    for (const QString &image : core->pictures())
     {
         const QString path = localFile(image);
         if (path.isEmpty() == false)
@@ -3778,11 +3797,15 @@ int DtcCore::locateMissingFiles(const QUrl &folder)
         }
     }
     // (the SHOW keeps a picture as it was chosen: a file URL or a path)
-    for (const QString &image : m_surface->images())
+    for (const QString &image : pictures())
     {
         const QString path = newPath(image);
-        if (path.isEmpty() == false)
-            m_surface->replaceImage(image, image.startsWith(QLatin1String("file:")) ? QUrl::fromLocalFile(path).toString() : path);
+        if (path.isEmpty())
+            continue;
+        const QString now = image.startsWith(QLatin1String("file:")) ? QUrl::fromLocalFile(path).toString() : path;
+        m_surface->replaceImage(image, now);
+        if (m_stage->picture().value("file").toString() == image)
+            m_stage->relocatePicture(now);
     }
 
     const int before = m_missingFiles.size();

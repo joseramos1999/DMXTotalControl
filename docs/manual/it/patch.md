@@ -128,6 +128,18 @@ La **rotella** fa lo zoom, il **tasto destro** o quello centrale trascinano la v
 
 > **Consiglio:** posiziona le fixture nell'ordine in cui vuoi che scorrano gli effetti: selezionale da sinistra a destra e usa «Disponi › Linea».
 
+### Truss, schermi e un'immagine di sfondo
+
+Il pulsante **«Palco»** aggiunge alla pianta ciò che non è una fixture: **«Aggiungi un truss»**, **«Aggiungi uno schermo LED»**, **«Aggiungi una pedana»** e **«Aggiungi un testo»**. Sono solo disegni: non cambiano l'uscita DMX e non si selezionano con le fixture. Si vedono anche nella pianta di Programmare.
+
+- Compaiono al centro del palco. Con **«Sposta»**, trascinali al loro posto (seguono la «Griglia»); un clic apre le loro impostazioni: **Nome**, **Lunghezza**, **Profondità**, **Rotazione** ed **«Elimina»**.
+- **Distribuire le fixture su un truss:** selezionale in ordine e usa **«Disponi» › «Lungo…»** con il nome del truss, oppure **«Metti qui la selezione»** nelle sue impostazioni. Se poi sposti il truss, le fixture non lo seguono.
+- **«Immagine di sfondo…»** mette un'immagine sotto la pianta, per esempio la pianta della produzione. Non accetta PDF: salvalo prima come immagine.
+- **«Scala dell'immagine…»** la porta alla sua dimensione reale: disegna una linea lungo una distanza che conosci e scrivi quanti metri misura. Poi, con **«Sposta»**, trascinala al suo posto.
+- **«Bloccato»** tiene fermo tutto questo mentre sposti le fixture.
+
+Si salva con lo show. L'immagine non è dentro: lo show ricorda dove si trova il file, quindi copialo accanto allo show se lo porti su un altro computer. Lì, quando apri lo show, trovalo con «Cerca in una cartella…».
+
 ### Icone, colori e legenda
 
 Ogni fixture mostra sulla pianta l'icona di ciò che è: testa mobile, scanner, wash o PAR, barra LED, strobo, blinder, dimmer o tradizionale, laser, fumo, hazer, getto di CO2, fiamma, scintille fredde, coriandoli, bolle, neve, ventilatore, effetto o altro. Lo dice il suo tipo di fixture, a meno che il nome del suo modello non dica di più: un «Effect» chiamato «CO2 Jet» è un getto di CO2 e un dimmer chiamato «Blinder» è un blinder, ma una testa mobile chiamata «Beam» o «Wash» resta una testa mobile. Un dimmer generico, che può stare al posto di qualsiasi fixture, prende l'icona del suo stesso nome («CO2 1», «FLAME 3», «BLINDER1»). Le barre LED e le matrici mostrano le loro celle; le altre fixture con più celle (un blinder a più lampade, uno strobo a più segmenti) hanno l'icona accanto alle loro celle.

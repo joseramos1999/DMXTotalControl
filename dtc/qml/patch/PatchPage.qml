@@ -1670,6 +1670,18 @@ Item {
                                 ActionMenuItem { text: qsTr("Grid, snake"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "snake" }) }
                                 ActionMenuItem { text: qsTr("Grid, by columns"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "columns" }) }
                                 ActionMenuItem { text: qsTr("Grid, snake by columns"); glyph: Theme.iconTable; onTriggered: page.arrange("grid", { order: "snakeColumns" }) }
+                                // along a truss of the plan
+                                Instantiator {
+                                    model: Core.stage.items.filter(i => i.kind === "truss")
+                                    delegate: ActionMenuItem {
+                                        required property var modelData
+                                        text: qsTr("Along “%1”").arg(modelData.name)
+                                        glyph: Theme.iconRuler
+                                        onTriggered: Core.stage.spread(modelData.id, page.selectedIds)
+                                    }
+                                    onObjectAdded: (index, object) => shapeMenu.addItem(object)
+                                    onObjectRemoved: (index, object) => shapeMenu.removeItem(object)
+                                }
                             }
                         }
                         Text { text: qsTr("Spacing (cm)"); color: Theme.textDim; font.pixelSize: Theme.fontSmall; height: 28; verticalAlignment: Text.AlignVCenter }
@@ -1742,6 +1754,58 @@ Item {
                             ToolTip.delay: 500
                             onClicked: aimDialog.openFor(page.selectedIds)
                         }
+                        // what the plan shows besides the fixtures
+                        AppButton {
+                            id: stageButton
+                            objectName: "stageButton"
+                            text: qsTr("Stage")
+                            iconGlyph: Theme.iconLayers
+                            implicitHeight: 28
+                            highlighted: stagePlan.measuring
+                            ToolTip.text: qsTr("Truss, screens, risers, texts and a picture under the plan. With «Move» you drag them, and a click opens their settings")
+                            ToolTip.visible: hovered && !stageMenu.visible
+                            ToolTip.delay: 500
+                            onClicked: stageMenu.popupBelow(stageButton)
+                            ActionMenu {
+                                id: stageMenu
+                                readonly property bool picture: !!Core.stage.picture.file
+                                function add(kind, name) {
+                                    stagePlan.tool = "move"
+                                    Core.stage.locked = false
+                                    itemDialog.openFor(Core.stage.add(kind, name), page.selectedIds)
+                                }
+                                ActionMenuItem { text: qsTr("Add a truss"); glyph: Theme.iconRuler; onTriggered: stageMenu.add("truss", qsTr("Truss")) }
+                                ActionMenuItem { text: qsTr("Add an LED screen"); glyph: Theme.iconMatrix; onTriggered: stageMenu.add("screen", qsTr("Screen")) }
+                                ActionMenuItem { text: qsTr("Add a riser"); glyph: Theme.iconLayers; onTriggered: stageMenu.add("riser", qsTr("Riser")) }
+                                ActionMenuItem { text: qsTr("Add a text"); glyph: Theme.iconTag; onTriggered: stageMenu.add("text", qsTr("Text")) }
+                                MenuSection {}
+                                ActionMenuItem { text: qsTr("Background picture…"); glyph: Theme.iconOpen; onTriggered: pictureDialog.start() }
+                                ActionMenuItem {
+                                    text: qsTr("Scale of the picture…")
+                                    glyph: Theme.iconRuler
+                                    enabled: stageMenu.picture
+                                    onTriggered: {
+                                        stagePlan.measuring = !stagePlan.measuring
+                                        if (stagePlan.measuring)
+                                            page.message(qsTr("Draw a line on the picture over a distance you know"), false)
+                                    }
+                                }
+                                ActionMenuItem {
+                                    text: qsTr("Remove the picture")
+                                    glyph: Theme.iconTrash
+                                    enabled: stageMenu.picture
+                                    onTriggered: { stagePlan.measuring = false; Core.stage.setPicture("") }
+                                }
+                                MenuSection {}
+                                ActionMenuItem {
+                                    text: qsTr("Locked")
+                                    glyph: Theme.iconLock
+                                    toggle: true
+                                    toggleOn: Core.stage.locked
+                                    onTriggered: Core.stage.locked = !Core.stage.locked
+                                }
+                            }
+                        }
                     }
 
                     StagePlan {
@@ -1766,6 +1830,20 @@ Item {
                         onMovedBy: (ids, dx, dy) => Core.patch.moveFixtures(ids, dx, dy, snap)
                         // a right click on a fixture: its menu
                         onContextRequested: (id, x, y) => page.openFixtureMenu(id, stagePlan, x, y)
+                        onStageItemRequested: (id) => itemDialog.openFor(id, page.selectedIds)
+                        onVisibleChanged: if (!visible) measuring = false
+                        Connections {
+                            target: Core.stage
+                            function onChanged() { if (!Core.stage.picture.file) stagePlan.measuring = false }
+                        }
+                        onMeasured: (x, y, length) => {
+                            measuring = false
+                            prompt.ask(qsTr("How long is that line, in metres?"), (length / 1000).toLocaleString(Qt.locale(), 'f', 2), (text) => {
+                                const metres = Theme.parseNumber(text, 0)
+                                if (metres > 0)
+                                    Core.stage.scalePicture(x, y, metres * 1000 / length)
+                            })
+                        }
                     }
                 }
             }
@@ -2105,6 +2183,14 @@ Item {
         onMessage: (text) => page.message(text, false)
     }
     TextPrompt { id: prompt }
+    StageItemDialog { id: itemDialog }
+    AppFileDialog {
+        id: pictureDialog
+        kind: "image"
+        title: qsTr("Choose a picture for the plan")
+        nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.svg *.gif *.bmp *.webp)")]
+        onAccepted: if (!Core.stage.setPicture(String(selectedFile))) page.message(qsTr("This picture can't be opened"), true)
+    }
     PatchImportDialog {
         id: tableImportDialog
         focus: true
