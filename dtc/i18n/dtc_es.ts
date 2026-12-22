@@ -1269,6 +1269,30 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Can't write %1: %2</source>
         <translation>No se puede escribir %1: %2</translation>
     </message>
+    <message>
+        <source>Shift: held, the controls do something else</source>
+        <translation>Shift: al mantenerlo, los controles hacen otra cosa</translation>
+    </message>
+    <message>
+        <source>Bank: next 8 groups</source>
+        <translation>Banco: los 8 grupos siguientes</translation>
+    </message>
+    <message>
+        <source>Bank: next 8 scenes</source>
+        <translation>Banco: las 8 escenas siguientes</translation>
+    </message>
+    <message>
+        <source>Live speed of a group</source>
+        <translation>Velocidad en vivo de un grupo</translation>
+    </message>
+    <message>
+        <source>Controller: groups %1 to %2</source>
+        <translation>Controlador: grupos %1 a %2</translation>
+    </message>
+    <message>
+        <source>Controller: scenes %1 to %2</source>
+        <translation>Controlador: escenas %1 a %2</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -7941,6 +7965,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Fade out</source>
         <translation>Fundido de salida</translation>
+    </message>
+    <message>
+        <source>With Shift held (the button mapped to “Shift”)</source>
+        <translation>Con Shift mantenido (el botón mapeado a «Shift»)</translation>
+    </message>
+    <message>
+        <source>Follows the banks: 8 groups or 8 scenes further on in each one</source>
+        <translation>Sigue los bancos: 8 grupos u 8 escenas más allá en cada uno</translation>
     </message>
 </context>
 <context>

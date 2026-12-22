@@ -2810,6 +2810,8 @@ private slots:
     void editorUndoWired();
     void mappingTemplateFile();
     void mappingTemplateWired();
+    void shiftAndBanks();
+    void shiftAndBanksWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -8047,16 +8049,28 @@ void Backend_Test::controllerTemplate()
     const QString dev = "MIDI|APC MINI";
     mapper->addMapping({ { "target", "tap" }, { "device", dev }, { "channel", 300 } });
     int made = mapper->applyTemplate(dev, "apcmini");
-    // 8 pads, a fader and a button per group, the grand master, 8 buttons on the right
-    QCOMPARE(made, 2 * 8 + 2 + 2 + 1 + 8);
+    // per group, 8 pads and a fader, twice (Shift), and a button; the grand
+    // master, the 8 buttons on the right, Blackout and Stop all with Shift, Shift
+    QCOMPARE(made, 2 * (2 * 8 + 2 + 1) + 1 + 8 + 2 + 1);
     QCOMPARE(mapper->mappings().count(), made);
 
     // the top left pad: the first scene of the first group
     mapper->handleInput("midi", dev, 128 + 56, QString(), 254);
     QVERIFY(a->isActive(scene->id()));
-    // the second fader: the master of the second group
+    // the second fader: the master of the second group (it picks it up)
+    mapper->handleInput("midi", dev, 49, QString(), 255);
     mapper->handleInput("midi", dev, 49, QString(), 0);
     QCOMPARE(b->master(), 0.0);
+    // the first button on the right: Blackout only with Shift
+    mapper->handleInput("midi", dev, 128 + 82, QString(), 254);
+    mapper->handleInput("midi", dev, 128 + 82, QString(), 0);
+    QVERIFY(core.blackout() == false);
+    mapper->handleInput("midi", dev, 128 + 98, QString(), 254);
+    mapper->handleInput("midi", dev, 128 + 82, QString(), 254);
+    QVERIFY(core.blackout());
+    mapper->handleInput("midi", dev, 128 + 82, QString(), 0);
+    mapper->handleInput("midi", dev, 128 + 98, QString(), 0);
+    core.setBlackout(false);
 
     // the mk2: other notes for its buttons, the LEDs on a channel (brightness)
     mapper->applyTemplate(dev, "apcmini2");
@@ -16752,10 +16766,10 @@ void Backend_Test::apcTemplates()
     const QString mini = "MIDI|APC MINI";
     mapper->addMapping({ { "target", "tap" }, { "device", mini }, { "channel", 300 } });
     mapper->addMapping({ { "target", "tap" }, { "device", "MIDI|Other" }, { "channel", 300 } });
-    QCOMPARE(mapper->applyTemplate(mini, "apcmini", "playbacks"), 89);
+    QCOMPARE(mapper->applyTemplate(mini, "apcmini", "playbacks"), 90);
     QHash<quint32, QVariantMap> m = mappingsOf(mini);
-    QCOMPARE(m.count(), 89);
-    QCOMPARE(countOf(mini), 89);
+    QCOMPARE(m.count(), 90);
+    QCOMPARE(countOf(mini), 90);
     // (the mappings of the device are replaced, the others stay)
     QVERIFY(m.contains(300) == false);
     QCOMPARE(countOf("MIDI|Other"), 1);
@@ -16765,10 +16779,11 @@ void Backend_Test::apcTemplates()
         QCOMPARE(mapping.value("source").toString(), QString("midi"));
         QCOMPARE(mapping.value("controller").toString(), QString("apcmini"));
         // the playbacks follow the current page; every button has its LED
+        // (Shift has none)
         if (target.startsWith("playback"))
             QCOMPARE(mapping.value("pbPage").toInt(), -1);
         if (mapper->isButton(target))
-            QVERIFY2(mapping.value("feedback").toBool(), qPrintable(target));
+            QVERIFY2(mapping.value("feedback").toBool() == (target != "shift"), qPrintable(target));
     }
     // the faders: the playbacks 1-8, picking their level up; the last one the grand master
     QCOMPARE(what(m.value(48)), QString("playbackFader 0/0"));
@@ -16801,8 +16816,10 @@ void Backend_Test::apcTemplates()
         QCOMPARE(m.value(210 + quint32(i)).value("target").toString(), right.at(i));
         QCOMPARE(leds(m.value(210 + quint32(i))), QList<int>({ 1, 0, 2, 0, 0, 0 }));
     }
-    // (Shift stays free)
-    QVERIFY(m.contains(128 + 98) == false);
+    // (Blackout and Stop all with Shift)
+    QCOMPARE(m.value(128 + 98).value("target").toString(), QString("shift"));
+    for (int i = 0; i < right.count(); i++)
+        QCOMPARE(m.value(210 + quint32(i)).value("shift").toBool(), i == 4 || i == 7);
 
     // it plays: GO from the pad, the fader picks the level up, the button
     // under the pads releases it, the buttons on the right page
@@ -16835,10 +16852,10 @@ void Backend_Test::apcTemplates()
 
     /* the mk2: its own notes for the round buttons, colours and behaviours on the pads */
     const QString mk2 = "MIDI|APC mini mk2";
-    QCOMPARE(mapper->applyTemplate(mk2, "apcmini2", "playbacks"), 89);
+    QCOMPARE(mapper->applyTemplate(mk2, "apcmini2", "playbacks"), 90);
     m = mappingsOf(mk2);
-    QCOMPARE(m.count(), 89);
-    QCOMPARE(countOf(mk2), 89);
+    QCOMPARE(m.count(), 90);
+    QCOMPARE(countOf(mk2), 90);
     QCOMPARE(m.value(48).value("controller").toString(), QString("apcmini2"));
     QCOMPARE(what(m.value(228)), QString("playbackRelease 0/0"));
     QCOMPARE(what(m.value(235)), QString("playbackRelease 7/0"));
@@ -16850,7 +16867,7 @@ void Backend_Test::apcTemplates()
     }
     QVERIFY(m.contains(192) == false);
     QVERIFY(m.contains(210) == false);
-    QVERIFY(m.contains(128 + 122) == false);
+    QCOMPARE(m.value(128 + 122).value("target").toString(), QString("shift"));
     // green, pulsing when fading, yellow at 25 % when loaded
     QCOMPARE(leds(m.value(128)), QList<int>({ 21, 7, 21, 10, 13, 2 }));
     // Pause/Back orange, blinking when paused
@@ -16862,7 +16879,7 @@ void Backend_Test::apcTemplates()
     QCOMPARE(leds(m.value(128 + 56)), QList<int>({ 21, 7, 21, 10, 45, 2 }));
     QCOMPARE(leds(m.value(128 + 24)), QList<int>({ 21, 7, 21, 10, 45, 2 }));
     // (the APC mini kept its own)
-    QCOMPARE(countOf(mini), 89);
+    QCOMPARE(countOf(mini), 90);
 
     // a learnt round button of the mk2: a single LED on the channel of the control
     mapper->setLearnMode(true);
@@ -16954,7 +16971,7 @@ void Backend_Test::apcTemplates()
     QCOMPARE(a->master(), 0.0);
 
     /* "groups" (the default) as before; an unknown layout or controller changes nothing */
-    const int groupsCount = 3 * 8 + 3 * 2 + 1 + 8;
+    const int groupsCount = 3 * (2 * 8 + 2 + 1) + 1 + 8 + 2 + 1;
     QCOMPARE(mapper->applyTemplate(mini, "apcmini", "groups"), groupsCount);
     QCOMPARE(mapper->applyTemplate(mini, "apcmini"), groupsCount);
     QCOMPARE(countOf(mini), groupsCount);
@@ -93371,8 +93388,9 @@ void Backend_Test::appPageWired()
 
     // the editor: the tab to choose (one of a newer version kept), no
     // «Comportamiento» (it acts on the press)
-    QVERIFY(editor.contains("    readonly property bool held: [\"showStop\", \"recoverStopped\", \"fadeToBlack\", \"appPage\", \"showPage\", "
-                            "\"showPageNext\",\n                                  \"showPagePrevious\"].indexOf(mapping.target) >= 0\n"));
+    static const QRegularExpression held("readonly property bool held: \\[[^\\]]*\"appPage\", \"showPage\", \"showPageNext\",\\s+"
+                                         "\"showPagePrevious\"[^\\]]*\\]\\.indexOf\\(mapping\\.target\\) >= 0\n");
+    QVERIFY(held.match(editor).hasMatch());
     QVERIFY(editor.contains("            readonly property var tabChoices: editor.targetInfo.needs === \"appPage\"\n"
                             "                                              ? Core.mapping.pages(editor.mapping.pageId || \"\") : []\n"));
     const QString combo = blockAround(editor, "ComboBox", "objectName: \"tabChoice\"");
@@ -93382,8 +93400,10 @@ void Backend_Test::appPageWired()
         QVERIFY2(combo.contains(QLatin1String(line)), line);
     // ... and the list: «Pulsar», whatever its mode
     const QString list = readUtf8(DTC_QML "/mapping/MappingsPage.qml").remove(QLatin1Char('\r'));
-    QVERIFY(list.contains("            mode: [\"appPage\", \"showPage\", \"showPageNext\", \"showPagePrevious\"].indexOf(m.target) >= 0\n"
-                          "                  || (m.mode === \"toggle\" && [\"scene\", \"sceneIndex\"]"
+    static const QRegularExpression press("            mode: \\[\"appPage\", \"showPage\", \"showPageNext\", \"showPagePrevious\"[^\\]]*"
+                                          "\\]\\.indexOf\\(m\\.target\\) >= 0\n");
+    QVERIFY(press.match(list).hasMatch());
+    QVERIFY(list.contains("                  || (m.mode === \"toggle\" && [\"scene\", \"sceneIndex\"]"
                           ".indexOf(m.target || \"scene\") >= 0)\n                  ? \"press\" : (m.mode || \"\") })))\n"));
     // learn mode: the badge of a control by its tab; no MapTarget on the rail
     // (in learn mode it would take every click there)
@@ -106798,6 +106818,209 @@ void Backend_Test::mappingTemplateWired()
             QVERIFY2(theme.contains("property string " + name + ':'), qPrintable(name + " in " + file));
         }
     }
+}
+
+void Backend_Test::shiftAndBanks()
+{
+    // Shift: while it is held, a control with a mapping for it does only that
+    // one, and its LED shows it; a release goes to what the press was for.
+    // The banks: the same pad, 8 groups or 8 scenes further on
+    ScopedTestSettings settings;
+    DtcCore core;
+    QLCIOPlugin *plugin = loadTestMidi(core);
+    QVERIFY(plugin != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setDeviceEnabled(KTestMidiPort, true);
+
+    // ten groups: the first with 11 scenes, the ninth with one
+    QList<Zone *> zones;
+    for (int i = 0; i < 10; i++)
+        zones.append(core.zones()->addZone(QString("G%1").arg(i + 1)));
+    const auto addScene = [&core](Zone *zone) {
+        Scene *scene = new Scene(core.doc());
+        core.doc()->addFunction(scene);
+        zone->addFunction(scene->id());
+        return scene->id();
+    };
+    QList<quint32> first;
+    for (int i = 0; i < 11; i++)
+        first.append(addScene(zones.at(0)));
+    const quint32 ninth = addScene(zones.at(8));
+
+    const int zoneId = int(zones.at(0)->id());
+    const auto add = [&](const QString &target, int channel, const QVariantMap &more) {
+        QVariantMap m = { { "target", target }, { "source", "midi" }, { "device", KTestMidiPort }, { "channel", channel },
+                          { "zoneId", zoneId }, { "onValue", 21 }, { "offValue", 1 } };
+        for (auto it = more.cbegin(); it != more.cend(); ++it)
+            m.insert(it.key(), it.value());
+        return mapper->addMapping(m);
+    };
+    const auto send = [&](int channel, int value) { mapper->handleInput("midi", KTestMidiPort, quint32(channel), QString(), uchar(value)); };
+    const int shift = 250, pad = 128, fader = 48, groups = 240, scenes = 241;
+    add("shift", shift, { { "feedback", false } });
+    add("sceneIndex", pad, { { "index", 2 } });
+    add("blackout", pad, { { "shift", true }, { "mode", "flash" }, { "onValue", 5 }, { "offValue", 3 } });
+    add("pauseAll", 129, {});
+    add("groupMaster", fader, { { "pickup", true }, { "feedback", false } });
+    add("groupSpeed", fader, { { "pickup", true }, { "feedback", false }, { "shift", true } });
+
+    /* a pad: alone its scene, with Shift the blackout */
+    const auto lit = [&]() {
+        if (QMetaObject::invokeMethod(mapper, "slotFeedback") == false)
+            return QStringList();
+        return takeSent(plugin).filter(QRegularExpression("^feedback 3 128 "));
+    };
+    send(pad, 254);
+    send(pad, 0);
+    QVERIFY(zones.at(0)->isActive(first.at(2)));
+    QVERIFY(core.blackout() == false);
+    QCOMPARE(lit().last(), QString("feedback 3 128 42"));
+    send(shift, 254);
+    QCOMPARE(lit(), QStringList({ "feedback 3 128 0", "feedback 3 128 6" }));
+    send(pad, 254);
+    QVERIFY(core.blackout());
+    QVERIFY(zones.at(0)->isActive(first.at(2)));
+    QCOMPARE(lit(), QStringList({ "feedback 3 128 10" }));
+    // (Shift let go of first: the pad still lets go of the blackout)
+    send(shift, 0);
+    QVERIFY(core.blackout());
+    send(pad, 0);
+    QVERIFY(core.blackout() == false);
+    QVERIFY(zones.at(0)->isActive(first.at(2)));
+    QCOMPARE(lit(), QStringList({ "feedback 3 128 0", "feedback 3 128 42" }));
+    // (one without a mapping for Shift is the same with it)
+    send(shift, 254);
+    send(129, 254);
+    send(129, 0);
+    QVERIFY(core.zones()->paused());
+    send(129, 254);
+    send(129, 0);
+    QVERIFY(core.zones()->paused() == false);
+    send(shift, 0);
+
+    /* a fader: the master, with Shift the speed; back, it meets the master again */
+    send(fader, 255);
+    send(fader, 128);
+    QVERIFY(qAbs(zones.at(0)->master() - 128 / 255.0) < 0.001);
+    send(shift, 254);
+    send(fader, 128);
+    send(fader, 255);
+    QVERIFY(qAbs(zones.at(0)->speed(first.at(2)) - 10.0) < 0.001);
+    QVERIFY(qAbs(zones.at(0)->master() - 128 / 255.0) < 0.001);
+    send(shift, 0);
+    send(fader, 250);
+    QVERIFY(qAbs(zones.at(0)->master() - 128 / 255.0) < 0.001);
+    send(fader, 100);
+    QVERIFY(qAbs(zones.at(0)->master() - 100 / 255.0) < 0.001);
+
+    /* the banks */
+    const int banked = add("sceneIndex", 130, { { "index", 0 }, { "bank", true } });
+    const int held = add("sceneIndex", 131, { { "index", 0 }, { "bank", true }, { "mode", "flash" } });
+    add("bankGroups", groups, {});
+    add("bankScenes", scenes, {});
+    core.zones()->stopAll();
+    QSignalSpy said(mapper, &ControlMapper::message);
+    send(groups, 254);
+    send(groups, 0);
+    QCOMPARE(said.count(), 1);
+    QCOMPARE(said.first().at(0).toString(), QString("Controller: groups 9 to 16"));
+    QCOMPARE(said.first().at(1).toBool(), false);
+    QCOMPARE(ledSent(mapper, banked), QString("1@1/130"));
+    send(130, 254);
+    send(130, 0);
+    QVERIFY(zones.at(8)->isActive(ninth));
+    QVERIFY(zones.at(0)->isActive(first.at(0)) == false);
+    QCOMPARE(ledSent(mapper, banked), QString("21@1/130"));
+    // (one that doesn't follow them stays on its group)
+    send(pad, 254);
+    send(pad, 0);
+    QVERIFY(zones.at(0)->isActive(first.at(2)));
+    core.zones()->stopAll();
+    // held while the bank changes: its release is for its press
+    send(131, 254);
+    QVERIFY(zones.at(8)->isActive(ninth));
+    send(groups, 254);
+    send(groups, 0);
+    QCOMPARE(said.last().at(0).toString(), QString("Controller: groups 1 to 8"));
+    send(131, 0);
+    QVERIFY(zones.at(8)->isActive(ninth) == false);
+    QCOMPARE(ledSent(mapper, held), QString("1@1/131"));
+    // the scenes; the tenth group has none there: dark
+    send(scenes, 254);
+    send(scenes, 0);
+    QCOMPARE(said.last().at(0).toString(), QString("Controller: scenes 9 to 16"));
+    send(130, 254);
+    send(130, 0);
+    QVERIFY(zones.at(0)->isActive(first.at(8)));
+    const int none = add("sceneIndex", 132, { { "zoneId", int(zones.at(9)->id()) }, { "bank", true } });
+    QCOMPARE(ledSent(mapper, none), QString("0@1/132"));
+    core.zones()->stopAll();
+
+    /* learnt with Shift held: on its layer; Shift itself isn't learnt */
+    const int count = int(mapper->mappings().count());
+    mapper->startLearn({ { "target", "stopAll" } });
+    send(shift, 254);
+    QCOMPARE(int(mapper->mappings().count()), count);
+    send(140, 254);
+    send(140, 0);
+    send(shift, 0);
+    QCOMPARE(int(mapper->mappings().count()), count + 1);
+    const QVariantMap learnt = mapper->mappings().last().toMap();
+    QCOMPARE(learnt.value("channel").toInt(), 140);
+    QCOMPARE(learnt.value("shift").toBool(), true);
+    QVERIFY2(learnt.value("sourceText").toString().startsWith("Shift + MIDI "), qPrintable(learnt.value("sourceText").toString()));
+    mapper->startLearn({ { "target", "stopAll" } });
+    send(141, 254);
+    send(141, 0);
+    QCOMPARE(mapper->mappings().last().toMap().value("shift").toBool(), false);
+
+    /* saved only where they are on, and read again */
+    QBuffer buffer;
+    buffer.open(QIODevice::WriteOnly);
+    QXmlStreamWriter writer(&buffer);
+    QVERIFY(mapper->saveXML(&writer));
+    buffer.close();
+    QCOMPARE(int(buffer.data().count(" shift=\"")), 3);
+    QCOMPARE(int(buffer.data().count(" shift=\"true\"")), 3);
+    QCOMPARE(int(buffer.data().count(" bank=\"true\"")), 3);
+    QXmlStreamReader reader(buffer.data());
+    reader.readNextStartElement();
+    QVERIFY(mapper->loadXML(reader));
+    send(shift, 254);
+    send(pad, 254);
+    QVERIFY(core.blackout());
+    send(pad, 0);
+    send(shift, 0);
+    // (and the first bank again)
+    send(130, 254);
+    send(130, 0);
+    QVERIFY(zones.at(0)->isActive(first.at(0)));
+
+    // a fader learnt with Shift: without it, it moves nothing from the start
+    send(shift, 254);
+    mapper->startLearn({ { "target", "groupSpeed" }, { "zoneId", zoneId }, { "pickup", false } });
+    send(60, 100);
+    send(shift, 0);
+    QCOMPARE(mapper->mappings().last().toMap().value("shift").toBool(), true);
+    const qreal speed = zones.at(0)->speed(first.at(0));
+    send(60, 200);
+    QCOMPARE(zones.at(0)->speed(first.at(0)), speed);
+    send(shift, 254);
+    send(60, 210);
+    QVERIFY(qAbs(zones.at(0)->speed(first.at(0)) - speed) > 0.1);
+    send(shift, 0);
+    core.zones()->stopAll();
+}
+
+void Backend_Test::shiftAndBanksWired()
+{
+    const QString editor = qmlCode(readUtf8(DTC_QML "/mapping/MappingEditor.qml").remove(QLatin1Char('\r')));
+    const QString shift = blockAround(editor, "RowLayout", "onToggled: editor.set(\"shift\", checked)");
+    QVERIFY2(shift.contains("visible: editor.mapping.target !== \"shift\"\n"), qPrintable(shift));
+    const QString bank = blockAround(editor, "RowLayout", "onToggled: editor.set(\"bank\", checked)");
+    QVERIFY2(bank.contains("editor.mapping.zoneId >= 0\n"), qPrintable(bank));
+    // (they act on the press: no «Behaviour»)
+    QVERIFY(editor.contains("\"showPagePrevious\", \"shift\", \"bankGroups\", \"bankScenes\"].indexOf(mapping.target) >= 0"));
 }
 
 #include "backend_test.moc"

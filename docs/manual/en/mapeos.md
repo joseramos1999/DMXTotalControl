@@ -103,6 +103,8 @@ What the mapping does. The **buttons**:
 | Live health | Says you have seen the problems of the [health pilot](directo.md#health-pilot): its pad stops blinking. It changes nothing else, and the actions of the cues never press it. |
 | Go to a tab | Opens the page you choose below, also when it is hidden on the bar. See [Go to a tab](mapeos.md#go-to-a-tab). |
 | SHOW page / Next SHOW page / Previous SHOW page | The SHOW on screen on that page, also locked. See [SHOW page](mapeos.md#show-page). |
+| Shift: held, the controls do something else | While you hold it, the controls do their **“With Shift held”** mappings. See [Shift and banks](mapeos.md#shift-and-banks). |
+| Bank: next 8 groups / Bank: next 8 scenes | The mappings that follow the banks go to the next 8; after the last ones, to the first ones. |
 
 The **faders**:
 
@@ -110,6 +112,7 @@ The **faders**:
 |---|---|
 | Grand master | The GM. |
 | Master of a group | The master of that group. |
+| Live speed of a group | The live speed of the scenes playing in that group (×1 in the middle). |
 | Live dimmer of a scene / Live speed of a scene / Live size of a scene / Live phase of a scene | The live sliders of the chosen scene (or “The selected scene”). The size (0–200 %, 100 % in the middle) and the phase (0–359°) are those of its FX. |
 | BPM | The tempo. |
 | Mixer: dimmer, hue, saturation, strobe speed | On the chosen strip. |
@@ -159,6 +162,20 @@ Not tried on the controllers.
 - In Learn mode, with a control pending, pressing the pad learns it and doesn't change the page.
 - Its LED: in “SHOW page”, **“On screen”** while the SHOW is shown on that page and **“Another page”** otherwise; in “next” and “previous”, on while there is a page to go to.
 - It can't be taken to the SHOW or pressed from the phone or from a cue.
+
+Not tried on the controllers.
+
+### Shift and banks
+
+With **Shift**, a pad or a fader can do two things. Map a button of the controller to “Shift: held, the controls do something else”. While you hold it:
+
+- The controls that have a **“With Shift held”** mapping do only that one. The others stay the same.
+- Their LEDs show what they do now, and the faders with “Pick up the fader” must reach their level again.
+- Letting go of a pad releases what it pressed, even if you let go of Shift first.
+
+To learn a mapping with Shift, hold Shift and move the control: the list shows it as “Shift + …”. There is one Shift for all the controllers.
+
+The **banks** reach past the first 8 groups and scenes. Each press of “Bank: next 8 groups” or “Bank: next 8 scenes” goes to the next bank, and a message says which one is shown. The mappings with **“Follows the banks”** change: in the second bank, the one for group 1 is for group 9 and the one for scene 3, for scene 11. Where there is no group or scene, the pad goes dark.
 
 Not tried on the controllers.
 
@@ -244,9 +261,9 @@ Keyboard mappings work on any page and take priority over the program shortcuts 
    - **“Akai APC40 mkII → Playbacks”**
 3. Read what each control does and press **“Map”**. The mappings that device had are replaced; if its input was off, it is turned on.
 
-**→ Groups** (APC mini and mk2): each column of pads plays the scenes of a group (green: playing; yellow: ready; off: no scene). The faders are the group masters and the last one is the grand master. The buttons under the pads release the groups; the ones on the right are blackout, stop all, pause, tap, BeatGO, previous, next and flash.
+**→ Groups** (APC mini and mk2): each column of pads plays the scenes of a group (green: playing; yellow: ready; off: no scene). The faders are the group masters and the last one is the grand master. The buttons under the pads release the groups; the ones on the right are group bank, scene bank, pause, tap, BeatGO, previous, next and flash. With Shift held, each pad flashes its scene, each fader is the speed of its group, and the first button on the right is blackout and the last one, stop all. The faders pick up the level.
 
-**→ Playbacks** (APC mini and mk2): each column is a playback 1-8 of the current playback page: its fader (it picks up the level) and, from the bottom, GO, Pause/Back, Flash and its first 5 cues (cue 1 at the top). The button under the pads releases it. The last fader is the grand master; the buttons on the right are previous and next page, GO and Back of the selected playback, blackout, tap, BeatGO and stop all. If the fader of a playback is A/B (see [The fader](playbacks.md#the-fader)), each travel of the APC fader is a GO whose fade you make by hand.
+**→ Playbacks** (APC mini and mk2): each column is a playback 1-8 of the current playback page: its fader (it picks up the level) and, from the bottom, GO, Pause/Back, Flash and its first 5 cues (cue 1 at the top). The button under the pads releases it. The last fader is the grand master; the buttons on the right are previous and next page, GO and Back of the selected playback, blackout (with Shift), tap, BeatGO and stop all (with Shift). If the fader of a playback is A/B (see [The fader](playbacks.md#the-fader)), each travel of the APC fader is a GO whose fade you make by hand.
 
 **→ Playbacks** (APC40 mkII): each track is a playback 1-8 of the current page: its fader, GO on the track button, Pause/Back on S, Flash on the record arm, select and release, and its first 5 cues on the clips (green: playing; pulsing green: the next one; dim blue: the others). The scene buttons go to pages 1-5, the bank buttons change the page and the group, and Play and Record are GO and Back of the selected playback. The device knobs are the faders of playbacks 9-16 and the track knobs are the masters of the first groups.
 

@@ -107,7 +107,7 @@ Flickable {
     // Stop all stopped, the fade to black, «Ir a una pestaña» and «Página del
     // SHOW» act on the press)
     readonly property bool held: ["showStop", "recoverStopped", "fadeToBlack", "appPage", "showPage", "showPageNext",
-                                  "showPagePrevious"].indexOf(mapping.target) >= 0
+                                  "showPagePrevious", "shift", "bankGroups", "bankScenes"].indexOf(mapping.target) >= 0
     /** (Barra de pestañas · ola 3) «Página del SHOW»: that one, the next or
      *  the previous one */
     readonly property bool showPageTarget: ["showPage", "showPageNext", "showPagePrevious"].indexOf(mapping.target) >= 0
@@ -299,6 +299,19 @@ Flickable {
                 accentColor: Theme.learn
                 onClicked: editor.learning ? Core.mapping.cancelLearn() : Core.mapping.learnSource(editor.mid)
             }
+            // (bancos) what the control does while Shift is held
+            RowLayout {
+                visible: editor.mapping.target !== "shift"
+                Layout.fillWidth: true
+                AppSwitch { checked: !!editor.mapping.shift; onToggled: editor.set("shift", checked) }
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("With Shift held (the button mapped to “Shift”)")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
+                }
+            }
 
             // ---------------------------------------------------------------- target
             Section { text: qsTr("Drives") }
@@ -357,6 +370,18 @@ Flickable {
                     from: 1; to: 99; editable: true
                     value: (editor.mapping.index || 0) + 1
                     onValueModified: editor.set("index", value - 1)
+                }
+            }
+            RowLayout {
+                visible: ["zone", "zoneAll", "zoneIndex"].indexOf(editor.targetInfo.needs) >= 0 && editor.mapping.zoneId >= 0
+                Layout.fillWidth: true
+                AppSwitch { checked: !!editor.mapping.bank; onToggled: editor.set("bank", checked) }
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Follows the banks: 8 groups or 8 scenes further on in each one")
+                    color: Theme.textDim
+                    font.pixelSize: Theme.fontSmall
                 }
             }
             ComboBox {

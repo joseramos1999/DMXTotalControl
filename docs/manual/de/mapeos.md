@@ -103,6 +103,8 @@ Was die Zuordnung tut. Die **Tasten**:
 | Live-Zustand | Meldet, dass Sie die Probleme der [Zustandsanzeige](directo.md#zustandsanzeige) gesehen haben: Ihr Pad hört auf zu blinken. Sonst ändert es nichts, und die Aktionen der Cues drücken es nie. |
 | Zu einem Tab wechseln | Öffnet die Seite, die Sie darunter wählen, auch wenn sie in der Leiste ausgeblendet ist. Siehe [Zu einem Tab wechseln](mapeos.md#zu-einem-tab-wechseln). |
 | SHOW-Seite / Nächste SHOW-Seite / Vorherige SHOW-Seite | Die SHOW auf dem Bildschirm auf dieser Seite, auch gesperrt. Siehe [SHOW-Seite](mapeos.md#show-seite). |
+| Shift: gehalten tun die Bedienelemente etwas anderes | Solange Sie es halten, führen die Bedienelemente ihre Zuordnungen **„Mit gehaltenem Shift“** aus. Siehe [Shift und Bänke](mapeos.md#shift-und-bänke). |
+| Bank: nächste 8 Gruppen / Bank: nächste 8 Szenen | Die Zuordnungen, die den Bänken folgen, gehen zu den nächsten 8; nach den letzten zu den ersten. |
 
 Die **Fader**:
 
@@ -110,6 +112,7 @@ Die **Fader**:
 |---|---|
 | Grand Master | Den GM. |
 | Master einer Gruppe | Den Master dieser Gruppe. |
+| Live-Tempo einer Gruppe | Das Live-Tempo der Szenen, die in dieser Gruppe laufen (×1 in der Mitte). |
 | Live-Dimmer einer Szene / Live-Tempo einer Szene / Live-Größe einer Szene / Live-Phase einer Szene | Die Live-Schieberegler der gewählten Szene (oder „Die ausgewählte Szene“). Die Größe (0–200 %, 100 % in der Mitte) und die Phase (0–359°) sind die ihrer FX. |
 | BPM | Das Tempo. |
 | Mischer: Dimmer, Farbton, Sättigung, Stroboskop-Tempo | Im gewählten Kanalzug. |
@@ -159,6 +162,20 @@ Nicht an den Controllern getestet.
 - Im Lernmodus, mit einem ausstehenden Bedienelement, wird das Pad beim Drücken diesem zugeordnet, und die Seite wechselt nicht.
 - Seine LED: bei „SHOW-Seite“ **„Auf dem Bildschirm“**, solange die SHOW diese Seite zeigt, und sonst **„Eine andere Seite“**; bei „nächste“ und „vorherige“ an, solange es eine Seite gibt, zu der es gehen kann.
 - Es lässt sich nicht in die SHOW bringen und nicht vom Smartphone oder von einer Cue aus drücken.
+
+Nicht an den Controllern getestet.
+
+### Shift und Bänke
+
+Mit **Shift** kann ein Pad oder ein Fader zwei Dinge tun. Ordnen Sie eine Taste des Controllers „Shift: gehalten tun die Bedienelemente etwas anderes“ zu. Solange Sie sie halten:
+
+- Bedienelemente mit einer Zuordnung **„Mit gehaltenem Shift“** führen nur diese aus. Die übrigen bleiben gleich.
+- Ihre LEDs zeigen, was sie jetzt tun, und Fader mit „Fader abholen“ müssen ihren Pegel erneut erreichen.
+- Beim Loslassen eines Pads wird losgelassen, was es gedrückt hat, auch wenn Sie Shift vorher losgelassen haben.
+
+Um eine Zuordnung mit Shift zu lernen, halten Sie Shift und bewegen Sie das Bedienelement: Die Liste zeigt sie als „Shift + …“. Es gibt ein Shift für alle Controller.
+
+Die **Bänke** reichen über die ersten 8 Gruppen und Szenen hinaus. Jeder Druck auf „Bank: nächste 8 Gruppen“ oder „Bank: nächste 8 Szenen“ geht zur nächsten Bank, und eine Meldung sagt, welche zu sehen ist. Es ändern sich die Zuordnungen mit **„Folgt den Bänken“**: In der zweiten Bank gilt die der Gruppe 1 für Gruppe 9 und die der Szene 3 für Szene 11. Wo es keine Gruppe oder Szene gibt, bleibt das Pad dunkel.
 
 Nicht an den Controllern getestet.
 
@@ -244,9 +261,9 @@ Tastaturzuordnungen funktionieren auf jeder Seite und haben Vorrang vor Tastenk�
    - **„Akai APC40 mkII → Playbacks“**
 3. Lesen Sie, was jedes Bedienelement tut, und drücken Sie **„Zuordnen“**. Die bisherigen Zuordnungen dieses Geräts werden ersetzt; war sein Eingang aus, wird er aktiviert.
 
-**→ Gruppen** (APC mini und mk2): Jede Pad-Spalte startet die Szenen einer Gruppe (grün: läuft; gelb: bereit; aus: keine Szene). Die Fader sind die Master der Gruppen und der letzte der Grand Master. Die Tasten unter den Pads geben die Gruppen frei; die rechten sind Blackout, Alles stoppen, Pause, Tap, BeatGO, vorherige, nächste und Flash.
+**→ Gruppen** (APC mini und mk2): Jede Pad-Spalte startet die Szenen einer Gruppe (grün: läuft; gelb: bereit; aus: keine Szene). Die Fader sind die Master der Gruppen und der letzte der Grand Master. Die Tasten unter den Pads geben die Gruppen frei; die rechten sind Gruppenbank, Szenenbank, Pause, Tap, BeatGO, vorherige, nächste und Flash. Mit gehaltenem Shift macht jedes Pad den Flash seiner Szene, jeder Fader ist das Tempo seiner Gruppe, und die erste rechte Taste ist Blackout und die letzte Alles stoppen. Die Fader holen den Pegel ab.
 
-**→ Playbacks** (APC mini und mk2): Jede Spalte ist ein Playback 1-8 der aktuellen Playback-Seite: sein Fader (holt den Pegel ab) und, von unten, GO, Pause/Zurück, Flash und seine ersten 5 Cues (Cue 1 oben). Die Taste unter den Pads gibt es frei. Der letzte Fader ist der Grand Master; die rechten Tasten sind vorherige und nächste Seite, GO und Zurück des ausgewählten Playbacks, Blackout, Tap, BeatGO und Alles stoppen. Ist der Fader eines Playbacks auf A/B (siehe [Der Fader](playbacks.md#der-fader)), ist jeder Weg des APC-Faders ein GO, dessen Überblendung Sie von Hand machen.
+**→ Playbacks** (APC mini und mk2): Jede Spalte ist ein Playback 1-8 der aktuellen Playback-Seite: sein Fader (holt den Pegel ab) und, von unten, GO, Pause/Zurück, Flash und seine ersten 5 Cues (Cue 1 oben). Die Taste unter den Pads gibt es frei. Der letzte Fader ist der Grand Master; die rechten Tasten sind vorherige und nächste Seite, GO und Zurück des ausgewählten Playbacks, Blackout (mit Shift), Tap, BeatGO und Alles stoppen (mit Shift). Ist der Fader eines Playbacks auf A/B (siehe [Der Fader](playbacks.md#der-fader)), ist jeder Weg des APC-Faders ein GO, dessen Überblendung Sie von Hand machen.
 
 **→ Playbacks** (APC40 mkII): Jede Spur ist ein Playback 1-8 der aktuellen Seite: sein Fader, GO auf der Track-Taste, Pause/Zurück auf S, Flash auf Record Arm, Auswählen und Freigeben, und seine ersten 5 Cues auf den Clips (grün: läuft; grün pulsierend: die nächste; blau gedimmt: die übrigen). Die Scene-Tasten wechseln zu den Seiten 1-5, die Bank-Tasten ändern Seite und Gruppe, und Play und Record sind GO und Zurück des ausgewählten Playbacks. Die Device-Regler sind die Fader der Playbacks 9-16, die Track-Regler die Master der ersten Gruppen.
 

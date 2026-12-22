@@ -130,6 +130,16 @@ static bool isLiveTimeTarget(const QString &target)
  *  last one pressed): a deleted function is -1, so this one stays */
 #define SELECTED_SCENE -2
 
+/** (bancos) The groups, or the scenes, of a bank */
+#define BANK_SIZE 8
+
+/** The control $m is on: what comes from it */
+static QString controlOf(const QVariantMap &m)
+{
+    return QStringList({ m.value("source").toString(), m.value("device").toString(), m.value("channel").toString(),
+                         m.value("key").toString() }).join(QLatin1Char('\n'));
+}
+
 /** A scene, or one of its live controls */
 static bool isSceneTarget(const QString &target)
 {
@@ -631,23 +641,39 @@ static void groupsTemplate(ZoneManager *zones, bool mk2, const TemplateAdd &add)
     const QVariantMap padColours = mk2 ? ledsOf(21, 7, 21, 10, 13, 1) : ledsOf(1, 0, 2, 0, 5, 0);
     const QVariantMap buttonLeds = ledsOf(1, 0, 2, 0, 0, 0);
 
+    // (bancos) all of them follow the banks; with Shift, a pad flashes its
+    // scene and a fader is the speed of its group. The faders have no motor:
+    // they pick the level up
+    const QVariantMap fader = { { "pickup", true }, { "feedback", false }, { "bank", true } };
+
     // pads: a column per group, its scenes from the top row
     int groups = qMin(8, zones->count());
     for (int col = 0; col < groups; col++)
     {
         int zoneId = int(zones->zone(col)->id());
         for (int row = 0; row < 8; row++)
-            add("sceneIndex", midiNote((7 - row) * 8 + col), with(padColours, { { "zoneId", zoneId }, { "index", row } }));
+        {
+            const quint32 pad = midiNote((7 - row) * 8 + col);
+            const QVariantMap scene = with(padColours, { { "zoneId", zoneId }, { "index", row }, { "bank", true } });
+            add("sceneIndex", pad, scene);
+            add("sceneIndex", pad, with(scene, { { "shift", true }, { "mode", "flash" } }));
+        }
         // its fader and the button under the pads
-        add("groupMaster", midiCC(48 + col), { { "zoneId", zoneId }, { "feedback", false } });
-        add("groupRelease", midiNote((mk2 ? 100 : 64) + col), with(buttonLeds, { { "zoneId", zoneId } }));
+        add("groupMaster", midiCC(48 + col), with(fader, { { "zoneId", zoneId } }));
+        add("groupSpeed", midiCC(48 + col), with(fader, { { "zoneId", zoneId }, { "shift", true } }));
+        add("groupRelease", midiNote((mk2 ? 100 : 64) + col), with(buttonLeds, { { "zoneId", zoneId }, { "bank", true } }));
     }
     add("grandMaster", midiCC(56), { { "feedback", false } });
 
-    // the buttons on the right, from the top
-    const QStringList right = { "blackout", "stopAll", "pauseAll", "tap", "beatgo", "groupPrevious", "groupNext", "mixerFlash" };
+    // the buttons on the right, from the top; Blackout (the first) and Stop
+    // all (the last) with Shift
+    const QStringList right = { "bankGroups", "bankScenes", "pauseAll", "tap", "beatgo", "groupPrevious", "groupNext", "mixerFlash" };
+    const int first = mk2 ? 112 : 82;
     for (int i = 0; i < right.count(); i++)
-        add(right.at(i), midiNote((mk2 ? 112 : 82) + i), with(buttonLeds, { { "zoneId", -1 }, { "mixerId", -1 } }));
+        add(right.at(i), midiNote(first + i), with(buttonLeds, { { "zoneId", -1 }, { "mixerId", -1 } }));
+    add("blackout", midiNote(first), with(buttonLeds, { { "shift", true } }));
+    add("stopAll", midiNote(first + 7), with(buttonLeds, { { "shift", true } }));
+    add("shift", midiNote(mk2 ? 122 : 98), { { "feedback", false } });
 }
 
 /** APC mini and mk2, layout "playbacks": a column per playback (slots 1-8
@@ -686,11 +712,13 @@ static void miniPlaybacksTemplate(bool mk2, const TemplateAdd &add)
     }
     add("grandMaster", midiCC(56), fader);
 
-    // the buttons on the right, from the top (Shift stays free)
+    // the buttons on the right, from the top; Blackout and Stop all with Shift
     const QStringList right = { "playbackPagePrevious", "playbackPageNext", "playbackMainGo", "playbackMainBack",
                                 "blackout", "tap", "beatgo", "stopAll" };
     for (int i = 0; i < right.count(); i++)
-        add(right.at(i), midiNote((mk2 ? 112 : 82) + i), buttonLeds);
+        add(right.at(i), midiNote((mk2 ? 112 : 82) + i),
+            with(buttonLeds, { { "shift", right.at(i) == "blackout" || right.at(i) == "stopAll" } }));
+    add("shift", midiNote(mk2 ? 122 : 98), { { "feedback", false } });
 }
 
 /** APC40 mkII (Ableton mode), layout "playbacks": a track per playback
@@ -822,7 +850,8 @@ static bool unsavedDefault(const QString &key, const QVariant &value)
 {
     static const QHash<QString, QVariant> defaults = {
         { "fadeValue", -1 }, { "fadeChannel", 0 },
-        { "ledFrom", QString() }, { "ledSection", QString() }, { "ledCell", -1 } };
+        { "ledFrom", QString() }, { "ledSection", QString() }, { "ledCell", -1 },
+        { "shift", false }, { "bank", false } };
     const auto it = defaults.constFind(key);
     if (it == defaults.constEnd())
         return false;
@@ -2200,8 +2229,13 @@ QVariantList ControlMapper::targets() const
         << t("showPage", "button", tr("SHOW page"), "showPage")
         << t("showPageNext", "button", tr("Next SHOW page"), "")
         << t("showPagePrevious", "button", tr("Previous SHOW page"), "")
+        // (bancos: only on a controller)
+        << t("shift", "button", tr("Shift: held, the controls do something else"), "")
+        << t("bankGroups", "button", tr("Bank: next 8 groups"), "")
+        << t("bankScenes", "button", tr("Bank: next 8 scenes"), "")
         << t("grandMaster", "fader", tr("Grand master"), "")
         << t("groupMaster", "fader", tr("Master of a group"), "zone")
+        << t("groupSpeed", "fader", tr("Live speed of a group"), "zone")
         << t("sceneDimmer", "fader", tr("Live dimmer of a scene"), "function")
         << t("sceneSpeed", "fader", tr("Live speed of a scene"), "function")
         << t("sceneSize", "fader", tr("Live size of a scene"), "function")
@@ -2538,7 +2572,7 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
         // (the colours of the SHOW: what the link of its LED follows)
         const QVariantMap before = m;
         // moved to another control or device, or no feedback any more: the old LED goes off
-        for (const char *key : { "source", "device", "channel", "key", "feedback", "target" })
+        for (const char *key : { "source", "device", "channel", "key", "feedback", "target", "shift" })
         {
             if (props.contains(key) && props.value(key) != m.value(key))
             {
@@ -2683,6 +2717,7 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
         }
         normalizeMapping(m);
         m_sentFeedback.remove(id);
+        m_heldAs.remove(id);
         // a fader that picks up starts again (a motorised one is sent again)
         m_applied.remove(id);
         m_physical.remove(id);
@@ -2704,6 +2739,7 @@ void ControlMapper::removeMapping(int id)
             m_mappings.removeAt(i);
             m_sentFeedback.clear();
             m_pressed.remove(id);
+            m_heldAs.remove(id);
             m_flashScene.remove(id);
             m_animatedLed.remove(id);
             m_unpainted.remove(id);
@@ -2760,6 +2796,8 @@ void ControlMapper::clear()
     m_unpainted.clear();
     m_sentFeedback.clear();
     m_pressed.clear();
+    m_heldAs.clear();
+    m_groupBank = m_sceneBank = 0;
     m_flashScene.clear();
     m_flashPressed.clear();
     m_mixerFlashes.clear();
@@ -3013,6 +3051,13 @@ QString ControlMapper::describeMidi(quint32 channel)
 
 QString ControlMapper::describeSource(const QVariantMap &m) const
 {
+    // (bancos: the word on the controllers, in every language)
+    if (m.value("shift").toBool())
+    {
+        QVariantMap alone = m;
+        alone.remove("shift");
+        return QStringLiteral("Shift + ") + describeSource(alone);
+    }
     QString source = m.value("source").toString();
     QString device = m.value("device").toString().section('|', 1);
     if (device.isEmpty())
@@ -3054,7 +3099,7 @@ QString ControlMapper::describeTarget(const QVariantMap &m) const
     if (target == "sceneIndex")
         detail = QString("%1 · %2").arg(zone ? zone->name() : tr("no group")).arg(m.value("index").toInt() + 1);
     else if (target == "groupMaster" || target.startsWith("group"))
-        detail = zone ? zone->name() : zoneId == ALL_GROUPS && target != "groupMaster" ? tr("all groups")
+        detail = zone ? zone->name() : zoneId == ALL_GROUPS && isButton(target) ? tr("all groups")
                                      : zoneId == DELETED_GROUP ? tr("no group") : QString();
     if (target.startsWith("mixer"))
         detail = m_core->mixer()->mixerName(m.value("mixerId").toInt());
@@ -3624,9 +3669,31 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
     m_activity++;
     emit activityChanged();
 
+    const auto moves = [&](const QVariantMap &m) {
+        if (m.value("source").toString() != source)
+            return false;
+        const QString mDevice = m.value("device").toString();
+        // (keys come from no device)
+        if (source != "key" && mDevice.isEmpty() == false && mDevice != device)
+            return false;
+        if (source == "osc" || source == "key")
+            return m.value("key").toString().compare(key, Qt::CaseInsensitive) == 0;
+        return m.value("channel").toUInt() == channel;
+    };
+
     // learning: the first control that moves (a press, for a button)
     if (m_pendingTarget.isEmpty() == false)
     {
+        // (bancos) but Shift: held, the control after it is learnt with it
+        const bool learnsShift = m_pendingTarget.value("target").toString() == QLatin1String("shift");
+        for (int i = 0; i < m_mappings.count() && learnsShift == false; i++)
+        {
+            if (m_mappings.at(i).value("target").toString() == QLatin1String("shift") && moves(m_mappings.at(i)))
+            {
+                apply(m_mappings.at(i), value);
+                return;
+            }
+        }
         bool button = isButton(m_pendingTarget.value("target").toString());
         if (button && value == 0)
             return;
@@ -3636,6 +3703,7 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
         props.insert("device", device);
         props.insert("channel", channel);
         props.insert("key", key);
+        props.insert("shift", m_shift && learnsShift == false);
 
         // a known controller: its kind, and the LEDs of a button (learning
         // the source of a mapping again keeps its LEDs)
@@ -3675,7 +3743,8 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
                 m_unpainted.insert(id);
         }
         QVariantMap made = mapping(id);
-        m_pressed.insert(id, value > 0);
+        // (a fader is never held: only with Shift, from now on)
+        m_pressed.insert(id, button && value > 0);
         m_pendingTarget.clear();
         m_learnSourceOf = -1;
         emit learnChanged();
@@ -3683,24 +3752,16 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
         return;
     }
 
-    for (QVariantMap &m : m_mappings)
+    // (bancos) with Shift held, a control with a mapping for it does only
+    // that one; a release goes to what the press was for
+    bool shift = false;
+    for (int i = 0; i < m_mappings.count() && m_shift && shift == false; i++)
+        shift = m_mappings.at(i).value("shift").toBool() && moves(m_mappings.at(i));
+    for (int i = 0; i < m_mappings.count(); i++)
     {
-        if (m.value("source").toString() != source)
-            continue;
-        QString mDevice = m.value("device").toString();
-        // (keys come from no device)
-        if (source != "key" && mDevice.isEmpty() == false && mDevice != device)
-            continue;
-        if (source == "osc" || source == "key")
-        {
-            if (m.value("key").toString().compare(key, Qt::CaseInsensitive) != 0)
-                continue;
-        }
-        else if (m.value("channel").toUInt() != channel)
-        {
-            continue;
-        }
-        apply(m, value);
+        const QVariantMap &m = m_mappings.at(i);
+        if (moves(m) && (m.value("shift").toBool() == shift || m_pressed.value(m.value("id").toInt(), false)))
+            apply(m, value);
     }
 }
 
@@ -3740,9 +3801,85 @@ quint32 ControlMapper::functionOf(const QVariantMap &m) const
     return m.value("functionId").toUInt();
 }
 
-void ControlMapper::apply(QVariantMap &m, uchar value)
+bool ControlMapper::shiftHeld() const
 {
-    int id = m.value("id").toInt();
+    for (const QVariantMap &m : m_mappings)
+        if (m.value("target").toString() == QLatin1String("shift") && m_pressed.value(m.value("id").toInt(), false))
+            return true;
+    return false;
+}
+
+void ControlMapper::settleShift()
+{
+    const bool shift = shiftHeld();
+    if (shift == m_shift)
+        return;
+    m_shift = shift;
+    m_shifted.clear();
+    for (const QVariantMap &m : std::as_const(m_mappings))
+        if (m.value("shift").toBool())
+            m_shifted.insert(controlOf(m));
+    for (const QVariantMap &m : std::as_const(m_mappings))
+    {
+        if (m_shifted.contains(controlOf(m)) == false)
+            continue;
+        const int id = m.value("id").toInt();
+        if (m.value("shift").toBool() != shift)
+            lightOff(m);
+        m_sentFeedback.remove(id);
+        m_applied.remove(id);
+        m_physical.remove(id);
+        m_touch.remove(id);
+    }
+}
+
+int ControlMapper::bankCount(bool groups) const
+{
+    const ZoneManager *zones = m_core->zones();
+    int count = groups ? zones->count() : 0;
+    for (int i = 0; i < zones->count() && groups == false; i++)
+        count = qMax(count, int(zones->zone(i)->functionIDs().count()));
+    return qMax(1, (count + BANK_SIZE - 1) / BANK_SIZE);
+}
+
+int ControlMapper::bankNow(bool groups) const
+{
+    const int bank = groups ? m_groupBank : m_sceneBank;
+    // (fewer groups or scenes since)
+    return bank == 0 ? 0 : bank % bankCount(groups);
+}
+
+void ControlMapper::nextBank(bool groups)
+{
+    const int bank = (bankNow(groups) + 1) % bankCount(groups);
+    (groups ? m_groupBank : m_sceneBank) = bank;
+    emit message((groups ? tr("Controller: groups %1 to %2") : tr("Controller: scenes %1 to %2"))
+                     .arg(bank * BANK_SIZE + 1).arg((bank + 1) * BANK_SIZE), false);
+}
+
+QVariantMap ControlMapper::banked(const QVariantMap &m) const
+{
+    if (m.value("bank").toBool() == false)
+        return m;
+    QVariantMap now = m;
+    now.insert("index", m.value("index").toInt() + bankNow(false) * BANK_SIZE);
+    const int further = bankNow(true) * BANK_SIZE;
+    const ZoneManager *zones = m_core->zones();
+    for (int i = 0; i < zones->count() && further > 0; i++)
+    {
+        if (int(zones->zone(i)->id()) != m.value("zoneId").toInt())
+            continue;
+        // (no group there: nothing, dark)
+        now.insert("zoneId", i + further < zones->count() ? int(zones->zone(i + further)->id()) : DELETED_GROUP);
+        break;
+    }
+    return now;
+}
+
+void ControlMapper::apply(const QVariantMap &stored, uchar value)
+{
+    const int id = stored.value("id").toInt();
+    const QVariantMap m = m_heldAs.contains(id) ? m_heldAs.value(id) : banked(stored);
     QString target = m.value("target").toString();
 
     if (isButton(target))
@@ -3752,6 +3889,10 @@ void ControlMapper::apply(QVariantMap &m, uchar value)
         m_pressed.insert(id, pressed);
         if (pressed != was)
         {
+            if (pressed && m.value("bank").toBool())
+                m_heldAs.insert(id, m);
+            else
+                m_heldAs.remove(id);
             applyButton(m, pressed);
             // (the colours of the SHOW) a linked Stop all, tap or BeatGO
             // lights full while held: shown now, a short tap too (between
@@ -3906,6 +4047,18 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
     {
         if (pressed && m_core->health() != nullptr)
             m_core->health()->markSeen();
+        return;
+    }
+
+    if (target == "shift")
+    {
+        settleShift();
+        return;
+    }
+    if (target == "bankGroups" || target == "bankScenes")
+    {
+        if (pressed)
+            nextBank(target == "bankGroups");
         return;
     }
 
@@ -4271,6 +4424,11 @@ int ControlMapper::buttonState(const QVariantMap &m) const
         const int index = surface->pageIndex(m.value("showPageId").toString());
         return index < 0 ? -1 : index == now && m_shownPage == QLatin1String("show") ? 1 : 0;
     }
+    // (bancos) on while held; on past the first bank
+    if (target == "shift")
+        return m_shift ? 1 : 0;
+    if (target == "bankGroups" || target == "bankScenes")
+        return bankNow(target == "bankGroups") > 0 ? 1 : 0;
     if (target == "pauseAll")
         return m_core->zones()->paused() ? 1 : 0;
     if (target.startsWith("mixer"))
@@ -4397,6 +4555,12 @@ qreal ControlMapper::faderValue(const QVariantMap &m) const
         return m_core->grandMaster() / 255.0;
     if (target == "groupMaster")
         return zone != nullptr ? zone->master() : 0.0;
+    // (of what it plays; nothing: x1, in the middle)
+    if (target == "groupSpeed")
+    {
+        const QList<quint32> playing = zone != nullptr ? zone->activeFunctions() : QList<quint32>();
+        return playing.isEmpty() ? 0.5 : (std::log10(zone->speed(playing.first())) + 1.0) / 2.0;
+    }
     if (target == "sceneDimmer" || target == "sceneSpeed")
     {
         Zone *owner = zoneOwning(fid);
@@ -4465,6 +4629,11 @@ void ControlMapper::applyFader(const QVariantMap &m, qreal value)
         m_core->setGrandMaster(qRound(value * 255));
     else if (target == "groupMaster" && zone != nullptr)
         zone->setMaster(value);
+    else if (target == "groupSpeed" && zone != nullptr)
+    {
+        for (quint32 playing : zone->activeFunctions())
+            zone->setOption(playing, "speed", std::pow(10.0, value * 2.0 - 1.0));
+    }
     else if (target == "sceneDimmer" || target == "sceneSpeed")
     {
         if (Zone *owner = zoneOwning(fid))
@@ -4697,8 +4866,9 @@ void ControlMapper::trackFades()
     const qint64 now = m_clock.elapsed();
     QHash<quint32, bool> sceneOn;
     QHash<quint32, qint64> fadeOutUntil;
-    for (const QVariantMap &m : std::as_const(m_mappings))
+    for (const QVariantMap &stored : std::as_const(m_mappings))
     {
+        const QVariantMap m = banked(stored);
         if (isFadeTarget(m.value("target").toString()) == false || m.value("fadeValue", -1).toInt() < 0 ||
             m.value("feedback").toBool() == false)
             continue;
@@ -4754,8 +4924,9 @@ int ControlMapper::ledState(const QVariantMap &m) const
     return state;
 }
 
-void ControlMapper::feedbackOf(const QVariantMap &m, int &value, quint32 &channel, int &stateChannel) const
+void ControlMapper::feedbackOf(const QVariantMap &stored, int &value, quint32 &channel, int &stateChannel) const
 {
+    const QVariantMap m = banked(stored);
     // what it shows: the state of a button (with the MIDI channel of the
     // state, 0 for the one of the control), the position of a fader
     value = 0;
@@ -4820,6 +4991,8 @@ bool ControlMapper::motorStays(int id, int value, qint64 now)
 
 void ControlMapper::slotFeedback()
 {
+    // (a Shift mapping deleted while it was held)
+    settleShift();
     // (the colours of the SHOW) the LEDs linked to a playback take its
     // colour now: another colour, another function, another page
     if (syncLinkedLeds(true))
@@ -4838,6 +5011,9 @@ void ControlMapper::sendFeedback(const QVariantMap &m, qint64 now, QList<QVarian
 {
     QString source = m.value("source").toString();
     if (m.value("feedback").toBool() == false || (source != "midi" && source != "osc"))
+        return;
+    // (bancos: a control with a mapping for Shift shows what it does now)
+    if (m.value("shift").toBool() ? m_shift == false : m_shift && m_shifted.contains(controlOf(m)))
         return;
 
     int value = 0;
@@ -5344,9 +5520,8 @@ bool ControlMapper::loadXML(QXmlStreamReader &root, bool add)
 
     QSet<int> ids;
     // the controls that have a mapping
-    auto controlOf = [](const QVariantMap &m) {
-        return QStringList({ m.value("source").toString(), m.value("device").toString(), m.value("channel").toString(),
-                             m.value("key").toString() }).join(QLatin1Char('\n'));
+    auto placeOf = [](const QVariantMap &m) {
+        return controlOf(m) + (m.value("shift").toBool() ? QStringLiteral("\nshift") : QString());
     };
     QSet<QString> mapped;
     if (add)
@@ -5354,7 +5529,7 @@ bool ControlMapper::loadXML(QXmlStreamReader &root, bool add)
         for (const QVariantMap &m : std::as_const(m_mappings))
         {
             ids.insert(m.value("id").toInt());
-            mapped.insert(controlOf(m));
+            mapped.insert(placeOf(m));
         }
     }
     else
@@ -5364,6 +5539,8 @@ bool ControlMapper::loadXML(QXmlStreamReader &root, bool add)
         m_mappings.clear();
         m_unpainted.clear();
         m_pressed.clear();
+        m_heldAs.clear();
+        m_groupBank = m_sceneBank = 0;
         m_flashScene.clear();
         m_flashPressed.clear();
         m_mixerFlashes.clear();
@@ -5403,7 +5580,7 @@ bool ControlMapper::loadXML(QXmlStreamReader &root, bool add)
                     m.insert(key, text);
             }
             normalizeMapping(m);
-            if (mapped.contains(controlOf(m)))
+            if (mapped.contains(placeOf(m)))
             {
                 root.skipCurrentElement();
                 continue;

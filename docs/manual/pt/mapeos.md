@@ -103,6 +103,8 @@ O que o mapeamento faz. Os **botões**:
 | Estado do ao vivo | Diz que você viu os problemas do [piloto de saúde](directo.md#piloto-de-saúde): o pad para de piscar. Não muda mais nada, e as ações das cues nunca o pressionam. |
 | Ir para uma aba | Abre a página que você escolhe embaixo, também se estiver oculta na barra. Veja [Ir para uma aba](mapeos.md#ir-para-uma-aba). |
 | Página do SHOW / Próxima página do SHOW / Página anterior do SHOW | O SHOW na tela nessa página, também bloqueado. Veja [Página do SHOW](mapeos.md#página-do-show). |
+| Shift: ao mantê-lo, os controles fazem outra coisa | Enquanto você o mantém, os controles fazem os seus mapeamentos **“Com Shift pressionado”**. Consulte [Shift e bancos](mapeos.md#shift-e-bancos). |
+| Banco: os próximos 8 grupos / Banco: as próximas 8 cenas | Os mapeamentos que seguem os bancos passam para os 8 seguintes; depois dos últimos, para os primeiros. |
 
 Os **faders**:
 
@@ -110,6 +112,7 @@ Os **faders**:
 |---|---|
 | Grand master | O GM. |
 | Master de um grupo | O master desse grupo. |
+| Velocidade ao vivo de um grupo | A velocidade ao vivo das cenas que rodam nesse grupo (×1 no meio). |
 | Dimmer ao vivo de uma cena / Velocidade ao vivo de uma cena / Tamanho ao vivo de uma cena / Fase ao vivo de uma cena | Os controles deslizantes ao vivo da cena escolhida (ou “A cena selecionada”). O tamanho (0–200 %, 100 % no meio) e a fase (0–359°) são os dos FX dela. |
 | BPM | O tempo. |
 | Mixer: dimmer, matiz, saturação, velocidade do strobo | Na tira escolhida. |
@@ -159,6 +162,20 @@ Não foi testado nos controladores.
 - No modo Mapear, com um controle pendente, pressionar o pad o aprende e não muda de página.
 - Seu LED: em “Página do SHOW”, **“Na tela”** enquanto o SHOW está à vista nessa página e **“Outra página”** se não; em “próxima” e “anterior”, aceso enquanto há uma página para onde ir.
 - Não pode ser levado ao SHOW nem pressionado pelo celular ou por uma cue.
+
+Não foi testado nos controladores.
+
+### Shift e bancos
+
+Com **Shift**, um pad ou um fader pode fazer duas coisas. Mapeie um botão do controlador para “Shift: ao mantê-lo, os controles fazem outra coisa”. Enquanto você o mantém:
+
+- Os controles que têm um mapeamento **“Com Shift pressionado”** fazem só esse. Os outros continuam iguais.
+- Os LEDs deles mostram o que fazem agora, e os faders com “Pegar o fader” têm que alcançar de novo o seu nível.
+- Ao soltar um pad, solta-se o que ele pressionou, mesmo que você tenha soltado Shift antes.
+
+Para aprender um mapeamento com Shift, mantenha Shift e mova o controle: na lista ele aparece como “Shift + …”. Há um só Shift para todos os controladores.
+
+Os **bancos** vão além dos 8 primeiros grupos e cenas. Cada toque em “Banco: os próximos 8 grupos” ou “Banco: as próximas 8 cenas” passa para o banco seguinte, e um aviso diz qual está visível. Mudam os mapeamentos com **“Segue os bancos”**: no segundo banco, o do grupo 1 é do 9 e o da cena 3, da 11. Onde não há grupo ou cena, o pad se apaga.
 
 Não foi testado nos controladores.
 
@@ -244,9 +261,9 @@ Os mapeamentos de teclado funcionam em qualquer página e têm preferência sobr
    - **“Akai APC40 mkII → Playbacks”**
 3. Leia o que cada controle faz e pressione **“Mapear”**. Os mapeamentos que esse dispositivo tinha são substituídos; se a entrada dele estava desligada, ela é ativada.
 
-**→ Grupos** (APC mini e mk2): cada coluna de pads dispara as cenas de um grupo (verde: rodando; amarelo: pronta; apagado: não há cena). Os faders são os masters dos grupos e o último, o grand master. Os botões abaixo dos pads liberam os grupos; os da direita são blackout, parar tudo, pausa, tap, BeatGO, anterior, próxima e flash.
+**→ Grupos** (APC mini e mk2): cada coluna de pads dispara as cenas de um grupo (verde: rodando; amarelo: pronta; apagado: não há cena). Os faders são os masters dos grupos e o último, o grand master. Os botões abaixo dos pads liberam os grupos; os da direita são banco de grupos, banco de cenas, pausa, tap, BeatGO, anterior, próxima e flash. Com Shift pressionado, cada pad faz o flash da sua cena, cada fader é a velocidade do seu grupo, e o primeiro botão da direita é blackout e o último, parar tudo. Os faders pegam o nível.
 
-**→ Playbacks** (APC mini e mk2): cada coluna é um playback 1-8 da página de playbacks atual: o fader dele (pega o nível) e, de baixo para cima, GO, Pausa/Voltar, Flash e as 5 primeiras cues dele (a cue 1 no topo). O botão abaixo dos pads o libera. O último fader é o grand master; os botões da direita são página anterior e próxima, GO e Voltar do playback selecionado, blackout, tap, BeatGO e parar tudo. Se o fader de um playback estiver em A/B (veja [O fader](playbacks.md#o-fader)), cada percurso do fader da APC é um GO cujo fade você faz à mão.
+**→ Playbacks** (APC mini e mk2): cada coluna é um playback 1-8 da página de playbacks atual: o fader dele (pega o nível) e, de baixo para cima, GO, Pausa/Voltar, Flash e as 5 primeiras cues dele (a cue 1 no topo). O botão abaixo dos pads o libera. O último fader é o grand master; os botões da direita são página anterior e próxima, GO e Voltar do playback selecionado, blackout (com Shift), tap, BeatGO e parar tudo (com Shift). Se o fader de um playback estiver em A/B (veja [O fader](playbacks.md#o-fader)), cada percurso do fader da APC é um GO cujo fade você faz à mão.
 
 **→ Playbacks** (APC40 mkII): cada faixa é um playback 1-8 da página atual: o fader dele, GO no botão da faixa, Pausa/Voltar no S, Flash no botão de armar gravação, selecionar e liberar, e as 5 primeiras cues dele nos clipes (verde: rodando; verde pulsando: a próxima; azul fraco: as outras). Os botões de cena vão para as páginas 1-5, os de banco mudam a página e o grupo, e Play e Record são GO e Voltar do playback selecionado. Os knobs de device são os faders dos playbacks 9-16 e os knobs de faixa, os masters dos primeiros grupos.
 

@@ -1268,6 +1268,30 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Can't write %1: %2</source>
         <translation>Impossible d’écrire %1 : %2</translation>
     </message>
+    <message>
+        <source>Shift: held, the controls do something else</source>
+        <translation>Shift : maintenu, les contrôles font autre chose</translation>
+    </message>
+    <message>
+        <source>Bank: next 8 groups</source>
+        <translation>Banque : les 8 groupes suivants</translation>
+    </message>
+    <message>
+        <source>Bank: next 8 scenes</source>
+        <translation>Banque : les 8 scènes suivantes</translation>
+    </message>
+    <message>
+        <source>Live speed of a group</source>
+        <translation>Vitesse en direct d’un groupe</translation>
+    </message>
+    <message>
+        <source>Controller: groups %1 to %2</source>
+        <translation>Contrôleur : groupes %1 à %2</translation>
+    </message>
+    <message>
+        <source>Controller: scenes %1 to %2</source>
+        <translation>Contrôleur : scènes %1 à %2</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -7940,6 +7964,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Fade out</source>
         <translation>Descente</translation>
+    </message>
+    <message>
+        <source>With Shift held (the button mapped to “Shift”)</source>
+        <translation>Avec Shift maintenu (le bouton mappé sur « Shift »)</translation>
+    </message>
+    <message>
+        <source>Follows the banks: 8 groups or 8 scenes further on in each one</source>
+        <translation>Suit les banques : 8 groupes ou 8 scènes plus loin à chacune</translation>
     </message>
 </context>
 <context>

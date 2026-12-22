@@ -86,6 +86,10 @@ class Zone;
  *   ledFrom:  the LED takes a colour of the SHOW: "button", of the button in
  *             cell ledCell of section ledSection; "slot", of its playback
  *             (none: its own colours; see «The colours of the SHOW»)
+ *   shift:    (bancos) it acts while a "shift" target is held, and then the
+ *             other mappings of its control don't (absent: false)
+ *   bank:     its group and its scene are 8 further on in each bank
+ *             ("bankGroups", "bankScenes") (absent: false)
  */
 class ControlMapper : public QObject
 {
@@ -407,7 +411,7 @@ public:
      *  an LED in its top bits), $stateChannel that MIDI channel (1-based,
      *  0: the one of the control). A scene that fades in or out shows
      *  "fade" when the mapping has a fadeValue (paused and waiting win) */
-    void feedbackOf(const QVariantMap &m, int &value, quint32 &channel, int &stateChannel) const;
+    void feedbackOf(const QVariantMap &stored, int &value, quint32 &channel, int &stateChannel) const;
     /** The messages the LED of mapping $m gets when its state changes (also
      *  used by the tests): feedbackOf() through ledMessages(), after the way
      *  it pulsed or blinked last */
@@ -616,7 +620,20 @@ private:
     QVariantMap surfaceFaderItem(const QVariantMap &m) const;
 
     /** Apply a message to a mapping */
-    void apply(QVariantMap &m, uchar value);
+    void apply(const QVariantMap &stored, uchar value);
+    /** (bancos) A "shift" target is held */
+    bool shiftHeld() const;
+    /** Shift pressed or let go of: the controls with a mapping for each case
+     *  change their LEDs, and their faders meet their target again */
+    void settleShift();
+    /** The bank shown now, from 0, and how many there are: of the groups, or
+     *  of the scenes of the group with the most */
+    int bankNow(bool groups) const;
+    int bankCount(bool groups) const;
+    /** The next one, after the last the first: said on screen */
+    void nextBank(bool groups);
+    /** $m on its group and its scene in the banks shown now */
+    QVariantMap banked(const QVariantMap &m) const;
     /** $select: a scene it starts becomes the selected scene (a press);
      *  false for the actions of the cues (nobody pressed it) */
     void applyButton(const QVariantMap &m, bool pressed, bool select = true);
@@ -797,6 +814,15 @@ private:
     QHash<quint32, qint64> m_fadeOutUntil;
     /** Last state of the buttons (edges), by mapping ID */
     QHash<int, bool> m_pressed;
+    /** (bancos) Shift, as the LEDs show it, and the controls (controlOf)
+     *  with a mapping for it; the banks shown now (not saved) */
+    bool m_shift = false;
+    QSet<QString> m_shifted;
+    int m_groupBank = 0;
+    int m_sceneBank = 0;
+    /** What each button held in a bank pressed, by mapping ID: its release
+     *  is for that, even in another bank */
+    QHash<int, QVariantMap> m_heldAs;
     /** A flash on the selected scene: the scene its press played, which
      *  its release stops (another one may be selected meanwhile), by
      *  mapping ID (0: pressTarget) */

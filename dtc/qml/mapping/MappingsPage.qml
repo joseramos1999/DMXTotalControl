@@ -119,7 +119,7 @@ Item {
             // (on a scene "toggle" is a press in the mode of the top bar, GO or
             // Stop; «Ir a una pestaña» and «Página del SHOW» go on the press,
             // whatever their mode)
-            mode: ["appPage", "showPage", "showPageNext", "showPagePrevious"].indexOf(m.target) >= 0
+            mode: ["appPage", "showPage", "showPageNext", "showPagePrevious", "bankGroups", "bankScenes"].indexOf(m.target) >= 0
                   || (m.mode === "toggle" && ["scene", "sceneIndex"].indexOf(m.target || "scene") >= 0)
                   ? "press" : (m.mode || "") })))
     }

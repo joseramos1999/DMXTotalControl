@@ -103,6 +103,8 @@ Ce que fait le mappage. Les **boutons** :
 | État du direct | Indique que vous avez vu les problèmes du [témoin de santé](directo.md#témoin-de-santé) : son pad cesse de clignoter. Ne change rien d’autre, et les actions des cues ne l’appuient jamais. |
 | Aller à un onglet | Ouvre la page que vous choisissez en dessous, même si elle est masquée dans la barre. Voir [Aller à un onglet](mapeos.md#aller-à-un-onglet). |
 | Page du SHOW / Page suivante du SHOW / Page précédente du SHOW | Le SHOW à l’écran sur cette page, même verrouillé. Voir [Page du SHOW](mapeos.md#page-du-show). |
+| Shift : maintenu, les contrôles font autre chose | Tant que vous le maintenez, les contrôles font leurs mappages **« Avec Shift maintenu »**. Voir [Shift et banques](mapeos.md#shift-et-banques). |
+| Banque : les 8 groupes suivants / Banque : les 8 scènes suivantes | Les mappages qui suivent les banques passent aux 8 suivants ; après les derniers, aux premiers. |
 
 Les **faders** :
 
@@ -110,6 +112,7 @@ Les **faders** :
 |---|---|
 | Grand master | Le GM. |
 | Master d’un groupe | Le master de ce groupe. |
+| Vitesse en direct d’un groupe | La vitesse en direct des scènes en cours dans ce groupe (×1 au milieu). |
 | Dimmer en direct d’une scène / Vitesse en direct d’une scène / Taille en direct d’une scène / Phase en direct d’une scène | Les curseurs en direct de la scène choisie (ou « La scène sélectionnée »). La taille (0–200 %, 100 % au milieu) et la phase (0–359°) sont celles de ses FX. |
 | BPM | Le tempo. |
 | Mixeur : dimmer, teinte, saturation, vitesse du stroboscope | Sur la bande choisie. |
@@ -159,6 +162,20 @@ Non testé sur les contrôleurs.
 - En mode Mapper, avec un contrôle en attente, appuyer sur le pad l’apprend et ne change pas de page.
 - Sa LED : dans « Page du SHOW », **« À l’écran »** tant que le SHOW est affiché sur cette page et **« Une autre page »** sinon ; dans « suivante » et « précédente », allumée tant qu’il y a une page où aller.
 - Il ne peut pas être mis dans le SHOW ni pressé depuis le téléphone ou depuis une cue.
+
+Non testé sur les contrôleurs.
+
+### Shift et banques
+
+Avec **Shift**, un pad ou un fader peut faire deux choses. Mappez un bouton du contrôleur sur « Shift : maintenu, les contrôles font autre chose ». Tant que vous le maintenez :
+
+- Les contrôles qui ont un mappage **« Avec Shift maintenu »** ne font que celui-là. Les autres restent pareils.
+- Leurs LED montrent ce qu’ils font maintenant, et les faders avec « Reprendre le fader » doivent rejoindre à nouveau leur niveau.
+- Relâcher un pad relâche ce qu’il a pressé, même si vous avez relâché Shift avant.
+
+Pour apprendre un mappage avec Shift, maintenez Shift et bougez le contrôle : la liste l’affiche comme « Shift + … ». Il y a un seul Shift pour tous les contrôleurs.
+
+Les **banques** vont au-delà des 8 premiers groupes et scènes. Chaque appui sur « Banque : les 8 groupes suivants » ou « Banque : les 8 scènes suivantes » passe à la banque suivante, et un message dit laquelle est affichée. Les mappages avec **« Suit les banques »** changent : dans la deuxième banque, celui du groupe 1 est celui du 9 et celui de la scène 3, celui de la 11. Là où il n’y a ni groupe ni scène, le pad s’éteint.
 
 Non testé sur les contrôleurs.
 
@@ -244,9 +261,9 @@ Les mappages de clavier fonctionnent sur n’importe quelle page et ont la prior
    - **« Akai APC40 mkII → Playbacks »**
 3. Lisez ce que fait chaque contrôle et appuyez sur **« Mapper »**. Les mappages que cet appareil avait sont remplacés ; si son entrée était désactivée, elle est activée.
 
-**→ Groupes** (APC mini et mk2) : chaque colonne de pads lance les scènes d’un groupe (vert : en cours ; jaune : prête ; éteint : pas de scène). Les faders sont les masters des groupes et le dernier le grand master. Les boutons sous les pads libèrent les groupes ; ceux de droite sont blackout, tout arrêter, pause, tap, BeatGO, précédent, suivant et flash.
+**→ Groupes** (APC mini et mk2) : chaque colonne de pads lance les scènes d’un groupe (vert : en cours ; jaune : prête ; éteint : pas de scène). Les faders sont les masters des groupes et le dernier le grand master. Les boutons sous les pads libèrent les groupes ; ceux de droite sont banque de groupes, banque de scènes, pause, tap, BeatGO, précédent, suivant et flash. Avec Shift maintenu, chaque pad fait le flash de sa scène, chaque fader est la vitesse de son groupe, et le premier bouton de droite est blackout et le dernier, tout arrêter. Les faders reprennent le niveau.
 
-**→ Playbacks** (APC mini et mk2) : chaque colonne est un playback 1-8 de la page de playbacks actuelle : son fader (il reprend le niveau) et, depuis le bas, GO, Pause/Retour, Flash et ses 5 premières cues (la cue 1 en haut). Le bouton sous les pads le libère. Le dernier fader est le grand master ; les boutons de droite sont page précédente et suivante, GO et Retour du playback sélectionné, blackout, tap, BeatGO et tout arrêter. Si le fader d’un playback est en A/B (voir [Le fader](playbacks.md#le-fader)), chaque course du fader de l’APC est un GO dont vous faites le fondu à la main.
+**→ Playbacks** (APC mini et mk2) : chaque colonne est un playback 1-8 de la page de playbacks actuelle : son fader (il reprend le niveau) et, depuis le bas, GO, Pause/Retour, Flash et ses 5 premières cues (la cue 1 en haut). Le bouton sous les pads le libère. Le dernier fader est le grand master ; les boutons de droite sont page précédente et suivante, GO et Retour du playback sélectionné, blackout (avec Shift), tap, BeatGO et tout arrêter (avec Shift). Si le fader d’un playback est en A/B (voir [Le fader](playbacks.md#le-fader)), chaque course du fader de l’APC est un GO dont vous faites le fondu à la main.
 
 **→ Playbacks** (APC40 mkII) : chaque piste est un playback 1-8 de la page actuelle : son fader, GO sur le bouton de piste, Pause/Retour sur S, Flash sur l’armement d’enregistrement, sélectionner et libérer, et ses 5 premières cues sur les clips (vert : en cours ; vert pulsé : la suivante ; bleu atténué : les autres). Les boutons de scène vont aux pages 1-5, les boutons de banque changent la page et le groupe, et Play et Record sont GO et Retour du playback sélectionné. Les potentiomètres device sont les faders des playbacks 9-16 et les potentiomètres de piste, les masters des premiers groupes.
 
