@@ -308,7 +308,7 @@ In an **“Override”** cuelist, the fader of its [playback](playbacks.md#the-f
 A **“Timecode”** cuelist plays each cue at its time on a clock:
 
 - Each cue has its **TIME** (hours:minutes:seconds.hundredths). The **TIME** column replaces **TRIGGER**. Type the time (“00:01:23.40”, “1:23.4” or “83.4”) or use the wheel. If you clear it, the cue has no time and the clock does not play it.
-- **“Clock”**: **“Own clock”** or **“MIDI timecode (MTC)”** (see below). With its own clock, GO starts the cuelist and its clock at 00:00, or at the time of the cue it is on (the one chosen with “Go to cue” or, with “Reset on release” off, the next one after a release).
+- **“Clock”**: **“Own clock”** or **“External timecode”** (see below). With its own clock, GO starts the cuelist and its clock at 00:00, or at the time of the cue it is on (the one chosen with “Go to cue” or, with “Reset on release” off, the next one after a release).
 - The last cue of the list whose time has come plays. Before the time of the first cue, the cuelist shows nothing.
 - When it moves on to the next cue, the cue makes its fade. A jump (back, or over several cues) goes straight to the look of that time, with no fade.
 - GO goes to the next cue with its fade, and the clock jumps to its time. Back goes to the previous cue and its time, with no fade (with a fixed time in **“Back”**, in that time). “Go to cue” sets the clock to its time. With a cue that has no time, the clock goes on as it was.
@@ -321,11 +321,11 @@ A **“Timecode”** cuelist plays each cue at its time on a clock:
 - When you choose “Timecode”, the cues without a time get one: 00:00 for the first one, and 5 s more than the previous one for the others.
 - In a [super scene](escenas.md#super-scenes), the clock is the timeline.
 
-With **“MIDI timecode (MTC)”**, the cuelist follows the timecode that a DAW, a video player or a timecode generator sends to a MIDI input:
+With **“External timecode”**, the cuelist follows the timecode that a DAW, a video player or a timecode generator sends, by MIDI (MTC), over the network (Art-Net) or as audio (LTC):
 
-- Turn on the input of the MIDI device in [Mappings › Devices](mapeos.md#devices). No mapping is needed.
+- MTC and Art-Net: turn on their input in [Mappings › Devices](mapeos.md#devices). No mapping is needed. LTC: connect it to the audio input and turn on **“LTC timecode”** in [Options › Audio](opciones.md#audio). If two come at once, the first one counts until it stops.
 - **“Offset”**: the timecode where the 00:00 of the cuelist is, in hours:minutes:seconds:frames (for example “01:00:00:00”). Before that time, the cuelist shows nothing.
-- Next to it you see the timecode that comes in, **“MTC 01:00:12:05 · 25 fps”**, or **“No MIDI timecode”**.
+- Next to it you see the timecode that comes in, **“MTC 01:00:12:05 · 25 fps”** (or “LTC” or “Art-Net”), or **“No timecode”**.
 - Frame rates: 24, 25, 29.97 drop-frame and 30.
 - When you start it, the cuelist waits for the timecode and goes straight to the cue of that time. If it is the first cue, the cue makes its fade.
 - If the timecode stops or drops out, the cuelist stays on its cue. If it comes back from another time (a rewind or a jump), the cuelist goes straight to the cue of that time, with no fade.
@@ -486,7 +486,7 @@ Each step holds everything the stage shows on that cue, and its note gives the n
 Under each cuelist, the window tells you what does not go:
 
 - “Chase” with “BPM of the show” or a tapped rhythm: the steps keep a fixed BPM, times its multiplier: the show’s at that moment with “BPM of the show”, else the cuelist’s own. They don’t follow the tapped rhythm.
-- “Timecode”: the steps run from the first GO; they do not follow the MIDI timecode or the timeline of a super scene. The first step plays at the GO, not at the time of its cue. On a cue without a time, they stop until a GO.
+- “Timecode”: the steps run from the first GO; they do not follow the external timecode or the timeline of a super scene. The first step plays at the GO, not at the time of its cue. On a cue without a time, they stop until a GO.
 - “Submaster”: the steps start with a GO, not with the fader.
 - “Override”: the steps mix with what is below like any others.
 - FX: only their base values.

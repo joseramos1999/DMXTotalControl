@@ -103,6 +103,9 @@ protected:
      */
     virtual bool initialize() = 0;
 
+    /** DMX Total Control: the device went away: it is opened again (run) */
+    virtual bool isLost() const { return false; }
+
     virtual void uninitialize() = 0;
 
     /*!
@@ -147,6 +150,10 @@ protected:
      */
     void processData();
 
+    /** DMX Total Control: opens the input. One that isn't there yet, or is
+     *  busy, is tried again every two seconds. False: stopped meanwhile */
+    bool openInput();
+
 signals:
     void dataProcessed(double *spectrumBands, int size, double maxMagnitude, quint32 power);
     void volumeChanged(int volume);
@@ -158,6 +165,8 @@ signals:
     void beatDetected(int bpm);
     /** DMX Total Control: the same beat, its tempo with the fractions */
     void beatHeard(double bpm);
+    /** DMX Total Control: each piece of the audio as it came, in mono */
+    void samplesRead(const short *samples, int count, int sampleRate);
 
 protected:
     QMutex m_mutex;

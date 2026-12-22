@@ -131,6 +131,7 @@ Das Speichern über eine solche Datei (Speichern, „Speichern unter…“, „Z
 ## Audio
 
 - **Audioeingang**: das Mikrofon oder der Line-Eingang, den **Puls** und die Audio-Matrizen abhören. **„Systemstandard“** verwendet den des Betriebssystems. Puls wechselt den Eingang sofort; eine Audio-Matrix, die schon läuft, bei ihrem nächsten Start. Ein gewählter Eingang, der gerade nicht verbunden ist, erscheint als „(nicht verbunden)“, und solange wird der Standardeingang verwendet.
+- **LTC-Timecode**: Die „Timecode“-Cuelists mit [externem Timecode](escenas.md#optionen-der-cuelist) folgen dem LTC, das am Audioeingang ankommt, vorwärts und in seiner normalen Geschwindigkeit. Bei einem Stereoeingang werden beide Kanäle gemischt: Legen Sie keine Musik auf den anderen. Er gehört zu diesem Computer, nicht zur Show.
 - **Tempo der Show**: woher das BPM kommt. Es gehört zu diesem Computer, nicht zur Show. Die FX auf „BPM der Show“, die Szenen in BPM und die Chases folgen ihm von selbst.
   - **„Von Hand (Tap)“**: das, das Sie tippen oder eingeben, wie immer.
   - **„Der Musik zuhören“**: das der Musik am Audioeingang.

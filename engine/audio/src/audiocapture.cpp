@@ -232,8 +232,9 @@ void AudioCapture::processData()
     {
         m_audioMixdown[i] = 0;
         for (j = 0; j < m_channels; j++)
-            m_audioMixdown[i] += m_audioBuffer[i*m_channels + j] / m_channels;
+            m_audioMixdown[i] += m_audioBuffer[i*m_channels + j] / int(m_channels);
     }
+    emit samplesRead(m_audioMixdown, int(m_bufferSize), int(m_sampleRate));
 
     // 2a) DC removal + RMS (silence gate)
     // Compute mean (DC)
@@ -327,20 +328,54 @@ void AudioCapture::processData()
     }
 }
 
+bool AudioCapture::openInput()
+{
+    // the format the buffer was made for
+    const unsigned int sampleRate = m_sampleRate, channels = m_channels;
+    for (bool told = false; !m_userStop; told = true)
+    {
+        if (initialize())
+        {
+            // a device that doesn't take that one comes with its own
+            if (sampleRate != m_sampleRate || channels != m_channels)
+            {
+                QMutexLocker locker(&m_mutex);
+                m_captureSize = m_bufferSize * m_channels;
+                delete[] m_audioBuffer;
+                m_audioBuffer = new int16_t[m_captureSize];
+                m_beatTracker->setFormat(int(m_sampleRate), int(m_channels));
+            }
+            return true;
+        }
+        m_sampleRate = sampleRate;
+        m_channels = channels;
+        if (told == false)
+            qWarning() << "[AudioCapture] Could not initialize audio capture, trying again";
+        for (int i = 0; i < 20 && !m_userStop; i++)
+            QThread::msleep(100);
+    }
+    return false;
+}
+
 void AudioCapture::run()
 {
     qDebug() << "[AudioCapture] start capture";
 
     m_userStop = false;
 
-    if (!initialize())
-    {
-        qWarning() << "[AudioCapture] Could not initialize audio capture, abandon";
+    if (!openInput())
         return;
-    }
 
     while (!m_userStop)
     {
+        // DMX Total Control: the device went away
+        if (isLost())
+        {
+            uninitialize();
+            if (!openInput())
+                return;
+        }
+
         if (m_pause == false && m_captureSize != 0)
         {
             if (readAudio(m_captureSize) == true)

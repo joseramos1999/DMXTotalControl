@@ -53,6 +53,7 @@ add_executable(dtc_backend_test
     ../src/cuelisteditor.cpp ../src/cuelisteditor.h
     ../src/playbackmanager.cpp ../src/playbackmanager.h
     ../src/timecodereader.cpp ../src/timecodereader.h
+    ../src/ltcdecoder.cpp ../src/ltcdecoder.h
     # the remote control page and its icon font
     ../remote/remote.qrc
     ../icons/icons.qrc
@@ -115,6 +116,7 @@ target_include_directories(dtc_backend_test PRIVATE
     ../../engine/audio/src
     ../../plugins/interfaces
     ../../plugins/midi/src/common
+    ../../plugins/artnet/src
 )
 
 target_compile_definitions(dtc_backend_test PRIVATE

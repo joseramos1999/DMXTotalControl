@@ -20,7 +20,7 @@ Un dispositivo **OSC** attivato mostra sotto **«Ascolta sulla porta»** e **«F
 
 Una mappatura di un dispositivo non collegato viene conservata e torna a funzionare quando lo colleghi (vedi [Se un controller si scollega](mapeos.md#se-un-controller-si-scollega)). Un controller con mappature che non è collegato, non è attivato o non si apre compare come grave in [«Controlla»](patch.md#controllare-limpianto); se solo i suoi LED escono dall'uscita di un altro apparecchio, come avviso. Disattivare il dispositivo che ha preso il suo numero non lo toglie dallo show: salvando si conserva il controller dello show.
 
-L'ingresso di un dispositivo MIDI porta anche il suo timecode MIDI (MTC) alle [cuelist «Timecode»](escenas.md#opzioni-della-cuelist) che lo seguono. Basta attivare il suo **«Ingresso»**; non serve nessuna mappatura.
+L'ingresso di un dispositivo MIDI porta anche il suo timecode MIDI (MTC) alle [cuelist «Timecode»](escenas.md#opzioni-della-cuelist) che lo seguono. Basta attivare il suo **«Ingresso»**; non serve nessuna mappatura. Quello di Art-Net porta allo stesso modo il timecode della rete.
 
 ### La musica
 

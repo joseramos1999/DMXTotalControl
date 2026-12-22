@@ -131,6 +131,7 @@ Salvare sopra un file così (Salva, «Salva come…», «Torna a questa versione
 ## Audio
 
 - **Ingresso audio**: il microfono o l'ingresso di linea che ascoltano **Impulso** e le matrici audio. **«Predefinito del sistema»** usa quello del sistema operativo. Impulso cambia ingresso subito; una matrice audio già in riproduzione, al suo prossimo avvio. Un ingresso scelto che ora non è collegato appare come «(non collegato)», e nel frattempo si usa quello predefinito.
+- **Timecode LTC**: le cuelist «Timecode» con un [timecode esterno](escenas.md#opzioni-della-cuelist) seguono l'LTC che arriva dall'ingresso audio, in avanti e alla sua velocità normale. Se l'ingresso è stereo, i suoi due canali vengono mescolati: non mettere musica sull'altro. È di questo computer, non dello show.
 - **Tempo dello show**: da dove viene il BPM. È di questo computer, non dello show. Gli FX in «BPM dello show», le scene in BPM e i chase lo seguono da soli.
   - **«A mano (Tap)»**: quello che batti con Tap o scrivi, come sempre.
   - **«Ascolta la musica»**: quello della musica dell'ingresso audio.

@@ -308,7 +308,7 @@ Bei einer **„Override“**-Cuelist mischt der Fader ihres [Playbacks](playback
 Eine **„Timecode“**-Cuelist startet jeden Cue zu seiner Zeit auf einer Uhr:
 
 - Jeder Cue hat seine **ZEIT** (Stunden:Minuten:Sekunden.Hundertstel). Die Spalte **ZEIT** ersetzt **AUSLÖSER**. Geben Sie die Zeit ein („00:01:23.40“, „1:23.4“ oder „83.4“), oder verwenden Sie das Mausrad. Löschen Sie sie, hat der Cue keine Zeit, und die Uhr startet ihn nicht.
-- **„Uhr“**: **„Eigene Uhr“** oder **„MIDI-Timecode (MTC)“** (siehe unten). Mit der eigenen Uhr startet GO die Cuelist und ihre Uhr bei 00:00 oder bei der Zeit des Cues, auf dem sie steht (dem mit „Zu Cue gehen“ gewählten oder, mit „Bei Freigabe zurücksetzen“ aus, dem nächsten nach einer Freigabe).
+- **„Uhr“**: **„Eigene Uhr“** oder **„Externer Timecode“** (siehe unten). Mit der eigenen Uhr startet GO die Cuelist und ihre Uhr bei 00:00 oder bei der Zeit des Cues, auf dem sie steht (dem mit „Zu Cue gehen“ gewählten oder, mit „Bei Freigabe zurücksetzen“ aus, dem nächsten nach einer Freigabe).
 - Es spielt der letzte Cue der Liste, dessen Zeit gekommen ist. Vor der Zeit des ersten Cues gibt die Cuelist nichts aus.
 - Beim Wechsel zum nächsten Cue macht der Cue seine Überblendung. Ein Sprung (zurück oder über mehrere Cues) geht ohne Überblendung direkt zum Bild dieser Zeit.
 - GO geht mit seiner Überblendung zum nächsten Cue, und die Uhr springt auf seine Zeit. Zurück geht ohne Überblendung zum vorherigen Cue und seiner Zeit (mit einer festen Zeit bei **„Zurück“** in dieser Zeit). „Zu Cue gehen“ stellt die Uhr auf seine Zeit. Bei einem Cue ohne Zeit läuft die Uhr weiter wie bisher.
@@ -321,11 +321,11 @@ Eine **„Timecode“**-Cuelist startet jeden Cue zu seiner Zeit auf einer Uhr:
 - Wählen Sie „Timecode“, bekommen die Cues ohne Zeit eine: 00:00 der erste und 5 s mehr als der vorherige die anderen.
 - In einer [Superszene](escenas.md#superszenen) ist die Zeitleiste die Uhr.
 
-Mit **„MIDI-Timecode (MTC)“** folgt die Cuelist dem Timecode, den eine DAW, ein Videoplayer oder ein Timecode-Generator an einen MIDI-Eingang sendet:
+Mit **„Externer Timecode“** folgt die Cuelist dem Timecode, den eine DAW, ein Videoplayer oder ein Timecode-Generator sendet, über MIDI (MTC), über das Netzwerk (Art-Net) oder als Audio (LTC):
 
-- Schalten Sie den Eingang des MIDI-Geräts in [Zuordnungen › Geräte](mapeos.md#geräte) ein. Eine Zuordnung ist nicht nötig.
+- MTC und Art-Net: Schalten Sie deren Eingang in [Zuordnungen › Geräte](mapeos.md#geräte) ein. Eine Zuordnung ist nicht nötig. LTC: Schließen Sie es an den Audioeingang an und schalten Sie **„LTC-Timecode“** in [Optionen › Audio](opciones.md#audio) ein. Kommen zwei gleichzeitig an, zählt der erste, bis er aufhört.
 - **„Versatz“**: der Timecode, bei dem die 00:00 der Cuelist liegt, in Stunden:Minuten:Sekunden:Frames (zum Beispiel „01:00:00:00“). Vor dieser Zeit gibt die Cuelist nichts aus.
-- Daneben steht der Timecode, der ankommt, **„MTC 01:00:12:05 · 25 fps“**, oder **„Kein MIDI-Timecode“**.
+- Daneben steht der Timecode, der ankommt, **„MTC 01:00:12:05 · 25 fps“** (oder „LTC“ oder „Art-Net“), oder **„Kein Timecode“**.
 - Bildraten: 24, 25, 29,97 Drop-Frame und 30.
 - Beim Start wartet die Cuelist auf den Timecode und geht direkt zum Cue dieser Zeit. Ist es der erste Cue, macht der Cue seine Überblendung.
 - Hält der Timecode an oder bricht er ab, bleibt die Cuelist auf ihrem Cue. Kommt er von einer anderen Zeit zurück (Zurückspulen oder ein Sprung), geht die Cuelist ohne Überblendung direkt zum Cue dieser Zeit.
@@ -486,7 +486,7 @@ Jeder Schritt enthält alles, was die Bühne bei diesem Cue zeigt, und seine Not
 Unter jeder Cuelist zeigt das Fenster, was nicht mitkommt:
 
 - „Chase“ mit „BPM der Show“ oder mit einem Tap-Rhythmus: Die Schritte behalten ein festes BPM, mal ihrem Multiplikator: das der Show in diesem Moment mit „BPM der Show“, sonst das der Cuelist. Dem Tap-Rhythmus folgen sie nicht.
-- „Timecode“: Die Schritte laufen ab dem ersten GO; sie folgen weder dem MIDI-Timecode noch der Zeitleiste einer Superszene. Der erste Schritt spielt beim GO, nicht zur Zeit seines Cues. Bei einem Cue ohne Zeit halten sie bis zu einem GO.
+- „Timecode“: Die Schritte laufen ab dem ersten GO; sie folgen weder dem externen Timecode noch der Zeitleiste einer Superszene. Der erste Schritt spielt beim GO, nicht zur Zeit seines Cues. Bei einem Cue ohne Zeit halten sie bis zu einem GO.
 - „Submaster“: Die Schritte starten mit einem GO, nicht mit dem Fader.
 - „Override“: Die Schritte mischen sich wie alle anderen mit dem, was darunter liegt.
 - FX: nur ihre Grundwerte.

@@ -131,6 +131,7 @@ Enregistrer par-dessus un tel fichier (Enregistrer, « Enregistrer sous… »,
 ## Audio
 
 - **Entrée audio** : le micro ou l’entrée ligne qu’écoutent **Pulsation** et les matrices audio. **« Par défaut du système »** utilise celle du système d’exploitation. Pulsation change d’entrée immédiatement ; une matrice audio déjà en cours, à son prochain démarrage. Une entrée choisie qui n’est pas connectée pour l’instant apparaît comme « (non connectée) », et en attendant, celle par défaut est utilisée.
+- **Timecode LTC** : les cuelists « Timecode » avec un [timecode externe](escenas.md#options-de-la-cuelist) suivent le LTC qui arrive par l’entrée audio, vers l’avant et à sa vitesse normale. Si l’entrée est stéréo, ses deux canaux sont mélangés : ne mettez pas de musique sur l’autre. Il appartient à cet ordinateur, pas au show.
 - **Tempo du show** : d’où vient le BPM. Il appartient à cet ordinateur, pas au show. Les FX en « BPM du show », les scènes en BPM et les chases le suivent tout seuls.
   - **« À la main (Tap) »** : celui que vous tapez ou écrivez, comme toujours.
   - **« Écouter la musique »** : celui de la musique de l’entrée audio.

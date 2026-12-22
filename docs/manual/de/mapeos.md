@@ -20,7 +20,7 @@ Ein eingeschaltetes **OSC**-Gerät zeigt darunter **„Hört auf Port“** und *
 
 Eine Zuordnung für ein Gerät, das nicht angeschlossen ist, bleibt erhalten und funktioniert wieder, sobald Sie es anschließen (siehe [Wenn ein Controller getrennt wird](mapeos.md#wenn-ein-controller-getrennt-wird)). Ein Controller mit Zuordnungen, der nicht angeschlossen, nicht aktiviert ist oder sich nicht öffnet, erscheint unter [„Prüfen“](patch.md#rig-prüfen) als schweres Problem; werden nur seine LEDs über den Ausgang eines anderen Geräts ausgegeben, als Warnung. Wenn Sie das Gerät deaktivieren, das seine Nummer bekam, bleibt er in der Show: Beim Speichern wird der Controller der Show weiter gespeichert.
 
-Der Eingang eines MIDI-Geräts bringt auch seinen MIDI-Timecode (MTC) zu den [„Timecode“-Cuelists](escenas.md#optionen-der-cuelist), die ihm folgen. Es genügt, seinen **„Eingang“** zu aktivieren; eine Zuordnung ist nicht nötig.
+Der Eingang eines MIDI-Geräts bringt auch seinen MIDI-Timecode (MTC) zu den [„Timecode“-Cuelists](escenas.md#optionen-der-cuelist), die ihm folgen. Es genügt, seinen **„Eingang“** zu aktivieren; eine Zuordnung ist nicht nötig. Der von Art-Net bringt ebenso den Timecode des Netzwerks.
 
 ### Die Musik
 

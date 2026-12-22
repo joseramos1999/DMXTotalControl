@@ -1201,7 +1201,7 @@ CueSteps toSteps(const Doc *doc, const Cuelist *cl, bool fillRest)
     {
         if (cl->tcSource() == Cuelist::TcMtc)
             result.lost << QCoreApplication::translate("QlcExchange",
-                                                       "Timecode: the steps run from the first GO; the MIDI timecode "
+                                                       "Timecode: the steps run from the first GO; the external timecode "
                                                        "isn't followed");
         else
             result.lost << QCoreApplication::translate("QlcExchange",

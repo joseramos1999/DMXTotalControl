@@ -25,6 +25,7 @@ set(SRC_FILES
     src/cuelisteditor.cpp src/cuelisteditor.h
     src/playbackmanager.cpp src/playbackmanager.h
     src/timecodereader.cpp src/timecodereader.h
+    src/ltcdecoder.cpp src/ltcdecoder.h
     src/showparts.cpp src/showparts.h
     src/showsurface.cpp src/showsurface.h
     src/drivecontrol.cpp src/drivecontrol.h

@@ -131,6 +131,7 @@ Guardar encima de un archivo así (Guardar, «Guardar como…», «Volver a esta
 ## Audio
 
 - **Entrada de audio**: el micrófono o la entrada de línea que escuchan **Pulso** y las matrices de audio. **«Predeterminada del sistema»** usa la que tenga el sistema operativo. Pulso cambia de entrada al momento; una matriz de audio que ya esté sonando, la próxima vez que arranque. Una entrada elegida que ahora no está conectada sale como «(no conectada)», y mientras tanto se usa la predeterminada.
+- **Timecode LTC**: las cuelists «Timecode» con [timecode externo](escenas.md#opciones-de-la-cuelist) siguen el LTC que llega por la entrada de audio, hacia delante y a su velocidad normal. Si la entrada es estéreo se mezclan sus dos canales: no pongas música en el otro. Es de este ordenador, no del show.
 - **Tempo del show**: de dónde sale el BPM. Es de este ordenador, no del show. Los FX en «BPM del show», las escenas en BPM y los chases lo siguen solos.
   - **«A mano (Tap)»**: el que marcas con Tap o escribes, como siempre.
   - **«Escuchar la música»**: el de la música de la entrada de audio.

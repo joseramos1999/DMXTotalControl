@@ -20,10 +20,14 @@
 #include <QLocale>
 #include <QRegularExpression>
 #include <QStringList>
+#include <QSettings>
 
 #include "timecodereader.h"
+#include "drivecontrol.h"
 #include "mastertimer.h"
 #include "doc.h"
+
+#define KSettingLtc QStringLiteral("timecode/ltc")
 
 namespace
 {
@@ -49,6 +53,7 @@ int labelFps(int fps)
 TimecodeReader::TimecodeReader(Doc *doc, QObject *parent)
     : QObject(parent)
     , m_doc(doc)
+    , m_ltc(QSettings().value(KSettingLtc, false).toBool())
     , m_fps(0)
 {
     // in the thread the inputs come in: the time goes on to the cuelists
@@ -60,21 +65,66 @@ TimecodeReader::TimecodeReader(Doc *doc, QObject *parent)
 void TimecodeReader::slotInputValueChanged(quint32, quint32 channel, uchar, const QString &key)
 {
     // (the DMX that comes in on that channel has no key)
-    if (channel != kChannel || key.startsWith(QLatin1String("mtc:")) == false)
+    if (channel != kChannel)
         return;
 
     const QStringList parts = key.split(QLatin1Char(':'));
-    if (parts.count() != 3)
+    if (parts.count() == 6 && parts.first() == QLatin1String("arttc"))
+    {
+        const int fps = parts.at(5).toInt();
+        take(ArtNet, timecodeMs(parts.at(1).toInt(), parts.at(2).toInt(), parts.at(3).toInt(), parts.at(4).toInt(), fps), fps);
+        return;
+    }
+    if (parts.count() != 3 || parts.first() != QLatin1String("mtc"))
         return;
     bool msOk = false;
     bool fpsOk = false;
     const qint64 ms = parts.at(1).toLongLong(&msOk);
     const int fps = parts.at(2).toInt(&fpsOk);
-    if (msOk == false || fpsOk == false || ms < 0 || knownFps(fps) == false)
-        return;
+    if (msOk && fpsOk)
+        take(Mtc, ms, fps);
+}
 
+void TimecodeReader::take(Source source, qint64 ms, int fps)
+{
+    if (ms < 0 || knownFps(fps) == false)
+        return;
+    QMutexLocker locker(&m_taking);
+    if (source != m_source && receiving())
+        return;
+    m_source = source;
     m_fps = fps;
     m_doc->masterTimer()->setTimecode(ms, fps);
+}
+
+void TimecodeReader::listenTo(DriveControl *drive)
+{
+    m_drive = drive;
+    connect(drive, &DriveControl::audioSamples, this, &TimecodeReader::hear, Qt::DirectConnection);
+    if (m_ltc)
+        drive->setSamplesWanted(true);
+}
+
+bool TimecodeReader::ltc() const
+{
+    return m_ltc;
+}
+
+void TimecodeReader::setLtc(bool on)
+{
+    if (on == m_ltc)
+        return;
+    m_ltc = on;
+    QSettings().setValue(KSettingLtc, on);
+    if (m_drive != nullptr)
+        m_drive->setSamplesWanted(on);
+    emit ltcChanged();
+}
+
+void TimecodeReader::hear(const short *samples, int count, int sampleRate)
+{
+    if (m_decoder.feed(samples, count, sampleRate))
+        take(Ltc, m_decoder.ms(), m_decoder.fps());
 }
 
 QString TimecodeReader::status() const
@@ -82,9 +132,11 @@ QString TimecodeReader::status() const
     int fps = 0;
     const qint64 ms = m_doc->masterTimer()->timecode(&fps);
     if (ms < 0)
-        return tr("No MIDI timecode");
+        return tr("No timecode");
+    const QString name = m_source == Ltc ? QStringLiteral("LTC") : m_source == ArtNet ? QStringLiteral("Art-Net")
+                                                                                       : QStringLiteral("MTC");
     const QString rate = fps == kFps2997 ? QLocale().toString(29.97, 'f', 2) : QString::number(fps);
-    return tr("MTC %1 · %2 fps").arg(timecodeText(ms, fps), rate);
+    return tr("%1 %2 · %3 fps").arg(name, timecodeText(ms, fps), rate);
 }
 
 bool TimecodeReader::receiving() const

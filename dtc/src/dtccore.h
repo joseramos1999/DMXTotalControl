@@ -158,7 +158,7 @@ class DtcCore : public QObject
     Q_PROPERTY(CommandLine *commands READ commands CONSTANT)
     Q_PROPERTY(CuelistEditor *cuelists READ cuelists CONSTANT)
     Q_PROPERTY(PlaybackManager *playbacks READ playbacks CONSTANT)
-    /** The MIDI timecode that comes in (Timecode cuelists) */
+    /** The timecode that comes in (Timecode cuelists) */
     Q_PROPERTY(TimecodeReader *timecode READ timecode CONSTANT)
     /** The computer during the show: kept awake, its battery, the USB ports */
     Q_PROPERTY(PowerGuard *power READ power CONSTANT)

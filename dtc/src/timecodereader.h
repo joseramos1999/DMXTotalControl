@@ -22,15 +22,21 @@
 
 #include <QObject>
 #include <QString>
+#include <QMutex>
 #include <atomic>
 
+#include "ltcdecoder.h"
+
+class DriveControl;
 class Doc;
 
 /**
- * The MIDI timecode (MTC) of the MIDI inputs that are on: the MIDI plugin
- * sends each time on input channel 532, with the key "mtc:<ms>:<fps>". It
- * goes to the MasterTimer, where the Timecode cuelists that follow a MIDI
- * timecode read it. QML asks status() about ten times a second.
+ * The timecode that comes in from outside: of the MIDI inputs that are on
+ * (MTC), of the Art-Net ones and, with ltc on, of the audio input (LTC). The
+ * plugins send each time on input channel 532, with the key "mtc:<ms>:<fps>"
+ * or "arttc:<h>:<m>:<s>:<f>:<fps>". It goes to the MasterTimer, where the
+ * Timecode cuelists that follow one read it. When two come at once, the first
+ * one counts until it stops. QML asks status() about ten times a second.
  *
  * The frame rates are 24, 25, 29 (29.97 drop-frame) and 30.
  */
@@ -38,14 +44,22 @@ class TimecodeReader : public QObject
 {
     Q_OBJECT
 
+    /** Listens for an LTC timecode on the audio input (of this computer) */
+    Q_PROPERTY(bool ltc READ ltc WRITE setLtc NOTIFY ltcChanged)
+
 public:
-    /** The input channel of the MIDI timecode (CHANNEL_OFFSET_MTC) */
+    /** The input channel of the timecodes (CHANNEL_OFFSET_MTC) */
     static const quint32 kChannel = 532;
 
     explicit TimecodeReader(Doc *doc, QObject *parent = nullptr);
 
-    /** "MTC 01:00:12:05 · 25 fps", or "No MIDI timecode" when none came in
-     *  the last 250 ms */
+    /** The audio input the LTC comes from */
+    void listenTo(DriveControl *drive);
+    bool ltc() const;
+    void setLtc(bool on);
+
+    /** "MTC 01:00:12:05 · 25 fps", "LTC …" or "Art-Net …", or "No timecode"
+     *  when none came in the last 250 ms */
     Q_INVOKABLE QString status() const;
     /** A timecode came in the last 250 ms */
     Q_INVOKABLE bool receiving() const;
@@ -64,13 +78,30 @@ public:
     /** The ms of hh:mm:ss:ff at $fps; -1 when it is not a time at that rate */
     static qint64 timecodeMs(int hours, int minutes, int seconds, int frames, int fps);
 
+signals:
+    void ltcChanged();
+
 private slots:
     void slotInputValueChanged(quint32 universe, quint32 channel, uchar value, const QString &key);
+    /** A piece of the audio input, in its thread */
+    void hear(const short *samples, int count, int sampleRate);
+
+private:
+    enum Source { Mtc, ArtNet, Ltc };
+    /** A time that came, in any thread */
+    void take(Source source, qint64 ms, int fps);
 
 private:
     Doc *m_doc;
+    DriveControl *m_drive = nullptr;
+    bool m_ltc;
     /** (0: none came) */
     std::atomic<int> m_fps;
+    /** The one that counts, chosen one at a time */
+    QMutex m_taking;
+    std::atomic<int> m_source { Mtc };
+    /** only of the audio thread */
+    LtcDecoder m_decoder;
 };
 
 #endif

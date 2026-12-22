@@ -45,6 +45,7 @@ public:
 protected:
     /** @reimpl */
     bool initialize() override;
+    bool isLost() const override;
 
     /** @reimpl */
     virtual void uninitialize() override;

@@ -178,6 +178,10 @@ private:
     /** Helper class used to create or parse ArtNet packets */
     QScopedPointer<ArtNetPacketizer> m_packetizer;
 
+    /** DMX Total Control: the value of the last timecode, another one each
+     *  time (the input drops a value that doesn't change) */
+    uchar m_timecodeSerial = 0;
+
     /** Map of the ArtNet nodes discovered with ArtPoll */
     QHash<QHostAddress, ArtNetNodeInfo> m_nodesList;
 
@@ -203,6 +207,8 @@ private:
     bool handleArtNetDmx(QByteArray const& datagram, QHostAddress const& senderAddress);
     bool handleArtNetTodData(QByteArray const& datagram, QHostAddress const& senderAddress);
     bool handleArtNetRDM(QByteArray const& datagram, QHostAddress const& senderAddress);
+    /** DMX Total Control: a timecode, for every universe with this input */
+    bool handleArtNetTimecode(QByteArray const& datagram);
 
 public:
     // Handle a packet received to the ArtNet port.
@@ -216,6 +222,8 @@ protected slots:
 
 signals:
     void valueChanged(quint32 universe, quint32 input, quint32 channel, uchar value);
+    /** DMX Total Control: the same with a key (the timecode) */
+    void keyValueChanged(quint32 universe, quint32 input, quint32 channel, uchar value, const QString &key);
 
     void rdmValueChanged(quint32 universe, quint32 line, QVariantMap data);
 };

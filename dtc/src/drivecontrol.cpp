@@ -84,6 +84,8 @@ bool DriveControl::attachCapture()
     connect(capture.data(), SIGNAL(dataProcessed(double*,int,double,quint32)),
             this, SLOT(slotAudioData(double*,int,double,quint32)), Qt::DirectConnection);
     connect(capture.data(), SIGNAL(beatHeard(double)), this, SLOT(slotBeatHeard(double)), Qt::DirectConnection);
+    connect(capture.data(), SIGNAL(samplesRead(const short*,int,int)),
+            this, SLOT(slotSamplesRead(const short*,int,int)), Qt::DirectConnection);
     capture->registerBandsNumber(16);
     m_capture = capture;
     return true;
@@ -99,6 +101,11 @@ void DriveControl::detachCapture()
     m_levelPermille.storeRelaxed(0);
 }
 
+bool DriveControl::othersListen() const
+{
+    return m_beatsWanted || m_bandsWanted || m_samplesWanted;
+}
+
 void DriveControl::slotDocClearing()
 {
     // (the show lets its audio input go: this one too, before it goes)
@@ -107,7 +114,7 @@ void DriveControl::slotDocClearing()
 
 void DriveControl::slotDocCleared()
 {
-    if (m_pulseEnabled == false && m_beatsWanted == false && m_bandsWanted == false)
+    if (m_pulseEnabled == false && othersListen() == false)
         return;
     if (attachCapture() == false && m_pulseEnabled)
     {
@@ -163,7 +170,7 @@ void DriveControl::setPulseEnabled(bool enable)
     else
     {
         // (the input it listens to: the show may have another one now)
-        if (m_beatsWanted == false && m_bandsWanted == false)
+        if (othersListen() == false)
             detachCapture();
         m_levelTimer->stop();
         slotUpdateLevel();
@@ -178,7 +185,7 @@ bool DriveControl::setBeatsWanted(bool wanted)
     if (wanted && m_capture.isNull() && attachCapture() == false)
         return false;
     m_beatsWanted = wanted;
-    if (wanted == false && m_pulseEnabled == false && m_bandsWanted == false)
+    if (m_pulseEnabled == false && othersListen() == false)
         detachCapture();
     return true;
 }
@@ -189,7 +196,17 @@ void DriveControl::setBandsWanted(bool wanted)
     m_bandsWanted = wanted;
     if (wanted && m_capture.isNull())
         attachCapture();
-    else if (wanted == false && m_pulseEnabled == false && m_beatsWanted == false)
+    else if (m_pulseEnabled == false && othersListen() == false)
+        detachCapture();
+}
+
+void DriveControl::setSamplesWanted(bool wanted)
+{
+    // (no input now: with the next one, as the bands)
+    m_samplesWanted = wanted;
+    if (wanted && m_capture.isNull())
+        attachCapture();
+    else if (m_pulseEnabled == false && othersListen() == false)
         detachCapture();
 }
 
@@ -233,7 +250,7 @@ QStringList DriveControl::audioInputs() const
 
 void DriveControl::restartInput()
 {
-    if (m_pulseEnabled == false && m_beatsWanted == false && m_bandsWanted == false)
+    if (m_pulseEnabled == false && othersListen() == false)
         return;
 
     // the capture stops when nobody listens to it, and opens the input
@@ -280,6 +297,12 @@ void DriveControl::slotBeatHeard(double bpm)
     // (the input may be on for the pulses only)
     if (m_beatsWanted)
         emit audioBeat(bpm);
+}
+
+void DriveControl::slotSamplesRead(const short *samples, int count, int sampleRate)
+{
+    if (m_samplesWanted)
+        emit audioSamples(samples, count, sampleRate);
 }
 
 void DriveControl::slotPulse()

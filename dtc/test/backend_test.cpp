@@ -2874,6 +2874,8 @@ private slots:
     void mvrImport();
     void mvrImportTypes();
     void mvrImportEdges();
+    void ltcTimecode();
+    void artNetTimecode();
 
 private:
     Doc *m_doc = nullptr;
@@ -24473,6 +24475,11 @@ public:
     }
     void setVolume(qreal volume) override { Q_UNUSED(volume) }
     void feed(quint32 power) { emit dataProcessed(nullptr, 0, 0.0, power); }
+    void feedAudio(const QVector<short> &audio)
+    {
+        for (int at = 0; at + 2048 <= audio.count(); at += 2048)
+            emit samplesRead(audio.constData() + at, 2048, 44100);
+    }
 
 protected:
     bool initialize() override { return false; }
@@ -54976,7 +54983,7 @@ void Backend_Test::timecodeReader()
     InputOutputMap *io = core.doc()->inputOutputMap();
     QCOMPARE(timer->timecode(), qint64(-1));
     QVERIFY(reader->receiving() == false);
-    QCOMPARE(reader->status(), QString("No MIDI timecode"));
+    QCOMPARE(reader->status(), QString("No timecode"));
     QCOMPARE(reader->frameRate(), 25);
 
     /* not a timecode */
@@ -55005,7 +55012,7 @@ void Backend_Test::timecodeReader()
     QTest::qWait(300);
     QCOMPARE(timer->timecode(), qint64(-1));
     QVERIFY(reader->receiving() == false);
-    QCOMPARE(reader->status(), QString("No MIDI timecode"));
+    QCOMPARE(reader->status(), QString("No timecode"));
     QCOMPARE(reader->frameRate(), 25);
 
     /* offsets: hours first */
@@ -55508,7 +55515,7 @@ void Backend_Test::qlcExportTimecode()
     // a MIDI timecode
     cl->setTcSource(Cuelist::TcMtc);
     QCOMPARE(QlcExchange::toSteps(m_doc, cl, true).lost,
-             QStringList({ "Timecode: the steps run from the first GO; the MIDI timecode isn't followed" }));
+             QStringList({ "Timecode: the steps run from the first GO; the external timecode isn't followed" }));
     cl->setTcSource(Cuelist::TcInternal);
 
     // the first cue at 0:05: the list holds nothing until then, the steps
@@ -55531,7 +55538,7 @@ void Backend_Test::qlcExportTimecode()
     QCOMPARE(steps.lost, QStringList({ ownClock, "Timecode: the first step plays at the GO, not 5 s after it" }));
     cl->setTcSource(Cuelist::TcMtc);
     QCOMPARE(QlcExchange::toSteps(m_doc, cl, true).lost,
-             QStringList({ "Timecode: the steps run from the first GO; the MIDI timecode isn't followed" }));
+             QStringList({ "Timecode: the steps run from the first GO; the external timecode isn't followed" }));
     cl->setTcSource(Cuelist::TcInternal);
     // the earliest time counts (cue 1 without one), in the language of the
     // program: 10,25 s in Spanish
@@ -112748,6 +112755,311 @@ void Backend_Test::mvrImportEdges()
                          "far").value("status").toString(), QString("generic"));
     QCOMPARE(patch->tablePreviewData(rig(QByteArray("<Fixture/>").repeated(10001), {})).value("error").toString(),
              QString("This isn't the rig of a visualizer (MVR)"));
+}
+
+/*********************************************************************
+ * Ola AH: the timecode of the audio input (LTC) and of Art-Net
+ *********************************************************************/
+
+#include "ltcdecoder.h"
+#include "arttimecode.h"
+
+/** $frames frames of LTC from $h:$m:$s:$f, as the audio of a sound card */
+static QVector<short> ltcAudio(int h, int m, int s, int f, int fps, int frames, int rate, double loud = 9000.0)
+{
+    const double bit = rate / ((fps == 29 ? 30.0 / 1.001 : double(fps)) * 80.0);
+    QList<double> edges;
+    double at = 0.0;
+    for (int n = 0; n < frames; n++)
+    {
+        quint64 data = 0;
+        const auto put = [&](int value, int units, int tens) {
+            data |= quint64(value % 10) << units | quint64(value / 10) << tens;
+        };
+        put(f, 0, 8);
+        put(s, 16, 24);
+        put(m, 32, 40);
+        put(h, 48, 56);
+        // (the user bits: anything)
+        data |= quint64(n & 15) << 4 | quint64(~n & 15) << 60 | quint64(fps == 29) << 10;
+        for (int b = 0; b < 80; b++)
+        {
+            edges << at;
+            if (b < 64 ? data >> b & 1 : 0xBFFC >> (b - 64) & 1)
+                edges << at + bit / 2.0;
+            at += bit;
+        }
+        if (++f == (fps == 29 ? 30 : fps))
+        {
+            f = 0;
+            s = (s + 1) % 60;
+            m += s == 0;
+            if (fps == 29 && s == 0 && m % 10 != 0)
+                f = 2;
+        }
+    }
+    QVector<short> audio(qRound(at));
+    bool high = false;
+    for (int i = 0, e = 0; i < audio.count(); i++)
+    {
+        for (; e < edges.count() && edges.at(e) <= i; e++)
+            high = !high;
+        // (some noise and a sound card that isn't centred)
+        audio[i] = short((high ? loud : -loud) + 500.0 + (i * 7919 % 401 - 200));
+    }
+    return audio;
+}
+
+void Backend_Test::ltcTimecode()
+{
+    // the four frame rates, at two of the audio, loud and quiet, from the
+    // middle of a frame: the time at the end of each piece, to 2 ms
+    for (int rate : { 44100, 48000 })
+        for (int fps : { 24, 25, 29, 30 })
+            for (double loud : { 25000.0, 900.0 })
+            {
+                const QVector<short> audio = ltcAudio(1, 9, 58, 3, fps, fps * 4, rate, loud);
+                const int from = 500;
+                LtcDecoder decoder;
+                int pieces = 0, heard = 0;
+                for (int at = from; at + 2048 <= audio.count(); at += 2048)
+                {
+                    pieces++;
+                    if (decoder.feed(audio.constData() + at, 2048, rate) == false)
+                        continue;
+                    heard++;
+                    const qint64 now = TimecodeReader::timecodeMs(1, 9, 58, 3, fps) + qRound64(1000.0 * (at + 2048) / rate);
+                    QVERIFY2(qAbs(decoder.ms() - now) <= 2, qPrintable(QString("%1 %2 fps: %3 not %4").arg(rate).arg(fps).arg(decoder.ms()).arg(now)));
+                    QCOMPARE(decoder.fps(), fps);
+                }
+                QVERIFY2(heard >= pieces - 4, qPrintable(QString("%1 %2: %3 of %4").arg(rate).arg(fps).arg(heard).arg(pieces)));
+            }
+
+    // a jump: a frame of the other side is not enough, the next one is
+    {
+        LtcDecoder decoder;
+        QVERIFY(decoder.feed(ltcAudio(1, 0, 0, 0, 25, 5, 48000).constData(), 5 * 1920, 48000));
+        QVERIFY(decoder.feed(ltcAudio(2, 0, 0, 0, 25, 1, 48000).constData(), 1920, 48000) == false);
+        QVERIFY(decoder.feed(ltcAudio(2, 0, 0, 1, 25, 5, 48000).constData(), 5 * 1920, 48000));
+        QVERIFY(qAbs(decoder.ms() - 7200240) <= 2);
+    }
+    // both in one piece: the time is the one of the frames that agree (the
+    // one after the jump may be anything)
+    for (int hour : { 2, 23 })
+    {
+        LtcDecoder decoder;
+        QVector<short> both = ltcAudio(1, 0, 0, 0, 25, 6, 48000);
+        both += ltcAudio(hour, 0, 0, 0, 25, 1, 48000);
+        both += ltcAudio(5, 0, 0, 0, 25, 1, 48000).first(300);
+        QVERIFY(decoder.feed(both.constData(), int(both.count()), 48000));
+        QVERIFY2(qAbs(decoder.ms() - 3600286) <= 2, qPrintable(QString::number(decoder.ms())));
+        QCOMPARE(decoder.fps(), 25);
+    }
+    // from another speed: it finds the length of the new bits
+    for (int fps : { 24, 25, 30 })
+    {
+        LtcDecoder decoder;
+        const QVector<short> fast = ltcAudio(1, 0, 0, 0, 30, 30, 42000), slow = ltcAudio(1, 0, 0, 0, 24, 30, 54000);
+        const QVector<short> next = ltcAudio(4, 0, 0, 0, fps, 30, 48000);
+        for (const QVector<short> &before : { fast, slow, fast })
+        {
+            decoder.feed(before.constData(), int(before.count()), 48000);
+            QVERIFY(decoder.feed(next.constData(), int(next.count()), 48000));
+            QVERIFY2(decoder.ms() > 14400000 && decoder.fps() == fps, qPrintable(QString("%1 fps: %2").arg(fps).arg(decoder.ms())));
+        }
+    }
+    // noise, a tone as fast as its bits and silence are not a timecode
+    {
+        LtcDecoder decoder;
+        QVector<short> noise(441000), tone(441000), silence(44100);
+        QRandomGenerator random(7);
+        for (int i = 0; i < noise.count(); i++)
+        {
+            noise[i] = short(random.bounded(-20000, 20000));
+            tone[i] = short(15000.0 * std::sin(2.0 * M_PI * 1000.0 * i / 44100.0));
+        }
+        QVERIFY(decoder.feed(noise.constData(), int(noise.count()), 44100) == false);
+        QVERIFY(decoder.feed(tone.constData(), int(tone.count()), 44100) == false);
+        QVERIFY(decoder.feed(silence.constData(), int(silence.count()), 44100) == false);
+    }
+
+    // from the audio input to the cuelists: only with the option on, also
+    // with the next show, and remembered
+    ScopedTestSettings settings;
+    const QVector<short> hour = ltcAudio(1, 0, 0, 0, 25, 25, 44100);
+    MasterTimer *timer = m_doc->masterTimer();
+    InputOutputMap *io = m_doc->inputOutputMap();
+    {
+        SilentDrive drive(m_doc);
+        TimecodeReader reader(m_doc);
+        reader.listenTo(&drive);
+        QVERIFY(reader.ltc() == false);
+        QVERIFY(drive.input() == nullptr);
+        QSignalSpy changed(&reader, SIGNAL(ltcChanged()));
+        reader.setLtc(true);
+        reader.setLtc(true);
+        QCOMPARE(changed.count(), 1);
+        QVERIFY(drive.input() != nullptr);
+        drive.input()->feedAudio(hour);
+        QVERIFY2(reader.status().startsWith("LTC 01:00:00:2") && reader.status().endsWith("25 fps"), qPrintable(reader.status()));
+        const qint64 now = timer->timecode();
+        QVERIFY(now > 3600800 && now <= 3601000);
+
+        // another one at the same time waits until this one stops
+        emit io->inputValueChanged(0, TimecodeReader::kChannel, 9, QStringLiteral("mtc:3723160:30"));
+        QVERIFY(reader.status().startsWith("LTC "));
+        QCOMPARE(reader.frameRate(), 25);
+        QTest::qWait(300);
+        QCOMPARE(reader.status(), QString("No timecode"));
+        emit io->inputValueChanged(0, TimecodeReader::kChannel, 10, QStringLiteral("mtc:3723160:25"));
+        QCOMPARE(reader.status(), QString("MTC 01:02:03:04 · 25 fps"));
+        QTest::qWait(300);
+
+        // Pulse on and off, and another show: it goes on listening
+        drive.setPulseEnabled(true);
+        drive.setPulseEnabled(false);
+        drive.input()->feedAudio(hour);
+        QVERIFY(reader.status().startsWith("LTC "));
+        m_doc->clearContents();
+        QTest::qWait(300);
+        QVERIFY(drive.input() != nullptr);
+        drive.input()->feedAudio(hour);
+        QVERIFY(reader.status().startsWith("LTC "));
+
+        // the bands and the beats let go: the timecode still needs the input
+        drive.setBandsWanted(true);
+        drive.setBandsWanted(false);
+        drive.setBeatsWanted(true);
+        drive.setBeatsWanted(false);
+        QTest::qWait(300);
+        drive.input()->feedAudio(hour);
+        QVERIFY(reader.status().startsWith("LTC "));
+    }
+    QTest::qWait(300);
+    {
+        SilentDrive drive(m_doc);
+        TimecodeReader reader(m_doc);
+        QVERIFY(reader.ltc());
+        reader.listenTo(&drive);
+        QVERIFY(drive.input() != nullptr);
+        reader.setLtc(false);
+        drive.input()->feedAudio(hour);
+        QCOMPARE(reader.status(), QString("No timecode"));
+    }
+
+    // a sound card that isn't there yet, only gives two channels and goes
+    // away once: both channels are read, as one, and it is opened again
+    class StereoCapture : public AudioCapture
+    {
+    public:
+        explicit StereoCapture(const QVector<short> &audio) : m_audio(audio) {}
+        ~StereoCapture() override { stop(); }
+        void setVolume(qreal volume) override { Q_UNUSED(volume) }
+
+    protected:
+        bool initialize() override
+        {
+            const bool there = ++m_opened != 1;
+            m_channels = there ? 2 : 0;
+            m_sampleRate = there ? 48000 : 0;
+            return there;
+        }
+        bool isLost() const override { return m_opened == 2 && m_at >= 20480; }
+        void uninitialize() override {}
+        void suspend() override {}
+        void resume() override {}
+        qint64 latency() const override { return 0; }
+        bool readAudio(int maxSize) override
+        {
+            if (maxSize != 4096 || m_at + 2048 > m_audio.count())
+                return false;
+            for (int i = 0; i < 2048; i++, m_at++)
+                m_audioBuffer[2 * i] = m_audioBuffer[2 * i + 1] = m_audio.at(m_at);
+            return true;
+        }
+
+    public:
+        std::atomic_int m_opened { 0 };
+
+    private:
+        QVector<short> m_audio;
+        int m_at = 0;
+    };
+    class StereoDrive : public DriveControl
+    {
+    public:
+        StereoDrive(Doc *doc, const QVector<short> &audio)
+            : DriveControl(doc)
+            , m_input(new StereoCapture(audio))
+        {
+        }
+        QSharedPointer<StereoCapture> m_input;
+
+    protected:
+        QSharedPointer<AudioCapture> inputCapture() const override { return m_input; }
+    };
+    StereoDrive drive(m_doc, ltcAudio(3, 0, 0, 0, 30, 60, 48000));
+    TimecodeReader reader(m_doc);
+    QCOMPARE(reader.frameRate(), 25);
+    reader.listenTo(&drive);
+    reader.setLtc(true);
+    QTRY_COMPARE_WITH_TIMEOUT(reader.frameRate(), 30, 10000);
+    QTRY_COMPARE_WITH_TIMEOUT(drive.m_input->m_opened.load(), 3, 5000);
+    reader.setLtc(false);
+}
+
+void Backend_Test::artNetTimecode()
+{
+    // an ArtTimeCode packet, as the plugin reads it
+    const auto packet = [](int h, int m, int s, int f, int type) {
+        QByteArray data("Art-Net\0\x00\x97\x00\x0e\x00\x00", 14);
+        for (int value : { f, s, m, h, type })
+            data.append(char(value));
+        return data;
+    };
+    QCOMPARE(artTimecodeKey(packet(1, 2, 3, 4, 1)), QString("arttc:1:2:3:4:25"));
+    QCOMPARE(artTimecodeKey(packet(23, 59, 59, 23, 0)), QString("arttc:23:59:59:23:24"));
+    QCOMPARE(artTimecodeKey(packet(0, 1, 0, 2, 2)), QString("arttc:0:1:0:2:29"));
+    QCOMPARE(artTimecodeKey(packet(0, 0, 0, 0, 3)), QString("arttc:0:0:0:0:30"));
+    QVERIFY(artTimecodeKey(packet(1, 2, 3, 4, 4)).isEmpty());
+    QVERIFY(artTimecodeKey(packet(1, 2, 3, 4, 200)).isEmpty());
+    QVERIFY(artTimecodeKey(packet(1, 2, 3, 4, 1).left(18)).isEmpty());
+    QVERIFY(artTimecodeKey(QByteArray()).isEmpty());
+    // (only the main stream of a source)
+    QVERIFY(artTimecodeKey(packet(1, 2, 3, 4, 1).replace(13, 1, "\x01")).isEmpty());
+
+    // and to the cuelists, the times that are one
+    ScopedTestSettings settings;
+    TempUserFolder folder;
+    if (folder.active() == false)
+        QSKIP("the user folder can't be moved here");
+    DtcCore core;
+    TimecodeReader *reader = core.timecode();
+    MasterTimer *timer = core.doc()->masterTimer();
+    InputOutputMap *io = core.doc()->inputOutputMap();
+    const auto come = [&](const QString &key) { emit io->inputValueChanged(0, TimecodeReader::kChannel, 1, key); };
+    for (const char *bad : { "arttc:24:0:0:0:25", "arttc:1:2:3:25:25", "arttc:1:60:0:0:25", "arttc:1:2:3:4:26", "arttc:1:2:3:4", "arttc" })
+    {
+        come(bad);
+        QCOMPARE(timer->timecode(), qint64(-1));
+    }
+    come(artTimecodeKey(packet(1, 2, 3, 4, 1)));
+    QCOMPARE(timer->timecode(), qint64(3723160));
+    QCOMPARE(reader->status(), QString("Art-Net 01:02:03:04 · 25 fps"));
+
+    // its channel is no control to learn; the DMX that comes in still is
+    if (loadTestNet(core, { "127.0.0.1", "10.0.0.5" }) == nullptr)
+        QSKIP("the test plugin isn't here");
+    QVERIFY(io->setInputPatch(0, "Test Net", "", "", 1));
+    ControlMapper *mapping = core.mapping();
+    mapping->clearMonitor();
+    emit io->inputValueChanged(0, TimecodeReader::kChannel, 5, QStringLiteral("arttc:1:2:3:4:25"));
+    QCOMPARE(mapping->monitor().count(), 0);
+    emit io->inputValueChanged(0, 511, 5, QString());
+    QCOMPARE(mapping->monitor().count(), 1);
+    // (the buttons of a DJ program come on channels past the 512)
+    emit io->inputValueChanged(0, 40000, 5, QStringLiteral("Drop"));
+    QCOMPARE(mapping->monitor().count(), 2);
 }
 
 #include "backend_test.moc"

@@ -308,7 +308,7 @@ Em uma cuelist **“Override”**, o fader do [playback](playbacks.md#o-fader) d
 Uma cuelist **“Timecode”** lança cada cue na sua hora em um relógio:
 
 - Cada cue tem a sua **HORA** (horas:minutos:segundos.centésimos). A coluna **HORA** substitui **DISPARO**. Digite a hora (“00:01:23.40”, “1:23.4” ou “83.4”) ou use a roda. Se você a apagar, a cue fica sem hora e o relógio não a lança.
-- **“Relógio”**: **“Relógio próprio”** ou **“Timecode MIDI (MTC)”** (veja abaixo). Com o relógio próprio, o GO lança a cuelist e põe o relógio em marcha em 00:00, ou na hora da cue em que ela está (a escolhida com “Ir para a cue” ou, com “Ao liberar, voltar à cue 1” desligado, a seguinte depois de liberá-la).
+- **“Relógio”**: **“Relógio próprio”** ou **“Timecode externo”** (veja abaixo). Com o relógio próprio, o GO lança a cuelist e põe o relógio em marcha em 00:00, ou na hora da cue em que ela está (a escolhida com “Ir para a cue” ou, com “Ao liberar, voltar à cue 1” desligado, a seguinte depois de liberá-la).
 - Soa a última cue da lista cuja hora já chegou. Antes da hora da primeira cue, a cuelist não mostra nada.
 - Ao passar para a cue seguinte, a cue faz o seu fade. Um salto (para trás ou de várias cues) vai direto ao visual daquela hora, sem fade.
 - O GO passa para a cue seguinte com o seu fade, e o relógio salta para a hora dela. Voltar vai para a cue anterior e a sua hora, sem fade (com um tempo fixo em **“Voltar”**, nesse tempo). “Ir para a cue” põe o relógio na hora dela. Com uma cue sem hora, o relógio continua como ia.
@@ -321,11 +321,11 @@ Uma cuelist **“Timecode”** lança cada cue na sua hora em um relógio:
 - Ao escolher “Timecode”, as cues sem hora recebem uma: 00:00 a primeira e 5 s a mais que a anterior as outras.
 - Numa [super cena](escenas.md#super-cenas), o relógio é a linha do tempo.
 
-Com **“Timecode MIDI (MTC)”**, a cuelist segue o timecode que uma DAW, um reprodutor de vídeo ou um gerador de timecode envia para uma entrada MIDI:
+Com **“Timecode externo”**, a cuelist segue o timecode que uma DAW, um reprodutor de vídeo ou um gerador de timecode envia, por MIDI (MTC), pela rede (Art-Net) ou como áudio (LTC):
 
-- Ative a entrada do dispositivo MIDI em [Mapeamentos › Dispositivos](mapeos.md#dispositivos). Não é preciso nenhum mapeamento.
+- MTC e Art-Net: ative a entrada deles em [Mapeamentos › Dispositivos](mapeos.md#dispositivos). Não é preciso nenhum mapeamento. LTC: conecte-o à entrada de áudio e ative **“Timecode LTC”** em [Opções › Áudio](opciones.md#áudio). Se chegarem dois ao mesmo tempo, vale o primeiro até ele parar.
 - **“Deslocamento”**: o timecode em que fica o 00:00 da cuelist, em horas:minutos:segundos:quadros (por exemplo “01:00:00:00”). Antes dessa hora, a cuelist não mostra nada.
-- Ao lado aparece o timecode que chega, **“MTC 01:00:12:05 · 25 fps”**, ou **“Sem timecode MIDI”**.
+- Ao lado aparece o timecode que chega, **“MTC 01:00:12:05 · 25 fps”** (ou “LTC” ou “Art-Net”), ou **“Sem timecode”**.
 - Taxas de quadros: 24, 25, 29,97 drop-frame e 30.
 - Ao lançá-la, a cuelist espera o timecode e vai direto à cue daquela hora. Se for a primeira cue, a cue faz o seu fade.
 - Se o timecode parar ou cair, a cuelist fica na sua cue. Se ele voltar de outra hora (um retrocesso ou um salto), a cuelist vai direto à cue daquela hora, sem fade.
@@ -486,7 +486,7 @@ Cada passo guarda tudo o que o palco mostra nessa cue, e a nota dele diz o núme
 Abaixo de cada cuelist, a janela avisa o que não passa:
 
 - “Chase” com “BPM do show” ou com um ritmo marcado: os passos mantêm um BPM fixo, pelo seu multiplicador: o do show naquele momento com “BPM do show”, senão o da cuelist. Não seguem o ritmo marcado.
-- “Timecode”: os passos correm desde o primeiro GO; não seguem o timecode MIDI nem a linha do tempo de uma super cena. O primeiro passo toca com o GO, não na hora da sua cue. Em uma cue sem hora, param até um GO.
+- “Timecode”: os passos correm desde o primeiro GO; não seguem o timecode externo nem a linha do tempo de uma super cena. O primeiro passo toca com o GO, não na hora da sua cue. Em uma cue sem hora, param até um GO.
 - “Submaster”: os passos começam com um GO, não com o fader.
 - “Override”: os passos se misturam com o que está abaixo como os outros.
 - Os FX: só seus valores base.

@@ -211,7 +211,7 @@ DtcCore::DtcCore(QObject *parent)
     m_playbacks = new PlaybackManager(m_doc, m_programmer, m_cuelists, m_settings, this);
     // (PB 3 selects a playback; GO and BACK go through the playbacks)
     m_commands->setPlaybacks(m_playbacks);
-    // the MIDI timecode of the inputs that are on, for the Timecode cuelists
+    // the timecode that comes in, for the Timecode cuelists
     m_timecode = new TimecodeReader(m_doc, this);
     m_surface = new ShowSurface(m_doc, m_zones, this);
     // a scene a fader of the SHOW holds up: only that fader stops it, not
@@ -223,6 +223,7 @@ DtcCore::DtcCore(QObject *parent)
     m_drive = new DriveControl(m_doc, this);
     m_tempo = new TempoSource(m_doc, m_drive, this);
     m_music = new MusicLevels(m_drive, this);
+    m_timecode->listenTo(m_drive);
     m_messages = new MessageSender(this, this);
     m_liveUpdate = new LiveUpdate(this);
     m_clone = new FixtureClone(this);

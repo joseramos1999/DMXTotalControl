@@ -131,6 +131,7 @@ Saving over such a file (Save, “Save as…”, “Back to this version”) ask
 ## Audio
 
 - **Audio input**: the microphone or line input that **Pulse** and the audio matrices listen to. **“System default”** uses the one set in the operating system. Pulse changes input at once; an audio matrix that is already playing, the next time it starts. A chosen input that is not connected now shows as “(not connected)”, and meanwhile the default one is used.
+- **LTC timecode**: the “Timecode” cuelists with an [external timecode](escenas.md#cuelist-options) follow the LTC that comes in on the audio input, forwards and at its normal speed. A stereo input has its two channels mixed: don’t put music on the other one. It belongs to this computer, not to the show.
 - **Tempo of the show**: where the BPM comes from. It belongs to this computer, not to the show. The FX at “BPM of the show”, the scenes in BPM and the chases follow it by themselves.
   - **“By hand (Tap)”**: the one you tap or write, as always.
   - **“Listen to the music”**: the one of the music in the audio input.

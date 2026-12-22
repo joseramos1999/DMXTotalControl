@@ -874,6 +874,11 @@ Item {
                             }
                         }
                         OptionRow {
+                            label: qsTr("LTC timecode")
+                            hint: qsTr("The Timecode cuelists follow the LTC that comes in on the audio input")
+                            AppSwitch { checked: Core.timecode.ltc; onToggled: Core.timecode.ltc = checked }
+                        }
+                        OptionRow {
                             label: qsTr("Tempo of the show")
                             hint: Core.tempo.status
                             ComboBox {

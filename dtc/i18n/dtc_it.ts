@@ -2299,10 +2299,6 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Il timecode guida la cuelist, anche in una super scena: GO e Indietro non fanno nulla</translation>
     </message>
     <message>
-        <source>MIDI timecode (MTC)</source>
-        <translation>Timecode MIDI (MTC)</translation>
-    </message>
-    <message>
         <source>Offset</source>
         <translation>Offset</translation>
     </message>
@@ -2311,8 +2307,12 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Il timecode in cui si trova lo 00:00 della cuelist</translation>
     </message>
     <message>
-        <source>Turn on the input of the MIDI device in Mappings › Devices</source>
-        <translation>Attiva l&apos;ingresso del dispositivo MIDI in Mappature › Dispositivi</translation>
+        <source>External timecode</source>
+        <translation>Timecode esterno</translation>
+    </message>
+    <message>
+        <source>Turn on its MIDI or Art-Net input in Mappings › Devices, or LTC in Options › Audio</source>
+        <translation>Attiva il suo ingresso MIDI o Art-Net in Mappature › Dispositivi, o l'LTC in Opzioni › Audio</translation>
     </message>
 </context>
 <context>
@@ -9697,6 +9697,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>The whole remote control</source>
         <translation>Tutto il controllo remoto</translation>
     </message>
+    <message>
+        <source>LTC timecode</source>
+        <translation>Timecode LTC</translation>
+    </message>
+    <message>
+        <source>The Timecode cuelists follow the LTC that comes in on the audio input</source>
+        <translation>Le cuelist Timecode seguono l'LTC che arriva dall'ingresso audio</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -13097,10 +13105,6 @@ Aggiungine alcune nella pagina Patch.</translation>
         <translation>Chase: i passi mantengono %1 BPM; non seguono il ritmo battuto</translation>
     </message>
     <message>
-        <source>Timecode: the steps run from the first GO; the MIDI timecode isn&apos;t followed</source>
-        <translation>Timecode: i passi scorrono dal primo GO; non seguono il timecode MIDI</translation>
-    </message>
-    <message>
         <source>Timecode: the steps run from the first GO; the timeline of a super scene isn&apos;t followed</source>
         <translation>Timecode: i passi scorrono dal primo GO; non seguono la timeline di una super scena</translation>
     </message>
@@ -13237,6 +13241,10 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>controls that follow the music aren't carried</source>
         <translation>i controlli che seguono la musica non passano</translation>
+    </message>
+    <message>
+        <source>Timecode: the steps run from the first GO; the external timecode isn&apos;t followed</source>
+        <translation>Timecode: i passi scorrono dal primo GO; non seguono il timecode esterno</translation>
     </message>
 </context>
 <context>
@@ -17465,12 +17473,12 @@ Aggiungine alcune nella pagina Patch.</translation>
 <context>
     <name>TimecodeReader</name>
     <message>
-        <source>No MIDI timecode</source>
-        <translation>Nessun timecode MIDI</translation>
+        <source>No timecode</source>
+        <translation>Nessun timecode</translation>
     </message>
     <message>
-        <source>MTC %1 · %2 fps</source>
-        <translation>MTC %1 · %2 fps</translation>
+        <source>%1 %2 · %3 fps</source>
+        <translation>%1 %2 · %3 fps</translation>
     </message>
 </context>
 <context>

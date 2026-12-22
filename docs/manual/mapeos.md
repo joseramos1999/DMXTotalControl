@@ -20,7 +20,7 @@ Un dispositivo **OSC** activado muestra debajo **«Escucha en el puerto»** y **
 
 Un mapeo de un dispositivo que no está conectado se conserva y vuelve a funcionar cuando lo conectas (consulta [Si se desconecta un controlador](mapeos.md#si-se-desconecta-un-controlador)). Un controlador con mapeos que no está conectado, no está activado o no se abre sale como grave en [«Revisar»](patch.md#revisar-el-montaje); si solo sus LED salen por la salida de otro aparato, como aviso. Desactivar el dispositivo que se quedó con su número no lo quita del show: al guardar se sigue guardando el controlador del show.
 
-La entrada de un dispositivo MIDI también trae su timecode MIDI (MTC) a las [cuelists «Timecode»](escenas.md#opciones-de-la-cuelist) que lo siguen. Basta con activar su **«Entrada»**; no hace falta ningún mapeo.
+La entrada de un dispositivo MIDI también trae su timecode MIDI (MTC) a las [cuelists «Timecode»](escenas.md#opciones-de-la-cuelist) que lo siguen. Basta con activar su **«Entrada»**; no hace falta ningún mapeo. La de Art-Net trae igual el timecode de la red.
 
 ### La música
 

@@ -3462,8 +3462,8 @@ void ControlMapper::slotInputValueChanged(quint32 universe, quint32 channel, uch
     QString device = deviceKeyOf(universe, &kind);
     if (device.isEmpty())
         return;
-    // MIDI beat clock: far too many messages, and not a control
-    if (kind == "midi" && (channel & 0x0FFF) >= 529)
+    // MIDI beat clock and the timecodes: far too many messages, and not a control
+    if ((kind == "midi" && (channel & 0x0FFF) >= 529) || key.startsWith(QLatin1String("arttc:")))
         return;
     handleInput(kind, device, channel, kind == "osc" ? key : QString(), value);
 }

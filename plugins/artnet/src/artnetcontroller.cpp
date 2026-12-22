@@ -18,6 +18,7 @@
 */
 
 #include "artnetcontroller.h"
+#include "arttimecode.h"
 #include "rdmprotocol.h"
 
 #include <QMutexLocker>
@@ -533,6 +534,18 @@ bool ArtNetController::handleArtNetRDM(const QByteArray &datagram, const QHostAd
     return false;
 }
 
+bool ArtNetController::handleArtNetTimecode(QByteArray const& datagram)
+{
+    // (a line that is only an output leaves it to the next one, as the DMX)
+    const QString key = (type() & Input) ? artTimecodeKey(datagram) : QString();
+    if (key.isEmpty())
+        return false;
+    m_timecodeSerial = m_timecodeSerial % 254 + 1;
+    emit keyValueChanged(UINT_MAX, m_line, ARTNET_TIMECODE_CHANNEL, m_timecodeSerial, key);
+    ++m_packetReceived;
+    return true;
+}
+
 bool ArtNetController::handlePacket(QByteArray const& datagram, QHostAddress const& senderAddress)
 {
     //if (senderAddress.toIPv4Address() == m_ipAddr.toIPv4Address())
@@ -557,6 +570,8 @@ bool ArtNetController::handlePacket(QByteArray const& datagram, QHostAddress con
                 return handleArtNetTodData(datagram, senderAddress);
             case ARTNET_RDM:
                 return handleArtNetRDM(datagram, senderAddress);
+            case ARTNET_TIMECODE:
+                return handleArtNetTimecode(datagram);
             default:
                 qDebug().nospace().noquote() << "[ArtNet] opCode not supported yet (0x" << QString::number(opCode, 16) << ")";
                 break;

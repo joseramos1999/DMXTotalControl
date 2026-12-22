@@ -178,6 +178,8 @@ bool ArtNetPlugin::openOutput(quint32 output, quint32 universe)
                                                             output, this);
         connect(controller, SIGNAL(valueChanged(quint32,quint32,quint32,uchar)),
                 this, SIGNAL(valueChanged(quint32,quint32,quint32,uchar)));
+        connect(controller, SIGNAL(keyValueChanged(quint32,quint32,quint32,uchar,QString)),
+                this, SIGNAL(valueChanged(quint32,quint32,quint32,uchar,QString)));
         connect(controller, SIGNAL(rdmValueChanged(quint32, quint32, QVariantMap)),
                 this , SIGNAL(rdmValueChanged(quint32, quint32, QVariantMap)));
         m_IOmapping[output].controller = controller;
@@ -248,6 +250,8 @@ bool ArtNetPlugin::openInput(quint32 input, quint32 universe)
                                                             input, this);
         connect(controller, SIGNAL(valueChanged(quint32,quint32,quint32,uchar)),
                 this, SIGNAL(valueChanged(quint32,quint32,quint32,uchar)));
+        connect(controller, SIGNAL(keyValueChanged(quint32,quint32,quint32,uchar,QString)),
+                this, SIGNAL(valueChanged(quint32,quint32,quint32,uchar,QString)));
         m_IOmapping[input].controller = controller;
     }
 

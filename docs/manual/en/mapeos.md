@@ -20,7 +20,7 @@ An **OSC** device that is on shows **“Listens on port”** and **“Feedback t
 
 A mapping of a device that is not connected is kept and works again when you connect the device (see [If a controller is disconnected](mapeos.md#if-a-controller-is-disconnected)). A controller with mappings that isn't connected, isn't enabled or doesn't open shows as serious in [“Check”](patch.md#checking-the-rig); if only its LEDs go out through another device's output, as a warning. Disabling the device that took its number doesn't remove it from the show: saving keeps the controller of the show.
 
-The input of a MIDI device also brings its MIDI timecode (MTC) to the [“Timecode” cuelists](escenas.md#cuelist-options) that follow it. Turning on its **“Input”** is enough; no mapping is needed.
+The input of a MIDI device also brings its MIDI timecode (MTC) to the [“Timecode” cuelists](escenas.md#cuelist-options) that follow it. Turning on its **“Input”** is enough; no mapping is needed. The Art-Net one brings the timecode of the network in the same way.
 
 ### The music
 

@@ -308,7 +308,7 @@ Dans une cuelist **« Override »**, le fader de son [playback](playbacks.md#l
 Une cuelist **« Timecode »** lance chaque cue à son heure sur une horloge :
 
 - Chaque cue a son **HEURE** (heures:minutes:secondes.centièmes). La colonne **HEURE** remplace **DÉPART**. Tapez l’heure (« 00:01:23.40 », « 1:23.4 » ou « 83.4 ») ou utilisez la molette. Si vous l’effacez, la cue n’a plus d’heure et l’horloge ne la lance pas.
-- **« Horloge »** : **« Horloge propre »** ou **« Timecode MIDI (MTC) »** (voir plus bas). Avec l’horloge propre, GO lance la cuelist et démarre l’horloge à 00:00, ou à l’heure de la cue où elle se trouve (celle choisie avec « Aller à la cue » ou, avec « Réinitialiser en libérant » désactivé, la suivante après une libération).
+- **« Horloge »** : **« Horloge propre »** ou **« Timecode externe »** (voir plus bas). Avec l’horloge propre, GO lance la cuelist et démarre l’horloge à 00:00, ou à l’heure de la cue où elle se trouve (celle choisie avec « Aller à la cue » ou, avec « Réinitialiser en libérant » désactivé, la suivante après une libération).
 - C’est la dernière cue de la liste dont l’heure est arrivée qui joue. Avant l’heure de la première cue, la cuelist ne donne rien.
 - Quand elle passe à la cue suivante, la cue fait son fondu. Un saut (en arrière ou de plusieurs cues) va droit à l’aspect de cette heure, sans fondu.
 - GO passe à la cue suivante avec son fondu, et l’horloge saute à son heure. Retour va à la cue précédente et à son heure, sans fondu (avec un temps fixe dans **« Retour »**, dans ce temps). « Aller à la cue » met l’horloge à son heure. Avec une cue sans heure, l’horloge continue comme avant.
@@ -321,11 +321,11 @@ Une cuelist **« Timecode »** lance chaque cue à son heure sur une horloge 
 - Quand vous choisissez « Timecode », les cues sans heure en reçoivent une : 00:00 pour la première et 5 s de plus que la précédente pour les autres.
 - Dans une [super scène](escenas.md#super-scènes), l’horloge est la timeline.
 
-Avec **« Timecode MIDI (MTC) »**, la cuelist suit le timecode qu’un DAW, un lecteur vidéo ou un générateur de timecode envoie à une entrée MIDI :
+Avec **« Timecode externe »**, la cuelist suit le timecode qu’envoie un DAW, un lecteur vidéo ou un générateur de timecode, par MIDI (MTC), par le réseau (Art-Net) ou en audio (LTC) :
 
-- Activez l’entrée de l’appareil MIDI dans [Mappages › Appareils](mapeos.md#appareils). Aucun mappage n’est nécessaire.
+- MTC et Art-Net : activez leur entrée dans [Mappages › Appareils](mapeos.md#appareils). Aucun mappage n’est nécessaire. LTC : branchez-le sur l’entrée audio et activez **« Timecode LTC »** dans [Options › Audio](opciones.md#audio). Si deux arrivent en même temps, le premier compte jusqu’à ce qu’il s’arrête.
 - **« Décalage »** : le timecode où se trouve le 00:00 de la cuelist, en heures:minutes:secondes:images (par exemple « 01:00:00:00 »). Avant cette heure, la cuelist ne donne rien.
-- À côté s’affiche le timecode qui arrive, **« MTC 01:00:12:05 · 25 fps »**, ou **« Aucun timecode MIDI »**.
+- À côté s’affiche le timecode qui arrive, **« MTC 01:00:12:05 · 25 fps »** (ou « LTC » ou « Art-Net »), ou **« Aucun timecode »**.
 - Fréquences d’images : 24, 25, 29,97 drop-frame et 30.
 - Quand vous la lancez, la cuelist attend le timecode et va droit à la cue de cette heure. Si c’est la première cue, la cue fait son fondu.
 - Si le timecode s’arrête ou se coupe, la cuelist reste sur sa cue. S’il revient d’une autre heure (un retour en arrière ou un saut), la cuelist va droit à la cue de cette heure, sans fondu.
@@ -486,7 +486,7 @@ Chaque pas contient tout ce qu’on voit sur scène à cette cue, et sa note don
 Sous chaque cuelist, la fenêtre indique ce qui ne passe pas :
 
 - « Chase » avec « BPM du show » ou avec un rythme tapé : les pas gardent un BPM fixe, selon son multiplicateur : celui du show à ce moment avec « BPM du show », sinon celui de la cuelist. Ils ne suivent pas le rythme tapé.
-- « Timecode » : les pas défilent dès le premier GO ; ils ne suivent ni le timecode MIDI ni la timeline d’une super scène. Le premier pas joue dès le GO, et non à l’heure de sa cue. Sur une cue sans heure, ils s’arrêtent jusqu’à un GO.
+- « Timecode » : les pas défilent dès le premier GO ; ils ne suivent ni le timecode externe ni la timeline d’une super scène. Le premier pas joue dès le GO, et non à l’heure de sa cue. Sur une cue sans heure, ils s’arrêtent jusqu’à un GO.
 - « Submaster » : les pas démarrent avec un GO, pas avec le fader.
 - « Override » : les pas se mélangent à ce qui est dessous comme les autres.
 - Les FX : seulement leurs valeurs de base.

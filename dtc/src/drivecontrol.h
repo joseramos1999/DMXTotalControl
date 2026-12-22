@@ -67,6 +67,8 @@ public:
     bool beatsWanted() const;
     /** The bands of the music, for Mappings (audioBands) */
     void setBandsWanted(bool wanted);
+    /** The audio as it comes, for its timecode (audioSamples) */
+    void setSamplesWanted(bool wanted);
     /** (the tests: the microphone of the machine stays closed) */
     static void setInputAllowed(bool allowed);
 
@@ -92,6 +94,7 @@ signals:
     void audioBeat(double bpm);
     /** The bands of each piece of the music, from there too */
     void audioBands(const double *bands, int size);
+    void audioSamples(const short *samples, int count, int sampleRate);
 
 protected:
     /** The audio input of the pulses: the one of the show (the Doc deletes it
@@ -102,6 +105,7 @@ private slots:
     /** From the audio capture thread */
     void slotAudioData(double *bands, int size, double maxMagnitude, quint32 power);
     void slotBeatHeard(double bpm);
+    void slotSamplesRead(const short *samples, int count, int sampleRate);
     void slotPulse();
     void slotUpdateLevel();
     void slotDocClearing();
@@ -112,6 +116,8 @@ private:
     /** Listen to the audio input, and let it go */
     bool attachCapture();
     void detachCapture();
+    /** Something besides Pulse needs the audio input */
+    bool othersListen() const;
 
 private:
     Doc *m_doc;
@@ -119,8 +125,8 @@ private:
     /** (read in the audio capture thread too) */
     std::atomic<bool> m_beatsWanted { false };
     bool m_bandsWanted = false;
-    /** The input listened to while Pulse is on, or the beats or the bands
-     *  are wanted */
+    std::atomic<bool> m_samplesWanted { false };
+    /** The input listened to while Pulse is on or othersListen() */
     QSharedPointer<AudioCapture> m_capture;
     QTimer *m_levelTimer;
     qreal m_level;

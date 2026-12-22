@@ -26,7 +26,7 @@ import DMXTotalControl.Backend
 /**
  * How a cuelist plays (cuelist options): its type (a Chase: its speed, the
  * change of a step and its direction; a Timecode list: its clock, its own
- * or a MIDI timecode with an offset), tracking, what happens after the
+ * or one that comes in, with an offset), tracking, what happens after the
  * last cue, release, the times of new cues, back and release, priority, the
  * beat driving and Move in black. Saved in the cuelist.
  */
@@ -62,7 +62,7 @@ Item {
     readonly property bool chase: mode === "chase"
     /** A Timecode list: its clock */
     readonly property bool timecode: mode === "timecode"
-    /** Its clock is a MIDI timecode: what comes in, about ten times a second */
+    /** Its clock is the timecode that comes in: read about ten times a second */
     readonly property bool mtc: timecode && values.tcSource === "mtc"
     property string mtcStatus: ""
     property bool mtcReceiving: false
@@ -235,7 +235,7 @@ Item {
         }
 
         // a Timecode list: the clock its cues play on, its own (in a super
-        // scene, the timeline) or a MIDI timecode, and where the 00:00 of
+        // scene, the timeline) or the timecode that comes in, and where the 00:00 of
         // the list is on that timecode
         Labeled {
             visible: options.timecode
@@ -246,7 +246,7 @@ Item {
                 spacing: 0
                 Repeater {
                     model: [{ key: "internal", text: qsTr("Own clock") },
-                            { key: "mtc", text: qsTr("MIDI timecode (MTC)") }]
+                            { key: "mtc", text: qsTr("External timecode") }]
                     AppButton {
                         required property var modelData
                         text: modelData.text
@@ -301,7 +301,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.Wrap
             text: options.mtcReceiving ? options.mtcStatus
-                                       : options.mtcStatus + " · " + qsTr("Turn on the input of the MIDI device in Mappings › Devices")
+                                       : options.mtcStatus + " · " + qsTr("Turn on its MIDI or Art-Net input in Mappings › Devices, or LTC in Options › Audio")
             color: options.mtcReceiving ? Theme.text : Theme.textDim
             font.pixelSize: Theme.fontSmall
         }

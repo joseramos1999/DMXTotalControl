@@ -308,7 +308,7 @@ In una cuelist **«Override»**, il fader del suo [playback](playbacks.md#il-fad
 Una cuelist **«Timecode»** avvia ogni cue al suo tempo su un orologio:
 
 - Ogni cue ha il suo **TEMPO** (ore:minuti:secondi.centesimi). La colonna **TEMPO** sostituisce **AVVIO**. Scrivi il tempo («00:01:23.40», «1:23.4» o «83.4») o usa la rotella. Se lo cancelli, la cue non ha tempo e l'orologio non la avvia.
-- **«Orologio»**: **«Orologio proprio»** o **«Timecode MIDI (MTC)»** (vedi sotto). Con l'orologio proprio, GO avvia la cuelist e fa partire l'orologio da 00:00, o dal tempo della cue su cui si trova (quella scelta con «Vai alla cue» o, con «Al rilascio, torna alla cue 1» spento, la successiva dopo averla rilasciata).
+- **«Orologio»**: **«Orologio proprio»** o **«Timecode esterno»** (vedi sotto). Con l'orologio proprio, GO avvia la cuelist e fa partire l'orologio da 00:00, o dal tempo della cue su cui si trova (quella scelta con «Vai alla cue» o, con «Al rilascio, torna alla cue 1» spento, la successiva dopo averla rilasciata).
 - Suona l'ultima cue della lista il cui tempo è arrivato. Prima del tempo della prima cue, la cuelist non dà nulla.
 - Quando passa alla cue successiva, la cue fa la sua dissolvenza. Un salto (indietro o di più cue) va dritto all'aspetto di quel tempo, senza dissolvenza.
 - GO passa alla cue successiva con la sua dissolvenza, e l'orologio salta al suo tempo. Indietro va alla cue precedente e al suo tempo, senza dissolvenza (con un tempo fisso in **«Indietro»**, in quel tempo). «Vai alla cue» mette l'orologio al suo tempo. Con una cue senza tempo, l'orologio continua come andava.
@@ -321,11 +321,11 @@ Una cuelist **«Timecode»** avvia ogni cue al suo tempo su un orologio:
 - Quando scegli «Timecode», le cue senza tempo ne ricevono uno: 00:00 la prima e 5 s più della precedente le altre.
 - In una [super scena](escenas.md#super-scene), l'orologio è la timeline.
 
-Con **«Timecode MIDI (MTC)»**, la cuelist segue il timecode che una DAW, un lettore video o un generatore di timecode inviano a un ingresso MIDI:
+Con **«Timecode esterno»**, la cuelist segue il timecode che inviano una DAW, un lettore video o un generatore di timecode, via MIDI (MTC), via rete (Art-Net) o come audio (LTC):
 
-- Attiva l'ingresso del dispositivo MIDI in [Mappature › Dispositivi](mapeos.md#dispositivi). Non serve nessuna mappatura.
+- MTC e Art-Net: attiva il loro ingresso in [Mappature › Dispositivi](mapeos.md#dispositivi). Non serve nessuna mappatura. LTC: collegalo all'ingresso audio e attiva **«Timecode LTC»** in [Opzioni › Audio](opciones.md#audio). Se ne arrivano due insieme, conta il primo finché non si ferma.
 - **«Offset»**: il timecode in cui si trova lo 00:00 della cuelist, in ore:minuti:secondi:fotogrammi (per esempio «01:00:00:00»). Prima di quel tempo, la cuelist non dà nulla.
-- Accanto si vede il timecode che arriva, **«MTC 01:00:12:05 · 25 fps»**, o **«Nessun timecode MIDI»**.
+- Accanto si vede il timecode che arriva, **«MTC 01:00:12:05 · 25 fps»** (o «LTC» o «Art-Net»), o **«Nessun timecode»**.
 - Frequenze dei fotogrammi: 24, 25, 29,97 drop-frame e 30.
 - Quando la avvii, la cuelist aspetta il timecode e va dritta alla cue di quel tempo. Se è la prima cue, la cue fa la sua dissolvenza.
 - Se il timecode si ferma o si interrompe, la cuelist resta sulla sua cue. Se torna da un altro tempo (un riavvolgimento o un salto), la cuelist va dritta alla cue di quel tempo, senza dissolvenza.
@@ -486,7 +486,7 @@ Ogni passo contiene tutto ciò che mostra il palco in quella cue, e la sua nota 
 Sotto ogni cuelist, la finestra avvisa di ciò che non passa:
 
 - «Chase» con «BPM dello show» o con un ritmo battuto: i passi mantengono un BPM fisso, per il suo moltiplicatore: quello dello show in quel momento con «BPM dello show», altrimenti quello della cuelist. Non seguono il ritmo battuto.
-- «Timecode»: i passi scorrono dal primo GO; non seguono il timecode MIDI né la timeline di una super scena. Il primo passo parte con il GO, non al tempo della sua cue. Su una cue senza tempo, si fermano fino a un GO.
+- «Timecode»: i passi scorrono dal primo GO; non seguono il timecode esterno né la timeline di una super scena. Il primo passo parte con il GO, non al tempo della sua cue. Su una cue senza tempo, si fermano fino a un GO.
 - «Submaster»: i passi partono con un GO, non con il fader.
 - «Override»: i passi si mescolano con ciò che c'è sotto come gli altri.
 - Gli FX: solo i loro valori base.

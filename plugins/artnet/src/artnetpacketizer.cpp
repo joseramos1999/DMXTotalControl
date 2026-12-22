@@ -229,7 +229,8 @@ bool ArtNetPacketizer::checkPacketAndCode(QByteArray const& data, quint16 &code)
 
 bool ArtNetPacketizer::fillArtPollReplyInfo(QByteArray const& data, ArtNetNodeInfo& info)
 {
-    if (data.isNull())
+    // DMX Total Control: a shorter one would be read past its end
+    if (data.length() < 187)
         return false;
 
     QByteArray shortName = data.mid(26, 18);
@@ -256,7 +257,8 @@ bool ArtNetPacketizer::fillArtPollReplyInfo(QByteArray const& data, ArtNetNodeIn
 
 bool ArtNetPacketizer::fillDMXdata(QByteArray const& data, QByteArray &dmx, quint32 &universe)
 {
-    if (data.isNull())
+    // DMX Total Control: a shorter one would be read past its end
+    if (data.length() < 18)
         return false;
     dmx.clear();
     //char sequence = data.at(12);
@@ -269,7 +271,8 @@ bool ArtNetPacketizer::fillDMXdata(QByteArray const& data, QByteArray &dmx, quin
     int length = (msb << 8) | lsb;
 
     //qDebug() << "length: " << length;
-    dmx.append(data.mid(18, length));
+    // (DMX Total Control: and never more channels than a universe has)
+    dmx.append(data.mid(18, qMin(length, 512)));
     return true;
 }
 

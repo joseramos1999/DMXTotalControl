@@ -20,7 +20,7 @@ Un appareil **OSC** activé affiche en dessous **« Écoute sur le port »** e
 
 Le mappage d’un appareil non connecté est conservé et fonctionne à nouveau quand vous le connectez (voir [Si un contrôleur est débranché](mapeos.md#si-un-contrôleur-est-débranché)). Un contrôleur avec des mappages qui n’est pas connecté, pas activé ou qui ne s’ouvre pas apparaît comme grave dans [« Vérifier »](patch.md#vérifier-linstallation) ; si seules ses LED sortent par la sortie d’un autre appareil, comme avertissement. Désactiver l’appareil qui a pris son numéro ne le retire pas du show : l’enregistrement garde le contrôleur du show.
 
-L’entrée d’un appareil MIDI amène aussi son timecode MIDI (MTC) aux [cuelists « Timecode »](escenas.md#options-de-la-cuelist) qui le suivent. Il suffit d’activer son **« Entrée »** ; aucun mappage n’est nécessaire.
+L’entrée d’un appareil MIDI amène aussi son timecode MIDI (MTC) aux [cuelists « Timecode »](escenas.md#options-de-la-cuelist) qui le suivent. Il suffit d’activer son **« Entrée »** ; aucun mappage n’est nécessaire. Celle d’Art-Net amène de même le timecode du réseau.
 
 ### La musique
 

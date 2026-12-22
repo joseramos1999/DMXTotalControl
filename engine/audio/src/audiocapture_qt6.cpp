@@ -58,6 +58,10 @@ bool AudioCaptureQt6::initialize()
         }
     }
 
+    // DMX Total Control: no input at all: openInput() asks again
+    if (audioDevice.isNull())
+        return false;
+
     m_format.setSampleRate(m_sampleRate);
     m_format.setChannelCount(m_channels);
     m_format.setSampleFormat(QAudioFormat::Int16);
@@ -67,6 +71,8 @@ bool AudioCaptureQt6::initialize()
     {
         qWarning() << "Requested format not supported - trying to use nearest";
         m_format = audioDevice.preferredFormat(); // nearestFormat(m_format);
+        // DMX Total Control: readAudio() takes 16 bit samples
+        m_format.setSampleFormat(QAudioFormat::Int16);
         m_channels = m_format.channelCount();
         m_sampleRate = m_format.sampleRate();
     }
@@ -95,6 +101,11 @@ bool AudioCaptureQt6::initialize()
     m_currentReadBuffer.clear();
 
     return true;
+}
+
+bool AudioCaptureQt6::isLost() const
+{
+    return m_audioSource != NULL && m_audioSource->state() == QAudio::StoppedState;
 }
 
 void AudioCaptureQt6::uninitialize()
