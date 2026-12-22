@@ -29,6 +29,7 @@ import DMXTotalControl.Backend
  * buttons (with their colour or gobo) and a fader; the Color tab has a
  * colour picker with favourites, the Position tab an XY grid and the fan of
  * the position (pan and tilt only: their rotations and speeds are in Others).
+ * A channel that is not a wheel has a fan too, under its fader.
  */
 ColumnLayout {
     id: view
@@ -143,6 +144,10 @@ ColumnLayout {
         property var channel: ({})
         readonly property var caps: channel.capabilities || []
         readonly property int value: channel.value !== undefined ? channel.value : 0
+        /** Its fan (-1..1), shown with its button or while there is one */
+        readonly property real fan: channel.fan || 0
+        property bool fanOpen: false
+        readonly property bool fanShown: fanButton.visible && (fanOpen || fan !== 0)
 
         function presetValue(cap) {
             // a short range is one preset: its middle; a long one starts at its beginning
@@ -199,6 +204,26 @@ ColumnLayout {
                     font.pixelSize: Theme.fontSmall
                 }
                 AppButton {
+                    id: fanButton
+                    objectName: "channelFan"
+                    implicitHeight: 22
+                    implicitWidth: 24
+                    visible: card.channel.fan !== undefined && Core.programmer.selection.length > 1
+                    flat: !highlighted
+                    highlighted: card.fanShown
+                    accentColor: Theme.warning
+                    iconGlyph: Theme.iconArrowsH
+                    ToolTip.text: qsTr("Fan: share it out over the selection, in its order")
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 500
+                    onClicked: {
+                        const shown = card.fanShown
+                        if (card.fan !== 0)
+                            Core.programmer.setFan(card.channel.key, 0, "")
+                        card.fanOpen = !shown
+                    }
+                }
+                AppButton {
                     implicitHeight: 22
                     implicitWidth: 24
                     flat: true
@@ -215,6 +240,33 @@ ColumnLayout {
                 fillColor: card.channel.colour ? card.channel.colour : (card.channel.active ? Theme.warning : Theme.accent)
                 value: card.value
                 onMoved: Core.programmer.setChannelValue(card.channel.key, Math.round(value))
+            }
+            FanShapes {
+                Layout.fillWidth: true
+                visible: card.fanShown
+                mode: card.channel.fanMode || "spread"
+                onPicked: (mode) => Core.programmer.setFan(card.channel.key, card.fan, mode)
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                visible: card.fanShown
+                spacing: 6
+                HSlider {
+                    Layout.fillWidth: true
+                    from: -1; to: 1
+                    resetValue: 0
+                    value: card.fan
+                    fillColor: value !== 0 ? Theme.warning : Theme.accent
+                    onMoved: Core.programmer.setFan(card.channel.key, value, "")
+                }
+                Text {
+                    Layout.preferredWidth: 38
+                    horizontalAlignment: Text.AlignRight
+                    text: Math.round(card.fan * 100) + "%"
+                    color: card.fan !== 0 ? Theme.warning : Theme.textDim
+                    font.family: Theme.monoFamily
+                    font.pixelSize: Theme.fontSmall
+                }
             }
             // the presets (colours, gobos, strobe...)
             Flow {

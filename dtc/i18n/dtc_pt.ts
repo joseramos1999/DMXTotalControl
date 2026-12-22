@@ -308,6 +308,34 @@
         <source>Save the current colour (right click a favourite to remove it)</source>
         <translation>Salvar a cor atual (clique com o botão direito em um favorito para removê-lo)</translation>
     </message>
+    <message>
+        <source>One colour</source>
+        <translation>Uma cor</translation>
+    </message>
+    <message>
+        <source>Blend</source>
+        <translation>Degradê</translation>
+    </message>
+    <message>
+        <source>From one colour to another over the selection, in its order</source>
+        <translation>De uma cor a outra pela seleção, na ordem dela</translation>
+    </message>
+    <message>
+        <source>Rainbow</source>
+        <translation>Arco-íris</translation>
+    </message>
+    <message>
+        <source>All the hues over the selection, in its order, from the one of the cross</source>
+        <translation>Todos os matizes pela seleção, na ordem dela, a partir do da cruz</translation>
+    </message>
+    <message>
+        <source>First</source>
+        <translation>Primeiro</translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation>Último</translation>
+    </message>
 </context>
 <context>
     <name>ColourFxEditor</name>
@@ -3594,6 +3622,33 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     </message>
 </context>
 <context>
+    <name>FanShapes</name>
+    <message>
+        <source>Open</source>
+        <translation>Aberto</translation>
+    </message>
+    <message>
+        <source>From one end to the other</source>
+        <translation>De uma ponta à outra</translation>
+    </message>
+    <message>
+        <source>V</source>
+        <translation>Em V</translation>
+    </message>
+    <message>
+        <source>The ends out, the middle still</source>
+        <translation>As pontas se abrem, o centro fica parado</translation>
+    </message>
+    <message>
+        <source>From the first</source>
+        <translation>A partir do primeiro</translation>
+    </message>
+    <message>
+        <source>From the first one, more and more</source>
+        <translation>A partir do primeiro, cada vez mais</translation>
+    </message>
+</context>
+<context>
     <name>FeaturesView</name>
     <message>
         <source>Dimmer</source>
@@ -3642,6 +3697,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>A protected special effect: recorded in the scenes, never sent from the programmer. It fires from its scenes, armed</source>
         <translation>Um efeito especial protegido: é gravado nas cenas e nunca sai a partir do programador. Dispara a partir das suas cenas, com os efeitos armados</translation>
+    </message>
+    <message>
+        <source>Fan: share it out over the selection, in its order</source>
+        <translation>Leque: distribui pela seleção, na ordem dela</translation>
     </message>
 </context>
 <context>
@@ -16828,30 +16887,6 @@ Adicione alguns na página Patch.</translation>
             <numerusform>%n scanner fica como está.</numerusform>
             <numerusform>%n scanners ficam como estão.</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>Aberto</translation>
-    </message>
-    <message>
-        <source>From one end to the other</source>
-        <translation>De uma ponta à outra</translation>
-    </message>
-    <message>
-        <source>V</source>
-        <translation>Em V</translation>
-    </message>
-    <message>
-        <source>The ends out, the middle still</source>
-        <translation>As pontas se abrem, o centro fica parado</translation>
-    </message>
-    <message>
-        <source>From the first</source>
-        <translation>A partir do primeiro</translation>
-    </message>
-    <message>
-        <source>From the first one, more and more</source>
-        <translation>A partir do primeiro, cada vez mais</translation>
     </message>
     <message>
         <source>Pan</source>

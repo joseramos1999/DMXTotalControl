@@ -293,27 +293,10 @@ RowLayout {
             font.weight: Font.Bold
         }
         // how the fixtures share it out, in the order of the selection
-        Flow {
+        FanShapes {
             Layout.fillWidth: true
-            spacing: 4
-            Repeater {
-                model: [
-                    { mode: "spread", name: qsTr("Open"), tip: qsTr("From one end to the other") },
-                    { mode: "v", name: qsTr("V"), tip: qsTr("The ends out, the middle still") },
-                    { mode: "first", name: qsTr("From the first"), tip: qsTr("From the first one, more and more") }
-                ]
-                AppButton {
-                    required property var modelData
-                    text: modelData.name
-                    implicitHeight: 28
-                    flat: !highlighted
-                    highlighted: xy.fanMode === modelData.mode
-                    onClicked: xy.setFan(xy.fan.pan || 0, xy.fan.tilt || 0, modelData.mode)
-                    ToolTip.text: modelData.tip
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 500
-                }
-            }
+            mode: xy.fanMode
+            onPicked: (mode) => xy.setFan(xy.fan.pan || 0, xy.fan.tilt || 0, mode)
         }
         Repeater {
             model: [ { key: "pan", name: qsTr("Pan") }, { key: "tilt", name: qsTr("Tilt") } ]

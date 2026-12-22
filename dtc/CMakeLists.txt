@@ -188,6 +188,7 @@ set(QML_FILES
     qml/programmer/CommandBar.qml
     qml/programmer/PalettesView.qml
     qml/programmer/XYGrid.qml
+    qml/programmer/FanShapes.qml
     qml/programmer/ColorField.qml
     qml/scenes/ScenesPage.qml
     qml/scenes/StaticEditor.qml

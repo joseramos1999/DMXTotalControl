@@ -25,20 +25,38 @@ import DMXTotalControl.Backend
 
 /**
  * The colour picker of the features: hue across, saturation down.
- * Drag the cross, or anywhere else for a fine move. Favourites below: "+"
- * saves the current colour, a right click removes one.
+ * Drag the cross, or anywhere else for a fine move. One colour for the whole
+ * selection, or shared out over it in its order: a blend of two (the one
+ * marked is the one the cross moves) or every hue. Favourites below: "+" saves
+ * the current colour, a right click removes one.
  */
 ColumnLayout {
     id: picker
 
-    property real hue: 0
-    property real saturation: 1
-    readonly property color current: Qt.hsva(hue, saturation, 1, 1)
+    /** "one", "blend" or "rainbow" */
+    property string mode: "one"
+    /** The colours: the one, or the two ends of the blend; $end is the one of the cross */
+    property var hues: [0, 0.66]
+    property var saturations: [1, 1]
+    property int end: 0
+    readonly property real hue: hues[end]
+    readonly property real saturation: saturations[end]
+    readonly property color current: colourAt(end)
 
+    function colourAt(i) { return Qt.hsva(hues[i], saturations[i], 1, 1) }
+    function move(h, s) {
+        hues = hues.map((old, i) => i === end ? Math.max(0, Math.min(1, h)) : old)
+        saturations = saturations.map((old, i) => i === end ? Math.max(0, Math.min(1, s)) : old)
+    }
+    function send() {
+        if (mode === "one")
+            Core.programmer.setColor(current)
+        else
+            Core.programmer.spreadColor(colourAt(0), colourAt(1), mode === "rainbow")
+    }
     function apply(h, s) {
-        hue = Math.max(0, Math.min(1, h))
-        saturation = Math.max(0, Math.min(1, s))
-        Core.programmer.setColor(current)
+        move(h, s)
+        send()
     }
 
     spacing: 6
@@ -102,6 +120,62 @@ ColumnLayout {
         }
     }
 
+    // one colour, or how the selection shares them out
+    Flow {
+        Layout.preferredWidth: 240
+        spacing: 4
+        Repeater {
+            model: [
+                { mode: "one", name: qsTr("One colour"), tip: "" },
+                { mode: "blend", name: qsTr("Blend"), tip: qsTr("From one colour to another over the selection, in its order") },
+                { mode: "rainbow", name: qsTr("Rainbow"), tip: qsTr("All the hues over the selection, in its order, from the one of the cross") }
+            ]
+            AppButton {
+                required property var modelData
+                objectName: "colour_" + modelData.mode
+                text: modelData.name
+                implicitHeight: 28
+                flat: !highlighted
+                highlighted: picker.mode === modelData.mode
+                onClicked: {
+                    picker.mode = modelData.mode
+                    picker.end = 0
+                    picker.send()
+                }
+                ToolTip.text: modelData.tip
+                ToolTip.visible: hovered && modelData.tip.length > 0
+                ToolTip.delay: 500
+            }
+        }
+    }
+    // the two ends of the blend: the one marked is the one of the cross
+    Row {
+        visible: picker.mode === "blend"
+        spacing: 4
+        Repeater {
+            model: [qsTr("First"), qsTr("Last")]
+            AppButton {
+                id: endButton
+                required property string modelData
+                required property int index
+                objectName: "colourEnd" + index
+                text: modelData
+                implicitHeight: 28
+                leftPadding: 30
+                flat: !highlighted
+                highlighted: picker.end === index
+                onClicked: picker.end = index
+                Rectangle {
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 16; height: 16; radius: 8
+                    color: picker.colourAt(endButton.index)
+                    border.color: Theme.borderStrong
+                }
+            }
+        }
+    }
+
     // favourites
     Text { text: qsTr("Favourites"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
     Flow {
@@ -123,9 +197,12 @@ ColumnLayout {
                             Core.settings.removeFavoriteColor(parent.modelData)
                         } else {
                             let c = Qt.color(parent.modelData)
-                            picker.hue = Math.max(0, c.hsvHue)
-                            picker.saturation = c.hsvSaturation
-                            Core.programmer.setColor(c)
+                            picker.move(Math.max(0, c.hsvHue), c.hsvSaturation)
+                            // (alone, with its own brightness)
+                            if (picker.mode === "one")
+                                Core.programmer.setColor(c)
+                            else
+                                picker.send()
                         }
                     }
                 }

@@ -85,13 +85,13 @@ Fai clic su uno dei 16 campioni, o muovi **Tonalità** e **Sat**. Il colore si m
 
 **Funzioni** mostra i canali della selezione per schede: **Dimmer**, **Colore**, **Posizione**, **Gobo**, **Fascio**, **Fuoco** e **Altro**. Le schede senza canali nella selezione sono disattivate.
 
-Ogni canale è un riquadro con il suo nome, il suo valore in %, un cursore e i suoi **preset** come tasti (con il loro colore o l'immagine del gobo se il profilo li fornisce). Fai clic su un preset per applicarlo. Il riquadro si segna in arancione quando il canale è nel programmatore; la sua **×** lo rilascia.
+Ogni canale è un riquadro con il suo nome, il suo valore in %, un cursore e i suoi **preset** come tasti (con il loro colore o l'immagine del gobo se il profilo li fornisce). Fai clic su un preset per applicarlo. Il riquadro si segna in arancione quando il canale è nel programmatore; la sua **×** lo rilascia. Con due o più fixture, il tasto **«Ventaglio»** del riquadro (le frecce) distribuisce il canale sulla selezione, nel suo ordine: scegli **«Aperto»**, **«A V»** o **«Dal primo»**, come nella [posizione](programar.md#posizione-griglia-xy-e-ventaglio), e muovi il suo cursore. Ogni fixture parte dal valore che aveva; al 100 %, tra un'estremità e l'altra c'è tutta la corsa. Il cursore del canale sposta il centro e il ventaglio resta; premere di nuovo il tasto lo toglie. Ruote, gobo e shutter non lo hanno; in un'iride con impulsi percorre solo la parte che apre e chiude.
 
 I canali si raggruppano **per funzione**, non per nome: «Red», «R» o «Rosso» di fixture diverse sono lo stesso controllo, e lo stesso vale per dimmer, pan/tilt, CMY, ruota colori, gobo, shutter, iris, zoom, fuoco, prisma… Ogni testa di una barra conserva i suoi canali. In una fixture con più dimmer, quello che va con il dimmer delle altre fixture è il suo dimmer principale.
 
 ### Colore: selettore e preferiti
 
-Nella scheda **Colore**, il quadrato a sinistra dà la tonalità (da un lato all'altro) e la saturazione (dall'alto in basso). Trascina la croce per posizionarla, o trascina in un altro punto del quadrato per una regolazione fine.
+Nella scheda **Colore**, il quadrato a sinistra dà la tonalità (da un lato all'altro) e la saturazione (dall'alto in basso). Trascina la croce per posizionarla, o trascina in un altro punto del quadrato per una regolazione fine. Sotto scegli come si distribuisce: **«Un colore»** per tutta la selezione; **«Sfumatura»**, da un colore sulla prima a un altro sull'ultima (premi «Prima» o «Ultima» per scegliere quale muove la croce), o **«Arcobaleno»**, tutte le tonalità una volta, a partire da quella della croce. Segue l'ordine della selezione e conta solo le fixture che mescolano RGB o CMY, non quelle con ruota colori.
 
 Sotto, **«Preferiti»**: il **+** salva il colore attuale; un clic su un preferito lo applica; il clic destro lo rimuove. I preferiti valgono per tutti gli show.
 

@@ -85,13 +85,13 @@ Click one of the 16 swatches, or move **Hue** and **Sat**. The colour is mixed o
 
 **Features** shows the channels of the selection in tabs: **Dimmer**, **Colour**, **Position**, **Gobo**, **Beam**, **Focus** and **Others**. The tabs with no channels in the selection are disabled.
 
-Each channel is a card with its name, its value in %, a slider and its **presets** as buttons (with their colour or the image of their gobo if the profile includes them). Click a preset to set it. The card is marked in orange when the channel is in the programmer; its **×** releases it.
+Each channel is a card with its name, its value in %, a slider and its **presets** as buttons (with their colour or the image of their gobo if the profile includes them). Click a preset to set it. The card is marked in orange when the channel is in the programmer; its **×** releases it. With two fixtures or more, the **“Fan”** button of the card (the arrows) shares the channel out over the selection, in its order: choose **“Open”**, **“V”** or **“From the first”**, as in the [position](programar.md#position-xy-grid-and-fan), and move its slider. Each fixture starts from the value it had; at 100 %, the whole travel is between one end and the other. The slider of the channel moves the centre and the fan stays; pressing the button again removes it. Wheels, gobos and shutters don’t have it; on an iris with pulses, it only goes through the part that opens and closes.
 
 Channels are grouped **by function**, not by name: “Red”, “R” or “Rojo” on different fixtures are the same control, and the same goes for dimmer, pan/tilt, CMY, colour wheel, gobo, shutter, iris, zoom, focus, prism… Each head of a bar keeps its own channels. On a fixture with several dimmers, the one that goes with the other fixtures' dimmer is its main dimmer.
 
 ### Colour: picker and favourites
 
-In the **Colour** tab, the square on the left gives the hue (from side to side) and the saturation (from top to bottom). Drag the cross to place it, or drag somewhere else in the square for a fine adjustment.
+In the **Colour** tab, the square on the left gives the hue (from side to side) and the saturation (from top to bottom). Drag the cross to place it, or drag somewhere else in the square for a fine adjustment. Below it you choose how it is shared out: **“One colour”** for the whole selection; **“Blend”**, from one colour on the first to another on the last (press “First” or “Last” to choose which one the cross moves), or **“Rainbow”**, every hue once, from the one of the cross. It follows the order of the selection and only counts the fixtures that mix RGB or CMY, not those with a colour wheel.
 
 Below it, **“Favourites”**: the **+** saves the current colour; a click on a favourite sets it; a right click removes it. Favourites work for all your shows.
 

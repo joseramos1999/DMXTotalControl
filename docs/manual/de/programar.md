@@ -85,13 +85,13 @@ Klicken Sie auf eines der 16 Farbfelder oder bewegen Sie **Farbton** und **Sätt
 
 **Features** zeigt die Kanäle der Auswahl in Tabs: **Dimmer**, **Farbe**, **Position**, **Gobo**, **Beam**, **Fokus** und **Sonstige**. Tabs ohne Kanäle in der Auswahl sind deaktiviert.
 
-Jeder Kanal ist eine Karte mit Name, Wert in %, einem Schieberegler und seinen **Presets** als Tasten (mit ihrer Farbe oder dem Bild ihres Gobos, wenn das Profil sie mitbringt). Klicken Sie auf ein Preset, um es zu setzen. Die Karte wird orange markiert, wenn der Kanal im Programmer ist; ihr **×** gibt ihn frei.
+Jeder Kanal ist eine Karte mit Name, Wert in %, einem Schieberegler und seinen **Presets** als Tasten (mit ihrer Farbe oder dem Bild ihres Gobos, wenn das Profil sie mitbringt). Klicken Sie auf ein Preset, um es zu setzen. Die Karte wird orange markiert, wenn der Kanal im Programmer ist; ihr **×** gibt ihn frei. Bei zwei oder mehr Fixtures verteilt die Taste **„Fächer“** der Karte (die Pfeile) den Kanal über die Auswahl, in ihrer Reihenfolge: Wählen Sie **„Offen“**, **„V-Form“** oder **„Ab dem ersten“**, wie bei der [Position](programar.md#position-xy-feld-und-fächer), und bewegen Sie den zugehörigen Schieberegler. Jedes Fixture geht von seinem bisherigen Wert aus; bei 100 % liegt der ganze Weg zwischen einem Ende und dem anderen. Der Schieberegler des Kanals verschiebt die Mitte, und der Fächer bleibt; ein weiterer Druck auf die Taste entfernt ihn. Räder, Gobos und Shutter haben keinen; bei einer Iris mit Impulsen durchläuft er nur den Teil, der öffnet und schließt.
 
 Die Kanäle werden **nach Funktion** gruppiert, nicht nach Name: „Red“, „R“ oder „Rot“ verschiedener Fixtures sind derselbe Regler, ebenso Dimmer, Pan/Tilt, CMY, Farbrad, Gobo, Shutter, Iris, Zoom, Fokus, Prisma… Jeder Kopf einer Bar behält seine eigenen Kanäle. Bei einem Fixture mit mehreren Dimmern ist sein Hauptdimmer der, der zum Dimmer der anderen Fixtures gehört.
 
 ### Farbe: Farbwähler und Favoriten
 
-Im Tab **Farbe** gibt das Feld links den Farbton (von Seite zu Seite) und die Sättigung (von oben nach unten) vor. Ziehen Sie das Fadenkreuz, um es zu platzieren, oder ziehen Sie an einer anderen Stelle des Felds für eine Feineinstellung.
+Im Tab **Farbe** gibt das Feld links den Farbton (von Seite zu Seite) und die Sättigung (von oben nach unten) vor. Ziehen Sie das Fadenkreuz, um es zu platzieren, oder ziehen Sie an einer anderen Stelle des Felds für eine Feineinstellung. Darunter wählen Sie, wie sie verteilt wird: **„Eine Farbe“** für die ganze Auswahl; **„Verlauf“**, von einer Farbe beim ersten zu einer anderen beim letzten (drücken Sie „Erstes“ oder „Letztes“, um zu wählen, welche das Fadenkreuz bewegt), oder **„Regenbogen“**, jeden Farbton einmal, ab dem des Fadenkreuzes. Die Reihenfolge ist die der Auswahl, und es zählen nur Fixtures, die RGB oder CMY mischen, nicht solche mit Farbrad.
 
 Darunter **„Favoriten“**: Das **+** speichert die aktuelle Farbe; ein Klick auf einen Favoriten setzt ihn; ein Rechtsklick entfernt ihn. Die Favoriten gelten für alle Shows.
 

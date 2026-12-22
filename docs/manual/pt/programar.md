@@ -85,13 +85,13 @@ Clique em uma das 16 amostras, ou mova **Matiz** e **Sat**. A cor é misturada n
 
 **Features** mostra os canais da seleção por abas: **Dimmer**, **Cor**, **Posição**, **Gobo**, **Feixe**, **Foco** e **Outros**. As abas sem canais na seleção ficam desativadas.
 
-Cada canal é um cartão com o nome, o valor em %, um controle deslizante e os **presets** dele como botões (com a cor ou a imagem do gobo, se o perfil os trouxer). Clique em um preset para aplicá-lo. O cartão fica marcado em laranja quando o canal está no programador; o **×** dele o libera.
+Cada canal é um cartão com o nome, o valor em %, um controle deslizante e os **presets** dele como botões (com a cor ou a imagem do gobo, se o perfil os trouxer). Clique em um preset para aplicá-lo. O cartão fica marcado em laranja quando o canal está no programador; o **×** dele o libera. Com dois fixtures ou mais, o botão **“Leque”** do cartão (as setas) distribui o canal pela seleção, na ordem dela: escolha **“Aberto”**, **“Em V”** ou **“A partir do primeiro”**, como na [posição](programar.md#posição-grade-xy-e-leque), e mova o controle deslizante dele. Cada fixture parte do valor que tinha; com 100 %, entre uma ponta e outra está todo o percurso. O controle deslizante do canal move o centro e o leque se mantém; pressionar o botão de novo o remove. Rodas, gobos e shutter não têm leque; numa íris com pulsos, ele só percorre a parte que abre e fecha.
 
 Os canais são agrupados **por função**, não por nome: “Red”, “R” ou “Vermelho” de fixtures diferentes são o mesmo controle, e o mesmo vale para dimmer, pan/tilt, CMY, roda de cores, gobo, shutter, iris, zoom, foco, prisma… Cada cabeça de uma barra mantém seus canais. Num fixture com vários dimmers, o que acompanha o dimmer dos outros fixtures é o seu dimmer principal.
 
 ### Cor: seletor e favoritos
 
-Na aba **Cor**, o quadro da esquerda dá o matiz (de um lado ao outro) e a saturação (de cima para baixo). Arraste a cruz para posicioná-la, ou arraste em outro lugar do quadro para um ajuste fino.
+Na aba **Cor**, o quadro da esquerda dá o matiz (de um lado ao outro) e a saturação (de cima para baixo). Arraste a cruz para posicioná-la, ou arraste em outro lugar do quadro para um ajuste fino. Embaixo você escolhe como ela se distribui: **“Uma cor”** para toda a seleção; **“Degradê”**, de uma cor no primeiro a outra no último (pressione “Primeiro” ou “Último” para escolher qual a cruz move), ou **“Arco-íris”**, todos os matizes uma vez, a partir do da cruz. Segue a ordem da seleção e só conta os fixtures que misturam RGB ou CMY, não os de roda de cores.
 
 Embaixo, **“Favoritos”**: o **+** salva a cor atual; um clique em um favorito a aplica; o botão direito o remove. Os favoritos servem para todos os shows.
 

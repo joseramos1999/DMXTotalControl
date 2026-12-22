@@ -308,6 +308,34 @@
         <source>Save the current colour (right click a favourite to remove it)</source>
         <translation>Aktuelle Farbe speichern (Rechtsklick auf einen Favoriten entfernt ihn)</translation>
     </message>
+    <message>
+        <source>One colour</source>
+        <translation>Eine Farbe</translation>
+    </message>
+    <message>
+        <source>Blend</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <source>From one colour to another over the selection, in its order</source>
+        <translation>Von einer Farbe zur anderen über die Auswahl, in ihrer Reihenfolge</translation>
+    </message>
+    <message>
+        <source>Rainbow</source>
+        <translation>Regenbogen</translation>
+    </message>
+    <message>
+        <source>All the hues over the selection, in its order, from the one of the cross</source>
+        <translation>Alle Farbtöne über die Auswahl, in ihrer Reihenfolge, ab dem des Fadenkreuzes</translation>
+    </message>
+    <message>
+        <source>First</source>
+        <translation>Erstes</translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation>Letztes</translation>
+    </message>
 </context>
 <context>
     <name>ColourFxEditor</name>
@@ -3594,6 +3622,33 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     </message>
 </context>
 <context>
+    <name>FanShapes</name>
+    <message>
+        <source>Open</source>
+        <translation>Offen</translation>
+    </message>
+    <message>
+        <source>From one end to the other</source>
+        <translation>Von einem Ende zum anderen</translation>
+    </message>
+    <message>
+        <source>V</source>
+        <translation>V-Form</translation>
+    </message>
+    <message>
+        <source>The ends out, the middle still</source>
+        <translation>Die Enden öffnen sich, die Mitte bleibt</translation>
+    </message>
+    <message>
+        <source>From the first</source>
+        <translation>Ab dem ersten</translation>
+    </message>
+    <message>
+        <source>From the first one, more and more</source>
+        <translation>Ab dem ersten, immer mehr</translation>
+    </message>
+</context>
+<context>
     <name>FeaturesView</name>
     <message>
         <source>Dimmer</source>
@@ -3642,6 +3697,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>A protected special effect: recorded in the scenes, never sent from the programmer. It fires from its scenes, armed</source>
         <translation>Ein geschützter Spezialeffekt: wird in den Szenen aufgezeichnet, nie vom Programmer gesendet. Er löst aus seinen Szenen aus, scharf geschaltet</translation>
+    </message>
+    <message>
+        <source>Fan: share it out over the selection, in its order</source>
+        <translation>Fächer: verteilt es über die Auswahl, in ihrer Reihenfolge</translation>
     </message>
 </context>
 <context>
@@ -16828,30 +16887,6 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
             <numerusform>%n Scanner bleibt, wie er ist.</numerusform>
             <numerusform>%n Scanner bleiben, wie sie sind.</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>Offen</translation>
-    </message>
-    <message>
-        <source>From one end to the other</source>
-        <translation>Von einem Ende zum anderen</translation>
-    </message>
-    <message>
-        <source>V</source>
-        <translation>V-Form</translation>
-    </message>
-    <message>
-        <source>The ends out, the middle still</source>
-        <translation>Die Enden öffnen sich, die Mitte bleibt</translation>
-    </message>
-    <message>
-        <source>From the first</source>
-        <translation>Ab dem ersten</translation>
-    </message>
-    <message>
-        <source>From the first one, more and more</source>
-        <translation>Ab dem ersten, immer mehr</translation>
     </message>
     <message>
         <source>Pan</source>

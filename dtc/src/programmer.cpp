@@ -25,6 +25,7 @@
 #include <QRegularExpression>
 #include <QVector3D>
 #include <algorithm>
+#include <cmath>
 
 #include "programmer.h"
 #include "planorder.h"
@@ -283,6 +284,31 @@ static QString featureTab(const QLCChannel *ch)
     }
 }
 
+/** Whether $ch can take a fan, and the values it goes through: all of them,
+ *  or those of its widest function (an iris that also pulses). Not a wheel or
+ *  a shutter: between two of their values there is a third one */
+static bool fanRange(const QLCChannel *ch, int *low, int *high)
+{
+    *low = 0;
+    *high = 255;
+    if (ch == nullptr || ch->controlByte() == QLCChannel::LSB || Programmer::isPositionChannel(ch))
+        return false;
+    const QList<QLCCapability *> caps = ch->capabilities();
+    if (caps.count() <= 1)
+        return true;
+    if (ch->group() != QLCChannel::Intensity && ch->group() != QLCChannel::Beam)
+        return false;
+    for (const QLCCapability *cap : caps)
+    {
+        if (cap->max() - cap->min() < 127)
+            continue;
+        *low = cap->min();
+        *high = cap->max();
+        return true;
+    }
+    return false;
+}
+
 QVariantList Programmer::channels() const
 {
     QVariantList list;
@@ -354,6 +380,17 @@ QVariantList Programmer::channels() const
             // DMX Total Control: a protected special effect: recorded, never sent
             if (held)
                 info.insert("held", true);
+            int low, high;
+            if (fanRange(ch, &low, &high))
+            {
+                // (with a fan, its value is the centre: what the first one had)
+                const ChannelFan fan = m_fans.value(key);
+                const bool fanned = fan.amount != 0.0 && fanHolds(key);
+                info.insert("fan", fanned ? fan.amount : 0.0);
+                info.insert("fanMode", fan.mode);
+                if (fanned)
+                    info.insert("value", int(fan.bases.first()));
+            }
             list.append(info);
         }
     }
@@ -453,6 +490,8 @@ void Programmer::setChannelValue(const QString &key, int value)
 {
     uchar dmx = uchar(qBound(0, value, 255));
     bool changed = false;
+    // with a fan, its centre goes there and the fan stays
+    const bool fanned = m_fans.value(key).amount != 0.0 && fanHolds(key);
 
     for (quint32 fxid : m_selection)
     {
@@ -462,9 +501,18 @@ void Programmer::setChannelValue(const QString &key, int value)
 
         for (quint32 c = 0; c < fxi->channels(); c++)
         {
-            if (channelKey(fxid, c) == key && setValue(fxid, c, dmx))
+            if (channelKey(fxid, c) == key && (fanned == false || m_fans[key].channels.contains({ fxid, c }) == false) &&
+                setValue(fxid, c, dmx))
                 changed = true;
         }
+    }
+    if (fanned)
+    {
+        ChannelFan &fan = m_fans[key];
+        fan.bases.fill(dmx);
+        fan.had.fill(true);
+        applyFan(fan);
+        changed = true;
     }
 
     if (changed)
@@ -660,6 +708,7 @@ void Programmer::clear()
     m_lastLink = 0;
     m_sharedPlaces.clear();
     // (no fan either)
+    m_fans.clear();
     m_fanFixtures.clear();
     m_fanBases.clear();
     m_fanWritten.clear();
@@ -1318,6 +1367,132 @@ int Programmer::setChannelFan(const QString &key, int base, int spread, bool fro
     setLastParam(paramOfKey(key));
     notifyValues();
     return set;
+}
+
+QList<QPair<quint32, quint32>> Programmer::fanChannels(const QString &key) const
+{
+    // (those that setValue() takes: neither a stand-in nor, with others, a
+    // protected special effect)
+    const bool mixed = selectionMixed();
+    QList<QPair<quint32, quint32>> channels;
+    for (quint32 fxid : m_selection)
+    {
+        const Fixture *fxi = m_doc->fixture(fxid);
+        if (fxi == nullptr || fxi->isDarkOnly() || (mixed && isProtected(fxid)))
+            continue;
+        const int c = int(keysOf(fxi).indexOf(key));
+        int low, high;
+        if (c >= 0 && fanRange(fxi->channel(quint32(c)), &low, &high))
+            channels.append({ fxid, quint32(c) });
+    }
+    return channels;
+}
+
+bool Programmer::fanHolds(const QString &key) const
+{
+    auto fan = m_fans.constFind(key);
+    if (fan == m_fans.constEnd() || fan->channels.isEmpty() || fan->channels != fanChannels(key))
+        return false;
+    for (int i = 0; i < fan->channels.count(); i++)
+    {
+        auto now = m_values.constFind(fan->channels.at(i));
+        if (now == m_values.constEnd() || now.value() != fan->written.at(i))
+            return false;
+    }
+    return true;
+}
+
+void Programmer::applyFan(ChannelFan &fan)
+{
+    const int n = int(fan.channels.count());
+    fan.written = fan.bases;
+    for (int i = 0; i < n; i++)
+    {
+        // -0.5..0.5 from one end to the other, 1 0 1 in a V, 0..1 from the first
+        const qreal t = n > 1 ? qreal(i) / qreal(n - 1) : 0.5;
+        const qreal k = fan.mode == QLatin1String("v") ? qAbs(2.0 * t - 1.0)
+                      : fan.mode == QLatin1String("first") ? (n > 1 ? t : 0.0) : t - 0.5;
+        const QPair<quint32, quint32> &at = fan.channels.at(i);
+        int low, high;
+        if (fan.amount != 0.0 && fanRange(m_doc->fixture(at.first)->channel(at.second), &low, &high))
+            fan.written[i] = uchar(qBound(low, qRound(fan.bases.at(i) + fan.amount * k * (high - low)), high));
+        setValue(at.first, at.second, fan.written.at(i));
+    }
+}
+
+void Programmer::setFan(const QString &key, qreal amount, const QString &mode)
+{
+    amount = qIsFinite(amount) ? qBound(-1.0, amount, 1.0) : 0.0;
+    const bool holds = fanHolds(key);
+    ChannelFan &fan = m_fans[key];
+    if (mode == QLatin1String("spread") || mode == QLatin1String("v") || mode == QLatin1String("first"))
+        fan.mode = mode;
+    if (holds == false)
+    {
+        // no fan to open (a mode chosen first): nothing written
+        fan.amount = 0.0;
+        fan.channels = amount != 0.0 ? fanChannels(key) : QList<QPair<quint32, quint32>>();
+        if (fan.channels.isEmpty())
+        {
+            emit channelsChanged();
+            return;
+        }
+        // a new fan (or something else changed them since): from what each one has
+        fan.bases.clear();
+        fan.had.clear();
+        for (const QPair<quint32, quint32> &at : std::as_const(fan.channels))
+        {
+            fan.had.append(m_values.contains(at));
+            fan.bases.append(m_values.value(at, m_doc->fixture(at.first)->channel(at.second)->defaultValue()));
+        }
+    }
+    fan.amount = amount;
+    applyFan(fan);
+    QSet<QPair<quint32, quint32>> none;
+    for (int i = 0; amount == 0.0 && i < fan.channels.count(); i++)
+        if (fan.had.at(i) == false)
+            none.insert(fan.channels.at(i));
+    releaseKeys(none);
+    setLastParam(paramOfKey(key));
+    notifyValues();
+}
+
+void Programmer::spreadColor(const QColor &from, const QColor &to, bool rainbow)
+{
+    // (those that setValue() takes, as fanChannels())
+    const bool mixed = selectionMixed();
+    QList<quint32> fixtures;
+    for (quint32 fxid : m_selection)
+    {
+        const Fixture *fxi = m_doc->fixture(fxid);
+        if (fxi != nullptr && fxi->isDarkOnly() == false && (mixed && isProtected(fxid)) == false &&
+            colourMix(fxi, from).isEmpty() == false)
+            fixtures.append(fxid);
+    }
+
+    const int n = int(fixtures.count());
+    for (int i = 0; i < n; i++)
+    {
+        QColor colour;
+        if (rainbow)
+        {
+            // (the last one, one step before the first again)
+            const qreal hue = qMax(0.0f, from.hsvHueF()) + qreal(i) / qreal(n);
+            colour = QColor::fromHsvF(float(hue - std::floor(hue)), from.hsvSaturationF(), from.valueF());
+        }
+        else
+        {
+            const qreal t = n > 1 ? qreal(i) / qreal(n - 1) : 0.0;
+            colour = QColor(qRound(from.red() + (to.red() - from.red()) * t),
+                            qRound(from.green() + (to.green() - from.green()) * t),
+                            qRound(from.blue() + (to.blue() - from.blue()) * t));
+        }
+        const QMap<quint32, uchar> values = colourMix(m_doc->fixture(fixtures.at(i)), colour);
+        for (auto it = values.cbegin(); it != values.cend(); ++it)
+            setValue(fixtures.at(i), it.key(), it.value());
+    }
+    setLastParam("red");
+    notifyValues();
 }
 
 bool Programmer::blind() const

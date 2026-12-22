@@ -2794,6 +2794,8 @@ private slots:
     void beatOneAndTempo();
     void patchSearchJs();
     void libraryFindModels();
+    void channelFans();
+    void colourSpread();
 
 private:
     Doc *m_doc = nullptr;
@@ -104831,6 +104833,194 @@ void Backend_Test::libraryFindModels()
     const QStringList now = names("generic");
     QCOMPARE(now.mid(0, 2), names(""));
     QCOMPARE(now.count(), generic.count());
+}
+
+void Backend_Test::channelFans()
+{
+    // a fan of any channel that is not a wheel: each fixture of the selection,
+    // in its order, from what it had
+    QLCFixtureDef *def = new QLCFixtureDef();
+    def->setManufacturer("Test");
+    def->setModel("Fan spot");
+    def->setType(QLCFixtureDef::MovingHead);
+    QLCFixtureMode *mode = new QLCFixtureMode(def);
+    mode->setName("5ch");
+    quint32 index = 0;
+    auto channel = [def, mode, &index](const QString &name, QLCChannel::Group group, const QList<QPair<int, int>> &caps = {}) {
+        QLCChannel *ch = new QLCChannel();
+        ch->setName(name);
+        ch->setGroup(group);
+        for (const QPair<int, int> &range : caps)
+            ch->addCapability(new QLCCapability(uchar(range.first), uchar(range.second), QString("From %1").arg(range.first)));
+        def->addChannel(ch);
+        mode->insertChannel(ch, index++);
+    };
+    channel("Dimmer", QLCChannel::Intensity);
+    channel("Zoom", QLCChannel::Beam);
+    channel("Iris", QLCChannel::Beam, { { 0, 191 }, { 192, 255 } });
+    channel("Gobo wheel", QLCChannel::Gobo, { { 0, 127 }, { 128, 255 } });
+    channel("Pan", QLCChannel::Pan);
+    QVERIFY(def->addMode(mode));
+    QVERIFY(m_doc->fixtureDefCache()->addFixtureDef(def));
+    QCOMPARE(m_patch->addFixtures("Test", "Fan spot", "5ch", "Spot", 0, 1, 5), 5);
+    QList<quint32> ids;
+    for (const Fixture *fxi : m_doc->fixtures())
+        ids.append(fxi->id());
+
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    prog.selectAll();
+    auto info = [&prog](const QString &name) {
+        for (const QVariant &v : prog.channels())
+            if (v.toMap().value("name").toString() == name)
+                return v.toMap();
+        return QVariantMap();
+    };
+    auto fanOf = [&info](const QString &name) { return info(name).value("fan").toDouble(); };
+    // what each fixture has in channel $c, in the order of its ID (-1: nothing)
+    auto values = [&](quint32 c) {
+        QList<int> list;
+        for (quint32 id : std::as_const(ids))
+        {
+            int value = -1;
+            for (const SceneValue &v : prog.sceneValues())
+                if (v.fxi == id && v.channel == c)
+                    value = v.value;
+            list.append(value);
+        }
+        return list;
+    };
+
+    // which channels take one: not a wheel, nor the position (it has its own)
+    for (const char *name : { "Dimmer", "Zoom", "Iris" })
+        QVERIFY2(info(name).contains("fan"), name);
+    QVERIFY(info("Gobo wheel").contains("fan") == false && info("Pan").contains("fan") == false);
+    const QString zoom = info("Zoom").value("key").toString();
+    const QString iris = info("Iris").value("key").toString();
+    const QString gobo = info("Gobo wheel").value("key").toString();
+
+    // the mode chosen first: nothing written
+    prog.setFan(zoom, 0.0, "v");
+    QCOMPARE(info("Zoom").value("fanMode").toString(), QString("v"));
+    QVERIFY(prog.hasValues() == false);
+    prog.setFan(gobo, 1.0, "spread");
+    QVERIFY(prog.hasValues() == false);
+
+    // the three shapes, from 100 on all of them: half of the travel (255) apart
+    prog.setChannelValue(zoom, 100);
+    prog.setFan(zoom, 0.4, "spread");
+    QCOMPARE(values(1), QList<int>({ 49, 75, 100, 126, 151 }));
+    QCOMPARE(fanOf("Zoom"), 0.4);
+    // (its value is still the centre)
+    QCOMPARE(info("Zoom").value("value").toInt(), 100);
+    prog.setFan(zoom, 0.4, "v");
+    QCOMPARE(values(1), QList<int>({ 202, 151, 100, 151, 202 }));
+    prog.setFan(zoom, 0.4, "first");
+    QCOMPARE(values(1), QList<int>({ 100, 126, 151, 177, 202 }));
+    prog.setFan(zoom, -0.4, "");
+    QCOMPARE(values(1), QList<int>({ 100, 75, 49, 23, 0 }));
+    // the fader moves the centre and the fan stays; past the travel, its end
+    prog.setChannelValue(zoom, 50);
+    QCOMPARE(values(1), QList<int>({ 50, 25, 0, 0, 0 }));
+    QCOMPARE(fanOf("Zoom"), -0.4);
+    prog.setFan(zoom, 0.0, "");
+    QCOMPARE(values(1), QList<int>({ 50, 50, 50, 50, 50 }));
+    QCOMPARE(fanOf("Zoom"), 0.0);
+
+    // each one from what it had, in the order of the selection
+    prog.selectFixtures(QVariantList({ ids.at(0) }));
+    prog.setChannelValue(zoom, 90);
+    prog.selectFixtures(QVariantList({ ids.at(2), ids.at(1), ids.at(0) }));
+    prog.setFan(zoom, 0.2, "first");
+    QCOMPARE(values(1), QList<int>({ 141, 76, 50, 50, 50 }));
+    // another selection: no fan, and nothing changes until it's moved
+    prog.selectAll();
+    QCOMPARE(fanOf("Zoom"), 0.0);
+    QCOMPARE(values(1), QList<int>({ 141, 76, 50, 50, 50 }));
+    // released: from its value at rest again
+    prog.setFan(zoom, 0.4, "spread");
+    prog.releaseChannel(zoom);
+    QCOMPARE(fanOf("Zoom"), 0.0);
+    prog.setFan(zoom, 1.0, "first");
+    QCOMPARE(values(1), QList<int>({ 0, 64, 128, 191, 255 }));
+
+    // an iris: its travel only, never its pulses
+    prog.setFan(iris, 1.0, "first");
+    QCOMPARE(values(2), QList<int>({ 0, 48, 96, 143, 191 }));
+    // (back from a pulse to the same pulse)
+    prog.setChannelValue(iris, 255);
+    prog.setFan(iris, 0.0, "");
+    QCOMPARE(values(2), QList<int>({ 255, 255, 255, 255, 255 }));
+
+    // one alone: nothing to share out; everything cleared: no fan
+    prog.setFan(iris, 0.0, "first");
+    prog.clear();
+    QCOMPARE(fanOf("Zoom"), 0.0);
+    prog.selectFixtures(QVariantList({ ids.at(0) }));
+    prog.setFan(zoom, 1.0, "spread");
+    QCOMPARE(values(1).first(), 0);
+
+    // closed: what had nothing has nothing again; the centre moved, it stays
+    prog.clear();
+    prog.setChannelValue(zoom, 90);
+    prog.selectAll();
+    prog.setFan(zoom, 0.4, "first");
+    QVERIFY(values(1).contains(-1) == false);
+    prog.setFan(zoom, 0.0, "");
+    QCOMPARE(values(1), QList<int>({ 90, -1, -1, -1, -1 }));
+    prog.setFan(zoom, 0.4, "first");
+    prog.setChannelValue(zoom, 70);
+    prog.setFan(zoom, 0.0, "");
+    QCOMPARE(values(1), QList<int>({ 70, 70, 70, 70, 70 }));
+}
+
+void Backend_Test::colourSpread()
+{
+    // colours over the selection, in its order, on the fixtures that mix them
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 3), 3);
+    QCOMPARE(m_patch->addFixtures("Generic", "Generic Dimmer", "", "Dim", 0, 101, 1), 1);
+    QList<quint32> ids;
+    for (const Fixture *fxi : m_doc->fixtures())
+        ids.append(fxi->id());
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    // (the dimmer, in the middle, doesn't count)
+    prog.selectFixtures(QVariantList({ ids.at(2), ids.at(3), ids.at(1), ids.at(0) }));
+    auto mix = [&](int i) {
+        QStringList list({ "-", "-", "-", "-" });
+        for (const SceneValue &v : prog.sceneValues())
+            if (v.fxi == ids.at(i) && v.channel >= 1 && v.channel <= 4)
+                list[int(v.channel) - 1] = QString::number(v.value);
+        return list.join(",");
+    };
+    prog.spreadColor(QColor("#ff0000"), QColor("#0000ff"), false);
+    QCOMPARE(mix(2), QString("255,0,0,0"));
+    QCOMPARE(mix(1), QString("128,0,128,0"));
+    QCOMPARE(mix(0), QString("0,0,255,0"));
+    QCOMPARE(int(prog.sceneValues().count()), 12);
+    // every hue once: red, green, blue, never red again
+    prog.spreadColor(QColor("#ff0000"), QColor(), true);
+    QCOMPARE(mix(2), QString("255,0,0,0"));
+    QCOMPARE(mix(1), QString("0,255,0,0"));
+    QCOMPARE(mix(0), QString("0,0,255,0"));
+    // (from another hue, past the end)
+    prog.spreadColor(QColor("#0000ff"), QColor(), true);
+    QCOMPARE(mix(2), QString("0,0,255,0"));
+    QCOMPARE(mix(1), QString("255,0,0,0"));
+    QCOMPARE(mix(0), QString("0,255,0,0"));
+    // one alone: the first one
+    prog.selectFixtures(QVariantList({ ids.at(0) }));
+    prog.spreadColor(QColor("#ff0000"), QColor("#0000ff"), false);
+    QCOMPARE(mix(0), QString("255,0,0,0"));
+    // a protected special effect, left out among others, has no place either
+    prog.setPatch(m_patch);
+    QVERIFY(m_patch->setEffectSetting({ ids.at(1) }, "protected", true));
+    prog.clear();
+    prog.selectFixtures(QVariantList({ ids.at(1), ids.at(2), ids.at(0) }));
+    prog.spreadColor(QColor("#ff0000"), QColor("#0000ff"), false);
+    QCOMPARE(mix(1), QString("-,-,-,-"));
+    QCOMPARE(mix(2), QString("255,0,0,0"));
+    QCOMPARE(mix(0), QString("0,0,255,0"));
 }
 
 #include "backend_test.moc"

@@ -308,6 +308,34 @@
         <source>Save the current colour (right click a favourite to remove it)</source>
         <translation>Guardar el color actual (clic derecho en un favorito para quitarlo)</translation>
     </message>
+    <message>
+        <source>One colour</source>
+        <translation>Un color</translation>
+    </message>
+    <message>
+        <source>Blend</source>
+        <translation>Degradado</translation>
+    </message>
+    <message>
+        <source>From one colour to another over the selection, in its order</source>
+        <translation>De un color a otro por la selección, en su orden</translation>
+    </message>
+    <message>
+        <source>Rainbow</source>
+        <translation>Arcoíris</translation>
+    </message>
+    <message>
+        <source>All the hues over the selection, in its order, from the one of the cross</source>
+        <translation>Todos los tonos por la selección, en su orden, desde el de la cruz</translation>
+    </message>
+    <message>
+        <source>First</source>
+        <translation>Primero</translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation>Último</translation>
+    </message>
 </context>
 <context>
     <name>ColourFxEditor</name>
@@ -3595,6 +3623,33 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
 </context>
 <context>
+    <name>FanShapes</name>
+    <message>
+        <source>Open</source>
+        <translation>Abierto</translation>
+    </message>
+    <message>
+        <source>From one end to the other</source>
+        <translation>De un extremo al otro</translation>
+    </message>
+    <message>
+        <source>V</source>
+        <translation>En V</translation>
+    </message>
+    <message>
+        <source>The ends out, the middle still</source>
+        <translation>Los extremos se abren, el centro queda quieto</translation>
+    </message>
+    <message>
+        <source>From the first</source>
+        <translation>Desde el primero</translation>
+    </message>
+    <message>
+        <source>From the first one, more and more</source>
+        <translation>Desde el primero, cada vez más</translation>
+    </message>
+</context>
+<context>
     <name>FeaturesView</name>
     <message>
         <source>Dimmer</source>
@@ -3643,6 +3698,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>A protected special effect: recorded in the scenes, never sent from the programmer. It fires from its scenes, armed</source>
         <translation>Un efecto especial protegido: se graba en las escenas y nunca sale desde el programador. Dispara desde sus escenas, con los efectos armados</translation>
+    </message>
+    <message>
+        <source>Fan: share it out over the selection, in its order</source>
+        <translation>Abanico: lo reparte por la selección, en su orden</translation>
     </message>
 </context>
 <context>
@@ -16829,30 +16888,6 @@ Añádelos en la página Patch.</translation>
             <numerusform>%n escáner se queda como está.</numerusform>
             <numerusform>%n escáneres se quedan como están.</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>Abierto</translation>
-    </message>
-    <message>
-        <source>From one end to the other</source>
-        <translation>De un extremo al otro</translation>
-    </message>
-    <message>
-        <source>V</source>
-        <translation>En V</translation>
-    </message>
-    <message>
-        <source>The ends out, the middle still</source>
-        <translation>Los extremos se abren, el centro queda quieto</translation>
-    </message>
-    <message>
-        <source>From the first</source>
-        <translation>Desde el primero</translation>
-    </message>
-    <message>
-        <source>From the first one, more and more</source>
-        <translation>Desde el primero, cada vez más</translation>
     </message>
     <message>
         <source>Pan</source>

@@ -85,13 +85,13 @@ Haz clic en una de las 16 muestras, o mueve **Tono** y **Sat.** El color se mezc
 
 **Features** muestra los canales de la selección por pestañas: **Dimmer**, **Color**, **Posición**, **Gobo**, **Haz**, **Foco** y **Otros**. Las pestañas sin canales en la selección están desactivadas.
 
-Cada canal es una tarjeta con su nombre, su valor en %, un deslizador y sus **presets** como botones (con su color o la imagen de su gobo si el perfil los trae). Haz clic en un preset para ponerlo. La tarjeta se marca en naranja cuando el canal está en el programador; su **×** lo libera.
+Cada canal es una tarjeta con su nombre, su valor en %, un deslizador y sus **presets** como botones (con su color o la imagen de su gobo si el perfil los trae). Haz clic en un preset para ponerlo. La tarjeta se marca en naranja cuando el canal está en el programador; su **×** lo libera. Con dos fixtures o más, el botón **«Abanico»** de la tarjeta (las flechas) reparte el canal por la selección, en su orden: elige **«Abierto»**, **«En V»** o **«Desde el primero»**, como en la [posición](programar.md#posición-rejilla-xy-y-abanico), y mueve su deslizador. Cada fixture sale del valor que tenía; con 100 %, entre un extremo y otro está todo el recorrido. El deslizador del canal mueve el centro y el abanico se mantiene; pulsar otra vez el botón lo quita. No está en ruedas, gobos ni shutter; en un iris con pulsos, solo recorre la parte que abre y cierra.
 
 Los canales se agrupan **por función**, no por nombre: «Red», «R» o «Rojo» de fixtures distintos son el mismo control, y lo mismo con dimmer, pan/tilt, CMY, rueda de color, gobo, shutter, iris, zoom, foco, prisma… Cada cabeza de una barra conserva sus canales. En un fixture con varios dimmers, el que va con el dimmer de los demás fixtures es su dimmer principal.
 
 ### Color: selector y favoritos
 
-En la pestaña **Color**, el cuadro de la izquierda da el tono (de lado a lado) y la saturación (de arriba abajo). Arrastra la cruz para colocarla, o arrastra en otro sitio del cuadro para un ajuste fino.
+En la pestaña **Color**, el cuadro de la izquierda da el tono (de lado a lado) y la saturación (de arriba abajo). Arrastra la cruz para colocarla, o arrastra en otro sitio del cuadro para un ajuste fino. Debajo eliges cómo se reparte: **«Un color»** para toda la selección; **«Degradado»**, de un color en el primero a otro en el último (pulsa «Primero» o «Último» para elegir cuál mueve la cruz), o **«Arcoíris»**, todos los tonos una vez, desde el de la cruz. Sigue el orden de la selección y solo cuenta los fixtures que mezclan RGB o CMY, no los de rueda de color.
 
 Debajo, **«Favoritos»**: el **+** guarda el color actual; un clic en un favorito lo pone; clic derecho lo quita. Los favoritos sirven para todos los shows.
 

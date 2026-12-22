@@ -261,6 +261,19 @@ public:
      */
     Q_INVOKABLE int setChannelFan(const QString &key, int base, int spread, bool fromCentre);
 
+    /**
+     * The fan of a channel that is not a wheel nor a shutter (channels(): its
+     * "fan" and its "fanMode"): each fixture of the selection, in its order,
+     * goes from what it had by $amount (-1..1) times the whole travel, shared
+     * out as the fan of the position: "spread", "v" or "first". setChannelValue()
+     * moves its centre; 0: what they had. Changed by something else, it
+     * starts again from there
+     */
+    Q_INVOKABLE void setFan(const QString &key, qreal amount, const QString &mode);
+    /** Colours over the selection, in its order: from $from on the first to
+     *  $to on the last one, or $rainbow, every hue once from the one of $from */
+    Q_INVOKABLE void spreadColor(const QColor &from, const QColor &to, bool rainbow);
+
     bool blind() const;
     void setBlind(bool blind);
 
@@ -629,6 +642,25 @@ private:
      *  values were set: a fixture that changes mode keeps them on the same
      *  attributes (its dimmer may be on another channel now) */
     QHash<quint32, QStringList> m_valueKeys;
+
+    /** The fan of a channel, by its key: the channels it moves (fixture and
+     *  channel, in order), what each one had and what it wrote */
+    struct ChannelFan
+    {
+        qreal amount = 0.0;
+        QString mode = QStringLiteral("spread");
+        QList<QPair<quint32, quint32>> channels;
+        QList<uchar> bases, written;
+        /** Whether the programmer held it: closed, what had nothing has
+         *  nothing again */
+        QList<bool> had;
+    };
+    QHash<QString, ChannelFan> m_fans;
+    /** The channels a fan of $key moves now, in the order of the selection */
+    QList<QPair<quint32, quint32>> fanChannels(const QString &key) const;
+    /** Whether there is a fan of $key and it's still what they have */
+    bool fanHolds(const QString &key) const;
+    void applyFan(ChannelFan &fan);
 
     /** The fan of the position: the fixtures it moves (in order), where
      *  each one was (its centre), what it wrote (moved since: it's gone) */

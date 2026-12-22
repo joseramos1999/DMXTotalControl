@@ -308,6 +308,34 @@
         <source>Save the current colour (right click a favourite to remove it)</source>
         <translation>Salva il colore attuale (clic destro su un preferito per rimuoverlo)</translation>
     </message>
+    <message>
+        <source>One colour</source>
+        <translation>Un colore</translation>
+    </message>
+    <message>
+        <source>Blend</source>
+        <translation>Sfumatura</translation>
+    </message>
+    <message>
+        <source>From one colour to another over the selection, in its order</source>
+        <translation>Da un colore all’altro sulla selezione, nel suo ordine</translation>
+    </message>
+    <message>
+        <source>Rainbow</source>
+        <translation>Arcobaleno</translation>
+    </message>
+    <message>
+        <source>All the hues over the selection, in its order, from the one of the cross</source>
+        <translation>Tutte le tonalità sulla selezione, nel suo ordine, a partire da quella della croce</translation>
+    </message>
+    <message>
+        <source>First</source>
+        <translation>Prima</translation>
+    </message>
+    <message>
+        <source>Last</source>
+        <translation>Ultima</translation>
+    </message>
 </context>
 <context>
     <name>ColourFxEditor</name>
@@ -3594,6 +3622,33 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     </message>
 </context>
 <context>
+    <name>FanShapes</name>
+    <message>
+        <source>Open</source>
+        <translation>Aperto</translation>
+    </message>
+    <message>
+        <source>From one end to the other</source>
+        <translation>Da un’estremità all’altra</translation>
+    </message>
+    <message>
+        <source>V</source>
+        <translation>A V</translation>
+    </message>
+    <message>
+        <source>The ends out, the middle still</source>
+        <translation>Le estremità si aprono, il centro resta fermo</translation>
+    </message>
+    <message>
+        <source>From the first</source>
+        <translation>Dal primo</translation>
+    </message>
+    <message>
+        <source>From the first one, more and more</source>
+        <translation>Dal primo, sempre di più</translation>
+    </message>
+</context>
+<context>
     <name>FeaturesView</name>
     <message>
         <source>Dimmer</source>
@@ -3642,6 +3697,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>A protected special effect: recorded in the scenes, never sent from the programmer. It fires from its scenes, armed</source>
         <translation>Un effetto speciale protetto: si registra nelle scene e non esce mai dal programmatore. Si attiva dalle sue scene, con gli effetti armati</translation>
+    </message>
+    <message>
+        <source>Fan: share it out over the selection, in its order</source>
+        <translation>Ventaglio: lo distribuisce sulla selezione, nel suo ordine</translation>
     </message>
 </context>
 <context>
@@ -16828,30 +16887,6 @@ Aggiungine alcune nella pagina Patch.</translation>
             <numerusform>%n scanner resta com&apos;è.</numerusform>
             <numerusform>%n scanner restano come sono.</numerusform>
         </translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>Aperto</translation>
-    </message>
-    <message>
-        <source>From one end to the other</source>
-        <translation>Da un’estremità all’altra</translation>
-    </message>
-    <message>
-        <source>V</source>
-        <translation>A V</translation>
-    </message>
-    <message>
-        <source>The ends out, the middle still</source>
-        <translation>Le estremità si aprono, il centro resta fermo</translation>
-    </message>
-    <message>
-        <source>From the first</source>
-        <translation>Dal primo</translation>
-    </message>
-    <message>
-        <source>From the first one, more and more</source>
-        <translation>Dal primo, sempre di più</translation>
     </message>
     <message>
         <source>Pan</source>

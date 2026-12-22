@@ -85,13 +85,13 @@ Cliquez sur l’un des 16 échantillons, ou bougez **Teinte** et **Sat.** La cou
 
 **Fonctions** affiche les canaux de la sélection par onglets : **Dimmer**, **Couleur**, **Position**, **Gobo**, **Faisceau**, **Focus** et **Autres**. Les onglets sans canaux dans la sélection sont désactivés.
 
-Chaque canal est une carte avec son nom, sa valeur en %, un curseur et ses **presets** sous forme de boutons (avec leur couleur ou l’image de leur gobo si le profil les fournit). Cliquez sur un preset pour l’appliquer. La carte est marquée en orange quand le canal est dans le programmeur ; sa **×** le libère.
+Chaque canal est une carte avec son nom, sa valeur en %, un curseur et ses **presets** sous forme de boutons (avec leur couleur ou l’image de leur gobo si le profil les fournit). Cliquez sur un preset pour l’appliquer. La carte est marquée en orange quand le canal est dans le programmeur ; sa **×** le libère. Avec deux fixtures ou plus, le bouton **« Éventail »** de la carte (les flèches) répartit le canal sur la sélection, dans son ordre : choisissez **« Ouvert »**, **« En V »** ou **« Depuis le premier »**, comme pour la [position](programar.md#position-grille-xy-et-éventail), et bougez son curseur. Chaque fixture part de la valeur qu’il avait ; à 100 %, toute la course se trouve entre une extrémité et l’autre. Le curseur du canal déplace le centre et l’éventail reste ; appuyer de nouveau sur le bouton l’enlève. Les roues, les gobos et le shutter n’en ont pas ; sur un iris avec des pulsations, il ne parcourt que la partie qui ouvre et ferme.
 
 Les canaux sont regroupés **par fonction**, pas par nom : « Red », « R » ou « Rouge » de fixtures différents sont le même contrôle, et de même pour dimmer, pan/tilt, CMY, roue de couleur, gobo, shutter, iris, zoom, focus, prisme… Chaque tête d’une barre garde ses canaux. Sur un fixture à plusieurs dimmers, celui qui va avec le dimmer des autres fixtures est son dimmer principal.
 
 ### Couleur : sélecteur et favoris
 
-Dans l’onglet **Couleur**, le carré de gauche donne la teinte (d’un côté à l’autre) et la saturation (de haut en bas). Faites glisser la croix pour la placer, ou faites glisser ailleurs dans le carré pour un réglage fin.
+Dans l’onglet **Couleur**, le carré de gauche donne la teinte (d’un côté à l’autre) et la saturation (de haut en bas). Faites glisser la croix pour la placer, ou faites glisser ailleurs dans le carré pour un réglage fin. En dessous, vous choisissez comment elle se répartit : **« Une couleur »** pour toute la sélection ; **« Dégradé »**, d’une couleur sur le premier à une autre sur le dernier (appuyez sur « Premier » ou « Dernier » pour choisir celle que déplace la croix), ou **« Arc-en-ciel »**, toutes les teintes une fois, à partir de celle de la croix. L’ordre est celui de la sélection, et seuls comptent les fixtures qui mélangent RGB ou CMY, pas ceux à roue de couleur.
 
 En dessous, **« Favoris »** : le **+** enregistre la couleur actuelle ; un clic sur un favori l’applique ; un clic droit le retire. Les favoris servent pour tous les shows.
 
