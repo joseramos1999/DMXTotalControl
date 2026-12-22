@@ -354,6 +354,7 @@ Die Befehlszeile funktioniert wie die eines Lichtpults. Beim Öffnen von Program
 | `REL` | Gibt die Änderungen der Auswahl frei. |
 | `CLEAR` | Leert den Programmer. |
 | `@ 50 TIME 3` | Kommt in 3 Sekunden an. `TIME 3` stellt die **„Zeit“** der Kopfzeile ein; `TIME 0` nimmt sie weg. |
+| `5 THRU 8 COPY 1 THRU 4` | Die Fixtures 5 bis 8 übernehmen die Werte und FX, die 1 bis 4 im Programmer haben. |
 | `UNDO` / `REDO` | Macht die letzte Änderung des Programmers rückgängig oder stellt sie wieder her. |
 
 Befehle lassen sich verketten: `1 THRU 4 @ FULL COL 2` wählt aus, setzt den Dimmer auf voll und wendet die Farbpalette 2 an.

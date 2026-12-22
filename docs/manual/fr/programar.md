@@ -354,6 +354,7 @@ La ligne de commande fonctionne comme celle d’une console. Quand vous ouvrez P
 | `REL` | Libère les modifications de la sélection. |
 | `CLEAR` | Vide le programmeur. |
 | `@ 50 TIME 3` | Y arrive en 3 secondes. `TIME 3` règle la **« Durée »** de l’en-tête ; `TIME 0` l’enlève. |
+| `5 THRU 8 COPY 1 THRU 4` | Les fixtures 5 à 8 prennent les valeurs et les FX que 1 à 4 ont dans le programmeur. |
 | `UNDO` / `REDO` | Annule ou rétablit la dernière modification du programmeur. |
 
 Les commandes s’enchaînent : `1 THRU 4 @ FULL COL 2` sélectionne, met le dimmer à fond et applique la palette de couleur 2.

@@ -867,6 +867,32 @@ Item {
                         })
                     }
                 }
+                // (an icon: with its text the bar doesn't fit at 1440 px)
+                AppButton {
+                    id: copyButton
+                    objectName: "patchCopy"
+                    iconGlyph: Theme.iconCopy
+                    enabled: page.selectedIds.length > 0
+                    ToolTip.text: qsTr("Duplicate the selected fixtures, or give them the programming of others")
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 500
+                    Accessible.name: qsTr("Duplicate")
+                    onClicked: copyMenu.popupBelow(copyButton)
+                    ActionMenu {
+                        id: copyMenu
+                        ActionMenuItem {
+                            text: qsTr("Duplicate…")
+                            glyph: Theme.iconCopy
+                            onTriggered: duplicateDialog.edit(page.selectedFixtures())
+                        }
+                        ActionMenuItem {
+                            text: qsTr("Copy programming from…")
+                            glyph: Theme.iconImport
+                            enabled: page.selectedIds.length < page.fixtures.length
+                            onTriggered: cloneDialog.edit(page.selectedIds)
+                        }
+                    }
+                }
                 AppButton {
                     text: page.toolbarCompact ? "" : qsTr("Create group")
                     iconGlyph: Theme.iconSelect
@@ -2169,6 +2195,12 @@ Item {
     AddFixtureDialog { id: addDialog; focus: true }
     EditFixtureDialog { id: editDialog; focus: true }
     ReaddressDialog { id: readdressDialog; focus: true }
+    DuplicateDialog {
+        id: duplicateDialog
+        focus: true
+        onDuplicated: (ids, text) => { page.selectedIds = ids; page.message(text, false) }
+    }
+    CloneDialog { id: cloneDialog; focus: true }
     PatchSheetDialog {
         id: sheetDialog
         focus: true

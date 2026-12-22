@@ -487,6 +487,7 @@
 @ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10
 POS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5
 LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3 · UNDO · REDO
+5 THRU 8 COPY 1 THRU 4 (5 to 8 take what 1 to 4 have in the programmer)
 Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3
 ↑ ↓: the last commands</source>
         <translation>Scrivi un comando e premi Invio:
@@ -494,6 +495,7 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
 @ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10
 POS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5
 LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3 · UNDO · REDO
+5 THRU 8 COPY 1 THRU 4 (da 5 a 8 prendono ciò che da 1 a 4 hanno nel programmatore)
 Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3
 ↑ ↓: gli ultimi comandi</translation>
     </message>
@@ -789,6 +791,21 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Redone: %1</source>
         <translation>Ripetuto: %1</translation>
+    </message>
+    <message>
+        <source>From which fixtures? COPY 1 THRU 4, COPY GROUP 2</source>
+        <translation>Da quali fixture? COPY 1 THRU 4, COPY GROUP 2</translation>
+    </message>
+    <message>
+        <source>Those fixtures have nothing in the programmer to copy to the selection</source>
+        <translation>Quelle fixture non hanno niente nel programmatore da copiare nella selezione</translation>
+    </message>
+    <message numerus="yes">
+        <source>Copied to %n fixture(s)</source>
+        <translation>
+            <numerusform>Copiato su %n fixture</numerusform>
+            <numerusform>Copiato su %n fixture</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -10653,6 +10670,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>Unable to write %1</source>
         <translation>Impossibile scrivere %1</translation>
     </message>
+    <message>
+        <source>So many copies don&apos;t fit: a show has %1 universes at most</source>
+        <translation>Tante copie non entrano: uno show ha al massimo %1 universi</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -11488,6 +11509,22 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>This picture can&apos;t be opened</source>
         <translation>Questa immagine non si può aprire</translation>
+    </message>
+    <message>
+        <source>Duplicate the selected fixtures, or give them the programming of others</source>
+        <translation>Duplica le fixture selezionate, o dai loro la programmazione di altre</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplica</translation>
+    </message>
+    <message>
+        <source>Duplicate…</source>
+        <translation>Duplica…</translation>
+    </message>
+    <message>
+        <source>Copy programming from…</source>
+        <translation>Copia la programmazione da…</translation>
     </message>
 </context>
 <context>
@@ -17188,6 +17225,13 @@ Aggiungine alcune nella pagina Patch.</translation>
         <source>Other</source>
         <translation>Altro</translation>
     </message>
+    <message numerus="yes">
+        <source>%n Move FX, Curve FX or Colour FX with them stay as they are: add the fixtures there by hand</source>
+        <translation>
+            <numerusform>%n Move FX, Curve FX o Colour FX in cui si trovano resta com'era: aggiungi lì le fixture a mano</numerusform>
+            <numerusform>%n Move FX, Curve FX o Colour FX in cui si trovano restano com'erano: aggiungi lì le fixture a mano</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>TimecodeReader</name>
@@ -18449,6 +18493,125 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Update</source>
         <translation>Aggiorna</translation>
+    </message>
+</context>
+<context>
+    <name>FixtureClone</name>
+    <message>
+        <source>Programming copied from other fixtures</source>
+        <translation>Programmazione copiata da altre fixture</translation>
+    </message>
+</context>
+<context>
+    <name>DuplicateDialog</name>
+    <message numerus="yes">
+        <source>Duplicate %n fixture(s)</source>
+        <translation>
+            <numerusform>Duplica %n fixture</numerusform>
+            <numerusform>Duplica %n fixture</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The copies go to the next free addresses from the one given, beside their fixtures on the plan and in the same groups.</source>
+        <translation>Le copie vanno ai prossimi indirizzi liberi a partire da quello indicato, accanto alle loro fixture sulla pianta e negli stessi gruppi.</translation>
+    </message>
+    <message>
+        <source>Copies</source>
+        <translation>Copie</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Universo</translation>
+    </message>
+    <message>
+        <source>Start address</source>
+        <translation>Indirizzo iniziale</translation>
+    </message>
+    <message>
+        <source>Copy their programming too</source>
+        <translation>Copia anche la loro programmazione</translation>
+    </message>
+    <message>
+        <source>The copies do the same as their fixtures in the scenes, cues, palettes and FX.</source>
+        <translation>Le copie fanno lo stesso delle loro fixture nelle scene, nelle cue, nelle palette e negli FX.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplica</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) added</source>
+        <translation>
+            <numerusform>%n fixture aggiunta</numerusform>
+            <numerusform>%n fixture aggiunte</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>CloneDialog</name>
+    <message>
+        <source>Group</source>
+        <translation>Gruppo</translation>
+    </message>
+    <message>
+        <source>They have nothing like it: %1</source>
+        <translation>Non hanno niente di simile: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n fixture(s) left out: a protected special effect, or a fixture without its definition, only takes it from one of its own type</source>
+        <translation>
+            <numerusform>%n fixture esclusa: un effetto speciale protetto, o una fixture senza la sua definizione, la prende solo da una dello stesso tipo</numerusform>
+            <numerusform>%n fixture escluse: un effetto speciale protetto, o una fixture senza la sua definizione, la prende solo da una dello stesso tipo</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Copy programming to %n fixture(s)</source>
+        <translation>
+            <numerusform>Copia la programmazione su %n fixture</numerusform>
+            <numerusform>Copia la programmazione su %n fixture</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The fixtures selected in the Patch will do the same as the ones you choose here, in the scenes, cues, palettes and FX these are in. What they had there goes.</source>
+        <translation>Le fixture selezionate nel Patch faranno lo stesso di quelle che scegli qui, nelle scene, nelle cue, nelle palette e negli FX in cui queste si trovano. Ciò che avevano lì va perso.</translation>
+    </message>
+    <message>
+        <source>The ones chosen aren&apos;t in any scene or cuelist.</source>
+        <translation>Quelle scelte non sono in nessuna scena né cuelist.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Copied in %n scene(s) or cuelist(s).</source>
+        <translation>
+            <numerusform>Copiata in %n scena o cuelist.</numerusform>
+            <numerusform>Copiata in %n scene o cuelist.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n scene(s) or cuelist(s) will change.</source>
+        <translation>
+            <numerusform>Cambierà %n scena o cuelist.</numerusform>
+            <numerusform>Cambieranno %n scene o cuelist.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copia</translation>
     </message>
 </context>
 </TS>

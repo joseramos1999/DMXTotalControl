@@ -123,6 +123,13 @@ public:
                                 const QString &groupName = QString());
     /** Why the last addFixtures() patched nothing (empty when it did) */
     Q_INVOKABLE QString lastError() const;
+    /** $copies (1-100) of the fixtures $ids, in their order, each one on the
+     *  next free addresses from $universe (0-based) and $address (1-based) on:
+     *  with the options, limits, icon, shape, height, facing and protection of
+     *  its own, beside them on the plan, in the same groups, named after them
+     *  with the next number. @return (the copy, its original), nothing with an
+     *  error (lastError()) */
+    QList<QPair<quint32, quint32>> duplicateFixtures(const QVariantList &ids, int copies, int universe, int address);
 
     /**
      * Give a patched fixture another definition and mode ($def, $mode: null
@@ -631,6 +638,10 @@ private:
      *  this show's own fixtures were; $fromOurs: the other show is one of
      *  this program (its plan is ours) */
     QList<quint32> layoutCopies(const QList<quint32> &copies, const QList<QPointF> &before, bool fromOurs);
+    /** The copies $made (copy, original; $count of each row of copies) on the
+     *  plan: each row as its originals are, at their right, left, below or
+     *  above, where it fits with nothing there; else where there is room */
+    void placeBeside(const QList<QPair<quint32, quint32>> &made, int count);
 
 private:
     /** The "Invert" modifier of the cache, created if the templates are missing */

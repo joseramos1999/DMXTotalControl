@@ -354,6 +354,7 @@ The command line works like the one on a console. When you open Program it takes
 | `REL` | Releases the edits of the selection. |
 | `CLEAR` | Clears the programmer. |
 | `@ 50 TIME 3` | Gets there in 3 seconds. `TIME 3` sets the **“Time”** of the header; `TIME 0` takes it away. |
+| `5 THRU 8 COPY 1 THRU 4` | Fixtures 5 to 8 take the values and the FX that 1 to 4 have in the programmer. |
 | `UNDO` / `REDO` | Undoes or redoes the last change of the programmer. |
 
 You can chain them: `1 THRU 4 @ FULL COL 2` selects, sets the dimmer at full and applies colour palette 2.

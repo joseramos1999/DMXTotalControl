@@ -51,7 +51,7 @@ As ferramentas da barra trabalham sobre a seleção:
 - **Clique** seleciona; **Ctrl+clique** adiciona ou tira; **Shift+clique** seleciona todos os fixtures desde o último que você clicou até esse (nesse sentido, que é a ordem da seleção), e **Ctrl+Shift+clique** os adiciona. **“Todos”** e **“Nenhum”**. A caixa de seleção de uma linha adiciona ou tira o fixture dela (como Ctrl+clique); com Shift, adiciona todos desde o último que você clicou.
 - **“Identificar”**: os fixtures selecionados piscam em branco para que você os encontre no palco. **“Parar de identificar”** interrompe isso (também para ao sair da página). O botão de cada linha identifica só esse fixture. A lista fica onde estava. Os efeitos especiais protegidos nunca são identificados (piscar um CO2 o dispararia), nem os fixtures de vários canais sem a sua definição (não se sabe o que faz cada canal): um aviso diz quantos ficaram de fora. Se todos os selecionados são desses, **“Identificar”** não pode ser usado.
 - **Inverter pan** e **inverter tilt** (os ícones de setas): para os fixtures que os têm.
-- **“Limites”**, o botão da **chama** (**“Efeito especial”**), **“Editar”**, **“Reendereçar”**, **“Renumerar”**, **“Criar grupo”** e **“Excluir”**: são explicados a seguir.
+- **“Limites”**, o botão da **chama** (**“Efeito especial”**), **“Editar”**, **“Reendereçar”**, **“Renumerar”**, o botão das **duas folhas** (**“Duplicar…”** e **“Copiar programação de…”**), **“Criar grupo”** e **“Excluir”**: são explicados a seguir.
 
 **Clique com o botão direito** em uma linha da lista, ou em um fixture do plano 2D sem mover o mouse, para abrir o menu do fixture; se o fixture não estava selecionado, ele é selecionado antes. No topo ele diz sobre o que atua: o fixture (o número, o nome, o endereço e o tipo) ou quantos estão selecionados e quais. Abaixo, com os mesmos ícones da barra: **“Identificar”** (enquanto há fixtures piscando, **“Parar de identificar”**, com quantos são); em **Ajustes**, **“Limites…”**, **“Efeito especial…”** (com o escudo da lista se há efeitos protegidos), **“Editar…”** (com um só fixture; com vários diz “Um de cada vez”) e o interruptor **“Proteger do grand master”**; em **Estacionar**, que à direita diz quantos da seleção estão estacionados, **“Estacionar como está agora”**, **“Estacionar apagado”** e, com algum fixture estacionado na seleção, o interruptor **“Também em blackout”** e **“Desestacionar”**; e em **Todo o show**, com fixtures estacionados, **“Desestacionar tudo”**, que desestaciona todos os do show, não só os selecionados. Um interruptor pela metade, com quantos o têm (3/4), quer dizer que só alguns dos selecionados o têm: ao clicar nele, ele é ativado em todos. Com o mouse parado sobre a maioria das entradas, uma nota ao lado do menu diz o que fazem.
 
@@ -69,6 +69,20 @@ Cada fixture tem um **número**, que é o que a [linha de comando](programar.md#
 
 - Mude um em **“Editar”** › **Número**.
 - Para numerar vários seguidos, selecione-os, pressione **“Renumerar”** e digite o **Primeiro número**: eles são numerados na ordem em que você os selecionou (a dos números do plano).
+
+### Duplicar fixtures e copiar a sua programação
+
+Selecione os fixtures e pressione o botão das **duas folhas** na barra.
+
+**“Duplicar…”** adiciona cópias ao show. Escolha quantas (**“Cópias”**), o **“Universo”** e o **“Endereço inicial”**: elas vão para os próximos endereços livres a partir dali, pulando os ocupados, e universos são adicionados se for preciso. Cada cópia tem o modelo, o modo, os limites, o ícone, a altura e a orientação do seu fixture, recebe o mesmo nome com o número seguinte (“Par 8” → “Par 9”), e fica ao lado dele no plano e nos mesmos grupos (menos os que têm forma de grade). Com **“Copiar também a programação”**, ela também faz o mesmo que ele nas cenas, cues, passos, paletas, FX e nos valores estáticos das super cenas.
+
+**“Copiar programação de…”** é para fixtures que já estão no Patch: os selecionados farão o mesmo que os que você escolher na lista, um a um na ordem em que os marcar (a janela mostra os pares). Se marcar menos, recomeça pelo primeiro. Antes de copiar, a janela diz quantas cenas e cuelists vão mudar e o que se perde. Só mudam aquelas em que está o fixture de origem: ali, o que o outro fazia é substituído. **“Desfazer”**, na mesma janela, deixa tudo como estava.
+
+- **De outro tipo**: a programação passa pelo que cada canal faz. Pan e tilt, por graus; as cores, por mistura ou pela posição mais parecida da roda; os gobos e o estrobo, pelo nome. O que o outro fixture não tem aparece em “Não têm nada parecido”.
+- **Efeitos especiais protegidos** e fixtures sem a sua definição: só entre fixtures do mesmo tipo.
+- **Não mudam** os Move FX, os Curve FX, os Colour FX (nem os mapeamentos), os mapeamentos de controle nem as seleções salvas. Se o fixture de origem estiver em algum desses efeitos, a janela diz em quantos.
+
+Na linha de comando de Programar, `COPY` faz o mesmo com o que há no programador: veja [Linha de comando](programar.md).
 
 ## Grupos de fixtures
 

@@ -56,6 +56,7 @@
 
 /* The highest fixture number a show file can give (the patch editor's too) */
 static const int kMaxFixtureNumber = 99999;
+static const int kMaxUniverses = 128;
 
 PatchManager::PatchManager(Doc *doc, QObject *parent)
     : QObject(parent)
@@ -725,6 +726,157 @@ QString PatchManager::readdressFixtures(const QVariantList &ids, int universe, i
     return QString();
 }
 
+/** A copy of $src for $doc, through its XML: definition, mode, channel options,
+ *  limits (null: it can't be read there) */
+static Fixture *copyOf(const Fixture *src, Doc *doc)
+{
+    QByteArray xml;
+    QBuffer buffer(&xml);
+    buffer.open(QIODevice::WriteOnly);
+    QXmlStreamWriter writer(&buffer);
+    src->saveXML(&writer);
+    buffer.close();
+    QXmlStreamReader reader(xml);
+    reader.readNextStartElement();
+    Fixture *fxi = new Fixture(doc);
+    if (fxi->loadXML(reader, doc, doc->fixtureDefCache()))
+        return fxi;
+    delete fxi;
+    return nullptr;
+}
+
+/** $name with the next number: after the highest of $names that is the same
+ *  but for its number («Par 4» -> «Par 9» with a «Par 8») */
+static QString nextName(const QString &name, const QStringList &names)
+{
+    static const QRegularExpression numbered(QStringLiteral("^(.*?)\\s*(\\d{1,6})$"));
+    const QRegularExpressionMatch own = numbered.match(name);
+    const QString base = own.hasMatch() ? own.captured(1) : name;
+    int last = own.hasMatch() ? own.captured(2).toInt() : 1;
+    for (const QString &other : names)
+    {
+        const QRegularExpressionMatch match = numbered.match(other);
+        if (match.hasMatch() && match.captured(1) == base)
+            last = qMax(last, match.captured(2).toInt());
+    }
+    return base.isEmpty() ? QString::number(last + 1) : base + QLatin1Char(' ') + QString::number(last + 1);
+}
+
+QList<QPair<quint32, quint32>> PatchManager::duplicateFixtures(const QVariantList &ids, int copies, int universe,
+                                                               int address)
+{
+    m_lastError.clear();
+    QList<QPair<quint32, quint32>> made;
+    QList<quint32> sources;
+    for (const QVariant &v : ids)
+    {
+        const Fixture *fxi = m_doc->fixture(v.toUInt());
+        if (fxi == nullptr || sources.contains(fxi->id()))
+            continue;
+        // (one across universes, of a show from QLC+)
+        if (fxi->channels() > UNIVERSE_SIZE)
+        {
+            m_lastError = tr("A fixture of %1 channels doesn't fit in a universe").arg(fxi->channels());
+            return made;
+        }
+        sources.append(fxi->id());
+    }
+
+    // where each one goes, before anything is made
+    const int rounds = qBound(1, copies, 100);
+    int uni = qMax(0, universe), free = qMax(1, address) - 1;
+    QList<QPair<int, int>> spots;
+    for (int i = 0; i < rounds * sources.count(); i++)
+    {
+        const int channels = int(m_doc->fixture(sources.at(i % sources.count()))->channels());
+        while (isRangeFree(uni, free, channels, Fixture::invalidId()) == false)
+        {
+            if (++free + channels > UNIVERSE_SIZE)
+            {
+                uni++;
+                free = 0;
+            }
+        }
+        if (uni >= kMaxUniverses)
+        {
+            m_lastError = tr("So many copies don't fit: a show has %1 universes at most").arg(kMaxUniverses);
+            return made;
+        }
+        spots.append({ uni, free });
+        free += channels;
+    }
+
+    InputOutputMap *ioMap = m_doc->inputOutputMap();
+    QStringList names;
+    for (const Fixture *fxi : m_doc->fixtures())
+        names.append(fxi->name());
+    for (int i = 0; i < spots.count(); i++)
+    {
+        const quint32 id = sources.at(i % sources.count());
+        const Fixture *src = m_doc->fixture(id);
+        Fixture *fxi = copyOf(src, m_doc);
+        if (fxi == nullptr)
+            continue;
+        while (quint32(spots.at(i).first) >= ioMap->universesCount())
+        {
+            ioMap->addUniverse();
+            ioMap->startUniverses();
+        }
+        fxi->setUniverse(quint32(spots.at(i).first));
+        fxi->setAddress(quint32(spots.at(i).second));
+        fxi->setCrossUniverse(false);
+        fxi->setName(nextName(src->name(), names));
+        if (m_doc->addFixture(fxi) == false)
+        {
+            delete fxi;
+            continue;
+        }
+        names.append(fxi->name());
+        made.append({ fxi->id(), id });
+    }
+    if (made.isEmpty())
+        return made;
+
+    MonitorProperties *monitor = m_doc->monitorProperties();
+    for (const auto &[copy, id] : std::as_const(made))
+    {
+        for (QHash<quint32, QString> *look : { &m_shapes, &m_icons })
+            if (look->contains(id))
+                look->insert(copy, look->value(id));
+        if (m_aims.contains(id))
+            m_aims.insert(copy, m_aims.value(id));
+        if (m_effects.contains(id))
+            m_effects.insert(copy, m_effects.value(id));
+        if (m_effectKinds.contains(id))
+            m_effectKinds.insert(copy, m_effectKinds.value(id));
+    }
+    placeBeside(made, int(sources.count()));
+    for (const auto &[copy, id] : std::as_const(made))
+        if (monitor->containsFixture(id) && monitor->containsFixture(copy))
+            monitor->setFixtureRotation(copy, 0, 0, monitor->fixtureRotation(id, 0, 0));
+
+    for (const FixtureGroup *group : m_doc->fixtureGroups())
+    {
+        // (one with the shape of a grid, the screen of a Colour FX, would
+        // lose it)
+        if (isEffectGroup(group) || group->size().height() > 1)
+            continue;
+        QVariantList members;
+        for (quint32 id : group->fixtureList())
+            members.append(id);
+        const qsizetype before = members.count();
+        for (const auto &[copy, id] : std::as_const(made))
+            if (members.contains(QVariant(id)))
+                members.append(copy);
+        if (members.count() > before)
+            setGroupFixtures(group->id(), members);
+    }
+    m_doc->setModified();
+    notifyFixtures();
+    emit protectionChanged();
+    return made;
+}
+
 int PatchManager::importFixtures(Doc *from, QHash<quint32, quint32> *copies, bool fromOurs)
 {
     QList<Fixture *> sources = from->fixtures();
@@ -748,21 +900,9 @@ int PatchManager::importFixtures(Doc *from, QHash<quint32, quint32> *copies, boo
     }
     for (Fixture *src : sources)
     {
-        // a copy through its XML: definition, mode, channel options, limits
-        QByteArray xml;
-        QBuffer buffer(&xml);
-        buffer.open(QIODevice::WriteOnly);
-        QXmlStreamWriter writer(&buffer);
-        src->saveXML(&writer);
-        buffer.close();
-        QXmlStreamReader reader(xml);
-        reader.readNextStartElement();
-        Fixture *fxi = new Fixture(m_doc);
-        if (fxi->loadXML(reader, m_doc, m_doc->fixtureDefCache()) == false)
-        {
-            delete fxi;
+        Fixture *fxi = copyOf(src, m_doc);
+        if (fxi == nullptr)
             continue;
-        }
 
         // a fixture across universes (in a show from QLC+) longer than one: it can't be patched here
         int channels = int(fxi->channels());

@@ -1,0 +1,155 @@
+/*
+  DMX Total Control
+  fixtureclone.h
+
+  Copyright (c) DMX Total Control contributors
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0.txt
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+*/
+
+#ifndef FIXTURECLONE_H
+#define FIXTURECLONE_H
+
+#include <QObject>
+#include <QVariant>
+#include <QHash>
+#include <QList>
+#include <QMap>
+#include <QSet>
+
+#include "effecteditor.h"
+#include "cuelist.h"
+
+class DtcCore;
+class Fixture;
+
+/**
+ * What the values of a fixture are on another one: the same on one of its
+ * type; on another type, by what its channels do. Pan and tilt by degrees, the
+ * steps (gobos, shutter, macros) by their name or what they do, the colour as
+ * a whole when the emitters aren't the same ones.
+ */
+class FixtureMatch
+{
+public:
+    typedef QMap<quint32, uchar> Values;
+
+    FixtureMatch() = default;
+    FixtureMatch(const DtcCore *core, const Fixture *from, const Fixture *to);
+
+    /** $given (channel -> value) on the other one. $state: all that the fixture
+     *  has then (a colour, or a fine channel, says nothing alone). $lost gets
+     *  the names of the channels, or of the steps, with nothing like them */
+    Values values(const Values &given, const Values &state, QSet<QString> *lost) const;
+    /** The channels of the other one that do what the channels $given do */
+    QSet<quint32> channels(const QSet<quint32> &given) const;
+    /** The ones whose value is worked out here, whatever a palette says: the
+     *  colour of one that dims with it, below full in $state; and, unless the
+     *  palette knows its type ($typed), other degrees and another shutter */
+    QSet<quint32> own(const Values &state, bool typed) const;
+    bool isSame() const { return m_same; }
+
+private:
+    struct Axis
+    {
+        quint32 from, fromFine, to, toFine;
+        /** the travel of the first one over the travel of the other */
+        qreal ratio;
+    };
+    const Fixture *m_from = nullptr;
+    const Fixture *m_to = nullptr;
+    bool m_same = true;
+    QList<Axis> m_axes;
+    /** each other channel of the second one, and the one it takes its value from */
+    QMap<quint32, quint32> m_source;
+    /** what the colour as a whole comes from, and goes to */
+    QSet<quint32> m_fromColour, m_toColour;
+    /** the dimmer of the first one, when the other only dims with its colour */
+    quint32 m_level = 0xFFFFFFFF;
+    /** the dimmers of the other one, when the first only dims with its
+     *  colour, and the emitters of that one: open with them */
+    QList<quint32> m_open;
+    QSet<quint32> m_emitters;
+    /** the shutters of the other one, open; and whether what lights the first
+     *  one (m_light) opens them: that one needs no shutter to shine */
+    QMap<quint32, uchar> m_shutter;
+    QSet<quint32> m_light;
+    bool m_opens = false;
+};
+
+/**
+ * Copies of fixtures, and the programming of some fixtures on others: these do
+ * the same as those in the scenes, steps, cues, palettes and FX.
+ */
+class FixtureClone : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit FixtureClone(DtcCore *core);
+
+    /**
+     * What copy() would do: { scenes, cuelists (how many change), lost (the
+     * names of what has nothing like it), skipped (the pairs left out:
+     * protected special effects, or fixtures without their definition, of
+     * another type), others (the Move, Curve and Colour FX the sources are in,
+     * never copied) }
+     */
+    Q_INVOKABLE QVariantMap preview(const QVariantList &from, const QVariantList &to);
+    /** The fixtures $to do the same as the fixtures $from, one to one in their
+     *  order (when $from ends, from its first one again), in everything these
+     *  are in; what $to had there goes. @return as preview() */
+    Q_INVOKABLE QVariantMap copy(const QVariantList &from, const QVariantList &to);
+    /** Takes back the last copy(), in every scene and cuelist it changed */
+    Q_INVOKABLE void undo();
+    /** $copies of each fixture, patched from an address on
+     *  (PatchManager::duplicateFixtures); $programming: they do the same as
+     *  theirs. @return as preview(), and ids: the new ones */
+    Q_INVOKABLE QVariantMap duplicate(const QVariantList &ids, int copies, int universe, int address,
+                                      bool programming);
+
+    /** The programmer: the selection takes the values and the FX the fixtures
+     *  $from have in it. @return how many fixtures got something */
+    int toProgrammer(const QList<quint32> &from);
+
+private:
+    typedef Cuelist::Key Key;
+    /** Who takes from whom */
+    struct Pairs
+    {
+        QList<quint32> takers;
+        QHash<quint32, quint32> sourceOf;
+        QHash<quint32, FixtureMatch> matches;
+        QSet<quint32> sources;
+        int skipped = 0;
+        QSet<QString> lost;
+    };
+    Pairs pairs(const QList<quint32> &from, const QList<quint32> &to) const;
+    /** The takers get what their sources have, instead of what they had.
+     *  $state: all the values there are then */
+    void giveValues(QMap<Key, uchar> &values, QHash<Key, int> &refs, const QMap<Key, uchar> &state, Pairs &pairs) const;
+    /** $shared: the link groups that share their places (Programmer::Look):
+     *  the copies of one do too */
+    void giveLayers(QList<FXScene::Layer> &layers, Pairs &pairs, QSet<int> *shared = nullptr) const;
+    /** @return whether a source is in it: only then it is changed */
+    bool give(EffectEditor::Look &look, Pairs &pairs) const;
+    bool give(QList<Cuelist::Cue> &cues, bool tracking, Pairs &pairs) const;
+    QVariantMap run(const QList<quint32> &from, const QList<quint32> &to, bool dry);
+
+    DtcCore *m_core;
+    /** What the last copy() changed, and the places it gave in the fans */
+    QList<quint32> m_changed;
+    QList<QPair<int, quint32>> m_placed;
+};
+
+#endif

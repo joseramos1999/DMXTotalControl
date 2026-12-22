@@ -22,6 +22,7 @@
 
 #include <QObject>
 #include <QStringList>
+#include <functional>
 
 class PlaybackManager;
 class PaletteManager;
@@ -84,6 +85,9 @@ public:
      *  editor has selected; PB selects one of the playbacks */
     void setCuelists(CuelistEditor *cuelists);
     void setPlaybacks(PlaybackManager *playbacks);
+    /** What COPY does: the selection takes what these fixtures have in the
+     *  programmer (FixtureClone::toProgrammer) */
+    void setCopyFrom(const std::function<int(const QList<quint32> &)> &copyFrom) { m_copyFrom = copyFrom; }
 
     QString message() const;
     bool error() const;
@@ -141,6 +145,7 @@ private:
     bool m_error;
     QStringList m_history;
     QString m_rest;
+    std::function<int(const QList<quint32> &)> m_copyFrom;
 };
 
 #endif

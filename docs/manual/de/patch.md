@@ -51,7 +51,7 @@ Die Werkzeuge der Leiste arbeiten mit der Auswahl:
 - **Klick** wählt aus; **Strg+Klick** fügt hinzu oder entfernt; **Umschalt+Klick** wählt alle Fixtures vom zuletzt angeklickten bis zu diesem aus (in dieser Richtung, die die Reihenfolge der Auswahl ist), und **Strg+Umschalt+Klick** fügt sie hinzu. **„Alle“** und **„Keine“**. Das Kästchen einer Zeile fügt sein Fixture hinzu oder entfernt es (wie Strg+Klick); mit Umschalt fügt es alle ab dem zuletzt angeklickten hinzu.
 - **„Identifizieren“**: Die ausgewählten Fixtures blinken weiß, damit Sie sie auf der Bühne finden. **„Identifizieren beenden“** stoppt das (es stoppt auch, wenn Sie die Seite verlassen). Die Taste jeder Zeile identifiziert nur dieses Fixture. Die Liste bleibt, wo sie war. Geschützte Spezialeffekte werden nie identifiziert (ein blinkendes CO2 würde auslösen), ebenso wenig Fixtures mit mehreren Kanälen ohne ihre Definition (was jeder Kanal tut, ist nicht bekannt): Eine Meldung sagt, wie viele ausgelassen wurden. Sind alle ausgewählten Fixtures solche, lässt sich **„Identifizieren“** nicht verwenden.
 - **Pan invertieren** und **Tilt invertieren** (die Pfeilsymbole): für die Fixtures, die diese Achsen haben.
-- **„Grenzen“**, die Taste mit der **Flamme** (**„Spezialeffekt“**), **„Bearbeiten“**, **„Neu adressieren“**, **„Nummerieren“**, **„Gruppe erstellen“** und **„Löschen“**: werden im Folgenden erklärt.
+- **„Grenzen“**, die Taste mit der **Flamme** (**„Spezialeffekt“**), **„Bearbeiten“**, **„Neu adressieren“**, **„Nummerieren“**, die Taste mit den **zwei Blättern** (**„Duplizieren…“** und **„Programmierung kopieren von…“**), **„Gruppe erstellen“** und **„Löschen“**: werden im Folgenden erklärt.
 
 Ein **Rechtsklick** auf eine Zeile der Liste oder auf ein Fixture im 2D-Plan, ohne die Maus zu bewegen, öffnet das Fixture-Menü; war das Fixture nicht ausgewählt, wird es zuerst ausgewählt. Oben steht, worauf es wirkt: das Fixture (seine Nummer, sein Name, seine Adresse und sein Typ) oder wie viele ausgewählt sind und welche. Darunter, mit denselben Symbolen wie in der Leiste: **„Identifizieren“** (solange Fixtures blinken, **„Identifizieren beenden“**, mit ihrer Anzahl); unter **Einstellungen** **„Grenzen…“**, **„Spezialeffekt…“** (mit dem Schild der Liste, wenn geschützte Effekte dabei sind), **„Bearbeiten…“** (mit einem einzigen Fixture; bei mehreren steht „Nur einzeln“ daneben) und der Schalter **„Vor dem Grand Master schützen“**; unter **Parken**, das rechts anzeigt, wie viele der Auswahl geparkt sind, **„So parken, wie es jetzt ist“**, **„Ausgeschaltet parken“** und, wenn ein Fixture der Auswahl geparkt ist, der Schalter **„Auch im Blackout“** und **„Entparken“**; und unter **Ganze Show**, wenn Fixtures geparkt sind, **„Alle entparken“**, das alle der Show entparkt, nicht nur die ausgewählten. Ein halb gestellter Schalter mit der Anzahl (3/4) bedeutet, dass nur einige der ausgewählten ihn haben: Ein Klick schaltet ihn für alle ein. Bleibt die Maus auf den meisten Einträgen stehen, sagt eine Notiz neben dem Menü, was sie tun.
 
@@ -69,6 +69,20 @@ Jedes Fixture hat eine **Nummer**; die [Befehlszeile](programar.md#befehlszeile)
 
 - Ändern Sie eine unter **„Bearbeiten“** › **Nummer**.
 - Um mehrere fortlaufend zu nummerieren, wählen Sie sie aus, drücken Sie **„Nummerieren“** und geben Sie die **Erste Nummer** ein: Sie werden in der Reihenfolge nummeriert, in der Sie sie ausgewählt haben (die der Nummern auf dem Plan).
+
+### Fixtures duplizieren und ihre Programmierung kopieren
+
+Wählen Sie die Fixtures aus und drücken Sie die Taste mit den **zwei Blättern** in der Leiste.
+
+**„Duplizieren…“** fügt der Show Kopien hinzu. Wählen Sie, wie viele (**„Kopien“**), das **„Universum“** und die **„Startadresse“**: Sie kommen auf die nächsten freien Adressen ab dort, belegte werden übersprungen, und bei Bedarf werden Universen hinzugefügt. Jede Kopie hat das Modell, den Modus, die Grenzen, das Symbol, die Höhe und die Ausrichtung ihres Fixtures, heißt wie dieses mit der nächsten Nummer („Par 8“ → „Par 9“) und steht auf dem Plan neben ihm und in denselben Gruppen (außer denen, die als Raster angeordnet sind). Mit **„Auch ihre Programmierung kopieren“** macht sie außerdem dasselbe in den Szenen, Cues, Schritten, Paletten, FX und den statischen Werten der Superszenen.
+
+**„Programmierung kopieren von…“** ist für Fixtures, die schon im Patch sind: Die ausgewählten machen dasselbe wie die, die Sie in der Liste wählen, eins zu eins in der Reihenfolge, in der Sie sie anhaken (das Fenster zeigt die Paare). Haken Sie weniger an, geht es wieder beim ersten los. Vor dem Kopieren sagt das Fenster, wie viele Szenen und Cuelists sich ändern und was verloren geht. Es ändern sich nur die, in denen das Quell-Fixture vorkommt: Dort wird ersetzt, was das andere tat. **„Rückgängig“** im selben Fenster stellt alles wieder her.
+
+- **Von einem anderen Typ**: Die Programmierung richtet sich danach, was jeder Kanal tut. Pan und Tilt nach Grad; Farben durch Mischung oder die ähnlichste Position des Rades; Gobos und Strobe nach ihrem Namen. Was das andere Fixture nicht hat, steht unter „Sie haben nichts Vergleichbares“.
+- **Geschützte Spezialeffekte** und Fixtures ohne ihre Definition: nur zwischen Fixtures desselben Typs.
+- **Unverändert bleiben** Move FX, Curve FX, Colour FX (auch Mappings), Steuerungs-Mappings und gespeicherte Auswahlen. Kommt das Quell-Fixture in einem dieser Effekte vor, sagt das Fenster, in wie vielen.
+
+In der Befehlszeile von Programmieren macht `COPY` dasselbe mit dem, was im Programmer ist: siehe [Befehlszeile](programar.md).
 
 ## Fixture-Gruppen
 

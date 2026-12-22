@@ -2836,6 +2836,11 @@ private slots:
     void updatePlayingCue();
     void updatePlayingOnScreen();
     void updatePlayingRules();
+    void cloneDuplicate();
+    void cloneSameType();
+    void cloneOtherType();
+    void cloneCommand();
+    void cloneOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -41697,6 +41702,7 @@ void Backend_Test::interfaceTranslated()
                                                    { "singleinstance.cpp", "SingleInstance" },
                                                    { "patcheffects.cpp", "PatchManager" },
                                                    { "patchsheet.cpp", "PatchManager" },
+                                                   { "fixtureclone.cpp", "FixtureClone" },
                                                    { "controlmapper.cpp", "ControlMapper" },
                                                    { "remoteserver.cpp", "RemoteServer" },
                                                    { "programmer.cpp", "Programmer" },
@@ -109934,6 +109940,564 @@ void Backend_Test::updatePlayingRules()
     QCOMPARE(offer.value("left").toInt(), 1);
     QVERIFY(update->apply({ keyOf(safe) }, false).value("done").toStringList().isEmpty());
     QCOMPARE(int(safe->value(d, 0)), 0);
+}
+
+void Backend_Test::cloneDuplicate()
+{
+    // copies of fixtures: where they go, what they keep, and what they do
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    PatchManager *patch = core.patch();
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Other", 0, 14, 1), 1);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5), other = fixtureAtAddress(doc, 13);
+    patch->autoLayout(false);
+    const int group = patch->createGroup("Front", { b, a });
+    // (a grid, as an imported show has them)
+    FixtureGroup *grid = new FixtureGroup(doc);
+    grid->setSize(QSize(1, 2));
+    QVERIFY(grid->assignHead(QLCPoint(0, 0), GroupHead(a, 0)) && grid->assignHead(QLCPoint(0, 1), GroupHead(b, 0)));
+    QVERIFY(doc->addFixtureGroup(grid));
+    patch->setFixtureShape({ b }, "square");
+    patch->setProtectedFromGrandMaster({ b }, true);
+
+    Programmer *prog = core.programmer();
+    prog->selectFixtures({ a, b });
+    prog->setColor(QColor(255, 0, 0));
+    const int palette = core.palettes()->record("colour", "Red");
+    QVERIFY(palette > 0);
+    prog->selectFixtures({ a });
+    prog->setChannelValue("dimmer", 100);
+    prog->selectFixtures({ b });
+    prog->setChannelValue("dimmer", 200);
+    Scene *look = qobject_cast<Scene *>(doc->function(quint32(prog->recordScene("Look"))));
+    QVERIFY(look != nullptr);
+    prog->clear();
+    FXScene *wave = new FXScene(doc);
+    FXScene::Layer layer;
+    layer.param = "dimmer";
+    layer.fixtures = { a, b };
+    wave->setLayers({ layer });
+    QVERIFY(doc->addFunction(wave));
+
+    // from the address 11 on, around the one that is at 14
+    const QVariantMap result = core.clone()->duplicate({ a, b }, 2, 0, 11, true);
+    const QVariantList ids = result.value("ids").toList();
+    QCOMPARE(ids.size(), 4);
+    QList<int> addresses;
+    QStringList names;
+    QList<quint32> copies;
+    for (const QVariant &id : ids)
+    {
+        const Fixture *fxi = doc->fixture(id.toUInt());
+        copies.append(fxi->id());
+        addresses.append(int(fxi->address()) + 1);
+        names.append(fxi->name());
+        QCOMPARE(fxi->typeKey(), doc->fixture(a)->typeKey());
+    }
+    QCOMPARE(addresses, QList<int>({ 19, 24, 29, 34 }));
+    QCOMPARE(names, QStringList({ "Par 3", "Par 4", "Par 5", "Par 6" }));
+    QCOMPARE(doc->fixtureGroup(quint32(group))->fixtureList(), QList<quint32>({ b, a }) + copies);
+    QCOMPARE(grid->size(), QSize(1, 2));
+    QCOMPARE(grid->fixtureList(), QList<quint32>({ a, b }));
+    QVERIFY(doc->fixture(copies.at(3))->protectedFromGrandMaster());
+    QVERIFY(doc->fixture(copies.at(0))->protectedFromGrandMaster() == false);
+    // on the plan, each one on a place of its own, the pair as the pair it copies
+    QHash<quint32, QPointF> places;
+    for (const QVariant &v : patch->fixtures())
+        places.insert(v.toMap().value("id").toUInt(), QPointF(v.toMap().value("x").toDouble(), v.toMap().value("y").toDouble()));
+    const QList<quint32> all = QList<quint32>({ a, b, other }) + copies;
+    for (quint32 one : all)
+        for (quint32 two : all)
+            QVERIFY(one == two || QLineF(places.value(one), places.value(two)).length() > 0.01);
+    const QPointF pair = places.value(b) - places.value(a), copied = places.value(copies.at(1)) - places.value(copies.at(0));
+    QVERIFY(QLineF(pair, copied).length() < 0.001);
+
+    // the programming: each copy as its own, the palette still behind it
+    QCOMPARE(result.value("scenes").toInt(), 2);
+    for (int i = 0; i < 4; i++)
+    {
+        QCOMPARE(int(look->value(copies.at(i), 0)), i % 2 == 0 ? 100 : 200);
+        QCOMPARE(int(look->value(copies.at(i), 1)), 255);
+        QCOMPARE(core.palettes()->sceneRefs(look->id()).value({ copies.at(i), 1 }, -1), palette);
+    }
+    QCOMPARE(int(look->value(a, 0)), 100);
+    // the FX: a copy of it for each pair, in the same places of the wave
+    const QList<FXScene::Layer> layers = wave->layers();
+    QCOMPARE(layers.size(), 3);
+    QCOMPARE(layers.at(0).fixtures, QList<quint32>({ a, b }));
+    QCOMPARE(layers.at(1).fixtures, copies.mid(0, 2));
+    QCOMPARE(layers.at(2).fixtures, copies.mid(2, 2));
+
+    // without the programming, only the patch
+    const QVariantList bare = core.clone()->duplicate({ a }, 1, 0, 1, false).value("ids").toList();
+    QCOMPARE(bare.size(), 1);
+    QCOMPARE(int(doc->fixture(bare.first().toUInt())->address()), 38);
+    QVERIFY(look->checkValue(SceneValue(bare.first().toUInt(), 0)) == false);
+    // past the last universe: nothing is made
+    const int before = doc->fixturesCount();
+    const quint32 universes = doc->inputOutputMap()->universesCount();
+    QVERIFY(core.clone()->duplicate({ a }, 3, 127, 500, false).value("ids").toList().isEmpty());
+    QVERIFY(patch->lastError().isEmpty() == false);
+    QCOMPARE(doc->fixturesCount(), before);
+    QCOMPARE(doc->inputOutputMap()->universesCount(), universes);
+    // the end of a universe: on to the next one
+    const QVariantList last = core.clone()->duplicate({ a }, 1, 0, 510, false).value("ids").toList();
+    QCOMPARE(int(doc->fixture(last.first().toUInt())->universe()), 1);
+    QCOMPARE(int(doc->fixture(last.first().toUInt())->address()), 0);
+    // how it hangs and what it travels go with it
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 101, 1), 1);
+    const quint32 head = fixtureAtAddress(doc, 100);
+    patch->setAimSetting({ head }, "panRange", 360);
+    QCOMPARE(int(patch->aimMount(head).panRange), 360);
+    const QVariantList heads = core.clone()->duplicate({ head }, 1, 0, 111, false).value("ids").toList();
+    QCOMPARE(int(patch->aimMount(heads.first().toUInt()).panRange), 360);
+}
+
+void Backend_Test::cloneSameType()
+{
+    // a fixture does the same as another one: what it did there goes
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 3), 3);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5), c = fixtureAtAddress(doc, 10);
+    typedef Cuelist::Key Key;
+    const auto make = [doc](const QList<SceneValue> &values) {
+        Scene *scene = new Scene(doc);
+        for (const SceneValue &v : values)
+            scene->setValue(v);
+        doc->addFunction(scene);
+        return scene;
+    };
+    Scene *look = make({ SceneValue(a, 0, 10), SceneValue(a, 1, 20), SceneValue(b, 0, 99), SceneValue(b, 2, 77), SceneValue(c, 0, 5) });
+    Scene *without = make({ SceneValue(b, 0, 44) });
+    Cuelist *list = new Cuelist(doc);
+    QVERIFY(doc->addFunction(list));
+    list->addCue(testCue(1000, { { Key(a, 0), 255 }, { Key(b, 0), 3 }, { Key(b, 3), 4 } }));
+    Cuelist::Cue second = testCue(2000, { { Key(a, 1), 7 } });
+    second.releases = { Key(a, 0), Key(b, 3) };
+    second.fxReleases = { Cuelist::FxKey("dimmer", a) };
+    Cuelist::PartTime slow;
+    slow.fade = 1500;
+    second.fixtureTimes.insert(a, slow);
+    list->addCue(second);
+    FXScene *fx = new FXScene(doc);
+    FXScene::Layer wave, chase;
+    wave.param = "dimmer";
+    wave.fixtures = { a, c };
+    wave.link = 1;
+    chase.param = "red";
+    chase.fixtures = { b };
+    fx->setLayers({ wave, chase });
+    QVERIFY(doc->addFunction(fx));
+    // the static values of a super scene
+    const quint32 superId = quint32(core.effects()->createSuperScene("Song"));
+    core.programmer()->selectFixtures({ a });
+    core.programmer()->setChannelValue("dimmer", 44);
+    QCOMPARE(core.timeline()->captureStatic(superId), 1);
+    core.programmer()->clear();
+    const auto fixed = [doc, superId](quint32 fixture) {
+        const Scene *statics = qobject_cast<Scene *>(doc->function(qobject_cast<Show *>(doc->function(superId))->staticScene()));
+        return statics->checkValue(SceneValue(fixture, 0)) ? int(statics->value(fixture, 0)) : -1;
+    };
+    Programmer *prog = core.programmer();
+    prog->selectFixtures({ a });
+    prog->setChannelValue("dimmer", 30);
+    const quint32 steps = quint32(core.effects()->createSteps("Steps"));
+    prog->setChannelValue("dimmer", 60);
+    QVERIFY(core.effects()->addStep(steps));
+    prog->clear();
+    const Sequence *sequence = qobject_cast<Sequence *>(doc->function(steps));
+    QVERIFY(sequence != nullptr && sequence->stepsCount() == 2);
+    const auto stepValue = [sequence](int step, quint32 fixture) {
+        for (const SceneValue &scv : sequence->steps().at(step).values)
+            if (scv.fxi == fixture && scv.channel == 0)
+                return int(scv.value);
+        return -1;
+    };
+
+    // to look at it changes nothing
+    FixtureClone *clone = core.clone();
+    QVariantMap result = clone->preview({ a }, { b });
+    QCOMPARE(result.value("scenes").toInt(), 4);
+    QCOMPARE(result.value("cuelists").toInt(), 1);
+    QCOMPARE(int(look->value(b, 0)), 99);
+    QCOMPARE(fixed(b), -1);
+    QCOMPARE(clone->copy({ a }, { b }), result);
+    QCOMPARE(fixed(a), 44);
+    QCOMPARE(fixed(b), 44);
+    QCOMPARE(int(look->value(b, 0)), 10);
+    QCOMPARE(int(look->value(b, 1)), 20);
+    QVERIFY(look->checkValue(SceneValue(b, 2)) == false);
+    QCOMPARE(int(look->value(a, 0)), 10);
+    QCOMPARE(int(look->value(c, 0)), 5);
+    // where the source isn't, the other goes on
+    QCOMPARE(int(without->value(b, 0)), 44);
+    const QList<Cuelist::Cue> cues = list->cues();
+    QCOMPARE(int(cues.at(0).values.value(Key(b, 0))), 255);
+    QVERIFY(cues.at(0).values.contains(Key(b, 3)) == false);
+    QCOMPARE(int(cues.at(1).values.value(Key(b, 1))), 7);
+    QCOMPARE(cues.at(1).releases, QSet<Key>({ Key(a, 0), Key(b, 0) }));
+    QCOMPARE(cues.at(1).fxReleases, QSet<Cuelist::FxKey>({ Cuelist::FxKey("dimmer", a), Cuelist::FxKey("dimmer", b) }));
+    QCOMPARE(cues.at(1).fixtureTimes.value(b).fade, 1500);
+    QCOMPARE(stepValue(0, b), 30);
+    QCOMPARE(stepValue(1, b), 60);
+    QCOMPARE(fx->layers().size(), 2);
+    QCOMPARE(fx->layers().at(0).fixtures, QList<quint32>({ a, c }));
+    QCOMPARE(fx->layers().at(1).param, QString("dimmer"));
+    QCOMPARE(fx->layers().at(1).fixtures, QList<quint32>({ b }));
+    QCOMPARE(fx->layers().at(1).spread, QList<quint32>({ b, c }));
+    // (another FX: linked with nothing of the first one)
+    QCOMPARE(fx->layers().at(0).link, 1);
+    QCOMPARE(fx->layers().at(1).link, 2);
+
+    // and back, all of them at once
+    clone->undo();
+    QCOMPARE(fixed(b), -1);
+    QCOMPARE(int(look->value(b, 0)), 99);
+    QCOMPARE(int(look->value(b, 2)), 77);
+    QCOMPARE(int(list->cues().at(0).values.value(Key(b, 0))), 3);
+    QCOMPARE(list->cues().at(1).releases, QSet<Key>({ Key(a, 0), Key(b, 3) }));
+    QCOMPARE(stepValue(0, b), -1);
+    QCOMPARE(fx->layers().at(1).param, QString("red"));
+
+    // two at once, each one from the other: they swap
+    clone->copy({ a, b }, { b, a });
+    QCOMPARE(int(look->value(a, 0)), 99);
+    QCOMPARE(int(look->value(b, 0)), 10);
+    clone->undo();
+
+    // a copy that changes nothing takes nothing back: not what was done before
+    clone->copy({ a }, { b });
+    result = clone->copy({ a }, { b });
+    QCOMPARE(result.value("scenes").toInt(), 0);
+    QCOMPARE(result.value("cuelists").toInt(), 0);
+    clone->undo();
+    QCOMPARE(int(look->value(b, 0)), 10);
+    QCOMPARE(int(list->cues().at(0).values.value(Key(b, 0))), 255);
+    QCOMPARE(fixed(b), 44);
+
+    // its place in a fan of colours, there and back
+    prog->selectFixtures({ a });
+    prog->setColor(QColor(255, 0, 0));
+    prog->selectFixtures({ c });
+    prog->setColor(QColor(0, 0, 255));
+    prog->selectFixtures({ a, c });
+    const int fan = core.palettes()->record("colour", "Fan");
+    prog->clear();
+    const QMap<quint32, uchar> own = core.palettes()->valuesFor(fan, b), theirs = core.palettes()->valuesFor(fan, c);
+    QVERIFY(fan > 0 && own != theirs);
+    clone->copy({ c }, { b });
+    QCOMPARE(core.palettes()->valuesFor(fan, b), theirs);
+    clone->undo();
+    QCOMPARE(core.palettes()->valuesFor(fan, b), own);
+}
+
+void Backend_Test::cloneOtherType()
+{
+    // on another type, by what its channels do
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    PatchManager *patch = core.patch();
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 1), 1);
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 21, 1), 1);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 41, 1), 1);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Bare", 0, 51, 1), 1);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "6ch DRGBW+Strobe", "Flash", 0, 71, 1), 1);
+    const quint32 spot = fixtureAtAddress(doc, 0), wash = fixtureAtAddress(doc, 20);
+    const quint32 par = fixtureAtAddress(doc, 40), bare = fixtureAtAddress(doc, 50), flash = fixtureAtAddress(doc, 70);
+    typedef FixtureMatch::Values Values;
+    const auto match = [&core, doc](quint32 from, quint32 to) {
+        return FixtureMatch(&core, doc->fixture(from), doc->fixture(to));
+    };
+
+    // a spot on a wash: pan by degrees with its fine channel, the strobe as
+    // fast, the red of the wheel mixed, the gobo with nothing like it
+    patch->setAimSetting({ spot }, "panRange", 270);
+    const Values look { { 0, 0 }, { 1, 128 }, { 3, 200 }, { 4, 73 }, { 5, 15 }, { 6, 12 }, { 8, 240 } };
+    QSet<QString> lost;
+    Values got = match(spot, wash).values(look, look, &lost);
+    // (0 of 270 degrees is a quarter of 540)
+    QCOMPARE((int(got.value(0)) << 8) | got.value(1), 16384);
+    QCOMPARE(int(got.value(2)), 128);
+    QCOMPARE(int(got.value(5)), 200);
+    QCOMPARE(int(got.value(6)), 73);
+    QCOMPARE(int(got.value(7)), 255);
+    QCOMPARE(int(got.value(8)), 0);
+    QCOMPARE(int(got.value(10)), 0);
+    // (a reset is never sent to another type)
+    QVERIFY(got.contains(13) == false);
+    QCOMPARE(lost, QSet<QString>({ "Gobo wheel" }));
+    QCOMPARE(match(spot, wash).channels({ 0, 5 }), QSet<quint32>({ 0, 1, 7, 8, 9, 10 }));
+
+    // a mix on a wheel: the closest slot (its middle), and the shutter open,
+    // which the par doesn't have: the head would stay dark
+    const Values blue { { 0, 90 }, { 1, 10 }, { 2, 0 }, { 3, 250 }, { 4, 0 } };
+    got = match(par, spot).values(blue, blue, nullptr);
+    QCOMPARE(got, Values({ { 3, 90 }, { 4, 11 }, { 5, 54 } }));
+    QCOMPARE(match(par, spot).channels({ 0 }), QSet<quint32>({ 3, 4 }));
+    // a strobe of one range, 0 its open: as fast on the steps of the head
+    // (16 to 131), unless it says nothing
+    got = match(flash, spot).values({ { 0, 90 }, { 5, 0 } }, { { 0, 90 }, { 5, 0 } }, nullptr);
+    QCOMPARE(got, Values({ { 3, 90 }, { 4, 11 } }));
+    got = match(flash, spot).values({ { 5, 255 } }, { { 0, 90 }, { 5, 255 } }, nullptr);
+    QCOMPARE(got, Values({ { 4, 131 } }));
+    got = match(flash, spot).values({ { 0, 90 } }, { { 0, 90 }, { 5, 255 } }, nullptr);
+    QCOMPARE(got, Values({ { 3, 90 } }));
+    got = match(flash, spot).values({ { 0, 90 } }, { { 0, 90 } }, nullptr);
+    QCOMPARE(got, Values({ { 3, 90 }, { 4, 11 } }));
+    // and back: open isn't a slow strobe
+    lost.clear();
+    got = match(spot, flash).values({ { 3, 90 }, { 4, 135 } }, {}, &lost);
+    QCOMPARE(got, Values({ { 0, 90 }, { 5, 0 } }));
+    QVERIFY(lost.isEmpty());
+    QCOMPARE(int(match(spot, flash).values({ { 4, 131 } }, {}, &lost).value(5)), 255);
+    QCOMPARE(int(match(spot, flash).values({ { 4, 200 } }, {}, &lost).value(5, 99)), 0);
+    QCOMPARE(lost.size(), 1);
+    // only the blue changes: the rest of the colour, from what there is then
+    got = match(par, spot).values({ { 3, 0 } }, { { 1, 255 }, { 2, 0 }, { 3, 0 }, { 4, 0 } }, nullptr);
+    QCOMPARE(got, Values({ { 5, 14 } }));
+
+    // one that only dims with its colour, there and back
+    got = match(par, bare).values({ { 0, 128 }, { 1, 200 }, { 2, 0 }, { 3, 0 }, { 4, 55 } }, {}, nullptr);
+    QCOMPARE(got, Values({ { 0, 128 }, { 1, 27 }, { 2, 27 } }));
+    got = match(bare, par).values({ { 0, 200 }, { 1, 10 }, { 2, 0 } }, {}, nullptr);
+    QCOMPARE(got, Values({ { 0, 255 }, { 1, 200 }, { 2, 10 }, { 3, 0 } }));
+
+    // in the show: a cue that only changes a part of the colour, a palette
+    Cuelist *list = new Cuelist(doc);
+    QVERIFY(doc->addFunction(list));
+    typedef Cuelist::Key Key;
+    list->addCue(testCue(1000, { { Key(par, 0), 255 }, { Key(par, 1), 255 }, { Key(par, 2), 0 }, { Key(par, 3), 0 }, { Key(par, 4), 0 } }));
+    list->addCue(testCue(2000, { { Key(par, 2), 255 } }));
+    Programmer *prog = core.programmer();
+    prog->selectFixtures({ par, spot });
+    prog->setColor(QColor(0, 0, 255));
+    prog->selectFixtures({ spot });
+    prog->setChannelValue("colorwheel", 34);
+    prog->selectFixtures({ par, spot });
+    const int palette = core.palettes()->record("colour", "Mine");
+    prog->selectFixtures({ par });
+    Scene *scene = qobject_cast<Scene *>(doc->function(quint32(prog->recordScene("Look"))));
+    QVERIFY(palette > 0 && scene != nullptr);
+    if (scene->checkValue(SceneValue(spot, 5)))
+        scene->unsetValue(spot, 5);
+    const QVariantMap result = core.clone()->copy({ par }, { spot });
+    QCOMPARE(result.value("cuelists").toInt(), 1);
+    QCOMPARE(result.value("scenes").toInt(), 1);
+    QCOMPARE(int(list->cues().at(0).values.value(Key(spot, 5))), 14);
+    // (red and green: yellow)
+    QCOMPARE(int(list->cues().at(1).values.value(Key(spot, 5))), 34);
+    // what the palette says on it, not the closest blue
+    QCOMPARE(int(scene->value(spot, 5)), 34);
+    QCOMPARE(core.palettes()->sceneRefs(scene->id()).value({ spot, 5 }, -1), palette);
+
+    // a palette on one that dims with its colour: below full, its own mix
+    const auto shown = [scene, bare](quint32 channel) { return scene->checkValue(SceneValue(bare, channel)) ? int(scene->value(bare, channel)) : -1; };
+    scene->setValue(par, 0, 0);
+    core.clone()->copy({ par }, { bare });
+    QCOMPARE(shown(2), 0);
+    QCOMPARE(core.palettes()->sceneRefs(scene->id()).value({ bare, 2 }, -1), -1);
+    scene->setValue(par, 0, 255);
+    core.clone()->copy({ par }, { bare });
+    QCOMPARE(shown(2), 255);
+    QCOMPARE(core.palettes()->sceneRefs(scene->id()).value({ bare, 2 }, -1), palette);
+    // and a position by degrees, not its number on another head
+    prog->clear();
+    prog->selectFixtures({ spot });
+    prog->setChannelValue("pan", 0);
+    const int corner = core.palettes()->record("position", "Corner");
+    Scene *aim = qobject_cast<Scene *>(doc->function(quint32(prog->recordScene("Aim"))));
+    QVERIFY(corner > 0 && aim != nullptr);
+    core.clone()->copy({ spot }, { wash });
+    QCOMPARE((int(aim->value(wash, 0)) << 8) | aim->value(wash, 1), 16384);
+    QCOMPARE(core.palettes()->sceneRefs(aim->id()).value({ wash, 0 }, -1), -1);
+
+    // a protected special effect only from one of its type
+    const quint32 jet = patchSfx(patch, doc, "CO2 1", 61);
+    QVERIFY(patch->isProtected(jet));
+    QCOMPARE(core.clone()->preview({ par }, { jet }).value("skipped").toInt(), 1);
+    QCOMPARE(core.clone()->preview({ par }, { jet }).value("scenes").toInt(), 0);
+}
+
+void Backend_Test::cloneCommand()
+{
+    // 5 THRU 6 COPY 1 THRU 2: in the programmer
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 4), 4);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5);
+    const quint32 c = fixtureAtAddress(doc, 10), d = fixtureAtAddress(doc, 15);
+    Programmer *prog = core.programmer();
+    CommandLine *line = core.commands();
+    const auto value = [prog](quint32 fixture, quint32 channel) {
+        return prog->valueMap().contains({ fixture, channel }) ? int(prog->valueMap().value({ fixture, channel })) : -1;
+    };
+    QVERIFY(line->execute("3 THRU 4 COPY 1 THRU 2") == false);
+    QVERIFY(line->execute("COPY") == false);
+    QVERIFY(line->execute("3 COPY 99") == false);
+    prog->clear();
+    QVERIFY(line->execute("1 @ 20"));
+    QVERIFY(line->execute("2 @ 80"));
+    QVERIFY(line->execute("3 THRU 4 @ 5"));
+    prog->setChannelValue("red", 9);
+    QVERIFY2(line->execute("3 THRU 4 COPY 1 THRU 2"), qPrintable(line->message()));
+    const int low = value(a, 0), high = value(b, 0);
+    QVERIFY(low > 0 && low < high);
+    QCOMPARE(value(c, 0), low);
+    QCOMPARE(value(d, 0), high);
+    QCOMPARE(value(c, 1), -1);
+    // (what is done within a moment is one step to undo)
+    QTest::qWait(600);
+    // the selection goes on, the other way round from the end, and undone
+    QCOMPARE(prog->selectionIds(), QList<quint32>({ c, d }));
+    QVERIFY(line->execute("COPIAR 2 + 1"));
+    QCOMPARE(value(c, 0), high);
+    QCOMPARE(value(d, 0), low);
+    QVERIFY(line->execute("UNDO"));
+    QCOMPARE(value(c, 0), low);
+    QCOMPARE(value(d, 0), high);
+
+    // a protected special effect gives nothing, and the others stay in pairs
+    QVERIFY(core.patch()->setEffectSetting({ b }, "protected", true));
+    QVERIFY(line->execute("3 THRU 4 COPY 2 + 1"));
+    QCOMPARE(value(c, 0), low);
+    QCOMPARE(value(d, 0), low);
+
+    // the FX of a macro on RGB and CMY goes on as two: each half in its places
+    QVERIFY(doc->fixtureDefCache()->loadQXF(QDir(QStringLiteral(DTC_SYSTEM_FIXTURES)).filePath("Martin/Martin-MAC-2000-Profile-II.qxf")));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Rgb", 0, 101, 2), 2);
+    QCOMPARE(core.patch()->addFixtures("Martin", "MAC 2000 Profile II", "24 Channel - 16 Bit", "Mac", 0, 201, 2), 2);
+    const quint32 rgb = fixtureAtAddress(doc, 100), rgb2 = fixtureAtAddress(doc, 103);
+    const quint32 mac = fixtureAtAddress(doc, 200), mac2 = fixtureAtAddress(doc, 224);
+    prog->clear();
+    prog->selectFixtures({ rgb, mac });
+    QVERIFY(core.fxMacros()->apply("rainbow"));
+    prog->selectFixtures({ rgb2, mac2 });
+    QCOMPARE(core.clone()->toProgrammer({ rgb, mac }), 2);
+    QHash<quint32, QSet<int>> links;
+    for (const FXScene::Layer &layer : prog->fxLayerList())
+    {
+        QCOMPARE(layer.fixtures.size(), 1);
+        const quint32 one = layer.fixtures.first();
+        links[one].insert(layer.link);
+        QCOMPARE(layer.spread, one == rgb || one == mac ? QList<quint32>({ rgb, mac }) : QList<quint32>({ rgb2, mac2 }));
+    }
+    QCOMPARE(links.size(), 4);
+    QVERIFY(links.value(rgb) == links.value(mac) && links.value(rgb2) == links.value(mac2));
+    QVERIFY(links.value(rgb).size() == 1 && links.value(rgb2).size() == 1 && links.value(rgb) != links.value(rgb2));
+}
+
+void Backend_Test::cloneOnScreen()
+{
+    // the real dialogs of the Patch
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5);
+    core.patch()->createGroup("Front", { a, b });
+    Scene *scene = new Scene(doc);
+    scene->setValue(SceneValue(a, 0, 120));
+    QVERIFY(doc->addFunction(scene));
+
+    QTemporaryDir dir;
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QCOMPARE(railModuleIn(dir), QString());
+    QString lines = readUtf8(module + QStringLiteral("/qmldir"));
+    for (const char *name : { "DuplicateDialog", "CloneDialog" })
+    {
+        QVERIFY(QFile::copy(QString(QStringLiteral(DTC_QML "/patch/%1.qml")).arg(QLatin1String(name)),
+                            module + QString("/%1.qml").arg(QLatin1String(name))));
+        lines += QString("%1 1.0 %1.qml\n").arg(QLatin1String(name));
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), lines));
+    const QString stub = QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property var patch: realPatch
+    readonly property var clone: realClone
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), stub));
+    const QString page = QStringLiteral(R"QML(import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+Rectangle {
+    id: root
+    property var made: []
+    function duplicate() { duplicateDialog.edit(Core.patch.fixtures.slice(0, 1)) }
+    function clone() { cloneDialog.edit([Core.patch.fixtures[1].id]) }
+    DuplicateDialog { id: duplicateDialog; onDuplicated: (ids, text) => root.made = ids }
+    CloneDialog { id: cloneDialog }
+}
+)QML");
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("page.qml")), page));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realPatch"), core.patch());
+    view.rootContext()->setContextProperty(QStringLiteral("realClone"), core.clone());
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(800, 600);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("page.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QString::fromUtf8(name)); };
+    const auto click = [&view](QQuickItem *item) {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.requestUpdate();
+        QTRY_VERIFY(frames.count() > 0);
+        QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    };
+
+    // from the first one to the second one (its group is only it there)
+    QVERIFY(QMetaObject::invokeMethod(view.rootObject(), "clone"));
+    QTRY_VERIFY(named("clone Front") != nullptr && named("cloneAccept")->isVisible());
+    QVERIFY(named("cloneAccept")->isEnabled() == false);
+    click(named("clone Front"));
+    QTRY_VERIFY(named("cloneAccept")->isEnabled());
+    QVERIFY(named("clone 1 · Par 1")->property("checked").toBool());
+    QVERIFY(named("clone 2 · Par 2") == nullptr);
+    QVERIFY(named("clonePlan")->property("text").toString().contains('1'));
+    click(named("cloneAccept"));
+    QTRY_COMPARE(int(scene->value(b, 0)), 120);
+    QTRY_VERIFY(named("cloneUndo")->isVisible() && named("cloneAccept")->isVisible() == false);
+    click(named("cloneUndo"));
+    QTRY_VERIFY(scene->checkValue(SceneValue(b, 0)) == false);
+
+    // a copy, with its programming
+    QVERIFY(QMetaObject::invokeMethod(view.rootObject(), "duplicate"));
+    QTRY_VERIFY(named("duplicateAccept") != nullptr && named("duplicateAccept")->isVisible());
+    click(named("duplicateAccept"));
+    QTRY_COMPARE(view.rootObject()->property("made").toList().size(), 1);
+    const quint32 made = view.rootObject()->property("made").toList().first().toUInt();
+    QCOMPARE(int(doc->fixture(made)->address()), 10);
+    QCOMPARE(int(scene->value(made, 0)), 120);
+    QCOMPARE(warnings, QStringList());
 }
 
 #include "backend_test.moc"

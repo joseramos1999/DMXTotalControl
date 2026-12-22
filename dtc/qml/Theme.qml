@@ -484,6 +484,10 @@ QtObject {
                                           qsTr("Diamond"), qsTr("Pan line"), qsTr("Tilt line"), qsTr("Diagonal"),
                                           qsTr("Leaf"), qsTr("Lissajous"), qsTr("Ballyhoo"), qsTr("Cross")]
 
+    /** The effects a copy of the programming leaves as they are (Core.clone) */
+    function notCopied(count) {
+        return qsTr("%n Move FX, Curve FX or Colour FX with them stay as they are: add the fixtures there by hand", "", count)
+    }
     /** The name of an FX parameter: its own for the common ones, else the channel name */
     function fxParamLabel(key, name) {
         switch (key) {

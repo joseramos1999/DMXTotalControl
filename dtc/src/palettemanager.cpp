@@ -416,35 +416,39 @@ static QColor capabilityColour(const QLCCapability *cap)
 
 QColor PaletteManager::colourOf(const Entry &entry) const
 {
-    Fixture *fxi = m_doc->fixture(entry.fixture);
+    return colourOf(m_doc->fixture(entry.fixture), valuesOf(entry));
+}
+
+QColor PaletteManager::colourOf(const Fixture *fxi, const QMap<quint32, uchar> &values)
+{
     if (fxi == nullptr)
         return QColor();
 
     int r = -1, g = -1, b = -1, w = 0;
     QColor wheel;
-    for (const Value &v : entry.values)
+    for (auto v = values.cbegin(); v != values.cend(); ++v)
     {
-        const QLCChannel *ch = fxi->channel(v.channel);
+        const QLCChannel *ch = fxi->channel(v.key());
         if (ch == nullptr || ch->controlByte() != QLCChannel::MSB)
             continue;
         if (ch->group() == QLCChannel::Intensity)
         {
             switch (ch->colour())
             {
-                case QLCChannel::Red: r = v.value; break;
-                case QLCChannel::Green: g = v.value; break;
-                case QLCChannel::Blue: b = v.value; break;
-                case QLCChannel::White: w = v.value; break;
-                case QLCChannel::Cyan: r = 255 - v.value; break;
-                case QLCChannel::Magenta: g = 255 - v.value; break;
-                case QLCChannel::Yellow: b = 255 - v.value; break;
+                case QLCChannel::Red: r = v.value(); break;
+                case QLCChannel::Green: g = v.value(); break;
+                case QLCChannel::Blue: b = v.value(); break;
+                case QLCChannel::White: w = v.value(); break;
+                case QLCChannel::Cyan: r = 255 - v.value(); break;
+                case QLCChannel::Magenta: g = 255 - v.value(); break;
+                case QLCChannel::Yellow: b = 255 - v.value(); break;
                 default: break;
             }
         }
         else if (ch->group() == QLCChannel::Colour && wheel.isValid() == false)
         {
             // the colour of the slot of a colour wheel
-            QLCCapability *cap = ch->searchCapability(v.value);
+            QLCCapability *cap = ch->searchCapability(v.value());
             if (cap != nullptr)
                 wheel = capabilityColour(cap);
         }
@@ -452,7 +456,9 @@ QColor PaletteManager::colourOf(const Entry &entry) const
     if (r >= 0 || g >= 0 || b >= 0)
     {
         // the white emitter, on the three
-        return QColor(qMin(255, qMax(0, r) + w), qMin(255, qMax(0, g) + w), qMin(255, qMax(0, b) + w));
+        const QColor mix(qMin(255, qMax(0, r) + w), qMin(255, qMax(0, g) + w), qMin(255, qMax(0, b) + w));
+        // (a white mix behind a colour of the wheel: that colour)
+        return mix == QColor(Qt::white) && wheel.isValid() ? wheel : mix;
     }
     if (w > 0)
         return QColor(w, w, w);
@@ -480,6 +486,40 @@ static QString baseKey(const QString &key)
     return base.remove(suffix);
 }
 
+int PaletteManager::slotFor(const QLCChannel *wheel, const QColor &colour)
+{
+    int best = -1, distance = INT_MAX;
+    for (const QLCCapability *cap : wheel->capabilities())
+    {
+        const QColor slot = colour.isValid() ? capabilityColour(cap) : QColor();
+        if (slot.isValid() == false)
+            continue;
+        const int d = qAbs(slot.red() - colour.red()) + qAbs(slot.green() - colour.green()) +
+                      qAbs(slot.blue() - colour.blue());
+        if (d < distance)
+        {
+            distance = d;
+            best = (cap->min() + cap->max()) / 2;
+        }
+    }
+    return best;
+}
+
+QMap<quint32, uchar> PaletteManager::colourOn(const Fixture *fxi, const QColor &colour)
+{
+    QMap<quint32, uchar> values = Programmer::colourMix(fxi, colour);
+    for (quint32 c = 0; fxi != nullptr && c < fxi->channels() && values.isEmpty(); c++)
+    {
+        const QLCChannel *ch = fxi->channel(c);
+        if (ch == nullptr || ch->group() != QLCChannel::Colour || ch->controlByte() != QLCChannel::MSB)
+            continue;
+        const int slot = slotFor(ch, colour);
+        if (slot >= 0)
+            values.insert(c, uchar(slot));
+    }
+    return values;
+}
+
 QMap<quint32, uchar> PaletteManager::genericValues(const Palette &p, const Fixture *fxi, qreal place) const
 {
     QMap<quint32, uchar> values;
@@ -496,35 +536,7 @@ QMap<quint32, uchar> PaletteManager::genericValues(const Palette &p, const Fixtu
     const QColor colour = fanned ? fanColour(p, place) : p.color;
     if ((p.type == QLatin1String("colour") || all) && colour.isValid())
     {
-        values = Programmer::colourMix(fxi, colour);
-        if (values.isEmpty())
-        {
-            for (quint32 c = 0; c < fxi->channels(); c++)
-            {
-                const QLCChannel *ch = fxi->channel(c);
-                if (ch == nullptr || ch->group() != QLCChannel::Colour || ch->controlByte() != QLCChannel::MSB)
-                    continue;
-                int best = -1, distance = INT_MAX;
-                for (QLCCapability *cap : ch->capabilities())
-                {
-                    const QColor slot = capabilityColour(cap);
-                    if (slot.isValid() == false)
-                        continue;
-                    int d = qAbs(slot.red() - colour.red()) + qAbs(slot.green() - colour.green()) +
-                            qAbs(slot.blue() - colour.blue());
-                    if (d < distance)
-                    {
-                        distance = d;
-                        best = (cap->min() + cap->max()) / 2;
-                    }
-                }
-                if (best >= 0)
-                {
-                    values.insert(c, uchar(best));
-                    break;
-                }
-            }
-        }
+        values = colourOn(fxi, colour);
         if (values.isEmpty() == false && all == false)
             return values;
     }
@@ -803,11 +815,11 @@ bool PaletteManager::updateChannels(int id, const QSet<QPair<quint32, quint32>> 
     return updateWith(id, &channels);
 }
 
-bool PaletteManager::recordedOn(int id, quint32 fixture) const
+bool PaletteManager::recordedOn(int id, quint32 fixture, bool itsType) const
 {
     const Palette *p = find(id);
-    return p != nullptr && std::any_of(p->entries.cbegin(), p->entries.cend(), [this, fixture](const Entry &e) {
-        return e.fixture == fixture && sameType(e, m_doc->fixture(fixture));
+    return p != nullptr && std::any_of(p->entries.cbegin(), p->entries.cend(), [this, fixture, itsType](const Entry &e) {
+        return (itsType || e.fixture == fixture) && sameType(e, m_doc->fixture(fixture));
     });
 }
 
@@ -1025,6 +1037,65 @@ void PaletteManager::remove(int id)
 /*********************************************************************
  * Apply
  *********************************************************************/
+
+QList<QPair<int, quint32>> PaletteManager::placeLike(const QList<quint32> &takers, const QHash<quint32, quint32> &sourceOf)
+{
+    QList<QPair<int, quint32>> placed;
+    for (Palette &p : m_palettes)
+    {
+        bool changed = false;
+        for (quint32 taker : takers)
+        {
+            const Fixture *fxi = m_doc->fixture(taker);
+            const quint32 source = sourceOf.value(taker);
+            if (takesPlace(p, fxi) == false || p.places.contains(taker))
+                continue;
+            // the place of the source: the one it was given, or its own among
+            // the fixtures it was recorded on (those of its type, if any)
+            qreal place = p.places.value(source, -1.0);
+            QList<quint32> same, all;
+            for (const Entry &e : std::as_const(p.entries))
+            {
+                all.append(e.fixture);
+                if (sameType(e, fxi))
+                    same.append(e.fixture);
+            }
+            const QList<quint32> &fan = same.count() >= 2 ? same : all;
+            if (place < 0.0 && fan.contains(source))
+                place = qRound(10000.0 * fan.indexOf(source) / (fan.count() - 1)) / 10000.0;
+            if (place < 0.0)
+                continue;
+            p.places.insert(taker, place);
+            placed.append({ p.id, taker });
+            changed = true;
+        }
+        if (changed == false)
+            continue;
+        m_doc->setModified();
+        propagate(p.id);
+        emit palettesChanged();
+        slotStatesChanged();
+    }
+    return placed;
+}
+
+void PaletteManager::forgetPlaces(const QList<QPair<int, quint32>> &placed)
+{
+    QSet<int> changed;
+    for (const auto &[id, fixture] : placed)
+    {
+        Palette *p = find(id);
+        if (p != nullptr && p->places.remove(fixture) > 0)
+            changed.insert(id);
+    }
+    if (changed.isEmpty())
+        return;
+    for (int id : std::as_const(changed))
+        propagate(id);
+    m_doc->setModified();
+    emit palettesChanged();
+    slotStatesChanged();
+}
 
 int PaletteManager::placeFixtures(Palette &p, const QList<quint32> &ordered, bool again)
 {

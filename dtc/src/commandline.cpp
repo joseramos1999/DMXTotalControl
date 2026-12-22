@@ -117,6 +117,7 @@ static QString commandOf(const QString &typed)
         { "PLAYBACK", "PLAYBACK" }, { "PB", "PLAYBACK" },
         // the time of the jumps, in seconds
         { "TIME", "TIME" }, { "TIEMPO", "TIME" },
+        { "COPY", "COPY" }, { "COPIAR", "COPY" }, { "CLONE", "COPY" }, { "CLONAR", "COPY" },
         { "UNDO", "UNDO" }, { "DESHACER", "UNDO" }, { "REDO", "REDO" }, { "REHACER", "REDO" },
     };
     // without accents: POSICIÓN is POSICION
@@ -247,11 +248,7 @@ QString CommandLine::syntaxError(const QList<Token> &t)
     };
     auto isNumber = [&t, count](int k) { return k < count && t.at(k).kind == Token::Number; };
     int i = 0;
-
-    // the selection
-    if (isNumber(0) || isWord(0, "GROUP") || isWord(0, "ALL") ||
-        ((isSymbol(0, "+") || isSymbol(0, "-")) && (isNumber(1) || isWord(1, "GROUP"))))
-    {
+    const auto fixtures = [&]() -> QString {
         while (true)
         {
             const bool add = isSymbol(i, "-") == false;
@@ -287,6 +284,16 @@ QString CommandLine::syntaxError(const QList<Token> &t)
             if (isSymbol(i, "+") == false && isSymbol(i, "-") == false)
                 break;
         }
+        return QString();
+    };
+
+    // the selection
+    if (isNumber(0) || isWord(0, "GROUP") || isWord(0, "ALL") ||
+        ((isSymbol(0, "+") || isSymbol(0, "-")) && (isNumber(1) || isWord(1, "GROUP"))))
+    {
+        const QString error = fixtures();
+        if (error.isEmpty() == false)
+            return error;
     }
 
     // what to do with it
@@ -338,6 +345,14 @@ QString CommandLine::syntaxError(const QList<Token> &t)
                  word == QLatin1String("UNDO") || word == QLatin1String("REDO"))
         {
             continue;
+        }
+        else if (word == QLatin1String("COPY"))
+        {
+            if (isNumber(i) == false && isWord(i, "GROUP") == false)
+                return tr("From which fixtures? COPY 1 THRU 4, COPY GROUP 2");
+            const QString error = fixtures();
+            if (error.isEmpty() == false)
+                return error;
         }
         else if (word == QLatin1String("PLAYBACK"))
         {
@@ -451,20 +466,15 @@ bool CommandLine::execute(const QString &command)
 
     int i = 0;
 
-    // the selection: numbers, groups, ALL, joined with + and -
-    const bool selecting = isNumber(0) || isWord(0, "GROUP") || isWord(0, "ALL") ||
-                           ((isSymbol(0, "+") || isSymbol(0, "-")) && (isNumber(1) || isWord(1, "GROUP")));
-    if (selecting)
-    {
-        // "+ 5" and "- 5" change the selection there is; else it is a new one
-        QList<quint32> selection;
-        if (isSymbol(0, "+") || isSymbol(0, "-"))
-            selection = m_programmer->selectionIds();
-
-        const QList<quint32> byNumber = m_patch->fixturesByNumber();
-        const int lastNumber = byNumber.isEmpty() ? 0 : m_patch->fixtureNumber(byNumber.last());
-        const QVariantList groups = m_patch->groups();
-
+    // fixtures: numbers, groups, ALL, joined with + and -
+    const QList<quint32> byNumber = m_patch->fixturesByNumber();
+    const int lastNumber = byNumber.isEmpty() ? 0 : m_patch->fixtureNumber(byNumber.last());
+    const QVariantList groups = m_patch->groups();
+    const auto read = [&](QList<quint32> &selection, QString *why) {
+        const auto no = [why](const QString &text) {
+            *why = text;
+            return false;
+        };
         bool add = true;
         while (true)
         {
@@ -513,14 +523,14 @@ bool CommandLine::execute(const QString &command)
                 if (from > to)
                     std::reverse(term.begin(), term.end());
                 if (term.isEmpty())
-                    return fail(from == to ? tr("There is no fixture %1").arg(fromText)
+                    return no(from == to ? tr("There is no fixture %1").arg(fromText)
                                            : tr("There are no fixtures from %1 to %2").arg(fromText, toText));
             }
             else if (isWord(i, "GROUP"))
             {
                 i++;
                 if (isNumber(i) == false)
-                    return fail(tr("Which group? GROUP 1, GROUP 2…"));
+                    return no(tr("Which group? GROUP 1, GROUP 2…"));
                 const int from = numberOf(t.at(i++).text);
                 int to = from;
                 if (isWord(i, "THRU") && isNumber(i + 1))
@@ -532,7 +542,7 @@ bool CommandLine::execute(const QString &command)
                 for (int number = from; ; number += step)
                 {
                     if (number < 1 || number > groups.count())
-                        return fail(tr("There is no group %1").arg(number));
+                        return no(tr("There is no group %1").arg(number));
                     for (const QVariant &fid : groups.at(number - 1).toMap().value("fixtures").toList())
                         if (term.contains(fid.toUInt()) == false)
                             term.append(fid.toUInt());
@@ -556,7 +566,7 @@ bool CommandLine::execute(const QString &command)
             }
             else
             {
-                return fail(tr("A fixture number, GROUP or ALL after “%1”").arg(add ? "+" : "-"));
+                return no(tr("A fixture number, GROUP or ALL after “%1”").arg(add ? "+" : "-"));
             }
 
             for (quint32 id : std::as_const(term))
@@ -569,6 +579,22 @@ bool CommandLine::execute(const QString &command)
             if (isSymbol(i, "+") == false && isSymbol(i, "-") == false)
                 break;
         }
+        return true;
+    };
+
+    // the selection
+    const bool selecting = isNumber(0) || isWord(0, "GROUP") || isWord(0, "ALL") ||
+                           ((isSymbol(0, "+") || isSymbol(0, "-")) && (isNumber(1) || isWord(1, "GROUP")));
+    if (selecting)
+    {
+        // "+ 5" and "- 5" change the selection there is; else it is a new one
+        QList<quint32> selection;
+        if (isSymbol(0, "+") || isSymbol(0, "-"))
+            selection = m_programmer->selectionIds();
+
+        QString why;
+        if (read(selection, &why) == false)
+            return fail(why);
 
         QVariantList ids;
         for (quint32 id : std::as_const(selection))
@@ -673,6 +699,21 @@ bool CommandLine::execute(const QString &command)
             if (applied == 0)
                 return fail(tr("%1 doesn't apply to the selected fixtures").arg(name));
             done.append(tr("%1 on %n fixture(s)", "", applied).arg(name));
+        }
+        else if (isWord(i, "COPY"))
+        {
+            i++;
+            QList<quint32> from;
+            QString why;
+            if (read(from, &why) == false)
+                return fail(why);
+            if (selected == 0)
+                return fail(tr("Select fixtures first"));
+            const auto timed = m_programmer->jump(m_programmer->fade());
+            const int copied = m_copyFrom ? m_copyFrom(from) : 0;
+            if (copied == 0)
+                return fail(tr("Those fixtures have nothing in the programmer to copy to the selection"));
+            done.append(tr("Copied to %n fixture(s)", "", copied));
         }
         else if (isWord(i, "LOCATE"))
         {

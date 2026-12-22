@@ -61,6 +61,7 @@ class Doc;
 class Programmer : public QObject
 {
     Q_OBJECT
+    friend class FixtureClone;
 
     Q_PROPERTY(QVariantList selection READ selection NOTIFY selectionChanged)
     Q_PROPERTY(QVariantList channels READ channels NOTIFY channelsChanged)

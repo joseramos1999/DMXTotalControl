@@ -51,7 +51,7 @@ The tools of the bar work on the selection:
 - A **click** selects; **Ctrl+click** adds or removes; **Shift+click** selects all the fixtures from the last one you clicked to that one (in that direction, which is the order of the selection), and **Ctrl+Shift+click** adds them. **“All”** and **“None”**. The checkbox of a row adds or removes its fixture (like Ctrl+click); with Shift, it adds all of them from the last one you clicked.
 - **“Identify”**: the selected fixtures blink in white so you can find them on stage. **“Stop identifying”** stops it (it also stops when you leave the page). The button on each row identifies only that fixture. The list stays where it was. Protected special effects are never identified (blinking a CO2 would fire it), nor fixtures of several channels without their definition (what each channel does isn't known): a message says how many were left out. If all the selected fixtures are of those, **“Identify”** can't be used.
 - **Invert pan** and **invert tilt** (the arrow icons): for the fixtures that have them.
-- **“Limits”**, the **flame** button (**“Special effect”**), **“Edit”**, **“Re-address”**, **“Renumber”**, **“Create group”** and **“Delete”**: explained below.
+- **“Limits”**, the **flame** button (**“Special effect”**), **“Edit”**, **“Re-address”**, **“Renumber”**, the button with **two sheets** (**“Duplicate…”** and **“Copy programming from…”**), **“Create group”** and **“Delete”**: explained below.
 
 A **right click** on a row of the list, or on a fixture of the 2D plan without moving the mouse, opens the fixture menu; if the fixture wasn't selected, it selects it first. At the top it says what it acts on: the fixture (its number, name, address and type) or how many are selected and which. Below, with the same icons as the bar: **“Identify”** (while fixtures are blinking, **“Stop identifying”**, with how many); under **Settings**, **“Limits…”**, **“Special effect…”** (with the shield of the list when there are protected effects), **“Edit…”** (with a single fixture; with several it says “One at a time”) and the **“Protect from the grand master”** switch; under **Parking**, which shows on the right how many of the selection are parked, **“Park as it is now”**, **“Park off”** and, when some fixture of the selection is parked, the **“Also in blackout”** switch and **“Unpark”**; and under **Whole show**, when there are parked fixtures, **“Unpark all”**, which unparks every one of the show, not only the selected ones. A switch halfway, with how many have it (3/4), means only some of the selected ones have it: clicking it turns it on for all. With the mouse still on most entries, a note beside the menu says what they do.
 
@@ -69,6 +69,20 @@ Each fixture has a **number**, which is the one the [command line](programar.md#
 
 - Change one in **“Edit”** › **Number**.
 - To number several in a row, select them, press **“Renumber”** and type the **First number**: they are numbered in the order you selected them (the numbers on the plan).
+
+### Duplicating fixtures and copying their programming
+
+Select the fixtures and press the button with **two sheets** on the toolbar.
+
+**“Duplicate…”** adds copies to the show. Choose how many (**“Copies”**), the **“Universe”** and the **“Start address”**: they go to the next free addresses from there, skipping the ones in use, and universes are added if needed. Each copy has the model, mode, limits, icon, height and orientation of its fixture, is named after it with the next number (“Par 8” → “Par 9”), and goes beside it on the plan and into the same groups (except the ones laid out as a grid). With **“Copy their programming too”**, it also does the same as its fixture in the scenes, cues, steps, palettes, FX and the static values of the super scenes.
+
+**“Copy programming from…”** is for fixtures already in the Patch: the selected ones will do the same as the ones you choose in the list, one to one in the order you tick them (the window shows the pairs). If you tick fewer, it starts again from the first one. Before copying, the window says how many scenes and cuelists will change and what is lost. Only the ones the source fixture is in change: there, what the other one did is replaced. **“Undo”**, in the same window, leaves everything as it was.
+
+- **Of another type**: the programming goes by what each channel does. Pan and tilt, by degrees; colours, by mixing or by the closest slot of the wheel; gobos and strobe, by their name. What the other fixture doesn't have is listed in “They have nothing like it”.
+- **Protected special effects** and fixtures without their definition: only between fixtures of the same type.
+- **These don't change**: Move FX, Curve FX, Colour FX (mappings neither), control mappings and saved selections. If the source fixture is in any of those effects, the window says in how many.
+
+In the command line of Program, `COPY` does the same with what is in the programmer: see [Command line](programar.md).
 
 ## Fixture groups
 

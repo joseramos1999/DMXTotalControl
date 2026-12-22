@@ -415,6 +415,59 @@ void PatchManager::rotate(const QVariantList &ids, qreal degrees)
     setPositions(positions);
 }
 
+void PatchManager::placeBeside(const QList<QPair<quint32, quint32>> &made, int count)
+{
+    MonitorProperties *monitor = m_doc->monitorProperties();
+    const QSizeF stage = stageSize();
+    // (between two fixtures side by side, mm)
+    const qreal gap = 1000.0;
+    QList<QPointF> taken;
+    for (const Fixture *fxi : m_doc->fixtures())
+        if (monitor->containsFixture(fxi->id()))
+            taken.append(position(fxi->id()));
+    QRectF box;
+    for (int i = 0; i < qMin(count, int(made.count())); i++)
+    {
+        if (monitor->containsFixture(made.at(i).second) == false)
+            continue;
+        const QPointF p = position(made.at(i).second);
+        box = box.isNull() ? QRectF(p, QSizeF(0.001, 0.001)) : box.united(QRectF(p, QSizeF(0.001, 0.001)));
+    }
+    const QSizeF step(box.width() + gap, box.height() + gap);
+    QHash<quint32, QPointF> positions;
+    for (int row = 0; row * count < made.count(); row++)
+    {
+        const QList<QPair<quint32, quint32>> copies = made.mid(row * count, count);
+        bool placed = false;
+        for (int away = 1; away <= row + 1 && placed == false; away++)
+        {
+            for (const QPointF &way : { QPointF(1, 0), QPointF(-1, 0), QPointF(0, 1), QPointF(0, -1) })
+            {
+                QHash<quint32, QPointF> spots;
+                const bool fits = std::all_of(copies.cbegin(), copies.cend(), [&](const QPair<quint32, quint32> &pair) {
+                    if (monitor->containsFixture(pair.second) == false)
+                        return true;
+                    const QPointF p = position(pair.second) + QPointF(way.x() * away * step.width(), way.y() * away * step.height());
+                    spots.insert(pair.first, p);
+                    return QRectF(QPointF(0, 0), stage).contains(p) &&
+                           std::none_of(taken.cbegin(), taken.cend(), [&p, gap](const QPointF &other) {
+                               return QLineF(p, other).length() < gap / 3.0;
+                           });
+                });
+                if (fits == false)
+                    continue;
+                positions.insert(spots);
+                taken.append(spots.values());
+                placed = true;
+                break;
+            }
+        }
+    }
+    setPositions(positions);
+    // (the others: where there is room)
+    autoLayout(false);
+}
+
 void PatchManager::moveFixtures(const QVariantList &ids, qreal dx, qreal dy, qreal snap)
 {
     QHash<quint32, QPointF> positions;

@@ -110,8 +110,9 @@ public:
     Q_INVOKABLE bool update(int id);
     /** The same with the programmer values of $channels, whatever is selected */
     bool updateChannels(int id, const QSet<QPair<quint32, quint32>> &channels);
-    /** Whether the palette has values of $fixture itself (not only of its type) */
-    bool recordedOn(int id, quint32 fixture) const;
+    /** Whether the palette has values of $fixture itself (with $itsType, of
+     *  any fixture of its type) */
+    bool recordedOn(int id, quint32 fixture, bool itsType = false) const;
     /** Record over: the palette gets exactly the values of the selection */
     Q_INVOKABLE bool replace(int id);
     Q_INVOKABLE void rename(int id, const QString &name);
@@ -146,6 +147,21 @@ public:
      *  fixtures that aren't protected special effects, those that are say
      *  nothing (the programmer gives them none: applyPaletteValues) */
     QHash<int, int> liveStates(const QList<int> &ids, int groupId) const;
+
+    /** The fixtures $takers, that the palettes weren't recorded on, take in each
+     *  fan the place of the ones they copy ($sourceOf). What uses them
+     *  follows. @return the palettes and fixtures given one: forgetPlaces()
+     *  takes them back */
+    QList<QPair<int, quint32>> placeLike(const QList<quint32> &takers, const QHash<quint32, quint32> &sourceOf);
+    void forgetPlaces(const QList<QPair<int, quint32>> &placed);
+
+    /** The colour $fixture shows with $values (channel -> value): its emitters
+     *  (white on the three), else the slot of its wheel */
+    static QColor colourOf(const Fixture *fixture, const QMap<quint32, uchar> &values);
+    /** $colour on $fixture: its mix, or else the closest slot of its wheel */
+    static QMap<quint32, uchar> colourOn(const Fixture *fixture, const QColor &colour);
+    /** The middle of the slot of $wheel closest to $colour (-1: none says its colour) */
+    static int slotFor(const QLCChannel *wheel, const QColor &colour);
 
     /** The values of a palette on a fixture: channel -> value (empty: it doesn't apply) */
     QMap<quint32, uchar> valuesFor(int id, quint32 fixtureId) const;

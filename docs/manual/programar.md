@@ -354,6 +354,7 @@ La línea de comandos funciona como la de una consola. Al abrir Programar recibe
 | `REL` | Libera las ediciones de la selección. |
 | `CLEAR` | Vacía el programador. |
 | `@ 50 TIME 3` | Llega en 3 segundos. `TIME 3` deja puesto el **«Tiempo»** de la cabecera; `TIME 0` lo quita. |
+| `5 THRU 8 COPY 1 THRU 4` | Los fixtures del 5 al 8 toman los valores y los FX que tienen del 1 al 4 en el programador (`COPIAR` también vale). |
 | `UNDO` / `REDO` | Deshace o rehace el último cambio del programador. |
 
 Se pueden encadenar: `1 THRU 4 @ FULL COL 2` selecciona, pone el dimmer a tope y aplica la paleta de color 2.

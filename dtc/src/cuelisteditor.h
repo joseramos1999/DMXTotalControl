@@ -45,6 +45,7 @@ class Doc;
 class CuelistEditor : public QObject
 {
     Q_OBJECT
+    friend class FixtureClone;
 
     /** The cuelist the playbacks and the editors work on; -1 for none */
     Q_PROPERTY(int selectedId READ selectedId WRITE setSelectedId NOTIFY selectedIdChanged)

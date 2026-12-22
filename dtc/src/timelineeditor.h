@@ -59,6 +59,7 @@ class Doc;
 class TimelineEditor : public QObject
 {
     Q_OBJECT
+    friend class FixtureClone;
 
     /** Changes on every edit: QML reads show() again */
     Q_PROPERTY(int revision READ revision NOTIFY changed)

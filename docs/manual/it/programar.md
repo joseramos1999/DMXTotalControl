@@ -354,6 +354,7 @@ La riga di comando funziona come quella di una console. Quando apri Programma ri
 | `REL` | Rilascia le modifiche della selezione. |
 | `CLEAR` | Svuota il programmatore. |
 | `@ 50 TIME 3` | Arriva in 3 secondi. `TIME 3` imposta il **«Tempo»** dell'intestazione; `TIME 0` lo toglie. |
+| `5 THRU 8 COPY 1 THRU 4` | Le fixture da 5 a 8 prendono i valori e gli FX che da 1 a 4 hanno nel programmatore. |
 | `UNDO` / `REDO` | Annulla o ripete l'ultima modifica del programmatore. |
 
 Si possono concatenare: `1 THRU 4 @ FULL COL 2` seleziona, mette il dimmer al massimo e applica la palette colore 2.

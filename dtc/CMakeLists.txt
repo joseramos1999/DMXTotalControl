@@ -33,6 +33,7 @@ set(SRC_FILES
     src/musiclevels.cpp src/musiclevels.h
     src/messagesender.cpp src/messagesender.h
     src/liveupdate.cpp src/liveupdate.h
+    src/fixtureclone.cpp src/fixtureclone.h
     src/stageitems.cpp src/stageitems.h
     src/effectexchange.cpp src/effectexchange.h
     src/qlcexchange.cpp src/qlcexchange.h
@@ -191,6 +192,8 @@ set(QML_FILES
     qml/programmer/ChannelFader.qml
     qml/programmer/RecordDialog.qml
     qml/programmer/LiveUpdateDialog.qml
+    qml/patch/DuplicateDialog.qml
+    qml/patch/CloneDialog.qml
     qml/programmer/FeaturesView.qml
     qml/programmer/FxPanel.qml
     # FX ola B: the macro browser of Programar › FX, what it shows (the backend test)

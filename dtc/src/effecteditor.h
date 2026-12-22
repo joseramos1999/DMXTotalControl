@@ -52,6 +52,7 @@ class Doc;
 class EffectEditor : public QObject
 {
     Q_OBJECT
+    friend class FixtureClone;
 
 public:
     EffectEditor(Doc *doc, Programmer *programmer, ZoneManager *zones, QObject *parent = nullptr);

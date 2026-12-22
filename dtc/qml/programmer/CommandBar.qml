@@ -175,7 +175,7 @@ Rectangle {
 
             ToolTip.visible: hovered && text.length === 0
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Type a command and press Enter:\n1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL\n@ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10\nPOS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5\nLOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3 · UNDO · REDO\nCuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3\n↑ ↓: the last commands")
+            ToolTip.text: qsTr("Type a command and press Enter:\n1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL\n@ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10\nPOS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5\nLOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3 · UNDO · REDO\n5 THRU 8 COPY 1 THRU 4 (5 to 8 take what 1 to 4 have in the programmer)\nCuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3\n↑ ↓: the last commands")
         }
         Text {
             Layout.fillWidth: true
