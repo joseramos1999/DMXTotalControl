@@ -58,7 +58,7 @@ A **right click** on a row of the list, or on a fixture of the 2D plan without m
 ## Addresses and universes
 
 - **Editing a fixture**: select one and press **“Edit”** (or double-click it). You can change **Name**, **Mode**, **Universe**, **Address** and **Number**, and press **“Apply”**.
-- **Re-addressing several**: select them and press **“Re-address”**. Choose **Universe**, **Start address** and **Gap**: they get consecutive addresses, in the order of the list.
+- **Re-addressing several**: select them and press **“Re-address”**. Choose **Universe**, **Start address** and **Gap**: they get consecutive addresses, in the order you selected them (the numbers on the plan).
 - **Dragging in the Channels view**: choose the universe at the top and drag a fixture to another address. The shadow shows in green if it fits and in red if the channels are not free. At the top you see how many of the 512 channels are in use. A double click on a fixture edits it.
 
 Universes are created and connected to the interfaces in [Outputs](salidas.md).
@@ -68,7 +68,7 @@ Universes are created and connected to the interfaces in [Outputs](salidas.md).
 Each fixture has a **number**, which is the one the [command line](programar.md#command-line) of Program uses (`1 THRU 8 @ FULL`). A new fixture gets the number after the last one.
 
 - Change one in **“Edit”** › **Number**.
-- To number several in a row, select them, press **“Renumber”** and type the **First number**: they are numbered in address order.
+- To number several in a row, select them, press **“Renumber”** and type the **First number**: they are numbered in the order you selected them (the numbers on the plan).
 
 ## Fixture groups
 

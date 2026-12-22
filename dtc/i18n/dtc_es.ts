@@ -10090,8 +10090,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Numerar</translation>
     </message>
     <message>
-        <source>Give the selected fixtures numbers one after the other, in address order (the command line of Program uses them)</source>
-        <translation>Da números seguidos a las fixtures seleccionadas, por orden de dirección (los usa la línea de comandos de Programar)</translation>
+        <source>Give the selected fixtures numbers one after the other, in the order you selected them (the command line of Program uses them)</source>
+        <translation>Da números seguidos a las fixtures seleccionadas, en el orden en que las seleccionaste (los usa la línea de comandos de Programar)</translation>
     </message>
     <message>
         <source>First number</source>
@@ -12255,8 +12255,8 @@ Añádelos en la página Patch.</translation>
         </translation>
     </message>
     <message>
-        <source>The fixtures get consecutive addresses, in the order of the list.</source>
-        <translation>Los fixtures reciben direcciones consecutivas, en el orden de la lista.</translation>
+        <source>The fixtures get consecutive addresses, in the order you selected them.</source>
+        <translation>Los fixtures reciben direcciones consecutivas, en el orden en que los seleccionaste.</translation>
     </message>
     <message>
         <source>Universe</source>

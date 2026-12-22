@@ -58,7 +58,7 @@ Un **clic destro** su una riga dell'elenco, o su una fixture della pianta 2D sen
 ## Indirizzi e universi
 
 - **Modificare una fixture**: selezionane una e premi **«Modifica»** (o doppio clic). Puoi cambiare **Nome**, **Modalità**, **Universo**, **Indirizzo** e **Numero**, e premere **«Applica»**.
-- **Reindirizzarne diverse**: selezionale e premi **«Reindirizza»**. Scegli **Universo**, **Indirizzo iniziale** e **Spaziatura**: ricevono indirizzi consecutivi, nell'ordine dell'elenco.
+- **Reindirizzarne diverse**: selezionale e premi **«Reindirizza»**. Scegli **Universo**, **Indirizzo iniziale** e **Spaziatura**: ricevono indirizzi consecutivi, nell'ordine in cui le hai selezionate (quello dei numeri sulla pianta).
 - **Trascinare nella vista Canali**: scegli l'universo in alto e trascina una fixture su un altro indirizzo. L'ombra appare verde se entra e rossa se i canali non sono liberi. In alto si vede quanti dei 512 canali sono in uso. Il doppio clic su una fixture la modifica.
 
 Gli universi si creano e si collegano alle interfacce in [Uscite](salidas.md).
@@ -68,7 +68,7 @@ Gli universi si creano e si collegano alle interfacce in [Uscite](salidas.md).
 Ogni fixture ha un **numero**, quello che usa la [riga di comando](programar.md#riga-di-comando) di Programma (`1 THRU 8 @ FULL`). Una nuova fixture riceve il numero successivo all'ultimo.
 
 - Cambiane uno in **«Modifica»** › **Numero**.
-- Per numerarne diverse di seguito, selezionale, premi **«Rinumera»** e scrivi il **Primo numero**: vengono numerate in ordine di indirizzo.
+- Per numerarne diverse di seguito, selezionale, premi **«Rinumera»** e scrivi il **Primo numero**: vengono numerate nell'ordine in cui le hai selezionate (quello dei numeri sulla pianta).
 
 ## Gruppi di fixture
 

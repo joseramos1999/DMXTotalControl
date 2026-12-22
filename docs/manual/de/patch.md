@@ -58,7 +58,7 @@ Ein **Rechtsklick** auf eine Zeile der Liste oder auf ein Fixture im 2D-Plan, oh
 ## Adressen und Universen
 
 - **Ein Fixture bearbeiten**: Wählen Sie eines aus und drücken Sie **„Bearbeiten“** (oder Doppelklick). Sie können **Name**, **Modus**, **Universum**, **Adresse** und **Nummer** ändern und **„Anwenden“** drücken.
-- **Mehrere neu adressieren**: Wählen Sie sie aus und drücken Sie **„Neu adressieren“**. Wählen Sie **Universum**, **Startadresse** und **Abstand**: Sie bekommen fortlaufende Adressen, in der Reihenfolge der Liste.
+- **Mehrere neu adressieren**: Wählen Sie sie aus und drücken Sie **„Neu adressieren“**. Wählen Sie **Universum**, **Startadresse** und **Abstand**: Sie bekommen fortlaufende Adressen, in der Reihenfolge, in der Sie sie ausgewählt haben (die der Nummern auf dem Plan).
 - **In der Ansicht Kanäle ziehen**: Wählen Sie oben das Universum und ziehen Sie ein Fixture auf eine andere Adresse. Der Schatten ist grün, wenn es passt, und rot, wenn die Kanäle nicht frei sind. Oben sehen Sie, wie viele der 512 Kanäle belegt sind. Ein Doppelklick auf ein Fixture bearbeitet es.
 
 Universen werden unter [Ausgänge](salidas.md) erstellt und mit den Interfaces verbunden.
@@ -68,7 +68,7 @@ Universen werden unter [Ausgänge](salidas.md) erstellt und mit den Interfaces v
 Jedes Fixture hat eine **Nummer**; die [Befehlszeile](programar.md#befehlszeile) unter Programmieren verwendet sie (`1 THRU 8 @ FULL`). Ein neues Fixture bekommt die Nummer nach der letzten.
 
 - Ändern Sie eine unter **„Bearbeiten“** › **Nummer**.
-- Um mehrere fortlaufend zu nummerieren, wählen Sie sie aus, drücken Sie **„Nummerieren“** und geben Sie die **Erste Nummer** ein: Sie werden in Adressreihenfolge nummeriert.
+- Um mehrere fortlaufend zu nummerieren, wählen Sie sie aus, drücken Sie **„Nummerieren“** und geben Sie die **Erste Nummer** ein: Sie werden in der Reihenfolge nummeriert, in der Sie sie ausgewählt haben (die der Nummern auf dem Plan).
 
 ## Fixture-Gruppen
 

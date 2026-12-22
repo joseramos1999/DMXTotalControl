@@ -462,8 +462,9 @@ Item {
         prompt.ask(qsTr("New selection"), "", (name) => Core.patch.addSelection(name, groupId, ids))
     }
 
+    /** The fixtures selected, in the order of the selection (the numbers on the plan) */
     function selectedFixtures() {
-        return fixtures.filter(f => isSelected(f.id))
+        return selectedIds.map(id => fixtures.find(f => f.id === id)).filter(f => f !== undefined)
     }
 
     // inverted axis of the selection: true when every fixture with that axis has it inverted
@@ -807,9 +808,9 @@ Item {
                     text: qsTr("Re-address")
                     enabled: page.selectedIds.length > 0
                     onClicked: {
-                        // in the order of the list (by address, under each type when
-                        // grouped), from the lowest address of the selection
-                        let sel = page.rows.filter(r => !r.header && page.isSelected(r.fixture.id)).map(r => r.fixture)
+                        // in the order of the selection (the numbers on the plan),
+                        // from the lowest address of the selection
+                        let sel = page.selectedFixtures()
                         let low = sel.slice().sort((a, b) => a.universe - b.universe || a.address - b.address)[0]
                         readdressDialog.edit(sel.map(f => f.id), low.universe, low.address)
                     }
@@ -817,13 +818,16 @@ Item {
                 AppButton {
                     text: qsTr("Renumber")
                     enabled: page.selectedIds.length > 0
-                    ToolTip.text: qsTr("Give the selected fixtures numbers one after the other, in address order (the command line of Program uses them)")
+                    ToolTip.text: qsTr("Give the selected fixtures numbers one after the other, in the order you selected them (the command line of Program uses them)")
                     ToolTip.visible: hovered
                     ToolTip.delay: 500
                     onClicked: {
-                        let sel = page.selectedFixtures().sort((a, b) => a.universe - b.universe || a.address - b.address)
+                        // in the order of the selection (the numbers on the plan),
+                        // from its lowest number (the same numbers, in that order)
+                        let sel = page.selectedFixtures()
                         let ids = sel.map(f => f.id)
-                        prompt.ask(qsTr("First number"), String(sel[0].number || 1), (text) => {
+                        let low = Math.min(...sel.map(f => f.number > 0 ? f.number : Infinity))
+                        prompt.ask(qsTr("First number"), String(isFinite(low) ? low : 1), (text) => {
                             let error = Core.patch.renumberFixtures(ids, parseInt(text))
                             page.message(error.length > 0 ? error : qsTr("%n fixture(s) renumbered", "", ids.length), error.length > 0)
                         })

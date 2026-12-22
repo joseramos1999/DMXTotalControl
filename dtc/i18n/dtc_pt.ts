@@ -10089,8 +10089,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Renumerar</translation>
     </message>
     <message>
-        <source>Give the selected fixtures numbers one after the other, in address order (the command line of Program uses them)</source>
-        <translation>Dar números seguidos aos fixtures selecionados, em ordem de endereço (a linha de comando de Programar os usa)</translation>
+        <source>Give the selected fixtures numbers one after the other, in the order you selected them (the command line of Program uses them)</source>
+        <translation>Dar números seguidos aos fixtures selecionados, na ordem em que você os selecionou (a linha de comando de Programar os usa)</translation>
     </message>
     <message>
         <source>First number</source>
@@ -12254,8 +12254,8 @@ Adicione alguns na página Patch.</translation>
         </translation>
     </message>
     <message>
-        <source>The fixtures get consecutive addresses, in the order of the list.</source>
-        <translation>Os fixtures recebem endereços consecutivos, na ordem da lista.</translation>
+        <source>The fixtures get consecutive addresses, in the order you selected them.</source>
+        <translation>Os fixtures recebem endereços consecutivos, na ordem em que você os selecionou.</translation>
     </message>
     <message>
         <source>Universe</source>

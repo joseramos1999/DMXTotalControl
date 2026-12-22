@@ -58,7 +58,7 @@ As ferramentas da barra trabalham sobre a seleção:
 ## Endereços e universos
 
 - **Editar um fixture**: selecione um e pressione **“Editar”** (ou clique duplo). Você pode mudar **Nome**, **Modo**, **Universo**, **Endereço** e **Número**, e pressionar **“Aplicar”**.
-- **Reendereçar vários**: selecione-os e pressione **“Reendereçar”**. Escolha **Universo**, **Endereço inicial** e **Intervalo**: eles recebem endereços consecutivos, na ordem da lista.
+- **Reendereçar vários**: selecione-os e pressione **“Reendereçar”**. Escolha **Universo**, **Endereço inicial** e **Intervalo**: eles recebem endereços consecutivos, na ordem em que você os selecionou (a dos números do plano).
 - **Arrastar na vista Canais**: escolha o universo no topo e arraste um fixture para outro endereço. A sombra aparece em verde se couber e em vermelho se os canais não estiverem livres. No topo aparece quantos dos 512 canais estão em uso. Clique duplo em um fixture o edita.
 
 Os universos são criados e conectados às interfaces em [Saídas](salidas.md).
@@ -68,7 +68,7 @@ Os universos são criados e conectados às interfaces em [Saídas](salidas.md).
 Cada fixture tem um **número**, que é o que a [linha de comando](programar.md#linha-de-comando) de Programar usa (`1 THRU 8 @ FULL`). Um fixture novo recebe o número seguinte ao último.
 
 - Mude um em **“Editar”** › **Número**.
-- Para numerar vários seguidos, selecione-os, pressione **“Renumerar”** e digite o **Primeiro número**: eles são numerados por ordem de endereço.
+- Para numerar vários seguidos, selecione-os, pressione **“Renumerar”** e digite o **Primeiro número**: eles são numerados na ordem em que você os selecionou (a dos números do plano).
 
 ## Grupos de fixtures
 

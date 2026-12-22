@@ -10089,8 +10089,8 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Rinumera</translation>
     </message>
     <message>
-        <source>Give the selected fixtures numbers one after the other, in address order (the command line of Program uses them)</source>
-        <translation>Dà numeri consecutivi alle fixture selezionate, in ordine di indirizzo (li usa la riga di comando di Programma)</translation>
+        <source>Give the selected fixtures numbers one after the other, in the order you selected them (the command line of Program uses them)</source>
+        <translation>Dà numeri consecutivi alle fixture selezionate, nell&apos;ordine in cui le hai selezionate (li usa la riga di comando di Programma)</translation>
     </message>
     <message>
         <source>First number</source>
@@ -12254,8 +12254,8 @@ Aggiungine alcune nella pagina Patch.</translation>
         </translation>
     </message>
     <message>
-        <source>The fixtures get consecutive addresses, in the order of the list.</source>
-        <translation>Le fixture ricevono indirizzi consecutivi, nell&apos;ordine della lista.</translation>
+        <source>The fixtures get consecutive addresses, in the order you selected them.</source>
+        <translation>Le fixture ricevono indirizzi consecutivi, nell&apos;ordine in cui le hai selezionate.</translation>
     </message>
     <message>
         <source>Universe</source>

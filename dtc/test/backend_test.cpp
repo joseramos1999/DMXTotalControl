@@ -3216,6 +3216,12 @@ void Backend_Test::readdress()
     // not enough room: nothing changes
     QVERIFY(m_patch->readdressFixtures(ids, 1, 505).isEmpty() == false);
     QCOMPARE(m_doc->fixture(ids[0].toUInt())->address(), quint32(100));
+
+    // in the order given (the Patch gives the order of the selection)
+    QCOMPARE(m_patch->readdressFixtures({ ids[2], ids[1], ids[0] }, 1, 101), QString());
+    QCOMPARE(m_doc->fixture(ids[2].toUInt())->address(), quint32(100));
+    QCOMPARE(m_doc->fixture(ids[1].toUInt())->address(), quint32(104));
+    QCOMPARE(m_doc->fixture(ids[0].toUInt())->address(), quint32(108));
 }
 
 void Backend_Test::fixtureGroups()
@@ -90709,6 +90715,16 @@ void Backend_Test::programmerSelectionWired()
     const QString tools = blockAround(patch, "PlanPickTools", "tool: stagePlan.tool === \"select\" ? page.pickTool : \"\"");
     QVERIFY2(tools.contains("page.pickTool = tool") && tools.contains("stagePlan.tool = \"select\""), qPrintable(tools));
     QVERIFY(patch.contains("stagePlan.lasso") == false);
+    // ... «Numerar» and «Redireccionar»: in the order of the selection (the
+    // numbers on the plan), never sorted again by address or by the list
+    QVERIFY(patch.contains("return selectedIds.map(id => fixtures.find(f => f.id === id)).filter(f => f !== undefined)"));
+    const QString renumber = blockAround(patch, "AppButton", "text: qsTr(\"Renumber\")");
+    QVERIFY2(renumber.contains("let sel = page.selectedFixtures()") && renumber.contains("Core.patch.renumberFixtures(ids,")
+             && renumber.contains(".sort(") == false, qPrintable(renumber));
+    const QString readdress = blockAround(patch, "AppButton", "text: qsTr(\"Re-address\")");
+    QVERIFY2(readdress.contains("let sel = page.selectedFixtures()")
+             && readdress.contains("readdressDialog.edit(sel.map(f => f.id), low.universe, low.address)")
+             && readdress.contains("page.rows") == false, qPrintable(readdress));
     // ... Follow: no labels
     QVERIFY(qmlCode(readUtf8(DTC_QML "/programmer/XYGrid.qml")).contains("labels: \"none\""));
 

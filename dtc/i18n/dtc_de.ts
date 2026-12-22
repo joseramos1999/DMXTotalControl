@@ -10089,8 +10089,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Nummerieren</translation>
     </message>
     <message>
-        <source>Give the selected fixtures numbers one after the other, in address order (the command line of Program uses them)</source>
-        <translation>Den ausgewählten Fixtures fortlaufende Nummern geben, in Adressreihenfolge (die Befehlszeile unter Programmieren verwendet sie)</translation>
+        <source>Give the selected fixtures numbers one after the other, in the order you selected them (the command line of Program uses them)</source>
+        <translation>Den ausgewählten Fixtures fortlaufende Nummern geben, in der Reihenfolge, in der Sie sie ausgewählt haben (die Befehlszeile unter Programmieren verwendet sie)</translation>
     </message>
     <message>
         <source>First number</source>
@@ -12254,8 +12254,8 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         </translation>
     </message>
     <message>
-        <source>The fixtures get consecutive addresses, in the order of the list.</source>
-        <translation>Die Fixtures bekommen fortlaufende Adressen, in der Reihenfolge der Liste.</translation>
+        <source>The fixtures get consecutive addresses, in the order you selected them.</source>
+        <translation>Die Fixtures bekommen fortlaufende Adressen, in der Reihenfolge, in der Sie sie ausgewählt haben.</translation>
     </message>
     <message>
         <source>Universe</source>

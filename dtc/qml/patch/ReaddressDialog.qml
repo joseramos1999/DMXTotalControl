@@ -58,7 +58,7 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: qsTr("The fixtures get consecutive addresses, in the order of the list.")
+            text: qsTr("The fixtures get consecutive addresses, in the order you selected them.")
             color: Theme.textDim
             font.pixelSize: Theme.fontSmall
         }
