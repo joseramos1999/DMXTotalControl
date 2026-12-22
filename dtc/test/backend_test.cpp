@@ -2776,6 +2776,17 @@ private slots:
     // visualizer, with its channels and the kind (and protection) they get here
     void visualizerEffectFixtures();
 
+    // FX on the 2D plan (parte 1): the place of each fixture in a pattern
+    // (side to side, from the centre, around, a spiral), its width, there and
+    // back, backwards, and what a damaged file gives; playing: as the preview,
+    // on a virtual dimmer, a fixture moved on the plan; and through the app:
+    // set and taken off, linked, in a macro, into steps, saved, and following
+    // what the patch moves (a scene, the programmer, a cuelist)
+    void fxPlanPatterns();
+    void fxPlanPlays();
+    void fxPlanInTheApp();
+    void fxPlanControlsOnScreen();
+
 private:
     Doc *m_doc = nullptr;
     PatchManager *m_patch = nullptr;
@@ -25003,6 +25014,8 @@ void Backend_Test::importedFxLayersOnMissingFixtures()
     FXScene::Layer red = FxTools::defaultLayer("red");
     red.fixtures = { pars.at(0)->id() };
     red.own[pars.at(0)->id()].mode = 5;
+    // (the place of the one that left it)
+    red.spread = { pars.at(1)->id(), pars.at(0)->id() };
     FXScene::Layer green = FxTools::defaultLayer("green");
     green.fixtures = { pars.at(1)->id() };
     FXScene::Layer blue = FxTools::defaultLayer("blue");
@@ -25037,6 +25050,7 @@ void Backend_Test::importedFxLayersOnMissingFixtures()
     QCOMPARE(layers.at(0).param, QString("red"));
     QCOMPARE(layers.at(0).fixtures, QList<quint32>({ only }));
     QCOMPARE(layers.at(0).own.keys(), QList<quint32>({ only }));
+    QCOMPARE(layers.at(0).spread, QList<quint32>({ only }));
     QCOMPARE(layers.at(0).shapeOf(only).mode, 5);
     // (a layer on all the fixtures stays on all of them)
     QCOMPARE(layers.at(1).param, QString("blue"));
@@ -76476,7 +76490,7 @@ void Backend_Test::qlcCopyVersionsReplacedShow()
     QVERIFY(ShowVersions::list(copy).isEmpty());
     const QByteArray first = fileBytes(copy);
     // (the format on its root too, beside what QLC+ reads there)
-    QVERIFY(first.contains("CurrentWindow=\"VirtualConsole\" DtcFormat=\"2\" DtcSafetyFormat=\"1\""));
+    QVERIFY(first.contains("CurrentWindow=\"VirtualConsole\" DtcFormat=\"3\" DtcSafetyFormat=\"1\""));
     QVERIFY(vsSetTime(copy, QDateTime(QDate(2026, 11, 20), QTime(18, 40))));
     // written over: the file it replaced is a version
     list->setName("Song 2");
@@ -76544,7 +76558,7 @@ void Backend_Test::newerShowWarns()
     ScopedAppData data;
     QTemporaryDir dir;
     const QByteArray bytes = vsSaveShow(dir.filePath("Base.qxw"), "VersionA");
-    QVERIFY(bytes.contains("DtcFormat=\"2\""));
+    QVERIFY(bytes.contains("DtcFormat=\"3\""));
     DtcCore core;
     QSignalSpy told(&core, SIGNAL(newerShowChanged()));
     auto opened = [&](const QString &name, const QByteArray &content) {
@@ -76576,7 +76590,7 @@ void Backend_Test::newerShowWarns()
     QVERIFY(core.newerShowSafety() == false);
     QVERIFY(opened("NoCreator", QString::fromUtf8(bytes).remove(QRegularExpression("<Creator>.*</Creator>",
                                                                              QRegularExpression::DotMatchesEverythingOption))
-                                    .replace("DtcFormat=\"2\"", "DtcFormat=\"99\"").toUtf8()));
+                                    .replace("DtcFormat=\"3\"", "DtcFormat=\"99\"").toUtf8()));
     QCOMPARE(core.newerShow(), QString());
     // gone with another show and with a new one
     QVERIFY(opened("Format", vsAsSavedBy(bytes, APPNAME, "9.0.0", 99, 1)));
@@ -76769,21 +76783,22 @@ void Backend_Test::showFormatWritten()
     ScopedAppData data;
     QTemporaryDir dir;
     const QString path = dir.filePath("EDC.qxw");
-    // (2: barra de pestañas · ola 3, the pages of the SHOW fixed on the rail)
-    QCOMPARE(KShowFormat, 2);
+    // (2: barra de pestañas · ola 3, the pages of the SHOW fixed on the rail;
+    // 3: the FX patterns over the plan)
+    QCOMPARE(KShowFormat, 3);
     QCOMPARE(KShowSafetyFormat, 1);
     const QByteArray bytes = vsSaveShow(path, "VersionA");
-    QVERIFY2(bytes.contains("<Workspace xmlns=\"http://www.qlcplus.org/Workspace\" DtcFormat=\"2\" DtcSafetyFormat=\"1\">"),
+    QVERIFY2(bytes.contains("<Workspace xmlns=\"http://www.qlcplus.org/Workspace\" DtcFormat=\"3\" DtcSafetyFormat=\"1\">"),
              bytes.left(300).constData());
     const ShowVersions::Creator creator = ShowVersions::readCreator(bytes);
     QVERIFY(creator.found);
     QCOMPARE(creator.name, QString(APPNAME));
     QCOMPARE(creator.version, QString(APPVERSION));
-    QCOMPARE(creator.format, 2);
+    QCOMPARE(creator.format, KShowFormat);
     QCOMPARE(creator.safetyFormat, 1);
     // a show without them (1.1.2 and before, QLC+): 1 and 1
     QByteArray without = bytes;
-    without.replace(" DtcFormat=\"2\" DtcSafetyFormat=\"1\"", "");
+    without.replace(" DtcFormat=\"3\" DtcSafetyFormat=\"1\"", "");
     QVERIFY(without.contains("DtcFormat") == false);
     const ShowVersions::Creator plain = ShowVersions::readCreator(without);
     QCOMPARE(plain.format, 1);
@@ -76794,7 +76809,7 @@ void Backend_Test::showFormatWritten()
     QVERIFY(core.openShow(QUrl::fromLocalFile(old)));
     QCOMPARE(core.newerShow(), QString());
     QVERIFY(core.saveShow());
-    QVERIFY(fileBytes(old).contains("DtcFormat=\"2\" DtcSafetyFormat=\"1\""));
+    QVERIFY(fileBytes(old).contains("DtcFormat=\"3\" DtcSafetyFormat=\"1\""));
     // (not a show: nothing found)
     QVERIFY(ShowVersions::readCreator("<FixtureDefinition/>").found == false);
     QVERIFY(ShowVersions::readCreator(QByteArray()).found == false);
@@ -76905,6 +76920,16 @@ void Backend_Test::showFormatFingerprint()
     // (ola 4) a palettes section: its class and the group it starts at (a
     // new type of section: an older version keeps it as it is, KShowFormat 2)
     QVERIFY(surface->addTemplatePage("palettes") > 1);
+    // (FX on the 2D plan) an FX with a pattern
+    const QList<Function *> fxScenes = core.doc()->functionsByType(Function::FXSceneType);
+    QVERIFY(fxScenes.isEmpty() == false);
+    FXScene *patterned = qobject_cast<FXScene *>(fxScenes.first());
+    QList<FXScene::Layer> patternedLayers = patterned->layers();
+    QVERIFY(patternedLayers.isEmpty() == false);
+    patternedLayers.first().plan = FXScene::PlanCentre;
+    patternedLayers.first().planBounce = true;
+    patternedLayers.first().settlePlan();
+    patterned->setLayers(patternedLayers);
     QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
     XmlNode root;
     QString dtd;
@@ -77001,7 +77026,8 @@ void Backend_Test::showFormatFingerprint()
         "Function/FixtureVal ID",
         "Function/Height",
         "Function/IsRelative",
-        "Function/Layer BPM Figure Fixtures Mode Param Swing SwingTilt",
+        "Function/Layer BPM Figure Fixtures Mode Param Plan PlanAngle PlanBounce PlanRepeat PlanWidth PlanX PlanY Swing "
+        "SwingTilt Wave",
         "Function/PropagationMode",
         "Function/Rotation",
         "Function/RunOrder",
@@ -93386,7 +93412,7 @@ void Backend_Test::showPagePinned()
     const QString path = dir.filePath("Pinned.qxw");
     QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
     const QByteArray bytes = fileBytes(path);
-    QVERIFY(bytes.contains("DtcFormat=\"2\""));
+    QVERIFY(bytes.contains("DtcFormat=\"3\""));
     const int first = int(bytes.indexOf(QString("<Pinned Page=\"%1\"/>").arg(mixer).toUtf8()));
     const int second = int(bytes.indexOf(QString("<Pinned Page=\"%1\"/>").arg(main).toUtf8()));
     QVERIFY2(first > 0 && second > first, bytes.mid(bytes.indexOf("<Surface"), 600).constData());
@@ -94799,7 +94825,7 @@ void Backend_Test::paletteSectionTemplate()
     }
 
     // a section a newer version wrote, with what this one doesn't know: kept
-    // as it is (KShowFormat stays 2: an older version does the same)
+    // as it is (KShowFormat didn't change for it: an older version does the same)
     const QByteArray newer = "<Surface Version=\"2\" LastId=\"9\"><Page ID=\"p1\" Name=\"X\">"
                              "<Section ID=\"s2\" cols=\"3\" groupId=\"-1\" paletteType=\"beam\" shape=\"round\" "
                              "title=\"\" type=\"palettes\"/></Page></Surface>";
@@ -94813,7 +94839,7 @@ void Backend_Test::paletteSectionTemplate()
     }
     QVERIFY2(xml.contains("<Section ID=\"s2\" cols=\"3\" groupId=\"-1\" paletteType=\"beam\" shape=\"round\" "
                           "title=\"\" type=\"palettes\"/>"), xml.constData());
-    QCOMPARE(KShowFormat, 2);
+    QCOMPARE(KShowFormat, 3);
 }
 
 void Backend_Test::paletteSectionPhone()
@@ -97646,6 +97672,23 @@ void Backend_Test::fxTimingChipsJs()
     QCOMPARE(sends("backwards", "on({ grouping: 4, mixed: { grouping: true } })"), QString("null"));
     QCOMPARE(sends("backwards", "on({ grouping: 4, mixed: { order: true } })"), QString("mode=4"));
 
+    // a pattern over the plan: the chips of the timing take it off, «Backwards»
+    // turns it round, «Snap / soft» keeps it; none lit. Over FX some with one,
+    // some without, off on all of them
+    for (const char *fx : { "on({ plan: 2 })", "on({ plan: 0, mixed: { plan: true } })" })
+    {
+        for (const char *key : { "together", "wave", "oddEven", "threes", "chase", "random", "outsideIn", "insideOut" })
+        {
+            QStringList fields = sends(key).split(' ');
+            fields.append("plan=0");
+            fields.sort();
+            QCOMPARE(sends(key, fx), fields.join(' '));
+        }
+        QCOMPARE(sends("backwards", fx), QString("order=1"));
+        QCOMPARE(sends("snapSoft", fx), QString("mode=9"));
+        QCOMPARE(lit(fx), QString());
+    }
+
     // why a chip is off (its tip says it): "" when it is on or not offered
     auto blocked = [&engine](const QString &key, const QString &fx) {
         const QJSValue value = engine.evaluate(QString("chipBlocked('%1', %2)").arg(key, fx));
@@ -98856,6 +98899,8 @@ static QJsonObject fxbLayerJson(const FXScene::Layer &l)
     map.remove("panTilt");
     if (l.param != QLatin1String("dimmer") || l.virtualBase < 0)
         map.remove("virtualBase");
+    for (const char *key : { "plan", "planRepeat", "planWidth", "planBounce", "planAngle", "planX", "planY" })
+        map.remove(key);
     return QJsonObject::fromVariantMap(map);
 }
 
@@ -102776,6 +102821,934 @@ void Backend_Test::visualizerEffectFixtures()
     QVERIFY(pattern != nullptr);
     QCOMPARE(pattern->searchCapability(40)->name(), QString("Circle"));
     QCOMPARE(pattern->searchCapability(168)->name(), QString("Circle, drawn as beams"));
+}
+
+/** DMX Total Control: where each fixture of $layer is in its shape at $cycle,
+ *  by its pattern over $places (-1: at its base) */
+static QHash<quint32, qreal> planPositions(const FXScene::Layer &layer, const QHash<quint32, QPointF> &places, qreal cycle)
+{
+    const QList<quint32> order = FXScene::orderedFixtures(layer, layer.fixtures);
+    const QList<FXScene::PlanSpot> spots = FXScene::planSpots(layer, order, places);
+    QHash<quint32, qreal> at;
+    for (int i = 0; i < order.count(); i++)
+        at.insert(order.at(i), FXScene::positionOf(layer, layer.shapeOf(order.at(i)), cycle, i, int(order.count()), 60,
+                                                   i < spots.count() ? &spots.at(i) : nullptr));
+    return at;
+}
+
+/** DMX Total Control: how far apart two places of a cycle are */
+static qreal cycleGap(qreal a, qreal b)
+{
+    const qreal d = std::abs(a - b);
+    return std::min(d, std::abs(1.0 - d));
+}
+
+/** DMX Total Control: how many times $fixture starts its shape in a cycle, and
+ *  the share of it that it moves ($share) */
+static int planFlashes(const FXScene::Layer &layer, const QHash<quint32, QPointF> &places, quint32 fixture, qreal *share = nullptr)
+{
+    const int steps = 2000;
+    QList<bool> lit;
+    for (int i = 0; i < steps; i++)
+        lit.append(planPositions(layer, places, (i + 0.5) / steps).value(fixture) >= 0);
+    int flashes = 0;
+    for (int i = 0; i < steps; i++)
+        flashes += lit.at(i) && lit.at((i + steps - 1) % steps) == false ? 1 : 0;
+    if (share != nullptr)
+        *share = qreal(lit.count(true)) / steps;
+    return flashes;
+}
+
+void Backend_Test::fxPlanPatterns()
+{
+    // the place of a fixture on the plan instead of its turn in the wave. No
+    // show: the points are given
+    FXScene::Layer layer = FxTools::defaultLayer("dimmer");
+    layer.mode = 3;
+    QHash<quint32, QPointF> row;
+    for (quint32 i = 0; i < 8; i++)
+    {
+        layer.fixtures.append(i);
+        row.insert(i, QPointF(1000 + 700.0 * i, 2000));
+    }
+    QVERIFY(FXScene::planSpots(layer, layer.fixtures, row).isEmpty());
+
+    // eight in a row, evenly spaced: the wave over all of them, the same one;
+    // backwards by the shape, by the order, and by both (forwards again)
+    for (int mode : { 3, 4, 15, 16 })
+    {
+        for (int order : { int(FXScene::SelectionOrder), int(FXScene::Reversed) })
+        {
+            FXScene::Layer wave = layer;
+            wave.mode = mode;
+            wave.order = order;
+            wave.wave = -1;
+            FXScene::Layer line = wave;
+            line.plan = FXScene::PlanLine;
+            for (int i = 0; i < 40; i++)
+            {
+                const QHash<quint32, qreal> want = planPositions(wave, {}, i / 40.0), got = planPositions(line, row, i / 40.0);
+                // (and with nobody on the plan: a row in the order of the FX)
+                const QHash<quint32, qreal> nowhere = planPositions(line, {}, i / 40.0);
+                for (quint32 fid : std::as_const(layer.fixtures))
+                {
+                    QVERIFY2(cycleGap(want.value(fid), got.value(fid)) < 1e-6,
+                             qPrintable(QString("mode %1 order %2 at %3 fixture %4: %5, not %6").arg(mode).arg(order)
+                                            .arg(i / 40.0).arg(fid).arg(got.value(fid)).arg(want.value(fid))));
+                    QVERIFY(cycleGap(want.value(fid), nowhere.value(fid)) < 1e-6);
+                }
+            }
+        }
+    }
+    // ... and the first one is on the beat, not a hair before it
+    layer.wave = -1;
+    layer.plan = FXScene::PlanLine;
+    for (quint32 i = 0; i < 8; i++)
+        QVERIFY(planPositions(layer, row, i / 8.0).value(i) < 1e-6);
+
+    // 8 x 4 hung by hand (some millimetres off): a column at a time
+    FXScene::Layer grid = layer;
+    grid.fixtures.clear();
+    QHash<quint32, QPointF> places;
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 8; c++)
+        {
+            const quint32 fid = quint32(r * 8 + c);
+            grid.fixtures.append(fid);
+            places.insert(fid, QPointF(1000 * c + (fid * 7) % 20, 1500 * r + (fid * 5) % 20));
+        }
+    }
+    QList<FXScene::PlanSpot> spots = FXScene::planSpots(grid, grid.fixtures, places);
+    QCOMPARE(spots.count(), 32);
+    for (int i = 0; i < 32; i++)
+        QVERIFY2(qAbs(spots.at(i).ahead - (i % 8) / 8.0) < 0.01, qPrintable(QString("%1: %2").arg(i).arg(spots.at(i).ahead)));
+    // from the back to the audience; and the other way
+    grid.planAngle = 90;
+    spots = FXScene::planSpots(grid, grid.fixtures, places);
+    for (int i = 0; i < 32; i++)
+        QVERIFY(qAbs(spots.at(i).ahead - (i / 8) / 4.0) < 0.01);
+    grid.planAngle = 270;
+    spots = FXScene::planSpots(grid, grid.fixtures, places);
+    for (int i = 0; i < 32; i++)
+        QVERIFY(qAbs(spots.at(i).ahead - (3 - i / 8) / 4.0) < 0.01);
+
+    // from the centre: the nearest ones on the beat, the corners last;
+    // backwards the corners on the beat
+    grid.planAngle = 0;
+    grid.plan = FXScene::PlanCentre;
+    spots = FXScene::planSpots(grid, grid.fixtures, places);
+    auto extremes = [&spots](bool back) {
+        QList<int> order;
+        for (int i = 0; i < 32; i++)
+            order.append(i);
+        std::stable_sort(order.begin(), order.end(), [&](int a, int b) {
+            return back ? spots.at(a).back < spots.at(b).back : spots.at(a).ahead < spots.at(b).ahead;
+        });
+        return qMakePair(QSet<int>(order.cbegin(), order.cbegin() + 4), QSet<int>(order.cend() - 4, order.cend()));
+    };
+    const QSet<int> inner({ 11, 12, 19, 20 }), corners({ 0, 7, 24, 31 });
+    QVERIFY(extremes(false) == qMakePair(inner, corners));
+    QVERIFY(extremes(true) == qMakePair(corners, inner));
+    // its centre moved to the left end
+    grid.planX = 0;
+    spots = FXScene::planSpots(grid, grid.fixtures, places);
+    QVERIFY(spots.at(8).ahead < 0.05 && spots.at(16).ahead < 0.05);
+    QVERIFY(spots.at(7).ahead > 0.85);
+    grid.planX = 50;
+
+    // around: a turn, to the right first, then the audience, the left, the back
+    FXScene::Layer cross = layer;
+    cross.plan = FXScene::PlanAround;
+    cross.fixtures = { 0, 1, 2, 3 };
+    const QHash<quint32, QPointF> four({ { 0, QPointF(2000, 1000) }, { 1, QPointF(1000, 2000) }, { 2, QPointF(0, 1000) },
+                                         { 3, QPointF(1000, 0) } });
+    spots = FXScene::planSpots(cross, cross.fixtures, four);
+    for (int i = 0; i < 4; i++)
+        QVERIFY(cycleGap(spots.at(i).ahead, i / 4.0) < 1e-6 && cycleGap(spots.at(i).back, 1.0 - i / 4.0) < 1e-6);
+    // a spiral of 3 arms: the angle, and a turn of an arm from the nearest to the farthest
+    grid.plan = FXScene::PlanAround;
+    const QList<FXScene::PlanSpot> angles = FXScene::planSpots(grid, grid.fixtures, places);
+    grid.plan = FXScene::PlanSpiral;
+    grid.planRepeat = 3;
+    spots = FXScene::planSpots(grid, grid.fixtures, places);
+    for (int i : inner)
+        QVERIFY(cycleGap(spots.at(i).ahead, angles.at(i).ahead) < 0.02);
+    for (int i : corners)
+        QVERIFY(cycleGap(spots.at(i).ahead, angles.at(i).ahead + 1.0 / 3.0) < 0.02);
+
+    // the speed is the one of a pass, whatever the repeats: the shape starts
+    // on a fixture at its place, and that many times a cycle
+    for (int repeat : { 1, 3, 8 })
+    {
+        layer.planRepeat = repeat;
+        for (quint32 fid : { 0u, 3u, 7u })
+        {
+            layer.planWidth = 50;
+            QCOMPARE(planFlashes(layer, row, fid), repeat);
+            const qreal place = FXScene::planSpots(layer, layer.fixtures, row).at(int(fid)).ahead;
+            const qreal begun = planPositions(layer, row, place + 1e-4).value(fid);
+            QVERIFY(begun >= 0 && begun < 0.01);
+        }
+    }
+    layer.planRepeat = 1;
+    // the width: the rest of the cycle at the base
+    layer.planWidth = 30;
+    qreal share = 0;
+    QCOMPARE(planFlashes(layer, row, 3, &share), 1);
+    QVERIFY(qAbs(share - 0.3) < 0.01);
+    layer.planWidth = 100;
+    planFlashes(layer, row, 3, &share);
+    QCOMPARE(share, 1.0);
+    // the phase, and the shift of a fixture, are degrees of the shape, whatever
+    // the repeats: red, green and blue stay a third of it apart
+    for (int repeat : { 1, 3 })
+    {
+        FXScene::Layer red = layer;
+        red.planRepeat = repeat;
+        FXScene::Layer green = red, late = red;
+        green.phase = 120;
+        late.own[3].shift = 120;
+        for (int i = 0; i < 10; i++)
+        {
+            const qreal at = planPositions(red, row, i / 10.0).value(3);
+            QVERIFY2(cycleGap(planPositions(green, row, i / 10.0).value(3), at + 1.0 / 3.0) < 1e-6,
+                     qPrintable(QString("x%1: %2 and %3").arg(repeat).arg(at).arg(planPositions(green, row, i / 10.0).value(3))));
+            QVERIFY(cycleGap(planPositions(late, row, i / 10.0).value(3), at - 1.0 / 3.0) < 1e-6);
+        }
+    }
+
+    // there and back: the ends once a cycle, the middle twice; it starts on
+    // the first one, backwards on the last one
+    layer.planBounce = true;
+    layer.planWidth = 30;
+    QCOMPARE(planFlashes(layer, row, 0), 1);
+    QCOMPARE(planFlashes(layer, row, 7), 1);
+    QCOMPARE(planFlashes(layer, row, 3), 2);
+    QVERIFY(planPositions(layer, row, 0.001).value(0) >= 0 && planPositions(layer, row, 0.001).value(7) < 0);
+    layer.order = FXScene::Reversed;
+    QVERIFY(planPositions(layer, row, 0.001).value(0) < 0 && planPositions(layer, row, 0.001).value(7) >= 0);
+    layer.order = FXScene::SelectionOrder;
+    // where the two passes meet, the one that moves the most, up or down (the
+    // second one of eight: the first pass at 0.07, the second one at 0.93)
+    layer.planWidth = 60;
+    for (int mode : { 3, 5 })
+    {
+        layer.mode = mode;
+        const qreal place = FXScene::planSpots(layer, layer.fixtures, row).at(1).ahead;
+        const qreal at = 1.0 - place / 2 + 0.2;
+        const qreal first = (at - 1.0 - place / 2) / 0.3, second = 0.2 / 0.3;
+        QVERIFY(first > 0 && first < 1);
+        const qreal strongest = std::max(std::abs(FXScene::modeValue(mode, first)), std::abs(FXScene::modeValue(mode, second)));
+        const qreal got = FXScene::modeValue(mode, planPositions(layer, row, at).value(1));
+        QVERIFY2(qAbs(std::abs(got) - strongest) < 1e-6, qPrintable(QString("mode %1: %2, not %3").arg(mode).arg(got).arg(strongest)));
+    }
+    layer.mode = 3;
+    layer.planBounce = false;
+    layer.planWidth = 100;
+
+    // one truss has no angle to go round: a turn and a spiral go along it
+    const QList<FXScene::PlanSpot> along = FXScene::planSpots(layer, layer.fixtures, row);
+    QHash<quint32, QPointF> column;
+    for (quint32 i = 0; i < 8; i++)
+        column.insert(i, QPointF(3000 + (i % 2) * 40, 700.0 * i));
+    for (int plan : { int(FXScene::PlanAround), int(FXScene::PlanSpiral) })
+    {
+        layer.plan = plan;
+        for (const QHash<quint32, QPointF> &truss : { row, column })
+        {
+            spots = FXScene::planSpots(layer, layer.fixtures, truss);
+            for (int i = 0; i < 8; i++)
+                QVERIFY(qAbs(spots.at(i).ahead - along.at(i).ahead) < 1e-6);
+        }
+    }
+
+    // (Review Focus 1 and 2) one fixture; all of them on one point: in their
+    // order, as with nobody on the plan; one that is not on it: with the first
+    for (int plan = FXScene::PlanLine; plan < FXScene::PlanCount; plan++)
+    {
+        FXScene::Layer one = layer;
+        one.plan = plan;
+        one.fixtures = { 5 };
+        for (int i = 0; i < 10; i++)
+            QVERIFY(cycleGap(planPositions(one, { { 5, QPointF(900, 900) } }, i / 10.0).value(5), i / 10.0) < 1e-6);
+        FXScene::Layer pile = layer;
+        pile.plan = plan;
+        QHash<quint32, QPointF> spot;
+        for (quint32 fid : std::as_const(layer.fixtures))
+            spot.insert(fid, QPointF(1200 + fid, 800));
+        const QList<FXScene::PlanSpot> piled = FXScene::planSpots(pile, pile.fixtures, spot);
+        const QList<FXScene::PlanSpot> nowhere = FXScene::planSpots(pile, pile.fixtures, {});
+        for (int i = 0; i < 8; i++)
+            QVERIFY(qFuzzyCompare(piled.at(i).ahead + 1, nowhere.at(i).ahead + 1));
+        QVERIFY(piled.at(7).ahead != piled.at(3).ahead);
+        QHash<quint32, QPointF> without = row;
+        without.remove(6);
+        const QList<FXScene::PlanSpot> some = FXScene::planSpots(pile, pile.fixtures, without);
+        QCOMPARE(some.count(), 8);
+        QCOMPARE(some.at(6).ahead, 0.0);
+    }
+
+    // saved and read back the same; without a pattern nothing of it is written
+    auto written = [](const FXScene::Layer &l) {
+        QString xml;
+        QXmlStreamWriter writer(&xml);
+        FXScene::saveLayerXML(&writer, l);
+        return xml;
+    };
+    auto read = [](const QString &xml) {
+        QXmlStreamReader reader(xml);
+        reader.readNextStartElement();
+        return FXScene::loadLayerXML(reader);
+    };
+    for (int plan = FXScene::PlanLine; plan < FXScene::PlanCount; plan++)
+    {
+        FXScene::Layer saved = layer;
+        saved.plan = plan;
+        saved.planRepeat = 3;
+        saved.planWidth = 35;
+        saved.planBounce = plan == FXScene::PlanCentre;
+        saved.planAngle = 45;
+        saved.planX = 20;
+        saved.planY = 80;
+        QVERIFY(read(written(saved)) == saved);
+        for (int FXScene::Layer::*field : { &FXScene::Layer::plan, &FXScene::Layer::planRepeat, &FXScene::Layer::planWidth,
+                                            &FXScene::Layer::planAngle, &FXScene::Layer::planX, &FXScene::Layer::planY })
+        {
+            FXScene::Layer other = saved;
+            other.*field += 1;
+            QVERIFY(other != saved);
+        }
+    }
+    FXScene::Layer off = layer;
+    off.plan = FXScene::NoPlan;
+    off.planRepeat = 5;
+    QVERIFY2(written(off).contains("Plan") == false, qPrintable(written(off)));
+    QVERIFY(read(written(off)) == off);
+    // (Review Focus 3) a damaged file, or one made by hand
+    const FXScene::Layer odd = read("<Layer Param=\"dimmer\" Mode=\"3\" Swing=\"200\" BPM=\"60\" Plan=\"spiral\" PlanRepeat=\"-3\""
+                                    " PlanWidth=\"0\" PlanAngle=\"-90\" PlanX=\"900\" PlanY=\"x\" Step=\"4\" Wait=\"500\""
+                                    " Grouping=\"every\" GroupSize=\"3\" Order=\"random\"/>");
+    QCOMPARE(odd.plan, int(FXScene::PlanSpiral));
+    QCOMPARE(odd.planRepeat, 1);
+    QCOMPARE(odd.planWidth, 5);
+    QCOMPARE(odd.planAngle, 270);
+    QCOMPARE(odd.planX, 100);
+    QCOMPARE(odd.planY, 50);
+    QVERIFY(odd.wave == -1 && odd.step == 0 && odd.wait == 0 && odd.grouping == FXScene::NoGrouping &&
+            odd.order == FXScene::SelectionOrder);
+    QCOMPARE(read("<Layer Param=\"dimmer\" Plan=\"cube\" Step=\"4\"/>").plan, int(FXScene::NoPlan));
+    QCOMPARE(read("<Layer Param=\"dimmer\" Plan=\"cube\" Step=\"4\"/>").step, 4);
+    // (and one never settled, without its place: a wave, never a NaN)
+    FXScene::Layer raw = layer;
+    raw.plan = FXScene::PlanCentre;
+    raw.step = -1;
+    raw.wait = 700;
+    for (int i = 0; i < 20; i++)
+    {
+        const qreal pos = FXScene::positionOf(raw, raw.shape(), i / 7.0, 2, 8, 60);
+        QVERIFY(pos >= 0 && pos <= 1);
+    }
+    QCOMPARE(FXScene::passCycles(raw, 8, 60), 0.0);
+}
+
+void Backend_Test::fxPlanPlays()
+{
+    // a pattern as it goes out: 4 PARs with a dimmer and 2 without one (a
+    // virtual dimmer), hung in no order. Offline frames
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 4), 4);
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Rgb", 0, 101, 2), 2);
+    QList<quint32> pars;
+    for (int i = 0; i < 4; i++)
+        pars.append(fxFixtureAt(m_doc, 5 * i));
+    pars.append(fxFixtureAt(m_doc, 100));
+    pars.append(fxFixtureAt(m_doc, 103));
+    QVERIFY(pars.contains(Fixture::invalidId()) == false);
+    const QList<QPointF> hung({ QPointF(4000, 1000), QPointF(0, 1000), QPointF(5000, 1000), QPointF(1000, 1000),
+                                QPointF(3000, 1000), QPointF(2000, 1000) });
+    QHash<quint32, QPointF> places;
+    for (int i = 0; i < 6; i++)
+        places.insert(pars.at(i), hung.at(i));
+    FXScene::setPatchPlaces(m_doc, places);
+    QCOMPARE(FXScene::patchPlaces(m_doc), places);
+    // (the numbers of the patch told again leave them there; a copy has them)
+    FXScene::setPatchOrder(m_doc, {}, {});
+    QCOMPARE(FXScene::patchPlaces(m_doc), places);
+
+    FXScene *fx = new FXScene(m_doc);
+    for (int i = 0; i < 6; i++)
+        fx->setValue(pars.at(i), 0, i < 4 ? 0 : 255);
+    FXScene::Layer layer = FxTools::defaultLayer("dimmer");
+    layer.mode = 15;
+    layer.swing = 200;
+    layer.bpm = 60;
+    layer.virtualBase = 0;
+    layer.fixtures = pars;
+    layer.wave = -1;
+    layer.plan = FXScene::PlanLine;
+    layer.planWidth = 25;
+    fx->setLayers({ layer });
+    fx->setFadeInSpeed(0);
+    QVERIFY(m_doc->addFunction(fx));
+    QCOMPARE(fx->cycleDuration(), 1000u);
+
+    auto level = [&](int i) { return renderedValue(m_doc, i < 4 ? 5 * i : 100 + 3 * (i - 4)); };
+    // the fixtures lit over a cycle, each one when it lights
+    const int frames = 1000 / int(MasterTimer::tick());
+    auto sweep = [&]() {
+        QList<int> order;
+        for (int f = 0; f < frames; f++)
+        {
+            renderFrames(m_doc);
+            for (int i = 0; i < 6; i++)
+                if (level(i) > 120 && order.contains(i) == false)
+                    order.append(i);
+        }
+        return order;
+    };
+    fx->start(m_doc->masterTimer(), FunctionParent::master());
+    // left to right, as they hang
+    QCOMPARE(sweep(), QList<int>({ 1, 3, 5, 4, 0, 2 }));
+    // as the preview says, where it is
+    for (int f = 0; f < 10; f++)
+    {
+        renderFrames(m_doc, 7);
+        const QVariantList shown = fx->livePreviewLayer(0, 0);
+        QCOMPARE(shown.count(), 6);
+        for (const QVariant &v : shown)
+        {
+            const QVariantMap map = v.toMap();
+            const int i = int(pars.indexOf(map.value("fixture").toUInt()));
+            QCOMPARE(QPointF(map.value("atX").toDouble(), map.value("atY").toDouble()), hung.at(i));
+            QVERIFY2(qAbs(level(i) - qRound(255 * map.value("value").toDouble())) <= 12,
+                     qPrintable(QString("%1: %2, shown %3").arg(i).arg(level(i)).arg(map.value("value").toDouble())));
+        }
+    }
+    // a fixture moved on the plan: the FX follows it, still going
+    places.insert(pars.at(1), QPointF(6000, 1000));
+    FXScene::setPatchPlaces(m_doc, places);
+    renderFrames(m_doc);
+    while (level(3) < 120)
+        renderFrames(m_doc);
+    QCOMPARE(sweep(), QList<int>({ 3, 5, 4, 0, 2, 1 }));
+    // backwards
+    layer.order = FXScene::Reversed;
+    fx->setLayers({ layer });
+    renderFrames(m_doc);
+    while (level(1) < 120)
+        renderFrames(m_doc);
+    QCOMPARE(sweep(), QList<int>({ 1, 2, 0, 4, 5, 3 }));
+
+    // without a pattern: no places in its preview, and what moves on the plan
+    // changes nothing
+    layer.plan = FXScene::NoPlan;
+    layer.order = FXScene::SelectionOrder;
+    fx->setLayers({ layer });
+    renderFrames(m_doc);
+    QVERIFY(fx->livePreviewLayer(0, 0).first().toMap().contains("atX") == false);
+    const QVariantList before = fx->previewLayer(0, 0.3);
+    places.insert(pars.at(0), QPointF(9000, 9000));
+    FXScene::setPatchPlaces(m_doc, places);
+    renderFrames(m_doc);
+    QCOMPARE(fx->previewLayer(0, 0.3), before);
+    fx->stop(FunctionParent::master());
+    renderFrames(m_doc, 2);
+
+    // while its values fade in, a fixture moved on the plan and another
+    // direction leave the fade alone
+    layer.plan = FXScene::PlanLine;
+    fx->setValue(pars.at(0), 1, 200);
+    fx->setLayers({ layer });
+    fx->setFadeInSpeed(2000);
+    fx->start(m_doc->masterTimer(), FunctionParent::master());
+    renderFrames(m_doc, 25);
+    int red = renderedValue(m_doc, 1);
+    QVERIFY2(red > 20 && red < 90, qPrintable(QString::number(red)));
+    auto fades = [&]() {
+        renderFrames(m_doc);
+        const int was = red;
+        red = renderedValue(m_doc, 1);
+        return red >= was && red - was < 8;
+    };
+    places.insert(pars.at(2), QPointF(-3000, 1000));
+    FXScene::setPatchPlaces(m_doc, places);
+    QVERIFY2(fades(), qPrintable(QString::number(red)));
+    layer.planAngle = 180;
+    fx->setLayers({ layer });
+    QVERIFY2(fades(), qPrintable(QString::number(red)));
+    // ... and it goes by them
+    renderFrames(m_doc, 100);
+    QCOMPARE(renderedValue(m_doc, 1), 200);
+    while (level(0) < 120)
+        renderFrames(m_doc);
+    QCOMPARE(sweep(), QList<int>({ 0, 1, 4, 5, 3, 2 }));
+    fx->stop(FunctionParent::master());
+    renderFrames(m_doc, 2);
+
+    // some fixtures left it: the preview has the rectangle of all of them, as
+    // the pattern goes over it
+    layer.fixtures = pars.mid(0, 2);
+    layer.spread = pars;
+    fx->setLayers({ layer });
+    const QVariantList some = fx->previewLayer(0, 0);
+    QCOMPARE(some.count(), 2);
+    for (const QVariant &v : some)
+        QCOMPARE(v.toMap().value("hung").toRectF(), QRectF(-3000, 1000, 12000, 8000));
+}
+
+void Backend_Test::fxPlanInTheApp()
+{
+    ScopedTestSettings settings;
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 6), 6);
+    QList<quint32> pars;
+    for (int i = 0; i < 6; i++)
+        pars.append(fxFixtureAt(m_doc, 5 * i));
+    QVERIFY(pars.contains(Fixture::invalidId()) == false);
+    // two FX of one parameter as one (a macro): a centre only counts with a pattern
+    FXScene::Layer one, two;
+    one.param = two.param = "dimmer";
+    one.fixtures = { pars.at(0) };
+    two.fixtures = { pars.at(1) };
+    two.planX = 10;
+    bool other = true;
+    FxTools::layersByParam(m_doc, { one, two }, &other);
+    QCOMPARE(other, false);
+    one.plan = two.plan = FXScene::PlanCentre;
+    FxTools::layersByParam(m_doc, { one, two }, &other);
+    QCOMPARE(other, true);
+    // hung left to right, or right to left
+    auto hang = [&](bool leftToRight) {
+        for (int i = 0; i < 6; i++)
+            m_patch->setFixturePosition(pars.at(i), 500 + 700.0 * (leftToRight ? i : 5 - i), 2000);
+    };
+    // the engine has the plan of the patch, whatever moved it
+    auto shared = [&]() {
+        const QHash<quint32, QPointF> places = FXScene::patchPlaces(m_doc);
+        bool same = places.count() == m_doc->fixtures().count();
+        for (const Fixture *fxi : m_doc->fixtures())
+            same = same && places.value(fxi->id()) == m_doc->monitorProperties()->fixturePosition(fxi->id(), 0, 0).toPointF();
+        return same;
+    };
+    hang(true);
+    QVERIFY(shared());
+    QCOMPARE(FXScene::patchPlaces(m_doc).value(pars.at(1)), QPointF(1200, 2000));
+
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor effects(m_doc, &prog, &zones);
+    auto layerOf = [&prog](const QString &param) {
+        for (const FXScene::Layer &l : prog.fxLayerList())
+            if (l.param == param)
+                return l;
+        return FXScene::Layer();
+    };
+    auto plainTiming = [](const FXScene::Layer &l) {
+        return l.wave == -1 && l.step == 0 && l.wait == 0 && l.grouping == FXScene::NoGrouping &&
+               l.order == FXScene::SelectionOrder;
+    };
+
+    // a pattern takes the place of the timing there was; what it doesn't use
+    // stays as a plain wave, within its limits; taken off, the wave
+    prog.selectFixtures(idList(pars));
+    prog.setChannelValue("dimmer", 0);
+    prog.setFx("dimmer", { { "mode", 15 }, { "swing", 200 }, { "bpm", 60 }, { "step", -1 }, { "wait", 300 },
+                           { "grouping", int(FXScene::Mirror) }, { "groupSize", 4 }, { "order", int(FXScene::Shuffled) } });
+    QVERIFY(plainTiming(layerOf("dimmer")) == false);
+    prog.setFx("dimmer", { { "plan", int(FXScene::PlanCentre) }, { "planWidth", 30 } });
+    QCOMPARE(layerOf("dimmer").plan, int(FXScene::PlanCentre));
+    QCOMPARE(layerOf("dimmer").planWidth, 30);
+    QVERIFY(plainTiming(layerOf("dimmer")));
+    QCOMPARE(prog.fxOf("dimmer").value("plan").toInt(), int(FXScene::PlanCentre));
+    prog.setFx("dimmer", { { "wave", 3 }, { "wait", 100 } });
+    QVERIFY(plainTiming(layerOf("dimmer")));
+    prog.setFx("dimmer", { { "planRepeat", 99 }, { "planAngle", -45 }, { "planX", 140 }, { "planBounce", true } });
+    QCOMPARE(layerOf("dimmer").planRepeat, 8);
+    QCOMPARE(layerOf("dimmer").planAngle, 315);
+    QCOMPARE(layerOf("dimmer").planX, 100);
+    QCOMPARE(layerOf("dimmer").planBounce, true);
+    prog.setFx("dimmer", { { "plan", 0 } });
+    QCOMPARE(layerOf("dimmer").plan, int(FXScene::NoPlan));
+    QVERIFY(plainTiming(layerOf("dimmer")));
+
+    // (Review Focus 5) two linked FX: the same pattern on both, set or off
+    prog.setChannelValue("red", 255);
+    prog.setFx("red", { { "mode", 1 }, { "bpm", 60 }, { "linked", true } });
+    prog.setFx("dimmer", { { "linked", true } });
+    QVERIFY(layerOf("red").link > 0 && layerOf("red").link == layerOf("dimmer").link);
+    prog.setFx("dimmer", { { "plan", int(FXScene::PlanSpiral) }, { "planRepeat", 2 }, { "planBounce", false } });
+    QCOMPARE(layerOf("red").plan, int(FXScene::PlanSpiral));
+    QVERIFY(layerOf("red").samePlan(layerOf("dimmer")));
+    QVERIFY(plainTiming(layerOf("red")));
+    prog.setFx("red", { { "plan", 0 } });
+    QCOMPARE(layerOf("dimmer").plan, int(FXScene::NoPlan));
+    prog.setFx("red", { { "linked", false } });
+    prog.stopFx("red");
+
+    // the rows of the fixtures: where each one is, in degrees
+    prog.setFx("dimmer", { { "plan", int(FXScene::PlanLine) }, { "planRepeat", 1 }, { "planWidth", 25 }, { "planAngle", 0 },
+                           { "planX", 50 } });
+    auto placesOf = [&](const FXScene::Layer &layer) {
+        QList<int> list;
+        for (const QVariant &row : FxTools::fixtureRows(m_doc, layer, {}, {}))
+            list.append(row.toMap().value("place").toInt());
+        return list;
+    };
+    QCOMPARE(placesOf(layerOf("dimmer")), QList<int>({ 0, 60, 120, 180, 240, 300 }));
+    FXScene::Layer bounce = layerOf("dimmer");
+    bounce.planBounce = true;
+    QCOMPARE(placesOf(bounce), QList<int>({ -1, -1, -1, -1, -1, -1 }));
+
+    // (Review Focus 4) the fixtures lit over a cycle, each one when it lights:
+    // the first one moved to the other end, still going
+    auto level = [&](int i) { return renderedValue(m_doc, 5 * i); };
+    const int frames = 1000 / int(MasterTimer::tick());
+    auto sweepFrom = [&](int first) {
+        QList<int> order;
+        if (framesUntil(m_doc, [&]() { return level(first) > 120; }, 2 * frames) < 0)
+            return order;
+        for (int f = 0; f < frames; f++)
+        {
+            for (int i = 0; i < 6; i++)
+                if (level(i) > 120 && order.contains(i) == false)
+                    order.append(i);
+            renderFrames(m_doc);
+        }
+        return order;
+    };
+    const QList<int> hung({ 0, 1, 2, 3, 4, 5 }), moved({ 1, 2, 3, 4, 5, 0 });
+    auto follows = [&]() {
+        hang(true);
+        renderFrames(m_doc, 2);
+        if (sweepFrom(0) != hung)
+            return false;
+        m_patch->setFixturePosition(pars.at(0), 4700, 2000);
+        renderFrames(m_doc);
+        return sweepFrom(1) == moved;
+    };
+    // the FX of the programmer
+    QVERIFY(follows());
+    // an FX scene recorded from it
+    hang(true);
+    const int id = prog.recordScene("Plan");
+    QVERIFY(id >= 0);
+    FXScene *scene = qobject_cast<FXScene *>(m_doc->function(quint32(id)));
+    QVERIFY(scene != nullptr);
+    QVERIFY(scene->layers().first().samePlan(layerOf("dimmer")));
+    const FXScene::Layer recorded = scene->layers().first();
+    prog.clear();
+    renderFrames(m_doc, 3);
+    scene->start(m_doc->masterTimer(), FunctionParent::master());
+    QVERIFY(follows());
+    scene->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+    // the FX player of a cuelist
+    Cuelist *cl = new Cuelist(m_doc);
+    cl->setFadeOutSpeed(0);
+    QVERIFY(m_doc->addFunction(cl));
+    Cuelist::Cue cue = testCue(1000, { { Cuelist::Key(pars.at(0), 0), 0 }, { Cuelist::Key(pars.at(1), 0), 0 },
+                                       { Cuelist::Key(pars.at(2), 0), 0 }, { Cuelist::Key(pars.at(3), 0), 0 },
+                                       { Cuelist::Key(pars.at(4), 0), 0 }, { Cuelist::Key(pars.at(5), 0), 0 } });
+    cue.fx = { recorded };
+    QCOMPARE(cl->addCue(cue), 0);
+    cl->start(m_doc->masterTimer(), FunctionParent::master());
+    QVERIFY(follows());
+    cl->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+    // ... and the tools of the plan move them too
+    m_patch->align(idList(pars), "left");
+    QVERIFY(shared());
+    m_patch->distribute(idList(pars), "horizontal");
+    QVERIFY(shared());
+
+    // into steps: as it plays, by the plan and not by the selection
+    hang(false);
+    const int stepsId = effects.convertToSteps(quint32(id), 100);
+    QVERIFY(stepsId >= 0);
+    const Sequence *sequence = qobject_cast<Sequence *>(m_doc->function(quint32(stepsId)));
+    QVERIFY(sequence != nullptr);
+    QHash<quint32, int> firstStep;
+    for (const SceneValue &scv : sequence->steps().at(0).values)
+        if (scv.channel == 0)
+            firstStep.insert(scv.fxi, scv.value);
+    QVERIFY2(firstStep.value(pars.at(5)) > 120 && firstStep.value(pars.at(0)) < 120,
+             qPrintable(QString("%1 %2").arg(firstStep.value(pars.at(5))).arg(firstStep.value(pars.at(0)))));
+
+    // in a macro of the user, its file and a library
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath("macros.json");
+    FxMacros macros(&prog);
+    macros.setFilePath(path);
+    prog.selectFixtures(idList(pars));
+    prog.setChannelValue("dimmer", 0);
+    prog.setFx("dimmer", { { "mode", 3 } });
+    const QString plain = macros.save("Plain");
+    QVERIFY(plain.isEmpty() == false);
+    QVERIFY2(fxbBytes(path).contains("plan") == false, fxbBytes(path).constData());
+    prog.setFx("dimmer", { { "plan", int(FXScene::PlanSpiral) }, { "planRepeat", 3 }, { "planWidth", 40 }, { "planX", 20 } });
+    const FXScene::Layer spiral = layerOf("dimmer");
+    const QString mine = macros.save("Spiral");
+    QVERIFY(mine.isEmpty() == false);
+    const QUrl library = QUrl::fromLocalFile(dir.filePath("mine.dtcfxlib"));
+    QVERIFY(macros.exportMacros({ mine }, library));
+    FxMacros others(&prog);
+    others.setFilePath(dir.filePath("others.json"));
+    QVERIFY(others.importMacros(library).value("ok").toBool());
+    for (FxMacros *each : { &macros, &others })
+    {
+        prog.clear();
+        prog.selectFixtures(idList(pars));
+        QVERIFY(each->apply(mine));
+        QVERIFY(layerOf("dimmer").samePlan(spiral));
+    }
+
+    // a show: the pattern, and the engine has its plan once it is open
+    const QString file = dir.filePath("Plan.qxw");
+    QHash<quint32, QPointF> saved;
+    {
+        DtcCore core;
+        core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 3), 3);
+        saved = FXScene::patchPlaces(core.doc());
+        QCOMPARE(saved.count(), 3);
+        FXScene *fx = new FXScene(core.doc());
+        FXScene::Layer layer = spiral;
+        layer.fixtures = saved.keys();
+        fx->setLayers({ layer });
+        QVERIFY(core.doc()->addFunction(fx));
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(file)));
+        core.newShow();
+        QCOMPARE(FXScene::patchPlaces(core.doc()).count(), 0);
+        QVERIFY(core.openShow(QUrl::fromLocalFile(file)));
+        QCOMPARE(FXScene::patchPlaces(core.doc()), saved);
+        const QList<Function *> scenes = core.doc()->functionsByType(Function::FXSceneType);
+        QCOMPARE(scenes.count(), 1);
+        QVERIFY(qobject_cast<FXScene *>(scenes.first())->layers().first() == layer);
+    }
+}
+
+void Backend_Test::fxPlanControlsOnScreen()
+{
+    // the real FxControls and FxPreview, wired as FxPanel wires them
+    // (Programmer::fxOf, setFx and fxLivePreview): a pattern over the plan
+    // chosen, what each one offers, and its centre moved with the mouse
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 4), 4);
+    QList<quint32> spots;
+    for (int i = 0; i < 4; i++)
+    {
+        spots.append(fxFixtureAt(m_doc, 9 * i));
+        // a rectangle of 4 x 2 m
+        m_patch->setFixturePosition(spots.at(i), i % 2 == 0 ? 1000 : 5000, i < 2 ? 1000 : 3000);
+    }
+    QVERIFY(spots.contains(Fixture::invalidId()) == false);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor effects(m_doc, &prog, &zones);
+    prog.selectFixtures(idList(spots));
+    prog.setChannelValue("dimmer", 0);
+    prog.setFx("dimmer", { { "mode", 3 }, { "swing", 200 }, { "bpm", 60 }, { "wait", 200 }, { "wave", -1 } });
+    auto layer = [&prog]() { return prog.fxLayerList().value(0); };
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "components/FxControls.qml", "components/FxPreview.qml", "components/FxShapePicker.qml",
+                              "components/FxShape.qml", "components/HSlider.qml", "components/AppButton.qml",
+                              "components/TimeSpin.qml", "components/IconLabel.qml", "components/fxshapes.js", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property var effects: realEffects
+    readonly property real exactBpm: 120
+    function setControlValue(control, value) { }
+}
+)QML")));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("plan.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+
+Item {
+    id: root
+    width: 760
+    height: 900
+    property var fx: ({})
+    function refresh() { fx = realProgrammer.fxOf("dimmer") }
+    function edit(props) {
+        realProgrammer.setFx("dimmer", props)
+        refresh()
+    }
+    Component.onCompleted: refresh()
+
+    FxControls {
+        x: 10
+        y: 10
+        width: root.width - 20
+        selectionBased: true
+        fx: root.fx
+        sets: root.fx.sets || 1
+        onEdit: (props) => root.edit(props)
+    }
+    FxPreview {
+        objectName: "preview"
+        x: 10
+        y: 740
+        width: 400
+        height: 110
+        fx: root.fx
+        sample: (pos) => realProgrammer.fxLivePreview("dimmer", pos)
+        onCentreMoved: (x, y) => root.edit({ planX: x, planY: y })
+    }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realProgrammer"), &prog);
+    view.rootContext()->setContextProperty(QStringLiteral("realEffects"), &effects);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(760, 900);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("plan.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+
+    auto item = [&view](const char *name) { return quickItemNamed(view.contentItem(), QLatin1String(name)); };
+    // the ones of $names on screen
+    auto seen = [&item]() {
+        QStringList list;
+        for (const char *name : { "planRepeat", "planWidth", "planBounce", "planAngle", "planOrder", "fxOrder" })
+            if (item(name) != nullptr && item(name)->isVisible())
+                list << name;
+        return list.join(' ');
+    };
+    auto choose = [&item](int plan) {
+        QQuickItem *box = item("planBox");
+        return box != nullptr && box->setProperty("currentIndex", plan) &&
+               QMetaObject::invokeMethod(box, "activated", Q_ARG(int, plan));
+    };
+    QStringList timing = { "fxWave", "fxStep", "fxGrouping", "fxWait" };
+    auto timingOn = [&]() {
+        int on = 0;
+        for (const QString &name : std::as_const(timing))
+            on += item(qPrintable(name)) != nullptr && item(qPrintable(name))->isEnabled() ? 1 : 0;
+        return on;
+    };
+
+    // no pattern: the timing as always, and no cross to move
+    QVERIFY(item("planBox") != nullptr && item("planBox")->property("currentIndex").toInt() == 0);
+    QCOMPARE(seen(), QString("fxOrder"));
+    QCOMPARE(timingOn(), 4);
+    QQuickItem *preview = item("preview");
+    QVERIFY(preview != nullptr);
+    // (its sample comes by the timer of the preview)
+    QTRY_COMPARE(preview->property("items").toList().count(), 4);
+    auto press = [&](qreal x, qreal y) {
+        QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, preview->mapToScene(QPointF(x, y)).toPoint());
+        QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, preview->mapToScene(QPointF(x, y)).toPoint());
+    };
+    press(20, 20);
+    QCOMPARE(layer().planX, 50);
+
+    // from the centre: its arms, its width and there and back; not a
+    // direction. The place on the plan is instead of the timing
+    QVERIFY(choose(FXScene::PlanCentre));
+    QCOMPARE(layer().plan, int(FXScene::PlanCentre));
+    QCOMPARE(layer().wait, 0u);
+    QTRY_COMPARE(seen(), QString("planRepeat planWidth planBounce planOrder"));
+    QCOMPARE(timingOn(), 0);
+    // ... there and back goes once: nothing to repeat
+    QVERIFY(QMetaObject::invokeMethod(item("planBounce"), "click"));
+    QVERIFY(layer().planBounce);
+    QTRY_COMPARE(seen(), QString("planWidth planBounce planOrder"));
+    QVERIFY(QMetaObject::invokeMethod(item("planBounce"), "click"));
+    QVERIFY(choose(FXScene::PlanLine));
+    QTRY_COMPARE(seen(), QString("planRepeat planWidth planBounce planAngle planOrder"));
+    // ... with a direction there is no centre to move
+    press(20, 20);
+    QCOMPARE(layer().planX, 50);
+    QVERIFY(choose(FXScene::PlanSpiral));
+    QTRY_COMPARE(seen(), QString("planRepeat planWidth planOrder"));
+
+    // the fixtures where they hang, to scale: the corners of the rectangle;
+    // the centre goes where the mouse takes it, never off it
+    auto areaNow = [&preview]() {
+        const QVariant value = preview->property("area");
+        return value.metaType() == QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant().toMap() : value.toMap();
+    };
+    QTRY_VERIFY(areaNow().isEmpty() == false);
+    const QVariantMap area = areaNow();
+    const qreal left = area.value("x").toDouble(), top = area.value("y").toDouble();
+    const qreal width = area.value("width").toDouble(), height = area.value("height").toDouble();
+    QVERIFY2(width > 100 && qAbs(width - 2 * height) < 0.01, qPrintable(QString("%1 x %2").arg(width).arg(height)));
+    press(left + width / 4, top + height);
+    QVERIFY2(qAbs(layer().planX - 25) <= 1 && layer().planY == 100, qPrintable(QString("%1 %2").arg(layer().planX).arg(layer().planY)));
+    // ... dragged
+    QTest::mousePress(&view, Qt::LeftButton, Qt::NoModifier, preview->mapToScene(QPointF(left, top)).toPoint());
+    QTest::mouseMove(&view, preview->mapToScene(QPointF(left + width * 0.75, top + height / 2)).toPoint());
+    QVERIFY2(qAbs(layer().planX - 75) <= 1 && qAbs(layer().planY - 50) <= 1,
+             qPrintable(QString("%1 %2").arg(layer().planX).arg(layer().planY)));
+    QTest::mouseMove(&view, preview->mapToScene(QPointF(preview->width() - 1, 1)).toPoint());
+    QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, preview->mapToScene(QPointF(preview->width() - 1, 1)).toPoint());
+    QCOMPARE(layer().planX, 100);
+    QCOMPARE(layer().planY, 0);
+    // ... twice: back to the middle
+    QTest::mouseDClick(&view, Qt::LeftButton, Qt::NoModifier, preview->mapToScene(QPointF(left + 5, top + 5)).toPoint());
+    QCOMPARE(layer().planX, 50);
+    QCOMPARE(layer().planY, 50);
+    // ... hung in one row, a spiral goes along it: no centre to move (from
+    // the centre has one, across the row)
+    for (int i = 0; i < 4; i++)
+        m_patch->setFixturePosition(spots.at(i), 1000 + 1000 * i, 1000);
+    QTRY_VERIFY(areaNow().value("height").toDouble() < 1);
+    press(60, 55);
+    QCOMPARE(layer().planX, 50);
+    QVERIFY(choose(FXScene::PlanCentre));
+    press(60, 55);
+    QVERIFY2(layer().planX < 30 && layer().planY == 50, qPrintable(QString("%1 %2").arg(layer().planX).arg(layer().planY)));
+    QVERIFY(choose(FXScene::PlanSpiral));
+
+    // a chip of the timing takes the pattern off, «Backwards» turns it round
+    QVERIFY(QMetaObject::invokeMethod(item("chip_backwards"), "click"));
+    QCOMPARE(layer().order, int(FXScene::Reversed));
+    QCOMPARE(layer().plan, int(FXScene::PlanSpiral));
+    QTRY_COMPARE(item("planOrder")->property("currentIndex").toInt(), 1);
+    QVERIFY(QMetaObject::invokeMethod(item("chip_chase"), "click"));
+    QCOMPARE(layer().plan, int(FXScene::NoPlan));
+    QCOMPARE(layer().step, -1);
+    QTRY_COMPARE(seen(), QString("fxOrder"));
+    QTRY_COMPARE(item("fxOrder")->property("currentIndex").toInt(), 1);
+    QCOMPARE(timingOn(), 4);
+
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+
+    // the panel and the editor of a scene give it to their FX
+    QVERIFY(qmlCode(readUtf8(DTC_QML "/programmer/FxPanel.qml")).contains("onCentreMoved: (x, y) => panel.edit({ planX: x, planY: y })"));
+    QVERIFY(qmlCode(readUtf8(DTC_QML "/scenes/FxSceneEditor.qml"))
+                .contains("onCentreMoved: (x, y) => Core.effects.setFxLayer(editor.info.id, editor.current, { planX: x, planY: y })"));
 }
 
 #include "backend_test.moc"

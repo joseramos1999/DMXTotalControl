@@ -595,6 +595,9 @@ private:
      *  order of the groups: they get them (FXScene::setPatchOrder) each time
      *  these change */
     void shareOrder();
+    /** DMX Total Control: and where they hang on the plan, for the FX with a
+     *  pattern over it (FXScene::setPatchPlaces) */
+    void sharePlaces();
     bool isRangeFree(int universe, int address, int channels, const QList<quint32> &ignoreIds) const;
     /** (Parte 2 · 6, w6fix) Every fixture but $placed, and those without a
      *  spot, to the free slots of the grid, in patch order. @return the ids

@@ -4369,6 +4369,62 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Todos (%1)</translation>
     </message>
     <message>
+        <source>On the plan</source>
+        <translation>En el plano</translation>
+    </message>
+    <message>
+        <source>Side to side</source>
+        <translation>De lado a lado</translation>
+    </message>
+    <message>
+        <source>From the centre</source>
+        <translation>Desde el centro</translation>
+    </message>
+    <message>
+        <source>Around</source>
+        <translation>Alrededor</translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Espiral</translation>
+    </message>
+    <message>
+        <source>The shape travels over the 2D plan, by where each fixture hangs. Wave, step, grouping and wait are off meanwhile</source>
+        <translation>La forma recorre el plano 2D según dónde cuelga cada fixture. Mientras tanto, la ola, el paso, agrupar y la espera están apagados</translation>
+    </message>
+    <message>
+        <source>Arms</source>
+        <translation>Brazos</translation>
+    </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Repeticiones</translation>
+    </message>
+    <message>
+        <source>How many go over the plan at once. The speed stays</source>
+        <translation>Cuántas recorren el plano a la vez. La velocidad no cambia</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Ancho</translation>
+    </message>
+    <message>
+        <source>How much of the plan the shape takes; the rest waits at the base</source>
+        <translation>Qué parte del plano ocupa la forma; el resto espera en la base</translation>
+    </message>
+    <message>
+        <source>There and back</source>
+        <translation>Ida y vuelta</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Dirección</translation>
+    </message>
+    <message>
+        <source>0°: from left to right. 90°: from the back towards the audience</source>
+        <translation>0°: de izquierda a derecha. 90°: del fondo hacia el público</translation>
+    </message>
+    <message>
         <source>Wave per X</source>
         <translation>Ola por X</translation>
     </message>

@@ -130,6 +130,20 @@ public:
         bool operator!=(const Own &other) const { return !(*this == other); }
     };
 
+    /** DMX Total Control: a pattern over the 2D plan: a layer spread by the
+     *  place of each fixture instead of its turn: side to side, from a centre,
+     *  around it, or a spiral (Layer::plan) */
+    enum Plan { NoPlan = 0, PlanLine, PlanCentre, PlanAround, PlanSpiral, PlanCount };
+
+    /** DMX Total Control: where a fixture is in the pattern of its layer, in
+     *  cycles behind the start (there and back: how far along it, 0..1),
+     *  going ahead and backwards */
+    struct PlanSpot
+    {
+        qreal ahead = 0.0;
+        qreal back = 0.0;
+    };
+
     /** One FX layer */
     struct Layer
     {
@@ -184,6 +198,27 @@ public:
          *  their colour (a virtual dimmer) from this level, 0-255; -1: auto
          *  (the base of the real dimmers of the layer, or full) */
         int virtualBase = -1;
+        /** DMX Total Control: its pattern over the plan (Plan). A cycle is a
+         *  whole pass, or a turn, whatever its repeats (or arms), 1-8. The
+         *  shape takes planWidth % of each one (5-100), the rest at the base.
+         *  planBounce (side to side and from the centre): there and back in a
+         *  cycle, without repeats. planAngle: which way it goes, 0 left to
+         *  right, 90 back to audience. planX, planY: its centre, % of the
+         *  rectangle of its fixtures */
+        int plan = NoPlan;
+        int planRepeat = 1;
+        int planWidth = 100;
+        bool planBounce = false;
+        int planAngle = 0;
+        int planX = 50;
+        int planY = 50;
+        /** Whether it goes there and back */
+        bool planBounces() const { return planBounce && (plan == PlanLine || plan == PlanCentre); }
+        /** Whether the pattern of $other is the same one */
+        bool samePlan(const Layer &other) const;
+        /** The pattern within its limits, and with one, the timing it leaves
+         *  unused as a plain wave (what a version without patterns plays) */
+        void settlePlan();
 
         bool isPanTilt() const { return param == QLatin1String("pantilt"); }
         /** The shape of the layer, and the one of $fixture with what it does its own way */
@@ -358,6 +393,18 @@ public:
     /** DMX Total Control: the patch order of $from for $to too (a copy of
      *  its fixtures, under their IDs: an FX rendered offline) */
     static void copyPatchOrder(const Doc *from, const Doc *to);
+    /** DMX Total Control: the place of each fixture on the 2D plan of $doc
+     *  (mm, the depth from the back; without the ones that are not on it), for
+     *  the patterns. The app tells it when they move: an FX with a pattern
+     *  follows them from its next frame */
+    static void setPatchPlaces(const Doc *doc, const QHash<quint32, QPointF> &places);
+    static QHash<quint32, QPointF> patchPlaces(const Doc *doc);
+    /** DMX Total Control: where each fixture of $order (timingOrder) is in the
+     *  pattern of $layer; empty without one. The ones that hang in one line
+     *  have no angle: around and spiral go along it. All on one point, or none
+     *  on the plan: as if in a row, in their order. One that is not on it goes
+     *  with the first */
+    static QList<PlanSpot> planSpots(const Layer &layer, const QList<quint32> &order, const QHash<quint32, QPointF> &places);
     /** DMX Total Control: the number of $fixture in the patch of $doc (0: none) */
     static int fixtureNumber(const Doc *doc, quint32 fixture);
     /** DMX Total Control: $fixtures by their numbers in the patch of $doc (the
@@ -373,8 +420,10 @@ public:
     static qreal positionOf(const Layer &layer, qreal cyclePos, int set, int sets);
     /** The same for a fixture of the layer with $shape (its phase, its mode). DMX Total
      *  Control: the layer going at $bpm (x1), which turns its wait (ms) into cycles: for
-     *  a layer that follows the BPM, the BPM of the show or its tapped rhythm (syncedBpm) */
-    static qreal positionOf(const Layer &layer, const Shape &shape, qreal cyclePos, int set, int sets, qreal bpm);
+     *  a layer that follows the BPM, the BPM of the show or its tapped rhythm (syncedBpm).
+     *  With a pattern over the plan, by its $spot (planSpots) instead of its set */
+    static qreal positionOf(const Layer &layer, const Shape &shape, qreal cyclePos, int set, int sets, qreal bpm,
+                            const PlanSpot *spot = nullptr);
     /** DMX Total Control: the delay of $shape in cycles of $layer going at
      *  $bpm (x1), as its wait: when the FX starts, the fixture waits at its
      *  base until the layer has gone that far */
@@ -407,7 +456,8 @@ public:
     static QList<bool> mirrorTwins(const Layer &layer, const QList<quint32> &order);
 
     /** For the previews: the value of each fixture of a layer (-1..1, or the x/y
-     *  pairs of pan/tilt) at $cyclePos */
+     *  pairs of pan/tilt) at $cyclePos. DMX Total Control: with a pattern, its
+     *  place on the plan too (atX, atY, mm), when it has one */
     QVariantList previewLayer(int index, qreal cyclePos) const;
     /** DMX Total Control: the same while it plays where the layer is, as it
      *  goes out (its speed, the speed of the movement, its delays); stopped,
@@ -536,6 +586,9 @@ private:
         /** DMX Total Control: an FX without a base, on what is below: in the
          *  faders after the ones of its priority (getFader) */
         bool relative = false;
+        /** DMX Total Control: where it is in the pattern of its layer (or of
+         *  the one of its virtual dimmer) */
+        PlanSpot spot;
     };
 
     /** DMX Total Control: where a fixture of the FX is in the patch, when
@@ -566,6 +619,7 @@ private:
         int twinSet;
         /** the level it dims from when the layer's is auto (autoVirtualBase) */
         int autoBase;
+        PlanSpot spot;
     };
 
     typedef QPair<quint32, quint32> Key;
@@ -627,6 +681,9 @@ private:
     };
 
     void buildTargets();
+    /** DMX Total Control: where each target is in the pattern of its layer
+     *  over the plan, without new targets: what fades goes on */
+    void refreshSpots();
     /** DMX Total Control: previewLayer, under the lock; $live: how far it went
      *  since it started, -1: $cyclePos */
     QVariantList previewLocked(int index, qreal cyclePos, qreal live) const;
@@ -673,6 +730,8 @@ private:
     QHash<Key, int> m_targetIndex;
     /** DMX Total Control: where its fixtures were in the patch (buildTargets) */
     QHash<quint32, PatchStamp> m_patchStamps;
+    /** DMX Total Control: which places on the plan its targets have (refreshSpots) */
+    int m_placesSeen = 0;
     /** DMX Total Control: the looks under a change that fades, oldest first */
     QList<Look> m_looks;
     /** DMX Total Control: the change the next frame fades (setChangeFade),

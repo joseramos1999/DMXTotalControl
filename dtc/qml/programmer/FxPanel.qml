@@ -436,10 +436,11 @@ RowLayout {
 
         FxPreview {
             Layout.fillWidth: true
-            Layout.preferredHeight: panel.fx.panTilt ? 110 : 70
+            Layout.preferredHeight: panel.fx.panTilt || panel.fx.plan ? 110 : 70
             visible: !!panel.fx.active
             fx: panel.fx
             sample: (pos) => Core.programmer.fxLivePreview(panel.param, pos)
+            onCentreMoved: (x, y) => panel.edit({ planX: x, planY: y })
         }
     }
 

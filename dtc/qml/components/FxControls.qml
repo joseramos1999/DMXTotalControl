@@ -56,6 +56,8 @@ ColumnLayout {
     signal edit(var props)
 
     readonly property bool panTilt: !!fx.panTilt
+    /** Its pattern over the 2D plan (FXScene::Plan), 0: none */
+    readonly property int plan: mixed("plan") ? 0 : (fx.plan || 0)
     /** A dimmer FX on fixtures without a dimmer: it dims their colour */
     readonly property bool virtualDimmer: fx.param === "dimmer" && (fx.virtualCount || 0) > 0
     readonly property string virtualTip: qsTr("Fixtures without a dimmer (RGB only): the FX dims their colour from this level. Auto: like the dimmers of the FX, or full")
@@ -455,8 +457,79 @@ ColumnLayout {
             }
         }
 
+        // the FX by where each fixture hangs, instead of the wave, the step,
+        // the grouping and the wait
+        Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; text: qsTr("On the plan") }
+        ComboBox {
+            objectName: "planBox"
+            implicitContentWidthPolicy: ComboBox.WidestText
+            Layout.preferredWidth: Math.max(170, implicitContentWidth + leftPadding + rightPadding)
+            implicitHeight: 30
+            model: [qsTr("Off"), qsTr("Side to side"), qsTr("From the centre"), qsTr("Around"), qsTr("Spiral")]
+            currentIndex: controls.fx.plan || 0
+            displayText: controls.mixed("plan") ? qsTr("mixed") : currentText
+            onActivated: (i) => controls.edit({ plan: i })
+            ToolTip.text: qsTr("The shape travels over the 2D plan, by where each fixture hangs. Wave, step, grouping and wait are off meanwhile")
+            ToolTip.visible: hovered
+        }
+        Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; visible: repeatSpin.visible; text: controls.plan > 2 ? qsTr("Arms") : qsTr("Repeats") }
+        CountSpin {
+            id: repeatSpin
+            objectName: "planRepeat"
+            visible: controls.plan > 0 && !(controls.fx.planBounce && controls.plan < 3)
+            from: 1; to: 8
+            mixed: controls.mixed("planRepeat")
+            value: controls.fx.planRepeat || 1
+            onValueModified: controls.edit({ planRepeat: value })
+            ToolTip.text: qsTr("How many go over the plan at once. The speed stays"); ToolTip.visible: hovered
+        }
+        Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; visible: controls.plan > 0; text: qsTr("Width") }
+        RowLayout {
+            objectName: "planWidth"
+            visible: controls.plan > 0
+            spacing: 4
+            HSlider {
+                Layout.preferredWidth: 110
+                from: 5; to: 100; stepSize: 1
+                resetValue: 100
+                value: controls.fx.planWidth || 100
+                onMoved: controls.edit({ planWidth: Math.round(value) })
+                ToolTip.text: qsTr("How much of the plan the shape takes; the rest waits at the base"); ToolTip.visible: hovered
+            }
+            Value { Layout.preferredWidth: 62; Layout.minimumWidth: 62; text: controls.mixed("planWidth") ? qsTr("mixed") : (controls.fx.planWidth || 100) + "%" }
+        }
+        Item { visible: bounceButton.visible; implicitWidth: 1; implicitHeight: 1 }
+        AppButton {
+            id: bounceButton
+            objectName: "planBounce"
+            visible: controls.plan === 1 || controls.plan === 2
+            text: qsTr("There and back")
+            implicitHeight: 28
+            checkable: true
+            partial: controls.mixed("planBounce")
+            checked: !!controls.fx.planBounce && !partial
+            onClicked: controls.edit({ planBounce: checked })
+        }
+        Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; visible: controls.plan === 1; text: qsTr("Direction") }
+        RowLayout {
+            objectName: "planAngle"
+            visible: controls.plan === 1
+            spacing: 4
+            HSlider {
+                Layout.preferredWidth: 110
+                from: 0; to: 359; stepSize: 1
+                resetValue: 0
+                value: controls.fx.planAngle || 0
+                onMoved: controls.edit({ planAngle: Math.round(value) })
+                ToolTip.text: qsTr("0°: from left to right. 90°: from the back towards the audience"); ToolTip.visible: hovered
+            }
+            Value { Layout.preferredWidth: 62; Layout.minimumWidth: 62; text: controls.mixed("planAngle") ? qsTr("mixed") : (controls.fx.planAngle || 0) + "°" }
+        }
+
         Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; text: qsTr("Wave per X") }
         CountSpin {
+            objectName: "fxWave"
+            enabled: controls.plan === 0
             sets: controls.sets
             mixed: controls.mixed("wave")
             value: controls.fx.wave || 0
@@ -465,6 +538,8 @@ ColumnLayout {
         }
         Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; text: qsTr("Step per X") }
         CountSpin {
+            objectName: "fxStep"
+            enabled: controls.plan === 0
             sets: controls.sets
             mixed: controls.mixed("step")
             value: controls.fx.step || 0
@@ -474,6 +549,8 @@ ColumnLayout {
 
         Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; text: qsTr("Grouping") }
         RowLayout {
+            objectName: "fxGrouping"
+            enabled: controls.plan === 0
             spacing: 4
             // («Outside in» is saved as «mirror»: it pairs the ends, it inverts
             // nothing. Wide enough for its longest entry in every language)
@@ -518,7 +595,21 @@ ColumnLayout {
         Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; text: qsTr("Order") }
         RowLayout {
             spacing: 4
+            // (with a pattern, the way it goes: a list of its own, one whose
+            // entries change forgets where it was)
             ComboBox {
+                objectName: "planOrder"
+                visible: controls.plan > 0
+                implicitWidth: 130
+                implicitHeight: 30
+                model: [qsTr("Selection"), qsTr("Reversed")]
+                currentIndex: controls.fx.order || 0
+                displayText: controls.mixed("order") ? qsTr("mixed") : currentText
+                onActivated: (i) => controls.edit({ order: i })
+            }
+            ComboBox {
+                objectName: "fxOrder"
+                visible: controls.plan === 0
                 implicitWidth: 130
                 implicitHeight: 30
                 model: [qsTr("Selection"), qsTr("Reversed"), qsTr("Random"), qsTr("By number")]
@@ -537,6 +628,8 @@ ColumnLayout {
 
         Caption { Layout.preferredWidth: 92; Layout.minimumWidth: 92; text: qsTr("Wait") }
         TimeSpin {
+            objectName: "fxWait"
+            enabled: controls.plan === 0
             implicitHeight: 30
             engineValue: controls.fx.wait || 0
             otherText: controls.mixed("wait") ? qsTr("mixed") : ""

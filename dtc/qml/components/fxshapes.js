@@ -133,11 +133,11 @@ function snapSoftTwin(mode) {
 
 /*********************************************************************
  * Timing chips: one click fills the timing fields of the FX (wave, step,
- * grouping, groupSize, order) and, for some, its mode. Nothing else: the
- * speed, the size, the phase, the wait, the fixtures' own values and
- * their shifts and delays stay. $fx is the layer as the controls show it
+ * grouping, groupSize, order; no pattern over the plan) and, for some, its
+ * mode. Nothing else: the speed, the size, the phase, the wait, the
+ * fixtures' own values and their shifts and delays stay. $fx is the layer as the controls show it
  * (FxTools::layerToMap, Programmer::fxOf: mode, panTilt, wave, step,
- * grouping, groupSize, order, linkedOthers, mixed, partial)
+ * grouping, groupSize, order, plan, linkedOthers, mixed, partial)
  *********************************************************************/
 
 /** The chips, in their order */
@@ -171,6 +171,11 @@ function modeFree(fx) {
            !field(fx, "partial", false)
 }
 
+/** Whether $fx, or some of the FX shown, goes by a pattern over the plan */
+function planOn(fx) {
+    return field(fx, "plan", 0) > 0 || mixed(fx, "plan")
+}
+
 /** Whether chip $key is offered: the ones of the mode and «Backwards»
  *  (a pan/tilt FX has its own) are not for pan/tilt */
 function chipShown(key, fx) {
@@ -188,14 +193,16 @@ function chipChanges(key, fx) {
     const mode = field(fx, "mode", 1)
     const order = field(fx, "order", orderSelection)
     const step = field(fx, "step", 0)
+    // (a pattern over the plan goes: it is instead of the timing)
+    const planOff = planOn(fx) ? { plan: 0 } : {}
     // (a random order goes back to the selection, but in «Random»)
-    const ordered = order === orderRandom ? { order: orderSelection } : {}
+    const ordered = Object.assign(order === orderRandom ? { order: orderSelection } : {}, planOff)
     // from the outside in or back: a step stays a step (all of them), else a wave
     const mirrored = Object.assign({ grouping: groupingMirror, groupSize: 2 },
                                    step !== 0 ? { step: -1, wave: 0 } : { wave: -1, step: 0 }, ordered)
     switch (key) {
     case "together":
-        return { wave: 0, step: 0, grouping: groupingOff }
+        return Object.assign({ wave: 0, step: 0, grouping: groupingOff }, planOff)
     case "wave":
         return Object.assign({ wave: -1, step: 0, grouping: groupingOff }, ordered)
     case "oddEven":
@@ -205,7 +212,7 @@ function chipChanges(key, fx) {
     case "chase":
         return Object.assign({ step: -1, wave: 0, grouping: groupingOff }, ordered)
     case "random":
-        return { step: -1, wave: 0, grouping: groupingOff, order: orderRandom }
+        return Object.assign({ step: -1, wave: 0, grouping: groupingOff, order: orderRandom }, planOff)
     case "outsideIn":
         // the shape from the first to the last: the ends lead
         if (field(fx, "panTilt", false) || !isReversed(mode))

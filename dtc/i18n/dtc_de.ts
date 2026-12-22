@@ -4368,6 +4368,62 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Alle (%1)</translation>
     </message>
     <message>
+        <source>On the plan</source>
+        <translation>Auf dem Plan</translation>
+    </message>
+    <message>
+        <source>Side to side</source>
+        <translation>Von Seite zu Seite</translation>
+    </message>
+    <message>
+        <source>From the centre</source>
+        <translation>Aus der Mitte</translation>
+    </message>
+    <message>
+        <source>Around</source>
+        <translation>Rundherum</translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Spirale</translation>
+    </message>
+    <message>
+        <source>The shape travels over the 2D plan, by where each fixture hangs. Wave, step, grouping and wait are off meanwhile</source>
+        <translation>Die Form wandert über den 2D-Plan, je nachdem, wo jedes Fixture hängt. Welle, Schritt, Gruppierung und Wartezeit sind so lange aus</translation>
+    </message>
+    <message>
+        <source>Arms</source>
+        <translation>Arme</translation>
+    </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Wiederholungen</translation>
+    </message>
+    <message>
+        <source>How many go over the plan at once. The speed stays</source>
+        <translation>Wie viele gleichzeitig über den Plan laufen. Das Tempo bleibt gleich</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Breite</translation>
+    </message>
+    <message>
+        <source>How much of the plan the shape takes; the rest waits at the base</source>
+        <translation>Wie viel vom Plan die Form einnimmt; der Rest wartet auf dem Grundwert</translation>
+    </message>
+    <message>
+        <source>There and back</source>
+        <translation>Hin und zurück</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Richtung</translation>
+    </message>
+    <message>
+        <source>0°: from left to right. 90°: from the back towards the audience</source>
+        <translation>0°: von links nach rechts. 90°: von hinten zum Publikum</translation>
+    </message>
+    <message>
         <source>Wave per X</source>
         <translation>Welle pro X</translation>
     </message>

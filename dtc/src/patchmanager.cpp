@@ -95,6 +95,7 @@ PatchManager::PatchManager(Doc *doc, QObject *parent)
     // the room between the sides of the stage and the fixtures
     connect(this, &PatchManager::stageSizeChanged, this, &PatchManager::stageRoomChanged);
     connect(this, &PatchManager::fixturesChanged, this, &PatchManager::stageRoomChanged);
+    connect(this, &PatchManager::fixturesChanged, this, &PatchManager::sharePlaces);
 
     m_identifySource->setOutputEnabled(true);
     m_blinkTimer->setInterval(350);
@@ -128,6 +129,16 @@ void PatchManager::shareOrder()
     for (const QVariant &group : groups())
         ids.append(group.toMap().value("id").toUInt());
     FXScene::setPatchOrder(m_doc, m_numbers, ids);
+}
+
+void PatchManager::sharePlaces()
+{
+    MonitorProperties *monitor = m_doc->monitorProperties();
+    QHash<quint32, QPointF> places;
+    for (const Fixture *fxi : m_doc->fixtures())
+        if (monitor->containsFixture(fxi->id()))
+            places.insert(fxi->id(), position(fxi->id()));
+    FXScene::setPatchPlaces(m_doc, places);
 }
 
 void PatchManager::slotFixturesDirty()

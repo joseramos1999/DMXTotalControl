@@ -4368,6 +4368,62 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Todos (%1)</translation>
     </message>
     <message>
+        <source>On the plan</source>
+        <translation>No plano</translation>
+    </message>
+    <message>
+        <source>Side to side</source>
+        <translation>De um lado a outro</translation>
+    </message>
+    <message>
+        <source>From the centre</source>
+        <translation>A partir do centro</translation>
+    </message>
+    <message>
+        <source>Around</source>
+        <translation>Ao redor</translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Espiral</translation>
+    </message>
+    <message>
+        <source>The shape travels over the 2D plan, by where each fixture hangs. Wave, step, grouping and wait are off meanwhile</source>
+        <translation>A forma percorre o plano 2D conforme onde cada fixture está pendurado. Enquanto isso, onda, passo, agrupar e espera ficam desligados</translation>
+    </message>
+    <message>
+        <source>Arms</source>
+        <translation>Braços</translation>
+    </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Repetições</translation>
+    </message>
+    <message>
+        <source>How many go over the plan at once. The speed stays</source>
+        <translation>Quantas percorrem o plano ao mesmo tempo. A velocidade não muda</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Largura</translation>
+    </message>
+    <message>
+        <source>How much of the plan the shape takes; the rest waits at the base</source>
+        <translation>Quanto do plano a forma ocupa; o resto espera na base</translation>
+    </message>
+    <message>
+        <source>There and back</source>
+        <translation>Ida e volta</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Direção</translation>
+    </message>
+    <message>
+        <source>0°: from left to right. 90°: from the back towards the audience</source>
+        <translation>0°: da esquerda para a direita. 90°: do fundo para o público</translation>
+    </message>
+    <message>
         <source>Wave per X</source>
         <translation>Onda por X</translation>
     </message>

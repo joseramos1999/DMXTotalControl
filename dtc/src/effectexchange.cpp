@@ -70,6 +70,16 @@
 namespace
 {
 
+/** $ids on the fixtures of this show (the ones with no match go) */
+QList<quint32> mapFixtures(const QList<quint32> &ids, const QHash<quint32, quint32> &fixtureMap)
+{
+    QList<quint32> mapped;
+    for (quint32 f : ids)
+        if (fixtureMap.contains(f))
+            mapped.append(fixtureMap.value(f));
+    return mapped;
+}
+
 /** What the fixtures of a layer do their own way, on the fixtures of this
  *  show (the ones with no match go) */
 QMap<quint32, FXScene::Own> mapOwn(const QMap<quint32, FXScene::Own> &own, const QHash<quint32, quint32> &fixtureMap)
@@ -538,10 +548,7 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
         {
             // its fixtures, base values and layers, on the fixtures of this show
             FXScene *source = qobject_cast<FXScene *>(src);
-            QList<quint32> fixtures;
-            for (quint32 f : source->fixtures())
-                if (fixtureMap.contains(f))
-                    fixtures.append(fixtureMap.value(f));
+            const QList<quint32> fixtures = mapFixtures(source->fixtures(), fixtureMap);
             QList<SceneValue> values;
             const QHash<QPair<quint32, quint32>, uchar> sourceValues = source->values();
             for (auto it = sourceValues.cbegin(); it != sourceValues.cend(); ++it)
@@ -554,13 +561,11 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
             QList<FXScene::Layer> layers;
             for (FXScene::Layer layer : source->layers())
             {
-                QList<quint32> ids;
-                for (quint32 f : std::as_const(layer.fixtures))
-                    if (fixtureMap.contains(f))
-                        ids.append(fixtureMap.value(f));
+                const QList<quint32> ids = mapFixtures(layer.fixtures, fixtureMap);
                 if (ids.isEmpty() && layer.fixtures.isEmpty() == false)
                     continue;
                 layer.fixtures = ids;
+                layer.spread = mapFixtures(layer.spread, fixtureMap);
                 layer.own = mapOwn(layer.own, fixtureMap);
                 layers.append(layer);
             }
@@ -597,11 +602,8 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
                 cue.palettes.clear();
                 for (FXScene::Layer &layer : cue.fx)
                 {
-                    QList<quint32> ids;
-                    for (quint32 f : std::as_const(layer.fixtures))
-                        if (fixtureMap.contains(f))
-                            ids.append(fixtureMap.value(f));
-                    layer.fixtures = ids;
+                    layer.fixtures = mapFixtures(layer.fixtures, fixtureMap);
+                    layer.spread = mapFixtures(layer.spread, fixtureMap);
                     layer.own = mapOwn(layer.own, fixtureMap);
                 }
                 QSet<Cuelist::FxKey> fxReleases;

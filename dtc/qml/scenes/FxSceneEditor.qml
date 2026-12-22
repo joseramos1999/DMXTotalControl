@@ -263,10 +263,11 @@ RowLayout {
 
             FxPreview {
                 Layout.fillWidth: true
-                Layout.preferredHeight: editor.currentLayer.panTilt ? 130 : 80
+                Layout.preferredHeight: editor.currentLayer.panTilt || editor.currentLayer.plan ? 130 : 80
                 fx: editor.currentLayer
                 showBpm: editor.tappedBpm > 0 ? editor.tappedBpm : Core.exactBpm
                 sample: (pos) => Core.effects.fxLivePreview(editor.info.id, editor.current, pos)
+                onCentreMoved: (x, y) => Core.effects.setFxLayer(editor.info.id, editor.current, { planX: x, planY: y })
             }
         }
     }

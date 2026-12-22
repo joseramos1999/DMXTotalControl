@@ -4368,6 +4368,62 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>Tous (%1)</translation>
     </message>
     <message>
+        <source>On the plan</source>
+        <translation>Sur le plan</translation>
+    </message>
+    <message>
+        <source>Side to side</source>
+        <translation>D’un côté à l’autre</translation>
+    </message>
+    <message>
+        <source>From the centre</source>
+        <translation>Depuis le centre</translation>
+    </message>
+    <message>
+        <source>Around</source>
+        <translation>Autour</translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Spirale</translation>
+    </message>
+    <message>
+        <source>The shape travels over the 2D plan, by where each fixture hangs. Wave, step, grouping and wait are off meanwhile</source>
+        <translation>La forme parcourt le plan 2D selon l’endroit où chaque fixture est accroché. Pendant ce temps, vague, pas, regroupement et attente sont désactivés</translation>
+    </message>
+    <message>
+        <source>Arms</source>
+        <translation>Bras</translation>
+    </message>
+    <message>
+        <source>Repeats</source>
+        <translation>Répétitions</translation>
+    </message>
+    <message>
+        <source>How many go over the plan at once. The speed stays</source>
+        <translation>Combien parcourent le plan à la fois. La vitesse ne change pas</translation>
+    </message>
+    <message>
+        <source>Width</source>
+        <translation>Largeur</translation>
+    </message>
+    <message>
+        <source>How much of the plan the shape takes; the rest waits at the base</source>
+        <translation>La part du plan qu’occupe la forme&#xa0;; le reste attend à la base</translation>
+    </message>
+    <message>
+        <source>There and back</source>
+        <translation>Aller-retour</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Direction</translation>
+    </message>
+    <message>
+        <source>0°: from left to right. 90°: from the back towards the audience</source>
+        <translation>0°&#xa0;: de gauche à droite. 90°&#xa0;: du fond vers le public</translation>
+    </message>
+    <message>
         <source>Wave per X</source>
         <translation>Vague par X</translation>
     </message>

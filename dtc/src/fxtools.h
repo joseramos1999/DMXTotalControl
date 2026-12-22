@@ -45,8 +45,11 @@ namespace FxTools
     FXScene::Layer defaultLayer(const QString &param);
     /** DMX Total Control: a link group none of $layers has (above $after too) */
     int newLink(const QList<FXScene::Layer> &layers, int after = 0);
-    /** What linked layers share: the speed and the timing */
+    /** What linked layers share: the speed and the timing (DMX Total Control:
+     *  the pattern over the plan too: planKeys) */
     QStringList timingKeys();
+    /** DMX Total Control: the fields of a pattern over the 2D plan */
+    QStringList planKeys();
     /** What a fixture can do its own way in an FX: the shape, the size, the
      *  direction, the phase. The speed and the timing are the FX's, so its
      *  fixtures stay together */

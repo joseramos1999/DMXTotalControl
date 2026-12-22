@@ -56,11 +56,13 @@ class QThread;
  * 2 = the pages of the SHOW fixed on the tab bar (barra de pestañas · ola
  * 3): the ID of each page and <Pinned> in <Surface>; an older version
  * drops only them.
+ * 3 = the patterns of the FX over the 2D plan: Plan, PlanRepeat... in a
+ * <Layer>; an older version plays the plain wave and drops them.
  * Not raised by a new type of section of the SHOW («Paletas», ola 4): an
  * older version (1.1.2 too) keeps a section of a type it doesn't know with
  * every attribute, shows it empty and saves it back as it was.
  */
-constexpr int KShowFormat = 2;
+constexpr int KShowFormat = 3;
 constexpr int KShowSafetyFormat = 1;
 #define KXMLDTCFormat       QStringLiteral("DtcFormat")
 #define KXMLDTCSafetyFormat QStringLiteral("DtcSafetyFormat")

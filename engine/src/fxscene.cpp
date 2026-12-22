@@ -21,6 +21,7 @@
 #include <QXmlStreamWriter>
 #include <QRegularExpression>
 #include <QRandomGenerator>
+#include <QPolygonF>
 #include <QMutexLocker>
 #include <QLocale>
 #include <QtMath>
@@ -187,8 +188,36 @@ bool FXScene::Layer::operator==(const Layer &o) const
            phase == o.phase && wait == o.wait && rotate == o.rotate && panInvert == o.panInvert &&
            tiltInvert == o.tiltInvert && reverse == o.reverse && link == o.link && fixtures == o.fixtures &&
            // DMX Total Control: the level of the virtual dimmer, on a dimmer layer
-           (param != QLatin1String("dimmer") || virtualBase == o.virtualBase) &&
+           (param != QLatin1String("dimmer") || virtualBase == o.virtualBase) && samePlan(o) &&
            (own.isEmpty() && o.own.isEmpty() ? true : tidyOwn() == o.tidyOwn());
+}
+
+bool FXScene::Layer::samePlan(const Layer &o) const
+{
+    return plan == o.plan && (plan == NoPlan || (planRepeat == o.planRepeat && planWidth == o.planWidth &&
+                                                 planBounce == o.planBounce && planAngle == o.planAngle &&
+                                                 planX == o.planX && planY == o.planY));
+}
+
+void FXScene::Layer::settlePlan()
+{
+    if (plan <= NoPlan || plan >= PlanCount)
+    {
+        plan = NoPlan;
+        return;
+    }
+    planRepeat = qBound(1, planRepeat, 8);
+    planWidth = qBound(5, planWidth, 100);
+    planBounce = planBounces();
+    planAngle = ((planAngle % 360) + 360) % 360;
+    planX = qBound(0, planX, 100);
+    planY = qBound(0, planY, 100);
+    wave = -1;
+    step = 0;
+    grouping = NoGrouping;
+    wait = 0;
+    if (order != Reversed)
+        order = SelectionOrder;
 }
 
 /*********************************************************************
@@ -314,6 +343,10 @@ void FXScene::setLayers(const QList<Layer> &layers)
                           a.groupSize == b.groupSize && a.order == b.order && a.seed == b.seed &&
                           a.spread == b.spread;
         }
+        // DMX Total Control: a pattern over the plan only moves them in it
+        bool samePlans = sameTargets;
+        for (int i = 0; samePlans && i < layers.count(); i++)
+            samePlans = layers.at(i).samePlan(m_layers.at(i));
         // DMX Total Control: each layer goes on from where its wave is, also
         // when the ones before it go or come (the positions went by index:
         // the layers after a stopped one jumped to its place): the same
@@ -456,6 +489,8 @@ void FXScene::setLayers(const QList<Layer> &layers)
                     m_fixtures.append(fid);
         if (sameTargets == false)
             m_targetsDirty = true;
+        else if (samePlans == false && m_targetsDirty == false)
+            refreshSpots();
     }
     // DMX Total Control: a tapped rhythm is for the layers that follow the
     // BPM: with none any more it goes (else it would show on its buttons
@@ -1169,7 +1204,12 @@ struct PatchOrder
 {
     QHash<quint32, int> numbers;
     QList<quint32> groups;
+    /** the plan: mm */
+    QHash<quint32, QPointF> places;
 };
+
+/** Counts the changes of the places: the FX look at it each frame */
+QAtomicInt patchPlacesChanges;
 
 QMutex &patchOrderMutex()
 {
@@ -1200,7 +1240,9 @@ qint64 numberKey(const QHash<quint32, int> &numbers, quint32 fixture)
 void FXScene::setPatchOrder(const Doc *doc, const QHash<quint32, int> &numbers, const QList<quint32> &groupOrder)
 {
     QMutexLocker locker(&patchOrderMutex());
-    patchOrders().insert(doc, { numbers, groupOrder });
+    PatchOrder &order = patchOrders()[doc];
+    order.numbers = numbers;
+    order.groups = groupOrder;
 }
 
 void FXScene::clearPatchOrder(const Doc *doc)
@@ -1217,6 +1259,21 @@ void FXScene::copyPatchOrder(const Doc *from, const Doc *to)
         patchOrders().remove(to);
     else
         patchOrders().insert(to, it.value());
+}
+
+void FXScene::setPatchPlaces(const Doc *doc, const QHash<quint32, QPointF> &places)
+{
+    QMutexLocker locker(&patchOrderMutex());
+    PatchOrder &order = patchOrders()[doc];
+    if (order.places == places)
+        return;
+    order.places = places;
+    patchPlacesChanges.ref();
+}
+
+QHash<quint32, QPointF> FXScene::patchPlaces(const Doc *doc)
+{
+    return patchOrderOf(doc).places;
 }
 
 int FXScene::fixtureNumber(const Doc *doc, quint32 fixture)
@@ -1495,6 +1552,130 @@ QList<quint32> FXScene::timingOrder(const Layer &layer, const QList<quint32> &fi
     return orderedFixtures(all, fixtures, doc);
 }
 
+QList<FXScene::PlanSpot> FXScene::planSpots(const Layer &layer, const QList<quint32> &order,
+                                            const QHash<quint32, QPointF> &places)
+{
+    QList<PlanSpot> spots;
+    if (layer.plan <= NoPlan || layer.plan >= PlanCount || order.isEmpty())
+        return spots;
+
+    // this close (mm) they hang in the same place
+    const qreal same = 50.0;
+    const int n = int(order.count());
+    const bool reversed = layer.order == Reversed;
+    int plan = layer.plan;
+    qreal degrees = layer.planAngle;
+    QList<QPointF> points;
+    QList<int> placed;
+    qreal left = 0, right = 0, back = 0, front = 0;
+    auto place = [&](int i, const QPointF &p) {
+        left = placed.isEmpty() ? p.x() : qMin(left, p.x());
+        right = placed.isEmpty() ? p.x() : qMax(right, p.x());
+        back = placed.isEmpty() ? p.y() : qMin(back, p.y());
+        front = placed.isEmpty() ? p.y() : qMax(front, p.y());
+        placed.append(i);
+        points.append(p);
+    };
+    for (int i = 0; i < n; i++)
+    {
+        auto it = places.constFind(order.at(i));
+        if (it != places.constEnd())
+            place(i, it.value());
+    }
+    if (right - left < same && front - back < same)
+    {
+        // nothing to go by: a row in the order they were selected in
+        points.clear();
+        placed.clear();
+        for (int i = 0; i < n; i++)
+            place(i, QPointF(1000.0 * (reversed ? n - 1 - i : i), 0));
+        degrees = 0;
+    }
+    const qreal width = right - left, depth = front - back;
+    if ((plan == PlanAround || plan == PlanSpiral) && qMin(width, depth) * 20.0 < qMax(width, depth))
+    {
+        plan = PlanLine;
+        degrees = width >= depth ? 0 : 90;
+    }
+
+    // how far along the pattern each one is, 0 the first to 1 the last
+    const QPointF centre(left + width * layer.planX / 100.0, back + depth * layer.planY / 100.0);
+    const qreal angle = qDegreesToRadians(degrees);
+    QList<qreal> along;
+    for (const QPointF &p : std::as_const(points))
+        along.append(plan == PlanLine ? p.x() * std::cos(angle) + p.y() * std::sin(angle)
+                                      : std::hypot(p.x() - centre.x(), p.y() - centre.y()));
+    QList<qreal> sorted = along;
+    std::sort(sorted.begin(), sorted.end());
+    const qreal first = sorted.constFirst(), length = sorted.constLast() - first;
+    // the places apart: the last one comes a step before the first one again
+    int steps = 1;
+    qreal step = first;
+    for (qreal v : std::as_const(sorted))
+    {
+        if (v - step > same)
+        {
+            steps++;
+            step = v;
+        }
+    }
+    const qreal pass = layer.planBounces() ? 1.0 : qreal(steps - 1) / steps;
+
+    spots.resize(n);
+    for (PlanSpot &spot : spots)
+        spot.back = steps > 1 && plan <= PlanCentre ? pass : 0.0;
+    for (int k = 0; k < placed.count(); k++)
+    {
+        const qreal u = steps > 1 ? (along.at(k) - first) / length : 0.0;
+        PlanSpot &spot = spots[placed.at(k)];
+        if (plan == PlanLine || plan == PlanCentre)
+        {
+            spot.ahead = u * pass;
+            spot.back = steps > 1 ? (1.0 - u) * pass : 0.0;
+            continue;
+        }
+        const QPointF p = points.at(k) - centre;
+        qreal turn = std::atan2(p.y(), p.x()) / (2.0 * M_PI);
+        turn -= std::floor(turn);
+        spot.ahead = turn + (plan == PlanSpiral ? u / qMax(1, layer.planRepeat) : 0.0);
+        spot.back = -spot.ahead;
+    }
+    if (reversed)
+        for (PlanSpot &spot : spots)
+            std::swap(spot.ahead, spot.back);
+    return spots;
+}
+
+/** DMX Total Control: positionOf() by the pattern of $layer over the plan:
+ *  $place, a PlanSpot the way it goes */
+static qreal planPosition(const FXScene::Layer &layer, const FXScene::Shape &shape, qreal cyclePos, qreal place)
+{
+    // (a hair before the end is the start: the first one is on the beat)
+    auto in = [](qreal pos) {
+        pos -= std::floor(pos);
+        return pos > 1.0 - 1e-9 ? 0.0 : pos;
+    };
+    const qreal width = qBound(5, layer.planWidth, 100) / 100.0;
+    // its phase and its shift: degrees of the shape, however many go at once
+    const qreal turn = qreal(shape.phase - shape.shift) / 360.0;
+    if (layer.planBounces() == false)
+    {
+        const qreal pos = in(qMax(1, layer.planRepeat) * (cyclePos - place) + turn);
+        return pos < width ? pos / width : -1.0;
+    }
+    cyclePos += turn;
+    // there in half a cycle and back in the other: it passes twice
+    qreal there = in(cyclePos - place / 2.0) / (width / 2.0);
+    qreal back = in(cyclePos + place / 2.0) / (width / 2.0);
+    if (there >= 1.0 || back >= 1.0)
+        return there < 1.0 ? there : (back < 1.0 ? back : -1.0);
+    // both at once: the last one a figure started, the one of a wave that
+    // goes further from the base
+    if (layer.isPanTilt())
+        return qMin(there, back);
+    return std::abs(FXScene::modeValue(shape.mode, there)) >= std::abs(FXScene::modeValue(shape.mode, back)) ? there : back;
+}
+
 qreal FXScene::positionOf(const Layer &layer, qreal cyclePos, int set, int sets)
 {
     return positionOf(layer, layer.shape(), cyclePos, set, sets, layer.bpm);
@@ -1509,23 +1690,29 @@ qreal FXScene::syncedBpm() const
     return doc() != nullptr ? qMax(0.0, doc()->masterTimer()->bpm()) : 120.0;
 }
 
-qreal FXScene::positionOf(const Layer &layer, const Shape &shape, qreal cyclePos, int set, int sets, qreal bpm)
+qreal FXScene::positionOf(const Layer &layer, const Shape &shape, qreal cyclePos, int set, int sets, qreal bpm,
+                          const PlanSpot *spot)
 {
     // DMX Total Control: its wait (ms) in cycles at the BPM it goes at (one
     // that follows the BPM kept its own, unused, in layer.bpm)
     bpm = qMax(0.0, bpm);
+    const bool backwards = modeReversed(shape.mode) && layer.isPanTilt() == false;
+    // DMX Total Control: a pattern over the plan
+    const bool plan = layer.plan != NoPlan;
+    if (plan && spot != nullptr)
+        return planPosition(layer, shape, cyclePos - delayCycles(layer, shape, bpm), backwards ? spot->back : spot->ahead);
     // DMX Total Control: its shift and its delay put it behind the others,
     // on top of the wave and the phase
     cyclePos -= qreal(shape.shift) / 360.0 + delayCycles(layer, shape, bpm);
     cyclePos += qreal(shape.phase) / 360.0;
     sets = qMax(1, sets);
     // from the last to the first set
-    if (modeReversed(shape.mode) && layer.isPanTilt() == false)
+    if (backwards)
         set = sets - 1 - set;
 
     // -1: as many as there are sets ("amount X")
-    const int step = layer.step < 0 ? sets : layer.step;
-    const int wave = layer.wave < 0 ? sets : layer.wave;
+    const int step = plan ? 0 : (layer.step < 0 ? sets : layer.step);
+    const int wave = plan || layer.wave < 0 ? sets : layer.wave;
 
     if (step > 0)
     {
@@ -1541,7 +1728,7 @@ qreal FXScene::positionOf(const Layer &layer, const Shape &shape, qreal cyclePos
     if (wave > 0)
         offset = qreal(set % wave) / qreal(wave);
 
-    if (layer.wait > 0)
+    if (layer.wait > 0 && plan == false)
     {
         // the whole run (the last set included), then the wait at the base
         const qreal period = passCycles(layer, sets, bpm);
@@ -1562,6 +1749,9 @@ qreal FXScene::delayCycles(const Layer &layer, const Shape &shape, qreal bpm)
 
 qreal FXScene::passCycles(const Layer &layer, int sets, qreal bpm)
 {
+    // DMX Total Control: a pattern over the plan goes round in one cycle
+    if (layer.plan != NoPlan)
+        return 0;
     sets = qMax(1, sets);
     const int step = layer.step < 0 ? sets : layer.step;
     const int wave = layer.wave < 0 ? sets : layer.wave;
@@ -1637,28 +1827,44 @@ QVariantList FXScene::previewLocked(int index, qreal cyclePos, qreal live) const
     const qreal bpm = layer.syncBpm ? syncedBpm() : layer.bpm;
     // DMX Total Control: live, how far it went since it started (its delays)
     const qreal age = live >= 0 ? live : cyclePos;
+    // DMX Total Control: by its pattern over the plan
+    const QHash<quint32, QPointF> places = layer.plan != NoPlan ? patchPlaces(doc()) : QHash<quint32, QPointF>();
+    const QList<PlanSpot> spots = planSpots(layer, order, places);
+    // (the rectangle it goes over: the ones that left it too)
+    QPolygonF hung;
+    for (quint32 fid : std::as_const(order))
+        if (places.contains(fid))
+            hung.append(places.value(fid));
     for (int i = 0; i < order.count(); i++)
     {
         if (layer.spread.isEmpty() == false && layer.fixtures.contains(order.at(i)) == false)
             continue;
         const Shape shape = layer.shapeOf(order.at(i));
         const int set = i < twins.count() && twins.at(i) ? setOf.at(order.count() - 1 - i) : setOf.at(i);
-        qreal pos = positionOf(layer, shape, cyclePos, set, sets, bpm);
+        qreal pos = positionOf(layer, shape, cyclePos, set, sets, bpm, i < spots.count() ? &spots.at(i) : nullptr);
         // DMX Total Control: a fixture with a delay waits at its base when the FX starts
         if (shape.delay > 0 && age < delayCycles(layer, shape, bpm))
             pos = -1.0;
+        QVariantMap map({ { "fixture", order.at(i) } });
         if (layer.isPanTilt())
         {
             // as the layer moves it
             QPointF p = pos < 0 ? QPointF(0, 0) : panTiltPoint(shape, pos);
-            list.append(QVariantMap({ { "fixture", order.at(i) },
-                                      { "x", p.x() * qreal(shape.swing) / qreal(scale) },
-                                      { "y", p.y() * qreal(shape.swingTilt) / qreal(scale) } }));
+            map.insert("x", p.x() * qreal(shape.swing) / qreal(scale));
+            map.insert("y", p.y() * qreal(shape.swingTilt) / qreal(scale));
         }
         else
         {
-            list.append(QVariantMap({ { "fixture", order.at(i) }, { "value", pos < 0 ? 0.0 : modeValue(shape.mode, pos) } }));
+            map.insert("value", pos < 0 ? 0.0 : modeValue(shape.mode, pos));
         }
+        auto at = places.constFind(order.at(i));
+        if (at != places.constEnd())
+        {
+            map.insert("atX", at->x());
+            map.insert("atY", at->y());
+            map.insert("hung", hung.boundingRect());
+        }
+        list.append(map);
     }
     return list;
 }
@@ -1685,7 +1891,8 @@ bool FXScene::reverseMirrorsPan(int figure)
 QList<bool> FXScene::mirrorTwins(const Layer &layer, const QList<quint32> &order)
 {
     QList<bool> twins;
-    if (layer.isPanTilt() == false || layer.own.isEmpty())
+    // (nor with a pattern over the plan: each one goes by its own place)
+    if (layer.isPanTilt() == false || layer.own.isEmpty() || layer.plan != NoPlan)
         return twins;
 
     // the fixtures that go the other way round from the layer, and on which side
@@ -1781,6 +1988,12 @@ static QString idList(const QList<quint32> &ids)
     return list.join(',');
 }
 
+/** DMX Total Control: FXScene::Plan in the file, in its order */
+static QStringList planNames()
+{
+    return { QString(), QStringLiteral("line"), QStringLiteral("centre"), QStringLiteral("around"), QStringLiteral("spiral") };
+}
+
 void FXScene::saveLayerXML(QXmlStreamWriter *doc, const Layer &layer)
 {
     Q_ASSERT(doc != NULL);
@@ -1840,6 +2053,19 @@ void FXScene::saveLayerXML(QXmlStreamWriter *doc, const Layer &layer)
     // DMX Total Control: the level of the virtual dimmer, when it is not auto
     if (layer.param == QLatin1String("dimmer") && layer.virtualBase >= 0)
         doc->writeAttribute("VirtualBase", QString::number(layer.virtualBase));
+    // DMX Total Control: its pattern over the plan (older versions play the
+    // plain wave)
+    if (layer.plan > NoPlan && layer.plan < PlanCount)
+    {
+        doc->writeAttribute("Plan", planNames().at(layer.plan));
+        doc->writeAttribute("PlanRepeat", QString::number(layer.planRepeat));
+        doc->writeAttribute("PlanWidth", QString::number(layer.planWidth));
+        if (layer.planBounce)
+            doc->writeAttribute("PlanBounce", "1");
+        doc->writeAttribute("PlanAngle", QString::number(layer.planAngle));
+        doc->writeAttribute("PlanX", QString::number(layer.planX));
+        doc->writeAttribute("PlanY", QString::number(layer.planY));
+    }
 
     // DMX Total Control: what its fixtures do their own way
     const QMap<quint32, Own> own = layer.tidyOwn();
@@ -1911,6 +2137,24 @@ FXScene::Layer FXScene::loadLayerXML(const QXmlStreamAttributes &attrs)
     bool virtualOk = false;
     const int virtualBase = attrs.value("VirtualBase").toInt(&virtualOk);
     layer.virtualBase = virtualOk ? qBound(-1, virtualBase, 255) : -1;
+    // DMX Total Control: its pattern over the plan (not a number: the default;
+    // one of a newer version: the plain wave)
+    if (attrs.hasAttribute("Plan"))
+    {
+        auto number = [&attrs](const char *name, int fallback) {
+            bool ok = false;
+            const int value = attrs.value(QLatin1String(name)).toInt(&ok);
+            return ok ? value : fallback;
+        };
+        layer.plan = int(planNames().indexOf(attrs.value("Plan").toString()));
+        layer.planRepeat = number("PlanRepeat", 1);
+        layer.planWidth = number("PlanWidth", 100);
+        layer.planBounce = attrs.value("PlanBounce") == QLatin1String("1");
+        layer.planAngle = number("PlanAngle", 0);
+        layer.planX = number("PlanX", 50);
+        layer.planY = number("PlanY", 50);
+        layer.settlePlan();
+    }
     return layer;
 }
 
@@ -2163,7 +2407,7 @@ void FXScene::buildTargets()
                 if (scaled.contains(fxi->id()) == false && virtualDimmerChannels(fxi).isEmpty() == false)
                 {
                     scaled.insert(fxi->id());
-                    m_scalers.append({ fxi->id(), l, setOf.at(i), sets, i, setOf.at(order.count() - 1 - i), 255 });
+                    m_scalers.append({ fxi->id(), l, setOf.at(i), sets, i, setOf.at(order.count() - 1 - i), 255, {} });
                 }
                 continue;
             }
@@ -2314,7 +2558,22 @@ void FXScene::buildTargets()
         t.relative = (t.layer >= 0 || t.scaler >= 0) && t.hasBase == false;
         m_targetIndex.insert(qMakePair(t.fixture, t.channel), i);
     }
+    refreshSpots();
     m_targetsDirty = false;
+}
+
+void FXScene::refreshSpots()
+{
+    // (first which change of the places: one that comes meanwhile does it again)
+    m_placesSeen = patchPlacesChanges.loadAcquire();
+    const QHash<quint32, QPointF> places = patchPlaces(doc());
+    QList<QList<PlanSpot>> spots;
+    for (int l = 0; l < m_layers.count(); l++)
+        spots.append(planSpots(m_layers.at(l), m_layerOrders.value(l), places));
+    for (Target &t : m_targets)
+        t.spot = spots.value(t.layer).value(t.index);
+    for (Scaler &s : m_scalers)
+        s.spot = spots.value(s.layer).value(s.index);
 }
 
 void FXScene::preRun(MasterTimer *timer)
@@ -2440,7 +2699,7 @@ QList<qreal> FXScene::scalerLevels(const Look &look, qreal phaseShift, qreal syn
         const QList<bool> &mirror = look.twins.at(s.layer);
         const int set = s.index < mirror.count() && mirror.at(s.index) ? s.twinSet : s.set;
         const qreal layerBpm = layer.syncBpm ? syncedBpm : layer.bpm;
-        qreal pos = positionOf(layer, shape, look.pos.at(s.layer) + phaseShift, set, s.sets, layerBpm);
+        qreal pos = positionOf(layer, shape, look.pos.at(s.layer) + phaseShift, set, s.sets, layerBpm, &s.spot);
         if (shape.delay > 0 && look.age.at(s.layer) < delayCycles(layer, shape, layerBpm))
             pos = -1.0;
         const qreal level = pos >= 0.0 ? modeValue(shape.mode, pos) : 0.0;
@@ -2468,7 +2727,7 @@ FXScene::Wave FXScene::waveIn(const Look &look, const QList<qreal> &scales, int 
         const QList<bool> &mirror = look.twins.at(t.layer);
         const int set = t.index < mirror.count() && mirror.at(t.index) ? t.twinSet : t.set;
         const qreal layerBpm = layer.syncBpm ? syncedBpm : layer.bpm;
-        qreal pos = positionOf(layer, shape, look.pos.at(t.layer) + phaseShift, set, t.sets, layerBpm);
+        qreal pos = positionOf(layer, shape, look.pos.at(t.layer) + phaseShift, set, t.sets, layerBpm, &t.spot);
         // DMX Total Control: a fixture with a delay waits at its base (or what
         // is below) when the FX starts: the layer has gone 0 at the start, for
         // a new layer and at the first tapped beat of a row; one that goes on
@@ -2697,6 +2956,9 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
     const bool changing = m_changeSet;
     const Change change = m_change;
     bool rebuilt = false;
+    // DMX Total Control: a fixture moved on the plan: the patterns follow it
+    if (m_targetsDirty == false && m_placesSeen != patchPlacesChanges.loadAcquire())
+        refreshSpots();
     if (m_targetsDirty)
     {
         // channels that are not played any more go back to what's below.
