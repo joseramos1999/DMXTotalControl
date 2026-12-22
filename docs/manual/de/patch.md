@@ -269,6 +269,16 @@ Wenn Sie das Rig in einer Visualisierungssoftware planen, exportieren Sie deren 
 
 > **Grenzen:** von jedem Fixture wird nur der erste DMX-Break importiert, und von den Rotationen zählt nur, ob ein Kopf umgedreht ist (die Ausrichtung wird nicht importiert). Von oben gesehen landen übereinander hängende Fixtures zusammen im Plan: um sie getrennt zu sehen, nutzen Sie die Ansicht von vorne.
 
+## Patchblatt
+
+Die Schaltfläche mit dem Blatt und dem Pfeil in der Kopfzeile von Patch speichert das **Patchblatt**: Nummer, Name, Fixture, Modus, Adresse (**Universum.Adresse**), Kanäle, Gruppen und DIP-Schalter jedes Fixtures.
+
+1. Wählen Sie die Fixtures: alle, die Auswahl, ein Universum, einen Typ oder eine Gruppe.
+2. Klicken Sie auf **„PDF…“**, um es zu drucken, mit einer weiteren Seite mit dem **2D-Plan** und seiner Legende, wenn die Fixtures darauf platziert sind. Mit **„Im PDF ein Etikett zum Aufkleben für jedes Fixture“** kommen am Ende die Etiketten zum Ausschneiden dazu.
+3. Oder klicken Sie auf **„CSV…“**, um es in einer Tabellenkalkulation zu öffnen.
+
+> **DIP-Schalter:** gezählt wird mit Schalter 1 als dem mit dem Wert 1 (Adresse 101 ist 1 + 3 + 6 + 7). Manche Hersteller ordnen sie andersherum an: im Handbuch des Fixtures nachsehen. Adresse 512 passt nicht in neun Schalter.
+
 ## Fixtures löschen
 
 Wählen Sie sie aus und drücken Sie **„Löschen“**. Vorher wird nachgefragt: Ihre Werte werden aus allen Szenen entfernt.

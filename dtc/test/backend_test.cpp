@@ -2798,6 +2798,8 @@ private slots:
     void colourSpread();
     void recordParts();
     void partsWired();
+    void patchSheet();
+    void patchSheetDialog();
 
 private:
     Doc *m_doc = nullptr;
@@ -41637,6 +41639,7 @@ void Backend_Test::interfaceTranslated()
                                                    // (Parte 2 · 2, w4b: the box of a launch that gave up)
                                                    { "singleinstance.cpp", "SingleInstance" },
                                                    { "patcheffects.cpp", "PatchManager" },
+                                                   { "patchsheet.cpp", "PatchManager" },
                                                    { "controlmapper.cpp", "ControlMapper" },
                                                    { "remoteserver.cpp", "RemoteServer" },
                                                    { "programmer.cpp", "Programmer" },
@@ -105284,6 +105287,222 @@ Item {
     const QString record = qmlCode(readUtf8(DTC_QML "/programmer/RecordDialog.qml"));
     QCOMPARE(record.count("partChips.parts"), 4);
     QVERIFY(qmlCode(readUtf8(DTC_QML "/scenes/CuelistView.qml")).contains("Core.cuelists.loadCue(view.fid, view.current, true, parts)"));
+}
+
+void Backend_Test::patchSheet()
+{
+    // The patch sheet: the CSV read back, the pages of the PDF
+    QCOMPARE(PatchManager::dipSwitches(1), QString("1"));
+    QCOMPARE(PatchManager::dipSwitches(101), QString("1 + 3 + 6 + 7"));
+    QCOMPARE(PatchManager::dipSwitches(256), QString("9"));
+    QCOMPARE(PatchManager::dipSwitches(511), QString("1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9"));
+    QCOMPARE(PatchManager::dipSwitches(512), QString());
+
+    // two washes in universe 2, patched before the dimmers of universe 1
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash; \"left\"", 1, 101, 2), 2);
+    QCOMPARE(m_patch->addFixtures("Generic", "Generic Dimmer", "", "=1+1", 0, 512, 1), 1);
+    QVariantList ids;
+    for (const Fixture *fxi : m_doc->fixtures())
+        ids.append(fxi->id());
+    const QVariantList washes = ids.mid(0, 2);
+    QVERIFY(m_patch->createGroup("Front", washes) >= 0);
+    QVERIFY(m_patch->createGroup("All", ids) >= 0);
+
+    const QVariantList list = m_patch->sheetFixtures(ids);
+    QCOMPARE(int(list.count()), 3);
+    QCOMPARE(list.at(0).toMap().value("id"), ids.at(2));
+    QCOMPARE(list.at(1).toMap().value("groups").toString(), QString("Front, All"));
+    QCOMPARE(int(m_patch->sheetFixtures(washes).count()), 2);
+
+    QList<QList<QStringList>> tables;
+    for (const QChar separator : { QChar(';'), QChar(',') })
+    {
+        const QByteArray csv = m_patch->sheetCsv(list, separator);
+        QVERIFY(csv.startsWith("\xEF\xBB\xBF"));
+        tables.append(PatchTable::parseCsv(PatchTable::decode(csv), separator));
+        QCOMPARE(int(tables.last().count()), 4);
+        for (const QStringList &row : tables.last())
+            QCOMPARE(int(row.count()), 10);
+    }
+    QCOMPARE(tables.at(0), tables.at(1));
+    // (a name a spreadsheet would run; 512 has no switches)
+    QCOMPARE(tables.at(0).at(1).at(1), QString("'=1+1"));
+    QCOMPARE(tables.at(0).at(1).mid(5), QStringList({ "1", "512", "1", "All", "" }));
+    const QStringList wash = tables.at(0).at(2);
+    QVERIFY2(wash.at(1).startsWith("Wash; \"left\""), qPrintable(wash.at(1)));
+    QCOMPARE(wash.mid(2), QStringList({ "Generic", "Moving Head Wash RGBW", "14ch Extended", "2", "101", "14", "Front, All",
+                                        "1 + 3 + 6 + 7" }));
+
+    // the PDF: the table; the plan (they are placed as they come); the labels
+    auto pages = [](const QByteArray &pdf) {
+        return pdf.startsWith("%PDF") ? int(QString::fromLatin1(pdf).count(QRegularExpression("/Type\\s*/Page\\b"))) : -1;
+    };
+    QVERIFY(list.at(0).toMap().value("positioned").toBool());
+    QCOMPARE(pages(m_patch->sheetPdf(list, "Show", false)), 2);
+    QCOMPARE(pages(m_patch->sheetPdf(list, "Show", true)), 3);
+    // (none on the plan, no page of it; no fixture, no pages of them)
+    QVariantList loose = list;
+    for (QVariant &f : loose)
+    {
+        QVariantMap m = f.toMap();
+        m.insert("positioned", false);
+        f = m;
+    }
+    QCOMPARE(pages(m_patch->sheetPdf(loose, "Show", false)), 1);
+    QCOMPARE(pages(m_patch->sheetPdf(QVariantList(), "Show", true)), 1);
+
+    // to a file, by its name; many: several pages of table and of labels.
+    // DTC_SHEET_DIR keeps them, to look at them
+    QTemporaryDir temp;
+    const QDir dir(qEnvironmentVariable("DTC_SHEET_DIR", temp.path()));
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 2, 1, 60), 60);
+    ids.clear();
+    for (const Fixture *fxi : m_doc->fixtures())
+        ids.append(fxi->id());
+    m_patch->autoLayout(true);
+    m_patch->renumberFixtures(ids, 1);
+    for (const char *name : { "sheet.csv", "sheet.PDF" })
+        QCOMPARE(m_patch->exportSheet(QUrl::fromLocalFile(dir.filePath(name)), ids, "Show · <All> & more", true), QString());
+    auto read = [&dir](const char *name) {
+        QFile file(dir.filePath(name));
+        return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+    };
+    QVERIFY(read("sheet.csv").startsWith("\xEF\xBB\xBF"));
+    const int count = pages(read("sheet.PDF"));
+    QVERIFY2(count >= 2 + 1 + 4 && count <= 4 + 1 + 4, qPrintable(QString::number(count)));
+    QVERIFY(m_patch->exportSheet(QUrl::fromLocalFile(dir.filePath("nowhere/sheet.pdf")), ids, "Show", false).contains("sheet.pdf"));
+
+    // the colours of the plan on paper: those of the light theme
+    const QString theme = readUtf8(DTC_QML "/Theme.qml");
+    const QString source = readUtf8(DTC_SOURCES "/patchsheet.cpp");
+    const qsizetype light = theme.indexOf(": [", theme.indexOf("fixtureTypeColors: isDark"));
+    const QRegularExpression colour("#[0-9a-f]{6}");
+    auto colours = [&colour](const QString &text) {
+        QStringList found;
+        for (auto it = colour.globalMatch(text); it.hasNext();)
+            found.append(it.next().captured());
+        return found;
+    };
+    const qsizetype table = source.indexOf("KSheetColours[] = {");
+    QVERIFY(light > 0 && table > 0);
+    const QStringList paper = colours(source.mid(table, source.indexOf('}', table) - table));
+    QCOMPARE(int(paper.count()), 12);
+    QCOMPARE(paper, colours(theme.mid(light, theme.indexOf(']', light) - light)));
+    // (its size and the separator are of the computer, not of the language chosen)
+    QVERIFY(source.contains("QLocale()") == false);
+}
+
+void Backend_Test::patchSheetDialog()
+{
+    // What the dialog offers, and what it gives to the sheet
+    ScopedTestSettings scoped;
+    QTemporaryDir moduleDir;
+    QVERIFY(moduleDir.isValid());
+    const QString module = moduleDir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QVERIFY(QDir().mkpath(moduleDir.filePath(QStringLiteral("programmer"))));
+    QVERIFY(QFile::copy(QStringLiteral(DTC_QML "/programmer/fxbrowser.js"),
+                        moduleDir.filePath(QStringLiteral("programmer/fxbrowser.js"))));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "patch/PatchSheetDialog.qml", "components/AppFileDialog.qml", "components/AppButton.qml",
+                              "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    // (out of the macros: moc loses its way with these texts inside them)
+    const QString core = QStringLiteral(R"QML(
+pragma Singleton
+import QtQuick
+QtObject {
+    property string showTitle: "Gig"
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property QtObject patch: QtObject {
+        property string got: "-"
+        property string error: ""
+        readonly property var fixtures: [{ id: 5, universe: 1 }, { id: 6, universe: 0 }, { id: 7, universe: 1 }]
+        readonly property var fixtureTypes: [{ manufacturer: "Maker", model: "Spot", kind: "movinghead", ids: [5, 7] },
+                                             { manufacturer: "", model: "", kind: "dimmer", ids: [6] }]
+        readonly property var groups: [{ id: 0, name: "Front", fixtures: [7] }, { id: 1, name: "Empty", fixtures: [] }]
+        function exportSheet(url, ids, title, labels) { got = [ids.join("+"), title, labels].join("|"); return error }
+    }
+    function dialogFolder(kind) { return "file:///nowhere" }
+    function dialogUsed(kind, file) {}
+}
+)QML");
+    const QString sheet = QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+
+Item {
+    id: root
+    width: 600
+    height: 400
+    readonly property bool opened: dialog.opened
+    readonly property string scopes: dialog.scopes.map(s => (s.label || s.name) + "=" + s.ids.join("+")).join()
+    readonly property string got: Core.patch.got
+    property string said: ""
+    function ask(selected) { dialog.ask(selected.length ? selected.split(",").map(Number) : []) }
+    function save(error) { Core.patch.error = error; dialog.save("file:///nowhere/x.pdf") }
+    PatchSheetDialog { id: dialog; onMessage: (text, isError) => root.said = text + (isError ? "!" : "") }
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), core));
+    QVERIFY(writeUtf8(moduleDir.filePath(QStringLiteral("sheet.qml")), sheet));
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickView view;
+    QStringList warnings;
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &list) {
+        for (const QQmlError &error : list)
+            warnings.append(error.toString());
+    });
+    view.engine()->addImportPath(moduleDir.path());
+    view.setSource(QUrl::fromLocalFile(moduleDir.filePath(QStringLiteral("sheet.qml"))));
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().isEmpty() ? QString() : view.errors().first().toString()));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    const QString rest = "Universe 1=6,Universe 2=5+7,Maker Spot=5+7,Dimmer / conventional=6,Group Front=7";
+
+    // nothing selected: not offered, as the empty group; the selection
+    QMetaObject::invokeMethod(root, "ask", Q_ARG(QVariant, ""));
+    QTRY_VERIFY(root->property("opened").toBool());
+    QCOMPARE(root->property("scopes").toString(), "All the fixtures=5+6+7," + rest);
+    QMetaObject::invokeMethod(root, "ask", Q_ARG(QVariant, "7,6"));
+    QCOMPARE(root->property("scopes").toString(), "All the fixtures=5+6+7,Selection=7+6," + rest);
+
+    // a failure says why and stays; all of them; one scope, with its name
+    QMetaObject::invokeMethod(root, "save", Q_ARG(QVariant, "No room"));
+    QCOMPARE(root->property("said").toString(), QString("No room!"));
+    QVERIFY(root->property("opened").toBool());
+    QCOMPARE(root->property("got").toString(), QString("5+6+7|Gig|false"));
+    QObject *combo = nullptr, *labels = nullptr;
+    QList<QQuickItem *> pending({ view.contentItem() });
+    while (pending.isEmpty() == false)
+    {
+        QQuickItem *item = pending.takeFirst();
+        if (item->objectName() == "sheetScope")
+            combo = item;
+        if (item->objectName() == "sheetLabels")
+            labels = item;
+        pending.append(item->childItems());
+    }
+    QVERIFY(combo != nullptr && labels != nullptr);
+    combo->setProperty("currentIndex", 3);
+    labels->setProperty("checked", true);
+    QMetaObject::invokeMethod(root, "save", Q_ARG(QVariant, ""));
+    QCOMPARE(root->property("got").toString(), QString("5+7|Gig · Universe 2|true"));
+    QTRY_VERIFY(root->property("opened").toBool() == false);
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+
+    // the page opens it with what is selected
+    QVERIFY(qmlCode(readUtf8(DTC_QML "/patch/PatchPage.qml")).contains("sheetDialog.ask(page.selectedIds)"));
 }
 
 #include "backend_test.moc"

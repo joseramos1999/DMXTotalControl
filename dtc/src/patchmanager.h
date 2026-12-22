@@ -218,6 +218,20 @@ public:
     QString importTableData(const QByteArray &data, const QVariantMap &options = QVariantMap());
     /** The identifier of the table fixture $id was imported from (empty: none) */
     QString importIdentifier(quint32 id) const;
+
+    /*********************************************************************
+     * Patch sheet (patchsheet.cpp)
+     *********************************************************************/
+    /** Write the sheet of the fixtures $ids to $file, by their address: a
+     *  .csv, or a PDF (the table under $title, the 2D plan and, with $labels,
+     *  one to stick on each). @return empty on success, otherwise why not */
+    Q_INVOKABLE QString exportSheet(const QUrl &file, const QVariantList &ids, const QString &title, bool labels) const;
+    /** The DIP switches that are ON for $address, «1 + 3» (empty: 512) */
+    static QString dipSwitches(int address);
+    /** The fixtures() of $ids by their address, with "groups" */
+    QVariantList sheetFixtures(const QVariantList &ids) const;
+    QByteArray sheetCsv(const QVariantList &fixtures, QChar separator) const;
+    QByteArray sheetPdf(const QVariantList &fixtures, const QString &title, bool labels) const;
     /** Parte 2 · 6: the type of the table fixture $id was imported as, when
      *  the import made it a generic dimmer because the library had no such
      *  type (not a generic dimmer chosen by hand); empty: none */

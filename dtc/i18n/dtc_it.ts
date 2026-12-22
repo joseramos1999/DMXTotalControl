@@ -10273,6 +10273,58 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>The stage couldn&apos;t grow on every side</source>
         <translation>Il palco non è riuscito a crescere da tutti i lati</translation>
     </message>
+    <message>
+        <source>Number</source>
+        <translation>Numero</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation>Produttore</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modalità</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Universo</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Indirizzo</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Canali</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Gruppi</translation>
+    </message>
+    <message>
+        <source>DIP switches</source>
+        <translation>Interruttori DIP</translation>
+    </message>
+    <message>
+        <source>DIP switches: those that are ON, with switch 1 as the one worth 1. Their order changes with the manufacturer: check it in the manual of the fixture.</source>
+        <translation>Interruttori DIP: quelli su ON, con l’1 come quello che vale 1. Il loro ordine cambia secondo il produttore: controllalo nel manuale della fixture.</translation>
+    </message>
+    <message>
+        <source>2D plan</source>
+        <translation>Pianta 2D</translation>
+    </message>
+    <message>
+        <source>AUDIENCE</source>
+        <translation>PUBBLICO</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>Impossibile scrivere %1</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -10980,6 +11032,53 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Search: name, fixture, number or address (2.101)…</source>
         <translation>Cerca: nome, fixture, numero o indirizzo (2.101)…</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Foglio del patch</translation>
+    </message>
+    <message>
+        <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
+        <translation>Foglio del patch: le fixture su carta (PDF) o per un foglio di calcolo (CSV)</translation>
+    </message>
+</context>
+<context>
+    <name>PatchSheetDialog</name>
+    <message>
+        <source>All the fixtures</source>
+        <translation>Tutte le fixture</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Selezione</translation>
+    </message>
+    <message>
+        <source>Universe %1</source>
+        <translation>Universo %1</translation>
+    </message>
+    <message>
+        <source>Group %1</source>
+        <translation>Gruppo %1</translation>
+    </message>
+    <message>
+        <source>Patch sheet saved</source>
+        <translation>Foglio del patch salvato</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Foglio del patch</translation>
+    </message>
+    <message>
+        <source>The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.</source>
+        <translation>Il numero, il nome, la modalità, l’indirizzo, i gruppi e gli interruttori DIP di ogni fixture. Il PDF ha anche la pianta 2D con la sua legenda.</translation>
+    </message>
+    <message>
+        <source>In the PDF, a label to stick on each fixture</source>
+        <translation>Nel PDF, un’etichetta da incollare su ogni fixture</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
     </message>
 </context>
 <context>

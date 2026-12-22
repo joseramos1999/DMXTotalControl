@@ -269,6 +269,16 @@ Si vous concevez l’installation dans un logiciel de visualisation, exportez sa
 
 > **Limites :** seul le premier DMX break de chaque fixture est importé, et des rotations on ne garde que le fait qu’une lyre soit retournée (l’orientation n’est pas importée). Vus de dessus, les fixtures accrochés l’un au-dessus de l’autre se retrouvent ensemble sur le plan : pour les voir séparés, utilisez la vue de face.
 
+## Feuille de patch
+
+Le bouton de la feuille avec une flèche, dans l’en-tête de Patch, enregistre la **feuille de patch** : le numéro, le nom, le fixture, le mode, l’adresse (**univers.adresse**), les canaux, les groupes et les interrupteurs DIP de chaque fixture.
+
+1. Choisissez quels fixtures : tous, la sélection, un univers, un type ou un groupe.
+2. Cliquez sur **« PDF… »** pour l’imprimer, avec une page de plus pour le **plan 2D** et sa légende si les fixtures y sont placés. Avec **« Dans le PDF, une étiquette à coller sur chaque fixture »**, les étiquettes à découper s’ajoutent à la fin.
+3. Ou cliquez sur **« CSV… »** pour l’ouvrir dans un tableur.
+
+> **Interrupteurs DIP :** ils sont comptés avec le 1 comme celui qui vaut 1 (l’adresse 101 donne 1 + 3 + 6 + 7). Certains fabricants les rangent dans l’autre sens : vérifiez-le dans le manuel du fixture. L’adresse 512 ne tient pas sur neuf interrupteurs.
+
 ## Supprimer des fixtures
 
 Sélectionnez-les et appuyez sur **« Supprimer »**. Le programme demande d’abord confirmation : leurs valeurs sont retirées de toutes les scènes.

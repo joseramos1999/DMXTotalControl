@@ -706,6 +706,16 @@ Item {
                     }
                 }
             }
+            // (an icon: with its text the bar doesn't fit at 1440 px)
+            AppButton {
+                iconGlyph: Theme.iconSaveAs
+                enabled: Core.patch.fixturesCount > 0
+                ToolTip.text: qsTr("Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                Accessible.name: qsTr("Patch sheet")
+                onClicked: sheetDialog.ask(page.selectedIds)
+            }
             AppButton {
                 text: qsTr("LED matrix")
                 iconGlyph: Theme.iconMatrix
@@ -2066,6 +2076,11 @@ Item {
     AddFixtureDialog { id: addDialog; focus: true }
     EditFixtureDialog { id: editDialog; focus: true }
     ReaddressDialog { id: readdressDialog; focus: true }
+    PatchSheetDialog {
+        id: sheetDialog
+        focus: true
+        onMessage: (text, isError) => page.message(text, isError)
+    }
     FixtureOptionsDialog { id: optionsDialog; focus: true }
     AimSettingsDialog { id: aimDialog; focus: true }
     SpecialEffectDialog { id: effectDialog; focus: true }

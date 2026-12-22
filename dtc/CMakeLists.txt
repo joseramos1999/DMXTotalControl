@@ -41,7 +41,7 @@ set(SRC_FILES
     # Parte 2 · 4: when the MIDI ports are looked at again
     src/midiwatcher.cpp src/midiwatcher.h
     src/patchmanager.cpp src/patchmanager.h src/patchplan.cpp
-    src/patchimport.cpp src/patchtable.cpp src/patchtable.h src/patchkinds.cpp src/patcheffects.cpp
+    src/patchimport.cpp src/patchsheet.cpp src/patchtable.cpp src/patchtable.h src/patchkinds.cpp src/patcheffects.cpp
     src/safetymanager.cpp src/safetymanager.h src/safetyparks.cpp src/safetyshowstop.cpp src/safetyfade.cpp
     src/fixturelook.cpp src/fixturelook.h
     src/liverecall.cpp src/liverecall.h
@@ -227,6 +227,7 @@ set(QML_FILES
     qml/patch/SpecialEffectDialog.qml
     qml/patch/MatrixDialog.qml
     qml/patch/PatchImportDialog.qml
+        qml/patch/PatchSheetDialog.qml
     qml/patch/PatchGrid.qml
     qml/fixtures/FixtureEditorPage.qml
     qml/fixtures/CapabilitiesDialog.qml

@@ -10273,6 +10273,58 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>The stage couldn&apos;t grow on every side</source>
         <translation>Die Bühne konnte nicht auf allen Seiten wachsen</translation>
     </message>
+    <message>
+        <source>Number</source>
+        <translation>Nummer</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation>Hersteller</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modus</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Universum</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Kanäle</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Gruppen</translation>
+    </message>
+    <message>
+        <source>DIP switches</source>
+        <translation>DIP-Schalter</translation>
+    </message>
+    <message>
+        <source>DIP switches: those that are ON, with switch 1 as the one worth 1. Their order changes with the manufacturer: check it in the manual of the fixture.</source>
+        <translation>DIP-Schalter: die auf ON stehen, wobei Schalter 1 den Wert 1 hat. Ihre Reihenfolge hängt vom Hersteller ab: im Handbuch des Fixtures nachsehen.</translation>
+    </message>
+    <message>
+        <source>2D plan</source>
+        <translation>2D-Plan</translation>
+    </message>
+    <message>
+        <source>AUDIENCE</source>
+        <translation>PUBLIKUM</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>%1 kann nicht geschrieben werden</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -10980,6 +11032,53 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Search: name, fixture, number or address (2.101)…</source>
         <translation>Suchen: Name, Fixture, Nummer oder Adresse (2.101)…</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Patchblatt</translation>
+    </message>
+    <message>
+        <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
+        <translation>Patchblatt: die Fixtures auf Papier (PDF) oder für eine Tabellenkalkulation (CSV)</translation>
+    </message>
+</context>
+<context>
+    <name>PatchSheetDialog</name>
+    <message>
+        <source>All the fixtures</source>
+        <translation>Alle Fixtures</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Auswahl</translation>
+    </message>
+    <message>
+        <source>Universe %1</source>
+        <translation>Universum %1</translation>
+    </message>
+    <message>
+        <source>Group %1</source>
+        <translation>Gruppe %1</translation>
+    </message>
+    <message>
+        <source>Patch sheet saved</source>
+        <translation>Patchblatt gespeichert</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Patchblatt</translation>
+    </message>
+    <message>
+        <source>The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.</source>
+        <translation>Nummer, Name, Modus, Adresse, Gruppen und DIP-Schalter jedes Fixtures. Das PDF enthält auch den 2D-Plan mit seiner Legende.</translation>
+    </message>
+    <message>
+        <source>In the PDF, a label to stick on each fixture</source>
+        <translation>Im PDF ein Etikett zum Aufkleben für jedes Fixture</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
     </message>
 </context>
 <context>

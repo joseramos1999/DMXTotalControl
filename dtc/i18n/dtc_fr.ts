@@ -10273,6 +10273,58 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>The stage couldn&apos;t grow on every side</source>
         <translation>La scène n’a pas pu s’agrandir de tous les côtés</translation>
     </message>
+    <message>
+        <source>Number</source>
+        <translation>Numéro</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation>Fabricant</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Mode</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Univers</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Canaux</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Groupes</translation>
+    </message>
+    <message>
+        <source>DIP switches</source>
+        <translation>Interrupteurs DIP</translation>
+    </message>
+    <message>
+        <source>DIP switches: those that are ON, with switch 1 as the one worth 1. Their order changes with the manufacturer: check it in the manual of the fixture.</source>
+        <translation>Interrupteurs DIP : ceux qui sont sur ON, le 1 étant celui qui vaut 1. Leur ordre change selon le fabricant : vérifiez-le dans le manuel du fixture.</translation>
+    </message>
+    <message>
+        <source>2D plan</source>
+        <translation>Plan 2D</translation>
+    </message>
+    <message>
+        <source>AUDIENCE</source>
+        <translation>PUBLIC</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>Impossible d’écrire %1</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -10980,6 +11032,53 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Search: name, fixture, number or address (2.101)…</source>
         <translation>Rechercher : nom, fixture, numéro ou adresse (2.101)…</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Feuille de patch</translation>
+    </message>
+    <message>
+        <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
+        <translation>Feuille de patch : les fixtures sur papier (PDF) ou pour un tableur (CSV)</translation>
+    </message>
+</context>
+<context>
+    <name>PatchSheetDialog</name>
+    <message>
+        <source>All the fixtures</source>
+        <translation>Tous les fixtures</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Sélection</translation>
+    </message>
+    <message>
+        <source>Universe %1</source>
+        <translation>Univers %1</translation>
+    </message>
+    <message>
+        <source>Group %1</source>
+        <translation>Groupe %1</translation>
+    </message>
+    <message>
+        <source>Patch sheet saved</source>
+        <translation>Feuille de patch enregistrée</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Feuille de patch</translation>
+    </message>
+    <message>
+        <source>The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.</source>
+        <translation>Le numéro, le nom, le mode, l’adresse, les groupes et les interrupteurs DIP de chaque fixture. Le PDF contient aussi le plan 2D avec sa légende.</translation>
+    </message>
+    <message>
+        <source>In the PDF, a label to stick on each fixture</source>
+        <translation>Dans le PDF, une étiquette à coller sur chaque fixture</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
 </context>
 <context>

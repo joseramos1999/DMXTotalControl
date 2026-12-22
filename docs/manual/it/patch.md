@@ -269,6 +269,16 @@ Se progetti l’impianto in un programma di visualizzazione, esporta la sua tabe
 
 > **Limiti:** di ogni fixture si importa solo il primo DMX break, e delle rotazioni si usa solo se la testa è capovolta (l’orientamento non viene importato). Viste dall’alto, le fixture appese una sopra l’altra finiscono insieme sulla pianta: per vederle separate, usa la vista frontale.
 
+## Foglio del patch
+
+Il pulsante del foglio con una freccia, nell'intestazione di Patch, salva il **foglio del patch**: il numero, il nome, la fixture, la modalità, l'indirizzo (**universo.indirizzo**), i canali, i gruppi e gli interruttori DIP di ogni fixture.
+
+1. Scegli quali fixture: tutte, la selezione, un universo, un tipo o un gruppo.
+2. Premi **«PDF…»** per stamparlo, con una pagina in più con la **pianta 2D** e la sua legenda se le fixture vi sono posizionate. Con **«Nel PDF, un’etichetta da incollare su ogni fixture»** aggiunge alla fine le etichette da ritagliare.
+3. Oppure premi **«CSV…»** per aprirlo in un foglio di calcolo.
+
+> **Interruttori DIP:** si contano con l'1 come quello che vale 1 (l'indirizzo 101 è 1 + 3 + 6 + 7). Alcuni produttori li ordinano al contrario: controllalo nel manuale della fixture. L'indirizzo 512 non sta in nove interruttori.
+
 ## Eliminare fixture
 
 Selezionale e premi **«Elimina»**. Viene chiesto prima: i loro valori vengono rimossi da tutte le scene.

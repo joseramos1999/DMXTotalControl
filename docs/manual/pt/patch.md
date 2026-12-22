@@ -269,6 +269,16 @@ Se você desenha a montagem num programa de visualização, exporte a tabela de 
 
 > **Limites:** de cada fixture só se importa o primeiro DMX break, e das rotações só se usa se a cabeça está virada ao contrário (a orientação não é importada). Vistos de cima, os fixtures pendurados um sobre o outro ficam juntos na planta: para vê-los separados, use a vista de frente.
 
+## Folha de patch
+
+O botão da folha com uma seta, no cabeçalho de Patch, salva a **folha de patch**: o número, o nome, o fixture, o modo, o endereço (**universo.endereço**), os canais, os grupos e as chaves DIP de cada fixture.
+
+1. Escolha quais fixtures: todos, a seleção, um universo, um tipo ou um grupo.
+2. Pressione **“PDF…”** para imprimir, com mais uma página com o **plano 2D** e a legenda se os fixtures estiverem posicionados nele. Com **“No PDF, uma etiqueta para colar em cada fixture”**, acrescenta no final as etiquetas para recortar.
+3. Ou pressione **“CSV…”** para abrir em uma planilha.
+
+> **Chaves DIP:** são contadas com a 1 como a que vale 1 (o endereço 101 é 1 + 3 + 6 + 7). Alguns fabricantes as ordenam ao contrário: confira no manual do fixture. O endereço 512 não cabe em nove chaves.
+
 ## Excluir fixtures
 
 Selecione-os e pressione **“Excluir”**. O programa pergunta antes: os valores deles são removidos de todas as cenas.

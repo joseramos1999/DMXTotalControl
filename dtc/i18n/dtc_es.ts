@@ -10274,6 +10274,58 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>The stage couldn&apos;t grow on every side</source>
         <translation>El escenario no ha podido crecer por todos los lados</translation>
     </message>
+    <message>
+        <source>Number</source>
+        <translation>Número</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation>Fabricante</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modo</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Universo</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Dirección</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Canales</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Grupos</translation>
+    </message>
+    <message>
+        <source>DIP switches</source>
+        <translation>Interruptores DIP</translation>
+    </message>
+    <message>
+        <source>DIP switches: those that are ON, with switch 1 as the one worth 1. Their order changes with the manufacturer: check it in the manual of the fixture.</source>
+        <translation>Interruptores DIP: los que están en ON, contando el 1 como el que vale 1. Su orden cambia según el fabricante: compruébalo en el manual del fixture.</translation>
+    </message>
+    <message>
+        <source>2D plan</source>
+        <translation>Plano 2D</translation>
+    </message>
+    <message>
+        <source>AUDIENCE</source>
+        <translation>PÚBLICO</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>No se puede escribir %1</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -10981,6 +11033,53 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Search: name, fixture, number or address (2.101)…</source>
         <translation>Buscar: nombre, fixture, número o dirección (2.101)…</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Hoja de patch</translation>
+    </message>
+    <message>
+        <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
+        <translation>Hoja de patch: los fixtures en papel (PDF) o para una hoja de cálculo (CSV)</translation>
+    </message>
+</context>
+<context>
+    <name>PatchSheetDialog</name>
+    <message>
+        <source>All the fixtures</source>
+        <translation>Todos los fixtures</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Selección</translation>
+    </message>
+    <message>
+        <source>Universe %1</source>
+        <translation>Universo %1</translation>
+    </message>
+    <message>
+        <source>Group %1</source>
+        <translation>Grupo %1</translation>
+    </message>
+    <message>
+        <source>Patch sheet saved</source>
+        <translation>Hoja de patch guardada</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Hoja de patch</translation>
+    </message>
+    <message>
+        <source>The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.</source>
+        <translation>El número, el nombre, el modo, la dirección, los grupos y los interruptores DIP de cada fixture. El PDF lleva además el plano 2D con su leyenda.</translation>
+    </message>
+    <message>
+        <source>In the PDF, a label to stick on each fixture</source>
+        <translation>En el PDF, una etiqueta para pegar en cada fixture</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
     </message>
 </context>
 <context>

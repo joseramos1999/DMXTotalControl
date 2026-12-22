@@ -269,6 +269,16 @@ If you design the rig in a visualizer, export its fixture table (CSV) and import
 
 > **Limits:** only the first DMX break of each fixture is imported, and of the rotations only whether a head is turned over is used (the facing is not imported). Seen from above, fixtures hung one over another end up together on the plan: to see them apart, use the front view.
 
+## Patch sheet
+
+The button of the sheet with an arrow, in the header of Patch, saves the **patch sheet**: the number, name, fixture, mode, address (**universe.address**), channels, groups and DIP switches of each fixture.
+
+1. Choose which fixtures: all of them, the selection, a universe, a type or a group.
+2. Press **“PDF…”** to print it, with one more page with the **2D plan** and its legend if the fixtures are placed on it. With **“In the PDF, a label to stick on each fixture”**, it adds the labels to cut out at the end.
+3. Or press **“CSV…”** to open it in a spreadsheet.
+
+> **DIP switches:** they are counted with 1 as the one worth 1 (address 101 is 1 + 3 + 6 + 7). Some manufacturers order them the other way round: check it in the manual of the fixture. Address 512 doesn't fit in nine switches.
+
 ## Deleting fixtures
 
 Select them and press **“Delete”**. It asks first: their values are removed from all the scenes.

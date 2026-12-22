@@ -10273,6 +10273,58 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>The stage couldn&apos;t grow on every side</source>
         <translation>O palco não pôde crescer em todos os lados</translation>
     </message>
+    <message>
+        <source>Number</source>
+        <translation>Número</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>Manufacturer</source>
+        <translation>Fabricante</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modo</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Universo</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Endereço</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Canais</translation>
+    </message>
+    <message>
+        <source>Groups</source>
+        <translation>Grupos</translation>
+    </message>
+    <message>
+        <source>DIP switches</source>
+        <translation>Chaves DIP</translation>
+    </message>
+    <message>
+        <source>DIP switches: those that are ON, with switch 1 as the one worth 1. Their order changes with the manufacturer: check it in the manual of the fixture.</source>
+        <translation>Chaves DIP: as que ficam em ON, contando a 1 como a que vale 1. A ordem muda conforme o fabricante: confira no manual do fixture.</translation>
+    </message>
+    <message>
+        <source>2D plan</source>
+        <translation>Plano 2D</translation>
+    </message>
+    <message>
+        <source>AUDIENCE</source>
+        <translation>PÚBLICO</translation>
+    </message>
+    <message>
+        <source>Unable to write %1</source>
+        <translation>Não é possível salvar %1</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -10980,6 +11032,53 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Search: name, fixture, number or address (2.101)…</source>
         <translation>Buscar: nome, fixture, número ou endereço (2.101)…</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Folha de patch</translation>
+    </message>
+    <message>
+        <source>Patch sheet: the fixtures on paper (PDF) or for a spreadsheet (CSV)</source>
+        <translation>Folha de patch: os fixtures no papel (PDF) ou para uma planilha (CSV)</translation>
+    </message>
+</context>
+<context>
+    <name>PatchSheetDialog</name>
+    <message>
+        <source>All the fixtures</source>
+        <translation>Todos os fixtures</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Seleção</translation>
+    </message>
+    <message>
+        <source>Universe %1</source>
+        <translation>Universo %1</translation>
+    </message>
+    <message>
+        <source>Group %1</source>
+        <translation>Grupo %1</translation>
+    </message>
+    <message>
+        <source>Patch sheet saved</source>
+        <translation>Folha de patch salva</translation>
+    </message>
+    <message>
+        <source>Patch sheet</source>
+        <translation>Folha de patch</translation>
+    </message>
+    <message>
+        <source>The number, name, mode, address, groups and DIP switches of each fixture. The PDF also has the 2D plan with its legend.</source>
+        <translation>O número, o nome, o modo, o endereço, os grupos e as chaves DIP de cada fixture. O PDF também tem o plano 2D com a legenda.</translation>
+    </message>
+    <message>
+        <source>In the PDF, a label to stick on each fixture</source>
+        <translation>No PDF, uma etiqueta para colar em cada fixture</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
     </message>
 </context>
 <context>
