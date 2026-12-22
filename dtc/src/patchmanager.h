@@ -255,8 +255,8 @@ public:
     void importPlanSettings(const QHash<quint32, quint32> &copies, const QHash<quint32, QXmlStreamAttributes> &plan);
 
     /*********************************************************************
-     * Patch import: the fixture table (CSV) a visualizer exports
-     * (patchimport.cpp)
+     * Patch import: the fixture table (CSV) or the rig (MVR) a visualizer
+     * exports (patchimport.cpp)
      *********************************************************************/
     /**
      * What importing the table in $file would do, with $options: { choices:
@@ -287,6 +287,10 @@ public:
      */
     Q_INVOKABLE QString importTable(const QUrl &file, const QVariantMap &options = QVariantMap());
     QString importTableData(const QByteArray &data, const QVariantMap &options = QVariantMap());
+    /** Forget the rig tablePreview() read (kept from one preview to the next) */
+    Q_INVOKABLE void closeTable();
+    /** $adder puts fixture types (GDTF files) in the library: FixtureLibrary::addGdtf() */
+    void setTypeAdder(const std::function<QVariantList(const QList<QByteArray> &)> &adder);
     /** The identifier of the table fixture $id was imported from (empty: none) */
     QString importIdentifier(quint32 id) const;
 
@@ -788,7 +792,11 @@ private:
 
     /** What a table import does (patchimport.cpp) */
     struct TablePlan;
-    void planTable(const QByteArray &data, const QVariantMap &options, TablePlan *plan) const;
+    /** The table in $file into $plan. @return why it can't be read */
+    QString readTable(const QUrl &file, TablePlan *plan);
+    /** Of the table of $plan */
+    void planTable(const QVariantMap &options, TablePlan *plan) const;
+    QString importPlan(TablePlan &plan, const QVariantMap &options);
     QVariantMap previewMap(const TablePlan &plan) const;
 
 private:
@@ -851,6 +859,9 @@ private:
     };
     QHash<quint32, AimSetup> m_aims;
     std::function<QVariantMap(const QList<NewType> &, const std::function<void()> &)> m_retyper;
+    std::function<QVariantList(const QList<QByteArray> &)> m_typeAdder;
+    struct RigFile;
+    std::shared_ptr<RigFile> m_rig;
     Recorder m_recorder;
     /** PatchHistory puts all of it back, what is said of the protection too */
     bool m_restoring = false;

@@ -857,7 +857,7 @@ QByteArray GdtfImporter::zipFileData(const QZipReader &zip, const QString &name)
 }
 
 QLCFixtureDef *GdtfImporter::read(const QByteArray &gdtf, QString *error, QStringList *warnings, const QDir *wheelsDir,
-                                  Info *info)
+                                  Info *info, const std::function<bool(const QString &, const QString &)> &taken)
 {
     QString dummyError;
     QStringList dummyWarnings;
@@ -872,9 +872,14 @@ QLCFixtureDef *GdtfImporter::read(const QByteArray &gdtf, QString *error, QStrin
     QZipReader zip(&buffer);
     const bool isZip = zip.status() == QZipReader::NoError && zip.count() > 0;
     QByteArray description;
-    if (isZip)
-        description = zip.fileData(QStringLiteral("description.xml"));
-    else if (gdtf.trimmed().startsWith('<'))
+    const QList<QZipReader::FileInfo> entries = isZip ? zip.fileInfoList() : QList<QZipReader::FileInfo>();
+    for (const QZipReader::FileInfo &entry : entries)
+    {
+        // (the largest ones known are a few MB)
+        if (entry.filePath == QLatin1String("description.xml") && entry.size <= 64 * 1024 * 1024)
+            description = zip.fileData(entry.filePath);
+    }
+    if (isZip == false && gdtf.trimmed().startsWith('<'))
         description = gdtf;   // a description.xml alone
     if (description.isEmpty())
     {
@@ -910,6 +915,9 @@ QLCFixtureDef *GdtfImporter::read(const QByteArray &gdtf, QString *error, QStrin
         *error = QObject::tr("The GDTF file has no manufacturer or name");
         return nullptr;
     }
+    // the same fixture in another library: both can be used
+    if (taken && taken(manufacturer, model))
+        model += QStringLiteral(" (GDTF)");
     ctx.fileBase = QString("%1-%2").arg(manufacturer, model);
     ctx.fileBase.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9_\\-\\.]+")), QStringLiteral("-"));
 
@@ -1189,7 +1197,11 @@ QLCFixtureDef *GdtfImporter::read(const QByteArray &gdtf, QString *error, QStrin
                     ch->setName(fine ? (b == 1 ? QString("%1 fine").arg(name) : QString("%1 fine %2").arg(name).arg(b))
                                      : name);
                     ch->setDefaultValue(uchar((defaultValue >> (8 * (bytes - 1 - b))) & 0xff));
-                    placedByBreak[breakNumber].append({ offsets.at(b) + shift, addChannel(ch), referenced ? instance : -1 });
+                    // (addChannel deletes it when another mode has the same one)
+                    ch = addChannel(ch);
+                    // (no universe is longer)
+                    if (offsets.at(b) + shift <= 512)
+                        placedByBreak[breakNumber].append({ offsets.at(b) + shift, ch, referenced ? instance : -1 });
                 }
             }
         }
@@ -1302,15 +1314,11 @@ GdtfImporter::Result GdtfImporter::convert(const QByteArray &gdtf, const QDir &t
     Result result;
     QDir wheels(target.filePath(QStringLiteral("wheels")));
     Info info;
-    std::unique_ptr<QLCFixtureDef> def(read(gdtf, &result.error, &result.warnings, &wheels, &info));
+    std::unique_ptr<QLCFixtureDef> def(read(gdtf, &result.error, &result.warnings, &wheels, &info, taken));
     if (def == nullptr)
         return result;
     result.fixtureTypeId = info.fixtureTypeId;
     result.revisionText = info.revisionText;
-
-    // the same fixture in another library: both can be used
-    if (taken && taken(def->manufacturer(), def->model()))
-        def->setModel(def->model() + QStringLiteral(" (GDTF)"));
 
     target.mkpath(".");
     const QString path = target.filePath(qxfName(def->manufacturer(), def->model()));

@@ -2871,6 +2871,9 @@ private slots:
     void patchUndoLive();
     void patchUndoSafety();
     void patchUndoWired();
+    void mvrImport();
+    void mvrImportTypes();
+    void mvrImportEdges();
 
 private:
     Doc *m_doc = nullptr;
@@ -56376,7 +56379,7 @@ void Backend_Test::patchTableCsv()
     bad.insert("Invert Pan", "Peut-être");
     bad.insert("Rotation X", "");
     QByteArray csv = "\xEF\xBB\xBF" + fixtureTable({ beam, blinder, empty, bad });
-    PatchTable::Table table = PatchTable::read(csv, "fixtures.csv");
+    PatchTable::Table table = PatchTable::read(csv);
     QCOMPARE(table.error, PatchTable::NoError);
     QCOMPARE(table.rows.count(), 3);
     const PatchTable::Row &b = table.rows.at(0);
@@ -56445,7 +56448,7 @@ void Backend_Test::patchTableCsv()
     QCOMPARE(PatchTable::read("").error, PatchTable::Empty);
     QCOMPARE(PatchTable::read("\xEF\xBB\xBF \r\n").error, PatchTable::Empty);
     // not text (an archive with the names of the columns inside): none of them
-    const QByteArray zip = QByteArray("PK\x03\x04\x14") + QByteArray(3, '\0') +
+    const QByteArray zip = QByteArray("7z\xBC\xAF\x14") + QByteArray(3, '\0') +
                            "Fixture,DMX Universe,DMX Channel\r\nAcme,1,1\r\n";
     table = PatchTable::read(zip);
     QCOMPARE(table.error, PatchTable::MissingColumns);
@@ -57052,7 +57055,7 @@ void Backend_Test::patchImportLimits()
     QVERIFY(patch->importTable(QUrl::fromLocalFile(big)).isEmpty());
     QCOMPARE(patch->lastError(), QString("Rig.mvr is too big for a fixture table"));
     const QString error = patch->tablePreviewData(QByteArray("PK\x03\x04") + QByteArray(64, '\0')).value("error").toString();
-    QVERIFY2(error.startsWith("This isn't a fixture table (CSV)"), qPrintable(error));
+    QVERIFY2(error.startsWith("This isn't the rig of a visualizer (MVR)"), qPrintable(error));
 
     const QByteArray csv = fixtureTable({
         tableRow("DTC Lim Par 4", "PAR LOW", "1", "1", "4ch", 4, "-1m", "4m", "-2m", "l1"),
@@ -112419,6 +112422,318 @@ void Backend_Test::patchUndoWired()
                            "                onUndo: Core.patchHistory.undo()\n                onRedo: Core.patchHistory.redo()\n"));
     const QString main = qmlCode(readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r')));
     QVERIFY(main.contains("target: Core.patchHistory\n        function onMessage(text) { window.showMessage(text) }"));
+}
+
+/*********************************************************************
+ * mvr patch-import
+ *********************************************************************/
+
+/** A rig of a visualizer (MVR): $layers in its scene, and its files */
+static QByteArray makeMvr(const QByteArray &layers, const QList<QPair<QString, QByteArray>> &files = {})
+{
+    QBuffer out;
+    out.open(QIODevice::WriteOnly);
+    QZipWriter zip(&out);
+    zip.addFile("GeneralSceneDescription.xml",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<GeneralSceneDescription verMajor=\"1\" verMinor=\"6\">"
+                "<UserData><Data provider=\"Other\"/></UserData><Scene><AUXData><Symdef uuid=\"s\"/></AUXData><Layers>" +
+                layers + "</Layers></Scene></GeneralSceneDescription>");
+    for (const auto &file : files)
+        zip.addFile(file.first, file.second);
+    zip.close();
+    return out.data();
+}
+
+/** A fixture of a rig: $what are its other elements */
+static QByteArray rigFixture(const QByteArray &uuid, const QByteArray &name, const QByteArray &spec, const QByteArray &mode,
+                             const QByteArray &address, const QByteArray &matrix, const QByteArray &what = QByteArray())
+{
+    return "<Fixture uuid=\"" + uuid + "\" name=\"" + name + "\"><Matrix>" + matrix + "</Matrix><GDTFSpec>" + spec +
+           "</GDTFSpec><GDTFMode>" + mode + "</GDTFMode><Addresses><Address break=\"0\">" + address + "</Address></Addresses>" +
+           what + "</Fixture>";
+}
+
+/* Not turned, at x, y and z (mm) */
+static QByteArray rigAt(int x, int y, int z)
+{
+    return QString("{1,0,0}{0,1,0}{0,0,1}{%1,%2,%3}").arg(x).arg(y).arg(z).toLatin1();
+}
+
+void Backend_Test::mvrImport()
+{
+    // the rig of a visualizer: the types it brings join the library, only on
+    // importing; each fixture with its mode, address, number, place, height
+    // and layer; the same rig again updates the same fixtures
+    ScopedTestSettings settings;
+    TempUserFolder folder;
+    if (folder.active() == false)
+        QSKIP("the user folder can't be moved in this environment");
+    QVERIFY(writeTableFixture("DTC Rig", "Par 7", { { "7 Channel", 7 } }));
+    DtcCore core;
+    PatchManager *patch = core.patch();
+    Doc *doc = core.doc();
+    QLCFixtureDefCache *cache = doc->fixtureDefCache();
+
+    // a truss turned a quarter about the vertical, 6 m high and 2 m upstage,
+    // with a spot 3 m along it and another one upside down; a par of the
+    // library on the floor, near the audience, its type not in the file; a
+    // fixture without address
+    const QByteArray turned = "{0,1,0}{-1,0,0}{0,0,1}{0,2000,6000}";
+    auto rig = [&](const QByteArray &spotAddress, const QByteArray &spotName) {
+        return makeMvr(
+            "<Layer uuid=\"l1\" name=\"Truss 1\"><ChildList><GroupObject uuid=\"g\" name=\"Spots\"><Matrix>" + turned +
+            "</Matrix><ChildList>" +
+            rigFixture("u-1", spotName, "Test@Spot_GDTF@Rev 2.gdtf", "Standard", spotAddress, rigAt(3000, 0, 0),
+                       "<FixtureID>x</FixtureID><FixtureIDNumeric>101</FixtureIDNumeric><DMXInvertPan>true</DMXInvertPan>") +
+            // (without the extension; counted from the first universe on; its second break too)
+            rigFixture("u-2", "Spot 2", "test@spot_gdtf@rev 2", "standard", "525", "{1,0,0}{0,-1,0}{0,0,-1}{-1000,0,0}",
+                       "<FixtureID>102</FixtureID><Addresses><Address break=\"1\">3.7</Address></Addresses>") +
+            "</ChildList></GroupObject></ChildList></Layer>"
+            "<Layer uuid=\"l2\" name=\"Floor\"><ChildList><Truss uuid=\"t\" name=\"Leg\"><ChildList>" +
+            rigFixture("u-3", "Par", "DTC Rig@Par_7.gdtf", "7 Channel", "1.1", rigAt(0, -1000, 0)) +
+            rigFixture("u-4", "Spare", "DTC Rig@Par_7.gdtf", "7 Channel", "0", rigAt(0, 0, 0)) +
+            "</ChildList></Truss></ChildList></Layer>",
+            { { "Test@Spot_GDTF@Rev 2.gdtf", makeGdtf() }, { "model.3ds", "not read" } });
+    };
+
+    const QByteArray first = rig("2.3", "Spot 1");
+    QVariantMap preview = patch->tablePreviewData(first);
+    QVERIFY2(preview.value("ok").toBool(), qPrintable(preview.value("error").toString()));
+    QCOMPARE(preview.value("rows").toInt(), 4);
+    QCOMPARE(preview.value("newCount").toInt(), 3);
+    QCOMPARE(preview.value("layers").toStringList(), QStringList({ "Truss 1", "Floor" }));
+    const QVariantMap spotType = previewType(preview, "Test Spot GDTF");
+    QCOMPARE(spotType.value("status").toString(), QString("file"));
+    QCOMPARE(spotType.value("count").toInt(), 2);
+    QCOMPARE(spotType.value("channels").toInt(), 10);
+    QCOMPARE(previewType(preview, "DTC Rig Par 7").value("generic").toBool(), false);
+    // looking changes nothing
+    QVERIFY(cache->fixtureDef("Test", "Spot GDTF") == nullptr);
+    QVERIFY(QDir(FixtureLibrary::gdtfDirectory()).entryList(QDir::Files).isEmpty());
+    QCOMPARE(doc->fixtures().count(), 0);
+
+    const QString done = patch->importTableData(first);
+    QVERIFY2(done.startsWith("Imported 3 fixture(s): 3 new, 0 updated"), qPrintable(done + patch->lastError()));
+    QVERIFY(cache->fixtureDef("Test", "Spot GDTF") != nullptr);
+    QCOMPARE(core.library()->gdtfCount(), 1);
+    Fixture *one = fixtureNamed(doc, "Spot 1"), *two = fixtureNamed(doc, "Spot 2"), *par = fixtureNamed(doc, "Par");
+    QVERIFY(one != nullptr && two != nullptr && par != nullptr);
+    QVERIFY(fixtureNamed(doc, "Spare") == nullptr);
+    QCOMPARE(one->fixtureDef(), cache->fixtureDef("Test", "Spot GDTF"));
+    QCOMPARE(one->fixtureMode()->name(), QString("Standard"));
+    QCOMPARE(one->universe(), quint32(1));
+    QCOMPARE(one->address(), quint32(2));
+    QCOMPARE(two->universe(), quint32(1));
+    QCOMPARE(two->address(), quint32(12));
+    QCOMPARE(par->fixtureDef()->model(), QString("Par 7"));
+    QCOMPARE(patch->fixtureNumber(one->id()), 101);
+    QCOMPARE(patch->fixtureNumber(two->id()), 102);
+    QCOMPARE(patch->importIdentifier(one->id()), QString("u-1"));
+    // the truss goes from the front to the back: the first spot is 3 m
+    // further from the audience than its middle, the second 1 m nearer
+    const QPointF oneAt = planOf(doc, one), twoAt = planOf(doc, two), parAt = planOf(doc, par);
+    QCOMPARE(qRound(oneAt.x() - parAt.x()), 0);
+    QCOMPARE(qRound(parAt.y() - oneAt.y()), 6000);
+    QCOMPARE(qRound(parAt.y() - twoAt.y()), 2000);
+    QCOMPARE(patch->aimSettings({ one->id() }).value("height").toInt(), 6000);
+    QCOMPARE(patch->aimSettings({ one->id() }).value("standing").toBool(), false);
+    QCOMPARE(patch->aimSettings({ one->id() }).value("facing").toInt(), 270);
+    QCOMPARE(patch->aimSettings({ two->id() }).value("facing").toInt(), 90);
+    QCOMPARE(patch->aimSettings({ one->id() }).value("panInverted").toBool(), true);
+    QCOMPARE(patch->aimSettings({ two->id() }).value("standing").toBool(), true);
+    QCOMPARE(patch->aimSettings({ par->id() }).value("height").toInt(), 0);
+    QCOMPARE(groupNamed(patch, "Truss 1"), QList<int>({ int(one->id()), int(two->id()) }));
+    QCOMPARE(groupNamed(patch, "Spots"), QList<int>({ int(one->id()), int(two->id()) }));
+    QCOMPARE(groupNamed(patch, "Floor"), QList<int>({ int(par->id()) }));
+
+    // the rig again, one spot moved and with another name: the same fixture
+    const quint32 id = one->id();
+    const QByteArray second = rig("1.101", "Spot front");
+    QCOMPARE(previewType(patch->tablePreviewData(second), "Test Spot GDTF").value("status").toString(), QString("remembered"));
+    QVERIFY(patch->importTableData(second).startsWith("Imported 3 fixture(s): 0 new, 3 updated"));
+    QCOMPARE(doc->fixtures().count(), 3);
+    QCOMPARE(doc->fixture(id)->name(), QString("Spot front"));
+    QCOMPARE(doc->fixture(id)->universe(), quint32(0));
+    QCOMPARE(doc->fixture(id)->address(), quint32(100));
+    QCOMPARE(core.library()->gdtfCount(), 1);
+}
+
+void Backend_Test::mvrImportTypes()
+{
+    // the types a rig brings never take the place of one of the library, and
+    // what isn't a rig says so
+    ScopedTestSettings settings;
+    TempUserFolder folder;
+    if (folder.active() == false)
+        QSKIP("the user folder can't be moved in this environment");
+    QVERIFY(writeTableFixture("Test", "Spot GDTF", { { "Basic", 4 } }));
+    DtcCore core;
+    PatchManager *patch = core.patch();
+    QLCFixtureDefCache *cache = core.doc()->fixtureDefCache();
+    const QLCFixtureDef *mine = cache->fixtureDef("Test", "Spot GDTF");
+    QVERIFY(mine != nullptr);
+
+    // two modes of one type, and another type called the same: the first one
+    // joins as " (GDTF)", the other has no name left
+    const QByteArray other = changedGdtf({ { "Name=\"Standard\"", "Name=\"Extended\"" } });
+    const QByteArray rig = makeMvr(
+        "<Layer uuid=\"l\" name=\"All\"><ChildList>" +
+        rigFixture("a", "A", "one.gdtf", "Standard", "1", rigAt(0, 0, 4000)) +
+        rigFixture("b", "B", "one.gdtf", "Pixels", "21", rigAt(1000, 0, 4000)) +
+        rigFixture("c", "C", "two.gdtf", "Extended", "41", rigAt(2000, 0, 4000)) + "</ChildList></Layer>",
+        { { "one.gdtf", makeGdtf() }, { "two.gdtf", other } });
+    const QString done = patch->importTableData(rig);
+    QVERIFY2(done.startsWith("Imported 3 fixture(s): 3 new"), qPrintable(done + patch->lastError()));
+    QVERIFY(done.contains("couldn't be added to the library"));
+    QCOMPARE(cache->fixtureDef("Test", "Spot GDTF"), mine);
+    QCOMPARE(fixtureNamed(core.doc(), "A")->fixtureDef()->model(), QString("Spot GDTF (GDTF)"));
+    QCOMPARE(fixtureNamed(core.doc(), "A")->fixtureMode()->name(), QString("Standard"));
+    QCOMPARE(fixtureNamed(core.doc(), "B")->fixtureDef(), fixtureNamed(core.doc(), "A")->fixtureDef());
+    QCOMPARE(fixtureNamed(core.doc(), "B")->channels(), quint32(10));
+    // (on its address all the same, with its channels)
+    QCOMPARE(fixtureNamed(core.doc(), "C")->address(), quint32(40));
+    QCOMPARE(fixtureNamed(core.doc(), "C")->channels(), quint32(10));
+
+    // a type chosen by hand isn't added
+    const QString file = folder.home.filePath("rig.mvr");
+    QVERIFY(writeBytes(file, makeMvr("<Layer uuid=\"l\" name=\"All\"><ChildList>" +
+                                           rigFixture("z", "Z", "new.gdtf", "Standard", "101", rigAt(0, 0, 4000)) +
+                                           "</ChildList></Layer>",
+                                       { { "new.gdtf", changedGdtf({ { "Spot GDTF", "Fresh" } }) } })));
+    const QUrl url = QUrl::fromLocalFile(file);
+    const QVariantMap type = previewType(patch->tablePreview(url), "Test Fresh");
+    QCOMPARE(type.value("status").toString(), QString("file"));
+    const QVariantMap generic = { { type.value("key").toString(), QVariantMap({ { "generic", true } }) } };
+    QVERIFY(patch->importTable(url, { { "choices", generic } }).isEmpty() == false);
+    QVERIFY(cache->fixtureDef("Test", "Fresh") == nullptr);
+    QCOMPARE(fixtureNamed(core.doc(), "Z")->channels(), quint32(10));
+
+    // the file changed after it was looked at: read again
+    QVERIFY(writeBytes(file, makeMvr("")));
+    QFile touched(file);
+    QVERIFY(touched.open(QIODevice::ReadWrite));
+    QVERIFY(touched.setFileTime(QDateTime::currentDateTime().addSecs(60), QFileDevice::FileModificationTime));
+    touched.close();
+    QCOMPARE(patch->tablePreview(url).value("error").toString(), QString("The table has no fixtures"));
+    patch->closeTable();
+
+    // not a rig: another zip, a scene cut short
+    QBuffer empty;
+    empty.open(QIODevice::WriteOnly);
+    QZipWriter zip(&empty);
+    zip.addFile("readme.txt", "nothing");
+    zip.close();
+    QBuffer cut;
+    cut.open(QIODevice::WriteOnly);
+    QZipWriter broken(&cut);
+    broken.addFile("GeneralSceneDescription.xml", "<GeneralSceneDescription><Scene><Layers><Layer name=\"A\"><ChildList>");
+    broken.close();
+    for (const QByteArray &data : { empty.data(), cut.data(), QByteArray("PK") })
+    {
+        QCOMPARE(patch->tablePreviewData(data).value("error").toString(), QString("This isn't the rig of a visualizer (MVR)"));
+        QVERIFY(patch->importTableData(data).isEmpty());
+        QCOMPARE(patch->lastError(), QString("This isn't the rig of a visualizer (MVR)"));
+    }
+
+    // the window takes them, and forgets the file when it closes
+    const QString page = readUtf8(QString(DTC_QML) + "/patch/PatchPage.qml");
+    QVERIFY(page.contains("(*.mvr *.csv)"));
+    const QString dialog = readUtf8(QString(DTC_QML) + "/patch/PatchImportDialog.qml");
+    QVERIFY(dialog.contains("case \"file\": return qsTr("));
+    QVERIFY(dialog.contains("onClosed: Core.patch.closeTable()"));
+}
+
+/** A fixture type of one channel, of nothing the program knows */
+static QByteArray plainGdtf(const QByteArray &manufacturer, const QByteArray &name, const QByteArray &mode = "1ch",
+                            const QByteArray &offset = "1")
+{
+    return "<GDTF DataVersion=\"1.2\"><FixtureType Name=\"" + name + "\" Manufacturer=\"" + manufacturer +
+           "\"><Geometries><Geometry Name=\"Body\"/></Geometries><DMXModes><DMXMode Name=\"" + mode +
+           "\" Geometry=\"Body\"><DMXChannels><DMXChannel DMXBreak=\"1\" Offset=\"" + offset +
+           "\" Geometry=\"Body\"><LogicalChannel Attribute=\"Fire\"><ChannelFunction Name=\"Fire\" Attribute=\"Fire\" "
+           "DMXFrom=\"0/1\"/></LogicalChannel></DMXChannel></DMXChannels></DMXMode></DMXModes></FixtureType></GDTF>";
+}
+
+void Backend_Test::mvrImportEdges()
+{
+    // what a rig may bring besides lamps
+    ScopedTestSettings settings;
+    TempUserFolder folder;
+    if (folder.active() == false)
+        QSKIP("the user folder can't be moved in this environment");
+    DtcCore core;
+    PatchManager *patch = core.patch();
+    Doc *doc = core.doc();
+    QLCFixtureDefCache *cache = doc->fixtureDefCache();
+    const QByteArray at = rigAt(0, 0, 4000);
+    auto rig = [](const QByteArray &fixtures, const QList<QPair<QString, QByteArray>> &files) {
+        return makeMvr("<Layer uuid=\"l\" name=\"All\"><ChildList>" + fixtures + "</ChildList></Layer>", files);
+    };
+
+    // a special effect is protected, whatever its channels look like: a jet
+    // that moves, fireworks by their names; a lamp isn't
+    const QByteArray effects = rig(
+        rigFixture("e1", "A", "jet.gdtf", "Standard", "1", at) + rigFixture("e2", "B", "gerb.gdtf", "1ch", "21", at) +
+        rigFixture("e3", "C", "comet.gdtf", "1ch", "31", at) + rigFixture("e4", "D", "line.gdtf", "1ch", "41", at) +
+        rigFixture("e5", "E", "lamp.gdtf", "Standard", "51", at) + rigFixture("e6", "F", "plain.gdtf", "1ch", "71", at),
+        { { "jet.gdtf", changedGdtf({ { "Spot GDTF", "CO2 Jet RGB" } }) },
+          { "gerb.gdtf", plainGdtf("Generic", "Generic gerb line") },
+          { "comet.gdtf", plainGdtf("Generic", "Generic comet, 1 channel") },
+          { "line.gdtf", plainGdtf("Generic", "Línea de fuentes genérica") },
+          { "lamp.gdtf", changedGdtf({ { "Spot GDTF", "Comet Spot" } }) },
+          { "plain.gdtf", plainGdtf("Generic", "Screen") } });
+    for (int again = 0; again < 2; again++)
+    {
+        QVERIFY2(patch->importTableData(effects).startsWith("Imported 6 fixture(s)"), qPrintable(patch->lastError()));
+        for (const char *name : { "A", "B", "C", "D" })
+            QVERIFY2(patch->isProtected(fixtureNamed(doc, name)->id()), name);
+        QCOMPARE(patch->kindOf(fixtureNamed(doc, "A")), QString("co2"));
+        for (const char *name : { "E", "F" })
+            QVERIFY2(patch->isProtected(fixtureNamed(doc, name)->id()) == false, name);
+    }
+    QCOMPARE(doc->fixtures().count(), 6);
+
+    // only the types of the fixtures that come in join the library; two
+    // files called the same, their modes too but for the case; one file
+    // written in two ways; the first break without address: not patched; on
+    // a wall and level, or nowhere: no facing nor place from it
+    const int types = core.library()->gdtfCount();
+    const QByteArray spare = "<Addresses><Address break=\"1\">5.7</Address></Addresses>";
+    const QByteArray edges = rig(
+        rigFixture("f1", "One", "One.gdtf", "1ch", "2.1", "{1,0,0}{0,0,1}{0,-1,0}{0,0,4000}") +
+        rigFixture("f2", "Two", "one.GDTF", "1ch", "2.2", "{1e30,0,0}{0,1e30,0}{0,0,1e30}{1e30,0,0}") +
+        rigFixture("f3", "Three", "other.gdtf", "1CH", "2.3", at) +
+        rigFixture("f4", "Four", "unused.gdtf", "1ch", "0", at, spare) +
+        rigFixture("f5", "Five", "unused.gdtf", "1ch", "200.1", at),
+        { { "One.gdtf", plainGdtf("Maker", "Thing") }, { "other.gdtf", plainGdtf("Maker", "Thing", "1CH") },
+          { "unused.gdtf", plainGdtf("Maker", "Unused") } });
+    const QString done = patch->importTableData(edges);
+    QVERIFY2(done.startsWith("Imported 3 fixture(s): 3 new"), qPrintable(done + patch->lastError()));
+    QCOMPARE(core.library()->gdtfCount(), types + 1);
+    QVERIFY(cache->fixtureDef("Maker", "Unused") == nullptr);
+    for (const char *name : { "One", "Two", "Three" })
+        QCOMPARE(fixtureNamed(doc, name)->fixtureDef(), cache->fixtureDef("Maker", "Thing"));
+    QCOMPARE(patch->aimSettings({ fixtureNamed(doc, "One")->id() }).value("facing").toInt(), 0);
+    QVERIFY(std::isfinite(planOf(doc, fixtureNamed(doc, "Two")).x()));
+
+    // names that would write over the file of another one
+    const QByteArray names = rig(
+        rigFixture("g1", "G1", "a.gdtf", "1ch", "3.1", at) + rigFixture("g2", "G2", "b.gdtf", "1ch", "3.2", at) +
+        rigFixture("g3", "G3", "c.gdtf", "1ch", "3.3", at),
+        { { "a.gdtf", plainGdtf("Maker", "Свет") }, { "b.gdtf", plainGdtf("Maker", "Луч") },
+          { "c.gdtf", plainGdtf("Maker", "Лампа") } });
+    QVERIFY(patch->importTableData(names).contains("couldn't be added to the library"));
+    QCOMPARE(core.library()->gdtfCount(), types + 3);
+    QCOMPARE(fixtureNamed(doc, "G1")->fixtureDef()->model(), QString::fromUtf8("Свет"));
+    QCOMPARE(fixtureNamed(doc, "G2")->fixtureDef()->model(), QString::fromUtf8("Луч (GDTF)"));
+
+    // a channel beyond any universe, and more fixtures than any rig: said at
+    // once
+    QCOMPARE(previewType(patch->tablePreviewData(rig(rigFixture("h", "H", "far.gdtf", "1ch", "4.1", at),
+                                                     { { "far.gdtf", plainGdtf("Maker", "Far", "1ch", "2000000000") } })),
+                         "far").value("status").toString(), QString("generic"));
+    QCOMPARE(patch->tablePreviewData(rig(QByteArray("<Fixture/>").repeated(10001), {})).value("error").toString(),
+             QString("This isn't the rig of a visualizer (MVR)"));
 }
 
 #include "backend_test.moc"

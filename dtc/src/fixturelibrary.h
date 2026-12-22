@@ -35,6 +35,7 @@
 #include "gdtfimporter.h"
 
 class QNetworkAccessManager;
+class QLCFixtureDefCache;
 class QLCFixtureDef;
 class QThread;
 class QNetworkReply;
@@ -155,6 +156,15 @@ public:
      *  they are, installDefinition()); the status says how many, then
      *  libraryChanged. @return how many */
     int installAdded(const QStringList &paths);
+
+    /** The fixture types $gdtf (the files a rig brings) in the library, now:
+     *  none takes the place of one it has (as " (GDTF)" then).
+     *  @return of each one, { manufacturer, model }, empty when it can't be */
+    QVariantList addGdtf(const QList<QByteArray> &gdtf);
+    /** The library has one called like that, or a file that adding it would replace */
+    static bool isTaken(const QLCFixtureDefCache *cache, const QString &manufacturer, const QString &model);
+    /** One called like that can be added: that name is free, or its " (GDTF)" */
+    static bool hasRoom(const QLCFixtureDefCache *cache, const QString &manufacturer, const QString &model);
 
     /*********************************************************************
      * Fixture editor

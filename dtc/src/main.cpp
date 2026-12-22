@@ -266,7 +266,7 @@ int main(int argc, char *argv[])
     parser.addOption(mappingOption);
     QCommandLineOption patchViewOption("patch-view", "Developer: open the Patch page on a view (list, grid, plan, live) or a dialog (limits, limits-all: the limits of every fixture, menu: the fixture menu on the fixtures protected from the grand master; menu-one, menu-free, menu-mixed, menu-effect, menu-identify, menu-plan, menu-edge, menu-unparked: its other states, effect: the special effect of the first protected fixture, matrix, add, share: the GDTF-Share browser of Add fixtures; import: the Import menu; look: the Look menu of the plan, on its Icon entry; show-fixtures: the dialog Fixtures of this show, as the chip of the Patch opens it).", "view");
     parser.addOption(patchViewOption);
-    QCommandLineOption patchImportOption("patch-import", "Developer: the preview of a patch import from this fixture table (CSV).", "file.csv");
+    QCommandLineOption patchImportOption("patch-import", "Developer: the preview of a patch import from this fixture table (CSV) or rig (MVR).", "file.csv");
     parser.addOption(patchImportOption);
     QCommandLineOption patchImportPickOption("patch-import-pick", "Developer: with --patch-import, the library picker of a fixture type of the table (the first one not found).");
     parser.addOption(patchImportPickOption);

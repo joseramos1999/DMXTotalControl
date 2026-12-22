@@ -523,6 +523,51 @@ int FixtureLibrary::installAdded(const QStringList &paths)
     return installed;
 }
 
+bool FixtureLibrary::isTaken(const QLCFixtureDefCache *cache, const QString &manufacturer, const QString &model)
+{
+    return cache->fixtureDef(manufacturer, model) != nullptr ||
+           QFile::exists(gdtfDirectory().filePath(GdtfImporter::qxfName(manufacturer, model)));
+}
+
+bool FixtureLibrary::hasRoom(const QLCFixtureDefCache *cache, const QString &manufacturer, const QString &model)
+{
+    return isTaken(cache, manufacturer, model) == false ||
+           isTaken(cache, manufacturer, model + QStringLiteral(" (GDTF)")) == false;
+}
+
+QVariantList FixtureLibrary::addGdtf(const QList<QByteArray> &gdtf)
+{
+    // shortcut: converted here, the window waits (tens of ms each); as the
+    // other imports do, in a thread, if rigs come with hundreds of types
+    QLCFixtureDefCache *cache = m_doc->fixtureDefCache();
+    auto taken = [cache](const QString &manufacturer, const QString &model) { return isTaken(cache, manufacturer, model); };
+    QVariantList added;
+    GdtfOutcome outcome;
+    for (const QByteArray &data : gdtf)
+    {
+        added.append(QVariantMap());
+        // (two files of the rig may be called the same)
+        const std::unique_ptr<QLCFixtureDef> read(GdtfImporter::read(data, nullptr, nullptr));
+        if (read == nullptr || hasRoom(cache, read->manufacturer(), read->model()) == false)
+            continue;
+        const GdtfImporter::Result result = GdtfImporter::convert(data, gdtfDirectory(), taken);
+        std::unique_ptr<QLCFixtureDef> def(new QLCFixtureDef());
+        if (result.ok == false || def->loadXML(result.file) != QFile::NoError)
+            continue;
+        def->setDefinitionSourceFile(result.file);
+        def->setIsUser(true);
+        def->setLoaded(true);
+        if (cache->addFixtureDef(def.get()) == false)
+            continue;
+        def.release();
+        added.last() = QVariantMap({ { "manufacturer", result.manufacturer }, { "model", result.model } });
+        addConverted(&outcome, GdtfJob(), result);
+    }
+    m_share->recordImports(outcome.records);
+    emit libraryChanged();
+    return added;
+}
+
 int FixtureLibrary::importZip(const QString &path, const QDir &target, QStringList *written)
 {
     QZipReader zip(path);

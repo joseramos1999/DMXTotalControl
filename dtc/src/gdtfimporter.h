@@ -97,7 +97,8 @@ public:
      *  written to $wheelsDir when given; $info gets its fixture type id and
      *  revision, when given. The caller owns it */
     static QLCFixtureDef *read(const QByteArray &gdtf, QString *error, QStringList *warnings,
-                               const QDir *wheelsDir = nullptr, Info *info = nullptr);
+                               const QDir *wheelsDir = nullptr, Info *info = nullptr,
+                               const std::function<bool(const QString &, const QString &)> &taken = nullptr);
 
     /** CIE 1931 xyY ("0.3127,0.3290,100") to an sRGB colour at full brightness */
     static QColor cieToColor(const QString &xyY);

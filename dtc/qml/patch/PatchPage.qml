@@ -721,9 +721,9 @@ Item {
                         onTriggered: importChoiceDialog.start()
                     }
                     MenuSection {}
-                    // the fixture table a visualizer exports
+                    // the rig or the fixture table a visualizer exports
                     ActionMenuItem {
-                        text: qsTr("Patch from a visualizer (CSV)…")
+                        text: qsTr("Patch from a visualizer (MVR or CSV)…")
                         glyph: Theme.iconTable
                         onTriggered: tableFileDialog.start()
                     }
@@ -2255,7 +2255,7 @@ Item {
         id: tableFileDialog
         kind: "patchtable"
         title: qsTr("Import the patch of a visualizer")
-        nameFilters: [qsTr("Fixture tables (*.csv)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Rigs and fixture tables (*.mvr *.csv)"), qsTr("All files (*)")]
         onAccepted: tableImportDialog.openFile(selectedFile)
     }
 

@@ -19,11 +19,25 @@
 
 #include <QRegularExpression>
 #include <QStringDecoder>
+#include <QXmlStreamReader>
+#include <QMatrix4x4>
+#include <QBuffer>
 #include <QHash>
 #include <QSet>
+#include <QMap>
+#include <algorithm>
 #include <cmath>
+#include <tuple>
+
+// QZipReader moved from QtGui to QtCore in recent Qt versions
+#if __has_include(<QtCore/private/qzipreader_p.h>)
+#include <QtCore/private/qzipreader_p.h>
+#else
+#include <QtGui/private/qzipreader_p.h>
+#endif
 
 #include "patchtable.h"
+#include "gdtfimporter.h"
 #include "qlcfixturedefcache.h"
 #include "qlcfixturemode.h"
 #include "qlcfixturedef.h"
@@ -35,11 +49,298 @@ static const qreal kModeSimilarity = 0.5;
 
 static const QString kGdtfSuffix = QStringLiteral(" (GDTF)");
 
-PatchTable::Table PatchTable::read(const QByteArray &data, const QString &fileName)
+PatchTable::Table PatchTable::read(const QByteArray &data)
 {
-    // (one format for now: the table as CSV, whatever the file is called)
-    Q_UNUSED(fileName)
-    return readCsv(data);
+    if (data.startsWith("PK") == false)
+        return readCsv(data);
+    QBuffer buffer;
+    buffer.setData(data);
+    buffer.open(QIODevice::ReadOnly);
+    return readMvr(&buffer);
+}
+
+/*********************************************************************
+ * MVR
+ *********************************************************************/
+
+/* What is read of a rig at most, its scene and its fixture types (a few MB
+ * each the largest known), its fixtures, and how deep its objects may be one
+ * inside another */
+static const qint64 kMaxRigBytes = 512 * 1024 * 1024;
+static const int kMaxRigFixtures = 10000;
+static const int kMaxRigDepth = 64;
+
+namespace
+{
+struct RigFixture
+{
+    PatchTable::Row row;
+    /** The GDTF file it names */
+    QString spec;
+    /** Where it is: in its parent, and in the scene once it is all read */
+    QMatrix4x4 place;
+};
+}
+
+/* "{u1,u2,u3}{v1,v2,v3}{w1,w2,w3}{o1,o2,o3}": the axes of an object and its
+ * place (mm) in its parent. Not that: where its parent is */
+static QMatrix4x4 rigMatrix(const QString &text)
+{
+    static const QRegularExpression between(QStringLiteral("[{},\\s]+"));
+    QList<float> v;
+    for (const QString &number : text.split(between, Qt::SkipEmptyParts))
+    {
+        bool ok = false;
+        v.append(number.toFloat(&ok));
+        if (ok == false || qIsFinite(v.last()) == false)
+            return QMatrix4x4();
+    }
+    if (v.count() != 12)
+        return QMatrix4x4();
+    return QMatrix4x4(v[0], v[3], v[6], v[9],
+                      v[1], v[4], v[7], v[10],
+                      v[2], v[5], v[8], v[11],
+                      0, 0, 0, 1);
+}
+
+/* "2.1" (universe and address) or 513 (counted from the first universe on) */
+static QPair<int, int> rigAddress(const QString &text)
+{
+    const QStringList parts = text.trimmed().split(QLatin1Char('.'));
+    if (parts.count() == 2)
+        return { parts.first().toInt(), parts.last().toInt() };
+    const int from = parts.first().toInt() - 1;
+    return from < 0 ? QPair<int, int>(0, 0) : QPair<int, int>(from / 512 + 1, from % 512 + 1);
+}
+
+/* What $xml says of one object, and the fixtures in it: a layer, a group, a
+ * truss... may hold others, placed from where it is */
+static void readRigObject(QXmlStreamReader &xml, QString layer, QStringList groups, int depth, QList<RigFixture> *out)
+{
+    const bool isFixture = xml.name() == QLatin1String("Fixture");
+    const QString name = xml.attributes().value(QLatin1String("name")).toString().trimmed();
+    if (xml.name() == QLatin1String("Layer"))
+        layer = name;
+    else if (xml.name() == QLatin1String("GroupObject") && name.isEmpty() == false)
+        groups.append(name);
+
+    RigFixture self;
+    PatchTable::Row &row = self.row;
+    row.line = int(xml.lineNumber());
+    row.unit = name;
+    row.layer = layer;
+    row.groups = groups;
+    row.identifier = xml.attributes().value(QLatin1String("uuid")).toString().trimmed();
+    QMatrix4x4 place;
+    QMap<int, QPair<int, int>> breaks;
+    int id = 0;
+    const qsizetype first = out->count();
+    if (first >= kMaxRigFixtures)
+    {
+        xml.raiseError();
+        return;
+    }
+
+    auto text = [&xml]() { return xml.readElementText(QXmlStreamReader::SkipChildElements).trimmed(); };
+    while (xml.readNextStartElement())
+    {
+        // (compared before it is read: the name goes with the text)
+        const QString tag = xml.name().toString();
+        if (tag == QLatin1String("Matrix"))
+        {
+            place = rigMatrix(text());
+            row.hasPosition = true;
+        }
+        else if (tag == QLatin1String("ChildList"))
+        {
+            while (xml.readNextStartElement())
+            {
+                if (depth < kMaxRigDepth)
+                    readRigObject(xml, layer, groups, depth + 1, out);
+                else
+                    xml.skipCurrentElement();
+            }
+        }
+        else if (isFixture == false)
+        {
+            xml.skipCurrentElement();
+        }
+        else if (tag == QLatin1String("GDTFSpec"))
+        {
+            self.spec = text();
+        }
+        else if (tag == QLatin1String("GDTFMode"))
+        {
+            row.mode = text();
+        }
+        else if (tag == QLatin1String("FixtureIDNumeric"))
+        {
+            row.number = qMax(0, text().toInt());
+        }
+        else if (tag == QLatin1String("FixtureID"))
+        {
+            id = qMax(0, text().toInt());
+        }
+        else if (tag == QLatin1String("DMXInvertPan"))
+        {
+            row.invertPanGiven = true;
+            row.invertPan = text() == QLatin1String("true");
+        }
+        else if (tag == QLatin1String("DMXInvertTilt"))
+        {
+            row.invertTiltGiven = true;
+            row.invertTilt = text() == QLatin1String("true");
+        }
+        else if (tag == QLatin1String("Addresses"))
+        {
+            while (xml.readNextStartElement())
+            {
+                const int number = xml.attributes().value(QLatin1String("break")).toInt();
+                const QPair<int, int> address = rigAddress(text());
+                if (breaks.contains(number) == false)
+                    breaks.insert(number, address);
+            }
+        }
+        else
+        {
+            xml.skipCurrentElement();
+        }
+    }
+
+    if (isFixture)
+    {
+        if (row.number == 0)
+            row.number = id;
+        // (its first break without an address: not patched, whatever the others have)
+        if (breaks.isEmpty() == false)
+            std::tie(row.universe, row.address) = breaks.take(breaks.firstKey());
+        for (const QPair<int, int> &other : std::as_const(breaks))
+        {
+            if (other.second <= 0 || row.secondBreak)
+                continue;
+            row.secondBreak = true;
+            std::tie(row.secondUniverse, row.secondAddress) = other;
+        }
+        out->insert(first, self);
+    }
+    // where they are in what holds this one
+    for (qsizetype i = first; i < out->count(); i++)
+        (*out)[i].place = place * out->at(i).place;
+}
+
+PatchTable::Table PatchTable::readMvr(QIODevice *device)
+{
+    Table table;
+    table.error = NotARig;
+    QZipReader zip(device);
+    const QList<QZipReader::FileInfo> entries = zip.fileInfoList();
+    qint64 room = kMaxRigBytes;
+    auto entry = [&](const QString &name) {
+        for (const QZipReader::FileInfo &info : entries)
+        {
+            if (info.isFile == false || info.filePath.compare(name, Qt::CaseInsensitive) != 0)
+                continue;
+            room -= info.size;
+            return room < 0 ? QByteArray() : GdtfImporter::zipFileData(zip, info.filePath);
+        }
+        return QByteArray();
+    };
+
+    QList<RigFixture> fixtures;
+    QXmlStreamReader xml(entry(QStringLiteral("GeneralSceneDescription.xml")));
+    if (xml.readNextStartElement() == false || xml.name() != QLatin1String("GeneralSceneDescription"))
+        return table;
+    while (xml.readNextStartElement())
+    {
+        if (xml.name() != QLatin1String("Scene"))
+        {
+            xml.skipCurrentElement();
+            continue;
+        }
+        while (xml.readNextStartElement())
+        {
+            if (xml.name() != QLatin1String("Layers"))
+            {
+                xml.skipCurrentElement();
+                continue;
+            }
+            while (xml.readNextStartElement())
+                readRigObject(xml, QString(), QStringList(), 0, &fixtures);
+        }
+    }
+    if (xml.hasError())
+        return table;
+    table.error = NoError;
+
+    static const QString suffix = QStringLiteral(".gdtf");
+    QHash<QString, Definition> files;
+    for (RigFixture &fixture : fixtures)
+    {
+        // (some programs leave the extension out)
+        QString spec = fixture.spec;
+        if (spec.endsWith(suffix, Qt::CaseInsensitive))
+            spec.chop(suffix.size());
+        const QString fileKey = spec.toLower();
+        if (spec.isEmpty() == false && files.contains(fileKey) == false)
+        {
+            Definition file;
+            file.gdtf = entry(spec + suffix);
+            if (file.gdtf.isEmpty())
+                file.gdtf = entry(spec);
+            if (file.gdtf.isEmpty() == false)
+                file.def.reset(GdtfImporter::read(file.gdtf, nullptr, nullptr));
+            files.insert(fileKey, file);
+        }
+        const Definition file = files.value(fileKey);
+
+        Row &row = fixture.row;
+        const QLCFixtureMode *mode = nullptr;
+        if (file.def != nullptr)
+        {
+            row.fixture = file.def->manufacturer() + QLatin1Char(' ') + file.def->model();
+            for (const QLCFixtureMode *m : file.def->modes())
+            {
+                if (m->name().compare(row.mode, Qt::CaseInsensitive) == 0)
+                    mode = m;
+            }
+            if (mode == nullptr && (row.mode.isEmpty() || file.def->modes().count() == 1) && file.def->modes().isEmpty() == false)
+                mode = file.def->modes().first();
+        }
+        else
+        {
+            // "Maker@Model_name@revision"
+            row.fixture = spec.split(QLatin1Char('@')).mid(0, 2).join(QLatin1Char(' ')).replace(QLatin1Char('_'), QLatin1Char(' ')).trimmed();
+        }
+        if (mode != nullptr)
+        {
+            row.mode = mode->name();
+            row.channels = int(mode->channels().count());
+            // (two files called the same: the type is the first one's)
+            const QString key = typeKey(row.fixture, row.mode, row.channels);
+            if (table.definitions.contains(key) == false)
+                table.definitions.insert(key, file);
+        }
+
+        // (sizes one inside another may give no number, or no stage)
+        const float *place = fixture.place.constData();
+        row.hasPosition = row.hasPosition && std::all_of(place, place + 16, [](float v) { return qAbs(v) < 1e7f; });
+        // the scene has its height in z and goes away from the audience in y
+        const QVector3D at = fixture.place.column(3).toVector3D();
+        row.position = QVector3D(at.x(), at.z(), -at.y());
+        row.hasRotation = row.hasPosition;
+        if (fixture.place.mapVector(QVector3D(0, 0, 1)).normalized().z() < -0.01f)
+            row.rotation = QVector3D(180, 0, 0);
+        const QVector3D back = fixture.place.mapVector(QVector3D(0, 1, 0));
+        // (on a wall and level: it faces no side of the plan)
+        row.hasFacing = row.hasPosition && std::hypot(back.x(), back.y()) > 0.01f * back.length();
+        row.facing = float(qRadiansToDegrees(std::atan2(double(back.x()), double(back.y()))));
+
+        if (row.layer.isEmpty() == false && table.layers.contains(row.layer) == false)
+            table.layers.append(row.layer);
+        table.hasGroups = table.hasGroups || row.groups.isEmpty() == false;
+        table.rows.append(row);
+    }
+    return table;
 }
 
 /*********************************************************************

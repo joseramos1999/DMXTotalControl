@@ -57,7 +57,7 @@ struct KindWords
 };
 const KindWords kKindWords[] = {
     { "co2", "cryo", "", "(?<![a-z])co2|co2(?=[a-z])" },
-    { "flame", "flame|flamme|fiamm|fire(?!fly|ball| ?exit)|fuego|feuer|pyro|pirotec", "llamas?|fogo|chamas?|(?<!plein[ _-])feu|piros?", "" },
+    { "flame", "flame|flamme|fiamm|fire(?!fly|ball| ?exit)|fuego|feuer|pyro|pirotec|air ?burst|flash ?pot|bengala", "gerbs?|llamas?|fogo|chamas?|(?<!plein[ _-])feu|piros?", "" },
     { "spark", "spark(?!l)|chispa|etincel|scintill|funken|faisc", "", "" },
     { "confetti", "confet|konfet|streamer|serpentin|coriandol", "", "" },
     { "bubbles", "bubbl|burbuj|bolha|seifenblase", "bolle|bulles?", "" },

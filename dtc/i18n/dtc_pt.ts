@@ -10151,10 +10151,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Import a patch</source>
         <translation>Importar um patch</translation>
     </message>
-    <message>
-        <source>The fixture table (CSV) your visualizer exports. Check what each type of fixture becomes: nothing changes until you press Import.</source>
-        <translation>A tabela de fixtures (CSV) que o seu programa de visualização exporta. Confira no que cada tipo de fixture se transforma: nada muda até você clicar em Importar.</translation>
-    </message>
     <message numerus="yes">
         <source>%n fixture(s) in the table</source>
         <translation>
@@ -10325,6 +10321,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>The plan opens as the audience sees the rig: the highest fixtures at the top. “From the front”, on the plan, changes the view.</source>
         <translation>A planta abre como o público vê a montagem: os fixtures mais altos no alto. “De frente”, na planta, muda a vista.</translation>
+    </message>
+    <message>
+        <source>In the file: it joins your library</source>
+        <translation>No arquivo: é adicionado à sua biblioteca</translation>
+    </message>
+    <message>
+        <source>The rig (MVR) or the fixture table (CSV) your visualizer exports. Check what each type of fixture becomes: nothing changes until you press Import.</source>
+        <translation>A montagem (MVR) ou a tabela de fixtures (CSV) que o seu programa de visualização exporta. Confira no que cada tipo de fixture se transforma: nada muda até você clicar em Importar.</translation>
     </message>
 </context>
 <context>
@@ -10839,6 +10843,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Saved selections</source>
         <translation>Seleções salvas</translation>
+    </message>
+    <message>
+        <source>This isn&apos;t the rig of a visualizer (MVR)</source>
+        <translation>Isto não é a montagem de um programa de visualização (MVR)</translation>
+    </message>
+    <message>
+        <source>%1: its fixture type couldn&apos;t be added to the library</source>
+        <translation>%1: não foi possível adicionar o tipo de fixture dele à biblioteca</translation>
     </message>
 </context>
 <context>
@@ -11364,16 +11376,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Todos os arquivos (*)</translation>
     </message>
     <message>
-        <source>Patch from a visualizer (CSV)…</source>
-        <translation>Patch de um programa de visualização (CSV)…</translation>
-    </message>
-    <message>
         <source>Import the patch of a visualizer</source>
         <translation>Importar o patch de um programa de visualização</translation>
-    </message>
-    <message>
-        <source>Fixture tables (*.csv)</source>
-        <translation>Tabelas de fixtures (*.csv)</translation>
     </message>
     <message>
         <source>Icon</source>
@@ -11715,6 +11719,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Their values are removed from every scene. It can be undone (Ctrl+Z).</source>
         <translation>Os valores deles são removidos de todas as cenas. Dá para desfazer (Ctrl+Z).</translation>
+    </message>
+    <message>
+        <source>Patch from a visualizer (MVR or CSV)…</source>
+        <translation>Patch de um programa de visualização (MVR ou CSV)…</translation>
+    </message>
+    <message>
+        <source>Rigs and fixture tables (*.mvr *.csv)</source>
+        <translation>Montagens e tabelas de fixtures (*.mvr *.csv)</translation>
     </message>
 </context>
 <context>

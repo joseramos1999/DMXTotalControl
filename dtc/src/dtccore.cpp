@@ -229,6 +229,7 @@ DtcCore::DtcCore(QObject *parent)
     m_patch->setRetyper([this](const QList<PatchManager::NewType> &types, const std::function<void()> &apply) {
         return m_clone->retype(types, apply);
     });
+    m_patch->setTypeAdder([this](const QList<QByteArray> &gdtf) { return m_library->addGdtf(gdtf); });
     m_commands->setCopyFrom([this](const QList<quint32> &from) { return m_clone->toProgrammer(from); });
     m_stage = new StageItems(m_doc, m_patch, this);
     m_mixer = new LiveMixer(m_doc, this);

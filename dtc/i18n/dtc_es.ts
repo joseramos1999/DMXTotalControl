@@ -10152,10 +10152,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Import a patch</source>
         <translation>Importar un patch</translation>
     </message>
-    <message>
-        <source>The fixture table (CSV) your visualizer exports. Check what each type of fixture becomes: nothing changes until you press Import.</source>
-        <translation>La tabla de fixtures (CSV) que exporta tu programa de visualización. Revisa en qué se convierte cada tipo de fixture: nada cambia hasta que pulses Importar.</translation>
-    </message>
     <message numerus="yes">
         <source>%n fixture(s) in the table</source>
         <translation>
@@ -10326,6 +10322,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The plan opens as the audience sees the rig: the highest fixtures at the top. “From the front”, on the plan, changes the view.</source>
         <translation>El plano se abre como ve el montaje el público: los fixtures más altos arriba. «De frente», en el plano, cambia la vista.</translation>
+    </message>
+    <message>
+        <source>In the file: it joins your library</source>
+        <translation>En el archivo: se añade a tu biblioteca</translation>
+    </message>
+    <message>
+        <source>The rig (MVR) or the fixture table (CSV) your visualizer exports. Check what each type of fixture becomes: nothing changes until you press Import.</source>
+        <translation>El montaje (MVR) o la tabla de fixtures (CSV) que exporta tu programa de visualización. Revisa en qué se convierte cada tipo de fixture: nada cambia hasta que pulses Importar.</translation>
     </message>
 </context>
 <context>
@@ -10840,6 +10844,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Saved selections</source>
         <translation>Selecciones guardadas</translation>
+    </message>
+    <message>
+        <source>This isn&apos;t the rig of a visualizer (MVR)</source>
+        <translation>Esto no es el montaje de un programa de visualización (MVR)</translation>
+    </message>
+    <message>
+        <source>%1: its fixture type couldn&apos;t be added to the library</source>
+        <translation>%1: su tipo de fixture no se ha podido añadir a la biblioteca</translation>
     </message>
 </context>
 <context>
@@ -11365,16 +11377,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Añade los fixtures de tu montaje para empezar</translation>
     </message>
     <message>
-        <source>Patch from a visualizer (CSV)…</source>
-        <translation>Patch de un programa de visualización (CSV)…</translation>
-    </message>
-    <message>
         <source>Import the patch of a visualizer</source>
         <translation>Importar el patch de un programa de visualización</translation>
-    </message>
-    <message>
-        <source>Fixture tables (*.csv)</source>
-        <translation>Tablas de fixtures (*.csv)</translation>
     </message>
     <message>
         <source>Icon</source>
@@ -11716,6 +11720,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Their values are removed from every scene. It can be undone (Ctrl+Z).</source>
         <translation>Sus valores se eliminan de todas las escenas. Se puede deshacer (Ctrl+Z).</translation>
+    </message>
+    <message>
+        <source>Patch from a visualizer (MVR or CSV)…</source>
+        <translation>Patch de un programa de visualización (MVR o CSV)…</translation>
+    </message>
+    <message>
+        <source>Rigs and fixture tables (*.mvr *.csv)</source>
+        <translation>Montajes y tablas de fixtures (*.mvr *.csv)</translation>
     </message>
 </context>
 <context>

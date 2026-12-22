@@ -20,19 +20,24 @@
 #ifndef PATCHTABLE_H
 #define PATCHTABLE_H
 
+#include <QByteArray>
 #include <QStringList>
 #include <QVector3D>
+#include <QHash>
 #include <QList>
 #include <functional>
+#include <memory>
 
 class QLCFixtureDefCache;
+class QLCFixtureDef;
+class QIODevice;
 
 /**
- * The fixture table a visualizer exports (CSV): its rows read into what the
- * patch needs, and the fixtures of the library that match their types.
+ * The fixture table a visualizer exports (CSV), or its rig (MVR): its rows
+ * read into what the patch needs, and the fixtures of the library that match
+ * their types.
  * Everything here is static and knows nothing of a show: PatchManager plans
  * and makes the import with it (patchimport.cpp), the tests call it directly.
- * Other formats of the same table (MVR) can come in through read().
  */
 class PatchTable
 {
@@ -66,6 +71,10 @@ public:
         /** How it is turned (degrees about x, y and z; an empty one: 0) */
         bool hasRotation = false;
         QVector3D rotation;
+        /** Which way it faces on the plan (degrees, 0: the audience); a CSV
+         *  doesn't say it in a way that is known */
+        bool hasFacing = false;
+        float facing = 0;
         /** Yes or No in the table; not given: the columns aren't there or are empty */
         bool invertPanGiven = false;
         bool invertPan = false;
@@ -86,7 +95,14 @@ public:
     {
         NoError,
         Empty,          ///< nothing in it
-        MissingColumns  ///< not the table: the required columns aren't there
+        MissingColumns, ///< not the table: the required columns aren't there
+        NotARig         ///< a zip with no scene of a visualizer, or a broken one
+    };
+    /** A fixture type the file brings (MVR) */
+    struct Definition
+    {
+        QByteArray gdtf;
+        std::shared_ptr<QLCFixtureDef> def;
     };
     struct Table
     {
@@ -99,11 +115,17 @@ public:
         QStringList layers;
         /** Whether a row has names in the "Groups" column */
         bool hasGroups = false;
+        /** By typeKey(): the types of its rows that come in the file */
+        QHash<QString, Definition> definitions;
     };
 
-    /** The table in $data. $fileName tells the format (only CSV for now) */
-    static Table read(const QByteArray &data, const QString &fileName = QString());
+    /** The table in $data: a rig (MVR, a zip) or a CSV */
+    static Table read(const QByteArray &data);
     static Table readCsv(const QByteArray &data);
+    /** The fixtures of a rig (MVR, DIN SPEC 15801) as rows: the type and
+     *  the mode of the GDTF each one names, its first DMX break, where it is
+     *  with the groups and layers it is in, and its uuid */
+    static Table readMvr(QIODevice *device);
 
     /*********************************************************************
      * CSV

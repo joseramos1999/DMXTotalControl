@@ -24,7 +24,7 @@ import DMXTotalControl
 import DMXTotalControl.Backend
 
 /**
- * Patch import: the fixture table (CSV) a visualizer exports. What the
+ * Patch import: the fixture table (CSV) or the rig (MVR) a visualizer exports. What the
  * import would do (each fixture type of the table and what it patches, the
  * options, the problems); nothing changes until Import. Open it with
  * openFile().
@@ -131,6 +131,7 @@ Popup {
         case "exact": return qsTr("Exact")
         case "channels": return qsTr("By channel count")
         case "similar": return qsTr("Similar name")
+        case "file": return qsTr("In the file: it joins your library")
         case "remembered": return qsTr("Remembered")
         case "manual": return qsTr("Chosen by hand")
         case "generic": return qsTr("Not in the library")
@@ -171,6 +172,7 @@ Popup {
     height: Math.min(700, parent ? parent.height - 60 : 700)
     modal: true
     padding: 18
+    onClosed: Core.patch.closeTable()
 
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
 
@@ -227,7 +229,7 @@ Popup {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: qsTr("The fixture table (CSV) your visualizer exports. Check what each type of fixture becomes: nothing changes until you press Import.")
+            text: qsTr("The rig (MVR) or the fixture table (CSV) your visualizer exports. Check what each type of fixture becomes: nothing changes until you press Import.")
             color: Theme.textDim
         }
 

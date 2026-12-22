@@ -17,8 +17,8 @@
   limitations under the License.
 */
 
-/* PatchManager: the patch import from the fixture table (CSV) a visualizer
- * exports. PatchTable reads the table and finds the fixtures of the library;
+/* PatchManager: the patch import from the fixture table (CSV) or the rig
+ * (MVR) a visualizer exports. PatchTable reads it and finds the fixtures of the library;
  * here the rows become fixtures of the show (new ones, or the ones imported
  * earlier, updated), with their numbers, groups and place in the plan */
 
@@ -30,7 +30,9 @@
 #include <algorithm>
 #include <cmath>
 
+#include <QRegularExpression>
 #include "patchmanager.h"
+#include "fixturelibrary.h"
 #include "patchtable.h"
 #include "qlcfixturedefcache.h"
 #include "monitorproperties.h"
@@ -71,7 +73,7 @@ struct PatchManager::TablePlan
         QString mode;
         int channels = 0;
         int count = 0;
-        /** exact, similar, channels, remembered, manual, generic, skip */
+        /** exact, similar, channels, file, remembered, manual, generic, skip */
         QString status;
         bool generic = false;
         bool skip = false;
@@ -143,6 +145,13 @@ struct PatchManager::TablePlan
     QVariantMap choices;
 };
 
+struct PatchManager::RigFile
+{
+    QString path;
+    QDateTime modified;
+    PatchTable::Table table;
+};
+
 /* A moving head: what Follow aims (the aim setup is kept for these) */
 static bool aimableMode(const QLCFixtureMode *mode)
 {
@@ -156,22 +165,53 @@ static bool aimableMode(const QLCFixtureMode *mode)
     return false;
 }
 
-static QByteArray readFile(const QUrl &file, QString *error)
+/* The protected special effect a type called $name that came in a rig is,
+ * when what was made of its channels ($kind) isn't one */
+static QString effectOfRig(const QString &name, const QString &kind)
+{
+    if (PatchManager::protectedByDefault(kind))
+        return QString();
+    const QString said = PatchManager::kindFromWords(name);
+    if (PatchManager::protectedByDefault(said))
+        return said;
+    // the fireworks, when nothing else is known of it: words that mean other
+    // things in the name of a lamp
+    static const QRegularExpression fireworks(QStringLiteral(
+        "\\b(comet\\w*|komet\\w*|min(e|es|a|as|en)|waterfalls?|wasserfall\\w*|cascad\\w*|cascat\\w*|cakes?|fuentes?|fontain\\w*|fontan\\w*)\\b"));
+    return kind == QLatin1String("other") && PatchManager::nameWords(name).contains(fireworks) ? QStringLiteral("flame") : QString();
+}
+
+QString PatchManager::readTable(const QUrl &file, TablePlan *plan)
 {
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
-    // (another kind of file chosen with "All files": not read whole)
-    if (QFileInfo(path).size() > kMaxTableBytes)
-    {
-        *error = PatchManager::tr("%1 is too big for a fixture table").arg(QFileInfo(path).fileName());
-        return QByteArray();
-    }
+    const QFileInfo info(path);
     QFile f(path);
     if (f.open(QIODevice::ReadOnly) == false)
+        return tr("Unable to read %1").arg(info.fileName());
+    // a rig brings its 3D models too: what is needed of it is read once, not
+    // for each preview
+    if (f.peek(2) == "PK")
     {
-        *error = PatchManager::tr("Unable to read %1").arg(QFileInfo(path).fileName());
-        return QByteArray();
+        if (m_rig == nullptr || m_rig->path != path || m_rig->modified != info.lastModified())
+            m_rig = std::make_shared<RigFile>(RigFile({ path, info.lastModified(), PatchTable::readMvr(&f) }));
+        plan->table = m_rig->table;
+        return QString();
     }
-    return f.readAll();
+    // (another kind of file chosen with "All files": not read whole)
+    if (f.size() > kMaxTableBytes)
+        return tr("%1 is too big for a fixture table").arg(info.fileName());
+    plan->table = PatchTable::read(f.readAll());
+    return QString();
+}
+
+void PatchManager::closeTable()
+{
+    m_rig.reset();
+}
+
+void PatchManager::setTypeAdder(const std::function<QVariantList(const QList<QByteArray> &)> &adder)
+{
+    m_typeAdder = adder;
 }
 
 QString PatchManager::importIdentifier(quint32 id) const
@@ -184,10 +224,14 @@ QString PatchManager::importType(quint32 id) const
     return m_importTypes.value(id);
 }
 
-void PatchManager::planTable(const QByteArray &data, const QVariantMap &options, TablePlan *plan) const
+void PatchManager::planTable(const QVariantMap &options, TablePlan *plan) const
 {
-    plan->table = PatchTable::read(data);
     const PatchTable::Table &table = plan->table;
+    if (table.error == PatchTable::NotARig)
+    {
+        plan->error = tr("This isn't the rig of a visualizer (MVR)");
+        return;
+    }
     if (table.error == PatchTable::Empty)
     {
         plan->error = tr("The file is empty");
@@ -272,6 +316,18 @@ void PatchManager::planTable(const QByteArray &data, const QVariantMap &options,
         }
 
         const PatchTable::Match match = PatchTable::match(library, type.fixture, type.mode, type.channels);
+        // the type comes in the file: that one, but for one of the library
+        // that is the same (its channels may be another version's otherwise)
+        const std::shared_ptr<QLCFixtureDef> own = table.definitions.value(type.key).def;
+        if (own != nullptr && own->mode(type.mode) != nullptr && (match.how != PatchTable::Exact || match.channels != type.channels) &&
+            FixtureLibrary::hasRoom(cache, own->manufacturer(), own->model()))
+        {
+            type.status = QStringLiteral("file");
+            type.def = own.get();
+            type.fxMode = own->mode(type.mode);
+            type.dtcChannels = type.channels;
+            return;
+        }
         QLCFixtureDef *def = match.how != PatchTable::NotFound ? cache->fixtureDef(match.manufacturer, match.model) : nullptr;
         QLCFixtureMode *mode = def != nullptr ? def->mode(match.mode) : nullptr;
         if (def != nullptr && mode != nullptr)
@@ -326,6 +382,11 @@ void PatchManager::planTable(const QByteArray &data, const QVariantMap &options,
             {
                 type.kind = fixtureKind(type.def->manufacturer(), type.def->model(),
                                         QLCFixtureDef::typeToString(type.def->type()), row.unit);
+                // (one that came in the file: its type was guessed from its
+                // channels, and a CO2 jet with colours looks like a lamp)
+                const QString said = table.definitions.contains(type.key) ? effectOfRig(type.fixture, type.kind) : QString();
+                if (said.isEmpty() == false)
+                    type.icon = type.kind = said;
             }
             t = int(plan->types.count());
             plan->types.append(type);
@@ -767,11 +828,11 @@ QVariantMap PatchManager::previewMap(const TablePlan &plan) const
 
 QVariantMap PatchManager::tablePreview(const QUrl &file, const QVariantMap &options)
 {
-    QString error;
-    const QByteArray data = readFile(file, &error);
-    if (error.isEmpty() == false)
-        return QVariantMap({ { "ok", false }, { "error", error } });
-    QVariantMap map = tablePreviewData(data, options);
+    TablePlan plan;
+    plan.error = readTable(file, &plan);
+    if (plan.error.isEmpty())
+        planTable(options, &plan);
+    QVariantMap map = previewMap(plan);
     map.insert("fileName", QFileInfo(file.isLocalFile() ? file.toLocalFile() : file.toString()).fileName());
     return map;
 }
@@ -779,36 +840,85 @@ QVariantMap PatchManager::tablePreview(const QUrl &file, const QVariantMap &opti
 QVariantMap PatchManager::tablePreviewData(const QByteArray &data, const QVariantMap &options)
 {
     TablePlan plan;
-    planTable(data, options, &plan);
+    plan.table = PatchTable::read(data);
+    planTable(options, &plan);
     return previewMap(plan);
 }
 
 QString PatchManager::importTable(const QUrl &file, const QVariantMap &options)
 {
-    QString error;
-    const QByteArray data = readFile(file, &error);
-    if (error.isEmpty() == false)
-    {
-        m_lastError = error;
-        return QString();
-    }
-    return importTableData(data, options);
+    TablePlan plan;
+    m_lastError = readTable(file, &plan);
+    return m_lastError.isEmpty() ? importPlan(plan, options) : QString();
 }
 
 QString PatchManager::importTableData(const QByteArray &data, const QVariantMap &options)
 {
-    m_lastError.clear();
     TablePlan plan;
-    planTable(data, options, &plan);
-    if (plan.error.isEmpty() == false)
-    {
-        m_lastError = plan.error;
+    plan.table = PatchTable::read(data);
+    return importPlan(plan, options);
+}
+
+QString PatchManager::importPlan(TablePlan &plan, const QVariantMap &options)
+{
+    m_lastError.clear();
+    auto refused = [&]() {
+        if (plan.error.isEmpty() == false)
+            m_lastError = plan.error;
+        else if (plan.items.isEmpty() && plan.removed.isEmpty())
+            m_lastError = plan.problems.isEmpty() ? tr("Nothing to import") : tr("Nothing to import: %1").arg(plan.problems.last());
+        return m_lastError.isEmpty() == false;
+    };
+    planTable(options, &plan);
+    if (refused())
         return QString();
+
+    // the types that come in the file join the library first, and the rows
+    // are planned again with the ones there: chosen by hand, whatever they
+    // are called now
+    QList<QByteArray> files;
+    QHash<const QLCFixtureDef *, int> fileOf;
+    for (const TablePlan::Item &item : std::as_const(plan.items))
+    {
+        const TablePlan::Type &type = plan.types.at(item.type);
+        if (type.status != QLatin1String("file") || fileOf.contains(type.def))
+            continue;
+        const QByteArray gdtf = plan.table.definitions.value(type.key).gdtf;
+        if (files.contains(gdtf) == false)
+            files.append(gdtf);
+        fileOf.insert(type.def, int(files.indexOf(gdtf)));
     }
-    if (plan.items.isEmpty() && plan.removed.isEmpty())
+    if (files.isEmpty() == false)
     {
-        m_lastError = plan.problems.isEmpty() ? tr("Nothing to import") : tr("Nothing to import: %1").arg(plan.problems.last());
-        return QString();
+        const QVariantList added = m_typeAdder ? m_typeAdder(files) : QVariantList();
+        QVariantMap choices = options.value(QStringLiteral("choices")).toMap();
+        QStringList lost;
+        for (const TablePlan::Type &type : std::as_const(plan.types))
+        {
+            if (fileOf.contains(type.def) == false)
+                continue;
+            QVariantMap choice = added.value(fileOf.value(type.def)).toMap();
+            if (choice.isEmpty())
+            {
+                lost.append(tr("%1: its fixture type couldn't be added to the library").arg(type.fixture));
+                continue;
+            }
+            choice.insert(QStringLiteral("mode"), type.fxMode->name());
+            choices.insert(type.key, choice);
+        }
+        QVariantMap again = options;
+        again.insert(QStringLiteral("choices"), choices);
+        TablePlan now;
+        now.table = plan.table;
+        // (they are in the library, or can't be; which ones came stays known)
+        for (PatchTable::Definition &definition : now.table.definitions)
+            definition = PatchTable::Definition();
+        planTable(again, &now);
+        now.problems.append(lost);
+        now.notes.append(lost);
+        plan = now;
+        if (refused())
+            return QString();
     }
 
     QVariantList about;
@@ -938,12 +1048,14 @@ QString PatchManager::importTableData(const QByteArray &data, const QVariantMap 
         m_numbers.insert(id, item.number);
         if (item.hasPlan)
             monitor->setFixturePosition(id, 0, 0, QVector3D(float(item.plan.x()), float(item.plan.y()), 0));
+        if (item.hasPlan && row.hasFacing)
+            monitor->setFixtureRotation(id, 0, 0, QVector3D(0, 0, row.facing));
 
         // its icon: a generic dimmer, the kind the table's name says. One
         // chosen by hand since the last import stays, unless the type's
         // match changed (another icon, another fixture)
         const TablePlan::Type &type = plan.types.at(item.type);
-        const QString icon = type.generic ? type.icon : QString();
+        const QString icon = type.icon;
         if (otherFixture.contains(id) || m_importIcons.value(id) != icon)
         {
             if (icon.isEmpty())
