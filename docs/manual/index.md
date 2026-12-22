@@ -46,6 +46,7 @@ La ventana tiene tres partes: la barra superior, la barra lateral con las págin
 | Salidas | F7 | Universos e interfaces DMX |
 | Mapeos | F8 | Controladores MIDI, OSC, entrada DMX y teclado |
 | Monitor | — | Lo que sale por DMX, lo que entra y lo que suena |
+| Plano | — | El plano de Programar a página entera, con los grupos |
 | Opciones | F9 | Ajustes del programa, biblioteca de fixtures y actualizaciones |
 
 **F11** pone la ventana a pantalla completa o la devuelve a su tamaño. Si una página está bloqueada, en la barra lateral lleva un candado y al abrirla se pide la contraseña, si la hay (consulta [Opciones](opciones.md#show-y-bloqueo)).
@@ -64,7 +65,7 @@ Las pestañas de la barra lateral se pueden ordenar y ocultar en cada ordenador.
 - Con el Setup bloqueado, cambiar la barra (ocultar, añadir, mover, personalizar o restablecer) pide la contraseña. Fijar, quitar o mover una página del SHOW, o crear una, cambia el show: la pide también con la edición del SHOW bloqueada.
 - **Ctrl+1** a **Ctrl+9** abren de la primera a la novena pestaña de la barra, en su orden, también las de las páginas del SHOW. Las teclas F abren siempre su página, esté donde esté su pestaña.
 - Si las pestañas no caben, la barra se desplaza con la rueda o con el dedo. Cuando se mueve sola (abriste una página con una tecla, un enlace o un mapeo, o cambiaron sus pestañas), no hace caso a los toques durante medio segundo.
-- Las páginas nuevas que traiga una actualización llegan ocultas, marcadas «Nueva» en el menú y en Personalizar la barra, como [Monitor](monitor.md).
+- Las páginas nuevas que traiga una actualización llegan ocultas, marcadas «Nueva» en el menú y en Personalizar la barra, como [Monitor](monitor.md) y [Plano](programar.md).
 
 ### La barra superior
 

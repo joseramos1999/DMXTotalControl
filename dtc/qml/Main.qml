@@ -55,6 +55,10 @@ ThemedWindow {
     readonly property int pagePlaybacks: 9
     // (barra de pestañas · ola 5, appended: --page 10; no F key, none is free)
     readonly property int pageMonitor: 10
+    // (barra de pestañas · ola 6, appended: --page 11; no F key either)
+    readonly property int pagePlan: 11
+    /** Program on screen: whole, or only its plan (the same page) */
+    readonly property bool programShown: currentPage === pageProgram || currentPage === pagePlan
 
     property int currentPage: pageLive
     /** (barra de pestañas · ola 1) The pages of the program, in the order of
@@ -80,6 +84,8 @@ ThemedWindow {
         // (ola 5: only to look at, so never locked; an update brings it: off
         // the rail, «New», until it is put on it)
         { id: "monitor", page: pageMonitor, text: qsTr("Monitor"), icon: Theme.iconChart, key: "", screen: "", manual: "monitor", utility: true },
+        // (ola 6: the plan of Program, as wide as the page)
+        { id: "plan", page: pagePlan, text: qsTr("Plan"), icon: Theme.iconLocate, key: "", screen: "program", manual: "programar", utility: true },
         { id: "options", page: pageOptions, text: qsTr("Options"), icon: Theme.iconGear, key: "F9", screen: "setup", manual: "opciones", always: true }
     ]
     /** The row of $page in pageTable (null: none) */
@@ -1341,7 +1347,7 @@ ThemedWindow {
     // all fades, Esc always stops at once (as its button says)
     readonly property bool isolationOnPage: !Core.stopFading
                                             && ((window.currentPage === window.pagePatch && patchPage.isolatedGroupIds.length > 0)
-                                                || (window.currentPage === window.pageProgram && Core.programmer.isolatedGroups.length > 0))
+                                                || (window.programShown && Core.programmer.isolatedGroups.length > 0))
                                             && !secondWindow.active
     Shortcut {
         sequence: "Esc"
@@ -1359,7 +1365,7 @@ ThemedWindow {
             else if (!here && secondWindow.takeEsc()) return
             else if (here && playbacksPage.recordArmed) playbacksPage.recordArmed = false
             else if (window.isolationOnPage && window.currentPage === window.pagePatch) patchPage.endIsolation()
-            else if (window.isolationOnPage && window.currentPage === window.pageProgram) Core.programmer.endIsolation()
+            else if (window.isolationOnPage && window.programShown) Core.programmer.endIsolation()
             else {
                 // (Parte 2 · 5: the list of the health pilot, opened when
                 // something is wrong, never takes Esc: it stops all and the
@@ -2604,7 +2610,7 @@ ThemedWindow {
                 onCustomizeWanted: window.customizeRail()
                 onResetWanted: window.resetRail()
                 onNewPageWanted: (kind) => window.newShowPage(kind)
-                windowTabs: secondWindow.pages.map(p => p.id)
+                windowTabs: secondWindow.views.map(p => p.id)
                 onWindowWanted: (id) => window.openInWindow(id)
             }
 
@@ -3162,7 +3168,8 @@ ThemedWindow {
                 id: pageStack
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                currentIndex: window.locked ? window.pageShow : window.currentPage
+                currentIndex: window.locked ? window.pageShow
+                              : window.currentPage === window.pagePlan ? window.pageProgram : window.currentPage
                 // after the pages' own onVisibleChanged
                 onCurrentIndexChanged: Qt.callLater(window.dropHiddenFocus)
 
@@ -3186,6 +3193,15 @@ ThemedWindow {
                 }
                 ProgrammerPage {
                     id: programmerPage
+                    // (on another page it stays as it was, and so do the groups
+                    // isolated: no binding, which would pass by false on its way back)
+                    Connections {
+                        target: window
+                        function onCurrentPageChanged() {
+                            if (window.currentPage === window.pageProgram || window.currentPage === window.pagePlan)
+                                programmerPage.planPage = window.currentPage === window.pagePlan
+                        }
+                    }
                     startFx: window.showFx
                     startPalettes: window.showPalettes
                     startFxImport: window.startFxImport

@@ -37,6 +37,8 @@ O painel **“Fixtures (N sel.)”** mostra um cartão por fixture com o nome, o
 
 **A ordem importa**: a ordem em que você seleciona os fixtures é a ordem que seguem os leques, os FX e os Colour FX. No plano 2D e nos cartões cada fixture selecionado mostra seu número de ordem.
 
+**O plano em página inteira**: a página **Plano** é Programar só com os seus fixtures no plano 2D, na largura da janela: a mesma seleção, os mesmos grupos, a mesma linha de comando e a mesma senha. Para dar valores, volte a Programar (F3): o que está selecionado continua selecionado. Ela chegou com uma atualização, por isso está oculta no menu da [barra de abas](index.md#a-barra-de-abas); dali você a abre ou a adiciona à barra. O clique direito na sua aba a abre também em outra janela, onde serve só para olhar.
+
 > **Dica:** você também pode selecionar digitando: `1 THRU 8` e Enter. Veja [a linha de comando](programar.md#linha-de-comando).
 
 ### Grupos de fixtures e seleções

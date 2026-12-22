@@ -1389,6 +1389,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>DMX input</source>
         <translation>Entrada DMX</translation>
     </message>
+    <message>
+        <source>Plan</source>
+        <translation>Plano</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -7766,6 +7770,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>The DMX input now comes in by %1</source>
         <translation>La entrada DMX llega ahora por %1</translation>
     </message>
+    <message>
+        <source>Plan</source>
+        <translation>Plano</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -13251,6 +13259,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>New fixture group</source>
         <translation>Nuevo grupo de fixtures</translation>
+    </message>
+    <message>
+        <source>Plan</source>
+        <translation>Plano</translation>
     </message>
 </context>
 <context>

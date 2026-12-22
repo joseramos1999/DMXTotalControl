@@ -46,6 +46,7 @@ The window has three parts: the top bar, the sidebar with the pages, and the pag
 | Outputs | F7 | Universes and DMX interfaces |
 | Mappings | F8 | MIDI controllers, OSC, DMX input and keyboard |
 | Monitor | — | What goes out by DMX, what comes in and what is playing |
+| Plan | — | The plan of Program on a whole page, with the groups |
 | Options | F9 | Program settings, fixture library and updates |
 
 **F11** puts the window in full screen or returns it to its size. If a page is locked, it shows a padlock in the sidebar and asks for the password when you open it, if there is one (see [Options](opciones.md#show-and-lock)).
@@ -64,7 +65,7 @@ The tabs of the sidebar can be ordered and hidden on each computer. Right-click 
 - With Setup locked, changing the bar (hide, add, move, customize or reset) asks for the password. Fixing, removing or moving a SHOW page, or making one, changes the show: it also asks for the password with SHOW editing locked.
 - **Ctrl+1** to **Ctrl+9** open the first to the ninth tab of the bar, in its order, the SHOW pages too. The F keys always open their page, wherever its tab is.
 - If the tabs don't fit, the bar scrolls with the wheel or with a finger. When it moves by itself (you opened a page with a key, a link or a mapping, or its tabs changed), it ignores taps for half a second.
-- New pages that an update brings arrive hidden, marked “New” in the menu and in Customize the bar, such as [Monitor](monitor.md).
+- New pages that an update brings arrive hidden, marked “New” in the menu and in Customize the bar, such as [Monitor](monitor.md) and [Plan](programar.md).
 
 ### The top bar
 

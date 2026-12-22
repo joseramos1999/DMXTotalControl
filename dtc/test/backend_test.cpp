@@ -90095,7 +90095,7 @@ void Backend_Test::programmerIsolationWired()
     const qsizetype program = esc.indexOf("Core.programmer.endIsolation()");
     const qsizetype stop = esc.indexOf("Core.stopAll()");
     QVERIFY2(patch > esc.indexOf("playbacksPage.recordArmed = false") && program > patch && stop > program, qPrintable(esc));
-    QVERIFY(lineWith(esc, "Core.programmer.endIsolation()").contains("window.isolationOnPage && window.currentPage === window.pageProgram"));
+    QVERIFY(lineWith(esc, "Core.programmer.endIsolation()").contains("window.isolationOnPage && window.programShown"));
     QVERIFY(lineWith(esc, "patchPage.endIsolation()").contains("window.isolationOnPage && window.currentPage === window.pagePatch"));
     // ... never from a popup of the page (Esc closes it, the isolation stays),
     // and only then: else Esc did nothing at all with a group isolated
@@ -90103,13 +90103,23 @@ void Backend_Test::programmerIsolationWired()
              QStringLiteral("enabled: !(window.isolationOnPage && !Core.mapping.learnMode && !playbacksPage.recordArmed && window.focusInPopup())"));
     const QString onPage = codeBetween(main, "readonly property bool isolationOnPage:", "Shortcut {");
     QVERIFY2(onPage.contains("window.currentPage === window.pagePatch && patchPage.isolatedGroupIds.length > 0")
-             && onPage.contains("window.currentPage === window.pageProgram && Core.programmer.isolatedGroups.length > 0"), qPrintable(onPage));
+             && onPage.contains("window.programShown && Core.programmer.isolatedGroups.length > 0"), qPrintable(onPage));
     // ... and while Stop all fades, Esc stops at once (its button says so)
     QVERIFY2(onPage.simplified().startsWith("readonly property bool isolationOnPage: !Core.stopFading && ((window.currentPage === window.pagePatch"),
              qPrintable(onPage));
 
     const QString page = qmlCode(readUtf8(DTC_QML "/programmer/ProgrammerPage.qml"));
     QVERIFY(page.isEmpty() == false);
+    // «Plano» (barra de pestañas · ola 6): the page of Program with only its
+    // plan, there whatever Program shows
+    QVERIFY(main.contains("    readonly property bool programShown: currentPage === pageProgram || currentPage === pagePlan"));
+    QVERIFY(blockAround(main, "StackLayout", "id: pageStack").simplified()
+                .contains("currentIndex: window.locked ? window.pageShow : window.currentPage === window.pagePlan ? window.pageProgram : window.currentPage"));
+    QVERIFY(blockAround(main, "ProgrammerPage", "id: programmerPage").simplified()
+                .contains("function onCurrentPageChanged() { if (window.currentPage === window.pageProgram || window.currentPage === window.pagePlan)"
+                          " programmerPage.planPage = window.currentPage === window.pagePlan }"));
+    QVERIFY(page.contains("readonly property bool planView: planChosen || page.planPage"));
+    QCOMPARE(int(page.count("visible: !page.planPage")), 2);
     // the tiles: a group selects as before; back to them the isolation ends
     QVERIFY(lineWith(page, "onPlanViewChanged:").contains("if (!planView) Core.programmer.endIsolation()"));
     // (a plain click on an isolated group ends it; Ctrl+click selects it all;
@@ -92521,6 +92531,8 @@ void Backend_Test::railWired()
         { "mappings", "pageMappings", "Mappings", "F8", "setup", "mapeos" },
         // (ola 5: no F key, never locked (it only looks), brought by an update)
         { "monitor", "pageMonitor", "Monitor", "", "", "monitor" },
+        // (ola 6: the plan of Program: its lock and its page of the manual)
+        { "plan", "pagePlan", "Plan", "", "program", "programar" },
         { "options", "pageOptions", "Options", "F9", "setup", "opciones" },
     };
     const int tableAt = int(qml.indexOf("\n    readonly property var pageTable: [\n"));
@@ -92540,15 +92552,15 @@ void Backend_Test::railWired()
         if (i < rows.count() - 1)
             rows[i].chop(1);
     }
-    QCOMPARE(rows.count(), 11);
-    for (int i = 0; i < 11; i++)
+    QCOMPARE(rows.count(), 12);
+    for (int i = 0; i < 12; i++)
     {
         const Page &p = pages[i];
         const QString head = QString("{ id: \"%1\", page: %2, text: qsTr(\"%3\"), icon: Theme.icon").arg(p.id, p.page, p.text);
         QVERIFY2(rows[i].startsWith(head), qPrintable(rows[i]));
         // (ola 5: «Monitor», a tab an update brings: off the rail, «Nueva»)
         const QString tail = QString(", key: \"%1\", screen: \"%2\", manual: \"%3\"").arg(p.key, p.screen, p.manual)
-                             + QLatin1String(i == 10 ? ", always: true }" : i == 9 ? ", utility: true }" : " }");
+                             + QLatin1String(i == 11 ? ", always: true }" : i >= 9 ? ", utility: true }" : " }");
         QVERIFY2(rows[i].endsWith(tail), qPrintable(rows[i]));
         QVERIFY(qml.contains(QString("\n    readonly property int %1: ").arg(p.page)));
         // its F key: on its page, as before (ola 3: F2 as the tab «Show», the
@@ -93202,14 +93214,14 @@ void Backend_Test::appPageTarget()
     for (const QVariant &v : mapper->pages())
         ids << v.toMap().value("id").toString();
     // (ola 5: «Monitor» before «Opciones»)
-    QCOMPARE(ids.join(','), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,monitor,options"));
+    QCOMPARE(ids.join(','), QString("live,show,playbacks,program,scenes,patch,fixtures,outputs,mappings,monitor,plan,options"));
     QCOMPARE(mapper->pages().at(9).toMap().value("name").toString(), QString("Monitor"));
     QVERIFY(ControlMapper::isPage("program") && ControlMapper::isPage("monitor") && ControlMapper::isPage("media") == false
             && ControlMapper::isPage(QString()) == false);
-    QCOMPARE(mapper->pages("program").count(), 11);
-    QCOMPARE(mapper->pages("monitor").count(), 11);
+    QCOMPARE(mapper->pages("program").count(), 12);
+    QCOMPARE(mapper->pages("monitor").count(), 12);
     const QVariantList newer = mapper->pages("media");
-    QCOMPARE(newer.count(), 12);
+    QCOMPARE(newer.count(), 13);
     QCOMPARE(newer.last().toMap().value("id").toString(), QString("media"));
     QCOMPARE(newer.last().toMap().value("name").toString(), QString("media (not in this version)"));
     QCOMPARE(mapper->ledStates("appPage").count(), 2);
@@ -93554,7 +93566,7 @@ void Backend_Test::appPageWired()
         if (match.hasMatch())
             fromTable << match.captured(1) + QLatin1Char('=') + match.captured(2);
     }
-    QCOMPARE(fromTable.count(), 11);
+    QCOMPARE(fromTable.count(), 12);
     QCOMPARE(fromCore, fromTable);
 
     // Main.qml: the page on screen for the LEDs; a control's press goes there
@@ -96070,7 +96082,7 @@ void Backend_Test::monitorTabArrives()
                          .arg(match.captured(1), QLatin1String(line.contains(", utility: true }") ? "true" : "false"),
                               QLatin1String(line.contains(", always: true }") ? "true" : "false"));
     }
-    QCOMPARE(table.count(), 11);
+    QCOMPARE(table.count(), 12);
 
     QJSEngine engine;
     QFile file(QStringLiteral(DTC_QML "/components/railorder.js"));
@@ -96088,20 +96100,21 @@ void Backend_Test::monitorTabArrives()
         "var putOld = setHidden(T, old, ['show'], 'monitor', false);\n"));
     QVERIFY2(tables.isError() == false, qPrintable(tables.toString()));
 
-    // a new install: the ten tabs of before on the rail, «Monitor» off it,
+    // a new install: the ten tabs of before on the rail, «Monitor» and
+    // «Plano» (ola 6, which stays as it comes here) off it,
     // «Nueva»; it is the rail of a new install («Restablecer» does nothing)
     const QString before("[\"live\",\"show\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\",\"mappings\",\"options\"]");
-    QCOMPARE(js("fresh(T, [])"), QString("[\"monitor\"]"));
+    QCOMPARE(js("fresh(T, [])"), QString("[\"monitor\",\"plan\"]"));
     QCOMPARE(js("visible(T, [], [])"), before);
-    QCOMPARE(js("offRail(T, [], [])"), QString("[\"monitor\"]"));
+    QCOMPARE(js("offRail(T, [], [])"), QString("[\"monitor\",\"plan\"]"));
     QCOMPARE(js("isHidden(T, [], [], 'monitor')"), QString("true"));
     QCOMPARE(js("changed(T, [], [])"), QString("false"));
     // ... opened (its key, a mapping, a link): the dimmed tab at the end
     QCOMPARE(js("tabs(T, [], [], 'monitor').map(t => t.id + (t.temporary ? '*' : '')).slice(-2)"),
              QString("[\"options\",\"monitor*\"]"));
     // a rail of before (olas 1-4): the same
-    QCOMPARE(js("fresh(T, old)"), QString("[\"monitor\"]"));
-    QCOMPARE(js("offRail(T, old, ['show'])"), QString("[\"show\",\"monitor\"]"));
+    QCOMPARE(js("fresh(T, old)"), QString("[\"monitor\",\"plan\"]"));
+    QCOMPARE(js("offRail(T, old, ['show'])"), QString("[\"show\",\"monitor\",\"plan\"]"));
     QCOMPARE(js("changed(T, old, ['show'])"), QString("true"));
 
     // put on the rail: between «Mapeos» and «Opciones», no longer new; the
@@ -96109,7 +96122,7 @@ void Backend_Test::monitorTabArrives()
     const QString after("[\"live\",\"show\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\",\"mappings\","
                         "\"monitor\",\"options\"]");
     QCOMPARE(js("visible(T, put.order, put.hidden)"), after);
-    QCOMPARE(js("[put.hidden, fresh(T, put.order)]"), QString("[[],[]]"));
+    QCOMPARE(js("[put.hidden, fresh(T, put.order)]"), QString("[[\"plan\"],[]]"));
     QCOMPARE(js("[nth(T, put.order, put.hidden, 8), nth(T, put.order, put.hidden, 9), nth(T, put.order, put.hidden, 10)]"),
              QString("[\"mappings\",\"monitor\",\"options\"]"));
     QCOMPARE(js("changed(T, put.order, put.hidden)"), QString("true"));
@@ -96117,16 +96130,16 @@ void Backend_Test::monitorTabArrives()
     QCOMPARE(js("visible(T, putOld.order, putOld.hidden)"),
              QString("[\"live\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\",\"mappings\",\"monitor\","
                      "\"options\"]"));
-    QCOMPARE(js("putOld.hidden"), QString("[\"show\"]"));
+    QCOMPARE(js("putOld.hidden"), QString("[\"show\",\"plan\"]"));
 
     // any other change of the rail settles it: still off, no longer new
     QCOMPARE(js("setHidden(T, [], [], 'patch', true)"),
              QString("{\"order\":[\"live\",\"show\",\"playbacks\",\"program\",\"scenes\",\"patch\",\"fixtures\",\"outputs\","
-                     "\"mappings\",\"monitor\",\"options\"],\"hidden\":[\"patch\",\"monitor\"]}"));
+                     "\"mappings\",\"monitor\",\"plan\",\"options\"],\"hidden\":[\"patch\",\"monitor\",\"plan\"]}"));
     QCOMPARE(js("fresh(T, setHidden(T, [], [], 'patch', true).order)"), QString("[]"));
-    QCOMPARE(js("move(T, [], [], 'show', 1).hidden"), QString("[\"monitor\"]"));
+    QCOMPARE(js("move(T, [], [], 'show', 1).hidden"), QString("[\"monitor\",\"plan\"]"));
     // «Restablecer la barra» ({ order: [], hidden: [] }): off and «Nueva» again
-    QCOMPARE(js("[fresh(T, []), offRail(T, [], [])]"), QString("[[\"monitor\"],[\"monitor\"]]"));
+    QCOMPARE(js("[fresh(T, []), offRail(T, [], [])]"), QString("[[\"monitor\",\"plan\"],[\"monitor\",\"plan\"]]"));
 }
 
 /** The real page «Monitor» (MonitorPage, PlayingList, DmxMonitor,
@@ -96305,12 +96318,12 @@ void Backend_Test::monitorWired()
     QCOMPARE(int(code.count(QRegularExpression("\\bpageMonitor\\b"))), 2);
     QVERIFY(qml.contains("        { id: \"monitor\", page: pageMonitor, text: qsTr(\"Monitor\"), icon: Theme.iconChart, key: \"\", "
                          "screen: \"\", manual: \"monitor\", utility: true },\n"));
-    QCOMPARE(int(code.count("utility: true")), 1);
+    QCOMPARE(int(code.count("utility: true")), 2);
     QVERIFY(qml.contains("\n    readonly property bool livePage: window.locked || window.shownPage === window.pageShow\n"
                          "                                     || window.shownPage === window.pageLive\n"));
     // ... --page by its number and its name
-    QVERIFY(mainCpp.contains("9 Playbacks, 10 Monitor) or its name (live, show, program, scenes, patch, fixtures, outputs, mappings, "
-                             "options, playbacks, monitor)."));
+    QVERIFY(mainCpp.contains("9 Playbacks, 10 Monitor, 11 Plan) or its name (live, show, program, scenes, patch, fixtures, outputs, mappings, "
+                             "options, playbacks, monitor, plan)."));
 
     // it reads only while it is seen: on screen (not another page, not the
     // kiosk) and the window not minimised; each part by that, nothing else

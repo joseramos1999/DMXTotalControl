@@ -42,6 +42,14 @@ Item {
     // values or FX: what can be recorded or released
     readonly property bool hasContent: Core.programmer.hasValues || Core.programmer.fxLayers.length > 0
 
+    /** The page «Plano»: only the fixtures, on their plan, as wide as the page */
+    property bool planPage: false
+    // (the keyboard back from what it hides, and the plan whole in its new size)
+    onPlanPageChanged: {
+        programPlan.resetView()
+        if (visible)
+            commandBar.focusLine()
+    }
     /** Open on the FX view */
     property bool startFx: false
     property bool startPalettes: false
@@ -259,7 +267,7 @@ Item {
                 Layout.minimumWidth: 120
                 Layout.preferredWidth: 200
                 Text {
-                    text: qsTr("Program")
+                    text: page.planPage ? qsTr("Plan") : qsTr("Program")
                     color: Theme.text
                     font.pixelSize: Theme.fontTitle
                     font.weight: Font.Bold
@@ -528,18 +536,20 @@ Item {
             // fixtures
             Panel {
                 id: fixturesPanel
-                property bool planView: false
+                property bool planChosen: false
+                readonly property bool planView: planChosen || page.planPage
                 // (the groups isolate on the plan only: back to the tiles,
                 // every fixture can be picked again)
-                onPlanViewChanged: if (!planView) Core.programmer.endIsolation()
+                onPlanViewChanged: if (!planView) Core.programmer.endIsolation(); else Core.patch.autoLayout(false)
 
+                Layout.fillWidth: page.planPage
                 Layout.preferredWidth: planView ? 520 : 380
                 Layout.fillHeight: true
                 title: qsTr("Fixtures (%1 selected)").arg(Core.programmer.selection.length)
                 headerItems: [
-                    AppButton { iconGlyph: Theme.iconGrid; flat: true; highlighted: fixturesPanel.planView; implicitHeight: 28
+                    AppButton { iconGlyph: Theme.iconGrid; flat: true; highlighted: fixturesPanel.planView; implicitHeight: 28; visible: !page.planPage
                                 ToolTip.text: qsTr("2D plan"); ToolTip.visible: hovered
-                                onClicked: { fixturesPanel.planView = !fixturesPanel.planView; Core.patch.autoLayout(false) } },
+                                onClicked: fixturesPanel.planChosen = !fixturesPanel.planChosen },
                     AppButton { text: qsTr("All"); flat: true; implicitHeight: 28; onClicked: Core.programmer.selectAll() },
                     AppButton { text: qsTr("None"); flat: true; implicitHeight: 28; onClicked: Core.programmer.clearSelection() }
                 ]
@@ -931,6 +941,7 @@ Item {
             }
 
             ColumnLayout {
+                visible: !page.planPage
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 spacing: 12

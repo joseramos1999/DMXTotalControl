@@ -37,6 +37,8 @@ Le panneau **« Fixtures (N sél.) »** affiche une tuile par fixture avec son
 
 **L’ordre compte** : l’ordre dans lequel vous sélectionnez les fixtures est celui que suivent les éventails, les FX et les Colour FX. Sur le plan 2D et sur les tuiles, chaque fixture sélectionné affiche son numéro d’ordre.
 
+**Le plan en pleine page** : la page **Plan** est Programmer avec seulement ses fixtures sur le plan 2D, sur toute la largeur de la fenêtre : la même sélection, les mêmes groupes, la même ligne de commande et le même mot de passe. Pour donner des valeurs, revenez à Programmer (F3) : ce qui est sélectionné le reste. Elle est arrivée avec une mise à jour : elle est donc masquée dans le menu de la [barre d’onglets](index.md#la-barre-donglets) ; de là, vous l’ouvrez ou l’ajoutez à la barre. Un clic droit sur son onglet l’ouvre aussi dans une autre fenêtre, où elle ne sert qu’à regarder.
+
 > **Conseil :** vous pouvez aussi sélectionner en tapant : `1 THRU 8` puis Entrée. Voir [la ligne de commande](programar.md#ligne-de-commande).
 
 ### Groupes de fixtures et sélections

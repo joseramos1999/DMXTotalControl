@@ -37,6 +37,8 @@ El panel **«Fixtures (N sel.)»** muestra una ficha por fixture con su nombre, 
 
 **El orden importa**: el orden en que seleccionas los fixtures es el orden que siguen los abanicos, los FX y los Colour FX. En el plano 2D y en las fichas cada fixture seleccionado muestra su número de orden.
 
+**El plano a página entera**: la página **Plano** es Programar con solo sus fixtures en el plano 2D, a lo ancho de la ventana: la misma selección, los mismos grupos, la misma línea de comandos y la misma contraseña. Para dar valores, vuelve a Programar (F3): lo seleccionado sigue seleccionado. Llegó con una actualización, así que está oculta en el menú de la [barra de pestañas](index.md#la-barra-de-pestañas); desde ahí se abre o se añade a la barra. El clic derecho en su pestaña la abre también en otra ventana, donde solo se mira.
+
 > **Consejo:** también puedes seleccionar escribiendo: `1 THRU 8` y Intro. Consulta [la línea de comandos](programar.md#línea-de-comandos).
 
 ### Grupos de fixtures y selecciones

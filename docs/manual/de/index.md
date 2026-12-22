@@ -46,6 +46,7 @@ Das Fenster hat drei Teile: die obere Leiste, die Seitenleiste mit den Seiten un
 | Ausgänge | F7 | Universen und DMX-Interfaces |
 | Zuordnungen | F8 | MIDI-Controller, OSC, DMX-Eingang und Tastatur |
 | Monitor | — | Was per DMX hinausgeht, was hereinkommt und was gerade läuft |
+| Plan | — | Der Plan von Programmieren auf einer ganzen Seite, mit den Gruppen |
 | Optionen | F9 | Programmeinstellungen, Fixture-Bibliothek und Updates |
 
 **F11** schaltet das Fenster in den Vollbildmodus oder zurück auf seine Größe. Ist eine Seite gesperrt, trägt sie in der Seitenleiste ein Schloss, und beim Öffnen wird das Passwort abgefragt, falls es eines gibt (siehe [Optionen](opciones.md#show-und-sperre)).
@@ -64,7 +65,7 @@ Die Tabs der Seitenleiste lassen sich auf jedem Computer ordnen und ausblenden. 
 - Bei gesperrtem Setup fragt jede Änderung der Leiste (ausblenden, hinzufügen, verschieben, anpassen oder zurücksetzen) nach dem Passwort. Eine SHOW-Seite fixieren, herausnehmen oder verschieben oder eine anlegen ändert die Show: Das fragt auch bei gesperrter SHOW-Bearbeitung nach dem Passwort.
 - **Strg+1** bis **Strg+9** öffnen den ersten bis neunten Tab der Leiste, in ihrer Reihenfolge, auch die der SHOW-Seiten. Die F-Tasten öffnen immer ihre Seite, wo auch immer ihr Tab ist.
 - Passen die Tabs nicht hinein, scrollt die Leiste mit dem Mausrad oder mit dem Finger. Bewegt sie sich von selbst (Sie haben eine Seite mit einer Taste, einem Link oder einer Zuordnung geöffnet, oder ihre Tabs haben sich geändert), nimmt sie eine halbe Sekunde lang keine Berührung an.
-- Neue Seiten, die ein Update bringt, kommen ausgeblendet an, im Menü und in Leiste anpassen als „Neu“ markiert, wie der [Monitor](monitor.md).
+- Neue Seiten, die ein Update bringt, kommen ausgeblendet an, im Menü und in Leiste anpassen als „Neu“ markiert, wie der [Monitor](monitor.md) und der [Plan](programar.md).
 
 ### Die obere Leiste
 

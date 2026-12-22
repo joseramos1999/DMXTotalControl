@@ -1388,6 +1388,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>DMX input</source>
         <translation>Ingresso DMX</translation>
     </message>
+    <message>
+        <source>Plan</source>
+        <translation>Pianta</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -7765,6 +7769,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>The DMX input now comes in by %1</source>
         <translation>L&apos;ingresso DMX ora arriva da %1</translation>
     </message>
+    <message>
+        <source>Plan</source>
+        <translation>Pianta</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -13250,6 +13258,10 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>New fixture group</source>
         <translation>Nuovo gruppo di fixture</translation>
+    </message>
+    <message>
+        <source>Plan</source>
+        <translation>Pianta</translation>
     </message>
 </context>
 <context>

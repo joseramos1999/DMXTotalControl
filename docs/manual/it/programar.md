@@ -37,6 +37,8 @@ Il pannello **«Fixture (N sel.)»** mostra un riquadro per ogni fixture con il 
 
 **L'ordine conta**: l'ordine in cui selezioni le fixture è l'ordine seguito dai ventagli, dagli FX e dai Colour FX. Nella pianta 2D e nei riquadri ogni fixture selezionata mostra il suo numero d'ordine.
 
+**La pianta a pagina intera**: la pagina **Pianta** è Programma con solo le sue fixture sulla pianta 2D, larga quanto la finestra: la stessa selezione, gli stessi gruppi, la stessa riga di comando e la stessa password. Per dare valori, torna a Programma (F3): ciò che è selezionato resta selezionato. È arrivata con un aggiornamento, quindi è nascosta nel menu della [barra delle schede](index.md#la-barra-delle-schede); da lì la apri o la aggiungi alla barra. Il clic destro sulla sua scheda la apre anche in un'altra finestra, dove serve solo per guardare.
+
 > **Consiglio:** puoi anche selezionare scrivendo: `1 THRU 8` e Invio. Vedi [la riga di comando](programar.md#riga-di-comando).
 
 ### Gruppi di fixture e selezioni

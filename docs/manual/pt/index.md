@@ -46,6 +46,7 @@ A janela tem três partes: a barra superior, a barra lateral com as páginas e a
 | Saídas | F7 | Universos e interfaces DMX |
 | Mapeamentos | F8 | Controladores MIDI, OSC, entrada DMX e teclado |
 | Monitor | — | O que sai por DMX, o que entra e o que está tocando |
+| Plano | — | O plano de Programar em página inteira, com os grupos |
 | Opções | F9 | Ajustes do programa, biblioteca de fixtures e atualizações |
 
 **F11** coloca a janela em tela cheia ou a devolve ao seu tamanho. Se uma página está bloqueada, ela tem um cadeado na barra lateral e, ao abri-la, a senha é pedida, se houver (veja [Opções](opciones.md#show-e-bloqueio)).
@@ -64,7 +65,7 @@ As abas da barra lateral podem ser ordenadas e ocultadas em cada computador. Cli
 - Com a Configuração bloqueada, mudar a barra (ocultar, adicionar, mover, personalizar ou redefinir) pede a senha. Fixar, tirar ou mover uma página do SHOW, ou criar uma, muda o show: pede a senha também com a Edição do SHOW bloqueada.
 - **Ctrl+1** a **Ctrl+9** abrem da primeira à nona aba da barra, na ordem dela, também as das páginas do SHOW. As teclas F abrem sempre sua página, esteja onde estiver a aba.
 - Se as abas não cabem, a barra rola com a roda do mouse ou com o dedo. Quando ela se move sozinha (você abriu uma página com uma tecla, um link ou um mapeamento, ou as abas mudaram), ignora os toques por meio segundo.
-- As páginas novas que uma atualização trouxer chegam ocultas, marcadas “Nova” no menu e em Personalizar a barra, como o [Monitor](monitor.md).
+- As páginas novas que uma atualização trouxer chegam ocultas, marcadas “Nova” no menu e em Personalizar a barra, como o [Monitor](monitor.md) e o [Plano](programar.md).
 
 ### A barra superior
 

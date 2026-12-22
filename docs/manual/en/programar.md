@@ -37,6 +37,8 @@ The **“Fixtures (N selected)”** panel shows a tile for each fixture with its
 
 **Order matters**: the order in which you select the fixtures is the order that fans, FX and Colour FX follow. On the 2D plan and on the tiles each selected fixture shows its order number.
 
+**The plan on a whole page**: the **Plan** page is Program with only its fixtures on the 2D plan, as wide as the window: the same selection, the same groups, the same command line and the same password. To set values, go back to Program (F3): what is selected stays selected. An update brought it, so it is hidden in the menu of the [tab bar](index.md#the-tab-bar); from there you can open it or add it to the bar. A right click on its tab opens it in another window too, where it is only to look at.
+
 > **Tip:** you can also select by typing: `1 THRU 8` and Enter. See [the command line](programar.md#command-line).
 
 ### Fixture groups and selections

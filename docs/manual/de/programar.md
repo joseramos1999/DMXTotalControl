@@ -37,6 +37,8 @@ Der Bereich **„Fixtures (N ausgew.)“** zeigt eine Kachel pro Fixture mit Nam
 
 **Die Reihenfolge zählt**: Die Reihenfolge, in der Sie die Fixtures auswählen, ist die Reihenfolge, der Fächer, FX und Colour FX folgen. Im 2D-Plan und auf den Kacheln zeigt jedes ausgewählte Fixture seine Nummer in dieser Reihenfolge.
 
+**Der Plan auf einer ganzen Seite**: Die Seite **Plan** ist Programmieren nur mit seinen Fixtures auf dem 2D-Plan, so breit wie das Fenster: dieselbe Auswahl, dieselben Gruppen, dieselbe Befehlszeile und dasselbe Passwort. Um Werte zu setzen, gehen Sie zurück zu Programmieren (F3): Was ausgewählt ist, bleibt ausgewählt. Sie kam mit einem Update und ist deshalb im Menü der [Tab-Leiste](index.md#die-tab-leiste) ausgeblendet; von dort öffnen Sie sie oder fügen sie der Leiste hinzu. Ein Rechtsklick auf ihren Tab öffnet sie auch in einem anderen Fenster, wo sie nur zum Ansehen dient.
+
 > **Tipp:** Sie können auch per Eingabe auswählen: `1 THRU 8` und Eingabe. Siehe [die Befehlszeile](programar.md#befehlszeile).
 
 ### Fixture-Gruppen und Auswahlen

@@ -46,6 +46,7 @@ La fenêtre a trois parties : la barre du haut, la barre latérale avec les pag
 | Sorties | F7 | Univers et interfaces DMX |
 | Mappages | F8 | Contrôleurs MIDI, OSC, entrée DMX et clavier |
 | Moniteur | — | Ce qui sort en DMX, ce qui entre et ce qui joue |
+| Plan | — | Le plan de Programmer en pleine page, avec les groupes |
 | Options | F9 | Réglages du programme, bibliothèque de fixtures et mises à jour |
 
 **F11** met la fenêtre en plein écran ou lui rend sa taille. Si une page est verrouillée, elle porte un cadenas dans la barre latérale et, quand vous l’ouvrez, le mot de passe est demandé, s’il y en a un (voir [Options](opciones.md#show-et-verrouillage)).
@@ -64,7 +65,7 @@ Les onglets de la barre latérale peuvent être ordonnés et masqués sur chaque
 - Avec la Configuration verrouillée, changer la barre (masquer, ajouter, déplacer, personnaliser ou réinitialiser) demande le mot de passe. Fixer, retirer ou déplacer une page du SHOW, ou en créer une, change le show : le mot de passe est aussi demandé avec la Modification du SHOW verrouillée.
 - **Ctrl+1** à **Ctrl+9** ouvrent du premier au neuvième onglet de la barre, dans son ordre, ceux des pages du SHOW aussi. Les touches F ouvrent toujours leur page, où que soit son onglet.
 - Si les onglets ne tiennent pas, la barre défile avec la molette ou avec le doigt. Quand elle bouge toute seule (vous avez ouvert une page avec une touche, un lien ou un mappage, ou ses onglets ont changé), elle ignore les appuis pendant une demi-seconde.
-- Les pages nouvelles qu’apporte une mise à jour arrivent masquées, marquées « Nouveau » dans le menu et dans Personnaliser la barre, comme [Moniteur](monitor.md).
+- Les pages nouvelles qu’apporte une mise à jour arrivent masquées, marquées « Nouveau » dans le menu et dans Personnaliser la barre, comme [Moniteur](monitor.md) et [Plan](programar.md).
 
 ### La barre du haut
 

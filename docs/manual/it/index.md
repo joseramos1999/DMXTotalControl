@@ -46,6 +46,7 @@ La finestra ha tre parti: la barra superiore, la barra laterale con le pagine e 
 | Uscite | F7 | Universi e interfacce DMX |
 | Mappature | F8 | Controller MIDI, OSC, ingresso DMX e tastiera |
 | Monitor | — | Ciò che esce in DMX, ciò che entra e ciò che suona |
+| Pianta | — | La pianta di Programma a pagina intera, con i gruppi |
 | Opzioni | F9 | Impostazioni del programma, libreria di fixture e aggiornamenti |
 
 **F11** porta la finestra a schermo intero o la riporta alla sua dimensione. Se una pagina è bloccata, nella barra laterale ha un lucchetto e quando la apri viene chiesta la password, se c'è (vedi [Opzioni](opciones.md#show-e-blocco)).
@@ -64,7 +65,7 @@ Le schede della barra laterale si possono ordinare e nascondere su ogni computer
 - Con il Setup bloccato, cambiare la barra (nascondere, aggiungere, spostare, personalizzare o ripristinare) chiede la password. Fissare, togliere o spostare una pagina dello SHOW, o crearne una, cambia lo show: chiede la password anche con la Modifica dello SHOW bloccata.
 - **Ctrl+1** fino a **Ctrl+9** aprono dalla prima alla nona scheda della barra, nel suo ordine, anche quelle delle pagine dello SHOW. I tasti F aprono sempre la loro pagina, ovunque sia la sua scheda.
 - Se le schede non ci stanno, la barra scorre con la rotella o con il dito. Quando si muove da sola (hai aperto una pagina con un tasto, un link o una mappatura, o le sue schede sono cambiate), ignora i tocchi per mezzo secondo.
-- Le pagine nuove che porta un aggiornamento arrivano nascoste, segnate «Nuova» nel menu e in Personalizza la barra, come [Monitor](monitor.md).
+- Le pagine nuove che porta un aggiornamento arrivano nascoste, segnate «Nuova» nel menu e in Personalizza la barra, come [Monitor](monitor.md) e [Pianta](programar.md).
 
 ### La barra superiore
 
