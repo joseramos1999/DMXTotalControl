@@ -16,6 +16,8 @@ Unter **„Geräte“** erscheinen die Eingabegeräte, die das Programm findet, 
 
 Bei einem Akai APC (APC mini, APC mini mk2 oder APC40 mkII) mit aktiviertem Eingang und Feedback erscheint **„Vorbereiten“**. Es versetzt den Controller in den Modus seiner Zuordnungen und sendet alle LEDs erneut. Beim erneuten Anschließen geschieht das von selbst; verwenden Sie es, wenn die LEDs nicht stimmen, oder nach einem Moduswechsel.
 
+Ein eingeschaltetes **OSC**-Gerät zeigt darunter **„Hört auf Port“** und **„Feedback an“** mit seiner IP und seinem Port. Sie können sie ändern: Sie werden in der Show gespeichert. Lassen Sie sie, wie sie sind, hängen die Ports vom Universum des Geräts ab. `127.0.0.1` erreicht nur diesen Computer: Um das Feedback an ein Tablet oder einen anderen Computer zu senden, schalten Sie das Gerät mit der Adresse Ihrer Netzwerkkarte ein und geben Sie in „Feedback an“ die IP des anderen ein.
+
 Eine Zuordnung für ein Gerät, das nicht angeschlossen ist, bleibt erhalten und funktioniert wieder, sobald Sie es anschließen (siehe [Wenn ein Controller getrennt wird](mapeos.md#wenn-ein-controller-getrennt-wird)). Ein Controller mit Zuordnungen, der nicht angeschlossen, nicht aktiviert ist oder sich nicht öffnet, erscheint unter [„Prüfen“](patch.md#rig-prüfen) als schweres Problem; werden nur seine LEDs über den Ausgang eines anderen Geräts ausgegeben, als Warnung. Wenn Sie das Gerät deaktivieren, das seine Nummer bekam, bleibt er in der Show: Beim Speichern wird der Controller der Show weiter gespeichert.
 
 Der Eingang eines MIDI-Geräts bringt auch seinen MIDI-Timecode (MTC) zu den [„Timecode“-Cuelists](escenas.md#optionen-der-cuelist), die ihm folgen. Es genügt, seinen **„Eingang“** zu aktivieren; eine Zuordnung ist nicht nötig.
@@ -120,6 +122,7 @@ Was die Zuordnung tut. Die **Tasten**:
 | SHOW-Seite / Nächste SHOW-Seite / Vorherige SHOW-Seite | Die SHOW auf dem Bildschirm auf dieser Seite, auch gesperrt. Siehe [SHOW-Seite](mapeos.md#show-seite). |
 | Shift: gehalten tun die Bedienelemente etwas anderes | Solange Sie es halten, führen die Bedienelemente ihre Zuordnungen **„Mit gehaltenem Shift“** aus. Siehe [Shift und Bänke](mapeos.md#shift-und-bänke). |
 | Bank: nächste 8 Gruppen / Bank: nächste 8 Szenen | Die Zuordnungen, die den Bänken folgen, gehen zu den nächsten 8; nach den letzten zu den ersten. |
+| OSC senden / MIDI senden | Schickt eine Nachricht an ein anderes Programm, etwa das Video. Siehe [OSC und MIDI senden](mapeos.md#osc-und-midi-senden). |
 
 Die **Fader**:
 
@@ -179,6 +182,16 @@ Nicht an den Controllern getestet.
 - Es lässt sich nicht in die SHOW bringen und nicht vom Smartphone oder von einer Cue aus drücken.
 
 Nicht an den Controllern getestet.
+
+### OSC und MIDI senden
+
+**„OSC senden“** und **„MIDI senden“** schicken eine Nachricht an ein anderes Programm, etwa das Video oder den Ton, zusammen mit dem Licht. Senden können sie ein zugeordnetes Bedienelement, eine SHOW-Taste, eine Cue in ihren Aktionen beim Start und eine Szene, wenn sie startet oder stoppt (in Live, in ihren Eigenschaften, **„Nachrichten…“**).
+
+- **OSC**: die **Adresse** (zum Beispiel `/ebene1/clip2`), der **Wert** sowie die **IP** und der **Port** des anderen Programms. Beim Wert ist `1` eine ganze Zahl, `0.5` eine Dezimalzahl und alles andere ein Text; bleibt er leer, geht die Nachricht ohne Wert raus. Die IP `127.0.0.1` ist dieser Computer selbst.
+- **MIDI**: das **Gerät**, die **Nachricht** (Note, Control oder Program Change), der **Kanal**, die **Nummer** und der **Wert**. Das Gerät braucht seinen Eingang und sein Feedback eingeschaltet unter **Geräte**. Eine Note wird gleich danach von selbst losgelassen.
+- **„Jetzt senden“** schickt sie ab, zum Ausprobieren.
+
+Ein Bedienelement oder eine Taste sendet beim Drücken; beim Loslassen geht nichts raus. Die Nachrichten einer Szene werden in der Show gespeichert, beim Duplizieren aber nicht kopiert. Beim Zurückholen dessen, was lief, werden ihre Startnachrichten noch einmal gesendet; beim Aktualisieren einer laufenden Szene nicht.
 
 ### Shift und Bänke
 

@@ -127,6 +127,8 @@ Klicken Sie mit der rechten Maustaste auf eine Kachel und wählen Sie **„Eigen
 
 Die Live-Schieberegler wirken sofort, während Sie sie bewegen, und ändern, wie die Szene in dieser Gruppe läuft, nicht die aufgenommene Szene. Die übrigen Felder werden mit **„Anwenden“** übernommen.
 
+**„Nachrichten…“** öffnet die OSC- und MIDI-Nachrichten, die die Szene beim Start und beim Stopp sendet ([OSC und MIDI senden](mapeos.md#osc-und-midi-senden)). Sie gehören zur Szene, nicht zu dieser Gruppe, und werden sofort gespeichert, ohne **„Anwenden“**.
+
 Dasselbe Menü der Kachel enthält **„Unter Szenen öffnen“**, **„Im Programmer bearbeiten“** (statische Szenen) und das Untermenü **„Priorität: N“**, um die Priorität zu ändern, ohne die Eigenschaften zu öffnen.
 
 ## Prioritäten

@@ -2817,6 +2817,9 @@ private slots:
     void musicLevels();
     void musicMappings();
     void musicWired();
+    void sendMessages();
+    void oscDevicePorts();
+    void sendMessagesWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -41663,6 +41666,7 @@ void Backend_Test::interfaceTranslated()
                                                    { "gdtfimporter.cpp", "QObject" },
                                                    { "temposource.cpp", "TempoSource" },
                                                    { "musiclevels.cpp", "MusicLevels" },
+                                                   { "messagesender.cpp", "MessageSender" },
                                                    { "safetymanager.cpp", "SafetyManager" },
                                                    { "safetyparks.cpp", "SafetyManager" },
                                                    { "safetyshowstop.cpp", "SafetyManager" },
@@ -77098,6 +77102,9 @@ void Backend_Test::showFormatFingerprint()
     patternedLayers.first().planBounce = true;
     patternedLayers.first().settlePlan();
     patterned->setLayers(patternedLayers);
+    // the messages a scene sends to another program
+    core.messages()->setOfScene(int(patterned->id()), { { "start", QVariantList({ MessageSender::defaults("sendOsc") }) },
+                                                        { "stop", QVariantList({ MessageSender::defaults("sendMidi") }) } });
     QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
     XmlNode root;
     QString dtd;
@@ -77144,6 +77151,7 @@ void Backend_Test::showFormatFingerprint()
         "DMXTotalControl/Plan",
         "DMXTotalControl/Playbacks CurrentPage SlotsPerPage",
         "DMXTotalControl/Safety",
+        "DMXTotalControl/SceneMessages",
         "DMXTotalControl/Selections",
         "DMXTotalControl/SetupCheck",
         "DMXTotalControl/Surface LastId Version",
@@ -77232,6 +77240,8 @@ void Backend_Test::showFormatFingerprint()
         "Playbacks/Page Name",
         "Safety/Park Blackout Channel Fixture Mode Value",
         "Safety/ShowStop Groups Level",
+        "SceneMessages/SceneMessage Scene When midiChannel midiDevice midiKind midiNumber midiValue oscHost oscPath oscPort "
+        "oscValue target",
         "Section/Item Cell action color encoder functionId groupId invert key label map max min mode paletteId step target zoneId",
         "Selections/Selection Group ID Name",
         "SetupCheck/Ignored Key",
@@ -107476,6 +107486,383 @@ void Backend_Test::musicWired()
     QVERIFY(blockAround(editor, "ComboBox", "objectName: \"musicBand\"").contains("onActivated: (i) => editor.set(\"channel\", i)\n"));
     const QString live = blockAround(page("/show/SectionView.qml"), "AppButton", "objectName: \"musicSwitch\"");
     QVERIFY2(live.contains("visible: Core.music.mapped && view.height >= 170\n") && live.contains("onClicked: Core.music.on = !Core.music.on\n"), qPrintable(live));
+}
+
+void Backend_Test::sendMessages()
+{
+    // OSC and MIDI to another program: from a mapping, a SHOW button, a cue
+    // and a scene when it starts and stops; kept in the show
+    const auto osc = [](const QString &value) { return MessageSender::oscMessage("/a", value); };
+    QCOMPARE(osc("1"), QByteArray("/a\0\0,i\0\0\0\0\0\1", 12));
+    QCOMPARE(osc("-1"), QByteArray("/a\0\0,i\0\0\xFF\xFF\xFF\xFF", 12));
+    QCOMPARE(osc("0.5"), QByteArray("/a\0\0,f\0\0\x3F\0\0\0", 12));
+    QCOMPARE(osc("0,5"), osc("0.5"));
+    QCOMPARE(osc("on"), QByteArray("/a\0\0,s\0\0on\0\0", 12));
+    QCOMPARE(osc("inf").mid(4, 4), QByteArray(",s\0\0", 4));
+    QCOMPARE(osc(""), QByteArray("/a\0\0,\0\0\0", 8));
+    QCOMPARE(MessageSender::oscMessage("/abc", ""), QByteArray("/abc\0\0\0\0,\0\0\0", 12));
+    QVERIFY(MessageSender::defaults("blackout").isEmpty());
+    const QVariantMap wrong = MessageSender::clean({ { "target", "sendOsc" }, { "oscPath", " layer 1/clip" }, { "oscPort", 99999 }, { "cue", 3 } });
+    QCOMPARE(wrong.value("oscPath").toString(), QString("/layer1/clip"));
+    QCOMPARE(wrong.value("oscPort").toInt(), 65535);
+    QVERIFY(wrong.contains("cue") == false);
+    const QVariantMap wrongMidi = MessageSender::clean({ { "target", "sendMidi" }, { "midiKind", "x" }, { "midiChannel", 0 }, { "midiNumber", 200 } });
+    QCOMPARE(wrongMidi.value("midiKind").toString(), QString("note"));
+    QCOMPARE(wrongMidi.value("midiChannel").toInt(), 1);
+    QCOMPARE(wrongMidi.value("midiNumber").toInt(), 127);
+
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    MessageSender *messages = core.messages();
+    ControlMapper *mapper = core.mapping();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 1), 1);
+    const quint32 par = doc->fixtures().first()->id();
+
+    // (the video program: here)
+    QUdpSocket video;
+    QVERIFY(video.bind(QHostAddress::LocalHost, 0));
+    const auto got = [&video]() {
+        QStringList paths;
+        QCoreApplication::processEvents();
+        while (video.hasPendingDatagrams() || video.waitForReadyRead(100))
+            paths.append(QString::fromUtf8(video.receiveDatagram().data().constData()));
+        return paths;
+    };
+    const auto to = [&video](const QString &path) {
+        return QVariantMap({ { "target", "sendOsc" }, { "oscHost", "127.0.0.1" }, { "oscPort", int(video.localPort()) },
+                             { "oscPath", path }, { "oscValue", "1" } });
+    };
+    QVERIFY(messages->send(to("/now")));
+    QCOMPARE(got(), QStringList({ "/now" }));
+    QVERIFY(messages->send(to("")) == false);
+    QVariantMap nowhere = to("/now");
+    nowhere.insert("oscHost", "the video");
+    QVERIFY(messages->send(nowhere) == false);
+    QCOMPARE(got(), QStringList());
+
+    /* a mapping: on the press only */
+    QVariantMap mapping = to("/key");
+    mapping.insert("source", "key");
+    mapping.insert("key", "q");
+    const int id = mapper->addMapping(mapping);
+    QVERIFY(id > 0);
+    QVERIFY(mapper->keyEvent("Q", true));
+    QVERIFY(mapper->keyEvent("Q", false));
+    QCOMPARE(got(), QStringList({ "/key" }));
+    QVERIFY2(mapper->describeTarget(mapper->mapping(id)).contains("/key 1 "), qPrintable(mapper->describeTarget(mapper->mapping(id))));
+    QCOMPARE(mapper->countFor(to("/key")), 1);
+    QCOMPARE(mapper->countFor(to("/other")), 0);
+
+    /* a SHOW button */
+    const QVariantMap button({ { "action", "map" }, { "map", to("/button") } });
+    core.surface()->press(button);
+    core.surface()->release(button);
+    QCOMPARE(got(), QStringList({ "/button" }));
+
+    /* MIDI: a note goes off by itself; its device must be on */
+    QLCIOPlugin *plugin = loadTestMidi(core);
+    QVERIFY(plugin != nullptr);
+    QVariantMap note({ { "target", "sendMidi" }, { "midiDevice", KTestMidiPort }, { "midiKind", "note" },
+                       { "midiChannel", 2 }, { "midiNumber", 60 }, { "midiValue", 127 } });
+    QVERIFY(messages->send(note) == false);
+    mapper->setDeviceEnabled(KTestMidiPort, true);
+    QTest::qWait(150);
+    const auto midi = [plugin]() {
+        QStringList sent;
+        for (const QString &line : takeSent(plugin).filter("feedback"))
+            sent.append(line.section(' ', 2));
+        return sent;
+    };
+    midi();
+    QVERIFY(messages->send(note));
+    QCOMPARE(midi(), QStringList({ "4284 254" }));
+    QStringList off;
+    QTRY_COMPARE(off += midi(), QStringList({ "4284 0" }));
+    note.insert("midiKind", "cc");
+    note.insert("midiChannel", 1);
+    note.insert("midiNumber", 7);
+    note.insert("midiValue", 100);
+    QVERIFY(messages->send(note));
+    note.insert("midiKind", "program");
+    QVERIFY(messages->send(note));
+    QCOMPARE(midi(), QStringList({ "7 200", "384 14" }));
+    mapper->setDeviceFeedback(KTestMidiPort, false);
+    QVERIFY(messages->send(note) == false);
+
+    /* a cue and a scene (offline frames) */
+    doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    Cuelist *list = actionTestList(doc, "Song", par, 2);
+    Scene *scene = actionTestScene(doc, "Red", par, 1, 200);
+    QVERIFY(list != nullptr && scene != nullptr);
+    core.cuelists()->setCueActions(list->id(), 1, { to("/cue2") });
+    QCOMPARE(list->cueAt(1).actions.count(), 1);
+    core.playbacks()->goFunction(int(list->id()));
+    renderFrames(doc, 2);
+    QCOMPARE(got(), QStringList());
+    core.playbacks()->goFunction(int(list->id()));
+    renderFrames(doc, 2);
+    QCOMPARE(got(), QStringList({ "/cue2" }));
+
+    doc->resetModified();
+    const int sid = int(scene->id());
+    messages->setOfScene(sid, { { "start", QVariantList({ to("/on"), to("/on2"), QVariantMap({ { "target", "blackout" } }) }) },
+                                { "stop", QVariantList({ to("/off") }) } });
+    QVERIFY(doc->isModified());
+    const QVariantMap kept = messages->ofScene(sid);
+    QCOMPARE(kept.value("start").toList().count(), 2);
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 2);
+    QCOMPARE(got(), QStringList({ "/on", "/on2" }));
+    // (stopped and started at once, as when it is updated: nothing)
+    scene->stop(FunctionParent::master());
+    renderFrames(doc, 2);
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 2);
+    QCOMPARE(got(), QStringList());
+    scene->stop(FunctionParent::master());
+    renderFrames(doc, 2);
+    QCOMPARE(got(), QStringList({ "/off" }));
+    ticking.dismiss();
+    doc->masterTimer()->start();
+
+    /* in the show; gone with the scene */
+    QTemporaryDir dir;
+    const QUrl show = QUrl::fromLocalFile(dir.filePath("Video.qxw"));
+    QVERIFY(core.saveShow(show));
+    core.newShow();
+    QVERIFY(messages->ofScene(sid).value("start").toList().isEmpty());
+    QVERIFY(core.openShow(show));
+    QCOMPARE(messages->ofScene(sid), kept);
+    // (a start still on its way when the show changes isn't of the next one)
+    doc->masterTimer()->stop();
+    doc->function(quint32(sid))->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 1);
+    doc->masterTimer()->start();
+    QVERIFY(core.openShow(show));
+    QCOMPARE(got(), QStringList());
+    QCOMPARE(messages->ofScene(sid), kept);
+    Cuelist *again = qobject_cast<Cuelist *>(doc->functionsByType(Function::CuelistType).value(0));
+    QVERIFY(again != nullptr);
+    QCOMPARE(again->cueAt(1).actions.value(0).value("oscPath"), QString("/cue2"));
+    QCOMPARE(again->cueAt(1).actions.value(0).value("oscPort"), QString::number(video.localPort()));
+    QCOMPARE(mapper->mappings().first().toMap().value("oscPath").toString(), QString("/key"));
+    QVERIFY(doc->deleteFunction(quint32(sid)));
+    QVERIFY(messages->ofScene(sid).value("start").toList().isEmpty());
+    QVERIFY(core.saveShow(show));
+    QVERIFY(readUtf8(show.toLocalFile()).contains("SceneMessages") == false);
+}
+
+void Backend_Test::oscDevicePorts()
+{
+    // An OSC device says where it listens and where its feedback goes, and
+    // both can be set: kept in the show, and with its feedback off and on
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    const QStringList lines({ "127.0.0.1", "10.0.0.5" });
+    QVERIFY(loadTestOsc(core.doc(), lines) != nullptr);
+    ControlMapper *mapper = core.mapping();
+    const auto device = [mapper](const QString &name) {
+        for (const QVariant &v : mapper->devices())
+            if (v.toMap().value("kind").toString() == "osc" && v.toMap().value("name").toString() == name)
+                return v.toMap();
+        return QVariantMap();
+    };
+    const QString here = device("127.0.0.1").value("key").toString();
+    const QString net = device("10.0.0.5").value("key").toString();
+    QVERIFY(here.isEmpty() == false && net.isEmpty() == false);
+    QVERIFY(device("10.0.0.5").contains("inputPort") == false);
+    mapper->setOscPorts(net, { { "inputPort", 8000 } });
+    mapper->setDeviceEnabled(here, true);
+    mapper->setDeviceEnabled(net, true);
+    const int universe = device("10.0.0.5").value("universe").toInt();
+    QVERIFY(universe != device("127.0.0.1").value("universe").toInt());
+    QCOMPARE(device("127.0.0.1").value("feedbackIP").toString(), QString("127.0.0.1"));
+    QCOMPARE(device("10.0.0.5").value("inputPort").toInt(), 7700 + universe);
+    QCOMPARE(device("10.0.0.5").value("feedbackIP").toString(), QString());
+    QCOMPARE(device("10.0.0.5").value("feedbackPort").toInt(), 9000 + universe);
+
+    core.doc()->resetModified();
+    mapper->setOscPorts(net, { { "inputPort", 8000 }, { "feedbackIP", " 10.0.0.9 " }, { "feedbackPort", 9100 } });
+    QVERIFY(core.doc()->isModified());
+    const auto isSet = [&]() {
+        const QVariantMap d = device("10.0.0.5");
+        return d.value("inputPort").toInt() == 8000 && d.value("feedbackIP").toString() == "10.0.0.9" && d.value("feedbackPort").toInt() == 9100;
+    };
+    QVERIFY(isSet());
+    QCOMPARE(device("127.0.0.1").value("inputPort").toInt(), 7700 + device("127.0.0.1").value("universe").toInt());
+    // (the plugin has them, in its input and in its feedback)
+    InputOutputMap *io = core.doc()->inputOutputMap();
+    QCOMPARE(io->inputPatch(quint32(universe))->getPluginParameters().value("inputPort").toInt(), 8000);
+    QCOMPARE(io->feedbackPatch(quint32(universe))->getPluginParameters().value("feedbackIP").toString(), QString("10.0.0.9"));
+
+    // what can't be: as it was
+    QSignalSpy told(mapper, &ControlMapper::message);
+    mapper->setOscPorts(net, { { "inputPort", 0 }, { "feedbackIP", "the tablet" }, { "feedbackPort", 70000 } });
+    QCOMPARE(told.count(), 1);
+    QVERIFY(isSet());
+
+    mapper->setDeviceFeedback(net, false);
+    QVERIFY(isSet());
+    mapper->setDeviceFeedback(net, true);
+    QVERIFY(isSet());
+    QTemporaryDir dir;
+    const QUrl show = QUrl::fromLocalFile(dir.filePath("Osc.qxw"));
+    QVERIFY(core.saveShow(show));
+    core.newShow();
+    QVERIFY(core.openShow(show));
+    QVERIFY(isSet());
+}
+
+void Backend_Test::sendMessagesWired()
+{
+    const auto page = [](const char *file) { return qmlCode(readUtf8(QString(DTC_QML) + file).remove(QLatin1Char('\r'))); };
+    const QString editor = blockAround(page("/mapping/MappingEditor.qml"), "MessageFields", "message: editor.mapping");
+    QVERIFY2(editor.contains("visible: editor.targetInfo.needs === \"message\"\n") && editor.contains("editor.set(key, values[key])"), qPrintable(editor));
+    QVERIFY(blockAround(page("/show/SectionProperties.qml"), "MessageFields", "props.itemAction === \"sendOsc\"")
+                .contains("onEdited: (values) => props.setMapKeys(values)\n"));
+    QVERIFY(blockAround(page("/scenes/CueActionsView.qml"), "MessageFields", "visible: actionRow.sends")
+                .contains("onEdited: (values) => links.setAction(actionRow.index, values)\n"));
+    const QString scene = page("/live/SceneProperties.qml");
+    QVERIFY(blockAround(scene, "AppButton", "objectName: \"messagesButton\"").contains("onClicked: messagesDialog.edit(dialog.functionId, nameField.text)\n"));
+    const QString devices = page("/mapping/MappingsPage.qml");
+    for (const char *key : { "inputPort", "feedbackPort" })
+        QVERIFY2(devices.contains(QString("onValueModified: Core.mapping.setOscPorts(deviceRow.devKey, { %1: value })\n").arg(key)), key);
+    QVERIFY(devices.contains("Core.mapping.setOscPorts(deviceRow.devKey, { feedbackIP: text })\n"));
+
+    // the messages of a scene, on screen: added, changed and taken away
+    ScopedTestSettings scoped;
+    QTemporaryDir moduleDir;
+    QVERIFY(moduleDir.isValid());
+    const QString module = moduleDir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "live/SceneMessages.qml", "components/MessageFields.qml", "components/AppButton.qml",
+                              "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    // (out of the macros: moc loses its way with these texts inside them)
+    const QString core = QStringLiteral(R"QML(
+pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property QtObject mapping: QtObject {
+        readonly property var devices: [{ key: "M|Pad", name: "Pad", kind: "midi", enabled: true, feedback: true },
+                                        { key: "M|Off", name: "Off", kind: "midi", enabled: true, feedback: false },
+                                        { key: "O|1", name: "1", kind: "osc", enabled: true, feedback: true }]
+    }
+    readonly property QtObject messages: QtObject {
+        property var kept: ({ start: [], stop: [] })
+        property string sent: ""
+        function defaults(target) {
+            return target === "sendOsc" ? { target: target, oscHost: "127.0.0.1", oscPort: 7000, oscPath: "", oscValue: "1" }
+                                        : { target: target, midiDevice: "", midiKind: "note", midiChannel: 1, midiNumber: 60, midiValue: 127 }
+        }
+        function ofScene(fid) { return kept }
+        function setOfScene(fid, lists) { kept = lists }
+        function send(message) { sent = message.target }
+    }
+}
+)QML");
+    const QString screen = QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+
+Item {
+    id: root
+    width: 700
+    height: 600
+    readonly property bool opened: dialog.opened
+    readonly property string kept: JSON.stringify(Core.messages.kept)
+    readonly property string sent: Core.messages.sent
+    Component.onCompleted: dialog.edit(5, "Red")
+    SceneMessages { id: dialog }
+    MessageFields { visible: false }
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), core));
+    QVERIFY(writeUtf8(moduleDir.filePath(QStringLiteral("screen.qml")), screen));
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickView view;
+    QStringList warnings;
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &list) {
+        for (const QQmlError &error : list)
+            warnings.append(error.toString());
+    });
+    view.engine()->addImportPath(moduleDir.path());
+    view.setSource(QUrl::fromLocalFile(moduleDir.filePath(QStringLiteral("screen.qml"))));
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().isEmpty() ? QString() : view.errors().first().toString()));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    QTRY_VERIFY(root->property("opened").toBool());
+    // (what is seen: the fields of the other kind are hidden)
+    const auto item = [&view](const char *name) -> QQuickItem * {
+        QList<QQuickItem *> pending({ view.contentItem() });
+        while (pending.isEmpty() == false)
+        {
+            QQuickItem *next = pending.takeFirst();
+            if (next->objectName() == QLatin1String(name) && next->isVisible())
+                return next;
+            pending.append(next->childItems());
+        }
+        return nullptr;
+    };
+    const auto kept = [root](const char *when) {
+        return QJsonDocument::fromJson(root->property("kept").toString().toUtf8()).object().value(QLatin1String(when)).toArray();
+    };
+    QVERIFY(item("start-sendMidi") != nullptr && item("midiNumber") == nullptr);
+    QMetaObject::invokeMethod(item("start-sendMidi"), "clicked");
+    QTRY_VERIFY(item("midiNumber") != nullptr);
+    QVERIFY(item("oscPath") == nullptr);
+    QCOMPARE(kept("start").count(), 1);
+    QCOMPARE(item("midiNumber")->property("value").toInt(), 60);
+    // no device chosen: it can't be sent
+    QCOMPARE(item("midiDevice")->property("count").toInt(), 1);
+    QCOMPARE(item("midiDevice")->property("currentIndex").toInt(), -1);
+    QVERIFY(item("sendNow")->isEnabled() == false);
+    QMetaObject::invokeMethod(item("midiDevice"), "activated", Q_ARG(int, 0));
+    QTRY_VERIFY(item("sendNow")->isEnabled());
+    item("midiNumber")->setProperty("value", 72);
+    QMetaObject::invokeMethod(item("midiNumber"), "valueModified");
+    QMetaObject::invokeMethod(item("midiKind"), "activated", Q_ARG(int, 2));
+    QTRY_VERIFY(item("midiValue") == nullptr);
+    const QJsonObject midi = kept("start").at(0).toObject();
+    QCOMPARE(midi.value("midiDevice").toString(), QString("M|Pad"));
+    QCOMPARE(midi.value("midiNumber").toInt(), 72);
+    QCOMPARE(midi.value("midiKind").toString(), QString("program"));
+    QMetaObject::invokeMethod(item("sendNow"), "clicked");
+    QCOMPARE(root->property("sent").toString(), QString("sendMidi"));
+
+    QMetaObject::invokeMethod(item("stop-sendOsc"), "clicked");
+    QTRY_VERIFY(item("oscPath") != nullptr);
+    item("oscPath")->setProperty("text", "/clip");
+    QMetaObject::invokeMethod(item("oscPath"), "editingFinished");
+    QCOMPARE(kept("stop").at(0).toObject().value("oscPath").toString(), QString("/clip"));
+    QCOMPARE(kept("start").count(), 1);
+    // typed without Enter: a button takes it first
+    item("oscPath")->forceActiveFocus();
+    QTRY_VERIFY(item("oscPath")->hasActiveFocus());
+    QTest::keyClick(&view, Qt::Key_End);
+    QTest::keyClick(&view, '2');
+    QCOMPARE(kept("stop").at(0).toObject().value("oscPath").toString(), QString("/clip"));
+    QMetaObject::invokeMethod(item("stop-sendOsc"), "clicked");
+    QCOMPARE(kept("stop").count(), 2);
+    QCOMPARE(kept("stop").at(0).toObject().value("oscPath").toString(), QString("/clip2"));
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 #include "backend_test.moc"

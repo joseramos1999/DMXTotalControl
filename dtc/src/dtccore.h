@@ -43,6 +43,7 @@
 #include "drivecontrol.h"
 #include "temposource.h"
 #include "musiclevels.h"
+#include "messagesender.h"
 #include "livemixer.h"
 #include "controlmapper.h"
 #include "palettemanager.h"
@@ -141,6 +142,7 @@ class DtcCore : public QObject
     /** Where the tempo of the show comes from */
     Q_PROPERTY(TempoSource *tempo READ tempo CONSTANT)
     Q_PROPERTY(MusicLevels *music READ music CONSTANT)
+    Q_PROPERTY(MessageSender *messages READ messages CONSTANT)
     Q_PROPERTY(LiveMixer *mixer READ mixer CONSTANT)
     Q_PROPERTY(ControlMapper *mapping READ mapping CONSTANT)
     Q_PROPERTY(PaletteManager *palettes READ palettes CONSTANT)
@@ -263,6 +265,7 @@ public:
     DriveControl *drive() const;
     TempoSource *tempo() const;
     MusicLevels *music() const;
+    MessageSender *messages() const;
     LiveMixer *mixer() const;
     ControlMapper *mapping() const;
     PaletteManager *palettes() const;
@@ -754,6 +757,7 @@ private:
     DriveControl *m_drive;
     TempoSource *m_tempo;
     MusicLevels *m_music;
+    MessageSender *m_messages;
     LiveMixer *m_mixer;
     ControlMapper *m_mapping;
     PaletteManager *m_palettes;

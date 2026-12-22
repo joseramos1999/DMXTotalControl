@@ -438,6 +438,7 @@ Select a cue and open **“Cue details”** › **“Link and actions”**, or r
 - **“Start a scene”** and **“Stop a scene”**, in its group if it has one (as the SHOW buttons do). They don’t change the selected scene.
 - **“Release a group”** (or all of them) and **“Release all playbacks”**.
 - **“Set the BPM”**, from 20 to 300.
+- **“Send OSC”** and **“Send MIDI”** to another program, such as the video ([Send OSC and MIDI](mapeos.md#send-osc-and-midi)).
 
 Each row is changed in place; **×** removes it. The actions run in order when the cue starts with GO, Follow, Wait or “Go to cue”, also the first cue when the cuelist starts. They don’t run with BACK, when an edit applies the cue again, nor when a super scene starts the cuelist halfway. No action arms the special effects, puts the show stop, brings back what was playing or fades to black.
 

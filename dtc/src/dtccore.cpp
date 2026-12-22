@@ -222,6 +222,7 @@ DtcCore::DtcCore(QObject *parent)
     m_drive = new DriveControl(m_doc, this);
     m_tempo = new TempoSource(m_doc, m_drive, this);
     m_music = new MusicLevels(m_drive, this);
+    m_messages = new MessageSender(this, this);
     m_mixer = new LiveMixer(m_doc, this);
     m_surface->setMixer(m_mixer);
     // the protected special effects (CO2, flames...): the gate of the output
@@ -690,6 +691,11 @@ TempoSource *DtcCore::tempo() const
 MusicLevels *DtcCore::music() const
 {
     return m_music;
+}
+
+MessageSender *DtcCore::messages() const
+{
+    return m_messages;
 }
 
 LiveMixer *DtcCore::mixer() const
@@ -1500,6 +1506,8 @@ void DtcCore::clearShow(bool restart)
     m_foreignSections.clear();
     m_qlcCueListCount = 0;
     m_doc->masterTimer()->stop();
+    // (nothing starts nor stops any more: the messages of its scenes)
+    m_messages->clear();
     m_clearing = true;
     m_doc->clearContents();
     m_clearing = false;
@@ -2151,6 +2159,8 @@ void DtcCore::loadSection(QXmlStreamReader &reader)
             m_surface->loadXML(reader);
         else if (reader.name() == KXMLDTCMappings)
             m_mapping->loadXML(reader);
+        else if (reader.name() == KXMLDTCSceneMessages)
+            m_messages->loadXML(reader);
         else if (reader.name() == KXMLDTCPalettes)
             m_palettes->loadXML(reader);
         else if (reader.name() == KXMLDTCSelections || reader.name() == KXMLDTCPlan ||
@@ -2284,6 +2294,7 @@ QByteArray DtcCore::workspaceBytes(const QlcCopy *copy, bool recoveryCopy)
     m_playbacks->saveXML(&doc);
     m_surface->saveXML(&doc);
     m_mapping->saveXML(&doc);
+    m_messages->saveXML(&doc);
     m_patch->saveXML(&doc);
     m_palettes->saveXML(&doc);
     m_safety->saveXML(&doc);

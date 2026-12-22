@@ -95,6 +95,7 @@ La forma más rápida de llenar una tabla es **arrastrar escenas** desde la list
 | **Parada de show (mantener 1 s)** | Mantenlo pulsado un segundo para poner la [parada de show](directo.md#parada-de-show), y otra vez para quitarla; mientras lo mantienes, una tira se llena en su borde inferior. Encendido mientras está puesta. Por defecto, amarillo y con una mano. |
 | **Recuperar lo que sonaba** | Durante 10 s después de «Parar todo» o «Liberar grupos» (todos los grupos, no uno solo), vuelve a lanzar lo que pararon ([Recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba)). Tras un cierre inesperado, también vuelve a lo que sonaba antes del cierre ([Tras un cierre inesperado](directo.md#tras-un-cierre-inesperado)). Encendido mientras se puede. Con una flecha de deshacer. |
 | **Fundido a negro** | Baja la luz en su **Tiempo** (de 0,1 a 60 s; 3 s por defecto) y luego pone el Blackout ([Fundido a negro](directo.md#fundido-a-negro)). Encendido, con una tira, mientras funde. Con una luna. |
+| **Enviar OSC** / **Enviar MIDI** | Manda un mensaje a otro programa, como el de vídeo ([Enviar OSC y MIDI](mapeos.md#enviar-osc-y-midi)). |
 
 Un botón traído de otra página con Alt+clic muestra «Un control de otra página» y debajo lo que hace («Hace: …»).
 

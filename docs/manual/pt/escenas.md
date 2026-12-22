@@ -438,6 +438,7 @@ Selecione uma cue e abra **“Detalhes da cue”** › **“Vínculo e ações�
 - **“Iniciar uma cena”** e **“Parar uma cena”**, no grupo dela, se tiver um (como os botões do SHOW). Não mudam a cena selecionada.
 - **“Liberar um grupo”** (ou todos) e **“Liberar todos os playbacks”**.
 - **“Definir o BPM”**, de 20 a 300.
+- **“Enviar OSC”** e **“Enviar MIDI”** para outro programa, como o de vídeo ([Enviar OSC e MIDI](mapeos.md#enviar-osc-e-midi)).
 
 Cada linha se muda ali mesmo; o **×** a remove. As ações acontecem em ordem quando a cue começa com GO, Seguir, Esperar ou “Ir para a cue”, também a primeira cue ao iniciar a cuelist. Não acontecem com o BACK, quando uma edição aplica a cue de novo nem quando uma super cena começa a cuelist no meio. Nenhuma ação arma os efeitos especiais, ativa a parada de show, recupera o que estava tocando nem faz um fade para preto.
 

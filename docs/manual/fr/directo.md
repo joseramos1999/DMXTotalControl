@@ -127,6 +127,8 @@ Faites un clic droit sur une tuile et choisissez **« Propriétés… »**.
 
 Les curseurs en direct agissent immédiatement, pendant que vous les bougez, et changent la façon dont la scène joue dans ce groupe, pas la scène enregistrée. Les autres champs s’appliquent quand vous appuyez sur **« Appliquer »**.
 
+**« Messages… »** ouvre les messages OSC et MIDI que la scène envoie quand elle démarre et quand elle s’arrête ([Envoyer OSC et MIDI](mapeos.md#envoyer-osc-et-midi)). Ils sont à la scène, pas à ce groupe, et sont enregistrés aussitôt, sans **« Appliquer »**.
+
 Le même menu de la tuile contient **« Ouvrir dans Scènes »**, **« Modifier dans le programmeur »** (scènes statiques) et le sous-menu **« Priorité : N »** pour la changer sans ouvrir les propriétés.
 
 ## Priorités

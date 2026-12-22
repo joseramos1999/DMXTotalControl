@@ -127,6 +127,8 @@ Haz clic derecho en una ficha y elige **«Propiedades…»**.
 
 Los deslizadores en vivo actúan al momento, mientras los mueves, y cambian cómo suena la escena en ese grupo, no la escena grabada. El resto de campos se aplican al pulsar **«Aplicar»**.
 
+**«Mensajes…»** abre los mensajes OSC y MIDI que la escena envía cuando empieza y cuando para ([Enviar OSC y MIDI](mapeos.md#enviar-osc-y-midi)). Son de la escena, no de ese grupo, y se guardan al momento, sin **«Aplicar»**.
+
 El mismo menú de la ficha tiene **«Abrir en Escenas»**, **«Editar en el programador»** (escenas estáticas) y el submenú **«Prioridad: N»** para cambiarla sin abrir las propiedades.
 
 ## Prioridades

@@ -338,6 +338,17 @@ Item {
                             glyph: Theme.iconBolt
                             onTriggered: links.addAction("bpm", {})
                         }
+                        MenuSection {}
+                        ActionMenuItem {
+                            text: qsTr("Send OSC")
+                            glyph: Theme.iconNetwork
+                            onTriggered: links.addAction("sendOsc", Core.messages.defaults("sendOsc"))
+                        }
+                        ActionMenuItem {
+                            text: qsTr("Send MIDI")
+                            glyph: Theme.iconNetwork
+                            onTriggered: links.addAction("sendMidi", Core.messages.defaults("sendMidi"))
+                        }
                     }
                 }
             }
@@ -351,6 +362,7 @@ Item {
                     required property var action
                     required property int index
                     readonly property string kind: action.target
+                    readonly property bool sends: kind === "sendOsc" || kind === "sendMidi"
                     readonly property bool onCuelist: kind === "playbackGo" || kind === "playbackGoTo" || kind === "playbackRelease"
                     Layout.fillWidth: true
                     Layout.rightMargin: 10
@@ -361,7 +373,9 @@ Item {
                         Layout.preferredWidth: actionRow.kind === "playbackReleaseAll" ? -1 : links.kindWidth
                         Layout.fillWidth: actionRow.kind === "playbackReleaseAll"
                         visible: actionRow.kind !== "scene"
-                        text: actionRow.kind === "playbackGo" ? qsTr("GO")
+                        Layout.alignment: actionRow.sends ? Qt.AlignTop : Qt.AlignVCenter
+                        text: actionRow.kind === "sendOsc" ? "OSC" : actionRow.kind === "sendMidi" ? "MIDI"
+                            : actionRow.kind === "playbackGo" ? qsTr("GO")
                             : actionRow.kind === "playbackGoTo" ? qsTr("Go to")
                             : actionRow.kind === "bpm" ? qsTr("BPM")
                             : actionRow.kind === "playbackReleaseAll" ? qsTr("Release all playbacks")
@@ -431,6 +445,12 @@ Item {
                         onValueModified: links.setAction(actionRow.index, { value: value })
                     }
                     Item { Layout.fillWidth: true; visible: actionRow.kind === "bpm" }
+                    MessageFields {
+                        Layout.fillWidth: true
+                        visible: actionRow.sends
+                        message: actionRow.action
+                        onEdited: (values) => links.setAction(actionRow.index, values)
+                    }
                     AppButton {
                         implicitWidth: 30
                         implicitHeight: 26
@@ -439,7 +459,7 @@ Item {
                         ToolTip.text: qsTr("Remove: %1").arg(actionRow.action.text)
                         ToolTip.visible: hovered
                         ToolTip.delay: 500
-                        onClicked: links.removeAction(actionRow.index)
+                        onClicked: { const i = actionRow.index; commitEdits(); links.removeAction(i) }
                     }
                 }
             }

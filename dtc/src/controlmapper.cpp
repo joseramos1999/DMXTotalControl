@@ -28,6 +28,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QLocale>
+#include <QHostAddress>
 #include <QSet>
 #include <QDateTime>
 #include <QRegularExpression>
@@ -292,6 +293,9 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
     connect(m_core->music(), &MusicLevels::moved, this, &ControlMapper::slotMusicMoved);
     // (queued: closing disarms them too, and nothing may start then)
     connect(m_core->safety(), &SafetyManager::armedChanged, this, &ControlMapper::slotMusicMoved, Qt::QueuedConnection);
+    connect(m_core->messages(), &MessageSender::sent, this, [this](const QString &device, const QString &text, int value) {
+        log("out", device, text, value);
+    });
     connect(this, &ControlMapper::mappingsChanged, this, [this]() {
         // (closing, it goes before the groups, whose mappings change)
         if (m_core->music() != nullptr)
@@ -396,6 +400,19 @@ static void putState(QVariantMap &device, const QVariantMap &state)
         device.insert(key, state.value(key));
 }
 
+/** Where the OSC device $name of $universe listens and sends its feedback:
+ *  what the show says, else as the OSC plugin does */
+static void putOscPorts(QVariantMap &device, InputOutputMap *io, quint32 universe, const QString &name)
+{
+    QMap<QString, QVariant> set = io->inputPatch(universe)->getPluginParameters();
+    // (a QLC+ show has them in the feedback)
+    if (OutputPatch *feedback = io->feedbackPatch(universe))
+        set.insert(feedback->getPluginParameters());
+    device.insert("inputPort", set.value("inputPort", 7700 + universe).toInt());
+    device.insert("feedbackIP", set.value("feedbackIP", name == "127.0.0.1" ? name : QString()).toString());
+    device.insert("feedbackPort", set.value("feedbackPort", 9000 + universe).toInt());
+}
+
 QVariantList ControlMapper::devices() const
 {
     QVariantList list;
@@ -436,6 +453,8 @@ QVariantList ControlMapper::devices() const
             device.insert("feedback", feedback != nullptr && feedback->isPatched());
             device.insert("canFeedback", outputs.contains(lines.at(line)) || kindOfPlugin(plugin) == "osc");
             device.insert("controller", controllerOf(lines.at(line)));
+            if (universe >= 0 && kindOfPlugin(plugin) == "osc")
+                putOscPorts(device, io, quint32(universe), lines.at(line));
             putState(device, universe >= 0 ? enabled.value(key) : QVariantMap({ { "waiting", false },
                                                                                 { "ledsWaiting", false },
                                                                                 { "openFailed", false },
@@ -1484,6 +1503,43 @@ void ControlMapper::setDeviceFeedback(const QString &key, bool enabled)
     emit devicesChanged();
 }
 
+void ControlMapper::setOscPorts(const QString &key, const QVariantMap &ports)
+{
+    const int universe = universeOf(key);
+    if (universe < 0 || kindOfPlugin(key.section('|', 0, 0)) != "osc")
+        return;
+    InputPatch *input = m_core->doc()->inputOutputMap()->inputPatch(quint32(universe));
+    OutputPatch *feedback = m_core->doc()->inputOutputMap()->feedbackPatch(quint32(universe));
+    for (const char *name : { "inputPort", "feedbackIP", "feedbackPort" })
+    {
+        QVariant value = ports.value(name);
+        if (value.isValid() == false)
+            continue;
+        if (QLatin1String(name) == QLatin1String("feedbackIP"))
+        {
+            const QHostAddress address(value.toString().trimmed());
+            if (address.protocol() != QAbstractSocket::IPv4Protocol)
+            {
+                emit message(tr("“%1” isn't an IP address").arg(value.toString()));
+                continue;
+            }
+            value = address.toString();
+        }
+        else if (value.toInt() < 1 || value.toInt() > 65535)
+        {
+            continue;
+        }
+        // (all in the input: turning the feedback off and on keeps them)
+        input->setPluginParameter(name, value);
+        if (QLatin1String(name) != QLatin1String("inputPort") && feedback != nullptr && feedback->isPatched())
+            feedback->setPluginParameter(name, value);
+    }
+    // (all the values again, to where it goes now)
+    m_sentFeedback.clear();
+    m_core->doc()->setModified();
+    emit devicesChanged();
+}
+
 void ControlMapper::slotUniversesChanged()
 {
     // (a show loading: once, when it is loaded)
@@ -2248,6 +2304,9 @@ QVariantList ControlMapper::targets() const
         << t("showPage", "button", tr("SHOW page"), "showPage")
         << t("showPageNext", "button", tr("Next SHOW page"), "")
         << t("showPagePrevious", "button", tr("Previous SHOW page"), "")
+        // (to the video or another program)
+        << t("sendOsc", "button", tr("Send OSC"), "message")
+        << t("sendMidi", "button", tr("Send MIDI"), "message")
         // (bancos: only on a controller)
         << t("shift", "button", tr("Shift: held, the controls do something else"), "")
         << t("bankGroups", "button", tr("Bank: next 8 groups"), "")
@@ -2450,6 +2509,7 @@ QVariantMap ControlMapper::defaultsFor(const QString &target) const
     // (ola 3: no page yet, «Elige una página…»)
     if (target == "showPage")
         m.insert("showPageId", QString());
+    m.insert(MessageSender::defaults(target));
     if (target.startsWith("playback"))
     {
         // a slot of the current playback page (pbPage -1), the first cue;
@@ -2811,7 +2871,8 @@ int ControlMapper::countFor(const QVariantMap &target) const
     {
         bool same = m.value("target") == target.value("target");
         for (const char *key : { "functionId", "zoneId", "index", "mixerId", "page", "section", "cell", "paletteId", "groupId",
-                                 "pbPage", "slot", "cue", "pageId", "showPageId" })
+                                 "pbPage", "slot", "cue", "pageId", "showPageId", "oscHost", "oscPort", "oscPath", "oscValue",
+                                 "midiDevice", "midiKind", "midiChannel", "midiNumber", "midiValue" })
             if (target.contains(key) && m.value(key) != target.value(key))
                 same = false;
         if (same)
@@ -3167,6 +3228,8 @@ QString ControlMapper::describeTarget(const QVariantMap &m) const
         else if (page.isEmpty() == false)
             detail = tr("deleted page");
     }
+    if (MessageSender::isMessage(target))
+        detail = MessageSender::describe(m);
     if (target == "surfaceFader")
     {
         const int page = surfacePageOf(m);
@@ -4147,6 +4210,13 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
     if (target == "shift")
     {
         settleShift();
+        return;
+    }
+    // on the press, in any mode
+    if (MessageSender::isMessage(target))
+    {
+        if (pressed)
+            m_core->messages()->send(m);
         return;
     }
     if (target == "bankGroups" || target == "bankScenes")
@@ -5661,7 +5731,7 @@ bool ControlMapper::loadXML(QXmlStreamReader &root, bool add)
                 bool ok = false;
                 int number = text.toInt(&ok);
                 if (key == "device" || key == "key" || key == "source" || key == "target" || key == "mode" ||
-                    key == "ledFrom" || key == "ledSection" || key == "pageId")
+                    key == "ledFrom" || key == "ledSection" || key == "pageId" || key == "oscPath" || key == "oscValue")
                     m.insert(key, text);
                 else if (text == "true" || text == "false")
                     m.insert(key, text == "true");

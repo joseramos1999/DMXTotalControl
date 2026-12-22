@@ -438,6 +438,7 @@ Sélectionnez une cue et ouvrez **« Détails de la cue »** › **« Lien et
 - **« Lancer une scène »** et **« Arrêter une scène »**, dans son groupe si elle en a un (comme les boutons du SHOW). Elles ne changent pas la scène sélectionnée.
 - **« Libérer un groupe »** (ou tous) et **« Libérer tous les playbacks »**.
 - **« Régler le BPM »**, de 20 à 300.
+- **« Envoyer OSC »** et **« Envoyer MIDI »** vers un autre programme, comme la vidéo ([Envoyer OSC et MIDI](mapeos.md#envoyer-osc-et-midi)).
 
 Chaque ligne se modifie sur place ; la **×** la retire. Les actions se font dans l’ordre quand la cue démarre par GO, Suivre, Attendre ou « Aller à la cue », y compris la première cue au lancement de la cuelist. Elles ne se font pas avec BACK, quand une modification réapplique la cue, ni quand une super scène démarre la cuelist en cours de route. Aucune action n’arme les effets spéciaux, ne met l’arrêt du show, ne ramène ce qui jouait ni ne fait de fondu au noir.
 

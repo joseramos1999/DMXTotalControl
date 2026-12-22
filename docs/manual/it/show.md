@@ -95,6 +95,7 @@ Il modo più rapido per riempire una tabella è **trascinare le scene** dall'ele
 | **Arresto dello show (tenere premuto 1 s)** | Tienilo premuto un secondo per attivare l'[arresto dello show](directo.md#arresto-dello-show), e di nuovo per toglierlo; mentre lo tieni premuto, una striscia si riempie lungo il suo bordo inferiore. Acceso finché è attivo. Per impostazione predefinita, giallo e con una mano. |
 | **Recupera ciò che suonava** | Per 10 s dopo «Ferma tutto» o «Rilascia gruppi» (tutti i gruppi, non uno solo), riavvia ciò che hanno fermato ([Recupera ciò che suonava](directo.md#recupera-ciò-che-suonava)). Dopo una chiusura inattesa, riporta anche ciò che suonava prima della chiusura ([Dopo una chiusura inattesa](directo.md#dopo-una-chiusura-inattesa)). Acceso finché si può. Con una freccia di annullamento. |
 | **Dissolvenza al nero** | Abbassa la luce nel suo **Tempo** (da 0,1 a 60 s; 3 s per impostazione predefinita) e poi attiva il Blackout ([Dissolvenza al nero](directo.md#dissolvenza-al-nero)). Acceso, con una striscia, durante la dissolvenza. Con una luna. |
+| **Invia OSC** / **Invia MIDI** | Manda un messaggio a un altro programma, come quello video ([Inviare OSC e MIDI](mapeos.md#inviare-osc-e-midi)). |
 
 Un tasto portato da un'altra pagina con Alt+clic mostra «Un controllo su un'altra pagina» e sotto ciò che fa («Fa: …»).
 

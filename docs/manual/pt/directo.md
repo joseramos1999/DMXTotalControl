@@ -127,6 +127,8 @@ Clique com o botão direito em um cartão e escolha **“Propriedades…”**.
 
 Os controles deslizantes ao vivo atuam na hora, enquanto você os move, e mudam como a cena roda nesse grupo, não a cena gravada. Os outros campos são aplicados ao pressionar **“Aplicar”**.
 
+**“Mensagens…”** abre as mensagens OSC e MIDI que a cena envia quando começa e quando para ([Enviar OSC e MIDI](mapeos.md#enviar-osc-e-midi)). São da cena, não desse grupo, e são salvas na hora, sem **“Aplicar”**.
+
 O mesmo menu do cartão tem **“Abrir em Cenas”**, **“Editar no programador”** (cenas estáticas) e o submenu **“Prioridade: N”** para alterá-la sem abrir as propriedades.
 
 ## Prioridades

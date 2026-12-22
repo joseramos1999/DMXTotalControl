@@ -127,6 +127,8 @@ Right click a tile and choose **“Properties…”**.
 
 The live sliders act at once, while you move them, and change how the scene plays in that group, not the recorded scene. The other fields are applied when you press **“Apply”**.
 
+**“Messages…”** opens the OSC and MIDI messages the scene sends when it starts and when it stops ([Send OSC and MIDI](mapeos.md#send-osc-and-midi)). They belong to the scene, not to that group, and are saved at once, without **“Apply”**.
+
 The same tile menu has **“Open in Scenes”**, **“Edit in the programmer”** (static scenes) and the **“Priority: N”** submenu to change it without opening the properties.
 
 ## Priorities

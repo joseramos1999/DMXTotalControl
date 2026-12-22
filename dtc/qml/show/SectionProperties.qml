@@ -56,14 +56,15 @@ Flickable {
     readonly property var swatches: Theme.showSwatches
     readonly property var actions: ["scene", "next", "previous", "release", "blackout", "stopAll", "tap", "one", "beatgo", "palette",
                                     "cuelistGo", "cuelistBack", "cuelistGoTo", "cuelistRelease", "armEffects", "showStop",
-                                    "recoverStopped", "fadeToBlack"]
+                                    "recoverStopped", "fadeToBlack", "sendOsc", "sendMidi"]
     readonly property var actionNames: [qsTr("Play a scene"), qsTr("Next scene of a group"),
                                         qsTr("Previous scene of a group"), qsTr("Release a group"),
                                         qsTr("Blackout"), qsTr("Stop all"), qsTr("Tap tempo"),
                                         qsTr("On the 1 (the FX at the BPM start again)"), qsTr("BeatGO (next division)"),
                                         qsTr("A palette"), qsTr("Cuelist GO"), qsTr("Cuelist back"), qsTr("Go to a cue…"),
                                         qsTr("Release a cuelist"), qsTr("Arm effects"), qsTr("Show stop (hold 1 s)"),
-                                        qsTr("Bring back what was playing"), qsTr("Fade to black")]
+                                        qsTr("Bring back what was playing"), qsTr("Fade to black"),
+                                        qsTr("Send OSC"), qsTr("Send MIDI")]
     // the cuelist actions are playback targets on a function (stored as "map"
     // buttons, with no slot: without a cuelist yet they do nothing)
     readonly property var cuelistTargets: ({ cuelistGo: "playbackGo", cuelistBack: "playbackBack",
@@ -77,6 +78,8 @@ Flickable {
             for (let k in cuelistTargets)
                 if (cuelistTargets[k] === item.map.target)
                     return k
+        if (item.action === "map" && item.map && (item.map.target === "sendOsc" || item.map.target === "sendMidi"))
+            return item.map.target
         return item.action || ""
     }
     readonly property string itemAction: actionOf(item)
@@ -90,6 +93,12 @@ Flickable {
         // the show stop: yellow, unless it has a colour of its own
         if (action === "showStop" && item && (!item.color || Qt.colorEqual(item.color, "#3d8bfd"))) {
             setItem({ action: action, color: "#f5a524" })
+            return
+        }
+        // a message to another program
+        if (action === "sendOsc" || action === "sendMidi") {
+            if (action !== itemAction)
+                setItem({ action: "map", map: Core.messages.defaults(action) })
             return
         }
         if (cuelistTargets[action] === undefined) {
@@ -704,6 +713,12 @@ Flickable {
                     onModelChanged: currentIndex = Qt.binding(() => props.cueChosen)
                     // (that cue, wherever later edits put it)
                     onActivated: (i) => props.setMapKeys({ cue: i, cueUid: props.cueList[i].uid })
+                }
+                MessageFields {
+                    Layout.fillWidth: true
+                    visible: props.type === "buttons" && (props.itemAction === "sendOsc" || props.itemAction === "sendMidi")
+                    message: visible ? props.item.map : ({})
+                    onEdited: (values) => props.setMapKeys(values)
                 }
                 // a control brought from another page (Alt+click)
                 Text {

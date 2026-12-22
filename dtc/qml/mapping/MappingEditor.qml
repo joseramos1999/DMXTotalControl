@@ -106,7 +106,7 @@ Flickable {
     // (the show stop is held a second, whatever the mode; bringing back what
     // Stop all stopped, the fade to black, «Ir a una pestaña» and «Página del
     // SHOW» act on the press)
-    readonly property bool held: ["showStop", "recoverStopped", "fadeToBlack", "appPage", "showPage", "showPageNext",
+    readonly property bool held: ["showStop", "recoverStopped", "fadeToBlack", "sendOsc", "sendMidi", "appPage", "showPage", "showPageNext",
                                   "showPagePrevious", "shift", "bankGroups", "bankScenes"].indexOf(mapping.target) >= 0
     /** (Barra de pestañas · ola 3) «Página del SHOW»: that one, the next or
      *  the previous one */
@@ -564,6 +564,13 @@ Flickable {
                 color: Theme.textDim
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.WordWrap
+            }
+
+            MessageFields {
+                Layout.fillWidth: true
+                visible: editor.targetInfo.needs === "message"
+                message: editor.mapping
+                onEdited: (values) => { for (const key in values) editor.set(key, values[key]) }
             }
 
             // ---------------------------------------------------------------- mode

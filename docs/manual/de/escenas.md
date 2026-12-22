@@ -438,6 +438,7 @@ Wählen Sie einen Cue und öffnen Sie **„Cue-Details“** › **„Verknüpfun
 - **„Szene starten“** und **„Szene stoppen“**, in ihrer Gruppe, falls sie eine hat (wie die Tasten der SHOW). Sie ändern die ausgewählte Szene nicht.
 - **„Gruppe freigeben“** (oder alle) und **„Alle Playbacks freigeben“**.
 - **„BPM setzen“**, von 20 bis 300.
+- **„OSC senden“** und **„MIDI senden“** an ein anderes Programm, etwa das Video ([OSC und MIDI senden](mapeos.md#osc-und-midi-senden)).
 
 Jede Zeile wird direkt dort geändert; **×** entfernt sie. Die Aktionen laufen der Reihe nach, wenn der Cue mit GO, Folgen, Warten oder „Zu Cue gehen“ startet, auch beim ersten Cue, wenn die Cuelist startet. Sie laufen nicht mit BACK, nicht wenn eine Bearbeitung den Cue erneut anwendet und nicht, wenn eine Superszene die Cuelist mittendrin startet. Keine Aktion schaltet die Spezialeffekte scharf, löst den Show-Stopp aus, holt zurück, was lief, oder blendet auf Schwarz aus.
 

@@ -95,6 +95,7 @@ Le moyen le plus rapide de remplir un tableau est de **faire glisser des scènes
 | **Arrêt du show (maintenir 1 s)** | Maintenez-le une seconde pour mettre l’[arrêt du show](directo.md#arrêt-du-show), et de nouveau pour le lever ; pendant que vous le maintenez, une bande se remplit le long de son bord inférieur. Allumé tant qu’il est en place. Par défaut, jaune avec une main. |
 | **Ramener ce qui jouait** | Pendant 10 s après « Tout arrêter » ou « Libérer les groupes » (tous les groupes, pas un seul), relance ce qu’ils ont arrêté ([Ramener ce qui jouait](directo.md#ramener-ce-qui-jouait)). Après une fermeture inattendue, il ramène aussi ce qui jouait avant la fermeture ([Après une fermeture inattendue](directo.md#après-une-fermeture-inattendue)). Allumé tant que c’est possible. Avec une flèche d’annulation. |
 | **Fondu au noir** | Baisse la lumière pendant sa **Durée** (de 0,1 à 60 s ; 3 s par défaut), puis active le Blackout ([Fondu au noir](directo.md#fondu-au-noir)). Allumé, avec une bande, pendant le fondu. Avec une lune. |
+| **Envoyer OSC** / **Envoyer MIDI** | Envoie un message à un autre programme, comme la vidéo ([Envoyer OSC et MIDI](mapeos.md#envoyer-osc-et-midi)). |
 
 Un bouton apporté d’une autre page avec Alt+clic affiche « Un contrôle sur une autre page » et, en dessous, ce qu’il fait (« Fait : … »).
 

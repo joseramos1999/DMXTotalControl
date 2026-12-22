@@ -16,6 +16,8 @@ In **“Devices”** you see the input devices the program finds, with their typ
 
 On an Akai APC (APC mini, APC mini mk2 or APC40 mkII) with its input and feedback on, **“Get ready”** appears. It puts the controller in the mode its mappings use and sends all its LEDs again. When it is plugged in again this is done by itself; use it if its LEDs are not right or after changing its mode.
 
+An **OSC** device that is on shows **“Listens on port”** and **“Feedback to”** below, with its IP and its port. You can change them: they are saved in the show. If you leave them alone, the ports depend on the universe of the device. `127.0.0.1` only reaches this computer: to send the feedback to a tablet or to another computer, turn on the device with the address of your network card and type the IP of the other one in “Feedback to”.
+
 A mapping of a device that is not connected is kept and works again when you connect the device (see [If a controller is disconnected](mapeos.md#if-a-controller-is-disconnected)). A controller with mappings that isn't connected, isn't enabled or doesn't open shows as serious in [“Check”](patch.md#checking-the-rig); if only its LEDs go out through another device's output, as a warning. Disabling the device that took its number doesn't remove it from the show: saving keeps the controller of the show.
 
 The input of a MIDI device also brings its MIDI timecode (MTC) to the [“Timecode” cuelists](escenas.md#cuelist-options) that follow it. Turning on its **“Input”** is enough; no mapping is needed.
@@ -120,6 +122,7 @@ What the mapping does. The **buttons**:
 | SHOW page / Next SHOW page / Previous SHOW page | The SHOW on screen on that page, also locked. See [SHOW page](mapeos.md#show-page). |
 | Shift: held, the controls do something else | While you hold it, the controls do their **“With Shift held”** mappings. See [Shift and banks](mapeos.md#shift-and-banks). |
 | Bank: next 8 groups / Bank: next 8 scenes | The mappings that follow the banks go to the next 8; after the last ones, to the first ones. |
+| Send OSC / Send MIDI | Sends a message to another program, such as the video. See [Send OSC and MIDI](mapeos.md#send-osc-and-midi). |
 
 The **faders**:
 
@@ -179,6 +182,16 @@ Not tried on the controllers.
 - It can't be taken to the SHOW or pressed from the phone or from a cue.
 
 Not tried on the controllers.
+
+### Send OSC and MIDI
+
+**“Send OSC”** and **“Send MIDI”** send a message to another program, such as the video or the sound, along with the lights. A mapped control, a SHOW button, a cue in its actions when it starts, and a scene when it starts or stops (in Live, in its properties, **“Messages…”**) can send them.
+
+- **OSC**: the **address** (for example, `/layer1/clip2`), the **value**, and the **IP** and the **port** of the other program. In the value, `1` is a whole number, `0.5` a decimal and anything else a text; empty, the message goes without a value. The IP `127.0.0.1` is this same computer.
+- **MIDI**: the **device**, the **message** (note, control or program change), the **channel**, the **number** and the **value**. The device needs its input and its feedback on in **Devices**. A note is released by itself at once.
+- **“Send it now”** sends it, to try it.
+
+A control or a button sends when you press it; nothing goes when you release it. The messages of a scene are saved in the show, but they aren't copied when you duplicate it. Bringing back what was playing sends its start messages again; updating a scene while it plays doesn't.
 
 ### Shift and banks
 

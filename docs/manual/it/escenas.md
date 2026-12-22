@@ -438,6 +438,7 @@ Seleziona una cue e apri **«Dettagli della cue»** › **«Collegamento e azion
 - **«Avvia una scena»** e **«Ferma una scena»**, nel suo gruppo se ne ha uno (come i tasti dello SHOW). Non cambiano la scena selezionata.
 - **«Rilascia un gruppo»** (o tutti) e **«Rilascia tutti i playback»**.
 - **«Imposta il BPM»**, da 20 a 300.
+- **«Invia OSC»** e **«Invia MIDI»** a un altro programma, come quello video ([Inviare OSC e MIDI](mapeos.md#inviare-osc-e-midi)).
 
 Ogni riga si modifica lì; la **×** la toglie. Le azioni si eseguono in ordine quando la cue parte con GO, Segui, Attendi o «Vai alla cue», anche la prima cue quando si avvia la cuelist. Non si eseguono con BACK, quando una modifica riapplica la cue né quando una super scena avvia la cuelist a metà. Nessuna azione arma gli effetti speciali, attiva l'arresto dello show, recupera ciò che suonava o fa una dissolvenza al nero.
 

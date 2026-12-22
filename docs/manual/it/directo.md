@@ -127,6 +127,8 @@ Fai clic destro su un riquadro e scegli **«Proprietà…»**.
 
 I cursori dal vivo agiscono subito, mentre li muovi, e cambiano come suona la scena in quel gruppo, non la scena registrata. Gli altri campi si applicano premendo **«Applica»**.
 
+**«Messaggi…»** apre i messaggi OSC e MIDI che la scena invia quando comincia e quando si ferma ([Inviare OSC e MIDI](mapeos.md#inviare-osc-e-midi)). Sono della scena, non di quel gruppo, e si salvano subito, senza **«Applica»**.
+
 Lo stesso menu del riquadro ha **«Apri in Scene»**, **«Modifica nel programmatore»** (scene statiche) e il sottomenu **«Priorità: N»** per cambiarla senza aprire le proprietà.
 
 ## Priorità

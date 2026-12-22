@@ -151,6 +151,9 @@ public:
     static QVariantList sortDevices(const QVariantList &devices);
     Q_INVOKABLE void setDeviceEnabled(const QString &key, bool enabled);
     Q_INVOKABLE void setDeviceFeedback(const QString &key, bool enabled);
+    /** The OSC device $key, enabled: $ports is { inputPort, feedbackIP,
+     *  feedbackPort }, any of them. Saved in the show */
+    Q_INVOKABLE void setOscPorts(const QString &key, const QVariantMap &ports);
     /** «Buscar de nuevo»: the MIDI ports are really looked at again (the
      *  ports there stay open; one there that didn't open is tried again),
      *  then the ports of the MIDI controllers enabled and open are closed

@@ -16,6 +16,8 @@ Dans **« Appareils »** apparaissent les appareils d’entrée que le program
 
 Sur une Akai APC (APC mini, APC mini mk2 ou APC40 mkII) dont l’entrée et le feedback sont activés apparaît **« Préparer »**. Ce bouton met le contrôleur dans le mode qu’utilisent ses mappages et renvoie toutes ses LED. Quand vous le rebranchez, cela se fait tout seul ; utilisez-le si ses LED ne sont pas correctes ou après avoir changé son mode.
 
+Un appareil **OSC** activé affiche en dessous **« Écoute sur le port »** et **« Feedback vers »**, avec son IP et son port. Vous pouvez les changer : ils sont enregistrés dans le show. Si vous n’y touchez pas, les ports dépendent de l’univers de l’appareil. `127.0.0.1` n’atteint que cet ordinateur : pour envoyer le feedback à une tablette ou à un autre ordinateur, activez l’appareil avec l’adresse de votre carte réseau et saisissez l’IP de l’autre dans « Feedback vers ».
+
 Le mappage d’un appareil non connecté est conservé et fonctionne à nouveau quand vous le connectez (voir [Si un contrôleur est débranché](mapeos.md#si-un-contrôleur-est-débranché)). Un contrôleur avec des mappages qui n’est pas connecté, pas activé ou qui ne s’ouvre pas apparaît comme grave dans [« Vérifier »](patch.md#vérifier-linstallation) ; si seules ses LED sortent par la sortie d’un autre appareil, comme avertissement. Désactiver l’appareil qui a pris son numéro ne le retire pas du show : l’enregistrement garde le contrôleur du show.
 
 L’entrée d’un appareil MIDI amène aussi son timecode MIDI (MTC) aux [cuelists « Timecode »](escenas.md#options-de-la-cuelist) qui le suivent. Il suffit d’activer son **« Entrée »** ; aucun mappage n’est nécessaire.
@@ -120,6 +122,7 @@ Ce que fait le mappage. Les **boutons** :
 | Page du SHOW / Page suivante du SHOW / Page précédente du SHOW | Le SHOW à l’écran sur cette page, même verrouillé. Voir [Page du SHOW](mapeos.md#page-du-show). |
 | Shift : maintenu, les contrôles font autre chose | Tant que vous le maintenez, les contrôles font leurs mappages **« Avec Shift maintenu »**. Voir [Shift et banques](mapeos.md#shift-et-banques). |
 | Banque : les 8 groupes suivants / Banque : les 8 scènes suivantes | Les mappages qui suivent les banques passent aux 8 suivants ; après les derniers, aux premiers. |
+| Envoyer OSC / Envoyer MIDI | Envoie un message à un autre programme, comme la vidéo. Voir [Envoyer OSC et MIDI](mapeos.md#envoyer-osc-et-midi). |
 
 Les **faders** :
 
@@ -179,6 +182,16 @@ Non testé sur les contrôleurs.
 - Il ne peut pas être mis dans le SHOW ni pressé depuis le téléphone ou depuis une cue.
 
 Non testé sur les contrôleurs.
+
+### Envoyer OSC et MIDI
+
+**« Envoyer OSC »** et **« Envoyer MIDI »** envoient un message à un autre programme, comme la vidéo ou le son, en même temps que les lumières. Peuvent les envoyer un contrôle mappé, un bouton du SHOW, une cue dans ses actions au départ et une scène quand elle démarre ou s’arrête (dans Direct, dans ses propriétés, **« Messages… »**).
+
+- **OSC** : l’**adresse** (par exemple, `/calque1/clip2`), la **valeur**, et l’**IP** et le **port** de l’autre programme. Dans la valeur, `1` est un nombre entier, `0.5` un décimal et tout le reste un texte ; vide, le message part sans valeur. L’IP `127.0.0.1` est ce même ordinateur.
+- **MIDI** : l’**appareil**, le **message** (note, contrôle ou program change), le **canal**, le **numéro** et la **valeur**. L’appareil a besoin de son entrée et de son feedback activés dans **Appareils**. Une note se relâche toute seule aussitôt.
+- **« Envoyer maintenant »** l’envoie, pour l’essayer.
+
+Un contrôle ou un bouton envoie quand vous l’appuyez ; rien ne part quand vous le relâchez. Les messages d’une scène sont enregistrés dans le show, mais ils ne sont pas copiés quand vous la dupliquez. Quand vous ramenez ce qui jouait, ses messages de départ repartent ; quand vous mettez à jour une scène qui joue, non.
 
 ### Shift et banques
 

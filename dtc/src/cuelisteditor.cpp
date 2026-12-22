@@ -31,6 +31,7 @@
 #include "palettemanager.h"
 #include "zonemanager.h"
 #include "qlcexchange.h"
+#include "messagesender.h"
 #include "programmer.h"
 #include "zone.h"
 
@@ -2117,7 +2118,8 @@ void CuelistEditor::setCueActions(quint32 id, int index, const QVariantList &act
 
 QVariantMap CuelistEditor::actionToMap(const Cuelist::CueAction &action)
 {
-    static const QSet<QString> numbers = { "functionId", "cue", "cueUid", "zoneId", "slot", "value" };
+    static const QSet<QString> numbers = { "functionId", "cue", "cueUid", "zoneId", "slot", "value",
+                                           "oscPort", "midiChannel", "midiNumber", "midiValue" };
     QVariantMap map;
     for (auto it = action.cbegin(); it != action.cend(); ++it)
     {
@@ -2180,6 +2182,9 @@ Cuelist::CueAction CuelistEditor::actionFrom(const QVariantMap &map)
         put("target", target);
         put("value", QString::number(qBound(20, number("value", 120), 300)));
     }
+    const QVariantMap message = MessageSender::clean(map);
+    for (auto it = message.cbegin(); it != message.cend(); ++it)
+        action.insert(it.key(), it.value().toString());
     return action;
 }
 
@@ -2217,6 +2222,9 @@ QString CuelistEditor::describeAction(const Cuelist::CueAction &action) const
         return tr("Release all playbacks");
     if (target == QLatin1String("bpm"))
         return tr("BPM %1").arg(action.value("value").toInt());
+    if (MessageSender::isMessage(target))
+        return (target == QLatin1String("sendOsc") ? QStringLiteral("OSC ") : QStringLiteral("MIDI ")) +
+               MessageSender::describe(actionToMap(action));
     return target;
 }
 

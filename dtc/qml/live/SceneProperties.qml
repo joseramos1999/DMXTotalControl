@@ -271,9 +271,20 @@ Popup {
 
         RowLayout {
             Layout.fillWidth: true
+            // (at once, not with Apply)
+            AppButton {
+                objectName: "messagesButton"
+                text: qsTr("Messages…")
+                iconGlyph: Theme.iconNetwork
+                ToolTip.text: qsTr("OSC and MIDI messages it sends when it starts and when it stops")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                onClicked: messagesDialog.edit(dialog.functionId, nameField.text)
+            }
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Cancel"); onClicked: dialog.close() }
             AppButton { text: qsTr("Apply"); primary: true; onClicked: dialog.apply() }
         }
+        SceneMessages { id: messagesDialog }
     }
 }

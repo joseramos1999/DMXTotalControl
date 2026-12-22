@@ -1300,6 +1300,18 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>The music can't drive this: choose a control of your device</source>
         <translation>La musica non può controllare questo: scegli un controllo del tuo dispositivo</translation>
     </message>
+    <message>
+        <source>Send OSC</source>
+        <translation>Invia OSC</translation>
+    </message>
+    <message>
+        <source>Send MIDI</source>
+        <translation>Invia MIDI</translation>
+    </message>
+    <message>
+        <source>“%1” isn't an IP address</source>
+        <translation>«%1» non è un indirizzo IP</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -1729,6 +1741,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>No actions</source>
         <translation>Nessuna azione</translation>
+    </message>
+    <message>
+        <source>Send OSC</source>
+        <translation>Invia OSC</translation>
+    </message>
+    <message>
+        <source>Send MIDI</source>
+        <translation>Invia MIDI</translation>
     </message>
 </context>
 <context>
@@ -8306,6 +8326,22 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
             <numerusform>%n cose del modello non sono in questo show</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Listens on port</source>
+        <translation>Ascolta sulla porta</translation>
+    </message>
+    <message>
+        <source>Feedback to</source>
+        <translation>Feedback a</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>Indirizzo IP</translation>
+    </message>
+    <message>
+        <source>127.0.0.1 only reaches this computer: for another one, turn on the device with the address of your network card</source>
+        <translation>127.0.0.1 raggiunge solo questo computer: per un altro, attiva il dispositivo con l’indirizzo della tua scheda di rete</translation>
+    </message>
 </context>
 <context>
     <name>MatrixDialog</name>
@@ -13716,6 +13752,14 @@ Aggiungine alcune nella pagina Patch.</translation>
         <source>Apply</source>
         <translation>Applica</translation>
     </message>
+    <message>
+        <source>Messages…</source>
+        <translation>Messaggi…</translation>
+    </message>
+    <message>
+        <source>OSC and MIDI messages it sends when it starts and when it stops</source>
+        <translation>Messaggi OSC e MIDI che invia quando comincia e quando si ferma</translation>
+    </message>
 </context>
 <context>
     <name>ScenesPage</name>
@@ -14461,6 +14505,14 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Fade out</source>
         <translation>Uscita</translation>
+    </message>
+    <message>
+        <source>Send OSC</source>
+        <translation>Invia OSC</translation>
+    </message>
+    <message>
+        <source>Send MIDI</source>
+        <translation>Invia MIDI</translation>
     </message>
 </context>
 <context>
@@ -17884,6 +17936,135 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Fall</source>
         <translation>Caduta</translation>
+    </message>
+</context>
+<context>
+    <name>MessageSender</name>
+    <message>
+        <source>no address</source>
+        <translation>senza indirizzo</translation>
+    </message>
+    <message>
+        <source>CC %1</source>
+        <translation>CC %1</translation>
+    </message>
+    <message>
+        <source>program %1</source>
+        <translation>programma %1</translation>
+    </message>
+    <message>
+        <source>note %1</source>
+        <translation>nota %1</translation>
+    </message>
+    <message>
+        <source>channel %1</source>
+        <translation>canale %1</translation>
+    </message>
+    <message>
+        <source>no device</source>
+        <translation>senza dispositivo</translation>
+    </message>
+</context>
+<context>
+    <name>MessageFields</name>
+    <message>
+        <source>%1 (off)</source>
+        <translation>%1 (spento)</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Indirizzo</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valore</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nessuno</translation>
+    </message>
+    <message>
+        <source>1 is a whole number, 0.5 a decimal, anything else a text</source>
+        <translation>1 è un numero intero, 0.5 un decimale, tutto il resto un testo</translation>
+    </message>
+    <message>
+        <source>IP</source>
+        <translation>IP</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Porta</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>Dispositivo</translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation>Scegli…</translation>
+    </message>
+    <message>
+        <source>Turn on its input and its feedback in Mappings › Devices</source>
+        <translation>Attiva il suo ingresso e il suo feedback in Mappature › Dispositivi</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Messaggio</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Nota</translation>
+    </message>
+    <message>
+        <source>Control (CC)</source>
+        <translation>Controllo (CC)</translation>
+    </message>
+    <message>
+        <source>Program change</source>
+        <translation>Program change</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Canale</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Numero</translation>
+    </message>
+    <message>
+        <source>Send it now</source>
+        <translation>Invia ora</translation>
+    </message>
+</context>
+<context>
+    <name>SceneMessages</name>
+    <message>
+        <source>Messages of “%1”</source>
+        <translation>Messaggi di «%1»</translation>
+    </message>
+    <message>
+        <source>To another program, such as the video. They go wherever the scene starts or stops from.</source>
+        <translation>A un altro programma, come quello video. Partono da qualunque punto la scena venga lanciata o fermata.</translation>
+    </message>
+    <message>
+        <source>When it starts</source>
+        <translation>Quando comincia</translation>
+    </message>
+    <message>
+        <source>When it stops</source>
+        <translation>Quando si ferma</translation>
+    </message>
+    <message>
+        <source>Nothing</source>
+        <translation>Niente</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Rimuovi</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
     </message>
 </context>
 </TS>

@@ -94,6 +94,14 @@ Item {
     /* The lists keep their rows: a change updates them in place. (A list given
      * as the model was made again on every change and the view went back to
      * the top: a colour picked for a mapping down the list lost it.) */
+    component PortBox: SpinBox {
+        from: 1; to: 65535
+        editable: true
+        implicitWidth: 104
+        implicitHeight: 28
+        textFromValue: (value) => String(value)
+        valueFromText: (text) => parseInt(text) || from
+    }
     ListModel { id: mappingRows }
     ListModel { id: deviceRows }
 
@@ -119,7 +127,7 @@ Item {
             // (on a scene "toggle" is a press in the mode of the top bar, GO or
             // Stop; «Ir a una pestaña» and «Página del SHOW» go on the press,
             // whatever their mode)
-            mode: ["appPage", "showPage", "showPageNext", "showPagePrevious", "bankGroups", "bankScenes"].indexOf(m.target) >= 0
+            mode: ["appPage", "showPage", "showPageNext", "showPagePrevious", "bankGroups", "bankScenes", "sendOsc", "sendMidi"].indexOf(m.target) >= 0
                   || (m.mode === "toggle" && ["scene", "sceneIndex"].indexOf(m.target || "scene") >= 0)
                   ? "press" : (m.mode || "") })))
     }
@@ -132,7 +140,8 @@ Item {
             // LEDs' port that isn't, a port there that doesn't open, the
             // port of another name it uses as its own)
             waiting: !!d.waiting, ledsWaiting: !!d.ledsWaiting, openFailed: !!d.openFailed,
-            reason: d.reason || "", aliasPort: d.alias || "" })))
+            reason: d.reason || "", aliasPort: d.alias || "",
+            inputPort: d.inputPort || 0, feedbackIP: d.feedbackIP || "", feedbackPort: d.feedbackPort || 0 })))
     }
     /** (Parte 2 · 4) What the row of a device says of its port, and in which
      *  colour: amber while it waits, red when it doesn't open */
@@ -414,6 +423,11 @@ Item {
                     required property bool openFailed
                     required property string reason
                     required property string aliasPort
+                    required property int inputPort
+                    required property string feedbackIP
+                    required property int feedbackPort
+                    // (OSC: where it listens and where its feedback goes)
+                    readonly property bool portsShown: inputPort > 0
                     // (what the template asks about)
                     readonly property var device: ({ key: devKey, name: devName, enabled: inputOn })
                     // (Parte 2 · 5: what the health pilot says of it now)
@@ -429,14 +443,51 @@ Item {
                     readonly property string portText: page.portText(deviceRow)
                     readonly property bool healthLine: !!health && !waiting && !ledsWaiting && !openFailed
                     width: devices.width
-                    height: healthLine ? 62 : 48
+                    height: (healthLine ? 62 : 48) + (portsShown ? 38 : 0)
                     radius: Theme.radiusSmall
                     // (Parte 2 · 6: the device of a problem of the check, flashing)
                     readonly property bool flashing: page.flashLit && page.flashDevice === devKey
                     color: flashing ? Qt.alpha(Theme.warning, 0.28) : Theme.surfaceRaised
                     border.color: flashing ? Theme.warning : health ? healthTint : "transparent"
                     RowLayout {
-                        anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 72; rightMargin: 12; bottomMargin: 8 }
+                        visible: deviceRow.portsShown
+                        spacing: 8
+                        Text { text: qsTr("Listens on port"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
+                        PortBox {
+                            objectName: "oscInputPort"
+                            value: deviceRow.inputPort
+                            onValueModified: Core.mapping.setOscPorts(deviceRow.devKey, { inputPort: value })
+                        }
+                        Text { Layout.leftMargin: 12; text: qsTr("Feedback to"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
+                        TextField {
+                            objectName: "oscFeedbackIP"
+                            Layout.preferredWidth: 130
+                            implicitHeight: 28
+                            color: Theme.text
+                            text: deviceRow.feedbackIP
+                            placeholderText: qsTr("IP address")
+                            // (one that isn't valid: back to what it was)
+                            onEditingFinished: {
+                                if (text !== deviceRow.feedbackIP)
+                                    Core.mapping.setOscPorts(deviceRow.devKey, { feedbackIP: text })
+                                text = Qt.binding(() => deviceRow.feedbackIP)
+                            }
+                            ToolTip.text: qsTr("127.0.0.1 only reaches this computer: for another one, turn on the device with the address of your network card")
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                        }
+                        Text { text: ":"; color: Theme.textDim }
+                        PortBox {
+                            objectName: "oscFeedbackPort"
+                            value: deviceRow.feedbackPort
+                            onValueModified: Core.mapping.setOscPorts(deviceRow.devKey, { feedbackPort: value })
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
+                    RowLayout {
+                        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 12; rightMargin: 12 }
+                        height: deviceRow.healthLine ? 62 : 48
                         spacing: 12
                         Rectangle {
                             Layout.preferredWidth: 48
