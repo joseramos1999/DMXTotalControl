@@ -88,7 +88,7 @@ O que o mapeamento faz. Os **botões**:
 | Disparar uma cena | A cena escolhida (ou “A cena selecionada”), no grupo dela. **“Macro de FX em um grupo…”** cria uma nova com uma [macro de FX](programar.md#macros-de-fx). |
 | Cena N de um grupo | A cena que está nessa posição do grupo (**Número da cena**). |
 | Liberar um grupo / Próxima cena de um grupo / Cena anterior de um grupo | Em um grupo ou em “Todos os grupos”. |
-| Blackout, Parar tudo, Pausar tudo, Tap tempo, BeatGO, GO, Stop | Como os botões deles (GO e Stop escolhem o modo, como na barra superior: sempre há um ligado). |
+| Blackout, Parar tudo, Pausar tudo, Tap tempo, No 1, BeatGO, GO, Stop | Como os botões deles (GO e Stop escolhem o modo, como na barra superior: sempre há um ligado). O LED do Tap tempo pisca no tempo do show. |
 | Paleta | A paleta nos próprios fixtures dela ou em um grupo de fixtures. |
 | Mixer: full, blackout, flash, flash exclusivo, full exclusivo, strobo | Na tira escolhida do mixer. |
 | Playback: GO, voltar, pausa / voltar, flash, liberar, selecionar | Em um playback. |

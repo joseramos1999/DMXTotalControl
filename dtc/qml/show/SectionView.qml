@@ -860,7 +860,9 @@ Rectangle {
 
     // the rhythm: GO (the scene buttons start their scenes and mark their
     // rhythm) and Stop (they stop them), as in the top bar (each button
-    // shows the rhythm of its scene with steps), and BeatGO
+    // shows the rhythm of its scene with steps), and BeatGO. Where there is
+    // room: the tempo of the show, a tenth at a time, its TAP (it flashes on
+    // the beat) and «On the 1»
     Component {
         id: bpmContent
         ColumnLayout {
@@ -895,6 +897,67 @@ Rectangle {
                     accentColor: Theme.danger
                     enabled: !view.editing
                     onClicked: Core.pressMode = "stop"
+                }
+            }
+            RowLayout {
+                visible: view.height >= 170
+                Layout.fillWidth: true
+                spacing: 6
+                AppButton {
+                    objectName: "tempoLess"
+                    text: "−"
+                    implicitHeight: 30
+                    autoRepeat: true
+                    enabled: !view.editing
+                    ToolTip.text: qsTr("Corrects the tempo by a tenth of a BPM"); ToolTip.visible: hovered
+                    onClicked: Core.nudgeBpm(-0.1)
+                }
+                Text {
+                    objectName: "tempoText"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: Core.exactBpm.toLocaleString(Qt.locale(), 'f', 1) + " BPM"
+                    color: view.textColor
+                    font { pixelSize: Theme.fontLarge; bold: true }
+                }
+                AppButton {
+                    objectName: "tempoMore"
+                    text: "+"
+                    implicitHeight: 30
+                    autoRepeat: true
+                    enabled: !view.editing
+                    ToolTip.text: qsTr("Corrects the tempo by a tenth of a BPM"); ToolTip.visible: hovered
+                    onClicked: Core.nudgeBpm(0.1)
+                }
+            }
+            RowLayout {
+                visible: view.height >= 170
+                Layout.fillWidth: true
+                spacing: 6
+                AppButton {
+                    objectName: "tempoTap"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("Tap")
+                    implicitHeight: 30
+                    highlighted: tapFlash.running
+                    enabled: !view.editing
+                    onPressed: Core.tapTempo()
+                    Timer { id: tapFlash; interval: 120 }
+                    Connections {
+                        target: Core
+                        function onBeat() { tapFlash.restart() }
+                    }
+                }
+                AppButton {
+                    objectName: "tempoOne"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: qsTr("On the 1")
+                    implicitHeight: 30
+                    enabled: !view.editing
+                    ToolTip.text: qsTr("A beat now: the FX at the BPM of the show start again on it, all together"); ToolTip.visible: hovered
+                    onPressed: Core.beatOne()
                 }
             }
             AppButton {

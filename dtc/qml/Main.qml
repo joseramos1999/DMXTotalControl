@@ -1724,7 +1724,7 @@ ApplicationWindow {
             id: barRow
             anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
             // (a narrow window: closer, so Stop all stays in sight)
-            spacing: window.narrowBar ? 6 : 10
+            spacing: window.tightBar ? 4 : window.narrowBar ? 6 : 10
 
             // brand: the icon of the application, with the health pilot on
             // its corner (Parte 2 · 5): a green dot while all is well, amber

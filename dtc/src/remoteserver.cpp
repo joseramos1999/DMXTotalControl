@@ -1240,6 +1240,7 @@ QString RemoteServer::itemLabel(const QVariantMap &item, const QString &sectionT
         if (action == "blackout") return tr("Blackout");
         if (action == "stopAll") return tr("Stop all");
         if (action == "tap") return tr("Tap");
+        if (action == "one") return tr("On the 1");
         if (action == "beatgo") return QStringLiteral("BeatGO");
         // (the one that only disarms says so)
         if (action == "armEffects")
@@ -1644,6 +1645,7 @@ QVariantMap RemoteServer::stateMessage() const
         { "blackout", m_core->blackout() },
         { "grandMaster", m_core->grandMaster() / 255.0 },
         { "bpm", m_core->bpm() },
+        { "tempo", m_core->exactBpm() },
         // GO and Stop of the scene buttons, and the step of each scene with steps that plays
         { "pressMode", m_core->pressMode() },
         { "steps", stepsState() },
@@ -1845,6 +1847,10 @@ void RemoteServer::handleCommand(const QVariantMap &message)
             m_core->stopAll();
         else if (action == "tap")
             m_core->tapTempo();
+        else if (action == "one")
+            m_core->beatOne();
+        else if (action == "nudge")
+            m_core->nudgeBpm(qBound(-1.0, message.value("by").toDouble(), 1.0));
         else if (action == "beatgo")
             m_core->drive()->beatGo();
         // (always GO or Stop: pressing the one that is on keeps it)

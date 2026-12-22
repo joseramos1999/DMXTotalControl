@@ -88,7 +88,7 @@ Lo que hace el mapeo. Los **botones**:
 | Lanzar una escena | La escena elegida (o «La escena seleccionada»), en su grupo. **«Macro FX en un grupo…»** crea una nueva con una [macro FX](programar.md#macros-fx). |
 | Escena N de un grupo | La escena que está en ese puesto del grupo (**Número de escena**). |
 | Liberar un grupo / Escena siguiente de un grupo / Escena anterior de un grupo | En un grupo o en «Todos los grupos». |
-| Blackout, Parar todo, Pausar todo, Tap tempo, BeatGO, GO, Stop | Como sus botones (GO y Stop eligen el modo, como en la barra superior: siempre hay uno encendido). |
+| Blackout, Parar todo, Pausar todo, Tap tempo, Al 1, BeatGO, GO, Stop | Como sus botones (GO y Stop eligen el modo, como en la barra superior: siempre hay uno encendido). El LED de Tap tempo late al tempo del show. |
 | Paleta | La paleta en sus propias fixtures o en un grupo de fixtures. |
 | Mezclador: full, blackout, flash, flash exclusivo, full exclusivo, estrobo | En la tira elegida del mezclador. |
 | Playback: GO, atrás, pausa / atrás, flash, liberar, seleccionar | En un playback. |

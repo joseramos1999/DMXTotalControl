@@ -1172,6 +1172,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>Live phase of a scene</source>
         <translation>Fase dal vivo di una scena</translation>
     </message>
+    <message>
+        <source>On the 1 (the FX at the BPM start again)</source>
+        <translation>Sull’1 (gli FX in BPM ripartono)</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -12756,6 +12760,10 @@ Aggiungine alcune nella pagina Patch.</translation>
         <source>Phase of %1</source>
         <translation>Fase di %1</translation>
     </message>
+    <message>
+        <source>On the 1</source>
+        <translation>Sull’1</translation>
+    </message>
 </context>
 <context>
     <name>SafetyManager</name>
@@ -13871,6 +13879,10 @@ Aggiungine alcune nella pagina Patch.</translation>
         <source>FX macro on a group…</source>
         <translation>Macro FX su un gruppo…</translation>
     </message>
+    <message>
+        <source>On the 1 (the FX at the BPM start again)</source>
+        <translation>Sull’1 (gli FX in BPM ripartono)</translation>
+    </message>
 </context>
 <context>
     <name>SectionView</name>
@@ -13961,6 +13973,22 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>What it shows</source>
         <translation>Cosa mostra</translation>
+    </message>
+    <message>
+        <source>Corrects the tempo by a tenth of a BPM</source>
+        <translation>Corregge il tempo di un decimo di BPM</translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>Tap</translation>
+    </message>
+    <message>
+        <source>On the 1</source>
+        <translation>Sull’1</translation>
+    </message>
+    <message>
+        <source>A beat now: the FX at the BPM of the show start again on it, all together</source>
+        <translation>Un battito adesso: gli FX in «BPM dello show» ripartono da lì, tutti insieme</translation>
     </message>
 </context>
 <context>
@@ -15945,6 +15973,10 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Fade to black</source>
         <translation>Dissolvenza al nero</translation>
+    </message>
+    <message>
+        <source>On the 1</source>
+        <translation>Sull’1</translation>
     </message>
 </context>
 <context>

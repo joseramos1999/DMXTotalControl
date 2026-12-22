@@ -35,7 +35,7 @@ Premi **«Modifica»** per costruire la schermata e **«Fatto»** per tornare a 
 | **Mixer dal vivo** | Il [mixer](directo.md#mixer) di Live. |
 | **Orologio** | L'ora, con secondi e data facoltativi. |
 | **Timer** | Un cronometro o un conto alla rovescia. |
-| **Ritmo: GO e Stop** | **GO** e **Stop** grandi, come quelli della barra superiore (cambiano ciò che fanno i tasti delle scene), e **BeatGO**. I tasti di scene a passi, di cuelist o di FX in «BPM dello show» contengono la loro barra del ritmo. |
+| **Ritmo: GO e Stop** | **GO** e **Stop** grandi, come quelli della barra superiore (cambiano ciò che fanno i tasti delle scene), e **BeatGO**. Se la sezione è alta, anche il tempo dello show, con **−** e **+** per correggerlo di un decimo di BPM, **Tap** (lampeggia a tempo) e **Sull’1**. I tasti di scene a passi, di cuelist o di FX in «BPM dello show» contengono la loro barra del ritmo. |
 | **Note** | Un tuo testo, della dimensione che vuoi. |
 | **In riproduzione ora** | Ciò che è in riproduzione, con un tasto per fermarlo. |
 | **Manopole e ruote** | Una tabella di manopole o di rotelle infinite. |
@@ -84,6 +84,7 @@ Il modo più rapido per riempire una tabella è **trascinare le scene** dall'ele
 | **Blackout** | Attiva o toglie il blackout. |
 | **Ferma tutto** | Come il tasto della barra superiore. |
 | **Tap tempo** | Batte il tempo dello show (quello degli FX e delle scene in modalità BPM), con i suoi decimali: la media delle ultime pressioni; una molto lontana da quel ritmo non lo cambia, e due di seguito così che coincidono segnano un tempo nuovo. Ogni pressione è un battito: gli FX in «BPM dello show» e i chase ci ricadono sopra, anche allo stesso tempo. |
+| **Sull’1 (gli FX in BPM ripartono)** | Premilo sul primo tempo della battuta: tutti gli FX in «BPM dello show» ripartono insieme su quel battito e contano i loro cicli da lì. Il tempo non cambia. I chase e le cuelist ricadono solo sul battito, come con **Tap tempo**. |
 | **BeatGO (divisione successiva)** | Come il tasto BeatGO della barra superiore. |
 | **Una palette** | Mette la palette sulle fixture con cui è stata registrata («Le sue fixture») o su un gruppo di fixture, come una modifica dal vivo del programmatore: va sopra le scene finché non premi di nuovo. |
 | **GO della cuelist** / **Indietro della cuelist** / **Rilascia una cuelist** | Sulla cuelist che scegli in **Cuelist**. |

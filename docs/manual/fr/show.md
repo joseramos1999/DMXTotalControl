@@ -35,7 +35,7 @@ Appuyez sur **« Modifier »** pour construire l’écran et sur **« Termin�
 | **Mixeur en direct** | Le [mixeur](directo.md#mixeur) de Direct. |
 | **Horloge** | L’heure, avec secondes et date en option. |
 | **Minuteur** | Un chronomètre ou un compte à rebours. |
-| **Rythme : GO et Stop** | De grands **GO** et **Stop**, comme ceux de la barre du haut (ils changent ce que font les boutons des scènes), et **BeatGO**. Les boutons de scènes à pas, de cuelists ou de FX en « BPM du show » contiennent leur barre de rythme. |
+| **Rythme : GO et Stop** | De grands **GO** et **Stop**, comme ceux de la barre du haut (ils changent ce que font les boutons des scènes), et **BeatGO**. Si la section est haute, aussi le tempo du show, avec **−** et **+** pour le corriger d’un dixième de BPM, **Tap** (il clignote sur le battement) et **Sur le 1**. Les boutons de scènes à pas, de cuelists ou de FX en « BPM du show » contiennent leur barre de rythme. |
 | **Notes** | Un texte à vous, de la taille que vous voulez. |
 | **En cours** | Ce qui joue, avec un bouton pour l’arrêter. |
 | **Rotatifs et roues** | Un tableau de rotatifs ou de molettes sans fin. |
@@ -84,6 +84,7 @@ Le moyen le plus rapide de remplir un tableau est de **faire glisser des scènes
 | **Blackout** | Active ou retire le blackout. |
 | **Tout arrêter** | Comme le bouton de la barre du haut. |
 | **Tap tempo** | Marque le tempo du show (celui des FX et des scènes en mode BPM), avec ses décimales : la moyenne des derniers appuis ; un appui très loin de ce rythme ne le change pas, et deux appuis de ce genre à la suite qui concordent marquent un nouveau tempo. Chaque appui est un battement : les FX en « BPM du show » et les chenillards retombent dessus, au même tempo aussi. |
+| **Sur le 1 (les FX en BPM recommencent)** | Appuyez au premier temps de la mesure : tous les FX en « BPM du show » recommencent ensemble sur ce battement et comptent leurs cycles à partir de là. Le tempo ne change pas. Les chenillards et les cuelists retombent seulement sur le battement, comme avec **Tap tempo**. |
 | **BeatGO (division suivante)** | Comme le bouton BeatGO de la barre du haut. |
 | **Une palette** | Applique la palette aux fixtures avec lesquels elle a été enregistrée (« Ses propres fixtures ») ou à un groupe de fixtures, comme une modification en direct du programmeur : elle passe par-dessus les scènes jusqu’à ce que vous appuyiez à nouveau. |
 | **GO de cuelist** / **Retour de cuelist** / **Libérer une cuelist** | Sur la cuelist que vous choisissez dans **Cuelist**. |

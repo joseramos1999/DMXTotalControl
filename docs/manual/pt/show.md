@@ -35,7 +35,7 @@ Pressione **“Editar”** para montar a tela e **“Concluído”** para voltar
 | **Mixer ao vivo** | O [mixer](directo.md#mixer) de Ao vivo. |
 | **Relógio** | A hora, com segundos e data opcionais. |
 | **Temporizador** | Um cronômetro ou uma contagem regressiva. |
-| **Ritmo: GO e Stop** | **GO** e **Stop** grandes, como os da barra superior (mudam o que os botões das cenas fazem), e **BeatGO**. Os botões de cenas com passos, cuelists ou FX em “BPM do show” têm dentro a barra do ritmo. |
+| **Ritmo: GO e Stop** | **GO** e **Stop** grandes, como os da barra superior (mudam o que os botões das cenas fazem), e **BeatGO**. Se a seção for alta, também o tempo do show, com **−** e **+** para corrigi-lo em um décimo de BPM, **Tap** (pisca na batida) e **No 1**. Os botões de cenas com passos, cuelists ou FX em “BPM do show” têm dentro a barra do ritmo. |
 | **Notas** | Um texto seu, do tamanho que você quiser. |
 | **Rodando agora** | O que está rodando, com um botão para pará-lo. |
 | **Dials e rodas** | Uma tabela de dials ou rodas sem fim. |
@@ -84,6 +84,7 @@ A forma mais rápida de preencher uma tabela é **arrastar cenas** da lista que 
 | **Blackout** | Ativa ou desativa o blackout. |
 | **Parar tudo** | Como o botão da barra superior. |
 | **Tap tempo** | Marca o tempo do show (o dos FX e das cenas em modo BPM), com seus decimais: a média dos últimos toques; um muito longe desse ritmo não o muda, e dois seguidos assim que coincidem marcam um tempo novo. Cada toque é uma batida: os FX em “BPM do show” e os chases voltam a cair nela, também no mesmo tempo. |
+| **No 1 (os FX em BPM recomeçam)** | Pressione no primeiro tempo do compasso: todos os FX em “BPM do show” recomeçam juntos nessa batida, e contam suas voltas a partir dela. O tempo não muda. Os chases e as cuelists só caem na batida, como com **Tap tempo**. |
 | **BeatGO (próxima divisão)** | Como o botão BeatGO da barra superior. |
 | **Uma paleta** | Aplica a paleta nos fixtures com os quais ela foi gravada (“Os próprios fixtures”) ou em um grupo de fixtures, como uma edição ao vivo do programador: fica por cima das cenas até você pressionar de novo. |
 | **GO de cuelist** / **Voltar de cuelist** / **Liberar uma cuelist** | Sobre a cuelist que você escolher em **Cuelist**. |

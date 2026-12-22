@@ -1011,7 +1011,7 @@ QVariantMap ShowSurface::mappingTargetOf(const QVariantMap &item)
     static const QHash<QString, QString> targets = {
         { "scene", "scene" }, { "next", "groupNext" }, { "previous", "groupPrevious" },
         { "release", "groupRelease" }, { "blackout", "blackout" }, { "stopAll", "stopAll" },
-        { "tap", "tap" }, { "beatgo", "beatgo" }, { "showStop", "showStop" } };
+        { "tap", "tap" }, { "one", "one" }, { "beatgo", "beatgo" }, { "showStop", "showStop" } };
     const QString target = targets.value(action);
     if (target.isEmpty())
         return QVariantMap();
@@ -1101,7 +1101,7 @@ void ShowSurface::press(const QVariantMap &item)
         slotChanged();
         return;
     }
-    if (action == "stopAll" || action == "tap" || action == "beatgo")
+    if (action == "stopAll" || action == "tap" || action == "one" || action == "beatgo")
     {
         if (m_core != nullptr)
         {
@@ -1109,6 +1109,8 @@ void ShowSurface::press(const QVariantMap &item)
                 m_core->stopAll();
             else if (action == "tap")
                 m_core->tapTempo();
+            else if (action == "one")
+                m_core->beatOne();
             else
                 m_core->drive()->beatGo();
         }
@@ -3453,7 +3455,7 @@ QVariantMap ShowSurface::addFromTarget(const QVariantMap &origin, int page)
         static const QHash<QString, QString> actions = {
             { "scene", "scene" }, { "groupNext", "next" }, { "groupPrevious", "previous" },
             { "groupRelease", "release" }, { "blackout", "blackout" }, { "stopAll", "stopAll" },
-            { "tap", "tap" }, { "beatgo", "beatgo" }
+            { "tap", "tap" }, { "one", "one" }, { "beatgo", "beatgo" }
         };
         if (actions.contains(kind))
         {

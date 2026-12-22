@@ -35,7 +35,7 @@ Drücken Sie **„Bearbeiten“**, um den Bildschirm zu bauen, und **„Fertig�
 | **Live-Mischer** | Der [Mischer](directo.md#mischer) von Live. |
 | **Uhr** | Die Uhrzeit, wahlweise mit Sekunden und Datum. |
 | **Timer** | Eine Stoppuhr oder ein Countdown. |
-| **Rhythmus: GO und Stop** | Große Tasten **GO** und **Stop** wie die in der oberen Leiste (sie ändern, was die Szenentasten tun), und **BeatGO**. Die Tasten von Szenen mit Schritten, Cuelists oder FX auf „BPM der Show“ enthalten ihren Rhythmusbalken. |
+| **Rhythmus: GO und Stop** | Große Tasten **GO** und **Stop** wie die in der oberen Leiste (sie ändern, was die Szenentasten tun), und **BeatGO**. Ist der Bereich hoch genug, auch das Tempo der Show, mit **−** und **+** zum Korrigieren um ein Zehntel BPM, **Tap** (blinkt im Takt) und **Auf die 1**. Die Tasten von Szenen mit Schritten, Cuelists oder FX auf „BPM der Show“ enthalten ihren Rhythmusbalken. |
 | **Notizen** | Ein Text von Ihnen, in beliebiger Größe. |
 | **Läuft gerade** | Was gerade läuft, mit einer Taste zum Stoppen. |
 | **Drehregler und Räder** | Eine Tabelle mit Drehreglern oder Endlosrädern. |
@@ -84,6 +84,7 @@ Am schnellsten füllen Sie eine Tabelle, indem Sie **Szenen** aus der Liste unte
 | **Blackout** | Schaltet den Blackout ein oder aus. |
 | **Alles stoppen** | Wie die Taste in der oberen Leiste. |
 | **Tap-Tempo** | Gibt das Tempo der Show vor (das der FX und der Szenen im BPM-Modus), mit seinen Nachkommastellen: der Durchschnitt der letzten Drücke; ein Druck weit weg von diesem Rhythmus ändert es nicht, und zwei solche hintereinander, die übereinstimmen, geben ein neues Tempo vor. Jeder Druck ist ein Schlag: Die FX auf „BPM der Show“ und die Chases fallen wieder darauf, auch bei gleichem Tempo. |
+| **Auf die 1 (die FX auf BPM beginnen neu)** | Drücken Sie sie auf dem ersten Schlag des Takts: Alle FX auf „BPM der Show“ beginnen auf diesem Schlag gemeinsam neu und zählen ihre Durchläufe von dort. Das Tempo ändert sich nicht. Die Chases und die Cuelists fallen nur auf den Schlag, wie mit **Tap-Tempo**. |
 | **BeatGO (nächste Unterteilung)** | Wie die Taste BeatGO in der oberen Leiste. |
 | **Eine Palette** | Setzt die Palette auf die Fixtures, mit denen sie aufgenommen wurde („Eigene Fixtures“), oder auf eine Fixture-Gruppe, als Live-Änderung im Programmer: Sie liegt über den Szenen, bis Sie erneut drücken. |
 | **Cuelist-GO** / **Cuelist zurück** / **Cuelist freigeben** | Auf die Cuelist, die Sie unter **Cuelist** wählen. |

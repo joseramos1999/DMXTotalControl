@@ -1172,6 +1172,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Live phase of a scene</source>
         <translation>Fase ao vivo de uma cena</translation>
     </message>
+    <message>
+        <source>On the 1 (the FX at the BPM start again)</source>
+        <translation>No 1 (os FX em BPM recomeçam)</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -12756,6 +12760,10 @@ Adicione alguns na página Patch.</translation>
         <source>Phase of %1</source>
         <translation>Fase de %1</translation>
     </message>
+    <message>
+        <source>On the 1</source>
+        <translation>No 1</translation>
+    </message>
 </context>
 <context>
     <name>SafetyManager</name>
@@ -13871,6 +13879,10 @@ Adicione alguns na página Patch.</translation>
         <source>FX macro on a group…</source>
         <translation>Macro de FX em um grupo…</translation>
     </message>
+    <message>
+        <source>On the 1 (the FX at the BPM start again)</source>
+        <translation>No 1 (os FX em BPM recomeçam)</translation>
+    </message>
 </context>
 <context>
     <name>SectionView</name>
@@ -13961,6 +13973,22 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>What it shows</source>
         <translation>O que mostra</translation>
+    </message>
+    <message>
+        <source>Corrects the tempo by a tenth of a BPM</source>
+        <translation>Corrige o tempo em um décimo de BPM</translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>Tap</translation>
+    </message>
+    <message>
+        <source>On the 1</source>
+        <translation>No 1</translation>
+    </message>
+    <message>
+        <source>A beat now: the FX at the BPM of the show start again on it, all together</source>
+        <translation>Uma batida agora: os FX em “BPM do show” recomeçam nela, todos juntos</translation>
     </message>
 </context>
 <context>
@@ -15945,6 +15973,10 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>Fade to black</source>
         <translation>Fade para preto</translation>
+    </message>
+    <message>
+        <source>On the 1</source>
+        <translation>No 1</translation>
     </message>
 </context>
 <context>

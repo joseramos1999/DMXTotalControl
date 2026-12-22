@@ -187,7 +187,8 @@ static bool isSlotLedTarget(const QString &target)
 /** The actions with no state: a linked pad lights full while held */
 static bool heldLights(const QString &target)
 {
-    return target == QLatin1String("stopAll") || target == QLatin1String("tap") || target == QLatin1String("beatgo");
+    return target == QLatin1String("stopAll") || target == QLatin1String("tap") || target == QLatin1String("one") ||
+           target == QLatin1String("beatgo");
 }
 
 /** Mapping $m drives what the button target $target drives (its mode, its
@@ -1911,6 +1912,7 @@ QVariantList ControlMapper::targets() const
         << t("health", "button", tr("Live health"), "")
         << t("pauseAll", "button", tr("Pause all"), "")
         << t("tap", "button", tr("Tap tempo"), "")
+        << t("one", "button", tr("On the 1 (the FX at the BPM start again)"), "")
         << t("beatgo", "button", tr("BeatGO"), "")
         << t("pressGo", "button", tr("GO (scene buttons start and mark the rhythm)"), "")
         << t("pressStop", "button", tr("Stop (scene buttons stop)"), "")
@@ -3676,7 +3678,7 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
     }
 
     // momentary actions: on the press
-    if (target == "stopAll" || target == "tap" || target == "beatgo" ||
+    if (target == "stopAll" || target == "tap" || target == "one" || target == "beatgo" ||
         target == "groupRelease" || target == "groupNext" || target == "groupPrevious" ||
         target == "pressGo" || target == "pressStop" || target == "recoverStopped" || target == "fadeToBlack")
     {
@@ -3698,6 +3700,8 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
             m_core->safety()->fadeToBlack(SafetyManager::fadeToBlackTime(m));
         else if (target == "tap")
             m_core->tapTempo();
+        else if (target == "one")
+            m_core->beatOne();
         else if (target == "beatgo")
             m_core->drive()->beatGo();
         // the mode of the scene buttons, as in the top bar (always GO or
@@ -3953,6 +3957,13 @@ int ControlMapper::buttonState(const QVariantMap &m) const
         return m_core->palettes()->isLive(m.value("paletteId").toInt(), m.value("groupId", -1).toInt()) ? 1 : 0;
     if (target == "blackout")
         return m_core->blackout() ? 1 : 0;
+    // the show TAP beats at its tempo (half of each beat: the LEDs are sent
+    // every 100 ms)
+    if (target == "tap")
+    {
+        const qreal beat = m_core->doc()->masterTimer()->beatPosition();
+        return beat - std::floor(beat) < 0.5 ? 1 : 0;
+    }
     if (target == "armEffects")
         return m_core->safety() != nullptr && m_core->safety()->armed() ? 1 : 0;
     // (held: the "paused" LED, blinking)
@@ -4458,7 +4469,7 @@ void ControlMapper::trackFades()
 
 int ControlMapper::ledState(const QVariantMap &m) const
 {
-    // (the colours of the SHOW) Stop all, tap and BeatGO have no state: a
+    // (the colours of the SHOW) Stop all, tap, On the 1 and BeatGO: a
     // pad with the colour of their button lights full while it is held
     // (its colour dim the rest of the time)
     if (m.value("ledFrom").toString().isEmpty() == false && heldLights(m.value("target").toString()) &&

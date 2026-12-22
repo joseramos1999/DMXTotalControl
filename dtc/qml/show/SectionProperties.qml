@@ -54,12 +54,13 @@ Flickable {
 
     // (the colours saved; a button, fader or dial shows the bright one, Theme.showColour)
     readonly property var swatches: Theme.showSwatches
-    readonly property var actions: ["scene", "next", "previous", "release", "blackout", "stopAll", "tap", "beatgo", "palette",
+    readonly property var actions: ["scene", "next", "previous", "release", "blackout", "stopAll", "tap", "one", "beatgo", "palette",
                                     "cuelistGo", "cuelistBack", "cuelistGoTo", "cuelistRelease", "armEffects", "showStop",
                                     "recoverStopped", "fadeToBlack"]
     readonly property var actionNames: [qsTr("Play a scene"), qsTr("Next scene of a group"),
                                         qsTr("Previous scene of a group"), qsTr("Release a group"),
-                                        qsTr("Blackout"), qsTr("Stop all"), qsTr("Tap tempo"), qsTr("BeatGO (next division)"),
+                                        qsTr("Blackout"), qsTr("Stop all"), qsTr("Tap tempo"),
+                                        qsTr("On the 1 (the FX at the BPM start again)"), qsTr("BeatGO (next division)"),
                                         qsTr("A palette"), qsTr("Cuelist GO"), qsTr("Cuelist back"), qsTr("Go to a cue…"),
                                         qsTr("Release a cuelist"), qsTr("Arm effects"), qsTr("Show stop (hold 1 s)"),
                                         qsTr("Bring back what was playing"), qsTr("Fade to black")]

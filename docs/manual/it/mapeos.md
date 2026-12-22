@@ -88,7 +88,7 @@ Ciò che fa la mappatura. I **tasti**:
 | Avvia una scena | La scena scelta (o «La scena selezionata»), nel suo gruppo. **«Macro FX su un gruppo…»** ne crea una nuova con una [macro FX](programar.md#macro-fx). |
 | Scena N di un gruppo | La scena che si trova in quella posizione del gruppo (**Numero di scena**). |
 | Rilascia un gruppo / Scena successiva di un gruppo / Scena precedente di un gruppo | In un gruppo o in «Tutti i gruppi». |
-| Blackout, Ferma tutto, Metti tutto in pausa, Tap tempo, BeatGO, GO, Stop | Come i loro tasti (GO e Stop scelgono la modalità, come nella barra superiore: uno dei due è sempre acceso). |
+| Blackout, Ferma tutto, Metti tutto in pausa, Tap tempo, Sull’1, BeatGO, GO, Stop | Come i loro tasti (GO e Stop scelgono la modalità, come nella barra superiore: uno dei due è sempre acceso). Il LED di Tap tempo lampeggia al tempo dello show. |
 | Palette | La palette sulle sue fixture o su un gruppo di fixture. |
 | Mixer: full, blackout, flash, flash esclusivo, full esclusivo, strobo | Nella striscia scelta del mixer. |
 | Playback: GO, indietro, pausa / indietro, flash, rilascia, seleziona | Su un playback. |

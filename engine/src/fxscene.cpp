@@ -2626,6 +2626,7 @@ void FXScene::preRun(MasterTimer *timer)
     m_beats.storeRelaxed(0);
     m_lastBeat = -1.0;
     m_lastAnchors = timer != nullptr ? timer->beatAnchors() : 0;
+    m_lastOrigin = timer != nullptr ? timer->beatOrigin() : 0.0;
     // DMX Total Control: a start in the middle (a super-scene block) is
     // already that far into its fade (start() sets elapsed(), in real ms)
     m_fadeElapsed = elapsed();
@@ -3062,6 +3063,9 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
     m_lastBeat = beatNow;
     const bool anchored = timer->beatAnchors() != m_lastAnchors;
     m_lastAnchors = timer->beatAnchors();
+    const qreal origin = timer->beatOrigin();
+    const bool one = origin != m_lastOrigin;
+    m_lastOrigin = origin;
     const TappedBeat tapped = takeTapBeat();
     // its beats go as its FX: on the beat of the show from the start and
     // after a TAP (a beat it passed counts), else from its last tapped beat
@@ -3154,8 +3158,12 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
         else if (onBeat && (anchored || m_layerOnBeat.at(l) != layer.multiplier))
         {
             // on the beat of the show: at a start, a new multiplier, a TAP
-            m_layerPos[l] = beatNow * rate * speedFactor();
+            m_layerPos[l] = (beatNow - origin) * rate * speedFactor();
             m_layerOnBeat[l] = layer.multiplier;
+            // (the 1 of the show: as a start, its delays too; less what this
+            // frame adds below)
+            if (one)
+                m_layerAge[l] = -qMax(0.0, beatStep * rate * speedFactor());
             step = 0.0;
         }
         else if (onBeat == false)

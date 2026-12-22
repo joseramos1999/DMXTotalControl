@@ -85,6 +85,7 @@ Rectangle {
         case "blackout": return qsTr("Blackout")
         case "stopAll": return qsTr("Stop all")
         case "tap": return qsTr("Tap")
+        case "one": return qsTr("On the 1")
         case "beatgo": return "BeatGO"
         // (the one that only disarms says so, armed or not)
         case "armEffects": return item.mode === "off" ? qsTr("Disarm effects")

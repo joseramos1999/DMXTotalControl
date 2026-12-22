@@ -1173,6 +1173,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Live phase of a scene</source>
         <translation>Fase en vivo de una escena</translation>
     </message>
+    <message>
+        <source>On the 1 (the FX at the BPM start again)</source>
+        <translation>Al 1 (los FX en BPM empiezan de nuevo)</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -12757,6 +12761,10 @@ Añádelos en la página Patch.</translation>
         <source>Phase of %1</source>
         <translation>Fase de %1</translation>
     </message>
+    <message>
+        <source>On the 1</source>
+        <translation>Al 1</translation>
+    </message>
 </context>
 <context>
     <name>SafetyManager</name>
@@ -13872,6 +13880,10 @@ Añádelos en la página Patch.</translation>
         <source>FX macro on a group…</source>
         <translation>Macro FX en un grupo…</translation>
     </message>
+    <message>
+        <source>On the 1 (the FX at the BPM start again)</source>
+        <translation>Al 1 (los FX en BPM empiezan de nuevo)</translation>
+    </message>
 </context>
 <context>
     <name>SectionView</name>
@@ -13962,6 +13974,22 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>What it shows</source>
         <translation>Qué muestra</translation>
+    </message>
+    <message>
+        <source>Corrects the tempo by a tenth of a BPM</source>
+        <translation>Corrige el tempo una décima de BPM</translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>Tap</translation>
+    </message>
+    <message>
+        <source>On the 1</source>
+        <translation>Al 1</translation>
+    </message>
+    <message>
+        <source>A beat now: the FX at the BPM of the show start again on it, all together</source>
+        <translation>Un pulso ahora: los FX en «BPM del show» empiezan de nuevo en él, todos a la vez</translation>
     </message>
 </context>
 <context>
@@ -15946,6 +15974,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Fade to black</source>
         <translation>Fundido a negro</translation>
+    </message>
+    <message>
+        <source>On the 1</source>
+        <translation>Al 1</translation>
     </message>
 </context>
 <context>

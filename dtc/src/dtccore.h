@@ -315,6 +315,11 @@ public:
      *  at the same tempo (MasterTimer::anchorBeat). $now: the time of the
      *  press in ms (-1: the clock) */
     Q_INVOKABLE void tapTempo(qint64 now = -1);
+    /** «On the 1»: a beat now, and the FX at the BPM of the show start their
+     *  cycle again on it, all together (the tempo stays) */
+    Q_INVOKABLE void beatOne();
+    /** Moves the BPM by $by, to a tenth (a small drift, with no TAP) */
+    Q_INVOKABLE void nudgeBpm(qreal by);
 
     /** The buttons of the scenes (Live, SHOW, mappings, the phone): "go" (a
      *  press starts it, the next ones mark its rhythm; it never stops it) or

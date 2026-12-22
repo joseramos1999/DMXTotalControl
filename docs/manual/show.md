@@ -35,7 +35,7 @@ Pulsa **«Editar»** para montar la pantalla y **«Hecho»** para volver a usarl
 | **Mezclador en vivo** | El [mezclador](directo.md#mezclador) de Directo. |
 | **Reloj** | La hora, con segundos y fecha opcionales. |
 | **Temporizador** | Un cronómetro o una cuenta atrás. |
-| **Ritmo: GO y Stop** | **GO** y **Stop** grandes, como los de la barra superior (cambian lo que hacen los botones de las escenas), y **BeatGO**. Los botones de escenas con pasos, cuelists o FX en «BPM del show» llevan dentro su barra del ritmo. |
+| **Ritmo: GO y Stop** | **GO** y **Stop** grandes, como los de la barra superior (cambian lo que hacen los botones de las escenas), y **BeatGO**. Si la sección es alta, también el tempo del show, con **−** y **+** para corregirlo una décima de BPM, **Tap** (late a tempo) y **Al 1**. Los botones de escenas con pasos, cuelists o FX en «BPM del show» llevan dentro su barra del ritmo. |
 | **Notas** | Un texto tuyo, del tamaño que quieras. |
 | **Sonando ahora** | Lo que está sonando, con un botón para pararlo. |
 | **Diales y ruedas** | Una tabla de diales o ruedas sin fin. |
@@ -84,6 +84,7 @@ La forma más rápida de llenar una tabla es **arrastrar escenas** desde la list
 | **Blackout** | Activa o quita el blackout. |
 | **Parar todo** | Como el botón de la barra superior. |
 | **Tap tempo** | Marca el tempo del show (el de los FX y las escenas en modo BPM), con sus decimales: la media de las últimas pulsaciones; una muy lejos de ese ritmo no lo cambia, y dos seguidas así que coinciden marcan un tempo nuevo. Cada pulsación es un pulso: los FX en «BPM del show» y los chases vuelven a caer en él, también al mismo tempo. |
+| **Al 1 (los FX en BPM empiezan de nuevo)** | Púlsalo en el primer tiempo del compás: todos los FX en «BPM del show» vuelven a empezar a la vez en ese pulso, y desde ahí cuentan sus vueltas. El tempo no cambia. Los chases y las cuelists solo caen en el pulso, como con **Tap tempo**. |
 | **BeatGO (siguiente división)** | Como el botón BeatGO de la barra superior. |
 | **Una paleta** | Pone la paleta en los fixtures con los que se grabó («Sus propias fixtures») o en un grupo de fixtures, como una edición en vivo del programador: va por encima de las escenas hasta que vuelves a pulsar. |
 | **GO de cuelist** / **Atrás de cuelist** / **Liberar una cuelist** | Sobre la cuelist que elijas en **Cuelist**. |

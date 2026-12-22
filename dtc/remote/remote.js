@@ -9,7 +9,7 @@ const STRINGS = {
   es: {
     connecting: "Conectando…", offline: "Sin conexión con DMX Total Control. Reintentando…",
     wrongPin: "PIN incorrecto", noPages: "Este show no tiene páginas de SHOW todavía.",
-    release: "Liberar", centre: "Centro", flash: "Flash", tap: "Tap", nothing: "No suena nada",
+    release: "Liberar", centre: "Centro", flash: "Flash", tap: "Tap", one: "Al 1", nothing: "No suena nada",
     onComputer: "Solo en el ordenador", master: "Master", noGroup: "Sin grupo",
     go: "GO", back: "Atrás", empty: "Vacío", page: "Página", playbacks: "Playbacks",
     released: "Liberada", on: "Encendida", off: "Apagada", paused: "En pausa",
@@ -31,7 +31,7 @@ const STRINGS = {
   en: {
     connecting: "Connecting…", offline: "No connection with DMX Total Control. Trying again…",
     wrongPin: "Wrong PIN", noPages: "This show has no SHOW pages yet.",
-    release: "Release", centre: "Centre", flash: "Flash", tap: "Tap", nothing: "Nothing plays",
+    release: "Release", centre: "Centre", flash: "Flash", tap: "Tap", one: "On the 1", nothing: "Nothing plays",
     onComputer: "On the computer only", master: "Master", noGroup: "No group",
     go: "GO", back: "Back", empty: "Empty", page: "Page", playbacks: "Playbacks",
     released: "Released", on: "On", off: "Off", paused: "Paused",
@@ -53,7 +53,7 @@ const STRINGS = {
   pt: {
     connecting: "Conectando…", offline: "Sem conexão com o DMX Total Control. Tentando de novo…",
     wrongPin: "PIN incorreto", noPages: "Este show ainda não tem páginas de SHOW.",
-    release: "Liberar", centre: "Centro", flash: "Flash", tap: "Tap", nothing: "Nada tocando",
+    release: "Liberar", centre: "Centro", flash: "Flash", tap: "Tap", one: "No 1", nothing: "Nada tocando",
     onComputer: "Só no computador", master: "Master", noGroup: "Sem grupo",
     go: "GO", back: "Voltar", empty: "Vazio", page: "Página", playbacks: "Playbacks",
     released: "Liberada", on: "Ligada", off: "Desligada", paused: "Em pausa",
@@ -75,7 +75,7 @@ const STRINGS = {
   fr: {
     connecting: "Connexion…", offline: "Pas de connexion avec DMX Total Control. Nouvel essai…",
     wrongPin: "PIN incorrect", noPages: "Ce show n'a pas encore de pages SHOW.",
-    release: "Libérer", centre: "Centre", flash: "Flash", tap: "Tap", nothing: "Rien ne joue",
+    release: "Libérer", centre: "Centre", flash: "Flash", tap: "Tap", one: "Sur le 1", nothing: "Rien ne joue",
     onComputer: "Sur l'ordinateur seulement", master: "Master", noGroup: "Sans groupe",
     go: "GO", back: "Retour", empty: "Vide", page: "Page", playbacks: "Playbacks",
     released: "Libérée", on: "Allumée", off: "Éteinte", paused: "En pause",
@@ -97,7 +97,7 @@ const STRINGS = {
   it: {
     connecting: "Connessione…", offline: "Nessuna connessione con DMX Total Control. Nuovo tentativo…",
     wrongPin: "PIN errato", noPages: "Questo show non ha ancora pagine SHOW.",
-    release: "Rilascia", centre: "Centro", flash: "Flash", tap: "Tap", nothing: "Non suona niente",
+    release: "Rilascia", centre: "Centro", flash: "Flash", tap: "Tap", one: "Sull’1", nothing: "Non suona niente",
     onComputer: "Solo sul computer", master: "Master", noGroup: "Nessun gruppo",
     go: "GO", back: "Indietro", empty: "Vuoto", page: "Pagina", playbacks: "Playback",
     released: "Rilasciata", on: "Accesa", off: "Spenta", paused: "In pausa",
@@ -119,7 +119,7 @@ const STRINGS = {
   de: {
     connecting: "Verbinden…", offline: "Keine Verbindung mit DMX Total Control. Neuer Versuch…",
     wrongPin: "Falsche PIN", noPages: "Diese Show hat noch keine SHOW-Seiten.",
-    release: "Freigeben", centre: "Mitte", flash: "Flash", tap: "Tap", nothing: "Nichts läuft",
+    release: "Freigeben", centre: "Mitte", flash: "Flash", tap: "Tap", one: "Auf die 1", nothing: "Nichts läuft",
     onComputer: "Nur am Computer", master: "Master", noGroup: "Keine Gruppe",
     go: "GO", back: "Zurück", empty: "Leer", page: "Seite", playbacks: "Playbacks",
     released: "Freigegeben", on: "An", off: "Aus", paused: "Pausiert",
@@ -1419,8 +1419,9 @@ const BUILDERS = {
   },
 
   // the rhythm: GO (a press of a scene starts it and marks its rhythm) and
-  // Stop (a press stops it), always one of the two, and BeatGO (each scene
-  // button shows its own rhythm)
+  // Stop (a press stops it), always one of the two; the tempo of the show (a
+  // tenth at a time), its TAP, «On the 1» and BeatGO (each scene button shows
+  // its own rhythm)
   bpm(content) {
     const box = el("div", "bpm"), modes = el("div", "row modes"), row = el("div", "row");
     const go = el("button", "go", "GO"), stop = el("button", "stop", "Stop"), beat = el("button", "", "BeatGO");
@@ -1429,12 +1430,19 @@ const BUILDERS = {
     beat.addEventListener("pointerdown", () => send({ cmd: "global", action: "beatgo" }));
     modes.appendChild(go);
     modes.appendChild(stop);
-    row.appendChild(beat);
-    box.appendChild(modes);
-    box.appendChild(row);
+    const tempo = el("div", "row"), less = el("button", "", "−"), number = el("span", "tempo"), more = el("button", "", "+");
+    const tap = el("button", "", tr("tap")), one = el("button", "", tr("one"));
+    less.addEventListener("pointerdown", () => send({ cmd: "global", action: "nudge", by: -0.1 }));
+    more.addEventListener("pointerdown", () => send({ cmd: "global", action: "nudge", by: 0.1 }));
+    tap.addEventListener("pointerdown", () => send({ cmd: "global", action: "tap" }));
+    one.addEventListener("pointerdown", () => send({ cmd: "global", action: "one" }));
+    tempo.append(less, number, more);
+    row.append(tap, one, beat);
+    box.append(modes, tempo, row);
     updaters.push((s) => {
       go.classList.toggle("on", s.pressMode === "go");
       stop.classList.toggle("on", s.pressMode === "stop");
+      number.textContent = s.tempo.toFixed(1) + " BPM";
     });
     content.appendChild(box);
   },

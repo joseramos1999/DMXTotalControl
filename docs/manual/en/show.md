@@ -35,7 +35,7 @@ Press **“Edit”** to build the screen and **“Done”** to use it again. In 
 | **Live mixer** | The [mixer](directo.md#mixer) of Live. |
 | **Clock** | The time, with optional seconds and date. |
 | **Timer** | A stopwatch or a countdown. |
-| **Rhythm: GO and Stop** | Big **GO** and **Stop**, like the ones in the top bar (they change what the scene buttons do), and **BeatGO**. The buttons of scenes with steps, of cuelists or of FX at “BPM of the show” hold their rhythm bar. |
+| **Rhythm: GO and Stop** | Big **GO** and **Stop**, like the ones in the top bar (they change what the scene buttons do), and **BeatGO**. If the section is tall, also the tempo of the show, with **−** and **+** to correct it by a tenth of a BPM, **Tap** (it flashes on the beat) and **On the 1**. The buttons of scenes with steps, of cuelists or of FX at “BPM of the show” hold their rhythm bar. |
 | **Notes** | A text of your own, at the size you want. |
 | **Playing now** | What is playing, with a button to stop it. |
 | **Dials and wheels** | A table of dials or endless wheels. |
@@ -84,6 +84,7 @@ The fastest way to fill a table is to **drag scenes** from the list under the pr
 | **Blackout** | Turns the blackout on or off. |
 | **Stop all** | Like the button in the top bar. |
 | **Tap tempo** | Taps the show tempo (the one of the FX and of the scenes in BPM mode), with its decimals: the average of the last presses; one far off that rhythm does not change it, and two such presses in a row that agree set a new tempo. Each press is a beat: the FX at “BPM of the show” and the chases fall on it again, at the same tempo too. |
+| **On the 1 (the FX at the BPM start again)** | Press it on the first beat of the bar: all the FX at “BPM of the show” start again together on that beat, and count their cycles from there. The tempo does not change. The chases and the cuelists only fall on the beat, as with **Tap tempo**. |
 | **BeatGO (next division)** | Like the BeatGO button in the top bar. |
 | **A palette** | Applies the palette to the fixtures it was recorded with (“Its own fixtures”) or to a fixture group, as a live edit of the programmer: it stays over the scenes until you press again. |
 | **Cuelist GO** / **Cuelist back** / **Release a cuelist** | On the cuelist you choose in **Cuelist**. |

@@ -853,6 +853,20 @@ void DtcCore::tapTempo(qint64 now)
     m_doc->setModified();
 }
 
+void DtcCore::beatOne()
+{
+    m_doc->masterTimer()->anchorBeat(true);
+}
+
+void DtcCore::nudgeBpm(qreal by)
+{
+    const qreal bpm = qBound(20.0, qRound((exactBpm() + by) * 10) / 10.0, 300.0);
+    if (qFuzzyCompare(bpm, exactBpm()))
+        return;
+    m_doc->inputOutputMap()->setBpm(bpm);
+    m_doc->setModified();
+}
+
 QString DtcCore::pressMode() const
 {
     switch (SceneTaps::mode())

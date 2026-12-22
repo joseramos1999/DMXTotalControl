@@ -2791,6 +2791,7 @@ private slots:
     void liveFxSizeAndPhase();
     void fxMacroScenes();
     void fxMacroDialogOnScreen();
+    void beatOneAndTempo();
 
 private:
     Doc *m_doc = nullptr;
@@ -91153,7 +91154,7 @@ void Backend_Test::ledButtonTargets()
     QCOMPARE(target({ { "action", "blackout" }, { "mode", "toggle" } }), QVariantMap({ { "target", "blackout" } }));
     QCOMPARE(target({ { "action", "blackout" }, { "mode", "flash" } }),
              QVariantMap({ { "target", "blackout" }, { "mode", "flash" } }));
-    for (const char *action : { "stopAll", "tap", "beatgo", "showStop" })
+    for (const char *action : { "stopAll", "tap", "one", "beatgo", "showStop" })
         QCOMPARE(target({ { "action", action }, { "mode", "flash" } }), QVariantMap({ { "target", action } }));
     QCOMPARE(target({ { "action", "palette" }, { "paletteId", 2 }, { "groupId", 5 }, { "mode", "flash" } }),
              QVariantMap({ { "target", "palette" }, { "paletteId", 2 }, { "groupId", 5 }, { "mode", "flash" } }));
@@ -91599,7 +91600,7 @@ void Backend_Test::ledLinkEdits()
     mapper->handleInput("midi", KLedMk2, 128 + 20, QString(), 0);
     QCOMPARE(ledSent(mapper, stop), QString("41@1/148"));
     // (one of its own colours: as it always was, its off while held)
-    const int tap = ledPad(mapper, KLedMk2, "apcmini2", 21, { { "target", "tap" } });
+    const int tap = ledPad(mapper, KLedMk2, "apcmini2", 21, { { "target", "beatgo" } });
     mapper->handleInput("midi", KLedMk2, 128 + 21, QString(), 254);
     QCOMPARE(ledSent(mapper, tap), QString("0@1/149"));
     mapper->handleInput("midi", KLedMk2, 128 + 21, QString(), 0);
@@ -104637,6 +104638,117 @@ Item {
     QTRY_VERIFY(root->property("opened").toBool() == false);
     QCOMPARE(int(m_doc->functions().count()), functionCount + 1);
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::beatOneAndTempo()
+{
+    // «On the 1»: the FX at the BPM of the show start again together, with
+    // their delays, and count from there also after a TAP; one with its own
+    // tapped rhythm goes on, and the beat clock never goes back to 0 (the
+    // chases keep their ends on it). From the SHOW, a mapping and the phone.
+    // The BPM a tenth at a time. The pad of the TAP beats. Offline frames
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->masterTimer()->stop();
+    // (what plays at the end stops with the timer going)
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 4), 4);
+    MasterTimer *timer = doc->masterTimer();
+    QCOMPARE(timer->bpm(), 120.0);
+    QList<quint32> pars;
+    for (Fixture *fixture : doc->fixtures())
+        pars.append(fixture->id());
+    auto dimmer = [&](int i) { return renderedValue(doc, i * 5); };
+    auto isNear = [&](int i, int wanted) { return qAbs(dimmer(i) - wanted) <= 3; };
+    // a ramp up on the dimmer, a cycle each 4 beats
+    auto ramp = [&](quint32 par, int delay, uint tap) {
+        FXScene *fx = new FXScene(doc);
+        fx->setFixtures({ par });
+        fx->setValue(par, 0, 0);
+        FXScene::Layer layer;
+        layer.param = "dimmer";
+        layer.mode = 16;
+        layer.swing = 200;
+        layer.syncBpm = true;
+        layer.multiplier = 0.25;
+        layer.fixtures = { par };
+        if (delay > 0)
+            layer.own[par].delay = delay;
+        fx->setLayers({ layer });
+        doc->addFunction(fx);
+        fx->setTapPeriod(tap);
+        return fx;
+    };
+    ramp(pars.at(0), 0, 0)->start(timer, FunctionParent::master());
+    ramp(pars.at(1), 1000, 0)->start(timer, FunctionParent::master());
+    ramp(pars.at(2), 0, 500)->start(timer, FunctionParent::master());
+    // 7 beats of 25 frames: in the middle of a cycle
+    renderFrames(doc, 25 * 7);
+    QVERIFY2(dimmer(0) > 100 && dimmer(1) > 40, qPrintable(QString("%1, %2").arg(dimmer(0)).arg(dimmer(1))));
+    const int own = dimmer(2);
+    const qreal before = timer->beatPosition();
+    core.beatOne();
+    QCOMPARE(timer->bpm(), 120.0);
+    renderFrames(doc);
+    QVERIFY2(isNear(0, 0), qPrintable(QString::number(dimmer(0))));
+    QVERIFY2(qAbs(dimmer(2) - own) <= 5, qPrintable(QString("%1, %2").arg(own).arg(dimmer(2))));
+    QVERIFY2(timer->beatPosition() > before - 0.6, qPrintable(QString::number(timer->beatPosition())));
+    // one started now counts from the 1 too; the delay of 2 beats waits again
+    ramp(pars.at(3), 0, 0)->start(timer, FunctionParent::master());
+    renderFrames(doc, 45);
+    QVERIFY2(isNear(0, 115) && isNear(3, 115), qPrintable(QString("%1, %2").arg(dimmer(0)).arg(dimmer(3))));
+    QVERIFY2(dimmer(1) <= 1, qPrintable(QString::number(dimmer(1))));
+    renderFrames(doc, 12);
+    QVERIFY2(dimmer(1) > 1, qPrintable(QString::number(dimmer(1))));
+    // a TAP at 2.3 beats: on the beat 2 of the 1, not a new one
+    core.tapTempo(100000);
+    renderFrames(doc);
+    QVERIFY2(isNear(0, 128), qPrintable(QString::number(dimmer(0))));
+
+    // the SHOW, a mapping, the phone
+    ControlMapper *mapper = core.mapping();
+    auto starts = [&](const std::function<void()> &press) {
+        renderFrames(doc, 60);
+        const qreal origin = timer->beatOrigin();
+        press();
+        renderFrames(doc);
+        return timer->beatOrigin() > origin && isNear(0, 0);
+    };
+    QVERIFY(starts([&]() { core.surface()->press({ { "action", "one" } }); }));
+    QVERIFY(mapper->addMapping({ { "source", "key" }, { "key", "o" }, { "target", "one" } }) > 0);
+    QVERIFY(starts([&]() { mapper->keyEvent("o", true); mapper->keyEvent("o", false); }));
+    QVERIFY(starts([&]() { core.remote()->handleCommand({ { "cmd", "global" }, { "action", "one" } }); }));
+
+    // the pad of the TAP: on the first half of each beat
+    core.beatOne();
+    renderFrames(doc);
+    QCOMPARE(mapper->targetState({ { "target", "tap" } }), 1);
+    renderFrames(doc, 15);
+    QCOMPARE(mapper->targetState({ { "target", "tap" } }), 0);
+    renderFrames(doc, 12);
+    QCOMPARE(mapper->targetState({ { "target", "tap" } }), 1);
+
+    // the BPM, to a tenth, from 20 to 300; a phone moves it 1 at most
+    doc->inputOutputMap()->setBpm(127.63);
+    doc->resetModified();
+    QSignalSpy told(&core, SIGNAL(bpmChanged()));
+    core.nudgeBpm(0.1);
+    QCOMPARE(core.exactBpm(), 127.7);
+    QCOMPARE(timer->bpm(), 127.7);
+    QVERIFY(told.count() >= 1);
+    QVERIFY(doc->isModified());
+    core.nudgeBpm(-0.1);
+    QCOMPARE(core.exactBpm(), 127.6);
+    core.remote()->handleCommand({ { "cmd", "global" }, { "action", "nudge" }, { "by", 50 } });
+    QCOMPARE(core.exactBpm(), 128.6);
+    QCOMPARE(core.remote()->stateMessage().value("tempo").toDouble(), 128.6);
+    core.setBpm(300);
+    core.nudgeBpm(0.1);
+    QCOMPARE(core.exactBpm(), 300.0);
+    core.setBpm(20);
+    core.nudgeBpm(-0.1);
+    QCOMPARE(core.exactBpm(), 20.0);
 }
 
 #include "backend_test.moc"

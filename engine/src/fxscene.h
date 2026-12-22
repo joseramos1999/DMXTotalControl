@@ -762,9 +762,11 @@ private:
     /** DMX Total Control: the sets of each layer, as its targets have them */
     QList<int> m_layerSets;
     /** DMX Total Control: the beat clock at the last frame (-1: none yet),
-     *  and the beats it was moved by (MasterTimer::beatAnchors) */
+     *  the beats it was moved by (MasterTimer::beatAnchors) and the beat it
+     *  counts from (beatOrigin) */
     qreal m_lastBeat = -1.0;
     int m_lastAnchors = 0;
+    qreal m_lastOrigin = 0.0;
     bool m_valuesStarted;
     /** DMX Total Control: real ms since the start (elapsed() counts at the
      *  live speed): the waves grow in with the fades of the bases, which
