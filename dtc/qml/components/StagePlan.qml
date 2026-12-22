@@ -49,6 +49,8 @@ Rectangle {
 
     property var fixtures: []
     property var selection: []
+    /** Fixtures with a ring round them: those NEXT / PREV goes through */
+    property var marked: []
     property bool editable: false
     /** Show what each fixture outputs */
     property bool live: false
@@ -1302,6 +1304,19 @@ Rectangle {
                         }
                     }
                 }
+            }
+
+            // one of those NEXT / PREV goes through, not the one taken now
+            Rectangle {
+                anchors.centerIn: parent
+                visible: !fxItem.selected && plan.marked.indexOf(fxItem.modelData.id) >= 0
+                width: fxItem.bodyWidth + 10
+                height: fxItem.bodyHeight + 10
+                rotation: body.rotation
+                radius: fxItem.bar || fxItem.shape !== "round" ? 6 : width / 2
+                color: "transparent"
+                border.color: Theme.readable(Theme.accent, Theme.plan)
+                border.width: 2
             }
 
             // strobe: it flashes

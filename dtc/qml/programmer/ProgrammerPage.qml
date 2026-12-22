@@ -194,6 +194,24 @@ Item {
         fixtureMenu.popupAt(item, x, y)
     }
 
+    /** «Por tipo»: each kind with several models, whole, and then its models
+     *  (those that aren't locked): [{ text, kind, colorIndex, ids }] */
+    readonly property var typeSets: {
+        const types = Core.patch.fixtureTypes.map(t => ({
+            text: t.model.length > 0 ? t.model : Theme.kindName(t.kind), kind: t.kind, colorIndex: t.colorIndex,
+            ids: Array.from(t.ids).filter(id => page.lockedIds[id] !== true)
+        })).filter(t => t.ids.length > 0)
+        let sets = []
+        for (const kind of Array.from(new Set(types.map(t => t.kind)))) {
+            const models = types.filter(t => t.kind === kind)
+            if (models.length > 1)
+                sets.push({ text: qsTr("%1: all").arg(Theme.kindName(kind)), kind: kind, colorIndex: -1,
+                            ids: models.reduce((ids, t) => ids.concat(t.ids), []) })
+            sets = sets.concat(models)
+        }
+        return sets
+    }
+
     function syncChannels() {
         let map = {}, keys = []
         for (let c of Core.programmer.channels) {
@@ -579,6 +597,40 @@ Item {
                             onClicked: selectionMenu.popupBelow(selectionButton)
                             ActionMenu {
                                 id: selectionMenu
+                                ActionMenuItem {
+                                    text: qsTr("Previous selection")
+                                    glyph: Theme.iconUndo
+                                    enabled: Core.programmer.selectionTrail.back > 0
+                                    onTriggered: Core.programmer.selectionBack()
+                                }
+                                ActionMenuItem {
+                                    text: qsTr("Next selection")
+                                    glyph: Theme.iconRedo
+                                    enabled: Core.programmer.selectionTrail.forward > 0
+                                    onTriggered: Core.programmer.selectionForward()
+                                }
+                                MenuSection {}
+                                // as the plan reads; «Sumar» and «Quitar» count
+                                ActionMenu {
+                                    id: typesMenu
+                                    title: qsTr("By type")
+                                    glyph: Theme.iconLayers
+                                    enabled: page.typeSets.length > 0
+                                    Instantiator {
+                                        model: page.typeSets
+                                        delegate: ActionMenuItem {
+                                            required property var modelData
+                                            text: modelData.text
+                                            glyph: Theme.kindIcon(modelData.kind)
+                                            glyphColor: Theme.fixtureTypeColor(modelData.colorIndex)
+                                            hint: String(modelData.ids.length)
+                                            onTriggered: page.pick(Core.patch.planOrder(modelData.ids, false, true, true, programPlan.front === true),
+                                                                   Core.programmer.pickMode || "replace")
+                                        }
+                                        onObjectAdded: (index, object) => typesMenu.insertItem(index, object)
+                                        onObjectRemoved: (index, object) => typesMenu.removeItem(object)
+                                    }
+                                }
                                 ActionMenu {
                                     title: qsTr("Order")
                                     glyph: Theme.iconPriority
@@ -605,6 +657,15 @@ Item {
                                     ActionMenuItem { text: qsTr("Even (2nd, 4th…)"); onTriggered: Core.programmer.selectPattern("even") }
                                     ActionMenuItem { text: qsTr("First half"); onTriggered: Core.programmer.selectPattern("firstHalf") }
                                     ActionMenuItem { text: qsTr("Second half"); onTriggered: Core.programmer.selectPattern("secondHalf") }
+                                }
+                                MenuSection {}
+                                ActionMenuItem {
+                                    text: qsTr("Save as a group…")
+                                    glyph: Theme.iconSave
+                                    // (the groups are of the Patch: with its password, not from here)
+                                    enabled: Core.programmer.selection.length > 0 && Core.settings.lockedScreens.indexOf("setup") < 0
+                                    onTriggered: groupPrompt.ask(qsTr("New fixture group"), "",
+                                                                 (name) => Core.patch.createGroup(name, Core.programmer.selection))
                                 }
                             }
                         }
@@ -783,6 +844,7 @@ Item {
                         programmed: Core.programmer.blind
                         fixtures: Core.patch.fixtures
                         selection: Core.programmer.selection
+                        marked: Core.programmer.stepFixtures
                         // groups isolated: the other fixtures locked, as on the plan of the Patch
                         lockedIds: page.lockedIds
                         lockGroups: page.isolatedNames
@@ -1108,6 +1170,7 @@ Item {
     }
 
     PartsDialog { id: partsDialog }
+    TextPrompt { id: groupPrompt }
     LiveUpdateDialog {
         id: updateDialog
         onUpdated: (text) => page.message(text, false)

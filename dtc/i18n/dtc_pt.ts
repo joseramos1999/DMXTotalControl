@@ -13227,6 +13227,30 @@ Adicione alguns na página Patch.</translation>
         <source>Put what you changed into the scenes, the cues and the palettes that are playing</source>
         <translation>Coloca o que você mudou nas cenas, cues e paletas que estão tocando</translation>
     </message>
+    <message>
+        <source>Previous selection</source>
+        <translation>Seleção anterior</translation>
+    </message>
+    <message>
+        <source>Next selection</source>
+        <translation>Próxima seleção</translation>
+    </message>
+    <message>
+        <source>By type</source>
+        <translation>Por tipo</translation>
+    </message>
+    <message>
+        <source>%1: all</source>
+        <translation>%1: todos</translation>
+    </message>
+    <message>
+        <source>Save as a group…</source>
+        <translation>Salvar como grupo…</translation>
+    </message>
+    <message>
+        <source>New fixture group</source>
+        <translation>Novo grupo de fixtures</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>

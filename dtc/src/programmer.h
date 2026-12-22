@@ -88,6 +88,12 @@ class Programmer : public QObject
     Q_PROPERTY(bool highlight READ highlight WRITE setHighlight NOTIFY highlightChanged)
     /** Going through the selection one fixture at a time: { active, index, count } */
     Q_PROPERTY(QVariantMap stepping READ stepping NOTIFY selectionChanged)
+    /** The fixtures it goes through, for their marks on the plan (none: the
+     *  whole show, nothing to tell apart) */
+    Q_PROPERTY(QVariantList stepFixtures READ stepFixtures NOTIFY selectionChanged)
+    /** How many selections selectionBack() and selectionForward() have:
+     *  { back, forward } */
+    Q_PROPERTY(QVariantMap selectionTrail READ selectionTrail NOTIFY selectionChanged)
     /** DMX Total Control: how many programmer values are on protected special
      *  effects (CO2, flames...): kept to be recorded, never sent */
     Q_PROPERTY(int heldEffects READ heldEffects NOTIFY valuesChanged)
@@ -140,6 +146,12 @@ public:
      *  the plan): "odd" (the 1st, the 3rd...), "even" (the 2nd, the 4th...),
      *  "firstHalf" or "secondHalf" (the middle one in the first half) */
     Q_INVOKABLE void selectPattern(const QString &pattern);
+    /** The selection there was before, and forward again: the last 20 of the
+     *  session. Neither the steps of NEXT / PREV nor each fixture added by a
+     *  click are one of their own */
+    Q_INVOKABLE void selectionBack();
+    Q_INVOKABLE void selectionForward();
+    QVariantMap selectionTrail() const;
     QString pickMode() const;
     void setPickMode(const QString &mode);
 
@@ -523,6 +535,7 @@ public:
     /** Back to the whole selection after going through it */
     Q_INVOKABLE void allFixtures();
     QVariantMap stepping() const;
+    QVariantList stepFixtures() const;
     /** Add $delta (DMX) to the dimmer of the selection, from its value now.
      *  @return how many fixtures have one */
     Q_INVOKABLE int nudgeDimmer(int delta);
@@ -743,6 +756,11 @@ private:
     QList<quint32> m_stepBase;
     int m_stepIndex;
     bool m_inStep;
+    /** The selections before and after this one (never empty ones), and this
+     *  one: what slotSelectionChanged() compares */
+    QList<QList<quint32>> m_trailBack, m_trailForward;
+    QList<quint32> m_trailNow;
+    void takeTrail(QList<QList<quint32>> &from, QList<QList<quint32>> &to);
     /** DMX Total Control: the groups isolated on the plan, in their order */
     QList<quint32> m_isolated;
     /** DMX Total Control: «Sumar» ("add"), «Quitar» ("remove") or "" */

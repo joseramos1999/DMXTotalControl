@@ -2886,6 +2886,7 @@ private slots:
     void dmxInputsOnPage();
     void mvrExport();
     void remoteFocus();
+    void selectionTrail();
 
 private:
     Doc *m_doc = nullptr;
@@ -91064,6 +91065,11 @@ void Backend_Test::programmerSelectionWired()
         QVERIFY2(selection.contains(QString("Core.programmer.orderSelection(\"%1\")").arg(QLatin1String(how))), how);
     for (const char *pattern : { "odd", "even", "firstHalf", "secondHalf" })
         QVERIFY2(selection.contains(QString("Core.programmer.selectPattern(\"%1\")").arg(QLatin1String(pattern))), pattern);
+    // the ones before, those of a type and a group of them; the marks of NEXT / PREV
+    for (const char *wired : { "onTriggered: Core.programmer.selectionBack()", "onTriggered: Core.programmer.selectionForward()",
+                               "Core.programmer.pickMode || \"replace\"", "Core.patch.createGroup(name, Core.programmer.selection)" })
+        QVERIFY2(selection.contains(QLatin1String(wired)), wired);
+    QVERIFY(plan.contains("marked: Core.programmer.stepFixtures"));
     QVERIFY(blockAround(selection, "ActionMenu", "title: qsTr(\"Order\")").contains("enabled: Core.programmer.selection.length > 1"));
     // the labels and the tools of the plan
     QVERIFY(page.contains("onChosen: (labels) => Core.settings.planLabelsProgram = labels"));
@@ -114598,6 +114604,92 @@ void Backend_Test::remoteFocus()
     say("fixture", { { "number", 4 } });
     QVERIFY(attribute("Iris").isEmpty() == false);
     QVERIFY(attribute("Shutter").isEmpty());
+}
+
+void Backend_Test::selectionTrail()
+{
+    // the selections before this one, and forward again; the steps of NEXT /
+    // PREV, with the fixtures they go through
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 30), 30);
+    ZoneManager zones(m_doc);
+    Programmer programmer(m_doc, &zones);
+    QVariantList ids;
+    for (const Fixture *fxi : m_doc->fixtures())
+        ids.append(fxi->id());
+    const auto trail = [&programmer]() {
+        return QString("%1 %2").arg(programmer.selectionTrail().value("back").toInt()).arg(programmer.selectionTrail().value("forward").toInt());
+    };
+    QCOMPARE(trail(), QString("0 0"));
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), QVariantList());
+
+    // one by one with Ctrl+click: a single selection
+    const QVariantList three = ids.mid(0, 3), last = ids.mid(27, 3);
+    for (const QVariant &id : three)
+        programmer.toggle(id.toUInt());
+    programmer.selectFixtures(last);
+    QCOMPARE(trail(), QString("1 0"));
+    programmer.clearSelection();
+    QCOMPARE(trail(), QString("2 0"));
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), last);
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), three);
+    QCOMPARE(trail(), QString("0 1"));
+    programmer.selectionForward();
+    QCOMPARE(programmer.selection(), last);
+    QCOMPARE(trail(), QString("1 0"));
+
+    // from one fixture to another (NEXT on the phone) there is nothing to go
+    // back to, nor to the same one there is
+    programmer.select(ids.at(15).toUInt());
+    programmer.select(ids.at(16).toUInt());
+    QCOMPARE(trail(), QString("2 0"));
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), last);
+    programmer.clearSelection();
+    programmer.selectFixtures(last);
+    QCOMPARE(trail(), QString("1 0"));
+
+    // its steps are not selections; what they go through is marked
+    QCOMPARE(programmer.stepFixtures(), QVariantList());
+    programmer.nextFixture();
+    programmer.nextFixture();
+    QCOMPARE(programmer.selection(), last.mid(1, 1));
+    QCOMPARE(programmer.stepFixtures(), last);
+    QCOMPARE(trail(), QString("1 0"));
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), three);
+    QCOMPARE(programmer.stepFixtures(), QVariantList());
+    programmer.selectionForward();
+    QCOMPARE(programmer.selection(), last);
+    // (the whole show: no marks)
+    programmer.clearSelection();
+    programmer.nextFixture();
+    QCOMPARE(programmer.stepFixtures(), QVariantList());
+
+    // another one forgets those forward; the same in another order is one more
+    programmer.selectFixtures(last);
+    programmer.orderSelection("reverse");
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), last);
+    programmer.selectFixtures(ids.mid(5, 2));
+    QVERIFY(trail().endsWith(" 0"));
+
+    // a fixture deleted leaves them (its ID may be another's), and an empty one goes
+    programmer.selectFixtures(ids.mid(10, 1));
+    programmer.selectFixtures(ids.mid(20, 2));
+    const int back = programmer.selectionTrail().value("back").toInt();
+    QVERIFY(m_doc->deleteFixture(ids.at(10).toUInt()));
+    QCOMPARE(programmer.selectionTrail().value("back").toInt(), back - 1);
+    QVERIFY(m_doc->deleteFixture(ids.at(5).toUInt()));
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), ids.mid(6, 1));
+
+    // twenty at most
+    for (int i = 0; i < 25; i++)
+        programmer.selectFixtures({ ids.at(i == 5 || i == 10 ? 29 : i), ids.at(28) });
+    QCOMPARE(trail(), QString("20 0"));
 }
 
 #include "backend_test.moc"

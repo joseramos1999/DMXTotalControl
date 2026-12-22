@@ -1230,6 +1230,15 @@ void Programmer::slotFixtureRemoved(quint32 fixtureId)
     m_valueKeys.remove(fixtureId);
     m_standIns.remove(fixtureId);
     m_selection.removeAll(fixtureId);
+    // (its ID may be given to another one)
+    m_trailNow.removeAll(fixtureId);
+    for (QList<QList<quint32>> *trail : { &m_trailBack, &m_trailForward })
+    {
+        for (QList<quint32> &ids : *trail)
+            ids.removeAll(fixtureId);
+        trail->removeAll(QList<quint32>());
+        trail->removeAll(m_trailNow);
+    }
     for (const FXScene::Layer &layer : QList<FXScene::Layer>(m_fxLayers))
         removeFromFx(layer.param, { fixtureId });
     for (auto it = m_values.begin(); it != m_values.end();)
@@ -1339,6 +1348,9 @@ void Programmer::slotDocCleared()
     m_paletteRefs.clear();
     m_stepIndex = -1;
     m_stepBase.clear();
+    m_trailNow.clear();
+    m_trailBack.clear();
+    m_trailForward.clear();
     // (DMX Total Control: and without groups isolated, nor «Sumar» or
     // «Quitar» left on)
     endIsolation();
@@ -4190,6 +4202,23 @@ void Programmer::slotSelectionChanged()
     {
         m_stepIndex = -1;
         m_stepBase.clear();
+        if (m_selection != m_trailNow)
+        {
+            // (one more fixture at its end, as click after click: the same one;
+            // from one fixture to another, as NEXT on the phone: neither is)
+            const bool grown = m_selection.count() == m_trailNow.count() + 1 && m_selection.first(m_trailNow.count()) == m_trailNow;
+            const bool stepped = m_selection.count() == 1 && m_trailNow.count() == 1;
+            if (m_trailNow.isEmpty() == false && grown == false && stepped == false)
+            {
+                m_trailBack.removeAll(m_trailNow);
+                m_trailBack.append(m_trailNow);
+                if (m_trailBack.count() > 20)
+                    m_trailBack.removeFirst();
+            }
+            m_trailForward.clear();
+            m_trailNow = m_selection;
+            m_trailBack.removeAll(m_trailNow);
+        }
     }
     // DMX Total Control: the isolation never hides a fixture of the
     // selection: one selected from outside it (the command line, a palette,
@@ -4197,6 +4226,33 @@ void Programmer::slotSelectionChanged()
     if (selectionOutsideIsolation())
         endIsolation();
     updateHighlight();
+}
+
+void Programmer::takeTrail(QList<QList<quint32>> &from, QList<QList<quint32>> &to)
+{
+    if (from.isEmpty())
+        return;
+    if (m_trailNow.isEmpty() == false)
+        to.append(m_trailNow);
+    m_trailNow = from.takeLast();
+    m_selection = m_trailNow;
+    emit selectionChanged();
+    emit channelsChanged();
+}
+
+void Programmer::selectionBack()
+{
+    takeTrail(m_trailBack, m_trailForward);
+}
+
+void Programmer::selectionForward()
+{
+    takeTrail(m_trailForward, m_trailBack);
+}
+
+QVariantMap Programmer::selectionTrail() const
+{
+    return QVariantMap({ { "back", int(m_trailBack.count()) }, { "forward", int(m_trailForward.count()) } });
 }
 
 /*********************************************************************
@@ -4424,6 +4480,15 @@ QVariantMap Programmer::stepping() const
     return QVariantMap({ { "active", m_stepIndex >= 0 },
                          { "index", m_stepIndex },
                          { "count", int(m_stepBase.count()) } });
+}
+
+QVariantList Programmer::stepFixtures() const
+{
+    QVariantList list;
+    if (m_stepIndex >= 0 && m_stepBase.count() < m_doc->fixtures().count())
+        for (quint32 id : m_stepBase)
+            list.append(id);
+    return list;
 }
 
 int Programmer::nudgeDimmer(int delta)
