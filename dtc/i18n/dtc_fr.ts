@@ -486,14 +486,14 @@
 1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL
 @ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10
 POS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5
-LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR
+LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3
 Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3
 ↑ ↓: the last commands</source>
         <translation>Tapez une commande et appuyez sur Entrée&#xa0;:
 1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL
 @ 50 · @ 5 (= 50&#xa0;%) · @ FULL · @ 0 THRU 100 · @ + 10
 POS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5
-LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR
+LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3
 Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3
 ↑ ↓&#xa0;: les dernières commandes</translation>
     </message>
@@ -749,6 +749,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Cue %1 deleted from %2</source>
         <translation>Cue %1 supprimée de %2</translation>
+    </message>
+    <message>
+        <source>How long? TIME 3 is 3 seconds; TIME 0, at once</source>
+        <translation>Combien de temps ? TIME 3 donne 3 secondes ; TIME 0, aussitôt</translation>
+    </message>
+    <message>
+        <source>Time: %1 s</source>
+        <translation>Durée : %1 s</translation>
     </message>
 </context>
 <context>
@@ -7799,6 +7807,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>FX macro on a group…</source>
         <translation>Macro FX sur un groupe…</translation>
     </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Montée</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translation>Descente</translation>
+    </message>
 </context>
 <context>
     <name>MappingsPage</name>
@@ -12252,6 +12268,14 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Only what the programmer holds of these goes into the cue (the next cues follow).</source>
         <translation>Seul ce que le programmeur contient de ces attributs entre dans la cue (se propage aux suivantes).</translation>
     </message>
+    <message>
+        <source>Time</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>The time palettes, colour swatches, @ 50, Beam on, Centre, Follow and the resets take. What you move by hand goes at once; gobos, wheels and the shutter jump</source>
+        <translation>La durée que prennent les palettes, les pastilles de couleur, @ 50, Beam on, Centrer, Follow et les boutons de réinitialisation. Ce que vous bougez à la main part aussitôt ; les gobos, les roues et le shutter sautent</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -14138,6 +14162,14 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>On the 1 (the FX at the BPM start again)</source>
         <translation>Sur le 1 (les FX en BPM recommencent)</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Montée</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translation>Descente</translation>
     </message>
 </context>
 <context>

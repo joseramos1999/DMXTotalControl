@@ -14,6 +14,7 @@ Die Seite enthält von oben nach unten: den Kopf mit seinen Tasten, die [Befehls
 - **„Beam off“**: Dimmer auf null in der Auswahl.
 - **„Zentrieren“**: Pan und Tilt in die Mitte.
 - **„Blind“**: siehe [Blind](programar.md#blind).
+- **„Zeit“**: wie lange Paletten, Farbfelder, die Prozent-Schaltflächen, **„Beam on“**, **„Zentrieren“**, **„Follow“** und das Zurücksetzen brauchen, statt zu springen. Sie gilt für Dimmer, Farbe, Pan und Tilt, Zoom, Iris und Fokus; Gobos, Räder und der Shutter wechseln am Anfang (beim Zurücksetzen am Ende), und was Sie von Hand bewegen, geht immer sofort. Sie bleibt eingestellt, bis Sie sie ändern (bei 0 sofort), und beginnt beim Öffnen einer Show bei 0.
 - **„Alles zurücksetzen“**: gibt alle Live-Änderungen frei (Werte und FX). Die Szenen sind wieder zu sehen.
 - **„Auswahl zurücksetzen“**: gibt nur die Änderungen der ausgewählten Fixtures frei.
 - **„Parken“**: parkt die Programmer-Werte der ausgewählten Fixtures am Ausgang (siehe [Parken](programar.md#parken)).
@@ -348,10 +349,11 @@ Die Befehlszeile funktioniert wie die eines Lichtpults. Beim Öffnen von Program
 | `NEXT` / `PREV` | Einzeln durch die Auswahl. |
 | `REL` | Gibt die Änderungen der Auswahl frei. |
 | `CLEAR` | Leert den Programmer. |
+| `@ 50 TIME 3` | Kommt in 3 Sekunden an. `TIME 3` stellt die **„Zeit“** der Kopfzeile ein; `TIME 0` nimmt sie weg. |
 
 Befehle lassen sich verketten: `1 THRU 4 @ FULL COL 2` wählt aus, setzt den Dimmer auf voll und wendet die Farbpalette 2 an.
 
-Die Wörter funktionieren auch auf Spanisch: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… und abgekürzt: THR, FL, GRP (oder G), CLR, LOC, HI, SIG, ANT, REL.
+Die Wörter funktionieren auch auf Spanisch: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… und abgekürzt: THR, FL, GRP (oder G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Cuelist-Befehle
 

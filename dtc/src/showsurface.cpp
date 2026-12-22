@@ -969,12 +969,22 @@ Zone *ShowSurface::zoneFor(quint32 functionId) const
     return nullptr;
 }
 
+/** The times (ms) of a palette in $from, those it has, go to $to too */
+static void copyFades(const QVariantMap &from, QVariantMap &to)
+{
+    for (const char *key : { "fadeIn", "fadeOut" })
+        if (from.value(key).toInt() > 0)
+            to.insert(key, from.value(key).toInt());
+}
+
 /** The mapping target of a palette button: toggle or flash */
 static QVariantMap paletteTarget(const QVariantMap &item)
 {
-    return QVariantMap({ { "target", "palette" }, { "paletteId", item.value("paletteId", -1) },
+    QVariantMap target({ { "target", "palette" }, { "paletteId", item.value("paletteId", -1) },
                          { "groupId", item.value("groupId", -1) },
                          { "mode", item.value("mode").toString() == "flash" ? "flash" : "toggle" } });
+    copyFades(item, target);
+    return target;
 }
 
 /** The target of the mappings a button of Stop all undone or of the fade
@@ -3404,8 +3414,9 @@ QVariantList ShowSurface::paletteButtons(int page, const QString &sectionId) con
         const QString colour = paletteColour(palette);
         // (exactly a palette button of the SHOW on that group, its name for a
         // label: a button doesn't look for it in every palette)
-        const QVariantMap item({ { "action", "palette" }, { "paletteId", id }, { "groupId", group },
-                                 { "mode", "toggle" }, { "color", colour }, { "label", palette.value("name") } });
+        QVariantMap item({ { "action", "palette" }, { "paletteId", id }, { "groupId", group },
+                           { "mode", "toggle" }, { "color", colour }, { "label", palette.value("name") } });
+        copyFades(node->props, item);
         buttons.append(QVariantMap({ { "id", id }, { "type", palette.value("type") }, { "name", palette.value("name") },
                                      { "code", palette.value("code") }, { "color", colour },
                                      { "applies", palettes->canGoLive(id, group) }, { "item", item } }));
@@ -3484,6 +3495,7 @@ QVariantMap ShowSurface::addFromTarget(const QVariantMap &origin, int page)
             item.insert("action", "palette");
             item.insert("paletteId", target.value("paletteId", -1));
             item.insert("groupId", target.value("groupId", -1));
+            copyFades(target, item);
             if (palette.value("color").toString().isEmpty() == false)
                 item.insert("color", palette.value("color"));
         }

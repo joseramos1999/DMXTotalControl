@@ -89,7 +89,7 @@ O que o mapeamento faz. Os **botões**:
 | Cena N de um grupo | A cena que está nessa posição do grupo (**Número da cena**). |
 | Liberar um grupo / Próxima cena de um grupo / Cena anterior de um grupo | Em um grupo ou em “Todos os grupos”. |
 | Blackout, Parar tudo, Pausar tudo, Tap tempo, No 1, BeatGO, GO, Stop | Como os botões deles (GO e Stop escolhem o modo, como na barra superior: sempre há um ligado). O LED do Tap tempo pisca no tempo do show. |
-| Paleta | A paleta nos próprios fixtures dela ou em um grupo de fixtures. |
+| Paleta | A paleta nos próprios fixtures dela ou em um grupo de fixtures, com o seu tempo de entrada e de saída. |
 | Mixer: full, blackout, flash, flash exclusivo, full exclusivo, strobo | Na tira escolhida do mixer. |
 | Playback: GO, voltar, pausa / voltar, flash, liberar, selecionar | Em um playback. |
 | Playback: ir para uma cue | Salta para a **Cue** indicada (1 é a primeira da lista). |

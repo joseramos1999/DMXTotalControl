@@ -115,6 +115,8 @@ static QString commandOf(const QString &typed)
         { "UPDATE", "UPDATE" }, { "UPD", "UPDATE" }, { "ACTUALIZAR", "UPDATE" },
         { "DELETE", "DELETE" }, { "DEL", "DELETE" }, { "ELIMINAR", "DELETE" },
         { "PLAYBACK", "PLAYBACK" }, { "PB", "PLAYBACK" },
+        // the time of the jumps, in seconds
+        { "TIME", "TIME" }, { "TIEMPO", "TIME" },
     };
     // without accents: POSICIÓN is POSICION
     QString word = typed.normalized(QString::NormalizationForm_D).toUpper();
@@ -142,11 +144,12 @@ QList<CommandLine::Token> CommandLine::tokenize(const QString &command, QString 
             while (i < n && command.at(i).isDigit())
                 i++;
             QString number = command.mid(start, i - start);
-            // a cue number may have decimals: CUE 2.5 or CUE 2,5. Anywhere
-            // else "." is not understood and "," is "+" (1,3,5)
-            const bool afterCue = tokens.isEmpty() == false && tokens.last().kind == Token::Word &&
-                                  tokens.last().text == QLatin1String("CUE");
-            if (afterCue && i + 1 < n && (command.at(i) == QLatin1Char('.') || command.at(i) == QLatin1Char(',')) &&
+            // a cue number may have decimals: CUE 2.5 or CUE 2,5; a time too.
+            // Anywhere else "." is not understood and "," is "+" (1,3,5)
+            const bool decimal = tokens.isEmpty() == false && tokens.last().kind == Token::Word &&
+                                 (tokens.last().text == QLatin1String("CUE") ||
+                                  tokens.last().text == QLatin1String("TIME"));
+            if (decimal && i + 1 < n && (command.at(i) == QLatin1Char('.') || command.at(i) == QLatin1Char(',')) &&
                 command.at(i + 1).isDigit())
             {
                 const int decimals = ++i;
@@ -339,6 +342,11 @@ QString CommandLine::syntaxError(const QList<Token> &t)
             if (isNumber(i++) == false)
                 return tr("Which playback? PB 1, PB 2…");
         }
+        else if (word == QLatin1String("TIME"))
+        {
+            if (isNumber(i++) == false)
+                return tr("How long? TIME 3 is 3 seconds; TIME 0, at once");
+        }
         else if (word == QLatin1String("BACK"))
         {
             // one cue back, never to a cue ("BACK CUE 3" would go back and
@@ -433,6 +441,11 @@ bool CommandLine::execute(const QString &command)
     const QString mistake = syntaxError(t);
     if (mistake.isEmpty() == false)
         return fail(mistake);
+
+    // a time is for the whole line, wherever it goes (“@ 50 TIME 3”)
+    for (int k = 0; k + 1 < count; k++)
+        if (isWord(k, "TIME"))
+            m_programmer->setFade(qRound(qMin(t.at(k + 1).text.toDouble(), 600.0) * 1000.0));
 
     int i = 0;
 
@@ -573,6 +586,7 @@ bool CommandLine::execute(const QString &command)
             if (selected == 0)
                 return fail(tr("Select fixtures first"));
 
+            const auto timed = m_programmer->jump(m_programmer->fade());
             // what is said is how many fixtures have a dimmer that took it
             // (RGB-only fixtures have none)
             const QString noDimmer = tr("The selected fixtures have no dimmer");
@@ -580,7 +594,7 @@ bool CommandLine::execute(const QString &command)
             {
                 const bool full = isWord(i, "OUT") == false;
                 i++;
-                const int dimmed = m_programmer->setDimmer(full ? 255 : 0);
+                const int dimmed = m_programmer->setDimmer(full ? 255 : 0, true);
                 if (dimmed == 0)
                     return fail(noDimmer);
                 done.append(tr("Dimmer at %1 % on %n fixture(s)", "", dimmed).arg(full ? 100 : 0));
@@ -625,7 +639,7 @@ bool CommandLine::execute(const QString &command)
                 }
                 else
                 {
-                    const int dimmed = m_programmer->setDimmer(dmxOf(from));
+                    const int dimmed = m_programmer->setDimmer(dmxOf(from), true);
                     if (dimmed == 0)
                         return fail(noDimmer);
                     done.append(tr("Dimmer at %1 % on %n fixture(s)", "", dimmed).arg(from));
@@ -695,8 +709,13 @@ bool CommandLine::execute(const QString &command)
         else if (isWord(i, "CLEAR"))
         {
             i++;
-            m_programmer->clear();
+            m_programmer->clear(true);
             done.append(tr("The programmer is clear"));
+        }
+        else if (isWord(i, "TIME"))
+        {
+            i += 2;
+            done.append(tr("Time: %1 s").arg(m_programmer->fade() / 1000.0));
         }
         else if (isCueWord(t.at(i)))
         {

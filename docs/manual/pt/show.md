@@ -59,6 +59,7 @@ Conforme o tipo, o painel de propriedades mostra:
 - **Grupo** (um grupo): qual ela mostra.
 - **Fixtures** (roda de cores e grade XY): sobre qual grupo de fixtures elas atuam, ou “Todos os fixtures com cor” / “Todos os moving heads”.
 - **Classe**, **Grupo ao começar** e **Colunas** (paletas): quais paletas ela mostra (“Todas as classes” ou uma só), em qual grupo elas vão ao abrir o show (“Os próprios fixtures” ou um grupo de fixtures) e quantos botões cabem em cada linha.
+- **Fade in** e **Fade out** (paletas): o que a paleta leva para chegar ao ser aplicada e para sair ao ser retirada. Com 0, na hora.
 - **Imagem** (imagem): o arquivo, e “Imagem inteira” ou “Preencher a seção”.
 - **Segundos** e **Data** (relógio).
 - **Contagem** (temporizador): “Crescente (cronômetro)” ou “Decrescente (contagem regressiva)”, com os **Minutos**.
@@ -86,7 +87,7 @@ A forma mais rápida de preencher uma tabela é **arrastar cenas** da lista que 
 | **Tap tempo** | Marca o tempo do show (o dos FX e das cenas em modo BPM), com seus decimais: a média dos últimos toques; um muito longe desse ritmo não o muda, e dois seguidos assim que coincidem marcam um tempo novo. Cada toque é uma batida: os FX em “BPM do show” e os chases voltam a cair nela, também no mesmo tempo. |
 | **No 1 (os FX em BPM recomeçam)** | Pressione no primeiro tempo do compasso: todos os FX em “BPM do show” recomeçam juntos nessa batida, e contam suas voltas a partir dela. O tempo não muda. Os chases e as cuelists só caem na batida, como com **Tap tempo**. |
 | **BeatGO (próxima divisão)** | Como o botão BeatGO da barra superior. |
-| **Uma paleta** | Aplica a paleta nos fixtures com os quais ela foi gravada (“Os próprios fixtures”) ou em um grupo de fixtures, como uma edição ao vivo do programador: fica por cima das cenas até você pressionar de novo. |
+| **Uma paleta** | Aplica a paleta nos fixtures com os quais ela foi gravada (“Os próprios fixtures”) ou em um grupo de fixtures, como uma edição ao vivo do programador: fica por cima das cenas até você pressionar de novo. Com **“Fade in”** e **“Fade out”**, ela chega e sai nesse tempo. |
 | **GO de cuelist** / **Voltar de cuelist** / **Liberar uma cuelist** | Sobre a cuelist que você escolher em **Cuelist**. |
 | **Ir para uma cue…** | Salta para a **Cue** que você escolher dessa cuelist. |
 | **Armar efeitos** | Arma ou desarma os [efeitos especiais protegidos](directo.md#efeitos-especiais-protegidos). Aceso enquanto estão armados. Por padrão, vermelho e com uma chama. |

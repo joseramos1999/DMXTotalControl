@@ -14,6 +14,7 @@ La page contient, de haut en bas : l’en-tête avec ses boutons, la [ligne de 
 - **« Beam off »** : dimmer à zéro sur la sélection.
 - **« Centrer »** : pan et tilt au centre.
 - **« Aveugle »** : voir [Aveugle](programar.md#aveugle).
+- **« Durée »** : le temps que mettent les palettes, les pastilles de couleur, les boutons de pourcentage, **« Beam on »**, **« Centrer »**, **« Follow »** et les boutons de réinitialisation pour arriver, au lieu de sauter. Elle vaut pour le dimmer, la couleur, pan et tilt, le zoom, l’iris et le focus ; les gobos, les roues et le shutter changent au début (à la fin, quand vous réinitialisez), et ce que vous bougez à la main part toujours aussitôt. Elle reste jusqu’à ce que vous la changiez (à 0, aussitôt) et repart de 0 à l’ouverture d’un show.
 - **« Tout réinitialiser »** : libère toutes les modifications en direct (valeurs et FX). Les scènes se voient à nouveau.
 - **« Réinitialiser sél. »** : ne libère que celles des fixtures sélectionnés.
 - **« Parquer »** : parque en sortie les valeurs du programmeur des fixtures sélectionnés (voir [Parquer](programar.md#parquer)).
@@ -348,10 +349,11 @@ La ligne de commande fonctionne comme celle d’une console. Quand vous ouvrez P
 | `NEXT` / `PREV` | Un par un dans la sélection. |
 | `REL` | Libère les modifications de la sélection. |
 | `CLEAR` | Vide le programmeur. |
+| `@ 50 TIME 3` | Y arrive en 3 secondes. `TIME 3` règle la **« Durée »** de l’en-tête ; `TIME 0` l’enlève. |
 
 Les commandes s’enchaînent : `1 THRU 4 @ FULL COL 2` sélectionne, met le dimmer à fond et applique la palette de couleur 2.
 
-Les mots sont aussi acceptés en espagnol : HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… et en abrégé : THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
+Les mots sont aussi acceptés en espagnol : HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… et en abrégé : THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Commandes de cuelists
 

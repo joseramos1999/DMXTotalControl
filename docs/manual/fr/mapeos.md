@@ -89,7 +89,7 @@ Ce que fait le mappage. Les **boutons** :
 | Scène N d’un groupe | La scène qui occupe cette place dans le groupe (**Numéro de scène**). |
 | Libérer un groupe / Scène suivante d’un groupe / Scène précédente d’un groupe | Dans un groupe ou dans « Tous les groupes ». |
 | Blackout, Tout arrêter, Tout mettre en pause, Tap tempo, Sur le 1, BeatGO, GO, Stop | Comme leurs boutons (GO et Stop choisissent le mode, comme dans la barre du haut : l’un des deux est toujours allumé). La LED de Tap tempo clignote au tempo du show. |
-| Palette | La palette sur ses propres fixtures ou sur un groupe de fixtures. |
+| Palette | La palette sur ses propres fixtures ou sur un groupe de fixtures, avec son temps de montée et de descente. |
 | Mixeur : full, blackout, flash, flash exclusif, full exclusif, stroboscope | Sur la bande choisie du mixeur. |
 | Playback : GO, retour, pause / retour, flash, libérer, sélectionner | Sur un playback. |
 | Playback : aller à une cue | Saute à la **Cue** indiquée (1 est la première de la liste). |

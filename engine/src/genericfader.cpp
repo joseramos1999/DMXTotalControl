@@ -493,7 +493,12 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
         //qDebug() << "[GenericFader] >>> uni:" << universe->id() << ", address:" << address << ", value:" << value << "int:" << compIntensity;
         if (flags & FadeChannel::Override)
         {
-            universe->write(address, value, true);
+            // DMX Total Control: both bytes of a pair, and one that fades out
+            // to what's below (the programmer lets it go) leaves at its end
+            for (int i = 0; i < channelCount; i++)
+                universe->write(int(address) + i, uchar(value >> (8 * (channelCount - 1 - i))), true);
+            if (leaves(flags, fc))
+                it.remove();
             continue;
         }
         else if (flags & FadeChannel::Relative)

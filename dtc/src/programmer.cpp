@@ -476,8 +476,32 @@ bool Programmer::setValue(quint32 fixtureId, quint32 channel, uchar value)
     m_paletteRefs.remove(qMakePair(fixtureId, channel));
     // a channel with an FX: the value is its base, the FX sends it
     if (m_blind == false && m_fxChannels.contains(qMakePair(fixtureId, channel)) == false)
-        m_source->set(fixtureId, channel, value);
+        m_source->set(fixtureId, channel, value, fadeOf(fixtureId));
     return true;
+}
+
+int Programmer::fade() const
+{
+    return m_fade;
+}
+
+void Programmer::setFade(int ms)
+{
+    ms = qBound(0, ms, 600000);
+    if (ms == m_fade)
+        return;
+    m_fade = ms;
+    emit fadeChanged();
+}
+
+QScopedValueRollback<uint> Programmer::jump(int ms)
+{
+    return QScopedValueRollback<uint>(m_fadeNow, uint(qBound(0, ms, 600000)));
+}
+
+uint Programmer::fadeOf(quint32 fixtureId) const
+{
+    return isProtected(fixtureId) ? 0 : m_fadeNow;
 }
 
 void Programmer::notifyValues()
@@ -525,12 +549,13 @@ void Programmer::setChannelValue(const QString &key, int value)
 
 void Programmer::releaseChannel(const QString &key)
 {
+    const auto timed = jump(m_fade);
     bool changed = false;
     for (auto it = m_values.begin(); it != m_values.end();)
     {
         if (m_selection.contains(it.key().first) && channelKey(it.key().first, it.key().second) == key)
         {
-            m_source->unset(it.key().first, it.key().second);
+            m_source->unset(it.key().first, it.key().second, fadeOf(it.key().first));
             it = m_values.erase(it);
             changed = true;
         }
@@ -584,19 +609,17 @@ int Programmer::releaseChannels(const QList<quint32> &fixtures, const std::funct
         syncFx();
     }
 
-    for (auto it = m_values.begin(); it != m_values.end();)
+    for (quint32 fid : fixtures)
     {
-        Fixture *fxi = fixtures.contains(it.key().first) ? m_doc->fixture(it.key().first) : nullptr;
-        const QLCChannel *ch = fxi != nullptr ? fxi->channel(it.key().second) : nullptr;
-        if (ch != nullptr && match(ch))
+        const Fixture *fxi = m_doc->fixture(fid);
+        for (quint32 c = 0; fxi != nullptr && c < fxi->channels(); c++)
         {
-            m_source->unset(it.key().first, it.key().second);
-            it = m_values.erase(it);
-            count++;
-        }
-        else
-        {
-            ++it;
+            const QLCChannel *ch = fxi->channel(c);
+            if (ch == nullptr || match(ch) == false)
+                continue;
+            // (not held either: it may still leave in its time)
+            m_source->unset(fid, c);
+            count += int(m_values.remove(qMakePair(fid, c)));
         }
     }
 
@@ -608,8 +631,9 @@ int Programmer::releaseChannels(const QList<quint32> &fixtures, const std::funct
     return count;
 }
 
-int Programmer::setDimmer(int value)
+int Programmer::setDimmer(int value, bool inTime)
 {
+    const auto timed = jump(inTime ? m_fade : 0);
     uchar dmx = uchar(qBound(0, value, 255));
     int fixtures = 0;
 
@@ -630,8 +654,9 @@ int Programmer::setDimmer(int value)
     return fixtures;
 }
 
-void Programmer::setColor(const QColor &color)
+void Programmer::setColor(const QColor &color, bool inTime)
 {
+    const auto timed = jump(inTime ? m_fade : 0);
     setColorFor(m_selection, color);
     setLastParam("red");
 }
@@ -695,9 +720,15 @@ QMap<quint32, uchar> Programmer::colourMix(const Fixture *fxi, const QColor &col
     return values;
 }
 
-void Programmer::clear()
+void Programmer::clear(bool inTime)
 {
-    m_source->unsetAll();
+    // (asked again with nothing left: what still leaves goes at once)
+    const auto timed = jump(inTime && (m_values.isEmpty() && m_fxLayers.isEmpty()) == false ? m_fade : 0);
+    if (m_fadeNow == 0)
+        m_source->unsetAll();
+    else
+        for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+            m_source->unset(it.key().first, it.key().second, fadeOf(it.key().first));
     m_values.clear();
     m_valueKeys.clear();
     m_standIns.clear();
@@ -1141,6 +1172,7 @@ void Programmer::slotDocCleared()
     // «Quitar» left on)
     endIsolation();
     setPickMode(QString());
+    setFade(0);
     // a new show starts without highlight
     if (m_highlight)
     {
@@ -1355,6 +1387,7 @@ using FixtureLook::capabilityValue;
 
 void Programmer::setBeam(bool on)
 {
+    const auto timed = jump(m_fade);
     for (quint32 fxid : std::as_const(m_selection))
     {
         Fixture *fxi = m_doc->fixture(fxid);
@@ -1385,7 +1418,8 @@ void Programmer::setBeam(bool on)
                     // without a dimmer, light comes from the colour mix
                     setValue(fxid, c, on ? 255 : 0);
             }
-            else if (ch->group() == QLCChannel::Shutter)
+            // (off in a time, the dimmer does it: closing now would cut it)
+            else if (ch->group() == QLCChannel::Shutter && (on || m_fadeNow == 0 || hasDimmer == false))
             {
                 int value = on ? capabilityValue(ch, QStringList() << "open" << "abierto")
                                : capabilityValue(ch, QStringList() << "closed" << "close" << "cerrado" << "blackout");
@@ -1409,6 +1443,7 @@ void Programmer::beamOff()
 
 void Programmer::centreBeam()
 {
+    const auto timed = jump(m_fade);
     for (quint32 fxid : std::as_const(m_selection))
     {
         Fixture *fxi = m_doc->fixture(fxid);
@@ -1780,8 +1815,9 @@ void Programmer::slotFunctionStarted(quint32 id)
         return;
     }
 
-    // (FX alone are edits too: they are released like the values)
-    if ((m_values.isEmpty() && m_fxLayers.isEmpty()) || m_releaseMode == "keep")
+    // (FX alone are edits too: they are released like the values; so is what
+    // still leaves in its time, it would cover what starts)
+    if (m_releaseMode == "keep" || (m_values.isEmpty() && m_fxLayers.isEmpty() && m_source->isLeaving() == false))
         return;
 
     if (m_releaseMode == "all")
@@ -1789,7 +1825,7 @@ void Programmer::slotFunctionStarted(quint32 id)
         // a scene the user triggers resets every edit (not the hidden
         // scenes that play the steps)
         if (f->isVisible())
-            clear();
+            releaseAll();
         return;
     }
     releaseUsedBy(id);
@@ -1809,13 +1845,13 @@ void Programmer::releaseForCue(Cuelist *cuelist)
     // always taken, even with nothing to release: the keys of this GO must
     // not wait for the next one (they would release the edits made since)
     const QSet<QPair<quint32, quint32>> keys = cuelist->takeChangedKeys();
-    if (m_releaseMode == "keep" || (m_values.isEmpty() && m_fxLayers.isEmpty()))
+    if (m_releaseMode == "keep" || (m_values.isEmpty() && m_fxLayers.isEmpty() && m_source->isLeaving() == false))
         return;
 
     if (m_releaseMode == "all")
     {
         if (cuelist->isVisible())
-            clear();
+            releaseAll();
         return;
     }
     // the values on the channels the cue changed, and the FX of the programmer
@@ -1825,21 +1861,23 @@ void Programmer::releaseForCue(Cuelist *cuelist)
     releaseVirtualDimmerFx(cuelist->playingFx(), &keys);
 }
 
+void Programmer::releaseAll()
+{
+    // (nothing held: nothing to tell)
+    if (m_values.isEmpty() && m_fxLayers.isEmpty())
+        m_source->unsetAll();
+    else
+        clear();
+}
+
 bool Programmer::releaseKeys(const QSet<QPair<quint32, quint32>> &keys)
 {
     bool changed = false;
-    for (auto it = m_values.begin(); it != m_values.end();)
+    for (const QPair<quint32, quint32> &key : keys)
     {
-        if (keys.contains(it.key()))
-        {
-            m_source->unset(it.key().first, it.key().second);
-            it = m_values.erase(it);
-            changed = true;
-        }
-        else
-        {
-            ++it;
-        }
+        // (not held either: it may still leave in its time)
+        m_source->unset(key.first, key.second);
+        changed = m_values.remove(key) > 0 || changed;
     }
     if (changed)
         notifyValues();
@@ -2014,6 +2052,7 @@ void Programmer::releaseUsedBy(quint32 functionId)
 
 void Programmer::resetSelected()
 {
+    const auto timed = jump(m_fade);
     bool changed = false;
     // the FX of the selection stop too
     for (const FXScene::Layer &layer : QList<FXScene::Layer>(m_fxLayers))
@@ -2023,7 +2062,7 @@ void Programmer::resetSelected()
     {
         if (m_selection.contains(it.key().first))
         {
-            m_source->unset(it.key().first, it.key().second);
+            m_source->unset(it.key().first, it.key().second, fadeOf(it.key().first));
             it = m_values.erase(it);
             changed = true;
         }
@@ -3734,9 +3773,9 @@ void Programmer::syncFx()
             if (channels.contains(key) == false && it != m_values.constEnd())
                 m_source->set(key.first, key.second, it.value());
         }
+        // (not held either: it may still leave in its time, over the FX)
         for (const QPair<quint32, quint32> &key : std::as_const(channels))
-            if (m_values.contains(key))
-                m_source->unset(key.first, key.second);
+            m_source->unset(key.first, key.second);
     }
     m_fxChannels = channels;
 
@@ -3745,7 +3784,11 @@ void Programmer::syncFx()
     // counts too: it would run on with the layers of before. Stopped first,
     // it doesn't write what follows
     if (play == false && (m_fx->isRunning() || m_fx->stopped() == false))
+    {
+        // (released in a time, the FX go in it too)
+        m_fx->setFadeOutSpeed(m_fadeNow);
         m_fx->stop(FunctionParent::master());
+    }
 
     // the programmer values of those channels are the base of the FX. Blind
     // too: the FX panel previews them (fxPreview)
@@ -3761,12 +3804,20 @@ void Programmer::syncFx()
         for (quint32 fid : layer.fixtures)
             if (fixtures.contains(fid) == false)
                 fixtures.append(fid);
-    m_fx->setFixtures(fixtures);
-    m_fx->setValues(bases);
-    m_fx->setLayers(played);
+    // (released in a time: it goes on moving as it goes, with what it had)
+    if (play || m_blind || m_fadeNow == 0)
+    {
+        m_fx->setFixtures(fixtures);
+        m_fx->setValues(bases);
+        m_fx->setLayers(played);
+    }
 
     if (play && (m_fx->isRunning() == false || m_fx->stopped()))
+    {
+        // (9: a Stop all doesn't wait the time of the last release)
+        m_fx->setFadeOutSpeed(0);
         m_fx->start(m_doc->masterTimer(), FunctionParent::master());
+    }
     emit fxChanged();
 }
 
@@ -4232,6 +4283,7 @@ QVariantMap Programmer::aimAt(qreal x, qreal y, qreal z)
     if (m_patch == nullptr)
         return aim();
 
+    const auto timed = jump(m_fade);
     const QVector3D target = QVector3D(float(x), float(y), float(z));
     m_aimWritten.clear();
     QVariantList aimed, unreachable, guessed, skipped;
@@ -4395,7 +4447,7 @@ void Programmer::releasePaletteValues(const QList<quint32> &fixtures, int palett
     {
         if (fixtures.contains(it.key().first) && m_paletteRefs.value(it.key(), -1) == paletteId)
         {
-            m_source->unset(it.key().first, it.key().second);
+            m_source->unset(it.key().first, it.key().second, fadeOf(it.key().first));
             m_paletteRefs.remove(it.key());
             it = m_values.erase(it);
             changed = true;

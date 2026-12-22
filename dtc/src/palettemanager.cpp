@@ -1070,6 +1070,7 @@ int PaletteManager::apply(int id)
         if (fixtureValues.isEmpty() == false)
             values.insert(fid, fixtureValues);
     }
+    const auto timed = m_programmer->jump(m_programmer->fade());
     if (values.isEmpty() == false)
         m_programmer->applyPaletteValues(values, id);
     return int(values.count());
@@ -1117,11 +1118,13 @@ QList<quint32> PaletteManager::liveFixtures(const Palette &p, int groupId) const
     return fixtures;
 }
 
-void PaletteManager::setLive(int id, int groupId, bool on)
+void PaletteManager::setLive(int id, int groupId, bool on, int fadeMs)
 {
     Palette *p = find(id);
     if (p == nullptr)
         return;
+    // (the time of its button, not the one of Program)
+    const auto timed = m_programmer->jump(fadeMs);
     const QList<quint32> fixtures = liveFixtures(*p, groupId);
     if (on)
     {

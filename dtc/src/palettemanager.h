@@ -129,7 +129,7 @@ public:
     /** Live (SHOW, mappings): the palette as a live edit of the programmer on a
      *  fixture group (its fan in the order of the group), or its own fixtures
      *  with $groupId -1 */
-    void setLive(int id, int groupId, bool on);
+    void setLive(int id, int groupId, bool on, int fadeMs = 0);
     bool isLive(int id, int groupId) const;
     /** (barra de pestañas · ola 4) Whether the palette $id goes on a
      *  fixture of the group (-1: its own fixtures) live: setLive does

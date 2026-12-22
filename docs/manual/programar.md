@@ -14,6 +14,7 @@ La página tiene, de arriba abajo: la cabecera con sus botones, la [línea de co
 - **«Beam off»**: dimmer a cero en la selección.
 - **«Centrar»**: pan y tilt al centro.
 - **«Ciego»**: consulta [Ciego](programar.md#ciego).
+- **«Tiempo»**: lo que tardan en llegar las paletas, las muestras de color, los botones de porcentaje, **«Beam on»**, **«Centrar»**, **«Follow»** y los de restablecer, en vez de saltar. Vale para el dimmer, el color, pan y tilt, el zoom, el iris y el foco; los gobos, las ruedas y el shutter cambian al empezar (al restablecer, al terminar), y lo que mueves a mano va siempre al momento. Se queda puesto hasta que lo cambias (con 0, al momento) y al abrir un show empieza en 0.
 - **«Restablecer todo»**: libera todas las ediciones en vivo (valores y FX). Las escenas vuelven a verse.
 - **«Restablecer selección»**: libera solo las de los fixtures seleccionados.
 - **«Aparcar»**: aparca en la salida los valores del programador de los fixtures seleccionados (consulta [Aparcar](programar.md#aparcar)).
@@ -348,10 +349,11 @@ La línea de comandos funciona como la de una consola. Al abrir Programar recibe
 | `NEXT` / `PREV` | De una en una por la selección. |
 | `REL` | Libera las ediciones de la selección. |
 | `CLEAR` | Vacía el programador. |
+| `@ 50 TIME 3` | Llega en 3 segundos. `TIME 3` deja puesto el **«Tiempo»** de la cabecera; `TIME 0` lo quita. |
 
 Se pueden encadenar: `1 THRU 4 @ FULL COL 2` selecciona, pone el dimmer a tope y aplica la paleta de color 2.
 
-Las palabras también valen en español: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… y abreviadas: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
+Las palabras también valen en español: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… y abreviadas: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Comandos de cuelists
 

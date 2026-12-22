@@ -393,6 +393,25 @@ Flickable {
                 displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                 onActivated: (i) => editor.set("groupId", parent.paletteGroups[i].id)
             }
+            GridLayout {
+                visible: editor.targetInfo.needs === "palette"
+                columns: 2
+                columnSpacing: 10
+                Text { text: qsTr("Fade in"); color: Theme.textDim }
+                TimeSpin {
+                    implicitWidth: 150
+                    to: 6000
+                    engineValue: editor.mapping.fadeIn || 0
+                    onEdited: (ms) => editor.set("fadeIn", ms)
+                }
+                Text { text: qsTr("Fade out"); color: Theme.textDim }
+                TimeSpin {
+                    implicitWidth: 150
+                    to: 6000
+                    engineValue: editor.mapping.fadeOut || 0
+                    onEdited: (ms) => editor.set("fadeOut", ms)
+                }
+            }
 
             // a playback: its page (or the current one) and its number, or a cuelist wherever it is
             readonly property bool slotNeeded: editor.targetInfo.needs === "playback" || editor.targetInfo.needs === "playbackCue"

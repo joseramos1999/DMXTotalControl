@@ -499,6 +499,24 @@ Flickable {
                 currentIndex: Math.max(0, choices.findIndex(g => g.id === (props.section.groupId !== undefined ? props.section.groupId : -1)))
                 onActivated: (i) => props.setSection({ groupId: choices[i].id })
             }
+            Caption { visible: props.type === "palettes"; text: qsTr("Fade in") }
+            TimeSpin {
+                objectName: "paletteFadeIn"
+                visible: props.type === "palettes"
+                implicitWidth: 150
+                to: 6000
+                engineValue: props.section.fadeIn || 0
+                onEdited: (ms) => props.setSection({ fadeIn: ms })
+            }
+            Caption { visible: props.type === "palettes"; text: qsTr("Fade out") }
+            TimeSpin {
+                objectName: "paletteFadeOut"
+                visible: props.type === "palettes"
+                implicitWidth: 150
+                to: 6000
+                engineValue: props.section.fadeOut || 0
+                onEdited: (ms) => props.setSection({ fadeOut: ms })
+            }
             Text {
                 Layout.fillWidth: true
                 visible: props.type === "palettes"
@@ -932,6 +950,22 @@ Flickable {
                     currentIndex: props.item ? parent.paletteGroups.findIndex(g => g.id === (props.item.groupId !== undefined ? props.item.groupId : -1)) : 0
                     displayText: currentIndex < 0 ? qsTr("Choose a group…") : currentText
                     onActivated: (i) => props.setItemKey("groupId", parent.paletteGroups[i].id)
+                }
+                Caption { visible: parent.needsPalette; text: qsTr("Fade in") }
+                TimeSpin {
+                    visible: parent.needsPalette
+                    implicitWidth: 150
+                    to: 6000
+                    engineValue: props.item && props.item.fadeIn ? props.item.fadeIn : 0
+                    onEdited: (ms) => props.setItemKey("fadeIn", ms)
+                }
+                Caption { visible: parent.needsPalette; text: qsTr("Fade out") }
+                TimeSpin {
+                    visible: parent.needsPalette
+                    implicitWidth: 150
+                    to: 6000
+                    engineValue: props.item && props.item.fadeOut ? props.item.fadeOut : 0
+                    onEdited: (ms) => props.setItemKey("fadeOut", ms)
                 }
                 Text {
                     Layout.fillWidth: true

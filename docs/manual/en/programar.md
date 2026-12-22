@@ -14,6 +14,7 @@ From top to bottom, the page has: the header with its buttons, the [command line
 - **“Beam off”**: dimmer to zero on the selection.
 - **“Centre”**: pan and tilt to the centre.
 - **“Blind”**: see [Blind](programar.md#blind).
+- **“Time”**: how long the palettes, the colour swatches, the percentage buttons, **“Beam on”**, **“Centre”**, **“Follow”** and the reset buttons take to get there, instead of jumping. It works for the dimmer, the colour, pan and tilt, the zoom, the iris and the focus; gobos, wheels and the shutter change at the start (at the end, on a reset), and what you move by hand always goes at once. It stays until you change it (at 0, at once) and starts at 0 when a show opens.
 - **“Reset all”**: releases all the live edits (values and FX). The scenes show again.
 - **“Reset selected”**: releases only those of the selected fixtures.
 - **“Park”**: parks the programmer's values of the selected fixtures at the output (see [Parking](programar.md#parking)).
@@ -348,10 +349,11 @@ The command line works like the one on a console. When you open Program it takes
 | `NEXT` / `PREV` | One at a time through the selection. |
 | `REL` | Releases the edits of the selection. |
 | `CLEAR` | Clears the programmer. |
+| `@ 50 TIME 3` | Gets there in 3 seconds. `TIME 3` sets the **“Time”** of the header; `TIME 0` takes it away. |
 
 You can chain them: `1 THRU 4 @ FULL COL 2` selects, sets the dimmer at full and applies colour palette 2.
 
-The words also work in Spanish: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… and abbreviated: THR, FL, GRP (or G), CLR, LOC, HI, SIG, ANT, REL.
+The words also work in Spanish: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… and abbreviated: THR, FL, GRP (or G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Cuelist commands
 

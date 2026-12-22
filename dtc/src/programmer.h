@@ -31,6 +31,7 @@
 #include <QSet>
 #include <QHash>
 #include <QPointF>
+#include <QScopedValueRollback>
 
 #include "fxscene.h"
 #include "fxtools.h"
@@ -64,6 +65,10 @@ class Programmer : public QObject
     Q_PROPERTY(int valuesCount READ valuesCount NOTIFY valuesChanged)
     /** Blind: edit the programmer without sending it to the output */
     Q_PROPERTY(bool blind READ blind WRITE setBlind NOTIFY blindChanged)
+    /** The time (ms) of the jumps: a palette, a swatch, @ 50, Beam on, Centre,
+     *  Follow and the resets. 0, at once. What is moved by hand (a fader, the
+     *  grid) always goes at once. It isn't saved */
+    Q_PROPERTY(int fade READ fade WRITE setFade NOTIFY fadeChanged)
     /** Pan and tilt of the selection, 0..1: { x, y, available } */
     Q_PROPERTY(QVariantMap position READ position NOTIFY channelsChanged)
     /** The fan of the position of the selection: { pan, tilt (-1..1), mode } */
@@ -176,13 +181,18 @@ public:
     int releaseChannels(const QList<quint32> &fixtures, const std::function<bool(const QLCChannel *)> &match);
     /** Set every intensity channel without a colour (dimmers) of the selection.
      *  @return how many fixtures have one (RGB-only fixtures don't) */
-    Q_INVOKABLE int setDimmer(int value);
+    Q_INVOKABLE int setDimmer(int value, bool inTime = false);
     /** Mix $color using the RGB/CMY/W channels of the selection */
-    Q_INVOKABLE void setColor(const QColor &color);
-    /** Release every programmer value */
-    Q_INVOKABLE void clear();
+    Q_INVOKABLE void setColor(const QColor &color, bool inTime = false);
+    /** Release every programmer value; $inTime (these three): in the time of
+     *  the jumps, not at once */
+    Q_INVOKABLE void clear(bool inTime = false);
     /** Release the values of the selected fixtures only */
     Q_INVOKABLE void resetSelected();
+    int fade() const;
+    void setFade(int ms);
+    /** While what it returns lives, what is set or released takes $ms */
+    QScopedValueRollback<uint> jump(int ms);
 
     /** Pan and tilt of the selection from an XY grid, 0..1, with the fine
      *  channels (only those: not a rotation or a speed of pan and tilt). With
@@ -506,6 +516,7 @@ signals:
     void channelsChanged();
     void valuesChanged();
     void blindChanged();
+    void fadeChanged();
     void fxChanged();
     void fxParamsChanged();
     void lastParamChanged();
@@ -606,8 +617,13 @@ private:
      *  changed channels are always drained, so that a GO with nothing to
      *  release never releases a later edit */
     void releaseForCue(Cuelist *cuelist);
+    /** Release every edit, also what still leaves in its time */
+    void releaseAll();
     /** The FX play: the source leaves them their channels, the FX scene gets the layers */
     void syncFx();
+    /** The time a fixture takes in a jump: a protected special effect none (it
+     *  never goes on firing while it fades) */
+    uint fadeOf(quint32 fixtureId) const;
     /** DMX Total Control: the values as the FX scene takes them (its bases) */
     QHash<QPair<quint32, quint32>, uchar> valueHash() const;
     /** DMX Total Control: $layer is a dimmer FX whose virtual dimmer takes its
@@ -623,6 +639,9 @@ private:
     /** Programmer values by (fixture, channel) */
     QMap<QPair<quint32, quint32>, uchar> m_values;
     bool m_blind;
+    int m_fade = 0;
+    /** The time of what is being set or released now (jump) */
+    uint m_fadeNow = 0;
     QString m_releaseMode;
 
     /** The FX of the programmer: a scene that is not in the show */

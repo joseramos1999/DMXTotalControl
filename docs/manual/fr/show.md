@@ -59,6 +59,7 @@ Selon le type, le panneau des propriétés affiche :
 - **Groupe** (un groupe) : lequel elle affiche.
 - **Fixtures** (roue de couleur et grille XY) : le groupe de fixtures sur lequel elles agissent, ou « Tous les fixtures avec couleur » / « Toutes les lyres ».
 - **Classe**, **Groupe au départ** et **Colonnes** (palettes) : quelles palettes elle affiche (« Toutes les classes » ou une seule), sur quel groupe elles vont à l’ouverture du show (« Ses propres fixtures » ou un groupe de fixtures) et combien de boutons tiennent sur chaque ligne.
+- **Montée** et **Descente** (palettes) : le temps que met la palette pour arriver quand vous l’appliquez et pour partir quand vous la retirez. À 0, aussitôt.
 - **Image** (image) : le fichier, et « Image entière » ou « Remplir la section ».
 - **Secondes** et **Date** (horloge).
 - **Compte** (minuteur) : « Croissant (chronomètre) » ou « Décroissant (compte à rebours) », avec ses **Minutes**.
@@ -86,7 +87,7 @@ Le moyen le plus rapide de remplir un tableau est de **faire glisser des scènes
 | **Tap tempo** | Marque le tempo du show (celui des FX et des scènes en mode BPM), avec ses décimales : la moyenne des derniers appuis ; un appui très loin de ce rythme ne le change pas, et deux appuis de ce genre à la suite qui concordent marquent un nouveau tempo. Chaque appui est un battement : les FX en « BPM du show » et les chenillards retombent dessus, au même tempo aussi. |
 | **Sur le 1 (les FX en BPM recommencent)** | Appuyez au premier temps de la mesure : tous les FX en « BPM du show » recommencent ensemble sur ce battement et comptent leurs cycles à partir de là. Le tempo ne change pas. Les chenillards et les cuelists retombent seulement sur le battement, comme avec **Tap tempo**. |
 | **BeatGO (division suivante)** | Comme le bouton BeatGO de la barre du haut. |
-| **Une palette** | Applique la palette aux fixtures avec lesquels elle a été enregistrée (« Ses propres fixtures ») ou à un groupe de fixtures, comme une modification en direct du programmeur : elle passe par-dessus les scènes jusqu’à ce que vous appuyiez à nouveau. |
+| **Une palette** | Applique la palette aux fixtures avec lesquels elle a été enregistrée (« Ses propres fixtures ») ou à un groupe de fixtures, comme une modification en direct du programmeur : elle passe par-dessus les scènes jusqu’à ce que vous appuyiez à nouveau. Avec **« Montée »** et **« Descente »**, elle arrive et part dans ce temps. |
 | **GO de cuelist** / **Retour de cuelist** / **Libérer une cuelist** | Sur la cuelist que vous choisissez dans **Cuelist**. |
 | **Aller à une cue…** | Saute à la **Cue** que vous choisissez dans cette cuelist. |
 | **Armer les effets** | Arme ou désarme les [effets spéciaux protégés](directo.md#effets-spéciaux-protégés). Allumé tant qu’ils sont armés. Par défaut, rouge avec une flamme. |

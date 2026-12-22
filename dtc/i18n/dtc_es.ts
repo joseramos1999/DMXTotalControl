@@ -486,14 +486,14 @@
 1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL
 @ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10
 POS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5
-LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR
+LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3
 Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3
 ↑ ↓: the last commands</source>
         <translation>Escribe un comando y pulsa Intro:
 1 THRU 8 · 1 + 3 - 2 · GROUP 2 · ALL
 @ 50 · @ 5 (= 50 %) · @ FULL · @ 0 THRU 100 · @ + 10
 POS 1 · COL 2 · BEAM 3 · INT 4 · PAL 5
-LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR
+LOCATE · HIGHLIGHT · NEXT · PREV · REL · CLEAR · TIME 3
 Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE CUE 4 · PB 3
 También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR…
 ↑ ↓: los últimos comandos</translation>
@@ -750,6 +750,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>I don&apos;t understand “%1” there</source>
         <translation>Ahí no entiendo «%1»</translation>
+    </message>
+    <message>
+        <source>How long? TIME 3 is 3 seconds; TIME 0, at once</source>
+        <translation>¿Cuánto tiempo? TIME 3 son 3 segundos; TIME 0, al momento</translation>
+    </message>
+    <message>
+        <source>Time: %1 s</source>
+        <translation>Tiempo: %1 s</translation>
     </message>
 </context>
 <context>
@@ -7800,6 +7808,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>FX macro on a group…</source>
         <translation>Macro FX en un grupo…</translation>
     </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Fundido de entrada</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translation>Fundido de salida</translation>
+    </message>
 </context>
 <context>
     <name>MappingsPage</name>
@@ -12253,6 +12269,14 @@ Añádelos en la página Patch.</translation>
         <source>Only what the programmer holds of these goes into the cue (the next cues follow).</source>
         <translation>En la cue entra solo lo que el programador tiene de estos atributos (sigue en las siguientes).</translation>
     </message>
+    <message>
+        <source>Time</source>
+        <translation>Tiempo</translation>
+    </message>
+    <message>
+        <source>The time palettes, colour swatches, @ 50, Beam on, Centre, Follow and the resets take. What you move by hand goes at once; gobos, wheels and the shutter jump</source>
+        <translation>El tiempo que tardan las paletas, las muestras de color, @ 50, Beam on, Centrar, Follow y los botones de restablecer. Lo que mueves a mano va al momento; los gobos, las ruedas y el shutter saltan</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -14139,6 +14163,14 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>On the 1 (the FX at the BPM start again)</source>
         <translation>Al 1 (los FX en BPM empiezan de nuevo)</translation>
+    </message>
+    <message>
+        <source>Fade in</source>
+        <translation>Fundido de entrada</translation>
+    </message>
+    <message>
+        <source>Fade out</source>
+        <translation>Fundido de salida</translation>
     </message>
 </context>
 <context>

@@ -59,6 +59,7 @@ Depending on the type, the properties panel shows:
 - **Group** (a group): which one it shows.
 - **Fixtures** (colour wheel and XY grid): which fixture group they act on, or “All the fixtures with colour” / “All the moving heads”.
 - **Kind**, **Group at the start** and **Columns** (palettes): which palettes it shows (“All the kinds” or a single one), which group they go on when the show opens (“Its own fixtures” or a fixture group) and how many buttons fit in each row.
+- **Fade in** and **Fade out** (palettes): how long the palette takes to arrive when you put it on and to leave when you take it off. At 0, at once.
 - **Image** (image): the file, and “Whole image” or “Fill the section”.
 - **Seconds** and **Date** (clock).
 - **Counts** (timer): “Up (stopwatch)” or “Down (countdown)”, with its **Minutes**.
@@ -86,7 +87,7 @@ The fastest way to fill a table is to **drag scenes** from the list under the pr
 | **Tap tempo** | Taps the show tempo (the one of the FX and of the scenes in BPM mode), with its decimals: the average of the last presses; one far off that rhythm does not change it, and two such presses in a row that agree set a new tempo. Each press is a beat: the FX at “BPM of the show” and the chases fall on it again, at the same tempo too. |
 | **On the 1 (the FX at the BPM start again)** | Press it on the first beat of the bar: all the FX at “BPM of the show” start again together on that beat, and count their cycles from there. The tempo does not change. The chases and the cuelists only fall on the beat, as with **Tap tempo**. |
 | **BeatGO (next division)** | Like the BeatGO button in the top bar. |
-| **A palette** | Applies the palette to the fixtures it was recorded with (“Its own fixtures”) or to a fixture group, as a live edit of the programmer: it stays over the scenes until you press again. |
+| **A palette** | Applies the palette to the fixtures it was recorded with (“Its own fixtures”) or to a fixture group, as a live edit of the programmer: it stays over the scenes until you press again. With **“Fade in”** and **“Fade out”**, it arrives and leaves in that time. |
 | **Cuelist GO** / **Cuelist back** / **Release a cuelist** | On the cuelist you choose in **Cuelist**. |
 | **Go to a cue…** | Jumps to the **Cue** you choose in that cuelist. |
 | **Arm effects** | Arms or disarms the [protected special effects](directo.md#protected-special-effects). Lit while they are armed. By default, red with a flame. |

@@ -59,6 +59,7 @@ Según el tipo, el panel de propiedades muestra:
 - **Grupo** (un grupo): cuál muestra.
 - **Fixtures** (rueda de color y rejilla XY): sobre qué grupo de fixtures actúan, o «Todas las fixtures con color» / «Todas las cabezas móviles».
 - **Clase**, **Grupo al empezar** y **Columnas** (paletas): qué paletas muestra («Todas las clases» o una sola), en qué grupo van al abrir el show («Sus propias fixtures» o un grupo de fixtures) y cuántos botones caben en cada fila.
+- **Fundido de entrada** y **Fundido de salida** (paletas): lo que tarda la paleta en llegar al ponerla y en irse al quitarla. Con 0, al momento.
 - **Imagen** (imagen): el archivo, y «Imagen entera» o «Llenar la sección».
 - **Segundos** y **Fecha** (reloj).
 - **Cuenta** (temporizador): «Hacia arriba (cronómetro)» o «Hacia abajo (cuenta atrás)», con sus **Minutos**.
@@ -86,7 +87,7 @@ La forma más rápida de llenar una tabla es **arrastrar escenas** desde la list
 | **Tap tempo** | Marca el tempo del show (el de los FX y las escenas en modo BPM), con sus decimales: la media de las últimas pulsaciones; una muy lejos de ese ritmo no lo cambia, y dos seguidas así que coinciden marcan un tempo nuevo. Cada pulsación es un pulso: los FX en «BPM del show» y los chases vuelven a caer en él, también al mismo tempo. |
 | **Al 1 (los FX en BPM empiezan de nuevo)** | Púlsalo en el primer tiempo del compás: todos los FX en «BPM del show» vuelven a empezar a la vez en ese pulso, y desde ahí cuentan sus vueltas. El tempo no cambia. Los chases y las cuelists solo caen en el pulso, como con **Tap tempo**. |
 | **BeatGO (siguiente división)** | Como el botón BeatGO de la barra superior. |
-| **Una paleta** | Pone la paleta en los fixtures con los que se grabó («Sus propias fixtures») o en un grupo de fixtures, como una edición en vivo del programador: va por encima de las escenas hasta que vuelves a pulsar. |
+| **Una paleta** | Pone la paleta en los fixtures con los que se grabó («Sus propias fixtures») o en un grupo de fixtures, como una edición en vivo del programador: va por encima de las escenas hasta que vuelves a pulsar. Con **«Fundido de entrada»** y **«Fundido de salida»**, llega y se va en ese tiempo. |
 | **GO de cuelist** / **Atrás de cuelist** / **Liberar una cuelist** | Sobre la cuelist que elijas en **Cuelist**. |
 | **Ir a una cue…** | Salta a la **Cue** que elijas de esa cuelist. |
 | **Armar efectos** | Arma o desarma los [efectos especiales protegidos](directo.md#efectos-especiales-protegidos). Encendido mientras están armados. Por defecto, rojo y con una llama. |

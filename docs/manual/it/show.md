@@ -59,6 +59,7 @@ A seconda del tipo, il pannello delle proprietà mostra:
 - **Gruppo** (un gruppo): quale mostra.
 - **Fixture** (ruota dei colori e griglia XY): su quale gruppo di fixture agiscono, oppure «Tutte le fixture con colore» / «Tutte le teste mobili».
 - **Classe**, **Gruppo all'avvio** e **Colonne** (palette): quali palette mostra («Tutte le classi» o una sola), su quale gruppo vanno quando si apre lo show («Le sue fixture» o un gruppo di fixture) e quanti tasti stanno in ogni riga.
+- **Entrata** e **Uscita** (palette): quanto impiega la palette ad arrivare quando la metti e ad andarsene quando la togli. A 0, subito.
 - **Immagine** (immagine): il file, e «Immagine intera» o «Riempi la sezione».
 - **Secondi** e **Data** (orologio).
 - **Conta** (timer): «In avanti (cronometro)» o «All'indietro (conto alla rovescia)», con i suoi **Minuti**.
@@ -86,7 +87,7 @@ Il modo più rapido per riempire una tabella è **trascinare le scene** dall'ele
 | **Tap tempo** | Batte il tempo dello show (quello degli FX e delle scene in modalità BPM), con i suoi decimali: la media delle ultime pressioni; una molto lontana da quel ritmo non lo cambia, e due di seguito così che coincidono segnano un tempo nuovo. Ogni pressione è un battito: gli FX in «BPM dello show» e i chase ci ricadono sopra, anche allo stesso tempo. |
 | **Sull’1 (gli FX in BPM ripartono)** | Premilo sul primo tempo della battuta: tutti gli FX in «BPM dello show» ripartono insieme su quel battito e contano i loro cicli da lì. Il tempo non cambia. I chase e le cuelist ricadono solo sul battito, come con **Tap tempo**. |
 | **BeatGO (divisione successiva)** | Come il tasto BeatGO della barra superiore. |
-| **Una palette** | Mette la palette sulle fixture con cui è stata registrata («Le sue fixture») o su un gruppo di fixture, come una modifica dal vivo del programmatore: va sopra le scene finché non premi di nuovo. |
+| **Una palette** | Mette la palette sulle fixture con cui è stata registrata («Le sue fixture») o su un gruppo di fixture, come una modifica dal vivo del programmatore: va sopra le scene finché non premi di nuovo. Con **«Entrata»** e **«Uscita»**, arriva e se ne va in quel tempo. |
 | **GO della cuelist** / **Indietro della cuelist** / **Rilascia una cuelist** | Sulla cuelist che scegli in **Cuelist**. |
 | **Vai a una cue…** | Salta alla **Cue** che scegli di quella cuelist. |
 | **Arma effetti** | Arma o disarma gli [effetti speciali protetti](directo.md#effetti-speciali-protetti). Acceso finché sono armati. Per impostazione predefinita, rosso e con una fiamma. |

@@ -89,7 +89,7 @@ What the mapping does. The **buttons**:
 | Scene N of a group | The scene that is in that position in the group (**Scene number**). |
 | Release a group / Next scene of a group / Previous scene of a group | In one group or in “All groups”. |
 | Blackout, Stop all, Pause all, Tap tempo, On the 1, BeatGO, GO, Stop | Like their buttons (GO and Stop choose the mode, as in the top bar: one of them is always on). The LED of Tap tempo flashes at the tempo of the show. |
-| Palette | The palette on its own fixtures or on a fixture group. |
+| Palette | The palette on its own fixtures or on a fixture group, with its fade in and fade out times. |
 | Mixer: full, blackout, flash, exclusive flash, exclusive full, strobe | On the chosen mixer strip. |
 | Playback: GO, back, pause / back, flash, release, select | On a playback. |
 | Playback: go to a cue | Jumps to the given **Cue** (1 is the first one in the list). |

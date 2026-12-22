@@ -14,6 +14,7 @@ A página tem, de cima para baixo: o cabeçalho com seus botões, a [linha de co
 - **“Beam off”**: dimmer em zero na seleção.
 - **“Centralizar”**: pan e tilt no centro.
 - **“Cego”**: veja [Cego](programar.md#cego).
+- **“Tempo”**: o que levam para chegar as paletas, as amostras de cor, os botões de porcentagem, **“Beam on”**, **“Centralizar”**, **“Follow”** e os de redefinir, em vez de saltar. Vale para o dimmer, a cor, pan e tilt, o zoom, a íris e o foco; os gobos, as rodas e o shutter mudam no começo (ao redefinir, no fim), e o que você move à mão vai sempre na hora. Fica definido até você mudar (com 0, na hora) e começa em 0 ao abrir um show.
 - **“Redefinir tudo”**: libera todas as edições ao vivo (valores e FX). As cenas voltam a aparecer.
 - **“Redefinir seleção”**: libera só as dos fixtures selecionados.
 - **“Estacionar”**: estaciona na saída os valores do programador dos fixtures selecionados (veja [Estacionar](programar.md#estacionar)).
@@ -348,10 +349,11 @@ A linha de comando funciona como a de uma mesa de luz. Ao abrir Programar ela re
 | `NEXT` / `PREV` | Um por vez pela seleção. |
 | `REL` | Libera as edições da seleção. |
 | `CLEAR` | Esvazia o programador. |
+| `@ 50 TIME 3` | Chega em 3 segundos. `TIME 3` define o **“Tempo”** do cabeçalho; `TIME 0` o tira. |
 
 É possível encadear: `1 THRU 4 @ FULL COL 2` seleciona, coloca o dimmer no máximo e aplica a paleta de cor 2.
 
-As palavras também funcionam em espanhol: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e abreviadas: THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
+As palavras também funcionam em espanhol: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e abreviadas: THR, FL, GRP (ou G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Comandos de cuelists
 

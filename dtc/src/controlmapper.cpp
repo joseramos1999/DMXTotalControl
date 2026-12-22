@@ -204,7 +204,8 @@ static bool sameTarget(const QVariantMap &m, const QVariantMap &target)
     for (auto it = target.cbegin(); it != target.cend(); ++it)
     {
         const QString &key = it.key();
-        if (key == QLatin1String("mode") || key == QLatin1String("time") || key.startsWith(QLatin1String("led")))
+        if (key == QLatin1String("mode") || key == QLatin1String("time") || key == QLatin1String("fadeIn") ||
+            key == QLatin1String("fadeOut") || key.startsWith(QLatin1String("led")))
             continue;
         // (the items of the SHOW come from JSON: their numbers are doubles)
         if (m.value(key).toString() != it.value().toString())
@@ -3813,7 +3814,8 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
     }
     else if (target == "palette")
     {
-        m_core->palettes()->setLive(m.value("paletteId").toInt(), m.value("groupId", -1).toInt(), next);
+        m_core->palettes()->setLive(m.value("paletteId").toInt(), m.value("groupId", -1).toInt(), next,
+                                    m.value(next ? "fadeIn" : "fadeOut").toInt());
     }
     else if (target == "pauseAll")
     {
@@ -5276,7 +5278,8 @@ void ControlMapper::stopTarget(const QVariantMap &target)
     }
     else if (kind == "palette")
     {
-        m_core->palettes()->setLive(m.value("paletteId").toInt(), m.value("groupId", -1).toInt(), false);
+        m_core->palettes()->setLive(m.value("paletteId").toInt(), m.value("groupId", -1).toInt(), false,
+                                    m.value("fadeOut").toInt());
     }
     else if (kind == "armEffects")
     {

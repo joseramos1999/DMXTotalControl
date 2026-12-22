@@ -53,6 +53,8 @@ Item {
     /** Developer option --record: the record dialog open */
     /** A narrow window: the buttons with an icon show only the icon (the tooltip names them) */
     readonly property bool narrow: width < 1200
+    /** The header, whose buttons need more room than the rest (the longest language) */
+    readonly property bool tight: width < 1560
     property bool startRecord: false
     onStartRecordChanged: if (startRecord) recordDialog.openFor(false)
 
@@ -273,10 +275,10 @@ Item {
                 }
             }
             AppButton {
-                text: page.narrow ? "" : qsTr("Beam on")
+                text: page.tight ? "" : qsTr("Beam on")
                 iconGlyph: Theme.iconSun
                 enabled: Core.programmer.selection.length > 0
-                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Beam on") : "", qsTr("Dimmer full and shutter open"))
+                ToolTip.text: Theme.labelled(page.tight ? qsTr("Beam on") : "", qsTr("Dimmer full and shutter open"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.programmer.beamOn()
@@ -287,34 +289,53 @@ Item {
                 onClicked: Core.programmer.beamOff()
             }
             AppButton {
-                text: page.narrow ? "" : qsTr("Centre")
+                text: page.tight ? "" : qsTr("Centre")
                 iconGlyph: Theme.iconTarget
                 enabled: Core.programmer.selection.length > 0
-                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Centre") : "", qsTr("Pan and tilt to the centre"))
+                ToolTip.text: Theme.labelled(page.tight ? qsTr("Centre") : "", qsTr("Pan and tilt to the centre"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.programmer.centreBeam()
             }
             AppButton {
-                text: page.narrow ? "" : qsTr("Blind")
+                text: page.tight ? "" : qsTr("Blind")
                 iconGlyph: ""
                 highlighted: Core.programmer.blind
                 accentColor: Theme.warning
-                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Blind") : "", qsTr("Edit without sending the programmer to the lights"))
+                ToolTip.text: Theme.labelled(page.tight ? qsTr("Blind") : "", qsTr("Edit without sending the programmer to the lights"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
                 onClicked: Core.programmer.blind = !Core.programmer.blind
             }
             Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 28; color: Theme.border }
-            // reset all the beams, or the selected ones
-            AppButton {
-                text: page.narrow ? "" : qsTr("Reset all")
-                iconGlyph: Theme.iconEraser
-                enabled: page.hasContent
-                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Reset all") : "", qsTr("Release every live edit: the scenes show again"))
+            // the time of the jumps, in sight while there is one: it stays
+            Text {
+                visible: !page.tight
+                text: qsTr("Time")
+                color: Core.programmer.fade > 0 ? Theme.warning : Theme.textDim
+                font.pixelSize: Theme.fontSmall
+            }
+            TimeSpin {
+                objectName: "programmerFade"
+                compact: true
+                implicitWidth: 116
+                to: 6000
+                engineValue: Core.programmer.fade
+                onEdited: (ms) => Core.programmer.fade = ms
+                ToolTip.text: Theme.labelled(page.tight ? qsTr("Time") : "",
+                                             qsTr("The time palettes, colour swatches, @ 50, Beam on, Centre, Follow and the resets take. What you move by hand goes at once; gobos, wheels and the shutter jump"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
-                onClicked: Core.programmer.clear()
+            }
+            // reset all the beams, or the selected ones
+            AppButton {
+                text: page.tight ? "" : qsTr("Reset all")
+                iconGlyph: Theme.iconEraser
+                enabled: page.hasContent
+                ToolTip.text: Theme.labelled(page.tight ? qsTr("Reset all") : "", qsTr("Release every live edit: the scenes show again"))
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                onClicked: Core.programmer.clear(true)
             }
             AppButton {
                 text: qsTr("Reset selected")
@@ -327,14 +348,14 @@ Item {
             // the values of the selection, fixed at the output above
             // everything (Patch unparks them)
             AppButton {
-                text: page.narrow ? "" : qsTr("Park")
+                text: page.tight ? "" : qsTr("Park")
                 iconGlyph: Theme.iconLock
                 enabled: {
                     Core.programmer.valuesCount
                     Core.programmer.selection
                     return Core.safety.canParkProgrammer()
                 }
-                ToolTip.text: Theme.labelled(page.narrow ? qsTr("Park") : "",
+                ToolTip.text: Theme.labelled(page.tight ? qsTr("Park") : "",
                                              qsTr("Park the values of the selected fixtures at the output, above the scenes, the grand master and Stop all; the programmer lets them go. Patch unparks them (right click)"))
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
@@ -342,10 +363,10 @@ Item {
             }
             AppButton {
                 id: snapshotButton
-                text: page.narrow ? "" : qsTr("Snapshot")
+                text: page.tight ? "" : qsTr("Snapshot")
                 iconGlyph: Theme.iconCopy
                 ToolTip.text: qsTr("Snapshot")
-                ToolTip.visible: page.narrow && hovered && !snapshotMenu.visible
+                ToolTip.visible: page.tight && hovered && !snapshotMenu.visible
                 ToolTip.delay: 500
                 // (near the right edge: under it, on its right edge)
                 onClicked: snapshotMenu.popupBelow(snapshotButton, true)
@@ -892,7 +913,7 @@ Item {
                                             text: modelData + "%"
                                             onClicked: {
                                                 dimmerFader.value = Math.round(modelData * 2.55)
-                                                Core.programmer.setDimmer(Math.round(modelData * 2.55))
+                                                Core.programmer.setDimmer(Math.round(modelData * 2.55), true)
                                             }
                                         }
                                     }
@@ -936,7 +957,7 @@ Item {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: Core.programmer.setColor(modelData)
+                                            onClicked: Core.programmer.setColor(modelData, true)
                                         }
                                     }
                                 }

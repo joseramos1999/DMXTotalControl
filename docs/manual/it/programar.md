@@ -14,6 +14,7 @@ La pagina ha, dall'alto in basso: l'intestazione con i suoi tasti, la [riga di c
 - **«Beam off»**: dimmer a zero sulla selezione.
 - **«Centra»**: pan e tilt al centro.
 - **«Cieco»**: vedi [Cieco](programar.md#cieco).
+- **«Tempo»**: quanto impiegano ad arrivare le palette, i campioni di colore, i pulsanti di percentuale, **«Beam on»**, **«Centra»**, **«Follow»** e quelli per azzerare, invece di saltare. Vale per il dimmer, il colore, pan e tilt, lo zoom, l'iris e il fuoco; i gobo, le ruote e lo shutter cambiano all'inizio (alla fine, quando azzeri), e quello che muovi a mano va sempre subito. Resta impostato finché non lo cambi (a 0, subito) e parte da 0 quando si apre uno show.
 - **«Azzera tutto»**: rilascia tutte le modifiche dal vivo (valori e FX). Le scene tornano visibili.
 - **«Azzera selezione»**: rilascia solo quelle delle fixture selezionate.
 - **«Parcheggia»**: parcheggia in uscita i valori del programmatore delle fixture selezionate (vedi [Parcheggiare](programar.md#parcheggiare)).
@@ -348,10 +349,11 @@ La riga di comando funziona come quella di una console. Quando apri Programma ri
 | `NEXT` / `PREV` | Una alla volta lungo la selezione. |
 | `REL` | Rilascia le modifiche della selezione. |
 | `CLEAR` | Svuota il programmatore. |
+| `@ 50 TIME 3` | Arriva in 3 secondi. `TIME 3` imposta il **«Tempo»** dell'intestazione; `TIME 0` lo toglie. |
 
 Si possono concatenare: `1 THRU 4 @ FULL COL 2` seleziona, mette il dimmer al massimo e applica la palette colore 2.
 
-Valgono anche le parole in spagnolo: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e le abbreviazioni: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
+Valgono anche le parole in spagnolo: HASTA, GRUPO, TODO, LLENO, TOPE, CERO, INTENSIDAD, POSICION, COLOR, HAZ, PALETA, LIMPIAR, RESALTAR, LOCALIZAR, SIGUIENTE, ANTERIOR, LIBERAR, TIEMPO, IR, ATRÁS, GRABAR, ACTUALIZAR, ELIMINAR… e le abbreviazioni: THR, FL, GRP (o G), CLR, LOC, HI, SIG, ANT, REL.
 
 ### Comandi delle cuelist
 

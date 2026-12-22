@@ -21,6 +21,7 @@
 #include "genericfader.h"
 #include "mastertimer.h"
 #include "fadechannel.h"
+#include "qlcfixturemode.h"
 #include "universe.h"
 #include "doc.h"
 
@@ -46,24 +47,57 @@ GenericDMXSource::~GenericDMXSource()
             fader->requestDelete();
     }
     m_fadersMap.clear();
+    for (const QSharedPointer<GenericFader> &fader : std::as_const(m_leaving))
+        fader->requestDelete();
+    m_leaving.clear();
 
     m_doc->masterTimer()->unregisterDMXSource(this);
 }
 
-void GenericDMXSource::set(quint32 fxi, quint32 ch, uchar value)
+/** DMX Total Control: NoGroup without the channel */
+static QLCChannel::Group groupOf(const Fixture *fixture, quint32 channel)
+{
+    const QLCChannel *ch = fixture != nullptr ? fixture->channel(channel) : nullptr;
+    return ch != nullptr ? ch->group() : QLCChannel::NoGroup;
+}
+
+/** DMX Total Control: the light, the movement and the beam go in a time. What
+ *  would go through its other functions on the way (gobos, wheels, shutter,
+ *  prism, modes) steps: at the start to a value, at the end when released */
+static bool glides(QLCChannel::Group group)
+{
+    return group == QLCChannel::Intensity || group == QLCChannel::Pan || group == QLCChannel::Tilt ||
+           group == QLCChannel::Beam;
+}
+
+void GenericDMXSource::set(quint32 fxi, quint32 ch, uchar value, uint fadeMs)
 {
     QMutexLocker locker(&m_mutex);
-    m_values[QPair<quint32,quint32>(fxi, ch)] = value;
+    const QPair<quint32,quint32> key(fxi, ch);
+    m_values[key] = value;
+    if (fadeMs > 0 && glides(groupOf(m_doc->fixture(fxi), ch)))
+    {
+        Fade fade;
+        fade.ms = fadeMs;
+        m_fades.insert(key, fade);
+    }
+    else
+    {
+        m_fades.remove(key);
+    }
     m_changed = true;
 }
 
-void GenericDMXSource::unset(quint32 fxi, quint32 ch)
+void GenericDMXSource::unset(quint32 fxi, quint32 ch, uint fadeMs)
 {
     QMutexLocker locker(&m_mutex);
-    m_values.remove(QPair<quint32,quint32>(fxi, ch));
+    const QPair<quint32,quint32> key(fxi, ch);
+    m_values.remove(key);
+    m_fades.remove(key);
     // the channel is also dropped from its fader at the next writeDMX,
     // otherwise it would keep its last value (DMX Total Control)
-    m_removed.append(QPair<quint32,quint32>(fxi, ch));
+    const QLCChannel::Group group = groupOf(m_doc->fixture(fxi), ch);
+    m_removed.insert(key, group == QLCChannel::Maintenance || group == QLCChannel::NoGroup ? 0 : fadeMs);
     m_changed = true;
 }
 
@@ -74,8 +108,16 @@ void GenericDMXSource::unsetAll()
     // set after this call, so that they are not lost (DMX Total Control)
     m_values.clear();
     m_removed.clear();
+    m_fades.clear();
     m_clearRequest = true;
     m_changed = true;
+}
+
+bool GenericDMXSource::isLeaving()
+{
+    QMutexLocker locker(&m_mutex);
+    // (or unset since the last tick)
+    return m_leaving.isEmpty() == false || m_removed.isEmpty() == false;
 }
 
 void GenericDMXSource::setOutputEnabled(bool enable)
@@ -146,20 +188,16 @@ void GenericDMXSource::writeDMX(MasterTimer* timer, QList<Universe *> ua)
                 ua[universe]->dismissFader(fader);
         }
         m_fadersMap.clear();
+        // (what was leaving with a time, at once too: a fader that fades out
+        // goes on after requestDelete())
+        for (const QSharedPointer<GenericFader> &fader : std::as_const(m_leaving))
+            for (Universe *universe : ua)
+                universe->dismissFader(fader);
+        m_leaving.clear();
     }
 
-    // DMX Total Control: by fixture and channel, from every fader: the
-    // fixture may be deleted already (its channels would keep their last
-    // value at its old address), or be in another universe now
-    for (const QPair<quint32,quint32> &removed : std::as_const(m_removed))
-    {
-        for (const QSharedPointer<GenericFader> &fader : std::as_const(m_fadersMap))
-        {
-            if (fader.isNull() == false)
-                fader->removeChannel(removed.first, removed.second);
-        }
-    }
-    m_removed.clear();
+    removeUnset(ua);
+    startFades(ua);
 
     if (m_outputEnabled && m_changed)
     {
@@ -183,12 +221,22 @@ void GenericDMXSource::writeDMX(MasterTimer* timer, QList<Universe *> ua)
             QSharedPointer<GenericFader> fader = m_fadersMap.value(universe->id(), QSharedPointer<GenericFader>());
             if (fader.isNull())
             {
-                fader = m_priority < 0 ? universe->requestFader(Universe::Override)
-                                       : universe->requestFader(Universe::Auto, m_priority, true);
+                fader = newFader(universe);
                 m_fadersMap[universe->id()] = fader;
             }
 
-            const uchar value = it.value();
+            uchar value = it.value();
+            // DMX Total Control: on its way, where it is by now
+            auto fade = m_fades.find(it.key());
+            if (fade != m_fades.end())
+            {
+                fade->elapsed += MasterTimer::tick();
+                if (fade->elapsed >= fade->ms)
+                    m_fades.erase(fade);
+                else
+                    value = uchar((fade->from + qRound64(qreal(fade->to - fade->from) * fade->elapsed / fade->ms))
+                                  >> fade->shift);
+            }
             fader->updateChannel(m_doc, universe, fixture->id(), channelIndex, [value](FadeChannel &fc)
             {
                 // manual control replaces the playbacks, intensities included
@@ -199,6 +247,137 @@ void GenericDMXSource::writeDMX(MasterTimer* timer, QList<Universe *> ua)
             });
         }
     }
+}
+
+/************************************************************************
+ * Fades (DMX Total Control)
+ ************************************************************************/
+
+QSharedPointer<GenericFader> GenericDMXSource::newFader(Universe *universe) const
+{
+    return m_priority < 0 ? universe->requestFader(Universe::Override)
+                          : universe->requestFader(Universe::Auto, m_priority, true);
+}
+
+/** The coarse channel of the pair $channel of $fixture is the fine one of, or
+ *  QLCChannel::invalid() */
+static quint32 coarseOf(const Fixture *fixture, quint32 channel)
+{
+    const QLCFixtureMode *mode = fixture != nullptr ? fixture->fixtureMode() : nullptr;
+    return mode != nullptr ? mode->primaryChannel(channel) : QLCChannel::invalid();
+}
+
+void GenericDMXSource::startFades(const QList<Universe*> &ua)
+{
+    QList<QPair<quint32,quint32>> started;
+    for (auto it = m_fades.begin(); it != m_fades.end(); ++it)
+    {
+        if (it->started)
+            continue;
+        it->started = true;
+        started.append(it.key());
+        it->to = m_values.value(it.key());
+        it->from = it->to;
+        const Fixture *fixture = m_doc->fixture(it.key().first);
+        const quint32 address = fixture != nullptr ? fixture->universeAddress() + it.key().second : 0;
+        if (fixture == nullptr || address / 512 >= quint32(ua.count()))
+            continue;
+        // (what goes out has the live mixer on it already: it would dim twice)
+        // shortcut: over a scene the live mixer dims it still does, the value
+        // before the mixer would have to be kept by the universe
+        const QSharedPointer<GenericFader> fader = m_fadersMap.value(address / 512);
+        FadeChannel held;
+        it->from = fader.isNull() == false && fader->channelCopy(it.key().first, it.key().second, &held)
+                       ? uchar(held.current()) : ua.at(address / 512)->preGMValue(int(address % 512));
+    }
+    // both bytes as one, or the light would shake at each step of the coarse
+    // one (either of them may have been set a tick before the other)
+    for (const QPair<quint32,quint32> &key : std::as_const(started))
+    {
+        const Fixture *fixture = m_doc->fixture(key.first);
+        for (quint32 channel : { key.second, key.second + 1 })
+        {
+            auto fine = m_fades.find(qMakePair(key.first, channel));
+            const quint32 primary = coarseOf(fixture, channel);
+            auto coarse = primary != QLCChannel::invalid() ? m_fades.find(qMakePair(key.first, primary)) : m_fades.end();
+            if (fine == m_fades.end() || coarse == m_fades.end() || fine->paired || coarse->paired ||
+                fine->ms != coarse->ms)
+                continue;
+            coarse->paired = fine->paired = true;
+            coarse->from = fine->from = (coarse->from << 8) + fine->from;
+            coarse->to = fine->to = (coarse->to << 8) + fine->to;
+            coarse->elapsed = fine->elapsed = qMin(coarse->elapsed, fine->elapsed);
+            coarse->shift = 8;
+        }
+    }
+}
+
+void GenericDMXSource::removeUnset(const QList<Universe*> &ua)
+{
+    // by fixture and channel, from every fader: the fixture may be deleted
+    // already (its channels would keep their last value at its old address),
+    // or be in another universe now
+    QMap<QPair<quint32, uint>, QSharedPointer<GenericFader>> leaving;
+    // what is taken again leaves no more (both bytes of a pair are in its coarse one)
+    auto stay = [this](quint32 fixture, quint32 channel) {
+        const quint32 primary = coarseOf(m_doc->fixture(fixture), channel);
+        for (const QSharedPointer<GenericFader> &fader : std::as_const(m_leaving))
+            fader->removeChannel(fixture, primary != QLCChannel::invalid() ? primary : channel);
+    };
+    for (auto removed = m_removed.cbegin(); removed != m_removed.cend(); ++removed)
+    {
+        const quint32 fixture = removed.key().first;
+        const quint32 channel = removed.key().second;
+        // (at once: a scene or an FX starts on it)
+        if (removed.value() == 0)
+            stay(fixture, channel);
+        for (auto it = m_fadersMap.cbegin(); it != m_fadersMap.cend(); ++it)
+        {
+            if (it.value().isNull())
+                continue;
+            FadeChannel held;
+            // in a time: from where it is, in a fader that fades out to what's
+            // below, both bytes of a pair as one
+            if (removed.value() > 0 && m_outputEnabled && it.key() < quint32(ua.count()) &&
+                m_doc->fixture(fixture) != nullptr && it.value()->channelCopy(fixture, channel, &held))
+            {
+                QSharedPointer<GenericFader> &fader = leaving[qMakePair(it.key(), removed.value())];
+                if (fader.isNull())
+                {
+                    fader = newFader(ua.at(it.key()));
+                    fader->setHandleSecondary(true);
+                    m_leaving.append(fader);
+                }
+                const uchar value = uchar(held.current());
+                fader->updateChannel(m_doc, ua.at(it.key()), fixture, channel, [value, channel](FadeChannel &fc)
+                {
+                    fc.addFlag(FadeChannel::Override);
+                    fc.setCurrent(value, fc.channelIndex(channel));
+                });
+            }
+            it.value()->removeChannel(fixture, channel);
+        }
+    }
+    m_removed.clear();
+    for (auto it = leaving.cbegin(); it != leaving.cend(); ++it)
+    {
+        const uint ms = it.key().second;
+        it.value()->setFadeOut(true, ms);
+        // (a shutter that closed now would cut the light that fades out)
+        it.value()->forEachChannel([this, ms](FadeChannel &fc) {
+            if (glides(groupOf(m_doc->fixture(fc.fixture()), fc.channel())))
+                return;
+            fc.setFadeTime(0);
+            fc.setDelay(ms);
+        });
+    }
+
+    m_leaving.removeIf([](const QSharedPointer<GenericFader> &fader) { return fader->deleteRequested(); });
+    if (m_leaving.isEmpty())
+        return;
+    // (its fader would go over the new value)
+    for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+        stay(it.key().first, it.key().second);
 }
 
 /************************************************************************

@@ -59,6 +59,7 @@ Je nach Typ zeigen die Eigenschaften:
 - **Gruppe** (eine Gruppe): welche angezeigt wird.
 - **Fixtures** (Farbrad und XY-Feld): auf welche Fixture-Gruppe sie wirken, oder „Alle Fixtures mit Farbe“ / „Alle Moving Heads“.
 - **Art**, **Gruppe beim Start** und **Spalten** (Paletten): welche Paletten er zeigt („Alle Arten“ oder nur eine), auf welche Gruppe sie beim Öffnen der Show gehen („Eigene Fixtures“ oder eine Fixture-Gruppe) und wie viele Tasten in jede Zeile passen.
+- **Einblendung** und **Ausblendung** (Paletten): wie lange die Palette zum Ankommen braucht, wenn Sie sie setzen, und zum Verschwinden, wenn Sie sie wegnehmen. Bei 0 sofort.
 - **Bild** (Bild): die Datei, und „Ganzes Bild“ oder „Bereich füllen“.
 - **Sekunden** und **Datum** (Uhr).
 - **Zählt** (Timer): „Aufwärts (Stoppuhr)“ oder „Abwärts (Countdown)“, mit seinen **Minuten**.
@@ -86,7 +87,7 @@ Am schnellsten füllen Sie eine Tabelle, indem Sie **Szenen** aus der Liste unte
 | **Tap-Tempo** | Gibt das Tempo der Show vor (das der FX und der Szenen im BPM-Modus), mit seinen Nachkommastellen: der Durchschnitt der letzten Drücke; ein Druck weit weg von diesem Rhythmus ändert es nicht, und zwei solche hintereinander, die übereinstimmen, geben ein neues Tempo vor. Jeder Druck ist ein Schlag: Die FX auf „BPM der Show“ und die Chases fallen wieder darauf, auch bei gleichem Tempo. |
 | **Auf die 1 (die FX auf BPM beginnen neu)** | Drücken Sie sie auf dem ersten Schlag des Takts: Alle FX auf „BPM der Show“ beginnen auf diesem Schlag gemeinsam neu und zählen ihre Durchläufe von dort. Das Tempo ändert sich nicht. Die Chases und die Cuelists fallen nur auf den Schlag, wie mit **Tap-Tempo**. |
 | **BeatGO (nächste Unterteilung)** | Wie die Taste BeatGO in der oberen Leiste. |
-| **Eine Palette** | Setzt die Palette auf die Fixtures, mit denen sie aufgenommen wurde („Eigene Fixtures“), oder auf eine Fixture-Gruppe, als Live-Änderung im Programmer: Sie liegt über den Szenen, bis Sie erneut drücken. |
+| **Eine Palette** | Setzt die Palette auf die Fixtures, mit denen sie aufgenommen wurde („Eigene Fixtures“), oder auf eine Fixture-Gruppe, als Live-Änderung im Programmer: Sie liegt über den Szenen, bis Sie erneut drücken. Mit **„Einblendung“** und **„Ausblendung“** kommt und geht sie in dieser Zeit. |
 | **Cuelist-GO** / **Cuelist zurück** / **Cuelist freigeben** | Auf die Cuelist, die Sie unter **Cuelist** wählen. |
 | **Zu einem Cue…** | Springt zu dem **Cue**, den Sie in dieser Cuelist wählen. |
 | **Effekte scharf schalten** | Schaltet die [geschützten Spezialeffekte](directo.md#geschützte-spezialeffekte) scharf oder entschärft sie. Leuchtet, solange sie scharf sind. Standardmäßig rot mit einer Flamme. |

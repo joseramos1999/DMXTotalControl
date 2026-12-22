@@ -46,14 +46,19 @@ public:
     GenericDMXSource(Doc* doc);
     ~GenericDMXSource();
 
-    /** Set the value of a fixture channel */
-    void set(quint32 fxi, quint32 ch, uchar value);
+    /** Set the value of a fixture channel. DMX Total Control: in $fadeMs,
+     *  from what goes out now; 0 is at once, also over a fade */
+    void set(quint32 fxi, quint32 ch, uchar value, uint fadeMs = 0);
 
-    /** Unset the value of a fixture channel */
-    void unset(quint32 fxi, quint32 ch);
+    /** Unset the value of a fixture channel. DMX Total Control: in $fadeMs it
+     *  goes to what the faders below send; 0 is at once */
+    void unset(quint32 fxi, quint32 ch, uint fadeMs = 0);
 
     /** Unset all the previously set channels/values */
     void unsetAll();
+
+    /** DMX Total Control: does something unset still leave in its time? */
+    bool isLeaving();
 
     /** Enable/disable output */
     void setOutputEnabled(bool enable);
@@ -76,13 +81,38 @@ public:
     void writeDMX(MasterTimer* timer, QList<Universe*> ua) override;
 
 private:
+    /** DMX Total Control: a value on its way. Both bytes of a pair go as one:
+     *  each one keeps the whole ($from, $to) and sends its part ($shift) */
+    struct Fade
+    {
+        uint ms = 0;
+        uint elapsed = 0;
+        bool started = false;
+        bool paired = false;
+        qint32 from = 0;
+        qint32 to = 0;
+        int shift = 0;
+    };
+
+    /** The fades just asked for start from what $ua send now */
+    void startFades(const QList<Universe*> &ua);
+    /** The values unset since the last tick leave the faders: at once, or in
+     *  a fader of their own that takes them to what's below */
+    void removeUnset(const QList<Universe*> &ua);
+    QSharedPointer<GenericFader> newFader(Universe *universe) const;
+
     Doc *m_doc;
     int m_priority;
     bool m_priorityChanged;
     QMutex m_mutex;
     QMap <QPair<quint32,quint32>,uchar> m_values;
-    /** Channels unset since the last writeDMX, to drop from the faders */
-    QList <QPair<quint32,quint32>> m_removed;
+    /** Channels unset since the last writeDMX, to drop from the faders, and
+     *  the time (ms) they take */
+    QMap <QPair<quint32,quint32>,uint> m_removed;
+    /** DMX Total Control: the values on their way */
+    QMap <QPair<quint32,quint32>,Fade> m_fades;
+    /** DMX Total Control: the faders of what is leaving (each one ends itself) */
+    QList <QSharedPointer<GenericFader>> m_leaving;
     bool m_outputEnabled;
     bool m_clearRequest;
     bool m_changed;

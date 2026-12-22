@@ -2800,6 +2800,8 @@ private slots:
     void partsWired();
     void patchSheet();
     void patchSheetDialog();
+    void fadeTimes();
+    void fadeWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -105503,6 +105505,337 @@ Item {
 
     // the page opens it with what is selected
     QVERIFY(qmlCode(readUtf8(DTC_QML "/patch/PatchPage.qml")).contains("sheetDialog.ask(page.selectedIds)"));
+}
+
+void Backend_Test::fadeTimes()
+{
+    // «Time»: the jumps of the programmer (palettes, @ 50, Beam on, Centre,
+    // the resets) take it, from what goes out and to what the scenes give;
+    // by hand, at once. The palette buttons and the pads with their own
+    // times. A protected effect never waits. Offline frames of 20 ms
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->masterTimer()->stop();
+    // (what plays at the end stops with the timer going)
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    // dimmer 0, red 1; pan 100 and its fine 101, dimmer 105, shutter 106
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 1), 1);
+    const quint32 par = doc->fixtures().first()->id();
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 101, 1), 1);
+    const quint32 spot = doc->fixtures().last()->id();
+    QVERIFY(spot != par);
+    Programmer *prog = core.programmer();
+    PaletteManager *palettes = core.palettes();
+    prog->setReleaseMode("keep");
+    auto out = [doc](int address) { return renderedValue(doc, address); };
+    auto isNear = [&](int address, int wanted) { return qAbs(out(address) - wanted) <= 8; };
+#define SHOWN(address) qPrintable(QString("%1: %2").arg(address).arg(out(address)))
+    prog->selectFixtures({ par });
+    prog->setColor(QColor(255, 0, 0));
+    const int red = palettes->record("colour", "Rojo");
+    prog->clear();
+    QSignalSpy told(prog, SIGNAL(fadeChanged()));
+    prog->setFade(1000);
+    prog->setFade(1000);
+    QCOMPARE(prog->fade(), 1000);
+    QCOMPARE(told.count(), 1);
+
+    // by hand, at once; a level button in its time, and to the end
+    prog->setChannelValue("dimmer", 200);
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 200);
+    QCOMPARE(prog->setDimmer(0, true), 1);
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(0, 100), SHOWN(0));
+    renderFrames(doc, 27);
+    QCOMPARE(out(0), 0);
+    // ... taken by hand on its way: there, and it stays
+    prog->setDimmer(255, true);
+    renderFrames(doc, 10);
+    QVERIFY2(isNear(0, 51), SHOWN(0));
+    prog->setChannelValue("dimmer", 40);
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 40);
+    renderFrames(doc, 60);
+    QCOMPARE(out(0), 40);
+    // a palette
+    QVERIFY(palettes->apply(red) > 0);
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(1, 128), SHOWN(1));
+    renderFrames(doc, 27);
+    QCOMPARE(out(1), 255);
+
+    // released: to the scene below in the time, the programmer free at once
+    Scene *scene = new Scene(doc);
+    scene->addFixture(par);
+    scene->setValue(par, 0, 100);
+    QVERIFY(doc->addFunction(scene));
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    prog->setChannelValue("dimmer", 250);
+    renderFrames(doc, 5);
+    QCOMPARE(out(0), 250);
+    prog->clear(true);
+    QVERIFY(prog->hasValues() == false);
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(0, 175) && isNear(1, 128), SHOWN(0));
+    renderFrames(doc, 30);
+    QCOMPARE(out(0), 100);
+    QCOMPARE(out(1), 0);
+    // ... taken again while it leaves: it goes no further
+    prog->setChannelValue("dimmer", 250);
+    renderFrames(doc, 2);
+    prog->resetSelected();
+    renderFrames(doc, 10);
+    QVERIFY2(isNear(0, 220), SHOWN(0));
+    prog->setChannelValue("dimmer", 30);
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 30);
+    renderFrames(doc, 60);
+    QCOMPARE(out(0), 30);
+    // ... and at once without a time, also what was leaving
+    prog->setChannelValue("dimmer", 250);
+    renderFrames(doc, 2);
+    prog->clear(true);
+    renderFrames(doc, 5);
+    prog->clear();
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 100);
+
+    // both bytes of pan as one: never back, never a leap, there and back
+    prog->selectFixtures({ spot });
+    prog->setChannelValue("dimmer", 0);
+    const Fixture *head = doc->fixture(spot);
+    QCOMPARE(head->channel(1)->controlByte(), QLCChannel::LSB);
+    prog->setChannelValue(prog->attributeKey(spot, 0), 100);
+    prog->setChannelValue(prog->attributeKey(spot, 1), 200);
+    renderFrames(doc, 2);
+    auto pan = [&]() { return (out(100) << 8) + out(101); };
+    QCOMPARE(pan(), 100 * 256 + 200);
+    auto glides = [&](int to, int frames) {
+        const int from = pan();
+        const int most = qAbs(to - from) * 2 / frames + 2;
+        for (int i = 0; i < frames + 3; i++)
+        {
+            const int before = pan();
+            renderFrames(doc);
+            const int step = to > from ? pan() - before : before - pan();
+            if (step < 0 || step > most)
+                return QString("frame %1: %2 -> %3").arg(i).arg(before).arg(pan());
+        }
+        return pan() == to ? QString() : QString("ends at %1").arg(pan());
+    };
+    prog->centreBeam();
+    QCOMPARE(glides(128 * 256, 50), QString());
+    prog->clear(true);
+    const int rest = [&]() {
+        renderFrames(doc, 60);
+        return pan();
+    }();
+    prog->setChannelValue(prog->attributeKey(spot, 0), 100);
+    prog->setChannelValue(prog->attributeKey(spot, 1), 200);
+    renderFrames(doc, 2);
+    prog->clear(true);
+    QCOMPARE(glides(rest, 50), QString());
+
+    // Beam on: the shutter opens at the start; off and released, it doesn't
+    // cut the light that fades out
+    prog->beamOn();
+    renderFrames(doc, 2);
+    const int open = out(106);
+    QVERIFY2(open > 0 && out(105) < 30, SHOWN(105));
+    renderFrames(doc, 60);
+    QCOMPARE(out(105), 255);
+    prog->beamOff();
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(105, 128) && out(106) == open, SHOWN(105));
+    prog->beamOn();
+    renderFrames(doc, 60);
+    prog->clear(true);
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(105, 128) && out(106) == open, SHOWN(105));
+    renderFrames(doc, 30);
+    QCOMPARE(out(105), 0);
+    QVERIFY2(out(106) != open, SHOWN(106));
+
+    // a palette button: its times, not the one of Program
+    prog->setFade(0);
+    palettes->setLive(red, -1, true, 1000);
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(1, 128), SHOWN(1));
+    renderFrames(doc, 30);
+    QCOMPARE(out(1), 255);
+    palettes->setLive(red, -1, false, 500);
+    renderFrames(doc, 12);
+    QVERIFY2(isNear(1, 133), SHOWN(1));
+    renderFrames(doc, 20);
+    QCOMPARE(out(1), 0);
+    // ... from its section of the SHOW (the pads learn them) and its mapping
+    ShowSurface *surface = core.surface();
+    const int page = surface->addPage("P", "palettes");
+    const QString sid = rootSection(surface, page);
+    surface->updateSection(page, sid, { { "fadeIn", 1000 }, { "fadeOut", 500 } });
+    const QVariantMap item = surface->paletteButtons(page, sid).at(0).toMap().value("item").toMap();
+    QCOMPARE(item.value("fadeIn").toInt(), 1000);
+    QCOMPARE(item.value("fadeOut").toInt(), 500);
+    QCOMPARE(ShowSurface::mappingTargetOf(item).value("fadeIn").toInt(), 1000);
+    surface->pressPalette(page, sid, red);
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(1, 128), SHOWN(1));
+    renderFrames(doc, 30);
+    surface->pressPalette(page, sid, red);
+    renderFrames(doc, 12);
+    QVERIFY2(isNear(1, 133), SHOWN(1));
+    renderFrames(doc, 20);
+    QCOMPARE(out(1), 0);
+
+    // the command line: for the whole line, and it stays; decimals
+    CommandLine *line = core.commands();
+    QVERIFY(line->execute("1 @ 0"));
+    renderFrames(doc, 2);
+    QVERIFY(line->execute("1 @ FULL TIME 1"));
+    QCOMPARE(prog->fade(), 1000);
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(0, 128), SHOWN(0));
+    renderFrames(doc, 30);
+    QCOMPARE(out(0), 255);
+    QVERIFY(line->execute("CLEAR"));
+    renderFrames(doc, 25);
+    QVERIFY2(isNear(0, 178), SHOWN(0));
+    QVERIFY(line->execute("TIEMPO 2,5"));
+    QCOMPARE(prog->fade(), 2500);
+    QVERIFY(line->execute("TIME 0.5"));
+    QCOMPARE(prog->fade(), 500);
+    QVERIFY(line->execute("TIME") == false);
+    QVERIFY(line->error());
+    QCOMPARE(prog->fade(), 500);
+    QVERIFY(line->execute("TIME 0"));
+    QCOMPARE(prog->fade(), 0);
+
+    // a protected effect: at once, on and off
+    QCOMPARE(core.patch()->addFixtures("Generic", "Flame Machine", "2ch Fire+Safety", "Fire", 0, 201, 1), 1);
+    const quint32 fire = doc->fixtures().last()->id();
+    QVERIFY(core.patch()->isProtected(fire));
+    prog->clear();
+    prog->setFade(5000);
+    prog->selectFixtures({ fire });
+    prog->setChannelValue(prog->attributeKey(fire, 0), 77);
+    auto held = [&](quint32 fixture) {
+        renderFrames(doc, 2);
+        Universe *universe = doc->inputOutputMap()->claimUniverses().at(0);
+        bool found = false;
+        for (const QSharedPointer<GenericFader> &fader : universe->faders())
+            for (const FadeChannel &fc : fader->channels())
+                found = found || fc.fixture() == fixture;
+        doc->inputOutputMap()->releaseUniverses(false);
+        return found;
+    };
+    QVERIFY(held(fire));
+    prog->clear(true);
+    QVERIFY(held(fire) == false);
+
+    // over the live mixer: from what the programmer sends, not dimmed twice
+    prog->selectFixtures({ par });
+    prog->setChannelValue("dimmer", 200);
+    core.mixer()->set(-1, "dimmer", 0.5);
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 100);
+    prog->setFade(1000);
+    prog->setDimmer(100, true);
+    renderFrames(doc, 2);
+    QVERIFY2(isNear(0, 98), SHOWN(0));
+    core.mixer()->reset();
+
+    // what leaves in its time never covers what starts on it: a scene, in
+    // both modes, and an FX
+    prog->setFade(5000);
+    Scene *next = new Scene(doc);
+    next->addFixture(par);
+    next->setValue(par, 0, 150);
+    QVERIFY(doc->addFunction(next));
+    for (const char *mode : { "channels", "all" })
+    {
+        prog->setReleaseMode(mode);
+        prog->setChannelValue("dimmer", 250);
+        renderFrames(doc, 2);
+        prog->clear(true);
+        renderFrames(doc, 5);
+        QVERIFY2(isNear(0, 247), SHOWN(0));
+        next->start(doc->masterTimer(), FunctionParent::master());
+        renderFrames(doc, 2);
+        QCoreApplication::processEvents();
+        renderFrames(doc, 2);
+        QVERIFY2(out(0) == 150, qPrintable(QString("%1: %2").arg(mode).arg(out(0))));
+        next->stop(FunctionParent::master());
+        renderFrames(doc, 3);
+        QCOMPARE(out(0), 100);
+    }
+    prog->setReleaseMode("keep");
+    prog->setChannelValue("dimmer", 250);
+    renderFrames(doc, 2);
+    prog->clear(true);
+    renderFrames(doc, 5);
+    // (what the light goes through in half a second: the least, and how many
+    // times it turns)
+    auto sway = [&]() {
+        int least = 255, turns = 0, last = out(0), way = 0;
+        for (int i = 0; i < 25; i++)
+        {
+            renderFrames(doc);
+            const int now = out(0), step = now > last ? 1 : now < last ? -1 : way;
+            turns += way != 0 && step != way ? 1 : 0;
+            way = step;
+            last = now;
+            least = qMin(least, now);
+        }
+        return qMakePair(least, turns);
+    };
+    prog->setFx("dimmer", { { "mode", 1 }, { "bpm", 240 }, { "syncBpm", false }, { "swing", 100 } });
+    renderFrames(doc, 3);
+    const auto moving = sway();
+    QVERIFY2(moving.first < 100 && moving.second >= 2, qPrintable(QString("%1 %2").arg(moving.first).arg(moving.second)));
+    // ... and released in a time it goes on moving as it goes
+    prog->setFade(1000);
+    prog->clear(true);
+    renderFrames(doc, 2);
+    const int turns = sway().second;
+    QVERIFY2(turns >= 2, qPrintable(QString::number(turns)));
+    renderFrames(doc, 40);
+    QCOMPARE(out(0), 100);
+    // asked again with nothing left: at once
+    prog->setChannelValue("dimmer", 250);
+    renderFrames(doc, 2);
+    prog->clear(true);
+    renderFrames(doc, 5);
+    prog->clear(true);
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 100);
+
+    // a new show starts at once
+    ticking.dismiss();
+    doc->masterTimer()->start();
+    core.newShow();
+    QCOMPARE(prog->fade(), 0);
+#undef SHOWN
+}
+
+void Backend_Test::fadeWired()
+{
+    // the field of Program, and what of each page goes in its time
+    const QString page = qmlCode(readUtf8(DTC_QML "/programmer/ProgrammerPage.qml").remove(QLatin1Char('\r')));
+    const QString field = blockAround(page, "TimeSpin", "objectName: \"programmerFade\"");
+    QVERIFY2(field.contains("engineValue: Core.programmer.fade\n") &&
+             field.contains("onEdited: (ms) => Core.programmer.fade = ms\n"), qPrintable(field));
+    QVERIFY(page.contains("onClicked: Core.programmer.clear(true)\n"));
+    QVERIFY(page.contains("Core.programmer.setDimmer(Math.round(modelData * 2.55), true)\n"));
+    QVERIFY(page.contains("onClicked: Core.programmer.setColor(modelData, true)\n"));
+    const QString props = qmlCode(readUtf8(DTC_QML "/show/SectionProperties.qml").remove(QLatin1Char('\r')));
+    QVERIFY(blockAround(props, "TimeSpin", "objectName: \"paletteFadeIn\"").contains("props.setSection({ fadeIn: ms })\n"));
+    QVERIFY(blockAround(props, "TimeSpin", "objectName: \"paletteFadeOut\"").contains("props.setSection({ fadeOut: ms })\n"));
+    QVERIFY(props.contains("props.setItemKey(\"fadeIn\", ms)\n") && props.contains("props.setItemKey(\"fadeOut\", ms)\n"));
+    const QString mapping = qmlCode(readUtf8(DTC_QML "/mapping/MappingEditor.qml").remove(QLatin1Char('\r')));
+    QVERIFY(mapping.contains("editor.set(\"fadeIn\", ms)\n") && mapping.contains("editor.set(\"fadeOut\", ms)\n"));
+    QVERIFY(qmlCode(readUtf8(DTC_QML "/programmer/CommandBar.qml")).contains("CLEAR · TIME 3"));
 }
 
 #include "backend_test.moc"
