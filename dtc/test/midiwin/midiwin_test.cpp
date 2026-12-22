@@ -274,6 +274,8 @@ private slots:
     // before the patches were told: no DMX to the controller; once told,
     // each its own
     void feedbackPortNeverGetsOldNumberData();
+    // a MIDI clock: a beat on the first clock after a start, then each 24
+    void clockBeats();
 
 private:
     QTemporaryDir m_dir;
@@ -524,6 +526,40 @@ void MidiWin_Test::openRules()
     QVERIFY(plugin->openInput(0, 2));
     plugin->setParameter(2, 0, QLCIOPlugin::Input, "midichannel", 15);
     QCOMPARE(input(plugin.get(), KPad)->midiChannel(), 15);
+}
+
+void MidiWin_Test::clockBeats()
+{
+    edcPorts();
+    auto plugin = newPlugin();
+    QSignalSpy values(plugin.get(), SIGNAL(valueChanged(quint32,quint32,quint32,uchar,QString)));
+    QVERIFY(plugin->openInput(1, 0));
+    // the beats that came before a note sent after $clocks
+    int note = 0;
+    const auto beatsAfter = [&](int clocks) {
+        for (int i = 0; i < clocks; i++)
+            FakeWinmm::sendInput(KApc, 0xF8);
+        const quint32 channel = quint32(128 + ++note);
+        FakeWinmm::sendInput(KApc, noteOn(note, 0x7F));
+        const auto count = [&](const std::function<bool(const QList<QVariant> &)> &is) {
+            return int(std::count_if(values.cbegin(), values.cend(), is));
+        };
+        if (QTest::qWaitFor([&]() { return count([&](const QList<QVariant> &v) { return v.at(2).toUInt() == channel; }) > 0; }, 3000) == false)
+            return -1;
+        return count([](const QList<QVariant> &v) { return v.at(4).toString() == "beat" && v.at(3).toInt() > 0; });
+    };
+    FakeWinmm::sendInput(KApc, 0xFA);
+    QCOMPARE(beatsAfter(0), 0);
+    QCOMPARE(beatsAfter(1), 1);
+    QCOMPARE(beatsAfter(23), 1);
+    QCOMPARE(beatsAfter(1), 2);
+    QCOMPARE(beatsAfter(48), 4);
+    // a start in the middle: its first clock again
+    QCOMPARE(beatsAfter(10), 4);
+    FakeWinmm::sendInput(KApc, 0xFA);
+    QCOMPARE(beatsAfter(1), 5);
+    QCOMPARE(beatsAfter(23), 5);
+    QCOMPARE(beatsAfter(1), 6);
 }
 
 void MidiWin_Test::sharedInputAnyUniverse()

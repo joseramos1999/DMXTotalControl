@@ -2812,6 +2812,8 @@ private slots:
     void mappingTemplateWired();
     void shiftAndBanks();
     void shiftAndBanksWired();
+    void tempoSource();
+    void tempoSourceWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -41654,6 +41656,7 @@ void Backend_Test::interfaceTranslated()
     const QList<QPair<QString, QString>> classes({ { "gdtfshare.cpp", "GdtfShare" },
                                                    { "fixturelibrary.cpp", "FixtureLibrary" },
                                                    { "gdtfimporter.cpp", "QObject" },
+                                                   { "temposource.cpp", "TempoSource" },
                                                    { "safetymanager.cpp", "SafetyManager" },
                                                    { "safetyparks.cpp", "SafetyManager" },
                                                    { "safetyshowstop.cpp", "SafetyManager" },
@@ -107021,6 +107024,197 @@ void Backend_Test::shiftAndBanksWired()
     QVERIFY2(bank.contains("editor.mapping.zoneId >= 0\n"), qPrintable(bank));
     // (they act on the press: no «Behaviour»)
     QVERIFY(editor.contains("\"showPagePrevious\", \"shift\", \"bankGroups\", \"bankScenes\"].indexOf(mapping.target) >= 0"));
+}
+
+void Backend_Test::tempoSource()
+{
+    // The tempo of the show from the music, a MIDI clock or a DJ program: its
+    // beats put the beat clock on them and set the BPM; they stop, and it
+    // goes on. By hand it stays there. Offline frames
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    MasterTimer *timer = doc->masterTimer();
+    timer->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    InputOutputMap *io = doc->inputOutputMap();
+    SilentDrive drive(doc);
+    TempoSource tempo(doc, &drive);
+    // (they read the setting once: by hand)
+    QTest::qWait(150);
+    QCOMPARE(tempo.source(), QString("tap"));
+    QCOMPARE(core.tempo()->source(), QString("tap"));
+    const auto inBeat = [&]() {
+        renderFrames(doc);
+        const qreal at = timer->beatPosition();
+        return at - std::floor(at + 1e-7);
+    };
+
+    /* the music: it opens the audio input, with no pulses */
+    QSignalSpy pulses(&drive, SIGNAL(pulseTriggered()));
+    tempo.setSource("audio");
+    QVERIFY(drive.beatsWanted());
+    QVERIFY(drive.pulseEnabled() == false);
+    QVERIFY(drive.input() != nullptr);
+    QVERIFY(tempo.locked() == false);
+    renderFrames(doc, 8);
+    emit drive.input()->beatHeard(128.04);
+    QVERIFY(qAbs(inBeat()) < 0.001);
+    QTRY_VERIFY(tempo.locked());
+    QCOMPARE(io->bpm(), 128.0);
+    // (the number stays still for a few hundredths)
+    emit drive.input()->beatHeard(128.06);
+    QCoreApplication::processEvents();
+    QCOMPARE(io->bpm(), 128.0);
+    emit drive.input()->beatHeard(128.3);
+    QTRY_COMPARE(io->bpm(), 128.3);
+    drive.input()->feed(30000);
+    QCoreApplication::processEvents();
+    QCOMPARE(pulses.count(), 0);
+
+    /* twice and half of it, and no further than the BPM go */
+    tempo.scale(true);
+    QCOMPARE(io->bpm(), 256.6);
+    tempo.scale(true);
+    QCOMPARE(io->bpm(), 256.6);
+    emit drive.input()->beatHeard(128.3);
+    QCoreApplication::processEvents();
+    QCOMPARE(io->bpm(), 256.6);
+    tempo.scale(false);
+    tempo.scale(false);
+    QCOMPARE(io->bpm(), 64.15);
+    // (one beat of the show for each two)
+    int anchors = timer->beatAnchors();
+    for (int i = 0; i < 4; i++)
+    {
+        emit drive.input()->beatHeard(128.3);
+        renderFrames(doc);
+    }
+    QCOMPARE(timer->beatAnchors(), anchors + 2);
+    tempo.scale(true);
+
+    /* half a beat further on, and there it stays */
+    renderFrames(doc, 5);
+    const qreal before = timer->beatPosition();
+    tempo.halfBeat();
+    renderFrames(doc);
+    QVERIFY2(qAbs(qAbs(timer->beatPosition() - before) - 0.5) < 0.1, qPrintable(QString::number(timer->beatPosition() - before)));
+    renderFrames(doc, 3);
+    emit drive.input()->beatHeard(128.3);
+    QVERIFY(qAbs(inBeat() - 0.5) < 0.001);
+    tempo.halfBeat();
+    emit drive.input()->beatHeard(128.3);
+    QVERIFY(qAbs(inBeat()) < 0.001);
+    QCoreApplication::processEvents();
+
+    /* held: neither the BPM nor the beat */
+    tempo.setHeld(true);
+    anchors = timer->beatAnchors();
+    emit drive.input()->beatHeard(90.0);
+    QCoreApplication::processEvents();
+    renderFrames(doc);
+    QCOMPARE(timer->beatAnchors(), anchors);
+    QCOMPARE(io->bpm(), 128.3);
+    tempo.setHeld(false);
+    emit drive.input()->beatHeard(90.0);
+    QTRY_COMPARE(io->bpm(), 90.0);
+
+    /* lost: the last tempo */
+    QTRY_VERIFY_WITH_TIMEOUT(tempo.locked() == false, 6000);
+    QCOMPARE(io->bpm(), 90.0);
+
+    /* a MIDI clock: only its beats, and the BPM from their spacing */
+    tempo.setSource("midi");
+    QVERIFY(drive.beatsWanted() == false);
+    renderFrames(doc, 8);
+    anchors = timer->beatAnchors();
+    // (the pulses have the audio input on: its beats aren't of this clock)
+    drive.setPulseEnabled(true);
+    emit drive.input()->beatHeard(140.0);
+    QCoreApplication::processEvents();
+    renderFrames(doc);
+    QCOMPARE(timer->beatAnchors(), anchors);
+    QCOMPARE(io->bpm(), 90.0);
+    drive.setPulseEnabled(false);
+    emit io->inputValueChanged(0, 530, 0, QStringLiteral("beat"));
+    emit io->inputValueChanged(0, 529, 127, QString());
+    emit io->inputValueChanged(0, 530, 127, QString());
+    renderFrames(doc);
+    QCOMPARE(timer->beatAnchors(), anchors);
+    emit io->inputValueChanged(0, 530, 127, QStringLiteral("beat"));
+    QVERIFY(qAbs(inBeat()) < 0.001);
+    QCOMPARE(timer->beatAnchors(), anchors + 1);
+    QTRY_VERIFY(tempo.locked());
+    QCOMPARE(io->bpm(), 90.0);
+    // (128 BPM, 2 ms early or late; then one missed)
+    qint64 at = 100000000000;
+    for (int i = 0; i < 20; i++, at += 468750000)
+        tempo.heard(at + (i % 2 == 0 ? 2000000 : -2000000), 0.0);
+    QVERIFY2(qAbs(io->bpm() - 128.0) <= 0.2, qPrintable(QString::number(io->bpm())));
+    at += 468750000;
+    for (int i = 0; i < 6; i++, at += 468750000)
+        tempo.heard(at, 0.0);
+    QVERIFY2(qAbs(io->bpm() - 128.0) <= 0.2, qPrintable(QString::number(io->bpm())));
+
+    /* a DJ program: a message in two pieces, another kind, one with no end */
+    tempo.setSource("os2l");
+    QVERIFY(tempo.port() > 0);
+    QTcpSocket dj;
+    dj.connectToHost(QHostAddress(QHostAddress::LocalHost), tempo.port());
+    QVERIFY(dj.waitForConnected(5000));
+    dj.write("{\"evt\":\"beat\",\"change\":false,\"pos\":1,\"bpm\":");
+    dj.flush();
+    QTest::qWait(50);
+    QVERIFY(tempo.locked() == false);
+    dj.write("124.96,\"strength\":0.5}{\"evt\":\"btn\",\"name\":\"a\",\"state\":\"on\"}");
+    QTRY_COMPARE(io->bpm(), 125.0);
+    QVERIFY(tempo.locked());
+    dj.write(QByteArray(6000, 'x'));
+    QTRY_COMPARE(dj.state(), QAbstractSocket::UnconnectedState);
+    // (some that hang: the one that comes is heard)
+    QTcpSocket several[6];
+    for (QTcpSocket &one : several)
+    {
+        one.connectToHost(QHostAddress(QHostAddress::LocalHost), tempo.port());
+        QVERIFY(one.waitForConnected(5000));
+    }
+    several[5].write("{\"evt\":\"beat\",\"bpm\":100}");
+    QTRY_COMPARE(io->bpm(), 100.0);
+    tempo.setSource("nothing");
+    QCOMPARE(tempo.source(), QString("os2l"));
+    tempo.setSource("tap");
+    QCOMPARE(int(tempo.port()), 0);
+
+    /* by hand while it follows: it stays there */
+    core.tempo()->setSource("midi");
+    core.tapTempo(100000);
+    QVERIFY(core.tempo()->held());
+    core.tempo()->setHeld(false);
+    core.nudgeBpm(0.1);
+    QVERIFY(core.tempo()->held());
+    core.tempo()->setHeld(false);
+    core.setBpm(100);
+    QVERIFY(core.tempo()->held());
+    // on this computer, for the next start
+    TempoSource next(doc, &drive);
+    QTRY_COMPARE(next.source(), QString("midi"));
+    core.tempo()->setSource("tap");
+    core.setBpm(110);
+    QVERIFY(core.tempo()->held() == false);
+}
+
+void Backend_Test::tempoSourceWired()
+{
+    const QString section = qmlCode(readUtf8(DTC_QML "/show/SectionView.qml").remove(QLatin1Char('\r')));
+    const QString combo = blockAround(section, "ComboBox", "objectName: \"tempoSource\"");
+    QVERIFY2(combo.contains("onActivated: (i) => Core.tempo.source = choices[i].id") && combo.contains("enabled: !view.editing\n"), qPrintable(combo));
+    QVERIFY(blockAround(section, "AppButton", "objectName: \"tempoHold\"").contains("onClicked: Core.tempo.held = !Core.tempo.held\n"));
+    QVERIFY(blockAround(section, "AppButton", "objectName: \"tempoHalf\"").contains("onClicked: Core.tempo.scale(false)\n"));
+    QVERIFY(blockAround(section, "AppButton", "objectName: \"tempoTwice\"").contains("onClicked: Core.tempo.scale(true)\n"));
+    QVERIFY(blockAround(section, "AppButton", "objectName: \"tempoHalfBeat\"").contains("onClicked: Core.tempo.halfBeat()\n"));
+    const QString options = qmlCode(readUtf8(DTC_QML "/settings/OptionsPage.qml").remove(QLatin1Char('\r')));
+    const QString row = blockAround(options, "OptionRow", "label: qsTr(\"Tempo of the show\")");
+    QVERIFY2(row.contains("hint: Core.tempo.status\n") && row.contains("onActivated: (i) => Core.tempo.source = choices[i].id"), qPrintable(row));
 }
 
 #include "backend_test.moc"

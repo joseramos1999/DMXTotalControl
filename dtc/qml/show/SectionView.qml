@@ -862,7 +862,7 @@ Rectangle {
     // rhythm) and Stop (they stop them), as in the top bar (each button
     // shows the rhythm of its scene with steps), and BeatGO. Where there is
     // room: the tempo of the show, a tenth at a time, its TAP (it flashes on
-    // the beat) and «On the 1»
+    // the beat) and «On the 1»; with more, where the tempo comes from
     Component {
         id: bpmContent
         ColumnLayout {
@@ -917,7 +917,7 @@ Rectangle {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: Core.exactBpm.toLocaleString(Qt.locale(), 'f', 1) + " BPM"
-                    color: view.textColor
+                    color: Core.tempo.locked && !Core.tempo.held ? Theme.readableOn(Theme.success, Theme.surface) : view.textColor
                     font { pixelSize: Theme.fontLarge; bold: true }
                 }
                 AppButton {
@@ -958,6 +958,67 @@ Rectangle {
                     enabled: !view.editing
                     ToolTip.text: qsTr("A beat now: the FX at the BPM of the show start again on it, all together"); ToolTip.visible: hovered
                     onPressed: Core.beatOne()
+                }
+            }
+            RowLayout {
+                objectName: "tempoSourceRow"
+                visible: view.height >= 260
+                Layout.fillWidth: true
+                spacing: 6
+                ComboBox {
+                    objectName: "tempoSource"
+                    Layout.fillWidth: true
+                    implicitHeight: 30
+                    readonly property var choices: Core.tempo.sources()
+                    model: choices.map(c => c.name)
+                    currentIndex: choices.findIndex(c => c.id === Core.tempo.source)
+                    enabled: !view.editing
+                    ToolTip.text: Core.tempo.status; ToolTip.visible: hovered
+                    onActivated: (i) => Core.tempo.source = choices[i].id
+                }
+                AppButton {
+                    objectName: "tempoHold"
+                    visible: Core.tempo.source !== "tap"
+                    text: qsTr("Hold")
+                    implicitHeight: 30
+                    highlighted: Core.tempo.held
+                    accentColor: Theme.warning
+                    enabled: !view.editing
+                    ToolTip.text: qsTr("The tempo stays as it is, whatever its source does"); ToolTip.visible: hovered
+                    onClicked: Core.tempo.held = !Core.tempo.held
+                }
+            }
+            RowLayout {
+                visible: view.height >= 260
+                Layout.fillWidth: true
+                spacing: 6
+                AppButton {
+                    objectName: "tempoHalf"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: "÷2"
+                    implicitHeight: 30
+                    enabled: !view.editing
+                    onClicked: Core.tempo.scale(false)
+                }
+                AppButton {
+                    objectName: "tempoTwice"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: "×2"
+                    implicitHeight: 30
+                    enabled: !view.editing
+                    onClicked: Core.tempo.scale(true)
+                }
+                AppButton {
+                    objectName: "tempoHalfBeat"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    text: "+½"
+                    implicitHeight: 30
+                    enabled: !view.editing
+                    ToolTip.text: qsTr("Moves the beat by half: when the light goes between the beats of the music"); ToolTip.visible: hovered
+                    onClicked: Core.tempo.halfBeat()
                 }
             }
             AppButton {

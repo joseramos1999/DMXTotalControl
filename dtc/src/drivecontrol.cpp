@@ -58,7 +58,7 @@ DriveControl::DriveControl(Doc *doc, QObject *parent)
 
 DriveControl::~DriveControl()
 {
-    setPulseEnabled(false);
+    detachCapture();
 }
 
 QSharedPointer<AudioCapture> DriveControl::inputCapture() const
@@ -76,6 +76,7 @@ bool DriveControl::attachCapture()
     // detection run there, the jumps are queued to this thread
     connect(capture.data(), SIGNAL(dataProcessed(double*,int,double,quint32)),
             this, SLOT(slotAudioData(double*,int,double,quint32)), Qt::DirectConnection);
+    connect(capture.data(), SIGNAL(beatHeard(double)), this, SLOT(slotBeatHeard(double)), Qt::DirectConnection);
     capture->registerBandsNumber(16);
     m_capture = capture;
     return true;
@@ -85,8 +86,7 @@ void DriveControl::detachCapture()
 {
     if (m_capture.isNull())
         return;
-    disconnect(m_capture.data(), SIGNAL(dataProcessed(double*,int,double,quint32)),
-               this, SLOT(slotAudioData(double*,int,double,quint32)));
+    disconnect(m_capture.data(), nullptr, this, nullptr);
     m_capture->unregisterBandsNumber(16);
     m_capture.clear();
     m_levelPermille.storeRelaxed(0);
@@ -100,9 +100,9 @@ void DriveControl::slotDocClearing()
 
 void DriveControl::slotDocCleared()
 {
-    if (m_pulseEnabled == false)
+    if (m_pulseEnabled == false && m_beatsWanted == false)
         return;
-    if (attachCapture() == false)
+    if (attachCapture() == false && m_pulseEnabled)
     {
         m_levelTimer->stop();
         m_pulseEnabled = false;
@@ -149,20 +149,36 @@ void DriveControl::setPulseEnabled(bool enable)
 
     if (enable)
     {
-        if (attachCapture() == false)
+        if (m_capture.isNull() && attachCapture() == false)
             return;
         m_levelTimer->start();
     }
     else
     {
         // (the input it listens to: the show may have another one now)
-        detachCapture();
+        if (m_beatsWanted == false)
+            detachCapture();
         m_levelTimer->stop();
         slotUpdateLevel();
     }
 
     m_pulseEnabled = enable;
     emit pulseEnabledChanged();
+}
+
+bool DriveControl::setBeatsWanted(bool wanted)
+{
+    if (wanted && m_capture.isNull() && attachCapture() == false)
+        return false;
+    m_beatsWanted = wanted;
+    if (wanted == false && m_pulseEnabled == false)
+        detachCapture();
+    return true;
+}
+
+bool DriveControl::beatsWanted() const
+{
+    return m_beatsWanted;
 }
 
 qreal DriveControl::threshold() const
@@ -200,13 +216,13 @@ QStringList DriveControl::audioInputs() const
 
 void DriveControl::restartInput()
 {
-    if (m_pulseEnabled == false)
+    if (m_pulseEnabled == false && m_beatsWanted == false)
         return;
 
     // the capture stops when nobody listens to it, and opens the input
     // chosen when it starts again
     detachCapture();
-    if (attachCapture() == false)
+    if (attachCapture() == false && m_pulseEnabled)
     {
         m_levelTimer->stop();
         m_pulseEnabled = false;
@@ -243,9 +259,18 @@ void DriveControl::slotAudioData(double *bands, int size, double maxMagnitude, q
     }
 }
 
+void DriveControl::slotBeatHeard(double bpm)
+{
+    // (the input may be on for the pulses only)
+    if (m_beatsWanted)
+        emit audioBeat(bpm);
+}
+
 void DriveControl::slotPulse()
 {
-    pulse();
+    // (the input may be on for its beats only)
+    if (m_pulseEnabled)
+        pulse();
 }
 
 void DriveControl::slotUpdateLevel()

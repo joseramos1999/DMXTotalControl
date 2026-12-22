@@ -306,9 +306,11 @@ void Win32MidiInputDevice::processSysExBuffer(HMIDIIN handle, MIDIHDR* header, b
 
 bool Win32MidiInputDevice::processMBC(int type)
 {
+    // DMX Total Control: the first clock after a start is the first beat, and
+    // the next one is 24 clocks later (they came 1 or 2 clocks early)
     if (type == MIDI_BEAT_START || type == MIDI_BEAT_STOP)
     {
-        m_mbc_counter = 1;
+        m_mbc_counter = MIDI_BEAT_CLOCK_PPQ - 1;
         return true;
     }
     else if (type == MIDI_BEAT_CONTINUE)
@@ -319,7 +321,7 @@ bool Win32MidiInputDevice::processMBC(int type)
     {
         if (m_mbc_counter == UINT_MAX)
         {
-            m_mbc_counter = 1;
+            m_mbc_counter = 0;
             return true;
         }
         m_mbc_counter++;

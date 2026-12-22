@@ -9584,6 +9584,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>Installed on this computer</source>
         <translation>Installato su questo computer</translation>
     </message>
+    <message>
+        <source>Tempo of the show</source>
+        <translation>Tempo dello show</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -14545,6 +14549,18 @@ Aggiungine alcune nella pagina Patch.</translation>
         <source>A beat now: the FX at the BPM of the show start again on it, all together</source>
         <translation>Un battito adesso: gli FX in «BPM dello show» ripartono da lì, tutti insieme</translation>
     </message>
+    <message>
+        <source>Hold</source>
+        <translation>Blocca</translation>
+    </message>
+    <message>
+        <source>The tempo stays as it is, whatever its source does</source>
+        <translation>Il tempo resta com’è, qualunque cosa faccia la sua origine</translation>
+    </message>
+    <message>
+        <source>Moves the beat by half: when the light goes between the beats of the music</source>
+        <translation>Sposta il battito di mezzo tempo: per quando la luce cade tra i battiti della musica</translation>
+    </message>
 </context>
 <context>
     <name>SelectedCuelist</name>
@@ -17747,6 +17763,57 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Nothing to redo</source>
         <translation>Niente da ripetere</translation>
+    </message>
+</context>
+<context>
+    <name>TempoSource</name>
+    <message>
+        <source>By hand (Tap)</source>
+        <translation>A mano (Tap)</translation>
+    </message>
+    <message>
+        <source>Listen to the music</source>
+        <translation>Ascolta la musica</translation>
+    </message>
+    <message>
+        <source>MIDI clock</source>
+        <translation>Clock MIDI</translation>
+    </message>
+    <message>
+        <source>DJ program (OS2L)</source>
+        <translation>Programma da DJ (OS2L)</translation>
+    </message>
+    <message>
+        <source>The BPM you tap or write</source>
+        <translation>Il BPM che batti o scrivi</translation>
+    </message>
+    <message>
+        <source>Held: it doesn't follow the beats</source>
+        <translation>Bloccato: non segue i battiti</translation>
+    </message>
+    <message>
+        <source>Following the beats</source>
+        <translation>Segue i battiti</translation>
+    </message>
+    <message>
+        <source>Listening: no beats yet</source>
+        <translation>In ascolto: ancora nessun battito</translation>
+    </message>
+    <message>
+        <source>There is no audio input</source>
+        <translation>Non c’è un ingresso audio</translation>
+    </message>
+    <message>
+        <source>No MIDI clock: turn its device on in Mappings</source>
+        <translation>Nessun clock MIDI: attiva il suo dispositivo in Mappature</translation>
+    </message>
+    <message>
+        <source>Waiting for the DJ program (port %1)</source>
+        <translation>In attesa del programma da DJ (porta %1)</translation>
+    </message>
+    <message>
+        <source>The network port can't be opened</source>
+        <translation>Impossibile aprire la porta di rete</translation>
     </message>
 </context>
 </TS>

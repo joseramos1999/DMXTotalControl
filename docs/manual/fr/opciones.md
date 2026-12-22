@@ -131,6 +131,12 @@ Enregistrer par-dessus un tel fichier (Enregistrer, « Enregistrer sous… »,
 ## Audio
 
 - **Entrée audio** : le micro ou l’entrée ligne qu’écoutent **Pulsation** et les matrices audio. **« Par défaut du système »** utilise celle du système d’exploitation. Pulsation change d’entrée immédiatement ; une matrice audio déjà en cours, à son prochain démarrage. Une entrée choisie qui n’est pas connectée pour l’instant apparaît comme « (non connectée) », et en attendant, celle par défaut est utilisée.
+- **Tempo du show** : d’où vient le BPM. Il appartient à cet ordinateur, pas au show. Les FX en « BPM du show », les scènes en BPM et les chases le suivent tout seuls.
+  - **« À la main (Tap) »** : celui que vous tapez ou écrivez, comme toujours.
+  - **« Écouter la musique »** : celui de la musique de l’entrée audio.
+  - **« Horloge MIDI »** : celui d’une table de mixage DJ ou d’un logiciel de musique. Activez d’abord son appareil dans [Mappages](mapeos.md).
+  - **« Logiciel de DJ (OS2L) »** : les battements d’un logiciel de DJ par le réseau. Le logiciel le trouve tout seul ; sinon, donnez-lui l’IP de cet ordinateur et le port affiché dessous. Windows peut vous demander l’autorisation pour le réseau.
+  - Dessous, vous lisez si les battements arrivent. S’ils se perdent, le dernier BPM continue. Quand vous le changez à la main (Tap, **−**, **+**, un fader ou une cue), il est **figé** : relâchez **Figer** dans la section [Rythme](show.md#types-de-section) du SHOW pour les suivre à nouveau.
 
 ## Shows récents
 

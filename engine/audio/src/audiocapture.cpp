@@ -349,7 +349,10 @@ void AudioCapture::run()
                 processData();
 
                 if (m_beatTracker->processAudio(m_audioBuffer, m_captureSize))
+                {
                     emit beatDetected(qRound(m_beatTracker->bpm()));
+                    emit beatHeard(m_beatTracker->bpm());
+                }
             }
             else
             {

@@ -79,6 +79,7 @@ MasterTimer::MasterTimer(Doc* doc)
     , m_anchorAt(-1)
     , m_anchors(0)
     , m_anchorOne(false)
+    , m_anchorPhase(0.0)
     , m_beatOrigin(0.0)
 {
     Q_ASSERT(doc != NULL);
@@ -617,11 +618,12 @@ qreal MasterTimer::beatPosition() const
     return m_beats.load();
 }
 
-void MasterTimer::anchorBeat(bool one)
+void MasterTimer::anchorBeat(bool one, double phase)
 {
     // (before the time, that the tick takes first)
     if (one)
         m_anchorOne.store(true);
+    m_anchorPhase.store(phase);
     m_anchorAt.store(m_beatClock.nsecsElapsed());
 }
 
@@ -662,7 +664,8 @@ void MasterTimer::advanceBeatClock(bool offline)
     if (at >= 0)
     {
         const double late = offline ? 0.0 : qBound(0.0, double(now - at) / 1e6 * bpm / 60000.0, step);
-        const double beat = std::round(beats - late);
+        const double phase = m_anchorPhase.load();
+        const double beat = std::round(beats - late - phase) + phase;
         beats = beat + late;
         if (m_anchorOne.exchange(false))
             m_beatOrigin.store(beat);

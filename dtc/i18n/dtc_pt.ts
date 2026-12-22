@@ -9584,6 +9584,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Installed on this computer</source>
         <translation>Instalado neste computador</translation>
     </message>
+    <message>
+        <source>Tempo of the show</source>
+        <translation>Tempo do show</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -14545,6 +14549,18 @@ Adicione alguns na página Patch.</translation>
         <source>A beat now: the FX at the BPM of the show start again on it, all together</source>
         <translation>Uma batida agora: os FX em “BPM do show” recomeçam nela, todos juntos</translation>
     </message>
+    <message>
+        <source>Hold</source>
+        <translation>Fixar</translation>
+    </message>
+    <message>
+        <source>The tempo stays as it is, whatever its source does</source>
+        <translation>O tempo fica como está, não importa o que a origem faça</translation>
+    </message>
+    <message>
+        <source>Moves the beat by half: when the light goes between the beats of the music</source>
+        <translation>Move a batida em meio tempo: para quando a luz cai entre as batidas da música</translation>
+    </message>
 </context>
 <context>
     <name>SelectedCuelist</name>
@@ -17747,6 +17763,57 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>Nothing to redo</source>
         <translation>Nada para refazer</translation>
+    </message>
+</context>
+<context>
+    <name>TempoSource</name>
+    <message>
+        <source>By hand (Tap)</source>
+        <translation>À mão (Tap)</translation>
+    </message>
+    <message>
+        <source>Listen to the music</source>
+        <translation>Ouvir a música</translation>
+    </message>
+    <message>
+        <source>MIDI clock</source>
+        <translation>Relógio MIDI</translation>
+    </message>
+    <message>
+        <source>DJ program (OS2L)</source>
+        <translation>Programa de DJ (OS2L)</translation>
+    </message>
+    <message>
+        <source>The BPM you tap or write</source>
+        <translation>O BPM que você marca ou escreve</translation>
+    </message>
+    <message>
+        <source>Held: it doesn't follow the beats</source>
+        <translation>Fixado: não segue as batidas</translation>
+    </message>
+    <message>
+        <source>Following the beats</source>
+        <translation>Seguindo as batidas</translation>
+    </message>
+    <message>
+        <source>Listening: no beats yet</source>
+        <translation>Ouvindo: ainda sem batidas</translation>
+    </message>
+    <message>
+        <source>There is no audio input</source>
+        <translation>Não há entrada de áudio</translation>
+    </message>
+    <message>
+        <source>No MIDI clock: turn its device on in Mappings</source>
+        <translation>Sem relógio MIDI: ative o dispositivo dele em Mapeamentos</translation>
+    </message>
+    <message>
+        <source>Waiting for the DJ program (port %1)</source>
+        <translation>Aguardando o programa de DJ (porta %1)</translation>
+    </message>
+    <message>
+        <source>The network port can't be opened</source>
+        <translation>Não é possível abrir a porta de rede</translation>
     </message>
 </context>
 </TS>

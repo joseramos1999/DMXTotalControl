@@ -28,6 +28,7 @@ set(SRC_FILES
     src/showparts.cpp src/showparts.h
     src/showsurface.cpp src/showsurface.h
     src/drivecontrol.cpp src/drivecontrol.h
+    src/temposource.cpp src/temposource.h
     src/effectexchange.cpp src/effectexchange.h
     src/qlcexchange.cpp src/qlcexchange.h
     src/livemixer.cpp src/livemixer.h
@@ -311,7 +312,7 @@ target_link_libraries(${module_name} PRIVATE
 # the GDTF-Share password, saved encrypted for the Windows user (DPAPI);
 # the power plan, read for its USB selective suspend (PowerGuard)
 if(WIN32)
-    target_link_libraries(${module_name} PRIVATE crypt32 powrprof)
+    target_link_libraries(${module_name} PRIVATE crypt32 powrprof dnsapi)
 endif()
 
 # The repository whose GitHub releases the updates come from

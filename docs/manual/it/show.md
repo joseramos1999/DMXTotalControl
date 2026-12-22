@@ -36,7 +36,7 @@ Premi **«Modifica»** per costruire la schermata e **«Fatto»** per tornare a 
 | **Mixer dal vivo** | Il [mixer](directo.md#mixer) di Live. |
 | **Orologio** | L'ora, con secondi e data facoltativi. |
 | **Timer** | Un cronometro o un conto alla rovescia. |
-| **Ritmo: GO e Stop** | **GO** e **Stop** grandi, come quelli della barra superiore (cambiano ciò che fanno i tasti delle scene), e **BeatGO**. Se la sezione è alta, anche il tempo dello show, con **−** e **+** per correggerlo di un decimo di BPM, **Tap** (lampeggia a tempo) e **Sull’1**. I tasti di scene a passi, di cuelist o di FX in «BPM dello show» contengono la loro barra del ritmo. |
+| **Ritmo: GO e Stop** | **GO** e **Stop** grandi, come quelli della barra superiore (cambiano ciò che fanno i tasti delle scene), e **BeatGO**. Se la sezione è alta, anche il tempo dello show, con **−** e **+** per correggerlo di un decimo di BPM, **Tap** (lampeggia a tempo) e **Sull’1**. Con più altezza, l'[origine del tempo](opciones.md#audio), **Blocca**, **÷2**, **×2** e **+½** (sposta il battito di mezzo tempo). I tasti di scene a passi, di cuelist o di FX in «BPM dello show» contengono la loro barra del ritmo. |
 | **Note** | Un tuo testo, della dimensione che vuoi. |
 | **In riproduzione ora** | Ciò che è in riproduzione, con un tasto per fermarlo. |
 | **Manopole e ruote** | Una tabella di manopole o di rotelle infinite. |

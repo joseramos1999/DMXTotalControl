@@ -156,6 +156,8 @@ signals:
      *  which case the receiver has to derive the tempo from the
      *  spacing of the beat signals. */
     void beatDetected(int bpm);
+    /** DMX Total Control: the same beat, its tempo with the fractions */
+    void beatHeard(double bpm);
 
 protected:
     QMutex m_mutex;

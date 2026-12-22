@@ -60,6 +60,7 @@ add_executable(dtc_backend_test
     ../src/showparts.cpp ../src/showparts.h
     ../src/showsurface.cpp ../src/showsurface.h
     ../src/drivecontrol.cpp ../src/drivecontrol.h
+    ../src/temposource.cpp ../src/temposource.h
     ../src/effectexchange.cpp ../src/effectexchange.h
     ../src/qlcexchange.cpp ../src/qlcexchange.h
     ../src/livemixer.cpp ../src/livemixer.h
@@ -256,7 +257,7 @@ target_link_libraries(dtc_backend_test PRIVATE Qt${QT_MAJOR_VERSION}::Qml)
 target_link_libraries(dtc_backend_test PRIVATE Qt${QT_MAJOR_VERSION}::Quick)
 # (GdtfShare: the saved password, DPAPI; PowerGuard: the power plan)
 if(WIN32)
-    target_link_libraries(dtc_backend_test PRIVATE crypt32 powrprof)
+    target_link_libraries(dtc_backend_test PRIVATE crypt32 powrprof dnsapi)
 endif()
 set_target_properties(dtc_backend_test PROPERTIES AUTORCC ON)
 

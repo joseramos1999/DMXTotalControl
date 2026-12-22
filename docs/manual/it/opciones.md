@@ -131,6 +131,12 @@ Salvare sopra un file così (Salva, «Salva come…», «Torna a questa versione
 ## Audio
 
 - **Ingresso audio**: il microfono o l'ingresso di linea che ascoltano **Impulso** e le matrici audio. **«Predefinito del sistema»** usa quello del sistema operativo. Impulso cambia ingresso subito; una matrice audio già in riproduzione, al suo prossimo avvio. Un ingresso scelto che ora non è collegato appare come «(non collegato)», e nel frattempo si usa quello predefinito.
+- **Tempo dello show**: da dove viene il BPM. È di questo computer, non dello show. Gli FX in «BPM dello show», le scene in BPM e i chase lo seguono da soli.
+  - **«A mano (Tap)»**: quello che batti con Tap o scrivi, come sempre.
+  - **«Ascolta la musica»**: quello della musica dell'ingresso audio.
+  - **«Clock MIDI»**: quello di un mixer da DJ o di un programma di musica. Attiva prima il suo dispositivo in [Mappature](mapeos.md).
+  - **«Programma da DJ (OS2L)»**: i battiti di un programma da DJ via rete. Il programma lo trova da solo; se no, dagli l'IP di questo computer e la porta che si legge sotto. Windows può chiederti il permesso per la rete.
+  - Sotto si legge se arrivano i battiti. Se si perdono, continua l'ultimo BPM. Quando lo cambi a mano (Tap, **−**, **+**, un fader o una cue) resta **bloccato**: rilascia **Blocca** nella sezione [Ritmo](show.md#tipi-di-sezione) dello SHOW per tornare a seguirli.
 
 ## Show recenti
 

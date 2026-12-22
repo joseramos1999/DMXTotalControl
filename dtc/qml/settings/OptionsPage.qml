@@ -873,6 +873,17 @@ Item {
                                 onActivated: (i) => Core.settings.audioInput = (i === 0 ? "" : inputs[i - 1])
                             }
                         }
+                        OptionRow {
+                            label: qsTr("Tempo of the show")
+                            hint: Core.tempo.status
+                            ComboBox {
+                                Layout.preferredWidth: 300
+                                readonly property var choices: Core.tempo.sources()
+                                model: choices.map(c => c.name)
+                                currentIndex: choices.findIndex(c => c.id === Core.tempo.source)
+                                onActivated: (i) => Core.tempo.source = choices[i].id
+                            }
+                        }
 
                         SectionTitle { text: qsTr("Recent shows") }
                         Repeater {

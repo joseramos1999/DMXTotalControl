@@ -220,6 +220,7 @@ DtcCore::DtcCore(QObject *parent)
     m_effects->setHeldByFader(heldByFader);
     m_timeline->setHeldByFader(heldByFader);
     m_drive = new DriveControl(m_doc, this);
+    m_tempo = new TempoSource(m_doc, m_drive, this);
     m_mixer = new LiveMixer(m_doc, this);
     m_surface->setMixer(m_mixer);
     // the protected special effects (CO2, flames...): the gate of the output
@@ -499,9 +500,12 @@ DtcCore::~DtcCore()
     // the identify output of the patch, too: Doc is deleted before the other children
     delete m_patch;
     m_patch = nullptr;
-    // and the audio input of the pulses
+    // and the audio input of the pulses and of the beats (first: its thread
+    // tells them to the tempo)
     delete m_drive;
     m_drive = nullptr;
+    delete m_tempo;
+    m_tempo = nullptr;
     // and the movement speed faders of the SHOW
     delete m_surface;
     m_surface = nullptr;
@@ -675,6 +679,11 @@ DriveControl *DtcCore::drive() const
     return m_drive;
 }
 
+TempoSource *DtcCore::tempo() const
+{
+    return m_tempo;
+}
+
 LiveMixer *DtcCore::mixer() const
 {
     return m_mixer;
@@ -811,6 +820,7 @@ int DtcCore::bpm() const
 void DtcCore::setBpm(int bpm)
 {
     bpm = qBound(20, bpm, 300);
+    m_tempo->hold();
     // (a tapped tempo with fractions is no whole number yet)
     if (qFuzzyCompare(qreal(bpm), exactBpm()))
         return;
@@ -834,6 +844,7 @@ void DtcCore::tapTempo(qint64 now)
     if (since >= 0 && since < 100)
         return;
     m_tapLast = now;
+    m_tempo->hold();
     // each press is a beat of the show: its beat goes to it, at the same
     // tempo too (the FX at the BPM of the show, the chases on it)
     m_doc->masterTimer()->anchorBeat();
@@ -862,6 +873,7 @@ void DtcCore::beatOne()
 
 void DtcCore::nudgeBpm(qreal by)
 {
+    m_tempo->hold();
     const qreal bpm = qBound(20.0, qRound((exactBpm() + by) * 10) / 10.0, 300.0);
     if (qFuzzyCompare(bpm, exactBpm()))
         return;

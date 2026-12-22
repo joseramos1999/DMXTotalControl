@@ -131,6 +131,12 @@ Das Speichern über eine solche Datei (Speichern, „Speichern unter…“, „Z
 ## Audio
 
 - **Audioeingang**: das Mikrofon oder der Line-Eingang, den **Puls** und die Audio-Matrizen abhören. **„Systemstandard“** verwendet den des Betriebssystems. Puls wechselt den Eingang sofort; eine Audio-Matrix, die schon läuft, bei ihrem nächsten Start. Ein gewählter Eingang, der gerade nicht verbunden ist, erscheint als „(nicht verbunden)“, und solange wird der Standardeingang verwendet.
+- **Tempo der Show**: woher das BPM kommt. Es gehört zu diesem Computer, nicht zur Show. Die FX auf „BPM der Show“, die Szenen in BPM und die Chases folgen ihm von selbst.
+  - **„Von Hand (Tap)“**: das, das Sie tippen oder eingeben, wie immer.
+  - **„Der Musik zuhören“**: das der Musik am Audioeingang.
+  - **„MIDI-Clock“**: das eines DJ-Mixers oder Musikprogramms. Schalten Sie zuerst sein Gerät unter [Zuordnungen](mapeos.md) ein.
+  - **„DJ-Programm (OS2L)“**: die Schläge eines DJ-Programms über das Netzwerk. Das Programm findet es von selbst; sonst geben Sie ihm die IP dieses Computers und den Port, der darunter steht. Windows fragt eventuell nach der Erlaubnis für das Netzwerk.
+  - Darunter steht, ob die Schläge kommen. Gehen sie verloren, läuft das letzte BPM weiter. Ändern Sie es von Hand (Tap, **−**, **+**, ein Fader oder eine Cue), wird es **gehalten**: Lösen Sie **Halten** im Bereich [Rhythmus](show.md#bereichstypen) des SHOW, um ihnen wieder zu folgen.
 
 ## Letzte Shows
 

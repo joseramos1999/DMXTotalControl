@@ -131,6 +131,12 @@ Salvar por cima de um arquivo assim (Salvar, “Salvar como…”, “Voltar a e
 ## Áudio
 
 - **Entrada de áudio**: o microfone ou a entrada de linha que o **Pulso** e as matrizes de áudio escutam. **“Padrão do sistema”** usa a que o sistema operacional tiver. O Pulso muda de entrada na hora; uma matriz de áudio que já esteja rodando, na próxima vez que iniciar. Uma entrada escolhida que agora não está conectada aparece como “(não conectada)”, e enquanto isso é usada a padrão.
+- **Tempo do show**: de onde vem o BPM. É deste computador, não do show. Os FX em “BPM do show”, as cenas em BPM e os chases o seguem sozinhos.
+  - **“À mão (Tap)”**: o que você marca com Tap ou escreve, como sempre.
+  - **“Ouvir a música”**: o da música da entrada de áudio.
+  - **“Relógio MIDI”**: o de um mixer de DJ ou de um programa de música. Ative antes o dispositivo dele em [Mapeamentos](mapeos.md).
+  - **“Programa de DJ (OS2L)”**: as batidas de um programa de DJ pela rede. O programa o encontra sozinho; se não, dê a ele o IP deste computador e a porta que aparece embaixo. O Windows pode pedir permissão para a rede.
+  - Embaixo se lê se as batidas chegam. Se elas se perdem, continua o último BPM. Ao marcá-lo à mão (Tap, **−**, **+**, um fader ou uma cue) ele fica **fixado**: solte **Fixar** na seção [Ritmo](show.md#tipos-de-seção) do SHOW para voltar a segui-las.
 
 ## Shows recentes
 

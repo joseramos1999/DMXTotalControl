@@ -131,6 +131,12 @@ Saving over such a file (Save, “Save as…”, “Back to this version”) ask
 ## Audio
 
 - **Audio input**: the microphone or line input that **Pulse** and the audio matrices listen to. **“System default”** uses the one set in the operating system. Pulse changes input at once; an audio matrix that is already playing, the next time it starts. A chosen input that is not connected now shows as “(not connected)”, and meanwhile the default one is used.
+- **Tempo of the show**: where the BPM comes from. It belongs to this computer, not to the show. The FX at “BPM of the show”, the scenes in BPM and the chases follow it by themselves.
+  - **“By hand (Tap)”**: the one you tap or write, as always.
+  - **“Listen to the music”**: the one of the music in the audio input.
+  - **“MIDI clock”**: the one of a DJ mixer or a music program. Turn its device on first in [Mappings](mapeos.md).
+  - **“DJ program (OS2L)”**: the beats of a DJ program over the network. The program finds it by itself; if not, give it the IP of this computer and the port shown below. Windows may ask you for permission for the network.
+  - Below you read whether the beats come. If they are lost, the last BPM goes on. When you change it by hand (Tap, **−**, **+**, a fader or a cue) it is **held**: release **Hold** in the [Rhythm](show.md#section-types) section of the SHOW to follow them again.
 
 ## Recent shows
 

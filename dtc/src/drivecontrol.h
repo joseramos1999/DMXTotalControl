@@ -26,6 +26,8 @@
 #include <QObject>
 #include <QStringList>
 
+#include <atomic>
+
 #include "function.h"
 
 class AudioCapture;
@@ -59,6 +61,11 @@ public:
     bool pulseEnabled() const;
     void setPulseEnabled(bool enable);
 
+    /** The beats of the music, for the tempo of the show (audioBeat): they
+     *  share the audio input with Pulse. False when there is none */
+    bool setBeatsWanted(bool wanted);
+    bool beatsWanted() const;
+
     qreal threshold() const;
     void setThreshold(qreal threshold);
 
@@ -77,6 +84,8 @@ signals:
     /** A BeatGO or a pulse just happened, for the UI */
     void beatGoTriggered();
     void pulseTriggered();
+    /** A beat of the music, from the audio capture thread */
+    void audioBeat(double bpm);
 
 protected:
     /** The audio input of the pulses: the one of the show (the Doc deletes it
@@ -86,6 +95,7 @@ protected:
 private slots:
     /** From the audio capture thread */
     void slotAudioData(double *bands, int size, double maxMagnitude, quint32 power);
+    void slotBeatHeard(double bpm);
     void slotPulse();
     void slotUpdateLevel();
     void slotDocClearing();
@@ -100,7 +110,9 @@ private:
 private:
     Doc *m_doc;
     bool m_pulseEnabled;
-    /** The input listened to while Pulse is on */
+    /** (read in the audio capture thread too) */
+    std::atomic<bool> m_beatsWanted { false };
+    /** The input listened to while Pulse is on or the beats are wanted */
     QSharedPointer<AudioCapture> m_capture;
     QTimer *m_levelTimer;
     qreal m_level;

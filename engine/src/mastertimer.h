@@ -345,8 +345,9 @@ public:
     /** DMX Total Control: a beat now (the show TAP): at the next tick the
      *  clock goes to the whole beat nearest to the time of the call (a beat
      *  when that is ahead). $one («On the 1»): that beat is the first of the
-     *  music from now on (beatOrigin). Any thread */
-    void anchorBeat(bool one = false);
+     *  music from now on (beatOrigin). $phase: not on the beat but that far
+     *  in it (0.5: between two). Any thread */
+    void anchorBeat(bool one = false, double phase = 0.0);
     /** DMX Total Control: the whole beat the FX at the BPM of the show count
      *  from (anchorBeat). The clock itself never goes back to 0: the chasers
      *  and the Chase cuelists keep their ends on it */
@@ -383,6 +384,7 @@ private:
     std::atomic<qint64> m_anchorAt;
     std::atomic<int> m_anchors;
     std::atomic<bool> m_anchorOne;
+    std::atomic<double> m_anchorPhase;
     std::atomic<double> m_beatOrigin;
 };
 

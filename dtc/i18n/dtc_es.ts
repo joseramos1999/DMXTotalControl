@@ -9585,6 +9585,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Installed on this computer</source>
         <translation>Instalado en este ordenador</translation>
     </message>
+    <message>
+        <source>Tempo of the show</source>
+        <translation>Tempo del show</translation>
+    </message>
 </context>
 <context>
     <name>OutputsPage</name>
@@ -14546,6 +14550,18 @@ Añádelos en la página Patch.</translation>
         <source>A beat now: the FX at the BPM of the show start again on it, all together</source>
         <translation>Un pulso ahora: los FX en «BPM del show» empiezan de nuevo en él, todos a la vez</translation>
     </message>
+    <message>
+        <source>Hold</source>
+        <translation>Fijar</translation>
+    </message>
+    <message>
+        <source>The tempo stays as it is, whatever its source does</source>
+        <translation>El tempo se queda como está, haga lo que haga su origen</translation>
+    </message>
+    <message>
+        <source>Moves the beat by half: when the light goes between the beats of the music</source>
+        <translation>Mueve el pulso medio tiempo: para cuando la luz va entre los golpes de la música</translation>
+    </message>
 </context>
 <context>
     <name>SelectedCuelist</name>
@@ -17748,6 +17764,57 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Nothing to redo</source>
         <translation>Nada que rehacer</translation>
+    </message>
+</context>
+<context>
+    <name>TempoSource</name>
+    <message>
+        <source>By hand (Tap)</source>
+        <translation>A mano (Tap)</translation>
+    </message>
+    <message>
+        <source>Listen to the music</source>
+        <translation>Escuchar la música</translation>
+    </message>
+    <message>
+        <source>MIDI clock</source>
+        <translation>Reloj MIDI</translation>
+    </message>
+    <message>
+        <source>DJ program (OS2L)</source>
+        <translation>Programa de DJ (OS2L)</translation>
+    </message>
+    <message>
+        <source>The BPM you tap or write</source>
+        <translation>El BPM que marcas o escribes</translation>
+    </message>
+    <message>
+        <source>Held: it doesn't follow the beats</source>
+        <translation>Fijado: no sigue los pulsos</translation>
+    </message>
+    <message>
+        <source>Following the beats</source>
+        <translation>Siguiendo los pulsos</translation>
+    </message>
+    <message>
+        <source>Listening: no beats yet</source>
+        <translation>Escuchando: aún no hay pulsos</translation>
+    </message>
+    <message>
+        <source>There is no audio input</source>
+        <translation>No hay entrada de audio</translation>
+    </message>
+    <message>
+        <source>No MIDI clock: turn its device on in Mappings</source>
+        <translation>Sin reloj MIDI: activa su dispositivo en Mapeos</translation>
+    </message>
+    <message>
+        <source>Waiting for the DJ program (port %1)</source>
+        <translation>Esperando al programa de DJ (puerto %1)</translation>
+    </message>
+    <message>
+        <source>The network port can't be opened</source>
+        <translation>No se puede abrir el puerto de red</translation>
     </message>
 </context>
 </TS>

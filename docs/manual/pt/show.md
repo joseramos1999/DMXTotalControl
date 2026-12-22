@@ -36,7 +36,7 @@ Pressione **“Editar”** para montar a tela e **“Concluído”** para voltar
 | **Mixer ao vivo** | O [mixer](directo.md#mixer) de Ao vivo. |
 | **Relógio** | A hora, com segundos e data opcionais. |
 | **Temporizador** | Um cronômetro ou uma contagem regressiva. |
-| **Ritmo: GO e Stop** | **GO** e **Stop** grandes, como os da barra superior (mudam o que os botões das cenas fazem), e **BeatGO**. Se a seção for alta, também o tempo do show, com **−** e **+** para corrigi-lo em um décimo de BPM, **Tap** (pisca na batida) e **No 1**. Os botões de cenas com passos, cuelists ou FX em “BPM do show” têm dentro a barra do ritmo. |
+| **Ritmo: GO e Stop** | **GO** e **Stop** grandes, como os da barra superior (mudam o que os botões das cenas fazem), e **BeatGO**. Se a seção for alta, também o tempo do show, com **−** e **+** para corrigi-lo em um décimo de BPM, **Tap** (pisca na batida) e **No 1**. Com mais altura, a [origem do tempo](opciones.md#áudio), **Fixar**, **÷2**, **×2** e **+½** (move a batida em meio tempo). Os botões de cenas com passos, cuelists ou FX em “BPM do show” têm dentro a barra do ritmo. |
 | **Notas** | Um texto seu, do tamanho que você quiser. |
 | **Rodando agora** | O que está rodando, com um botão para pará-lo. |
 | **Dials e rodas** | Uma tabela de dials ou rodas sem fim. |
