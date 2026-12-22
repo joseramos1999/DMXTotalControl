@@ -65,16 +65,19 @@ Popup {
     /** What $plan leaves out */
     function leftText(plan) {
         const parts = []
-        if (plan.lost.length > 0) {
-            const names = plan.lost.map(t => t.startsWith("FX: ") ? "FX · " + Theme.fxParamLabel(t.slice(4), "") : t)
-            parts.push(qsTr("They have nothing like it: %1").arg(names.slice(0, 8).join(", ")
-                       + (names.length > 8 ? " +" + (names.length - 8) : "")))
-        }
+        if (plan.lost.length > 0)
+            parts.push(Theme.lostText(plan.lost))
         if (plan.skipped > 0)
             parts.push(qsTr("%n fixture(s) left out: a protected special effect, or a fixture without its definition, only takes it from one of its own type", "", plan.skipped))
         if (plan.others > 0)
             parts.push(Theme.notCopied(plan.others))
         return parts.join("\n")
+    }
+
+    // (another show: they aren't there any more)
+    Connections {
+        target: Core.clone
+        function onForgotten() { dialog.close() }
     }
 
     parent: Overlay.overlay
@@ -149,7 +152,7 @@ Popup {
                 const n = dialog.plan.scenes + dialog.plan.cuelists
                 return n === 0 ? qsTr("The ones chosen aren't in any scene or cuelist.")
                      : dialog.done !== null ? qsTr("Copied in %n scene(s) or cuelist(s).", "", n)
-                                            : qsTr("%n scene(s) or cuelist(s) will change.", "", n)
+                                            : Theme.willChange(dialog.plan)
             }
             color: Theme.text
         }

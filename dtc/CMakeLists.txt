@@ -194,6 +194,7 @@ set(QML_FILES
     qml/programmer/LiveUpdateDialog.qml
     qml/patch/DuplicateDialog.qml
     qml/patch/CloneDialog.qml
+    qml/patch/ChangeFixtureDialog.qml
     qml/programmer/FeaturesView.qml
     qml/programmer/FxPanel.qml
     # FX ola B: the macro browser of Programar › FX, what it shows (the backend test)

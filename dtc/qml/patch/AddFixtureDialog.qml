@@ -49,6 +49,8 @@ Popup {
      *  a fixture type of a table, with $pickChannels channels) */
     property bool pickOnly: false
     property string pickFor: ""
+    /** (not for a table: to change the fixtures $pickFor for it) */
+    property bool pickToChange: false
     property int pickChannels: 0
     signal picked(string manufacturer, string model, string mode)
 
@@ -338,7 +340,7 @@ Popup {
                     Text {
                         Layout.columnSpan: 2
                         Layout.fillWidth: true
-                        visible: dialog.pickOnly
+                        visible: dialog.pickOnly && !dialog.pickToChange
                         wrapMode: Text.WordWrap
                         text: dialog.isDimmer ? qsTr("A generic dimmer with the channels of the table")
                               : dialog.pickChannels > 0 ? qsTr("The table says %n channel(s)", "", dialog.pickChannels)

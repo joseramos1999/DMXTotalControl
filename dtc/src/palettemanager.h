@@ -31,6 +31,7 @@
 class QXmlStreamReader;
 class QXmlStreamWriter;
 class PatchManager;
+class FixtureMatch;
 class Programmer;
 class QLCChannel;
 class Fixture;
@@ -59,6 +60,7 @@ class Doc;
 class PaletteManager : public QObject
 {
     Q_OBJECT
+    friend class FixtureClone;
 
     /** [{ id, type, number, name, code, color, fixtures, spread, scenes }] by
      *  type and number (code: "COL 2", as the command line says it; spread:
@@ -154,6 +156,11 @@ public:
      *  takes them back */
     QList<QPair<int, quint32>> placeLike(const QList<quint32> &takers, const QHash<quint32, quint32> &sourceOf);
     void forgetPlaces(const QList<QPair<int, quint32>> &placed);
+    /** Fixtures that are of another type now ($matches): what was recorded on
+     *  them is what it is there. @return the palettes it changed: refresh() */
+    QSet<int> retype(const QHash<quint32, FixtureMatch> &matches);
+    /** What uses the palettes $ids follows them */
+    void refresh(const QSet<int> &ids, const QSet<quint32> *retyped = nullptr);
 
     /** The colour $fixture shows with $values (channel -> value): its emitters
      *  (white on the three), else the slot of its wheel */
@@ -278,7 +285,7 @@ private:
      *  values $refs */
     int liveState(const Palette &palette, int groupId, const QHash<QPair<quint32, quint32>, int> &refs) const;
     /** The palette changed: the programmer and the scenes that use it follow */
-    void propagate(int id);
+    void propagate(int id, const QSet<quint32> *retyped = nullptr);
     /** The programmer values of the selection (or of $channels) now come from the palette */
     void linkProgrammer(int id, const QSet<QPair<quint32, quint32>> *channels = nullptr);
     int nextNumber(const QString &type) const;

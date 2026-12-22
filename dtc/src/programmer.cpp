@@ -353,7 +353,13 @@ QStringList Programmer::keysOf(const Fixture *fxi) const
     if (cached != m_keyCache.constEnd() && cached->first == fxi->fixtureMode() &&
         cached->second.count() == int(fxi->channels()))
         return cached->second;
+    const QStringList keys = attributeKeys(fxi);
+    m_keyCache.insert(fxi->id(), qMakePair(static_cast<const void *>(fxi->fixtureMode()), keys));
+    return keys;
+}
 
+QStringList Programmer::attributeKeys(const Fixture *fxi)
+{
     // by function, so "Red", "R" and "Rojo" of two fixtures are one attribute
     QStringList keys;
     for (quint32 c = 0; c < fxi->channels(); c++)
@@ -391,7 +397,6 @@ QStringList Programmer::keysOf(const Fixture *fxi) const
     const quint32 master = FXScene::channelFor(fxi, QStringLiteral("dimmer"), &fine);
     toFront(QStringLiteral("dimmer"), master);
     toFront(QStringLiteral("dimmer fine"), fine);
-    m_keyCache.insert(fxi->id(), qMakePair(static_cast<const void *>(fxi->fixtureMode()), keys));
     return keys;
 }
 

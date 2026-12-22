@@ -524,10 +524,13 @@ static bool aimable(const Fixture *fxi)
     return false;
 }
 
-AimMount PatchManager::aimMount(quint32 id, bool *guessed) const
+AimMount PatchManager::aimMount(quint32 id, bool *guessed, const Fixture *as) const
 {
     AimMount mount;
-    const AimSetup setup = m_aims.value(id);
+    AimSetup setup = m_aims.value(id);
+    // (as another model: what was set for this one says nothing of it)
+    if (as != nullptr && sameModel(as, m_doc->fixture(id)) == false)
+        setup.panRange = setup.tiltRange = 0;
     MonitorProperties *monitor = m_doc->monitorProperties();
     if (monitor != nullptr && monitor->containsFixture(id))
     {
@@ -540,7 +543,7 @@ AimMount PatchManager::aimMount(quint32 id, bool *guessed) const
 
     // the travel: its own, its definition's, or the usual one of a moving head
     int panDefinition = 0, tiltDefinition = 0;
-    const Fixture *fxi = m_doc->fixture(id);
+    const Fixture *fxi = as != nullptr ? as : m_doc->fixture(id);
     if (fxi != nullptr && fxi->fixtureMode() != nullptr)
     {
         const QLCPhysical physical = fxi->fixtureMode()->physical();

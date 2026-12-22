@@ -595,6 +595,12 @@ private:
     QString channelKey(quint32 fixtureId, quint32 channel) const;
     /** The attribute of each channel of a fixture, by function (cached) */
     QStringList keysOf(const Fixture *fixture) const;
+
+public:
+    /** The attribute of each channel of $fxi (attributeKey), of the show or not */
+    static QStringList attributeKeys(const Fixture *fxi);
+
+private:
     /** Every fixture in the reading order of the plan (PlanOrder); with
      *  groups isolated, only theirs */
     QList<quint32> spatialOrder() const;

@@ -873,7 +873,7 @@ Item {
                     objectName: "patchCopy"
                     iconGlyph: Theme.iconCopy
                     enabled: page.selectedIds.length > 0
-                    ToolTip.text: qsTr("Duplicate the selected fixtures, or give them the programming of others")
+                    ToolTip.text: qsTr("Duplicate the selected fixtures, change them for another model, or give them the programming of others")
                     ToolTip.visible: hovered
                     ToolTip.delay: 500
                     Accessible.name: qsTr("Duplicate")
@@ -890,6 +890,11 @@ Item {
                             glyph: Theme.iconImport
                             enabled: page.selectedIds.length < page.fixtures.length
                             onTriggered: cloneDialog.edit(page.selectedIds)
+                        }
+                        ActionMenuItem {
+                            text: qsTr("Change fixture…")
+                            glyph: Theme.iconRefresh
+                            onTriggered: changeDialog.edit(page.selectedFixtures())
                         }
                     }
                 }
@@ -2059,6 +2064,12 @@ Item {
             hint: enabled ? "" : qsTr("One at a time")
             onTriggered: editDialog.edit(page.selectedFixtures()[0])
         }
+        ActionMenuItem {
+            text: qsTr("Change fixture…")
+            glyph: Theme.iconRefresh
+            tip: qsTr("Another model or mode for them: they go on doing what they did")
+            onTriggered: changeDialog.edit(page.selectedFixtures())
+        }
         // the grand master doesn't lower them (house lights, a media server):
         // on when all of them are, halfway when some are; a click sets them all
         ActionMenuItem {
@@ -2201,6 +2212,7 @@ Item {
         onDuplicated: (ids, text) => { page.selectedIds = ids; page.message(text, false) }
     }
     CloneDialog { id: cloneDialog; focus: true }
+    ChangeFixtureDialog { id: changeDialog; focus: true }
     PatchSheetDialog {
         id: sheetDialog
         focus: true

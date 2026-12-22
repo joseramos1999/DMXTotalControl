@@ -422,6 +422,17 @@ QList<SafetyManager::ParkEntry> SafetyManager::parks() const
     return m_parks.values();
 }
 
+void SafetyManager::putParks(const QSet<quint32> &ids, const QList<ParkEntry> &parks)
+{
+    bool changed = parks.isEmpty() == false;
+    for (quint32 id : ids)
+        changed = dropParks(id) || changed;
+    for (const ParkEntry &park : parks)
+        m_parks.insert(qMakePair(park.fixture, park.channel), park);
+    if (changed)
+        parksEdited();
+}
+
 void SafetyManager::slotFixtureRemoved(quint32 id)
 {
     // (a show that goes: cleared all at once)

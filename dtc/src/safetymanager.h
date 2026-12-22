@@ -267,6 +267,8 @@ public:
     Q_INVOKABLE QVariantMap channelMarks(int universe) const;
     /** The parks, by fixture and channel (tests) */
     QList<ParkEntry> parks() const;
+    /** The parks of $ids are $parks again (FixtureClone::undo) */
+    void putParks(const QSet<quint32> &ids, const QList<ParkEntry> &parks);
 
     /** The parks into the section of DMX Total Control (nothing without any) */
     void saveXML(QXmlStreamWriter *doc) const;

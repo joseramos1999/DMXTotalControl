@@ -26,6 +26,7 @@
 #include <cmath>
 
 #include "palettemanager.h"
+#include "fixtureclone.h"
 #include "patchmanager.h"
 #include "programmer.h"
 
@@ -892,14 +893,14 @@ bool PaletteManager::replace(int id)
     return true;
 }
 
-void PaletteManager::propagate(int id)
+void PaletteManager::propagate(int id, const QSet<quint32> *retyped)
 {
     // the programmer: its values of the palette take the new ones
     QHash<QPair<quint32, quint32>, int> refs = m_programmer->paletteRefs();
     bool dropped = false;
     for (auto it = refs.begin(); it != refs.end();)
     {
-        if (it.value() != id)
+        if (it.value() != id || (retyped != nullptr && retyped->contains(it.key().first) == false))
         {
             ++it;
             continue;
@@ -921,6 +922,10 @@ void PaletteManager::propagate(int id)
     // (what it held before has the values the palette had)
     m_programmer->forgetHistory();
     emit looksOutdated();
+    // (fixtures that are another one now: what is recorded with it on them
+    // has its values already, and on the others nothing changed)
+    if (retyped != nullptr)
+        return;
 
     // the scenes recorded with it
     for (auto f = m_sceneRefs.begin(); f != m_sceneRefs.end(); ++f)
@@ -1088,13 +1093,61 @@ void PaletteManager::forgetPlaces(const QList<QPair<int, quint32>> &placed)
         if (p != nullptr && p->places.remove(fixture) > 0)
             changed.insert(id);
     }
-    if (changed.isEmpty())
+    refresh(changed);
+}
+
+void PaletteManager::refresh(const QSet<int> &ids, const QSet<quint32> *retyped)
+{
+    if (ids.isEmpty())
         return;
-    for (int id : std::as_const(changed))
-        propagate(id);
+    for (int id : ids)
+        propagate(id, retyped);
     m_doc->setModified();
     emit palettesChanged();
     slotStatesChanged();
+}
+
+QSet<int> PaletteManager::retype(const QHash<quint32, FixtureMatch> &matches)
+{
+    QSet<int> changed;
+    for (Palette &p : m_palettes)
+    {
+        const QList<Entry> had = p.entries;
+        for (Entry &e : p.entries)
+        {
+            const auto match = matches.constFind(e.fixture);
+            if (match == matches.cend() || sameType(e, match->from()) == false)
+                continue;
+            // (others of the type it was take it from here: it stays theirs)
+            const auto follows = [&](const Fixture *fxi) {
+                return matches.contains(fxi->id()) == false && sameType(e, fxi) &&
+                       std::none_of(had.cbegin(), had.cend(), [&](const Entry &o) {
+                           return matches.contains(o.fixture) == false && sameType(o, fxi);
+                       });
+            };
+            const QList<Fixture *> fixtures = m_doc->fixtures();
+            if (std::any_of(fixtures.cbegin(), fixtures.cend(), follows))
+                continue;
+            const QMap<quint32, uchar> values = valuesOf(e);
+            const QMap<quint32, uchar> its = match->values(values, values, nullptr);
+            Entry now { e.fixture, match->to()->typeManufacturer(), match->to()->typeModel(), match->to()->typeMode(), {} };
+            const QStringList keys = Programmer::attributeKeys(match->to());
+            for (auto it = its.cbegin(); it != its.cend(); ++it)
+            {
+                const QLCChannel *ch = match->to()->channel(it.key());
+                if (records(p.type, ch) == false)
+                    continue;
+                const QLCCapability *cap = ch->capabilities().count() > 1 ? ch->searchCapability(it.value()) : nullptr;
+                now.values.append({ it.key(), keys.at(int(it.key())), cap != nullptr ? cap->name() : QString(), it.value() });
+            }
+            // (one that says nothing there goes on saying what it said)
+            if (now.values.isEmpty())
+                continue;
+            e = now;
+            changed.insert(p.id);
+        }
+    }
+    return changed;
 }
 
 int PaletteManager::placeFixtures(Palette &p, const QList<quint32> &ordered, bool again)

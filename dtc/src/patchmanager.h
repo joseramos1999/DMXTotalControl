@@ -27,6 +27,7 @@
 #include <QHash>
 #include <QPair>
 #include <QSet>
+#include <QSharedPointer>
 #include <QStringList>
 #include <QVariant>
 #include <functional>
@@ -155,6 +156,51 @@ public:
      */
     Q_INVOKABLE QString updateFixture(quint32 id, const QString &name, const QString &mode,
                                       int universe, int address);
+
+    /*********************************************************************
+     * Another model, or mode, for a fixture (FixtureClone::change)
+     *********************************************************************/
+    /** What the fixture $id is from now on: $def null, a generic dimmer of
+     *  $channels. $name: its new one, if it changes */
+    struct NewType
+    {
+        quint32 id;
+        QLCFixtureDef *def;
+        QLCFixtureMode *mode;
+        int channels;
+        quint32 universe;
+        quint32 address;
+        QString name;
+        /** the icon it takes with it (an import; none: automatic) */
+        QString icon;
+    };
+    /** The kind the fixture of $type will be. $other: whether it is something
+     *  else then (another model, or a dimmer that stands in for another kind) */
+    QString kindAfter(const NewType &type, bool *other) const;
+    /** $ids as the fixture $model of the library ("Generic Dimmer": of one
+     *  channel), each one at its address or the next free one from there on.
+     *  @return false when they can't be (lastError() says why) */
+    bool planTypes(const QVariantList &ids, const QString &manufacturer, const QString &model, const QString &mode,
+                   QList<NewType> *types);
+    /** @return what became of their programming (retypeFixtures) */
+    QVariantMap changeTypes(const QList<NewType> &types);
+    /** $apply gives the fixtures of $types their new type: their programming
+     *  follows them (setRetyper). @return what it did ({} when none changes) */
+    QVariantMap retypeFixtures(const QList<NewType> &types, const std::function<void()> &apply);
+    void setRetyper(const std::function<QVariantMap(const QList<NewType> &, const std::function<void()> &)> &retyper);
+
+    /** A fixture as it is, to put it back */
+    struct Kept;
+    Kept keep(quint32 id) const;
+    void putBack(const QList<Kept> &kept);
+    /** The fixture $was, another one now: the options of each channel (limits,
+     *  fades...) are the ones $source says it had (QLCChannel::invalid(): none) */
+    void takeOptions(const Kept &was, const std::function<quint32(quint32)> &source);
+    /** A fixture of that type that isn't in the show */
+    static QSharedPointer<Fixture> fixtureOf(QLCFixtureDef *def, QLCFixtureMode *mode, int channels);
+    static bool sameModel(const Fixture *a, const Fixture *b);
+    /** A definition made on the fly (a generic dimmer, an RGB panel) */
+    static bool isGenericDef(const QLCFixtureDef *def);
 
     /** Re-address $ids one after the other from the 1-based $address */
     Q_INVOKABLE QString readdressFixtures(const QVariantList &ids, int universe, int address, int gap = 0);
@@ -552,7 +598,7 @@ public:
     Q_INVOKABLE void setAimSetting(const QVariantList &ids, const QString &key, const QVariant &value);
     /** Where fixture $id is and how it moves; $guessed: its pan or tilt
      *  travel comes from nowhere (the usual one of a moving head) */
-    AimMount aimMount(quint32 id, bool *guessed = nullptr) const;
+    AimMount aimMount(quint32 id, bool *guessed = nullptr, const Fixture *as = nullptr) const;
     /** The height of a hung head without one (mm) */
     static int defaultHeight() { return 4000; }
     /** Parte 2 · 6: fixture $id hangs and has no height of its own (Follow
@@ -697,6 +743,7 @@ private:
      *  is protected, told with a message when $tell (nothing is ever
      *  unprotected by it) */
     void recheckKinds(const QList<quint32> &ids, bool tell = true);
+    void tellProtected(const QStringList &names);
     /** The attributes of protection of fixture $id in the plan of the show */
     void writeEffectAttributes(QXmlStreamWriter *doc, quint32 id) const;
     void readEffectAttributes(quint32 id, const QXmlStreamAttributes &attrs);
@@ -764,6 +811,7 @@ private:
         }
     };
     QHash<quint32, AimSetup> m_aims;
+    std::function<QVariantMap(const QList<NewType> &, const std::function<void()> &)> m_retyper;
     /** The identifier of the table row each fixture was imported from
      *  (saved in the plan: a new import updates the same fixtures) */
     QHash<quint32, QString> m_importIds;
@@ -782,6 +830,24 @@ private:
     bool m_groupsHeld = false;
     /** See shiftingStage() */
     bool m_shiftingStage = false;
+};
+
+struct PatchManager::Kept
+{
+    quint32 id = 0;
+    /** its options, by channel */
+    QSharedPointer<Fixture> options;
+    QLCFixtureDef *def = nullptr;
+    QLCFixtureMode *mode = nullptr;
+    quint32 universe = 0, address = 0;
+    /** what it stands in for (manufacturer, model, mode), if it does */
+    QStringList standIn;
+    QString icon;
+    AimSetup aim;
+    bool hasEffect = false;
+    EffectSetup effect;
+    QString effectKind;
+    QString importType;
 };
 
 #endif

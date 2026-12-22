@@ -212,17 +212,18 @@ QString PatchManager::fixtureKind(const QString &manufacturer, const QString &mo
 
     const QString typeKind = kindOfType(type);
     const QStringList allowed = overridable(typeKind);
+    // the words of the definition, where they say more than its type
+    const QString said = wordsKind(manufacturer + QLatin1Char(' ') + model, &allowed);
     // a Generic definition: the fixture's own name says what it is (a
-    // generic dimmer stands in for anything the library doesn't have)
+    // generic dimmer stands in for anything the library doesn't have), but
+    // for a special effect: a CO2 jet called "Par 1" is one all the same
     if (manufacturer.compare(KXMLFixtureGeneric, Qt::CaseInsensitive) == 0)
     {
         const bool dimmer = model.compare(KXMLFixtureGeneric, Qt::CaseInsensitive) == 0;
         const QString named = wordsKind(name, dimmer ? nullptr : &allowed);
-        if (named.isEmpty() == false)
+        if (named.isEmpty() == false && (protectedByDefault(said) == false || protectedByDefault(named)))
             return named;
     }
-    // the words of the definition, where they say more than its type
-    const QString said = wordsKind(manufacturer + QLatin1Char(' ') + model, &allowed);
     return said.isEmpty() ? typeKind : said;
 }
 
@@ -237,8 +238,9 @@ QString PatchManager::kindOf(const Fixture *fxi) const
         if (chosen.isEmpty() == false && fixtureKinds().contains(chosen))
             return chosen;
         QString kind = wordsKind(fxi->name());
-        if (kind.isEmpty())
-            kind = wordsKind(fxi->standInManufacturer() + QLatin1Char(' ') + fxi->standInModel());
+        const QString said = wordsKind(fxi->standInManufacturer() + QLatin1Char(' ') + fxi->standInModel());
+        if (kind.isEmpty() || (protectedByDefault(said) && protectedByDefault(kind) == false))
+            kind = said;
         return kind.isEmpty() ? kindOfType(fxi->typeString()) : kind;
     }
     const QLCFixtureDef *def = fxi->fixtureDef();

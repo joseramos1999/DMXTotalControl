@@ -26,8 +26,13 @@
 #include <QList>
 #include <QMap>
 #include <QSet>
+#include <QSharedPointer>
+#include <functional>
 
+#include "palettemanager.h"
+#include "patchmanager.h"
 #include "effecteditor.h"
+#include "safetymanager.h"
 #include "cuelist.h"
 
 class DtcCore;
@@ -46,7 +51,18 @@ public:
 
     FixtureMatch() = default;
     FixtureMatch(const DtcCore *core, const Fixture *from, const Fixture *to);
+    /** The same with how far each one moves: fixtures that aren't in the show */
+    FixtureMatch(const Fixture *from, const Fixture *to, const AimMount &fromMount, const AimMount &toMount);
+    /** Nothing of the first one says what the other one does */
+    static FixtureMatch none(const Fixture *from, const Fixture *to);
 
+    const Fixture *from() const { return m_from; }
+    const Fixture *to() const { return m_to; }
+    /** The channel of the first one that $channel of the other one takes its
+     *  options (limits, fades) from, or QLCChannel::invalid() */
+    quint32 source(quint32 channel) const;
+    /** Whether an FX on $param goes on on the other one */
+    bool takes(const QString &param) const;
     /** $given (channel -> value) on the other one. $state: all that the fixture
      *  has then (a colour, or a fine channel, says nothing alone). $lost gets
      *  the names of the channels, or of the steps, with nothing like them */
@@ -69,6 +85,7 @@ private:
     const Fixture *m_from = nullptr;
     const Fixture *m_to = nullptr;
     bool m_same = true;
+    bool m_none = false;
     QList<Axis> m_axes;
     /** each other channel of the second one, and the one it takes its value from */
     QMap<quint32, quint32> m_source;
@@ -110,8 +127,22 @@ public:
      *  order (when $from ends, from its first one again), in everything these
      *  are in; what $to had there goes. @return as preview() */
     Q_INVOKABLE QVariantMap copy(const QVariantList &from, const QVariantList &to);
-    /** Takes back the last copy(), in every scene and cuelist it changed */
+    /** Takes back the last copy(), in every scene and cuelist it changed; or
+     *  the last change(), the fixtures too */
     Q_INVOKABLE void undo();
+
+    /** What change() would do: as preview(), and fixtures (how many change),
+     *  moved (how many get another address), taken (the protected special
+     *  effects that lose what the scenes did with them); error: why it can't */
+    Q_INVOKABLE QVariantMap changePreview(const QVariantList &ids, const QString &manufacturer, const QString &model,
+                                          const QString &mode);
+    /** The fixtures $ids are another model, or mode, from now on: they go on
+     *  doing what they did. @return as changePreview() */
+    Q_INVOKABLE QVariantMap change(const QVariantList &ids, const QString &manufacturer, const QString &model,
+                                   const QString &mode);
+    /** The programming of the fixtures of $types follows them: $apply changes
+     *  them (null: only what it would do). @return as preview(), and taken */
+    QVariantMap retype(const QList<PatchManager::NewType> &types, const std::function<void()> &apply);
     /** $copies of each fixture, patched from an address on
      *  (PatchManager::duplicateFixtures); $programming: they do the same as
      *  theirs. @return as preview(), and ids: the new ones */
@@ -122,6 +153,13 @@ public:
      *  $from have in it. @return how many fixtures got something */
     int toProgrammer(const QList<quint32> &from);
 
+signals:
+    /** Another show: nothing to undo, and the fixtures were of the other one */
+    void forgotten();
+
+private slots:
+    void forget();
+
 private:
     typedef Cuelist::Key Key;
     /** Who takes from whom */
@@ -131,6 +169,9 @@ private:
         QHash<quint32, quint32> sourceOf;
         QHash<quint32, FixtureMatch> matches;
         QSet<quint32> sources;
+        /** the fixtures don't have their new type yet: their palettes say
+         *  nothing of it */
+        bool early = false;
         int skipped = 0;
         QSet<QString> lost;
     };
@@ -145,11 +186,34 @@ private:
     bool give(EffectEditor::Look &look, Pairs &pairs) const;
     bool give(QList<Cuelist::Cue> &cues, bool tracking, Pairs &pairs) const;
     QVariantMap run(const QList<quint32> &from, const QList<quint32> &to, bool dry);
+    /** What a function has, to put it back */
+    struct Was
+    {
+        quint32 id;
+        EffectEditor::Look look;
+        QList<Cuelist::Cue> cues;
+        QMap<Key, uchar> values;
+    };
+    QList<Was> all() const;
+    /** $were with what the takers get. $changed: the ones it changed */
+    QVariantMap giveAll(const QList<Was> &were, Pairs &who, bool dry, QList<quint32> *changed);
+    void putStatics(quint32 show, const QMap<Key, uchar> &values, const QString &text);
+    /** What the editors undo names channels of before */
+    void forgetHistories();
+    QVariantMap changeTo(const QVariantList &ids, const QString &manufacturer, const QString &model,
+                         const QString &mode, bool dry);
 
     DtcCore *m_core;
     /** What the last copy() changed, and the places it gave in the fans */
     QList<quint32> m_changed;
     QList<QPair<int, quint32>> m_placed;
+    /** What the last change() found: the fixtures, the functions it changed
+     *  and the palettes */
+    QList<PatchManager::Kept> m_kept;
+    QList<SafetyManager::ParkEntry> m_parks;
+    QList<Was> m_were;
+    QList<PaletteManager::Palette> m_palettes;
+    QSet<int> m_repaired;
 };
 
 #endif

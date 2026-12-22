@@ -231,11 +231,17 @@ void PatchManager::recheckKinds(const QList<quint32> &ids, bool tell)
     }
     if (changed)
         emit protectionChanged();
+    if (tell)
+        tellProtected(protectedNow);
+}
+
+void PatchManager::tellProtected(const QStringList &names)
+{
     // (one message for all of them)
-    if (tell && protectedNow.count() == 1)
-        emit protectionMessage(tr("%1 is now a protected special effect").arg(protectedNow.first()));
-    else if (tell && protectedNow.count() > 1)
-        emit protectionMessage(tr("%n fixture(s) are now protected special effects", "", int(protectedNow.count())));
+    if (names.count() == 1)
+        emit protectionMessage(tr("%1 is now a protected special effect").arg(names.first()));
+    else if (names.count() > 1)
+        emit protectionMessage(tr("%n fixture(s) are now protected special effects", "", int(names.count())));
 }
 
 bool PatchManager::safetyStillThere(const Fixture *fxi, const EffectSetup &setup)

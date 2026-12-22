@@ -29,6 +29,10 @@ Popup {
 
     property var fixture: ({})
     property var modes: []
+    readonly property string mode: modes.length > 0 && modeCombo.currentIndex >= 0 ? modes[modeCombo.currentIndex].name : ""
+    /** What another mode does to the scenes and cuelists (null: the same mode) */
+    readonly property var plan: visible && mode.length > 0 && mode !== fixture.mode
+                                ? Core.clone.changePreview([fixture.id], fixture.manufacturer, fixture.model, mode) : null
 
     function edit(fx) {
         fixture = fx
@@ -82,6 +86,7 @@ Popup {
             Text { text: qsTr("Mode"); color: Theme.textDim; visible: dialog.modes.length > 0 }
             ComboBox {
                 id: modeCombo
+                objectName: "editMode"
                 Layout.fillWidth: true
                 visible: dialog.modes.length > 0
                 model: dialog.modes.map(m => m.name + " (" + m.channels + " ch)")
@@ -105,6 +110,16 @@ Popup {
         }
 
         Text {
+            objectName: "editPlan"
+            Layout.fillWidth: true
+            visible: text.length > 0
+            wrapMode: Text.WordWrap
+            text: dialog.plan === null || !(dialog.plan.scenes + dialog.plan.cuelists > 0) ? ""
+                  : [Theme.willChange(dialog.plan), Theme.lostText(dialog.plan.lost)].filter(t => t.length > 0).join("\n")
+            color: dialog.plan !== null && dialog.plan.lost && dialog.plan.lost.length > 0 ? Theme.warning : Theme.textDim
+            font.pixelSize: Theme.fontSmall
+        }
+        Text {
             id: errorText
             Layout.fillWidth: true
             visible: text.length > 0
@@ -121,8 +136,7 @@ Popup {
                 primary: true
                 onClicked: {
                     commitEdits()
-                    let mode = dialog.modes.length > 0 ? dialog.modes[modeCombo.currentIndex].name : ""
-                    let err = Core.patch.updateFixture(dialog.fixture.id, nameField.text, mode,
+                    let err = Core.patch.updateFixture(dialog.fixture.id, nameField.text, dialog.mode,
                                                        universeSpin.value - 1, addressSpin.value)
                     if (err.length === 0 && numberSpin.value !== dialog.fixture.number)
                         err = Core.patch.setFixtureNumber(dialog.fixture.id, numberSpin.value)

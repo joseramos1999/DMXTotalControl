@@ -377,6 +377,7 @@ private:
     QHash<QString, bool> m_computing;
 
     // the histories, by super scene
+    void forgetHistory();
     QHash<quint32, History> m_history;
     int m_historyRevision;
     QElapsedTimer m_clock;

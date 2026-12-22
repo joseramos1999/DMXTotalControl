@@ -113,20 +113,35 @@ static int shutterOn(const QLCChannel *a, uchar value, const QLCChannel *b, int 
 }
 
 FixtureMatch::FixtureMatch(const DtcCore *core, const Fixture *from, const Fixture *to)
+    : FixtureMatch(from, to, core->patch()->aimMount(from->id()), core->patch()->aimMount(to->id()))
+{
+}
+
+FixtureMatch FixtureMatch::none(const Fixture *from, const Fixture *to)
+{
+    FixtureMatch match;
+    match.m_from = from;
+    match.m_to = to;
+    match.m_same = false;
+    match.m_none = true;
+    return match;
+}
+
+FixtureMatch::FixtureMatch(const Fixture *from, const Fixture *to, const AimMount &a, const AimMount &b)
     : m_from(from)
     , m_to(to)
-    , m_same(from->typeKey() == to->typeKey())
 {
+    const QStringList fromKeys = Programmer::attributeKeys(from), toKeys = Programmer::attributeKeys(to);
+    m_same = from->typeKey() == to->typeKey() && fromKeys == toKeys;
     if (m_same)
         return;
 
     // by attribute and head; a head the first one doesn't have, as its first
-    const Programmer *programmer = core->programmer();
     static const QRegularExpression head(QStringLiteral(" \\d+(?=#|$)"));
     QHash<QString, quint32> byKey, byBase;
     for (quint32 c = 0; c < from->channels(); c++)
     {
-        const QString key = programmer->attributeKey(from->id(), c);
+        const QString key = fromKeys.at(int(c));
         const QString base = QString(key).remove(head);
         byKey.insert(key, c);
         if (byBase.contains(base) == false)
@@ -140,7 +155,7 @@ FixtureMatch::FixtureMatch(const DtcCore *core, const Fixture *from, const Fixtu
         // (never a reset nor a lamp)
         if (ch == nullptr || ch->group() == QLCChannel::Maintenance)
             continue;
-        const QString key = programmer->attributeKey(to->id(), c);
+        const QString key = toKeys.at(int(c));
         const QString base = QString(key).remove(head);
         // (a second dimmer that isn't a level: the flash of a strobe with an aura)
         const bool ownDimmer = key != QLatin1String("dimmer") && base == QLatin1String("dimmer") &&
@@ -151,7 +166,6 @@ FixtureMatch::FixtureMatch(const DtcCore *core, const Fixture *from, const Fixtu
     }
 
     // pan and tilt, by the degrees each one travels
-    const AimMount a = core->patch()->aimMount(from->id()), b = core->patch()->aimMount(to->id());
     for (const bool pan : { true, false })
     {
         const QString param = pan ? QStringLiteral("pan") : QStringLiteral("tilt");
@@ -348,6 +362,25 @@ QSet<quint32> FixtureMatch::channels(const QSet<quint32> &given) const
     return channels;
 }
 
+quint32 FixtureMatch::source(quint32 channel) const
+{
+    if (m_same)
+        return channel;
+    for (const Axis &axis : m_axes)
+    {
+        if (channel == axis.to)
+            return axis.from;
+        if (channel == axis.toFine)
+            return axis.fromFine;
+    }
+    return m_source.value(channel, QLCChannel::invalid());
+}
+
+bool FixtureMatch::takes(const QString &param) const
+{
+    return m_none == false && FXScene::hasParam(m_to, param);
+}
+
 QSet<quint32> FixtureMatch::own(const Values &state, bool typed) const
 {
     QSet<quint32> own;
@@ -381,6 +414,19 @@ FixtureClone::FixtureClone(DtcCore *core)
     : QObject(core)
     , m_core(core)
 {
+    connect(core->doc(), SIGNAL(clearing()), this, SLOT(forget()));
+}
+
+void FixtureClone::forget()
+{
+    m_changed.clear();
+    m_placed.clear();
+    m_kept.clear();
+    m_parks.clear();
+    m_were.clear();
+    m_palettes.clear();
+    m_repaired.clear();
+    emit forgotten();
 }
 
 FixtureClone::Pairs FixtureClone::pairs(const QList<quint32> &from, const QList<quint32> &to) const
@@ -457,7 +503,7 @@ void FixtureClone::giveValues(QMap<Key, uchar> &values, QHash<Key, int> &refs, c
             const QSet<quint32> channels =
                 match.channels(QSet<quint32>(named.cbegin(), named.cend())) -
                 match.own(all, match.isSame() || m_core->palettes()->recordedOn(part.key(), taker, true));
-            const FixtureMatch::Values palette = m_core->palettes()->valuesFor(part.key(), taker);
+            const FixtureMatch::Values palette = pairs.early ? given : m_core->palettes()->valuesFor(part.key(), taker);
             for (auto it = palette.cbegin(); it != palette.cend(); ++it)
             {
                 if (channels.contains(it.key()) == false)
@@ -471,7 +517,6 @@ void FixtureClone::giveValues(QMap<Key, uchar> &values, QHash<Key, int> &refs, c
 
 void FixtureClone::giveLayers(QList<FXScene::Layer> &layers, Pairs &pairs, QSet<int> *shared) const
 {
-    const Doc *doc = m_core->doc();
     const QList<FXScene::Layer> had = layers;
     layers.clear();
     // how many take from each source: that many copies of its FX
@@ -479,6 +524,8 @@ void FixtureClone::giveLayers(QList<FXScene::Layer> &layers, Pairs &pairs, QSet<
     int copies = 0;
     for (quint32 taker : std::as_const(pairs.takers))
     {
+        if (pairs.sourceOf.value(taker) == taker)
+            continue;
         QList<quint32> &takers = takersOf[pairs.sourceOf.value(taker)];
         takers.append(taker);
         copies = qMax(copies, int(takers.count()));
@@ -494,7 +541,18 @@ void FixtureClone::giveLayers(QList<FXScene::Layer> &layers, Pairs &pairs, QSet<
     {
         const QList<quint32> places = layer.spread.isEmpty() ? layer.fixtures : layer.spread;
         FXScene::Layer left = layer;
-        if (left.fixtures.removeIf([&pairs](quint32 id) { return pairs.matches.contains(id); }) > 0)
+        const auto leaves = [&pairs, &layer](quint32 id) {
+            if (pairs.matches.contains(id) == false)
+                return false;
+            if (pairs.sourceOf.value(id) != id)
+                return true;
+            // (one that changes type stays in its FX, if it can do it)
+            if (pairs.matches[id].takes(layer.param))
+                return false;
+            pairs.lost.insert(QStringLiteral("FX: ") + layer.param);
+            return true;
+        };
+        if (left.fixtures.removeIf(leaves) > 0)
             left.spread = places;
         if (left.fixtures.isEmpty() == false)
             layers.append(left);
@@ -513,7 +571,7 @@ void FixtureClone::giveLayers(QList<FXScene::Layer> &layers, Pairs &pairs, QSet<
                 if (copy >= takers.count())
                     continue;
                 const quint32 taker = takers.at(copy);
-                if (FXScene::hasParam(doc->fixture(taker), layer.param) == false)
+                if (pairs.matches[taker].takes(layer.param) == false)
                 {
                     pairs.lost.insert(QStringLiteral("FX: ") + layer.param);
                     continue;
@@ -656,7 +714,7 @@ bool FixtureClone::give(QList<Cuelist::Cue> &cues, bool tracking, Pairs &pairs) 
                 if (cue.values.contains(Key(taker, c)) == false)
                     cue.releases.insert(Key(taker, c));
             for (const FxKey &key : had.at(i).fxReleases)
-                if (key.second == source)
+                if (key.second == source && pairs.matches[taker].takes(key.first))
                     cue.fxReleases.insert(FxKey(key.first, taker));
             cue.fixtureTimes.remove(taker);
             if (had.at(i).fixtureTimes.contains(source))
@@ -673,20 +731,93 @@ QVariantMap FixtureClone::run(const QList<quint32> &from, const QList<quint32> &
     if (dry == false)
     {
         m_changed.clear();
+        m_kept.clear();
         // (first: a palette that changes forgets what the editors undo)
         m_placed = m_core->palettes()->placeLike(who.takers, who.sourceOf);
     }
-    const QString text = tr("Programming copied from other fixtures");
-    int scenes = 0, cuelists = 0, others = 0;
+    QVariantMap result = giveAll(who.takers.isEmpty() ? QList<Was>() : all(), who, dry, &m_changed);
+
+    int others = 0;
     const QList<Function *> functions = who.takers.isEmpty() ? QList<Function *>() : doc->functions();
-    for (Function *function : functions)
+    for (const Function *function : functions)
     {
-        const quint32 id = function->id();
+        QList<quint32> fixtures;
+        if (const EFX *efx = qobject_cast<const EFX *>(function))
+            for (const EFXFixture *fixture : efx->fixtures())
+                fixtures.append(fixture->head().fxi);
+        else if (const CurveFX *curve = qobject_cast<const CurveFX *>(function))
+            fixtures = curve->fixtures();
+        else if (const RGBMatrix *matrix = qobject_cast<const RGBMatrix *>(function))
+            if (const FixtureGroup *group = doc->fixtureGroup(matrix->fixtureGroup()))
+                fixtures = group->fixtureList();
+        others += std::any_of(fixtures.cbegin(), fixtures.cend(),
+                              [&who](quint32 fixture) { return who.sources.contains(fixture); }) ? 1 : 0;
+    }
+    result.insert("others", others);
+    return result;
+}
+
+QList<FixtureClone::Was> FixtureClone::all() const
+{
+    const Doc *doc = m_core->doc();
+    QList<Was> were;
+    for (Function *function : doc->functions())
+    {
+        Was was;
+        was.id = function->id();
+        if (const Cuelist *cuelist = qobject_cast<Cuelist *>(function))
+        {
+            was.cues = cuelist->cues();
+        }
+        else if (const Show *show = qobject_cast<Show *>(function))
+        {
+            // its static values (its blocks play other scenes)
+            const Scene *statics = qobject_cast<Scene *>(doc->function(show->staticScene()));
+            for (const SceneValue &scv : statics != nullptr ? statics->values() : QList<SceneValue>())
+                was.values.insert(Key(scv.fxi, scv.channel), scv.value);
+        }
+        // (the hidden scene of steps, or of a super scene, goes with them)
+        else if (function->isVisible() && (function->type() == Function::SceneType ||
+                                           function->type() == Function::FXSceneType ||
+                                           function->type() == Function::SequenceType))
+        {
+            was.look = m_core->effects()->look(was.id);
+        }
+        else
+        {
+            continue;
+        }
+        were.append(was);
+    }
+    return were;
+}
+
+void FixtureClone::putStatics(quint32 id, const QMap<Key, uchar> &values, const QString &text)
+{
+    Show *show = qobject_cast<Show *>(m_core->doc()->function(id));
+    QList<SceneValue> list;
+    for (auto it = values.cbegin(); it != values.cend(); ++it)
+        list.append(SceneValue(it.key().first, it.key().second, it.value()));
+    TimelineEditor *timeline = m_core->timeline();
+    const TimelineEditor::Edit edit(timeline, show, text);
+    timeline->setStaticValues(show, list);
+    timeline->touch(show);
+}
+
+QVariantMap FixtureClone::giveAll(const QList<Was> &were, Pairs &who, bool dry, QList<quint32> *changed)
+{
+    Doc *doc = m_core->doc();
+    const QString text = tr("Programming copied from other fixtures");
+    int scenes = 0, cuelists = 0;
+    for (const Was &was : were)
+    {
+        const quint32 id = was.id;
+        Function *function = doc->function(id);
         if (Cuelist *cuelist = qobject_cast<Cuelist *>(function))
         {
             // (one that stays the same makes no step to undo: undo() would
             // take back what somebody did before)
-            const QList<Cuelist::Cue> had = cuelist->cues();
+            const QList<Cuelist::Cue> had = was.cues;
             QList<Cuelist::Cue> cues = had;
             if (give(cues, cuelist->tracking(), who) == false || cues == had)
                 continue;
@@ -699,15 +830,11 @@ QVariantMap FixtureClone::run(const QList<quint32> &from, const QList<quint32> &
                 m_core->cuelists()->touch(id);
             }
             if (cuelist->cues() != had)
-                m_changed.append(id);
+                changed->append(id);
         }
-        else if (Show *show = qobject_cast<Show *>(function))
+        else if (qobject_cast<Show *>(function) != nullptr)
         {
-            // its static values (its blocks play other scenes)
-            const Scene *statics = qobject_cast<Scene *>(doc->function(show->staticScene()));
-            QMap<Key, uchar> had;
-            for (const SceneValue &scv : statics != nullptr ? statics->values() : QList<SceneValue>())
-                had.insert(Key(scv.fxi, scv.channel), scv.value);
+            const QMap<Key, uchar> had = was.values;
             QMap<Key, uchar> values = had;
             QHash<Key, int> none;
             if (std::none_of(had.keyBegin(), had.keyEnd(), [&who](const Key &key) { return who.sources.contains(key.first); }))
@@ -718,23 +845,13 @@ QVariantMap FixtureClone::run(const QList<quint32> &from, const QList<quint32> &
             scenes++;
             if (dry)
                 continue;
-            QList<SceneValue> list;
-            for (auto it = values.cbegin(); it != values.cend(); ++it)
-                list.append(SceneValue(it.key().first, it.key().second, it.value()));
-            TimelineEditor *timeline = m_core->timeline();
-            const TimelineEditor::Edit edit(timeline, show, text);
-            timeline->setStaticValues(show, list);
-            timeline->touch(show);
-            m_changed.append(id);
+            putStatics(id, values, text);
+            changed->append(id);
         }
-        else if (function->type() == Function::SceneType || function->type() == Function::FXSceneType ||
-                 function->type() == Function::SequenceType)
+        else
         {
-            // (the hidden scene of steps, or of a super scene, goes with them)
-            if (function->isVisible() == false)
-                continue;
             EffectEditor *effects = m_core->effects();
-            const EffectEditor::Look before = effects->look(id);
+            const EffectEditor::Look before = was.look;
             EffectEditor::Look look = before;
             if (give(look, who) == false || look == before)
                 continue;
@@ -744,29 +861,15 @@ QVariantMap FixtureClone::run(const QList<quint32> &from, const QList<quint32> &
             effects->putLook(id, look);
             effects->touch(id, before, text);
             if ((effects->look(id) == before) == false)
-                m_changed.append(id);
-        }
-        else
-        {
-            QList<quint32> fixtures;
-            if (const EFX *efx = qobject_cast<EFX *>(function))
-                for (const EFXFixture *fixture : efx->fixtures())
-                    fixtures.append(fixture->head().fxi);
-            else if (const CurveFX *curve = qobject_cast<CurveFX *>(function))
-                fixtures = curve->fixtures();
-            else if (const RGBMatrix *matrix = qobject_cast<RGBMatrix *>(function))
-                if (const FixtureGroup *group = doc->fixtureGroup(matrix->fixtureGroup()))
-                    fixtures = group->fixtureList();
-            others += std::any_of(fixtures.cbegin(), fixtures.cend(),
-                                  [&who](quint32 fixture) { return who.sources.contains(fixture); }) ? 1 : 0;
+                changed->append(id);
         }
     }
-    if (m_changed.isEmpty() == false && dry == false)
+    if (changed->isEmpty() == false && dry == false)
         doc->setModified();
     QStringList lost(who.lost.cbegin(), who.lost.cend());
     lost.sort(Qt::CaseInsensitive);
     return QVariantMap({ { "scenes", scenes }, { "cuelists", cuelists }, { "lost", lost },
-                         { "skipped", who.skipped }, { "others", others } });
+                         { "skipped", who.skipped }, { "others", 0 } });
 }
 
 QVariantMap FixtureClone::preview(const QVariantList &from, const QVariantList &to)
@@ -779,8 +882,171 @@ QVariantMap FixtureClone::copy(const QVariantList &from, const QVariantList &to)
     return run(toIds(from), toIds(to), false);
 }
 
+void FixtureClone::forgetHistories()
+{
+    CuelistEditor *cuelists = m_core->cuelists();
+    for (const Function *function : m_core->doc()->functionsByType(Function::CuelistType))
+        cuelists->dropUndo(function->id());
+    m_core->timeline()->forgetHistory();
+    m_core->effects()->forgetHistory();
+}
+
+QVariantMap FixtureClone::retype(const QList<PatchManager::NewType> &types, const std::function<void()> &apply)
+{
+    const Doc *doc = m_core->doc();
+    PatchManager *patch = m_core->patch();
+    PaletteManager *palettes = m_core->palettes();
+    const bool dry = apply == nullptr;
+    Pairs who;
+    who.early = dry;
+    // what each one is and what it will be, out of the show
+    QList<QSharedPointer<Fixture>> outside;
+    QList<PatchManager::Kept> kept;
+    int taken = 0;
+    for (const PatchManager::NewType &type : types)
+    {
+        const Fixture *fxi = doc->fixture(type.id);
+        if (fxi == nullptr)
+            continue;
+        kept.append(patch->keep(type.id));
+        // what another model does on a special effect that fires is a guess
+        bool other = false;
+        const QString kind = patch->kindAfter(type, &other);
+        const bool guess = other && (patch->isProtected(type.id) || PatchManager::protectedByDefault(kind));
+        // (nobody knows what the channels of one without its definition did:
+        // its programming stays by number, as the show has it)
+        if (fxi->isStandIn() && guess == false)
+            continue;
+        const QSharedPointer<Fixture> before =
+            kept.last().options != nullptr
+                ? kept.last().options
+                : PatchManager::fixtureOf(fxi->fixtureDef(), fxi->fixtureMode(), int(fxi->channels()));
+        const QSharedPointer<Fixture> after = PatchManager::fixtureOf(type.def, type.mode, type.channels);
+        after->setName(type.name.isEmpty() ? fxi->name() : type.name);
+        outside << before << after;
+        const FixtureMatch match = guess ? FixtureMatch::none(before.data(), after.data())
+                                         : FixtureMatch(before.data(), after.data(), patch->aimMount(type.id),
+                                                        patch->aimMount(type.id, nullptr, after.data()));
+        if (match.isSame())
+            continue;
+        taken += guess ? 1 : 0;
+        who.takers.append(type.id);
+        who.sources.insert(type.id);
+        who.sourceOf.insert(type.id, type.id);
+        who.matches.insert(type.id, match);
+    }
+
+    const QList<Was> were = who.takers.isEmpty() ? QList<Was>() : all();
+    QList<quint32> changed;
+    if (dry)
+    {
+        QVariantMap result = giveAll(were, who, true, &changed);
+        result.insert("taken", taken);
+        return result;
+    }
+
+    m_changed.clear();
+    m_placed.clear();
+    m_kept = kept;
+    m_palettes = palettes->m_palettes;
+    QSet<quint32> ids;
+    for (const PatchManager::Kept &was : std::as_const(kept))
+        ids.insert(was.id);
+    m_parks = m_core->safety()->parks();
+    m_parks.removeIf([&ids](const SafetyManager::ParkEntry &park) { return ids.contains(park.fixture) == false; });
+    apply();
+    // (parked off because it was a protected special effect: not any more)
+    QVariantList unprotected;
+    for (const PatchManager::Kept &was : std::as_const(kept))
+        if (was.effect.protect && patch->isProtected(was.id) == false)
+            unprotected.append(was.id);
+    m_core->safety()->unpark(unprotected);
+    // the options of its channels follow by what they do (by their name, the
+    // engine has already moved them)
+    for (const PatchManager::Kept &was : std::as_const(kept))
+        if (who.matches.contains(was.id))
+            patch->takeOptions(was, [&who, &was](quint32 channel) { return who.matches[was.id].source(channel); });
+    m_repaired = palettes->retype(who.matches);
+    QVariantMap result = giveAll(were, who, false, &changed);
+    palettes->refresh(m_repaired, &ids);
+    m_were.clear();
+    for (const Was &was : were)
+        if (changed.contains(was.id))
+            m_were.append(was);
+    forgetHistories();
+    result.insert("taken", taken);
+    return result;
+}
+
+QVariantMap FixtureClone::changeTo(const QVariantList &ids, const QString &manufacturer, const QString &model,
+                                   const QString &mode, bool dry)
+{
+    PatchManager *patch = m_core->patch();
+    QList<PatchManager::NewType> types;
+    if (patch->planTypes(ids, manufacturer, model, mode, &types) == false)
+        return QVariantMap({ { "error", patch->lastError() } });
+    int moved = 0;
+    for (const PatchManager::NewType &type : std::as_const(types))
+    {
+        const Fixture *fxi = m_core->doc()->fixture(type.id);
+        moved += fxi->universe() != type.universe || fxi->address() != type.address ? 1 : 0;
+    }
+    QVariantMap result = dry ? retype(types, nullptr) : patch->changeTypes(types);
+    result.insert("fixtures", int(types.count()));
+    result.insert("moved", moved);
+    return result;
+}
+
+QVariantMap FixtureClone::changePreview(const QVariantList &ids, const QString &manufacturer, const QString &model,
+                                        const QString &mode)
+{
+    return changeTo(ids, manufacturer, model, mode, true);
+}
+
+QVariantMap FixtureClone::change(const QVariantList &ids, const QString &manufacturer, const QString &model,
+                                 const QString &mode)
+{
+    return changeTo(ids, manufacturer, model, mode, false);
+}
+
 void FixtureClone::undo()
 {
+    if (m_kept.isEmpty() == false)
+    {
+        // the fixtures, then the palettes, then what uses them
+        const QList<PatchManager::Kept> kept = std::exchange(m_kept, QList<PatchManager::Kept>());
+        QSet<quint32> ids;
+        for (const PatchManager::Kept &was : kept)
+            ids.insert(was.id);
+        m_core->patch()->putBack(kept);
+        m_core->safety()->putParks(ids, std::exchange(m_parks, QList<SafetyManager::ParkEntry>()));
+        PaletteManager *palettes = m_core->palettes();
+        palettes->m_palettes = std::exchange(m_palettes, QList<PaletteManager::Palette>());
+        const QList<Was> were = std::exchange(m_were, QList<Was>());
+        for (auto was = were.crbegin(); was != were.crend(); ++was)
+        {
+            Function *function = m_core->doc()->function(was->id);
+            if (Cuelist *cuelist = qobject_cast<Cuelist *>(function))
+            {
+                cuelist->setCues(was->cues);
+                m_core->cuelists()->touch(was->id);
+            }
+            else if (qobject_cast<Show *>(function) != nullptr)
+            {
+                putStatics(was->id, was->values, QString());
+            }
+            else if (function != nullptr)
+            {
+                m_core->effects()->putLook(was->id, was->look);
+                m_core->effects()->touch(was->id);
+            }
+        }
+        palettes->refresh(std::exchange(m_repaired, QSet<int>()), &ids);
+        forgetHistories();
+        m_core->doc()->setModified();
+        return;
+    }
+
     // the last one first: two of them may share a hidden scene
     const QList<quint32> changed = std::exchange(m_changed, QList<quint32>());
     for (auto it = changed.crbegin(); it != changed.crend(); ++it)

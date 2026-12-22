@@ -488,6 +488,18 @@ QtObject {
     function notCopied(count) {
         return qsTr("%n Move FX, Curve FX or Colour FX with them stay as they are: add the fixtures there by hand", "", count)
     }
+    /** What the programming loses on other fixtures ($lost of Core.clone); empty: nothing */
+    function lostText(lost) {
+        if (lost.length === 0)
+            return ""
+        const names = lost.map(t => t.startsWith("FX: ") ? "FX · " + fxParamLabel(t.slice(4), "") : t)
+        return qsTr("They have nothing like it: %1").arg(names.slice(0, 8).join(", ")
+                    + (names.length > 8 ? " +" + (names.length - 8) : ""))
+    }
+    /** How many scenes and cuelists $plan (of Core.clone) changes */
+    function willChange(plan) {
+        return qsTr("%n scene(s) or cuelist(s) will change.", "", plan.scenes + plan.cuelists)
+    }
     /** The name of an FX parameter: its own for the common ones, else the channel name */
     function fxParamLabel(key, name) {
         switch (key) {

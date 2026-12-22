@@ -682,14 +682,243 @@ QString PatchManager::updateFixture(quint32 id, const QString &name, const QStri
     if (isRangeFree(universe, address - 1, channels, id) == false)
         return tr("Addresses %1-%2 are used by another fixture").arg(address).arg(address + channels - 1);
 
-    if (name.trimmed().isEmpty() == false)
-        fxi->setName(name.trimmed());
-    applyPatch(m_doc, fxi, def, newMode, quint32(universe), quint32(address - 1));
+    retypeFixtures({ { id, def, newMode, channels, quint32(universe), quint32(address - 1), name.trimmed(), QString() } },
+                   [&]() {
+        if (name.trimmed().isEmpty() == false)
+            fxi->setName(name.trimmed());
+        applyPatch(m_doc, fxi, def, newMode, quint32(universe), quint32(address - 1));
+    });
 
     m_doc->setModified();
     m_doc->refreshChannelCapabilities();
     notifyFixtures();
     return QString();
+}
+
+/*********************************************************************
+ * Another model, or mode
+ *********************************************************************/
+
+bool PatchManager::isGenericDef(const QLCFixtureDef *def)
+{
+    return def == nullptr || (def->manufacturer() == KXMLFixtureGeneric && def->model() == KXMLFixtureGeneric);
+}
+
+/** Whether $fxi is that already ($def null, or generic: a dimmer of $channels;
+ *  one without its definition only looks like one) */
+static bool isType(const Fixture *fxi, const QLCFixtureDef *def, const QLCFixtureMode *mode, int channels)
+{
+    if (PatchManager::isGenericDef(def))
+        return PatchManager::isGenericDef(fxi->fixtureDef()) && int(fxi->channels()) == channels &&
+               (def == fxi->fixtureDef() || fxi->isStandIn() == false);
+    return def == fxi->fixtureDef() && mode == fxi->fixtureMode();
+}
+
+bool PatchManager::sameModel(const Fixture *a, const Fixture *b)
+{
+    return a != nullptr && b != nullptr && a->typeManufacturer() == b->typeManufacturer() &&
+           a->typeModel() == b->typeModel();
+}
+
+/** $fxi, not in the show: the generic definition it has goes with it */
+static QSharedPointer<Fixture> outside(Fixture *fxi)
+{
+    if (fxi == nullptr)
+        return QSharedPointer<Fixture>();
+    fxi->setParent(nullptr);
+    // (known now: one of the library may be gone before it)
+    const QLCFixtureDef *own = PatchManager::isGenericDef(fxi->fixtureDef()) ? fxi->fixtureDef() : nullptr;
+    return QSharedPointer<Fixture>(fxi, [own](Fixture *gone) {
+        delete own;
+        delete gone;
+    });
+}
+
+QSharedPointer<Fixture> PatchManager::fixtureOf(QLCFixtureDef *def, QLCFixtureMode *mode, int channels)
+{
+    Fixture *fxi = new Fixture(nullptr);
+    if (isGenericDef(def) || mode == nullptr)
+    {
+        // (each generic dimmer has a definition of its own)
+        def = fxi->genericDimmerDef(channels);
+        mode = fxi->genericDimmerMode(def, channels);
+    }
+    fxi->setFixtureDefinition(def, mode);
+    return outside(fxi);
+}
+
+void PatchManager::setRetyper(const std::function<QVariantMap(const QList<NewType> &, const std::function<void()> &)> &retyper)
+{
+    m_retyper = retyper;
+}
+
+QString PatchManager::kindAfter(const NewType &type, bool *other) const
+{
+    const Fixture *fxi = m_doc->fixture(type.id);
+    const QSharedPointer<Fixture> after = fixtureOf(type.def, type.mode, type.channels);
+    after->setName(type.name.isEmpty() ? fxi->name() : type.name);
+    const bool same = sameModel(fxi, after.data());
+    // (one chosen by hand stays on another mode, not on another model)
+    const QString icon = type.icon.isEmpty() && same ? m_icons.value(type.id) : type.icon;
+    const QString kind = fixtureKinds().contains(icon) ? icon : kindOf(after.data());
+    *other = same == false || (type.icon.isEmpty() == false && kind != kindOf(fxi));
+    return kind;
+}
+
+QVariantMap PatchManager::retypeFixtures(const QList<NewType> &types, const std::function<void()> &apply)
+{
+    QList<NewType> changing;
+    for (const NewType &type : types)
+    {
+        const Fixture *fxi = m_doc->fixture(type.id);
+        // (or a dimmer that stands in for a special effect from now on)
+        if (fxi != nullptr && (isType(fxi, type.def, type.mode, type.channels) == false ||
+                               (protectedByDefault(type.icon) && protectedByDefault(kindOf(fxi)) == false)))
+            changing.append(type);
+    }
+    const auto change = [&]() {
+        struct Before { quint32 id; bool isProtected, byItsKind; QString icon; };
+        QList<Before> others;
+        for (const NewType &type : std::as_const(changing))
+        {
+            bool other = false;
+            const QString kind = kindAfter(type, &other);
+            if (other == false)
+                continue;
+            others.append({ type.id, isProtected(type.id), protectedByDefault(kindOf(m_doc->fixture(type.id))), type.icon });
+            // one that becomes a special effect is protected before it is
+            // one: no frame in between lets it go
+            if (others.last().isProtected == false && protectedByDefault(kind))
+            {
+                EffectSetup setup;
+                setup.protect = true;
+                m_effects.insert(type.id, setup);
+            }
+        }
+        apply();
+        if (others.isEmpty())
+            return;
+        // another model: what was said of the one it was goes (its icon, how
+        // far it moves, that the library didn't have it), and the protection
+        // its kind gave it. (One protected by hand stays protected)
+        QStringList protectedNow;
+        for (const Before &was : std::as_const(others))
+        {
+            const quint32 id = was.id;
+            const Fixture *fxi = m_doc->fixture(id);
+            m_importTypes.remove(id);
+            AimSetup aim = m_aims.take(id);
+            aim.panRange = aim.tiltRange = 0;
+            if (aim.isDefault() == false)
+                m_aims.insert(id, aim);
+            if (was.icon.isEmpty())
+                m_icons.remove(id);
+            else
+                m_icons.insert(id, was.icon);
+            const QString kind = kindOf(fxi);
+            m_effectKinds.insert(id, kind);
+            if (was.byItsKind && protectedByDefault(kind) == false)
+                m_effects.insert(id, EffectSetup());
+            else if (was.isProtected == false && protectedByDefault(kind))
+                protectedNow.append(fxi->name());
+        }
+        emit protectionChanged();
+        tellProtected(protectedNow);
+    };
+    if (changing.isEmpty() == false && m_retyper != nullptr)
+        return m_retyper(changing, change);
+    change();
+    return QVariantMap();
+}
+
+bool PatchManager::planTypes(const QVariantList &ids, const QString &manufacturer, const QString &model,
+                             const QString &mode, QList<NewType> *types)
+{
+    m_lastError.clear();
+    const bool dimmer = model == KGenericDimmerModel;
+    QLCFixtureDef *def = dimmer ? nullptr : m_doc->fixtureDefCache()->fixtureDef(manufacturer, model);
+    QLCFixtureMode *fxMode = def != nullptr ? def->mode(mode) : nullptr;
+    if (dimmer == false && fxMode == nullptr)
+    {
+        m_lastError = tr("Fixture %1 %2 not found in the library").arg(manufacturer, model);
+        return false;
+    }
+    const int channels = dimmer ? 1 : int(fxMode->channels().count());
+    QList<quint32> moving;
+    QList<const Fixture *> fixtures;
+    for (const QVariant &v : ids)
+    {
+        const Fixture *fxi = m_doc->fixture(v.toUInt());
+        if (fxi == nullptr || moving.contains(fxi->id()) || isType(fxi, def, fxMode, channels))
+            continue;
+        moving.append(fxi->id());
+        fixtures.append(fxi);
+    }
+    if (fixtures.isEmpty())
+    {
+        m_lastError = tr("They are that fixture already, in that mode");
+        return false;
+    }
+    // the ones that fit where they are stay there, whatever the others need;
+    // each one of these, the next free address
+    std::sort(fixtures.begin(), fixtures.end(),
+              [](const Fixture *a, const Fixture *b) { return a->universeAddress() < b->universeAddress(); });
+    const int universes = int(m_doc->inputOutputMap()->universesCount());
+    QList<int> taken;
+    const auto fits = [&](int at) {
+        return std::none_of(taken.cbegin(), taken.cend(),
+                            [&](int other) { return at < other + channels && other < at + channels; }) &&
+               isRangeFree(at / UNIVERSE_SIZE, at % UNIVERSE_SIZE, channels, moving);
+    };
+    const auto put = [&](const Fixture *fxi, int at) {
+        types->append({ fxi->id(), def, fxMode, channels, quint32(at / UNIVERSE_SIZE), quint32(at % UNIVERSE_SIZE),
+                        QString(), QString() });
+        taken.append(at);
+    };
+    QList<const Fixture *> others;
+    for (const Fixture *fxi : std::as_const(fixtures))
+    {
+        const int at = int(fxi->universeAddress());
+        if (fits(at))
+            put(fxi, at);
+        else
+            others.append(fxi);
+    }
+    for (const Fixture *fxi : std::as_const(others))
+    {
+        int at = int(fxi->universeAddress()) + 1;
+        while (at / UNIVERSE_SIZE < universes && fits(at) == false)
+            at++;
+        if (at / UNIVERSE_SIZE >= universes)
+        {
+            m_lastError = tr("Not enough free addresses from %1").arg(fxi->address() + 1);
+            return false;
+        }
+        put(fxi, at);
+    }
+    return true;
+}
+
+QVariantMap PatchManager::changeTypes(const QList<NewType> &types)
+{
+    const QVariantMap done = retypeFixtures(types, [this, &types]() {
+        for (const NewType &type : types)
+        {
+            Fixture *fxi = m_doc->fixture(type.id);
+            QLCFixtureDef *def = type.def;
+            QLCFixtureMode *mode = type.mode;
+            if (def == nullptr && isType(fxi, def, mode, type.channels) == false)
+            {
+                def = fxi->genericDimmerDef(type.channels);
+                mode = fxi->genericDimmerMode(def, type.channels);
+            }
+            applyPatch(m_doc, fxi, def, mode, type.universe, type.address);
+        }
+    });
+    m_doc->setModified();
+    m_doc->refreshChannelCapabilities();
+    notifyFixtures();
+    return done;
 }
 
 QString PatchManager::readdressFixtures(const QVariantList &ids, int universe, int address, int gap)
@@ -743,6 +972,140 @@ static Fixture *copyOf(const Fixture *src, Doc *doc)
         return fxi;
     delete fxi;
     return nullptr;
+}
+
+/** The options of the channels of $to (limits, fades...): each one takes the
+ *  ones of the channel of $from that $source says (none: it keeps its own) */
+static void giveOptions(Fixture *from, Fixture *to, const std::function<quint32(quint32)> &source)
+{
+    QList<int> fixed, htp, ltp;
+    for (quint32 c = 0; c < to->channels(); c++)
+    {
+        const quint32 its = source(c);
+        Fixture *owner = its < from->channels() ? from : to;
+        const int channel = int(owner == from ? its : c);
+        if (owner->excludeFadeChannels().contains(channel))
+            fixed.append(int(c));
+        if (owner->forcedHTPChannels().contains(channel))
+            htp.append(int(c));
+        if (owner->forcedLTPChannels().contains(channel))
+            ltp.append(int(c));
+        if (owner == to)
+            continue;
+        to->setChannelModifier(c, from->channelModifier(its));
+        to->setChannelFollowsDimmer(int(c), from->channelFollowsDimmer(int(its)));
+    }
+    to->setExcludeFadeChannels(fixed);
+    to->setForcedHTPChannels(htp);
+    to->setForcedLTPChannels(ltp);
+}
+
+static quint32 itself(quint32 channel)
+{
+    return channel;
+}
+
+PatchManager::Kept PatchManager::keep(quint32 id) const
+{
+    Fixture *fxi = m_doc->fixture(id);
+    Kept kept;
+    kept.id = id;
+    if (isGenericDef(fxi->fixtureDef()))
+    {
+        // (a definition of its own goes when it changes: the one of its copy)
+        kept.options = outside(copyOf(fxi, m_doc));
+        if (fxi->isStandIn() && kept.options != nullptr)
+        {
+            // (one that stands in for another says nothing of its exceptions)
+            kept.standIn = QStringList({ fxi->standInManufacturer(), fxi->standInModel(), fxi->standInMode() });
+            kept.options->setStandIn(QString(), QString(), QString());
+        }
+    }
+    else
+    {
+        // (not through its XML: the library may have another version of it)
+        kept.def = fxi->fixtureDef();
+        kept.mode = fxi->fixtureMode();
+        kept.options = fixtureOf(kept.def, kept.mode, int(fxi->channels()));
+        giveOptions(fxi, kept.options.data(), itself);
+    }
+    kept.icon = m_icons.value(id);
+    kept.universe = fxi->universe();
+    kept.address = fxi->address();
+    kept.aim = m_aims.value(id);
+    kept.hasEffect = m_effects.contains(id);
+    kept.effect = m_effects.value(id);
+    kept.effectKind = m_effectKinds.value(id);
+    kept.importType = m_importTypes.value(id);
+    return kept;
+}
+
+void PatchManager::takeOptions(const Kept &was, const std::function<quint32(quint32)> &source)
+{
+    Fixture *fxi = m_doc->fixture(was.id);
+    Fixture *old = was.options.data();
+    if (fxi == nullptr || old == nullptr)
+        return;
+    // (one that comes from none keeps what the engine gave it by its name)
+    giveOptions(old, fxi, source);
+    // (the fine channel of an axis goes the way of the other one, also when
+    // the fixture it was had none: setChannelRange())
+    for (quint32 c = 0; c < fxi->channels(); c++)
+    {
+        const QLCChannel *ch = fxi->channel(c);
+        if (ch != nullptr && ch->controlByte() == QLCChannel::LSB &&
+            (ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt) && isInverted(fxi, ch->group()))
+            fxi->setChannelModifier(c, invertModifier());
+    }
+}
+
+void PatchManager::putBack(const QList<Kept> &kept)
+{
+    for (const Kept &was : kept)
+    {
+        Fixture *fxi = m_doc->fixture(was.id);
+        if (fxi == nullptr)
+            continue;
+        QLCFixtureDef *def = was.def;
+        QLCFixtureMode *mode = was.mode;
+        if (def == nullptr && was.options != nullptr)
+        {
+            // (its definition stays: it is the fixture's now)
+            const QScopedPointer<Fixture> copy(copyOf(was.options.data(), m_doc));
+            def = copy != nullptr ? copy->fixtureDef() : nullptr;
+            mode = copy != nullptr ? copy->fixtureMode() : nullptr;
+        }
+        // what was said of it, before its first frame (its protection) and
+        // again after (on the way its kind was another one for a moment)
+        const auto back = [this, &was]() {
+            for (const auto &[texts, text] : { qMakePair(&m_icons, was.icon), qMakePair(&m_importTypes, was.importType),
+                                               qMakePair(&m_effectKinds, was.effectKind) })
+            {
+                if (text.isEmpty())
+                    texts->remove(was.id);
+                else
+                    texts->insert(was.id, text);
+            }
+            if (was.aim.isDefault())
+                m_aims.remove(was.id);
+            else
+                m_aims.insert(was.id, was.aim);
+            if (was.hasEffect)
+                m_effects.insert(was.id, was.effect);
+            else
+                m_effects.remove(was.id);
+        };
+        back();
+        applyPatch(m_doc, fxi, def, mode, was.universe, was.address);
+        takeOptions(was, itself);
+        if (was.standIn.isEmpty() == false && isGenericDef(fxi->fixtureDef()))
+            fxi->setStandIn(was.standIn.at(0), was.standIn.at(1), was.standIn.at(2));
+        back();
+    }
+    m_doc->setModified();
+    m_doc->refreshChannelCapabilities();
+    notifyFixtures();
+    emit protectionChanged();
 }
 
 /** $name with the next number: after the highest of $names that is the same

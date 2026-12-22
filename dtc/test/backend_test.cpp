@@ -2841,6 +2841,10 @@ private slots:
     void cloneOtherType();
     void cloneCommand();
     void cloneOnScreen();
+    void changeType();
+    void changeTypeRules();
+    void changeTypeImport();
+    void changeTypeOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -110497,6 +110501,530 @@ Rectangle {
     const quint32 made = view.rootObject()->property("made").toList().first().toUInt();
     QCOMPARE(int(doc->fixture(made)->address()), 10);
     QCOMPARE(int(scene->value(made, 0)), 120);
+    QCOMPARE(warnings, QStringList());
+}
+
+void Backend_Test::changeType()
+{
+    // two spots are washes from now on: what they did goes on, and back
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    PatchManager *patch = core.patch();
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 1, 2), 2);
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Stays", 0, 21, 1), 1);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 9), stays = fixtureAtAddress(doc, 20);
+    typedef Cuelist::Key Key;
+    // 0 of 270 degrees is a quarter of the 540 of the wash
+    patch->setAimSetting({ a }, "panRange", 270);
+    patch->setInverted({ a }, "pan", true);
+    patch->setChannelOptions(a, 3, false, true);
+    const int red = 15, blue = 54;
+
+    Programmer *prog = core.programmer();
+    prog->selectFixtures({ a, b, stays });
+    prog->setChannelValue("colorwheel", red);
+    const int palette = core.palettes()->record("colour", "Mine");
+    QVERIFY(palette > 0);
+    prog->selectFixtures({ a, b });
+    Scene *look = qobject_cast<Scene *>(doc->function(quint32(prog->recordScene("Look"))));
+    QVERIFY(look != nullptr);
+    prog->clear();
+    const Key wheel(a, 5);
+    QCOMPARE(core.palettes()->sceneRefs(look->id()).value(wheel, -1), palette);
+    look->setValue(a, 0, 0);
+    look->setValue(a, 1, 128);
+    look->setValue(a, 3, 200);
+    look->setValue(a, 4, 73);
+    look->setValue(a, 6, 12);
+    look->setValue(stays, 3, 40);
+    Cuelist *list = new Cuelist(doc);
+    QVERIFY(doc->addFunction(list));
+    list->addCue(testCue(1000, { { Key(b, 3), 90 }, { Key(b, 5), red } }));
+    Cuelist::Cue second = testCue(2000, { { Key(b, 5), blue } });
+    second.releases = { Key(b, 3) };
+    list->addCue(second);
+    FXScene *fx = new FXScene(doc);
+    FXScene::Layer wave, turn;
+    wave.param = "dimmer";
+    wave.fixtures = { a, stays, b };
+    turn.param = prog->attributeKey(a, 6);
+    turn.fixtures = { a, stays };
+    fx->setLayers({ wave, turn });
+    QVERIFY(doc->addFunction(fx));
+    prog->selectFixtures({ a });
+    prog->setChannelValue("dimmer", 30);
+    const quint32 steps = quint32(core.effects()->createSteps("Steps"));
+    prog->setChannelValue("dimmer", 60);
+    QVERIFY(core.effects()->addStep(steps));
+    prog->clear();
+    const Sequence *sequence = qobject_cast<Sequence *>(doc->function(steps));
+    QVERIFY(sequence != nullptr && sequence->stepsCount() == 2);
+    const auto stepValues = [sequence](int step) {
+        QMap<quint32, int> values;
+        for (const SceneValue &scv : sequence->steps().at(step).values)
+            values.insert(scv.channel, scv.value);
+        return values;
+    };
+    const QList<SceneValue> lookWas = look->values();
+    const auto same = [](const QList<SceneValue> &one, const QList<SceneValue> &two) {
+        if (one.size() != two.size())
+            return false;
+        for (int i = 0; i < one.size(); i++)
+            if (one.at(i).fxi != two.at(i).fxi || one.at(i).channel != two.at(i).channel || one.at(i).value != two.at(i).value)
+                return false;
+        return true;
+    };
+    const QList<Cuelist::Cue> cuesWere = list->cues();
+    const QMap<quint32, int> stepWas = stepValues(1);
+    // one of another type, that stays, takes a position palette of the first one
+    // (recorded on the one that stays too: it goes on being its own there)
+    QCOMPARE(patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Other", 0, 101, 1), 1);
+    const Key otherPan(fixtureAtAddress(doc, 100), 0);
+    prog->selectFixtures({ a, stays });
+    prog->setChannelValue("pan", 40);
+    const int front = core.palettes()->record("position", "Front");
+    prog->clear();
+    prog->selectFixtures({ otherPan.first });
+    QCOMPARE(core.palettes()->apply(front), 1);
+    const Scene *otherLook = qobject_cast<Scene *>(doc->function(quint32(prog->recordScene("Other"))));
+    prog->clear();
+    QVERIFY(otherLook != nullptr);
+    QCOMPARE(int(otherLook->value(otherPan.first, 0)), 40);
+
+    // to look at it changes nothing
+    FixtureClone *clone = core.clone();
+    const QString wash = QStringLiteral("Moving Head Wash RGBW");
+    const QVariantMap plan = clone->changePreview({ a, b }, "Generic", wash, "14ch Extended");
+    QVERIFY2(plan.contains("error") == false, qPrintable(plan.value("error").toString()));
+    QCOMPARE(plan.value("fixtures").toInt(), 2);
+    QCOMPARE(plan.value("moved").toInt(), 1);
+    QCOMPARE(plan.value("scenes").toInt(), 3);
+    QCOMPARE(plan.value("cuelists").toInt(), 1);
+    QCOMPARE(plan.value("taken").toInt(), 0);
+    QCOMPARE(doc->fixture(a)->channels(), quint32(9));
+    QVERIFY(same(look->values(), lookWas));
+
+    const QVariantMap done = clone->change({ a, b }, "Generic", wash, "14ch Extended");
+    QCOMPARE(done, plan);
+    // the first one stays where it is; the other one, past the one that stays
+    QCOMPARE(doc->fixture(a)->typeModel(), wash);
+    QCOMPARE(int(doc->fixture(a)->address()), 0);
+    QCOMPARE(int(doc->fixture(b)->address()), 29);
+    QCOMPARE(int(doc->fixture(stays)->address()), 20);
+    QCOMPARE(doc->fixture(stays)->channels(), quint32(9));
+    QCOMPARE(doc->fixtureForAddress(29), b);
+    QCOMPARE(doc->fixtureForAddress(13), a);
+
+    // pan by degrees with its fine channel, the dimmer, the red of the wheel
+    // mixed (and still of its palette); the gobo has nothing like it
+    QCOMPARE((int(look->value(a, 0)) << 8) | look->value(a, 1), 16384);
+    QCOMPARE(int(look->value(a, 2)), 128);
+    QCOMPARE(int(look->value(a, 5)), 200);
+    QCOMPARE(int(look->value(a, 6)), 73);
+    QCOMPARE(int(look->value(a, 7)), 255);
+    QCOMPARE(int(look->value(a, 8)), 0);
+    QCOMPARE(int(look->value(b, 7)), 255);
+    QCOMPARE(int(look->value(stays, 3)), 40);
+    QCOMPARE(core.palettes()->sceneRefs(look->id()).value(Key(a, 7), -1), palette);
+    QCOMPARE(int(core.palettes()->valuesFor(palette, a).value(7)), 255);
+    QCOMPARE(int(core.palettes()->valuesFor(palette, stays).value(5)), red);
+    QVERIFY(core.palettes()->valuesFor(front, a).value(0) != 40);
+    QCOMPARE(int(core.palettes()->valuesFor(front, stays).value(0)), 40);
+    QCOMPARE(int(otherLook->value(otherPan.first, 0)), 40);
+    QCOMPARE(core.palettes()->sceneRefs(otherLook->id()).value(otherPan, -1), front);
+    const QStringList lost = done.value("lost").toStringList();
+    QVERIFY(lost.contains("FX: " + turn.param));
+    QVERIFY(lost.filter("Gobo").isEmpty() == false);
+    const QList<Cuelist::Cue> cues = list->cues();
+    QCOMPARE(int(cues.at(0).values.value(Key(b, 5))), 90);
+    QCOMPARE(int(cues.at(0).values.value(Key(b, 7))), 255);
+    QCOMPARE(int(cues.at(1).values.value(Key(b, 7))), 0);
+    QCOMPARE(int(cues.at(1).values.value(Key(b, 9))), 255);
+    QCOMPARE(cues.at(1).releases, QSet<Key>({ Key(b, 5) }));
+    QCOMPARE(stepValues(1).value(5, -1), 60);
+    QCOMPARE(stepValues(1).value(3, -1), -1);
+    // in the FX in its place, but not in the one it can't do
+    QCOMPARE(fx->layers().size(), 2);
+    QCOMPARE(fx->layers().at(0).fixtures, QList<quint32>({ a, stays, b }));
+    QCOMPARE(fx->layers().at(1).fixtures, QList<quint32>({ stays }));
+    QCOMPARE(fx->layers().at(1).spread, QList<quint32>({ a, stays }));
+    // its limits and options, on the channels that do the same
+    QCOMPARE(doc->fixture(a)->excludeFadeChannels(), QList<int>({ 5 }));
+    QVERIFY(doc->fixture(a)->channelModifier(0) != nullptr);
+    QCOMPARE(doc->fixture(a)->channelModifier(1), doc->fixture(a)->channelModifier(0));
+    QVERIFY(doc->fixture(a)->channelModifier(3) == nullptr);
+    QCOMPARE(patch->aimMount(a).panRange, 540.0);
+    // the editors can't undo to channels that aren't there
+    QVERIFY(core.effects()->history(look->id()).value("canUndo").toBool() == false);
+
+    // and back, all of it
+    clone->undo();
+    QCOMPARE(doc->fixture(a)->typeModel(), QString("Moving Head Spot"));
+    QCOMPARE(int(doc->fixture(b)->address()), 9);
+    QVERIFY(same(look->values(), lookWas));
+    QCOMPARE(core.palettes()->sceneRefs(look->id()).value(wheel, -1), palette);
+    QCOMPARE(int(core.palettes()->valuesFor(palette, a).value(5)), red);
+    QCOMPARE(int(core.palettes()->valuesFor(front, a).value(0)), 40);
+    QCOMPARE(int(otherLook->value(otherPan.first, 0)), 40);
+    QCOMPARE(list->cues(), cuesWere);
+    QCOMPARE(stepValues(1), stepWas);
+    QCOMPARE(fx->layers().at(1).fixtures, QList<quint32>({ a, stays }));
+    QCOMPARE(doc->fixture(a)->excludeFadeChannels(), QList<int>({ 3 }));
+    QVERIFY(doc->fixture(a)->channelModifier(0) != nullptr);
+    QCOMPARE(patch->aimMount(a).panRange, 270.0);
+}
+
+void Backend_Test::changeTypeRules()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    PatchManager *patch = core.patch();
+    FixtureClone *clone = core.clone();
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5);
+    Scene *look = new Scene(doc);
+    for (quint32 c = 0; c < 5; c++)
+        look->setValue(a, c, uchar(10 + c));
+    look->setValue(b, 0, 77);
+    QVERIFY(doc->addFunction(look));
+
+    // another mode, in Edit: the colour goes on in its channels
+    QCOMPARE(patch->updateFixture(a, "Par 1", "4ch RGBW", 0, 1), QString());
+    QCOMPARE(doc->fixture(a)->channels(), quint32(4));
+    // (it only dims with its colour now)
+    QCOMPARE(int(look->value(a, 0)), 0);
+    QCOMPARE(int(look->value(b, 0)), 77);
+    clone->undo();
+    QCOMPARE(int(look->value(a, 1)), 11);
+    QCOMPARE(patch->updateFixture(a, "Par 1", "6ch DRGBW+Strobe", 9, 1), QString("Universe 10 doesn't exist"));
+    QCOMPARE(patch->updateFixture(b, "Par 2", "6ch DRGBW+Strobe", 0, 6), QString());
+    QCOMPARE(int(look->value(b, 0)), 77);
+    // a new name, or address, touches nothing
+    const int before = look->values().size();
+    QCOMPARE(patch->updateFixture(b, "Other", "6ch DRGBW+Strobe", 0, 30), QString());
+    QCOMPARE(look->values().size(), before);
+    // nor the palette it goes on having there
+    Programmer *prog = core.programmer();
+    prog->selectFixtures({ b });
+    prog->setColor(QColor(Qt::red));
+    QVERIFY(core.palettes()->record("colour", "Red") > 0);
+    const quint32 painted = quint32(prog->recordScene("Painted"));
+    prog->clear();
+    QVERIFY(core.palettes()->sceneRefs(painted).isEmpty() == false);
+    QCOMPARE(clone->changePreview({ b }, "Generic", "LED PAR RGBW", "8ch Full").value("scenes", -1).toInt(), 0);
+
+    // what it already is, what the library doesn't have, what doesn't fit
+    QVERIFY(clone->change({ a }, "Generic", "LED PAR RGBW", "5ch DRGBW").value("error").toString().isEmpty() == false);
+    QVERIFY(clone->change({ a }, "Generic", "No such one", "1ch").value("error").toString().isEmpty() == false);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "End", 0, 510, 1), 1);
+    const quint32 end = fixtureAtAddress(doc, 509);
+    QCOMPARE(patch->addFixtures("Generic", "Generic Dimmer", "", "Full", 0, 100, 1, 0, 400), 1);
+    QCOMPARE(clone->change({ end }, "Generic", "LED PAR RGB", "7ch Full").value("moved").toInt(), 1);
+    QCOMPARE(fixtureAtAddress(doc, 0, 1), end);
+    const int last = int(doc->inputOutputMap()->universesCount()) - 1;
+    QVERIFY(last > 2);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Last", last, 510, 1), 1);
+    const quint32 lastOne = fixtureAtAddress(doc, 509, quint32(last));
+    QCOMPARE(clone->change({ lastOne }, "Generic", "LED PAR RGB", "7ch Full").value("error").toString(),
+             QString("Not enough free addresses from 510"));
+    QCOMPARE(doc->fixture(lastOne)->channels(), quint32(3));
+    // one that fits where it is stays there, whoever looks for a place before
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Tight", 2, 1, 1), 1);
+    QCOMPARE(patch->addFixtures("Generic", "Generic Dimmer", "", "Wall", 2, 4, 1), 1);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Fits", 2, 11, 1), 1);
+    const quint32 tight = fixtureAtAddress(doc, 0, 2), fits = fixtureAtAddress(doc, 10, 2);
+    QCOMPARE(clone->change({ tight, fits }, "Generic", "LED PAR RGB", "7ch Full").value("moved").toInt(), 1);
+    QCOMPARE(int(doc->fixture(fits)->address()), 10);
+    QCOMPARE(int(doc->fixture(tight)->address()), 17);
+
+    // a dimmer of one channel, there and back
+    QVERIFY(clone->change({ a }, "Generic", "Generic Dimmer", "").contains("error") == false);
+    QCOMPARE(doc->fixture(a)->channels(), quint32(1));
+    QCOMPARE(int(look->value(a, 0)), 10);
+    QVERIFY(look->checkValue(SceneValue(a, 1)) == false);
+    clone->undo();
+    QCOMPARE(doc->fixture(a)->channels(), quint32(5));
+    QCOMPARE(int(look->value(a, 3)), 13);
+    QVERIFY(clone->change({ a }, "Generic", "Generic Dimmer", "").contains("error") == false);
+    QVERIFY(clone->change({ a }, "Generic", "LED PAR RGBW", "5ch DRGBW").contains("error") == false);
+    QCOMPARE(int(look->value(a, 0)), 10);
+    clone->undo();
+    QCOMPARE(doc->fixture(a)->channels(), quint32(1));
+    QCOMPARE(int(look->value(a, 0)), 10);
+
+    // a protected special effect: another model doesn't fire with what the
+    // scenes did, nor stays protected what isn't one any more
+    QCOMPARE(patch->addFixtures("Generic", "CO2 Jet", "1ch", "Jet", 0, 40, 1), 1);
+    const quint32 jet = fixtureAtAddress(doc, 39);
+    QVERIFY(patch->isProtected(jet));
+    look->setValue(jet, 0, 255);
+    QVariantMap done = clone->change({ jet }, "Generic", "LED PAR RGBW", "5ch DRGBW");
+    QCOMPARE(done.value("taken").toInt(), 1);
+    QVERIFY(patch->isProtected(jet) == false);
+    QVERIFY(look->checkValue(SceneValue(jet, 0)) == false);
+    clone->undo();
+    QVERIFY(patch->isProtected(jet));
+    QCOMPARE(int(look->value(jet, 0)), 255);
+    // another mode of the same one keeps it
+    done = clone->change({ jet }, "Generic", "CO2 Jet", "2ch Fire+Safety");
+    QCOMPARE(done.value("taken").toInt(), 0);
+    QVERIFY(patch->isProtected(jet));
+    QCOMPARE(int(look->value(jet, 0)), 255);
+    // and a lamp that becomes one starts with nothing
+    QVERIFY(patch->isProtected(b) == false);
+    done = clone->change({ b }, "Generic", "CO2 Jet", "1ch");
+    QCOMPARE(done.value("taken").toInt(), 1);
+    QVERIFY(patch->isProtected(b));
+    QVERIFY(look->checkValue(SceneValue(b, 0)) == false);
+    // (one protected by hand stays protected)
+    QVERIFY(patch->setEffectSetting({ a }, "protected", true));
+    QVERIFY(clone->change({ a }, "Generic", "LED PAR RGB", "3ch RGB").contains("error") == false);
+    QVERIFY(patch->isProtected(a));
+
+    // an icon chosen by hand is of what it was, not of what it is now
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Iconed", 2, 101, 1), 1);
+    const quint32 iconed = fixtureAtAddress(doc, 100, 2);
+    patch->setFixtureIcon({ iconed }, "wash");
+    QVERIFY(clone->change({ iconed }, "Generic", "CO2 Jet", "1ch").contains("error") == false);
+    QVERIFY(patch->isProtected(iconed));
+    QCOMPARE(patch->fixtureIcon(iconed), QString());
+    clone->undo();
+    QVERIFY(patch->isProtected(iconed) == false);
+    QCOMPARE(patch->fixtureIcon(iconed), QString("wash"));
+    // a dimmer that stands in for a CO2, parked off: a lamp now, it lights
+    SafetyManager *safety = core.safety();
+    QCOMPARE(patch->addFixtures("Generic", "Generic Dimmer", "", "Valve", 2, 111, 1), 1);
+    const quint32 valve = fixtureAtAddress(doc, 110, 2);
+    patch->setFixtureIcon({ valve }, "co2");
+    QVERIFY(patch->isProtected(valve));
+    QCOMPARE(safety->parkOff({ valve }), 1);
+    QVERIFY(clone->change({ valve }, "Generic", "LED PAR RGB", "3ch RGB").contains("error") == false);
+    QVERIFY(patch->isProtected(valve) == false);
+    QVERIFY(safety->isParked(valve) == false);
+    clone->undo();
+    QVERIFY(patch->isProtected(valve));
+    QCOMPARE(patch->fixtureIcon(valve), QString("co2"));
+    QVERIFY(safety->isParked(valve));
+    // and a lamp parked on is parked off as a CO2, and on again
+    QCOMPARE(safety->parkOff({ iconed }), 1);
+    QCOMPARE(safety->parkedFixtures().value(QString::number(iconed)).toInt(), 3);
+    QVERIFY(clone->change({ iconed }, "Generic", "CO2 Jet", "1ch").contains("error") == false);
+    QCOMPARE(safety->parkedFixtures().value(QString::number(iconed)).toInt(), 1);
+    clone->undo();
+    QCOMPARE(safety->parkedFixtures().value(QString::number(iconed)).toInt(), 3);
+
+    // one without its definition: a CO2 now, it doesn't fire with what the
+    // show had by number; and back with its exceptions
+    QCOMPARE(patch->addFixtures("Generic", "Generic Dimmer", "", "Missing", 2, 121, 1, 0, 3), 1);
+    const quint32 missing = fixtureAtAddress(doc, 120, 2);
+    doc->fixture(missing)->setChannelFollowsDimmer(1, false);
+    doc->fixture(missing)->setStandIn("Acme", "Thing", "3ch");
+    look->setValue(missing, 0, 255);
+    QCOMPARE(clone->change({ missing }, "Generic", "CO2 Jet", "1ch").value("taken").toInt(), 1);
+    QVERIFY(patch->isProtected(missing));
+    QVERIFY(look->checkValue(SceneValue(missing, 0)) == false);
+    clone->undo();
+    QCOMPARE(doc->fixture(missing)->standInModel(), QString("Thing"));
+    QCOMPARE(int(look->value(missing, 0)), 255);
+    doc->fixture(missing)->setStandIn(QString(), QString(), QString());
+    QVERIFY(doc->fixture(missing)->channelFollowsDimmer(1) == false);
+    QVERIFY(doc->fixture(missing)->channelFollowsDimmer(0));
+
+    // another show: nothing of this one comes back in it
+    QVERIFY(clone->change({ a }, "Generic", "LED PAR RGBW", "5ch DRGBW").contains("error") == false);
+    QSignalSpy forgotten(clone, &FixtureClone::forgotten);
+    core.newShow();
+    QCOMPARE(forgotten.count(), 1);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "4ch RGBW", "New", 0, 1, 1), 1);
+    const quint32 fresh = fixtureAtAddress(doc, 0);
+    clone->undo();
+    QCOMPARE(doc->fixture(fresh)->channels(), quint32(4));
+    // protected already when the outputs take the new type, before any frame
+    bool seen = false;
+    PatchManager::setPatchHook(doc, [&seen, patch, fresh]() { seen = patch->isProtected(fresh); });
+    QVERIFY(clone->change({ fresh }, "Generic", "CO2 Jet", "1ch").contains("error") == false);
+    PatchManager::setPatchHook(doc, {});
+    QVERIFY(seen);
+}
+
+void Backend_Test::changeTypeImport()
+{
+    // the table of the visualizer again, with another mode: the scenes follow
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    PatchManager *patch = core.patch();
+    const QByteArray table("Fixture,DMX Mode,DMX Channels,DMX Universe,DMX Channel,Unit,Identifier\r\n"
+                           "Unknown Maker Thing,Mode X,5,1,1,Front,one\r\n");
+    const auto as = [](const char *mode) {
+        const QVariantMap lamp = { { "manufacturer", "Generic" }, { "model", "LED PAR RGBW" }, { "mode", mode } };
+        return QVariantMap({ { "choices", QVariantMap({ { PatchTable::typeKey("Unknown Maker Thing", "Mode X", 5), lamp } }) } });
+    };
+    QVERIFY2(patch->importTableData(table, as("5ch DRGBW")).isEmpty() == false, qPrintable(patch->lastError()));
+    QCOMPARE(doc->fixturesCount(), 1);
+    const quint32 id = doc->fixtures().first()->id();
+    QCOMPARE(doc->fixture(id)->channels(), quint32(5));
+    Scene *look = new Scene(doc);
+    look->setValue(id, 0, 200);
+    look->setValue(id, 1, 255);
+    QVERIFY(doc->addFunction(look));
+    const QString same = patch->importTableData(table, as("5ch DRGBW"));
+    QVERIFY(same.contains("adapted") == false);
+    QCOMPARE(int(look->value(id, 1)), 255);
+    const QString done = patch->importTableData(table, as("4ch RGBW"));
+    QCOMPARE(doc->fixture(id)->channels(), quint32(4));
+    QCOMPARE(int(look->value(id, 0)), 200);
+    QVERIFY2(done.contains("adapted"), qPrintable(done));
+
+    // a CO2 now, by its name in the table: what the lamp did doesn't fire it
+    const QByteArray cryo("Fixture,DMX Mode,DMX Channels,DMX Universe,DMX Channel,Unit,Identifier\r\n"
+                          "Zorg Cryo 900,Mode X,4,1,1,Front,one\r\n");
+    QVERIFY2(patch->importTableData(cryo).isEmpty() == false, qPrintable(patch->lastError()));
+    QCOMPARE(doc->fixturesCount(), 1);
+    QCOMPARE(patch->fixtureIcon(id), QString("co2"));
+    QVERIFY(patch->isProtected(id));
+    QVERIFY(look->checkValue(SceneValue(id, 0)) == false);
+    // also from one dimmer to another one, of as many channels
+    const QByteArray plain("Fixture,DMX Mode,DMX Channels,DMX Universe,DMX Channel,Unit,Identifier\r\n"
+                           "Zorg Thing 900,Mode X,4,1,1,Front,one\r\n");
+    QVERIFY(patch->importTableData(plain).isEmpty() == false);
+    QCOMPARE(patch->fixtureIcon(id), QString());
+    QVERIFY(patch->setEffectSetting({ id }, "protected", false));
+    look->setValue(id, 0, 200);
+    QVERIFY(patch->importTableData(plain).isEmpty() == false);
+    QCOMPARE(int(look->value(id, 0)), 200);
+    QVERIFY(patch->importTableData(cryo).isEmpty() == false);
+    QVERIFY(patch->isProtected(id));
+    QVERIFY(look->checkValue(SceneValue(id, 0)) == false);
+}
+
+void Backend_Test::changeTypeOnScreen()
+{
+    // the real dialogs; only the library to choose from is another one
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    const quint32 a = fixtureAtAddress(doc, 0);
+    Scene *scene = new Scene(doc);
+    scene->setValue(SceneValue(a, 0, 255));
+    scene->setValue(SceneValue(a, 1, 120));
+    QVERIFY(doc->addFunction(scene));
+
+    QTemporaryDir dir;
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QCOMPARE(railModuleIn(dir), QString());
+    QString lines = readUtf8(module + QStringLiteral("/qmldir"));
+    for (const char *name : { "ChangeFixtureDialog", "EditFixtureDialog" })
+    {
+        QVERIFY(QFile::copy(QString(QStringLiteral(DTC_QML "/patch/%1.qml")).arg(QLatin1String(name)),
+                            module + QString("/%1.qml").arg(QLatin1String(name))));
+        lines += QString("%1 1.0 %1.qml\n").arg(QLatin1String(name));
+    }
+    lines += QStringLiteral("AddFixtureDialog 1.0 AddFixtureDialog.qml\n");
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), lines));
+    const QString library = QStringLiteral(R"QML(import QtQuick
+Item {
+    property bool pickOnly
+    property bool pickToChange
+    property string pickFor
+    property string shown
+    signal picked(string manufacturer, string model, string mode)
+    function open() { Qt.callLater(() => picked("Generic", "LED PAR RGB", "3ch RGB")) }
+    function choose(maker, model) { shown = model }
+    function chooseMode(mode) { shown += " " + mode }
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/AddFixtureDialog.qml"), library));
+    const QString stub = QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property QtObject io: QtObject { readonly property var universes: [1] }
+    readonly property var patch: realPatch
+    readonly property var clone: realClone
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), stub));
+    const QString page = QStringLiteral(R"QML(import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+Rectangle {
+    function change() { changeDialog.edit(Core.patch.fixtures) }
+    function editOne() { editDialog.edit(Core.patch.fixtures[0]) }
+    ChangeFixtureDialog { id: changeDialog }
+    EditFixtureDialog { id: editDialog }
+}
+)QML");
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("page.qml")), page));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realPatch"), core.patch());
+    view.rootContext()->setContextProperty(QStringLiteral("realClone"), core.clone());
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(800, 600);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("page.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QString::fromUtf8(name)); };
+    const auto click = [&view](QQuickItem *item) {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.requestUpdate();
+        QTRY_VERIFY(frames.count() > 0);
+        QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    };
+
+    // chosen in the library: what it does is said before
+    QVERIFY(QMetaObject::invokeMethod(view.rootObject(), "change"));
+    QTRY_VERIFY(named("changeAccept") != nullptr && named("changeAccept")->isVisible());
+    QVERIFY(named("changeAccept")->isEnabled());
+    QCOMPARE(named("changeTypes")->property("text").toString(),
+             QString::fromUtf8("LED PAR RGBW · 5ch DRGBW  →  LED PAR RGB · 3ch RGB"));
+    QVERIFY(named("changePlan")->property("text").toString().contains('1'));
+    QCOMPARE(doc->fixture(a)->channels(), quint32(5));
+    click(named("changeAccept"));
+    QTRY_COMPARE(doc->fixture(a)->channels(), quint32(3));
+    QCOMPARE(int(scene->value(a, 0)), 120);
+    QTRY_VERIFY(named("changeUndo")->isVisible() && named("changeAccept")->isVisible() == false);
+    click(named("changeUndo"));
+    QTRY_COMPARE(doc->fixture(a)->channels(), quint32(5));
+    QCOMPARE(int(scene->value(a, 1)), 120);
+
+    // another mode in Edit: said too, before
+    QTRY_VERIFY(named("changeUndo") == nullptr || named("changeUndo")->isVisible() == false);
+    QVERIFY(QMetaObject::invokeMethod(view.rootObject(), "editOne"));
+    QTRY_VERIFY(named("editMode") != nullptr && named("editMode")->isVisible());
+    QVERIFY(named("editPlan")->property("text").toString().isEmpty());
+    const int modes = named("editMode")->property("count").toInt();
+    QVERIFY(modes > 1);
+    named("editMode")->setProperty("currentIndex", named("editMode")->property("currentIndex").toInt() == 0 ? 1 : 0);
+    QTRY_VERIFY(named("editPlan")->property("text").toString().contains('1'));
+
+    // another show meanwhile: the fixtures of the dialog aren't there
+    QVERIFY(QMetaObject::invokeMethod(view.rootObject(), "change"));
+    QTRY_VERIFY(named("changeAccept") != nullptr && named("changeAccept")->isVisible());
+    core.newShow();
+    QTRY_VERIFY(named("changeAccept") == nullptr || named("changeAccept")->isVisible() == false);
     QCOMPARE(warnings, QStringList());
 }
 

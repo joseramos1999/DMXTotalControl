@@ -98,15 +98,20 @@ void TimelineEditor::slotFunctionRemoved(quint32 fid)
 void TimelineEditor::slotCleared()
 {
     // another show, or a new one: the histories and the clipboard go
-    m_history.clear();
-    m_historyRevision++;
     emit changed();
-    emit historyChanged();
+    forgetHistory();
     if (m_clipboard.isEmpty() == false)
     {
         m_clipboard.clear();
         emit clipboardChanged();
     }
+}
+
+void TimelineEditor::forgetHistory()
+{
+    m_history.clear();
+    m_historyRevision++;
+    emit historyChanged();
 }
 
 int TimelineEditor::revision() const

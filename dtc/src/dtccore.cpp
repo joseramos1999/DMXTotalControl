@@ -226,6 +226,9 @@ DtcCore::DtcCore(QObject *parent)
     m_messages = new MessageSender(this, this);
     m_liveUpdate = new LiveUpdate(this);
     m_clone = new FixtureClone(this);
+    m_patch->setRetyper([this](const QList<PatchManager::NewType> &types, const std::function<void()> &apply) {
+        return m_clone->retype(types, apply);
+    });
     m_commands->setCopyFrom([this](const QList<quint32> &from) { return m_clone->toProgrammer(from); });
     m_stage = new StageItems(m_doc, m_patch, this);
     m_mixer = new LiveMixer(m_doc, this);

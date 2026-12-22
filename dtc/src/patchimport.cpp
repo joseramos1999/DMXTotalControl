@@ -158,11 +158,6 @@ static bool aimableMode(const QLCFixtureMode *mode)
     return false;
 }
 
-static bool isGenericDef(const QLCFixtureDef *def)
-{
-    return def == nullptr || (def->manufacturer() == KXMLFixtureGeneric && def->model() == KXMLFixtureGeneric);
-}
-
 static QByteArray readFile(const QUrl &file, QString *error)
 {
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
@@ -869,33 +864,49 @@ QString PatchManager::importTableData(const QByteArray &data, const QVariantMap 
     // the ones that become another fixture (a generic dimmer, or another of
     // the library): the icon chosen by hand for what they were goes
     QSet<quint32> otherFixture;
+    QList<NewType> newTypes;
     for (const TablePlan::Item &item : std::as_const(plan.items))
     {
-        Fixture *fxi = item.existing != Fixture::invalidId() ? m_doc->fixture(item.existing) : nullptr;
+        const TablePlan::Type &type = plan.types.at(item.type);
+        const Fixture *fxi = item.existing != Fixture::invalidId() ? m_doc->fixture(item.existing) : nullptr;
         if (fxi == nullptr)
             continue;
-        const TablePlan::Type &type = plan.types.at(item.type);
         const QLCFixtureDef *before = fxi->fixtureDef();
-        if (isGenericDef(before) != type.generic ||
-            (type.generic == false && (before->manufacturer() != type.def->manufacturer() ||
-                                       before->model() != type.def->model())))
+        const bool other = isGenericDef(before) != type.generic ||
+                           (type.generic == false && (before->manufacturer() != type.def->manufacturer() ||
+                                                      before->model() != type.def->model()));
+        if (other)
             otherFixture.insert(fxi->id());
-        QLCFixtureDef *def = type.def;
-        QLCFixtureMode *mode = type.fxMode;
-        if (type.generic)
-        {
-            def = nullptr;
-            mode = nullptr;
-            if (isGenericDef(fxi->fixtureDef()) == false || int(fxi->channels()) != item.channels)
-            {
-                def = fxi->genericDimmerDef(item.channels);
-                mode = fxi->genericDimmerMode(def, item.channels);
-            }
-        }
-        fxi->setName(item.name);
-        applyPatch(m_doc, fxi, def, mode, item.universe, item.address);
-        updated++;
+        // (its icon as below: one chosen by hand since the last import stays)
+        const bool newIcon = type.generic && (other || m_importIcons.value(fxi->id()) != type.icon);
+        newTypes.append({ item.existing, type.generic ? nullptr : type.def, type.generic ? nullptr : type.fxMode,
+                          item.channels, item.universe, item.address, item.name, newIcon ? type.icon : QString() });
     }
+    // (their programming goes on with the fixture they are now)
+    const QVariantMap adapted = retypeFixtures(newTypes, [&]() {
+        for (const TablePlan::Item &item : std::as_const(plan.items))
+        {
+            Fixture *fxi = item.existing != Fixture::invalidId() ? m_doc->fixture(item.existing) : nullptr;
+            if (fxi == nullptr)
+                continue;
+            const TablePlan::Type &type = plan.types.at(item.type);
+            QLCFixtureDef *def = type.def;
+            QLCFixtureMode *mode = type.fxMode;
+            if (type.generic)
+            {
+                def = nullptr;
+                mode = nullptr;
+                if (isGenericDef(fxi->fixtureDef()) == false || int(fxi->channels()) != item.channels)
+                {
+                    def = fxi->genericDimmerDef(item.channels);
+                    mode = fxi->genericDimmerMode(def, item.channels);
+                }
+            }
+            fxi->setName(item.name);
+            applyPatch(m_doc, fxi, def, mode, item.universe, item.address);
+            updated++;
+        }
+    });
     for (const TablePlan::Item &item : std::as_const(plan.items))
     {
         if (item.existing != Fixture::invalidId() && m_doc->fixture(item.existing) != nullptr)
@@ -1090,6 +1101,13 @@ QString PatchManager::importTableData(const QByteArray &data, const QVariantMap 
                        .arg(tr("%n new", "", added), tr("%n updated", "", updated));
     if (removed > 0)
         done += QStringLiteral(", ") + tr("%n removed", "", removed);
+    // (what the ones that are another fixture now did before)
+    const int follow = adapted.value("scenes").toInt() + adapted.value("cuelists").toInt();
+    if (follow > 0)
+        done += QStringLiteral(" · ") + tr("%n scene(s) or cuelist(s) adapted to the new fixtures", "", follow);
+    const QStringList lost = adapted.value("lost").toStringList();
+    if (lost.isEmpty() == false)
+        done += QStringLiteral(" · ") + tr("Nothing like it in the new fixtures: %1").arg(lost.mid(0, 5).join(QStringLiteral(", ")));
     const int notImported = plan.skippedRows + failed;
     if (notImported > 0)
         done += QStringLiteral(" · ") + tr("%n row(s) of the table not imported", "", notImported);

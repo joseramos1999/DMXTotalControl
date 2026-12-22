@@ -10674,6 +10674,21 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>So many copies don&apos;t fit: a show has %1 universes at most</source>
         <translation>So viele Kopien passen nicht: Eine Show hat höchstens %1 Universen</translation>
     </message>
+    <message>
+        <source>They are that fixture already, in that mode</source>
+        <translation>Sie sind schon dieses Fixture, in diesem Modus</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n scene(s) or cuelist(s) adapted to the new fixtures</source>
+        <translation>
+            <numerusform>%n Szene oder Cuelist an die neuen Fixtures angepasst</numerusform>
+            <numerusform>%n Szenen oder Cuelists an die neuen Fixtures angepasst</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing like it in the new fixtures: %1</source>
+        <translation>Nichts Vergleichbares in den neuen Fixtures: %1</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -11511,8 +11526,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Dieses Bild lässt sich nicht öffnen</translation>
     </message>
     <message>
-        <source>Duplicate the selected fixtures, or give them the programming of others</source>
-        <translation>Die ausgewählten Fixtures duplizieren oder ihnen die Programmierung anderer geben</translation>
+        <source>Duplicate the selected fixtures, change them for another model, or give them the programming of others</source>
+        <translation>Die ausgewählten Fixtures duplizieren, gegen ein anderes Modell wechseln oder ihnen die Programmierung anderer geben</translation>
     </message>
     <message>
         <source>Duplicate</source>
@@ -11525,6 +11540,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Copy programming from…</source>
         <translation>Programmierung kopieren von…</translation>
+    </message>
+    <message>
+        <source>Change fixture…</source>
+        <translation>Fixture wechseln…</translation>
+    </message>
+    <message>
+        <source>Another model or mode for them: they go on doing what they did</source>
+        <translation>Ein anderes Modell oder ein anderer Modus für sie: Sie machen weiter, was sie gemacht haben</translation>
     </message>
 </context>
 <context>
@@ -17232,6 +17255,17 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
             <numerusform>%n Move FX, Curve FX oder Colour FX mit ihnen bleiben, wie sie sind: Fügen Sie die Fixtures dort von Hand hinzu</numerusform>
         </translation>
     </message>
+    <message>
+        <source>They have nothing like it: %1</source>
+        <translation>Sie haben nichts Vergleichbares: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n scene(s) or cuelist(s) will change.</source>
+        <translation>
+            <numerusform>%n Szene oder Cuelist wird geändert.</numerusform>
+            <numerusform>%n Szenen oder Cuelists werden geändert.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>TimecodeReader</name>
@@ -18557,10 +18591,6 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>Group</source>
         <translation>Gruppe</translation>
     </message>
-    <message>
-        <source>They have nothing like it: %1</source>
-        <translation>Sie haben nichts Vergleichbares: %1</translation>
-    </message>
     <message numerus="yes">
         <source>%n fixture(s) left out: a protected special effect, or a fixture without its definition, only takes it from one of its own type</source>
         <translation>
@@ -18590,13 +18620,6 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
             <numerusform>In %n Szenen oder Cuelists kopiert.</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <source>%n scene(s) or cuelist(s) will change.</source>
-        <translation>
-            <numerusform>%n Szene oder Cuelist wird geändert.</numerusform>
-            <numerusform>%n Szenen oder Cuelists werden geändert.</numerusform>
-        </translation>
-    </message>
     <message>
         <source>Undo</source>
         <translation>Rückgängig</translation>
@@ -18612,6 +18635,65 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Copy</source>
         <translation>Kopieren</translation>
+    </message>
+</context>
+<context>
+    <name>ChangeFixtureDialog</name>
+    <message numerus="yes">
+        <source>%n fixture(s) go to another address: with more channels they don&apos;t fit where they are.</source>
+        <translation>
+            <numerusform>%n Fixture kommt auf eine andere Adresse: Mit mehr Kanälen passt es nicht an seinen Platz.</numerusform>
+            <numerusform>%n Fixtures kommen auf eine andere Adresse: Mit mehr Kanälen passen sie nicht an ihren Platz.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n protected special effect(s) start without programming: another model may fire with other values.</source>
+        <translation>
+            <numerusform>%n geschützter Spezialeffekt beginnt ohne Programmierung: Ein anderes Modell kann bei anderen Werten auslösen.</numerusform>
+            <numerusform>%n geschützte Spezialeffekte beginnen ohne Programmierung: Ein anderes Modell kann bei anderen Werten auslösen.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Change %n fixture(s)</source>
+        <translation>
+            <numerusform>%n Fixture wechseln</numerusform>
+            <numerusform>%n Fixtures wechseln</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>They go on doing what they did: the scenes, cues, palettes, FX and limits pass to the new channels by what each one does.</source>
+        <translation>Sie machen weiter, was sie gemacht haben: Szenen, Cues, Paletten, FX und Grenzen gehen auf die neuen Kanäle über, nach dem, was jeder tut.</translation>
+    </message>
+    <message>
+        <source>No scene or cuelist needs a change.</source>
+        <translation>Keine Szene oder Cuelist muss geändert werden.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Changed, with %n scene(s) or cuelist(s).</source>
+        <translation>
+            <numerusform>Gewechselt, mit %n Szene oder Cuelist.</numerusform>
+            <numerusform>Gewechselt, mit %n Szenen oder Cuelists.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Rückgängig</translation>
+    </message>
+    <message>
+        <source>Choose another…</source>
+        <translation>Ein anderes wählen…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Wechseln</translation>
     </message>
 </context>
 </TS>
