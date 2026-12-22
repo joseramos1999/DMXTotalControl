@@ -2865,6 +2865,12 @@ private slots:
     void hangingHeights();
     void fxPlanFromTheFront();
     void frontViewOnPlan();
+    // «Deshacer en el Patch»: every change of the patch and back, what plays,
+    // what changed since, the page
+    void patchUndo();
+    void patchUndoLive();
+    void patchUndoSafety();
+    void patchUndoWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -41729,6 +41735,12 @@ void Backend_Test::interfaceTranslated()
                                                    { "patcheffects.cpp", "PatchManager" },
                                                    { "patchsheet.cpp", "PatchManager" },
                                                    { "fixtureclone.cpp", "FixtureClone" },
+                                                   { "patchhistory.cpp", "PatchHistory" },
+                                                   { "patchmanager.cpp", "PatchManager" },
+                                                   { "patchplan.cpp", "PatchManager" },
+                                                   { "patchkinds.cpp", "PatchManager" },
+                                                   { "patchimport.cpp", "PatchManager" },
+                                                   { "stageitems.cpp", "StageItems" },
                                                    { "controlmapper.cpp", "ControlMapper" },
                                                    { "remoteserver.cpp", "RemoteServer" },
                                                    { "programmer.cpp", "Programmer" },
@@ -111958,6 +111970,455 @@ Item {
     QCOMPARE(root->property("heads").toBool(), true);
     settled();
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+/** The lines of the show that $core saves, in any order: all that it holds */
+static QStringList savedLines(DtcCore &core, const QString &file)
+{
+    QStringList lines({ "not saved" });
+    if (core.saveShow(QUrl::fromLocalFile(file)))
+        lines = QString::fromUtf8(fileBytes(file)).split(QLatin1Char('\n'));
+    lines.sort();
+    return lines;
+}
+
+/** What only one of the two has, for the message of a failure */
+static QByteArray unlike(QStringList a, QStringList b)
+{
+    for (const QString &line : QStringList(a))
+        if (b.removeOne(line))
+            a.removeOne(line);
+    return ("only before:\n" + a.mid(0, 12).join('\n') + "\nonly now:\n" + b.mid(0, 12).join('\n')).toUtf8();
+}
+
+void Backend_Test::patchUndo()
+{
+    // a show with everything; each change of its patch is undone and done
+    // again: what is saved is, to the last value, what was saved then
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString file = dir.filePath("Undo.qxw");
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    buildRichShow(core);
+    if (QTest::currentTestFailed())
+        return;
+    core.programmer()->clear();
+    PatchManager *patch = core.patch();
+    StageItems *stage = core.stage();
+    const quint32 co2 = patchSfx(patch, doc, "CO2 1", 300, 3);
+    QVERIFY(patch->isProtected(co2));
+    QCOMPARE(core.safety()->parkOff({ co2 }), 1);
+    QVariantList all, pars, spots;
+    for (const Fixture *fxi : doc->fixtures())
+    {
+        all.append(fxi->id());
+        if (fxi->name().startsWith("Par"))
+            pars.append(fxi->id());
+        else if (fxi->name().startsWith("Spot"))
+            spots.append(fxi->id());
+    }
+    QCOMPARE(pars.count(), 4);
+    QCOMPARE(spots.count(), 2);
+    const quint32 par = pars.first().toUInt(), spot = spots.first().toUInt();
+    const QVariantList two({ par, spot }), swapped({ pars.at(3), pars.at(2), pars.at(1), pars.at(0) });
+    patch->setAimSetting({ spot }, "standing", true);
+    QCOMPARE(patch->setEffectSetting({ co2 }, "maxFireMs", 9000), true);
+    // (a group that nothing else uses: what used one that comes back has to
+    // choose it again)
+    const quint32 group = quint32(patch->createGroup("Extra", two));
+    const int selection = patch->addSelection("Two", group, two);
+    const int truss = stage->add("truss", "Front");
+    QImage picture(4, 2, QImage::Format_RGB32);
+    picture.fill(Qt::white);
+    QVERIFY(picture.save(dir.filePath("plan.png")));
+    QVERIFY(stage->setPicture(dir.filePath("plan.png")));
+    const QByteArray table = fixtureTable({ tableRow("Nobody Undo", "LEFT", "2", "401", "6ch", 6, "0m", "0m", "-1m", "uuid-u1"),
+                                            tableRow("Nobody Undo", "LEFT", "2", "411", "6ch", 6, "1m", "0m", "-1m", "uuid-u2") });
+
+    const QList<QPair<QString, std::function<void()>>> changes = {
+        { "Delete 2 fixture(s)", [&]() { patch->removeFixtures(two); } },
+        { QString("Delete %1 fixture(s)").arg(all.count()), [&]() { patch->removeFixtures(all); } },
+        { "Delete 1 fixture(s)", [&]() { patch->removeFixture(co2); } },
+        { "Add 3 fixture(s)", [&]() { patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "New", 1, 201, 3, 0, 1, "News"); } },
+        { "Add an LED matrix", [&]() { patch->addMatrix("Small", 2, 2, "RGB", 1, 301, "snake", "topLeft"); } },
+        { "Duplicate 4 fixture(s)", [&]() { core.clone()->duplicate(pars, 1, 1, 201, true); } },
+        { "Change 4 fixture(s)", [&]() { core.clone()->change(pars, "Generic", "LED PAR RGB", "3ch RGB"); } },
+        { "Import the patch of a visualizer", [&]() { patch->importTableData(table); } },
+        { "Edit Par 1", [&]() { patch->renameFixture(par, "Another"); } },
+        // (the Edit dialog: the fixture and then its number)
+        { "Edit Par 1", [&]() {
+             QCOMPARE(patch->updateFixture(par, "Another", "4ch RGBW", 1, 201), QString());
+             QCOMPARE(patch->setFixtureNumber(par, 77), QString());
+         } },
+        { "Re-address 1 fixture(s)", [&]() { patch->setFixtureAddress(par, 1, 201); } },
+        { "Re-address 4 fixture(s)", [&]() { patch->readdressFixtures(swapped, 1, 201); } },
+        { "Number 4 fixture(s)", [&]() { patch->renumberFixtures(swapped, 101); } },
+        { "Move 1 fixture(s)", [&]() { patch->setFixturePosition(par, 1000, 1000); } },
+        { "Move 2 fixture(s)", [&]() { patch->moveFixtures(two, 500, -300); } },
+        { "Move 4 fixture(s)", [&]() { patch->arrange(pars, "circle", { { "radius", 1500 } }); } },
+        { "Rotate 2 fixture(s)", [&]() { patch->rotate(two, 45); } },
+        { "Auto arrange", [&]() { patch->autoLayout(true); } },
+        { "Size of the stage", [&]() { patch->setStageSize(15000, 9500); } },
+        { "Size of the stage", [&]() { patch->resizeStageSide("left", 1000); } },
+        { "Size of the stage", [&]() { patch->resizeStageSide("top", 700); } },
+        { "Look on the plan", [&]() { patch->setFixtureShape(pars, "circle"); } },
+        { "Look on the plan", [&]() { patch->setFixtureIcon(pars, "strobe"); } },
+        { "Height and orientation of 2 fixture(s)", [&]() { patch->setAimSetting(spots, "height", 6000); } },
+        { "Options of 2 fixture(s)", [&]() { patch->setLimits(spots, { { "dimmerMax", 50 }, { "tiltMin", 20 } }); } },
+        { "Options of 2 fixture(s)", [&]() { patch->setInverted(spots, "tilt", true); } },
+        { "Options of 1 fixture(s)", [&]() { patch->setChannelOptions(par, 2, false, false); } },
+        { "Options of 4 fixture(s)", [&]() { patch->setProtectedFromGrandMaster(pars, true); } },
+        { "Special effect: 1 fixture(s)", [&]() { patch->setEffectSetting({ co2 }, "maxFireMs", 12000); } },
+        { "Special effect: 1 fixture(s)", [&]() { patch->resetEffectSettings({ co2 }); } },
+        { "New group", [&]() { patch->createGroup("Pair", two); } },
+        { "Delete a group", [&]() { patch->deleteGroup(group); } },
+        { "Edit the group Extra", [&]() { patch->renameGroup(group, "Other"); } },
+        { "Edit the group Extra", [&]() { patch->setGroupFixtures(group, pars); } },
+        { "Order of the groups", [&]() { patch->moveGroup(0, 1); } },
+        { "Saved selections", [&]() { patch->addSelection("More", group, { par }); } },
+        { "Saved selections", [&]() { patch->renameSelection(selection, "Couple"); } },
+        { "Saved selections", [&]() { patch->removeSelection(selection); } },
+        { "What the plan shows of the stage", [&]() { stage->add("screen", "Back"); } },
+        { "What the plan shows of the stage", [&]() { stage->change(truss, { { "rotation", 30 } }); } },
+        { "What the plan shows of the stage", [&]() { stage->remove(truss); } },
+        { "What the plan shows of the stage", [&]() { stage->setLocked(true); } },
+        { "Picture of the plan", [&]() { stage->movePicture(300, 200); } },
+        { "Picture of the plan", [&]() { stage->setPicture(QString()); } },
+    };
+    PatchHistory *history = core.patchHistory();
+    history->forget();
+    QVERIFY(history->history().value("canUndo").toBool() == false);
+    QSignalSpy told(history, &PatchHistory::message);
+    const QStringList was = savedLines(core, file);
+    QVERIFY(was.count() > 100);
+    for (int i = 0; i < changes.count(); i++)
+    {
+        const QByteArray name = QByteArray::number(i) + " " + changes.at(i).first.toUtf8() + "\n";
+        changes.at(i).second();
+        if (QTest::currentTestFailed())
+            return;
+        const QStringList changed = savedLines(core, file);
+        QVERIFY2(changed != was, (name + patch->lastError().toUtf8()).constData());
+        QCOMPARE(history->history().value("undo").toString(), changes.at(i).first);
+        QVERIFY2(history->undo(), name.constData());
+        QStringList now = savedLines(core, file);
+        QVERIFY2(now == was, (name + unlike(was, now)).constData());
+        QCOMPARE(history->history().value("canUndo").toBool(), false);
+        QCOMPARE(history->history().value("redo").toString(), changes.at(i).first);
+        QVERIFY2(history->redo(), name.constData());
+        now = savedLines(core, file);
+        QVERIFY2(now == changed, (name + "again: " + unlike(changed, now)).constData());
+        QVERIFY2(history->undo(), name.constData());
+        now = savedLines(core, file);
+        QVERIFY2(now == was, (name + "twice: " + unlike(was, now)).constData());
+    }
+    QCOMPARE(told.count(), 0);
+    QCOMPARE(core.safety()->isParked(co2), true);
+
+    // what changes nothing isn't a step, nor what can't be done
+    patch->removeFixtures({ 9999 });
+    patch->setLimits(spots, QVariantMap());
+    QVERIFY(patch->renumberFixtures(two, 0).isEmpty() == false);
+    QCOMPARE(history->history().value("undo").toString(), QString());
+
+    // all of them in a row, there and back
+    for (int i : { 12, 14, 18, 24, 32, 0 })
+        changes.at(i).second();
+    const QStringList changed = savedLines(core, file);
+    int steps = 0;
+    while (history->undo())
+        steps++;
+    QCOMPARE(steps, 6);
+    QStringList now = savedLines(core, file);
+    QVERIFY2(now == was, unlike(was, now).constData());
+    while (history->redo())
+        steps--;
+    QCOMPARE(steps, 0);
+    now = savedLines(core, file);
+    QVERIFY2(now == changed, unlike(changed, now).constData());
+}
+
+void Backend_Test::patchUndoLive()
+{
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    PatchManager *patch = core.patch();
+    PatchHistory *history = core.patchHistory();
+    QSignalSpy told(history, &PatchHistory::message);
+    const quint32 co2 = patchSfx(patch, doc, "CO2 1", 61);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 2), 2);
+    const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 5);
+    Scene *scene = new Scene(doc);
+    scene->setValue(a, 0, 200);
+    scene->setValue(b, 0, 90);
+    scene->setValue(co2, 0, 255);
+    QVERIFY(doc->addFunction(scene));
+
+    // a protected special effect that comes back never fires by itself, and is
+    // still parked; a lamp plays at once
+    QCOMPARE(core.safety()->parkOff({ co2 }), 1);
+    patch->removeFixtures({ a, co2 });
+    QVERIFY(core.safety()->isParked(co2) == false);
+    QVERIFY(history->undo());
+    QVERIFY(patch->isProtected(co2));
+    QVERIFY(core.safety()->isParked(co2));
+    core.safety()->unpark({ co2 });
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    for (int i = 0; i < 5; i++)
+    {
+        renderFrames(doc, 1);
+        QCOMPARE(finalOut(doc, 60), 0);
+    }
+    QCOMPARE(finalOut(doc, 0), 200);
+    scene->stop(FunctionParent::master());
+    renderFrames(doc, 3);
+
+    // a slider is one step; one of another fixture, another one
+    const QVariantMap options = patch->fixtureOptions(a), others = patch->fixtureOptions(b);
+    for (int most : { 90, 80, 70 })
+        patch->setLimits({ a }, { { "dimmerMax", most } });
+    patch->setLimits({ b }, { { "dimmerMax", 60 } });
+    QVERIFY(history->undo());
+    QCOMPARE(patch->fixtureOptions(b), others);
+    QVERIFY(patch->fixtureOptions(a) != options);
+    QVERIFY(history->undo());
+    QCOMPARE(patch->fixtureOptions(a), options);
+    // something else done: there is nothing to do again
+    QVERIFY(history->history().value("canRedo").toBool());
+    patch->renameFixture(b, "Left");
+    QVERIFY(history->history().value("canRedo").toBool() == false);
+
+    // a scene changed since it lost its fixture stays as it is, and it is told
+    patch->removeFixtures({ a });
+    scene->setValue(b, 0, 10);
+    QCOMPARE(told.count(), 0);
+    QVERIFY(history->undo());
+    QVERIFY(doc->fixture(a) != nullptr);
+    QVERIFY(scene->checkValue(SceneValue(a, 0)) == false);
+    QCOMPARE(int(scene->value(b, 0)), 10);
+    QCOMPARE(told.count(), 1);
+    QVERIFY(told.takeFirst().first().toString().contains('1'));
+
+    // added, programmed, taken away and added again: with what it did
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "New", 0, 201, 1), 1);
+    const quint32 added = fixtureAtAddress(doc, 200);
+    scene->setValue(added, 1, 120);
+    QVERIFY(history->undo());
+    QVERIFY(doc->fixture(added) == nullptr);
+    QVERIFY(scene->checkValue(SceneValue(added, 1)) == false);
+    QVERIFY(history->redo());
+    QCOMPARE(fixtureAtAddress(doc, 200), added);
+    QCOMPARE(int(scene->value(added, 1)), 120);
+    QCOMPARE(told.count(), 0);
+
+    // another model, programmed since then: what was recorded on it follows it
+    // back by what its channels do, never on the channels of another fixture
+    QCOMPARE(patch->fixtureOptions(a), options);
+    scene->setValue(a, 0, 200);
+    core.clone()->change({ a }, "Generic", "LED PAR RGB", "3ch RGB");
+    QCOMPARE(int(doc->fixture(a)->channels()), 3);
+    Scene *since = new Scene(doc);
+    since->setValue(a, 0, 210); // red
+    since->setValue(a, 2, 30);  // blue
+    QVERIFY(doc->addFunction(since));
+    scene->setValue(a, 1, 77); // green
+    told.clear();
+    QVERIFY(history->undo());
+    QCOMPARE(int(doc->fixture(a)->channels()), 5);
+    QCOMPARE(int(since->value(a, 1)), 210);
+    QCOMPARE(int(since->value(a, 3)), 30);
+    QVERIFY(since->value(a, 0) != 210);
+    QCOMPARE(int(scene->value(a, 2)), 77);
+    QCOMPARE(told.count(), 1);
+    QVERIFY(history->redo());
+    QCOMPARE(int(since->value(a, 0)), 210);
+    QCOMPARE(int(since->value(a, 2)), 30);
+    QVERIFY(since->checkValue(SceneValue(a, 1)) == false);
+    QCOMPARE(told.count(), 1);
+    QVERIFY(history->undo());
+    QCOMPARE(told.count(), 1);
+    told.clear();
+
+    // the show stop lights again the group that comes back
+    const quint32 hall = quint32(patch->createGroup("Hall", { b }));
+    core.safety()->setShowStopGroups({ hall });
+    patch->deleteGroup(hall);
+    QVERIFY(core.safety()->showStopGroups().isEmpty());
+    QVERIFY(history->undo());
+    QCOMPARE(core.safety()->showStopGroups(), QVariantList({ hall }));
+
+    // a group that another one has replaced since then stays as it is
+    patch->removeFixtures({ b });
+    doc->deleteFixtureGroup(hall);
+    FixtureGroup *fresh = new FixtureGroup(doc);
+    fresh->setName("Another");
+    fresh->assignFixture(a);
+    QVERIFY(doc->addFixtureGroup(fresh, hall));
+    QVERIFY(history->undo());
+    QVERIFY(doc->fixture(b) != nullptr);
+    QCOMPARE(doc->fixtureGroup(hall)->name(), QString("Another"));
+    QCOMPARE(doc->fixtureGroup(hall)->fixtureList(), QList<quint32>({ a }));
+    QCOMPARE(told.count(), 1);
+    told.clear();
+
+    // there and back within a second is no step; another option is another one
+    patch->renameFixture(b, "Middle");
+    const QString last = history->history().value("undo").toString();
+    patch->setLimits({ a }, { { "dimmerMax", 50 } });
+    patch->setLimits({ a }, { { "dimmerMax", 100 } });
+    QCOMPARE(history->history().value("undo").toString(), last);
+    patch->setChannelOptions(a, 1, false, true);
+    patch->setChannelOptions(a, 2, false, true);
+    QVERIFY(history->undo());
+    QVERIFY(history->history().value("undo").toString() != last);
+    QVERIFY(history->undo());
+    QCOMPARE(history->history().value("undo").toString(), last);
+
+    // the patch changed another way: nothing is touched, and it is told
+    patch->renameFixture(b, "Right");
+    doc->fixture(b)->setName("By hand");
+    QVERIFY(history->undo() == false);
+    QCOMPARE(doc->fixture(b)->name(), QString("By hand"));
+    QVERIFY(history->history().value("canUndo").toBool() == false);
+    QCOMPARE(told.count(), 1);
+    // also another one in its place
+    patch->setFixtureAddress(b, 0, 301);
+    Fixture *other = new Fixture(doc);
+    other->setChannels(1);
+    other->setAddress(6);
+    QVERIFY(doc->addFixture(other));
+    QVERIFY(history->undo() == false);
+    QCOMPARE(int(doc->fixture(b)->address()), 300);
+    QCOMPARE(told.count(), 2);
+
+    // another show: nothing to undo of the one before
+    patch->renameFixture(b, "Again");
+    QVERIFY(history->history().value("canUndo").toBool());
+    ticking.dismiss();
+    doc->masterTimer()->start();
+    core.newShow();
+    QVERIFY(history->history().value("canUndo").toBool() == false);
+    QVERIFY(history->undo() == false);
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 2), 2);
+    QVERIFY(history->undo());
+    QCOMPARE(doc->fixturesCount(), 0);
+}
+
+void Backend_Test::patchUndoSafety()
+{
+    // undoing never lets a special effect that something holds go out: its
+    // protection stays, or goes once every fixture is another one again
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    doc->masterTimer()->stop();
+    const auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    PatchManager *patch = core.patch();
+    PatchHistory *history = core.patchHistory();
+    QSignalSpy told(history, &PatchHistory::message);
+    const quint32 co2 = patchSfx(patch, doc, "CO2 1", 61);
+    const quint32 lamp = patchSfx(patch, doc, "Lamp", 71);
+    QVERIFY(patch->isProtected(co2));
+    QVERIFY(patch->isProtected(lamp) == false);
+    Scene *scene = new Scene(doc);
+    scene->setValue(co2, 0, 255);
+    scene->setValue(lamp, 0, 180);
+    QVERIFY(doc->addFunction(scene));
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 3);
+    QCOMPARE(finalOut(doc, 60), 0);
+    QCOMPARE(finalOut(doc, 70), 180);
+
+    // renamed as a special effect: back with its name, still protected
+    patch->renameFixture(lamp, "CO2 5");
+    QVERIFY(patch->isProtected(lamp));
+    renderFrames(doc, 2);
+    QCOMPARE(finalOut(doc, 70), 0);
+    QSignalSpy protection(patch, &PatchManager::protectionMessage);
+    QVERIFY(history->undo());
+    QCOMPARE(doc->fixture(lamp)->name(), QString("Lamp"));
+    QVERIFY(patch->isProtected(lamp));
+    QCOMPARE(told.count(), 1);
+    QVERIFY(told.takeFirst().first().toString().contains("CO2 5"));
+    for (int i = 0; i < 5; i++)
+    {
+        renderFrames(doc, 1);
+        QCOMPARE(finalOut(doc, 70), 0);
+    }
+    // (done again, it isn't said: it was protected all the time)
+    QVERIFY(history->redo());
+    QVERIFY(patch->isProtected(lamp));
+    QCOMPARE(protection.count(), 0);
+    QCOMPARE(told.count(), 0);
+
+    // the protection taken away by hand comes back, and isn't taken away again
+    QVERIFY(patch->setEffectSetting({ co2 }, "protected", false));
+    renderFrames(doc, 2);
+    QCOMPARE(finalOut(doc, 60), 255);
+    // (parked since then: it stays so)
+    QCOMPARE(core.safety()->parkOff({ co2 }), 1);
+    QVERIFY(history->undo());
+    QVERIFY(patch->isProtected(co2));
+    QVERIFY(core.safety()->isParked(co2));
+    core.safety()->unpark({ co2 });
+    QVERIFY(history->redo());
+    QVERIFY(patch->isProtected(co2));
+    QCOMPARE(told.count(), 1);
+    told.clear();
+    renderFrames(doc, 3);
+    QCOMPARE(finalOut(doc, 60), 0);
+    scene->stop(FunctionParent::master());
+    renderFrames(doc, 3);
+
+    // two lamps that became special effects, held since then: while they are
+    // changed back one by one, the one that waits its turn never fires
+    QCOMPARE(patch->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 101, 2), 2);
+    const quint32 a = fixtureAtAddress(doc, 100), b = fixtureAtAddress(doc, 103);
+    core.clone()->change({ a, b }, "Generic", "CO2 Jet", "1ch");
+    QVERIFY(patch->isProtected(a) && patch->isProtected(b));
+    QCOMPARE(int(doc->fixture(b)->channels()), 1);
+    Scene *fire = new Scene(doc);
+    fire->setValue(a, 0, 255);
+    fire->setValue(b, 0, 255);
+    QVERIFY(doc->addFunction(fire));
+    fire->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 3);
+    const int atA = int(doc->fixture(a)->address()), atB = int(doc->fixture(b)->address());
+    QCOMPARE(finalOut(doc, atA), 0);
+    {
+        PatchGapFrames gap(doc, { atA, atB });
+        QVERIFY(history->undo());
+        QVERIFY(gap.frames() >= 2);
+        QCOMPARE(gap.highest(), 0);
+    }
+    QCOMPARE(int(doc->fixture(a)->channels()), 3);
+    QVERIFY(patch->isProtected(a) == false);
+    // (nor does what fired them light them now)
+    QVERIFY(fire->checkValue(SceneValue(a, 0)) == false);
+    renderFrames(doc, 3);
+    QCOMPARE(finalOut(doc, atA), 0);
+    QCOMPARE(finalOut(doc, atB), 0);
+    fire->stop(FunctionParent::master());
+    renderFrames(doc, 2);
+}
+
+void Backend_Test::patchUndoWired()
+{
+    const QString patch = qmlCode(readUtf8(DTC_QML "/patch/PatchPage.qml").remove(QLatin1Char('\r')));
+    QVERIFY(patch.contains("HistoryButtons {\n                history: Core.patchHistory.history\n"
+                           "                onUndo: Core.patchHistory.undo()\n                onRedo: Core.patchHistory.redo()\n"));
+    const QString main = qmlCode(readUtf8(DTC_QML "/Main.qml").remove(QLatin1Char('\r')));
+    QVERIFY(main.contains("target: Core.patchHistory\n        function onMessage(text) { window.showMessage(text) }"));
 }
 
 #include "backend_test.moc"

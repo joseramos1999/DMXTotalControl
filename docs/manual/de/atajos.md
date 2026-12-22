@@ -29,6 +29,7 @@ Alle Tasten und Kombinationen des Programms, nach Seite. Die Tasten, die Sie sel
 | **Esc** zweimal | Während des Ausblendens von „Alles stoppen mit Ausblenden“ stoppt es alles sofort (auch bei isolierten Gruppen im Plan oder Text in der Befehlszeile) |
 | **Strg+Z** | Unter Live und in der SHOW (nicht im Bearbeitungsmodus und nicht beim Schreiben), bis 10 s nach „Alles stoppen“ oder „Gruppen freigeben“: [zurückholen, was lief](directo.md#zurückholen-was-lief); nach einem unerwarteten Beenden, solange es angeboten wird (sein Hinweis beantwortet): [zurück zu dem, was lief](directo.md#nach-einem-unerwarteten-beenden) |
 | **Strg+Z** / **Strg+Y** | Im Bearbeitungsmodus des SHOW: macht die letzte Änderung der Seiten rückgängig / stellt sie wieder her |
+| **Strg+Z** / **Strg+Y** | Im Patch: macht [die letzte Änderung](patch.md#rückgängig-machen-und-wiederherstellen) rückgängig / stellt sie wieder her |
 | **Strg+→** | Nächste Szene in jeder laufenden Gruppe |
 | **Strg+←** | Vorherige Szene in jeder laufenden Gruppe |
 | **G** | BeatGO (außer auf der Seite Show) |

@@ -330,6 +330,7 @@ void PatchManager::setFixtureIcon(const QVariantList &ids, const QString &kind)
     const bool automatic = kind.isEmpty() || kind == QLatin1String("auto");
     if (automatic == false && fixtureKinds().contains(kind) == false)
         return;
+    const auto step = record(tr("Look on the plan"));
     QList<quint32> changed;
     for (const QVariant &v : ids)
     {

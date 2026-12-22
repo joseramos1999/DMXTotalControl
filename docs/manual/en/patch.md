@@ -320,7 +320,19 @@ The button of the sheet with an arrow, in the header of Patch, saves the **patch
 
 ## Deleting fixtures
 
-Select them and press **“Delete”**. It asks first: their values are removed from all the scenes.
+Select them and press **“Delete”**. It asks first: their values are removed from all the scenes. If it was a mistake, [undo it](patch.md#undo-and-redo).
+
+## Undo and redo
+
+The two arrows of the header (**Ctrl+Z** and **Ctrl+Y**) undo and redo the last 100 changes of the Patch. With the mouse over them, they say which change it is: “Undo: Delete 12 fixtures”.
+
+It covers adding, deleting, duplicating, changing and editing fixtures; their addresses, numbers, limits and options; the special effects; the groups and the selections; the plan, the size of the stage and what you have put on it; and importing the patch of a visualizer. A deleted fixture comes back with what it did in the scenes, cues, steps, palettes and FX.
+
+- A scene, cuelist or palette you have changed since then keeps what it has, and a notice says so. If a fixture goes back to the model or mode it had, what you have programmed with it since then is adapted.
+- A protected special effect stays protected on undoing and redoing, and a notice says so: the protection is taken off in “Special effect”.
+- A deleted group comes back, but the buttons of the SHOW, the control mappings and the pixel mappings that used it need it chosen again.
+- The universes that were added stay.
+- Opening another show, or importing fixtures from another one, starts from zero.
 
 ## Checking the rig
 

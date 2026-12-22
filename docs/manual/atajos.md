@@ -29,6 +29,7 @@ Todas las teclas y combinaciones del programa, por página. Las teclas que asign
 | **Esc** dos veces | Durante el fundido de «Parar todo con fundido», lo para todo al momento (aunque haya grupos aislados en el plano o texto en la línea de comandos) |
 | **Ctrl+Z** | En Directo y en el SHOW (no en su modo edición ni mientras escribes), durante 10 s después de «Parar todo» o «Liberar grupos»: [recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba); tras un cierre inesperado, mientras se ofrece (con su aviso contestado): [volver a lo que sonaba](directo.md#tras-un-cierre-inesperado) |
 | **Ctrl+Z** / **Ctrl+Y** | En el modo edición del SHOW: deshace / rehace el último cambio de sus páginas |
+| **Ctrl+Z** / **Ctrl+Y** | En el Patch: deshace / rehace [el último cambio](patch.md#deshacer-y-rehacer) |
 | **Ctrl+→** | Escena siguiente en cada grupo que suena |
 | **Ctrl+←** | Escena anterior en cada grupo que suena |
 | **G** | BeatGO (menos en la página Show) |

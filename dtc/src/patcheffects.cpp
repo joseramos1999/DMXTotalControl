@@ -118,7 +118,7 @@ bool PatchManager::crossesUniverses(const Fixture *fxi)
 
 bool PatchManager::deferProtection() const
 {
-    return m_loading || m_doc->isClearingOrLoading();
+    return m_loading || m_restoring || m_doc->isClearingOrLoading();
 }
 
 bool PatchManager::decideProtection(quint32 id)
@@ -489,6 +489,7 @@ bool PatchManager::setEffectSetting(const QVariantList &ids, const QString &key,
         next.insert(id, setup);
     }
 
+    const auto step = record(tr("Special effect: %n fixture(s)", "", int(list.count())), ids, "effect " + key);
     for (auto it = next.cbegin(); it != next.cend(); ++it)
     {
         m_effects.insert(it.key(), it.value());
@@ -505,6 +506,7 @@ void PatchManager::resetEffectSettings(const QVariantList &ids)
     const QList<quint32> list = effectIds(m_doc, ids);
     if (list.isEmpty())
         return;
+    const auto step = record(tr("Special effect: %n fixture(s)", "", int(list.count())), ids);
     for (quint32 id : list)
     {
         const QString kind = kindOf(m_doc->fixture(id));

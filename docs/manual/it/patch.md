@@ -320,7 +320,19 @@ Il pulsante del foglio con una freccia, nell'intestazione di Patch, salva il **f
 
 ## Eliminare fixture
 
-Selezionale e premi **«Elimina»**. Viene chiesto prima: i loro valori vengono rimossi da tutte le scene.
+Selezionale e premi **«Elimina»**. Viene chiesto prima: i loro valori vengono rimossi da tutte le scene. Se è stato un errore, [annulla](patch.md#annullare-e-ripetere).
+
+## Annullare e ripetere
+
+Le due frecce dell'intestazione (**Ctrl+Z** e **Ctrl+Y**) annullano e ripetono le ultime 100 modifiche del Patch. Con il mouse sopra, dicono di quale modifica si tratta: «Annulla: Elimina 12 fixture».
+
+Comprende aggiungere, eliminare, duplicare, cambiare e modificare le fixture; i loro indirizzi, numeri, limiti e opzioni; gli effetti speciali; i gruppi e le selezioni; la pianta, le dimensioni del palco e ciò che ci hai messo; e importare il patch di un programma di visualizzazione. Una fixture eliminata torna con ciò che faceva nelle scene, nelle cue, nei passi, nelle palette e negli FX.
+
+- Una scena, una cuelist o una palette che hai modificato dopo tiene ciò che ha, e un avviso lo dice. Se una fixture torna al modello o alla modalità di prima, ciò che hai programmato con essa da allora viene adattato.
+- Un effetto speciale protetto resta protetto annullando e ripetendo, e un avviso lo dice: la protezione si toglie in «Effetto speciale».
+- Un gruppo eliminato torna, ma nei pulsanti dello SHOW, nelle mappature e nei mapping che lo usavano bisogna sceglierlo di nuovo.
+- Gli universi che sono stati aggiunti restano.
+- Aprendo un altro show, o importando fixture da un altro, si riparte da zero.
 
 ## Controllare l'impianto
 

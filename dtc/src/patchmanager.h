@@ -31,6 +31,8 @@
 #include <QStringList>
 #include <QVariant>
 #include <functional>
+#include <memory>
+#include <tuple>
 
 #include "aim.h"
 
@@ -58,6 +60,7 @@ class Doc;
 class PatchManager : public QObject
 {
     Q_OBJECT
+    friend class PatchHistory;
 
     Q_PROPERTY(QVariantList fixtures READ fixtures NOTIFY fixturesChanged)
     Q_PROPERTY(int fixturesCount READ fixturesCount NOTIFY fixturesChanged)
@@ -192,7 +195,9 @@ public:
     /** A fixture as it is, to put it back */
     struct Kept;
     Kept keep(quint32 id) const;
-    void putBack(const QList<Kept> &kept);
+    /** The fixture $was as it was, its programming apart; patched again if it
+     *  is gone. The others aren't told */
+    void putBack(const Kept &was);
     /** The fixture $was, another one now: the options of each channel (limits,
      *  fades...) are the ones $source says it had (QLCChannel::invalid(): none) */
     void takeOptions(const Kept &was, const std::function<quint32(quint32)> &source);
@@ -201,6 +206,19 @@ public:
     static bool sameModel(const Fixture *a, const Fixture *b);
     /** A definition made on the fly (a generic dimmer, an RGB panel) */
     static bool isGenericDef(const QLCFixtureDef *def);
+
+    /** What undoes the changes of the patch (PatchHistory). It is told before a
+     *  change, and it ends when what it returns goes: its text, the fixtures $ids
+     *  whose own data changes, $key (the changes in a row with the same one are
+     *  one: a slider) and whether their programming changes with them */
+    typedef std::function<std::shared_ptr<void>(const QString &text, const QVariantList &ids, const QString &key,
+                                                bool programs)> Recorder;
+    void setRecorder(const Recorder &recorder) { m_recorder = recorder; }
+    std::shared_ptr<void> record(const QString &text, const QVariantList &ids = QVariantList(),
+                                 const QString &key = QString(), bool programs = false) const
+    {
+        return m_recorder != nullptr ? m_recorder(text, ids, key, programs) : nullptr;
+    }
 
     /** Re-address $ids one after the other from the 1-based $address */
     Q_INVOKABLE QString readdressFixtures(const QVariantList &ids, int universe, int address, int gap = 0);
@@ -733,6 +751,11 @@ private:
         QString safetyName;         // the name of that channel when it was chosen
         int safetyFrom = 1;
         int safetyTo = 255;
+        auto all() const
+        {
+            return std::tie(protect, maxFireMs, minWaitMs, safetyChannel, safetyName, safetyFrom, safetyTo);
+        }
+        bool operator==(const EffectSetup &other) const { return all() == other.all(); }
     };
     /** The safety channel of $setup is still the one chosen on $fxi: the
      *  same name at its place (another mode, an updated definition may put
@@ -788,6 +811,10 @@ private:
         QString name;
         quint32 groupId;
         QList<quint32> fixtures;
+        bool operator==(const Selection &other) const
+        {
+            return id == other.id && name == other.name && groupId == other.groupId && fixtures == other.fixtures;
+        }
     };
     QList<Selection> m_selections;
     int m_lastSelectionId;
@@ -817,11 +844,16 @@ private:
             return height < 0 && standing == false && panRange == 0 && tiltRange == 0 &&
                    panInverted == false && tiltInverted == false;
         }
+        auto all() const { return std::tie(height, standing, panRange, tiltRange, panInverted, tiltInverted); }
+        bool operator==(const AimSetup &other) const { return all() == other.all(); }
         /** As the plan of a show says it */
         static AimSetup from(const QXmlStreamAttributes &attrs);
     };
     QHash<quint32, AimSetup> m_aims;
     std::function<QVariantMap(const QList<NewType> &, const std::function<void()> &)> m_retyper;
+    Recorder m_recorder;
+    /** PatchHistory puts all of it back, what is said of the protection too */
+    bool m_restoring = false;
     /** The identifier of the table row each fixture was imported from
      *  (saved in the plan: a new import updates the same fixtures) */
     QHash<quint32, QString> m_importIds;
@@ -845,19 +877,18 @@ private:
 struct PatchManager::Kept
 {
     quint32 id = 0;
-    /** its options, by channel */
+    /** one like it out of the show: its name, address and options by channel */
     QSharedPointer<Fixture> options;
+    /** null: one of its own (a generic dimmer, an RGB panel) */
     QLCFixtureDef *def = nullptr;
     QLCFixtureMode *mode = nullptr;
-    quint32 universe = 0, address = 0;
     /** what it stands in for (manufacturer, model, mode), if it does */
     QStringList standIn;
-    QString icon;
-    AimSetup aim;
-    bool hasEffect = false;
-    EffectSetup effect;
-    QString effectKind;
-    QString importType;
+    /** all that a show says of it: whether it is still the same */
+    QByteArray xml;
+
+    bool sameType(const Kept &other) const;
+    bool operator==(const Kept &other) const { return def == other.def && mode == other.mode && xml == other.xml; }
 };
 
 #endif

@@ -29,6 +29,7 @@ Toutes les touches et combinaisons du programme, par page. Les touches que vous 
 | **Échap** deux fois | Pendant le fondu de « Tout arrêter en fondu », arrête tout tout de suite (même avec des groupes isolés sur le plan ou du texte dans la ligne de commande) |
 | **Ctrl+Z** | Dans Direct et dans le SHOW (pas en mode édition ni pendant que vous tapez), pendant 10 s après « Tout arrêter » ou « Libérer les groupes » : [ramener ce qui jouait](directo.md#ramener-ce-qui-jouait) ; après une fermeture inattendue, tant que c’est proposé (son avis répondu) : [revenir à ce qui jouait](directo.md#après-une-fermeture-inattendue) |
 | **Ctrl+Z** / **Ctrl+Y** | En mode édition du SHOW : annule / rétablit la dernière modification de ses pages |
+| **Ctrl+Z** / **Ctrl+Y** | Dans le Patch : annule / rétablit [la dernière modification](patch.md#annuler-et-rétablir) |
 | **Ctrl+→** | Scène suivante dans chaque groupe qui joue |
 | **Ctrl+←** | Scène précédente dans chaque groupe qui joue |
 | **G** | BeatGO (sauf sur la page Show) |

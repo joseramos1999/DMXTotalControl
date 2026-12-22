@@ -811,6 +811,13 @@ QString PatchManager::importTableData(const QByteArray &data, const QVariantMap 
         return QString();
     }
 
+    QVariantList about;
+    for (quint32 id : std::as_const(plan.removed))
+        about.append(id);
+    for (const TablePlan::Item &item : std::as_const(plan.items))
+        if (item.existing != Fixture::invalidId())
+            about.append(item.existing);
+    const auto step = record(tr("Import the patch of a visualizer"), about, QString(), true);
     InputOutputMap *ioMap = m_doc->inputOutputMap();
     MonitorProperties *monitor = m_doc->monitorProperties();
 

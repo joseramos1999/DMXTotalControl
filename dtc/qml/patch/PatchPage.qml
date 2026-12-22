@@ -570,6 +570,11 @@ Item {
                     font.pixelSize: Theme.fontSmall
                 }
             }
+            HistoryButtons {
+                history: Core.patchHistory.history
+                onUndo: Core.patchHistory.undo()
+                onRedo: Core.patchHistory.redo()
+            }
 
             // parked channels: how many fixtures have them, and unpark them all
             Rectangle {
@@ -2191,7 +2196,7 @@ Item {
                 font.pixelSize: Theme.fontLarge
                 font.weight: Font.Bold
             }
-            Text { text: qsTr("Their values are removed from every scene."); color: Theme.textDim }
+            Text { text: qsTr("Their values are removed from every scene. It can be undone (Ctrl+Z)."); color: Theme.textDim }
             RowLayout {
                 Layout.fillWidth: true
                 Item { Layout.fillWidth: true }

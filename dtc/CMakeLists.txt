@@ -34,6 +34,7 @@ set(SRC_FILES
     src/messagesender.cpp src/messagesender.h
     src/liveupdate.cpp src/liveupdate.h
     src/fixtureclone.cpp src/fixtureclone.h
+    src/patchhistory.cpp src/patchhistory.h
     src/stageitems.cpp src/stageitems.h
     src/effectexchange.cpp src/effectexchange.h
     src/qlcexchange.cpp src/qlcexchange.h

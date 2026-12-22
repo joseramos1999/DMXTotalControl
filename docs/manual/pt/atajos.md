@@ -29,6 +29,7 @@ Todas as teclas e combinações do programa, por página. As teclas que você at
 | **Esc** duas vezes | Durante o fade de “Parar tudo com fade”, para tudo na hora (mesmo com grupos isolados no plano ou texto na linha de comando) |
 | **Ctrl+Z** | Em Ao vivo e no SHOW (não no modo de edição dele nem enquanto você digita), durante 10 s depois de “Parar tudo” ou “Liberar grupos”: [recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando); depois de um fechamento inesperado, enquanto é oferecido (com o seu aviso respondido): [voltar ao que estava tocando](directo.md#após-um-fechamento-inesperado) |
 | **Ctrl+Z** / **Ctrl+Y** | No modo de edição do SHOW: desfaz / refaz a última alteração das páginas |
+| **Ctrl+Z** / **Ctrl+Y** | No Patch: desfaz / refaz [a última alteração](patch.md#desfazer-e-refazer) |
 | **Ctrl+→** | Próxima cena em cada grupo que está rodando |
 | **Ctrl+←** | Cena anterior em cada grupo que está rodando |
 | **G** | BeatGO (exceto na página Show) |

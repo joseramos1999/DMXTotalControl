@@ -320,7 +320,19 @@ Die Schaltfläche mit dem Blatt und dem Pfeil in der Kopfzeile von Patch speiche
 
 ## Fixtures löschen
 
-Wählen Sie sie aus und drücken Sie **„Löschen“**. Vorher wird nachgefragt: Ihre Werte werden aus allen Szenen entfernt.
+Wählen Sie sie aus und drücken Sie **„Löschen“**. Vorher wird nachgefragt: Ihre Werte werden aus allen Szenen entfernt. War es ein Versehen, [machen Sie es rückgängig](patch.md#rückgängig-machen-und-wiederherstellen).
+
+## Rückgängig machen und wiederherstellen
+
+Die zwei Pfeile in der Kopfzeile (**Strg+Z** und **Strg+Y**) machen die letzten 100 Änderungen des Patch rückgängig und stellen sie wieder her. Mit der Maus darüber sagen sie, welche Änderung es ist: „Rückgängig: 12 Fixtures löschen“.
+
+Dazu gehören das Hinzufügen, Löschen, Duplizieren, Wechseln und Bearbeiten von Fixtures; ihre Adressen, Nummern, Grenzen und Optionen; die Spezialeffekte; die Gruppen und die Auswahlen; der Plan, die Bühnengröße und was Sie darauf gestellt haben; und das Importieren des Patch einer Visualisierungssoftware. Ein gelöschtes Fixture kommt mit dem zurück, was es in den Szenen, Cues, Schritten, Paletten und FX tat.
+
+- Eine Szene, Cuelist oder Palette, die Sie seitdem geändert haben, behält, was sie hat, und ein Hinweis sagt es. Wenn ein Fixture zu seinem früheren Modell oder Modus zurückkehrt, wird angepasst, was Sie seitdem damit programmiert haben.
+- Ein geschützter Spezialeffekt bleibt beim Rückgängigmachen und Wiederherstellen geschützt, und ein Hinweis sagt es: Der Schutz wird unter „Spezialeffekt“ entfernt.
+- Eine gelöschte Gruppe kommt zurück, aber in den Tasten des SHOW, den Zuordnungen und den Mappings, die sie nutzten, muss sie neu gewählt werden.
+- Die hinzugefügten Universen bleiben.
+- Beim Öffnen einer anderen Show oder beim Importieren von Fixtures aus einer anderen beginnt es von vorn.
 
 ## Rig prüfen
 

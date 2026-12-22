@@ -46,6 +46,7 @@
 #include "messagesender.h"
 #include "liveupdate.h"
 #include "fixtureclone.h"
+#include "patchhistory.h"
 #include "stageitems.h"
 #include "livemixer.h"
 #include "controlmapper.h"
@@ -148,6 +149,7 @@ class DtcCore : public QObject
     Q_PROPERTY(MessageSender *messages READ messages CONSTANT)
     Q_PROPERTY(LiveUpdate *liveUpdate READ liveUpdate CONSTANT)
     Q_PROPERTY(FixtureClone *clone READ clone CONSTANT)
+    Q_PROPERTY(PatchHistory *patchHistory READ patchHistory CONSTANT)
     /** What the 2D plan shows besides the fixtures */
     Q_PROPERTY(StageItems *stage READ stage CONSTANT)
     Q_PROPERTY(LiveMixer *mixer READ mixer CONSTANT)
@@ -275,6 +277,7 @@ public:
     MessageSender *messages() const;
     LiveUpdate *liveUpdate() const { return m_liveUpdate; }
     FixtureClone *clone() const { return m_clone; }
+    PatchHistory *patchHistory() const { return m_patchHistory; }
     StageItems *stage() const;
     /** The pictures of the show: the SHOW and the 2D plan */
     QStringList pictures() const;
@@ -774,6 +777,7 @@ private:
     MessageSender *m_messages;
     LiveUpdate *m_liveUpdate;
     FixtureClone *m_clone;
+    PatchHistory *m_patchHistory;
     StageItems *m_stage;
     LiveMixer *m_mixer;
     ControlMapper *m_mapping;

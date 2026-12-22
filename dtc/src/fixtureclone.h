@@ -28,6 +28,7 @@
 #include <QSet>
 #include <QSharedPointer>
 #include <functional>
+#include <tuple>
 
 #include "palettemanager.h"
 #include "patchmanager.h"
@@ -111,6 +112,7 @@ private:
 class FixtureClone : public QObject
 {
     Q_OBJECT
+    friend class PatchHistory;
 
 public:
     explicit FixtureClone(DtcCore *core);
@@ -193,7 +195,15 @@ private:
         EffectEditor::Look look;
         QList<Cuelist::Cue> cues;
         QMap<Key, uchar> values;
+        /** the heads of a Move FX: fixture, head, mode, direction, offset (the
+         *  fixtures of a Curve FX are in its look) */
+        QList<std::tuple<quint32, int, int, int, int>> heads;
+        bool operator==(const Was &other) const;
     };
+    /** @return false: it has nothing of the fixtures by itself */
+    bool read(Function *function, Was *was) const;
+    void put(const Was &was);
+    /** The ones that follow a fixture to another one (not Move nor Curve FX) */
     QList<Was> all() const;
     /** $were with what the takers get. $changed: the ones it changed */
     QVariantMap giveAll(const QList<Was> &were, Pairs &who, bool dry, QList<quint32> *changed);
@@ -207,13 +217,8 @@ private:
     /** What the last copy() changed, and the places it gave in the fans */
     QList<quint32> m_changed;
     QList<QPair<int, quint32>> m_placed;
-    /** What the last change() found: the fixtures, the functions it changed
-     *  and the palettes */
-    QList<PatchManager::Kept> m_kept;
-    QList<SafetyManager::ParkEntry> m_parks;
-    QList<Was> m_were;
-    QList<PaletteManager::Palette> m_palettes;
-    QSet<int> m_repaired;
+    /** The last one was a change(): the patch undoes it */
+    bool m_retyped = false;
 };
 
 #endif

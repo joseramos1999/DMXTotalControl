@@ -40,6 +40,7 @@ class Doc;
 class StageItems : public QObject
 {
     Q_OBJECT
+    friend class PatchHistory;
 
     /** { id, kind "truss", "screen", "riser" or "text", name, x, y (its
      *  centre), width, depth, rotation (degrees) } */

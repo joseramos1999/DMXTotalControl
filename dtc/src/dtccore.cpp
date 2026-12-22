@@ -236,6 +236,10 @@ DtcCore::DtcCore(QObject *parent)
     // the protected special effects (CO2, flames...): the gate of the output
     // of each universe, armed by hand, never saved armed
     m_safety = new SafetyManager(m_doc, m_patch, m_settings, this);
+    m_patchHistory = new PatchHistory(this);
+    m_patch->setRecorder([this](const QString &text, const QVariantList &ids, const QString &key, bool programs) {
+        return m_patchHistory->record(text, ids, key, programs);
+    });
     // (Program › Park: the values of the programmer, parked at the output)
     m_safety->setProgrammer(m_programmer);
     // (the show stop: no strobe of the mixer while it lasts)
@@ -2041,6 +2045,8 @@ QString DtcCore::importFromShow(const QUrl &url, bool patch, bool scenes, const 
         // protected by hand there is one here too), before any of their
         // scenes can play
         m_patch->importPlanSettings(copies, plan);
+        // (nothing to undo of it, nor of what was before)
+        m_patchHistory->forget();
         for (FixtureGroup *group : m_doc->fixtureGroups())
             if (before.contains(group) == false)
                 groups.insert(group->id());

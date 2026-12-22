@@ -536,6 +536,7 @@ int PatchManager::addFixtures(const QString &manufacturer, const QString &model,
         fxAddress += quint32(channels + gap);
     }
 
+    const auto step = record(tr("Add %n fixture(s)", "", int(places.count())));
     int added = 0;
     QVariantList addedIds;
     for (int i = 0; i < places.count(); i++)
@@ -599,6 +600,7 @@ QString PatchManager::lastError() const
 
 void PatchManager::removeFixture(quint32 id)
 {
+    const auto step = record(tr("Delete %n fixture(s)", "", 1), { id }, QString(), true);
     if (m_doc->deleteFixture(id))
     {
         m_doc->refreshChannelCapabilities();
@@ -612,6 +614,7 @@ void PatchManager::renameFixture(quint32 id, const QString &name)
     if (fxi == nullptr || name.isEmpty())
         return;
 
+    const auto step = record(tr("Edit %1").arg(fxi->name()), { id }, "edit");
     fxi->setName(name);
     m_doc->setModified();
     notifyFixtures();
@@ -628,6 +631,7 @@ bool PatchManager::setFixtureAddress(quint32 id, int universe, int address)
         isRangeFree(universe, addr0, int(fxi->channels()), id) == false)
         return false;
 
+    const auto step = record(tr("Re-address %n fixture(s)", "", 1), { id });
     applyPatch(m_doc, fxi, nullptr, nullptr, quint32(universe), quint32(addr0));
     m_doc->setModified();
     m_doc->refreshChannelCapabilities();
@@ -637,6 +641,7 @@ bool PatchManager::setFixtureAddress(quint32 id, int universe, int address)
 
 void PatchManager::removeFixtures(const QVariantList &ids)
 {
+    const auto step = record(tr("Delete %n fixture(s)", "", int(ids.count())), ids, QString(), true);
     bool changed = false;
     for (const QVariant &id : ids)
         changed |= m_doc->deleteFixture(id.toUInt());
@@ -684,6 +689,8 @@ QString PatchManager::updateFixture(quint32 id, const QString &name, const QStri
     if (isRangeFree(universe, address - 1, channels, id) == false)
         return tr("Addresses %1-%2 are used by another fixture").arg(address).arg(address + channels - 1);
 
+    const auto step = record(tr("Edit %1").arg(fxi->name()), { id }, "edit",
+                             def != fxi->fixtureDef() || newMode != fxi->fixtureMode());
     retypeFixtures({ { id, def, newMode, channels, quint32(universe), quint32(address - 1), name.trimmed(), QString() } },
                    [&]() {
         if (name.trimmed().isEmpty() == false)
@@ -903,6 +910,10 @@ bool PatchManager::planTypes(const QVariantList &ids, const QString &manufacture
 
 QVariantMap PatchManager::changeTypes(const QList<NewType> &types)
 {
+    QVariantList ids;
+    for (const NewType &type : types)
+        ids.append(type.id);
+    const auto step = record(tr("Change %n fixture(s)", "", int(ids.count())), ids, QString(), true);
     const QVariantMap done = retypeFixtures(types, [this, &types]() {
         for (const NewType &type : types)
         {
@@ -948,6 +959,7 @@ QString PatchManager::readdressFixtures(const QVariantList &ids, int universe, i
         addr += channels + qMax(0, gap);
     }
 
+    const auto recorded = record(tr("Re-address %n fixture(s)", "", int(plan.count())), ids);
     for (const auto &step : plan)
         applyPatch(m_doc, m_doc->fixture(step.first), nullptr, nullptr, quint32(universe), quint32(step.second));
 
@@ -957,17 +969,21 @@ QString PatchManager::readdressFixtures(const QVariantList &ids, int universe, i
     return QString();
 }
 
-/** A copy of $src for $doc, through its XML: definition, mode, channel options,
- *  limits (null: it can't be read there) */
-static Fixture *copyOf(const Fixture *src, Doc *doc)
+static QByteArray xmlOf(const Fixture *fxi)
 {
     QByteArray xml;
     QBuffer buffer(&xml);
     buffer.open(QIODevice::WriteOnly);
     QXmlStreamWriter writer(&buffer);
-    src->saveXML(&writer);
-    buffer.close();
-    QXmlStreamReader reader(xml);
+    fxi->saveXML(&writer);
+    return xml;
+}
+
+/** A copy of $src for $doc, through its XML: definition, mode, channel options,
+ *  limits (null: it can't be read there) */
+static Fixture *copyOf(const Fixture *src, Doc *doc)
+{
+    QXmlStreamReader reader(xmlOf(src));
     reader.readNextStartElement();
     Fixture *fxi = new Fixture(doc);
     if (fxi->loadXML(reader, doc, doc->fixtureDefCache()))
@@ -1012,34 +1028,42 @@ PatchManager::Kept PatchManager::keep(quint32 id) const
     Fixture *fxi = m_doc->fixture(id);
     Kept kept;
     kept.id = id;
+    kept.xml = xmlOf(fxi);
     if (isGenericDef(fxi->fixtureDef()))
     {
         // (a definition of its own goes when it changes: the one of its copy)
         kept.options = outside(copyOf(fxi, m_doc));
-        if (fxi->isStandIn() && kept.options != nullptr)
-        {
-            // (one that stands in for another says nothing of its exceptions)
+        if (fxi->isStandIn())
             kept.standIn = QStringList({ fxi->standInManufacturer(), fxi->standInModel(), fxi->standInMode() });
+        // (one that stands in for another says nothing of its exceptions)
+        if (kept.options != nullptr)
             kept.options->setStandIn(QString(), QString(), QString());
-        }
     }
     else
     {
         // (not through its XML: the library may have another version of it)
         kept.def = fxi->fixtureDef();
         kept.mode = fxi->fixtureMode();
+    }
+    if (kept.options == nullptr)
+    {
         kept.options = fixtureOf(kept.def, kept.mode, int(fxi->channels()));
         giveOptions(fxi, kept.options.data(), itself);
     }
-    kept.icon = m_icons.value(id);
-    kept.universe = fxi->universe();
-    kept.address = fxi->address();
-    kept.aim = m_aims.value(id);
-    kept.hasEffect = m_effects.contains(id);
-    kept.effect = m_effects.value(id);
-    kept.effectKind = m_effectKinds.value(id);
-    kept.importType = m_importTypes.value(id);
+    Fixture *its = kept.options.data();
+    its->setName(fxi->name());
+    its->setUniverse(fxi->universe());
+    its->setAddress(fxi->address());
+    its->setCrossUniverse(fxi->crossUniverse());
+    its->setSwapPanTilt(fxi->swapPanTilt());
+    its->setProtectedFromGrandMaster(fxi->protectedFromGrandMaster());
     return kept;
+}
+
+bool PatchManager::Kept::sameType(const Kept &other) const
+{
+    return def == other.def && mode == other.mode && standIn == other.standIn &&
+           options->channels() == other.options->channels();
 }
 
 void PatchManager::takeOptions(const Kept &was, const std::function<quint32(quint32)> &source)
@@ -1061,53 +1085,48 @@ void PatchManager::takeOptions(const Kept &was, const std::function<quint32(quin
     }
 }
 
-void PatchManager::putBack(const QList<Kept> &kept)
+void PatchManager::putBack(const Kept &was)
 {
-    for (const Kept &was : kept)
+    Fixture *old = was.options.data(), *fxi = m_doc->fixture(was.id);
+    const bool comes = fxi == nullptr;
+    QLCFixtureDef *def = was.def;
+    QLCFixtureMode *mode = was.mode;
+    if (comes == false && keep(was.id).sameType(was))
     {
-        Fixture *fxi = m_doc->fixture(was.id);
-        if (fxi == nullptr)
-            continue;
-        QLCFixtureDef *def = was.def;
-        QLCFixtureMode *mode = was.mode;
-        if (def == nullptr && was.options != nullptr)
-        {
-            // (its definition stays: it is the fixture's now)
-            const QScopedPointer<Fixture> copy(copyOf(was.options.data(), m_doc));
-            def = copy != nullptr ? copy->fixtureDef() : nullptr;
-            mode = copy != nullptr ? copy->fixtureMode() : nullptr;
-        }
-        // what was said of it, before its first frame (its protection) and
-        // again after (on the way its kind was another one for a moment)
-        const auto back = [this, &was]() {
-            for (const auto &[texts, text] : { qMakePair(&m_icons, was.icon), qMakePair(&m_importTypes, was.importType),
-                                               qMakePair(&m_effectKinds, was.effectKind) })
-            {
-                if (text.isEmpty())
-                    texts->remove(was.id);
-                else
-                    texts->insert(was.id, text);
-            }
-            if (was.aim.isDefault())
-                m_aims.remove(was.id);
-            else
-                m_aims.insert(was.id, was.aim);
-            if (was.hasEffect)
-                m_effects.insert(was.id, was.effect);
-            else
-                m_effects.remove(was.id);
-        };
-        back();
-        applyPatch(m_doc, fxi, def, mode, was.universe, was.address);
-        takeOptions(was, itself);
-        if (was.standIn.isEmpty() == false && isGenericDef(fxi->fixtureDef()))
-            fxi->setStandIn(was.standIn.at(0), was.standIn.at(1), was.standIn.at(2));
-        back();
+        def = nullptr;
+        mode = nullptr;
     }
-    m_doc->setModified();
-    m_doc->refreshChannelCapabilities();
-    notifyFixtures();
-    emit protectionChanged();
+    else if (def == nullptr)
+    {
+        // (its definition stays: it is the fixture's now)
+        const QScopedPointer<Fixture> copy(copyOf(old, m_doc));
+        if (copy == nullptr)
+            return;
+        def = copy->fixtureDef();
+        mode = copy->fixtureMode();
+    }
+    if (comes)
+    {
+        fxi = new Fixture(m_doc);
+        fxi->setFixtureDefinition(def, mode);
+        fxi->setUniverse(old->universe());
+        fxi->setAddress(old->address());
+        fxi->setCrossUniverse(old->crossUniverse());
+        fxi->setProtectedFromGrandMaster(old->protectedFromGrandMaster());
+    }
+    else
+    {
+        applyPatch(m_doc, fxi, def, mode, old->universe(), old->address());
+        if (fxi->protectedFromGrandMaster() != old->protectedFromGrandMaster())
+            m_doc->setFixturesProtectedFromGrandMaster({ fxi }, old->protectedFromGrandMaster());
+    }
+    giveOptions(old, fxi, itself);
+    fxi->setSwapPanTilt(old->swapPanTilt());
+    fxi->setName(old->name());
+    if (was.standIn.isEmpty() == false)
+        fxi->setStandIn(was.standIn.at(0), was.standIn.at(1), was.standIn.at(2));
+    if (comes && m_doc->addFixture(fxi, was.id, old->crossUniverse()) == false)
+        delete fxi;
 }
 
 /** $name with the next number: after the highest of $names that is the same
@@ -1171,6 +1190,7 @@ QList<QPair<quint32, quint32>> PatchManager::duplicateFixtures(const QVariantLis
         free += channels;
     }
 
+    const auto step = record(tr("Duplicate %n fixture(s)", "", int(sources.count())));
     InputOutputMap *ioMap = m_doc->inputOutputMap();
     QStringList names;
     for (const Fixture *fxi : m_doc->fixtures())
@@ -1398,6 +1418,7 @@ bool PatchManager::isEffectGroup(const FixtureGroup *group)
 
 int PatchManager::createGroup(const QString &name, const QVariantList &fixtureIds)
 {
+    const auto step = record(tr("New group"));
     FixtureGroup *grp = new FixtureGroup(m_doc);
     grp->setName(name.trimmed().isEmpty() ? tr("Group %1").arg(m_doc->fixtureGroups().count() + 1)
                                           : name.trimmed());
@@ -1413,6 +1434,7 @@ int PatchManager::createGroup(const QString &name, const QVariantList &fixtureId
 
 void PatchManager::deleteGroup(quint32 id)
 {
+    const auto step = record(tr("Delete a group"));
     if (m_doc->deleteFixtureGroup(id))
     {
         // (a new group given its ID doesn't take its place)
@@ -1428,6 +1450,7 @@ void PatchManager::renameGroup(quint32 id, const QString &name)
     if (grp == nullptr || name.trimmed().isEmpty())
         return;
 
+    const auto step = record(tr("Edit the group %1").arg(grp->name()));
     grp->setName(name.trimmed());
     m_doc->setModified();
     emit groupsChanged();
@@ -1439,6 +1462,7 @@ void PatchManager::setGroupFixtures(quint32 id, const QVariantList &fixtureIds)
     if (grp == nullptr)
         return;
 
+    const auto step = record(tr("Edit the group %1").arg(grp->name()));
     // an RGB matrix playing on the group copies its heads in the timer
     // thread: they change while it doesn't tick (the universes claimed), and
     // the group tells the others once, after
@@ -1464,6 +1488,7 @@ void PatchManager::setGroupOrder(const QList<quint32> &ids)
 {
     if (ids == m_groupOrder)
         return;
+    const auto step = record(tr("Order of the groups"));
     m_groupOrder = ids;
     shareOrder();
     m_doc->setModified();
@@ -1517,6 +1542,7 @@ void PatchManager::setStageSize(qreal width, qreal height)
     // (the same size again changes nothing)
     if (qFuzzyCompare(grid, monitor->gridSize()))
         return;
+    const auto step = record(tr("Size of the stage"), {}, "stage");
     monitor->setGridSize(grid);
     m_doc->setModified();
     emit stageSizeChanged();
@@ -1569,6 +1595,7 @@ bool PatchManager::resizeStageSide(const QString &side, qreal deltaMm)
     if (deltaMm < 0 && stageRoom().value(side).toDouble() <= -deltaMm)
         return false;
 
+    const auto step = record(tr("Size of the stage"), {}, "stage " + side);
     // on the left or at the top, everything on the plan moves with the
     // stage: each fixture with its heads and linked items, and the items of
     // QLC+'s 3D view (its rotation, gel colour... stay as they are)
@@ -1615,6 +1642,7 @@ void PatchManager::setFixturePosition(quint32 id, qreal x, qreal y)
     if (m_doc->fixture(id) == nullptr)
         return;
 
+    const auto step = record(tr("Move %n fixture(s)", "", 1));
     QSizeF stage = stageSize();
     x = qBound(0.0, x, stage.width());
     y = qBound(0.0, y, stage.height());
@@ -1625,6 +1653,7 @@ void PatchManager::setFixturePosition(quint32 id, qreal x, qreal y)
 
 void PatchManager::autoLayout(bool all)
 {
+    const auto step = all ? record(tr("Auto arrange")) : nullptr;
     autoLayoutPlaced(all);
 }
 
@@ -1894,6 +1923,7 @@ bool PatchManager::growStageToFixtures(QString *error)
                          .arg(int(stageMaximum() / 1000.0));
         return false;
     }
+    const auto step = record(tr("Size of the stage"));
     // (the left and the back move everything with them: the fixtures keep
     // their place on the real stage)
     bool done = true;
@@ -2113,6 +2143,8 @@ void PatchManager::setLimits(const QVariantList &ids, const QVariantMap &limits)
 {
     auto value = [](const QVariant &percent) { return qBound(0, qRound(percent.toDouble() * 255.0 / 100.0), 255); };
 
+    const auto step = record(tr("Options of %n fixture(s)", "", int(ids.count())), ids,
+                             "limits " + QStringList(limits.keys()).join(QLatin1Char(' ')));
     for (const QVariant &v : ids)
     {
         Fixture *fxi = m_doc->fixture(v.toUInt());
@@ -2163,6 +2195,7 @@ void PatchManager::setChannelOptions(quint32 id, int channel, bool canFade, bool
     if (fxi == nullptr || channel < 0 || quint32(channel) >= fxi->channels() || fxi->isDarkOnly())
         return;
 
+    const auto step = record(tr("Options of %n fixture(s)", "", 1), { id }, "channel " + QString::number(channel));
     fxi->setChannelCanFade(channel, canFade);
     fxi->setChannelFollowsDimmer(channel, followsDimmer);
     m_doc->updateFixtureChannelCapabilities(fxi->id(), fxi->forcedHTPChannels(), fxi->forcedLTPChannels());
@@ -2181,6 +2214,7 @@ void PatchManager::setProtectedFromGrandMaster(const QVariantList &ids, bool pro
     }
     if (changed.isEmpty())
         return;
+    const auto step = record(tr("Options of %n fixture(s)", "", int(changed.count())), ids);
     // the universes know it at once, between two frames: what plays goes up
     // or down from the next one
     m_doc->setFixturesProtectedFromGrandMaster(changed, protect);
@@ -2392,6 +2426,8 @@ QString PatchManager::setFixtureNumber(quint32 id, int number)
         return tr("Number %1 is taken by %2").arg(number).arg(m_doc->fixture(quint32(other))->name());
     if (m_numbers.value(id) == number)
         return QString();
+    // (with the rest of what the Edit dialog changes)
+    const auto step = record(tr("Edit %1").arg(m_doc->fixture(id)->name()), { id }, "edit");
     m_numbers.insert(id, number);
     shareOrder();
     m_doc->setModified();
@@ -2417,6 +2453,7 @@ QString PatchManager::renumberFixtures(const QVariantList &ids, int start)
         if (other >= 0 && fixtures.contains(quint32(other)) == false)
             return tr("Number %1 is taken by %2").arg(start + i).arg(m_doc->fixture(quint32(other))->name());
     }
+    const auto step = record(tr("Number %n fixture(s)", "", int(fixtures.count())));
     for (int i = 0; i < fixtures.count(); i++)
         m_numbers.insert(fixtures.at(i), start + i);
     shareOrder();
@@ -2503,6 +2540,7 @@ int PatchManager::addSelection(const QString &name, quint32 groupId, const QVari
     }
     if (sel.fixtures.isEmpty())
         return -1;
+    const auto step = record(tr("Saved selections"));
     sel.name = name.trimmed().isEmpty() ? tr("Selection %1").arg(sel.id) : name.trimmed();
     m_selections.append(sel);
     m_doc->setModified();
@@ -2512,6 +2550,7 @@ int PatchManager::addSelection(const QString &name, quint32 groupId, const QVari
 
 void PatchManager::renameSelection(int id, const QString &name)
 {
+    const auto step = record(tr("Saved selections"));
     for (Selection &sel : m_selections)
     {
         if (sel.id == id && name.trimmed().isEmpty() == false)
@@ -2525,6 +2564,7 @@ void PatchManager::renameSelection(int id, const QString &name)
 
 void PatchManager::removeSelection(int id)
 {
+    const auto step = record(tr("Saved selections"));
     for (int i = 0; i < m_selections.count(); i++)
     {
         if (m_selections.at(i).id == id)

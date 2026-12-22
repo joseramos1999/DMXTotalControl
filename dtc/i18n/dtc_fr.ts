@@ -10719,6 +10719,127 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Nothing like it in the new fixtures: %1</source>
         <translation>Rien de semblable dans les nouveaux fixtures : %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Add %n fixture(s)</source>
+        <translation>
+            <numerusform>Ajouter %n fixture</numerusform>
+            <numerusform>Ajouter %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n fixture(s)</source>
+        <translation>
+            <numerusform>Supprimer %n fixture</numerusform>
+            <numerusform>Supprimer %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Edit %1</source>
+        <translation>Modifier %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>Re-address %n fixture(s)</source>
+        <translation>
+            <numerusform>Réadresser %n fixture</numerusform>
+            <numerusform>Réadresser %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Change %n fixture(s)</source>
+        <translation>
+            <numerusform>Changer %n fixture</numerusform>
+            <numerusform>Changer %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Duplicate %n fixture(s)</source>
+        <translation>
+            <numerusform>Dupliquer %n fixture</numerusform>
+            <numerusform>Dupliquer %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Number %n fixture(s)</source>
+        <translation>
+            <numerusform>Numéroter %n fixture</numerusform>
+            <numerusform>Numéroter %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Move %n fixture(s)</source>
+        <translation>
+            <numerusform>Déplacer %n fixture</numerusform>
+            <numerusform>Déplacer %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Rotate %n fixture(s)</source>
+        <translation>
+            <numerusform>Tourner %n fixture</numerusform>
+            <numerusform>Tourner %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Options of %n fixture(s)</source>
+        <translation>
+            <numerusform>Options de %n fixture</numerusform>
+            <numerusform>Options de %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Height and orientation of %n fixture(s)</source>
+        <translation>
+            <numerusform>Hauteur et orientation de %n fixture</numerusform>
+            <numerusform>Hauteur et orientation de %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Special effect: %n fixture(s)</source>
+        <translation>
+            <numerusform>Effet spécial : %n fixture</numerusform>
+            <numerusform>Effet spécial : %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Add an LED matrix</source>
+        <translation>Ajouter une matrice LED</translation>
+    </message>
+    <message>
+        <source>Import the patch of a visualizer</source>
+        <translation>Importer le patch d’un logiciel de visualisation</translation>
+    </message>
+    <message>
+        <source>Auto arrange</source>
+        <translation>Placement auto</translation>
+    </message>
+    <message>
+        <source>Look on the plan</source>
+        <translation>Aspect sur le plan</translation>
+    </message>
+    <message>
+        <source>Size of the stage</source>
+        <translation>Taille de la scène</translation>
+    </message>
+    <message>
+        <source>New group</source>
+        <translation>Nouveau groupe</translation>
+    </message>
+    <message>
+        <source>Delete a group</source>
+        <translation>Supprimer un groupe</translation>
+    </message>
+    <message>
+        <source>Edit the group %1</source>
+        <translation>Modifier le groupe %1</translation>
+    </message>
+    <message>
+        <source>Order of the groups</source>
+        <translation>Ordre des groupes</translation>
+    </message>
+    <message>
+        <source>Saved selections</source>
+        <translation>Sélections enregistrées</translation>
+    </message>
 </context>
 <context>
     <name>PartChips</name>
@@ -11219,10 +11340,6 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         </translation>
     </message>
     <message>
-        <source>Their values are removed from every scene.</source>
-        <translation>Leurs valeurs sont retirées de toutes les scènes.</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
@@ -11594,6 +11711,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>How high the selected fixtures hang and the way the moving heads face, so Follow can aim them</source>
         <translation>À quelle hauteur sont accrochés les fixtures sélectionnés et vers où regardent les lyres, pour que Follow puisse les orienter</translation>
+    </message>
+    <message>
+        <source>Their values are removed from every scene. It can be undone (Ctrl+Z).</source>
+        <translation>Leurs valeurs sont retirées de toutes les scènes. Cela peut s’annuler (Ctrl+Z).</translation>
     </message>
 </context>
 <context>
@@ -18791,6 +18912,35 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Full screen</source>
         <translation>Plein écran</translation>
+    </message>
+</context>
+<context>
+    <name>StageItems</name>
+    <message>
+        <source>What the plan shows of the stage</source>
+        <translation>Ce qu’il y a sur la scène du plan</translation>
+    </message>
+    <message>
+        <source>Picture of the plan</source>
+        <translation>Image du plan</translation>
+    </message>
+</context>
+<context>
+    <name>PatchHistory</name>
+    <message>
+        <source>The patch has changed another way since then: there is nothing to undo any more</source>
+        <translation>Le patch a changé autrement depuis : il n’y a plus rien à annuler</translation>
+    </message>
+    <message>
+        <source>Still protected: %1 (Patch › Special effect takes the protection off)</source>
+        <translation>Toujours protégés : %1 (la protection s’enlève dans Patch › Effet spécial)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n scene(s), cuelist(s), palette(s) or group(s) changed since then keep what they have now</source>
+        <translation>
+            <numerusform>%n scène, cuelist, palette ou groupe qui a changé depuis garde ce qu’il a maintenant</numerusform>
+            <numerusform>%n scènes, cuelists, palettes ou groupes qui ont changé depuis gardent ce qu’ils ont maintenant</numerusform>
+        </translation>
     </message>
 </context>
 </TS>

@@ -60,6 +60,7 @@ void StageItems::setLocked(bool locked)
 {
     if (locked == m_locked)
         return;
+    const auto step = m_patch->record(tr("What the plan shows of the stage"));
     m_locked = locked;
     touched();
 }
@@ -74,6 +75,7 @@ int StageItems::add(const QString &kind, const QString &name)
         for (const QVariantMap &item : std::as_const(m_items))
             id = qMax(id, item.value("id").toInt() + 1);
         const QSizeF stage = m_patch->stageSize();
+        const auto step = m_patch->record(tr("What the plan shows of the stage"));
         m_items.append(clean({ { "id", id }, { "kind", kind }, { "name", name }, { "x", stage.width() / 2 },
                                { "y", stage.height() / 2 }, { "width", qMin(qreal(known.width), stage.width()) }, { "depth", known.depth } }));
         touched();
@@ -84,6 +86,8 @@ int StageItems::add(const QString &kind, const QString &name)
 
 void StageItems::change(int id, const QVariantMap &props)
 {
+    // (before the loop: it writes in the list that this keeps a copy of)
+    const auto step = m_patch->record(tr("What the plan shows of the stage"), {}, QStringLiteral("item %1").arg(id));
     for (QVariantMap &item : m_items)
     {
         if (item.value("id").toInt() != id)
@@ -109,6 +113,7 @@ void StageItems::change(int id, const QVariantMap &props)
 
 void StageItems::remove(int id)
 {
+    const auto step = m_patch->record(tr("What the plan shows of the stage"));
     if (m_items.removeIf([id](const QVariantMap &item) { return item.value("id").toInt() == id; }) > 0)
         touched();
 }
@@ -129,6 +134,7 @@ void StageItems::spread(int id, const QVariantList &ids)
 
 bool StageItems::setPicture(const QString &file)
 {
+    const auto step = m_patch->record(tr("Picture of the plan"));
     if (file.isEmpty())
     {
         if (m_picture.isEmpty() == false)
@@ -157,6 +163,7 @@ void StageItems::movePicture(qreal dx, qreal dy)
 {
     if (m_picture.isEmpty() || qIsFinite(dx) == false || qIsFinite(dy) == false)
         return;
+    const auto step = m_patch->record(tr("Picture of the plan"), {}, "picture");
     // (some of it always on the stage: it can be taken again)
     const QSizeF stage = m_patch->stageSize();
     m_picture.insert("x", qBound(-m_picture.value("width").toDouble() * 0.9, m_picture.value("x").toDouble() + dx, stage.width() * 0.9));
@@ -171,6 +178,7 @@ void StageItems::scalePicture(qreal x, qreal y, qreal factor)
     if (m_picture.isEmpty() || qIsFinite(width) == false || qMin(width, height) < 100 ||
         qMax(width, height) > PatchManager::stageMaximum() * 10)
         return;
+    const auto step = m_patch->record(tr("Picture of the plan"), {}, "picture");
     m_picture.insert("width", width);
     m_picture.insert("height", height);
     m_picture.insert("x", x + (m_picture.value("x").toDouble() - x) * factor);

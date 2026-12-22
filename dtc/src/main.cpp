@@ -641,6 +641,7 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<MessageSender>(DTC_QML_BACKEND, 1, 0, "MessageSender", "Owned by Core");
     qmlRegisterUncreatableType<LiveUpdate>(DTC_QML_BACKEND, 1, 0, "LiveUpdate", "Owned by Core");
     qmlRegisterUncreatableType<FixtureClone>(DTC_QML_BACKEND, 1, 0, "FixtureClone", "Owned by Core");
+    qmlRegisterUncreatableType<PatchHistory>(DTC_QML_BACKEND, 1, 0, "PatchHistory", "Owned by Core");
     qmlRegisterUncreatableType<StageItems>(DTC_QML_BACKEND, 1, 0, "StageItems", "Owned by Core");
     qmlRegisterUncreatableType<LiveMixer>(DTC_QML_BACKEND, 1, 0, "LiveMixer", "Owned by Core");
     qmlRegisterUncreatableType<ControlMapper>(DTC_QML_BACKEND, 1, 0, "ControlMapper", "Owned by Core");

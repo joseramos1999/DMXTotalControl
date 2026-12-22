@@ -70,6 +70,7 @@ class PaletteManager : public QObject
 {
     Q_OBJECT
     friend class FixtureClone;
+    friend class PatchHistory;
 
     /** [{ id, type, number, name, code, color, fixtures, spread, scenes }] by
      *  type and number (code: "COL 2", as the command line says it; spread:
@@ -237,6 +238,8 @@ private:
         QString key;
         QString capability;
         uchar value;
+        auto all() const { return std::tie(channel, key, capability, value); }
+        bool operator==(const Value &other) const { return all() == other.all(); }
     };
     struct Entry
     {
@@ -251,6 +254,8 @@ private:
         QVector3D point = QVector3D();
         QPointF angles = QPointF();
         bool reached = true;
+        auto all() const { return std::tie(fixture, manufacturer, model, mode, values, aimed, point, angles, reached); }
+        bool operator==(const Entry &other) const { return all() == other.all(); }
     };
     struct Palette
     {
@@ -264,6 +269,8 @@ private:
         /** The fixtures it was not recorded on, and their place in its fan
          *  (0 the first entry .. 1 the last), given the first time they take it */
         QHash<quint32, qreal> places;
+        auto all() const { return std::tie(id, type, number, name, color, entries, places); }
+        bool operator==(const Palette &other) const { return all() == other.all(); }
     };
 
     Palette *find(int id);

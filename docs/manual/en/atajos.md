@@ -29,6 +29,7 @@ All the keys and combinations of the program, by page. The keys you assign yours
 | **Esc** twice | During the fade of “Stop all with a fade”, stops everything at once (even with groups isolated on the plan or text in the command line) |
 | **Ctrl+Z** | In Live and in the SHOW (not in its edit mode nor while you type), for 10 s after “Stop all” or “Release groups”: [bring back what was playing](directo.md#bring-back-what-was-playing); after an unexpected close, while it is offered (its dialog answered): [back to what was playing](directo.md#after-an-unexpected-close) |
 | **Ctrl+Z** / **Ctrl+Y** | In the edit mode of the SHOW: undoes / redoes the last change of its pages |
+| **Ctrl+Z** / **Ctrl+Y** | In the Patch: undoes / redoes [the last change](patch.md#undo-and-redo) |
 | **Ctrl+→** | Next scene in each playing group |
 | **Ctrl+←** | Previous scene in each playing group |
 | **G** | BeatGO (except on the Show page) |

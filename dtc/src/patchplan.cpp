@@ -99,6 +99,7 @@ QString PatchManager::addMatrix(const QString &name, int columns, int rows, cons
         }
     }
 
+    const auto step = record(tr("Add an LED matrix"));
     FixtureGroup *group = new FixtureGroup(m_doc);
     group->setName(baseName);
     group->setSize(QSize(columns, rows));
@@ -214,6 +215,7 @@ QPointF PatchManager::position(quint32 id, bool front) const
 
 void PatchManager::setPositions(const QHash<quint32, QPointF> &positions, bool front)
 {
+    const auto step = record(tr("Move %n fixture(s)", "", int(positions.count())));
     MonitorProperties *monitor = m_doc->monitorProperties();
     QSizeF stage = stageSize();
     for (auto it = positions.cbegin(); it != positions.cend(); ++it)
@@ -422,6 +424,7 @@ void PatchManager::rotate(const QVariantList &ids, qreal degrees, bool front)
         centre += position(id, front);
     centre /= fixtures.count();
 
+    const auto step = record(tr("Rotate %n fixture(s)", "", int(fixtures.count())));
     qreal rad = qDegreesToRadians(degrees);
     MonitorProperties *monitor = m_doc->monitorProperties();
     QHash<quint32, QPointF> positions;
@@ -510,6 +513,7 @@ void PatchManager::moveFixtures(const QVariantList &ids, qreal dx, qreal dy, qre
 
 void PatchManager::setFixtureShape(const QVariantList &ids, const QString &shape)
 {
+    const auto step = record(tr("Look on the plan"));
     for (quint32 id : existing(m_doc, ids))
     {
         if (shape == "square" || shape == "rectangle")
@@ -642,6 +646,7 @@ QVariantMap PatchManager::aimSettings(const QVariantList &ids) const
 
 void PatchManager::setAimSetting(const QVariantList &ids, const QString &key, const QVariant &value)
 {
+    const auto step = record(tr("Height and orientation of %n fixture(s)", "", int(ids.count())), ids, "aim " + key);
     MonitorProperties *monitor = m_doc->monitorProperties();
     bool changed = false;
     for (quint32 id : existing(m_doc, ids))

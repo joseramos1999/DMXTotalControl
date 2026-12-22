@@ -29,6 +29,7 @@ Tutti i tasti e le combinazioni del programma, per pagina. I tasti che assegni t
 | **Esc** due volte | Durante la dissolvenza di «Ferma tutto con dissolvenza», ferma tutto subito (anche con gruppi isolati nella pianta o testo nella riga di comando) |
 | **Ctrl+Z** | In Live e nello SHOW (non in modalità modifica né mentre scrivi), per 10 s dopo «Ferma tutto» o «Rilascia gruppi»: [recupera ciò che suonava](directo.md#recupera-ciò-che-suonava); dopo una chiusura inattesa, finché è proposto (con il suo avviso risposto): [tornare a ciò che suonava](directo.md#dopo-una-chiusura-inattesa) |
 | **Ctrl+Z** / **Ctrl+Y** | Nella modalità modifica dello SHOW: annulla / ripete l'ultima modifica delle sue pagine |
+| **Ctrl+Z** / **Ctrl+Y** | Nel Patch: annulla / ripete [l'ultima modifica](patch.md#annullare-e-ripetere) |
 | **Ctrl+→** | Scena successiva in ogni gruppo attivo |
 | **Ctrl+←** | Scena precedente in ogni gruppo attivo |
 | **G** | BeatGO (tranne nella pagina Show) |

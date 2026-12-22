@@ -320,7 +320,19 @@ El botón de la hoja con una flecha, en la cabecera de Patch, guarda la **hoja d
 
 ## Eliminar fixtures
 
-Selecciónalos y pulsa **«Eliminar»**. Se pregunta antes: sus valores se eliminan de todas las escenas.
+Selecciónalos y pulsa **«Eliminar»**. Se pregunta antes: sus valores se eliminan de todas las escenas. Si te equivocas, [deshazlo](patch.md#deshacer-y-rehacer).
+
+## Deshacer y rehacer
+
+Las dos flechas de la cabecera (**Ctrl+Z** y **Ctrl+Y**) deshacen y rehacen los últimos 100 cambios del Patch. Al pasar el ratón por encima dicen qué cambio es: «Deshacer: Eliminar 12 fixtures».
+
+Entran añadir, eliminar, duplicar, cambiar y editar fixtures; sus direcciones, números, límites y opciones; los efectos especiales; los grupos y las selecciones; el plano, el tamaño del escenario y lo que has puesto en él; e importar el patch de un programa de visualización. Un fixture eliminado vuelve con lo que hacía en las escenas, las cues, los pasos, las paletas y los FX.
+
+- Una escena, una cuelist o una paleta que hayas cambiado después se queda con lo que tiene, y un aviso lo dice. Si un fixture vuelve a su modelo o modo de antes, lo que hayas programado con él desde entonces se adapta.
+- Un efecto especial protegido sigue protegido al deshacer y al rehacer, y un aviso lo dice: la protección se quita en «Efecto especial».
+- Un grupo eliminado vuelve, pero en los botones del SHOW, los mapeos y los mappings que lo usaban hay que elegirlo otra vez.
+- Los universos que se añadieron se quedan.
+- Al abrir otro show, o al importar fixtures de otro, se empieza de cero.
 
 ## Revisar el montaje
 

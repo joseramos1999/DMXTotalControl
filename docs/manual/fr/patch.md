@@ -320,7 +320,19 @@ Le bouton de la feuille avec une flèche, dans l’en-tête de Patch, enregistre
 
 ## Supprimer des fixtures
 
-Sélectionnez-les et appuyez sur **« Supprimer »**. Le programme demande d’abord confirmation : leurs valeurs sont retirées de toutes les scènes.
+Sélectionnez-les et appuyez sur **« Supprimer »**. Le programme demande d’abord confirmation : leurs valeurs sont retirées de toutes les scènes. En cas d’erreur, [annulez](patch.md#annuler-et-rétablir).
+
+## Annuler et rétablir
+
+Les deux flèches de l’en-tête (**Ctrl+Z** et **Ctrl+Y**) annulent et rétablissent les 100 dernières modifications du Patch. Avec la souris dessus, elles disent de quelle modification il s’agit : « Annuler : Supprimer 12 fixtures ».
+
+Cela comprend ajouter, supprimer, dupliquer, changer et modifier des fixtures ; leurs adresses, numéros, limites et options ; les effets spéciaux ; les groupes et les sélections ; le plan, la taille de la scène et ce que vous y avez mis ; et importer le patch d’un logiciel de visualisation. Un fixture supprimé revient avec ce qu’il faisait dans les scènes, les cues, les pas, les palettes et les FX.
+
+- Une scène, une cuelist ou une palette que vous avez modifiée depuis garde ce qu’elle a, et un avis le dit. Si un fixture revient à son modèle ou à son mode d’avant, ce que vous avez programmé avec lui depuis est adapté.
+- Un effet spécial protégé reste protégé quand vous annulez et rétablissez, et un avis le dit : la protection s’enlève dans « Effet spécial ».
+- Un groupe supprimé revient, mais il faut le choisir de nouveau dans les boutons du SHOW, les mappages et les mappings qui l’utilisaient.
+- Les univers qui ont été ajoutés restent.
+- Ouvrir un autre show, ou importer des fixtures d’un autre, fait repartir de zéro.
 
 ## Vérifier l’installation
 

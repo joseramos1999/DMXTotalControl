@@ -320,7 +320,19 @@ O botão da folha com uma seta, no cabeçalho de Patch, salva a **folha de patch
 
 ## Excluir fixtures
 
-Selecione-os e pressione **“Excluir”**. O programa pergunta antes: os valores deles são removidos de todas as cenas.
+Selecione-os e pressione **“Excluir”**. O programa pergunta antes: os valores deles são removidos de todas as cenas. Se foi um engano, [desfaça](patch.md#desfazer-e-refazer).
+
+## Desfazer e refazer
+
+As duas setas do cabeçalho (**Ctrl+Z** e **Ctrl+Y**) desfazem e refazem as últimas 100 alterações do Patch. Com o mouse em cima, elas dizem qual é a alteração: “Desfazer: Excluir 12 fixtures”.
+
+Entram adicionar, excluir, duplicar, trocar e editar fixtures; os endereços, números, limites e opções deles; os efeitos especiais; os grupos e as seleções; o plano, o tamanho do palco e o que você colocou nele; e importar o patch de um programa de visualização. Um fixture excluído volta com o que fazia nas cenas, cues, passos, paletas e FX.
+
+- Uma cena, cuelist ou paleta que você alterou depois fica com o que tem, e um aviso diz isso. Se um fixture volta ao modelo ou modo de antes, o que você programou com ele desde então é adaptado.
+- Um efeito especial protegido continua protegido ao desfazer e ao refazer, e um aviso diz isso: a proteção é tirada em “Efeito especial”.
+- Um grupo excluído volta, mas nos botões do SHOW, nos mapeamentos e nos mappings que o usavam é preciso escolhê-lo de novo.
+- Os universos que foram adicionados ficam.
+- Ao abrir outro show, ou ao importar fixtures de outro, começa do zero.
 
 ## Revisar a montagem
 

@@ -1530,6 +1530,11 @@ ThemedWindow {
         target: Core.patch
         function onProtectionMessage(text) { window.showMessage(text) }
     }
+    // (a change of the patch that can't be undone any more, or not all of it)
+    Connections {
+        target: Core.patchHistory
+        function onMessage(text) { window.showMessage(text) }
+    }
     // (protected special effects left out of an FX of the programmer)
     Connections {
         target: Core.programmer
