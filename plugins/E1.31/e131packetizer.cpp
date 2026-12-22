@@ -202,7 +202,8 @@ void E131Packetizer::setupE131Dmx(QByteArray& data, const int &universe, const i
 bool E131Packetizer::checkPacket(QByteArray &data)
 {
     /* An E1.31 packet must be at least 125 bytes long */
-    if (data.length() < 125)
+    // (DMX Total Control: 126 with its start code, read below)
+    if (data.length() < 126)
         return false;
 
     // check ACN packet identifier
@@ -238,6 +239,7 @@ bool E131Packetizer::fillDMXdata(QByteArray& data, QByteArray &dmx, quint32 &uni
     qDebug() << "[E1.31 fillDMXdata] universe:" << universe << ", length:" << length - 1;
 
     dmx.clear();
-    dmx.append(data.mid(126, length - 1));
+    // (DMX Total Control: never more channels than a universe has)
+    dmx.append(data.mid(126, qBound(0, length - 1, 512)));
     return true;
 }

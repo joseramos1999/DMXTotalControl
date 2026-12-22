@@ -127,6 +127,10 @@ public:
     /** Get a list of the available Input/Output lines */
     QList<E131IO> getIOMapping() const;
 
+    /** DMX Total Control: ms since the last DMX packet for the input
+     *  $universe of $line (-1: none since it is open) */
+    Q_INVOKABLE int inputAge(uint line, uint universe) const;
+
 private:
     /** Map of the E131 plugin Input/Output lines */
     QList<E131IO> m_IOmapping;

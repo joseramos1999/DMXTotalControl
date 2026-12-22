@@ -377,6 +377,7 @@ DtcCore::DtcCore(QObject *parent)
     // computer only) and the show's file (loadShow: showOpened)
     m_visualizer = new VisualizerLink(m_doc, this);
     connect(this, &DtcCore::fileNameChanged, m_visualizer, [this]() { m_visualizer->setShowFile(m_fileName); });
+    m_dmxInputs = new DmxInputs(this, this);
 
     // Parte 2 · 6: «Revisar el montaje» (after all it looks at)
     m_check = new SetupCheck(this, this);
@@ -488,6 +489,9 @@ DtcCore::~DtcCore()
     // (what Stop all stopped: nothing to bring back)
     delete m_recall;
     m_recall = nullptr;
+    // (before the plugins of the Doc)
+    delete m_dmxInputs;
+    m_dmxInputs = nullptr;
 
     // (disarmed by releaseOutput: the universes keep the layers disarmed)
     delete m_safety;
@@ -1331,7 +1335,9 @@ void DtcCore::releaseOutput()
     }
 
     const bool live = m_doc->masterTimer()->runningFunctions() > 0 || m_programmer->hasValues() ||
-                      m_patch->identified().isEmpty() == false;
+                      m_patch->identified().isEmpty() == false || m_dmxInputs->live();
+    // (nothing comes in any more)
+    m_dmxInputs->clear();
 
     // the scenes (those faders hold up too), the playbacks and their flashes
     // stop, the programmer and the identify let their channels go (the FX of
@@ -1424,6 +1430,7 @@ void DtcCore::stopAll()
         if (m_safety != nullptr)
             m_safety->disarm(QStringLiteral("stopAll"));
         m_playbacks->resetLive();
+        m_dmxInputs->setOn(false);
         stopFunctions();
         return;
     }
@@ -1447,7 +1454,7 @@ void DtcCore::stopAll()
     if (fade > 0)
     {
         const QSet<quint32> keep = keptByFaders();
-        bool fading = false;
+        bool fading = m_dmxInputs->live();
         for (Universe *universe : m_doc->inputOutputMap()->claimUniverses())
         {
             universe->fadeOutFunctionFaders(uint(fade), keep);
@@ -1470,6 +1477,7 @@ void DtcCore::stopAll()
             emit stopFadingChanged();
         }
     }
+    m_dmxInputs->setOn(false, fade);
     stopFunctions();
 }
 
@@ -1559,6 +1567,7 @@ void DtcCore::clearShow(bool restart)
     m_doc->masterTimer()->stop();
     // (nothing starts nor stops any more: the messages of its scenes)
     m_messages->clear();
+    m_dmxInputs->clear();
     m_clearing = true;
     m_doc->clearContents();
     m_clearing = false;
@@ -2215,6 +2224,8 @@ void DtcCore::loadSection(QXmlStreamReader &reader)
             m_mapping->loadXML(reader);
         else if (reader.name() == KXMLDTCSceneMessages)
             m_messages->loadXML(reader);
+        else if (reader.name() == KXMLDTCDmxInputs)
+            m_dmxInputs->loadXML(reader);
         else if (reader.name() == KXMLDTCStageItems)
             m_stage->loadXML(reader);
         else if (reader.name() == KXMLDTCPalettes)
@@ -2351,6 +2362,7 @@ QByteArray DtcCore::workspaceBytes(const QlcCopy *copy, bool recoveryCopy)
     m_surface->saveXML(&doc);
     m_mapping->saveXML(&doc);
     m_messages->saveXML(&doc);
+    m_dmxInputs->saveXML(&doc);
     m_stage->saveXML(&doc);
     m_patch->saveXML(&doc);
     m_palettes->saveXML(&doc);

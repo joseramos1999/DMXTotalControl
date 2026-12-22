@@ -104,6 +104,23 @@ struct MixerUnit
 };
 typedef QVector<MixerUnit> MixerLayer;
 
+/**
+ * DMX Total Control: DMX that comes in, mixed with what the universe plays:
+ * below the live mixer, the grand master, Blackout, the parks and the show
+ * stop. It never moves a protected special effect.
+ */
+struct InputLayer
+{
+    /** The 512 values that came in */
+    QByteArray values;
+    /** 512 bytes: 1 where what comes in rules. Empty: the highest wins, in
+     *  the whole universe */
+    QByteArray rules;
+    /** Mixed in or not, and how long it takes to come and go */
+    bool on = false;
+    int fadeMs = 0;
+};
+
 /** Universe class contains input/output data for one DMX universe
  */
 class Universe : public QThread
@@ -596,11 +613,26 @@ public:
     /** DMX Total Control: the live mixer of this universe (null: none) */
     void setMixerLayer(const QSharedPointer<const MixerLayer> &layer);
 
+    /** DMX Total Control: the DMX that comes in for this universe (null:
+     *  none, at once) */
+    void setInputLayer(const QSharedPointer<const InputLayer> &layer);
+
 private:
     void applyMixerLayer(const MixerLayer &layer);
 
+    /** What the input wrote in the last frame, back to its rest value (no
+     *  fader writes it back) */
+    void giveInputBack();
+    void applyInputLayer(uint elapsedMs);
+
     QSharedPointer<const MixerLayer> m_mixerLayer;
+    QSharedPointer<const InputLayer> m_inputLayer;
+    /** Of the two layers */
     QMutex m_mixerMutex;
+    /** How much of the input is in now, 0 to 1, and the channels it wrote
+     *  that aren't HTP (the thread of the frames) */
+    double m_inputLevel = 0.0;
+    QVector<int> m_inputWrote;
     QElapsedTimer m_mixerClock;
 
     /*********************************************************************

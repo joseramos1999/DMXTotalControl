@@ -28,6 +28,7 @@
 #include <QHostAddress>
 #include <QUdpSocket>
 #include <QVariant>
+#include <QElapsedTimer>
 #include <QMutex>
 #include <QTimer>
 
@@ -48,6 +49,9 @@ typedef struct _uinfo
     /** Keeps the current dmx values to send only the ones that changed */
     /** It holds values for all the handled universes */
     QByteArray inputData;
+
+    /** DMX Total Control: since its last DMX packet (not valid: none) */
+    QElapsedTimer lastInput;
 
     /** This is the destination IP address used when
      *  transmitting output data. Can be broadcast or unicast,
@@ -143,6 +147,10 @@ public:
 
     /** Get the number of packets received by this controller */
     quint64 getPacketReceivedNumber();
+
+    /** DMX Total Control: ms since the last DMX packet for the input
+     *  $universe (-1: none since it is open) */
+    int inputAge(quint32 universe) const;
 
     /** Is the UDP socket capable of receiving packets ? */
     bool socketBound() const;

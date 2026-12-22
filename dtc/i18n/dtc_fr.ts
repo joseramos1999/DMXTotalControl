@@ -1384,6 +1384,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>“%1” isn't an IP address</source>
         <translation>« %1 » n’est pas une adresse IP</translation>
     </message>
+    <message>
+        <source>DMX input</source>
+        <translation>Entrée DMX</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -3322,6 +3326,73 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
             <numerusform>%n élément qu’ils utilisent introuvable dans ce show</numerusform>
             <numerusform>%n éléments qu’ils utilisent introuvables dans ce show</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>InputSettingsDialog</name>
+    <message>
+        <source>Waiting for %1</source>
+        <translation>En attente de %1</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Univers</translation>
+    </message>
+    <message>
+        <source>Net %1 · Subnet %2 · Universe %3</source>
+        <translation>Net %1 · Subnet %2 · Univers %3</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>DMX input of universe %1</source>
+        <translation>Entrée DMX de l’univers %1</translation>
+    </message>
+    <message>
+        <source>What another desk or program sends goes out with what plays here. The grand master, Blackout, the parks and Stop all rule over it, and it never fires a protected special effect.</source>
+        <translation>Ce qu’envoie une autre console ou un autre programme sort avec ce qui joue ici. Le grand master, le Blackout, les canaux parqués et Tout arrêter l’emportent, et cela ne déclenche jamais un effet spécial protégé.</translation>
+    </message>
+    <message>
+        <source>Comes from</source>
+        <translation>Vient de</translation>
+    </message>
+    <message>
+        <source>How it mixes</source>
+        <translation>Mélange</translation>
+    </message>
+    <message>
+        <source>The highest wins, in the whole universe</source>
+        <translation>Le plus haut l’emporte, dans tout l’univers</translation>
+    </message>
+    <message>
+        <source>It rules, on the fixtures you choose</source>
+        <translation>Elle commande, sur les fixtures que vous choisissez</translation>
+    </message>
+    <message>
+        <source>Fixtures: %1 of %2</source>
+        <translation>Fixtures&#xa0;: %1 sur %2</translation>
+    </message>
+    <message>
+        <source>There are no fixtures in this universe</source>
+        <translation>Il n’y a pas de fixture dans cet univers</translation>
     </message>
 </context>
 <context>
@@ -6463,6 +6534,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Universes %1, %2 and %3</source>
         <translation>Univers %1, %2 et %3</translation>
     </message>
+    <message>
+        <source>%1: the DMX input doesn&apos;t come</source>
+        <translation>%1&#xa0;: l’entrée DMX n’arrive pas</translation>
+    </message>
+    <message>
+        <source>The lights stay with the last it sent. Outputs says what each input is waiting for; «DMX input» there takes it out.</source>
+        <translation>Les lumières gardent la dernière valeur envoyée. Dans Sorties, vous voyez ce qui arrive à chaque entrée&#xa0;; «&#xa0;Entrée DMX&#xa0;», là, la retire.</translation>
+    </message>
 </context>
 <context>
     <name>HealthPopup</name>
@@ -6847,6 +6926,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Brought back: %1</source>
         <translation>Ramené&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>the DMX input</source>
+        <translation>l’entrée DMX</translation>
     </message>
 </context>
 <context>
@@ -7677,6 +7760,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Or with the music:</source>
         <translation>Ou avec la musique :</translation>
+    </message>
+    <message>
+        <source>The DMX input now comes in by %1</source>
+        <translation>L’entrée DMX arrive maintenant par %1</translation>
     </message>
 </context>
 <context>
@@ -9882,6 +9969,77 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>with Blind, what you program</source>
         <translation>avec « Aveugle », ce que vous programmez</translation>
+    </message>
+    <message numerus="yes">
+        <source>rules on %n fixture(s)</source>
+        <translation>
+            <numerusform>commande %n fixture</numerusform>
+            <numerusform>commande %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>the highest wins</source>
+        <translation>le plus haut l’emporte</translation>
+    </message>
+    <message>
+        <source>coming in</source>
+        <translation>elle arrive</translation>
+    </message>
+    <message>
+        <source>it stopped coming in: its last values stay</source>
+        <translation>elle n’arrive plus&#xa0;: ses dernières valeurs restent</translation>
+    </message>
+    <message>
+        <source>not connected</source>
+        <translation>non connectée</translation>
+    </message>
+    <message>
+        <source>in use: an interface that sends an output can&apos;t receive at the same time</source>
+        <translation>occupée&#xa0;: une interface qui envoie une sortie ne peut pas recevoir en même temps</translation>
+    </message>
+    <message>
+        <source>Its DMX input (%1) goes with it.</source>
+        <translation>Son entrée DMX (%1) part avec lui.</translation>
+    </message>
+    <message>
+        <source>not mixed: this program sends that universe</source>
+        <translation>non mélangée&#xa0;: c’est ce programme qui envoie cet univers</translation>
+    </message>
+    <message>
+        <source>nothing has come in yet</source>
+        <translation>rien n’est encore arrivé</translation>
+    </message>
+    <message>
+        <source>The DMX that comes in is mixed with the lights</source>
+        <translation>Le DMX qui entre est mélangé aux lumières</translation>
+    </message>
+    <message>
+        <source>The DMX that comes in is out of the lights</source>
+        <translation>Le DMX qui entre ne va pas aux lumières</translation>
+    </message>
+    <message>
+        <source>DMX input</source>
+        <translation>Entrée DMX</translation>
+    </message>
+    <message>
+        <source>Stop all takes it out of the lights</source>
+        <translation>Tout arrêter la retire des lumières</translation>
+    </message>
+    <message>
+        <source>DMX input: %1</source>
+        <translation>Entrée DMX&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Settings of this input</source>
+        <translation>Réglages de cette entrée</translation>
+    </message>
+    <message>
+        <source>Add input</source>
+        <translation>Ajouter une entrée</translation>
+    </message>
+    <message>
+        <source>DMX of another desk or program, mixed with what goes out</source>
+        <translation>DMX d’une autre console ou d’un autre programme, mélangé à ce qui sort</translation>
     </message>
 </context>
 <context>

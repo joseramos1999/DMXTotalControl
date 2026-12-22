@@ -33,6 +33,7 @@ set(SRC_FILES
     src/clockout.cpp src/clockout.h
     src/musiclevels.cpp src/musiclevels.h
     src/messagesender.cpp src/messagesender.h
+    src/dmxinputs.cpp src/dmxinputs.h
     src/liveupdate.cpp src/liveupdate.h
     src/fixtureclone.cpp src/fixtureclone.h
     src/patchhistory.cpp src/patchhistory.h
@@ -255,6 +256,7 @@ set(QML_FILES
     qml/fixtures/GdtfShareDialog.qml
     qml/setup/OutputsPage.qml
     qml/setup/OutputSettingsDialog.qml
+    qml/setup/InputSettingsDialog.qml
     qml/setup/DmxMonitor.qml
     qml/mapping/MappingsPage.qml
     qml/mapping/MappingEditor.qml

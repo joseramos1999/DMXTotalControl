@@ -50,6 +50,21 @@ Die Ausgänge und ihre Einstellungen werden mit der Show gespeichert. Ohne gespe
 
 > **Nicht mit echten Geräten getestet:** zwei Ausgänge gleichzeitig, die Einstellungen mit Art-Net- und sACN-Nodes und die Liste der Nodes.
 
+## Ankommendes DMX mischen
+
+Ein Universum kann auch das DMX eines anderen Pults oder Programms empfangen (über Art-Net, über sACN oder über ein DMX-USB-Interface mit Eingang) und mit dem mischen, was hinausgeht: Zum Beispiel gibt das Videoprogramm die Farbe der LED-Bars vor, und Sie machen den Rest. Drücken Sie **„Eingang hinzufügen“** in seiner Zeile:
+
+- **Kommt von:** die Netzwerkadresse dieses Computers oder das Interface, über das es ankommt. Im Netzwerk wählen Sie auch die Universumsnummer, wie bei den Ausgängen. Ein Interface mit nur einem Anschluss kann nicht gleichzeitig senden und empfangen: Ist es schon ein Ausgang, wird es nicht als Eingang geöffnet.
+- **Mischung:** **„Der höchste Wert gewinnt, im ganzen Universum“** oder **„Er bestimmt, bei den gewählten Fixtures“**: Bei diesen Fixtures sehen Sie nicht, was Sie starten oder programmieren.
+
+Grand Master, Grenzen, Mixer, geparkte Kanäle, Blackout und Show-Stopp gehen vor dem, was ankommt, und es löst nie einen [geschützten Spezialeffekt](directo.md#geschützte-spezialeffekte) aus. Die Kanäle ohne Fixture sinken nicht mit dem Grand Master, aber Blackout schaltet sie aus.
+
+**„Alles stoppen“** (Esc) nimmt ihn aus den Lichtern, und [„Zurückholen, was lief“](directo.md#zurückholen-was-lief) bringt ihn zurück. Die Taste **„DMX-Eingang“** über den Universen schaltet ihn ein und aus; Sie können sie auch [zuordnen](mapeos.md) und in die SHOW bringen. Wenn Sie eine Show mit Eingängen öffnen, sind sie eingeschaltet.
+
+Unter den Ausgängen des Universums sehen Sie, woher er kommt und ob er ankommt. Kommt im Netzwerk 5 Sekunden lang nichts an oder wird sein Interface abgezogen, bleiben die Lichter bei den zuletzt gesendeten Werten, und die [Zustandsanzeige](directo.md#zustandsanzeige) warnt. Bei einem USB-Interface wird nicht bemerkt, wenn sein DMX-Kabel abgezogen wird. Ein Universum, das dieses Programm selbst sendet, wird nicht gemischt.
+
+> **Nicht mit echten Geräten getestet:** der Eingang eines anderen Pults, eines anderen Programms oder eines Interfaces. Wenn nichts ankommt, prüfen Sie, ob die Windows-Firewall DMX Total Control durchlässt.
+
 ## Universen
 
 - **„Universum hinzufügen“** fügt eines am Ende hinzu. Beim Patchen wählen Sie, in welches Universum jedes Fixture kommt.
@@ -71,4 +86,4 @@ Derselbe Monitor kann auch ein Bereich der [SHOW](show.md) sein („DMX-Pegel“
 
 ## DMX-Eingang
 
-Ein Interface mit DMX-Eingang (oder ein daran angeschlossenes Pult) kann das Programm steuern: Es wird unter [Zuordnungen](mapeos.md#geräte) als Gerät aktiviert.
+Ein Interface mit DMX-Eingang (oder ein daran angeschlossenes Pult) kann das Programm steuern: Es wird unter [Zuordnungen](mapeos.md#geräte) als Gerät aktiviert. Wie Sie Ankommendes mit den Lichtern mischen, steht unter [Ankommendes DMX mischen](salidas.md#ankommendes-dmx-mischen).

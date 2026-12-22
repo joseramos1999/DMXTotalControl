@@ -201,10 +201,8 @@ void IOManager::slotUniversesChanged()
         emit universesChanged();
 }
 
-/** The settings a network output has: "artnet", "sacn"; empty: none */
-static QString settingsKind(const OutputPatch *patch)
+QString IOManager::settingsKind(const QLCIOPlugin *plugin)
 {
-    const QLCIOPlugin *plugin = patch == nullptr ? nullptr : patch->plugin();
     if (plugin == nullptr)
         return QString();
     if (plugin->name() == QLatin1String("ArtNet"))
@@ -246,7 +244,7 @@ static QVariantMap outputRow(OutputPatch *patch, quint32 universe)
         row.insert("missing", missing);
     }
 
-    const QString kind = settingsKind(patch);
+    const QString kind = IOManager::settingsKind(patch->plugin());
     if (kind.isEmpty())
         return row;
     // (what isn't set: as the plugins send it)
@@ -415,7 +413,7 @@ bool IOManager::setOutputSettings(int universe, int index, const QVariantMap &se
     if (universe < 0 || quint32(universe) >= m_ioMap->universesCount())
         return false;
     OutputPatch *patch = m_ioMap->outputPatch(quint32(universe), index);
-    const QString kind = settingsKind(patch);
+    const QString kind = settingsKind(patch == nullptr ? nullptr : patch->plugin());
     const QString address = settings.value("address").toString().trimmed();
     const bool everybody = address.isEmpty();
     if (kind.isEmpty() ||
@@ -458,7 +456,7 @@ QVariantList IOManager::networkNodes(int universe, int index) const
     if (universe < 0 || quint32(universe) >= m_ioMap->universesCount())
         return nodes;
     OutputPatch *patch = m_ioMap->outputPatch(quint32(universe), index);
-    if (settingsKind(patch) != QLatin1String("artnet") || patch->lineGone())
+    if (patch == nullptr || settingsKind(patch->plugin()) != QLatin1String("artnet") || patch->lineGone())
         return nodes;
     QMetaObject::invokeMethod(patch->plugin(), "nodes", Qt::DirectConnection, Q_RETURN_ARG(QVariantList, nodes),
                               Q_ARG(uint, patch->output()));

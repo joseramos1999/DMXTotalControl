@@ -30,6 +30,7 @@
 #include "sessionlog.h"
 #include "crashfilter.h"
 #include "dtccore.h"
+#include "dmxinputs.h"
 #include "iomanager.h"
 #include "networkwatcher.h"
 #include "controlmapper.h"
@@ -599,6 +600,8 @@ HealthMonitor::Readings HealthMonitor::gather()
 
     // what other parts own: pulled, never pushed
     r.newerSafety = m_core->newerShowSafety() && m_core->newerShowSafetyAcknowledged();
+    if (m_core->dmxInputs() != nullptr)
+        r.inputsLost = m_core->dmxInputs()->lost();
     r.liveSnapshotFailed = m_core->liveSnapshot() != nullptr && m_core->liveSnapshot()->writeFailed();
     r.guiStalls = GuiWatchdog::stalls();
     r.guiLastStallMs = GuiWatchdog::lastStallMs();
@@ -1134,6 +1137,24 @@ void HealthMonitor::otherCandidates(const Readings &r, qint64 now, QList<Candida
         c.detail = tr("The show was saved, but its previous version couldn't be kept: %1").arg(m_versionError);
         c.publicText = QStringLiteral("Previous version of the show not kept");
         c.selfTold = true;
+        out.append(c);
+    }
+
+    // the DMX mixed in that stopped coming
+    if (r.inputsLost.isEmpty() == false)
+    {
+        Candidate c;
+        c.key = QStringLiteral("dmxInput");
+        c.source = QStringLiteral("inputs");
+        c.level = Warning;
+        c.text = tr("%1: the DMX input doesn't come").arg(universesText(r.inputsLost));
+        c.remoteText = c.text;
+        c.detail = tr("The lights stay with the last it sent. Outputs says what each input is waiting for; "
+                      "«DMX input» there takes it out.");
+        c.publicText = QStringLiteral("DMX input lost");
+        c.enterMs = KOutputEnterMs;
+        c.page = QStringLiteral("outputs");
+        c.target = QVariantMap({ { "page", c.page } });
         out.append(c);
     }
 

@@ -100,6 +100,8 @@ private:
         QList<SafetyManager::ParkEntry> parks;
         /** the groups the show stop lights */
         QVariantList stop;
+        /** the fixtures the DMX that comes in rules on */
+        QHash<int, QList<quint32>> inputs;
         /** of the changes that touch the programming: what isn't the same in
          *  the other side */
         QHash<quint32, FixtureClone::Was> functions;

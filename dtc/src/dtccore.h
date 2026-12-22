@@ -44,6 +44,7 @@
 #include "temposource.h"
 #include "musiclevels.h"
 #include "messagesender.h"
+#include "dmxinputs.h"
 #include "liveupdate.h"
 #include "fixtureclone.h"
 #include "patchhistory.h"
@@ -147,6 +148,8 @@ class DtcCore : public QObject
     Q_PROPERTY(TempoSource *tempo READ tempo CONSTANT)
     Q_PROPERTY(MusicLevels *music READ music CONSTANT)
     Q_PROPERTY(MessageSender *messages READ messages CONSTANT)
+    /** The DMX that comes in, mixed with what plays */
+    Q_PROPERTY(DmxInputs *dmxInputs READ dmxInputs CONSTANT)
     Q_PROPERTY(LiveUpdate *liveUpdate READ liveUpdate CONSTANT)
     Q_PROPERTY(FixtureClone *clone READ clone CONSTANT)
     Q_PROPERTY(PatchHistory *patchHistory READ patchHistory CONSTANT)
@@ -275,6 +278,7 @@ public:
     TempoSource *tempo() const;
     MusicLevels *music() const;
     MessageSender *messages() const;
+    DmxInputs *dmxInputs() const { return m_dmxInputs; }
     LiveUpdate *liveUpdate() const { return m_liveUpdate; }
     FixtureClone *clone() const { return m_clone; }
     PatchHistory *patchHistory() const { return m_patchHistory; }
@@ -812,6 +816,7 @@ private:
     ShowBackup *m_backup = nullptr;
     // («Visualizador 3D») the link to the 3D visualizer
     VisualizerLink *m_visualizer = nullptr;
+    DmxInputs *m_dmxInputs = nullptr;
     // (Parte 2 · 3a)
     ShowVersions *m_versions = nullptr;
     /** The version open (invalid: none) */

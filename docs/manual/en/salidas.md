@@ -50,6 +50,21 @@ The outputs and their settings are saved with the show. Without a saved show, th
 
 > **Not tested with real equipment:** two outputs at once, the settings with Art-Net and sACN nodes, and the list of nodes.
 
+## Mixing the DMX that comes in
+
+A universe can also take the DMX of another desk or program (by Art-Net, by sACN or by a DMX USB interface with an input) and mix it with what goes out: for example, the video program gives the colour of the LED bars and you do the rest. Press **“Add input”** in its row:
+
+- **Comes from:** the network address of this computer or the interface it comes in by. On the network, also choose the universe number, as in the outputs. An interface with a single connector can't send and receive at the same time: if it is already an output, it isn't opened as an input.
+- **How it mixes:** **“The highest wins, in the whole universe”**, or **“It rules, on the fixtures you choose”**: on those fixtures you don't see what you launch or program.
+
+The grand master, the limits, the mixer, the parked channels, Blackout and the show stop rule over what comes in, and it never fires a [protected special effect](directo.md#protected-special-effects). The channels without a fixture don't go down with the grand master, but Blackout does turn them off.
+
+**“Stop all”** (Esc) takes it out of the lights, and [“Bring back what was playing”](directo.md#bring-back-what-was-playing) brings it back. The **“DMX input”** button, above the universes, puts it in and takes it out; you can also [map](mapeos.md) it and take it to the SHOW. When you open a show with inputs, they are in.
+
+Under the outputs of the universe you see where it comes from and whether it is coming in. If nothing comes in on the network for 5 seconds, or its interface is unplugged, the lights stay with the last it sent and the [health pilot](directo.md#health-pilot) warns you. With a USB interface, its DMX cable being pulled out isn't noticed. A universe that this same program sends isn't mixed.
+
+> **Not tested with real equipment:** the input of another desk, of another program or of an interface. If nothing comes in, check that the Windows firewall lets DMX Total Control through.
+
 ## Universes
 
 - **“Add universe”** adds one at the end. When you patch, you choose which universe each fixture goes in.
@@ -71,4 +86,4 @@ The same monitor can be a section of the [SHOW](show.md) (“DMX levels”) and 
 
 ## DMX input
 
-An interface with a DMX input (or a desk connected to it) can control the program: you turn it on as a device in [Mappings](mapeos.md#devices).
+An interface with a DMX input (or a desk connected to it) can control the program: you turn it on as a device in [Mappings](mapeos.md#devices). To mix what comes in with the lights, see [Mixing the DMX that comes in](salidas.md#mixing-the-dmx-that-comes-in).

@@ -106,6 +106,7 @@ What the mapping does. The **buttons**:
 | Scene N of a group | The scene that is in that position in the group (**Scene number**). |
 | Release a group / Next scene of a group / Previous scene of a group | In one group or in “All groups”. |
 | Blackout, Stop all, Pause all, Tap tempo, On the 1, BeatGO, GO, Stop | Like their buttons (GO and Stop choose the mode, as in the top bar: one of them is always on). The LED of Tap tempo flashes at the tempo of the show. |
+| DMX input | Puts the [DMX that comes in](salidas.md#mixing-the-dmx-that-comes-in) in the lights and takes it out. Off if the show has no inputs. |
 | Palette | The palette on its own fixtures or on a fixture group, with its fade in and fade out times. |
 | Mixer: full, blackout, flash, exclusive flash, exclusive full, strobe | On the chosen mixer strip. |
 | Playback: GO, back, pause / back, flash, release, select | On a playback. |

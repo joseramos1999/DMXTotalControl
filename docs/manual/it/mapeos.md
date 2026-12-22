@@ -106,6 +106,7 @@ Ciò che fa la mappatura. I **tasti**:
 | Scena N di un gruppo | La scena che si trova in quella posizione del gruppo (**Numero di scena**). |
 | Rilascia un gruppo / Scena successiva di un gruppo / Scena precedente di un gruppo | In un gruppo o in «Tutti i gruppi». |
 | Blackout, Ferma tutto, Metti tutto in pausa, Tap tempo, Sull’1, BeatGO, GO, Stop | Come i loro tasti (GO e Stop scelgono la modalità, come nella barra superiore: uno dei due è sempre acceso). Il LED di Tap tempo lampeggia al tempo dello show. |
+| Ingresso DMX | Mette nelle luci e toglie il [DMX che entra](salidas.md#mescolare-il-dmx-che-entra). Spento se lo show non ha ingressi. |
 | Palette | La palette sulle sue fixture o su un gruppo di fixture, con il suo tempo di entrata e di uscita. |
 | Mixer: full, blackout, flash, flash esclusivo, full esclusivo, strobo | Nella striscia scelta del mixer. |
 | Playback: GO, indietro, pausa / indietro, flash, rilascia, seleziona | Su un playback. |

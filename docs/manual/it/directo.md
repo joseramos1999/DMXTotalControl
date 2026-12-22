@@ -206,6 +206,7 @@ Con più problemi dice il più recente dei più gravi, e «+N» gli altri. Con u
 Cosa sorveglia, ogni cosa con la sua attesa, per non dare falsi allarmi:
 
 - **Uscite**: un universo che attende la sua interfaccia, o la cui interfaccia c'è ma non si apre («Universo 1 senza interfaccia», «Universo 1: l'interfaccia non si apre»), dopo 1 s. Rosso se l'universo ha fixture; arancione se no.
+- **Ingresso DMX**: il [DMX che entra](salidas.md#mescolare-il-dmx-che-entra) e si mescola con le luci non arriva più («Universo 1: l'ingresso DMX non arriva»). Arancione. Con l'ingresso tolto non avvisa.
 - **Rete**: la scheda di rete di un'uscita Art-Net o sACN, o di un ingresso OSC con mappature, che resta senza connessione o scompare («Rete 192.168.1.10 scollegata»), dopo circa 4 s. L'indirizzo 127.0.0.1 non è sorvegliato.
 - **Controller**: un controller attivato con mappature che si scollega («APC mini mk2 scollegato») o che c'è ma non si apre, dopo 2 s, finché non torna (vedi [Se un controller si scollega](mapeos.md#se-un-controller-si-scollega)).
 - **Fotogrammi in ritardo**: perdere il 2 % dei fotogrammi in 5 s è un avviso; il 10 %, o l'uscita ferma mezzo secondo, un errore. Sparisce dopo 15 s tranquilli. Non si valuta nei secondi dopo l'avvio, l'apertura di uno show o il collegamento o scollegamento di un'interfaccia, né al ritorno dalla sospensione.

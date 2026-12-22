@@ -28,6 +28,7 @@
 #include "controlmapper.h"
 #include "zonemanager.h"
 #include "showsurface.h"
+#include "dmxinputs.h"
 #include "dtccore.h"
 #include "zone.h"
 
@@ -80,6 +81,7 @@ void LiveRecall::Snapshot::merge(const Snapshot &later)
         if (found == false)
             cuelists.append(list);
     }
+    dmxInput = dmxInput || later.dmxInput;
     takenAt = later.takenAt;
     reason = later.reason;
 }
@@ -95,7 +97,7 @@ QVariantMap LiveRecall::Snapshot::toVariant() const
         lists.append(QVariantMap({ { "fid", list.fid }, { "cueUid", list.cueUid }, { "paused", list.paused },
                                    { "zone", list.zone }, { "playback", list.playback }, { "level", list.level } }));
     return QVariantMap({ { "takenAt", takenAt }, { "reason", reason }, { "zoneScenes", scenes },
-                         { "functions", runs }, { "cuelists", lists } });
+                         { "functions", runs }, { "cuelists", lists }, { "dmxInput", dmxInput } });
 }
 
 /*********************************************************************
@@ -125,13 +127,17 @@ int LiveRecall::msLeft() const
     return int(qMax(qint64(0), qint64(m_windowMs) - m_since.elapsed()));
 }
 
-QString LiveRecall::describe(int scenes, int cuelists)
+QString LiveRecall::describe(int scenes, int cuelists, bool dmxInput)
 {
-    const QString s = tr("%n scene(s)", "", scenes);
-    const QString c = tr("%n cuelist(s)", "", cuelists);
-    if (scenes > 0 && cuelists > 0)
-        return tr("%1 and %2").arg(s, c);
-    return cuelists > 0 ? c : s;
+    QStringList parts;
+    if (scenes > 0 || (cuelists == 0 && dmxInput == false))
+        parts.append(tr("%n scene(s)", "", scenes));
+    if (cuelists > 0)
+        parts.append(tr("%n cuelist(s)", "", cuelists));
+    if (dmxInput)
+        parts.append(tr("the DMX input"));
+    const QString last = parts.takeLast();
+    return parts.isEmpty() ? last : tr("%1 and %2").arg(parts.join(QStringLiteral(", ")), last);
 }
 
 QString LiveRecall::summary() const
@@ -139,7 +145,7 @@ QString LiveRecall::summary() const
     if (m_available == false)
         return QString();
     return describe(int(m_snapshot.zoneScenes.count() + m_snapshot.functions.count()),
-                    int(m_snapshot.cuelists.count()));
+                    int(m_snapshot.cuelists.count()), m_snapshot.dmxInput);
 }
 
 void LiveRecall::take(const QString &reason, bool zonesOnly)
@@ -199,6 +205,8 @@ void LiveRecall::take(const QString &reason, bool zonesOnly)
                 shot.functions.append({ fid, playback, level, false, 0 });
             seen.insert(fid);
         }
+        // (also one that hasn't come yet: Stop all takes it out too)
+        shot.dmxInput = m_core->dmxInputs()->on();
     }
 
     // nothing played: what was taken before stays (in its window)
@@ -239,8 +247,8 @@ bool LiveRecall::recall()
     }
 
     const Report done = relaunch(shot, kRecallFadeMs);
-    if (done.scenes + done.cuelists > 0)
-        emit message(tr("Brought back: %1").arg(describe(done.scenes, done.cuelists)));
+    if (done.scenes + done.cuelists > 0 || done.dmxInput)
+        emit message(tr("Brought back: %1").arg(describe(done.scenes, done.cuelists, done.dmxInput)));
     emit recalled();
     return true;
 }
@@ -327,6 +335,12 @@ LiveRecall::Report LiveRecall::relaunch(const Snapshot &shot, uint fadeMs)
         done.cuelists++;
         if (list.paused)
             paused.append(cl);
+    }
+
+    if (shot.dmxInput && m_core->dmxInputs()->any() && m_core->dmxInputs()->on() == false)
+    {
+        m_core->dmxInputs()->setOn(true, int(fadeMs));
+        done.dmxInput = true;
     }
 
     if (paused.isEmpty() == false)

@@ -118,6 +118,11 @@ private:
     /*************************************************************************
      * Inputs
      *************************************************************************/
+private:
+    /** DMX Total Control: the port of $input sends an open output now (some
+     *  interfaces have one port for both) */
+    bool portSends(quint32 input);
+
 public:
     /** @reimp */
     bool openInput(quint32 input, quint32 universe) override;

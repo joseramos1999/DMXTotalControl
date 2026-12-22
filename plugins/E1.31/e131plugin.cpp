@@ -361,3 +361,9 @@ QList<E131IO> E131Plugin::getIOMapping() const
 {
     return m_IOmapping;
 }
+
+int E131Plugin::inputAge(uint line, uint universe) const
+{
+    const E131Controller *controller = line < uint(m_IOmapping.length()) ? m_IOmapping.at(line).controller : NULL;
+    return controller == NULL ? -1 : controller->inputAge(universe);
+}

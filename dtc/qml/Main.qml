@@ -938,9 +938,12 @@ ThemedWindow {
             break
         case "useAddress":
             window.whenSetupUnlocked(() => {
+                const input = Core.dmxInputs.useNetworkAddress(value.from, value.to)
                 const moved = Core.io.useNetworkAddress(value.from, value.to)
                 if (moved > 0)
                     window.showMessage(qsTr("%n output(s) now go out by %1", "", moved).arg(value.to))
+                else if (input)
+                    window.showMessage(qsTr("The DMX input now comes in by %1").arg(value.to))
                 else
                     window.showMessage(qsTr("No output goes out by %1 any more").arg(value.from), true)
             })

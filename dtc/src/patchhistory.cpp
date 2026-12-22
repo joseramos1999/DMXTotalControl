@@ -25,6 +25,7 @@
 #include "doc.h"
 
 #include "patchhistory.h"
+#include "dmxinputs.h"
 #include "palettemanager.h"
 #include "dtccore.h"
 
@@ -129,6 +130,7 @@ PatchHistory::State PatchHistory::state(const QSet<quint32> &ids, bool programs)
     now.locked = stage->m_locked;
     now.parks = parks(ids);
     now.stop = m_core->safety()->showStopGroups();
+    now.inputs = m_core->dmxInputs()->ruled();
     if (programs)
     {
         now.functions = functions();
@@ -556,6 +558,7 @@ bool PatchHistory::travel(bool back)
         patch->m_groupOrder = to.order;
     if (from.selections != to.selections)
         patch->m_selections = to.selections;
+    m_core->dmxInputs()->ruleAgain(to.inputs, QSet<quint32>(to.all).subtract(from.all));
 
     // the programming: what is still as this change left it. (The palettes
     // before the plan is told: those with a point follow it). When fixtures

@@ -55,6 +55,9 @@ public:
      *  computer; the NetworkWatcher looks at them). Nothing for none */
     static void markLinesByName(QLCIOPlugin *plugin, bool network = false);
 
+    /** The settings a network plugin has: "artnet", "sacn"; empty: none */
+    static QString settingsKind(const QLCIOPlugin *plugin);
+
     /** The network cards of this computer, for the network outputs and
      *  inputs */
     NetworkWatcher *network() const;

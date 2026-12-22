@@ -377,6 +377,12 @@ QList<ArtNetIO> ArtNetPlugin::getIOMapping() const
     return m_IOmapping;
 }
 
+int ArtNetPlugin::inputAge(uint line, uint universe) const
+{
+    const ArtNetController *controller = line < uint(m_IOmapping.length()) ? m_IOmapping.at(line).controller : NULL;
+    return controller == NULL ? -1 : controller->inputAge(universe);
+}
+
 QVariantList ArtNetPlugin::nodes(uint line) const
 {
     QVariantList list;

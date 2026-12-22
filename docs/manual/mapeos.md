@@ -106,6 +106,7 @@ Lo que hace el mapeo. Los **botones**:
 | Escena N de un grupo | La escena que está en ese puesto del grupo (**Número de escena**). |
 | Liberar un grupo / Escena siguiente de un grupo / Escena anterior de un grupo | En un grupo o en «Todos los grupos». |
 | Blackout, Parar todo, Pausar todo, Tap tempo, Al 1, BeatGO, GO, Stop | Como sus botones (GO y Stop eligen el modo, como en la barra superior: siempre hay uno encendido). El LED de Tap tempo late al tempo del show. |
+| Entrada DMX | Pone y quita de las luces el [DMX que entra](salidas.md#mezclar-el-dmx-que-entra). Apagado si el show no tiene entradas. |
 | Paleta | La paleta en sus propias fixtures o en un grupo de fixtures, con su tiempo de entrada y de salida. |
 | Mezclador: full, blackout, flash, flash exclusivo, full exclusivo, estrobo | En la tira elegida del mezclador. |
 | Playback: GO, atrás, pausa / atrás, flash, liberar, seleccionar | En un playback. |

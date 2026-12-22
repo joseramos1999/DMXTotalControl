@@ -165,6 +165,14 @@ QVariantList TestNetPlugin::nodes(uint line) const
     return property("nodes").toList();
 }
 
+int TestNetPlugin::inputAge(uint line, uint universe) const
+{
+    Q_UNUSED(line)
+    Q_UNUSED(universe)
+    const QVariant age = property("inputAge");
+    return age.isValid() ? age.toInt() : -1;
+}
+
 void TestNetPlugin::note(const QString &what)
 {
     setProperty("sent", property("sent").toStringList() << what);

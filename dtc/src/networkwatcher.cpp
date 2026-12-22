@@ -118,15 +118,19 @@ QList<NetworkWatcher::Use> NetworkWatcher::uses() const
             return;
         list.append({ patch->plugin(), patch->lineName(), patch->lineGone(), false });
     };
+    QList<InputPatch *> inputs;
+    if (m_moreInputs)
+        inputs = m_moreInputs();
     for (quint32 u = 0; u < io->universesCount(); u++)
     {
         for (int i = 0; i < io->outputPatchesCount(u); i++)
             addOutput(io->outputPatch(u, i));
         addOutput(io->feedbackPatch(u));
-        InputPatch *input = io->inputPatch(u);
+        inputs.append(io->inputPatch(u));
+    }
+    for (InputPatch *input : std::as_const(inputs))
         if (input != nullptr && isNetworkPlugin(input->plugin()) && isWatchable(input->lineName()))
             list.append({ input->plugin(), input->lineName(), input->lineGone(), true });
-    }
     return list;
 }
 

@@ -119,7 +119,8 @@ void ArtNetPacketizer::setupArtNetPollReply(QByteArray &data, QHostAddress ipAdd
     data.append((char)0x00);     // SwIn[2] - port 3
     data.append((char)0x00);     // SwIn[3] - port 4
 
-    data.append(isInput ? (char)0x00 : (char)universe); // SwOut[0] - port 1
+    // (DMX Total Control: its bits 3-0: the others go above)
+    data.append(isInput ? (char)0x00 : (char)(universe & 0x0F)); // SwOut[0] - port 1
     data.append((char)0x00);     // SwOut[1] - port 2
     data.append((char)0x00);     // SwOut[2] - port 3
     data.append((char)0x00);     // SwOut[3] - port 4
@@ -264,7 +265,8 @@ bool ArtNetPacketizer::fillDMXdata(QByteArray const& data, QByteArray &dmx, quin
     //char sequence = data.at(12);
     //qDebug() << "Sequence: " << sequence;
     // char physical = data.at(13) // skipped
-    universe = (data.at(15) << 8) + data.at(14);
+    // (DMX Total Control: unsigned: 128 and more of each 256 were lost)
+    universe = (uchar(data.at(15)) << 8) + uchar(data.at(14));
 
     unsigned int msb = (data.at(16)&0xff);
     unsigned int lsb = (data.at(17)&0xff);

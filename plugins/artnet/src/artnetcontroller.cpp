@@ -442,9 +442,10 @@ bool ArtNetController::handleArtNetPoll(QByteArray const& datagram, QHostAddress
     {
         quint32 universe = it.key();
         UniverseInfo &info = it.value();
-        bool isInput = (info.type & Input) ? true : false;
-
-        m_packetizer->setupArtNetPollReply(pollReplyPacket, m_ipAddr, m_MACAddress, universe, isInput);
+        // (DMX Total Control: the universe an input listens to, said as the
+        // nodes that take it: a sender that only sends to those sends it here)
+        m_packetizer->setupArtNetPollReply(pollReplyPacket, m_ipAddr, m_MACAddress,
+                                           (info.type & Input) ? info.inputUniverse : universe, false);
         m_udpSocket->writeDatagram(pollReplyPacket, senderAddress, ARTNET_PORT);
         ++m_packetSent;
     }
@@ -470,6 +471,8 @@ bool ArtNetController::handleArtNetDmx(QByteArray const& datagram, QHostAddress 
         << ", from=" << QHostAddress(senderAddress.toIPv4Address()).toString();
 #endif
 
+    // (DMX Total Control: every input that listens to that universe)
+    bool taken = false;
     for (QMap<quint32, UniverseInfo>::iterator it = m_universeMap.begin(); it != m_universeMap.end(); ++it)
     {
         quint32 universe = it.key();
@@ -477,6 +480,7 @@ bool ArtNetController::handleArtNetDmx(QByteArray const& datagram, QHostAddress 
 
         if ((info.type & Input) && info.inputUniverse == artnetUniverse)
         {
+            info.lastInput.start();
             if (info.inputData.size() == 0)
                 info.inputData.fill(0, 512);
 
@@ -495,11 +499,18 @@ bool ArtNetController::handleArtNetDmx(QByteArray const& datagram, QHostAddress 
                     emit valueChanged(universe, m_line, i, (uchar)dmxData.at(i));
                 }
             }
-            ++m_packetReceived;
-            return true;
+            taken = true;
         }
     }
-    return false;
+    if (taken)
+        ++m_packetReceived;
+    return taken;
+}
+
+int ArtNetController::inputAge(quint32 universe) const
+{
+    const auto it = m_universeMap.constFind(universe);
+    return it != m_universeMap.constEnd() && it->lastInput.isValid() ? int(qMin(it->lastInput.elapsed(), qint64(INT_MAX))) : -1;
 }
 
 bool ArtNetController::handleArtNetTodData(const QByteArray &datagram, const QHostAddress &senderAddress)

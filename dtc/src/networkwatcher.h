@@ -31,6 +31,7 @@
 #include <functional>
 
 class Doc;
+class InputPatch;
 class QLCIOPlugin;
 
 /** The property of a plugin whose lines are the IPv4 addresses of this
@@ -85,6 +86,10 @@ public:
 
     explicit NetworkWatcher(Doc *doc, QObject *parent = nullptr);
     ~NetworkWatcher();
+
+    /** More inputs whose address it watches, besides the ones of the
+     *  universes (the DMX inputs mixed in: DmxInputs) */
+    void setMoreInputs(std::function<QList<InputPatch *>()> inputs) { m_moreInputs = inputs; }
 
     /** Whether the lines of $plugin are addresses of this computer */
     static bool isNetworkPlugin(const QLCIOPlugin *plugin);
@@ -166,6 +171,7 @@ private:
 
 private:
     QPointer<Doc> m_doc;
+    std::function<QList<InputPatch *>()> m_moreInputs;
     QTimer m_timer;
     QThreadPool m_pool;
     bool m_reading;

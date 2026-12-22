@@ -206,6 +206,7 @@ Avec plusieurs problèmes, il indique le plus récent des plus graves, et « +N
 Ce qu’il surveille, chaque chose avec son attente, pour ne pas donner de fausses alertes :
 
 - **Sorties** : un univers qui attend son interface, ou dont l’interface est là mais ne s’ouvre pas (« Univers 1 sans interface », « Univers 1 : l’interface ne s’ouvre pas »), après 1 s. Rouge si l’univers a des fixtures ; orange sinon.
+- **Entrée DMX** : le [DMX qui entre](salidas.md#mélanger-le-dmx-qui-entre) et se mélange aux lumières n’arrive plus (« Univers 1 : l’entrée DMX n’arrive pas »). Orange. Quand l’entrée est retirée, il ne prévient pas.
 - **Réseau** : la carte réseau d’une sortie Art-Net ou sACN, ou d’une entrée OSC avec des mappages, qui perd sa connexion ou disparaît (« Réseau 192.168.1.10 déconnecté »), après environ 4 s. L’adresse 127.0.0.1 n’est pas surveillée.
 - **Contrôleurs** : un contrôleur activé avec des mappages qui est déconnecté (« APC mini mk2 déconnecté ») ou qui est là mais ne s’ouvre pas, après 2 s, jusqu’à son retour (voir [Si un contrôleur est débranché](mapeos.md#si-un-contrôleur-est-débranché)).
 - **Trames en retard** : perdre 2 % des trames en 5 s est un avertissement ; 10 %, ou la sortie arrêtée une demi-seconde, une erreur. Cela disparaît après 15 s calmes. Rien n’est jugé dans les secondes qui suivent le démarrage, l’ouverture d’un show ou le branchement ou débranchement d’une interface, ni au retour de veille.

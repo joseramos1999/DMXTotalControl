@@ -106,6 +106,7 @@ Was die Zuordnung tut. Die **Tasten**:
 | Szene N einer Gruppe | Die Szene, die an dieser Stelle der Gruppe steht (**Szenennummer**). |
 | Gruppe freigeben / Nächste Szene einer Gruppe / Vorherige Szene einer Gruppe | In einer Gruppe oder in „Alle Gruppen“. |
 | Blackout, Alles stoppen, Alles pausieren, Tap-Tempo, Auf die 1, BeatGO, GO, Stop | Wie ihre Tasten (GO und Stop wählen den Modus, wie in der oberen Leiste: Eine der beiden ist immer an). Die LED von Tap-Tempo blinkt im Tempo der Show. |
+| DMX-Eingang | Nimmt das [ankommende DMX](salidas.md#ankommendes-dmx-mischen) in die Lichter hinein und heraus. Aus, wenn die Show keine Eingänge hat. |
 | Palette | Die Palette auf ihren eigenen Fixtures oder auf einer Fixture-Gruppe, mit ihrer Einblend- und Ausblendzeit. |
 | Mischer: Voll, Blackout, Flash, Flash exklusiv, Voll exklusiv, Stroboskop | Im gewählten Kanalzug des Mischers. |
 | Playback: GO, Zurück, Pause / Zurück, Flash, Freigeben, Auswählen | Auf einem Playback. |

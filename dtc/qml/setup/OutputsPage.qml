@@ -94,6 +94,26 @@ Item {
             parts.push(qsTr("with Blind, what you program"))
         return parts.join(" · ")
     }
+    /** What can come in (read once, as the outputs) */
+    readonly property var sources: {
+        Core.io.outputs
+        return Core.dmxInputs.sources()
+    }
+    function inputOf(universe) {
+        return Array.from(Core.dmxInputs.inputs).find(i => i.universe === universe) || null
+    }
+    /** The DMX that comes in for a universe, in one line */
+    function inputText(input) {
+        const parts = input.kind === "sacn" ? [qsTr("sACN universe %1").arg(input.number)]
+                    : input.kind === "artnet" ? [qsTr("Art-Net universe %1").arg(input.number)] : []
+        parts.push(input.rules ? qsTr("rules on %n fixture(s)", "", input.fixtures.length) : qsTr("the highest wins"))
+        parts.push(input.state === "ok" ? qsTr("coming in")
+                 : input.state === "lost" ? qsTr("it stopped coming in: its last values stay")
+                 : input.state === "gone" ? qsTr("not connected")
+                 : input.state === "busy" ? qsTr("in use: an interface that sends an output can't receive at the same time")
+                 : input.state === "loop" ? qsTr("not mixed: this program sends that universe") : qsTr("nothing has come in yet"))
+        return parts.join(" · ")
+    }
 
     ColumnLayout {
         anchors { fill: parent; margins: 16 }
@@ -155,9 +175,38 @@ Item {
                 Layout.fillHeight: true
                 title: qsTr("Universes")
 
+                // the DMX that comes in, mixed in or not: all of it
+                Item {
+                    id: inputsOn
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
+                    height: visible ? 40 : 0
+                    visible: Core.dmxInputs.inputs.length > 0
+                    RowLayout {
+                        anchors { fill: parent; leftMargin: 6; bottomMargin: 6 }
+                        spacing: 10
+                        Text {
+                            Layout.fillWidth: true
+                            text: Core.dmxInputs.on ? qsTr("The DMX that comes in is mixed with the lights")
+                                                    : qsTr("The DMX that comes in is out of the lights")
+                            color: Theme.textDim
+                            elide: Text.ElideRight
+                        }
+                        AppButton {
+                            objectName: "dmxInputOn"
+                            text: qsTr("DMX input")
+                            iconGlyph: Theme.iconImport
+                            highlighted: Core.dmxInputs.on
+                            ToolTip.text: qsTr("Stop all takes it out of the lights")
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
+                            onClicked: Core.dmxInputs.on = !Core.dmxInputs.on
+                            MapTarget { target: ({ target: "dmxInput" }) }
+                        }
+                    }
+                }
                 ListView {
                     id: uniList
-                    anchors { fill: parent; margins: 8 }
+                    anchors { fill: parent; margins: 8; topMargin: 8 + inputsOn.height }
                     clip: true
                     spacing: 6
                     model: Core.io.universes
@@ -175,6 +224,11 @@ Item {
                          *  either) */
                         readonly property bool goesOut: Array.from(outputRows).every(o => o.line >= 0 && o.open !== false)
                                                         && !modelData.missing && !health
+                        /** The DMX that comes in for it, or null */
+                        readonly property var input: page.inputOf(modelData.index)
+                        /** (nothing more to choose: no button) */
+                        readonly property bool canAddOutput: modelData.outputs.length > 0 && page.freeOutputs(modelData, -1).length > 0
+                        readonly property bool canAddInput: !input && page.sources.length > 0
                         /** (Parte 2 · 6) A row of a problem of the check, flashing */
                         readonly property bool flashing: page.flashLit && page.flashUniverses.indexOf(modelData.index) >= 0
                         /** (Parte 2 · 5) What the health pilot says of its
@@ -329,15 +383,72 @@ Item {
                                         }
                                     }
                                 }
-                                AppButton {
-                                    objectName: "addOutput" + uniRow.modelData.index
-                                    // (nothing more to choose: no button)
-                                    visible: uniRow.modelData.outputs.length > 0 && page.freeOutputs(uniRow.modelData, -1).length > 0
-                                    text: qsTr("Add output")
-                                    iconGlyph: Theme.iconPlus
-                                    flat: true
-                                    implicitHeight: 26
-                                    onClicked: addMenu.openFor(uniRow.modelData, this)
+                                RowLayout {
+                                    visible: !!uniRow.input
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    readonly property bool bad: !!uniRow.input && uniRow.input.state !== "ok" && uniRow.input.state !== "waiting"
+                                    IconLabel {
+                                        icon: Theme.iconImport
+                                        color: parent.bad ? Theme.warning : uniRow.input && uniRow.input.state === "ok" && Core.dmxInputs.on ? Theme.success : Theme.textFaint
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 0
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: uniRow.input ? qsTr("DMX input: %1").arg(uniRow.input.plugin + " — " + uniRow.input.name) : ""
+                                            color: Theme.text
+                                            elide: Text.ElideRight
+                                        }
+                                        Text {
+                                            objectName: "inputState" + uniRow.modelData.index
+                                            Layout.fillWidth: true
+                                            text: uniRow.input ? page.inputText(uniRow.input) : ""
+                                            color: parent.parent.bad ? Theme.readable(Theme.warning, Theme.surfaceRaised) : Theme.textDim
+                                            font.pixelSize: Theme.fontSmall
+                                            elide: Text.ElideRight
+                                            HoverHandler { id: inputHover }
+                                            ToolTip.text: text
+                                            ToolTip.visible: inputHover.hovered && truncated
+                                            ToolTip.delay: 500
+                                        }
+                                    }
+                                    AppButton {
+                                        objectName: "inputSettings" + uniRow.modelData.index
+                                        iconGlyph: Theme.iconGear
+                                        flat: true
+                                        Accessible.name: qsTr("Settings of this input")
+                                        ToolTip.text: qsTr("Settings of this input")
+                                        ToolTip.visible: hovered
+                                        ToolTip.delay: 500
+                                        onClicked: inputDialog.openFor(uniRow.modelData.index, uniRow.input, page.sources)
+                                    }
+                                }
+                                RowLayout {
+                                    visible: uniRow.canAddOutput || uniRow.canAddInput
+                                    spacing: 8
+                                    AppButton {
+                                        objectName: "addOutput" + uniRow.modelData.index
+                                        visible: uniRow.canAddOutput
+                                        text: qsTr("Add output")
+                                        iconGlyph: Theme.iconPlus
+                                        flat: true
+                                        implicitHeight: 26
+                                        onClicked: addMenu.openFor(uniRow.modelData, this)
+                                    }
+                                    AppButton {
+                                        objectName: "addInput" + uniRow.modelData.index
+                                        visible: uniRow.canAddInput
+                                        text: qsTr("Add input")
+                                        iconGlyph: Theme.iconImport
+                                        flat: true
+                                        implicitHeight: 26
+                                        ToolTip.text: qsTr("DMX of another desk or program, mixed with what goes out")
+                                        ToolTip.visible: hovered
+                                        ToolTip.delay: 500
+                                        onClicked: inputDialog.openFor(uniRow.modelData.index, null, page.sources)
+                                    }
                                 }
                             }
                         }
@@ -417,6 +528,7 @@ Item {
     }
 
     OutputSettingsDialog { id: settingsDialog }
+    InputSettingsDialog { id: inputDialog }
 
     // Removing the last universe: not while fixtures are patched in it (they
     // would be left on a universe that doesn't exist), and asked first when it
@@ -426,11 +538,21 @@ Item {
         property int universe: -1
         property var use: ({})
         readonly property bool blocked: (use.fixtures || 0) > 0
+        /** What goes with it */
+        readonly property string goes: {
+            const parts = []
+            if ((use.devices || []).length > 0)
+                parts.push(qsTr("It is the input of %1: that controller stops working until you enable it again in Mappings.").arg(use.devices.join(", ")))
+            const input = page.inputOf(universe)
+            if (input)
+                parts.push(qsTr("Its DMX input (%1) goes with it.").arg(input.name))
+            return parts.join(" ")
+        }
         function ask() {
             universe = Core.io.universes.length - 1
             use = Core.io.universeUse(universe)
             // nothing in it: away at once
-            if (!blocked && (use.devices || []).length === 0) {
+            if (!blocked && (use.devices || []).length === 0 && !page.inputOf(universe)) {
                 Core.io.removeLastUniverse()
                 return
             }
@@ -458,7 +580,7 @@ Item {
                 wrapMode: Text.WordWrap
                 text: removeConfirm.blocked
                       ? qsTr("Fixtures patched in it: %1. Move them to another universe or delete them in Patch first.").arg(removeConfirm.use.fixtures)
-                      : qsTr("It is the input of %1: that controller stops working until you enable it again in Mappings.").arg((removeConfirm.use.devices || []).join(", "))
+                      : removeConfirm.goes
                 color: Theme.textDim
             }
             RowLayout {

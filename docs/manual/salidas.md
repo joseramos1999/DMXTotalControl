@@ -50,6 +50,21 @@ Las salidas y sus ajustes se guardan con el show. Sin un show guardado, el progr
 
 > **Sin probar con equipos reales:** dos salidas a la vez, los ajustes con nodos Art-Net y sACN, y la lista de nodos.
 
+## Mezclar el DMX que entra
+
+Un universo puede recibir también el DMX de otra mesa o programa (por Art-Net, por sACN o por una interfaz DMX USB con entrada) y mezclarlo con lo que sale: por ejemplo, el programa de vídeo da el color de las barras LED y tú haces lo demás. Pulsa **«Añadir entrada»** en su fila:
+
+- **Viene de:** la dirección de red de este ordenador o la interfaz por la que llega. En la red, elige también el número de universo, como en las salidas. Una interfaz con un solo conector no puede enviar y recibir a la vez: si ya es una salida, no se abre como entrada.
+- **Cómo se mezcla:** **«Gana el más alto, en todo el universo»**, o **«Manda ella, en los fixtures que elijas»**: en esos fixtures no se ve lo que lances ni lo que programes.
+
+El gran master, los límites, el mezclador, los canales aparcados, Blackout y la parada de show mandan sobre lo que entra, y nunca dispara un [efecto especial protegido](directo.md#efectos-especiales-protegidos). Los canales sin fixture no bajan con el gran master, pero Blackout sí los apaga.
+
+**«Parar todo»** (Esc) la quita de las luces, y [«Recuperar lo que sonaba»](directo.md#recuperar-lo-que-sonaba) la devuelve. El botón **«Entrada DMX»**, encima de los universos, la pone y la quita; también se puede [mapear](mapeos.md) y llevar al SHOW. Al abrir un show con entradas, están puestas.
+
+Bajo las salidas del universo ves de dónde viene y si llega. Si en la red pasan 5 segundos sin que llegue nada, o se desenchufa su interfaz, las luces se quedan con lo último que envió y el [piloto de salud](directo.md#piloto-de-salud) avisa. De una interfaz USB no se nota si le quitan el cable DMX. Un universo que envía este mismo programa no se mezcla.
+
+> **Sin probar con equipos reales:** la entrada de otra mesa, de otro programa o de una interfaz. Si no llega nada, comprueba que el cortafuegos de Windows deja pasar a DMX Total Control.
+
 ## Universos
 
 - **«Añadir universo»** añade uno al final. Al patchear eliges en qué universo va cada fixture.
@@ -71,4 +86,4 @@ El mismo monitor puede ser una sección del [SHOW](show.md) («Niveles DMX») y 
 
 ## Entrada DMX
 
-Una interfaz con entrada DMX (o una mesa conectada a ella) sirve para controlar el programa: se activa como dispositivo en [Mapeos](mapeos.md#dispositivos).
+Una interfaz con entrada DMX (o una mesa conectada a ella) sirve para controlar el programa: se activa como dispositivo en [Mapeos](mapeos.md#dispositivos). Para mezclar con las luces lo que entra, mira [Mezclar el DMX que entra](salidas.md#mezclar-el-dmx-que-entra).

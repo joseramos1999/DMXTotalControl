@@ -639,6 +639,7 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<TempoSource>(DTC_QML_BACKEND, 1, 0, "TempoSource", "Owned by Core");
     qmlRegisterUncreatableType<MusicLevels>(DTC_QML_BACKEND, 1, 0, "MusicLevels", "Owned by Core");
     qmlRegisterUncreatableType<MessageSender>(DTC_QML_BACKEND, 1, 0, "MessageSender", "Owned by Core");
+    qmlRegisterUncreatableType<DmxInputs>(DTC_QML_BACKEND, 1, 0, "DmxInputs", "Owned by Core");
     qmlRegisterUncreatableType<LiveUpdate>(DTC_QML_BACKEND, 1, 0, "LiveUpdate", "Owned by Core");
     qmlRegisterUncreatableType<FixtureClone>(DTC_QML_BACKEND, 1, 0, "FixtureClone", "Owned by Core");
     qmlRegisterUncreatableType<PatchHistory>(DTC_QML_BACKEND, 1, 0, "PatchHistory", "Owned by Core");

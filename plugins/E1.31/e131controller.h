@@ -29,6 +29,7 @@
 #include <QNetworkInterface>
 #include <QHostAddress>
 #include <QUdpSocket>
+#include <QElapsedTimer>
 #include <QMutex>
 #include <QTimer>
 
@@ -43,6 +44,8 @@ typedef struct _uinfo
     quint16 inputUcastPort;
     quint16 inputUniverse;
     QSharedPointer<QUdpSocket> inputSocket;
+    /** DMX Total Control: since its last DMX packet (not valid: none) */
+    QElapsedTimer lastInput;
 
     bool outputMulticast;
     QHostAddress outputMcastAddress;
@@ -145,6 +148,10 @@ public:
 
     /** Get the number of packets received by this controller */
     quint64 getPacketReceivedNumber();
+
+    /** DMX Total Control: ms since the last DMX packet for the input
+     *  $universe (-1: none since it is open) */
+    int inputAge(quint32 universe) const;
 
 private:
     QSharedPointer<QUdpSocket> getInputSocket(bool multicast, QHostAddress const& address, quint16 port);

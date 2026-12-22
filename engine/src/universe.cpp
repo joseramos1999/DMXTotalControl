@@ -459,6 +459,7 @@ void Universe::processFaders(uint elapsedMs, bool live)
 
     flushInput();
     zeroIntensityChannels();
+    giveInputBack();
 
     QList<QSharedPointer<GenericFader>> activeFaders;
     {
@@ -512,6 +513,9 @@ void Universe::processFaders(uint elapsedMs, bool live)
         QMutexLocker outputLocker(&m_outputMutex);
         m_stage->captureSources(m_frameRoles, m_preGMValues->constData(), m_writtenChannels->constData());
     }
+
+    // DMX Total Control: the DMX that comes in, below the live mixer
+    applyInputLayer(elapsedMs);
 
     // DMX Total Control: the live mixer, on top of everything
     QSharedPointer<const MixerLayer> mixer;
@@ -1991,6 +1995,70 @@ void Universe::setMixerLayer(const QSharedPointer<const MixerLayer> &layer)
     if (m_mixerClock.isValid() == false)
         m_mixerClock.start();
     m_mixerLayer = layer;
+}
+
+void Universe::setInputLayer(const QSharedPointer<const InputLayer> &layer)
+{
+    QMutexLocker mixerLocker(&m_mixerMutex);
+    m_inputLayer = layer;
+}
+
+void Universe::giveInputBack()
+{
+    for (int ch : std::as_const(m_inputWrote))
+    {
+        (*m_preGMValues)[ch] = m_restValues->at(ch);
+        (*m_blackoutValues)[ch] = m_restValues->at(ch);
+        updatePostGMValue(ch);
+    }
+    m_inputWrote.clear();
+}
+
+void Universe::applyInputLayer(uint elapsedMs)
+{
+    QSharedPointer<const InputLayer> layer;
+    {
+        QMutexLocker mixerLocker(&m_mixerMutex);
+        layer = m_inputLayer;
+    }
+    if (layer.isNull())
+    {
+        m_inputLevel = 0.0;
+        return;
+    }
+    const double step = layer->fadeMs > 0 ? double(elapsedMs) / layer->fadeMs : 1.0;
+    m_inputLevel = layer->on ? qMin(1.0, m_inputLevel + step) : qMax(0.0, m_inputLevel - step);
+    if (m_inputLevel <= 0.0)
+        return;
+
+    const bool highest = layer->rules.isEmpty();
+    for (int ch = 0; ch < UNIVERSE_SIZE && ch < layer->values.size(); ch++)
+    {
+        if ((highest == false && layer->rules.at(ch) == 0) || (m_frameRoles != nullptr && m_frameRoles[ch] != 0))
+            continue;
+        const int in = uchar(layer->values.at(ch));
+        const int below = uchar(m_preGMValues->at(ch));
+        const int value = highest ? qMax(below, qRound(in * m_inputLevel)) : below + qRound((in - below) * m_inputLevel);
+        if (value == below)
+            continue;
+        (*m_preGMValues)[ch] = char(value);
+        if ((m_channelsMask->at(ch) & HTP) == 0)
+        {
+            m_inputWrote.append(ch);
+            // (in Blackout a head stays where it is; a channel of no fixture
+            // may be light: dark)
+            if (m_restMask->at(ch))
+                (*m_blackoutValues)[ch] = char(value);
+        }
+        if (ch >= m_usedChannels)
+            m_usedChannels = ch + 1;
+        if (ch >= m_totalChannels)
+        {
+            m_totalChannels = ch + 1;
+            m_totalChannelsChanged = true;
+        }
+        updatePostGMValue(ch);
+    }
 }
 
 void Universe::applyMixerLayer(const MixerLayer &layer)

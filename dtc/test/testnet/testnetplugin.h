@@ -33,6 +33,7 @@
  *   "uids"    a QStringList: the UID of each line (default: none)
  *   "busy"    a QStringList: the names of lines that don't open
  *   "nodes"   what nodes() gives of every line, as the Art-Net plugin does
+ *   "inputAge" what inputAge() gives, as the Art-Net and E1.31 ones do (-1)
  *   "listed"  an int: how many times its lines were listed (outputs(),
  *             inputs(), and their UIDs)
  *   "sent"    a QStringList, newest last, of what it got:
@@ -78,6 +79,7 @@ public:
     void setParameter(quint32 universe, quint32 line, Capability type,
                       QString name, QVariant value) override;
     Q_INVOKABLE QVariantList nodes(uint line) const;
+    Q_INVOKABLE int inputAge(uint line, uint universe) const;
 
 private:
     QStringList lines() const;

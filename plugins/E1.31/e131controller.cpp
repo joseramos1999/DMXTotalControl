@@ -90,6 +90,10 @@ void E131Controller::addUniverse(quint32 universe, E131Controller::Type type)
 
     if (type == Input)
     {
+        // (DMX Total Control: opened again, it tells all its values again)
+        info.lastInput.invalidate();
+        if (QByteArray *values = m_dmxValuesMap.value(universe, NULL))
+            values->fill(0);
         info.inputSocket.clear();
         info.inputSocket = getInputSocket(true, info.inputMcastAddress, E131_DEFAULT_PORT);
     }
@@ -147,7 +151,15 @@ QSharedPointer<QUdpSocket> E131Controller::getInputSocket(bool multicast, QHostA
 
     if (multicast)
     {
-        inputSocket->bind(QHostAddress::AnyIPv4, E131_DEFAULT_PORT, QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint);
+        // DMX Total Control: on Windows the address of its card gets the
+        // multicast too; any address would also take what a program sends to
+        // another one of this computer (127.0.0.1)
+#if defined(WIN32) || defined(Q_OS_WIN)
+        const QHostAddress bindAddress = m_ipAddr;
+#else
+        const QHostAddress bindAddress = QHostAddress::AnyIPv4;
+#endif
+        inputSocket->bind(bindAddress, E131_DEFAULT_PORT, QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint);
         inputSocket->joinMulticastGroup(address, m_interface);
     }
     else
@@ -177,7 +189,9 @@ void E131Controller::setInputMCastAddress(quint32 universe, QString address, boo
 
     info.inputMcastAddress = newAddress;
 
-    if (!info.inputMulticast)
+    // (DMX Total Control: it asked for the contrary, and the group of
+    // another universe was never joined)
+    if (info.inputMulticast)
     {
         info.inputSocket.clear();
         info.inputSocket = getInputSocket(true, info.inputMcastAddress, E131_DEFAULT_PORT);
@@ -391,6 +405,12 @@ void E131Controller::sendDmx(const quint32 universe, const QByteArray &data)
         m_packetSent++;
 }
 
+int E131Controller::inputAge(quint32 universe) const
+{
+    const auto it = m_universeMap.constFind(universe);
+    return it != m_universeMap.constEnd() && it->lastInput.isValid() ? int(qMin(it->lastInput.elapsed(), qint64(INT_MAX))) : -1;
+}
+
 void E131Controller::processPendingPackets()
 {
     QUdpSocket* socket = qobject_cast<QUdpSocket*>(sender());
@@ -416,9 +436,12 @@ void E131Controller::processPendingPackets()
             for (QMap<quint32, UniverseInfo>::iterator it = m_universeMap.begin(); it != m_universeMap.end(); ++it)
             {
                 quint32 universe = it.key();
-                UniverseInfo const& info = it.value();
-                if (info.inputSocket == socket && info.inputUniverse == e131universe)
+                UniverseInfo& info = it.value();
+                // (DMX Total Control: from any of its sockets: what is sent to
+                // the address of the card comes in through one of them)
+                if ((info.type & Input) && info.inputUniverse == e131universe)
                 {
+                    info.lastInput.start();
                     QByteArray *dmxValues;
                     if (m_dmxValuesMap.contains(universe) == false)
                         m_dmxValuesMap[universe] = new QByteArray(512, 0);

@@ -277,8 +277,25 @@ void DMXUSB::writeUniverse(quint32 universe, quint32 output, const QByteArray &d
  * Inputs
  ****************************************************************************/
 
+bool DMXUSB::portSends(quint32 input)
+{
+    QMutexLocker locker(&m_widgetsMutex);
+    DMXUSBWidget *widget = m_inputs.value(int(input));
+    if (widget == NULL)
+        return false;
+    const quint32 port = widget->lineToPortIndex(input, DMXUSBWidget::Input);
+    for (auto it = m_openedOutputs.cbegin(); it != m_openedOutputs.cend(); ++it)
+        if (m_outputs.value(int(it.key())) == widget && widget->lineToPortIndex(it.key(), DMXUSBWidget::Output) == port)
+            return true;
+    return false;
+}
+
 bool DMXUSB::openInput(quint32 input, quint32 universe)
 {
+    // DMX Total Control: to receive, its port would stop sending: the lights
+    // of that output go first
+    if (portSends(input))
+        return false;
     if (input < quint32(m_inputs.size()))
     {
         DMXUSBWidget *widget = m_inputs.at(input);
@@ -303,7 +320,9 @@ void DMXUSB::closeInput(quint32 input, quint32 universe)
     {
         DMXUSBWidget *widget = m_inputs.at(input);
         removeFromMap(input, universe, Input);
-        widget->close(input, true);
+        // (DMX Total Control: an output that uses its port goes on)
+        if (portSends(input) == false)
+            widget->close(input, true);
         if (widget->type() == DMXUSBWidget::ProRXTX ||
             widget->type() == DMXUSBWidget::ProMk2 ||
             widget->type() == DMXUSBWidget::UltraPro)

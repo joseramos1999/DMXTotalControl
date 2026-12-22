@@ -2879,6 +2879,10 @@ private slots:
     void superSceneTimecode();
     void attributeTimes();
     void attributeTimesFx();
+    void inputLayerMixed();
+    void dmxInputs();
+    void dmxInputsLive();
+    void dmxInputsOnPage();
 
 private:
     Doc *m_doc = nullptr;
@@ -41750,6 +41754,7 @@ void Backend_Test::interfaceTranslated()
                                                    { "temposource.cpp", "TempoSource" },
                                                    { "musiclevels.cpp", "MusicLevels" },
                                                    { "messagesender.cpp", "MessageSender" },
+        { "dmxinputs.cpp", "DmxInputs" },
                                                    { "safetymanager.cpp", "SafetyManager" },
                                                    { "safetyparks.cpp", "SafetyManager" },
                                                    { "safetyshowstop.cpp", "SafetyManager" },
@@ -77226,6 +77231,11 @@ void Backend_Test::showFormatFingerprint()
     QVERIFY(core.stage()->setPicture(dir.filePath("plan.png")));
     core.messages()->setOfScene(int(patterned->id()), { { "start", QVariantList({ MessageSender::defaults("sendOsc") }) },
                                                         { "stop", QVariantList({ MessageSender::defaults("sendMidi") }) } });
+    QLCIOPlugin *net = loadTestNet(core, { "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    net->setProperty("settingsKind", "artnet");
+    QVERIFY(core.dmxInputs()->setInput(0, { { "plugin", "Test Net" }, { "line", 0 }, { "number", 3 }, { "rules", true },
+                                            { "fixtures", QVariantList({ par }) } }));
     QVERIFY(core.saveShow(QUrl::fromLocalFile(full)));
     XmlNode root;
     QString dtd;
@@ -77264,6 +77274,7 @@ void Backend_Test::showFormatFingerprint()
         "Cue/Note",
         "Cue/R C F",
         "Cue/V C F P",
+        "DMXTotalControl/DmxInputs",
         "DMXTotalControl/FixtureDefinitions Version",
         "DMXTotalControl/Folders",
         "DMXTotalControl/Mappings",
@@ -77281,6 +77292,7 @@ void Backend_Test::showFormatFingerprint()
         "DMXTotalControl/Surface LastId Version",
         "DMXTotalControl/Zones NextID",
         "Definition/FixtureDefinition xmlns",
+        "DmxInputs/Input Fixtures Name Number Plugin Universe",
         "Engine/Fixture",
         "Engine/FixtureGroup ID",
         "Engine/Function AttributeTimes BoundScene Drive Hidden ID JumpTo Loops Name Path Priority Type",
@@ -109097,16 +109109,16 @@ void Backend_Test::outputSettingsOnPage()
     const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
     QCOMPARE(railModuleIn(dir), QString());
     QString qmldir = readUtf8(module + QStringLiteral("/qmldir"));
-    for (const char *name : { "components/Panel", "setup/OutputSettingsDialog", "setup/OutputsPage" })
+    for (const char *name : { "components/Panel", "setup/OutputSettingsDialog", "setup/InputSettingsDialog", "setup/OutputsPage" })
     {
         const QString type = QFileInfo(QLatin1String(name)).fileName();
         QVERIFY2(QFile::copy(QString(DTC_QML "/%1.qml").arg(QLatin1String(name)), module + QString("/%1.qml").arg(type)), name);
         qmldir += QString("%1 1.0 %1.qml\n").arg(type);
     }
     // (not looked at here)
-    for (const char *name : { "DmxMonitor", "CheckButton" })
+    for (const char *name : { "DmxMonitor", "CheckButton", "MapTarget" })
     {
-        QVERIFY(writeUtf8(module + QString("/%1.qml").arg(QLatin1String(name)), "import QtQuick\nItem { signal clicked() }\n"));
+        QVERIFY(writeUtf8(module + QString("/%1.qml").arg(QLatin1String(name)), "import QtQuick\nItem { property var target; signal clicked() }\n"));
         qmldir += QString("%1 1.0 %1.qml\n").arg(QLatin1String(name));
     }
     QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
@@ -109116,6 +109128,11 @@ QtObject {
     readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
     readonly property QtObject health: QtObject { readonly property var universeProblems: ({}) }
     readonly property var io: realIO
+    readonly property QtObject dmxInputs: QtObject {
+        readonly property bool on: false
+        readonly property var inputs: []
+        function sources() { return [] }
+    }
 }
 )QML");
     QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), stub));
@@ -113563,6 +113580,517 @@ void Backend_Test::attributeTimesFx()
     QVERIFY2(red > 50 && dimmer < 15, qPrintable(QString("%1 %2").arg(red).arg(dimmer)));
     renderFrames(m_doc, 16);
     QCOMPARE(renderedValue(m_doc, first + 1), 0);
+}
+
+void Backend_Test::inputLayerMixed()
+{
+    // the DMX that comes in, mixed with what plays (Universe::setInputLayer),
+    // in offline frames of 20 ms
+    ScopedTestSettings settings;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    const quint32 par = patchSfx(core.patch(), doc, "Par", 1);
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "9ch Basic", "Spot", 0, 21, 1), 1);
+    const quint32 co2 = patchSfx(core.patch(), doc, "CO2 1", 61);
+    QVERIFY(core.patch()->isProtected(co2));
+    doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    Universe *universe = sfxUniverse(doc);
+    const auto in = [universe](const QMap<int, int> &values, bool on = true, const QList<int> &rules = {}, int fadeMs = 0) {
+        QSharedPointer<InputLayer> layer(new InputLayer);
+        layer->values = QByteArray(512, char(0));
+        for (auto it = values.cbegin(); it != values.cend(); ++it)
+            layer->values[it.key()] = char(it.value());
+        if (rules.isEmpty() == false)
+            layer->rules = QByteArray(512, char(0));
+        for (int channel : rules)
+            layer->rules[channel] = 1;
+        layer->on = on;
+        layer->fadeMs = fadeMs;
+        universe->setInputLayer(layer);
+    };
+    const auto out = [universe](int address, bool blackout = false) { return outputAt(universe, address, blackout); };
+    Scene *scene = dimmerScene(doc, par, 100);
+    scene->start(doc->masterTimer(), FunctionParent::master());
+    renderFrames(doc, 3);
+    const int pan = 20, rest = out(pan), loose = 300;
+    QCOMPARE(out(0), 100);
+
+    // the highest wins: the dimmer, the pan of a head and a channel of no
+    // fixture; never the CO2
+    in({ { 0, 60 }, { pan, 250 }, { loose, 90 }, { 60, 255 } });
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 100);
+    QCOMPARE(out(pan), 250);
+    QCOMPARE(out(loose), 90);
+    QCOMPARE(out(60), 0);
+    in({ { 0, 180 }, { pan, 250 }, { loose, 90 } });
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 180);
+    // Blackout: the light dark, also a channel of no fixture; the head stays
+    QCOMPARE(out(0, true), 0);
+    QCOMPARE(out(loose, true), 0);
+    QCOMPARE(out(pan, true), 250);
+    // the grand master over it
+    doc->inputOutputMap()->setGrandMasterValue(127);
+    renderFrames(doc, 2);
+    QVERIFY2(qAbs(out(0) - 90) <= 1, qPrintable(QString::number(out(0))));
+    QCOMPARE(out(pan), 250);
+    doc->inputOutputMap()->setGrandMasterValue(255);
+    // lower again, and out: everything as it was
+    in({ { 0, 60 } });
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 100);
+    QCOMPARE(out(pan), rest);
+    QCOMPARE(out(loose), 0);
+
+    // it rules on some channels: also with less; the others don't get it
+    in({ { 0, 30 }, { pan, 250 } }, true, { 0, 60 });
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 30);
+    QCOMPARE(out(pan), rest);
+    in({ { 0, 0 }, { 60, 255 } }, true, { 0, 60 });
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 0);
+    QCOMPARE(out(60), 0);
+    // out in 200 ms, half way after 100
+    in({ { 0, 0 } }, false, { 0 }, 200);
+    renderFrames(doc, 5);
+    QVERIFY2(out(0) > 40 && out(0) < 65, qPrintable(QString::number(out(0))));
+    renderFrames(doc, 6);
+    QCOMPARE(out(0), 100);
+    // and none: at once
+    in({ { 0, 255 } });
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 255);
+    universe->setInputLayer({});
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 100);
+    // a park and the live mixer over it
+    in({ { 0, 255 } });
+    renderFrames(doc, 2);
+    QCOMPARE(core.safety()->parkOff({ par }), 1);
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 0);
+    core.safety()->unparkAll();
+    renderFrames(doc, 2);
+    QCOMPARE(out(0), 255);
+    core.mixer()->set(-1, "dimmer", 0.5);
+    renderFrames(doc, 2);
+    QVERIFY2(qAbs(out(0) - 128) <= 1, qPrintable(QString::number(out(0))));
+}
+
+/** A value that comes in by the line $line of the Test Net plugin for the
+ *  DMX input of $universe */
+static void netInput(QLCIOPlugin *net, int universe, int line, int channel, int value)
+{
+    QMetaObject::invokeMethod(net, "valueChanged", Qt::DirectConnection, Q_ARG(quint32, quint32(0x10000 + universe)),
+                              Q_ARG(quint32, quint32(line)), Q_ARG(quint32, quint32(channel)), Q_ARG(uchar, uchar(value)),
+                              Q_ARG(QString, QString()));
+}
+
+void Backend_Test::dmxInputs()
+{
+    // the inputs of the show: what is opened, what is told of each, saved,
+    // and what goes with a fixture and a universe
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QString path = dir.filePath("In.qxw");
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    DmxInputs *inputs = core.dmxInputs();
+    const auto row = [inputs](const char *key, int index = 0) { return inputs->inputs().value(index).toMap().value(key); };
+    const auto state = [inputs, &row](int index = 0) { inputs->check(); return row("state", index).toString(); };
+    // (a plugin that isn't DMX: nothing to choose)
+    QVERIFY(inputs->sources().isEmpty());
+    QVERIFY(inputs->setInput(0, { { "plugin", "Test Net" }, { "line", 1 } }) == false);
+    net->setProperty("settingsKind", "artnet");
+    QCOMPARE(inputs->sources().size(), 2);
+    QCOMPARE(inputs->sources().at(1).toMap().value("name").toString(), QString("10.0.0.5"));
+    // (sACN of this computer to itself would take what the visualizer gets)
+    net->setProperty("settingsKind", "sacn");
+    QCOMPARE(inputs->sources().size(), 1);
+    net->setProperty("settingsKind", "artnet");
+
+    const quint32 first = patchSfx(core.patch(), core.doc(), "Bar 1", 1, 4);
+    const quint32 second = patchSfx(core.patch(), core.doc(), "Bar 2", 5, 4);
+    QCOMPARE(inputs->fixturesOf(0).size(), 2);
+    QCOMPARE(inputs->fixturesOf(0).at(1).toMap().value("address").toString(), QString("1.005"));
+    QVERIFY(inputs->fixturesOf(1).isEmpty());
+    takeNetSent(net);
+    core.doc()->resetModified();
+    QVERIFY(inputs->setInput(0, { { "plugin", "Test Net" }, { "line", 1 }, { "number", 99999 }, { "rules", true },
+                                  { "fixtures", QVariantList({ first, second }) } }));
+    QVERIFY(core.doc()->isModified());
+    QStringList sent = takeNetSent(net);
+    QVERIFY2(sent.contains("openin 1 65536") && sent.contains("paramin 1 inputUni=32767"), qPrintable(sent.join(' ')));
+    QCOMPARE(row("number").toInt(), 32767);
+    QVERIFY(inputs->setInput(9, { { "plugin", "Test Net" }, { "line", 1 } }) == false);
+    // (the same source: its number changes, nothing else is opened)
+    QVERIFY(inputs->setInput(0, { { "plugin", "Test Net" }, { "line", 1 }, { "number", 3 }, { "rules", true },
+                                  { "fixtures", QVariantList({ first, second }) } }));
+    takeNetSent(net);
+    QVERIFY(inputs->setInput(0, { { "plugin", "Test Net" }, { "line", 1 }, { "number", 3 }, { "rules", true },
+                                  { "fixtures", QVariantList({ first }) } }));
+    QVERIFY(takeNetSent(net).filter("in 1").isEmpty());
+
+    // nothing yet, coming in, lost, and its card away and back
+    QCOMPARE(state(), QString("waiting"));
+    QVERIFY(inputs->live() == false && inputs->lost().isEmpty());
+    net->setProperty("inputAge", 40);
+    netInput(net, 0, 1, 0, 200);
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(0)), 200);
+    QCOMPARE(state(), QString("ok"));
+    QVERIFY(inputs->live());
+    // (of another universe, line, or a channel it doesn't rule on: nothing)
+    netInput(net, 1, 1, 1, 200);
+    netInput(net, 0, 0, 2, 200);
+    netInput(net, 0, 1, 4, 200);
+    netInput(net, 0, 1, 3, 90);
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(3)), 90);
+    for (int nothing : { 1, 2, 4 })
+        QCOMPARE(int(sfxUniverse(core.doc())->finalValue(nothing)), 0);
+    net->setProperty("inputAge", DmxInputs::KLostMs + 1);
+    QCOMPARE(state(), QString("lost"));
+    QCOMPARE(inputs->lost(), QList<int>({ 0 }));
+    QTest::qWait(100);
+    QCOMPARE(int(sfxUniverse(core.doc())->finalValue(0)), 200);
+    net->setProperty("inputAge", 40);
+    net->setProperty("lines", QStringList({ "127.0.0.1" }));
+    emit net->configurationChanged();
+    QTRY_COMPARE(state(), QString("gone"));
+    QCOMPARE(int(sfxUniverse(core.doc())->finalValue(0)), 200);
+    // (its settings while it isn't here: it waits for the same one)
+    QVERIFY(inputs->setInput(0, { { "line", -1 }, { "number", 4 }, { "rules", true }, { "fixtures", QVariantList({ first }) } }));
+    QCOMPARE(row("name").toString(), QString("10.0.0.5"));
+    QCOMPARE(row("number").toInt(), 4);
+    QCOMPARE(state(), QString("gone"));
+    takeNetSent(net);
+    net->setProperty("inputAge", -1);
+    net->setProperty("lines", QStringList({ "127.0.0.1", "10.0.0.5" }));
+    emit net->configurationChanged();
+    QTRY_COMPARE(state(), QString("waiting"));
+    QVERIFY(takeNetSent(net).contains("paramin 1 inputUni=4"));
+    // what comes after it was opened again: only that
+    netInput(net, 0, 1, 1, 70);
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(1)), 70);
+    QCOMPARE(int(sfxUniverse(core.doc())->finalValue(0)), 0);
+
+    // an output of this program with the same number: never mixed
+    net->setProperty("inputAge", 40);
+    core.io()->setOutput(0, "Test Net", 1);
+    QVERIFY(core.io()->setOutputSettings(0, 0, { { "universe", 4 }, { "address", QString() } }));
+    QCOMPARE(state(), QString("loop"));
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(1)), 0);
+    QVERIFY(inputs->live() == false && inputs->lost().isEmpty());
+    QVERIFY(core.io()->setOutputSettings(0, 0, { { "universe", 4 }, { "address", "10.0.0.50" } }));
+    QCOMPARE(state(), QString("ok"));
+    QVERIFY(core.io()->setOutputSettings(0, 0, { { "universe", 4 }, { "address", "10.0.0.5" } }));
+    QCOMPARE(state(), QString("loop"));
+    QVERIFY(core.io()->setOutputSettings(0, 0, { { "universe", 5 }, { "address", QString() } }));
+    QCOMPARE(state(), QString("ok"));
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(1)), 70);
+
+    // sACN: its group goes with its number; what the 3D visualizer gets is ours
+    net->setProperty("settingsKind", "sacn");
+    takeNetSent(net);
+    QVERIFY(inputs->setInput(1, { { "plugin", "Test Net" }, { "line", 1 }, { "number", 300 } }));
+    sent = takeNetSent(net);
+    QVERIFY2(sent.contains("paramin 1 universe=300") && sent.contains("paramin 1 mcastFullIP=239.255.1.44"), qPrintable(sent.join(' ')));
+    QVERIFY(inputs->setInput(1, { { "plugin", "Test Net" }, { "line", 0 }, { "number", 1 } }));
+    QCOMPARE(state(1), core.visualizer()->universes() >= 1 ? QString("loop") : QString("ok"));
+
+    // to another address of this computer
+    QVERIFY(inputs->useNetworkAddress("10.0.0.9", "127.0.0.1") == false);
+    QVERIFY(inputs->useNetworkAddress("10.0.0.5", "127.0.0.1"));
+    QCOMPARE(row("name").toString(), QString("127.0.0.1"));
+    QVERIFY(inputs->useNetworkAddress("127.0.0.1", "10.0.0.5"));
+
+    // saved with the show; a fixture gone is out of the list, and a universe
+    // goes with its input
+    net->setProperty("settingsKind", "artnet");
+    QVERIFY(inputs->setInput(0, { { "plugin", "Test Net" }, { "line", 1 }, { "number", 7 }, { "rules", true },
+                                  { "fixtures", QVariantList({ first, second }) } }));
+    core.patch()->removeFixtures({ second });
+    QCOMPARE(row("fixtures").toList(), QVariantList({ first }));
+    // (it comes back with the fixture; and goes again)
+    QVERIFY(core.patchHistory()->undo());
+    QCOMPARE(row("fixtures").toList(), QVariantList({ first, second }));
+    QVERIFY(core.patchHistory()->redo());
+    QCOMPARE(row("fixtures").toList(), QVariantList({ first }));
+    const QVariantList before = inputs->inputs();
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    core.newShow();
+    QVERIFY(inputs->any() == false);
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(1)), 0);
+    inputs->setOn(false);
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    QCOMPARE(inputs->inputs().size(), before.size());
+    for (const char *key : { "universe", "plugin", "name", "number", "rules", "fixtures" })
+        for (int i = 0; i < before.size(); i++)
+            QCOMPARE(row(key, i).toString(), before.at(i).toMap().value(key).toString());
+    QCOMPARE(row("fixtures").toList().size(), 1);
+    QVERIFY(inputs->on());
+    while (core.io()->universes().size() > 1)
+        core.io()->removeLastUniverse();
+    QCOMPARE(inputs->inputs().size(), 1);
+
+    // a USB interface: one that can't be opened waits for its output to go;
+    // probed anew it starts from 0, and the last look stays until it tells
+    core.io()->clearOutput(0, 0);
+    net->setProperty("settingsKind", "usb");
+    net->setProperty("busy", QStringList({ "10.0.0.5" }));
+    QVERIFY(inputs->setInput(0, { { "plugin", "Test Net" }, { "line", 1 } }));
+    QCOMPARE(state(), QString("busy"));
+    net->setProperty("busy", QStringList());
+    core.io()->setOutput(0, "Test Net", 0);
+    QCOMPARE(state(), QString("waiting"));
+    netInput(net, 0, 1, 0, 200);
+    netInput(net, 0, 1, 1, 100);
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(1)), 100);
+    QCOMPARE(state(), QString("ok"));
+    emit net->configurationChanged();
+    QTRY_COMPARE(state(), QString("waiting"));
+    QTest::qWait(60);
+    QCOMPARE(int(sfxUniverse(core.doc())->finalValue(0)), 200);
+    netInput(net, 0, 1, 1, 90);
+    QTRY_COMPARE(int(sfxUniverse(core.doc())->finalValue(1)), 90);
+    QCOMPARE(int(sfxUniverse(core.doc())->finalValue(0)), 0);
+    net->setProperty("settingsKind", "artnet");
+
+    // a plugin that isn't on this computer: kept as it was
+    QString xml = QString::fromUtf8(fileBytes(path));
+    xml.replace("<Input Universe=\"0\" Plugin=\"Test Net\"", "<Input Universe=\"0\" Plugin=\"Nowhere\"");
+    QVERIFY(xml.contains("Plugin=\"Nowhere\""));
+    QVERIFY(writeUtf8(path, xml));
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+    QCOMPARE(row("state").toString(), QString("gone"));
+    QCOMPARE(row("number").toInt(), 7);
+    QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    QVERIFY(QString::fromUtf8(fileBytes(path)).contains("Plugin=\"Nowhere\" Name=\"10.0.0.5\" Number=\"7\""));
+
+    // the real plugins (never loaded here)
+    const auto source = [](const char *file) {
+        return readUtf8(QStringLiteral(DTC_SOURCES "/../../plugins/") + QLatin1String(file)).simplified();
+    };
+    QVERIFY(source("artnet/src/artnetpacketizer.cpp").contains("universe = (uchar(data.at(15)) << 8) + uchar(data.at(14));"));
+    QVERIFY(source("artnet/src/artnetplugin.h").contains("Q_INVOKABLE int inputAge(uint line, uint universe) const;"));
+    QVERIFY(source("E1.31/e131plugin.h").contains("Q_INVOKABLE int inputAge(uint line, uint universe) const;"));
+    QVERIFY(source("E1.31/e131controller.cpp").contains("if (info.inputMulticast) {"));
+    // (a port that sends isn't turned round to receive, nor closed with it)
+    QVERIFY(source("dmxusb/src/dmxusb.cpp").contains("if (portSends(input)) return false; if (input < quint32(m_inputs.size()))"));
+    QVERIFY(source("dmxusb/src/dmxusb.cpp").contains("if (portSends(input) == false) widget->close(input, true);"));
+}
+
+void Backend_Test::dmxInputsLive()
+{
+    // Stop all takes the input out, «Recuperar» brings it back, a mapping
+    // turns it on and off, and the health pilot says it when it is lost
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    net->setProperty("settingsKind", "artnet");
+    net->setProperty("inputAge", 40);
+    DmxInputs *inputs = core.dmxInputs();
+    ControlMapper *mapping = core.mapping();
+    const quint32 par = patchSfx(core.patch(), core.doc(), "Par", 1);
+    QVERIFY(par != Fixture::invalidId());
+    const auto out = [&core]() { return int(sfxUniverse(core.doc())->finalValue(0)); };
+    const QVariantMap target({ { "target", "dmxInput" } });
+    QCOMPARE(mapping->targetState(target), -1);
+    // (Stop all before there is one doesn't leave the first one out; with one
+    // that hasn't come yet, it is brought back too)
+    core.stopAll();
+    QVERIFY(inputs->setInput(0, { { "plugin", "Test Net" }, { "line", 0 }, { "number", 1 } }));
+    QVERIFY(inputs->on());
+    net->setProperty("inputAge", -1);
+    core.stopAll();
+    QVERIFY(inputs->on() == false);
+    core.recall()->recall();
+    QVERIFY(inputs->on());
+    net->setProperty("inputAge", 40);
+    netInput(net, 0, 0, 0, 200);
+    QTRY_COMPARE(out(), 200);
+    QCOMPARE(mapping->targetState(target), 1);
+
+    // out, and back, alone
+    QSignalSpy messages(core.recall(), SIGNAL(message(QString)));
+    core.stopAll();
+    QTRY_COMPARE(out(), 0);
+    QCOMPARE(mapping->targetState(target), 0);
+    QVERIFY(inputs->live() == false);
+    QVERIFY(core.recall()->available());
+    QCOMPARE(core.recall()->summary(), QString("the DMX input"));
+    core.recall()->recall();
+    QTRY_COMPARE(out(), 200);
+    QCOMPARE(messages.last().at(0).toString(), QString("Brought back: the DMX input"));
+    QCOMPARE(LiveRecall::describe(2, 1, true), QString("2 scene(s), 1 cuelist(s) and the DMX input"));
+    QCOMPARE(LiveRecall::describe(0, 0), QString("0 scene(s)"));
+
+    // Stop all with a fade: it goes down with the rest, and a second one
+    // takes it out at once
+    core.settings()->setStopAllFadeMs(3000);
+    core.stopAll();
+    QVERIFY(core.stopFading());
+    QTest::qWait(300);
+    QVERIFY2(out() > 0 && out() < 200, qPrintable(QString::number(out())));
+    core.stopAll();
+    QTRY_COMPARE_WITH_TIMEOUT(out(), 0, 1000);
+    core.settings()->setStopAllFadeMs(0);
+
+    // the mapping
+    const QString note = QStringLiteral("dmxInput");
+    bool listed = false;
+    for (const QVariant &t : mapping->targets())
+        listed = listed || t.toMap().value("id").toString() == note || t.toMap().value("target").toString() == note;
+    QVERIFY(listed);
+    mapping->pressTarget(target, true);
+    mapping->pressTarget(target, false);
+    QVERIFY(inputs->on());
+    QTRY_COMPARE(out(), 200);
+
+    // lost: said by the health pilot after a moment, not while it is out
+    net->setProperty("inputAge", DmxInputs::KLostMs + 1);
+    inputs->check();
+    qint64 t = 0;
+    HealthMonitor *health = healthDriven(core, &t);
+    HealthMonitor::Readings r = healthCalm(50);
+    r.inputsLost = inputs->lost();
+    QCOMPARE(r.inputsLost, QList<int>({ 0 }));
+    health->evaluate(r, t = 10000);
+    r = healthCalm(100);
+    r.inputsLost = inputs->lost();
+    health->evaluate(r, t = 20000);
+    QCOMPARE(health->count(), 1);
+    inputs->setOn(false);
+    QVERIFY(inputs->lost().isEmpty());
+
+    // the program closes with nothing else playing: the stage at rest goes out
+    inputs->setOn(true);
+    QTRY_COMPARE(out(), 200);
+    core.releaseOutput();
+    QCOMPARE(out(), 0);
+}
+
+void Backend_Test::dmxInputsOnPage()
+{
+    // the real page and the real inputs: one added with the dialog, on some
+    // fixtures, turned off and removed
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    net->setProperty("settingsKind", "artnet");
+    QVERIFY(patchSfx(core.patch(), core.doc(), "Bar 1", 1, 4) != Fixture::invalidId());
+    DmxInputs *inputs = core.dmxInputs();
+
+    QTemporaryDir dir;
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QCOMPARE(railModuleIn(dir), QString());
+    QString qmldir = readUtf8(module + QStringLiteral("/qmldir"));
+    for (const char *name : { "components/Panel", "setup/OutputSettingsDialog", "setup/InputSettingsDialog", "setup/OutputsPage" })
+    {
+        const QString type = QFileInfo(QLatin1String(name)).fileName();
+        QVERIFY2(QFile::copy(QString(DTC_QML "/%1.qml").arg(QLatin1String(name)), module + QString("/%1.qml").arg(type)), name);
+        qmldir += QString("%1 1.0 %1.qml\n").arg(type);
+    }
+    for (const char *name : { "DmxMonitor", "CheckButton", "MapTarget" })
+    {
+        QVERIFY(writeUtf8(module + QString("/%1.qml").arg(QLatin1String(name)), "import QtQuick\nItem { property var target; signal clicked() }\n"));
+        qmldir += QString("%1 1.0 %1.qml\n").arg(QLatin1String(name));
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    const QString stub = QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property QtObject health: QtObject { readonly property var universeProblems: ({}) }
+    readonly property var io: realIO
+    readonly property var dmxInputs: realInputs
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), stub));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("page.qml")), "import QtQuick\nimport DMXTotalControl\nOutputsPage {}\n"));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realIO"), core.io());
+    view.rootContext()->setContextProperty(QStringLiteral("realInputs"), inputs);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(1100, 700);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("page.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QLatin1String(name)); };
+    const auto seen = [&named](const char *name) { return named(name) != nullptr && named(name)->isVisible(); };
+    const auto click = [&view](QQuickItem *item) {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.requestUpdate();
+        QTRY_VERIFY(frames.count() > 0);
+        QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    };
+
+    QTRY_VERIFY(seen("addInput0"));
+    QVERIFY(seen("dmxInputOn") == false && seen("inputSettings0") == false);
+    click(named("addInput0"));
+    QTRY_VERIFY(seen("inputSave"));
+    QCOMPARE(named("inputNumber")->property("value").toInt(), 1);
+    QVERIFY(seen("inputRemove") == false && seen("inputFixtures") == false);
+    named("inputSource")->setProperty("currentIndex", 1);
+    named("inputNumber")->setProperty("value", 12);
+    // it rules: on none yet
+    named("inputMode")->setProperty("currentIndex", 1);
+    QTRY_VERIFY(seen("inputFixtures"));
+    QVERIFY(named("inputSave")->isEnabled() == false);
+    click(named("inputAll"));
+    QTRY_VERIFY(named("inputSave")->isEnabled());
+    click(named("inputSave"));
+    QTRY_COMPARE(inputs->inputs().size(), 1);
+    const QVariantMap row = inputs->inputs().first().toMap();
+    QCOMPARE(row.value("name").toString(), QString("10.0.0.5"));
+    QCOMPARE(row.value("number").toInt(), 12);
+    QCOMPARE(row.value("fixtures").toList().size(), 1);
+
+    QTRY_VERIFY(seen("dmxInputOn") && seen("inputSettings0"));
+    QVERIFY(seen("addInput0") == false);
+    QVERIFY(named("inputState0")->property("text").toString().contains("Art-Net universe 12"));
+    click(named("dmxInputOn"));
+    QTRY_VERIFY(inputs->on() == false);
+    QTRY_VERIFY(seen("inputSave") == false);
+    click(named("inputSettings0"));
+    QTRY_VERIFY(seen("inputRemove"));
+    QCOMPARE(named("inputNumber")->property("value").toInt(), 12);
+    QCOMPARE(named("inputMode")->property("currentIndex").toInt(), 1);
+    click(named("inputRemove"));
+    QTRY_VERIFY(inputs->any() == false);
+    QTRY_VERIFY(seen("addInput0"));
+    // (another page and back)
+    view.rootObject()->setVisible(false);
+    QVERIFY(seen("addInput0") == false);
+    view.rootObject()->setVisible(true);
+    QTRY_VERIFY(seen("addInput0"));
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 #include "backend_test.moc"

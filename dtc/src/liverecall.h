@@ -98,8 +98,10 @@ public:
             int cueIndex = -1;
         };
         QList<List> cuelists;
+        /** the DMX that comes in was mixed in */
+        bool dmxInput = false;
 
-        bool isEmpty() const { return zoneScenes.isEmpty() && functions.isEmpty() && cuelists.isEmpty(); }
+        bool isEmpty() const { return zoneScenes.isEmpty() && functions.isEmpty() && cuelists.isEmpty() && dmxInput == false; }
         /** Another one taken in the window joins it (each function once) */
         void merge(const Snapshot &later);
         /** As a map (the tests) */
@@ -133,6 +135,7 @@ public:
     {
         int scenes = 0;
         int cuelists = 0;
+        bool dmxInput = false;
     };
     /** The one code that brings back what played: what Stop all stopped
      *  (recall(), $fadeMs kRecallFadeMs) and, Parte 2 · 2, what played when
@@ -151,7 +154,7 @@ public:
     void setWindowMsForTest(int ms) { m_windowMs = ms; }
 
     /** «4 scenes and 1 cuelist» */
-    static QString describe(int scenes, int cuelists);
+    static QString describe(int scenes, int cuelists, bool dmxInput = false);
 
 signals:
     void availableChanged();

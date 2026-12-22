@@ -226,6 +226,8 @@ public:
         /* what other parts own */
         /** A show with newer safety settings, after «Entendido» (3a) */
         bool newerSafety = false;
+        /** The universes whose DMX input doesn't come (DmxInputs::lost) */
+        QList<int> inputsLost;
         /** LiveSnapshot::writeFailed (item 2) */
         bool liveSnapshotFailed = false;
         /** GuiWatchdog::stalls() and lastStallMs() (item 2) */

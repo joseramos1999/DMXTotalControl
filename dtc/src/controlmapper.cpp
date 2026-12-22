@@ -2307,6 +2307,7 @@ QVariantList ControlMapper::targets() const
         // (Parte 2 · 5: the health pilot, its LED; a press: «enterado»)
         << t("health", "button", tr("Live health"), "")
         << t("pauseAll", "button", tr("Pause all"), "")
+        << t("dmxInput", "button", tr("DMX input"), "")
         << t("tap", "button", tr("Tap tempo"), "")
         << t("one", "button", tr("On the 1 (the FX at the BPM start again)"), "")
         << t("beatgo", "button", tr("BeatGO"), "")
@@ -4433,6 +4434,10 @@ void ControlMapper::applyButton(const QVariantMap &m, bool pressed, bool select)
     {
         zones->setPaused(next);
     }
+    else if (target == "dmxInput")
+    {
+        m_core->dmxInputs()->setOn(next);
+    }
     else if (target.startsWith("mixer"))
     {
         static const QHash<QString, QString> keys = {
@@ -4634,6 +4639,9 @@ int ControlMapper::buttonState(const QVariantMap &m) const
         return bankNow(target == "bankGroups") > 0 ? 1 : 0;
     if (target == "pauseAll")
         return m_core->zones()->paused() ? 1 : 0;
+    // (dark: the show has none)
+    if (target == "dmxInput")
+        return m_core->dmxInputs()->any() == false ? -1 : m_core->dmxInputs()->on() ? 1 : 0;
     if (target.startsWith("mixer"))
     {
         QVariantMap s = mixerState(m_core->mixer(), m.value("mixerId").toInt());

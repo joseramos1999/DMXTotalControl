@@ -206,6 +206,7 @@ With several problems it says the newest of the worst, and “+N” the others. 
 What it watches, each with its own wait so there are no false alarms:
 
 - **Outputs**: a universe waiting for its interface, or whose interface is there but doesn't open (“Universe 1 without interface”, “Universe 1: the interface doesn't open”), after 1 s. Red if the universe has fixtures; orange if not.
+- **DMX input**: the [DMX that comes in](salidas.md#mixing-the-dmx-that-comes-in) and is mixed with the lights stops coming (“Universe 1: the DMX input doesn't come”). Orange. It doesn't warn while the input is taken out.
 - **Network**: the network card of an Art-Net or sACN output, or of an OSC input with mappings, that loses its connection or disappears (“Network 192.168.1.10 disconnected”), after about 4 s. The address 127.0.0.1 isn't watched.
 - **Controllers**: an enabled controller with mappings that is disconnected (“APC mini mk2 disconnected”) or is there but doesn't open, after 2 s, until it comes back (see [If a controller is disconnected](mapeos.md#if-a-controller-is-disconnected)).
 - **Late frames**: losing 2 % of the frames in 5 s is a warning; 10 %, or the output standing still for half a second, an error. It goes after 15 quiet seconds. It isn't judged in the seconds after starting, opening a show or plugging or unplugging an interface, nor when coming back from sleep.

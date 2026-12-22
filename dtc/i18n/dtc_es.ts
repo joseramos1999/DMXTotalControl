@@ -1385,6 +1385,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>“%1” isn't an IP address</source>
         <translation>«%1» no es una dirección IP</translation>
     </message>
+    <message>
+        <source>DMX input</source>
+        <translation>Entrada DMX</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -3323,6 +3327,73 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>%n cosa que usan no está en este show</numerusform>
             <numerusform>%n cosas que usan no están en este show</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>InputSettingsDialog</name>
+    <message>
+        <source>Waiting for %1</source>
+        <translation>Esperando a %1</translation>
+    </message>
+    <message>
+        <source>Universe</source>
+        <translation>Universo</translation>
+    </message>
+    <message>
+        <source>Net %1 · Subnet %2 · Universe %3</source>
+        <translation>Net %1 · Subred %2 · Universo %3</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Todos</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ninguno</translation>
+    </message>
+    <message>
+        <source>DMX input of universe %1</source>
+        <translation>Entrada DMX del universo %1</translation>
+    </message>
+    <message>
+        <source>What another desk or program sends goes out with what plays here. The grand master, Blackout, the parks and Stop all rule over it, and it never fires a protected special effect.</source>
+        <translation>Lo que envía otra mesa o programa sale junto con lo que suena aquí. El gran master, el Blackout, los canales aparcados y Parar todo mandan sobre ello, y nunca dispara un efecto especial protegido.</translation>
+    </message>
+    <message>
+        <source>Comes from</source>
+        <translation>Viene de</translation>
+    </message>
+    <message>
+        <source>How it mixes</source>
+        <translation>Cómo se mezcla</translation>
+    </message>
+    <message>
+        <source>The highest wins, in the whole universe</source>
+        <translation>Gana el más alto, en todo el universo</translation>
+    </message>
+    <message>
+        <source>It rules, on the fixtures you choose</source>
+        <translation>Manda ella, en los fixtures que elijas</translation>
+    </message>
+    <message>
+        <source>Fixtures: %1 of %2</source>
+        <translation>Fixtures: %1 de %2</translation>
+    </message>
+    <message>
+        <source>There are no fixtures in this universe</source>
+        <translation>No hay fixtures en este universo</translation>
     </message>
 </context>
 <context>
@@ -6464,6 +6535,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Universes %1, %2 and %3</source>
         <translation>Universos %1, %2 y %3</translation>
     </message>
+    <message>
+        <source>%1: the DMX input doesn&apos;t come</source>
+        <translation>%1: no llega la entrada DMX</translation>
+    </message>
+    <message>
+        <source>The lights stay with the last it sent. Outputs says what each input is waiting for; «DMX input» there takes it out.</source>
+        <translation>Las luces se quedan con lo último que envió. En Salidas ves qué le pasa a cada entrada; «Entrada DMX», allí, la quita.</translation>
+    </message>
 </context>
 <context>
     <name>HealthPopup</name>
@@ -6848,6 +6927,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Brought back: %1</source>
         <translation>Recuperado: %1</translation>
+    </message>
+    <message>
+        <source>the DMX input</source>
+        <translation>la entrada DMX</translation>
     </message>
 </context>
 <context>
@@ -7678,6 +7761,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Or with the music:</source>
         <translation>O con la música:</translation>
+    </message>
+    <message>
+        <source>The DMX input now comes in by %1</source>
+        <translation>La entrada DMX llega ahora por %1</translation>
     </message>
 </context>
 <context>
@@ -9883,6 +9970,77 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>with Blind, what you program</source>
         <translation>con «Ciego», lo que programas</translation>
+    </message>
+    <message numerus="yes">
+        <source>rules on %n fixture(s)</source>
+        <translation>
+            <numerusform>manda en %n fixture</numerusform>
+            <numerusform>manda en %n fixtures</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>the highest wins</source>
+        <translation>gana el más alto</translation>
+    </message>
+    <message>
+        <source>coming in</source>
+        <translation>llega</translation>
+    </message>
+    <message>
+        <source>it stopped coming in: its last values stay</source>
+        <translation>ha dejado de llegar: se quedan sus últimos valores</translation>
+    </message>
+    <message>
+        <source>not connected</source>
+        <translation>sin conectar</translation>
+    </message>
+    <message>
+        <source>in use: an interface that sends an output can&apos;t receive at the same time</source>
+        <translation>en uso: una interfaz que envía una salida no puede recibir a la vez</translation>
+    </message>
+    <message>
+        <source>Its DMX input (%1) goes with it.</source>
+        <translation>Su entrada DMX (%1) se va con él.</translation>
+    </message>
+    <message>
+        <source>not mixed: this program sends that universe</source>
+        <translation>no se mezcla: ese universo lo envía este programa</translation>
+    </message>
+    <message>
+        <source>nothing has come in yet</source>
+        <translation>aún no ha llegado nada</translation>
+    </message>
+    <message>
+        <source>The DMX that comes in is mixed with the lights</source>
+        <translation>El DMX que entra se mezcla con las luces</translation>
+    </message>
+    <message>
+        <source>The DMX that comes in is out of the lights</source>
+        <translation>El DMX que entra no llega a las luces</translation>
+    </message>
+    <message>
+        <source>DMX input</source>
+        <translation>Entrada DMX</translation>
+    </message>
+    <message>
+        <source>Stop all takes it out of the lights</source>
+        <translation>Parar todo la quita de las luces</translation>
+    </message>
+    <message>
+        <source>DMX input: %1</source>
+        <translation>Entrada DMX: %1</translation>
+    </message>
+    <message>
+        <source>Settings of this input</source>
+        <translation>Ajustes de esta entrada</translation>
+    </message>
+    <message>
+        <source>Add input</source>
+        <translation>Añadir entrada</translation>
+    </message>
+    <message>
+        <source>DMX of another desk or program, mixed with what goes out</source>
+        <translation>DMX de otra mesa o programa, mezclado con lo que sale</translation>
     </message>
 </context>
 <context>
