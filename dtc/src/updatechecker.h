@@ -151,7 +151,8 @@ public:
 
     /** "v0.13.2", "0.13.0 GIT" -> {0, 13, 2}; empty when it isn't a version */
     static QList<int> parseVersion(const QString &text);
-    /** < 0, 0, > 0 like strcmp; a missing number counts as 0 */
+    /** < 0, 0, > 0 like strcmp; a missing number counts as 0. A test version
+     *  goes before its final one: 1.3.0-beta.2 < 1.3.0-beta.10 < 1.3.0 */
     static int compareVersions(const QString &a, const QString &b);
     /** The newest release of $doc (the latest release, or the list of them)
      *  newer than $current, with its installer; nullopt if there is none.

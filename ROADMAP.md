@@ -588,7 +588,7 @@ Pedido el 2 de diciembre de 2026, antes de los FX nuevos: que sea más fácil se
 - [ ] Visualizador 3D [la vista 3D de la interfaz original, `qmlui/`].
 - [ ] Capturas del manual en cada idioma (ahora todas las traducciones usan las de la versión en español).
 - [ ] Firmar el instalador para que SmartScreen no avise (hace falta un certificado de firma de código).
-- [ ] Versiones de prueba (`v1.1.0-beta.1`) con su sufijo en la versión del programa: ahora llevan el número de la versión final, así que quien instala una no recibe después la final ni la siguiente de prueba. Antes de publicar la primera.
+- [x] Versiones de prueba (`v1.1.0-beta.1`) con su sufijo en la versión del programa: antes llevaban el número de la versión final, así que quien instalaba una no recibía después la final ni la siguiente de prueba. Hecho: la versión de `variables.cmake` admite el sufijo, la etiqueta tiene que ser la misma, y las actualizaciones ordenan las de prueba entre sí y antes de la final. Quien tiene una de prueba busca también las siguientes. Sin publicar ninguna todavía.
 
 ## Fuera de alcance
 

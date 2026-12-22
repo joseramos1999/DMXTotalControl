@@ -5028,6 +5028,12 @@ void Backend_Test::updateChecker()
     QVERIFY(UpdateChecker::compareVersions("v0.14.0", "0.13.9") > 0);
     QVERIFY(UpdateChecker::compareVersions("0.13.0", "0.13.0 GIT") == 0);
     QVERIFY(UpdateChecker::compareVersions("0.9.0", "0.10.0") < 0);
+    // the test versions, in order, before their final one
+    const QStringList order { "1.2.0", "1.3.0-alpha.9", "1.3.0-beta", "v1.3.0-beta.2", "1.3.0-beta.10 GIT", "1.3.0-rc.1", "v1.3.0", "1.3.1-beta.1" };
+    for (int a = 0; a < order.count(); a++)
+        for (int b = 0; b < order.count(); b++)
+            QCOMPARE(qBound(-1, UpdateChecker::compareVersions(order.at(a), order.at(b)), 1), qBound(-1, a - b, 1));
+    QVERIFY(UpdateChecker::compareVersions("1.3.0-beta.1", "v1.3.0-beta.1 GIT") == 0);
     QCOMPARE(UpdateChecker::repository(), QString("joseramos1999/DMXTotalControl"));
 
     const QString repo = "joseramos1999/DMXTotalControl";
@@ -5068,6 +5074,14 @@ void Backend_Test::updateChecker()
                       release("v0.16.0", false, true, downloads, digest) });
     QCOMPARE(UpdateChecker::pickRelease(QJsonDocument(list), "0.13.0", true, repo)->version, QString("0.15.0"));
     QCOMPARE(UpdateChecker::pickRelease(QJsonDocument(list), "0.13.0", false, repo)->version, QString("0.14.0"));
+    // whoever has a test version gets the next one, then the final one
+    list = QJsonArray({ release("v0.15.0-beta.2", true, false, downloads, digest), release("v0.14.0", false, false, downloads, digest) });
+    QCOMPARE(UpdateChecker::pickRelease(QJsonDocument(list), "0.15.0-beta.1", true, repo)->version, QString("0.15.0-beta.2"));
+    QVERIFY(!UpdateChecker::pickRelease(QJsonDocument(list), "0.15.0-beta.2", true, repo));
+    QVERIFY(!UpdateChecker::pickRelease(QJsonDocument(list), "0.15.0-beta.1", false, repo));
+    list.append(release("v0.15.0", false, false, downloads, digest));
+    QCOMPARE(UpdateChecker::pickRelease(QJsonDocument(list), "0.15.0-beta.2", true, repo)->version, QString("0.15.0"));
+    QCOMPARE(UpdateChecker::pickRelease(QJsonDocument(list), "0.15.0-beta.2", false, repo)->version, QString("0.15.0"));
 
     // the whole way, from a local server
     FakeGitHub github;

@@ -42,13 +42,12 @@ jobs:
             qt6-base:p qt6-declarative:p qt6-3d:p qt6-multimedia:p qt6-serialport:p qt6-websockets:p
             qt6-imageformats:p qt6-svg:p qt6-tools:p qt6-shadertools:p
 
-      # La etiqueta tiene que ser la versión del programa (variables.cmake):
-      # si no, las actualizaciones no la reconocerían
+      # La etiqueta tiene que ser la versión del programa (variables.cmake), con
+      # su sufijo si es de prueba: si no, las actualizaciones no la reconocerían
       - name: Comprobar la versión
         run: |
-          VERSION=$(sed -n 's/^ *set(APPVERSION "\([0-9.]*\)")\r\?$/\1/p' variables.cmake | head -1)
-          TAG="${GITHUB_REF_NAME%%-*}"
-          if [ "v$VERSION" != "$TAG" ]; then
+          VERSION=$(sed -n 's/^ *set(APPVERSION "\([0-9.]*\(-[0-9A-Za-z.]*\)\{0,1\}\)")\r\?$/\1/p' variables.cmake | head -1)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "::error::La etiqueta $GITHUB_REF_NAME no es la versión del programa (v$VERSION, en variables.cmake)"
             exit 1
           fi

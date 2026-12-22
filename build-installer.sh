@@ -18,7 +18,7 @@ SRCDIR="$(cd "$(dirname "$0")" && pwd)"
 export BUILD_TYPE="${BUILD_TYPE:-Release}"
 
 # the version of DMX Total Control (the first APPVERSION of variables.cmake)
-VERSION=$(sed -n 's/^ *set(APPVERSION "\([0-9.]*\)")\r\?$/\1/p' "$SRCDIR/variables.cmake" | head -1)
+VERSION=$(sed -n 's/^ *set(APPVERSION "\([0-9.]*\(-[0-9A-Za-z.]*\)\{0,1\}\)")\r\?$/\1/p' "$SRCDIR/variables.cmake" | head -1)
 if [ -z "$VERSION" ]; then
     echo "The version can't be read from variables.cmake" >&2
     exit 1

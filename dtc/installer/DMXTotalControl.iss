@@ -9,6 +9,8 @@
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
+; Los números de una versión de prueba (1.3.0-beta.1): Windows no admite más
+#define AppNumbers Pos("-", AppVersion) > 0 ? Copy(AppVersion, 1, Pos("-", AppVersion) - 1) : AppVersion
 #ifndef SourceDir
   #define SourceDir "..\..\dist"
 #endif
@@ -29,7 +31,7 @@ AppPublisher={#AppName}
 AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}/issues
 AppUpdatesURL={#AppUrl}/releases
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#AppNumbers}
 VersionInfoDescription=Instalador de {#AppName}
 VersionInfoProductName={#AppName}
 DefaultDirName={autopf}\{#AppDir}

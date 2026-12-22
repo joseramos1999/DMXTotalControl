@@ -53,6 +53,13 @@
 /** The installers of the releases: DMXTotalControl-Setup-0.13.0.exe */
 static const QLatin1String KAssetPrefix("DMXTotalControl-Setup-");
 
+/** "beta.1" of "v1.3.0-beta.1" or "1.3.0-beta.1 GIT"; empty for a final version */
+static QString suffixOf(const QString &version)
+{
+    static const QRegularExpression re(QStringLiteral("^\\s*[vV]?\\d+(?:\\.\\d+){0,2}-([0-9A-Za-z.-]+)"));
+    return re.match(version).captured(1);
+}
+
 UpdateChecker::UpdateChecker(QObject *parent)
     : QObject(parent)
     , m_network(new QNetworkAccessManager(this))
@@ -151,7 +158,8 @@ void UpdateChecker::setAutoCheck(bool on)
 
 bool UpdateChecker::prereleases() const
 {
-    return QSettings().value(KSettingPrereleases, false).toBool();
+    // (a test version looks for the next ones, unless the user turned it off)
+    return QSettings().value(KSettingPrereleases, suffixOf(QStringLiteral(APPVERSION)).isEmpty() == false).toBool();
 }
 
 void UpdateChecker::setPrereleases(bool on)
@@ -198,7 +206,24 @@ int UpdateChecker::compareVersions(const QString &a, const QString &b)
         if (p != q)
             return p < q ? -1 : 1;
     }
-    return 0;
+    const QString s = suffixOf(a), t = suffixOf(b);
+    if (s == t)
+        return 0;
+    if (s.isEmpty() || t.isEmpty())
+        return s.isEmpty() ? 1 : -1;
+    // part by part, as semver does: numbers by value, and before the words
+    const QStringList v = s.split('.'), w = t.split('.');
+    for (int i = 0; i < qMin(v.count(), w.count()); i++)
+    {
+        bool m = false, n = false;
+        const int p = v.at(i).toInt(&m), q = w.at(i).toInt(&n);
+        if (m != n)
+            return m ? -1 : 1;
+        const int order = m ? p - q : v.at(i).compare(w.at(i));
+        if (order != 0)
+            return order;
+    }
+    return int(v.count() - w.count());
 }
 
 std::optional<UpdateChecker::Release> UpdateChecker::pickRelease(const QJsonDocument &doc, const QString &current,
@@ -231,6 +256,9 @@ std::optional<UpdateChecker::Release> UpdateChecker::pickRelease(const QJsonDocu
         Release r;
         const QList<int> numbers = parseVersion(tag);
         r.version = QStringLiteral("%1.%2.%3").arg(numbers.at(0)).arg(numbers.at(1)).arg(numbers.at(2));
+        const QString suffix = suffixOf(tag);
+        if (suffix.isEmpty() == false)
+            r.version += '-' + suffix;
         r.tag = tag;
         r.notes = release.value("body").toString();
         r.prerelease = pre;

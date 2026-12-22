@@ -187,7 +187,7 @@ Todo esto se explica en [Fixtures](fixtures.md).
 ## Actualizaciones
 
 - **Buscar actualizaciones al arrancar**: una vez al día, en GitHub: el programa y, si descargaste la Open Fixture Library, si tiene fixtures nuevos (un aviso lo dice). Si guardaste tu cuenta de GDTF-Share, también se conecta a GDTF-Share y avisa si los fixtures que descargaste de allí tienen revisiones más nuevas (cada revisión se avisa una vez). No se descarga ni se instala nada sin preguntarte. Sin internet, no molesta.
-- **Incluir versiones de prueba**: las novedades antes, menos probadas.
+- **Incluir versiones de prueba**: las novedades antes, menos probadas. Con una versión de prueba instalada está encendido, y la versión final llega como una actualización más.
 
 Debajo se ve el estado («Tienes la última versión», «Ya está disponible la versión…») y los botones:
 

@@ -187,7 +187,7 @@ All of this is explained in [Fixtures](fixtures.md).
 ## Updates
 
 - **Check for updates at startup**: once a day, on GitHub: the program and, if you downloaded the Open Fixture Library, whether it has new fixtures (a notice tells you). If you saved your GDTF-Share account, it also signs in to GDTF-Share and tells you if the fixtures you downloaded from it have newer revisions (each revision is told once). Nothing is downloaded or installed without asking you. With no internet, it does not bother you.
-- **Include test versions**: the new features earlier, less tested.
+- **Include test versions**: the new features earlier, less tested. It is on when a test version is installed, and the final version arrives as one more update.
 
 Below, you see the status (“You have the latest version”, “Version … is out.”) and the buttons:
 
