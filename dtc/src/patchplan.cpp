@@ -824,8 +824,12 @@ QVariantList PatchManager::statesOf(const QVector<QByteArray> &sent) const
             {
                 goboName = cap->name();
                 QString path = cap->resource(0).toString();
-                if (cap->presetType() == QLCCapability::Picture && QFileInfo::exists(path))
-                    goboImage = QUrl::fromLocalFile(path).toString();
+                if (cap->presetType() == QLCCapability::Picture)
+                {
+                    goboImage = m_goboImages.value(path);
+                    if (goboImage.isEmpty() && QFileInfo::exists(path))
+                        m_goboImages.insert(path, goboImage = QUrl::fromLocalFile(path).toString());
+                }
             }
         }
 

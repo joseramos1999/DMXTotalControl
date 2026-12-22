@@ -150,7 +150,7 @@ Les outils (ils agissent sur la sélection, dans son ordre) :
 
 Les lyres portent une petite flèche sur le bord (une encoche, quand le plan les montre petites) : la direction vers laquelle elles regardent. Les étiquettes des fixtures très rapprochés sont masquées pour ne pas se chevaucher (un numéro court reste visible s’il tient) : zoomez pour les lire. Un **bouclier** en haut à gauche marque un effet spécial protégé (pâle ; rouge avec les effets armés ; avec un anneau qui pulse pendant qu’il se déclenche) et un **cadenas** en haut à droite, un fixture parqué.
 
-La **molette** zoome, le **bouton droit** ou celui du milieu déplacent la vue et un double-clic avec eux la recentre. Les boutons du coin zooment aussi, et **« Cadrer »** rapproche la vue de la sélection (sans sélection, le groupe isolé ou, s’il n’y en a pas, toute la scène ; encore une fois, retour à toute la scène). Un clic droit sans bouger la souris (ou un doigt maintenu sur un fixture) ouvre le [menu du fixture](patch.md#sélectionner).
+La **molette** zoome, le **bouton droit** ou celui du milieu déplacent la vue et un double-clic avec eux la recentre. Les boutons du coin zooment aussi, et **« Cadrer »** rapproche la vue de la sélection (sans sélection, le groupe isolé ou, s’il n’y en a pas, toute la scène ; encore une fois, retour à toute la scène). Un clic droit sans bouger la souris (ou un doigt maintenu sur un fixture) ouvre le [menu du fixture](patch.md#sélectionner). Sur un écran tactile, **deux doigts** zooment et déplacent la vue.
 
 > **Conseil :** placez les fixtures dans l’ordre dans lequel vous voulez que les effets se déplacent : sélectionnez-les de gauche à droite et utilisez « Placer › Ligne ».
 

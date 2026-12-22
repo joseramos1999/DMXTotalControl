@@ -48,6 +48,9 @@ class AppSettings : public QObject
      *  the plan of «Programar» and on the one of the Patch (each remembers
      *  its own): "name", "number", "address", "numberName",
      *  "numberAddress" or "none" */
+    /** Program: the plan instead of the tiles, and how wide (px) */
+    Q_PROPERTY(bool programPlan READ programPlan WRITE setProgramPlan NOTIFY programPlanChanged)
+    Q_PROPERTY(int programPlanWidth READ programPlanWidth WRITE setProgramPlanWidth NOTIFY programPlanChanged)
     Q_PROPERTY(QString planLabelsProgram READ planLabelsProgram WRITE setPlanLabelsProgram NOTIFY planLabelsChanged)
     Q_PROPERTY(QString planLabelsPatch READ planLabelsPatch WRITE setPlanLabelsPatch NOTIFY planLabelsChanged)
     /** DMX Total Control (barra de pestañas · ola 1): the tabs of the rail
@@ -235,6 +238,10 @@ public:
 
     QString planLegend() const;
     void setPlanLegend(const QString &state);
+    bool programPlan() const;
+    void setProgramPlan(bool plan);
+    int programPlanWidth() const;
+    void setProgramPlanWidth(int width);
     QString planLabelsProgram() const;
     void setPlanLabelsProgram(const QString &labels);
     QString planLabelsPatch() const;
@@ -285,6 +292,7 @@ signals:
     void uiScaleChanged();
     void guideShownChanged();
     void planLegendChanged();
+    void programPlanChanged();
     void planLabelsChanged();
     void railChanged();
     void versionsChanged();

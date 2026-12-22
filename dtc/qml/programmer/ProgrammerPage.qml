@@ -529,6 +529,7 @@ Item {
         }
 
         RowLayout {
+            id: columns
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 12
@@ -536,20 +537,23 @@ Item {
             // fixtures
             Panel {
                 id: fixturesPanel
-                property bool planChosen: false
+                readonly property bool planChosen: Core.settings.programPlan
+                // (while its edge is dragged; kept when it is let go)
+                property int planWidth: Core.settings.programPlanWidth
                 readonly property bool planView: planChosen || page.planPage
                 // (the groups isolate on the plan only: back to the tiles,
                 // every fixture can be picked again)
                 onPlanViewChanged: if (!planView) Core.programmer.endIsolation(); else Core.patch.autoLayout(false)
 
                 Layout.fillWidth: page.planPage
-                Layout.preferredWidth: planView ? 520 : 380
+                // (the controls beside it keep their room)
+                Layout.preferredWidth: planView ? Math.max(380, Math.min(planWidth, columns.width - 460)) : 380
                 Layout.fillHeight: true
                 title: qsTr("Fixtures (%1 selected)").arg(Core.programmer.selection.length)
                 headerItems: [
                     AppButton { iconGlyph: Theme.iconGrid; flat: true; highlighted: fixturesPanel.planView; implicitHeight: 28; visible: !page.planPage
                                 ToolTip.text: qsTr("2D plan"); ToolTip.visible: hovered
-                                onClicked: fixturesPanel.planChosen = !fixturesPanel.planChosen },
+                                onClicked: Core.settings.programPlan = !fixturesPanel.planChosen },
                     AppButton { text: qsTr("All"); flat: true; implicitHeight: 28; onClicked: Core.programmer.selectAll() },
                     AppButton { text: qsTr("None"); flat: true; implicitHeight: 28; onClicked: Core.programmer.clearSelection() }
                 ]
@@ -937,6 +941,38 @@ Item {
                             color: Theme.textDim
                         }
                     }
+                }
+            }
+
+            // the edge of the plan, between the two: dragged, how wide it is
+            MouseArea {
+                visible: fixturesPanel.planView && !page.planPage
+                Layout.fillHeight: true
+                Layout.preferredWidth: 12
+                Layout.leftMargin: -12
+                Layout.rightMargin: -12
+                hoverEnabled: true
+                cursorShape: Qt.SplitHCursor
+                preventStealing: true
+                property real grip: 0
+                onPressed: (ev) => grip = ev.x
+                onPositionChanged: (ev) => {
+                    if (pressed && !isNaN(grip))
+                        fixturesPanel.planWidth = Math.max(380, Math.min(fixturesPanel.width + ev.x - grip, columns.width - 460))
+                }
+                onReleased: Core.settings.programPlanWidth = fixturesPanel.planWidth
+                onCanceled: fixturesPanel.planWidth = Core.settings.programPlanWidth
+                // (the edge leaves the pointer: that press drags no more)
+                onDoubleClicked: {
+                    grip = NaN
+                    Core.settings.programPlanWidth = fixturesPanel.planWidth = 520
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 4
+                    height: 48
+                    radius: 2
+                    color: parent.containsMouse || parent.pressed ? Theme.accent : Theme.borderStrong
                 }
             }
 

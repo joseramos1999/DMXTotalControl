@@ -56,6 +56,8 @@
 #define KSettingUiScale         QStringLiteral("ui/scale")
 #define KSettingGuideShown      QStringLiteral("ui/guideShown")
 #define KSettingPlanLegend      QStringLiteral("ui/planLegend")
+#define KSettingProgramPlan     QStringLiteral("ui/programPlan")
+#define KSettingProgramPlanWidth QStringLiteral("ui/programPlanWidth")
 #define KSettingPlanLabelsProgram QStringLiteral("ui/planLabelsProgram")
 #define KSettingPlanLabelsPatch QStringLiteral("ui/planLabelsPatch")
 // (barra de pestañas · ola 1: the rail on this computer, the page at startup)
@@ -738,6 +740,32 @@ void AppSettings::setPlanLegend(const QString &state)
     else
         m_settings.setValue(KSettingPlanLegend, value);
     emit planLegendChanged();
+}
+
+bool AppSettings::programPlan() const
+{
+    return m_settings.value(KSettingProgramPlan, false).toBool();
+}
+
+void AppSettings::setProgramPlan(bool plan)
+{
+    if (plan == programPlan())
+        return;
+    m_settings.setValue(KSettingProgramPlan, plan);
+    emit programPlanChanged();
+}
+
+int AppSettings::programPlanWidth() const
+{
+    return qBound(380, m_settings.value(KSettingProgramPlanWidth, 520).toInt(), 4000);
+}
+
+void AppSettings::setProgramPlanWidth(int width)
+{
+    if (width == programPlanWidth())
+        return;
+    m_settings.setValue(KSettingProgramPlanWidth, width);
+    emit programPlanChanged();
 }
 
 // the labels of a plan: one of those, else the names (stored only when not

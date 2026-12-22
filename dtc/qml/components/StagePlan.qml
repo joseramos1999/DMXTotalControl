@@ -346,8 +346,21 @@ Rectangle {
     /** The glyph of each fixture: never below a size that reads */
     readonly property int glyphSize: Math.max(12, Math.round(20 * bodyScale))
 
-    /** What each fixture shows, by id (live) */
+    /** What each fixture shows, by id (live): for the items made since */
     property var states: ({})
+    /** Each fixture gets what it shows, only if it changed: with hundreds
+     *  of them most stay as they were */
+    function showLive(list) {
+        const seen = {}
+        for (const s of list)
+            seen[s.id] = s
+        states = seen
+        for (let i = 0; i < fixtureItems.count; i++) {
+            const item = fixtureItems.itemAt(i)
+            if (item)
+                item.show(seen[item.modelData.id])
+        }
+    }
 
     /** The room of the name of each fixture, by id (px): up to the nearest
      *  fixture beside it, so the names don't run over each other */
@@ -489,14 +502,32 @@ Rectangle {
         repeat: true
         running: plan.live && plan.visible
         triggeredOnStart: true
-        onTriggered: {
-            let map = {}
-            for (let s of plan.programmed ? Core.programmer.previewStates() : Core.patch.liveStates())
-                map[s.id] = s
-            plan.states = map
+        onTriggered: plan.showLive(plan.programmed ? Core.programmer.previewStates() : Core.patch.liveStates())
+    }
+    onLiveChanged: if (!live) showLive([])
+
+    // two fingers: the view zooms and moves with them
+    PinchHandler {
+        target: null
+        property bool begun: false
+        onActiveChanged: begun = false
+        onScaleChanged: (delta) => plan.zoomAt(centroid.position.x, centroid.position.y, delta)
+        // (the first one says where the fingers are, not how far they went)
+        onTranslationChanged: (delta) => {
+            if (begun)
+                plan.pan = Qt.point(plan.pan.x + delta.x, plan.pan.y + delta.y)
+            begun = true
         }
     }
-    onLiveChanged: if (!live) states = ({})
+    /** Two fingers on the plan: what the first one had started is given up
+     *  (its MouseArea hidden, the only way to take a drag away from it) */
+    readonly property bool twoFingers: finger1.active && finger2.active
+    Item {
+        anchors.fill: parent
+        z: 27
+        PointHandler { id: finger1; acceptedDevices: PointerDevice.TouchScreen }
+        PointHandler { id: finger2; acceptedDevices: PointerDevice.TouchScreen }
+    }
 
     // stage floor
     Rectangle {
@@ -587,6 +618,7 @@ Rectangle {
     MouseArea {
         id: bandArea
         anchors.fill: parent
+        enabled: !plan.twoFingers
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         property point start
         property point startPan
@@ -796,8 +828,7 @@ Rectangle {
             else if (mode === "replace" && !plan.lockedAt(start.x, start.y))
                 plan.pickRequested([], "replace")
         }
-        // (taken away by a menu or the window: nothing picked. A second
-        // finger isn't seen here: the plan has no pinch yet)
+        // (taken away by a second finger, a menu or the window: nothing picked)
         onCanceled: {
             panning = false
             endGesture()
@@ -815,6 +846,7 @@ Rectangle {
         property bool dragged: false
         signal dropped(real dx, real dy)
         signal tapped()
+        visible: !plan.twoFingers
         enabled: plan.stageMoves
         cursorShape: Qt.SizeAllCursor
         preventStealing: true
@@ -847,7 +879,7 @@ Rectangle {
         id: pictureMouse
         readonly property var picture: Core.stage.picture
         // (a picture that isn't on this computer: nothing to take)
-        visible: !!picture.file && enabled && stagePicture.status === Image.Ready
+        visible: !!picture.file && enabled && stagePicture.status === Image.Ready && !plan.twoFingers
         x: plan.stageX + (picture.x || 0) * plan.mmScale
         y: plan.stageY + (picture.y || 0) * plan.mmScale
         width: (picture.width || 0) * plan.mmScale
@@ -1188,7 +1220,7 @@ Rectangle {
         anchors.fill: parent
         z: 26
         // (Follow aims with the finger)
-        enabled: !plan.aiming
+        enabled: !plan.aiming && !plan.twoFingers
         TapHandler {
             acceptedDevices: PointerDevice.TouchScreen
             gesturePolicy: TapHandler.DragThreshold
@@ -1222,7 +1254,17 @@ Rectangle {
             // goes through it to the stage
             readonly property bool locked: plan.lockedIds[modelData.id] === true
             opacity: locked ? 0.28 : 1
-            readonly property var liveState: plan.states[modelData.id]
+            property var liveState: undefined
+            property string liveKey: ""
+            function show(state) {
+                const key = state === undefined ? "" : [state.dimmer.toFixed(3), state.colors.join(), state.strobe,
+                                                        state.gobo, state.goboImage].join("|")
+                if (key === liveKey)
+                    return
+                liveKey = key
+                liveState = state
+            }
+            Component.onCompleted: show(plan.states[modelData.id])
             readonly property bool lit: plan.live && liveState !== undefined
             // live and giving light: its colours; dark, it shows its kind
             readonly property bool shining: lit && liveState.dimmer > 0.02
@@ -1562,6 +1604,7 @@ Rectangle {
             MouseArea {
                 id: dragArea
                 anchors.fill: parent
+                visible: !plan.twoFingers
                 readonly property bool moving: plan.editable && plan.tool === "move"
                 // (a stroke starts on a fixture too: the stage below takes the
                 // press, and the click)
@@ -1576,12 +1619,16 @@ Rectangle {
                     plan.heldMenu = false
                     baseX = fxItem.x
                     baseY = fxItem.y
-                    // the move tool takes the fixture into the selection
+                }
+                // the move tool takes the fixture into the selection (not on
+                // the press: a second finger may come)
+                function take() {
                     if (moving && !fxItem.selected)
                         plan.pickRequested([fxItem.modelData.id], "replace")
                 }
                 onPositionChanged: {
                     if (drag.active) {
+                        take()
                         plan.draggingId = fxItem.modelData.id
                         plan.dragDX = fxItem.x - baseX
                         plan.dragDY = fxItem.y - baseY
@@ -1593,12 +1640,26 @@ Rectangle {
                         plan.heldMenu = false
                         return
                     }
-                    if (!moving)
+                    if (moving)
+                        take()
+                    else
                         plan.pickRequested([fxItem.modelData.id], Pick.modeOf(ev.modifiers, plan.pickMode, true))
                 }
+                // (taken away by a second finger or the window: it goes back)
+                onCanceled: letGo()
                 onReleased: {
                     let dx = (fxItem.x - baseX) / plan.mmScale
                     let dy = (fxItem.y - baseY) / plan.mmScale
+                    letGo()
+                    // (its menu open by a finger held: the finger's slide moves nothing)
+                    if (moving && !plan.heldMenu && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
+                        // the whole selection moves (this fixture alone if it
+                        // isn't in it), never a locked fixture
+                        let ids = fxItem.selected ? plan.pickable(plan.selection) : [fxItem.modelData.id]
+                        plan.movedBy(ids, dx, dy)
+                    }
+                }
+                function letGo() {
                     plan.draggingId = -1
                     plan.dragDX = 0
                     plan.dragDY = 0
@@ -1607,13 +1668,6 @@ Rectangle {
                                                 + (fxItem.following ? plan.dragDX : 0))
                     fxItem.y = Qt.binding(() => plan.stageY + fxItem.modelData.y * plan.mmScale - fxItem.height / 2
                                                 + (fxItem.following ? plan.dragDY : 0))
-                    // (its menu open by a finger held: the finger's slide moves nothing)
-                    if (moving && !plan.heldMenu && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
-                        // the whole selection moves (this fixture alone if it
-                        // isn't in it), never a locked fixture
-                        let ids = fxItem.selected ? plan.pickable(plan.selection) : [fxItem.modelData.id]
-                        plan.movedBy(ids, dx, dy)
-                    }
                 }
                 onWheel: (ev) => {
                     let p = mapToItem(plan, ev.x, ev.y)
@@ -1673,7 +1727,7 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         z: 25
-        visible: plan.aiming
+        visible: plan.aiming && !plan.twoFingers
         acceptedButtons: Qt.LeftButton
         cursorShape: Qt.CrossCursor
         preventStealing: true
@@ -1695,7 +1749,7 @@ Rectangle {
         property point to
         anchors.fill: parent
         z: 25
-        visible: plan.measuring
+        visible: plan.measuring && !plan.twoFingers
         cursorShape: Qt.CrossCursor
         preventStealing: true
         onPressed: (ev) => { from = Qt.point(ev.x, ev.y); to = from }

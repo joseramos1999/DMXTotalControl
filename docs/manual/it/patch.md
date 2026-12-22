@@ -150,7 +150,7 @@ Gli strumenti (lavorano sulla selezione e nel suo ordine):
 
 Le teste mobili hanno una piccola freccia sul bordo (una tacca, quando la pianta le mostra piccole): la direzione verso cui guardano. Le etichette delle fixture molto vicine si nascondono per non sovrapporsi (un numero corto resta in vista se ci sta): aumenta lo zoom per leggerle. Uno **scudo** in alto a sinistra indica un effetto speciale protetto (tenue; rosso con gli effetti armati; con un anello che pulsa mentre si attiva) e un **lucchetto** in alto a destra una fixture parcheggiata.
 
-La **rotella** fa lo zoom, il **tasto destro** o quello centrale trascinano la vista e un doppio clic con essi la centra. Anche i tasti nell'angolo fanno lo zoom, e **«Inquadra»** avvicina la vista alla selezione (senza selezione, il gruppo isolato o, se non ce n'è, tutto il palco; di nuovo, torna a tutto il palco). Un clic destro senza muovere il mouse (o tenere il dito su una fixture) apre il [menu della fixture](patch.md#selezionare).
+La **rotella** fa lo zoom, il **tasto destro** o quello centrale trascinano la vista e un doppio clic con essi la centra. Anche i tasti nell'angolo fanno lo zoom, e **«Inquadra»** avvicina la vista alla selezione (senza selezione, il gruppo isolato o, se non ce n'è, tutto il palco; di nuovo, torna a tutto il palco). Un clic destro senza muovere il mouse (o tenere il dito su una fixture) apre il [menu della fixture](patch.md#selezionare). Su uno schermo touch, **due dita** ingrandiscono, riducono e spostano la vista.
 
 > **Consiglio:** posiziona le fixture nell'ordine in cui vuoi che scorrano gli effetti: selezionale da sinistra a destra e usa «Disponi › Linea».
 

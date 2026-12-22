@@ -150,7 +150,7 @@ As ferramentas (trabalham sobre a seleção e na ordem dela):
 
 Os moving heads têm uma pequena seta na borda (um entalhe, quando o plano os mostra pequenos): para onde eles apontam. Os rótulos dos fixtures muito próximos ficam ocultos para não se sobreporem (um número curto continua à vista se couber): aproxime o zoom para lê-los. Um **escudo** no canto superior esquerdo marca um efeito especial protegido (fraco; vermelho com os efeitos armados; com um anel que pulsa enquanto dispara) e um **cadeado** no canto superior direito, um fixture estacionado.
 
-A **roda** do mouse faz zoom, o **botão direito** ou o do meio arrastam a vista e um clique duplo com eles a centraliza. Os botões do canto também fazem zoom, e **“Enquadrar”** aproxima a vista da seleção (sem seleção, o grupo isolado ou, se não houver nenhum, o palco inteiro; de novo, volta ao palco inteiro). Um clique com o botão direito sem mover o mouse (ou manter o dedo sobre um fixture) abre o [menu do fixture](patch.md#selecionar).
+A **roda** do mouse faz zoom, o **botão direito** ou o do meio arrastam a vista e um clique duplo com eles a centraliza. Os botões do canto também fazem zoom, e **“Enquadrar”** aproxima a vista da seleção (sem seleção, o grupo isolado ou, se não houver nenhum, o palco inteiro; de novo, volta ao palco inteiro). Um clique com o botão direito sem mover o mouse (ou manter o dedo sobre um fixture) abre o [menu do fixture](patch.md#selecionar). Em uma tela touch, **dois dedos** aproximam, afastam e movem a vista.
 
 > **Dica:** posicione os fixtures na ordem em que você quer que os efeitos corram: selecione-os da esquerda para a direita e use “Organizar › Linha”.
 

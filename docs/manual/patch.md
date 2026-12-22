@@ -150,7 +150,7 @@ Las herramientas (trabajan sobre la selección y en su orden):
 
 Las cabezas móviles llevan una pequeña flecha en el borde (una muesca, cuando el plano las muestra pequeñas): hacia dónde miran. Las etiquetas de los fixtures muy juntos se ocultan para no pisarse (un número corto sigue a la vista si cabe): acerca el zoom para leerlas. Un **escudo** arriba a la izquierda marca un efecto especial protegido (tenue; rojo con los efectos armados; con un anillo que late mientras dispara) y un **candado** arriba a la derecha, un fixture aparcado.
 
-La **rueda** hace zoom, el **botón derecho** o el central arrastran la vista y un doble clic con ellos la centra. Los botones de la esquina también hacen zoom, y **«Encuadrar»** acerca la vista a la selección (sin selección, el grupo aislado o, si no hay ninguno, todo el escenario; otra vez, vuelve a todo el escenario). Un clic derecho sin mover el ratón (o mantener el dedo sobre un fixture) abre el [menú del fixture](patch.md#seleccionar).
+La **rueda** hace zoom, el **botón derecho** o el central arrastran la vista y un doble clic con ellos la centra. Los botones de la esquina también hacen zoom, y **«Encuadrar»** acerca la vista a la selección (sin selección, el grupo aislado o, si no hay ninguno, todo el escenario; otra vez, vuelve a todo el escenario). Un clic derecho sin mover el ratón (o mantener el dedo sobre un fixture) abre el [menú del fixture](patch.md#seleccionar). En una pantalla táctil, **dos dedos** acercan, alejan y mueven la vista.
 
 > **Consejo:** coloca los fixtures en el orden en que quieres que corran los efectos: selecciónalos de izquierda a derecha y usa «Colocar › Línea».
 

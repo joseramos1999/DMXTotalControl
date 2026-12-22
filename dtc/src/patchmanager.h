@@ -861,6 +861,8 @@ private:
         static AimSetup from(const QXmlStreamAttributes &attrs);
     };
     QHash<quint32, AimSetup> m_aims;
+    /** The pictures of gobos the plan found, by path (statesOf) */
+    mutable QHash<QString, QString> m_goboImages;
     std::function<QVariantMap(const QList<NewType> &, const std::function<void()> &)> m_retyper;
     std::function<QVariantList(const QList<QByteArray> &)> m_typeAdder;
     struct RigFile;

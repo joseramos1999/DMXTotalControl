@@ -150,7 +150,7 @@ The tools (they work on the selection and in its order):
 
 Moving heads have a small arrow on their edge (a notch, when the plan shows them small): the way they face. The labels of fixtures that are very close together are hidden so they do not overlap (a short number stays in sight if it fits): zoom in to read them. A **shield** at the top left marks a protected special effect (dim; red with the effects armed; with a pulsing ring while it fires) and a **padlock** at the top right, a parked fixture.
 
-The **wheel** zooms, the **right button** or the middle one drag the view and a double click with them centres it. The buttons in the corner also zoom, and **“Frame”** brings the view close to the selection (with no selection, the isolated group or, if there is none, the whole stage; again, back to the whole stage). A right click without moving the mouse (or holding a finger on a fixture) opens the [fixture menu](patch.md#selecting).
+The **wheel** zooms, the **right button** or the middle one drag the view and a double click with them centres it. The buttons in the corner also zoom, and **“Frame”** brings the view close to the selection (with no selection, the isolated group or, if there is none, the whole stage; again, back to the whole stage). A right click without moving the mouse (or holding a finger on a fixture) opens the [fixture menu](patch.md#selecting). On a touch screen, **two fingers** zoom and move the view.
 
 > **Tip:** place the fixtures in the order you want the effects to run: select them from left to right and use “Arrange › Line”.
 

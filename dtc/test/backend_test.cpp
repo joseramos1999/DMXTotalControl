@@ -57485,6 +57485,18 @@ void Backend_Test::planFixtureTypes()
     app.setPlanLegend("sideways");
     QCOMPARE(AppSettings().planLegend(), QString());
     QCOMPARE(spy.count(), 2);
+    // the plan of Program and how wide: remembered, never too narrow
+    QCOMPARE(app.programPlan(), false);
+    QCOMPARE(app.programPlanWidth(), 520);
+    QSignalSpy planSpy(&app, SIGNAL(programPlanChanged()));
+    app.setProgramPlan(true);
+    app.setProgramPlan(true);
+    app.setProgramPlanWidth(700);
+    QCOMPARE(planSpy.count(), 2);
+    QCOMPARE(AppSettings().programPlan(), true);
+    QCOMPARE(AppSettings().programPlanWidth(), 700);
+    app.setProgramPlanWidth(10);
+    QCOMPARE(AppSettings().programPlanWidth(), 380);
 }
 
 void Backend_Test::planIconByHand()
@@ -90120,6 +90132,12 @@ void Backend_Test::programmerIsolationWired()
                           " programmerPage.planPage = window.currentPage === window.pagePlan }"));
     QVERIFY(page.contains("readonly property bool planView: planChosen || page.planPage"));
     QCOMPARE(int(page.count("visible: !page.planPage")), 2);
+    // ... its view and its width beside the controls: remembered
+    for (const char *wired : { "readonly property bool planChosen: Core.settings.programPlan",
+                               "property int planWidth: Core.settings.programPlanWidth",
+                               "onClicked: Core.settings.programPlan = !fixturesPanel.planChosen",
+                               "onReleased: Core.settings.programPlanWidth = fixturesPanel.planWidth" })
+        QVERIFY2(page.contains(QLatin1String(wired)), wired);
     // the tiles: a group selects as before; back to them the isolation ends
     QVERIFY(lineWith(page, "onPlanViewChanged:").contains("if (!planView) Core.programmer.endIsolation()"));
     // (a plain click on an isolated group ends it; Ctrl+click selects it all;
@@ -90950,6 +90968,44 @@ Item {
     QTest::mouseMove(&view, at(f[5]) + QPoint(20, 0));
     QTest::mouseRelease(&view, Qt::LeftButton, Qt::NoModifier, at(f[5]) + QPoint(20, 0));
     QCOMPARE(root->property("moves").toInt(), 1);
+
+    // two fingers, the first one on a fixture: the view zooms where they are
+    // and moves with them; nothing picked, nothing moved, no menu
+    const QString menusBefore = call("menuText");
+    const QPoint pinned = at(f[5]);
+    const qreal zoomBefore = plan->property("zoom").toDouble();
+    const QPoint gripA = pinned, gripB = pinned - QPoint(60, 0);
+    // (Qt joins the moves of one frame: one each)
+    auto fingers = [&view, &nextFrame](const QPoint &a, const QPoint &b) {
+        QTest::touchEvent(&view, touchscreen).move(0, a, &view).move(1, b, &view);
+        nextFrame();
+    };
+    QTest::touchEvent(&view, touchscreen).press(0, gripA, &view);
+    nextFrame();
+    // ... the first one was already dragging it
+    QTest::touchEvent(&view, touchscreen).move(0, gripA + QPoint(0, 6), &view);
+    nextFrame();
+    QTest::touchEvent(&view, touchscreen).move(0, gripA, &view).press(1, gripB, &view);
+    nextFrame();
+    for (int i = 1; i <= 10; i++)
+        fingers(gripA + QPoint(6 * i, 0), gripB - QPoint(6 * i, 0));
+    QVERIFY2(plan->property("zoom").toDouble() > zoomBefore * 1.5,
+             qPrintable(QString::number(plan->property("zoom").toDouble())));
+    const QPointF panBefore = plan->property("pan").toPointF();
+    for (int i = 1; i <= 10; i++)
+        fingers(gripA + QPoint(60, 3 * i), gripB + QPoint(-60, 3 * i));
+    const QPointF panned = plan->property("pan").toPointF() - panBefore;
+    QVERIFY2(qAbs(panned.y() - 30) < 8 && qAbs(panned.x()) < 8,
+             qPrintable(QString("%1, %2").arg(panned.x()).arg(panned.y())));
+    QTest::touchEvent(&view, touchscreen).release(0, gripA + QPoint(60, 30), &view)
+        .release(1, gripB + QPoint(-60, 30), &view);
+    QTest::qWait(50);
+    QCOMPARE(root->property("moves").toInt(), 1);
+    QCOMPARE(plan->property("draggingId").toInt(), -1);
+    QCOMPARE(call("menuText"), menusBefore);
+    QCOMPARE(call("pickText"), picks.join(QLatin1Char(' ')));
+    QVERIFY(QMetaObject::invokeMethod(plan, "resetView"));
+    QCOMPARE(at(f[5]), pinned);
     QVERIFY(root->setProperty("planTool", "select"));
 
     // «Encuadrar»: the selection in sight (up to 4 times); again, the whole
@@ -91014,6 +91070,29 @@ Item {
     QTRY_VERIFY(labelShown("11 · " + firstName));
     QVERIFY(root->setProperty("labels", "none"));
     QTRY_VERIFY(labelShown(firstName) == false && labelShown("11") == false && labelShown("1.1") == false);
+
+    // live: the one that gives light shines, and follows it; off, none
+    auto shining = [&drawn]() {
+        QList<QPoint> lit;
+        for (QQuickItem *item : drawn())
+            if (item->property("shining").toBool())
+                lit << (item->position() + QPointF(item->width(), item->height()) / 2).toPoint();
+        return lit;
+    };
+    auto red = [this](int address, uchar value) {
+        const QList<Universe *> universes = m_doc->inputOutputMap()->claimUniverses();
+        universes.at(0)->write(address, value, true);
+        m_doc->inputOutputMap()->releaseUniverses(false);
+    };
+    red(6, 255);
+    QVERIFY(plan->setProperty("live", true));
+    QTRY_COMPARE(shining(), QList<QPoint>({ at(f[2]) }));
+    red(6, 0);
+    red(9, 255);
+    QTRY_COMPARE(shining(), QList<QPoint>({ at(f[3]) }));
+    QVERIFY(plan->setProperty("live", false));
+    QCOMPARE(shining(), QList<QPoint>());
+    red(9, 0);
 
     // (nothing said a word: the font of the icons isn't in the test, its
     // loader alone may say so)
@@ -109389,7 +109468,7 @@ void Backend_Test::blindPreview()
     // the plan of Programar asks for it
     QVERIFY(readUtf8(DTC_QML "/programmer/ProgrammerPage.qml").contains("programmed: Core.programmer.blind"));
     QVERIFY(readUtf8(DTC_QML "/components/StagePlan.qml")
-            .contains("plan.programmed ? Core.programmer.previewStates() : Core.patch.liveStates()"));
+            .contains("plan.showLive(plan.programmed ? Core.programmer.previewStates() : Core.patch.liveStates())"));
 }
 
 void Backend_Test::blindPreviewOutput()
