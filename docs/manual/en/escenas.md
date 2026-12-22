@@ -66,7 +66,7 @@ To change it:
 
 1. Press **“Edit in the programmer”**: it is loaded into Program.
 2. Change what you want.
-3. Go back to Scenes and press **“Save the programmer in this scene”**.
+3. Go back to Scenes and press **“Save the programmer in this scene”**. With **“Only some attributes…”**, only what you choose (the position, for example) of what the programmer holds goes into the scene, and the rest of the scene stays as it is.
 
 If you save FX in a static scene, it becomes an FX scene.
 
@@ -358,8 +358,8 @@ While a cue is fading, the header also shows **“Live time”**: the time of th
 ### Recording and editing cues
 
 - **“Record cue N”**: the programmer becomes a new cue after the selected one, with only what changes compared with what it tracks.
-- **“Update ▾”**: merges the programmer into the selected cue: **“Update cue N (the next cues follow)”** or **“Only this cue (the next cues keep their look)”**. With “Only this cue”, the next cues keep their FX too: a new FX is released in the next cue, and one that changes comes back there as it was.
-- **“Load ▾”** (or double click a cue): takes it to the programmer: **“What the stage shows on cue N”** or **“Only what cue N changes”**. Then update it from the “Editing cue…” bar in Program.
+- **“Update ▾”**: merges the programmer into the selected cue: **“Update cue N (the next cues follow)”** or **“Only this cue (the next cues keep their look)”**. With “Only this cue”, the next cues keep their FX too: a new FX is released in the next cue, and one that changes comes back there as it was. **“Only some attributes…”** puts only the ones you choose into the cue (the colour, for example), and the rest of the cue doesn't change.
+- **“Load ▾”** (or double click a cue): takes it to the programmer: **“What the stage shows on cue N”** or **“Only what cue N changes”**. Then update it from the “Editing cue…” bar in Program. **“Only some attributes…”** puts only the ones you choose of what the stage shows on that cue (the colour of cue 3, for example) over what the programmer holds, and it goes on editing the cue it was editing.
 - **“Take out ▾”**: with the channels of the programmer, **“Remove the programmer's channels from cue N (they track again)”** or **“[Release] the programmer's channels in cue N”** (from that cue on, they go back to what is underneath: other scenes or their rest value).
 - **Copy** to the end: **“Copy what cue N changes”** or **“Copy the whole look of cue N (block cue)”**.
 - **“Number…”**: another number for the selected cue. Moving a cue changes what the cues after it track.

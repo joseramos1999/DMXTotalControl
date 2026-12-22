@@ -36,6 +36,13 @@ Panel {
     signal editInProgrammer(int id)
     /** The programmer was saved in it */
     signal saved()
+    function save(parts) {
+        saveRefused = !Core.programmer.updateScene(info.id, parts)
+        if (!saveRefused)
+            saved()
+    }
+
+    PartsDialog { id: partsDialog }
 
     title: qsTr("Static scene")
 
@@ -97,7 +104,8 @@ Panel {
                 }
             }
         }
-        RowLayout {
+        Flow {
+            Layout.fillWidth: true
             spacing: 8
             AppButton {
                 text: qsTr("Edit in the programmer")
@@ -109,11 +117,14 @@ Panel {
                 text: qsTr("Save the programmer in this scene")
                 iconGlyph: Theme.iconSave
                 enabled: Core.programmer.hasValues
-                onClicked: {
-                    editor.saveRefused = !Core.programmer.updateScene(editor.info.id)
-                    if (!editor.saveRefused)
-                        editor.saved()
-                }
+                onClicked: editor.save([])
+            }
+            AppButton {
+                text: qsTr("Only some attributes…")
+                enabled: Core.programmer.hasValues || Core.programmer.fxLayers.length > 0
+                onClicked: partsDialog.ask(qsTr("Save in this scene"),
+                                           qsTr("Only what the programmer holds of these goes into the scene; the rest of the scene stays."),
+                                           qsTr("Save"), Core.programmer.heldParts(), (parts) => editor.save(parts))
             }
         }
         Text {

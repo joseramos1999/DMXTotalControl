@@ -66,7 +66,7 @@ Pour la modifier :
 
 1. Appuyez sur **« Modifier dans le programmeur »** : elle est chargée dans Programmer.
 2. Changez ce que vous voulez.
-3. Revenez dans Scènes et appuyez sur **« Enregistrer le programmeur dans cette scène »**.
+3. Revenez dans Scènes et appuyez sur **« Enregistrer le programmeur dans cette scène »**. Avec **« Seulement certains attributs… »**, seul ce que vous choisissez (la position, par exemple) de ce que contient le programmeur entre dans la scène, et le reste de la scène ne change pas.
 
 Si vous enregistrez des FX dans une scène statique, elle devient une scène FX.
 
@@ -358,8 +358,8 @@ Pendant le fondu d’une cue, l’en-tête affiche aussi **« Temps en direct 
 ### Enregistrer et modifier des cues
 
 - **« Enregistrer la cue N »** : le programmeur devient une nouvelle cue après celle sélectionnée, seulement avec ce qui change par rapport à ce dont elle hérite.
-- **« Mettre à jour ▾ »** : fusionne le programmeur dans la cue sélectionnée : **« Mettre à jour la cue N (se propage aux suivantes) »** ou **« Cette cue seulement (les suivantes gardent leur aspect) »**. Avec « Cette cue seulement », les suivantes gardent aussi leurs FX : un nouveau FX est libéré dans la cue suivante, et un FX qui change y revient tel qu’il était.
-- **« Charger ▾ »** (ou double-clic sur une cue) : la met dans le programmeur : **« Ce qu’on voit sur scène à la cue N »** ou **« Seulement ce que change la cue N »**. Ensuite, mettez-la à jour depuis la barre « Modification de la cue… » de Programmer.
+- **« Mettre à jour ▾ »** : fusionne le programmeur dans la cue sélectionnée : **« Mettre à jour la cue N (se propage aux suivantes) »** ou **« Cette cue seulement (les suivantes gardent leur aspect) »**. Avec « Cette cue seulement », les suivantes gardent aussi leurs FX : un nouveau FX est libéré dans la cue suivante, et un FX qui change y revient tel qu’il était. **« Seulement certains attributs… »** ne met dans la cue que ceux que vous choisissez (la couleur, par exemple), et le reste de la cue ne change pas.
+- **« Charger ▾ »** (ou double-clic sur une cue) : la met dans le programmeur : **« Ce qu’on voit sur scène à la cue N »** ou **« Seulement ce que change la cue N »**. Ensuite, mettez-la à jour depuis la barre « Modification de la cue… » de Programmer. **« Seulement certains attributs… »** ne met que ceux que vous choisissez, parmi ce qu’on voit sur scène à cette cue (la couleur de la cue 3, par exemple), par-dessus ce que contient le programmeur, qui continue de modifier la cue qu’il modifiait.
 - **« Retirer ▾ »** : avec les canaux du programmeur, **« Retirer de la cue N les canaux du programmeur (ils héritent à nouveau) »** ou **« [Libérer] les canaux du programmeur dans la cue N »** (à partir de cette cue, ils reviennent à ce qui est en dessous : d’autres scènes ou leur valeur de repos).
 - **Copier** à la fin : **« Copier ce que change la cue N »** ou **« Copier tout l’aspect de la cue N (cue bloc) »**.
 - **« Numéro… »** : un autre numéro pour la cue sélectionnée. Déplacer une cue change ce dont héritent les cues suivantes.

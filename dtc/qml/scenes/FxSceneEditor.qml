@@ -49,6 +49,12 @@ RowLayout {
 
     signal editInProgrammer(int id)
     signal saved()
+    function save(parts) {
+        if (Core.programmer.updateScene(info.id, parts))
+            saved()
+    }
+
+    PartsDialog { id: partsDialog }
 
     onInfoChanged: if (current >= layers.length) current = Math.max(0, layers.length - 1)
 
@@ -179,10 +185,15 @@ RowLayout {
                 text: qsTr("Save the programmer in this scene")
                 iconGlyph: Theme.iconSave
                 enabled: Core.programmer.hasValues || Core.programmer.fxLayers.length > 0
-                onClicked: {
-                    if (Core.programmer.updateScene(editor.info.id))
-                        editor.saved()
-                }
+                onClicked: editor.save([])
+            }
+            AppButton {
+                Layout.fillWidth: true
+                text: qsTr("Only some attributes…")
+                enabled: Core.programmer.hasValues || Core.programmer.fxLayers.length > 0
+                onClicked: partsDialog.ask(qsTr("Save in this scene"),
+                                           qsTr("Only what the programmer holds of these goes into the scene; the rest of the scene stays."),
+                                           qsTr("Save"), Core.programmer.heldParts(), (parts) => editor.save(parts))
             }
         }
     }

@@ -388,7 +388,7 @@ Press **“Record…”**:
    - **A cuelist that already exists**: it is recorded as one of its cues. The selected cuelist is chosen by default.
 2. Type the **Name** (and, for a cue, the number in **Cue**: empty, the next one; `2.5` goes between 2 and 3).
 3. For a new scene or cuelist: **“Add to group”** (or “No group”) and **“Priority (0-10)”**.
-4. For a cue: **“Only this cue (what it changes doesn't go on to the next cues)”** and **“All the values (block cue)”** (also the values that are equal to what it tracks, so that it looks the same whatever the previous cues do).
+4. For a cue: **“Only this cue (what it changes doesn't go on to the next cues)”** and **“All the values (block cue)”** (also the values that are equal to what it tracks, so that it looks the same whatever the previous cues do). If the programmer holds more than one kind of attribute, **“What to record”** lets you choose only some of them: **Intensity**, **Colour**, **Position**, **Beam** and **FX** (the FX without the values of their channel, which go with their attribute). When the window opens, everything is on. If you record or update only some attributes, the programmer isn't cleared and keeps the rest.
 5. Press **“Record”** (or “Record cue N”).
 
 A cue stores only what the programmer changes compared with what the previous cues leave on stage. If the cue number already exists, it asks what to do: **“Merge”** (the programmer goes into the cue), **“Replace”** (the cue stores only what is in the programmer; it keeps its name and its times) or **“Insert after”** (a new cue between this one and the next one).
@@ -406,7 +406,7 @@ The **“Snapshot”** menu has:
 ### Editing scenes and cues
 
 - **A static or FX scene**: from Live or Scenes, **“Edit in the programmer”** loads it into the programmer. Change what you want and, in [Scenes](escenas.md), press **“Save the programmer in this scene”**.
-- **A cue**: when you load it (double click the cue in Scenes, “Load”, or `CUE 3`), a bar appears: “Editing cue 3 of “Song 1””. Change the values and press **“Update ▾”**: **“Update cue 3 (the next cues follow)”** or **“Only this cue (the next cues keep their look)”**. The **×** stops editing the cue (the programmer keeps its values).
+- **A cue**: when you load it (double click the cue in Scenes, “Load”, or `CUE 3`), a bar appears: “Editing cue 3 of “Song 1””. Change the values and press **“Update ▾”**: **“Update cue 3 (the next cues follow)”** or **“Only this cue (the next cues keep their look)”**. The **×** stops editing the cue (the programmer keeps its values). **“Only some attributes…”** puts only the ones you choose into the cue (the colour, for example), and the rest of the cue doesn't change.
 
 ## Clearing the programmer
 

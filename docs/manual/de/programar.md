@@ -388,7 +388,7 @@ Drücken Sie **„Aufnehmen…“**:
    - **Eine bestehende Cuelist**: Der Programmer wird als Cue dieser Cuelist aufgenommen. Die ausgewählte Cuelist ist standardmäßig gewählt.
 2. Geben Sie unter **Name** einen Namen ein (und bei einem Cue die Nummer unter **Cue**: leer ist die nächste; `2.5` liegt zwischen 2 und 3).
 3. Für eine neue Szene oder Cuelist: **„Zur Gruppe hinzufügen“** (oder „Keine Gruppe“) und **„Priorität (0-10)“**.
-4. Für einen Cue: **„Nur dieser Cue (was er ändert, geht nicht in die folgenden Cues über)“** und **„Alle Werte (Block-Cue)“** (auch die Werte, die den übernommenen gleichen, damit er gleich aussieht, egal was die Cues davor tun).
+4. Für einen Cue: **„Nur dieser Cue (was er ändert, geht nicht in die folgenden Cues über)“** und **„Alle Werte (Block-Cue)“** (auch die Werte, die den übernommenen gleichen, damit er gleich aussieht, egal was die Cues davor tun). Enthält der Programmer mehr als eine Art von Attributen, können Sie mit **„Was aufnehmen“** nur einige davon wählen: **Intensität**, **Farbe**, **Position**, **Beam** und **FX** (die FX ohne die Werte ihres Kanals, die zu ihrem Attribut gehören). Beim Öffnen des Fensters ist alles gewählt. Wenn Sie nur einige Attribute aufnehmen oder aktualisieren, wird der Programmer nicht geleert und behält den Rest.
 5. Drücken Sie **„Aufnehmen“** (oder „Cue N aufnehmen“).
 
 Ein Cue speichert nur, was der Programmer gegenüber dem ändert, was die vorherigen Cues auf der Bühne hinterlassen. Gibt es die Cue-Nummer schon, wird gefragt, was geschehen soll: **„Zusammenführen“** (der Programmer geht in den Cue ein), **„Ersetzen“** (der Cue enthält nur den Inhalt des Programmers; Name und Zeiten bleiben) oder **„Danach einfügen“** (ein neuer Cue zwischen diesem und dem nächsten).
@@ -406,7 +406,7 @@ Das Menü **„Snapshot“** enthält:
 ### Szenen und Cues bearbeiten
 
 - **Eine statische oder FX-Szene**: Unter Live oder Szenen lädt **„Im Programmer bearbeiten“** sie in den Programmer. Ändern Sie, was Sie möchten, und drücken Sie unter [Szenen](escenas.md) **„Programmer in dieser Szene speichern“**.
-- **Ein Cue**: Wenn Sie ihn laden (Doppelklick auf den Cue unter Szenen, „Laden“ oder `CUE 3`), erscheint eine Leiste „Cue 3 von ‚Song 1‘ wird bearbeitet“. Ändern Sie die Werte und drücken Sie **„Aktualisieren ▾“**: **„Cue 3 aktualisieren (auch für die folgenden Cues)“** oder **„Nur dieser Cue (die folgenden Cues behalten ihren Look)“**. Das **×** beendet die Bearbeitung des Cues (der Programmer behält seine Werte).
+- **Ein Cue**: Wenn Sie ihn laden (Doppelklick auf den Cue unter Szenen, „Laden“ oder `CUE 3`), erscheint eine Leiste „Cue 3 von ‚Song 1‘ wird bearbeitet“. Ändern Sie die Werte und drücken Sie **„Aktualisieren ▾“**: **„Cue 3 aktualisieren (auch für die folgenden Cues)“** oder **„Nur dieser Cue (die folgenden Cues behalten ihren Look)“**. Das **×** beendet die Bearbeitung des Cues (der Programmer behält seine Werte). **„Nur einige Attribute…“** übernimmt nur die gewählten in den Cue (zum Beispiel die Farbe), und der Rest des Cues ändert sich nicht.
 
 ## Den Programmer leeren
 

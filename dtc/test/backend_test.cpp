@@ -2796,6 +2796,8 @@ private slots:
     void libraryFindModels();
     void channelFans();
     void colourSpread();
+    void recordParts();
+    void partsWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -105021,6 +105023,267 @@ void Backend_Test::colourSpread()
     QCOMPARE(mix(1), QString("-,-,-,-"));
     QCOMPARE(mix(2), QString("255,0,0,0"));
     QCOMPARE(mix(0), QString("0,0,255,0"));
+}
+
+void Backend_Test::recordParts()
+{
+    // Only some parts of the programmer into a scene or a cue, and only some
+    // of a cue into the programmer: the rest stays as it was
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 2), 2);
+    Programmer *prog = core.programmer();
+    CuelistEditor *lists = core.cuelists();
+    using Key = QPair<quint32, quint32>;
+    // "colour 8, intensity 2": how many values of each part
+    auto count = [&](const QList<Key> &keys) {
+        QMap<QString, int> parts;
+        for (const Key &key : keys)
+            parts[Programmer::partOf(doc->fixture(key.first)->channel(key.second))]++;
+        QStringList text;
+        for (auto it = parts.cbegin(); it != parts.cend(); ++it)
+            text.append(QString("%1 %2").arg(it.key()).arg(it.value()));
+        return text.join(", ");
+    };
+    auto sceneCount = [&](int id) {
+        QList<Key> keys;
+        if (const Scene *scene = qobject_cast<Scene *>(doc->function(quint32(id))))
+            for (const SceneValue &v : scene->values())
+                keys.append(qMakePair(v.fxi, v.channel));
+        else if (const FXScene *fx = qobject_cast<FXScene *>(doc->function(quint32(id))))
+            keys = fx->values().keys();
+        return count(keys);
+    };
+    const quint32 first = doc->fixtures().first()->id();
+    quint32 dimmer = 999, red = 999;
+    for (quint32 c = 0; c < doc->fixture(first)->channels(); c++)
+    {
+        const QLCChannel *ch = doc->fixture(first)->channel(c);
+        if (ch->colour() == QLCChannel::Red)
+            red = c;
+        else if (dimmer == 999 && FXScene::levelDimmerChannels(doc->fixture(first)).contains(c))
+            dimmer = c;
+    }
+    QVERIFY(dimmer != 999 && red != 999);
+
+    QVERIFY(prog->heldParts().isEmpty());
+    prog->selectAll();
+    prog->setDimmer(200);
+    prog->setColor(QColor("#ff0000"));
+    const int redPalette = core.palettes()->record("colour", "Red");
+    QVERIFY(redPalette > 0 && core.palettes()->apply(redPalette) > 0);
+    prog->setPosition(0.3, 0.4);
+    QCOMPARE(prog->heldParts(), QStringList({ "intensity", "colour", "position" }));
+    prog->setFx("dimmer", { { "mode", 1 } });
+    QCOMPARE(prog->heldParts(), QStringList({ "intensity", "colour", "position", "fx" }));
+
+    // a scene with some of it: static without the FX, no values with them alone
+    const int colour = prog->recordScene("Colour", -1, -1, { "colour" });
+    QVERIFY(qobject_cast<Scene *>(doc->function(quint32(colour))) != nullptr);
+    QCOMPARE(sceneCount(colour), QString("colour 8"));
+    QCOMPARE(int(core.palettes()->sceneRefs(quint32(colour)).count()), 8);
+    const int fxAlone = prog->recordScene("FX", -1, -1, { "fx" });
+    QCOMPARE(int(qobject_cast<FXScene *>(doc->function(quint32(fxAlone)))->layers().count()), 1);
+    QCOMPARE(sceneCount(fxAlone), QString());
+    QVERIFY(core.palettes()->sceneRefs(quint32(fxAlone)).isEmpty());
+    QCOMPARE(prog->recordScene("Nothing", -1, -1, { "beam" }), -1);
+    // (none said: everything, as always)
+    prog->clear();
+    prog->selectAll();
+    prog->setDimmer(200);
+    QVERIFY(core.palettes()->apply(redPalette) > 0);
+    prog->setPosition(0.3, 0.4);
+    const int all = prog->recordScene("All");
+    const QString everything = sceneCount(all);
+    QVERIFY2(everything.startsWith("colour 8, intensity 2, position "), qPrintable(everything));
+
+    // saved in a scene: only the part chosen, over it
+    prog->clear();
+    prog->selectFixtures(QVariantList({ first }));
+    prog->setDimmer(100);
+    prog->setColor(QColor("#0000ff"));
+    QVERIFY(prog->updateScene(quint32(all), { "intensity" }));
+    auto value = [&](int id, quint32 channel) { return int(qobject_cast<Scene *>(doc->function(quint32(id)))->value(first, channel)); };
+    QCOMPARE(sceneCount(all), everything);
+    QCOMPARE(value(all, dimmer), 100);
+    QCOMPARE(value(all, red), 255);
+    QCOMPARE(int(core.palettes()->sceneRefs(quint32(all)).count()), 8);
+    QVERIFY(prog->updateScene(quint32(all), { "colour" }));
+    QCOMPARE(value(all, red), 0);
+    // (the colour of that fixture is no longer the one of the palette)
+    QCOMPARE(int(core.palettes()->sceneRefs(quint32(all)).count()), 4);
+    QVERIFY(prog->updateScene(quint32(all), { "position", "beam", "fx" }) == false);
+    // the FX alone: it becomes a scene with FX and keeps its values
+    prog->setFx("dimmer", { { "mode", 1 } });
+    QVERIFY(prog->updateScene(quint32(all), { "colour" }));
+    QVERIFY(qobject_cast<Scene *>(doc->function(quint32(all))) != nullptr);
+    QVERIFY(prog->updateScene(quint32(all), { "fx" }));
+    FXScene *withFx = qobject_cast<FXScene *>(doc->function(quint32(all)));
+    QVERIFY(withFx != nullptr);
+    QCOMPARE(int(withFx->layers().count()), 1);
+    QCOMPARE(sceneCount(all), everything);
+    // (and its FX stay when another part is saved)
+    prog->clear();
+    prog->selectAll();
+    prog->setDimmer(50);
+    QVERIFY(prog->updateScene(quint32(all), { "intensity" }));
+    QCOMPARE(int(withFx->layers().count()), 1);
+    QCOMPARE(int(withFx->values().value(qMakePair(first, dimmer))), 50);
+
+    // the cues: recorded, updated, loaded over an edit
+    prog->clear();
+    prog->selectAll();
+    prog->setDimmer(200);
+    prog->setColor(QColor("#ff0000"));
+    const int list = lists->create("List", -1, -1, { "intensity" });
+    QVERIFY(list >= 0);
+    Cuelist *cl = qobject_cast<Cuelist *>(doc->function(quint32(list)));
+    auto cue = [&](int i) { return count(cl->cueAt(i).values.keys()); };
+    QCOMPARE(cue(0), QString("intensity 2"));
+    prog->setDimmer(50);
+    QCOMPARE(lists->recordCue(quint32(list), "2", { { "parts", QStringList({ "colour" }) } }), 1);
+    QCOMPARE(cue(1), QString("colour 8"));
+    prog->setPosition(0.3, 0.4);
+    QVERIFY(lists->updateCue(quint32(list), 1, { { "parts", QVariantList({ "position" }) } }));
+    QVERIFY2(cue(1).startsWith("colour 8, position "), qPrintable(cue(1)));
+    QVERIFY(lists->loadCue(quint32(list), 1, true));
+    QCOMPARE(lists->editing().value("index").toInt(), 1);
+    prog->setDimmer(10);
+    prog->setColor(QColor("#00ff00"));
+    prog->selectFixtures(QVariantList({ first }));
+    QVERIFY(lists->loadCue(quint32(list), 0, true, { "intensity" }));
+    // (the selection stays)
+    QCOMPARE(prog->selectionIds(), QList<quint32>({ first }));
+    QCOMPARE(int(prog->valueMap().value(qMakePair(first, dimmer))), 200);
+    QCOMPARE(int(prog->valueMap().value(qMakePair(first, red))), 0);
+    QCOMPARE(lists->editing().value("index").toInt(), 1);
+    QSignalSpy told(lists, SIGNAL(message(QString)));
+    const auto before = prog->valueMap();
+    QVERIFY(lists->loadCue(quint32(list), 0, true, { "colour", "fx" }) == false);
+    QCOMPARE(int(told.count()), 1);
+    QVERIFY(prog->valueMap() == before);
+    // (none selected: what came)
+    prog->selectFixtures(QVariantList());
+    QVERIFY(lists->loadCue(quint32(list), 0, true, { "intensity" }));
+    QCOMPARE(int(prog->selectionIds().count()), 2);
+}
+
+void Backend_Test::partsWired()
+{
+    // The chips and the dialog of the parts, as they are: all on, one off,
+    // the ones there is nothing of; none chosen does nothing
+    ScopedTestSettings scoped;
+    QTemporaryDir moduleDir;
+    QVERIFY(moduleDir.isValid());
+    const QString module = moduleDir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "components/PartChips.qml", "components/PartsDialog.qml", "components/AppButton.qml",
+                              "components/IconLabel.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"),
+                      "pragma Singleton\nimport QtQuick\nQtObject { readonly property QtObject settings: QtObject { readonly property string theme: \"dark\" } }\n"));
+    QVERIFY(writeUtf8(moduleDir.filePath(QStringLiteral("parts.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+
+Item {
+    id: root
+    width: 600
+    height: 400
+    property string got: "-"
+    readonly property bool opened: dialog.opened
+    readonly property string parts: chips.parts.join()
+    function ask(offered) { dialog.ask("Title", "Note", "Do", offered.split(","), (parts) => root.got = parts.join()) }
+    PartChips { id: chips; width: 500; offered: ["intensity", "colour", "fx"] }
+    PartsDialog { id: dialog }
+}
+)QML")));
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickView view;
+    QStringList warnings;
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &list) {
+        for (const QQmlError &error : list)
+            warnings.append(error.toString());
+    });
+    view.engine()->addImportPath(moduleDir.path());
+    view.setSource(QUrl::fromLocalFile(moduleDir.filePath(QStringLiteral("parts.qml"))));
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(view.errors().isEmpty() ? QString() : view.errors().first().toString()));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+    QQuickItem *root = view.rootObject();
+    // the button $name, of the page or of the dialog over it
+    auto button = [&](const char *name, bool inDialog) -> QQuickItem * {
+        QList<QQuickItem *> pending({ inDialog ? view.contentItem() : root });
+        while (pending.isEmpty() == false)
+        {
+            QQuickItem *item = pending.takeFirst();
+            if (inDialog && item == root)
+                continue;
+            if (item->objectName() == QLatin1String(name))
+                return item;
+            pending.append(item->childItems());
+        }
+        return nullptr;
+    };
+    auto click = [&](const char *name, bool inDialog) {
+        QQuickItem *item = button(name, inDialog);
+        if (item == nullptr)
+            return false;
+        QTest::mouseClick(&view, Qt::LeftButton, Qt::NoModifier,
+                          item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+        return true;
+    };
+
+    // only some parts recorded or updated: the programmer keeps the rest; and
+    // Enter with none chosen does nothing
+    const QString dialog = readUtf8(DTC_QML "/programmer/RecordDialog.qml");
+    QVERIFY(dialog.contains("clearAfterRecord && (dialog.everything || partChips.parts.length === 0)"));
+    QVERIFY(dialog.contains("partChips.offered.length > 0 && !partChips.some)"));
+    for (const char *name : { "/scenes/CuelistView.qml", "/programmer/ProgrammerPage.qml" })
+        QVERIFY2(readUtf8(QStringLiteral(DTC_QML) + QLatin1String(name)).contains("clearAfterRecord && !(parts && parts.length > 0))"), name);
+
+    // everything on: no parts to say; one off: the others
+    QCOMPARE(root->property("parts").toString(), QString());
+    QVERIFY(button("part_position", false)->property("enabled").toBool() == false);
+    QTRY_VERIFY(button("part_colour", false)->width() > 0);
+    QVERIFY(click("part_colour", false));
+    QTRY_COMPARE(root->property("parts").toString(), QString("intensity,fx"));
+    QVERIFY(click("part_colour", false));
+    QTRY_COMPARE(root->property("parts").toString(), QString());
+
+    // the dialog: none chosen first
+    QMetaObject::invokeMethod(root, "ask", Q_ARG(QVariant, "intensity,colour,fx"));
+    QTRY_VERIFY(root->property("opened").toBool());
+    QVERIFY(button("partsAccept", true)->property("enabled").toBool() == false);
+    QVERIFY(click("part_colour", true));
+    QTRY_VERIFY(button("partsAccept", true)->property("enabled").toBool());
+    QVERIFY(click("partsAccept", true));
+    QTRY_COMPARE(root->property("got").toString(), QString("colour"));
+    QTRY_VERIFY(root->property("opened").toBool() == false);
+    // one alone: chosen already
+    QMetaObject::invokeMethod(root, "ask", Q_ARG(QVariant, "fx"));
+    QTRY_VERIFY(root->property("opened").toBool());
+    QTRY_VERIFY(button("partsAccept", true)->property("enabled").toBool());
+    QVERIFY(click("partsAccept", true));
+    QTRY_COMPARE(root->property("got").toString(), QString("fx"));
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+
+    // the windows give what was chosen
+    const QString record = qmlCode(readUtf8(DTC_QML "/programmer/RecordDialog.qml"));
+    QCOMPARE(record.count("partChips.parts"), 4);
+    QVERIFY(qmlCode(readUtf8(DTC_QML "/scenes/CuelistView.qml")).contains("Core.cuelists.loadCue(view.fid, view.current, true, parts)"));
 }
 
 #include "backend_test.moc"

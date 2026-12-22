@@ -73,7 +73,8 @@ Popup {
     }
 
     function finished(text) {
-        if (Core.settings.clearAfterRecord)
+        // (only some parts of it: the rest isn't recorded anywhere)
+        if (Core.settings.clearAfterRecord && (dialog.everything || partChips.parts.length === 0))
             Core.programmer.clear()
         if (text.length > 0)
             dialog.recorded(text)
@@ -86,6 +87,9 @@ Popup {
     }
 
     function record() {
+        // (Enter, with no part chosen)
+        if (!dialog.everything && partChips.offered.length > 0 && !partChips.some)
+            return
         const name = nameField.text.trim()
         if (dialog.everything) {
             // (the highlight isn't part of the look: off first)
@@ -97,13 +101,13 @@ Popup {
             return
         }
         if (dialog.target === -2) {
-            if (Core.programmer.recordScene(name, zoneCombo.currentIndex - 1, prioritySpin.value) >= 0)
+            if (Core.programmer.recordScene(name, zoneCombo.currentIndex - 1, prioritySpin.value, partChips.parts) >= 0)
                 finished("")
             dialog.close()
             return
         }
         if (dialog.target === -1) {
-            const id = Core.cuelists.create(name, zoneCombo.currentIndex - 1, prioritySpin.value)
+            const id = Core.cuelists.create(name, zoneCombo.currentIndex - 1, prioritySpin.value, partChips.parts)
             if (id < 0)
                 return
             let text = qsTr("New cuelist with cue 1")
@@ -125,7 +129,7 @@ Popup {
         const cuelistId = dialog.target
         const cuelistName = dialog.targetName
         const number = cueField.text.trim()
-        const opts = { name: name, cueOnly: cueOnlyCheck.checked, block: blockCheck.checked }
+        const opts = { name: name, cueOnly: cueOnlyCheck.checked, block: blockCheck.checked, parts: partChips.parts }
         const index = Core.cuelists.recordCue(cuelistId, number, Object.assign({ existing: "ask" }, opts))
         if (index === -2) {
             dialog.close()
@@ -143,6 +147,8 @@ Popup {
         cueOnlyCheck.checked = false
         blockCheck.checked = false
         onPlaybackCheck.checked = true
+        partChips.offered = Core.programmer.heldParts()
+        partChips.chosen = partChips.all
         zoneCombo.model = zoneNames()
         zoneCombo.currentIndex = Core.zones.count > 0 ? 1 : 0
         prioritySpin.value = Core.settings.defaultPriority
@@ -261,6 +267,14 @@ Popup {
             }
         }
 
+        // only some of what the programmer holds
+        Text { visible: partChips.visible; text: qsTr("What to record"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
+        PartChips {
+            id: partChips
+            Layout.fillWidth: true
+            visible: !dialog.everything && offered.length > 1
+        }
+
         // a cue
         CheckBox {
             id: cueOnlyCheck
@@ -321,7 +335,7 @@ Popup {
                 iconGlyph: Theme.iconRecord
                 accentColor: Theme.danger
                 primary: true
-                enabled: !(dialog.everything && Core.programmer.highlight)
+                enabled: dialog.everything ? !Core.programmer.highlight : partChips.some || partChips.offered.length === 0
                 onClicked: dialog.record()
             }
         }

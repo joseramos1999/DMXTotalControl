@@ -1931,6 +1931,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Time of cue %1</source>
         <translation>Hora de la cue %1</translation>
     </message>
+    <message>
+        <source>Cue %1 has nothing of that</source>
+        <translation>La cue %1 no tiene nada de eso</translation>
+    </message>
 </context>
 <context>
     <name>CuelistOptions</name>
@@ -2567,6 +2571,26 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>This cue&apos;s time is before the cue before it</source>
         <translation>La hora de esta cue es anterior a la de la cue de antes</translation>
+    </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Solo unos atributos…</translation>
+    </message>
+    <message>
+        <source>Update cue %1</source>
+        <translation>Actualizar la cue %1</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the cue (the next cues follow).</source>
+        <translation>En la cue entra solo lo que el programador tiene de estos atributos (sigue en las siguientes).</translation>
+    </message>
+    <message>
+        <source>Load from cue %1</source>
+        <translation>Cargar de la cue %1</translation>
+    </message>
+    <message>
+        <source>What the stage shows on the cue goes over what the programmer holds; the rest of the programmer stays.</source>
+        <translation>Lo que muestra el escenario en la cue entra encima de lo que tiene el programador; lo demás del programador se queda.</translation>
     </message>
 </context>
 <context>
@@ -5591,6 +5615,22 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>%n fixture sin dimmer: el FX atenúa su color (un dimmer virtual).</numerusform>
             <numerusform>%n fixtures sin dimmer: el FX atenúa su color (un dimmer virtual).</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Solo unos atributos…</translation>
+    </message>
+    <message>
+        <source>Save in this scene</source>
+        <translation>Guardar en esta escena</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the scene; the rest of the scene stays.</source>
+        <translation>En la escena entra solo lo que el programador tiene de estos atributos; el resto de la escena se queda como está.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
     </message>
 </context>
 <context>
@@ -10236,6 +10276,36 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
 </context>
 <context>
+    <name>PartChips</name>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensidad</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Posición</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Haz</translation>
+    </message>
+    <message>
+        <source>FX</source>
+        <translation>FX</translation>
+    </message>
+</context>
+<context>
+    <name>PartsDialog</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
     <name>PatchPage</name>
     <message>
         <source>New selection</source>
@@ -12072,6 +12142,18 @@ Añádelos en la página Patch.</translation>
         <source>Isolate its group</source>
         <translation>Aislar su grupo</translation>
     </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Solo unos atributos…</translation>
+    </message>
+    <message>
+        <source>Update cue %1</source>
+        <translation>Actualizar la cue %1</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the cue (the next cues follow).</source>
+        <translation>En la cue entra solo lo que el programador tiene de estos atributos (sigue en las siguientes).</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -12674,6 +12756,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Record</source>
         <translation>Grabar</translation>
+    </message>
+    <message>
+        <source>What to record</source>
+        <translation>Qué grabar</translation>
     </message>
 </context>
 <context>
@@ -15715,6 +15801,22 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Steps play their channels through this scene: it can&apos;t take FX. Record the programmer as a new scene.</source>
         <translation>Los pasos reproducen sus canales a través de esta escena: no admite FX. Graba el programador como una escena nueva.</translation>
+    </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Solo unos atributos…</translation>
+    </message>
+    <message>
+        <source>Save in this scene</source>
+        <translation>Guardar en esta escena</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the scene; the rest of the scene stays.</source>
+        <translation>En la escena entra solo lo que el programador tiene de estos atributos; el resto de la escena se queda como está.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
     </message>
 </context>
 <context>

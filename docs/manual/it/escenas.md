@@ -66,7 +66,7 @@ Per modificarla:
 
 1. Premi **«Modifica nel programmatore»**: viene caricata in Programma.
 2. Cambia ciò che vuoi.
-3. Torna in Scene e premi **«Salva il programmatore in questa scena»**.
+3. Torna in Scene e premi **«Salva il programmatore in questa scena»**. Con **«Solo alcuni attributi…»** entra nella scena solo ciò che scegli (per esempio la posizione) di ciò che ha il programmatore, e il resto della scena resta com'è.
 
 Se salvi degli FX in una scena statica, diventa una scena FX.
 
@@ -358,8 +358,8 @@ Mentre una cue è in dissolvenza, l'intestazione mostra anche **«Tempo dal vivo
 ### Registrare e modificare le cue
 
 - **«Registra la cue N»**: il programmatore diventa una nuova cue dopo quella selezionata, solo con ciò che cambia rispetto a ciò che eredita.
-- **«Aggiorna ▾»**: unisce il programmatore alla cue selezionata: **«Aggiorna la cue N (vale anche per le successive)»** o **«Solo questa cue (le successive mantengono il loro aspetto)»**. Con «Solo questa cue», le successive mantengono anche i loro FX: un FX nuovo viene rilasciato nella cue seguente, e uno che cambia vi torna com'era.
-- **«Carica ▾»** (o doppio clic su una cue): la porta nel programmatore: **«Ciò che mostra il palco nella cue N»** o **«Solo ciò che cambia la cue N»**. Poi aggiornala dalla barra «Modifica della cue…» di Programma.
+- **«Aggiorna ▾»**: unisce il programmatore alla cue selezionata: **«Aggiorna la cue N (vale anche per le successive)»** o **«Solo questa cue (le successive mantengono il loro aspetto)»**. Con «Solo questa cue», le successive mantengono anche i loro FX: un FX nuovo viene rilasciato nella cue seguente, e uno che cambia vi torna com'era. **«Solo alcuni attributi…»** mette nella cue solo quelli che scegli (per esempio il colore), e il resto della cue non cambia.
+- **«Carica ▾»** (o doppio clic su una cue): la porta nel programmatore: **«Ciò che mostra il palco nella cue N»** o **«Solo ciò che cambia la cue N»**. Poi aggiornala dalla barra «Modifica della cue…» di Programma. **«Solo alcuni attributi…»** mette solo quelli che scegli di ciò che mostra il palco in quella cue (per esempio il colore della cue 3) sopra ciò che ha il programmatore, che continua a modificare la cue che modificava.
 - **«Togli ▾»**: con i canali del programmatore, **«Togli dalla cue N i canali del programmatore (tornano a ereditare)»** o **«[Rilascia] i canali del programmatore nella cue N»** (da quella cue tornano a ciò che c'è sotto: altre scene o il loro valore di riposo).
 - **Copia** alla fine: **«Copia ciò che cambia la cue N»** o **«Copia tutto l'aspetto della cue N (cue di blocco)»**.
 - **«Numero…»**: un altro numero per la cue selezionata. Spostare una cue cambia ciò che ereditano quelle che vengono dopo.

@@ -66,13 +66,14 @@ Item {
         const f = Core.functions.find(x => x.id === editing.id)
         return f ? f.name : ""
     }
-    function updateEditing(cueOnly) {
+    function updateEditing(cueOnly, parts) {
         const e = editing
         if (e.id === undefined)
             return
-        if (Core.cuelists.updateCue(e.id, e.index, { cueOnly: cueOnly })) {
+        if (Core.cuelists.updateCue(e.id, e.index, { cueOnly: cueOnly, parts: parts || [] })) {
             page.message(qsTr("Cue %1 of %2 updated").arg(e.number).arg(editingList), false)
-            if (Core.settings.clearAfterRecord)
+            // (only some parts of it: the rest isn't recorded anywhere)
+            if (Core.settings.clearAfterRecord && !(parts && parts.length > 0))
                 Core.programmer.clear()
         }
     }
@@ -440,6 +441,13 @@ Item {
                             text: qsTr("Only this cue (the next cues keep their look)")
                             glyph: Theme.iconSave
                             onTriggered: page.updateEditing(true)
+                        }
+                        ActionMenuItem {
+                            text: qsTr("Only some attributes…")
+                            glyph: Theme.iconSave
+                            onTriggered: partsDialog.ask(qsTr("Update cue %1").arg(page.editing.number || ""),
+                                                         qsTr("Only what the programmer holds of these goes into the cue (the next cues follow)."),
+                                                         qsTr("Update"), Core.programmer.heldParts(), (parts) => page.updateEditing(false, parts))
                         }
                     }
                 }
@@ -1065,6 +1073,7 @@ Item {
         }
     }
 
+    PartsDialog { id: partsDialog }
     RecordDialog {
         id: recordDialog
         onRecorded: (text) => page.message(text, false)

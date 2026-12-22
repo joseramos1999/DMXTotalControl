@@ -63,8 +63,10 @@ public:
      * Cuelists
      *********************************************************************/
     /** A new cuelist with the programmer as cue 1. $priority -1: the default
-     *  of the functions. @return its ID, or -1 (empty programmer) */
-    Q_INVOKABLE int create(const QString &name, int zoneIndex = -1, int priority = -1);
+     *  of the functions. $parts: only those (Programmer::partOf), as the
+     *  "parts" of $opts below. @return its ID, or -1 (empty programmer) */
+    Q_INVOKABLE int create(const QString &name, int zoneIndex = -1, int priority = -1,
+                           const QStringList &parts = QStringList());
     /** [{ uid, index, number, name, note, trigger ("go", "follow", "wait"),
      *  triggerTime, fade, downFade (-1: same as fade), delay, curve
      *  ("linear", "smooth", "slowstart", "faststart"), skip, block, noMib
@@ -121,8 +123,9 @@ public:
      */
     Q_INVOKABLE bool updateCue(quint32 id, int index, const QVariantMap &opts = QVariantMap());
     /** Put a cue in the programmer to edit it: what the stage shows on it
-     *  ($tracked), or only what the cue holds */
-    Q_INVOKABLE bool loadCue(quint32 id, int index, bool tracked = true);
+     *  ($tracked), or only what the cue holds. Only $parts of it: over what
+     *  the programmer holds, which goes on editing the cue it edits */
+    Q_INVOKABLE bool loadCue(quint32 id, int index, bool tracked = true, const QStringList &parts = QStringList());
     /** Remove values from a cue: the channels and FX of the
      *  programmer leave the cue (they track from before again) */
     Q_INVOKABLE bool removeFromCue(quint32 id, int index);
@@ -295,7 +298,7 @@ private:
     Cuelist *cuelist(quint32 id) const;
     void touch(quint32 id);
     /** The programmer: values, palette references and FX */
-    QHash<Cuelist::Key, uchar> programmerValues() const;
+    QHash<Cuelist::Key, uchar> programmerValues(const QStringList &parts) const;
     QHash<Cuelist::Key, int> programmerRefs() const;
     /** A new cue at $number with the programmer, against what it tracks */
     int recordNew(Cuelist *cl, int number, const QVariantMap &opts);
@@ -303,7 +306,7 @@ private:
      *  it runs, else 5 s after the cue before it with a time (the first: 0) */
     static int newCueTime(const Cuelist *cl, int index);
     /** The programmer values and FX that differ from $before ($block: all of them) */
-    void fillDelta(Cuelist::Cue &cue, const Cuelist::State &before, bool block) const;
+    void fillDelta(Cuelist::Cue &cue, const Cuelist::State &before, bool block, const QStringList &parts) const;
     /** Takes keys and FX slots out of a cue; $release: they become releases */
     static bool takeOut(Cuelist::Cue &cue, const QSet<Cuelist::Key> &keys,
                         const QSet<Cuelist::FxKey> &slotKeys, bool release);

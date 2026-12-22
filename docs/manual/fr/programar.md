@@ -388,7 +388,7 @@ Appuyez sur **« Enregistrer… »** :
    - **Une cuelist existante** : le programmeur est enregistré comme une de ses cues. La cuelist sélectionnée est choisie par défaut.
 2. Tapez le **Nom** (et, pour une cue, le numéro dans **Cue** : vide, le suivant ; `2.5` va entre la 2 et la 3).
 3. Pour une nouvelle scène ou cuelist : **« Ajouter au groupe »** (ou « Aucun groupe ») et **« Priorité (0-10) »**.
-4. Pour une cue : **« Cette cue seulement (ce qu’elle change ne passe pas aux suivantes) »** et **« Toutes les valeurs (cue bloc) »** (aussi les valeurs égales à ce dont elle hérite, pour qu’elle reste identique quoi que fassent les cues précédentes).
+4. Pour une cue : **« Cette cue seulement (ce qu’elle change ne passe pas aux suivantes) »** et **« Toutes les valeurs (cue bloc) »** (aussi les valeurs égales à ce dont elle hérite, pour qu’elle reste identique quoi que fassent les cues précédentes). Si le programmeur contient plus d’un type d’attribut, **« Quoi enregistrer »** permet de n’en choisir que certains : **Intensité**, **Couleur**, **Position**, **Faisceau** et **FX** (les FX sans les valeurs de leur canal, qui vont avec leur attribut). À l’ouverture de la fenêtre, tout est coché. Si vous n’enregistrez ou ne mettez à jour que certains attributs, le programmeur n’est pas vidé et garde le reste.
 5. Appuyez sur **« Enregistrer »** (ou « Enregistrer la cue N »).
 
 Une cue ne garde que ce que le programmeur change par rapport à ce que les cues précédentes laissent sur scène. Si le numéro de cue existe déjà, le programme demande quoi faire : **« Fusionner »** (le programmeur entre dans la cue), **« Remplacer »** (la cue ne garde que ce qui vient du programmeur ; son nom et ses temps restent) ou **« Insérer après »** (une nouvelle cue entre celle-ci et la suivante).
@@ -406,7 +406,7 @@ Le menu **« Snapshot »** contient :
 ### Modifier des scènes et des cues
 
 - **Une scène statique ou FX** : depuis Direct ou Scènes, **« Modifier dans le programmeur »** la charge dans le programmeur. Changez ce que vous voulez puis, dans [Scènes](escenas.md), appuyez sur **« Enregistrer le programmeur dans cette scène »**.
-- **Une cue** : quand vous la chargez (double-clic sur la cue dans Scènes, « Charger », ou `CUE 3`), une barre « Modification de la cue 3 de « Chanson 1 » » apparaît. Changez les valeurs et appuyez sur **« Mettre à jour ▾ »** : **« Mettre à jour la cue 3 (se propage aux suivantes) »** ou **« Cette cue seulement (les suivantes gardent leur aspect) »**. La **×** arrête la modification de la cue (le programmeur garde ses valeurs).
+- **Une cue** : quand vous la chargez (double-clic sur la cue dans Scènes, « Charger », ou `CUE 3`), une barre « Modification de la cue 3 de « Chanson 1 » » apparaît. Changez les valeurs et appuyez sur **« Mettre à jour ▾ »** : **« Mettre à jour la cue 3 (se propage aux suivantes) »** ou **« Cette cue seulement (les suivantes gardent leur aspect) »**. La **×** arrête la modification de la cue (le programmeur garde ses valeurs). **« Seulement certains attributs… »** ne met dans la cue que ceux que vous choisissez (la couleur, par exemple), et le reste de la cue ne change pas.
 
 ## Vider le programmeur
 

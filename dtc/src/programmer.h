@@ -280,13 +280,25 @@ public:
     /*********************************************************************
      * Record
      *********************************************************************/
+    /** The part of a look $channel is: "intensity", "colour", "position" or
+     *  "beam" (the attribute times of the cues; what is none of them goes
+     *  with the beam). The FX are a part of their own, "fx" */
+    static QString partOf(const QLCChannel *channel);
+    /** The parts the programmer holds something of */
+    Q_INVOKABLE QStringList heldParts() const;
+    /** What it holds of $parts (none given: everything) */
+    QMap<QPair<quint32, quint32>, uchar> valuesIn(const QStringList &parts) const;
+    QList<FXScene::Layer> fxIn(const QStringList &parts) const;
     /** Store the programmer in a new scene, optionally adding it to a zone.
-     *  @return the new scene ID, or -1 on error */
-    Q_INVOKABLE int recordScene(const QString &name, int zoneIndex = -1, int priority = -1);
+     *  Only $parts of it, when given. @return the new scene ID, or -1 on error */
+    Q_INVOKABLE int recordScene(const QString &name, int zoneIndex = -1, int priority = -1,
+                                const QStringList &parts = QStringList());
     /** Overwrite the values of an existing scene with the programmer (with
      *  FX a static scene becomes an FX scene with its ID, except the scene
-     *  steps play their channels through: false) */
-    Q_INVOKABLE bool updateScene(quint32 sceneId);
+     *  steps play their channels through: false). With $parts, only what the
+     *  programmer holds of them goes in, over the scene: the rest of it stays
+     *  (the FX, as a whole) */
+    Q_INVOKABLE bool updateScene(quint32 sceneId, const QStringList &parts = QStringList());
     /** Snapshot: the live edits into an existing scene, over its values on the same channels */
     Q_INVOKABLE bool mergeIntoScene(quint32 sceneId);
     /** Snapshot: everything that leaves the software, on every fixture with light or values,
@@ -305,14 +317,21 @@ public:
      * Replace the programmer with a look to edit (a scene, a step, a cue):
      * its values, its FX (with none, the FX of before stop: the next update
      * would record them) and the palettes of its values. $fixtures are
-     * selected in that order, then the other fixtures with values or FX.
+     * selected in that order, then (with $others) the other fixtures with
+     * values or FX.
      * It is not a clear(): cleared() is not emitted
      */
     void loadState(const QMap<QPair<quint32, quint32>, uchar> &values, const QList<quint32> &fixtures,
-                   const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs);
+                   const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs, bool others = true);
+    /** Put $parts of a look over what the programmer holds (the FX, instead
+     *  of its FX): the rest of it stays, and the selection (none: what
+     *  came). @return false: the look has none */
+    bool loadParts(const QMap<QPair<quint32, quint32>, uchar> &values, const QList<FXScene::Layer> &fx,
+                   const QHash<QPair<quint32, quint32>, int> &refs, const QStringList &parts);
     QList<quint32> selectionIds() const;
     /** The fixtures with values: the selected ones in selection order, then the others */
     QList<quint32> valueFixturesInOrder() const;
+    QList<quint32> fixturesInOrder(const QMap<QPair<quint32, quint32>, uchar> &values) const;
 
     /*********************************************************************
      * FX: waves on the parameters of the selection, played live
@@ -732,6 +751,11 @@ private:
      * lights it: no level, colour, beam, palette, highlight nor FX. Its
      * channels aren't listed
      *********************************************************************/
+    /** The look of a scene (static or with FX), to edit it or to change part of it */
+    bool readScene(quint32 sceneId, QMap<QPair<quint32, quint32>, uchar> &values, QList<quint32> &fixtures,
+                   QList<FXScene::Layer> &layers, QHash<QPair<quint32, quint32>, int> &refs) const;
+    /** Is $key in one of $parts? */
+    bool isIn(const QPair<quint32, quint32> &key, const QStringList &parts) const;
     /** A look is being loaded (loadState) */
     bool m_lookLoading = false;
     /** The stand-ins that got values: given their definition (the same

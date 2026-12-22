@@ -66,7 +66,7 @@ So ändern Sie sie:
 
 1. Drücken Sie **„Im Programmer bearbeiten“**: Sie wird unter Programmieren geladen.
 2. Ändern Sie, was Sie möchten.
-3. Gehen Sie zurück zu Szenen und drücken Sie **„Programmer in dieser Szene speichern“**.
+3. Gehen Sie zurück zu Szenen und drücken Sie **„Programmer in dieser Szene speichern“**. Mit **„Nur einige Attribute…“** geht nur das Gewählte (zum Beispiel die Position) von dem, was der Programmer enthält, in die Szene, und der Rest der Szene bleibt, wie er ist.
 
 Speichern Sie FX in einer statischen Szene, wird sie zu einer FX-Szene.
 
@@ -358,8 +358,8 @@ Während ein Cue überblendet, zeigt der Kopf auch **„Live-Zeit“**: die Zeit
 ### Cues aufnehmen und bearbeiten
 
 - **„Cue N aufnehmen“**: Der Programmer wird zu einem neuen Cue nach dem ausgewählten, nur mit dem, was sich gegenüber den übernommenen Werten ändert.
-- **„Aktualisieren ▾“**: führt den Programmer mit dem ausgewählten Cue zusammen: **„Cue N aktualisieren (auch für die folgenden Cues)“** oder **„Nur dieser Cue (die folgenden Cues behalten ihren Look)“**. Mit „Nur dieser Cue“ behalten die folgenden Cues auch ihre FX: Ein neuer FX wird im nächsten Cue freigegeben, und einer, der sich ändert, kommt dort so zurück, wie er war.
-- **„Laden ▾“** (oder Doppelklick auf einen Cue): lädt ihn in den Programmer: **„Was die Bühne bei Cue N zeigt“** oder **„Nur, was Cue N ändert“**. Aktualisieren Sie ihn danach über die Leiste „Cue … wird bearbeitet“ unter Programmieren.
+- **„Aktualisieren ▾“**: führt den Programmer mit dem ausgewählten Cue zusammen: **„Cue N aktualisieren (auch für die folgenden Cues)“** oder **„Nur dieser Cue (die folgenden Cues behalten ihren Look)“**. Mit „Nur dieser Cue“ behalten die folgenden Cues auch ihre FX: Ein neuer FX wird im nächsten Cue freigegeben, und einer, der sich ändert, kommt dort so zurück, wie er war. **„Nur einige Attribute…“** übernimmt nur die gewählten in den Cue (zum Beispiel die Farbe), und der Rest des Cues ändert sich nicht.
+- **„Laden ▾“** (oder Doppelklick auf einen Cue): lädt ihn in den Programmer: **„Was die Bühne bei Cue N zeigt“** oder **„Nur, was Cue N ändert“**. Aktualisieren Sie ihn danach über die Leiste „Cue … wird bearbeitet“ unter Programmieren. **„Nur einige Attribute…“** legt nur die gewählten von dem, was die Bühne bei diesem Cue zeigt (zum Beispiel die Farbe von Cue 3), über das, was der Programmer enthält; er bearbeitet weiter den Cue, den er bearbeitet hat.
 - **„Entfernen ▾“**: mit den Kanälen des Programmers **„Kanäle des Programmers aus Cue N entfernen (sie werden wieder übernommen)“** oder **„Kanäle des Programmers in Cue N [freigeben]“** (ab diesem Cue kehren sie zu dem zurück, was darunter liegt: andere Szenen oder ihr Ruhewert).
 - **Kopieren** ans Ende: **„Kopieren, was Cue N ändert“** oder **„Ganzen Look von Cue N kopieren (Block-Cue)“**.
 - **„Nummer…“**: eine andere Nummer für den ausgewählten Cue. Das Verschieben eines Cues ändert, was die folgenden Cues übernehmen.

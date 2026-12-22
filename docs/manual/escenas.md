@@ -66,7 +66,7 @@ Para cambiarla:
 
 1. Pulsa **«Editar en el programador»**: se carga en Programar.
 2. Cambia lo que quieras.
-3. Vuelve a Escenas y pulsa **«Guardar el programador en esta escena»**.
+3. Vuelve a Escenas y pulsa **«Guardar el programador en esta escena»**. Con **«Solo unos atributos…»** entra en la escena solo lo que elijas (por ejemplo, la posición) de lo que tiene el programador, y el resto de la escena se queda como está.
 
 Si guardas FX en una escena estática, pasa a ser una escena FX.
 
@@ -358,8 +358,8 @@ Mientras una cue hace su fundido, la cabecera muestra también **«Tiempo en viv
 ### Grabar y editar cues
 
 - **«Grabar la cue N»**: el programador se convierte en una cue nueva tras la seleccionada, solo con lo que cambia respecto a lo que hereda.
-- **«Actualizar ▾»**: fusiona el programador con la cue seleccionada: **«Actualizar la cue N (sigue en las siguientes)»** o **«Solo esta cue (las siguientes mantienen su aspecto)»**. Con «Solo esta cue», las siguientes mantienen también sus FX: un FX nuevo se libera en la cue siguiente, y uno que cambia vuelve en ella como estaba.
-- **«Cargar ▾»** (o doble clic en una cue): la lleva al programador: **«Lo que muestra el escenario en la cue N»** o **«Solo lo que cambia la cue N»**. Después, actualízala desde la barra «Editando la cue…» de Programar.
+- **«Actualizar ▾»**: fusiona el programador con la cue seleccionada: **«Actualizar la cue N (sigue en las siguientes)»** o **«Solo esta cue (las siguientes mantienen su aspecto)»**. Con «Solo esta cue», las siguientes mantienen también sus FX: un FX nuevo se libera en la cue siguiente, y uno que cambia vuelve en ella como estaba. **«Solo unos atributos…»** mete en la cue solo los que elijas (por ejemplo, el color), y el resto de la cue no cambia.
+- **«Cargar ▾»** (o doble clic en una cue): la lleva al programador: **«Lo que muestra el escenario en la cue N»** o **«Solo lo que cambia la cue N»**. Después, actualízala desde la barra «Editando la cue…» de Programar. **«Solo unos atributos…»** pone solo los que elijas de lo que muestra el escenario en esa cue (por ejemplo, el color de la cue 3) encima de lo que tiene el programador, que sigue editando la cue que editaba.
 - **«Sacar ▾»**: con los canales del programador, **«Quitar de la cue N los canales del programador (vuelven a heredar)»** o **«[Liberar] los canales del programador en la cue N»** (desde esa cue vuelven a lo que hay debajo: otras escenas o su valor de reposo).
 - **Copiar** al final: **«Copiar lo que cambia la cue N»** o **«Copiar todo el aspecto de la cue N (cue de bloqueo)»**.
 - **«Número…»**: otro número para la cue seleccionada. Mover una cue cambia lo que heredan las que van detrás.

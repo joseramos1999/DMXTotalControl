@@ -526,9 +526,9 @@ void CuelistEditor::slotFunctionReplaced(quint32 id)
  * The programmer
  *********************************************************************/
 
-QHash<Key, uchar> CuelistEditor::programmerValues() const
+QHash<Key, uchar> CuelistEditor::programmerValues(const QStringList &parts) const
 {
-    const QMap<Key, uchar> &values = m_programmer->valueMap();
+    const QMap<Key, uchar> values = m_programmer->valuesIn(parts);
     QHash<Key, uchar> hash;
     hash.reserve(values.count());
     for (auto it = values.cbegin(); it != values.cend(); ++it)
@@ -558,9 +558,9 @@ QSet<FxKey> CuelistEditor::programmerSlots() const
     return slotKeys;
 }
 
-void CuelistEditor::fillDelta(Cuelist::Cue &cue, const Cuelist::State &before, bool block) const
+void CuelistEditor::fillDelta(Cuelist::Cue &cue, const Cuelist::State &before, bool block, const QStringList &parts) const
 {
-    const QHash<Key, uchar> values = programmerValues();
+    const QHash<Key, uchar> values = programmerValues(parts);
     const QHash<Key, int> refs = programmerRefs();
     for (auto it = values.cbegin(); it != values.cend(); ++it)
     {
@@ -577,7 +577,7 @@ void CuelistEditor::fillDelta(Cuelist::Cue &cue, const Cuelist::State &before, b
 
     // the FX the cues before already play (the programmer holds them when
     // the tracked state was loaded, maybe on fewer fixtures) stay out too
-    for (const FXScene::Layer &layer : m_programmer->fxLayerList())
+    for (const FXScene::Layer &layer : m_programmer->fxIn(parts))
     {
         if (block || tracksIn(layer, before.fx) == false)
             cue.fx.append(layer);
@@ -588,10 +588,10 @@ void CuelistEditor::fillDelta(Cuelist::Cue &cue, const Cuelist::State &before, b
  * Cuelists
  *********************************************************************/
 
-int CuelistEditor::create(const QString &name, int zoneIndex, int priority)
+int CuelistEditor::create(const QString &name, int zoneIndex, int priority, const QStringList &parts)
 {
-    const QHash<Key, uchar> values = programmerValues();
-    const QList<FXScene::Layer> fx = m_programmer->fxLayerList();
+    const QHash<Key, uchar> values = programmerValues(parts);
+    const QList<FXScene::Layer> fx = m_programmer->fxIn(parts);
     if (values.isEmpty() && fx.isEmpty())
     {
         emit message(tr("Set some values in the programmer first: they become cue 1"));
@@ -957,7 +957,7 @@ int CuelistEditor::recordCue(quint32 id, const QString &number, const QVariantMa
         cue.releases.clear();
         cue.fx.clear();
         cue.fxReleases.clear();
-        fillDelta(cue, cl->stateBefore(existing), cue.block);
+        fillDelta(cue, cl->stateBefore(existing), cue.block, opts.value("parts").toStringList());
         if (cl->replaceCue(cue) == false)
             return -1;
         if (cue.values.isEmpty() && cue.fx.isEmpty())
@@ -1009,7 +1009,7 @@ int CuelistEditor::recordNew(Cuelist *cl, int number, const QVariantMap &opts)
     // DMX Total Control: a Timecode list gives it a time on its clock
     if (cl->mode() == Cuelist::ModeTimecode)
         cue.time = newCueTime(cl, index);
-    fillDelta(cue, cl->stateBefore(index), cue.block);
+    fillDelta(cue, cl->stateBefore(index), cue.block, opts.value("parts").toStringList());
 
     const int added = cl->addCue(cue);
     if (added < 0)
@@ -1045,8 +1045,9 @@ bool CuelistEditor::updateCue(quint32 id, int index, const QVariantMap &opts)
         return false;
 
     EditScope scope(this, id, tr("Update cue %1").arg(Cuelist::numberToString(cl->cueAt(index).number)));
-    const QHash<Key, uchar> values = programmerValues();
-    QList<FXScene::Layer> layers = m_programmer->fxLayerList();
+    const QStringList parts = opts.value("parts").toStringList();
+    const QHash<Key, uchar> values = programmerValues(parts);
+    QList<FXScene::Layer> layers = m_programmer->fxIn(parts);
     if (values.isEmpty() && layers.isEmpty())
     {
         emit message(tr("The programmer is empty: there is nothing to update"));
@@ -1248,7 +1249,7 @@ bool CuelistEditor::updateCue(quint32 id, int index, const QVariantMap &opts)
     return true;
 }
 
-bool CuelistEditor::loadCue(quint32 id, int index, bool tracked)
+bool CuelistEditor::loadCue(quint32 id, int index, bool tracked, const QStringList &parts)
 {
     Cuelist *cl = cuelist(id);
     if (cl == nullptr || index < 0 || index >= cl->cueCount())
@@ -1270,6 +1271,13 @@ bool CuelistEditor::loadCue(quint32 id, int index, bool tracked)
     QMap<Key, uchar> sorted;
     for (auto it = values.cbegin(); it != values.cend(); ++it)
         sorted.insert(it.key(), it.value());
+    if (parts.isEmpty() == false)
+    {
+        if (m_programmer->loadParts(sorted, fx, refs, parts))
+            return true;
+        emit message(tr("Cue %1 has nothing of that").arg(Cuelist::numberToString(cue.number)));
+        return false;
+    }
     QList<quint32> fixtures;
     for (auto it = sorted.cbegin(); it != sorted.cend(); ++it)
         if (fixtures.contains(it.key().first) == false)

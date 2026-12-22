@@ -183,13 +183,22 @@ Item {
             Core.programmer.clear()
     }
     /** Update: the programmer into the selected cue; then cleared, as every Record and Update */
-    function updateCue(cueOnly) {
-        if (Core.cuelists.updateCue(fid, current, { cueOnly: cueOnly }) && Core.settings.clearAfterRecord)
+    function updateCue(cueOnly, parts) {
+        // (only some parts of it: the rest isn't recorded anywhere)
+        if (Core.cuelists.updateCue(fid, current, { cueOnly: cueOnly, parts: parts || [] })
+                && Core.settings.clearAfterRecord && !(parts && parts.length > 0))
             Core.programmer.clear()
     }
     function loadCue(index, tracked) {
         if (Core.cuelists.loadCue(fid, index, tracked))
             selected = [index]
+    }
+    /** Only some parts of the selected cue: over what the programmer holds */
+    function askLoadParts() {
+        partsDialog.ask(qsTr("Load from cue %1").arg(currentCue.number || ""),
+                        qsTr("What the stage shows on the cue goes over what the programmer holds; the rest of the programmer stays."),
+                        qsTr("Load"), ["intensity", "colour", "position", "beam", "fx"],
+                        (parts) => Core.cuelists.loadCue(view.fid, view.current, true, parts))
     }
     /** Undo ($redo: redo) an edit of the cuelist: the first cue it changes is selected */
     function undoStep(redo) {
@@ -464,6 +473,13 @@ Item {
                                 glyph: Theme.iconSave
                                 onTriggered: view.updateCue(true)
                             }
+                            ActionMenuItem {
+                                text: qsTr("Only some attributes…")
+                                glyph: Theme.iconSave
+                                onTriggered: partsDialog.ask(qsTr("Update cue %1").arg(view.currentCue.number || ""),
+                                                             qsTr("Only what the programmer holds of these goes into the cue (the next cues follow)."),
+                                                             qsTr("Update"), Core.programmer.heldParts(), (parts) => view.updateCue(false, parts))
+                            }
                         }
                     }
                     AppButton {
@@ -487,6 +503,11 @@ Item {
                                 text: qsTr("Only what cue %1 changes").arg(view.currentCue.number || "")
                                 glyph: Theme.iconSliders
                                 onTriggered: view.loadCue(view.current, false)
+                            }
+                            ActionMenuItem {
+                                text: qsTr("Only some attributes…")
+                                glyph: Theme.iconSliders
+                                onTriggered: view.askLoadParts()
                             }
                         }
                     }
@@ -1203,6 +1224,7 @@ Item {
 
     TextPrompt { id: numberPrompt }
     CueExistsDialog { id: existsDialog }
+    PartsDialog { id: partsDialog }
 
     Popup {
         id: deleteConfirm

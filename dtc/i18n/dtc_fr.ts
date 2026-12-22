@@ -1930,6 +1930,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Time of cue %1</source>
         <translation>Heure de la cue %1</translation>
     </message>
+    <message>
+        <source>Cue %1 has nothing of that</source>
+        <translation>La cue %1 n’a rien de tout cela</translation>
+    </message>
 </context>
 <context>
     <name>CuelistOptions</name>
@@ -2566,6 +2570,26 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>This cue&apos;s time is before the cue before it</source>
         <translation>L’heure de cette cue est avant celle de la cue précédente</translation>
+    </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Seulement certains attributs…</translation>
+    </message>
+    <message>
+        <source>Update cue %1</source>
+        <translation>Mettre à jour la cue %1</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the cue (the next cues follow).</source>
+        <translation>Seul ce que le programmeur contient de ces attributs entre dans la cue (se propage aux suivantes).</translation>
+    </message>
+    <message>
+        <source>Load from cue %1</source>
+        <translation>Charger depuis la cue %1</translation>
+    </message>
+    <message>
+        <source>What the stage shows on the cue goes over what the programmer holds; the rest of the programmer stays.</source>
+        <translation>Ce qu’on voit sur scène à la cue passe par-dessus ce que contient le programmeur ; le reste du programmeur ne change pas.</translation>
     </message>
 </context>
 <context>
@@ -5590,6 +5614,22 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
             <numerusform>%n fixture sans dimmer&#xa0;: le FX atténue sa couleur (un dimmer virtuel).</numerusform>
             <numerusform>%n fixtures sans dimmer&#xa0;: le FX atténue leur couleur (un dimmer virtuel).</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Seulement certains attributs…</translation>
+    </message>
+    <message>
+        <source>Save in this scene</source>
+        <translation>Enregistrer dans cette scène</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the scene; the rest of the scene stays.</source>
+        <translation>Seul ce que le programmeur contient de ces attributs entre dans la scène ; le reste de la scène ne change pas.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
     </message>
 </context>
 <context>
@@ -10235,6 +10275,36 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     </message>
 </context>
 <context>
+    <name>PartChips</name>
+    <message>
+        <source>Intensity</source>
+        <translation>Intensité</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Position</translation>
+    </message>
+    <message>
+        <source>Beam</source>
+        <translation>Faisceau</translation>
+    </message>
+    <message>
+        <source>FX</source>
+        <translation>FX</translation>
+    </message>
+</context>
+<context>
+    <name>PartsDialog</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+</context>
+<context>
     <name>PatchPage</name>
     <message>
         <source>New selection</source>
@@ -12071,6 +12141,18 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Isolate its group</source>
         <translation>Isoler son groupe</translation>
     </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Seulement certains attributs…</translation>
+    </message>
+    <message>
+        <source>Update cue %1</source>
+        <translation>Mettre à jour la cue %1</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the cue (the next cues follow).</source>
+        <translation>Seul ce que le programmeur contient de ces attributs entre dans la cue (se propage aux suivantes).</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -12673,6 +12755,10 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Record cue %1</source>
         <translation>Enregistrer la cue %1</translation>
+    </message>
+    <message>
+        <source>What to record</source>
+        <translation>Quoi enregistrer</translation>
     </message>
 </context>
 <context>
@@ -15714,6 +15800,22 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Steps play their channels through this scene: it can&apos;t take FX. Record the programmer as a new scene.</source>
         <translation>Des pas jouent leurs canaux à travers cette scène&#xa0;: elle ne peut pas prendre de FX. Enregistrez le programmeur comme nouvelle scène.</translation>
+    </message>
+    <message>
+        <source>Only some attributes…</source>
+        <translation>Seulement certains attributs…</translation>
+    </message>
+    <message>
+        <source>Save in this scene</source>
+        <translation>Enregistrer dans cette scène</translation>
+    </message>
+    <message>
+        <source>Only what the programmer holds of these goes into the scene; the rest of the scene stays.</source>
+        <translation>Seul ce que le programmeur contient de ces attributs entre dans la scène ; le reste de la scène ne change pas.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
     </message>
 </context>
 <context>

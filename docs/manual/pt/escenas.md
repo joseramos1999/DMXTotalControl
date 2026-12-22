@@ -66,7 +66,7 @@ Para alterá-la:
 
 1. Pressione **“Editar no programador”**: ela é carregada em Programar.
 2. Mude o que quiser.
-3. Volte para Cenas e pressione **“Salvar o programador nesta cena”**.
+3. Volte para Cenas e pressione **“Salvar o programador nesta cena”**. Com **“Só alguns atributos…”**, só entra na cena o que você escolher (a posição, por exemplo) do que o programador tem, e o resto da cena fica como está.
 
 Se você salvar FX em uma cena estática, ela passa a ser uma cena FX.
 
@@ -358,8 +358,8 @@ Enquanto uma cue está em fade, o cabeçalho mostra também **“Tempo ao vivo�
 ### Gravar e editar cues
 
 - **“Gravar a cue N”**: o programador vira uma nova cue depois da selecionada, só com o que muda em relação ao que ela herda.
-- **“Atualizar ▾”**: mescla o programador na cue selecionada: **“Atualizar a cue N (as seguintes acompanham)”** ou **“Só esta cue (as seguintes mantêm o visual)”**. Com “Só esta cue”, as seguintes mantêm também os seus FX: um FX novo é liberado na cue seguinte, e um que muda volta nela como estava.
-- **“Carregar ▾”** (ou clique duplo em uma cue): leva a cue ao programador: **“O que o palco mostra na cue N”** ou **“Só o que a cue N muda”**. Depois, atualize-a pela barra “Editando a cue…” de Programar.
+- **“Atualizar ▾”**: mescla o programador na cue selecionada: **“Atualizar a cue N (as seguintes acompanham)”** ou **“Só esta cue (as seguintes mantêm o visual)”**. Com “Só esta cue”, as seguintes mantêm também os seus FX: um FX novo é liberado na cue seguinte, e um que muda volta nela como estava. **“Só alguns atributos…”** coloca na cue só os que você escolher (a cor, por exemplo), e o resto da cue não muda.
+- **“Carregar ▾”** (ou clique duplo em uma cue): leva a cue ao programador: **“O que o palco mostra na cue N”** ou **“Só o que a cue N muda”**. Depois, atualize-a pela barra “Editando a cue…” de Programar. **“Só alguns atributos…”** coloca só os que você escolher do que o palco mostra nessa cue (a cor da cue 3, por exemplo) por cima do que o programador tem, e ele continua editando a cue que editava.
 - **“Tirar ▾”**: com os canais do programador, **“Tirar da cue N os canais do programador (voltam a herdar)”** ou **“[Liberar] os canais do programador na cue N”** (a partir dessa cue eles voltam ao que há por baixo: outras cenas ou o valor de repouso).
 - **Copiar** para o final: **“Copiar o que a cue N muda”** ou **“Copiar todo o visual da cue N (cue de bloqueio)”**.
 - **“Número…”**: outro número para a cue selecionada. Mover uma cue muda o que as cues seguintes herdam.

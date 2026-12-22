@@ -388,7 +388,7 @@ Premi **«Registra…»**:
    - **Una cuelist già esistente**: si registra come una sua cue. La cuelist selezionata risulta scelta di default.
 2. Scrivi il **Nome** (e, per una cue, il numero in **Cue**: vuoto, il successivo; `2.5` va tra la 2 e la 3).
 3. Per una scena o una nuova cuelist: **«Aggiungi al gruppo»** (o «Nessun gruppo») e **«Priorità (0-10)»**.
-4. Per una cue: **«Solo questa cue (ciò che cambia non passa alle successive)»** e **«Tutti i valori (cue di blocco)»** (anche i valori uguali a ciò che eredita, perché appaia uguale qualunque cosa facciano le cue precedenti).
+4. Per una cue: **«Solo questa cue (ciò che cambia non passa alle successive)»** e **«Tutti i valori (cue di blocco)»** (anche i valori uguali a ciò che eredita, perché appaia uguale qualunque cosa facciano le cue precedenti). Se il programmatore ha più di un tipo di attributo, **«Cosa registrare»** permette di sceglierne solo alcuni: **Intensità**, **Colore**, **Posizione**, **Fascio** e **FX** (gli FX senza i valori del loro canale, che vanno con il loro attributo). All'apertura della finestra è tutto selezionato. Se registri o aggiorni solo alcuni attributi, il programmatore non viene svuotato e conserva il resto.
 5. Premi **«Registra»** (o «Registra la cue N»).
 
 Una cue salva solo ciò che il programmatore cambia rispetto a ciò che lasciano sul palco le cue precedenti. Se il numero di cue esiste già, viene chiesto cosa fare: **«Unisci»** (il programmatore entra nella cue), **«Sostituisci»** (la cue salva solo ciò che c'è nel programmatore; mantiene il suo nome e i suoi tempi) o **«Inserisci dopo»** (una nuova cue tra questa e la successiva).
@@ -406,7 +406,7 @@ Il menu **«Snapshot»** ha:
 ### Modificare scene e cue
 
 - **Una scena statica o FX**: da Live o da Scene, **«Modifica nel programmatore»** la carica nel programmatore. Cambia ciò che vuoi e, in [Scene](escenas.md), premi **«Salva il programmatore in questa scena»**.
-- **Una cue**: quando la carichi (doppio clic sulla cue in Scene, «Carica», o `CUE 3`), compare una barra «Modifica della cue 3 di «Canzone 1»». Cambia i valori e premi **«Aggiorna ▾»**: **«Aggiorna la cue 3 (vale anche per le successive)»** o **«Solo questa cue (le successive mantengono il loro aspetto)»**. La **×** smette di modificare la cue (il programmatore mantiene i suoi valori).
+- **Una cue**: quando la carichi (doppio clic sulla cue in Scene, «Carica», o `CUE 3`), compare una barra «Modifica della cue 3 di «Canzone 1»». Cambia i valori e premi **«Aggiorna ▾»**: **«Aggiorna la cue 3 (vale anche per le successive)»** o **«Solo questa cue (le successive mantengono il loro aspetto)»**. La **×** smette di modificare la cue (il programmatore mantiene i suoi valori). **«Solo alcuni attributi…»** mette nella cue solo quelli che scegli (per esempio il colore), e il resto della cue non cambia.
 
 ## Svuotare il programmatore
 

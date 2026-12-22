@@ -388,7 +388,7 @@ Pressione **“Gravar…”**:
    - **Uma cuelist que já existe**: o programador é gravado como uma cue dela. A cuelist selecionada aparece escolhida por padrão.
 2. Digite o **Nome** (e, em uma cue, o número em **Cue**: vazio, o próximo; `2.5` fica entre a 2 e a 3).
 3. Para uma cena ou uma cuelist nova: **“Adicionar ao grupo”** (ou “Sem grupo”) e **“Prioridade (0-10)”**.
-4. Para uma cue: **“Só esta cue (o que ela muda não passa para as seguintes)”** e **“Todos os valores (cue de bloqueio)”** (também os valores iguais ao que ela herda, para que fique igual façam o que fizerem as cues anteriores).
+4. Para uma cue: **“Só esta cue (o que ela muda não passa para as seguintes)”** e **“Todos os valores (cue de bloqueio)”** (também os valores iguais ao que ela herda, para que fique igual façam o que fizerem as cues anteriores). Se o programador tem mais de um tipo de atributo, **“O que gravar”** permite escolher só alguns: **Intensidade**, **Cor**, **Posição**, **Feixe** e **FX** (os FX sem os valores do canal deles, que vão com o atributo). Ao abrir a janela, está tudo marcado. Se você grava ou atualiza só alguns atributos, o programador não é esvaziado e conserva o resto.
 5. Pressione **“Gravar”** (ou “Gravar a cue N”).
 
 Uma cue guarda só o que o programador muda em relação ao que as cues anteriores deixam no palco. Se o número de cue já existir, o programa pergunta o que fazer: **“Mesclar”** (o programador entra na cue), **“Substituir”** (a cue guarda só o que está no programador; mantém o nome e os tempos dela) ou **“Inserir depois”** (uma nova cue entre esta e a seguinte).
@@ -406,7 +406,7 @@ O menu **“Snapshot”** tem:
 ### Editar cenas e cues
 
 - **Uma cena estática ou FX**: na página Ao vivo ou em Cenas, **“Editar no programador”** a carrega no programador. Mude o que quiser e, em [Cenas](escenas.md), pressione **“Salvar o programador nesta cena”**.
-- **Uma cue**: ao carregá-la (clique duplo na cue em Cenas, “Carregar”, ou `CUE 3`), aparece uma barra “Editando a cue 3 de “Música 1””. Mude os valores e pressione **“Atualizar ▾”**: **“Atualizar a cue 3 (as seguintes acompanham)”** ou **“Só esta cue (as seguintes mantêm o visual)”**. O **×** para de editar a cue (o programador mantém os valores).
+- **Uma cue**: ao carregá-la (clique duplo na cue em Cenas, “Carregar”, ou `CUE 3`), aparece uma barra “Editando a cue 3 de “Música 1””. Mude os valores e pressione **“Atualizar ▾”**: **“Atualizar a cue 3 (as seguintes acompanham)”** ou **“Só esta cue (as seguintes mantêm o visual)”**. O **×** para de editar a cue (o programador mantém os valores). **“Só alguns atributos…”** coloca na cue só os que você escolher (a cor, por exemplo), e o resto da cue não muda.
 
 ## Limpar o programador
 

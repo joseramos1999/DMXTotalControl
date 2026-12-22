@@ -726,26 +726,73 @@ void Programmer::clear()
  * Record
  *********************************************************************/
 
-int Programmer::recordScene(const QString &name, int zoneIndex, int priority)
+QString Programmer::partOf(const QLCChannel *channel)
 {
-    if (m_values.isEmpty() && m_fxLayers.isEmpty())
+    const int group = Cuelist::timeGroupOf(channel);
+    return Cuelist::timeGroupToString(group < 0 ? int(Cuelist::TimeBeam) : group);
+}
+
+bool Programmer::isIn(const QPair<quint32, quint32> &key, const QStringList &parts) const
+{
+    const Fixture *fxi = m_doc->fixture(key.first);
+    return parts.contains(partOf(fxi != nullptr ? fxi->channel(key.second) : nullptr));
+}
+
+QStringList Programmer::heldParts() const
+{
+    QSet<QString> held;
+    for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+        if (const Fixture *fxi = m_doc->fixture(it.key().first))
+            held.insert(partOf(fxi->channel(it.key().second)));
+    QStringList parts;
+    for (const char *part : { "intensity", "colour", "position", "beam" })
+        if (held.contains(QLatin1String(part)))
+            parts.append(QLatin1String(part));
+    if (m_fxLayers.isEmpty() == false)
+        parts.append(QStringLiteral("fx"));
+    return parts;
+}
+
+QMap<QPair<quint32, quint32>, uchar> Programmer::valuesIn(const QStringList &parts) const
+{
+    if (parts.isEmpty())
+        return m_values;
+    QMap<QPair<quint32, quint32>, uchar> values;
+    for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+        if (isIn(it.key(), parts))
+            values.insert(it.key(), it.value());
+    return values;
+}
+
+QList<FXScene::Layer> Programmer::fxIn(const QStringList &parts) const
+{
+    return parts.isEmpty() || parts.contains(QLatin1String("fx")) ? m_fxLayers : QList<FXScene::Layer>();
+}
+
+int Programmer::recordScene(const QString &name, int zoneIndex, int priority, const QStringList &parts)
+{
+    const QMap<QPair<quint32, quint32>, uchar> values = valuesIn(parts);
+    const QList<FXScene::Layer> layers = fxIn(parts);
+    if (values.isEmpty() && layers.isEmpty())
         return -1;
+    QHash<QPair<quint32, quint32>, int> refs = paletteRefs();
+    refs.removeIf([&values](const auto &ref) { return values.contains(ref.key()) == false; });
 
     // with FX: a scene with its base values and its FX layers
-    if (m_fxLayers.isEmpty() == false)
+    if (layers.isEmpty() == false)
     {
         FXScene *fx = new FXScene(m_doc);
         fx->setName(name.isEmpty() ? tr("FX %1").arg(m_doc->nextFunctionID() + 1) : name);
         if (priority >= 0)
             fx->setPriority(priority);
-        QList<quint32> fixtures = valueFixturesInOrder();
-        for (const FXScene::Layer &layer : std::as_const(m_fxLayers))
+        QList<quint32> fixtures = fixturesInOrder(values);
+        for (const FXScene::Layer &layer : layers)
             for (quint32 fid : layer.fixtures)
                 if (fixtures.contains(fid) == false)
                     fixtures.append(fid);
         fx->setFixtures(fixtures);
-        fx->setValues(QHash<QPair<quint32, quint32>, uchar>(m_values.cbegin(), m_values.cend()));
-        fx->setLayers(m_fxLayers);
+        fx->setValues(QHash<QPair<quint32, quint32>, uchar>(values.cbegin(), values.cend()));
+        fx->setLayers(layers);
         if (m_doc->addFunction(fx) == false)
         {
             delete fx;
@@ -755,7 +802,7 @@ int Programmer::recordScene(const QString &name, int zoneIndex, int priority)
         if (zone != nullptr)
             zone->addFunction(fx->id());
         if (m_palettes != nullptr)
-            m_palettes->setSceneRefs(fx->id(), paletteRefs());
+            m_palettes->setSceneRefs(fx->id(), refs);
         return int(fx->id());
     }
 
@@ -765,9 +812,9 @@ int Programmer::recordScene(const QString &name, int zoneIndex, int priority)
         scene->setPriority(priority);
 
     // the scene keeps the selection order: staggered fades follow it
-    for (quint32 fid : valueFixturesInOrder())
+    for (quint32 fid : fixturesInOrder(values))
         scene->addFixture(fid);
-    for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+    for (auto it = values.cbegin(); it != values.cend(); ++it)
     {
         if (scene->fixtures().contains(it.key().first) == false)
             scene->addFixture(it.key().first);
@@ -785,20 +832,51 @@ int Programmer::recordScene(const QString &name, int zoneIndex, int priority)
         zone->addFunction(scene->id());
     // the values that come from palettes follow them
     if (m_palettes != nullptr)
-        m_palettes->setSceneRefs(scene->id(), paletteRefs());
+        m_palettes->setSceneRefs(scene->id(), refs);
 
     return int(scene->id());
 }
 
-bool Programmer::updateScene(quint32 sceneId)
+bool Programmer::updateScene(quint32 sceneId, const QStringList &parts)
 {
     Function *f = m_doc->function(sceneId);
-    if (f == nullptr || (m_values.isEmpty() && m_fxLayers.isEmpty()))
+    QMap<QPair<quint32, quint32>, uchar> values = valuesIn(parts);
+    QList<FXScene::Layer> layers = fxIn(parts);
+    if (f == nullptr || (values.isEmpty() && layers.isEmpty()))
         return false;
+
+    QHash<QPair<quint32, quint32>, int> refs = paletteRefs();
+    QList<quint32> order = fixturesInOrder(values);
+    // only some parts: over what the scene has
+    if (parts.isEmpty() == false)
+    {
+        QMap<QPair<quint32, quint32>, uchar> own;
+        QList<quint32> fixtures;
+        QList<FXScene::Layer> ownLayers;
+        QHash<QPair<quint32, quint32>, int> ownRefs;
+        if (readScene(sceneId, own, fixtures, ownLayers, ownRefs) == false)
+            return false;
+        for (auto it = values.cbegin(); it != values.cend(); ++it)
+        {
+            own.insert(it.key(), it.value());
+            if (refs.contains(it.key()))
+                ownRefs.insert(it.key(), refs.value(it.key()));
+            else
+                ownRefs.remove(it.key());
+        }
+        for (quint32 fid : std::as_const(order))
+            if (fixtures.contains(fid) == false)
+                fixtures.append(fid);
+        values = own;
+        order = fixtures;
+        refs = ownRefs;
+        if (layers.isEmpty())
+            layers = ownLayers;
+    }
 
     // a scene with FX, or a static scene that gets FX: an FX scene with its ID
     FXScene *fx = qobject_cast<FXScene *>(f);
-    if (fx == nullptr && m_fxLayers.isEmpty() == false && qobject_cast<Scene *>(f) != nullptr)
+    if (fx == nullptr && layers.isEmpty() == false && qobject_cast<Scene *>(f) != nullptr)
     {
         // steps play their channels through their scene (a scene of the
         // user in QLC+ shows): it stays a static scene
@@ -825,36 +903,35 @@ bool Programmer::updateScene(quint32 sceneId)
     }
     if (fx != nullptr)
     {
-        QList<quint32> fixtures = valueFixturesInOrder();
-        for (const FXScene::Layer &layer : std::as_const(m_fxLayers))
+        for (const FXScene::Layer &layer : std::as_const(layers))
             for (quint32 fid : layer.fixtures)
-                if (fixtures.contains(fid) == false)
-                    fixtures.append(fid);
-        fx->setFixtures(fixtures);
-        fx->setValues(QHash<QPair<quint32, quint32>, uchar>(m_values.cbegin(), m_values.cend()));
-        fx->setLayers(m_fxLayers);
+                if (order.contains(fid) == false)
+                    order.append(fid);
+        fx->setFixtures(order);
+        fx->setValues(QHash<QPair<quint32, quint32>, uchar>(values.cbegin(), values.cend()));
+        fx->setLayers(layers);
         if (m_palettes != nullptr)
-            m_palettes->setSceneRefs(sceneId, paletteRefs());
+            m_palettes->setSceneRefs(sceneId, refs);
         m_doc->setModified();
         emit sceneUpdated(sceneId);
         return true;
     }
 
     Scene *scene = qobject_cast<Scene *>(f);
-    if (scene == nullptr || m_values.isEmpty())
+    if (scene == nullptr || values.isEmpty())
         return false;
 
     scene->clear();
-    for (quint32 fid : valueFixturesInOrder())
+    for (quint32 fid : std::as_const(order))
         scene->addFixture(fid);
-    for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+    for (auto it = values.cbegin(); it != values.cend(); ++it)
     {
         if (scene->fixtures().contains(it.key().first) == false)
             scene->addFixture(it.key().first);
         scene->setValue(it.key().first, it.key().second, it.value());
     }
     if (m_palettes != nullptr)
-        m_palettes->setSceneRefs(sceneId, paletteRefs());
+        m_palettes->setSceneRefs(sceneId, refs);
 
     m_doc->setModified();
     emit sceneUpdated(sceneId);
@@ -863,27 +940,40 @@ bool Programmer::updateScene(quint32 sceneId)
 
 bool Programmer::loadScene(quint32 sceneId)
 {
+    QMap<QPair<quint32, quint32>, uchar> values;
+    QList<quint32> fixtures;
+    QList<FXScene::Layer> layers;
+    QHash<QPair<quint32, quint32>, int> refs;
+    if (readScene(sceneId, values, fixtures, layers, refs) == false)
+        return false;
+    // (a static scene: no FX, the ones the programmer had would be recorded into it)
+    loadState(values, fixtures, layers, refs);
+    // a cue loaded before is not what the programmer holds now
+    emit lookLoaded();
+    return true;
+}
+
+bool Programmer::readScene(quint32 sceneId, QMap<QPair<quint32, quint32>, uchar> &values, QList<quint32> &fixtures,
+                           QList<FXScene::Layer> &layers, QHash<QPair<quint32, quint32>, int> &refs) const
+{
     Function *f = m_doc->function(sceneId);
     // the values that come from palettes still do
-    const QHash<QPair<quint32, quint32>, int> refs =
-        m_palettes != nullptr ? m_palettes->sceneRefs(sceneId) : QHash<QPair<quint32, quint32>, int>();
+    if (m_palettes != nullptr)
+        refs = m_palettes->sceneRefs(sceneId);
 
     // a scene with FX: its base values and its FX
     if (FXScene *fx = qobject_cast<FXScene *>(f))
     {
         const QHash<QPair<quint32, quint32>, uchar> hash = fx->values();
-        QMap<QPair<quint32, quint32>, uchar> values;
         for (auto it = hash.cbegin(); it != hash.cend(); ++it)
             values.insert(it.key(), it.value());
+        fixtures = fx->fixtures();
         // the programmer names the fixtures of each FX ("none" is every
         // fixture of the scene)
-        QList<FXScene::Layer> layers = fx->layers();
+        layers = fx->layers();
         for (FXScene::Layer &layer : layers)
             if (layer.fixtures.isEmpty())
                 layer.fixtures = fx->fixtures();
-        loadState(values, fx->fixtures(), layers, refs);
-        // a cue loaded before is not what the programmer holds now
-        emit lookLoaded();
         return true;
     }
 
@@ -891,17 +981,41 @@ bool Programmer::loadScene(quint32 sceneId)
     if (scene == nullptr)
         return false;
 
-    // a static scene: no FX (the ones the programmer had would be recorded into it)
-    QMap<QPair<quint32, quint32>, uchar> values;
-    QList<quint32> fixtures;
     for (const SceneValue &scv : scene->values())
     {
         values.insert(qMakePair(scv.fxi, scv.channel), scv.value);
         if (fixtures.contains(scv.fxi) == false)
             fixtures.append(scv.fxi);
     }
-    loadState(values, fixtures, QList<FXScene::Layer>(), refs);
-    emit lookLoaded();
+    return true;
+}
+
+bool Programmer::loadParts(const QMap<QPair<quint32, quint32>, uchar> &values, const QList<FXScene::Layer> &fx,
+                           const QHash<QPair<quint32, quint32>, int> &refs, const QStringList &parts)
+{
+    QMap<QPair<quint32, quint32>, uchar> all = m_values;
+    QHash<QPair<quint32, quint32>, int> allRefs = paletteRefs();
+    QList<quint32> selection = m_selection;
+    bool some = false;
+    for (auto it = values.cbegin(); it != values.cend(); ++it)
+    {
+        if (isIn(it.key(), parts) == false)
+            continue;
+        some = true;
+        if (m_selection.isEmpty())
+            selection.append(it.key().first);
+        all.insert(it.key(), it.value());
+        allRefs.remove(it.key());
+        if (refs.contains(it.key()))
+            allRefs.insert(it.key(), refs.value(it.key()));
+    }
+    const bool withFx = fx.isEmpty() == false && parts.contains(QLatin1String("fx"));
+    if (some == false && withFx == false)
+        return false;
+    for (const FXScene::Layer &layer : fx)
+        if (withFx && m_selection.isEmpty())
+            selection.append(layer.fixtures);
+    loadState(all, selection, withFx ? fx : QList<FXScene::Layer>(m_fxLayers), allRefs, false);
     return true;
 }
 
@@ -1547,7 +1661,7 @@ void Programmer::loadValues(const QList<SceneValue> &values, const QHash<QPair<q
 }
 
 void Programmer::loadState(const QMap<QPair<quint32, quint32>, uchar> &values, const QList<quint32> &fixtures,
-                           const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs)
+                           const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs, bool others)
 {
     // DMX Total Control: a look loaded to edit keeps its protected special
     // effects (still never sent): saved again, the scene doesn't lose them
@@ -1597,10 +1711,10 @@ void Programmer::loadState(const QMap<QPair<quint32, quint32>, uchar> &values, c
     };
     for (quint32 fid : fixtures)
         select(fid);
-    for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+    for (auto it = m_values.cbegin(); others && it != m_values.cend(); ++it)
         select(it.key().first);
     for (const FXScene::Layer &layer : std::as_const(m_fxLayers))
-        for (quint32 fid : layer.fixtures)
+        for (quint32 fid : others ? layer.fixtures : QList<quint32>())
             select(fid);
     if (m_fxLayers.isEmpty() == false)
         setLastParam(m_fxLayers.first().param);
@@ -1617,9 +1731,14 @@ QList<quint32> Programmer::selectionIds() const
 
 QList<quint32> Programmer::valueFixturesInOrder() const
 {
+    return fixturesInOrder(m_values);
+}
+
+QList<quint32> Programmer::fixturesInOrder(const QMap<QPair<quint32, quint32>, uchar> &values) const
+{
     // the selected fixtures first, in selection order, then the others
     QList<quint32> withValues;
-    for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
+    for (auto it = values.cbegin(); it != values.cend(); ++it)
         if (withValues.contains(it.key().first) == false)
             withValues.append(it.key().first);
 
