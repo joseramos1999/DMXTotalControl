@@ -16153,6 +16153,10 @@ Aggiungine alcune nella pagina Patch.</translation>
         <source>Its tab goes from the tab bar too.</source>
         <translation>Anche la sua scheda esce dalla barra delle schede.</translation>
     </message>
+    <message>
+        <source>Open in another window, for another screen</source>
+        <translation>Apri in un’altra finestra, per un altro schermo</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -18004,6 +18008,14 @@ Aggiungine alcune nella pagina Patch.</translation>
         <source>The live mixer, the grand master and the masters of the groups</source>
         <translation>Il mixer dal vivo, il grand master e i master dei gruppi</translation>
     </message>
+    <message>
+        <source>Open in another window</source>
+        <translation>Apri in un’altra finestra</translation>
+    </message>
+    <message>
+        <source>For another screen, while this window goes on with something else</source>
+        <translation>Per un altro schermo, mentre questa finestra continua con altro</translation>
+    </message>
 </context>
 <context>
     <name>RailDialog</name>
@@ -18694,6 +18706,33 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Change</source>
         <translation>Cambia</translation>
+    </message>
+</context>
+<context>
+    <name>SecondWindow</name>
+    <message>
+        <source>Stage plan</source>
+        <translation>Pianta del palco</translation>
+    </message>
+    <message>
+        <source>(test)</source>
+        <translation>(prova)</translation>
+    </message>
+    <message>
+        <source>Blackout</source>
+        <translation>Blackout</translation>
+    </message>
+    <message>
+        <source>Stop all</source>
+        <translation>Ferma tutto</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Esci da schermo intero</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Schermo intero</translation>
     </message>
 </context>
 </TS>

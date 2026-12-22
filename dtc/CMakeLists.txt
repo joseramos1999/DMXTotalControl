@@ -92,6 +92,8 @@ set(QML_FILES
     qml/Main.qml
     qml/Theme.qml
     qml/components/AppButton.qml
+    qml/components/ThemedWindow.qml
+    qml/components/SecondWindow.qml
     qml/components/AppFileDialog.qml
     qml/components/AppMenu.qml
     qml/components/ActionMenu.qml

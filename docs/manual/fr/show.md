@@ -218,6 +218,16 @@ Le nouveau contrôle va dans la première cellule libre d’un tableau de bouton
 - **« Plein écran »** (F11) et **« Quitter le plein écran »**.
 - **« Verrouiller »** : masque la barre latérale et ne laisse que le SHOW, sans modification ni navigation. Pour sortir, **maintenez « Déverrouiller » enfoncé** (une barre se remplit sous le bouton). S’il y a un mot de passe de verrouillage, il est demandé. Verrouiller active aussi le [Mode show](directo.md#mode-show).
 
+### Dans une autre fenêtre
+
+Avec deux écrans, une page en direct peut aller sur le second pendant que la fenêtre principale reste sur Programmer, Scènes ou Patch. Sur la page Show, appuyez sur le bouton aux **deux fenêtres**, ou faites un clic droit sur l’onglet Show, Direct, Playbacks, Moniteur ou sur une page du SHOW fixée à la barre et choisissez **« Ouvrir dans une autre fenêtre »**.
+
+- Les boutons du haut choisissent ce qu’elle montre : Direct, Show, Playbacks, Moniteur ou le **plan de scène** tel qu’il joue. Le SHOW y a sa propre page ; il s’utilise, mais ne se modifie pas.
+- **« Blackout »** et **« Tout arrêter »** y sont aussi, et **Échap** arrête tout depuis les deux fenêtres. **F11** la met en plein écran.
+- Le programme retient son écran, sa taille et ce qu’elle montrait. Si elle était ouverte à la fermeture du programme, elle s’ouvre toute seule la fois suivante.
+- Avec le SHOW verrouillé, cette fenêtre ne se ferme pas et ne change pas de vue : elle montre le SHOW, ou Moniteur ou le plan s’ils y étaient.
+- Les messages du programme n’apparaissent que dans la fenêtre principale.
+
 ### Verrouillage et mode borne
 
 - Dans Options › « SHOW et verrouillage », **« Ouvrir le SHOW en plein écran au démarrage »** ouvre directement le SHOW. Avec **« …et verrouillé »**, il démarre en plus verrouillé : seulement le SHOW, comme une borne.

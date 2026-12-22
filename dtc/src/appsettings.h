@@ -62,6 +62,9 @@ class AppSettings : public QObject
     Q_PROPERTY(QString startPage READ startPage WRITE setStartPage NOTIFY startupChanged)
     /** The id of the page shown last, kept while startPage is "last" */
     Q_PROPERTY(QString lastPage READ lastPage WRITE setLastPage NOTIFY startupChanged)
+    /** The second window on this computer (components/SecondWindow.qml): open,
+     *  what it shows, its screen and its size */
+    Q_PROPERTY(QVariantMap secondWindow READ secondWindow WRITE setSecondWindow NOTIFY secondWindowChanged)
     Q_PROPERTY(bool autosaveEnabled READ autosaveEnabled WRITE setAutosaveEnabled NOTIFY autosaveChanged)
     Q_PROPERTY(int autosaveMinutes READ autosaveMinutes WRITE setAutosaveMinutes NOTIFY autosaveChanged)
     Q_PROPERTY(bool openLastShow READ openLastShow WRITE setOpenLastShow NOTIFY openLastShowChanged)
@@ -252,6 +255,8 @@ public:
     void setStartPage(const QString &page);
     QString lastPage() const;
     void setLastPage(const QString &page);
+    QVariantMap secondWindow() const;
+    void setSecondWindow(const QVariantMap &window);
 
     /** The folder a file dialog of $kind (image, audio...) chose a file in last */
     QString dialogFolder(const QString &kind) const;
@@ -271,6 +276,7 @@ signals:
     void favoriteColorsChanged();
     void recentShowsChanged();
     void startupChanged();
+    void secondWindowChanged();
     void lockChanged();
     void clearAfterRecordChanged();
     void audioInputChanged();

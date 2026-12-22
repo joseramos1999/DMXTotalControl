@@ -2461,8 +2461,12 @@ bool ControlMapper::dialogOpen(QObject *window)
                 // a modal popup (a dialog, the password) or a menu; never a
                 // tooltip, a drop-down list, the manual, the guide, the list
                 // of the health pilot or «Revisar»
-                if (object->property("visible").toBool() &&
-                    (object->property("modal").toBool() || object->inherits("QQuickMenu")))
+                if (object->property("visible").toBool() == false ||
+                    (object->property("modal").toBool() == false && object->inherits("QQuickMenu") == false))
+                    continue;
+                // (the ones of another window, declared in this one, are not in its way)
+                const QQuickItem *on = object->property("parent").value<QQuickItem *>();
+                if (on == nullptr || on->window() == nullptr || on->window() == window)
                     return true;
             }
             // (a dialog of the system: open, save)

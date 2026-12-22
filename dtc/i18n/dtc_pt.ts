@@ -16153,6 +16153,10 @@ Adicione alguns na página Patch.</translation>
         <source>Its tab goes from the tab bar too.</source>
         <translation>A aba dela também sai da barra de abas.</translation>
     </message>
+    <message>
+        <source>Open in another window, for another screen</source>
+        <translation>Abrir em outra janela, para outra tela</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -18004,6 +18008,14 @@ Adicione alguns na página Patch.</translation>
         <source>The live mixer, the grand master and the masters of the groups</source>
         <translation>O mixer ao vivo, o grand master e os masters dos grupos</translation>
     </message>
+    <message>
+        <source>Open in another window</source>
+        <translation>Abrir em outra janela</translation>
+    </message>
+    <message>
+        <source>For another screen, while this window goes on with something else</source>
+        <translation>Para outra tela, enquanto esta janela continua com outra coisa</translation>
+    </message>
 </context>
 <context>
     <name>RailDialog</name>
@@ -18694,6 +18706,33 @@ Adicione alguns na página Patch.</translation>
     <message>
         <source>Change</source>
         <translation>Trocar</translation>
+    </message>
+</context>
+<context>
+    <name>SecondWindow</name>
+    <message>
+        <source>Stage plan</source>
+        <translation>Planta do palco</translation>
+    </message>
+    <message>
+        <source>(test)</source>
+        <translation>(teste)</translation>
+    </message>
+    <message>
+        <source>Blackout</source>
+        <translation>Blackout</translation>
+    </message>
+    <message>
+        <source>Stop all</source>
+        <translation>Parar tudo</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Sair da tela cheia</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Tela cheia</translation>
     </message>
 </context>
 </TS>

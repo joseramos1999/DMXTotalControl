@@ -218,6 +218,16 @@ O controle novo vai para a primeira célula livre de uma tabela de botões ou de
 - **“Tela cheia”** (F11) e **“Sair da tela cheia”**.
 - **“Bloquear”**: oculta a barra lateral e deixa só o SHOW, sem edição nem navegação. Para sair, **mantenha pressionado “Desbloquear”** (uma barra se enche sob o botão). Se houver senha de bloqueio, ela é pedida. Bloquear também liga o [Modo show](directo.md#modo-show).
 
+### Em outra janela
+
+Com duas telas, uma página ao vivo pode ir para a segunda enquanto a janela principal continua em Programar, Cenas ou Patch. Na página Show, pressione o botão das **duas janelas**, ou clique com o botão direito na aba Show, Ao vivo, Playbacks, Monitor ou em uma página do SHOW fixada na barra e escolha **“Abrir em outra janela”**.
+
+- Os botões de cima escolhem o que ela mostra: Ao vivo, Show, Playbacks, Monitor ou a **planta do palco** como está tocando. O SHOW tem ali a sua própria página; é usado, mas não editado.
+- **“Blackout”** e **“Parar tudo”** também estão ali, e **Esc** para tudo a partir das duas janelas. **F11** a coloca em tela cheia.
+- O programa lembra a tela, o tamanho e o que ela mostrava. Se estava aberta quando o programa foi fechado, ela se abre sozinha na próxima vez.
+- Com o SHOW bloqueado, essa janela não pode ser fechada nem mudar de vista: mostra o SHOW, ou Monitor ou a planta se estavam nela.
+- Os avisos do programa aparecem só na janela principal.
+
 ### Bloqueio e modo quiosque
 
 - Em Opções › “SHOW e bloqueio”, **“Abrir o SHOW em tela cheia ao iniciar”** abre diretamente o SHOW. Com **“…e bloqueado”**, além disso ele inicia bloqueado: só o SHOW, como um quiosque.

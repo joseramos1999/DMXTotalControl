@@ -106,8 +106,17 @@ Rectangle {
     }
 
     // everything runs in the surface (the remote control does the same)
-    function down() { Core.surface.press(item) }
-    function up() { Core.surface.release(item) }
+    // (what was pressed is what is let go: its cell may change meanwhile, in
+    // the other window)
+    property var held: null
+    function down() { held = item; Core.surface.press(held) }
+    function up() {
+        const what = held
+        held = null
+        if (what)
+            Core.surface.release(what)
+    }
+    Component.onDestruction: up()
 
     radius: Theme.radiusSmall
     // off: the body, its colour on top; on: all of it (its edge: over the strip, below)

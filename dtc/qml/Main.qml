@@ -28,7 +28,7 @@ import "components/opennotice.js" as OpenNotice
 import "components/devicetoasts.js" as DeviceToasts
 import "components/railorder.js" as RailOrder
 
-ApplicationWindow {
+ThemedWindow {
     id: window
 
     width: 1440
@@ -36,29 +36,10 @@ ApplicationWindow {
     minimumWidth: 1100
     minimumHeight: 680
     visible: true
-    color: Theme.background
     // (Parte 2 · prueba, w7: a test copy, --profile, says so in its title and
     // after the version, never mistaken for the program)
     title: (Core.modified ? "● " : "") + Core.showTitle + " — " + Core.appName
            + (Core.testCopy ? " " + qsTr("(test)") : "")
-
-    font.family: Theme.fontFamily
-    font.pixelSize: Theme.fontNormal
-    palette.window: Theme.background
-    palette.windowText: Theme.text
-    palette.base: Theme.surfaceRaised
-    palette.text: Theme.text
-    palette.button: Theme.surfaceRaised
-    palette.buttonText: Theme.text
-    palette.highlight: Theme.accentFill
-    palette.highlightedText: Theme.accentText
-    palette.placeholderText: Theme.textFaint
-    palette.mid: Theme.border
-    palette.dark: Theme.borderStrong
-    palette.light: Theme.surfaceHover
-    palette.toolTipBase: Theme.surfaceRaised
-    palette.toolTipText: Theme.text
-    palette.shadow: Theme.dialogShade
 
     /* Pages, in navigation order */
     readonly property int pageLive: 0
@@ -486,6 +467,37 @@ ApplicationWindow {
             Core.settings.lastPage = idOfPage(currentPage)
     }
     onCurrentPageChanged: rememberPage()
+    /** The page $id ("live", "show", "show:" and the ID of a page of the SHOW,
+     *  "playbacks", "monitor") in the second window; not from the kiosk */
+    function openInWindow(id) {
+        if (window.locked)
+            return
+        if (id.startsWith("show:"))
+            secondWindow.openOn("show", id.substring(5))
+        else
+            secondWindow.openOn(id, id === "show" ? showPageId : "")
+    }
+    /** Developer (--second): the second window on this page */
+    property string startSecond: ""
+    onStartSecondChanged: secondWindow.openOn(startSecond, "", true)
+    readonly property alias otherWindow: secondWindow
+    SecondWindow {
+        id: secondWindow
+        home: at(window.Screen)
+        locked: window.locked
+        pages: window.pageTable.filter(p => ["show", "live", "playbacks", "monitor"].indexOf(p.id) >= 0)
+        onSceneWanted: (id, edit) => {
+            if (window.locked)
+                return
+            if (edit)
+                Core.programmer.loadScene(id)
+            else
+                scenesPage.select(id)
+            window.goTo(edit ? window.pageProgram : window.pageScenes)
+            window.raise()
+            window.requestActivate()
+        }
+    }
 
     Connections {
         target: Core.settings
@@ -1161,7 +1173,9 @@ ApplicationWindow {
             close.accepted = false
             closeDialog.then = null
             closeDialog.open()
+            return
         }
+        secondWindow.leave()
     }
 
     Component.onCompleted: {
@@ -1182,6 +1196,13 @@ ApplicationWindow {
         // («La última que usé»: the page this session starts on, also Live
         // after an unexpected close; no change of page says it)
         rememberPage()
+        // the second window, as it was when the program closed
+        const other = Core.settings.secondWindow
+        if (other.open === true && Core.startup.safeStart === 0) {
+            secondWindow.openOn(other.view || "", other.page || "", true)
+            // (a new window takes the keyboard)
+            Qt.callLater(window.requestActivate)
+        }
         // on the battery from the start (the problems of the show say more)
         tellPower()
         // (the problems of the show opened wait for the answer: the copy may
@@ -1318,17 +1339,22 @@ ApplicationWindow {
     readonly property bool isolationOnPage: !Core.stopFading
                                             && ((window.currentPage === window.pagePatch && patchPage.isolatedGroupIds.length > 0)
                                                 || (window.currentPage === window.pageProgram && Core.programmer.isolatedGroups.length > 0))
+                                            && !secondWindow.active
     Shortcut {
         sequence: "Esc"
         context: Qt.ApplicationShortcut
         enabled: !(window.isolationOnPage
                    && !Core.mapping.learnMode && !playbacksPage.recordArmed && window.focusInPopup())
         onActivated: {
+            // (from the second window, nothing of this one is in its way: only
+            // what is being learnt, and Record of its own playbacks)
+            const here = !secondWindow.active
             // (the question of the show mode first: Esc only cancels it, nothing stops)
-            if (holdDialog.opened) holdDialog.close()
+            if (here && holdDialog.opened) holdDialog.close()
             else if (Core.mapping.pendingTarget.target !== undefined) Core.mapping.cancelLearn()
             else if (Core.mapping.learnMode) Core.mapping.learnMode = false
-            else if (playbacksPage.recordArmed) playbacksPage.recordArmed = false
+            else if (!here && secondWindow.takeEsc()) return
+            else if (here && playbacksPage.recordArmed) playbacksPage.recordArmed = false
             else if (window.isolationOnPage && window.currentPage === window.pagePatch) patchPage.endIsolation()
             else if (window.isolationOnPage && window.currentPage === window.pageProgram) Core.programmer.endIsolation()
             else {
@@ -2570,6 +2596,8 @@ ApplicationWindow {
                 onCustomizeWanted: window.customizeRail()
                 onResetWanted: window.resetRail()
                 onNewPageWanted: (kind) => window.newShowPage(kind)
+                windowTabs: secondWindow.pages.map(p => p.id)
+                onWindowWanted: (id) => window.openInWindow(id)
             }
 
             // the processor the application takes: a warning colour when the
@@ -3146,6 +3174,7 @@ ApplicationWindow {
                     onOpenScene: (id) => { scenesPage.select(id); window.goTo(window.pageScenes) }
                     // (barra de pestañas · ola 3) «Fijar en la barra de pestañas»
                     onPinWanted: (id, pin) => window.hideTab("show:" + id, !pin)
+                    onWindowWanted: window.openInWindow("show")
                 }
                 ProgrammerPage {
                     id: programmerPage

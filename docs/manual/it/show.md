@@ -218,6 +218,16 @@ Il nuovo controllo va nella prima cella libera di una tabella di tasti o di fade
 - **«Schermo intero»** (F11) e **«Esci da schermo intero»**.
 - **«Blocca»**: nasconde la barra laterale e lascia solo lo SHOW, senza modifica né navigazione. Per uscire, **tieni premuto «Sblocca»** (una barra si riempie sotto il tasto). Se c'è una password di blocco, la chiede. Bloccare attiva anche la [Modalità show](directo.md#modalità-show).
 
+### In un'altra finestra
+
+Con due schermi, una pagina dal vivo può andare sul secondo mentre la finestra principale resta su Programma, Scene o Patch. Nella pagina Show premi il tasto con le **due finestre**, oppure fai clic destro sulla scheda Show, Live, Playback, Monitor o su una pagina dello SHOW fissata alla barra e scegli **«Apri in un'altra finestra»**.
+
+- I tasti in alto scelgono che cosa mostra: Live, Show, Playback, Monitor o la **pianta del palco** così come suona. Lo SHOW ha lì la sua pagina; si usa, ma non si modifica.
+- Anche **«Blackout»** e **«Ferma tutto»** sono lì, ed **Esc** ferma tutto da entrambe le finestre. **F11** la mette a schermo intero.
+- Il programma ricorda il suo schermo, la sua dimensione e che cosa mostrava. Se era aperta alla chiusura del programma, la volta dopo si apre da sola.
+- Con lo SHOW bloccato, quella finestra non si chiude e non cambia vista: mostra lo SHOW, oppure Monitor o la pianta se c'erano loro.
+- Gli avvisi del programma compaiono solo nella finestra principale.
+
 ### Blocco e modalità chiosco
 
 - In Opzioni › «SHOW e blocco», **«Apri lo SHOW a schermo intero all'avvio»** apre direttamente lo SHOW. Con **«…e bloccato»**, si avvia anche bloccato: solo lo SHOW, come un chiosco.

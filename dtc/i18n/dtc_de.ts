@@ -16153,6 +16153,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>Its tab goes from the tab bar too.</source>
         <translation>Ihr Tab verschwindet auch aus der Tab-Leiste.</translation>
     </message>
+    <message>
+        <source>Open in another window, for another screen</source>
+        <translation>In einem anderen Fenster öffnen, für einen anderen Bildschirm</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -18004,6 +18008,14 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>The live mixer, the grand master and the masters of the groups</source>
         <translation>Der Live-Mischer, der Grand Master und die Master der Gruppen</translation>
     </message>
+    <message>
+        <source>Open in another window</source>
+        <translation>In einem anderen Fenster öffnen</translation>
+    </message>
+    <message>
+        <source>For another screen, while this window goes on with something else</source>
+        <translation>Für einen anderen Bildschirm, während dieses Fenster mit etwas anderem weitermacht</translation>
+    </message>
 </context>
 <context>
     <name>RailDialog</name>
@@ -18694,6 +18706,33 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Change</source>
         <translation>Wechseln</translation>
+    </message>
+</context>
+<context>
+    <name>SecondWindow</name>
+    <message>
+        <source>Stage plan</source>
+        <translation>Bühnenplan</translation>
+    </message>
+    <message>
+        <source>(test)</source>
+        <translation>(Test)</translation>
+    </message>
+    <message>
+        <source>Blackout</source>
+        <translation>Blackout</translation>
+    </message>
+    <message>
+        <source>Stop all</source>
+        <translation>Alles stoppen</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Vollbild beenden</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Vollbild</translation>
     </message>
 </context>
 </TS>

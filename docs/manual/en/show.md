@@ -218,6 +218,16 @@ The new control goes to the first free cell of a buttons or faders table on that
 - **“Full screen”** (F11) and **“Exit full screen”**.
 - **“Lock”**: hides the sidebar and leaves only the SHOW, with no editing or navigation. To leave, **hold down “Unlock”** (a bar fills up under the button). If there is a lock password, it asks for it. Locking also turns [Show mode](directo.md#show-mode) on.
 
+### In another window
+
+With two screens, a live page can go on the second one while the main window stays on Program, Scenes or Patch. On the Show page, press the button with the **two windows**, or right-click the tab Show, Live, Playbacks, Monitor or a SHOW page fixed on the bar and choose **“Open in another window”**.
+
+- The buttons at the top choose what it shows: Live, Show, Playbacks, Monitor or the **stage plan** as it is playing. The SHOW has a page of its own there; it is used, but not edited.
+- **“Blackout”** and **“Stop all”** are there too, and **Esc** stops everything from both windows. **F11** makes it full screen.
+- The program remembers its screen, its size and what it showed. If it was open when the program closed, it opens by itself the next time.
+- With the SHOW locked, that window can't be closed nor change what it shows: the SHOW, or Monitor or the plan if they were on it.
+- The program's messages only appear in the main window.
+
 ### Lock and kiosk mode
 
 - In Options › “SHOW and lock”, **“Open the SHOW full screen at startup”** opens the SHOW directly. With **“…and locked”**, it also starts locked: only the SHOW, like a kiosk.

@@ -41,6 +41,8 @@ Item {
     property bool editLocked: false
     onEditLockedChanged: if (editLocked) editing = false
     property bool fullScreen: false
+    /** In a window of its own: only played there, the main one edits */
+    property bool apart: false
 
     property bool editing: false
     property int currentPage: 0
@@ -54,6 +56,10 @@ Item {
     /** (Ola 3) The page $id (its ID) fixed on the tab bar ($pin) or taken off
      *  it: Main.qml, behind the password of the setup or the SHOW */
     signal pinWanted(string id, bool pin)
+    /** The page on screen, in another window */
+    signal windowWanted()
+    /** The keyboard, for the keys of its buttons */
+    function takeKeys() { keyCatcher.forceActiveFocus() }
 
     readonly property var sectionTypes: [
         { type: "buttons", name: qsTr("Buttons"), icon: Theme.iconGrid },
@@ -186,7 +192,7 @@ Item {
     onLockedChanged: if (locked) editing = false
     onEditingChanged: { selectedSection = ""; selectedCell = -1; if (editing) releaseAllKeys(); else pageArea.contentX = 0 }
     // the surface knows it too: Alt+click puts things there
-    onCurrentPageChanged: { selectedSection = ""; selectedCell = -1; Core.surface.currentPage = currentPage }
+    onCurrentPageChanged: { selectedSection = ""; selectedCell = -1; if (!apart) Core.surface.currentPage = currentPage }
     onPagesChanged: if (currentPage >= pages.length) currentPage = Math.max(0, pages.length - 1)
     onVisibleChanged: if (visible) keyCatcher.forceActiveFocus(); else releaseAllKeys()
 
@@ -277,7 +283,7 @@ Item {
                     id: showHintText
                     width: parent.width
                     elide: Text.ElideRight
-                    text: page.locked ? qsTr("Locked — hold the lock button to unlock")
+                    text: page.locked && !page.apart ? qsTr("Locked — hold the lock button to unlock")
                         : page.editing ? qsTr("Editing — split the sections in half, choose what each one shows, drag scenes onto the buttons")
                         : qsTr("Your show screen")
                     color: page.locked || page.editing ? Theme.warning : Theme.textDim
@@ -314,7 +320,7 @@ Item {
                             id: pageRightClick
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
-                            enabled: !page.locked
+                            enabled: !page.locked && !page.apart
                             onClicked: (mouse) => pageMenu.openFor(parent.index, pageRightClick, mouse.x, mouse.y)
                         }
                     }
@@ -349,15 +355,24 @@ Item {
             AppButton {
                 text: page.fullScreen ? qsTr("Exit full screen") : qsTr("Full screen")
                 iconGlyph: page.fullScreen ? Theme.iconCompress : Theme.iconExpand
-                visible: !page.locked
+                visible: !page.locked && !page.apart
                 onClicked: page.fullScreenRequested(!page.fullScreen)
                 ToolTip.text: "F11"
+                ToolTip.visible: hovered
+            }
+
+            AppButton {
+                iconGlyph: Theme.iconWindow
+                visible: !page.locked && !page.apart
+                onClicked: page.windowWanted()
+                ToolTip.text: qsTr("Open in another window, for another screen")
                 ToolTip.visible: hovered
             }
 
             // locking is a click, unlocking needs a long press
             AppButton {
                 id: lockButton
+                visible: !page.apart
                 text: page.locked ? qsTr("Unlock") : qsTr("Lock")
                 iconGlyph: page.locked ? Theme.iconUnlock : Theme.iconLock
                 accentColor: Theme.warning

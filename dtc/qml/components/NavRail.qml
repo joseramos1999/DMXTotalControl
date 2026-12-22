@@ -84,6 +84,9 @@ Item {
     /** (Ola 3) A new page of the SHOW on the rail: "blank", or a template
      *  ("stage", "effects", "mixer") */
     signal newPageWanted(string kind)
+    /** The tabs that open in another window too, and $id wanted there */
+    property var windowTabs: []
+    signal windowWanted(string id)
 
     /** The tab $id drawn (null: not on the rail) */
     function tabOf(id) {
@@ -332,7 +335,16 @@ Item {
             enabled: shown && rail.canMove(menu.tabId, 1)
             onTriggered: rail.moveWanted(menu.tabId, 1)
         }
+        ActionMenuItem {
+            objectName: "window"
+            text: qsTr("Open in another window")
+            glyph: Theme.iconWindow
+            shown: menu.tab !== null && (menu.tab.pinned === true || rail.windowTabs.indexOf(menu.tabId) >= 0)
+            tip: qsTr("For another screen, while this window goes on with something else")
+            onTriggered: rail.windowWanted(menu.tabId)
+        }
         MenuSection {
+            id: hiddenTitle
             objectName: "hiddenTitle"
             title: qsTr("Hidden tabs")
             shown: rail.hiddenTabs.length > 0
@@ -348,8 +360,7 @@ Item {
                 hint: modelData.fresh === true ? qsTr("New") : ""
                 onTriggered: rail.pageWanted(modelData.id)
             }
-            // (after the header, its five entries and the title)
-            onObjectAdded: (index, object) => menu.insertItem(index + 7, object)
+            onObjectAdded: (index, object) => rail.insertAfter(menu, hiddenTitle, index, object)
             onObjectRemoved: (index, object) => menu.removeItem(object)
         }
         MenuSection {}

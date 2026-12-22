@@ -16154,6 +16154,10 @@ Añádelos en la página Patch.</translation>
         <source>Its tab goes from the tab bar too.</source>
         <translation>Su pestaña también sale de la barra de pestañas.</translation>
     </message>
+    <message>
+        <source>Open in another window, for another screen</source>
+        <translation>Abrir en otra ventana, para otra pantalla</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -18005,6 +18009,14 @@ Añádelos en la página Patch.</translation>
         <source>The live mixer, the grand master and the masters of the groups</source>
         <translation>El mezclador en vivo, el gran master y los masters de los grupos</translation>
     </message>
+    <message>
+        <source>Open in another window</source>
+        <translation>Abrir en otra ventana</translation>
+    </message>
+    <message>
+        <source>For another screen, while this window goes on with something else</source>
+        <translation>Para otra pantalla, mientras esta ventana sigue con otra cosa</translation>
+    </message>
 </context>
 <context>
     <name>RailDialog</name>
@@ -18695,6 +18707,33 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Change</source>
         <translation>Cambiar</translation>
+    </message>
+</context>
+<context>
+    <name>SecondWindow</name>
+    <message>
+        <source>Stage plan</source>
+        <translation>Plano del escenario</translation>
+    </message>
+    <message>
+        <source>(test)</source>
+        <translation>(prueba)</translation>
+    </message>
+    <message>
+        <source>Blackout</source>
+        <translation>Blackout</translation>
+    </message>
+    <message>
+        <source>Stop all</source>
+        <translation>Parar todo</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Salir de pantalla completa</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Pantalla completa</translation>
     </message>
 </context>
 </TS>

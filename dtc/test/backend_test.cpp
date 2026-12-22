@@ -51,6 +51,7 @@
 #include <QUrlQuery>
 #include <QUuid>
 #include <QRawFont>
+#include <QScreen>
 #include "rgbimage.h"
 #include "rgbtext.h"
 
@@ -2845,6 +2846,8 @@ private slots:
     void changeTypeRules();
     void changeTypeImport();
     void changeTypeOnScreen();
+    void secondWindowOnScreen();
+    void secondWindowWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -86019,14 +86022,14 @@ void Backend_Test::profileMarkerTranslated()
     QVERIFY(versionText.contains("+ (Core.testCopy ? \" <font color=\\\"\" + Theme.readableOn(Theme.warning, Theme.background)"));
     QVERIFY(versionText.contains("+ \"\\\">·&nbsp;\" + qsTr(\"test\") + \"</font>\" : \"\")"));
     QVERIFY(versionText.contains("textFormat: Core.testCopy ? Text.StyledText : Text.PlainText"));
-    // (nothing else of the interface reads it)
+    // (nothing else of the interface reads it, but the title of the second window)
     QCOMPARE(qml.count("Core.testCopy") - versionText.count("Core.testCopy"), 1);
     QDirIterator others(DTC_QML, { "*.qml" }, QDir::Files, QDirIterator::Subdirectories);
     while (others.hasNext())
     {
         const QString path = others.next();
         if (QFileInfo(path).fileName() != "Main.qml")
-            QVERIFY2(readUtf8(path).contains("testCopy") == false, qPrintable(path));
+            QVERIFY2(readUtf8(path).count("testCopy") == (path.endsWith("/SecondWindow.qml") ? 1 : 0), qPrintable(path));
     }
 
     // translated in every language
@@ -93219,6 +93222,13 @@ ApplicationWindow {
             Popup { objectName: "inner"; modal: true; width: 100; height: 60 }
         }
     }
+    // (as the second window: declared in this one)
+    Window {
+        visible: true
+        width: 200
+        height: 200
+        Menu { objectName: "elsewhere"; MenuItem { text: "Three" } }
+    }
     // (the rows of a Repeater or of a list, as the groups of Directo and the
     // strips of the playbacks: children of the window on screen only)
     Row {
@@ -93279,9 +93289,9 @@ ApplicationWindow {
         return found != nullptr ? found : inRows(window->contentItem(), QLatin1String(name));
     };
     auto visible = [](QObject *p) { return p->property("visible").toBool(); };
-    // a drop-down list, the manual or «Revisar» beside the page, a tooltip:
-    // a control still goes
-    for (const char *name : { "list", "drawer", "tip" })
+    // a drop-down list, the manual or «Revisar» beside the page, a tooltip,
+    // a menu in another window: a control still goes
+    for (const char *name : { "list", "drawer", "tip", "elsewhere" })
     {
         QObject *p = popup(name);
         QVERIFY2(p != nullptr, name);
@@ -94458,7 +94468,7 @@ void Backend_Test::showPageWired()
     QVERIFY(blockAround(qml, "ShowPage", "id: showPage").contains("onPinWanted: (id, pin) => window.hideTab(\"show:\" + id, !pin)\n"));
     QVERIFY(show.contains("\n    signal pinWanted(string id, bool pin)\n"));
     QVERIFY(show.contains("iconGlyph: Core.surface.pinned.indexOf(modelData.id) >= 0 ? Theme.iconAnchor : \"\"\n"));
-    QVERIFY(blockAround(show, "MouseArea", "id: pageRightClick").contains("enabled: !page.locked\n"));
+    QVERIFY(blockAround(show, "MouseArea", "id: pageRightClick").contains("enabled: !page.locked && !page.apart\n"));
     const QString pin = blockAround(show, "ActionMenuItem", "objectName: \"pinPage\"");
     QVERIFY2(pin.contains("text: pinned ? qsTr(\"Take it off the tab bar\") : qsTr(\"Fix it on the tab bar\")\n")
              && pin.contains("onTriggered: page.pinWanted(pageUid, !pinned)\n") && pin.contains("shown:") == false,
@@ -111026,6 +111036,254 @@ Rectangle {
     core.newShow();
     QTRY_VERIFY(named("changeAccept") == nullptr || named("changeAccept")->isVisible() == false);
     QCOMPARE(warnings, QStringList());
+}
+
+void Backend_Test::secondWindowOnScreen()
+{
+    // the real window; the pages in it are others, that say what is done to
+    // them
+    ScopedTestSettings settings;
+    DtcCore core;
+    while (core.surface()->pageIndex(core.surface()->pageId(0)) >= 0)
+        core.surface()->removePage(0);
+    QCOMPARE(core.surface()->addPage("One"), 0);
+    QCOMPARE(core.surface()->addPage("Two"), 1);
+    const QString two = core.surface()->pageId(1);
+
+    QTemporaryDir dir;
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QCOMPARE(railModuleIn(dir), QString());
+    QString lines = readUtf8(module + QStringLiteral("/qmldir"));
+    for (const char *name : { "ThemedWindow", "SecondWindow" })
+    {
+        QVERIFY(QFile::copy(QString(QStringLiteral(DTC_QML "/components/%1.qml")).arg(QLatin1String(name)),
+                            module + QString("/%1.qml").arg(QLatin1String(name))));
+        lines += QString("%1 1.0 %1.qml\n").arg(QLatin1String(name));
+    }
+    const QString pageStub = QStringLiteral(R"QML(import QtQuick
+import DMXTotalControl.Backend
+Item {
+    property string kind: "%1"
+    property bool apart: false
+    property bool editLocked: false
+    property bool locked: false
+    property bool recordArmed: false
+    property bool live: false
+    property int currentPage: 0
+    property string labels
+    property var fixtures
+    readonly property var pages: Core.surface.pages
+    signal openScene(int id)
+    signal editScene(int id)
+    function takeKeys() { }
+    onVisibleChanged: if (!visible) Core.released += kind + " "
+}
+)QML");
+    for (const char *name : { "ShowPage", "LivePage", "PlaybacksPage", "MonitorPage", "StagePlan" })
+    {
+        QVERIFY(writeUtf8(module + QString("/%1.qml").arg(QLatin1String(name)), pageStub.arg(QLatin1String(name))));
+        lines += QString("%1 1.0 %1.qml\n").arg(QLatin1String(name));
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), lines));
+    const QString stub = QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+QtObject {
+    readonly property var settings: realSettings
+    readonly property var surface: realSurface
+    readonly property QtObject recall: QtObject { readonly property bool available: false }
+    readonly property QtObject patch: QtObject { readonly property var fixtures: [] }
+    readonly property string showTitle: "Song"
+    readonly property string appName: "App"
+    readonly property bool testCopy: false
+    property bool blackout: false
+    property int stops: 0
+    property string released: ""
+    function stopAll() { stops++ }
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), stub));
+    const QString host = QStringLiteral(R"QML(import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+SecondWindow {
+    property string asked: ""
+    readonly property int stops: Core.stops
+    readonly property bool dark: Core.blackout
+    readonly property string released: Core.released
+    pages: [{ id: "show", text: "Show", icon: "" }, { id: "live", text: "Live", icon: "" },
+            { id: "playbacks", text: "Playbacks", icon: "" }, { id: "monitor", text: "Monitor", icon: "" }]
+    onSceneWanted: (id, edit) => asked += id + (edit ? " edit " : " ")
+}
+)QML");
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("host.qml")), host));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQmlEngine engine;
+    QStringList warnings;
+    engine.setOutputWarningsToStandardError(false);
+    connect(&engine, &QQmlEngine::warnings, &engine, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    engine.addImportPath(dir.path());
+    engine.rootContext()->setContextProperty(QStringLiteral("realSettings"), core.settings());
+    engine.rootContext()->setContextProperty(QStringLiteral("realSurface"), core.surface());
+    QQmlComponent component(&engine, QUrl::fromLocalFile(dir.filePath(QStringLiteral("host.qml"))));
+    std::unique_ptr<QObject> made(component.create());
+    QVERIFY2(made != nullptr, qPrintable(component.errorString()));
+    QQuickWindow *window = qobject_cast<QQuickWindow *>(made.get());
+    QVERIFY(window != nullptr);
+    const auto open = [](QObject *at, const QString &view, const QString &page) {
+        return QMetaObject::invokeMethod(at, "openOn", Q_ARG(QVariant, view), Q_ARG(QVariant, page), Q_ARG(QVariant, true));
+    };
+    const auto shown = [&window]() {
+        QQuickItem *content = quickItemNamed(window->contentItem(), QStringLiteral("secondContent"));
+        return content == nullptr ? nullptr : content->property("item").value<QQuickItem *>();
+    };
+    // (the plan is in an item of its own)
+    const auto kind = [&shown]() {
+        const QQuickItem *item = shown();
+        if (item != nullptr && item->property("kind").isValid() == false)
+            item = item->childItems().value(0);
+        return item == nullptr ? QString("none") : item->property("kind").toString();
+    };
+    const auto kept = [&core]() { return core.settings()->secondWindow(); };
+
+    // closed: nothing in it, nothing kept
+    QTest::qWait(600);
+    QCOMPARE(window->isVisible(), false);
+    QCOMPARE(kind(), QString("none"));
+    QCOMPARE(kept(), QVariantMap());
+
+    // the SHOW on a page of its own, only played there
+    QVERIFY(open(window, "show", two));
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    QCOMPARE(kind(), QString("ShowPage"));
+    QCOMPARE(shown()->property("currentPage").toInt(), 1);
+    QVERIFY(shown()->property("apart").toBool() && shown()->property("editLocked").toBool());
+    QVERIFY(window->title().startsWith("Show"));
+    QTRY_COMPARE(kept().value("open").toBool(), true);
+    QCOMPARE(kept().value("page").toString(), two);
+    // the pages move in the main window: the same page here
+    core.surface()->movePage(1, 0);
+    QCOMPARE(core.surface()->pageIndex(two), 0);
+    QTRY_COMPARE(shown()->property("currentPage").toInt(), 0);
+    QCOMPARE(window->property("showPageId").toString(), two);
+    // that page is deleted: another one, and it is the one kept
+    core.surface()->removePage(0);
+    QTRY_COMPARE(window->property("showPageId").toString(), core.surface()->pageId(0));
+
+    // another view: the page that goes is hidden first (it lets go of what
+    // it holds down)
+    QVERIFY(open(window, "live", QString()));
+    QCOMPARE(kind(), QString("LivePage"));
+    QCOMPARE(window->property("released").toString(), QString("ShowPage "));
+    QVERIFY(QMetaObject::invokeMethod(shown(), "editScene", Q_ARG(int, 7)));
+    QVERIFY(QMetaObject::invokeMethod(shown(), "openScene", Q_ARG(int, 8)));
+    QCOMPARE(window->property("asked").toString(), QString("7 edit 8 "));
+
+    // the kiosk: only the SHOW plays; the window can't be closed
+    window->setProperty("locked", true);
+    QCOMPARE(kind(), QString("ShowPage"));
+    QVERIFY(shown()->property("locked").toBool());
+    QCOMPARE(window->close(), false);
+    QVERIFY(window->isVisible());
+    window->setProperty("locked", false);
+    QCOMPARE(kind(), QString("LivePage"));
+
+    // Esc: Record of its playbacks first, only once
+    QVERIFY(open(window, "playbacks", QString()));
+    shown()->setProperty("recordArmed", true);
+    QVariant took;
+    QVERIFY(QMetaObject::invokeMethod(window, "takeEsc", Q_RETURN_ARG(QVariant, took)));
+    QVERIFY(took.toBool());
+    QVERIFY(QMetaObject::invokeMethod(window, "takeEsc", Q_RETURN_ARG(QVariant, took)));
+    QVERIFY(took.toBool() == false);
+
+    // its buttons are the ones of the program
+    const auto click = [&window](const char *name) {
+        QQuickItem *item = quickItemNamed(window->contentItem(), QLatin1String(name));
+        if (item == nullptr)
+            return false;
+        QSignalSpy frames(window, &QQuickWindow::frameSwapped);
+        window->requestUpdate();
+        if (frames.wait(3000) == false)
+            return false;
+        QTest::mouseClick(window, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+        return true;
+    };
+    QVERIFY(click("secondBlackout"));
+    QTRY_VERIFY(window->property("dark").toBool());
+    QVERIFY(click("secondStop"));
+    QTRY_COMPARE(window->property("stops").toInt(), 1);
+    QVERIFY(click("view-plan"));
+    QTRY_COMPARE(kind(), QString("StagePlan"));
+
+    // the program closes: it comes back as it was
+    window->resize(700, 500);
+    QTRY_COMPARE(kept().value("width").toInt(), 700);
+    window->setProperty("locked", true);
+    QVERIFY(QMetaObject::invokeMethod(window, "leave"));
+    QVERIFY(window->isVisible() == false);
+    QTest::qWait(600);
+    QCOMPARE(kept().value("open").toBool(), true);
+    QCOMPARE(kept().value("view").toString(), QString("plan"));
+    made.reset(component.create());
+    window = qobject_cast<QQuickWindow *>(made.get());
+    QVERIFY(window != nullptr);
+    QVERIFY(open(window, kept().value("view").toString(), kept().value("page").toString()));
+    QCOMPARE(window->size(), QSize(700, 500));
+    QCOMPARE(kind(), QString("StagePlan"));
+    // minimized: it comes back when it is asked for
+    window->showMinimized();
+    QTRY_COMPARE(window->visibility(), QWindow::Minimized);
+    QVERIFY(open(window, "plan", QString()));
+    QTRY_COMPARE(window->visibility(), QWindow::Windowed);
+    // closed by hand: closed at the next start too
+    QVERIFY(window->close());
+    QTRY_COMPARE(kept().value("open").toBool(), false);
+    QCOMPARE(kept().value("width").toInt(), 700);
+    QCOMPARE(kind(), QString("none"));
+    // its screen isn't connected: a normal window beside the main one, and
+    // the place it had isn't forgotten
+    const QScreen *only = QGuiApplication::primaryScreen();
+    window->setProperty("home", QString("%1,%2,%3").arg(only->name()).arg(only->geometry().x()).arg(only->geometry().y()));
+    QVariantMap gone = kept();
+    gone.insert("screen", "Gone");
+    gone.insert("state", int(QWindow::FullScreen));
+    core.settings()->setSecondWindow(gone);
+    QVERIFY(open(window, "live", QString()));
+    QCOMPARE(window->visibility(), QWindow::Windowed);
+    QTRY_COMPARE(kept().value("view").toString(), QString("live"));
+    QCOMPARE(kept().value("screen").toString(), QString("Gone"));
+    QCOMPARE(kept().value("state").toInt(), int(QWindow::FullScreen));
+    QCOMPARE(warnings, QStringList());
+}
+
+void Backend_Test::secondWindowWired()
+{
+    const QString main = qmlCode(readUtf8(DTC_QML "/Main.qml"));
+    // Esc from the second window: what is open or isolated in the main one is
+    // not in its way
+    const QString esc = codeBetween(main, "sequence: \"Esc\"", "Connections {");
+    QVERIFY(lineWith(esc, "holdDialog.close()").contains("here && holdDialog.opened"));
+    QVERIFY(lineWith(esc, "playbacksPage.recordArmed = false").contains("here && playbacksPage.recordArmed"));
+    QVERIFY(esc.indexOf("secondWindow.takeEsc()") > esc.indexOf("Core.mapping.learnMode = false"));
+    QVERIFY(codeBetween(main, "readonly property bool isolationOnPage:", "Shortcut {").contains("&& !secondWindow.active"));
+    // the program closes: only once it does, not when it asks first
+    const QString closing = codeBetween(main, "onClosing: (close) => {", "Component.onCompleted");
+    QVERIFY(closing.indexOf("secondWindow.leave()") > closing.indexOf("closeDialog.open()"));
+    QCOMPARE(closing.count("return"), 2);
+    // never after a safe start
+    QVERIFY(lineWith(main, "other.open === true").contains("Core.startup.safeStart === 0"));
+    // what is held down there is let go when its page goes
+    QVERIFY(qmlCode(readUtf8(DTC_QML "/live/MixerStrip.qml")).contains("onCanceled: if (!latched) strip.set(key, false)\n"));
+    const QString button = qmlCode(readUtf8(DTC_QML "/show/SurfaceButton.qml"));
+    QVERIFY(button.contains("Component.onDestruction: up()\n") && button.contains("Core.surface.release(what)\n"));
+    // the page of the SHOW in it isn't where Alt+click puts things
+    const QString show = qmlCode(readUtf8(DTC_QML "/show/ShowPage.qml"));
+    QVERIFY(lineWith(show, "Core.surface.currentPage = currentPage").contains("if (!apart)"));
 }
 
 #include "backend_test.moc"

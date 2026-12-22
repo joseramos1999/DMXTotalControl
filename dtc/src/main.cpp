@@ -272,6 +272,8 @@ int main(int argc, char *argv[])
     parser.addOption(patchImportPickOption);
     QCommandLineOption playOption("play", "Developer: play this scene ID on start, outside of the groups (with --page 6: the DMX levels).", "id");
     parser.addOption(playOption);
+    QCommandLineOption secondOption("second", "Developer: open the second window on a page (show, live, playbacks, monitor, plan); with --grab, the screenshot is of it.", "page");
+    parser.addOption(secondOption);
     QCommandLineOption sizeOption("size", "Developer: the size of the window (1440x900), for screenshots.", "WxH");
     parser.addOption(sizeOption);
     QCommandLineOption loadCueOption("load-cue", "Developer: load a cue of a cuelist in the programmer (cuelist ID:cue index).", "id:index");
@@ -1255,16 +1257,22 @@ int main(int argc, char *argv[])
     {
         const QString grabFile = parser.value(grabOption);
         const QString auditFile = parser.value(auditOption);
+        QQuickWindow *shot = window;
+        if (parser.isSet(secondOption))
+        {
+            window->setProperty("startSecond", parser.value(secondOption));
+            shot = qvariant_cast<QQuickWindow *>(window->property("otherWindow"));
+        }
         const int grabAfter = parser.isSet(grabAfterOption) ? qMax(0, parser.value(grabAfterOption).toInt()) : 2000;
-        QTimer::singleShot(grabAfter, window, [window, grabFile, auditFile]() {
+        QTimer::singleShot(grabAfter, window, [window, shot, grabFile, auditFile]() {
             // what is hard to read on the screen grabbed, a line each
             if (auditFile.isEmpty() == false)
             {
                 QFile file(auditFile);
                 if (file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-                    file.write((UiAudit::run(window).join('\n') + '\n').toUtf8());
+                    file.write((UiAudit::run(shot).join('\n') + '\n').toUtf8());
             }
-            window->grabWindow().save(grabFile);
+            (shot != nullptr ? shot : window)->grabWindow().save(grabFile);
             // (w7: the title, which the screenshot of the window has not:
             // a test copy says «(prueba)» there)
             qInfo("grab: window title \"%s\"", qUtf8Printable(window->title()));

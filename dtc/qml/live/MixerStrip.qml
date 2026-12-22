@@ -61,6 +61,8 @@ Rectangle {
             strip.set(key, true)
         }
         onReleased: if (!latched) strip.set(key, false)
+        // (its page went away while it was held)
+        onCanceled: if (!latched) strip.set(key, false)
         MapTarget { target: ({ target: strip.mapTargets[parent.key], mixerId: strip.mid }) }
         MouseArea {
             anchors.fill: parent

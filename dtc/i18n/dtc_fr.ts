@@ -16153,6 +16153,10 @@ Ajoutez-en sur la page Patch.</translation>
         <source>Its tab goes from the tab bar too.</source>
         <translation>Son onglet quitte aussi la barre d’onglets.</translation>
     </message>
+    <message>
+        <source>Open in another window, for another screen</source>
+        <translation>Ouvrir dans une autre fenêtre, pour un autre écran</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -18004,6 +18008,14 @@ Ajoutez-en sur la page Patch.</translation>
         <source>The live mixer, the grand master and the masters of the groups</source>
         <translation>Le mixeur en direct, le grand master et les masters des groupes</translation>
     </message>
+    <message>
+        <source>Open in another window</source>
+        <translation>Ouvrir dans une autre fenêtre</translation>
+    </message>
+    <message>
+        <source>For another screen, while this window goes on with something else</source>
+        <translation>Pour un autre écran, pendant que cette fenêtre reste sur autre chose</translation>
+    </message>
 </context>
 <context>
     <name>RailDialog</name>
@@ -18694,6 +18706,33 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Change</source>
         <translation>Changer</translation>
+    </message>
+</context>
+<context>
+    <name>SecondWindow</name>
+    <message>
+        <source>Stage plan</source>
+        <translation>Plan de scène</translation>
+    </message>
+    <message>
+        <source>(test)</source>
+        <translation>(test)</translation>
+    </message>
+    <message>
+        <source>Blackout</source>
+        <translation>Blackout</translation>
+    </message>
+    <message>
+        <source>Stop all</source>
+        <translation>Tout arrêter</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Quitter le plein écran</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Plein écran</translation>
     </message>
 </context>
 </TS>

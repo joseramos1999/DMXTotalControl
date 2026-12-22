@@ -218,6 +218,16 @@ Das neue Bedienelement kommt in die erste freie Zelle einer Tasten- oder Fader-T
 - **„Vollbild“** (F11) und **„Vollbild beenden“**.
 - **„Sperren“**: blendet die Seitenleiste aus und lässt nur die SHOW übrig, ohne Bearbeitung und Navigation. Zum Verlassen **halten Sie „Entsperren“ gedrückt** (unter der Taste füllt sich ein Balken). Gibt es ein Sperrpasswort, wird es abgefragt. Das Sperren schaltet auch den [Show-Modus](directo.md#show-modus) ein.
 
+### In einem anderen Fenster
+
+Mit zwei Bildschirmen kann eine Live-Seite auf den zweiten, während das Hauptfenster auf Programmieren, Szenen oder Patch bleibt. Drücken Sie auf der Seite Show die Taste mit den **zwei Fenstern**, oder klicken Sie mit der rechten Maustaste auf den Tab Show, Live, Playbacks, Monitor oder auf eine an der Leiste angeheftete SHOW-Seite und wählen Sie **„In einem anderen Fenster öffnen“**.
+
+- Die Tasten oben wählen, was es zeigt: Live, Show, Playbacks, Monitor oder den **Bühnenplan**, wie er gerade spielt. Die SHOW hat dort ihre eigene Seite; sie wird bedient, aber nicht bearbeitet.
+- **„Blackout“** und **„Alles stoppen“** sind auch dort, und **Esc** stoppt alles aus beiden Fenstern. **F11** schaltet es auf Vollbild.
+- Das Programm merkt sich seinen Bildschirm, seine Größe und was es zeigte. War es beim Schließen des Programms offen, öffnet es sich beim nächsten Mal von selbst.
+- Bei gesperrter SHOW lässt sich dieses Fenster weder schließen noch umschalten: Es zeigt die SHOW, oder Monitor oder den Plan, wenn sie darin waren.
+- Die Meldungen des Programms erscheinen nur im Hauptfenster.
+
 ### Sperre und Kiosk-Modus
 
 - Unter Optionen › „SHOW und Sperre“ öffnet **„SHOW beim Start im Vollbild öffnen“** direkt die SHOW. Mit **„…und gesperrt“** startet sie außerdem gesperrt: nur die SHOW, wie ein Kiosk.

@@ -17,7 +17,7 @@ All the keys and combinations of the program, by page. The keys you assign yours
 | **F9** | Options |
 | **F10** | Playbacks |
 | **Ctrl+1** … **Ctrl+9** | The first to the ninth tab of the sidebar, in its order, the SHOW pages too (see [The tab bar](index.md#the-tab-bar)); also with the numeric keypad. Another key for any tab: a keyboard mapping [“Go to a tab”](mapeos.md#go-to-a-tab); this way the pages without an F key, such as [Monitor](monitor.md), get one |
-| **F11** | Full screen (and back to the window) |
+| **F11** | Full screen (and back to the window); in the [second window](show.md#in-another-window), its own |
 | **F12** | Opens this manual on the page you are on (also the **“?”** button in the top bar) |
 | **Ctrl+N** | New show |
 | **Ctrl+O** | Open a show |

@@ -223,6 +223,7 @@ QtObject {
     readonly property string iconLock: "\uf023"
     readonly property string iconUnlock: "\uf09c"
     readonly property string iconExpand: "\uf065"
+    readonly property string iconWindow: "\uf2d2"
     readonly property string iconCompress: "\uf066"
     readonly property string iconDownload: "\uf019"
     readonly property string iconImport: "\uf56f"

@@ -218,6 +218,16 @@ El control nuevo va a la primera celda libre de una tabla de botones o de faders
 - **«Pantalla completa»** (F11) y **«Salir de pantalla completa»**.
 - **«Bloquear»**: oculta la barra lateral y deja solo el SHOW, sin edición ni navegación. Para salir, **mantén pulsado «Desbloquear»** (una barra se llena bajo el botón). Si hay contraseña de bloqueo, la pide. Bloquear pone también el [Modo show](directo.md#modo-show).
 
+### En otra ventana
+
+Con dos pantallas, una página en vivo puede ir en la segunda mientras la ventana principal sigue en Programar, Escenas o Patch. Pulsa en la página Show el botón de las **dos ventanas**, o haz clic derecho en la pestaña Show, Directo, Playbacks, Monitor o en una página del SHOW fijada en la barra y elige **«Abrir en otra ventana»**.
+
+- Los botones de arriba eligen lo que muestra: Directo, Show, Playbacks, Monitor o el **plano del escenario** tal como suena. El SHOW tiene ahí su propia página; se usa, pero no se edita.
+- **«Blackout»** y **«Parar todo»** están también ahí, y **Esc** lo para todo desde las dos ventanas. **F11** la pone a pantalla completa.
+- El programa recuerda su pantalla, su tamaño y lo que mostraba. Si estaba abierta al cerrar el programa, se abre sola la próxima vez.
+- Con el SHOW bloqueado, esa ventana no se cierra ni cambia de vista: muestra el SHOW, o Monitor o el plano si estaban puestos.
+- Los avisos del programa salen solo en la ventana principal.
+
 ### Bloqueo y modo quiosco
 
 - En Opciones › «SHOW y bloqueo», **«Abrir el SHOW a pantalla completa al arrancar»** abre directamente el SHOW. Con **«…y bloqueado»**, además arranca bloqueado: solo el SHOW, como un quiosco.

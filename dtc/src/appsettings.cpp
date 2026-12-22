@@ -20,6 +20,8 @@
 #include <QColor>
 #include <QFileInfo>
 #include <QCryptographicHash>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRandomGenerator>
 #include <QRegularExpression>
 
@@ -61,6 +63,7 @@
 #define KSettingRailHidden      QStringLiteral("ui/railHidden")
 #define KSettingStartPage       QStringLiteral("startup/page")
 #define KSettingLastPage        QStringLiteral("startup/lastPage")
+#define KSettingSecondWindow    QStringLiteral("ui/secondWindow")
 #define KSettingKeepAwake       QStringLiteral("power/keepAwake")
 #define KSettingShowMode        QStringLiteral("live/showMode")
 #define KSettingAutoDisarm      QStringLiteral("safety/autoDisarmMinutes")
@@ -869,6 +872,19 @@ void AppSettings::setStartPage(const QString &page)
         m_settings.setValue(KSettingStartPage, value);
     if (startPage() != before)
         emit startupChanged();
+}
+
+QVariantMap AppSettings::secondWindow() const
+{
+    return QJsonDocument::fromJson(m_settings.value(KSettingSecondWindow).toByteArray()).object().toVariantMap();
+}
+
+void AppSettings::setSecondWindow(const QVariantMap &window)
+{
+    if (window == secondWindow())
+        return;
+    m_settings.setValue(KSettingSecondWindow, QJsonDocument(QJsonObject::fromVariantMap(window)).toJson(QJsonDocument::Compact));
+    emit secondWindowChanged();
 }
 
 QString AppSettings::lastPage() const
