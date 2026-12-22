@@ -21,6 +21,7 @@
 #define OUTPUTPATCH_H
 
 #include <QObject>
+#include <QMutex>
 #include <QMap>
 
 class QLCIOPlugin;
@@ -115,6 +116,9 @@ public:
     /** Retrieve the map of custom parameters set to the patched plugin */
     QMap<QString, QVariant> getPluginParameters();
 
+    /** DMX Total Control: forget the parameter $prop */
+    void unsetPluginParameter(const QString &prop);
+
     /** DMX Total Control: send a SysEx $message on the line (a controller
      *  put in a mode). Unlike setPluginParameter() it is not kept: not sent
      *  again on reconnect(), never saved with the show (a plugin that keeps
@@ -167,6 +171,8 @@ private:
     quint32 m_universe;
     /** The patch parameters cache */
     QMap<QString, QVariant>m_parametersCache;
+    /** DMX Total Control: the thread of the universe sets one of them too */
+    QMutex m_parametersMutex;
 
     /** DMX Total Control: the name of the line, and which one of the lines
      *  with that name it is (identical interfaces), for reconnect() */

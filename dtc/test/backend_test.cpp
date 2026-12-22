@@ -2827,6 +2827,9 @@ private slots:
     void remoteProfilesWired();
     void stageItems();
     void stageItemsOnPlan();
+    void severalOutputs();
+    void outputSettings();
+    void outputSettingsOnPage();
 
 private:
     Doc *m_doc = nullptr;
@@ -81167,6 +81170,13 @@ void Backend_Test::healthOutputWaiting()
     QCOMPARE(healthProblem(health, b).value("level").toString(), QString("warning"));
     QCOMPARE(healthProblem(health, b).value("text").toString(), QString("Universe 2 without interface"));
     QCOMPARE(raised.count(), 1);
+    // (with another output that goes out, it isn't the universe)
+    QVERIFY(map->setOutputPatch(1, "Test Net", "", "", 0, false, 1));
+    healthStep(health, 14300, &ticks);
+    QCOMPARE(healthProblem(health, b).value("text").toString(), QString("Universe 2: an output without interface"));
+    map->setOutputPatch(1, KOutputNone, "", "", QLCIOPlugin::invalidLine(), false, 1);
+    healthStep(health, 14600, &ticks);
+    QCOMPARE(healthProblem(health, b).value("text").toString(), QString("Universe 2 without interface"));
 
     // two universes on one line: one problem that names both
     QVERIFY(map->setOutputPatch(2, "Test Net", "", "Node A", 1) == false);
@@ -108725,6 +108735,305 @@ Item {
     QTRY_VERIFY(root->property("itemOpen").toBool());
     stage.clear();
     QTRY_VERIFY(root->property("itemOpen").toBool() == false);
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::severalOutputs()
+{
+    // a universe with more than one output: each with its settings, saved,
+    // and none lost when another one goes
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    QTemporaryDir dir;
+    const QStringList lines({ "127.0.0.1", "10.0.0.5", "10.0.0.6" });
+    const QString path = dir.filePath("Two.qxw");
+    const auto outputs = [](DtcCore &core) { return core.io()->universes().first().toMap().value("outputs").toList(); };
+    const auto line = [&outputs](DtcCore &core, int index) { return outputs(core).value(index).toMap().value("line").toInt(); };
+    const auto number = [&outputs](DtcCore &core, int index) {
+        return outputs(core).value(index).toMap().value("settings").toMap().value("universe").toInt();
+    };
+    {
+        DtcCore core;
+        QLCIOPlugin *net = loadTestNet(core, lines);
+        QVERIFY(net != nullptr);
+        net->setProperty("settingsKind", "artnet");
+        IOManager *io = core.io();
+        InputOutputMap *map = core.doc()->inputOutputMap();
+        QCOMPARE(outputs(core).size(), 0);
+        io->setOutput(0, "Test Net", 0);
+        io->setOutput(0, "Test Net", 1, 1);
+        QCOMPARE(outputs(core).size(), 2);
+        // (the same one twice: no)
+        io->setOutput(0, "Test Net", 1, 2);
+        io->setOutput(0, "Test Net", 0, 1);
+        QCOMPARE(outputs(core).size(), 2);
+        QCOMPARE(line(core, 0), 0);
+        QCOMPARE(line(core, 1), 1);
+        // the settings of one aren't those of the other
+        QCOMPARE(number(core, 1), 0);
+        QVERIFY(io->setOutputSettings(0, 0, { { "universe", 5 }, { "address", "2.0.0.9" } }));
+        QCOMPARE(number(core, 1), 0);
+        core.doc()->resetModified();
+        QVERIFY(io->setOutputSettings(0, 1, { { "universe", 7 } }));
+        QVERIFY(core.doc()->isModified());
+        QCOMPARE(number(core, 0), 5);
+        QCOMPARE(number(core, 1), 7);
+        // the same one chosen again: with its settings
+        takeNetSent(net);
+        io->setOutput(0, "Test Net", 1, 1);
+        QCOMPARE(number(core, 1), 7);
+        QVERIFY(takeNetSent(net).contains("param 1 outputUni=7"));
+        // (nor to the address of another one with «Use …»)
+        QCOMPARE(io->useNetworkAddress("10.0.0.5", "127.0.0.1"), 0);
+        QCOMPARE(line(core, 1), 1);
+        QCOMPARE(io->useNetworkAddress("10.0.0.5", "10.0.0.6"), 1);
+        QCOMPARE(line(core, 1), 2);
+        QCOMPARE(number(core, 1), 7);
+        QCOMPARE(io->useNetworkAddress("10.0.0.6", "10.0.0.5"), 1);
+        // one added in a blackout is dark too
+        map->setBlackout(true);
+        io->setOutput(0, "Test Net", 2, 2);
+        QCOMPARE(map->outputPatchesCount(0), 3);
+        QVERIFY(map->outputPatch(0, 2)->blackout());
+        map->setBlackout(false);
+        QVERIFY(map->outputPatch(0, 2)->blackout() == false);
+        QCOMPARE(number(core, 2), 0);
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+    {
+        DtcCore core;
+        QLCIOPlugin *net = loadTestNet(core, lines);
+        net->setProperty("settingsKind", "artnet");
+        QVERIFY2(core.openShow(QUrl::fromLocalFile(path)), qPrintable(core.lastError()));
+        QCOMPARE(outputs(core).size(), 3);
+        QCOMPARE(number(core, 0), 5);
+        QCOMPARE(outputs(core).first().toMap().value("settings").toMap().value("address").toString(), QString("2.0.0.9"));
+        QCOMPARE(number(core, 1), 7);
+        QCOMPARE(number(core, 2), 0);
+        // the first one goes: the others stay as they were
+        core.doc()->resetModified();
+        core.io()->clearOutput(0, 0);
+        QVERIFY(core.doc()->isModified());
+        QCOMPARE(outputs(core).size(), 2);
+        QCOMPARE(line(core, 0), 1);
+        QCOMPARE(number(core, 0), 7);
+        QCOMPARE(core.io()->universes().first().toMap().value("line").toInt(), 1);
+        core.doc()->resetModified();
+        core.io()->clearOutput(0, 5);
+        QVERIFY(core.doc()->isModified() == false);
+    }
+
+    // one the show asked for and isn't on this computer, before another one:
+    // kept as it was, whatever is added or taken away here
+    const QString away = dir.filePath("Away.qxw");
+    QVERIFY(w6aShow(away, w6aUniverses({ "<Output Plugin=\"Nowhere Out\" Name=\"Node 7\" UID=\"u7\" Line=\"2\">"
+                                         "<PluginParameters outputUni=\"3\"/></Output>"
+                                         "<Output Plugin=\"Test Net\" Name=\"10.0.0.5\" UID=\"\" Line=\"1\">"
+                                         "<PluginParameters outputUni=\"9\"/></Output>" })
+                          + w6aFixture(0, "Par 1", 0, 0)));
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, lines);
+    net->setProperty("settingsKind", "artnet");
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(away)), qPrintable(core.lastError()));
+    QCOMPARE(outputs(core).size(), 1);
+    QCOMPARE(number(core, 0), 9);
+    QVERIFY(core.io()->universes().first().toMap().value("missing").toBool());
+    core.io()->setOutput(0, "Test Net", 0, 1);
+    QCOMPARE(outputs(core).size(), 2);
+    const auto saved = [&core, &dir](const QString &name) {
+        const QString file = dir.filePath(name);
+        return core.saveShow(QUrl::fromLocalFile(file)) ? QString::fromUtf8(fileBytes(file)) : QString();
+    };
+    QString xml = saved("Added.qxw");
+    QVERIFY(xml.contains("Name=\"Node 7\"") && xml.contains("outputUni=\"3\""));
+    QVERIFY(xml.indexOf("Node 7") < xml.indexOf("Name=\"10.0.0.5\""));
+    QVERIFY(xml.indexOf("Name=\"10.0.0.5\"") < xml.indexOf("Name=\"127.0.0.1\""));
+    core.io()->clearOutput(0, 0);
+    xml = saved("Removed.qxw");
+    QVERIFY(xml.contains("Name=\"Node 7\"") && xml.contains("Name=\"127.0.0.1\""));
+    QVERIFY(xml.contains("Name=\"10.0.0.5\"") == false);
+}
+
+void Backend_Test::outputSettings()
+{
+    // the universe on the network, who gets it, and the priority of sACN
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    IOManager *io = core.io();
+    const auto output = [io]() { return io->universes().first().toMap().value("outputs").toList().value(0).toMap(); };
+    const auto setting = [&output](const char *name) { return output().value("settings").toMap().value(name); };
+    io->setOutput(0, "Test Net", 1);
+    // (another kind of output: none, and nothing to change)
+    QVERIFY(output().contains("settings") == false);
+    QVERIFY(io->setOutputSettings(0, 0, { { "universe", 3 } }) == false);
+    QVERIFY(io->networkNodes(0, 0).isEmpty());
+
+    net->setProperty("settingsKind", "artnet");
+    QCOMPARE(setting("universe").toInt(), 0);
+    QCOMPARE(setting("address").toString(), QString());
+    takeNetSent(net);
+    QVERIFY(io->setOutputSettings(0, 0, { { "universe", 99999 }, { "address", " 10.0.0.77 " } }));
+    QCOMPARE(takeNetSent(net), QStringList({ "param 1 outputUni=32767", "param 1 outputIP=10.0.0.77" }));
+    for (const char *wrong : { "10.0.0", "10.0.0.300", "node.local", "::1", "7" })
+        QVERIFY2(io->setOutputSettings(0, 0, { { "universe", 1 }, { "address", wrong } }) == false, wrong);
+    QCOMPARE(setting("universe").toInt(), 32767);
+    QVERIFY(io->setOutputSettings(0, 0, { { "universe", 2 }, { "address", QString() } }));
+    QCOMPARE(setting("address").toString(), QString());
+    net->setProperty("nodes", QVariantList({ QVariantMap({ { "name", "B" }, { "address", "10.0.0.50" } }),
+                                             QVariantMap({ { "name", "A" }, { "address", "10.0.0.9" } }) }));
+    QCOMPARE(io->networkNodes(0, 0).size(), 2);
+    QCOMPARE(io->networkNodes(0, 0).first().toMap().value("name").toString(), QString("A"));
+    QVERIFY(io->networkNodes(0, 1).isEmpty());
+    QVERIFY(io->networkNodes(9, 0).isEmpty());
+
+    // sACN: its number is from 1, and the address everybody listens to goes
+    // with it
+    io->clearOutput(0, 0);
+    net->setProperty("settingsKind", "sacn");
+    io->setOutput(0, "Test Net", 1);
+    QCOMPARE(setting("universe").toInt(), 1);
+    QCOMPARE(setting("priority").toInt(), 100);
+    OutputPatch *patch = core.doc()->inputOutputMap()->outputPatch(0);
+    patch->setPluginParameter("mcastIP", "5");
+    takeNetSent(net);
+    QVERIFY(io->setOutputSettings(0, 0, { { "universe", 300 }, { "priority", 150 } }));
+    QStringList sent = takeNetSent(net);
+    QVERIFY(sent.contains("param 1 universe=300") && sent.contains("param 1 multicast=1"));
+    QVERIFY(sent.contains("param 1 mcastFullIP=239.255.1.44") && sent.contains("param 1 priority=150"));
+    QVERIFY(patch->getPluginParameters().contains("mcastIP") == false);
+    QVERIFY(io->setOutputSettings(0, 0, { { "universe", 0 }, { "address", "10.0.0.8" }, { "priority", 900 } }));
+    QCOMPARE(setting("universe").toInt(), 1);
+    QCOMPARE(setting("address").toString(), QString("10.0.0.8"));
+    QCOMPARE(setting("priority").toInt(), 200);
+    sent = takeNetSent(net);
+    QVERIFY(sent.contains("param 1 multicast=0") && sent.contains("param 1 ucastIP=10.0.0.8"));
+
+    // the real plugins (never loaded here): a line closed forgets what was
+    // set on it, by its universe
+    for (const char *file : { "/../../plugins/artnet/src/artnetplugin.cpp", "/../../plugins/E1.31/e131plugin.cpp",
+                              "/../../plugins/osc/oscplugin.cpp" })
+    {
+        const QString source = readUtf8(QStringLiteral(DTC_SOURCES) + QLatin1String(file));
+        QVERIFY2(source.contains("removeFromMap(universe, output, Output)") && source.contains("removeFromMap(universe, input, Input)"), file);
+    }
+}
+
+void Backend_Test::outputSettingsOnPage()
+{
+    // the real page with real outputs: one more from the menu, and its
+    // settings with a node clicked and a number typed
+    ScopedTestSettings settings;
+    NetworkWatcher::setReaderForTest([]() { return w6aHome(); });
+    auto reset = qScopeGuard([]() { NetworkWatcher::setReaderForTest({}); });
+    DtcCore core;
+    QLCIOPlugin *net = loadTestNet(core, { "127.0.0.1", "10.0.0.5" });
+    QVERIFY(net != nullptr);
+    net->setProperty("settingsKind", "artnet");
+    net->setProperty("nodes", QVariantList({ QVariantMap({ { "name", "Stage left" }, { "address", "10.0.0.50" } }) }));
+    core.io()->setOutput(0, "Test Net", 0);
+
+    QTemporaryDir dir;
+    const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
+    QCOMPARE(railModuleIn(dir), QString());
+    QString qmldir = readUtf8(module + QStringLiteral("/qmldir"));
+    for (const char *name : { "components/Panel", "setup/OutputSettingsDialog", "setup/OutputsPage" })
+    {
+        const QString type = QFileInfo(QLatin1String(name)).fileName();
+        QVERIFY2(QFile::copy(QString(DTC_QML "/%1.qml").arg(QLatin1String(name)), module + QString("/%1.qml").arg(type)), name);
+        qmldir += QString("%1 1.0 %1.qml\n").arg(type);
+    }
+    // (not looked at here)
+    for (const char *name : { "DmxMonitor", "CheckButton" })
+    {
+        QVERIFY(writeUtf8(module + QString("/%1.qml").arg(QLatin1String(name)), "import QtQuick\nItem { signal clicked() }\n"));
+        qmldir += QString("%1 1.0 %1.qml\n").arg(QLatin1String(name));
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    const QString stub = QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property QtObject health: QtObject { readonly property var universeProblems: ({}) }
+    readonly property var io: realIO
+}
+)QML");
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), stub));
+    QVERIFY(writeUtf8(dir.filePath(QStringLiteral("page.qml")), "import QtQuick\nimport DMXTotalControl\nOutputsPage {}\n"));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(dir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realIO"), core.io());
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(1100, 700);
+    view.setSource(QUrl::fromLocalFile(dir.filePath(QStringLiteral("page.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&view));
+
+    const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QLatin1String(name)); };
+    const auto click = [&view](QQuickItem *item) {
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.requestUpdate();
+        QTRY_VERIFY(frames.count() > 0);
+        QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    };
+    const auto outputs = [&core]() { return core.io()->universes().first().toMap().value("outputs").toList(); };
+
+    QTRY_VERIFY(named("addOutput0") != nullptr && named("addOutput0")->isVisible());
+    click(named("addOutput0"));
+    QTRY_VERIFY(named("add Test Net|1") != nullptr && named("add Test Net|1")->isVisible());
+    // (the one it has isn't there)
+    QVERIFY(named("add Test Net|0") == nullptr);
+    click(named("add Test Net|1"));
+    QTRY_COMPARE(outputs().size(), 2);
+    QCOMPARE(outputs().at(1).toMap().value("line").toInt(), 1);
+    QTRY_VERIFY(named("output0-1") != nullptr);
+    // (both in use: nothing more to add)
+    QTRY_VERIFY(named("addOutput0") != nullptr && named("addOutput0")->isVisible() == false);
+
+    click(named("outputSettings0-1"));
+    QTRY_VERIFY(named("outputNodes") != nullptr && named("outputNodes")->property("count").toInt() == 1);
+    QQuickItem *number = named("outputNumber");
+    QVERIFY(number != nullptr);
+    click(number);
+    QTRY_VERIFY(number->property("activeFocus").toBool());
+    QTest::keyClick(&view, Qt::Key_A, Qt::ControlModifier);
+    QTest::keyClick(&view, '1');
+    QTest::keyClick(&view, '2');
+    QQuickItem *nodes = named("outputNodes");
+    QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+    view.requestUpdate();
+    QTRY_VERIFY(frames.count() > 0);
+    QTest::mouseClick(&view, Qt::LeftButton, {}, nodes->mapToScene(QPointF(40, 14)).toPoint());
+    QTRY_COMPARE(named("outputAddress")->property("text").toString(), QString("10.0.0.50"));
+    // (an octal number: another address)
+    for (const char *wrong : { "10.0.0.010", "10.0.0.08", "10.0.0.256" })
+    {
+        named("outputAddress")->setProperty("text", wrong);
+        QVERIFY2(named("outputAddress")->property("acceptableInput").toBool() == false, wrong);
+    }
+    named("outputAddress")->setProperty("text", "10.0.0.50");
+    QVERIFY(named("outputAddress")->property("acceptableInput").toBool());
+    click(named("outputSave"));
+    QTRY_COMPARE(outputs().at(1).toMap().value("settings").toMap().value("universe").toInt(), 12);
+    QCOMPARE(outputs().at(1).toMap().value("settings").toMap().value("address").toString(), QString("10.0.0.50"));
+    QCOMPARE(outputs().at(0).toMap().value("settings").toMap().value("address").toString(), QString());
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 

@@ -263,9 +263,10 @@ public:
                        const QString &expectedName = QString());
 
     /** Add/Remove/Replace an output patch on this Universe. DMX Total
-     *  Control: $expectedName as in OutputPatch::set() */
+     *  Control: $expectedName as in OutputPatch::set(); $blackout: the
+     *  blackout is on now (one added is dark from its first frame) */
     bool setOutputPatch(QLCIOPlugin *plugin, quint32 output, int index = 0,
-                        const QString &expectedName = QString());
+                        const QString &expectedName = QString(), bool blackout = false);
 
     /** Sets a feedback patch for this Universe. DMX Total Control:
      *  $expectedName as in OutputPatch::set() */

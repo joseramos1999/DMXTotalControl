@@ -35,6 +35,20 @@ Die Verbindung wird für den nächsten Programmstart gespeichert und mit der Sho
 
 > **Tipp:** DMX-USB-Interfaces mit FTDI-Chips brauchen deren Treiber. Haben Sie sie nicht, bietet der Installer des Programms am Ende die Seite zum Herunterladen an.
 
+## Mehrere Ausgänge und Netzwerkeinstellungen
+
+Ein Universum kann gleichzeitig über mehrere Wege hinausgehen, mit denselben Werten: zum Beispiel über das DMX-USB-Interface für das Licht und über Art-Net für einen anderen Computer. Drücken Sie in seiner Zeile **„Ausgang hinzufügen“** und wählen Sie einen weiteren. Um einen zu entfernen, wählen Sie in seiner Auswahlliste „Nicht verbunden“. Die Zeile ist nur grün, wenn alle hinausgehen.
+
+Unter einem Netzwerkausgang (Art-Net oder sACN) sehen Sie, wohin er geht. Der Button mit dem Zahnrad öffnet seine Einstellungen:
+
+- **Universum:** die Nummer, die es im Netzwerk hat. Bei Art-Net beginnt sie bei 0, und daneben sehen Sie sie als Net, Subnet und Universum, so wie viele Nodes sie verlangen. Bei sACN beginnt sie bei 1. Ohne Änderung ist Universum 1 des Programms die 0 bei Art-Net und die 1 bei sACN.
+- **Senden an:** **„Alle“** Geräte im Netzwerk oder **„Eine Adresse“**, die IP eines einzelnen Geräts. Bei Art-Net stehen darunter die Nodes, die geantwortet haben: Klicken Sie auf einen, um seine Adresse zu übernehmen.
+- **Priorität** (nur sACN): Senden zwei Geräte dasselbe Universum, folgen die Empfänger der höchsten. Üblich ist 100, das Maximum ist 200.
+
+Die Ausgänge und ihre Einstellungen werden mit der Show gespeichert. Ohne gespeicherte Show merkt sich das Programm nur den ersten Ausgang jedes Universums, ohne seine Einstellungen.
+
+> **Nicht mit echten Geräten getestet:** zwei Ausgänge gleichzeitig, die Einstellungen mit Art-Net- und sACN-Nodes und die Liste der Nodes.
+
 ## Universen
 
 - **„Universum hinzufügen“** fügt eines am Ende hinzu. Beim Patchen wählen Sie, in welches Universum jedes Fixture kommt.

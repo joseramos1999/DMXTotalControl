@@ -242,6 +242,7 @@ set(QML_FILES
     qml/fixtures/LibraryPicker.qml
     qml/fixtures/GdtfShareDialog.qml
     qml/setup/OutputsPage.qml
+    qml/setup/OutputSettingsDialog.qml
     qml/setup/DmxMonitor.qml
     qml/mapping/MappingsPage.qml
     qml/mapping/MappingEditor.qml

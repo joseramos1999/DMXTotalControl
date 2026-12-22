@@ -17,6 +17,7 @@
   limitations under the License.
 */
 
+#include <QHostAddress>
 #include <QTimer>
 #include <QDebug>
 #include <QDir>
@@ -37,6 +38,7 @@
 #include "qlcioplugin.h"
 #include "ioplugincache.h"
 #include "hotplugmonitor.h"
+#include "universe.h"
 #include "fixture.h"
 #include "doc.h"
 
@@ -199,6 +201,67 @@ void IOManager::slotUniversesChanged()
         emit universesChanged();
 }
 
+/** The settings a network output has: "artnet", "sacn"; empty: none */
+static QString settingsKind(const OutputPatch *patch)
+{
+    const QLCIOPlugin *plugin = patch == nullptr ? nullptr : patch->plugin();
+    if (plugin == nullptr)
+        return QString();
+    if (plugin->name() == QLatin1String("ArtNet"))
+        return QStringLiteral("artnet");
+    if (plugin->name() == QLatin1String("E1.31"))
+        return QStringLiteral("sacn");
+    // (the network plugin of the tests)
+    return plugin->property("settingsKind").toString();
+}
+
+/** What an output of $universe is, for the page */
+static QVariantMap outputRow(OutputPatch *patch, quint32 universe)
+{
+    QVariantMap row({ { "plugin", QString() }, { "line", -1 }, { "outputName", QString() }, { "missing", false } });
+    if (patch == nullptr || (patch->lineGone() == false && patch->output() == QLCIOPlugin::invalidLine()))
+        return row;
+
+    row.insert("plugin", patch->pluginName());
+    row.insert("open", patch->isOpen());
+    if (patch->lineGone())
+    {
+        // its interface unplugged (or its network address not on this
+        // computer): it waits for it (and goes back to it)
+        row.insert("outputName", patch->outputName());
+        row.insert("waiting", true);
+        row.insert("open", false);
+    }
+    else
+    {
+        // (a plugin whose lines are found by name: the name the patch
+        // knows, without listing the lines again: a network plugin reads
+        // every network card of the computer each time)
+        const bool byName = patch->plugin() != nullptr && patch->plugin()->property(KPluginLinesByName).toBool();
+        row.insert("outputName", byName && patch->lineName().isEmpty() == false ? patch->lineName() : patch->outputName());
+        // (a line number this computer doesn't have: no line, never shown as
+        // going out)
+        const bool missing = patch->lineName().isEmpty();
+        row.insert("line", missing ? -1 : int(patch->output()));
+        row.insert("missing", missing);
+    }
+
+    const QString kind = settingsKind(patch);
+    if (kind.isEmpty())
+        return row;
+    // (what isn't set: as the plugins send it)
+    const QMap<QString, QVariant> kept = patch->getPluginParameters();
+    row.insert("kind", kind);
+    if (kind == QLatin1String("artnet"))
+        row.insert("settings", QVariantMap({ { "universe", kept.value("outputUni", universe).toInt() },
+                                             { "address", kept.value("outputIP").toString() } }));
+    else
+        row.insert("settings", QVariantMap({ { "universe", kept.value("universe", universe + 1).toInt() },
+                                             { "address", kept.value("multicast", 1).toInt() != 0 ? QString() : kept.value("ucastIP").toString() },
+                                             { "priority", kept.value("priority", 100).toInt() } }));
+    return row;
+}
+
 QVariantList IOManager::universes() const
 {
     QVariantList list;
@@ -214,47 +277,25 @@ QVariantList IOManager::universes() const
 
     for (quint32 i = 0; i < m_ioMap->universesCount(); i++)
     {
-        QVariantMap info;
+        QVariantMap info = outputRow(m_ioMap->outputPatch(i), i);
+        QVariantList outputs;
+        bool missing = false;
+        for (int o = 0; o < m_ioMap->outputPatchesCount(i); o++)
+        {
+            const QVariantMap row = outputRow(m_ioMap->outputPatch(i, o), i);
+            missing = missing || row.value("missing").toBool();
+            outputs.append(row);
+        }
+        info.insert("outputs", outputs);
         info.insert("index", i);
         // the name the engine gives a universe is shown in the language of the program
         const QString defaultName = QString("Universe %1").arg(i + 1);
         const QString name = i < quint32(names.count()) ? names.at(i) : defaultName;
         info.insert("name", name == defaultName ? tr("Universe %1").arg(i + 1) : name);
 
-        OutputPatch *patch = m_ioMap->outputPatch(i);
-        if (patch != nullptr && patch->lineGone())
-        {
-            // its interface unplugged (or its network address not on this
-            // computer): it waits for it (and goes back to it)
-            info.insert("plugin", patch->pluginName());
-            info.insert("line", -1);
-            info.insert("outputName", patch->outputName());
-            info.insert("waiting", true);
-            info.insert("open", false);
-        }
-        else if (patch != nullptr && patch->output() != QLCIOPlugin::invalidLine())
-        {
-            info.insert("plugin", patch->pluginName());
-            info.insert("line", patch->output());
-            // (a plugin whose lines are found by name: the name the patch
-            // knows, without listing the lines again: a network plugin reads
-            // every network card of the computer each time)
-            const bool byName = patch->plugin() != nullptr && patch->plugin()->property(KPluginLinesByName).toBool();
-            info.insert("outputName", byName && patch->lineName().isEmpty() == false
-                                          ? patch->lineName() : patch->outputName());
-            info.insert("open", patch->isOpen());
-        }
-        else
-        {
-            info.insert("plugin", QString());
-            info.insert("line", -1);
-            info.insert("outputName", QString());
-        }
         // Parte 2 · 6: what the show asked for (while it isn't there), and
-        // whether its output is missing: asked for and not there, or on a
-        // line number this computer doesn't have (then no line: never shown
-        // as going out)
-        bool missing = false;
+        // whether an output is missing: asked for and not there, or on a
+        // line number this computer doesn't have
         if (asked.contains(i))
         {
             const InputOutputMap::UnmatchedPatch &patch = asked.value(i);
@@ -262,12 +303,6 @@ QVariantList IOManager::universes() const
                                          ? tr("%1 (line %2)").arg(patch.plugin).arg(patch.savedLine + 1)
                                          : QStringLiteral("%1 — %2").arg(patch.plugin, patch.name));
             info.insert("requestedPluginMissing", patch.pluginMissing);
-            missing = true;
-        }
-        if (patch != nullptr && patch->lineGone() == false && patch->output() != QLCIOPlugin::invalidLine() &&
-            patch->lineName().isEmpty())
-        {
-            info.insert("line", -1);
             missing = true;
         }
         info.insert("missing", missing);
@@ -297,10 +332,10 @@ QVariantList IOManager::outputs() const
     return list;
 }
 
-/** The output of a universe as "plugin|line", empty for none */
-static QString outputOf(InputOutputMap *io, quint32 universe)
+/** An output of a universe as "plugin|line", empty for none */
+static QString outputOf(InputOutputMap *io, quint32 universe, int index)
 {
-    OutputPatch *patch = io->outputPatch(universe);
+    OutputPatch *patch = io->outputPatch(universe, index);
     if (patch == nullptr || patch->output() == QLCIOPlugin::invalidLine())
         return QString();
     // (waiting for its interface: not the line that took its number)
@@ -309,31 +344,120 @@ static QString outputOf(InputOutputMap *io, quint32 universe)
     return QString("%1|%2").arg(patch->pluginName()).arg(patch->output());
 }
 
-void IOManager::setOutput(int universe, const QString &plugin, int line)
+/** Whether an output of $universe, not the one at $index, is $wanted */
+static bool usedByAnother(InputOutputMap *io, quint32 universe, int index, const QString &wanted)
 {
-    if (universe < 0 || quint32(universe) >= m_ioMap->universesCount())
+    for (int i = 0; i < io->outputPatchesCount(universe); i++)
+    {
+        if (i != index && outputOf(io, universe, i) == wanted)
+            return true;
+    }
+    return false;
+}
+
+void IOManager::setOutput(int universe, const QString &plugin, int line, int index)
+{
+    if (universe < 0 || quint32(universe) >= m_ioMap->universesCount() || index < 0)
         return;
 
-    const QString before = outputOf(m_ioMap, quint32(universe));
-    m_ioMap->setOutputPatch(universe, plugin, QString(), QString(), quint32(line));
+    const int count = m_ioMap->outputPatchesCount(quint32(universe));
+    const QString wanted = QString("%1|%2").arg(plugin).arg(line);
+    if (usedByAnother(m_ioMap, quint32(universe), index, wanted))
+        return;
+    // one more: after what the show asked for and isn't here, which is kept
+    int place = index;
+    if (index > 0 && index >= count)
+    {
+        for (const InputOutputMap::UnmatchedPatch &asked : m_ioMap->unmatchedPatches())
+        {
+            if (asked.role == InputOutputMap::UnmatchedPatch::Output && asked.universe == quint32(universe))
+                place = qMax(place, asked.index + 1);
+        }
+    }
+
+    const QString before = outputOf(m_ioMap, quint32(universe), index);
+    // (the same one again, to try it again: with its settings)
+    QMap<QString, QVariant> kept;
+    if (before == wanted)
+        kept = m_ioMap->outputPatch(quint32(universe), index)->getPluginParameters();
+    m_ioMap->setOutputPatch(universe, plugin, QString(), QString(), quint32(line), false, place);
+    for (auto it = kept.constBegin(); it != kept.constEnd(); ++it)
+        m_ioMap->outputPatch(quint32(universe), index)->setPluginParameter(it.key(), it.value());
+    // (a still look too: a network output sends only what changes)
+    m_ioMap->universes().at(universe)->requestFrame();
     saveDefaults();
     // (saved in the show too: the same output again changes nothing)
-    if (outputOf(m_ioMap, quint32(universe)) != before)
+    if (outputOf(m_ioMap, quint32(universe), qMin(index, count)) != before)
         m_doc->setModified();
     emit universesChanged();
 }
 
-void IOManager::clearOutput(int universe)
+void IOManager::clearOutput(int universe, int index)
 {
-    if (universe < 0 || quint32(universe) >= m_ioMap->universesCount())
+    if (universe < 0 || quint32(universe) >= m_ioMap->universesCount() || index < 0)
         return;
 
-    const QString before = outputOf(m_ioMap, quint32(universe));
-    m_ioMap->setOutputPatch(universe, KOutputNone, QString(), QString(), QLCIOPlugin::invalidLine());
+    const bool there = outputOf(m_ioMap, quint32(universe), index).isEmpty() == false;
+    m_ioMap->setOutputPatch(universe, KOutputNone, QString(), QString(), QLCIOPlugin::invalidLine(), false, index);
     saveDefaults();
-    if (outputOf(m_ioMap, quint32(universe)) != before)
+    if (there)
         m_doc->setModified();
     emit universesChanged();
+}
+
+bool IOManager::setOutputSettings(int universe, int index, const QVariantMap &settings)
+{
+    if (universe < 0 || quint32(universe) >= m_ioMap->universesCount())
+        return false;
+    OutputPatch *patch = m_ioMap->outputPatch(quint32(universe), index);
+    const QString kind = settingsKind(patch);
+    const QString address = settings.value("address").toString().trimmed();
+    const bool everybody = address.isEmpty();
+    if (kind.isEmpty() ||
+        (everybody == false && (address.count(QLatin1Char('.')) != 3 ||
+                                QHostAddress(address).protocol() != QAbstractSocket::IPv4Protocol)))
+        return false;
+
+    if (kind == QLatin1String("artnet"))
+    {
+        patch->setPluginParameter("outputUni", qBound(0, settings.value("universe").toInt(), 0x7fff));
+        patch->setPluginParameter("outputIP", address);
+    }
+    else
+    {
+        const int number = qBound(1, settings.value("universe").toInt(), 63999);
+        patch->setPluginParameter("universe", number);
+        patch->setPluginParameter("multicast", everybody ? 1 : 0);
+        // (the address everybody listens to goes with the number; the old way
+        // to say it, of an old show, would win over it)
+        patch->unsetPluginParameter("mcastIP");
+        if (everybody)
+            patch->setPluginParameter("mcastFullIP", QString("239.255.%1.%2").arg(number >> 8).arg(number & 0xff));
+        else
+            patch->setPluginParameter("ucastIP", address);
+        patch->setPluginParameter("priority", qBound(0, settings.value("priority", 100).toInt(), 200));
+    }
+    m_ioMap->universes().at(universe)->requestFrame();
+    m_doc->setModified();
+    emit universesChanged();
+    return true;
+}
+
+QVariantList IOManager::networkNodes(int universe, int index) const
+{
+    QVariantList nodes;
+    if (universe < 0 || quint32(universe) >= m_ioMap->universesCount())
+        return nodes;
+    OutputPatch *patch = m_ioMap->outputPatch(quint32(universe), index);
+    if (settingsKind(patch) != QLatin1String("artnet") || patch->lineGone())
+        return nodes;
+    QMetaObject::invokeMethod(patch->plugin(), "nodes", Qt::DirectConnection, Q_RETURN_ARG(QVariantList, nodes),
+                              Q_ARG(uint, patch->output()));
+    std::sort(nodes.begin(), nodes.end(), [](const QVariant &a, const QVariant &b) {
+        return QHostAddress(a.toMap().value("address").toString()).toIPv4Address() <
+               QHostAddress(b.toMap().value("address").toString()).toIPv4Address();
+    });
+    return nodes;
 }
 
 void IOManager::setUniverseName(int universe, const QString &name)
@@ -433,7 +557,8 @@ int IOManager::useNetworkAddress(const QString &from, const QString &to)
             if (lines.contains(plugin) == false)
                 lines.insert(plugin, plugin->outputs());
             const int line = lines.value(plugin).indexOf(to);
-            if (line < 0)
+            // (one its universe already goes out through: not twice)
+            if (line < 0 || usedByAnother(m_ioMap, u, i, QString("%1|%2").arg(plugin->name()).arg(line)))
                 continue;
             // (with its settings: its Art-Net universe, its address...)
             const QMap<QString, QVariant> parameters = patch->getPluginParameters();

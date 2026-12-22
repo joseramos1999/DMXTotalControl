@@ -6213,6 +6213,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>%1 sin interfaz</translation>
     </message>
     <message>
+        <source>%1: an output without interface</source>
+        <translation>%1: una salida sin interfaz</translation>
+    </message>
+    <message>
         <source>%1: the interface doesn&apos;t open</source>
         <translation>%1: la interfaz no se abre</translation>
     </message>
@@ -9759,6 +9763,30 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>No outputs found. Plug in your DMX interface and press Rescan.</source>
         <translation>No se han encontrado salidas. Conecta tu interfaz DMX y pulsa Buscar de nuevo.</translation>
+    </message>
+    <message>
+        <source>sACN universe %1</source>
+        <translation>Universo sACN %1</translation>
+    </message>
+    <message>
+        <source>Art-Net universe %1</source>
+        <translation>Universo Art-Net %1</translation>
+    </message>
+    <message>
+        <source>to everybody</source>
+        <translation>a todos</translation>
+    </message>
+    <message>
+        <source>priority %1</source>
+        <translation>prioridad %1</translation>
+    </message>
+    <message>
+        <source>Settings of this output</source>
+        <translation>Ajustes de esta salida</translation>
+    </message>
+    <message>
+        <source>Add output</source>
+        <translation>Añadir salida</translation>
     </message>
 </context>
 <context>
@@ -18272,6 +18300,53 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>OutputSettingsDialog</name>
+    <message>
+        <source>Universe</source>
+        <translation>Universo</translation>
+    </message>
+    <message>
+        <source>Net %1 · Subnet %2 · Universe %3</source>
+        <translation>Net %1 · Subred %2 · Universo %3</translation>
+    </message>
+    <message>
+        <source>Send to</source>
+        <translation>Enviar a</translation>
+    </message>
+    <message>
+        <source>Everybody</source>
+        <translation>Todos</translation>
+    </message>
+    <message>
+        <source>One address</source>
+        <translation>Una dirección</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation>Prioridad</translation>
+    </message>
+    <message>
+        <source>With several senders, the highest wins (usual: 100)</source>
+        <translation>Si envían varios, gana la más alta (lo normal: 100)</translation>
+    </message>
+    <message>
+        <source>Art-Net nodes that answer</source>
+        <translation>Nodos Art-Net que responden</translation>
+    </message>
+    <message>
+        <source>No Art-Net node has answered yet</source>
+        <translation>Todavía no ha respondido ningún nodo Art-Net</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
     </message>
 </context>
 </TS>

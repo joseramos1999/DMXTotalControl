@@ -35,6 +35,20 @@ A conexão é lembrada para a próxima vez que você abrir o programa, e é salv
 
 > **Dica:** as interfaces DMX USB baseadas em chips FTDI precisam dos drivers delas. Se você não os tiver, o instalador do programa oferece, ao terminar, a página para baixá-los.
 
+## Várias saídas e ajustes de rede
+
+Um universo pode sair por vários lugares ao mesmo tempo, com os mesmos valores: por exemplo, a interface DMX USB para as luzes e Art-Net para outro computador. Pressione **“Adicionar saída”** na linha dele e escolha outra. Para tirar uma, escolha “Não conectado” na lista suspensa dela. A linha só fica em verde quando todas saem.
+
+Embaixo de uma saída de rede (Art-Net ou sACN) você vê para onde ela vai. O botão da engrenagem abre os ajustes:
+
+- **Universo:** o número que ele tem na rede. No Art-Net começa em 0, e ao lado você o vê como net, subnet e universo, que é como muitos nós o pedem. No sACN começa em 1. Se você não mudar, o universo 1 do programa é o 0 do Art-Net e o 1 do sACN.
+- **Enviar para:** **“Todos”** os equipamentos da rede ou **“Um endereço”**, o IP de um só equipamento. No Art-Net, os nós que responderam aparecem embaixo: clique em um para usar o endereço dele.
+- **Prioridade** (só sACN): se dois equipamentos enviam o mesmo universo, os receptores seguem a mais alta. O normal é 100; o máximo é 200.
+
+As saídas e seus ajustes são salvos com o show. Sem um show salvo, o programa só lembra a primeira saída de cada universo, sem os ajustes.
+
+> **Não testado com equipamentos reais:** duas saídas ao mesmo tempo, os ajustes com nós Art-Net e sACN, e a lista de nós.
+
 ## Universos
 
 - **“Adicionar universo”** adiciona um no final. Ao patchear, você escolhe em qual universo vai cada fixture.

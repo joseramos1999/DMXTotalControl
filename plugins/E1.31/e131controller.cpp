@@ -59,18 +59,22 @@ QString E131Controller::getNetworkIP()
 void E131Controller::addUniverse(quint32 universe, E131Controller::Type type)
 {
     qDebug() << "[E1.31] addUniverse - universe" << universe << ", type" << type;
-    if (m_universeMap.contains(universe))
+    // DMX Total Control: the threads of the other universes read it to send
+    QMutexLocker locker(&m_dataMutex);
+    const bool there = m_universeMap.contains(universe);
+    UniverseInfo &info = m_universeMap[universe];
+    if (there == false)
     {
-        m_universeMap[universe].type |= (int)type;
-    }
-    else
-    {
-        UniverseInfo info;
         info.inputMulticast = true;
         info.inputMcastAddress = QHostAddress(QString("239.255.0.%1").arg(universe + 1));
         info.inputUcastPort = E131_DEFAULT_PORT;
         info.inputUniverse = universe + 1;
         info.inputSocket.clear();
+        info.type = Unknown;
+    }
+    // (an output opened again starts anew, also when its input kept it here)
+    if (there == false || (type == Output && (info.type & Output) == 0))
+    {
         info.outputMulticast = true;
         info.outputMcastAddress = QHostAddress(QString("239.255.0.%1").arg(universe + 1));
         if (m_ipAddr != QHostAddress::LocalHost)
@@ -81,13 +85,11 @@ void E131Controller::addUniverse(quint32 universe, E131Controller::Type type)
         info.outputUniverse = universe + 1;
         info.outputTransmissionMode = Full;
         info.outputPriority = E131_PRIORITY_DEFAULT;
-        info.type = type;
-        m_universeMap[universe] = info;
     }
+    info.type |= (int)type;
 
     if (type == Input)
     {
-        UniverseInfo& info = m_universeMap[universe];
         info.inputSocket.clear();
         info.inputSocket = getInputSocket(true, info.inputMcastAddress, E131_DEFAULT_PORT);
     }
@@ -95,6 +97,7 @@ void E131Controller::addUniverse(quint32 universe, E131Controller::Type type)
 
 void E131Controller::removeUniverse(quint32 universe, E131Controller::Type type)
 {
+    QMutexLocker locker(&m_dataMutex);
     if (m_universeMap.contains(universe))
     {
         UniverseInfo& info = m_universeMap[universe];

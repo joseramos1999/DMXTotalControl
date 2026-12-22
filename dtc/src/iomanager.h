@@ -75,7 +75,10 @@ public:
     bool plugScreenshotMidi(const QStringList &ports);
 
     /** [{ index, name, plugin, line, outputName, open; waiting: true while
-     *  its line isn't there }] */
+     *  its line isn't there (of its first output); outputs: the same of each
+     *  one, with the settings of a network one: kind ("artnet", "sacn") and
+     *  settings { universe, address (empty: to everybody), priority (sACN) }
+     *  }] */
     QVariantList universes() const;
 
     /** The outputs and inputs in one line, for the session log (English;
@@ -89,8 +92,15 @@ public:
     /** Every output line of every plugin: [{ plugin, line, name, key }] */
     QVariantList outputs() const;
 
-    Q_INVOKABLE void setOutput(int universe, const QString &plugin, int line);
-    Q_INVOKABLE void clearOutput(int universe);
+    /** The output $index of $universe (one more after the last) goes to
+     *  $line of $plugin. Nothing when another output of it has that line */
+    Q_INVOKABLE void setOutput(int universe, const QString &plugin, int line, int index = 0);
+    Q_INVOKABLE void clearOutput(int universe, int index = 0);
+    /** The settings of a network output, as universes() gives them.
+     *  @return false when it has none, or the address isn't one */
+    Q_INVOKABLE bool setOutputSettings(int universe, int index, const QVariantMap &settings);
+    /** The Art-Net nodes that answered there: [{ name, address }] */
+    Q_INVOKABLE QVariantList networkNodes(int universe, int index) const;
     Q_INVOKABLE void setUniverseName(int universe, const QString &name);
 
     Q_INVOKABLE void addUniverse();

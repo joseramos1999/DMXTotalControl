@@ -35,6 +35,20 @@ La connexion est mémorisée pour la prochaine fois que vous ouvrez le programme
 
 > **Conseil :** les interfaces DMX USB basées sur des puces FTDI ont besoin de leurs pilotes. Si vous ne les avez pas, l’installateur du programme propose à la fin la page pour les télécharger.
 
+## Plusieurs sorties et réglages du réseau
+
+Un univers peut sortir par plusieurs endroits à la fois, avec les mêmes valeurs : par exemple, l’interface DMX USB pour les lumières et Art-Net pour un autre ordinateur. Appuyez sur **« Ajouter une sortie »** sur sa ligne et choisissez-en une autre. Pour en retirer une, choisissez « Non connecté » dans sa liste déroulante. La ligne n’est verte que quand toutes sortent.
+
+Sous une sortie réseau (Art-Net ou sACN), vous voyez où elle va. Le bouton de l’engrenage ouvre ses réglages :
+
+- **Univers :** le numéro qu’il a sur le réseau. En Art-Net il commence à 0, et à côté vous le voyez en net, subnet et univers, comme le demandent beaucoup de nœuds. En sACN il commence à 1. Si vous ne le changez pas, l’univers 1 du programme est le 0 en Art-Net et le 1 en sACN.
+- **Envoyer à :** **« Tous »** les appareils du réseau ou **« Une adresse »**, l’IP d’un seul appareil. En Art-Net, les nœuds qui ont répondu apparaissent en dessous : cliquez sur l’un d’eux pour prendre son adresse.
+- **Priorité** (sACN seulement) : si deux appareils envoient le même univers, les récepteurs suivent la plus haute. D’habitude c’est 100 ; le maximum est 200.
+
+Les sorties et leurs réglages sont enregistrés avec le show. Sans show enregistré, le programme ne retient que la première sortie de chaque univers, sans ses réglages.
+
+> **Non testé avec du matériel réel :** deux sorties à la fois, les réglages avec des nœuds Art-Net et sACN, et la liste des nœuds.
+
 ## Univers
 
 - **« Ajouter un univers »** en ajoute un à la fin. Quand vous patchez, vous choisissez dans quel univers va chaque fixture.

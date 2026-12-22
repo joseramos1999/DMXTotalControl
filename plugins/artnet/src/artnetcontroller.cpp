@@ -110,19 +110,24 @@ QHash<QHostAddress, ArtNetNodeInfo> ArtNetController::getNodesList()
 void ArtNetController::addUniverse(quint32 universe, ArtNetController::Type type)
 {
     qDebug() << "[ArtNet] addUniverse - universe" << universe << ", type" << type;
-    if (m_universeMap.contains(universe))
     {
-        m_universeMap[universe].type |= (int)type;
-    }
-    else
-    {
-        UniverseInfo info;
-        info.inputUniverse = universe;
-        info.outputAddress = m_broadcastAddr;
-        info.outputUniverse = universe;
-        info.outputTransmissionMode = Standard;
-        info.type = type;
-        m_universeMap[universe] = info;
+        // DMX Total Control: the threads of the other universes read it to send
+        QMutexLocker locker(&m_dataMutex);
+        const bool there = m_universeMap.contains(universe);
+        UniverseInfo &info = m_universeMap[universe];
+        if (there == false)
+        {
+            info.inputUniverse = universe;
+            info.type = Unknown;
+        }
+        // (an output opened again starts anew, also when its input kept it here)
+        if (there == false || (type == Output && (info.type & Output) == 0))
+        {
+            info.outputAddress = m_broadcastAddr;
+            info.outputUniverse = universe;
+            info.outputTransmissionMode = Standard;
+        }
+        info.type |= (int)type;
     }
 
     if (type == Output)
@@ -150,10 +155,13 @@ void ArtNetController::removeUniverse(quint32 universe, ArtNetController::Type t
 {
     if (m_universeMap.contains(universe))
     {
-        if (m_universeMap[universe].type == type)
-            m_universeMap.take(universe);
-        else
-            m_universeMap[universe].type &= ~type;
+        {
+            QMutexLocker locker(&m_dataMutex);
+            if (m_universeMap[universe].type == type)
+                m_universeMap.take(universe);
+            else
+                m_universeMap[universe].type &= ~type;
+        }
 
         if (type == Output && ((this->type() & Output) == 0))
         {
@@ -180,13 +188,13 @@ bool ArtNetController::setOutputIPAddress(quint32 universe, QString address)
     if (!m_universeMap.contains(universe))
         return false;
 
+    QMutexLocker locker(&m_dataMutex);
+
     if (address.size() == 0)
     {
         m_universeMap[universe].outputAddress = m_broadcastAddr;
         return true;
     }
-
-    QMutexLocker locker(&m_dataMutex);
 
     QHostAddress hostAddress(address);
     if (hostAddress.isNull() || !address.contains("."))

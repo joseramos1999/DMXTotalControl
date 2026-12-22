@@ -32,6 +32,7 @@
  * ("keepsOpenLines"). Other dynamic properties:
  *   "uids"    a QStringList: the UID of each line (default: none)
  *   "busy"    a QStringList: the names of lines that don't open
+ *   "nodes"   what nodes() gives of every line, as the Art-Net plugin does
  *   "listed"  an int: how many times its lines were listed (outputs(),
  *             inputs(), and their UIDs)
  *   "sent"    a QStringList, newest last, of what it got:
@@ -76,6 +77,7 @@ public:
                       const QVariant &params) override;
     void setParameter(quint32 universe, quint32 line, Capability type,
                       QString name, QVariant value) override;
+    Q_INVOKABLE QVariantList nodes(uint line) const;
 
 private:
     QStringList lines() const;

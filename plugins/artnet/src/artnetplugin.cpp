@@ -194,7 +194,8 @@ void ArtNetPlugin::closeOutput(quint32 output, quint32 universe)
     if (output >= (quint32)m_IOmapping.length())
         return;
 
-    removeFromMap(output, universe, Output);
+    // (DMX Total Control: the universe first, it forgot nothing)
+    removeFromMap(universe, output, Output);
     ArtNetController *controller = m_IOmapping.at(output).controller;
     if (controller != NULL)
     {
@@ -261,7 +262,7 @@ void ArtNetPlugin::closeInput(quint32 input, quint32 universe)
     if (input >= (quint32)m_IOmapping.length())
         return;
 
-    removeFromMap(input, universe, Input);
+    removeFromMap(universe, input, Input);
     ArtNetController *controller = m_IOmapping.at(input).controller;
     if (controller != NULL)
     {
@@ -372,6 +373,23 @@ QList<ArtNetIO> ArtNetPlugin::getIOMapping() const
     return m_IOmapping;
 }
 
+QVariantList ArtNetPlugin::nodes(uint line) const
+{
+    QVariantList list;
+    ArtNetController *controller = line < uint(m_IOmapping.length()) ? m_IOmapping.at(line).controller : NULL;
+    if (controller == NULL)
+        return list;
+    const QHash<QHostAddress, ArtNetNodeInfo> found = controller->getNodesList();
+    // (this computer answers its own question)
+    QList<QHostAddress> own;
+    for (const ArtNetIO &io : m_IOmapping)
+        own.append(io.address.ip());
+    for (auto it = found.constBegin(); it != found.constEnd(); ++it)
+        if (own.contains(it.key()) == false)
+            list.append(QVariantMap({ { "name", it.value().shortName }, { "address", it.key().toString() } }));
+    return list;
+}
+
 /********************************************************************
  * RDM
  ********************************************************************/
@@ -427,6 +445,12 @@ void ArtNetPlugin::slotReadyRead()
     {
         datagram.resize(udpSocket->pendingDatagramSize());
         udpSocket->readDatagram(datagram.data(), datagram.size(), &senderAddress);
+        // DMX Total Control: the socket listens to IPv4 and IPv6 and says
+        // "::ffff:10.0.0.9", in the subnet of no card
+        bool v4 = false;
+        const quint32 address = senderAddress.toIPv4Address(&v4);
+        if (v4)
+            senderAddress = QHostAddress(address);
         handlePacket(datagram, senderAddress);
     }
 }
@@ -437,12 +461,10 @@ void ArtNetPlugin::handlePacket(QByteArray const& datagram, QHostAddress const& 
     // This allows having the same ArtNet Universe on 2 different network interfaces.
     foreach (ArtNetIO io, m_IOmapping)
     {
-        if (senderAddress.isInSubnet(io.address.ip(), io.address.prefixLength()))
-        {
-            if (io.controller != NULL)
-                io.controller->handlePacket(datagram, senderAddress);
+        // (DMX Total Control: one that doesn't take it leaves it to the others)
+        if (io.controller != NULL && senderAddress.isInSubnet(io.address.ip(), io.address.prefixLength()) &&
+            io.controller->handlePacket(datagram, senderAddress))
             return;
-        }
     }
     // Packet coming from another subnet. This is an unusual case.
     // We stop at the first controller that handles this packet.

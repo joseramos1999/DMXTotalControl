@@ -630,6 +630,12 @@ QList<SetupProblem> SetupProbes::outputs(Doc *doc, const QList<RequestedOutput> 
         problem.target.page = QStringLiteral("outputs");
         problem.target.view = QStringLiteral("universes");
         problem.target.universes = output.universes;
+        problem.stillSent = std::all_of(output.universes.constBegin(), output.universes.constEnd(), [io](int u) {
+            for (int i = 0; i < io->outputPatchesCount(quint32(u)); i++)
+                if (io->outputPatch(quint32(u), i)->isOpen())
+                    return true;
+            return false;
+        });
         problem.actions.append(goOutputs);
         problem.actions += offers;
         problems.append(problem);

@@ -879,7 +879,8 @@ bool Universe::setInputPatch(QLCIOPlugin *plugin,
     return true;
 }
 
-bool Universe::setOutputPatch(QLCIOPlugin *plugin, quint32 output, int index, const QString &expectedName)
+bool Universe::setOutputPatch(QLCIOPlugin *plugin, quint32 output, int index, const QString &expectedName,
+                              bool blackout)
 {
     if (index < 0)
         return false;
@@ -893,14 +894,37 @@ bool Universe::setOutputPatch(QLCIOPlugin *plugin, quint32 output, int index, co
         if (plugin == NULL || output == QLCIOPlugin::invalidLine())
         {
             // need to delete an existing patch
-            OutputPatch *patch = m_outputPatchList.takeAt(index);
+            // DMX Total Control: what the show asked for after it, one place
+            // less too
+            const int place = requestIndexOfLive(index);
+            for (RequestedPatch &asked : m_requested)
+            {
+                if (asked.role == RequestedPatch::Output && asked.index > place)
+                    asked.index--;
+            }
+            OutputPatch *patch = NULL;
+            {
+                // (DMX Total Control: its thread goes through them to send)
+                QMutexLocker locker(&m_outputMutex);
+                patch = m_outputPatchList.takeAt(index);
+            }
             delete patch;
             emit outputPatchesCountChanged();
             return true;
         }
 
-        OutputPatch *patch = m_outputPatchList.at(index);
+        // DMX Total Control: out of the list meanwhile, its thread may be
+        // sending (the others go on: a line can take a while to open)
+        OutputPatch *patch = NULL;
+        {
+            QMutexLocker locker(&m_outputMutex);
+            patch = m_outputPatchList.takeAt(index);
+        }
         bool result = patch->set(plugin, output, expectedName);
+        {
+            QMutexLocker locker(&m_outputMutex);
+            m_outputPatchList.insert(index, patch);
+        }
         emit outputPatchChanged();
         return result;
     }
@@ -911,8 +935,12 @@ bool Universe::setOutputPatch(QLCIOPlugin *plugin, quint32 output, int index, co
 
         // add a new patch
         OutputPatch *patch = new OutputPatch(m_id, this);
+        patch->setBlackout(blackout);
         bool result = patch->set(plugin, output, expectedName);
-        m_outputPatchList.append(patch);
+        {
+            QMutexLocker locker(&m_outputMutex);
+            m_outputPatchList.append(patch);
+        }
         emit outputPatchesCountChanged();
         return result;
     }
@@ -1761,7 +1789,9 @@ bool Universe::loadXMLPluginParameters(QXmlStreamReader &root, PatchTagType curr
         }
         else if (currentTag == OutputPatchTag)
         {
-            OutputPatch *op = outputPatch(patchIndex);
+            // (DMX Total Control: by its place in the show: one before it
+            // whose plugin is missing has no patch)
+            OutputPatch *op = fallbackOutputPatch(patchIndex);
             if (op != NULL)
                 op->setPluginParameter(attr.name().toString(), attr.value().toString());
         }

@@ -625,7 +625,7 @@ bool InputOutputMap::setOutputPatch(quint32 universe, const QString &pluginName,
     // KPluginLinesByName waits for that line, OutputPatch::set()), also the
     // feedback one
     if (isFeedback == false)
-        return m_universeArray.at(universe)->setOutputPatch(plugin, output, index, expectedName);
+        return m_universeArray.at(universe)->setOutputPatch(plugin, output, index, expectedName, m_blackout);
     else
         return m_universeArray.at(universe)->setFeedbackPatch(plugin, output, expectedName);
 

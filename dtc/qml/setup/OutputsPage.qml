@@ -75,6 +75,23 @@ Item {
             return qsTr("The interface isn't connected")
         return problem.text || ""
     }
+    /** The outputs of this computer (read once: the plugins list its network
+     *  cards each time) */
+    readonly property var detected: Core.io.outputs
+    /** The outputs the universe $universe doesn't use yet (its output $but
+     *  may stay where it is) */
+    function freeOutputs(universe, but) {
+        const taken = Array.from(universe.outputs).filter((o, i) => i !== but && o.line >= 0).map(o => o.plugin + "|" + o.line)
+        return Array.from(page.detected).filter(o => taken.indexOf(o.key) < 0)
+    }
+    /** Where a network output goes, in one line */
+    function settingsText(out) {
+        const parts = [(out.kind === "sacn" ? qsTr("sACN universe %1") : qsTr("Art-Net universe %1")).arg(out.settings.universe),
+                       out.settings.address.length > 0 ? out.settings.address : qsTr("to everybody")]
+        if (out.kind === "sacn")
+            parts.push(qsTr("priority %1").arg(out.settings.priority))
+        return parts.join(" · ")
+    }
 
     ColumnLayout {
         anchors { fill: parent; margins: 16 }
@@ -147,11 +164,15 @@ Item {
                     delegate: Rectangle {
                         id: uniRow
                         required property var modelData
-                        /** It goes out: a line, and not one the show didn't ask
-                         *  for in place of its own (Parte 2 · 6: never green then),
-                         *  and its line opens (w6fix: a busy interface is a grave
-                         *  problem of the check, never green either) */
-                        readonly property bool goesOut: modelData.line >= 0 && !modelData.missing && modelData.open !== false && !health
+                        /** Its outputs; without any, a row to choose the first */
+                        readonly property var outputRows: modelData.outputs.length > 0 ? modelData.outputs : [{ plugin: "", line: -1 }]
+                        /** It goes out: each output has a line, and not one the
+                         *  show didn't ask for in place of its own (Parte 2 · 6:
+                         *  never green then), and its line opens (w6fix: a busy
+                         *  interface is a grave problem of the check, never green
+                         *  either) */
+                        readonly property bool goesOut: Array.from(outputRows).every(o => o.line >= 0 && o.open !== false)
+                                                        && !modelData.missing && !health
                         /** (Parte 2 · 6) A row of a problem of the check, flashing */
                         readonly property bool flashing: page.flashLit && page.flashUniverses.indexOf(modelData.index) >= 0
                         /** (Parte 2 · 5) What the health pilot says of its
@@ -165,11 +186,6 @@ Item {
                         color: flashing ? Qt.alpha(Theme.warning, 0.28) : Theme.surfaceRaised
                         border.color: flashing ? Theme.warning : health ? healthTint : goesOut ? Qt.alpha(Theme.success, 0.5) : Theme.border
                         border.width: health && !flashing ? 2 : 1
-
-                        // (its interface unplugged: it waits for it, and goes back to it)
-                        readonly property var outputChoices: [{ key: "", label: qsTr("Not connected") }].concat(
-                            modelData.waiting ? [{ key: "waiting", label: qsTr("Waiting for %1").arg(modelData.outputName) }] : [],
-                            Core.io.outputs.map(o => ({ key: o.key, label: o.plugin + " — " + o.name })))
 
                         RowLayout {
                             id: uniContent
@@ -238,29 +254,88 @@ Item {
                                 }
                             }
 
-                            IconLabel { icon: Theme.iconPlug; color: uniRow.goesOut ? Theme.success : Theme.textFaint }
-
-                            ComboBox {
-                                id: outCombo
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                textRole: "label"
-                                model: uniRow.outputChoices
-                                currentIndex: {
-                                    let key = uniRow.modelData.waiting ? "waiting"
-                                            : uniRow.modelData.line >= 0 ? uniRow.modelData.plugin + "|" + uniRow.modelData.line : ""
-                                    let idx = uniRow.outputChoices.findIndex(c => c.key === key)
-                                    return Math.max(0, idx)
-                                }
-                                onActivated: (i) => {
-                                    let key = uniRow.outputChoices[i].key
-                                    if (key === "waiting") {
-                                        return
-                                    } else if (key.length === 0) {
-                                        Core.io.clearOutput(uniRow.modelData.index)
-                                    } else {
-                                        let sep = key.lastIndexOf("|")
-                                        Core.io.setOutput(uniRow.modelData.index, key.substring(0, sep), parseInt(key.substring(sep + 1)))
+                                Layout.topMargin: 7
+                                Layout.bottomMargin: 7
+                                spacing: 6
+
+                                Repeater {
+                                    model: uniRow.outputRows
+                                    delegate: ColumnLayout {
+                                        id: outRow
+                                        required property var modelData
+                                        required property int index
+                                        readonly property bool goesOut: modelData.line >= 0 && !modelData.missing && modelData.open !== false
+                                        /** It has a line and doesn't open (busy): said here
+                                         *  of one among others (of the only one, with its health) */
+                                        readonly property bool shut: modelData.line >= 0 && modelData.open === false && uniRow.outputRows.length > 1
+                                        // (its interface unplugged: it waits for it, and goes back to it)
+                                        readonly property var choices: [{ key: "", label: qsTr("Not connected") }].concat(
+                                            modelData.waiting ? [{ key: "waiting", label: qsTr("Waiting for %1").arg(modelData.outputName) }] : [],
+                                            page.freeOutputs(uniRow.modelData, index).map(o => ({ key: o.key, label: o.plugin + " — " + o.name })))
+                                        Layout.fillWidth: true
+                                        spacing: 0
+
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 8
+                                            IconLabel { icon: Theme.iconPlug; color: outRow.goesOut && !uniRow.health ? Theme.success : Theme.textFaint }
+                                            ComboBox {
+                                                objectName: "output" + uniRow.modelData.index + "-" + outRow.index
+                                                Layout.fillWidth: true
+                                                textRole: "label"
+                                                model: outRow.choices
+                                                currentIndex: {
+                                                    const key = outRow.modelData.waiting ? "waiting"
+                                                              : outRow.modelData.line >= 0 ? outRow.modelData.plugin + "|" + outRow.modelData.line : ""
+                                                    return Math.max(0, outRow.choices.findIndex(c => c.key === key))
+                                                }
+                                                onActivated: (i) => {
+                                                    const key = outRow.choices[i].key
+                                                    if (key === "waiting") {
+                                                        return
+                                                    } else if (key.length === 0) {
+                                                        Core.io.clearOutput(uniRow.modelData.index, outRow.index)
+                                                    } else {
+                                                        const sep = key.lastIndexOf("|")
+                                                        Core.io.setOutput(uniRow.modelData.index, key.substring(0, sep), parseInt(key.substring(sep + 1)), outRow.index)
+                                                    }
+                                                }
+                                            }
+                                            AppButton {
+                                                objectName: "outputSettings" + uniRow.modelData.index + "-" + outRow.index
+                                                visible: !!outRow.modelData.settings
+                                                iconGlyph: Theme.iconGear
+                                                flat: true
+                                                Accessible.name: qsTr("Settings of this output")
+                                                ToolTip.text: qsTr("Settings of this output")
+                                                ToolTip.visible: hovered
+                                                ToolTip.delay: 500
+                                                onClicked: settingsDialog.openFor(uniRow.modelData.index, outRow.index)
+                                            }
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            Layout.leftMargin: 30
+                                            visible: text.length > 0
+                                            text: outRow.shut ? qsTr("The interface doesn't open")
+                                                : outRow.modelData.settings ? page.settingsText(outRow.modelData) : ""
+                                            color: outRow.shut ? Theme.readable(Theme.danger, Theme.surfaceRaised) : Theme.textDim
+                                            font.pixelSize: Theme.fontSmall
+                                            elide: Text.ElideRight
+                                        }
                                     }
+                                }
+                                AppButton {
+                                    objectName: "addOutput" + uniRow.modelData.index
+                                    // (nothing more to choose: no button)
+                                    visible: uniRow.modelData.outputs.length > 0 && page.freeOutputs(uniRow.modelData, -1).length > 0
+                                    text: qsTr("Add output")
+                                    iconGlyph: Theme.iconPlus
+                                    flat: true
+                                    implicitHeight: 26
+                                    onClicked: addMenu.openFor(uniRow.modelData, this)
                                 }
                             }
                         }
@@ -278,7 +353,7 @@ Item {
                     anchors { fill: parent; margins: 8 }
                     clip: true
                     spacing: 4
-                    model: Core.io.outputs
+                    model: page.detected
                     ScrollBar.vertical: ScrollBar {}
                     delegate: Column {
                         required property var modelData
@@ -311,6 +386,35 @@ Item {
             }
         }
     }
+
+    // one more output of a universe: the ones it doesn't use yet
+    ActionMenu {
+        id: addMenu
+        property int universe: 0
+        property int output: 0
+        /** (read when it opens: choosing one changes them) */
+        property var choices: []
+        function openFor(row, button) {
+            universe = row.index
+            output = row.outputs.length
+            choices = page.freeOutputs(row, -1)
+            popupBelow(button)
+        }
+        Instantiator {
+            model: addMenu.choices
+            delegate: ActionMenuItem {
+                required property var modelData
+                objectName: "add " + modelData.key
+                text: modelData.plugin + " — " + modelData.name
+                glyph: Theme.iconPlug
+                onTriggered: Core.io.setOutput(addMenu.universe, modelData.plugin, modelData.line, addMenu.output)
+            }
+            onObjectAdded: (index, object) => addMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => addMenu.removeItem(object)
+        }
+    }
+
+    OutputSettingsDialog { id: settingsDialog }
 
     // Removing the last universe: not while fixtures are patched in it (they
     // would be left on a universe that doesn't exist), and asked first when it

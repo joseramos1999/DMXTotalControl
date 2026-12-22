@@ -83,10 +83,11 @@ bool OutputPatch::set(QLCIOPlugin* plugin, quint32 output, const QString &expect
     // DMX Total Control: a patch that waited for its line had its settings
     // only kept here (setPluginParameter()): set on a line of the same
     // plugin, it gives them to that line, as reconnect() would (else they
-    // would be lost, and Save would write none). Set on another plugin, they
-    // are not that one's settings: forgotten
+    // would be lost, and Save would write none). Else they are not the
+    // settings of the line it is set on (a line opens with its own):
+    // forgotten
     const bool carry = m_lineGone && m_plugin != NULL && m_plugin == plugin;
-    if (m_lineGone && plugin != m_plugin)
+    if (carry == false)
         m_parametersCache.clear();
 
     m_plugin = plugin;
@@ -346,7 +347,10 @@ bool OutputPatch::isPatched() const
 
 void OutputPatch::setPluginParameter(QString prop, QVariant value)
 {
-    m_parametersCache[prop] = value;
+    {
+        QMutexLocker locker(&m_parametersMutex);
+        m_parametersCache[prop] = value;
+    }
     // (a line gone: it gets them when it comes back)
     if (m_plugin != NULL && m_lineGone == false)
         m_plugin->setParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, prop, value);
@@ -354,12 +358,21 @@ void OutputPatch::setPluginParameter(QString prop, QVariant value)
 
 QMap<QString, QVariant> OutputPatch::getPluginParameters()
 {
-    if (m_lineGone)
-        return m_parametersCache;
-    if (m_plugin != NULL)
-        return m_plugin->getParameters(m_universe, m_pluginLine, QLCIOPlugin::Output);
+    // DMX Total Control: as they were set. A plugin keeps those of one line of
+    // each universe: with two of its lines in it they would get mixed (and
+    // those of a line that doesn't open would be lost)
+    QMutexLocker locker(&m_parametersMutex);
+    return m_parametersCache;
+}
 
-    return QMap<QString, QVariant>();
+void OutputPatch::unsetPluginParameter(const QString &prop)
+{
+    {
+        QMutexLocker locker(&m_parametersMutex);
+        m_parametersCache.remove(prop);
+    }
+    if (m_plugin != NULL && m_lineGone == false)
+        m_plugin->unSetParameter(m_universe, m_pluginLine, QLCIOPlugin::Output, prop);
 }
 
 void OutputPatch::sendSysEx(const QByteArray &message)

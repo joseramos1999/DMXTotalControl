@@ -35,6 +35,20 @@ The connection is remembered for the next time you open the program, and saved w
 
 > **Tip:** DMX USB interfaces based on FTDI chips need their drivers. If you do not have them, the program installer offers the page to download them when it finishes.
 
+## Several outputs and network settings
+
+A universe can go out through several places at once, with the same values: for example, the DMX USB interface for the lights and Art-Net for another computer. Press **“Add output”** in its row and choose another one. To remove one, choose “Not connected” in its drop-down. The row is green only when all of them go out.
+
+Under a network output (Art-Net or sACN) you see where it goes. The gear button opens its settings:
+
+- **Universe:** the number it has on the network. In Art-Net it starts at 0, and beside it you see it as net, subnet and universe, the way many nodes ask for it. In sACN it starts at 1. If you don't change it, universe 1 of the program is 0 in Art-Net and 1 in sACN.
+- **Send to:** **“Everybody”** on the network or **“One address”**, the IP of a single device. In Art-Net, the nodes that have answered are listed below: click one to use its address.
+- **Priority** (sACN only): if two devices send the same universe, the receivers follow the highest one. The usual value is 100; the maximum is 200.
+
+The outputs and their settings are saved with the show. Without a saved show, the program only remembers the first output of each universe, without its settings.
+
+> **Not tested with real equipment:** two outputs at once, the settings with Art-Net and sACN nodes, and the list of nodes.
+
 ## Universes
 
 - **“Add universe”** adds one at the end. When you patch, you choose which universe each fixture goes in.

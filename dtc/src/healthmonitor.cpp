@@ -664,7 +664,8 @@ void HealthMonitor::environmentCandidates(const Readings &r, QList<Candidate> &o
         if (p.kind == QLatin1String(SetupProbes::OutputWaiting))
         {
             c.source = QStringLiteral("outputs");
-            c.text = tr("%1 without interface").arg(universesText(p.target.universes));
+            c.text = (p.stillSent ? tr("%1: an output without interface") : tr("%1 without interface"))
+                     .arg(universesText(p.target.universes));
             c.universes = p.target.universes;
             c.enterMs = KOutputEnterMs;
         }

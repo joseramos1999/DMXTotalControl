@@ -129,6 +129,8 @@ struct SetupProblem
     SetupTarget target;
     QList<SetupAction> actions;
     bool ignorable = false;
+    /** (an output) All its universes still go out through another one */
+    bool stillSent = false;
 
     /** "grave", "warning", "info" */
     static QString severityName(Severity severity);

@@ -123,6 +123,10 @@ public:
     /** Get a list of the available Input/Output lines */
     QList<ArtNetIO> getIOMapping() const;
 
+    /** DMX Total Control: the nodes that answered on $line since it is open:
+     *  [{ name, address }] */
+    Q_INVOKABLE QVariantList nodes(uint line) const;
+
 private:
     /** Map of the ArtNet plugin Input/Output lines */
     QList<ArtNetIO> m_IOmapping;

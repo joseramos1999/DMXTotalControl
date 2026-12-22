@@ -6212,6 +6212,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <translation>%1 sans interface</translation>
     </message>
     <message>
+        <source>%1: an output without interface</source>
+        <translation>%1 : une sortie sans interface</translation>
+    </message>
+    <message>
         <source>%1: the interface doesn&apos;t open</source>
         <translation>%1&#xa0;: l’interface ne s’ouvre pas</translation>
     </message>
@@ -9758,6 +9762,30 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Remove</source>
         <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>sACN universe %1</source>
+        <translation>Univers sACN %1</translation>
+    </message>
+    <message>
+        <source>Art-Net universe %1</source>
+        <translation>Univers Art-Net %1</translation>
+    </message>
+    <message>
+        <source>to everybody</source>
+        <translation>à tous</translation>
+    </message>
+    <message>
+        <source>priority %1</source>
+        <translation>priorité %1</translation>
+    </message>
+    <message>
+        <source>Settings of this output</source>
+        <translation>Réglages de cette sortie</translation>
+    </message>
+    <message>
+        <source>Add output</source>
+        <translation>Ajouter une sortie</translation>
     </message>
 </context>
 <context>
@@ -18271,6 +18299,53 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Close</source>
         <translation>Fermer</translation>
+    </message>
+</context>
+<context>
+    <name>OutputSettingsDialog</name>
+    <message>
+        <source>Universe</source>
+        <translation>Univers</translation>
+    </message>
+    <message>
+        <source>Net %1 · Subnet %2 · Universe %3</source>
+        <translation>Net %1 · Subnet %2 · Univers %3</translation>
+    </message>
+    <message>
+        <source>Send to</source>
+        <translation>Envoyer à</translation>
+    </message>
+    <message>
+        <source>Everybody</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <source>One address</source>
+        <translation>Une adresse</translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation>Priorité</translation>
+    </message>
+    <message>
+        <source>With several senders, the highest wins (usual: 100)</source>
+        <translation>Si plusieurs envoient, la plus haute l’emporte (d’habitude : 100)</translation>
+    </message>
+    <message>
+        <source>Art-Net nodes that answer</source>
+        <translation>Nœuds Art-Net qui répondent</translation>
+    </message>
+    <message>
+        <source>No Art-Net node has answered yet</source>
+        <translation>Aucun nœud Art-Net n’a encore répondu</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
     </message>
 </context>
 </TS>

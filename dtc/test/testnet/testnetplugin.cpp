@@ -159,6 +159,12 @@ void TestNetPlugin::setParameter(quint32 universe, quint32 line, Capability type
     QLCIOPlugin::setParameter(universe, line, type, name, value);
 }
 
+QVariantList TestNetPlugin::nodes(uint line) const
+{
+    Q_UNUSED(line)
+    return property("nodes").toList();
+}
+
 void TestNetPlugin::note(const QString &what)
 {
     setProperty("sent", property("sent").toStringList() << what);
