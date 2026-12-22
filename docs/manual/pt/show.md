@@ -22,6 +22,7 @@ Pressione **“Editar”** para montar a tela e **“Concluído”** para voltar
 - As seções mantêm a altura: não ganham uma barra ao editar. Com o painel de propriedades, elas só se estreitam até a largura em que as tabelas cabem sem rolar; se assim não couberem, a página rola para os lados com a barra de baixo (no máximo, fica tão larga quanto sem o painel).
 - Arraste o **separador** entre duas metades para mudar o tamanho delas. Ele se ajusta sozinho a quartos, terços e metades.
 - Uma seção **“Vazia”** mostra botões com todos os tipos: clique em um para escolher o que ela mostra. Se a seção for pequena e eles não couberem, fica um só botão, **“O que mostra ▾”**, com a lista.
+- As setas **Desfazer** e **Refazer**, ao lado de “Concluído” (também **Ctrl+Z** e **Ctrl+Y**), desfazem e refazem as alterações das páginas. Uma página ou uma seção excluída volta ao seu lugar com os seus controles. Ao passar o mouse, elas dizem o que desfazem; várias alterações seguidas contam como uma. Começam de novo ao abrir um show, ao excluir uma cena ou um grupo de fixtures e ao mover ou excluir uma página de playbacks.
 
 ### Tipos de seção
 
@@ -201,7 +202,7 @@ No modo de edição, solte uma cena sobre uma tira para colocá-la nesse playbac
 
 - No modo de edição, **“+ Página”** adiciona uma página.
 - Clique no nome de uma página para vê-la. As abas de página aparecem se houver mais de uma.
-- No modo de edição, clique duplo em uma aba a renomeia; o botão direito abre **“Renomear…”**, **“Mover para a esquerda”**, **“Mover para a direita”** e **“Excluir página…”**. Ao excluir, o programa avisa quantas seções e controles vão com ela (e, se estiver fixada na barra de abas, que a aba dela também sai): isso não pode ser desfeito.
+- No modo de edição, clique duplo em uma aba a renomeia; o botão direito abre **“Renomear…”**, **“Mover para a esquerda”**, **“Mover para a direita”** e **“Excluir página…”**. Ao excluir, o programa avisa quantas seções e controles vão com ela (e, se estiver fixada na barra de abas, que a aba dela também sai); **Ctrl+Z** a traz de volta.
 - O botão direito no nome dela, também fora do modo de edição, tem **“Fixar na barra de abas”**: a página ganha sua própria aba na [barra lateral](index.md#a-barra-de-abas), depois das abas do programa, e isso é salvo com o show. Uma página fixada tem uma âncora junto ao nome; **“Tirar da barra de abas”** a tira. Com o SHOW bloqueado não há menu.
 - Cada página tem um identificador próprio: a aba dela e os mapeamentos [“Página do SHOW”](mapeos.md#página-do-show) a seguem mesmo se você a mover ou renomear. Uma versão anterior do programa abre o show sem as páginas fixadas na barra; se ela o salvar, esses mapeamentos ficam sem página.
 

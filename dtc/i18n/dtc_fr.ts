@@ -3632,6 +3632,42 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
             <numerusform>%n effets spéciaux protégés restent en dehors des pas</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Save the programmer</source>
+        <translation>Enregistrer le programmeur</translation>
+    </message>
+    <message>
+        <source>Add a step</source>
+        <translation>Ajouter un pas</translation>
+    </message>
+    <message>
+        <source>Save in step %1</source>
+        <translation>Enregistrer dans le pas %1</translation>
+    </message>
+    <message>
+        <source>Duplicate step %1</source>
+        <translation>Dupliquer le pas %1</translation>
+    </message>
+    <message>
+        <source>Delete step %1</source>
+        <translation>Supprimer le pas %1</translation>
+    </message>
+    <message>
+        <source>Move step %1</source>
+        <translation>Déplacer le pas %1</translation>
+    </message>
+    <message>
+        <source>Times of the steps</source>
+        <translation>Temps des pas</translation>
+    </message>
+    <message>
+        <source>Change an FX</source>
+        <translation>Modifier un FX</translation>
+    </message>
+    <message>
+        <source>Remove an FX</source>
+        <translation>Retirer un FX</translation>
+    </message>
 </context>
 <context>
     <name>EffectExchange</name>
@@ -15700,8 +15736,8 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Supprimer la page «&#xa0;%1&#xa0;»&#xa0;?</translation>
     </message>
     <message>
-        <source>Its sections (%1) and the buttons, faders and dials in them (%2) are deleted with it. This can&apos;t be undone.</source>
-        <translation>Ses sections (%1) et les boutons, faders et rotatifs qu’elles contiennent (%2) sont supprimés avec elle. Impossible d’annuler.</translation>
+        <source>Its sections (%1) and the buttons, faders and dials in them (%2) are deleted with it. Ctrl+Z brings it back.</source>
+        <translation>Ses sections (%1) et les boutons, faders et rotatifs qu’elles contiennent (%2) sont supprimés avec elle. Ctrl+Z la ramène.</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -15801,6 +15837,22 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Mixer</source>
         <translation>Mixeur</translation>
+    </message>
+    <message>
+        <source>Edit of the SHOW</source>
+        <translation>Modification du SHOW</translation>
+    </message>
+    <message>
+        <source>New page “%1”</source>
+        <translation>Nouvelle page « %1 »</translation>
+    </message>
+    <message>
+        <source>Delete page “%1”</source>
+        <translation>Supprimer la page « %1 »</translation>
+    </message>
+    <message>
+        <source>Remove a section</source>
+        <translation>Retirer une section</translation>
     </message>
 </context>
 <context>
@@ -17586,6 +17638,25 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Pages of the SHOW: after the other tabs, saved with the show</source>
         <translation>Pages du SHOW&#xa0;: après les autres onglets, enregistrées avec le show</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryButtons</name>
+    <message>
+        <source>Undo: %1 (Ctrl+Z)</source>
+        <translation>Annuler&#xa0;: %1 (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Nothing to undo</source>
+        <translation>Rien à annuler</translation>
+    </message>
+    <message>
+        <source>Redo: %1 (Ctrl+Y)</source>
+        <translation>Rétablir&#xa0;: %1 (Ctrl+Y)</translation>
+    </message>
+    <message>
+        <source>Nothing to redo</source>
+        <translation>Rien à rétablir</translation>
     </message>
 </context>
 </TS>

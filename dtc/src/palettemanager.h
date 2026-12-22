@@ -173,6 +173,9 @@ public:
 signals:
     void palettesChanged();
     void statesChanged();
+    /** A palette has other values, or was deleted: a look kept from before
+     *  has the ones it had */
+    void looksOutdated();
 
 private slots:
     void slotFunctionRemoved(quint32 id);

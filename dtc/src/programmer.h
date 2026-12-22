@@ -325,6 +325,14 @@ public:
      *  programmer holds of them goes in, over the scene: the rest of it stays
      *  (the FX, as a whole) */
     Q_INVOKABLE bool updateScene(quint32 sceneId, const QStringList &parts = QStringList());
+    /** The look of a scene (static or with FX), to edit it or to change part of it */
+    bool readScene(quint32 sceneId, QMap<QPair<quint32, quint32>, uchar> &values, QList<quint32> &fixtures,
+                   QList<FXScene::Layer> &layers, QHash<QPair<quint32, quint32>, int> &refs) const;
+    /** That look into the scene: an FX scene with $withFx, else a static one,
+     *  whatever it was (it keeps its ID and its settings) */
+    bool writeScene(quint32 sceneId, bool withFx, const QMap<QPair<quint32, quint32>, uchar> &values,
+                    const QList<quint32> &fixtures, const QList<FXScene::Layer> &layers,
+                    const QHash<QPair<quint32, quint32>, int> &refs);
     /** Snapshot: the live edits into an existing scene, over its values on the same channels */
     Q_INVOKABLE bool mergeIntoScene(quint32 sceneId);
     /** Snapshot: everything that leaves the software, on every fixture with light or values,
@@ -810,9 +818,6 @@ private:
      * lights it: no level, colour, beam, palette, highlight nor FX. Its
      * channels aren't listed
      *********************************************************************/
-    /** The look of a scene (static or with FX), to edit it or to change part of it */
-    bool readScene(quint32 sceneId, QMap<QPair<quint32, quint32>, uchar> &values, QList<quint32> &fixtures,
-                   QList<FXScene::Layer> &layers, QHash<QPair<quint32, quint32>, int> &refs) const;
     /** Is $key in one of $parts? */
     bool isIn(const QPair<quint32, quint32> &key, const QStringList &parts) const;
     /** A look is being loaded (loadState) */

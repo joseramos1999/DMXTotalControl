@@ -885,6 +885,7 @@ void PaletteManager::propagate(int id)
         m_programmer->setPaletteRefs(refs);
     // (what it held before has the values the palette had)
     m_programmer->forgetHistory();
+    emit looksOutdated();
 
     // the scenes recorded with it
     for (auto f = m_sceneRefs.begin(); f != m_sceneRefs.end(); ++f)
@@ -993,6 +994,7 @@ void PaletteManager::remove(int id)
             sequence->forgetPalette(id);
     m_programmer->forgetPalette(id);
     m_doc->setModified();
+    emit looksOutdated();
     emit palettesChanged();
     slotStatesChanged();
 }

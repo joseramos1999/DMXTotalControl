@@ -1254,7 +1254,7 @@ ApplicationWindow {
     readonly property bool playbackKeys: !window.locked && window.currentPage === window.pagePlaybacks && !window.textFocus
     // what Stop all (or Release groups) stopped plays again, for some
     // seconds: Ctrl+Z in Live and in the SHOW (not while it is edited: there
-    // Ctrl+Z may undo an edit one day), never while typing
+    // Ctrl+Z undoes an edit), never while typing
     readonly property int shownPage: window.locked ? window.pageShow : window.currentPage
     /** (Parte 2, w4a) The live pages: the SHOW, Live and the kiosk (the
      *  locked SHOW). There a bar that comes moves the buttons under the

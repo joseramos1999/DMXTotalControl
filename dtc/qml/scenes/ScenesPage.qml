@@ -183,7 +183,8 @@ Item {
                     background: Rectangle { color: nameField.activeFocus ? Theme.background : "transparent"; radius: Theme.radiusSmall; border.color: nameField.activeFocus ? Theme.accent : "transparent" }
                     onEditingFinished: { if (text !== page.info.name) Core.renameFunction(page.currentId, text); focus = false }
                 }
-                Text { text: page.typeLabel(page.info.type || ""); color: Theme.textDim }
+                // (narrow: the list says it)
+                Text { visible: page.wide || page.width >= 1100; text: page.typeLabel(page.info.type || ""); color: Theme.textDim }
                 AppButton {
                     id: folderButton
                     visible: !page.wide
@@ -198,6 +199,13 @@ Item {
                     onClicked: browser.openMenuFor([page.currentId], folderButton)
                 }
 
+                // what is in it (a cuelist and a super scene have theirs)
+                HistoryButtons {
+                    visible: ["Scene", "FXScene", "Sequence"].indexOf(page.info.type) >= 0
+                    history: page.info.history || ({})
+                    onUndo: Core.effects.undo(page.currentId)
+                    onRedo: Core.effects.redo(page.currentId)
+                }
                 AppButton {
                     id: tryButton
                     // a cuelist has its own GO, Back and Release in its editor
@@ -214,7 +222,7 @@ Item {
                 }
                 ComboBox {
                     id: groupCombo
-                    Layout.preferredWidth: 160
+                    Layout.preferredWidth: page.width < 1100 ? 130 : 160
                     model: {
                         let names = [qsTr("Add to group…")]
                         for (let i = 0; i < Core.zones.count; i++)

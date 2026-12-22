@@ -200,6 +200,7 @@ DtcCore::DtcCore(QObject *parent)
     m_effects = new EffectEditor(m_doc, m_programmer, m_zones, this);
     // (the default priority of the scenes it makes)
     m_effects->setSettings(m_settings);
+    connect(m_palettes, &PaletteManager::looksOutdated, m_effects, &EffectEditor::forgetHistory);
     m_timeline = new TimelineEditor(m_doc, m_programmer, this);
     m_fxMacros = new FxMacros(m_programmer, this);
     // (FX ola B: its favourites, on this computer)
@@ -1912,6 +1913,7 @@ QStringList DtcCore::importParts(const QString &path, const QStringList &parts, 
     {
         const int before = m_surface->pageCount();
         add(KXMLDTCSurface, [this](QXmlStreamReader &r) { m_surface->loadXML(r, true); });
+        m_surface->forgetHistory();
         done.append(tr("%n SHOW page(s)", "", m_surface->pageCount() - before));
     }
     if (parts.contains(QLatin1String("mappings")))

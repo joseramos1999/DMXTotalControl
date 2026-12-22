@@ -107,6 +107,7 @@ set(QML_FILES
     qml/components/FxShapePicker.qml
     qml/components/FxMacroDialog.qml
     qml/components/PartChips.qml
+    qml/components/HistoryButtons.qml
     qml/components/PartsDialog.qml
     qml/components/FxControls.qml
     # FX ola A: the shape of an FX by name, the timing chips (FxShapePicker,

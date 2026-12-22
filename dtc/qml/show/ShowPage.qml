@@ -115,6 +115,16 @@ Item {
         selectedSection = ""
         selectedCell = -1
     }
+    /** Undo ($redo: redo) an edit of the pages */
+    function travel(redo) {
+        if (redo)
+            Core.surface.redo()
+        else
+            Core.surface.undo()
+        // (what was selected may be gone)
+        if (!findNode(rootNode, selectedSection))
+            selectSection("")
+    }
     function dropScene(id, cell, functionId) {
         let node = findNode(rootNode, id)
         let props = node && (node.type === "faders" || node.type === "dials") ? { target: "scene", functionId: functionId, targets: [{ target: "scene", functionId: functionId }] }
@@ -321,6 +331,12 @@ Item {
 
             Item { Layout.fillWidth: true }
 
+            HistoryButtons {
+                visible: page.editing
+                history: Core.surface.history
+                onUndo: page.travel(false)
+                onRedo: page.travel(true)
+            }
             AppButton {
                 text: page.editing ? qsTr("Done") : qsTr("Edit")
                 iconGlyph: page.editing ? Theme.iconCheck : Theme.iconPen
@@ -671,7 +687,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: qsTr("Its sections (%1) and the buttons, faders and dials in them (%2) are deleted with it. This can't be undone.")
+                text: qsTr("Its sections (%1) and the buttons, faders and dials in them (%2) are deleted with it. Ctrl+Z brings it back.")
                       .arg(deleteConfirm.sections).arg(deleteConfirm.controls)
                 color: Theme.textDim
             }

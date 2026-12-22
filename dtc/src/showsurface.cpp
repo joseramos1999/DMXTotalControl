@@ -79,6 +79,10 @@ ShowSurface::ShowSurface(Doc *doc, ZoneManager *zones, QObject *parent)
     , m_timerRevision(0)
 {
     m_clock.start();
+    m_settled = pagesXml();
+    m_settle.setSingleShot(true);
+    m_settle.setInterval(400);
+    connect(&m_settle, &QTimer::timeout, this, &ShowSurface::settle);
     connect(m_doc->masterTimer(), SIGNAL(functionListChanged()), this, SLOT(slotChanged()));
     connect(m_zones, SIGNAL(countChanged()), this, SLOT(slotZonesChanged()));
     connect(m_zones, SIGNAL(modelReset()), this, SLOT(slotZonesChanged()));
@@ -280,14 +284,104 @@ QVariantMap ShowSurface::toMap(const Node *node) const
     return map;
 }
 
-void ShowSurface::changed()
+void ShowSurface::changed(const QString &text)
 {
     pruneSceneDimmers();
     pruneHolds();
     pruneTimers();
     prunePaletteGroups();
     m_doc->setModified();
+    // (a new page made of several edits is a new page)
+    if (m_editText.isEmpty())
+        m_editText = text;
+    m_settle.start();
     emit pagesChanged();
+}
+
+/*********************************************************************
+ * Undo
+ *********************************************************************/
+
+QByteArray ShowSurface::pagesXml() const
+{
+    QByteArray xml;
+    QXmlStreamWriter doc(&xml);
+    doc.writeStartElement(KXMLDTCSurface);
+    doc.writeAttribute("Version", "2");
+    savePages(&doc);
+    doc.writeEndElement();
+    return xml;
+}
+
+void ShowSurface::settle()
+{
+    m_settle.stop();
+    const QString text = m_editText;
+    m_editText.clear();
+    const QByteArray before = m_settled;
+    m_settled = pagesXml();
+    if (before.isNull() || before == m_settled)
+        return;
+    m_undo.append({ text.isEmpty() ? tr("Edit of the SHOW") : text, before });
+    if (m_undo.count() > 100)
+        m_undo.removeFirst();
+    m_redo.clear();
+    emit historyChanged();
+}
+
+void ShowSurface::forgetHistory()
+{
+    // (what it is now is read when it rests: a whole show may be going)
+    m_settled = QByteArray();
+    m_settle.start();
+    m_droppedDimmers.clear();
+    if (m_undo.isEmpty() && m_redo.isEmpty())
+        return;
+    m_undo.clear();
+    m_redo.clear();
+    emit historyChanged();
+}
+
+QVariantMap ShowSurface::history() const
+{
+    return { { "canUndo", m_undo.isEmpty() == false },
+             { "canRedo", m_redo.isEmpty() == false },
+             { "undo", m_undo.isEmpty() ? QString() : m_undo.last().text },
+             { "redo", m_redo.isEmpty() ? QString() : m_redo.last().text } };
+}
+
+bool ShowSurface::undo()
+{
+    return travel(m_undo, m_redo);
+}
+
+bool ShowSurface::redo()
+{
+    return travel(m_redo, m_undo);
+}
+
+bool ShowSurface::travel(QList<Edit> &from, QList<Edit> &to)
+{
+    // (the last edit counts; a new one leaves nothing to redo)
+    settle();
+    if (from.isEmpty())
+        return false;
+    const Edit edit = from.takeLast();
+    to.append({ edit.text, m_settled });
+    const QSet<quint32> dimmed = controlledScenes({ "sceneDimmer" });
+    m_pages.clear();
+    m_pinned.clear();
+    QXmlStreamReader xml(edit.pages);
+    xml.readNextStartElement();
+    loadXML(xml, true);
+    for (quint32 fid : controlledScenes({ "sceneDimmer" }))
+        if (dimmed.contains(fid) == false && m_droppedDimmers.contains(fid))
+            setSceneDimmer(fid, m_droppedDimmers.take(fid));
+    changed();
+    m_settle.stop();
+    m_settled = pagesXml();
+    emit historyChanged();
+    return true;
 }
 
 QSet<quint32> ShowSurface::controlledScenes(const QStringList &kinds, bool shownOnly) const
@@ -338,6 +432,7 @@ void ShowSurface::pruneSceneDimmers()
             continue;
         }
         applySceneDimmer(m_doc->function(it.key()), 1.0);
+        m_droppedDimmers.insert(it.key(), it.value());
         it = m_sceneDimmers.erase(it);
     }
 }
@@ -440,8 +535,9 @@ int ShowSurface::addPage(const QString &name, const QString &type)
     page.id = nextId("p");
     page.name = name.isEmpty() ? tr("Page %1").arg(m_pages.size() + 1) : name;
     page.root = newSection(type.isEmpty() ? QString("buttons") : type);
+    const QString text = tr("New page “%1”").arg(page.name);
     m_pages.push_back(std::move(page));
-    changed();
+    changed(text);
     return int(m_pages.size()) - 1;
 }
 
@@ -459,8 +555,9 @@ void ShowSurface::removePage(int page)
         return;
     // (its tab goes with it)
     m_pinned.removeAll(m_pages[size_t(page)].id);
+    const QString text = tr("Delete page “%1”").arg(m_pages[size_t(page)].name);
     m_pages.erase(m_pages.begin() + page);
-    changed();
+    changed(text);
 }
 
 void ShowSurface::movePage(int from, int to)
@@ -649,7 +746,7 @@ void ShowSurface::removeSection(int page, const QString &sectionId)
     {
         // the only section of the page: it just empties
         node->props = sectionDefaults("empty");
-        changed();
+        changed(tr("Remove a section"));
         return;
     }
 
@@ -661,7 +758,7 @@ void ShowSurface::removeSection(int page, const QString &sectionId)
     parent->props = other->props;
     parent->a = std::move(other->a);
     parent->b = std::move(other->b);
-    changed();
+    changed(tr("Remove a section"));
 }
 
 void ShowSurface::setSplitRatio(int page, const QString &splitId, qreal ratio)
@@ -950,6 +1047,7 @@ void ShowSurface::clear()
     clearTimers();
     // (ola 4: and a palettes section would be on a group chosen in this one)
     m_paletteGroups.clear();
+    forgetHistory();
     emit cleared();
     emit pagesChanged();
 }
@@ -1992,6 +2090,7 @@ void ShowSurface::slotFunctionGone(quint32 fid)
 
 void ShowSurface::slotFunctionRemoved(quint32 fid)
 {
+    forgetHistory();
     m_sceneDimmers.remove(fid);
     // a reference to it: it drives nothing now, not a function made later
     // with its ID (a playback target lets its slot go too, like a mapping)
@@ -2599,6 +2698,24 @@ bool ShowSurface::saveXML(QXmlStreamWriter *doc) const
     // section is deleted, its ID never comes back, not after a save either
     // (the mappings that named it name nothing). An older version drops it
     doc->writeAttribute("LastId", QString::number(m_lastId));
+    savePages(doc);
+    // the dimmers of the scenes (in the order of their IDs: the same show
+    // saves the same file)
+    QList<quint32> dimmed = m_sceneDimmers.keys();
+    std::sort(dimmed.begin(), dimmed.end());
+    for (quint32 fid : std::as_const(dimmed))
+    {
+        doc->writeStartElement(KXMLDTCSurfaceDimmer);
+        doc->writeAttribute("Function", QString::number(fid));
+        doc->writeAttribute("Value", QString::number(m_sceneDimmers.value(fid)));
+        doc->writeEndElement();
+    }
+    doc->writeEndElement();
+    return true;
+}
+
+void ShowSurface::savePages(QXmlStreamWriter *doc) const
+{
     for (const Page &page : m_pages)
     {
         doc->writeStartElement(KXMLDTCSurfacePage);
@@ -2616,19 +2733,6 @@ bool ShowSurface::saveXML(QXmlStreamWriter *doc) const
         doc->writeAttribute("Page", id);
         doc->writeEndElement();
     }
-    // the dimmers of the scenes (in the order of their IDs: the same show
-    // saves the same file)
-    QList<quint32> dimmed = m_sceneDimmers.keys();
-    std::sort(dimmed.begin(), dimmed.end());
-    for (quint32 fid : std::as_const(dimmed))
-    {
-        doc->writeStartElement(KXMLDTCSurfaceDimmer);
-        doc->writeAttribute("Function", QString::number(fid));
-        doc->writeAttribute("Value", QString::number(m_sceneDimmers.value(fid)));
-        doc->writeEndElement();
-    }
-    doc->writeEndElement();
-    return true;
 }
 
 std::unique_ptr<ShowSurface::Node> ShowSurface::loadNode(QXmlStreamReader &root)
@@ -2827,6 +2931,7 @@ bool ShowSurface::loadXML(QXmlStreamReader &root, bool add)
         clearTimers();
         // (ola 4: the palettes sections start at their own group)
         m_paletteGroups.clear();
+        forgetHistory();
     }
 
     while (root.readNextStartElement())
@@ -3018,6 +3123,7 @@ void ShowSurface::setCore(DtcCore *core)
 
 void ShowSurface::slotPlaybackPagesRenumbered(const QList<int> &newIndexes, const QHash<int, quint32> &removedSlots)
 {
+    forgetHistory();
     bool any = false;
     std::function<void(Node *)> walk = [&](Node *node) {
         if (node == nullptr)
@@ -3251,6 +3357,7 @@ void ShowSurface::prunePaletteGroups()
 
 void ShowSurface::slotGroupRemoved(quint32 id)
 {
+    forgetHistory();
     // (Doc gives a group made later a free ID, this one too: a section on it,
     // chosen live or at the start, stays on its own fixtures, as its chips
     // show, not on that new group. Live: never a change of the show; set,

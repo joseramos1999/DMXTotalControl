@@ -22,6 +22,7 @@ Pulsa **«Editar»** para montar la pantalla y **«Hecho»** para volver a usarl
 - Las secciones conservan su altura: no ganan una barra al editar. Con el panel de propiedades, solo se estrechan hasta el ancho en que sus tablas caben sin desplazarse; si así no caben, la página se desplaza a los lados con la barra de abajo (como mucho, es tan ancha como sin el panel).
 - Arrastra el **separador** entre dos mitades para cambiar su tamaño. Se ajusta solo a cuartos, tercios y mitades.
 - Una sección **«Vacía»** muestra botones con todos los tipos: haz clic en uno para elegir qué muestra. Si la sección es pequeña y no caben, queda un solo botón, **«Qué muestra ▾»**, con la lista.
+- Las flechas **Deshacer** y **Rehacer**, junto a «Hecho» (también **Ctrl+Z** y **Ctrl+Y**), deshacen y rehacen los cambios de las páginas. Una página o una sección eliminada vuelve a su sitio con sus controles. Al pasar el ratón dicen qué deshacen; varios cambios seguidos cuentan como uno. Empiezan de nuevo al abrir un show, al eliminar una escena o un grupo de fixtures y al mover o eliminar una página de playbacks.
 
 ### Tipos de sección
 
@@ -201,7 +202,7 @@ En el modo edición, suelta una escena sobre una tira para ponerla en ese playba
 
 - En el modo edición, **«+ Página»** añade una página.
 - Haz clic en el nombre de una página para verla. Las pestañas de página se ven si hay más de una.
-- En el modo edición, doble clic en una pestaña la renombra; clic derecho abre **«Renombrar…»**, **«Mover a la izquierda»**, **«Mover a la derecha»** y **«Eliminar la página…»**. Al eliminar se avisa de cuántas secciones y controles se van con ella (y, si está fijada en la barra de pestañas, de que su pestaña sale también): no se puede deshacer.
+- En el modo edición, doble clic en una pestaña la renombra; clic derecho abre **«Renombrar…»**, **«Mover a la izquierda»**, **«Mover a la derecha»** y **«Eliminar la página…»**. Al eliminar se avisa de cuántas secciones y controles se van con ella (y, si está fijada en la barra de pestañas, de que su pestaña sale también); **Ctrl+Z** la recupera.
 - El clic derecho en su nombre, también fuera del modo edición, tiene **«Fijar en la barra de pestañas»**: la página gana su propia pestaña en la [barra lateral](index.md#la-barra-de-pestañas), después de las del programa, y eso se guarda con el show. Una página fijada lleva un ancla junto a su nombre; **«Quitar de la barra de pestañas»** la quita. Con el SHOW bloqueado no hay menú.
 - Cada página tiene un identificador propio: su pestaña y sus mapeos [«Página del SHOW»](mapeos.md#página-del-show) la siguen aunque la muevas o la renombres. Una versión anterior del programa abre el show sin las páginas fijadas en la barra; si lo guarda, esos mapeos se quedan sin página.
 

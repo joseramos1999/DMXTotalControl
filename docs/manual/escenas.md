@@ -38,6 +38,7 @@ Pulsa **«Nueva»**:
 - **El nombre**: haz clic para cambiarlo.
 - **La carpeta** (icono de carpeta): mover la escena a una carpeta.
 - **«Probar»** / **«Parar»**: la reproduce ahora, fuera de los grupos. Las cuelists tienen su propio GO.
+- **Deshacer** y **Rehacer** (las flechas; también **Ctrl+Z** y **Ctrl+Y**), en las escenas estáticas, de pasos y con FX: deshacen lo que cambia su contenido (guardar el programador en la escena, añadir, cambiar, mover o eliminar un paso, y cambiar o quitar un FX). Al pasar el ratón dicen qué deshacen. No deshacen el nombre ni las opciones de reproducción. Empiezan de nuevo al abrir un show, al cambiar o eliminar un fixture del patch y al actualizar o eliminar una paleta.
 - **«Añadir al grupo…»**: la añade a un grupo de Directo.
 - **Convertir a pasos** (racks, FX, Colour FX, Move FX, Curve FX y chasers): graba un ciclo en una escena de pasos nueva, solo con los canales a los que la escena da un valor: los demás, aunque tengan un valor por defecto (el pan o el zoom en el centro de muchas cabezas móviles), no entran en los pasos. Si un FX tiene retardos, graba el ciclo cuando ya han arrancado todos sus fixtures. El ciclo es el de cómo suena: en «BPM del show», al BPM del show o a su ritmo marcado, y con una espera, la pasada entera. Si todos sus FX siguen el BPM del show y la escena no tiene ritmo marcado, los pasos van en pulsos (modo BPM) y siguen el pulso del show; si no, van en segundos, al tempo de ahora.
 - **Convertir en cuelist** (pasos y chasers): consulta [Cuelists](escenas.md#cuelists).

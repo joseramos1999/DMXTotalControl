@@ -70,6 +70,11 @@ EffectEditor::EffectEditor(Doc *doc, Programmer *programmer, ZoneManager *zones,
     , m_zones(zones)
     , m_settings(nullptr)
 {
+    m_clock.start();
+    // (engine signals by name: MinGW)
+    connect(m_doc, SIGNAL(fixtureRemoved(quint32)), this, SLOT(forgetHistory()));
+    connect(m_doc, SIGNAL(fixtureChanged(quint32)), this, SLOT(forgetHistory()));
+    connect(m_doc, SIGNAL(functionRemoved(quint32)), this, SLOT(slotFunctionRemoved(quint32)));
 }
 
 void EffectEditor::setSettings(AppSettings *settings)
@@ -127,6 +132,170 @@ void EffectEditor::touch(quint32 id)
 {
     m_doc->setModified();
     emit edited(id);
+}
+
+/*********************************************************************
+ * Undo
+ *********************************************************************/
+
+/** (the engine compares the steps by their function, and the values by their channel) */
+static bool sameStep(const ChaserStep &a, const ChaserStep &b)
+{
+    return a.fid == b.fid && a.fadeIn == b.fadeIn && a.hold == b.hold && a.fadeOut == b.fadeOut &&
+           a.duration == b.duration && a.note == b.note && a.palettes == b.palettes &&
+           std::equal(a.values.cbegin(), a.values.cend(), b.values.cbegin(), b.values.cend(),
+                      [](const SceneValue &v, const SceneValue &w) { return v == w && v.value == w.value; });
+}
+
+bool EffectEditor::Look::operator==(const Look &other) const
+{
+    return type == other.type && values == other.values && fixtures == other.fixtures && fx == other.fx &&
+           refs == other.refs &&
+           std::equal(steps.cbegin(), steps.cend(), other.steps.cbegin(), other.steps.cend(), sameStep);
+}
+
+EffectEditor::Look EffectEditor::look(quint32 id) const
+{
+    Look look;
+    Function *f = m_doc->function(id);
+    if (f == nullptr)
+        return look;
+    look.type = f->type();
+    if (const Sequence *sequence = qobject_cast<Sequence *>(f))
+    {
+        look.steps = sequence->steps();
+        // (the channels of its hidden scene: their values are of the step that plays)
+        if (const Scene *bound = qobject_cast<Scene *>(m_doc->function(sequence->boundSceneID())))
+            for (const SceneValue &scv : bound->values())
+                look.values.insert({ scv.fxi, scv.channel }, 0);
+        return look;
+    }
+    m_programmer->readScene(id, look.values, look.fixtures, look.fx, look.refs);
+    // (as they are: the programmer names the fixtures an FX leaves out, and
+    // takes the ones of a static scene in the order of their values)
+    if (const FXScene *fx = qobject_cast<FXScene *>(f))
+        look.fx = fx->layers();
+    else if (const Scene *scene = qobject_cast<Scene *>(f))
+        look.fixtures = scene->fixtures();
+    return look;
+}
+
+void EffectEditor::putLook(quint32 id, const Look &look)
+{
+    Sequence *sequence = qobject_cast<Sequence *>(m_doc->function(id));
+    if (sequence == nullptr)
+    {
+        m_programmer->writeScene(id, look.type == Function::FXSceneType, look.values, look.fixtures, look.fx, look.refs);
+        return;
+    }
+    // in place, only the steps that change: what plays goes on
+    for (int i = 0; i < look.steps.count(); i++)
+    {
+        if (i >= sequence->stepsCount())
+            sequence->addStep(look.steps.at(i));
+        else if (sameStep(sequence->steps().at(i), look.steps.at(i)) == false)
+            sequence->replaceStep(look.steps.at(i), i);
+    }
+    while (sequence->stepsCount() > look.steps.count())
+        sequence->removeStep(sequence->stepsCount() - 1);
+    // (a channel left in the hidden scene would stay as the step that went left it)
+    if (Scene *bound = qobject_cast<Scene *>(m_doc->function(sequence->boundSceneID())))
+    {
+        for (const SceneValue &scv : bound->values())
+            if (look.values.contains({ scv.fxi, scv.channel }) == false)
+                bound->unsetValue(scv.fxi, scv.channel);
+        for (auto it = look.values.cbegin(); it != look.values.cend(); ++it)
+            if (bound->checkValue(SceneValue(it.key().first, it.key().second)) == false)
+                bound->setValue(it.key().first, it.key().second, 0);
+    }
+    m_doc->setModified();
+}
+
+void EffectEditor::record(quint32 id, const Look &before, const QString &text, const QString &key)
+{
+    const Look after = look(id);
+    if (after == before)
+        return;
+    History &history = m_history[id];
+    history.changes.resize(history.done);
+    const qint64 now = m_clock.elapsed();
+    Change *last = history.changes.isEmpty() ? nullptr : &history.changes.last();
+    if (last != nullptr && key.isEmpty() == false && last->key == key && now - last->at < 1000 && last->after == before)
+    {
+        last->after = after;
+        last->at = now;
+    }
+    else
+    {
+        history.changes.append({ text, key, now, before, after });
+        if (history.changes.count() > 100)
+            history.changes.removeFirst();
+    }
+    history.done = int(history.changes.count());
+}
+
+void EffectEditor::touch(quint32 id, const Look &before, const QString &text, const QString &key)
+{
+    record(id, before, text, key);
+    touch(id);
+}
+
+QVariantMap EffectEditor::history(quint32 id) const
+{
+    const History history = m_history.value(id);
+    const Look now = history.changes.isEmpty() ? Look() : look(id);
+    const bool canUndo = history.done > 0 && history.changes.at(history.done - 1).after == now;
+    const bool canRedo = history.done < history.changes.count() && history.changes.at(history.done).before == now;
+    return { { "canUndo", canUndo },
+             { "canRedo", canRedo },
+             { "undo", canUndo ? history.changes.at(history.done - 1).text : QString() },
+             { "redo", canRedo ? history.changes.at(history.done).text : QString() } };
+}
+
+bool EffectEditor::undo(quint32 id)
+{
+    return travel(id, true);
+}
+
+bool EffectEditor::redo(quint32 id)
+{
+    return travel(id, false);
+}
+
+bool EffectEditor::travel(quint32 id, bool back)
+{
+    const bool can = history(id).value(back ? "canUndo" : "canRedo").toBool();
+    if (can)
+    {
+        History &history = m_history[id];
+        history.done += back ? -1 : 1;
+        const Look wanted = back ? history.changes.at(history.done).before : history.changes.at(history.done - 1).after;
+        putLook(id, wanted);
+    }
+    // (also when it can't any more: its arrow says it)
+    emit edited(id);
+    return can;
+}
+
+void EffectEditor::forgetHistory()
+{
+    m_history.clear();
+}
+
+void EffectEditor::slotFunctionRemoved(quint32 id)
+{
+    // (a function made later may get its ID)
+    m_history.remove(id);
+}
+
+bool EffectEditor::saveProgrammer(quint32 id, const QStringList &parts)
+{
+    const Look before = look(id);
+    if (m_programmer->updateScene(id, parts) == false)
+        return false;
+    // (Programmer::sceneUpdated tells what shows it)
+    record(id, before, tr("Save the programmer"));
+    return true;
 }
 
 QString EffectEditor::uniqueName(const QString &pattern) const
@@ -223,6 +392,7 @@ QVariantMap EffectEditor::info(quint32 id) const
     map.insert("tap", tappable ? f->tapPeriod() : 0u);
     map.insert("tappable", tappable);
     map.insert("cycle", EffectExchange::cycleDuration(m_doc, id));
+    map.insert("history", history(id));
 
     if (Scene *scene = qobject_cast<Scene *>(f))
     {
@@ -709,6 +879,7 @@ bool EffectEditor::addStep(quint32 id, int after)
         return false;
     }
 
+    const Look before = look(id);
     const int count = sequence->stepsCount();
     if (extendBoundScene(m_doc, sequence, values))
         sequence->applyDumpValues(values, -1);
@@ -742,7 +913,7 @@ bool EffectEditor::addStep(quint32 id, int after)
     if (after >= 0 && after + 1 < last)
         sequence->moveStep(last, after + 1);
 
-    touch(id);
+    touch(id, before, tr("Add a step"));
     return true;
 }
 
@@ -754,11 +925,12 @@ bool EffectEditor::updateStep(quint32 id, int index)
         return false;
 
     // (steps that lost their channels take no values, and no palettes)
+    const Look before = look(id);
     const bool extended = extendBoundScene(m_doc, sequence, values);
     sequence->applyDumpValues(values, index);
     if (extended)
         keepStepPalettes(sequence, index, values, m_programmer->paletteRefs());
-    touch(id);
+    touch(id, before, tr("Save in step %1").arg(index + 1));
     return true;
 }
 
@@ -780,8 +952,9 @@ bool EffectEditor::duplicateStep(quint32 id, int index)
     if (sequence == nullptr || index < 0 || index >= sequence->stepsCount())
         return false;
 
+    const Look before = look(id);
     sequence->addStep(sequence->steps().at(index), index + 1);
-    touch(id);
+    touch(id, before, tr("Duplicate step %1").arg(index + 1));
     return true;
 }
 
@@ -791,8 +964,9 @@ bool EffectEditor::removeStep(quint32 id, int index)
     if (sequence == nullptr || sequence->stepsCount() <= 1)
         return false;
 
+    const Look before = look(id);
     bool ok = sequence->removeStep(index);
-    touch(id);
+    touch(id, before, tr("Delete step %1").arg(index + 1));
     return ok;
 }
 
@@ -802,8 +976,9 @@ bool EffectEditor::moveStep(quint32 id, int from, int to)
     if (sequence == nullptr || to < 0 || to >= sequence->stepsCount())
         return false;
 
+    const Look before = look(id);
     bool ok = sequence->moveStep(from, to);
-    touch(id);
+    touch(id, before, tr("Move step %1").arg(from + 1));
     return ok;
 }
 
@@ -813,9 +988,12 @@ void EffectEditor::setStepTimes(quint32 id, const QVariantList &indexes, int fad
     if (sequence == nullptr)
         return;
 
+    const Look before = look(id);
+    QStringList key = { "times", QString::number(fadeIn >= 0), QString::number(hold >= 0), QString::number(fadeOut >= 0) };
     for (const QVariant &v : indexes)
     {
         int index = v.toInt();
+        key.append(v.toString());
         if (index < 0 || index >= sequence->stepsCount())
             continue;
 
@@ -829,7 +1007,7 @@ void EffectEditor::setStepTimes(quint32 id, const QVariantList &indexes, int fad
         step.duration = Function::speedAdd(step.fadeIn, step.hold);
         sequence->replaceStep(step, index);
     }
-    touch(id);
+    touch(id, before, tr("Times of the steps"), key.join(QLatin1Char(' ')));
 }
 
 void EffectEditor::setStepsWait(quint32 id, const QVariantList &indexes, bool wait)
@@ -838,6 +1016,7 @@ void EffectEditor::setStepsWait(quint32 id, const QVariantList &indexes, bool wa
     if (sequence == nullptr)
         return;
 
+    const Look before = look(id);
     for (const QVariant &v : indexes)
     {
         const int index = v.toInt();
@@ -851,7 +1030,7 @@ void EffectEditor::setStepsWait(quint32 id, const QVariantList &indexes, bool wa
         step.duration = Function::speedAdd(step.fadeIn, step.hold);
         sequence->replaceStep(step, index);
     }
-    touch(id);
+    touch(id, before, tr("Times of the steps"));
 }
 
 bool EffectEditor::deleteBoundScene(Doc *doc, quint32 sceneId)
@@ -1905,9 +2084,9 @@ void EffectEditor::setFxLayer(quint32 id, int index, const QVariantMap &props)
                 layers[i] = FxTools::layerFromMap(timing, layers.at(i));
     }
 
+    const Look before = look(id);
     fx->setLayers(layers);
-    m_doc->setModified();
-    emit edited(id);
+    touch(id, before, tr("Change an FX"), QStringLiteral("fx %1 %2").arg(index).arg(props.keys().join(QLatin1Char(' '))));
 }
 
 void EffectEditor::removeFxLayer(quint32 id, int index)
@@ -1919,9 +2098,9 @@ void EffectEditor::removeFxLayer(quint32 id, int index)
     if (index < 0 || index >= layers.count())
         return;
     layers.removeAt(index);
+    const Look before = look(id);
     fx->setLayers(layers);
-    m_doc->setModified();
-    emit edited(id);
+    touch(id, before, tr("Remove an FX"));
 }
 
 void EffectEditor::sortFxByNumber(quint32 id, int index)
@@ -1939,9 +2118,9 @@ void EffectEditor::sortFxByNumber(quint32 id, int index)
     FXScene::sortByNumber(m_doc, layer.spread);
     if (layer.fixtures == fixtures && layer.spread == spread)
         return;
+    const Look before = look(id);
     fx->setLayers(layers);
-    m_doc->setModified();
-    emit edited(id);
+    touch(id, before, tr("Change an FX"));
 }
 
 /** DMX Total Control: the FX scene $id of $doc when it has a layer $index, else nullptr */
@@ -1973,11 +2152,9 @@ void EffectEditor::setFxOffset(quint32 id, int index, quint32 fixtureId, const Q
     if (FXScene::orderedFixtures(layers.at(index), fx->fixtures(), m_doc).contains(fixtureId) == false)
         return;
     FxTools::setOffset(layers[index], { fixtureId }, key, value);
+    const Look before = look(id);
     if (storeFxLayers(fx, layers))
-    {
-        m_doc->setModified();
-        emit edited(id);
-    }
+        touch(id, before, tr("Change an FX"), QStringLiteral("offset %1 %2 %3").arg(index).arg(fixtureId).arg(key));
 }
 
 void EffectEditor::fanFxOffset(quint32 id, int index, const QString &key, int last)
@@ -1988,11 +2165,9 @@ void EffectEditor::fanFxOffset(quint32 id, int index, const QString &key, int la
     // over all its fixtures, in the order of the effect
     QList<FXScene::Layer> layers = fx->layers();
     FxTools::fanOffset(layers[index], FXScene::orderedFixtures(layers.at(index), fx->fixtures(), m_doc), key, last);
+    const Look before = look(id);
     if (storeFxLayers(fx, layers))
-    {
-        m_doc->setModified();
-        emit edited(id);
-    }
+        touch(id, before, tr("Change an FX"), QStringLiteral("fan %1 %2").arg(index).arg(key));
 }
 
 void EffectEditor::clearFxOffsets(quint32 id, int index)
@@ -2002,11 +2177,9 @@ void EffectEditor::clearFxOffsets(quint32 id, int index)
         return;
     QList<FXScene::Layer> layers = fx->layers();
     FxTools::clearOwn(layers[index], FxTools::offsetKeys());
+    const Look before = look(id);
     if (storeFxLayers(fx, layers))
-    {
-        m_doc->setModified();
-        emit edited(id);
-    }
+        touch(id, before, tr("Change an FX"));
 }
 
 QVariantList EffectEditor::fxPreview(quint32 id, int index, qreal cyclePos) const

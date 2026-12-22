@@ -38,6 +38,7 @@ Press **“New”**:
 - **The name**: click it to change it.
 - **The folder** (folder icon): moves the scene to a folder.
 - **“Try”** / **“Stop”**: plays it now, outside the groups. Cuelists have their own GO.
+- **Undo** and **Redo** (the arrows; also **Ctrl+Z** and **Ctrl+Y**), in static scenes, steps scenes and scenes with FX: they undo what changes the content (saving the programmer in the scene, adding, changing, moving or deleting a step, and changing or removing an FX). Hover over them to see what they undo. They do not undo the name or the playback options. They start again when you open a show, change or delete a fixture of the patch, and update or delete a palette.
 - **“Add to group…”**: adds it to a Live group.
 - **Convert to steps** (racks, FX, Colour FX, Move FX, Curve FX and chasers): records one cycle into a new steps scene, with only the channels the scene gives a value to: the others, even if they have a default value (the pan or the zoom in the centre on many moving heads), do not go into the steps. If an FX has delays, it records the cycle once all its fixtures have started. The cycle is the one it plays: at “BPM of the show”, at the BPM of the show or its tapped rhythm, and with a wait, the whole run. If all its FX follow the BPM of the show and the scene has no tapped rhythm, the steps are in beats (BPM mode) and follow the beat of the show; if not, they are in seconds, at the current tempo.
 - **Convert to a cuelist** (steps and chasers): see [Cuelists](escenas.md#cuelists).

@@ -37,7 +37,7 @@ Panel {
     /** The programmer was saved in it */
     signal saved()
     function save(parts) {
-        saveRefused = !Core.programmer.updateScene(info.id, parts)
+        saveRefused = !Core.effects.saveProgrammer(info.id, parts)
         if (!saveRefused)
             saved()
     }

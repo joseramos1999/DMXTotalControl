@@ -28,6 +28,7 @@ Alle Tasten und Kombinationen des Programms, nach Seite. Die Tasten, die Sie sel
 | **Esc** | Alles stoppen; bei offener Liste der [Zustandsanzeige](directo.md#zustandsanzeige) stoppt es alles genauso und schließt sie. Im Lernmodus bricht es das ausstehende Bedienelement ab oder verlässt den Modus; bei aktiviertem „Aufnehmen“ unter Playbacks deaktiviert es die Aufnahme; bei im Plan des Patch oder von Programmieren isolierten Gruppen beendet es die Isolierung, und Esc stoppt danach alles (bei einem offenen Menü, einer offenen Auswahlliste oder einem offenen Fenster der Seite, etwa „Fixtures hinzufügen“, „Bearbeiten“ oder „Grenzen“, schließt es nur dieses; ein Hinweis wie „Änderungen speichern?“ schließt sich nicht mit Esc). In einem Fenster zur Eingabe eines Namens oder einer Nummer („Gruppe erstellen“, „Umbenennen“, „Nummerieren“…) schließt es dieses, ohne etwas zu übernehmen: Drücken Sie erneut Esc, um alles zu stoppen |
 | **Esc** zweimal | Während des Ausblendens von „Alles stoppen mit Ausblenden“ stoppt es alles sofort (auch bei isolierten Gruppen im Plan oder Text in der Befehlszeile) |
 | **Strg+Z** | Unter Live und in der SHOW (nicht im Bearbeitungsmodus und nicht beim Schreiben), bis 10 s nach „Alles stoppen“ oder „Gruppen freigeben“: [zurückholen, was lief](directo.md#zurückholen-was-lief); nach einem unerwarteten Beenden, solange es angeboten wird (sein Hinweis beantwortet): [zurück zu dem, was lief](directo.md#nach-einem-unerwarteten-beenden) |
+| **Strg+Z** / **Strg+Y** | Im Bearbeitungsmodus des SHOW: macht die letzte Änderung der Seiten rückgängig / stellt sie wieder her |
 | **Strg+→** | Nächste Szene in jeder laufenden Gruppe |
 | **Strg+←** | Vorherige Szene in jeder laufenden Gruppe |
 | **G** | BeatGO (außer auf der Seite Show) |
@@ -121,7 +122,7 @@ Nachdem Sie auf einen Fader oder Schieberegler geklickt haben:
 | Doppelklick auf einen Cue oder Schritt | Lädt ihn in den Programmer |
 | Doppelklick auf die Nummer eines Cues | Ändert seine Nummer |
 | Mausrad über einer angeklickten Zeit | ±0,1 s (mit **Umschalt** ±1 s) |
-| **Strg+Z** | Macht die letzte Änderung der geöffneten Cuelist rückgängig (in einem Feld mit getipptem Text zuerst diesen Text) |
+| **Strg+Z** | Macht die letzte Änderung der geöffneten Cuelist oder Szene (statisch, Schritte oder mit FX) rückgängig (in einem Feld mit getipptem Text zuerst diesen Text) |
 | **Strg+Y** / **Strg+Umschalt+Z** | Stellt das Rückgängiggemachte wieder her |
 | **Esc** in einem Feld | Lässt den Wert, wie er war |
 

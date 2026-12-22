@@ -2805,6 +2805,9 @@ private slots:
     void programmerUndo();
     void undoWired();
     void importShowParts();
+    void editorUndo();
+    void surfaceUndo();
+    void editorUndoWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -30673,10 +30676,11 @@ QString summaryDifference(const QStringList &actual, const QStringList &expected
     return QString();
 }
 
-/** $value without what a test injected or what changes while a show plays */
+/** $value without what a test injected, what changes while a show plays or
+ *  what is never saved (what can be undone) */
 QVariant persistStrip(const QVariant &value)
 {
-    static const QStringList skip = { "running", "dtcFuture" };
+    static const QStringList skip = { "running", "dtcFuture", "history" };
     if (value.typeId() == QMetaType::QVariantMap)
     {
         QVariantMap map;
@@ -106301,6 +106305,331 @@ void Backend_Test::importShowParts()
     const QString chips = readUtf8(DTC_QML "/components/PartChips.qml");
     for (const QString &part : all)
         QVERIFY2(chips.contains(QString("case \"%1\": return qsTr(").arg(part)), qPrintable(part));
+}
+
+void Backend_Test::editorUndo()
+{
+    // Ctrl+Z in the editors: what is in a static scene, a scene with FX and
+    // steps comes back as it was, with its ID and its settings; nothing to
+    // undo past a change made elsewhere, of the patch or of a palette
+    ScopedTestSettings scoped;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 3), 3);
+    const quint32 par = doc->fixtures().at(0)->id();
+    const quint32 other = doc->fixtures().at(1)->id();
+    const quint32 third = doc->fixtures().at(2)->id();
+    Programmer *prog = core.programmer();
+    EffectEditor *effects = core.effects();
+    auto text = [effects](quint32 id, const char *key) { return effects->history(id).value(key).toString(); };
+    auto can = [effects](quint32 id, const char *key) { return effects->history(id).value(key).toBool(); };
+    auto level = [doc, par](quint32 id) {
+        if (const FXScene *fx = qobject_cast<FXScene *>(doc->function(id)))
+            return int(fx->values().value({ par, 0 }));
+        const Scene *scene = qobject_cast<Scene *>(doc->function(id));
+        return scene == nullptr ? -1 : int(scene->value(par, 0));
+    };
+
+    // a static scene: the programmer saved into it
+    prog->selectFixtures({ par });
+    prog->setChannelValue("dimmer", 100);
+    const int recorded = prog->recordScene("Front");
+    QVERIFY(recorded >= 0);
+    const quint32 id = quint32(recorded);
+    doc->function(id)->setFadeInSpeed(700);
+    doc->function(id)->setStagger(50);
+    QVERIFY(can(id, "canUndo") == false && can(id, "canRedo") == false);
+    QVERIFY(effects->undo(id) == false && effects->redo(id) == false);
+    prog->setChannelValue("dimmer", 200);
+    QVERIFY(effects->saveProgrammer(id));
+    QCOMPARE(level(id), 200);
+    QCOMPARE(text(id, "undo"), QString("Save the programmer"));
+    QVERIFY(effects->info(id).value("history").toMap().value("canUndo").toBool());
+    // (saved again as it is: no change)
+    QVERIFY(effects->saveProgrammer(id));
+    QVERIFY(effects->undo(id));
+    QCOMPARE(level(id), 100);
+    QVERIFY(can(id, "canUndo") == false);
+    QCOMPARE(text(id, "redo"), QString("Save the programmer"));
+    QVERIFY(effects->redo(id));
+    QCOMPARE(level(id), 200);
+
+    // with an FX it is another kind of scene: there and back
+    prog->setFx("dimmer", { { "swing", 80 } });
+    QVERIFY(effects->saveProgrammer(id));
+    QCOMPARE(doc->function(id)->type(), Function::FXSceneType);
+    QCOMPARE(doc->function(id)->stagger(), 50u);
+    QVERIFY(effects->undo(id));
+    QCOMPARE(doc->function(id)->type(), Function::SceneType);
+    QCOMPARE(level(id), 200);
+    QCOMPARE(doc->function(id)->name(), QString("Front"));
+    QCOMPARE(doc->function(id)->fadeInSpeed(), 700u);
+    QCOMPARE(doc->function(id)->stagger(), 50u);
+    QVERIFY(effects->redo(id));
+    FXScene *fx = qobject_cast<FXScene *>(doc->function(id));
+    QVERIFY(fx != nullptr);
+    QCOMPARE(fx->layers().count(), 1);
+
+    // its FX: a slider that moves is one change; a new one leaves no redo
+    const QList<FXScene::Layer> whole = fx->layers();
+    for (int swing : { 70, 60, 50 })
+        effects->setFxLayer(id, 0, { { "swing", swing } });
+    QVERIFY(fx->layers() != whole);
+    QCOMPARE(text(id, "undo"), QString("Change an FX"));
+    QVERIFY(effects->undo(id));
+    QVERIFY(fx->layers() == whole);
+    QCOMPARE(text(id, "undo"), QString("Save the programmer"));
+    QVERIFY(can(id, "canRedo"));
+    effects->removeFxLayer(id, 0);
+    QVERIFY(fx->layers().isEmpty());
+    QVERIFY(can(id, "canRedo") == false);
+    QCOMPARE(text(id, "undo"), QString("Remove an FX"));
+    QVERIFY(effects->undo(id));
+    QVERIFY(fx->layers() == whole);
+
+    // changed elsewhere: not from there; as it was, again
+    const QHash<QPair<quint32, quint32>, uchar> own = fx->values();
+    QHash<QPair<quint32, quint32>, uchar> foreign = own;
+    foreign.insert({ par, 0 }, 7);
+    fx->setValues(foreign);
+    QSignalSpy told(effects, SIGNAL(edited(quint32)));
+    QVERIFY(can(id, "canUndo") == false && effects->undo(id) == false);
+    QCOMPARE(level(id), 7);
+    QCOMPARE(told.count(), 1);
+    fx->setValues(own);
+    QVERIFY(can(id, "canUndo"));
+
+    // steps: added, with a fixture they didn't have, deleted, moved, timed
+    prog->clear();
+    prog->selectFixtures({ par });
+    prog->setChannelValue("dimmer", 10);
+    const int chase = effects->createSteps("Chase");
+    QVERIFY(chase >= 0);
+    const quint32 steps = quint32(chase);
+    Sequence *sequence = qobject_cast<Sequence *>(doc->function(steps));
+    QVERIFY(sequence != nullptr);
+    const int first = sequence->stepsCount();
+    prog->setChannelValue("dimmer", 20);
+    QVERIFY(effects->addStep(steps));
+    auto hidden = [doc, sequence](quint32 fixture) {
+        const Scene *bound = qobject_cast<Scene *>(doc->function(sequence->boundSceneID()));
+        return bound != nullptr && bound->checkValue(SceneValue(fixture, 0));
+    };
+    auto levels = [sequence, par]() {
+        QList<int> list;
+        for (const ChaserStep &step : sequence->steps())
+            for (const SceneValue &scv : step.values)
+                if (scv.fxi == par && scv.channel == 0)
+                    list.append(scv.value);
+        return list;
+    };
+    const QList<int> two = levels();
+    QCOMPARE(two.last(), 20);
+    prog->selectFixtures({ other });
+    prog->setChannelValue("dimmer", 255);
+    QVERIFY(effects->addStep(steps));
+    QVERIFY(hidden(other));
+    QCOMPARE(text(steps, "undo"), QString("Add a step"));
+    QVERIFY(effects->undo(steps));
+    QCOMPARE(sequence->stepsCount(), first + 1);
+    QCOMPARE(levels(), two);
+    // (it would stay lit: no step says anything of it)
+    QVERIFY(hidden(other) == false && hidden(par));
+    QVERIFY(effects->redo(steps));
+    QCOMPARE(sequence->stepsCount(), first + 2);
+    QVERIFY(hidden(other));
+    const QList<int> three = levels();
+
+    QVERIFY(effects->removeStep(steps, 0));
+    QCOMPARE(text(steps, "undo"), QString("Delete step 1"));
+    QVERIFY(effects->moveStep(steps, 0, 1));
+    QCOMPARE(text(steps, "undo"), QString("Move step 1"));
+    QVERIFY(effects->duplicateStep(steps, 0));
+    for (int fade : { 100, 200, 300 })
+        effects->setStepTimes(steps, { 0 }, fade, -1, -1);
+    QCOMPARE(sequence->steps().at(0).fadeIn, 300u);
+    QCOMPARE(text(steps, "undo"), QString("Times of the steps"));
+    QVERIFY(effects->undo(steps));
+    QCOMPARE(text(steps, "undo"), QString("Duplicate step 1"));
+    for (int i = 0; i < 3; i++)
+        QVERIFY(effects->undo(steps));
+    QCOMPARE(levels(), three);
+    QCOMPARE(text(steps, "undo"), QString("Add a step"));
+    // (each scene has its own)
+    QCOMPARE(text(id, "redo"), QString("Remove an FX"));
+
+    // a palette with other values, a fixture that goes, the scene deleted
+    prog->clear();
+    prog->selectFixtures({ par });
+    prog->setChannelValue("dimmer", 30);
+    const int palette = core.palettes()->record("intensity", "Mid");
+    QVERIFY(palette > 0);
+    QVERIFY(can(steps, "canUndo"));
+    prog->setChannelValue("dimmer", 40);
+    QVERIFY(core.palettes()->update(palette));
+    QVERIFY(can(steps, "canUndo") == false && can(steps, "canRedo") == false && can(id, "canRedo") == false);
+    QVERIFY(effects->removeStep(steps, 0));
+    QVERIFY(can(steps, "canUndo"));
+    core.palettes()->remove(palette);
+    QVERIFY(can(steps, "canUndo") == false);
+    QVERIFY(effects->removeStep(steps, 0));
+    core.patch()->removeFixtures({ third });
+    QVERIFY(can(steps, "canUndo") == false);
+
+    // while it plays: what goes leaves the output, and of another kind it
+    // plays on
+    prog->clear();
+    prog->selectFixtures({ par });
+    prog->setChannelValue("dimmer", 200);
+    const quint32 live = quint32(prog->recordScene("Live"));
+    prog->setColor(QColor(255, 0, 0));
+    QVERIFY(effects->saveProgrammer(live));
+    prog->clear();
+    doc->function(live)->start(doc->masterTimer(), FunctionParent::master());
+    const auto out = [&core](int address) { return core.io()->channelValues(0).at(address).toInt(); };
+    QTRY_COMPARE(out(1), 255);
+    QVERIFY(effects->undo(live));
+    QTRY_COMPARE(out(1), 0);
+    QCOMPARE(out(0), 200);
+    prog->selectFixtures({ par });
+    prog->setChannelValue("dimmer", 200);
+    prog->setFx("dimmer", { { "swing", 80 } });
+    QVERIFY(effects->saveProgrammer(live));
+    QCOMPARE(doc->function(live)->type(), Function::FXSceneType);
+    QTRY_VERIFY(doc->function(live)->isRunning());
+    prog->clear();
+    QVERIFY(effects->undo(live));
+    QCOMPARE(doc->function(live)->type(), Function::SceneType);
+    QTRY_VERIFY(doc->function(live)->isRunning());
+    QTRY_COMPARE(out(0), 200);
+    QVERIFY(doc->function(live)->stopAndWait());
+}
+
+void Backend_Test::surfaceUndo()
+{
+    // Ctrl+Z while the SHOW is edited: a page or a section back with its ID,
+    // its place, its controls and its pin; the edits of a moment are one
+    ScopedTestSettings scoped;
+    DtcCore core;
+    core.doc()->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 1, 1), 1);
+    core.programmer()->selectFixtures({ core.doc()->fixtures().first()->id() });
+    core.programmer()->setColor(QColor(255, 0, 0));
+    const int scene = core.programmer()->recordScene("Red");
+    const int gone = core.programmer()->recordScene("Gone");
+    QVERIFY(scene >= 0 && gone >= 0);
+    ShowSurface *surface = core.surface();
+    auto text = [surface](const char *key) { return surface->history().value(key).toString(); };
+    auto can = [surface](const char *key) { return surface->history().value(key).toBool(); };
+    auto rootOf = [surface](int page) {
+        return surface->pages().at(page).toMap().value("root").toMap().value("id").toString();
+    };
+    surface->settle();
+    surface->forgetHistory();
+    QVERIFY(can("canUndo") == false && surface->undo() == false && surface->redo() == false);
+
+    // told by itself once it rests, by what it did first
+    QSignalSpy told(surface, SIGNAL(historyChanged()));
+    surface->addPage("A");
+    const QString id = surface->pageId(0);
+    const QString left = rootOf(0);
+    const QString right = surface->splitSection(0, left, "h");
+    surface->updateSection(0, right, { { "type", "buttons" } });
+    QVERIFY(can("canUndo") == false);
+    QTRY_VERIFY(can("canUndo"));
+    QCOMPARE(told.count(), 1);
+    QCOMPARE(text("undo"), QString("New page “A”"));
+    surface->setItem(0, right, 2, { { "action", "scene" }, { "functionId", scene } });
+    surface->updateSection(0, left, { { "type", "faders" } });
+    const QVariantList dimmer = { QVariantMap({ { "target", "sceneDimmer" }, { "functionId", scene } }) };
+    surface->setItem(0, left, 0, { { "targets", dimmer } });
+    surface->setPinned(id, true);
+    surface->addPage("B");
+    surface->settle();
+    const QVariantList both = surface->pages();
+
+    // the page that went
+    surface->removePage(0);
+    surface->settle();
+    QCOMPARE(text("undo"), QString("Delete page “A”"));
+    QCOMPARE(surface->pageIndex(id), -1);
+    QVERIFY(surface->isPinned(id) == false);
+    core.doc()->resetModified();
+    QVERIFY(surface->undo());
+    QCOMPARE(surface->pageIndex(id), 0);
+    QCOMPARE(surface->pages(), both);
+    QVERIFY(surface->isPinned(id));
+    QVERIFY(core.doc()->isModified());
+    QCOMPARE(text("redo"), QString("Delete page “A”"));
+    QVERIFY(surface->redo());
+    QCOMPARE(surface->pageCount(), 1);
+    QVERIFY(surface->undo());
+
+    // a section, before it rests; the edit after it leaves nothing to redo
+    surface->removeSection(0, right);
+    QVERIFY(surface->undo());
+    QCOMPARE(surface->pages(), both);
+    QCOMPARE(text("redo"), QString("Remove a section"));
+    surface->renamePage(0, "C");
+    surface->settle();
+    QVERIFY(can("canRedo") == false);
+    QCOMPARE(text("undo"), QString("Edit of the SHOW"));
+    // (a page made later never gets an ID of before)
+    QVERIFY(surface->undo());
+    const int next = surface->addPage("D");
+    QVERIFY(both.at(0).toMap().value("id") != surface->pageId(next) && both.at(1).toMap().value("id") != surface->pageId(next));
+    surface->settle();
+    QVERIFY(can("canUndo"));
+
+    // the dimmer of a scene is of the show that plays: not an edit, and it stays
+    surface->setSceneDimmer(quint32(scene), 0.5);
+    surface->settle();
+    QCOMPARE(text("undo"), QString("New page “D”"));
+    QVERIFY(surface->undo());
+    QCOMPARE(surface->sceneDimmer(quint32(scene)), 0.5);
+    // (it goes with its fader, and comes back with it)
+    surface->removePage(0);
+    surface->settle();
+    QCOMPARE(surface->sceneDimmer(quint32(scene)), 1.0);
+    QVERIFY(surface->undo());
+    QCOMPARE(surface->sceneDimmer(quint32(scene)), 0.5);
+
+    // a scene deleted: another may get its ID; a show of its own
+    core.doc()->deleteFunction(quint32(gone));
+    QVERIFY(can("canUndo") == false && can("canRedo") == false);
+    surface->settle();
+    surface->renamePage(0, "E");
+    surface->settle();
+    QVERIFY(can("canUndo"));
+    core.newShow();
+    QVERIFY(can("canUndo") == false && surface->undo() == false);
+    QCOMPARE(surface->pageCount(), 0);
+}
+
+void Backend_Test::editorUndoWired()
+{
+    // the arrows and the keys, on screen only where there is something to edit
+    const QString buttons = qmlCode(readUtf8(DTC_QML "/components/HistoryButtons.qml").remove(QLatin1Char('\r')));
+    QVERIFY(blockAround(buttons, "Shortcut", "sequences: [StandardKey.Undo]").contains("enabled: buttons.visible && !!buttons.history.canUndo\n"));
+    QVERIFY(blockAround(buttons, "Shortcut", "sequences: [\"Ctrl+Y\", \"Ctrl+Shift+Z\"]").contains("enabled: buttons.visible && !!buttons.history.canRedo\n"));
+    QVERIFY(blockAround(buttons, "CuelistView.HistoryButton", "objectName: \"undoButton\"").contains("onClicked: buttons.undo()\n"));
+    QVERIFY(blockAround(buttons, "CuelistView.HistoryButton", "objectName: \"redoButton\"").contains("onClicked: buttons.redo()\n"));
+
+    const QString scenes = qmlCode(readUtf8(DTC_QML "/scenes/ScenesPage.qml").remove(QLatin1Char('\r')));
+    const QString editor = blockAround(scenes, "HistoryButtons", "history: page.info.history || ({})");
+    QVERIFY2(editor.contains("visible: [\"Scene\", \"FXScene\", \"Sequence\"].indexOf(page.info.type) >= 0\n")
+             && editor.contains("onUndo: Core.effects.undo(page.currentId)\n")
+             && editor.contains("onRedo: Core.effects.redo(page.currentId)\n"), qPrintable(editor));
+    for (const char *file : { "StaticEditor", "FxSceneEditor" })
+    {
+        const QString code = qmlCode(readUtf8(QString("%1/scenes/%2.qml").arg(DTC_QML, file)));
+        QVERIFY2(code.contains("Core.effects.saveProgrammer(info.id, parts)") && code.contains("programmer.updateScene") == false, file);
+    }
+    const QString show = qmlCode(readUtf8(DTC_QML "/show/ShowPage.qml").remove(QLatin1Char('\r')));
+    const QString pages = blockAround(show, "HistoryButtons", "history: Core.surface.history");
+    QVERIFY2(pages.contains("visible: page.editing\n") && pages.contains("onUndo: page.travel(false)\n")
+             && pages.contains("onRedo: page.travel(true)\n"), qPrintable(pages));
 }
 
 #include "backend_test.moc"

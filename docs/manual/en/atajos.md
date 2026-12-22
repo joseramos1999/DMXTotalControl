@@ -28,6 +28,7 @@ All the keys and combinations of the program, by page. The keys you assign yours
 | **Esc** | Stop all; with the list of the [health pilot](directo.md#health-pilot) open, it stops all just the same and closes it. In Learn mode, cancels the pending control or leaves the mode; with “Record” armed in Playbacks, disarms it; with groups isolated on the plan of Patch or Program, ends the isolation and Esc again stops all (with a menu, a drop-down list or a window of the page open, such as “Add fixtures”, “Edit” or “Limits”, it only closes it; a warning such as “Save changes?” doesn't close with Esc). In a window where you type a name or a number (“Create group”, “Rename”, “Renumber”…), closes it without applying anything: press Esc again to stop all |
 | **Esc** twice | During the fade of “Stop all with a fade”, stops everything at once (even with groups isolated on the plan or text in the command line) |
 | **Ctrl+Z** | In Live and in the SHOW (not in its edit mode nor while you type), for 10 s after “Stop all” or “Release groups”: [bring back what was playing](directo.md#bring-back-what-was-playing); after an unexpected close, while it is offered (its dialog answered): [back to what was playing](directo.md#after-an-unexpected-close) |
+| **Ctrl+Z** / **Ctrl+Y** | In the edit mode of the SHOW: undoes / redoes the last change of its pages |
 | **Ctrl+→** | Next scene in each playing group |
 | **Ctrl+←** | Previous scene in each playing group |
 | **G** | BeatGO (except on the Show page) |
@@ -121,7 +122,7 @@ After you click a fader or a slider:
 | Double click on a cue or a step | Loads it into the programmer |
 | Double click on the number of a cue | Changes its number |
 | Wheel over a clicked time | ±0.1 s (with **Shift**, ±1 s) |
-| **Ctrl+Z** | Undoes the last edit of the open cuelist (in a field with typed text, that text first) |
+| **Ctrl+Z** | Undoes the last edit of the open cuelist or scene (static, steps or with FX) (in a field with typed text, that text first) |
 | **Ctrl+Y** / **Ctrl+Shift+Z** | Redoes what was undone |
 | **Esc** in a field | Leaves the value as it was |
 

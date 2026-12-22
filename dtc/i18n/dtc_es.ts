@@ -3633,6 +3633,42 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>%n efectos especiales protegidos quedan fuera de los pasos</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Save the programmer</source>
+        <translation>Guardar el programador</translation>
+    </message>
+    <message>
+        <source>Add a step</source>
+        <translation>Añadir un paso</translation>
+    </message>
+    <message>
+        <source>Save in step %1</source>
+        <translation>Guardar en el paso %1</translation>
+    </message>
+    <message>
+        <source>Duplicate step %1</source>
+        <translation>Duplicar el paso %1</translation>
+    </message>
+    <message>
+        <source>Delete step %1</source>
+        <translation>Eliminar el paso %1</translation>
+    </message>
+    <message>
+        <source>Move step %1</source>
+        <translation>Mover el paso %1</translation>
+    </message>
+    <message>
+        <source>Times of the steps</source>
+        <translation>Tiempos de los pasos</translation>
+    </message>
+    <message>
+        <source>Change an FX</source>
+        <translation>Cambiar un FX</translation>
+    </message>
+    <message>
+        <source>Remove an FX</source>
+        <translation>Quitar un FX</translation>
+    </message>
 </context>
 <context>
     <name>EffectExchange</name>
@@ -15665,8 +15701,8 @@ Añádelos en la página Patch.</translation>
         <translation>¿Eliminar la página «%1»?</translation>
     </message>
     <message>
-        <source>Its sections (%1) and the buttons, faders and dials in them (%2) are deleted with it. This can&apos;t be undone.</source>
-        <translation>Sus secciones (%1) y los botones, faders y diales que contienen (%2) se eliminan con ella. No se puede deshacer.</translation>
+        <source>Its sections (%1) and the buttons, faders and dials in them (%2) are deleted with it. Ctrl+Z brings it back.</source>
+        <translation>Sus secciones (%1) y los botones, faders y diales que contienen (%2) se eliminan con ella. Ctrl+Z la recupera.</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -15802,6 +15838,22 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Mixer</source>
         <translation>Mezclador</translation>
+    </message>
+    <message>
+        <source>Edit of the SHOW</source>
+        <translation>Cambio del SHOW</translation>
+    </message>
+    <message>
+        <source>New page “%1”</source>
+        <translation>Página nueva «%1»</translation>
+    </message>
+    <message>
+        <source>Delete page “%1”</source>
+        <translation>Eliminar la página «%1»</translation>
+    </message>
+    <message>
+        <source>Remove a section</source>
+        <translation>Quitar una sección</translation>
     </message>
 </context>
 <context>
@@ -17587,6 +17639,25 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Pages of the SHOW: after the other tabs, saved with the show</source>
         <translation>Páginas del SHOW: después de las demás pestañas, se guardan con el show</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryButtons</name>
+    <message>
+        <source>Undo: %1 (Ctrl+Z)</source>
+        <translation>Deshacer: %1 (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Nothing to undo</source>
+        <translation>Nada que deshacer</translation>
+    </message>
+    <message>
+        <source>Redo: %1 (Ctrl+Y)</source>
+        <translation>Rehacer: %1 (Ctrl+Y)</translation>
+    </message>
+    <message>
+        <source>Nothing to redo</source>
+        <translation>Nada que rehacer</translation>
     </message>
 </context>
 </TS>

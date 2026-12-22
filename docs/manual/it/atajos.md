@@ -28,6 +28,7 @@ Tutti i tasti e le combinazioni del programma, per pagina. I tasti che assegni t
 | **Esc** | Ferma tutto; con l'elenco della [spia di salute](directo.md#spia-di-salute) aperto, ferma tutto lo stesso e lo chiude. Nella modalità Apprendi, annulla il controllo in sospeso o esce dalla modalità; con «Registra» armato in Playback, lo disarma; con gruppi isolati nella pianta di Patch o di Programma, termina l'isolamento ed Esc di nuovo ferma tutto (con un menu, un elenco a discesa o una finestra della pagina aperti, come «Aggiungi fixture», «Modifica» o «Limiti», li chiude soltanto; un avviso come «Salvare le modifiche?» non si chiude con Esc). In una finestra in cui scrivi un nome o un numero («Crea gruppo», «Rinomina», «Rinumera»…), la chiude senza applicare nulla: premi di nuovo Esc per fermare tutto |
 | **Esc** due volte | Durante la dissolvenza di «Ferma tutto con dissolvenza», ferma tutto subito (anche con gruppi isolati nella pianta o testo nella riga di comando) |
 | **Ctrl+Z** | In Live e nello SHOW (non in modalità modifica né mentre scrivi), per 10 s dopo «Ferma tutto» o «Rilascia gruppi»: [recupera ciò che suonava](directo.md#recupera-ciò-che-suonava); dopo una chiusura inattesa, finché è proposto (con il suo avviso risposto): [tornare a ciò che suonava](directo.md#dopo-una-chiusura-inattesa) |
+| **Ctrl+Z** / **Ctrl+Y** | Nella modalità modifica dello SHOW: annulla / ripete l'ultima modifica delle sue pagine |
 | **Ctrl+→** | Scena successiva in ogni gruppo attivo |
 | **Ctrl+←** | Scena precedente in ogni gruppo attivo |
 | **G** | BeatGO (tranne nella pagina Show) |
@@ -121,7 +122,7 @@ Dopo aver fatto clic su un fader o un cursore:
 | Doppio clic su una cue o un passo | Lo carica nel programmatore |
 | Doppio clic sul numero di una cue | Ne cambia il numero |
 | Rotella su un tempo premuto | ±0,1 s (con **Maiusc**, ±1 s) |
-| **Ctrl+Z** | Annulla l'ultima modifica della cuelist aperta (in un campo con del testo scritto, prima quel testo) |
+| **Ctrl+Z** | Annulla l'ultima modifica della cuelist o della scena (statica, a passi o con FX) aperta (in un campo con del testo scritto, prima quel testo) |
 | **Ctrl+Y** / **Ctrl+Maiusc+Z** | Ripete ciò che è stato annullato |
 | **Esc** in un campo | Lascia il valore com'era |
 

@@ -28,6 +28,7 @@ Todas las teclas y combinaciones del programa, por página. Las teclas que asign
 | **Esc** | Parar todo; con la lista del [piloto de salud](directo.md#piloto-de-salud) abierta, para todo igual y la cierra. En el modo Mapear, cancela el control pendiente o sale del modo; con «Grabar» armado en Playbacks, lo desarma; con grupos aislados en el plano de Patch o de Programar, termina el aislamiento y Esc otra vez para todo (con un menú, una lista desplegable o una ventana de la página abiertos, como «Añadir fixtures», «Editar» o «Límites», solo los cierra; un aviso como «¿Guardar los cambios?» no se cierra con Esc). En una ventana para escribir un nombre o un número («Crear grupo», «Renombrar», «Numerar»…), la cierra sin aplicar nada: pulsa Esc otra vez para parar todo |
 | **Esc** dos veces | Durante el fundido de «Parar todo con fundido», lo para todo al momento (aunque haya grupos aislados en el plano o texto en la línea de comandos) |
 | **Ctrl+Z** | En Directo y en el SHOW (no en su modo edición ni mientras escribes), durante 10 s después de «Parar todo» o «Liberar grupos»: [recuperar lo que sonaba](directo.md#recuperar-lo-que-sonaba); tras un cierre inesperado, mientras se ofrece (con su aviso contestado): [volver a lo que sonaba](directo.md#tras-un-cierre-inesperado) |
+| **Ctrl+Z** / **Ctrl+Y** | En el modo edición del SHOW: deshace / rehace el último cambio de sus páginas |
 | **Ctrl+→** | Escena siguiente en cada grupo que suena |
 | **Ctrl+←** | Escena anterior en cada grupo que suena |
 | **G** | BeatGO (menos en la página Show) |
@@ -121,7 +122,7 @@ Después de hacer clic en un fader o un deslizador:
 | Doble clic en una cue o un paso | Lo carga en el programador |
 | Doble clic en el número de una cue | Cambia su número |
 | Rueda sobre un tiempo pulsado | ±0,1 s (con **Mayús**, ±1 s) |
-| **Ctrl+Z** | Deshace la última edición de la cuelist abierta (en un campo con texto escrito, primero ese texto) |
+| **Ctrl+Z** | Deshace la última edición de la cuelist o de la escena (estática, de pasos o con FX) abierta (en un campo con texto escrito, primero ese texto) |
 | **Ctrl+Y** / **Ctrl+Mayús+Z** | Rehace lo deshecho |
 | **Esc** en un campo | Deja el valor como estaba |
 

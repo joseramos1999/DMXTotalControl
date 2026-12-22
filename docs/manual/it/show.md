@@ -22,6 +22,7 @@ Premi **«Modifica»** per costruire la schermata e **«Fatto»** per tornare a 
 - Le sezioni mantengono la loro altezza: non ricevono una barra mentre modifichi. Con il pannello delle proprietà, si restringono solo fino alla larghezza in cui le loro tabelle stanno senza scorrere; se così non ci stanno, la pagina scorre di lato con la barra in basso (al massimo è larga come senza il pannello).
 - Trascina il **separatore** tra due metà per cambiarne la dimensione. Si aggancia da solo a quarti, terzi e metà.
 - Una sezione **«Vuota»** mostra dei tasti con tutti i tipi: fai clic su uno per scegliere cosa mostra. Se la sezione è piccola e non ci stanno, resta un solo tasto, **«Cosa mostra ▾»**, con l'elenco.
+- Le frecce **Annulla** e **Ripeti**, accanto a «Fatto» (anche **Ctrl+Z** e **Ctrl+Y**), annullano e ripetono le modifiche delle pagine. Una pagina o una sezione eliminata torna al suo posto con i suoi controlli. Passando il mouse dicono cosa annullano; più modifiche di seguito contano come una. Ricominciano da capo quando apri uno show, quando elimini una scena o un gruppo di fixture e quando sposti o elimini una pagina di playback.
 
 ### Tipi di sezione
 
@@ -201,7 +202,7 @@ Nella modalità modifica, rilascia una scena su una striscia per metterla su que
 
 - Nella modalità modifica, **«+ Pagina»** aggiunge una pagina.
 - Fai clic sul nome di una pagina per vederla. Le schede delle pagine si vedono se ce n'è più di una.
-- Nella modalità modifica, un doppio clic su una scheda la rinomina; il clic destro apre **«Rinomina…»**, **«Sposta a sinistra»**, **«Sposta a destra»** e **«Elimina pagina…»**. Quando la elimini, viene indicato quante sezioni e controlli se ne vanno con lei (e, se è fissata nella barra delle schede, che se ne va anche la sua scheda): non si può annullare.
+- Nella modalità modifica, un doppio clic su una scheda la rinomina; il clic destro apre **«Rinomina…»**, **«Sposta a sinistra»**, **«Sposta a destra»** e **«Elimina pagina…»**. Quando la elimini, viene indicato quante sezioni e controlli se ne vanno con lei (e, se è fissata nella barra delle schede, che se ne va anche la sua scheda); **Ctrl+Z** la riporta.
 - Il clic destro sul suo nome, anche fuori dalla modalità modifica, ha **«Fissa nella barra delle schede»**: la pagina ha una scheda tutta sua nella [barra laterale](index.md#la-barra-delle-schede), dopo quelle del programma, e questo si salva con lo show. Una pagina fissata ha un'ancora accanto al nome; **«Togli dalla barra delle schede»** la toglie. Con lo SHOW bloccato non c'è menu.
 - Ogni pagina ha un identificatore suo: la sua scheda e le sue mappature [«Pagina dello SHOW»](mapeos.md#pagina-dello-show) la seguono anche se la sposti o la rinomini. Una versione precedente del programma apre lo show senza le pagine fissate nella barra; se lo salva, quelle mappature restano senza pagina.
 

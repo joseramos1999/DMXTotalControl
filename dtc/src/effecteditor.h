@@ -24,7 +24,13 @@
 #include <QVariant>
 #include <QUrl>
 #include <QSet>
+#include <QHash>
+#include <QMap>
+#include <QElapsedTimer>
 #include <functional>
+
+#include "chaserstep.h"
+#include "fxscene.h"
 
 class ZoneManager;
 class Programmer;
@@ -78,6 +84,20 @@ public:
     Q_INVOKABLE bool isRunning(quint32 id) const;
 
     Q_INVOKABLE quint32 duplicate(quint32 id);
+
+    /*********************************************************************
+     * Undo: what is in a static scene, a scene with FX or steps (not how it
+     * plays), in memory, up to 100 changes each
+     *********************************************************************/
+    /** The programmer into the scene (Programmer::updateScene), a change to undo */
+    Q_INVOKABLE bool saveProgrammer(quint32 id, const QStringList &parts = QStringList());
+    /** { canUndo, canRedo, undo, redo (what each one would take or bring) }:
+     *  also in info(). Only from the look its last change left: after another
+     *  one made elsewhere there is nothing to undo */
+    Q_INVOKABLE QVariantMap history(quint32 id) const;
+    /** @return false with nothing to undo (or redo) */
+    Q_INVOKABLE bool undo(quint32 id);
+    Q_INVOKABLE bool redo(quint32 id);
 
     /*********************************************************************
      * Steps
@@ -222,6 +242,13 @@ signals:
      *  (saved to a file, the programmer let the effect be seen...) */
     void message(const QString &text, bool error);
 
+public slots:
+    /** The patch or a palette changed: no look of before goes back */
+    void forgetHistory();
+
+private slots:
+    void slotFunctionRemoved(quint32 id);
+
 private:
     int addNew(Function *function, const QString &name, int zoneIndex);
     /** $pattern with the first number (from 1) that no function has as its name */
@@ -247,6 +274,40 @@ private:
     void replaceGroup(quint32 matrixId, quint32 newGroup);
     void touch(quint32 id);
 
+    /** What is in a scene, an FX scene or steps */
+    struct Look
+    {
+        Function::Type type = Function::Undefined;
+        QMap<QPair<quint32, quint32>, uchar> values;
+        QList<quint32> fixtures;
+        QList<FXScene::Layer> fx;
+        QHash<QPair<quint32, quint32>, int> refs;
+        QList<ChaserStep> steps;
+        bool operator==(const Look &other) const;
+    };
+    struct Change
+    {
+        QString text;
+        /** The changes of one field within a second are one (a slider) */
+        QString key;
+        qint64 at;
+        Look before;
+        Look after;
+    };
+    /** The changes, the first $done of them made and the rest undone */
+    struct History
+    {
+        QList<Change> changes;
+        int done = 0;
+    };
+    Look look(quint32 id) const;
+    void putLook(quint32 id, const Look &look);
+    /** From $before to the look of now: a change, if it is one */
+    void record(quint32 id, const Look &before, const QString &text, const QString &key = QString());
+    /** ... and what shows it is told */
+    void touch(quint32 id, const Look &before, const QString &text, const QString &key = QString());
+    bool travel(quint32 id, bool back);
+
 private:
     Doc *m_doc;
     Programmer *m_programmer;
@@ -254,6 +315,8 @@ private:
     AppSettings *m_settings;
     std::function<bool(quint32)> m_heldByFader;
     std::function<bool(quint32)> m_isProtected;
+    QHash<quint32, History> m_history;
+    QElapsedTimer m_clock;
 };
 
 #endif

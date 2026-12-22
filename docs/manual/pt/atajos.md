@@ -28,6 +28,7 @@ Todas as teclas e combinações do programa, por página. As teclas que você at
 | **Esc** | Parar tudo; com a lista do [piloto de saúde](directo.md#piloto-de-saúde) aberta, para tudo do mesmo jeito e a fecha. No modo Mapear, cancela o controle pendente ou sai do modo; com “Gravar” armado em Playbacks, desarma-o; com grupos isolados no plano do Patch ou de Programar, termina o isolamento e Esc de novo para tudo (com um menu, uma lista suspensa ou uma janela da página abertos, como “Adicionar fixtures”, “Editar” ou “Limites”, só os fecha; um aviso como “Salvar as alterações?” não se fecha com Esc). Em uma janela para digitar um nome ou um número (“Criar grupo”, “Renomear”, “Renumerar”…), fecha-a sem aplicar nada: pressione Esc de novo para parar tudo |
 | **Esc** duas vezes | Durante o fade de “Parar tudo com fade”, para tudo na hora (mesmo com grupos isolados no plano ou texto na linha de comando) |
 | **Ctrl+Z** | Em Ao vivo e no SHOW (não no modo de edição dele nem enquanto você digita), durante 10 s depois de “Parar tudo” ou “Liberar grupos”: [recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando); depois de um fechamento inesperado, enquanto é oferecido (com o seu aviso respondido): [voltar ao que estava tocando](directo.md#após-um-fechamento-inesperado) |
+| **Ctrl+Z** / **Ctrl+Y** | No modo de edição do SHOW: desfaz / refaz a última alteração das páginas |
 | **Ctrl+→** | Próxima cena em cada grupo que está rodando |
 | **Ctrl+←** | Cena anterior em cada grupo que está rodando |
 | **G** | BeatGO (exceto na página Show) |
@@ -121,7 +122,7 @@ Depois de clicar em um fader ou um controle deslizante:
 | Clique duplo em uma cue ou um passo | Carrega-o no programador |
 | Clique duplo no número de uma cue | Altera o número dela |
 | Roda do mouse sobre um tempo clicado | ±0,1 s (com **Shift**, ±1 s) |
-| **Ctrl+Z** | Desfaz a última edição da cuelist aberta (em um campo com texto digitado, primeiro esse texto) |
+| **Ctrl+Z** | Desfaz a última edição da cuelist ou da cena (estática, de passos ou com FX) aberta (em um campo com texto digitado, primeiro esse texto) |
 | **Ctrl+Y** / **Ctrl+Shift+Z** | Refaz o que foi desfeito |
 | **Esc** em um campo | Deixa o valor como estava |
 

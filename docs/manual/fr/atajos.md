@@ -28,6 +28,7 @@ Toutes les touches et combinaisons du programme, par page. Les touches que vous 
 | **Échap** | Tout arrêter ; avec la liste du [témoin de santé](directo.md#témoin-de-santé) ouverte, arrête tout de même et la ferme. En mode Mapper, annule le contrôle en attente ou quitte le mode ; avec « Enregistrer » armé dans Playbacks, le désarme ; avec des groupes isolés sur le plan de Patch ou de Programmer, termine l’isolement et Échap à nouveau arrête tout (avec un menu, une liste déroulante ou une fenêtre de la page ouverts, comme « Ajouter des fixtures », « Modifier » ou « Limites », il les ferme seulement ; un avertissement comme « Enregistrer les modifications ? » ne se ferme pas avec Échap). Dans une fenêtre où vous tapez un nom ou un numéro (« Créer un groupe », « Renommer », « Renuméroter »…), la ferme sans rien appliquer : appuyez de nouveau sur Échap pour tout arrêter |
 | **Échap** deux fois | Pendant le fondu de « Tout arrêter en fondu », arrête tout tout de suite (même avec des groupes isolés sur le plan ou du texte dans la ligne de commande) |
 | **Ctrl+Z** | Dans Direct et dans le SHOW (pas en mode édition ni pendant que vous tapez), pendant 10 s après « Tout arrêter » ou « Libérer les groupes » : [ramener ce qui jouait](directo.md#ramener-ce-qui-jouait) ; après une fermeture inattendue, tant que c’est proposé (son avis répondu) : [revenir à ce qui jouait](directo.md#après-une-fermeture-inattendue) |
+| **Ctrl+Z** / **Ctrl+Y** | En mode édition du SHOW : annule / rétablit la dernière modification de ses pages |
 | **Ctrl+→** | Scène suivante dans chaque groupe qui joue |
 | **Ctrl+←** | Scène précédente dans chaque groupe qui joue |
 | **G** | BeatGO (sauf sur la page Show) |
@@ -121,7 +122,7 @@ Après avoir cliqué sur un fader ou un curseur :
 | Double-clic sur une cue ou un pas | Le charge dans le programmeur |
 | Double-clic sur le numéro d’une cue | Change son numéro |
 | Molette sur un temps cliqué | ±0,1 s (avec **Maj**, ±1 s) |
-| **Ctrl+Z** | Annule la dernière modification de la cuelist ouverte (dans un champ avec du texte saisi, d’abord ce texte) |
+| **Ctrl+Z** | Annule la dernière modification de la cuelist ou de la scène (statique, à pas ou avec FX) ouverte (dans un champ avec du texte saisi, d’abord ce texte) |
 | **Ctrl+Y** / **Ctrl+Maj+Z** | Rétablit ce qui a été annulé |
 | **Échap** dans un champ | Laisse la valeur telle qu’elle était |
 

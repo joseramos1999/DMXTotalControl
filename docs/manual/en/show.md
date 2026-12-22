@@ -22,6 +22,7 @@ Press **“Edit”** to build the screen and **“Done”** to use it again. In 
 - The sections keep their height: they don't get a bar while editing. With the properties panel, they only get narrower down to the width where their tables fit without scrolling; if they don't fit that way, the page scrolls sideways with the bar at the bottom (at most it is as wide as without the panel).
 - Drag the **divider** between two halves to change their size. It snaps to quarters, thirds and halves.
 - An **“Empty”** section shows buttons with all the types: click one to choose what it shows. If the section is small and they don't fit, a single **“What it shows ▾”** button holds the list.
+- The **Undo** and **Redo** arrows, next to “Done” (also **Ctrl+Z** and **Ctrl+Y**), undo and redo the changes of the pages. A page or a section you deleted goes back to its place with its controls. Hover over them to see what they undo; several changes in a row count as one. They start again when you open a show, delete a scene or a fixture group, and move or delete a playback page.
 
 ### Section types
 
@@ -201,7 +202,7 @@ In edit mode, drop a scene on a strip to put it on that playback.
 
 - In edit mode, **“+ Page”** adds a page.
 - Click the name of a page to see it. The page tabs show when there is more than one page.
-- In edit mode, double-clicking a tab renames it; a right click opens **“Rename…”**, **“Move left”**, **“Move right”** and **“Delete page…”**. When you delete a page, it warns you how many sections and controls go with it (and, if it is fixed on the tab bar, that its tab goes too): it cannot be undone.
+- In edit mode, double-clicking a tab renames it; a right click opens **“Rename…”**, **“Move left”**, **“Move right”** and **“Delete page…”**. When you delete a page, it warns you how many sections and controls go with it (and, if it is fixed on the tab bar, that its tab goes too); **Ctrl+Z** brings it back.
 - A right click on its name, also out of edit mode, has **“Fix it on the tab bar”**: the page gets its own tab on the [sidebar](index.md#the-tab-bar), after the tabs of the program, and that is saved with the show. A fixed page has an anchor next to its name; **“Take it off the tab bar”** removes it. With the SHOW locked there is no menu.
 - Each page has an identifier of its own: its tab and its [“SHOW page”](mapeos.md#show-page) mappings follow it even if you move or rename it. An earlier version of the program opens the show without the pages fixed on the bar; if it saves it, those mappings lose their page.
 

@@ -22,6 +22,7 @@ Drücken Sie **„Bearbeiten“**, um den Bildschirm zu bauen, und **„Fertig�
 - Die Bereiche behalten ihre Höhe: Beim Bearbeiten bekommen sie keine Leiste dazu. Mit den Eigenschaften rechts werden sie nur so weit schmaler, wie ihre Tabellen ohne Scrollen hineinpassen; reicht das nicht, scrollt die Seite mit der Leiste unten seitwärts (höchstens ist sie so breit wie ohne die Eigenschaften).
 - Ziehen Sie den **Trenner** zwischen zwei Hälften, um ihre Größe zu ändern. Er rastet von selbst bei Vierteln, Dritteln und Hälften ein.
 - Ein Bereich **„Leer“** zeigt Tasten mit allen Typen: Klicken Sie auf einen, um zu wählen, was er zeigt. Ist der Bereich klein und passen sie nicht hinein, bleibt eine einzige Taste, **„Was er zeigt ▾“**, mit der Liste.
+- Die Pfeile **Rückgängig** und **Wiederholen** neben „Fertig“ (auch **Strg+Z** und **Strg+Y**) machen die Änderungen der Seiten rückgängig und stellen sie wieder her. Eine gelöschte Seite oder ein gelöschter Bereich kommt mit den Bedienelementen an seinen Platz zurück. Beim Darüberfahren sagen sie, was sie rückgängig machen; mehrere Änderungen direkt nacheinander zählen als eine. Sie beginnen neu, wenn Sie eine Show öffnen, eine Szene oder eine Fixture-Gruppe löschen und eine Playback-Seite verschieben oder löschen.
 
 ### Bereichstypen
 
@@ -201,7 +202,7 @@ Legen Sie im Bearbeitungsmodus eine Szene auf einem Streifen ab, um sie auf dies
 
 - Im Bearbeitungsmodus fügt **„+ Seite“** eine Seite hinzu.
 - Klicken Sie auf den Namen einer Seite, um sie zu sehen. Die Seiten-Tabs erscheinen, wenn es mehr als eine gibt.
-- Im Bearbeitungsmodus benennt ein Doppelklick auf einen Tab ihn um; ein Rechtsklick öffnet **„Umbenennen…“**, **„Nach links“**, **„Nach rechts“** und **„Seite löschen…“**. Beim Löschen erscheint ein Hinweis, wie viele Bereiche und Bedienelemente mit ihr verschwinden (und, ist sie in der Tab-Leiste fixiert, dass auch ihr Tab verschwindet): Das lässt sich nicht rückgängig machen.
+- Im Bearbeitungsmodus benennt ein Doppelklick auf einen Tab ihn um; ein Rechtsklick öffnet **„Umbenennen…“**, **„Nach links“**, **„Nach rechts“** und **„Seite löschen…“**. Beim Löschen erscheint ein Hinweis, wie viele Bereiche und Bedienelemente mit ihr verschwinden (und, ist sie in der Tab-Leiste fixiert, dass auch ihr Tab verschwindet); **Strg+Z** holt sie zurück.
 - Ein Rechtsklick auf ihren Namen, auch außerhalb des Bearbeitungsmodus, bietet **„In der Tab-Leiste fixieren“**: Die Seite bekommt einen eigenen Tab in der [Seitenleiste](index.md#die-tab-leiste), nach den Tabs des Programms, und das wird mit der Show gespeichert. Eine fixierte Seite trägt einen Anker neben ihrem Namen; **„Aus der Tab-Leiste nehmen“** nimmt sie heraus. Bei gesperrter SHOW gibt es kein Menü.
 - Jede Seite hat eine eigene Kennung: Ihr Tab und ihre Zuordnungen [„SHOW-Seite“](mapeos.md#show-seite) folgen ihr, auch wenn Sie sie verschieben oder umbenennen. Eine ältere Version des Programms öffnet die Show ohne die in der Leiste fixierten Seiten; speichert sie die Show, verlieren diese Zuordnungen ihre Seite.
 

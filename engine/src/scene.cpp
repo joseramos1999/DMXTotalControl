@@ -183,6 +183,11 @@ void Scene::unsetValue(quint32 fxi, quint32 ch)
     {
         QMutexLocker locker(&m_valueListMutex);
         m_values.remove(SceneValue(fxi, ch, 0));
+        // DMX Total Control: running, off its faders too (setValue() puts it
+        // there)
+        for (const QSharedPointer<GenericFader> &fader : std::as_const(m_fadersMap))
+            if (fader.isNull() == false)
+                fader->removeChannel(fxi, ch);
     }
 
     emit changed(this->id());

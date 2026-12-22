@@ -38,6 +38,7 @@ Pressione **“Nova”**:
 - **O nome**: clique para alterá-lo.
 - **A pasta** (ícone de pasta): mover a cena para uma pasta.
 - **“Testar”** / **“Parar”**: reproduz a cena agora, fora dos grupos. As cuelists têm seu próprio GO.
+- **Desfazer** e **Refazer** (as setas; também **Ctrl+Z** e **Ctrl+Y**), nas cenas estáticas, de passos e com FX: desfazem o que altera o conteúdo (salvar o programador na cena, adicionar, alterar, mover ou excluir um passo, e alterar ou remover um FX). Ao passar o mouse, elas dizem o que desfazem. Não desfazem o nome nem as opções de reprodução. Começam de novo ao abrir um show, ao alterar ou excluir um fixture do patch e ao atualizar ou excluir uma paleta.
 - **“Adicionar ao grupo…”**: adiciona a cena a um grupo de Ao vivo.
 - **Converter em passos** (racks, FX, Colour FX, Move FX, Curve FX e chasers): grava um ciclo em uma nova cena de passos, só com os canais aos quais a cena dá um valor: os outros, mesmo que tenham um valor padrão (o pan ou o zoom no centro de muitos moving heads), não entram nos passos. Se um FX tem atrasos, grava o ciclo quando todos os fixtures dele já arrancaram. O ciclo é o de como ela soa: em “BPM do show”, no BPM do show ou no ritmo marcado dela, e com uma espera, a passada inteira. Se todos os FX dela seguem o BPM do show e a cena não tem ritmo marcado, os passos vão em batidas (modo BPM) e seguem a batida do show; se não, vão em segundos, no tempo de agora.
 - **Converter em cuelist** (passos e chasers): veja [Cuelists](escenas.md#cuelists).

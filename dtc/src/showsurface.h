@@ -28,6 +28,7 @@
 #include <QHash>
 #include <QSet>
 #include <QList>
+#include <QTimer>
 #include <memory>
 #include <vector>
 
@@ -129,6 +130,10 @@ class ShowSurface : public QObject
     /** (barra de pestañas · ola 3) The pages fixed on the tab bar of the
      *  program: their IDs, in the order of their tabs. Saved with the show */
     Q_PROPERTY(QStringList pinned READ pinned NOTIFY pagesChanged)
+    /** The edits of the pages: { canUndo, canRedo, undo, redo (what each one
+     *  would take or bring) }. In memory, up to 100; the changes of a moment
+     *  are one (a split dragged) */
+    Q_PROPERTY(QVariantMap history READ history NOTIFY historyChanged)
 
 public:
     ShowSurface(Doc *doc, ZoneManager *zones, QObject *parent = nullptr);
@@ -434,6 +439,19 @@ public:
     bool loadXML(QXmlStreamReader &root, bool add = false);
     /** The highest ID given to a page or a section */
     int lastId() const { return m_lastId; }
+
+    QVariantMap history() const;
+    /** The pages as they were, with their IDs: what was mapped to them is on
+     *  them again. @return false with nothing to undo (or redo) */
+    Q_INVOKABLE bool undo();
+    Q_INVOKABLE bool redo();
+    /** The pages of now are an edit, if they changed (said by itself when
+     *  they rest) */
+    void settle();
+    /** Nothing to undo from here: other pages were loaded, or what the ones of
+     *  before named may be gone (its ID, another's) */
+    void forgetHistory();
+
     bool saveXML(QXmlStreamWriter *doc) const;
 
 signals:
@@ -445,6 +463,7 @@ signals:
     /** The show was closed (another one opens): what the controls held is gone */
     void cleared();
     void timersChanged();
+    void historyChanged();
 
 private slots:
     void slotChanged();
@@ -521,9 +540,29 @@ private:
     Zone *zoneFor(quint32 functionId) const;
     /** The fixtures a colour wheel or an XY grid acts on */
     QList<quint32> sectionFixtures(const Node *node) const;
-    void changed();
+    /** The pages changed; $text: what the edit did, for its undo */
+    void changed(const QString &text = QString());
+
+    /** The pages and the ones pinned, as they are saved */
+    void savePages(QXmlStreamWriter *doc) const;
+    QByteArray pagesXml() const;
+    struct Edit
+    {
+        QString text;
+        /** The pages on its other side */
+        QByteArray pages;
+    };
+    bool travel(QList<Edit> &from, QList<Edit> &to);
 
 private:
+    /** The last pages that settled (null: not known, no edit comes from
+     *  them), and the edits before and after them */
+    QByteArray m_settled;
+    QString m_editText;
+    QList<Edit> m_undo, m_redo;
+    /** From the last change to an edit */
+    QTimer m_settle;
+
     Doc *m_doc;
     ZoneManager *m_zones;
     std::vector<Page> m_pages;
@@ -572,6 +611,8 @@ private:
 
     /** The dimmers of the scenes (setSceneDimmer), below 1 only */
     QHash<quint32, qreal> m_sceneDimmers;
+    /** Those that went with their last control: an undo brings them back */
+    QHash<quint32, qreal> m_droppedDimmers;
     /** A dimmer is the base of the intensity of the function (the levels of
      *  the groups, playbacks and faders are overrides that multiply it); a
      *  super scene has one per track, and its static values */

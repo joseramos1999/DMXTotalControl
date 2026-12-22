@@ -22,6 +22,7 @@ Appuyez sur **« Modifier »** pour construire l’écran et sur **« Termin�
 - Les sections gardent leur hauteur : elles n’ont pas de barre en plus en édition. Avec le panneau des propriétés, elles ne se rétrécissent que jusqu’à la largeur où leurs tableaux tiennent sans défiler ; si cela ne suffit pas, la page défile sur les côtés avec la barre du bas (au plus, elle est aussi large que sans le panneau).
 - Faites glisser le **séparateur** entre deux moitiés pour changer leur taille. Il s’aimante aux quarts, aux tiers et aux moitiés.
 - Une section **« Vide »** affiche des boutons avec tous les types : cliquez sur l’un d’eux pour choisir ce qu’elle affiche. Si la section est petite et qu’ils ne tiennent pas, il ne reste qu’un bouton, **« Ce qu’elle affiche ▾ »**, avec la liste.
+- Les flèches **Annuler** et **Rétablir**, à côté de « Terminé » (aussi **Ctrl+Z** et **Ctrl+Y**), annulent et rétablissent les modifications des pages. Une page ou une section supprimée retrouve sa place avec ses commandes. Au survol, elles disent ce qu’elles annulent ; plusieurs modifications à la suite comptent pour une seule. Elles repartent de zéro à l’ouverture d’un show, quand vous supprimez une scène ou un groupe de fixtures et quand vous déplacez ou supprimez une page de playbacks.
 
 ### Types de section
 
@@ -201,7 +202,7 @@ En mode édition, déposez une scène sur une bande pour la mettre sur ce playba
 
 - En mode édition, **« + Page »** ajoute une page.
 - Cliquez sur le nom d’une page pour l’afficher. Les onglets de page s’affichent s’il y en a plus d’une.
-- En mode édition, un double-clic sur un onglet le renomme ; le clic droit ouvre **« Renommer… »**, **« Déplacer à gauche »**, **« Déplacer à droite »** et **« Supprimer la page… »**. À la suppression, le programme indique combien de sections et de contrôles partent avec elle (et, si elle est fixée dans la barre d’onglets, que son onglet part aussi) : impossible d’annuler.
+- En mode édition, un double-clic sur un onglet le renomme ; le clic droit ouvre **« Renommer… »**, **« Déplacer à gauche »**, **« Déplacer à droite »** et **« Supprimer la page… »**. À la suppression, le programme indique combien de sections et de contrôles partent avec elle (et, si elle est fixée dans la barre d’onglets, que son onglet part aussi) ; **Ctrl+Z** la ramène.
 - Le clic droit sur son nom, même hors du mode édition, propose **« Fixer dans la barre d’onglets »** : la page a son propre onglet dans la [barre latérale](index.md#la-barre-donglets), après ceux du programme, et c’est enregistré avec le show. Une page fixée porte une ancre à côté de son nom ; **« Retirer de la barre d’onglets »** la retire. Avec le SHOW verrouillé, il n’y a pas de menu.
 - Chaque page a son propre identifiant : son onglet et ses mappages [« Page du SHOW »](mapeos.md#page-du-show) la suivent même si vous la déplacez ou la renommez. Une version antérieure du programme ouvre le show sans les pages fixées dans la barre ; si elle l’enregistre, ces mappages perdent leur page.
 

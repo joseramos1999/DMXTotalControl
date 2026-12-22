@@ -1047,8 +1047,8 @@ bool Programmer::updateScene(quint32 sceneId, const QStringList &parts)
     }
 
     // a scene with FX, or a static scene that gets FX: an FX scene with its ID
-    FXScene *fx = qobject_cast<FXScene *>(f);
-    if (fx == nullptr && layers.isEmpty() == false && qobject_cast<Scene *>(f) != nullptr)
+    const bool hasFx = qobject_cast<FXScene *>(f) != nullptr;
+    if (hasFx == false && layers.isEmpty() == false)
     {
         // steps play their channels through their scene (a scene of the
         // user in QLC+ shows): it stays a static scene
@@ -1058,50 +1058,71 @@ bool Programmer::updateScene(quint32 sceneId, const QStringList &parts)
                 if (sequence->boundSceneID() == sceneId)
                     return false;
         }
+    }
+    for (const FXScene::Layer &layer : std::as_const(layers))
+        for (quint32 fid : layer.fixtures)
+            if (order.contains(fid) == false)
+                order.append(fid);
+    return writeScene(sceneId, hasFx || layers.isEmpty() == false, values, order, layers, refs);
+}
+
+bool Programmer::writeScene(quint32 sceneId, bool withFx, const QMap<QPair<quint32, quint32>, uchar> &values,
+                            const QList<quint32> &fixtures, const QList<FXScene::Layer> &layers,
+                            const QHash<QPair<quint32, quint32>, int> &refs)
+{
+    Function *f = m_doc->function(sceneId);
+    const bool hasFx = qobject_cast<FXScene *>(f) != nullptr;
+    if (hasFx == false && qobject_cast<Scene *>(f) == nullptr)
+        return false;
+    // (it plays on, as another kind)
+    QList<FunctionParent> parents;
+    if (hasFx != withFx)
+    {
         // the old scene is deleted: the chasers and shows that play it let
         // it go (Doc::functionReplaced)
-        fx = new FXScene(m_doc);
-        fx->setName(f->name());
-        fx->setFadeInSpeed(f->fadeInSpeed());
-        fx->setFadeOutSpeed(f->fadeOutSpeed());
-        fx->setPriority(f->priority());
-        fx->setPath(f->path(true));
-        f->stopAndWait();
-        if (m_doc->replaceFunction(sceneId, fx) == false)
+        Function *fresh = withFx ? static_cast<Function *>(new FXScene(m_doc)) : new Scene(m_doc);
+        // (only what every function has: its name, times and settings)
+        fresh->Function::copyFrom(f);
+        parents = f->interruptAndWait();
+        if (m_doc->replaceFunction(sceneId, fresh) == false)
         {
-            delete fx;
+            delete fresh;
+            f->resume(m_doc->masterTimer(), parents);
             return false;
         }
+        f = fresh;
     }
-    if (fx != nullptr)
+
+    if (FXScene *fx = qobject_cast<FXScene *>(f))
     {
-        for (const FXScene::Layer &layer : std::as_const(layers))
-            for (quint32 fid : layer.fixtures)
-                if (order.contains(fid) == false)
-                    order.append(fid);
-        fx->setFixtures(order);
+        fx->setFixtures(fixtures);
         fx->setValues(QHash<QPair<quint32, quint32>, uchar>(values.cbegin(), values.cend()));
         fx->setLayers(layers);
-        if (m_palettes != nullptr)
-            m_palettes->setSceneRefs(sceneId, refs);
-        m_doc->setModified();
-        emit sceneUpdated(sceneId);
-        return true;
     }
-
-    Scene *scene = qobject_cast<Scene *>(f);
-    if (scene == nullptr || values.isEmpty())
-        return false;
-
-    scene->clear();
-    for (quint32 fid : std::as_const(order))
-        scene->addFixture(fid);
-    for (auto it = values.cbegin(); it != values.cend(); ++it)
+    else if (Scene *scene = qobject_cast<Scene *>(f))
     {
-        if (scene->fixtures().contains(it.key().first) == false)
-            scene->addFixture(it.key().first);
-        scene->setValue(it.key().first, it.key().second, it.value());
+        // (one by one: playing, what goes leaves the output and the rest
+        // doesn't blink)
+        for (const SceneValue &scv : scene->values())
+            if (values.contains(qMakePair(scv.fxi, scv.channel)) == false)
+                scene->unsetValue(scv.fxi, scv.channel);
+        for (quint32 fid : scene->fixtures())
+            scene->removeFixture(fid);
+        for (quint32 gid : scene->fixtureGroups())
+            scene->removeFixtureGroup(gid);
+        for (quint32 pid : scene->palettes())
+            scene->removePalette(pid);
+        for (quint32 fid : fixtures)
+            scene->addFixture(fid);
+        for (auto it = values.cbegin(); it != values.cend(); ++it)
+        {
+            if (scene->fixtures().contains(it.key().first) == false)
+                scene->addFixture(it.key().first);
+            scene->setValue(it.key().first, it.key().second, it.value());
+        }
     }
+    if (parents.count() == 1 && parents.first() == FunctionParent::master())
+        f->start(m_doc->masterTimer(), FunctionParent::master());
     if (m_palettes != nullptr)
         m_palettes->setSceneRefs(sceneId, refs);
 

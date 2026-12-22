@@ -50,7 +50,7 @@ RowLayout {
     signal editInProgrammer(int id)
     signal saved()
     function save(parts) {
-        if (Core.programmer.updateScene(info.id, parts))
+        if (Core.effects.saveProgrammer(info.id, parts))
             saved()
     }
 
