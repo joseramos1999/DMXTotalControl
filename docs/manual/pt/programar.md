@@ -326,6 +326,8 @@ Uma macro sua guarda o que cada fixture do FX fazia, pelo lugar dele no FX (a or
 
 Ao aplicá-la, o primeiro fixture selecionado recebe o do primeiro, o segundo o do segundo, e assim por diante. Com mais ou menos fixtures, o primeiro e o último recebem o do primeiro e do último, e os do meio se distribuem: os leques, os atrasos e as metades se esticam, e o espelho se mantém. O que se repete a cada 2 ou 3 fixtures (um sim e outro não ao contrário, duas cores alternadas) se repete igual com qualquer número de fixtures. As rodas de cor e de gobos, o prisma e o shutter não se distribuem: cada fixture pega o valor do lugar mais próximo. Se todos tinham os mesmos valores e nada do seu próprio jeito, a macro serve para qualquer seleção, como as de fábrica. As macros salvas fixture por fixture levam a marca **1·2·3**; passe o mouse por cima para ver quantos fixtures elas tinham.
 
+**“Macro de FX em um grupo…”**, nas propriedades de um botão do [SHOW](show.md#botões) e em um [mapeamento](mapeos.md) que dispara uma cena, coloca uma macro em um grupo de fixtures sem passar pelo programador: escolha o grupo e clique na macro. Ela cria uma cena de FX normal na pasta “Macros de FX”, com o nome da macro e o do grupo, e o botão ou o mapeamento já a dispara. O que você tem no programador não muda. Os fixtures são os que o grupo tem nesse momento: se você mudar o grupo ou a macro depois, a cena continua igual. O tamanho, a fase e a velocidade dela mudam ao vivo com um fader ou um dial.
+
 ## Linha de comando
 
 A linha de comando funciona como a de uma mesa de luz. Ao abrir Programar ela recebe o teclado: digite e pressione **Enter**. Ao lado aparece o que ela fez, ou por que não entendeu.

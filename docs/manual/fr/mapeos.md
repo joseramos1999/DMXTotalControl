@@ -85,7 +85,7 @@ Ce que fait le mappage. Les **boutons** :
 
 | Destination | Ce qu’il fait |
 |---|---|
-| Lancer une scène | La scène choisie (ou « La scène sélectionnée »), dans son groupe. |
+| Lancer une scène | La scène choisie (ou « La scène sélectionnée »), dans son groupe. **« Macro FX sur un groupe… »** en crée une nouvelle avec une [macro FX](programar.md#macros-fx). |
 | Scène N d’un groupe | La scène qui occupe cette place dans le groupe (**Numéro de scène**). |
 | Libérer un groupe / Scène suivante d’un groupe / Scène précédente d’un groupe | Dans un groupe ou dans « Tous les groupes ». |
 | Blackout, Tout arrêter, Tout mettre en pause, Tap tempo, BeatGO, GO, Stop | Comme leurs boutons (GO et Stop choisissent le mode, comme dans la barre du haut : l’un des deux est toujours allumé). |

@@ -1761,7 +1761,7 @@ bool FxMacros::resolveAny(Macro &m, const QString &param) const
 {
     if (anyParam(m) == false)
         return true;
-    const QString on = param.isEmpty() && m_programmer != nullptr ? m_programmer->lastParam() : param;
+    const QString on = param.isEmpty() && target() != nullptr ? target()->lastParam() : param;
     if (on.isEmpty() || on == QLatin1String("*") || on == QLatin1String("pantilt"))
         return false;
     for (FXScene::Layer &l : m.layers)
@@ -1807,13 +1807,13 @@ FxMacros::Stage FxMacros::stageOf(const QStringList &params) const
     if (known != m_stages.constEnd())
         return known.value();
     Stage stage;
-    if (m_programmer != nullptr)
+    if (const Programmer *programmer = target())
     {
         QSet<quint32> with;
         for (const QString &param : params)
-            for (quint32 fid : m_programmer->selectionWith(param))
+            for (quint32 fid : programmer->selectionWith(param))
                 with.insert(fid);
-        for (quint32 fid : m_programmer->selectionIds())
+        for (quint32 fid : programmer->selectionIds())
             if (with.contains(fid))
                 stage.fixtures.append(fid);
         QSet<QString> read(params.cbegin(), params.cend());
@@ -1822,7 +1822,7 @@ FxMacros::Stage FxMacros::stageOf(const QStringList &params) const
                 read.unite(colour);
         for (const QString &param : std::as_const(read))
             for (quint32 fid : std::as_const(stage.fixtures))
-                stage.bases[param].append(m_programmer->fxBase(fid, param));
+                stage.bases[param].append(programmer->fxBase(fid, param));
     }
     m_stages.insert(params, stage);
     return stage;
@@ -1833,7 +1833,7 @@ QString FxMacros::applyBlocked(const QString &id, const QString &param) const
     Macro m;
     if (resolve(id, &m) == false || anyParam(m) == false)
         return QString();
-    const QString on = param.isEmpty() && m_programmer != nullptr ? m_programmer->lastParam() : param;
+    const QString on = param.isEmpty() && target() != nullptr ? target()->lastParam() : param;
     if (on.isEmpty() || on == QLatin1String("*"))
         return tr("Choose a parameter on the left first");
     if (on == QLatin1String("pantilt"))
@@ -1844,15 +1844,54 @@ QString FxMacros::applyBlocked(const QString &id, const QString &param) const
 bool FxMacros::apply(const QString &id, const QVariantMap &options)
 {
     Macro m;
-    if (m_programmer == nullptr || resolve(id, &m) == false ||
+    if (target() == nullptr || resolve(id, &m) == false ||
         resolveAny(m, options.value("param").toString()) == false)
         return false;
     // (DMX Total Control: some rules are for the ones of the factory alone:
     // one of the user goes on as it was saved, a copy of one of the factory
     // by its rules)
     const bool rules = m.factory || m.rules.isEmpty() == false;
-    return m_programmer->applyFxMacro(m.layers, m.bases, m.looks, rules, m.factory ? m.category : m.rules,
-                                      options.value("onTop").toBool()) > 0;
+    return target()->applyFxMacro(m.layers, m.bases, m.looks, rules, m.factory ? m.category : m.rules,
+                                  options.value("onTop").toBool()) > 0;
+}
+
+Programmer *FxMacros::target() const
+{
+    return m_aside != nullptr ? m_aside.data() : m_programmer;
+}
+
+QVariantList FxMacros::openAside(int groupId)
+{
+    closeAside();
+    if (m_programmer == nullptr || m_doc == nullptr)
+        return QVariantList();
+    m_aside = m_programmer->aside();
+    if (groupId < 0)
+        m_aside->selectAll();
+    else if (const FixtureGroup *group = m_doc->fixtureGroup(quint32(groupId)))
+    {
+        QVariantList fixtures;
+        for (quint32 fid : group->fixtureList())
+            fixtures.append(fid);
+        m_aside->selectFixtures(fixtures);
+    }
+    return m_aside->fxParams();
+}
+
+void FxMacros::closeAside()
+{
+    delete m_aside.data();
+    m_stages.clear();
+}
+
+int FxMacros::createScene(const QString &id, const QString &param, const QString &name)
+{
+    if (m_aside == nullptr)
+        return -1;
+    m_aside->clear();
+    if (apply(id, { { "param", param } }) == false)
+        return -1;
+    return m_aside->recordScene(name, -1, m_settings != nullptr ? m_settings->defaultPriority() : -1);
 }
 
 bool FxMacros::fromProgrammer(Macro &m)

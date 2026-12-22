@@ -85,7 +85,7 @@ What the mapping does. The **buttons**:
 
 | Target | What it does |
 |---|---|
-| Play a scene | The chosen scene (or “The selected scene”), in its group. |
+| Play a scene | The chosen scene (or “The selected scene”), in its group. **“FX macro on a group…”** makes a new one with an [FX macro](programar.md#fx-macros). |
 | Scene N of a group | The scene that is in that position in the group (**Scene number**). |
 | Release a group / Next scene of a group / Previous scene of a group | In one group or in “All groups”. |
 | Blackout, Stop all, Pause all, Tap tempo, BeatGO, GO, Stop | Like their buttons (GO and Stop choose the mode, as in the top bar: one of them is always on). |

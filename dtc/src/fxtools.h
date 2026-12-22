@@ -26,6 +26,7 @@
 #include <QSet>
 #include <QUrl>
 #include <QJsonObject>
+#include <QPointer>
 #include <functional>
 
 #include "fxscene.h"
@@ -211,6 +212,18 @@ public:
     /** DMX Total Control: why the macro $id can't go on $param (a macro for
      *  any parameter without one, or on pan/tilt), or "" */
     Q_INVOKABLE QString applyBlocked(const QString &id, const QString &param) const;
+
+    /** DMX Total Control (FX ola E): «Macro FX en un grupo». Until closeAside,
+     *  the macros see and go on the fixtures of group $groupId (-1: all of
+     *  them) in a programmer apart (Programmer::aside): the preview, apply and
+     *  applyBlocked too. @return its FX parameters (Programmer::fxParams) */
+    Q_INVOKABLE QVariantList openAside(int groupId);
+    Q_INVOKABLE void closeAside();
+    /** The macro $id on the fixtures of openAside (one for any parameter: on
+     *  $param), recorded as a scene $name. @return its ID; -1 when none of
+     *  them has what it moves */
+    Q_INVOKABLE int createScene(const QString &id, const QString &param, const QString &name);
+
     /** The FX of the programmer as a new macro: one layer by parameter, with
      *  what each of its fixtures did by its place in the FX (none when they
      *  all did the same). @return its id, or "" */
@@ -390,6 +403,10 @@ private:
     void writeFavourites();
 
     Programmer *m_programmer;
+    /** (openAside) The programmer apart, while there is one */
+    QPointer<Programmer> m_aside;
+    /** The one the macros go on: m_aside, else m_programmer */
+    Programmer *target() const;
     Doc *m_doc = nullptr;
     QList<Macro> m_factory;
     QList<Macro> m_user;

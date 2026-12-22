@@ -60,6 +60,9 @@ ColumnLayout {
     readonly property int columns: Browser.columns(width - 10, gallery ? 110 : compact ? 48 : 118, 4)
     /** A short line under the tiles, for 4 s */
     property string status: ""
+    /** (FX ola E) Where a macro goes instead of the selection: a function of
+     *  the macro, false when it can't (FxMacroDialog). No menus then */
+    property var picker: null
     readonly property bool menuOpen: macroMenu.visible || libraryMenu.visible || chipMenu.visible
 
     /** The tile under the mouse ("": none): it plays while the mouse is on
@@ -157,7 +160,10 @@ ColumnLayout {
         const blocked = blockedOf(m)
         if (blocked.length > 0)
             say(blocked)
-        else if (!Core.fxMacros.apply(m.id, { param: param, onTop: onTop }))
+        else if (picker !== null) {
+            if (!picker(m))
+                say(qsTr("None of the selected fixtures has what %1 moves").arg(m.name))
+        } else if (!Core.fxMacros.apply(m.id, { param: param, onTop: onTop }))
             say(qsTr("None of the selected fixtures has what %1 moves").arg(m.name))
     }
 
@@ -189,6 +195,8 @@ ColumnLayout {
     /** The menu of macro $m: by a right click at $x, $y of $item, or under
      *  its ⋯ ($item, no point) */
     function openMenu(m, item, x, y) {
+        if (picker !== null)
+            return
         macroMenu.macro = m
         macroMenu.swapWhy = Core.fxMacros.swapBlocked(m.id, param)
         macroMenu.copyWhy = blockedOf(m)
@@ -287,6 +295,7 @@ ColumnLayout {
         AppButton {
             id: libraryMore
             objectName: "libraryMore"
+            visible: browser.picker === null
             text: "⋯"
             flat: true
             implicitHeight: 22
@@ -454,7 +463,7 @@ ColumnLayout {
                                     if (browser.hasSelection && modelData.anyParam)
                                         lines.push(blocked.length > 0 ? blocked
                                                                       : qsTr("On the parameter chosen on the left: %1").arg(browser.paramLabel))
-                                    if (browser.hasSelection && blocked.length === 0)
+                                    if (browser.hasSelection && blocked.length === 0 && browser.picker === null)
                                         lines.push(qsTr("Click: on the selection · Shift+click: on top of the other FX"))
                                     if (modelData.perFixture)
                                         lines.push(qsTr("Saved fixture by fixture: %n fixture(s)", "", modelData.fixtureCount))
@@ -560,7 +569,7 @@ ColumnLayout {
                                     rightPadding: 4
                                     textSize: Theme.fontSmall
                                     // (a small tile: only under the mouse, over its drawing)
-                                    visible: !browser.compact || tileHover.hovered
+                                    visible: browser.picker === null && (!browser.compact || tileHover.hovered)
                                     opacity: tileHover.hovered ? 1 : 0.55
                                     onClicked: browser.openMenu(tile.modelData, tileMore)
                                 }
@@ -621,6 +630,7 @@ ColumnLayout {
         id: saveMacro
         objectName: "saveMacro"
         Layout.fillWidth: true
+        visible: browser.picker === null
         text: qsTr("Save as a macro…")
         implicitHeight: 28
         enabled: Core.programmer.fxLayers.length > 0

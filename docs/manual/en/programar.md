@@ -326,6 +326,8 @@ A macro of your own keeps what each fixture of the FX did, by its place in it (t
 
 When you apply it, the first selected fixture gets what the first one had, the second what the second one had, and so on. With more or fewer fixtures, the first and the last get what the first and the last had, and the ones in between are spread out: fans, delays and halves stretch, and a mirror stays a mirror. What repeats every 2 or 3 fixtures (every other one backwards, two alternating colours) repeats the same way on any number of fixtures. Colour and gobo wheels, the prism and the shutter are not spread: each fixture takes the value of its nearest place. If they all had the same values and nothing of their own, the macro works on any selection, like the built-in ones. Macros saved fixture by fixture carry the mark **1·2·3**; hover over one to see how many fixtures it had.
 
+**“FX macro on a group…”**, in the properties of a [SHOW](show.md#buttons) button and in a [mapping](mapeos.md) that plays a scene, puts a macro on a fixture group without going through the programmer: choose the group and click the macro. It makes a normal FX scene in the folder “FX macros”, named after the macro and the group, and the button or the mapping already plays it. What you have in the programmer doesn’t change. The fixtures are the ones the group has at that moment: if you change the group or the macro later, the scene stays as it is. Its size, its phase and its speed change live with a fader or a dial.
+
 ## Command line
 
 The command line works like the one on a console. When you open Program it takes the keyboard: type and press **Enter**. Next to it you see what it has done, or why it does not understand.

@@ -85,7 +85,7 @@ Ciò che fa la mappatura. I **tasti**:
 
 | Destinazione | Cosa fa |
 |---|---|
-| Avvia una scena | La scena scelta (o «La scena selezionata»), nel suo gruppo. |
+| Avvia una scena | La scena scelta (o «La scena selezionata»), nel suo gruppo. **«Macro FX su un gruppo…»** ne crea una nuova con una [macro FX](programar.md#macro-fx). |
 | Scena N di un gruppo | La scena che si trova in quella posizione del gruppo (**Numero di scena**). |
 | Rilascia un gruppo / Scena successiva di un gruppo / Scena precedente di un gruppo | In un gruppo o in «Tutti i gruppi». |
 | Blackout, Ferma tutto, Metti tutto in pausa, Tap tempo, BeatGO, GO, Stop | Come i loro tasti (GO e Stop scelgono la modalità, come nella barra superiore: uno dei due è sempre acceso). |

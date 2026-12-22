@@ -237,6 +237,10 @@ public:
      *********************************************************************/
     /** The patch: where the fixtures are and how they hang */
     void setPatch(PatchManager *patch);
+    /** DMX Total Control: a programmer apart, blind and empty (a child of this
+     *  one): what is done there changes nothing here nor on stage. What it has
+     *  to say, this one says */
+    Programmer *aside();
     /** The moving heads of the selection aim at the point $x, $y of the
      *  stage plan (mm) at height $z (mm over the floor): their pan and tilt,
      *  with the inversions, limits and swap of the patch undone. Dragged,

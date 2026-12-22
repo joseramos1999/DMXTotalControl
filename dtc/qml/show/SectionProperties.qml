@@ -891,6 +891,14 @@ Flickable {
                     currentIndex: props.item ? props.functionList.findIndex(f => f.id === props.item.functionId) : -1
                     onActivated: (i) => props.setItemKey("functionId", props.functionList[i].id)
                 }
+                AppButton {
+                    Layout.fillWidth: true
+                    visible: parent.needsScene
+                    text: qsTr("FX macro on a group…")
+                    iconGlyph: Theme.iconPlus
+                    flat: true
+                    onClicked: fxMacroDialog.open()
+                }
 
                 // a palette on its fixtures or a fixture group
                 readonly property bool needsPalette: props.item !== undefined &&
@@ -1121,6 +1129,8 @@ Flickable {
             }
         }
     }
+
+    FxMacroDialog { id: fxMacroDialog; onCreated: (id) => props.setItemKey("functionId", id) }
 
     // pictures for buttons and image sections (kept as file URLs)
     AppFileDialog {

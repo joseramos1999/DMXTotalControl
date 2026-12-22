@@ -85,7 +85,7 @@ Was die Zuordnung tut. Die **Tasten**:
 
 | Ziel | Was es tut |
 |---|---|
-| Szene starten | Die gewählte Szene (oder „Die ausgewählte Szene“), in ihrer Gruppe. |
+| Szene starten | Die gewählte Szene (oder „Die ausgewählte Szene“), in ihrer Gruppe. **„FX-Makro auf eine Gruppe…“** erstellt eine neue mit einem [FX-Makro](programar.md#fx-makros). |
 | Szene N einer Gruppe | Die Szene, die an dieser Stelle der Gruppe steht (**Szenennummer**). |
 | Gruppe freigeben / Nächste Szene einer Gruppe / Vorherige Szene einer Gruppe | In einer Gruppe oder in „Alle Gruppen“. |
 | Blackout, Alles stoppen, Alles pausieren, Tap-Tempo, BeatGO, GO, Stop | Wie ihre Tasten (GO und Stop wählen den Modus, wie in der oberen Leiste: Eine der beiden ist immer an). |

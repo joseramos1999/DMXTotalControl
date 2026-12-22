@@ -78,7 +78,7 @@ Il modo più rapido per riempire una tabella è **trascinare le scene** dall'ele
 
 | Azione | Cosa fa |
 |---|---|
-| **Riproduci una scena** | Avvia la scena nel suo gruppo (o da sola, se non è in nessun gruppo). Premuto più volte di seguito, batte il [ritmo](directo.md#ritmo-di-una-scena-a-passi) di una scena a passi, di una cuelist o di una scena FX con degli FX in «BPM dello show». Con **Stop** nella barra superiore, la ferma. |
+| **Riproduci una scena** | Avvia la scena nel suo gruppo (o da sola, se non è in nessun gruppo). Premuto più volte di seguito, batte il [ritmo](directo.md#ritmo-di-una-scena-a-passi) di una scena a passi, di una cuelist o di una scena FX con degli FX in «BPM dello show». Con **Stop** nella barra superiore, la ferma. **«Macro FX su un gruppo…»** crea la scena al momento, con una [macro FX](programar.md#macro-fx) sul gruppo di fixture che scegli. |
 | **Scena successiva di un gruppo** / **Scena precedente di un gruppo** | In un gruppo, o in «Tutti i gruppi». |
 | **Rilascia un gruppo** | Un gruppo, o tutti. |
 | **Blackout** | Attiva o toglie il blackout. |

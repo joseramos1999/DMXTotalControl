@@ -4930,6 +4930,41 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     </message>
 </context>
 <context>
+    <name>FxMacroDialog</name>
+    <message>
+        <source>All fixtures</source>
+        <translation>Todos los fixtures</translation>
+    </message>
+    <message>
+        <source>FX macros</source>
+        <translation>Macros FX</translation>
+    </message>
+    <message>
+        <source>FX macro on a group</source>
+        <translation>Macro FX en un grupo</translation>
+    </message>
+    <message>
+        <source>Click a macro: it becomes a scene on those fixtures, to change later as any other</source>
+        <translation>Haz clic en una macro: pasa a ser una escena en esos fixtures, que puedes cambiar después como cualquier otra</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>Grupo</translation>
+    </message>
+    <message>
+        <source>Parameter</source>
+        <translation>Parámetro</translation>
+    </message>
+    <message>
+        <source>For the macros of “Any parameter” and “On the plan”</source>
+        <translation>Para las macros de «Cualquier parámetro» y «En el plano»</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
     <name>FxMacros</name>
     <message>
         <source>FX of the same parameter went in as one, with the speed and the timing of the first one</source>
@@ -7649,6 +7684,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The SHOW comes on screen on that page, also locked (the kiosk). It does nothing with a dialog open; after the last page and before the first, nothing either</source>
         <translation>El SHOW sale en pantalla en esa página, también bloqueado (quiosco). No hace nada con un diálogo abierto; después de la última página y antes de la primera, tampoco</translation>
+    </message>
+    <message>
+        <source>FX macro on a group…</source>
+        <translation>Macro FX en un grupo…</translation>
     </message>
 </context>
 <context>
@@ -13828,6 +13867,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Phase of the FX of a scene</source>
         <translation>Fase del FX de una escena</translation>
+    </message>
+    <message>
+        <source>FX macro on a group…</source>
+        <translation>Macro FX en un grupo…</translation>
     </message>
 </context>
 <context>

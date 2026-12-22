@@ -319,6 +319,15 @@ Flickable {
                 onModelChanged: currentIndex = Qt.binding(() => editor.sceneChoices.findIndex(f => f.id === editor.mapping.functionId))
                 onActivated: (i) => editor.pickScene(editor.sceneChoices[i].id)
             }
+            AppButton {
+                Layout.fillWidth: true
+                visible: editor.targetInfo.needs === "function"
+                text: qsTr("FX macro on a group…")
+                iconGlyph: Theme.iconPlus
+                flat: true
+                onClicked: fxMacroDialog.open()
+            }
+            FxMacroDialog { id: fxMacroDialog; onCreated: (id) => editor.pickScene(id) }
             // which scene the selected scene is now
             Text {
                 Layout.fillWidth: true

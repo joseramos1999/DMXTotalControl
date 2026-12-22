@@ -78,7 +78,7 @@ La forma más rápida de llenar una tabla es **arrastrar escenas** desde la list
 
 | Acción | Qué hace |
 |---|---|
-| **Reproducir una escena** | Lanza la escena en su grupo (o sola, si no está en ningún grupo). Pulsado varias veces seguidas, marca el [ritmo](directo.md#ritmo-de-una-escena-con-pasos) de una escena con pasos, de una cuelist o de una escena FX con FX en «BPM del show». Con **Stop** en la barra superior, la para. |
+| **Reproducir una escena** | Lanza la escena en su grupo (o sola, si no está en ningún grupo). Pulsado varias veces seguidas, marca el [ritmo](directo.md#ritmo-de-una-escena-con-pasos) de una escena con pasos, de una cuelist o de una escena FX con FX en «BPM del show». Con **Stop** en la barra superior, la para. **«Macro FX en un grupo…»** crea la escena en el momento con una [macro FX](programar.md#macros-fx) en el grupo de fixtures que elijas. |
 | **Siguiente escena de un grupo** / **Escena anterior de un grupo** | En un grupo, o en «Todos los grupos». |
 | **Liberar un grupo** | Un grupo, o todos. |
 | **Blackout** | Activa o quita el blackout. |

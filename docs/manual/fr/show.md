@@ -78,7 +78,7 @@ Le moyen le plus rapide de remplir un tableau est de **faire glisser des scènes
 
 | Action | Ce qu’il fait |
 |---|---|
-| **Lancer une scène** | Lance la scène dans son groupe (ou seule, si elle n’est dans aucun groupe). Appuyé plusieurs fois de suite, il marque le [rythme](directo.md#rythme-dune-scène-à-pas) d’une scène à pas, d’une cuelist ou d’une scène FX avec des FX en « BPM du show ». Avec **Stop** dans la barre du haut, il l’arrête. |
+| **Lancer une scène** | Lance la scène dans son groupe (ou seule, si elle n’est dans aucun groupe). Appuyé plusieurs fois de suite, il marque le [rythme](directo.md#rythme-dune-scène-à-pas) d’une scène à pas, d’une cuelist ou d’une scène FX avec des FX en « BPM du show ». Avec **Stop** dans la barre du haut, il l’arrête. **« Macro FX sur un groupe… »** crée la scène sur-le-champ, avec une [macro FX](programar.md#macros-fx) sur le groupe de fixtures de votre choix. |
 | **Scène suivante d’un groupe** / **Scène précédente d’un groupe** | Dans un groupe, ou dans « Tous les groupes ». |
 | **Libérer un groupe** | Un groupe, ou tous. |
 | **Blackout** | Active ou retire le blackout. |

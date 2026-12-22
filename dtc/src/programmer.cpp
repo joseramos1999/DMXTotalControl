@@ -3915,6 +3915,15 @@ void Programmer::setPatch(PatchManager *patch)
     slotProtectionChanged();
 }
 
+Programmer *Programmer::aside()
+{
+    Programmer *other = new Programmer(m_doc, m_zones, this);
+    other->setBlind(true);
+    other->setPatch(m_patch);
+    connect(other, &Programmer::message, this, &Programmer::message);
+    return other;
+}
+
 void Programmer::shiftAim(qreal dx, qreal dy)
 {
     if (m_aim.isEmpty())

@@ -85,7 +85,7 @@ O que o mapeamento faz. Os **botões**:
 
 | Destino | O que faz |
 |---|---|
-| Disparar uma cena | A cena escolhida (ou “A cena selecionada”), no grupo dela. |
+| Disparar uma cena | A cena escolhida (ou “A cena selecionada”), no grupo dela. **“Macro de FX em um grupo…”** cria uma nova com uma [macro de FX](programar.md#macros-de-fx). |
 | Cena N de um grupo | A cena que está nessa posição do grupo (**Número da cena**). |
 | Liberar um grupo / Próxima cena de um grupo / Cena anterior de um grupo | Em um grupo ou em “Todos os grupos”. |
 | Blackout, Parar tudo, Pausar tudo, Tap tempo, BeatGO, GO, Stop | Como os botões deles (GO e Stop escolhem o modo, como na barra superior: sempre há um ligado). |

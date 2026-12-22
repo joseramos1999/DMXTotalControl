@@ -4929,6 +4929,41 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     </message>
 </context>
 <context>
+    <name>FxMacroDialog</name>
+    <message>
+        <source>All fixtures</source>
+        <translation>Tutte le fixture</translation>
+    </message>
+    <message>
+        <source>FX macros</source>
+        <translation>Macro FX</translation>
+    </message>
+    <message>
+        <source>FX macro on a group</source>
+        <translation>Macro FX su un gruppo</translation>
+    </message>
+    <message>
+        <source>Click a macro: it becomes a scene on those fixtures, to change later as any other</source>
+        <translation>Fai clic su una macro: diventa una scena su quelle fixture, che puoi modificare dopo come tutte le altre</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>Gruppo</translation>
+    </message>
+    <message>
+        <source>Parameter</source>
+        <translation>Parametro</translation>
+    </message>
+    <message>
+        <source>For the macros of “Any parameter” and “On the plan”</source>
+        <translation>Per le macro di «Qualsiasi parametro» e «Sulla pianta»</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+</context>
+<context>
     <name>FxMacros</name>
     <message>
         <source>FX of the same parameter went in as one, with the speed and the timing of the first one</source>
@@ -7648,6 +7683,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>The SHOW comes on screen on that page, also locked (the kiosk). It does nothing with a dialog open; after the last page and before the first, nothing either</source>
         <translation>Lo SHOW compare sullo schermo su quella pagina, anche bloccato (chiosco). Non fa nulla con una finestra di dialogo aperta; dopo l&apos;ultima pagina e prima della prima, nemmeno</translation>
+    </message>
+    <message>
+        <source>FX macro on a group…</source>
+        <translation>Macro FX su un gruppo…</translation>
     </message>
 </context>
 <context>
@@ -13827,6 +13866,10 @@ Aggiungine alcune nella pagina Patch.</translation>
     <message>
         <source>Phase of the FX of a scene</source>
         <translation>Fase dell’FX di una scena</translation>
+    </message>
+    <message>
+        <source>FX macro on a group…</source>
+        <translation>Macro FX su un gruppo…</translation>
     </message>
 </context>
 <context>

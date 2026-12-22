@@ -78,7 +78,7 @@ Am schnellsten füllen Sie eine Tabelle, indem Sie **Szenen** aus der Liste unte
 
 | Aktion | Was sie tut |
 |---|---|
-| **Szene abspielen** | Startet die Szene in ihrer Gruppe (oder allein, wenn sie in keiner Gruppe ist). Mehrmals hintereinander gedrückt, gibt sie den [Rhythmus](directo.md#rhythmus-einer-szene-mit-schritten) einer Szene mit Schritten, einer Cuelist oder einer FX-Szene mit FX auf „BPM der Show“ vor. Mit **Stop** in der oberen Leiste stoppt sie die Szene. |
+| **Szene abspielen** | Startet die Szene in ihrer Gruppe (oder allein, wenn sie in keiner Gruppe ist). Mehrmals hintereinander gedrückt, gibt sie den [Rhythmus](directo.md#rhythmus-einer-szene-mit-schritten) einer Szene mit Schritten, einer Cuelist oder einer FX-Szene mit FX auf „BPM der Show“ vor. Mit **Stop** in der oberen Leiste stoppt sie die Szene. **„FX-Makro auf eine Gruppe…“** erstellt die Szene sofort, mit einem [FX-Makro](programar.md#fx-makros) auf der Fixture-Gruppe Ihrer Wahl. |
 | **Nächste Szene einer Gruppe** / **Vorherige Szene einer Gruppe** | In einer Gruppe oder in „Alle Gruppen“. |
 | **Gruppe freigeben** | Eine Gruppe oder alle. |
 | **Blackout** | Schaltet den Blackout ein oder aus. |

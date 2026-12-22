@@ -78,7 +78,7 @@ A forma mais rápida de preencher uma tabela é **arrastar cenas** da lista que 
 
 | Ação | O que faz |
 |---|---|
-| **Reproduzir uma cena** | Dispara a cena no grupo dela (ou sozinha, se ela não estiver em nenhum grupo). Pressionado várias vezes seguidas, marca o [ritmo](directo.md#ritmo-de-uma-cena-com-passos) de uma cena com passos, de uma cuelist ou de uma cena FX com FX em “BPM do show”. Com **Stop** na barra superior, ele a para. |
+| **Reproduzir uma cena** | Dispara a cena no grupo dela (ou sozinha, se ela não estiver em nenhum grupo). Pressionado várias vezes seguidas, marca o [ritmo](directo.md#ritmo-de-uma-cena-com-passos) de uma cena com passos, de uma cuelist ou de uma cena FX com FX em “BPM do show”. Com **Stop** na barra superior, ele a para. **“Macro de FX em um grupo…”** cria a cena na hora, com uma [macro de FX](programar.md#macros-de-fx) no grupo de fixtures que você escolher. |
 | **Próxima cena de um grupo** / **Cena anterior de um grupo** | Em um grupo, ou em “Todos os grupos”. |
 | **Liberar um grupo** | Um grupo, ou todos. |
 | **Blackout** | Ativa ou desativa o blackout. |

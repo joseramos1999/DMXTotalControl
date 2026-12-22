@@ -78,7 +78,7 @@ The fastest way to fill a table is to **drag scenes** from the list under the pr
 
 | Action | What it does |
 |---|---|
-| **Play a scene** | Plays the scene in its group (or on its own, if it is not in any group). Pressed several times in a row, it taps the [rhythm](directo.md#rhythm-of-a-scene-with-steps) of a scene with steps, of a cuelist or of an FX scene with FX at “BPM of the show”. With **Stop** in the top bar, it stops it. |
+| **Play a scene** | Plays the scene in its group (or on its own, if it is not in any group). Pressed several times in a row, it taps the [rhythm](directo.md#rhythm-of-a-scene-with-steps) of a scene with steps, of a cuelist or of an FX scene with FX at “BPM of the show”. With **Stop** in the top bar, it stops it. **“FX macro on a group…”** makes the scene there and then, with an [FX macro](programar.md#fx-macros) on the fixture group you choose. |
 | **Next scene of a group** / **Previous scene of a group** | In one group, or in “All groups”. |
 | **Release a group** | One group, or all of them. |
 | **Blackout** | Turns the blackout on or off. |

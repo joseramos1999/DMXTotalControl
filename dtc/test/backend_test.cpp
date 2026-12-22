@@ -2789,6 +2789,8 @@ private slots:
     // DMX Total Control (FX ola C, part 2): the eleven macros of «En el plano»
     void fxPlanMacros();
     void liveFxSizeAndPhase();
+    void fxMacroScenes();
+    void fxMacroDialogOnScreen();
 
 private:
     Doc *m_doc = nullptr;
@@ -104345,6 +104347,296 @@ void Backend_Test::fxPlanMacros()
         sides[qRound(dot.toMap().value("x").toDouble())]++;
     QCOMPARE(sides.count(), 2);
     QVERIFY(qAbs(sides.first() - sides.last()) <= 1);
+}
+
+void Backend_Test::fxMacroScenes()
+{
+    // «Macro FX en un grupo»: a macro on a fixture group becomes the scene
+    // the programmer would record from it; the programmer doesn't change
+    ScopedTestSettings scoped;
+    AppSettings settings;
+    settings.setDefaultPriority(7);
+    m_patch->setStageSize(10000, 8000);
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 6), 6);
+    QCOMPARE(m_patch->addFixtures("Generic", "CO2 Jet", "", "Jet", 0, 201, 1), 1);
+    QList<quint32> heads;
+    for (int i = 0; i < 6; i++)
+    {
+        heads.append(fxFixtureAt(m_doc, 14 * i));
+        m_patch->setFixturePosition(heads.at(i), 1000 + 1000 * i, 1000 + 500 * (i % 2));
+    }
+    const quint32 jet = fxFixtureAt(m_doc, 200);
+    QVERIFY(m_patch->isProtected(jet));
+    // (a group in an order of its own, with the jet)
+    const QList<quint32> four = { heads.at(3), heads.at(1), heads.at(2), heads.at(0) };
+    QVariantList members;
+    for (quint32 fid : four)
+        members.append(fid);
+    members += QVariantList({ jet, heads.at(4) });
+    const int group = m_patch->createGroup("Front", members);
+    const int jets = m_patch->createGroup("Jets", { jet });
+    QVERIFY(group >= 0 && jets >= 0);
+    // (and a head protected by hand)
+    QVERIFY(m_patch->setEffectSetting({ heads.at(4) }, "protected", true));
+    QVERIFY(m_patch->isProtected(heads.at(4)));
+
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones), hand(m_doc, &zones);
+    prog.setPatch(m_patch);
+    hand.setPatch(m_patch);
+    FxMacros macros(&prog);
+    macros.setSettings(&settings);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    FxMacros byHand(&hand);
+    byHand.setFilePath(dir.filePath("other.json"));
+
+    // what the user has in the programmer
+    prog.selectFixtures({ heads.at(5) });
+    QVERIFY(macros.apply("circle"));
+    prog.setLastParam("dimmer");
+    const QVariantList selection = prog.selection();
+    const QList<FXScene::Layer> layers = prog.fxLayerList();
+    const QList<SceneValue> values = prog.sceneValues();
+    auto untouched = [&]() {
+        return prog.selection() == selection && prog.fxLayerList() == layers && prog.sceneValues() == values &&
+               prog.lastParam() == QLatin1String("dimmer") && prog.blind() == false;
+    };
+
+    // (what goes out for the group: the maker of the scenes is blind)
+    auto out = [&]() {
+        renderFrames(m_doc, 2);
+        QList<int> levels;
+        for (int address = 0; address < 14 * 5; address++)
+            levels.append(renderedValue(m_doc, address));
+        return levels;
+    };
+    const QList<int> quiet = out();
+
+    // not open: nothing is made
+    const int before = int(m_doc->functions().count());
+    QCOMPARE(macros.createScene("chase", "", "x"), -1);
+
+    QStringList params;
+    for (const QVariant &p : macros.openAside(group))
+        params.append(p.toMap().value("key").toString());
+    QVERIFY2(params.contains("dimmer") && params.contains("zoom") && params.contains("pantilt"), qPrintable(params.join(' ')));
+    // (the preview: the fixtures of the group, not the one selected)
+    QCOMPARE(int(macros.sample("plan-spiral", 0, "dimmer").value("dots").toList().count()), 4);
+
+    QSignalSpy told(&prog, &Programmer::message);
+    // by its own parameters, on the one chosen, over the plan, a movement
+    struct Case { QString id; QString param; };
+    for (const Case &c : { Case{ "chase", "zoom" }, Case{ "plan-spiral", "dimmer" }, Case{ "plan-burst", "zoom" }, Case{ "circle", "" } })
+    {
+        const int id = macros.createScene(c.id, c.param, "Front · " + c.id);
+        FXScene *made = qobject_cast<FXScene *>(m_doc->function(quint32(id)));
+        QVERIFY2(made != nullptr, qPrintable(c.id));
+        QCOMPARE(made->name(), "Front · " + c.id);
+        QCOMPARE(made->priority(), 7);
+
+        hand.clear();
+        hand.selectFixtures(members);
+        QVERIFY(byHand.apply(c.id, { { "param", c.param } }));
+        FXScene *recorded = qobject_cast<FXScene *>(m_doc->function(quint32(hand.recordScene("by hand"))));
+        QVERIFY(recorded != nullptr);
+        QVERIFY2(made->layers() == recorded->layers() && made->layers().isEmpty() == false, qPrintable(c.id));
+        QVERIFY2(made->values() == recorded->values(), qPrintable(c.id));
+        QCOMPARE(made->fixtures(), recorded->fixtures());
+        QCOMPARE(made->layers().first().fixtures, four);
+        hand.clear();
+        QVERIFY2(untouched() && out() == quiet, qPrintable(c.id));
+    }
+    // (the protected one stays out, and it is said)
+    QVERIFY(told.count() > 0);
+    QCOMPARE(int(m_doc->functions().count()), before + 8);
+
+    // nothing to move there, pan/tilt for any parameter, a group gone: no scene
+    macros.openAside(jets);
+    QCOMPARE(macros.createScene("circle", "", "x"), -1);
+    macros.openAside(group);
+    QCOMPARE(macros.createScene("plan-spiral", "pantilt", "x"), -1);
+    m_patch->deleteGroup(quint32(jets));
+    QVERIFY(macros.openAside(jets).isEmpty());
+    QCOMPARE(macros.createScene("chase", "", "x"), -1);
+    QCOMPARE(int(m_doc->functions().count()), before + 8);
+    // every fixture
+    macros.openAside(-1);
+    const FXScene *all = qobject_cast<FXScene *>(m_doc->function(quint32(macros.createScene("chase", "", "All"))));
+    QVERIFY(all != nullptr);
+    QCOMPARE(int(all->layers().first().fixtures.count()), 5);
+    QVERIFY(untouched());
+
+    // closed: the macros go on the selection again
+    macros.closeAside();
+    QCOMPARE(int(macros.sample("plan-spiral", 0, "dimmer").value("dots").toList().count()), 1);
+    QVERIFY(macros.apply("chase"));
+    QVERIFY(prog.fxLayerList() != layers);
+}
+
+void Backend_Test::fxMacroDialogOnScreen()
+{
+    // The real FxMacroDialog with the real browser, theme, programmer and
+    // macros: the group and the parameter; a click makes the scene, tells its
+    // ID, puts it in its folder and closes; no menus; closed, the macros go
+    // on the selection of the programmer again
+    ScopedTestSettings scoped;
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Wash RGBW", "14ch Extended", "Wash", 0, 1, 4), 4);
+    const QVariantList all = fxbByAddress(m_doc);
+    const int group = m_patch->createGroup("Front", { all.at(0), all.at(1) });
+    QVERIFY(group >= 0);
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    prog.setPatch(m_patch);
+    EffectEditor effects(m_doc, &prog, &zones);
+    FxMacros macros(&prog);
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    macros.setFilePath(dir.filePath("macros.json"));
+    const int functionCount = int(m_doc->functions().count());
+
+    QTemporaryDir moduleDir;
+    QVERIFY(moduleDir.isValid());
+    const QString module = moduleDir.filePath(QStringLiteral("DMXTotalControl"));
+    QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
+    QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
+    for (const char *name : { "components/FxMacroDialog.qml", "programmer/FxMacroBrowser.qml", "programmer/fxbrowser.js",
+                              "components/FxShape.qml", "components/fxshapes.js", "components/AppButton.qml",
+                              "components/IconLabel.qml", "components/ActionMenu.qml", "components/AppMenu.qml",
+                              "components/ActionMenuItem.qml", "components/MenuHeader.qml", "components/MenuSection.qml",
+                              "components/TextPrompt.qml", "components/AppFileDialog.qml", "Theme.qml" })
+    {
+        const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
+        const QFileInfo info(source);
+        QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + info.fileName()), name);
+        if (info.suffix() == QLatin1String("qml") && info.baseName() != QLatin1String("Theme"))
+            qmldir += QString("%1 1.0 %1.qml\n").arg(info.baseName());
+    }
+    QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"), qmldir));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
+    QVERIFY(writeUtf8(module + QStringLiteral("/Backend/Core.qml"), QStringLiteral(R"QML(pragma Singleton
+import QtQuick
+
+QtObject {
+    readonly property QtObject settings: QtObject { readonly property string theme: "dark" }
+    readonly property var programmer: realProgrammer
+    readonly property var effects: realEffects
+    readonly property var fxMacros: realMacros
+    readonly property var patch: realPatch
+    readonly property bool stopFading: false
+    property string folders: ""
+    function setFunctionFolder(ids, folder) { folders += ids.join() + "=" + folder }
+    function dialogFolder(kind) { return "" }
+    function dialogUsed(kind, file) { }
+}
+)QML")));
+    QVERIFY(writeUtf8(moduleDir.filePath(QStringLiteral("dialog.qml")), QStringLiteral(R"QML(
+import QtQuick
+import DMXTotalControl
+import DMXTotalControl.Backend
+
+Item {
+    id: root
+    width: 700
+    height: 700
+    property var made: []
+    readonly property string folders: Core.folders
+    readonly property bool opened: dialog.opened
+    function show() { dialog.open() }
+    function hide() { dialog.close() }
+    function pick(id) { dialog.pickGroup(id) }
+    function group() { return dialog.groupId }
+    function madeText() { return made.join() }
+    FxMacroDialog { id: dialog; onCreated: (id) => root.made = root.made.concat([id]) }
+}
+)QML")));
+
+    qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
+    QQuickView view;
+    QStringList warnings;
+    view.engine()->setOutputWarningsToStandardError(false);
+    connect(view.engine(), &QQmlEngine::warnings, &view, [&warnings](const QList<QQmlError> &errors) {
+        for (const QQmlError &error : errors)
+            warnings << error.toString();
+    });
+    view.engine()->addImportPath(moduleDir.path());
+    view.rootContext()->setContextProperty(QStringLiteral("realProgrammer"), &prog);
+    view.rootContext()->setContextProperty(QStringLiteral("realEffects"), &effects);
+    view.rootContext()->setContextProperty(QStringLiteral("realMacros"), &macros);
+    view.rootContext()->setContextProperty(QStringLiteral("realPatch"), m_patch);
+    view.setResizeMode(QQuickView::SizeRootObjectToView);
+    view.resize(700, 700);
+    view.setSource(QUrl::fromLocalFile(moduleDir.filePath(QStringLiteral("dialog.qml"))));
+    QStringList errors;
+    for (const QQmlError &error : view.errors())
+        errors << error.toString();
+    QVERIFY2(view.status() == QQuickView::Ready, qPrintable(errors.join('\n')));
+    view.show();
+    view.requestActivate();
+    QVERIFY(QTest::qWaitForWindowActive(&view));
+    QQuickItem *root = view.rootObject();
+    auto item = [&view](const QString &name) { return quickItemNamed(view.contentItem(), name); };
+    auto shown = [&item](const QString &name) { return item(name) != nullptr && item(name)->isVisible(); };
+    auto click = [&](const QString &name, Qt::MouseButton button = Qt::LeftButton) {
+        QQuickItem *at = item(name);
+        if (at == nullptr || at->isVisible() == false)
+            return false;
+        QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
+        view.update();
+        frames.wait(3000);
+        QTest::mouseClick(&view, button, Qt::NoModifier, at->mapToScene(QPointF(at->width() / 2, at->height() / 2)).toPoint());
+        return true;
+    };
+    auto made = [root]() {
+        QVariant text;
+        QMetaObject::invokeMethod(root, "madeText", Q_RETURN_ARG(QVariant, text));
+        return text.toString();
+    };
+
+    // (closed: its tiles are not even there)
+    QVERIFY(item("fxMacroBrowser") == nullptr);
+    QVERIFY(QMetaObject::invokeMethod(root, "show"));
+    QTRY_VERIFY(root->property("opened").toBool());
+    QTRY_VERIFY(shown("macroTile_chase"));
+    // every fixture, the dimmer
+    QCOMPARE(item("macroGroupBox")->property("currentText").toString(), QString("All fixtures"));
+    QCOMPARE(item("macroParamBox")->property("currentText").toString(), QString("Dimmer"));
+    QVERIFY(QMetaObject::invokeMethod(root, "pick", Q_ARG(QVariant, QVariant(group))));
+    QCOMPARE(item("macroGroupBox")->property("currentText").toString(), QString("Front"));
+    // no menus here: neither the ⋯ of the library, nor of a tile, nor a right
+    // click (the intensity ones: that tile is not under the fold)
+    QTRY_VERIFY(shown("macroChip_intensity"));
+    QVERIFY(click("macroChip_intensity"));
+    QTRY_VERIFY(shown("macroTile_circle") == false && shown("macroTile_dimmer-wave"));
+    QVERIFY(shown("libraryMore") == false && shown("macroMore_dimmer-wave") == false && shown("saveMacro") == false);
+    QVERIFY(click("macroTile_dimmer-wave", Qt::RightButton));
+    QVERIFY(item("fxMacroBrowser")->property("menuOpen").toBool() == false);
+    QCOMPARE(int(m_doc->functions().count()), functionCount);
+
+    QVERIFY(click("macroTile_dimmer-wave"));
+    QTRY_VERIFY(root->property("opened").toBool() == false);
+    QCOMPARE(int(m_doc->functions().count()), functionCount + 1);
+    const FXScene *scene = qobject_cast<FXScene *>(m_doc->function(made().toUInt()));
+    QVERIFY2(scene != nullptr, qPrintable(made()));
+    QVERIFY2(scene->name().endsWith(QString::fromUtf8(" · Front")), qPrintable(scene->name()));
+    QCOMPARE(int(scene->layers().first().fixtures.count()), 2);
+    QCOMPARE(root->property("folders").toString(), made() + "=FX macros");
+    QVERIFY(prog.fxLayerList().isEmpty() && prog.selection().isEmpty());
+    // closed: the macros see the programmer again (nothing selected: no scene)
+    QCOMPARE(macros.createScene("chase", "", "x"), -1);
+
+    // the next time, the group of before; Cancel makes nothing
+    QVERIFY(QMetaObject::invokeMethod(root, "show"));
+    QTRY_VERIFY(root->property("opened").toBool());
+    QVariant last;
+    QMetaObject::invokeMethod(root, "group", Q_RETURN_ARG(QVariant, last));
+    QCOMPARE(last.toInt(), group);
+    QVERIFY(click("macroCancel"));
+    QTRY_VERIFY(root->property("opened").toBool() == false);
+    QCOMPARE(int(m_doc->functions().count()), functionCount + 1);
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 }
 
 #include "backend_test.moc"
