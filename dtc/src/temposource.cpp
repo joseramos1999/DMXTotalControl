@@ -36,6 +36,7 @@
 #include "drivecontrol.h"
 #include "mastertimer.h"
 #include "sessionlog.h"
+#include "clockout.h"
 #include "doc.h"
 
 #define KSettingTempoSource QStringLiteral("live/tempoSource")
@@ -91,6 +92,7 @@ TempoSource::TempoSource(Doc *doc, DriveControl *drive, QObject *parent)
     : QObject(parent)
     , m_doc(doc)
     , m_drive(drive)
+    , m_clockOut(new ClockOut(doc->masterTimer(), this))
     , m_source(QStringLiteral("tap"))
     , m_held(false)
     , m_midi(false)
@@ -219,6 +221,11 @@ void TempoSource::halfBeat()
     timer->anchorBeat(false, std::fmod(timer->beatPosition() + 0.5, 1.0));
 }
 
+void TempoSource::sendClockTo(const QHash<quint32, QObject *> &targets)
+{
+    m_clockOut->setTargets(targets);
+}
+
 quint16 TempoSource::port() const
 {
     return m_server != nullptr ? m_server->serverPort() : 0;
@@ -261,9 +268,11 @@ void TempoSource::heard(qint64 at, double bpm)
         io->setBpm(qRound(bpm * 10.0) / 10.0);
 }
 
-void TempoSource::slotInputValueChanged(quint32, quint32 channel, uchar value, const QString &key)
+void TempoSource::slotInputValueChanged(quint32 universe, quint32 channel, uchar value, const QString &key)
 {
-    if (m_midi && channel == KMidiBeatChannel && value > 0 && key == QLatin1String("beat"))
+    // (never its own clock, that a virtual port gives back)
+    if (m_midi && channel == KMidiBeatChannel && value > 0 && key == QLatin1String("beat")
+        && m_clockOut->sendsTo(universe) == false)
         beat(0.0);
 }
 

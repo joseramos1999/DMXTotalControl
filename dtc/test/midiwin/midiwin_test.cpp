@@ -276,6 +276,7 @@ private slots:
     void feedbackPortNeverGetsOldNumberData();
     // a MIDI clock: a beat on the first clock after a start, then each 24
     void clockBeats();
+    void clockOut();
 
 private:
     QTemporaryDir m_dir;
@@ -526,6 +527,28 @@ void MidiWin_Test::openRules()
     QVERIFY(plugin->openInput(0, 2));
     plugin->setParameter(2, 0, QLCIOPlugin::Input, "midichannel", 15);
     QCOMPARE(input(plugin.get(), KPad)->midiChannel(), 15);
+}
+
+void MidiWin_Test::clockOut()
+{
+    // the bytes of a MIDI clock: to the port its universe opened, only
+    edcPorts();
+    auto plugin = newPlugin();
+    const auto send = [&plugin](quint32 universe, int message) {
+        return QMetaObject::invokeMethod(plugin.get(), "sendRealtime", Qt::DirectConnection,
+                                         Q_ARG(quint32, universe), Q_ARG(int, message));
+    };
+    QVERIFY(send(3, 0xF8));
+    QVERIFY(plugin->openOutput(1, 3));
+    FakeWinmm::takeLog();
+    QVERIFY(send(3, 0xFA) && send(3, 0xF8) && send(4, 0xF8));
+    const QStringList log = FakeWinmm::takeLog().filter("short");
+    QCOMPARE(log.size(), 2);
+    QVERIFY2(log.first().endsWith(" fa0000", Qt::CaseInsensitive) && log.last().endsWith(" f80000", Qt::CaseInsensitive), qPrintable(log.join(", ")));
+    plugin->closeOutput(1, 3);
+    FakeWinmm::takeLog();
+    QVERIFY(send(3, 0xF8));
+    QVERIFY(FakeWinmm::takeLog().isEmpty());
 }
 
 void MidiWin_Test::clockBeats()

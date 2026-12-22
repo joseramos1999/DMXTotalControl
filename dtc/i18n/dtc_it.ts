@@ -8342,6 +8342,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <source>127.0.0.1 only reaches this computer: for another one, turn on the device with the address of your network card</source>
         <translation>127.0.0.1 raggiunge solo questo computer: per un altro, attiva il dispositivo con l’indirizzo della tua scheda di rete</translation>
     </message>
+    <message>
+        <source>Send the tempo</source>
+        <translation>Invia il tempo</translation>
+    </message>
+    <message>
+        <source>The BPM of the show as a MIDI clock, for the video program or any other that follows one. Its feedback has to be on</source>
+        <translation>Il BPM dello show come clock MIDI, per il programma video o qualsiasi altro che ne segua uno. Il suo feedback deve essere attivo</translation>
+    </message>
 </context>
 <context>
     <name>MatrixDialog</name>

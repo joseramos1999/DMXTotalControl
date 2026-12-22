@@ -36,6 +36,7 @@
  *   "sysex <line> <HEX>"           a SysEx (OutputPatch::sendSysEx)
  *   "feedback <line> <channel> <value>"
  *   "param <line> <name>=<value>"  an output parameter (kept, as QLCIOPlugin does)
+ *   "realtime <universe> <HEX>"    a byte of a MIDI clock (sendRealtime())
  *
  * Parte 2 · 4 (w8): the MIDI ports that come and go, as the Windows MIDI
  * plugin. Dynamic properties a test sets:
@@ -120,6 +121,9 @@ public slots:
      *  path) names that device (MidiLineMatch::interfaceKey()) is lost, as
      *  loseDevice(). @return whether one was */
     bool interfaceRemoved(const QString &path);
+
+    /** As MidiPlugin::sendRealtime(), from any thread: noted in this one */
+    void sendRealtime(quint32 universe, int message);
 
 signals:
     /** As MidiPlugin::deviceLost(): a port lost while open */

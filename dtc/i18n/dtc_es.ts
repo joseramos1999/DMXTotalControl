@@ -8343,6 +8343,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>127.0.0.1 only reaches this computer: for another one, turn on the device with the address of your network card</source>
         <translation>127.0.0.1 solo llega a este ordenador: para otro, activa el dispositivo con la dirección de tu tarjeta de red</translation>
     </message>
+    <message>
+        <source>Send the tempo</source>
+        <translation>Enviar el tempo</translation>
+    </message>
+    <message>
+        <source>The BPM of the show as a MIDI clock, for the video program or any other that follows one. Its feedback has to be on</source>
+        <translation>El BPM del show como reloj MIDI, para el programa de vídeo o cualquier otro que siga uno. Su feedback tiene que estar activado</translation>
+    </message>
 </context>
 <context>
     <name>MatrixDialog</name>

@@ -30,6 +30,7 @@
 
 class DriveControl;
 class QTcpServer;
+class ClockOut;
 class QTcpSocket;
 class Doc;
 
@@ -73,6 +74,10 @@ public:
     /** The beats of the show half a beat further on */
     Q_INVOKABLE void halfBeat();
 
+    /** Send the tempo as a MIDI clock to the devices of these universes
+     *  ($targets: the plugin of each one) */
+    void sendClockTo(const QHash<quint32, QObject *> &targets);
+
     /** The port the DJ program connects to (0: not listening) */
     quint16 port() const;
 
@@ -94,6 +99,7 @@ private:
 private:
     Doc *m_doc;
     DriveControl *m_drive;
+    ClockOut *m_clockOut;
     QString m_source;
     bool m_locked = false;
     /** Of the source to the show: 2 is twice as fast */

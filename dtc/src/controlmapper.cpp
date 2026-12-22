@@ -78,6 +78,8 @@
 
 // the MIDI channel in the 4 top bits of an input channel (OMNI mode)
 #define MIDI_OMNI 16
+// a parameter of the feedback patch of a MIDI device: it gets the tempo
+#define KParameterClock "dtcClockOut"
 #define MONITOR_SIZE 200
 
 /** A motorised fader the hand moves gets no feedback until it has been still
@@ -316,6 +318,7 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
     // opening a show adds its universes before it patches them: the devices
     // are read again once it is loaded
     connect(m_core->doc(), SIGNAL(loaded()), this, SIGNAL(devicesChanged()));
+    connect(this, &ControlMapper::devicesChanged, this, &ControlMapper::updateClockOut);
     // the LEDs of a device go off before its universe goes
     if (m_core->io() != nullptr)
         connect(m_core->io(), &IOManager::universeAboutToBeRemoved, this, &ControlMapper::slotUniverseAboutToBeRemoved);
@@ -451,6 +454,7 @@ QVariantList ControlMapper::devices() const
             device.insert("enabled", universe >= 0);
             device.insert("universe", universe);
             device.insert("feedback", feedback != nullptr && feedback->isPatched());
+            device.insert("clock", enabled.value(key).value("clock").toBool());
             device.insert("canFeedback", outputs.contains(lines.at(line)) || kindOfPlugin(plugin) == "osc");
             device.insert("controller", controllerOf(lines.at(line)));
             if (universe >= 0 && kindOfPlugin(plugin) == "osc")
@@ -517,6 +521,8 @@ QList<QVariantMap> ControlMapper::enabledDevices() const
         device.insert("enabled", true);
         device.insert("universe", int(u));
         device.insert("feedback", leds);
+        device.insert("clock", leds && kindOfPlugin(plugin) == "midi" &&
+                               feedback->getPluginParameters().value(KParameterClock).toBool());
         device.insert("controller", controllerOf(name));
         device.insert("waiting", waiting);
         device.insert("ledsWaiting", waiting == false && leds && feedback->lineGone());
@@ -1501,6 +1507,35 @@ void ControlMapper::setDeviceFeedback(const QString &key, bool enabled)
     // (Parte 2 · 4: what it is now, without telling it)
     rebuildPresence();
     emit devicesChanged();
+}
+
+void ControlMapper::setDeviceClock(const QString &key, bool enabled)
+{
+    const int universe = universeOf(key);
+    OutputPatch *feedback = universe >= 0 ? m_core->doc()->inputOutputMap()->feedbackPatch(quint32(universe)) : nullptr;
+    if (feedback != nullptr && feedback->isPatched() && kindOfPlugin(key.section('|', 0, 0)) == "midi")
+    {
+        feedback->setPluginParameter(KParameterClock, enabled);
+        m_core->doc()->setModified();
+    }
+    emit devicesChanged();
+}
+
+void ControlMapper::updateClockOut()
+{
+    // (closing: it goes before the universes)
+    if (m_core->tempo() == nullptr)
+        return;
+    QHash<quint32, QObject *> targets;
+    for (const QVariantMap &device : enabledDevices())
+    {
+        const quint32 universe = device.value("universe").toUInt();
+        // (one that isn't there: its Start when it comes back)
+        if (device.value("clock").toBool() && device.value("waiting").toBool() == false &&
+            device.value("ledsWaiting").toBool() == false)
+            targets.insert(universe, m_core->doc()->inputOutputMap()->feedbackPatch(universe)->plugin());
+    }
+    m_core->tempo()->sendClockTo(targets);
 }
 
 void ControlMapper::setOscPorts(const QString &key, const QVariantMap &ports)

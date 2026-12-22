@@ -134,7 +134,7 @@ Item {
     function readDevices() {
         fillRows(deviceRows, Core.mapping.devices.map(d => ({
             devKey: d.key, devName: d.name || "", plugin: d.plugin || "", kind: d.kind || "", inputOn: !!d.enabled,
-            universe: d.universe, feedbackOn: !!d.feedback, canFeedback: !!d.canFeedback,
+            universe: d.universe, feedbackOn: !!d.feedback, canFeedback: !!d.canFeedback, clockOn: !!d.clock,
             controller: d.controller || "", group: d.group || "",
             // (Parte 2 · 4: an enabled device whose port isn't there, its
             // LEDs' port that isn't, a port there that doesn't open, the
@@ -417,6 +417,7 @@ Item {
                     required property int universe
                     required property bool feedbackOn
                     required property bool canFeedback
+                    required property bool clockOn
                     required property string controller
                     required property bool waiting
                     required property bool ledsWaiting
@@ -668,6 +669,19 @@ Item {
                             enabled: deviceRow.inputOn
                             checked: deviceRow.feedbackOn
                             onToggled: { Core.mapping.setDeviceFeedback(deviceRow.devKey, checked); checked = Qt.binding(() => deviceRow.feedbackOn) }
+                        }
+                        // (a virtual port to another program: no known controller follows a clock)
+                        Text { text: qsTr("Send the tempo"); color: Theme.textDim; visible: clockSwitch.visible }
+                        AppSwitch {
+                            id: clockSwitch
+                            objectName: "clockSwitch"
+                            visible: deviceRow.kind === "midi" && deviceRow.canFeedback && deviceRow.controller.length === 0
+                            enabled: deviceRow.inputOn && deviceRow.feedbackOn
+                            checked: deviceRow.clockOn
+                            onToggled: { Core.mapping.setDeviceClock(deviceRow.devKey, checked); checked = Qt.binding(() => deviceRow.clockOn) }
+                            ToolTip.text: qsTr("The BPM of the show as a MIDI clock, for the video program or any other that follows one. Its feedback has to be on")
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 500
                         }
                     }
                 }

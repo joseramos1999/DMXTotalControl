@@ -98,6 +98,17 @@ bool MidiPlugin::interfaceRemoved(const QString &path)
 #endif
 }
 
+void MidiPlugin::sendRealtime(quint32 universe, int message)
+{
+    QMutexLocker locker(&m_devicesMutex);
+    const QList<MidiOutputDevice*> devices = m_enumerator->outputDevices();
+    for (MidiOutputDevice *dev : devices)
+    {
+        if (dev->isOpen() && dev->openUniverse() == universe)
+            dev->writeFeedback(uchar(message), 0, 0);
+    }
+}
+
 MidiPlugin::~MidiPlugin()
 {
     qDebug() << Q_FUNC_INFO;

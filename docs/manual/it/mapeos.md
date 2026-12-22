@@ -193,6 +193,16 @@ Non provato sui controller.
 
 Un controllo o un pulsante invia quando lo premi; quando lo rilasci non invia nulla. I messaggi di una scena si salvano nello show, ma non si copiano quando la duplichi. Quando recuperi ciò che suonava, i suoi messaggi di avvio partono di nuovo; quando aggiorni una scena che suona, no.
 
+### Inviare il tempo dello show
+
+Un dispositivo MIDI può ricevere il BPM dello show come **clock MIDI**: così il programma video o una drum machine vanno insieme alle luci. In **Dispositivi**, attiva il suo ingresso, il suo feedback e **«Invia il tempo»**. Si salva nello show. I controller che il programma conosce non hanno questa opzione.
+
+- Per un altro programma di questo computer serve una porta MIDI virtuale. In quel programma, scegli la porta come clock in ingresso.
+- Quando lo attivi, riceve uno «Start» sul primo tempo della battuta successiva. **«Sull’1»** ne invia un altro in quel momento.
+- Se usi il **Tap**, il clock raggiunge il nuovo battito in un paio di tempi, senza salti.
+
+Non provato con un programma video.
+
 ### Shift e banchi
 
 Con **Shift**, un pad o un fader può fare due cose. Mappa un tasto del controller su «Shift: tenendolo premuto, i controlli fanno altro». Finché lo tieni premuto:

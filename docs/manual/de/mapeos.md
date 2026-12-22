@@ -193,6 +193,16 @@ Nicht an den Controllern getestet.
 
 Ein Bedienelement oder eine Taste sendet beim Drücken; beim Loslassen geht nichts raus. Die Nachrichten einer Szene werden in der Show gespeichert, beim Duplizieren aber nicht kopiert. Beim Zurückholen dessen, was lief, werden ihre Startnachrichten noch einmal gesendet; beim Aktualisieren einer laufenden Szene nicht.
 
+### Das Tempo der Show senden
+
+Ein MIDI-Gerät kann das BPM der Show als **MIDI-Clock** bekommen: Das Videoprogramm oder eine Drum Machine laufen dann mit dem Licht. Schalten Sie unter **Geräte** seinen Eingang, sein Feedback und **„Tempo senden“** ein. Das wird in der Show gespeichert. Die Controller, die das Programm kennt, haben diese Option nicht.
+
+- Für ein anderes Programm auf diesem Computer brauchen Sie einen virtuellen MIDI-Port. Wählen Sie ihn in diesem Programm als Clock-Eingang.
+- Beim Einschalten bekommt es ein „Start“ auf dem ersten Schlag des nächsten Takts. **„Auf die 1“** sendet in diesem Moment ein weiteres.
+- Wenn Sie **Tap** benutzen, erreicht die Clock den neuen Schlag innerhalb von ein, zwei Schlägen, ohne Sprünge.
+
+Nicht mit einem Videoprogramm getestet.
+
 ### Shift und Bänke
 
 Mit **Shift** kann ein Pad oder ein Fader zwei Dinge tun. Ordnen Sie eine Taste des Controllers „Shift: gehalten tun die Bedienelemente etwas anderes“ zu. Solange Sie sie halten:

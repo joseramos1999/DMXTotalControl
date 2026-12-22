@@ -193,6 +193,16 @@ Non testé sur les contrôleurs.
 
 Un contrôle ou un bouton envoie quand vous l’appuyez ; rien ne part quand vous le relâchez. Les messages d’une scène sont enregistrés dans le show, mais ils ne sont pas copiés quand vous la dupliquez. Quand vous ramenez ce qui jouait, ses messages de départ repartent ; quand vous mettez à jour une scène qui joue, non.
 
+### Envoyer le tempo du show
+
+Un appareil MIDI peut recevoir le BPM du show en **horloge MIDI** : le programme vidéo ou une boîte à rythmes vont alors avec les lumières. Dans **Appareils**, activez son entrée, son feedback et **« Envoyer le tempo »**. C’est enregistré dans le show. Les contrôleurs que le programme connaît n’ont pas cette option.
+
+- Pour un autre programme de cet ordinateur, il faut un port MIDI virtuel. Dans ce programme, choisissez le port comme horloge d’entrée.
+- À l’activation, il reçoit un « Start » au premier temps de la mesure suivante. **« Sur le 1 »** en envoie un autre à cet instant.
+- Si vous utilisez le **Tap**, l’horloge rejoint la nouvelle pulsation en un ou deux temps, sans saut.
+
+Non testé avec un programme vidéo.
+
 ### Shift et banques
 
 Avec **Shift**, un pad ou un fader peut faire deux choses. Mappez un bouton du contrôleur sur « Shift : maintenu, les contrôles font autre chose ». Tant que vous le maintenez :

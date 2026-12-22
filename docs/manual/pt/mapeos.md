@@ -193,6 +193,16 @@ Não foi testado nos controladores.
 
 Um controle ou um botão envia quando você o pressiona; ao soltá-lo não envia nada. As mensagens de uma cena são salvas no show, mas não são copiadas quando você a duplica. Ao recuperar o que estava tocando, as mensagens de início são enviadas de novo; ao atualizar uma cena que está tocando, não.
 
+### Enviar o tempo do show
+
+Um dispositivo MIDI pode receber o BPM do show como **relógio MIDI**: assim o programa de vídeo ou uma bateria eletrônica vão junto com as luzes. Em **Dispositivos**, ative a entrada, o feedback e **“Enviar o tempo”** dele. Isso é salvo no show. Os controladores que o programa conhece não têm essa opção.
+
+- Para outro programa deste computador é preciso uma porta MIDI virtual. Nesse programa, escolha a porta como relógio de entrada.
+- Ao ativá-lo, ele recebe um “Start” no primeiro tempo do compasso seguinte. **“No 1”** envia outro nesse momento.
+- Se você usa o **Tap**, o relógio chega ao pulso novo em um par de tempos, sem saltos.
+
+Não foi testado com um programa de vídeo.
+
 ### Shift e bancos
 
 Com **Shift**, um pad ou um fader pode fazer duas coisas. Mapeie um botão do controlador para “Shift: ao mantê-lo, os controles fazem outra coisa”. Enquanto você o mantém:

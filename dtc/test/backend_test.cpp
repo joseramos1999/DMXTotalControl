@@ -90,6 +90,7 @@
 #include <QtGui/private/qzipreader_p.h>
 #endif
 #include <memory>
+#include "clockout.h"
 #include "commandline.h"
 #include "qlcchannel.h"
 #include "qlccapability.h"
@@ -2820,6 +2821,7 @@ private slots:
     void sendMessages();
     void oscDevicePorts();
     void sendMessagesWired();
+    void tempoOut();
 
 private:
     Doc *m_doc = nullptr;
@@ -107863,6 +107865,183 @@ Item {
     QCOMPARE(kept("stop").count(), 2);
     QCOMPARE(kept("stop").at(0).toObject().value("oscPath").toString(), QString("/clip2"));
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
+}
+
+void Backend_Test::tempoOut()
+{
+    // The tempo of the show as a MIDI clock, to the devices that ask for it.
+    // Its pulses: 24 a beat, and after the TAP moved the beat none is lost
+    // and none comes in a burst
+    ClockPulses clock;
+    double beat = 8.3, since = 0.0, longest = 0.0, shortest = 0.0;
+    int pulses = 0, starts = 0, bars = 0;
+    const auto go = [&](int ms, double bpm, double origin) {
+        pulses = starts = bars = 0;
+        longest = 0.0;
+        shortest = 1000.0;
+        for (int i = 0; i < ms; i++)
+        {
+            beat += bpm / 60000.0;
+            const ClockPulses::Step step = clock.advance(1.0, beat, bpm, origin);
+            since += 1.0;
+            pulses += step.pulses;
+            starts += step.start ? 1 : 0;
+            bars += step.bar >= 0 ? 1 : 0;
+            if (step.pulses == 0)
+                continue;
+            longest = qMax(longest, since);
+            shortest = qMin(shortest, step.pulses > 1 ? 0.0 : since);
+            since = 0.0;
+        }
+    };
+    go(30, 120.0, 0.0);
+    go(4000, 120.0, 0.0);
+    QVERIFY2(qAbs(pulses - 192) <= 1 && longest <= 22.0 && shortest >= 20.0, qPrintable(QString("%1 %2 %3").arg(pulses).arg(longest).arg(shortest)));
+    QCOMPARE(starts, 0);
+    QCOMPARE(bars, 2);
+    beat += 0.3;
+    go(4000, 120.0, 0.0);
+    QVERIFY2(qAbs(pulses - 199) <= 1 && longest <= 22.0 && shortest >= 16.0, qPrintable(QString("%1 %2 %3").arg(pulses).arg(longest).arg(shortest)));
+    beat -= 0.4;
+    go(4000, 120.0, 0.0);
+    QVERIFY2(qAbs(pulses - 182) <= 1 && longest <= 28.0 && shortest >= 20.0, qPrintable(QString("%1 %2 %3").arg(pulses).arg(longest).arg(shortest)));
+    go(4000, 60.0, 0.0);
+    QVERIFY(qAbs(pulses - 96) <= 1);
+    // «On the 1»: a start, and its pulse, at once
+    beat = 50.0;
+    go(1, 120.0, 50.0);
+    QCOMPARE(starts, 1);
+    QCOMPARE(pulses, 1);
+    go(1990, 120.0, 50.0);
+    QCOMPARE(starts, 0);
+    QCOMPARE(pulses, 95);
+    QCOMPARE(bars, 0);
+    go(20, 120.0, 50.0);
+    QCOMPARE(bars, 1);
+    // its thread slept: a few pulses, not all of them
+    beat += 0.4;
+    QVERIFY(clock.advance(200.0, beat, 120.0, 50.0).pulses <= 4);
+    // the computer slept: who follows it is off the beat
+    beat += 40.0;
+    QVERIFY(clock.advance(1.0, beat, 120.0, 50.0).lost);
+    QVERIFY(clock.advance(1.0, beat, 120.0, 50.0).lost == false);
+
+    {
+        // a device that goes: nothing to it, and its start again once it is back
+        ScopedTestSettings settings;
+        ScopedAppData data;
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "Other synth" }, { "Other synth" });
+        QVERIFY(midi != nullptr);
+        core.setBpm(240);
+        core.mapping()->setDeviceEnabled("Test MIDI|Other synth", true);
+        core.mapping()->setDeviceClock("Test MIDI|Other synth", true);
+        QStringList got;
+        const auto starts = [&]() {
+            got << takeSent(midi).filter("realtime");
+            return got.filter(" FA").count();
+        };
+        QTRY_COMPARE_WITH_TIMEOUT(starts(), 1, 5000);
+        QVERIFY(w8Ports(midi, { "Other pad" }, { "Other pad" }));
+        const auto silent = [&]() {
+            starts();
+            got.clear();
+            QTest::qWait(200);
+            starts();
+            return got.isEmpty();
+        };
+        QTRY_VERIFY(silent());
+        QVERIFY(w8Ports(midi, { "Other synth" }, { "Other synth" }));
+        QTRY_COMPARE_WITH_TIMEOUT(starts(), 1, 5000);
+    }
+
+    /* the device */
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    QLCIOPlugin *plugin = loadTestMidi(core);
+    QVERIFY(plugin != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setDeviceEnabled(KTestMidiPort, true);
+    const auto device = [mapper]() {
+        for (const QVariant &v : mapper->devices())
+            if (v.toMap().value("key").toString() == KTestMidiPort)
+                return v.toMap();
+        return QVariantMap();
+    };
+    QVERIFY(device().value("feedback").toBool() && device().value("clock").toBool() == false);
+    const quint32 universe = device().value("universe").toUInt();
+    const QString start = QString("realtime %1 FA").arg(universe), pulse = QString("realtime %1 F8").arg(universe);
+    QStringList got;
+    const auto more = [&]() {
+        got << takeSent(plugin).filter("realtime");
+        return got;
+    };
+    const auto silent = [&]() {
+        // (what was on its way)
+        QTest::qWait(50);
+        more();
+        got.clear();
+        QTest::qWait(200);
+        return more().isEmpty();
+    };
+    QVERIFY(silent());
+    QTemporaryDir dir;
+    const QUrl without = QUrl::fromLocalFile(dir.filePath("Without.qxw")), show = QUrl::fromLocalFile(dir.filePath("Clock.qxw"));
+    QVERIFY(core.saveShow(without));
+    core.setBpm(240);
+    core.doc()->resetModified();
+    mapper->setDeviceClock(KTestMidiPort, true);
+    QVERIFY(core.doc()->isModified());
+    QVERIFY(device().value("clock").toBool());
+    // its start, on the first beat of a bar, and a pulse after it
+    QTRY_VERIFY_WITH_TIMEOUT(more().contains(start), 5000);
+    QTRY_VERIFY(more().size() > got.indexOf(start) + 1);
+    QCOMPARE(got.at(got.indexOf(start) + 1), pulse);
+    got.clear();
+    QElapsedTimer time;
+    time.start();
+    QTest::qWait(1500);
+    const double expected = double(time.elapsed()) * 240.0 / 60000.0 * 24.0;
+    QVERIFY2(qAbs(more().size() - expected) < expected * 0.25, qPrintable(QString("%1 of %2").arg(got.size()).arg(expected)));
+    QVERIFY(got.contains(start) == false);
+    core.doc()->masterTimer()->anchorBeat(true);
+    QTRY_VERIFY(more().contains(start));
+
+    // a virtual port gives it back: not a clock to follow
+    core.tempo()->setSource("midi");
+    const auto beatFrom = [&core](quint32 from) {
+        return QMetaObject::invokeMethod(core.tempo(), "slotInputValueChanged", Qt::DirectConnection, Q_ARG(quint32, from),
+                                         Q_ARG(quint32, 530), Q_ARG(uchar, 255), Q_ARG(QString, "beat"));
+    };
+    QVERIFY(beatFrom(universe));
+    QTest::qWait(50);
+    QVERIFY(core.tempo()->locked() == false);
+    QVERIFY(beatFrom(universe + 1));
+    QTRY_VERIFY(core.tempo()->locked());
+    core.tempo()->setSource("tap");
+
+    // kept in the show: one without it sends none
+    QVERIFY(core.saveShow(show));
+    QVERIFY(core.openShow(without));
+    QVERIFY(device().value("enabled").toBool() && device().value("clock").toBool() == false);
+    QVERIFY(silent());
+    QVERIFY(core.openShow(show));
+    QVERIFY(device().value("clock").toBool());
+    QTRY_VERIFY(more().contains(pulse));
+
+    mapper->setDeviceClock(KTestMidiPort, false);
+    QVERIFY(silent());
+    mapper->setDeviceClock(KTestMidiPort, true);
+    QVERIFY(silent() == false);
+    mapper->setDeviceFeedback(KTestMidiPort, false);
+    QVERIFY(silent());
+    QVERIFY(device().value("clock").toBool() == false);
+
+    const QString page = qmlCode(readUtf8(DTC_QML "/mapping/MappingsPage.qml").remove(QLatin1Char('\r')));
+    const QString clockSwitch = blockAround(page, "AppSwitch", "id: clockSwitch");
+    QVERIFY2(clockSwitch.contains("Core.mapping.setDeviceClock(deviceRow.devKey, checked)") && clockSwitch.contains("checked: deviceRow.clockOn\n")
+             && clockSwitch.contains("enabled: deviceRow.inputOn && deviceRow.feedbackOn\n"), qPrintable(clockSwitch));
 }
 
 #include "backend_test.moc"

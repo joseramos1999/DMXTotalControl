@@ -151,6 +151,9 @@ public:
     static QVariantList sortDevices(const QVariantList &devices);
     Q_INVOKABLE void setDeviceEnabled(const QString &key, bool enabled);
     Q_INVOKABLE void setDeviceFeedback(const QString &key, bool enabled);
+    /** Send the tempo of the show to the MIDI device $key as a MIDI clock
+     *  (its feedback on). Saved in the show, with its patch */
+    Q_INVOKABLE void setDeviceClock(const QString &key, bool enabled);
     /** The OSC device $key, enabled: $ports is { inputPort, feedbackIP,
      *  feedbackPort }, any of them. Saved in the show */
     Q_INVOKABLE void setOscPorts(const QString &key, const QVariantMap &ports);
@@ -751,6 +754,8 @@ private:
     /** What the enabled devices are now, without telling anything (the
      *  start, a show opened, a device enabled) */
     void rebuildPresence();
+    /** The devices with «Send the tempo» on, to TempoSource */
+    void updateClockOut();
     /** A device of enabledDevices() whose state may have changed: told */
     void transition(const QVariantMap &device, const QString &alias);
     /** The buttons of $key (and of any device of its kind) held now are let

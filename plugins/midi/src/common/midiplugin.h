@@ -102,6 +102,9 @@ public slots:
      *  rescanIfChanged(). Windows only; elsewhere false and nothing.
      *  @return whether a port open on it was lost */
     bool interfaceRemoved(const QString &path);
+    /** A message of one byte (a MIDI clock) now to the port $universe opened.
+     *  Any thread. Called by name, as rescanIfChanged() */
+    void sendRealtime(quint32 universe, int message);
 
 signals:
     /** A port was lost while open (winmm closed it, refused a message on a

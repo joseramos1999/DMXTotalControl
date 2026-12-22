@@ -193,6 +193,16 @@ Not tried on the controllers.
 
 A control or a button sends when you press it; nothing goes when you release it. The messages of a scene are saved in the show, but they aren't copied when you duplicate it. Bringing back what was playing sends its start messages again; updating a scene while it plays doesn't.
 
+### Send the tempo of the show
+
+A MIDI device can get the BPM of the show as a **MIDI clock**: the video program or a drum machine then go with the lights. In **Devices**, turn on its input, its feedback and **“Send the tempo”**. It is saved in the show. The controllers the program knows don't have this option.
+
+- For another program on this computer you need a virtual MIDI port. In that program, choose the port as its clock input.
+- When you turn it on, it gets a “Start” on the first beat of the next bar. **“On the 1”** sends another one at that moment.
+- If you use the **Tap**, the clock gets to the new beat within a couple of beats, with no jumps.
+
+Not tried with a video program.
+
 ### Shift and banks
 
 With **Shift**, a pad or a fader can do two things. Map a button of the controller to “Shift: held, the controls do something else”. While you hold it:

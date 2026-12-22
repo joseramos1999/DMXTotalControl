@@ -301,6 +301,13 @@ bool TestMidiPlugin::openFor(const QList<Port> &ports, quint32 line, quint32 uni
     return line < quint32(ports.size()) && ports.at(int(line)).open && ports.at(int(line)).universe == universe;
 }
 
+void TestMidiPlugin::sendRealtime(quint32 universe, int message)
+{
+    QMetaObject::invokeMethod(this, [this, universe, message]() {
+        note(QString("realtime %1 %2").arg(universe).arg(QString::number(message, 16).toUpper()));
+    }, Qt::QueuedConnection);
+}
+
 void TestMidiPlugin::note(const QString &what)
 {
     setProperty("sent", property("sent").toStringList() << what);
