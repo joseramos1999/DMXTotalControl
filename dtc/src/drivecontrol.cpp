@@ -35,6 +35,8 @@
 // pulses closer than this are the same peak
 #define MIN_PULSE_INTERVAL 120
 
+static bool s_inputAllowed = true;
+
 DriveControl::DriveControl(Doc *doc, QObject *parent)
     : QObject(parent)
     , m_doc(doc)
@@ -63,7 +65,12 @@ DriveControl::~DriveControl()
 
 QSharedPointer<AudioCapture> DriveControl::inputCapture() const
 {
-    return m_doc->audioInputCapture();
+    return s_inputAllowed ? m_doc->audioInputCapture() : QSharedPointer<AudioCapture>();
+}
+
+void DriveControl::setInputAllowed(bool allowed)
+{
+    s_inputAllowed = allowed;
 }
 
 bool DriveControl::attachCapture()
@@ -100,7 +107,7 @@ void DriveControl::slotDocClearing()
 
 void DriveControl::slotDocCleared()
 {
-    if (m_pulseEnabled == false && m_beatsWanted == false)
+    if (m_pulseEnabled == false && m_beatsWanted == false && m_bandsWanted == false)
         return;
     if (attachCapture() == false && m_pulseEnabled)
     {
@@ -156,7 +163,7 @@ void DriveControl::setPulseEnabled(bool enable)
     else
     {
         // (the input it listens to: the show may have another one now)
-        if (m_beatsWanted == false)
+        if (m_beatsWanted == false && m_bandsWanted == false)
             detachCapture();
         m_levelTimer->stop();
         slotUpdateLevel();
@@ -171,9 +178,19 @@ bool DriveControl::setBeatsWanted(bool wanted)
     if (wanted && m_capture.isNull() && attachCapture() == false)
         return false;
     m_beatsWanted = wanted;
-    if (wanted == false && m_pulseEnabled == false)
+    if (wanted == false && m_pulseEnabled == false && m_bandsWanted == false)
         detachCapture();
     return true;
+}
+
+void DriveControl::setBandsWanted(bool wanted)
+{
+    // (no input now: with the next one, restartInput)
+    m_bandsWanted = wanted;
+    if (wanted && m_capture.isNull())
+        attachCapture();
+    else if (wanted == false && m_pulseEnabled == false && m_beatsWanted == false)
+        detachCapture();
 }
 
 bool DriveControl::beatsWanted() const
@@ -216,7 +233,7 @@ QStringList DriveControl::audioInputs() const
 
 void DriveControl::restartInput()
 {
-    if (m_pulseEnabled == false && m_beatsWanted == false)
+    if (m_pulseEnabled == false && m_beatsWanted == false && m_bandsWanted == false)
         return;
 
     // the capture stops when nobody listens to it, and opens the input
@@ -233,9 +250,8 @@ void DriveControl::restartInput()
 
 void DriveControl::slotAudioData(double *bands, int size, double maxMagnitude, quint32 power)
 {
-    Q_UNUSED(bands)
-    Q_UNUSED(size)
     Q_UNUSED(maxMagnitude)
+    emit audioBands(bands, size);
 
     // a square root makes quiet music move the meter too
     qreal level = qMin(1.0, qSqrt(qreal(power) / POWER_FULL_SCALE));

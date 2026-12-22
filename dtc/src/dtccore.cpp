@@ -221,6 +221,7 @@ DtcCore::DtcCore(QObject *parent)
     m_timeline->setHeldByFader(heldByFader);
     m_drive = new DriveControl(m_doc, this);
     m_tempo = new TempoSource(m_doc, m_drive, this);
+    m_music = new MusicLevels(m_drive, this);
     m_mixer = new LiveMixer(m_doc, this);
     m_surface->setMixer(m_mixer);
     // the protected special effects (CO2, flames...): the gate of the output
@@ -506,6 +507,8 @@ DtcCore::~DtcCore()
     m_drive = nullptr;
     delete m_tempo;
     m_tempo = nullptr;
+    delete m_music;
+    m_music = nullptr;
     // and the movement speed faders of the SHOW
     delete m_surface;
     m_surface = nullptr;
@@ -682,6 +685,11 @@ DriveControl *DtcCore::drive() const
 TempoSource *DtcCore::tempo() const
 {
     return m_tempo;
+}
+
+MusicLevels *DtcCore::music() const
+{
+    return m_music;
 }
 
 LiveMixer *DtcCore::mixer() const

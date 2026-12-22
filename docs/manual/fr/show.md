@@ -36,7 +36,7 @@ Appuyez sur **« Modifier »** pour construire l’écran et sur **« Termin�
 | **Mixeur en direct** | Le [mixeur](directo.md#mixeur) de Direct. |
 | **Horloge** | L’heure, avec secondes et date en option. |
 | **Minuteur** | Un chronomètre ou un compte à rebours. |
-| **Rythme : GO et Stop** | De grands **GO** et **Stop**, comme ceux de la barre du haut (ils changent ce que font les boutons des scènes), et **BeatGO**. Si la section est haute, aussi le tempo du show, avec **−** et **+** pour le corriger d’un dixième de BPM, **Tap** (il clignote sur le battement) et **Sur le 1**. Avec plus de hauteur, la [source du tempo](opciones.md#audio), **Figer**, **÷2**, **×2** et **+½** (il décale le battement d’un demi-temps). Les boutons de scènes à pas, de cuelists ou de FX en « BPM du show » contiennent leur barre de rythme. |
+| **Rythme : GO et Stop** | De grands **GO** et **Stop**, comme ceux de la barre du haut (ils changent ce que font les boutons des scènes), et **BeatGO**. Si la section est haute, aussi le tempo du show, avec **−** et **+** pour le corriger d’un dixième de BPM, **Tap** (il clignote sur le battement) et **Sur le 1**. Avec plus de hauteur, la [source du tempo](opciones.md#audio), **Figer**, **÷2**, **×2** et **+½** (il décale le battement d’un demi-temps). Si un mappage suit [la musique](mapeos.md#la-musique), **La musique pilote les lumières** l’active et la coupe. Les boutons de scènes à pas, de cuelists ou de FX en « BPM du show » contiennent leur barre de rythme. |
 | **Notes** | Un texte à vous, de la taille que vous voulez. |
 | **En cours** | Ce qui joue, avec un bouton pour l’arrêter. |
 | **Rotatifs et roues** | Un tableau de rotatifs ou de molettes sans fin. |

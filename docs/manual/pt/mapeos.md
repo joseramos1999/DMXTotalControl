@@ -20,6 +20,21 @@ Um mapeamento de um dispositivo que não está conectado é mantido e volta a fu
 
 A entrada de um dispositivo MIDI também traz o timecode MIDI (MTC) dele para as [cuelists “Timecode”](escenas.md#opções-da-cuelist) que o seguem. Basta ativar a **“Entrada”** dele; não é preciso nenhum mapeamento.
 
+### A música
+
+Abaixo dos dispositivos, **“A música (entrada de áudio)”** funciona como mais um controlador: os **graves**, os **médios**, os **agudos** e o **volume** dela movem o que você escolher. Por exemplo, os graves movem o master de um grupo, uma batida do bumbo faz o flash dos blinders e os agudos aumentam a velocidade de um FX.
+
+1. Pressione **“Mapear”** e clique no que você quer mover.
+2. Na barra de cima, ao lado de **“Ou com a música:”**, pressione **Graves**, **Médios**, **Agudos** ou **Volume**.
+
+- Um **fader** segue o nível. Com o **mínimo** e o **máximo** dele você escolhe entre quais valores ele se move.
+- Um **botão** fica pressionado enquanto o nível passa do **limiar** (a linha do medidor). Ele começa no modo **Flash**.
+- **Ganho**: quanto o nível sobe. O programa já se ajusta sozinho à força com que a música chega.
+- **Queda**: quanto ele demora para descer depois de uma batida.
+- **“Entrada”** desliga a música para todos os mapeamentos dela: é como se ela se calasse. No SHOW ela também está na seção [Ritmo](show.md#tipos-de-seção), com **“A música move as luzes”**.
+
+**Parar tudo** não desliga a música: a próxima batida volta a lançar o que é dela. O armar dos efeitos especiais, a parada de show, o Blackout, Parar tudo e o fade para preto não podem ser mapeados para a música. Enquanto os **efeitos especiais estão armados**, a música não pressiona nenhum botão nem move os masters, os dimmers das cenas e os faders dos playbacks e do SHOW (ficam onde estavam): só a mão os dispara. A entrada é escolhida em [Opções › Áudio](opciones.md#áudio); estes ajustes são do computador, não do show.
+
 ### Se um controlador for desconectado
 
 Se você desconectar um controlador MIDI ativado com o programa aberto (ou o cabo se soltar, ou um hub USB ficar sem energia), a linha dele em “Dispositivos” continua, com o universo e os mapeamentos dele, e diz em laranja **“Aguardando a conexão”**. O que você estava pressionando nele é solto, como se você levantasse o dedo: um flash se apaga, um disparo de um efeito especial para e uma parada de show que você estava mantendo não chega a ser ativada (uma já ativada continua ativada). Os faders ficam onde estavam e os efeitos especiais armados continuam armados. Um aviso vermelho diz isso (“APC mini mk2 foi desconectado. O que estava pressionado foi solto; seus mapeamentos voltam sozinhos ao conectá-lo de novo.”) e, se ele tiver mapeamentos, o [piloto de saúde](directo.md#piloto-de-saúde) fica vermelho até ele voltar. Enquanto isso, nada é enviado a ele, nem a outro dispositivo no lugar dele.
@@ -71,7 +86,7 @@ As teclas e os botões do controlador das listas de cues do QLC+ podem vir como 
 
 ### Controle
 
-- **O tipo**: **MIDI**, **OSC**, **“Entrada DMX”** ou **“Teclado”**.
+- **O tipo**: **MIDI**, **OSC**, **“Entrada DMX”**, **“Teclado”** ou **“A música”** (os graves, médios, agudos ou volume dela).
 - **Dispositivo**: um específico ou **“Qualquer dispositivo”**.
 - **MIDI**: **CC** ou **Nota**, o número (0–127) e o **Canal** MIDI (1–16).
 - **OSC**: o caminho, por exemplo `/scene/1`.

@@ -1292,6 +1292,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Controller: scenes %1 to %2</source>
         <translation>Controller: Szenen %1 bis %2</translation>
     </message>
+    <message>
+        <source>Music · %1</source>
+        <translation>Musik · %1</translation>
+    </message>
+    <message>
+        <source>The music can't drive this: choose a control of your device</source>
+        <translation>Das kann die Musik nicht steuern: Wählen Sie ein Bedienelement Ihres Geräts</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -7558,6 +7566,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Save the show first</source>
         <translation>Speichern Sie zuerst die Show</translation>
     </message>
+    <message>
+        <source>Or with the music:</source>
+        <translation>Oder mit der Musik:</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -7972,6 +7984,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Follows the banks: 8 groups or 8 scenes further on in each one</source>
         <translation>Folgt den Bänken: in jeder 8 Gruppen oder 8 Szenen weiter</translation>
+    </message>
+    <message>
+        <source>The music</source>
+        <translation>Die Musik</translation>
     </message>
 </context>
 <context>
@@ -12795,6 +12811,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>no controller on input universe %1</source>
         <translation>kein Controller am Eingangsuniversum %1</translation>
     </message>
+    <message>
+        <source>controls that follow the music aren't carried</source>
+        <translation>Bedienelemente, die der Musik folgen, werden nicht übernommen</translation>
+    </message>
 </context>
 <context>
     <name>QlcExportDialog</name>
@@ -14560,6 +14580,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Moves the beat by half: when the light goes between the beats of the music</source>
         <translation>Verschiebt den Schlag um einen halben: wenn das Licht zwischen den Schlägen der Musik liegt</translation>
+    </message>
+    <message>
+        <source>The music drives the lights</source>
+        <translation>Die Musik steuert das Licht</translation>
     </message>
 </context>
 <context>
@@ -17814,6 +17838,52 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>The network port can't be opened</source>
         <translation>Der Netzwerkport lässt sich nicht öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>MusicLevels</name>
+    <message>
+        <source>Bass</source>
+        <translation>Bässe</translation>
+    </message>
+    <message>
+        <source>Mids</source>
+        <translation>Mitten</translation>
+    </message>
+    <message>
+        <source>Treble</source>
+        <translation>Höhen</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Lautstärke</translation>
+    </message>
+</context>
+<context>
+    <name>MusicBands</name>
+    <message>
+        <source>The music (audio input)</source>
+        <translation>Die Musik (Audioeingang)</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Eingang</translation>
+    </message>
+    <message>
+        <source>In Learn, choose what it drives and then Bass, Mids, Treble or Volume in the bar above. A fader follows its level; a button is held while it is over its threshold, the line. While the special effects are armed, it presses nothing.</source>
+        <translation>Wählen Sie beim Zuordnen, was sie steuert, und dann in der Leiste oben Bässe, Mitten, Höhen oder Lautstärke. Ein Fader folgt ihrem Pegel; eine Taste bleibt gedrückt, solange sie über ihrer Schwelle liegt, dem Strich. Sind die Spezialeffekte scharf, drückt sie nichts.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Verstärkung</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Schwelle</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Abfall</translation>
     </message>
 </context>
 </TS>

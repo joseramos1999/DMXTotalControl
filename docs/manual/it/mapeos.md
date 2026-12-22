@@ -20,6 +20,21 @@ Una mappatura di un dispositivo non collegato viene conservata e torna a funzion
 
 L'ingresso di un dispositivo MIDI porta anche il suo timecode MIDI (MTC) alle [cuelist «Timecode»](escenas.md#opzioni-della-cuelist) che lo seguono. Basta attivare il suo **«Ingresso»**; non serve nessuna mappatura.
 
+### La musica
+
+Sotto i dispositivi, **«La musica (ingresso audio)»** fa da controller in più: i suoi **bassi**, **medi**, **alti** e il suo **volume** muovono quello che scegli tu. Per esempio, i bassi muovono il master di un gruppo, un colpo di cassa fa il flash dei blinder e gli alti alzano la velocità di un FX.
+
+1. Premi **«Mappa»** e fai clic su quello che vuoi muovere.
+2. Nella barra in alto, accanto a **«O con la musica:»**, premi **Bassi**, **Medi**, **Alti** o **Volume**.
+
+- Un **fader** segue il livello. Con il suo **minimo** e il suo **massimo** scegli tra quali valori si muove.
+- Un **tasto** resta premuto finché il livello supera la sua **soglia** (la linea dell'indicatore). Comincia in modo **Flash**.
+- **Guadagno**: quanto sale il livello. Il programma si adatta già da solo a quanto forte arriva la musica.
+- **Caduta**: quanto ci mette a scendere dopo un colpo.
+- **«Ingresso»** spegne la musica per tutte le sue mappature: come se tacesse. Nello SHOW è anche nella sezione [Ritmo](show.md#tipi-di-sezione), con **«La musica muove le luci»**.
+
+**Ferma tutto** non spegne la musica: il colpo successivo rilancia ciò che le tocca. L'armamento degli effetti speciali, l'arresto dello show, il Blackout, Ferma tutto e la dissolvenza a nero non si possono mappare alla musica. Finché gli **effetti speciali sono armati**, la musica non preme nessun tasto e non muove i master, i dimmer delle scene né i fader dei playback e dello SHOW (restano dov'erano): solo la mano li fa partire. L'ingresso si sceglie in [Opzioni › Audio](opciones.md#audio); queste impostazioni sono del computer, non dello show.
+
 ### Se un controller si scollega
 
 Se scolleghi un controller MIDI attivato con il programma aperto (o si stacca il suo cavo, o un hub USB resta senza corrente), la sua riga in «Dispositivi» resta, con il suo universo e le sue mappature, e dice in arancione **«In attesa che venga collegato»**. Ciò che tenevi premuto su di esso viene rilasciato, come se alzassi il dito: un flash si spegne, uno sparo di un effetto speciale si ferma e un arresto dello show che stavi tenendo non arriva a inserirsi (uno già inserito resta inserito). I fader restano dove erano e gli effetti speciali armati restano armati. Un avviso rosso lo dice («APC mini mk2 si è scollegato. Ciò che teneva premuto è stato rilasciato; le sue mappature tornano da sole quando lo ricolleghi.») e, se ha mappature, la [spia di salute](directo.md#spia-di-salute) resta rossa finché non torna. Nel frattempo non gli si invia nulla, né a un altro dispositivo al suo posto.
@@ -71,7 +86,7 @@ I tasti della tastiera e del controller delle liste di cue di QLC+ si possono po
 
 ### Controllo
 
-- **Il tipo**: **MIDI**, **OSC**, **«Ingresso DMX»** o **«Tastiera»**.
+- **Il tipo**: **MIDI**, **OSC**, **«Ingresso DMX»**, **«Tastiera»** o **«La musica»** (i suoi bassi, medi, alti o il suo volume).
 - **Dispositivo**: uno specifico o **«Qualsiasi dispositivo»**.
 - **MIDI**: **CC** o **Nota**, il suo numero (0–127) e il **Canale** MIDI (1–16).
 - **OSC**: il percorso, per esempio `/scene/1`.

@@ -337,8 +337,15 @@ bool Doc::isModified() const
     return m_modified;
 }
 
+void Doc::holdModified(bool hold)
+{
+    m_modifiedHeld = hold;
+}
+
 void Doc::setModified()
 {
+    if (m_modifiedHeld)
+        return;
     m_modified = true;
     m_autosaveTimer.start();
     emit modified(true);

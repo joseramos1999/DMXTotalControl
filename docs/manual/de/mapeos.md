@@ -20,6 +20,21 @@ Eine Zuordnung für ein Gerät, das nicht angeschlossen ist, bleibt erhalten und
 
 Der Eingang eines MIDI-Geräts bringt auch seinen MIDI-Timecode (MTC) zu den [„Timecode“-Cuelists](escenas.md#optionen-der-cuelist), die ihm folgen. Es genügt, seinen **„Eingang“** zu aktivieren; eine Zuordnung ist nicht nötig.
 
+### Die Musik
+
+Unter den Geräten arbeitet **„Die Musik (Audioeingang)“** wie ein weiterer Controller: Ihre **Bässe**, **Mitten**, **Höhen** und ihre **Lautstärke** bewegen, was Sie wählen. Zum Beispiel bewegen die Bässe den Master einer Gruppe, ein Schlag der Bassdrum blitzt die Blinder und die Höhen erhöhen die Geschwindigkeit eines FX.
+
+1. Drücken Sie **„Zuordnen“** und klicken Sie auf das, was Sie bewegen wollen.
+2. Drücken Sie in der Leiste oben, neben **„Oder mit der Musik:“**, **Bässe**, **Mitten**, **Höhen** oder **Lautstärke**.
+
+- Ein **Fader** folgt dem Pegel. Mit seinem **Minimum** und seinem **Maximum** wählen Sie, zwischen welchen Werten er sich bewegt.
+- Eine **Taste** bleibt gedrückt, solange der Pegel über seiner **Schwelle** liegt (der Strich der Anzeige). Sie beginnt im Modus **Flash**.
+- **Verstärkung**: wie stark der Pegel steigt. Das Programm passt sich schon von selbst daran an, wie laut die Musik ankommt.
+- **Abfall**: wie lange er nach einem Schlag zum Sinken braucht.
+- **„Eingang“** schaltet die Musik für alle ihre Zuordnungen aus: als ob sie schwiege. Im SHOW ist sie auch im Bereich [Rhythmus](show.md#bereichstypen), als **„Die Musik steuert das Licht“**.
+
+**Alles stoppen** schaltet die Musik nicht aus: Der nächste Schlag startet das Ihre wieder. Das Scharfschalten der Spezialeffekte, der Show-Stopp, Blackout, Alles stoppen und das Ausblenden ins Schwarze lassen sich der Musik nicht zuordnen. Solange die **Spezialeffekte scharf sind**, drückt die Musik keine Taste und bewegt weder die Master und die Dimmer der Szenen noch die Fader der Playbacks und des SHOW (sie bleiben, wo sie waren): Nur die Hand löst sie aus. Den Eingang wählen Sie unter [Optionen › Audio](opciones.md#audio); diese Einstellungen gehören zum Computer, nicht zur Show.
+
 ### Wenn ein Controller getrennt wird
 
 Ziehen Sie einen aktivierten MIDI-Controller bei laufendem Programm ab (oder löst sich sein Kabel, oder ein USB-Hub verliert den Strom), bleibt seine Zeile unter „Geräte“ mit seinem Universum und seinen Zuordnungen und zeigt in Orange **„Wartet auf den Anschluss“**. Was Sie darauf gedrückt hielten, wird losgelassen, als höben Sie den Finger: Ein Flash geht aus, ein Auslösen eines Spezialeffekts stoppt, und ein Show-Stopp, den Sie gerade hielten, wird nicht gesetzt (ein schon gesetzter bleibt gesetzt). Die Fader bleiben, wo sie waren, und scharfe Spezialeffekte bleiben scharf. Eine rote Meldung sagt es („APC mini mk2 wurde getrennt. Was es gedrückt hielt, wurde losgelassen; seine Zuordnungen kehren von selbst zurück, wenn Sie es wieder anschließen.“), und hat er Zuordnungen, bleibt die [Zustandsanzeige](directo.md#zustandsanzeige) rot, bis er zurück ist. Inzwischen wird nichts an ihn gesendet und auch nicht an ein anderes Gerät an seiner Stelle.
@@ -71,7 +86,7 @@ Die Tastatur- und Controller-Tasten der Cue-Listen von QLC+ lassen sich als Zuor
 
 ### Bedienelement
 
-- **Der Typ**: **MIDI**, **OSC**, **„DMX-Eingang“** oder **„Tastatur“**.
+- **Der Typ**: **MIDI**, **OSC**, **„DMX-Eingang“**, **„Tastatur“** oder **„Die Musik“** (ihre Bässe, Mitten, Höhen oder Lautstärke).
 - **Gerät**: ein bestimmtes oder **„Beliebiges Gerät“**.
 - **MIDI**: **CC** oder **Note**, ihre Nummer (0–127) und der MIDI-**Kanal** (1–16).
 - **OSC**: der Pfad, zum Beispiel `/scene/1`.

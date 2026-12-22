@@ -1292,6 +1292,14 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Controller: scenes %1 to %2</source>
         <translation>Contrôleur : scènes %1 à %2</translation>
     </message>
+    <message>
+        <source>Music · %1</source>
+        <translation>Musique · %1</translation>
+    </message>
+    <message>
+        <source>The music can't drive this: choose a control of your device</source>
+        <translation>La musique ne peut pas piloter ceci : choisissez un contrôle de votre appareil</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -7558,6 +7566,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
         <source>Save the show first</source>
         <translation>Enregistrez d’abord le show</translation>
     </message>
+    <message>
+        <source>Or with the music:</source>
+        <translation>Ou avec la musique :</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -7972,6 +7984,10 @@ Cuelists&#xa0;: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · 
     <message>
         <source>Follows the banks: 8 groups or 8 scenes further on in each one</source>
         <translation>Suit les banques : 8 groupes ou 8 scènes plus loin à chacune</translation>
+    </message>
+    <message>
+        <source>The music</source>
+        <translation>La musique</translation>
     </message>
 </context>
 <context>
@@ -12795,6 +12811,10 @@ Ajoutez-en sur la page Patch.</translation>
         <source>no controller on input universe %1</source>
         <translation>aucun contrôleur sur l’univers d’entrée %1</translation>
     </message>
+    <message>
+        <source>controls that follow the music aren't carried</source>
+        <translation>les contrôles qui suivent la musique ne passent pas</translation>
+    </message>
 </context>
 <context>
     <name>QlcExportDialog</name>
@@ -14560,6 +14580,10 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>Moves the beat by half: when the light goes between the beats of the music</source>
         <translation>Décale le battement d’un demi-temps : quand la lumière tombe entre les battements de la musique</translation>
+    </message>
+    <message>
+        <source>The music drives the lights</source>
+        <translation>La musique pilote les lumières</translation>
     </message>
 </context>
 <context>
@@ -17814,6 +17838,52 @@ Ajoutez-en sur la page Patch.</translation>
     <message>
         <source>The network port can't be opened</source>
         <translation>Impossible d’ouvrir le port réseau</translation>
+    </message>
+</context>
+<context>
+    <name>MusicLevels</name>
+    <message>
+        <source>Bass</source>
+        <translation>Graves</translation>
+    </message>
+    <message>
+        <source>Mids</source>
+        <translation>Médiums</translation>
+    </message>
+    <message>
+        <source>Treble</source>
+        <translation>Aigus</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+</context>
+<context>
+    <name>MusicBands</name>
+    <message>
+        <source>The music (audio input)</source>
+        <translation>La musique (entrée audio)</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Entrée</translation>
+    </message>
+    <message>
+        <source>In Learn, choose what it drives and then Bass, Mids, Treble or Volume in the bar above. A fader follows its level; a button is held while it is over its threshold, the line. While the special effects are armed, it presses nothing.</source>
+        <translation>Dans Mapper, choisissez ce qu’elle pilote puis Graves, Médiums, Aigus ou Volume dans la barre du haut. Un fader suit son niveau ; un bouton reste enfoncé tant qu’elle dépasse son seuil, le trait. Quand les effets spéciaux sont armés, elle n’appuie sur rien.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Seuil</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Chute</translation>
     </message>
 </context>
 </TS>

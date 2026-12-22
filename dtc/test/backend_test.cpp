@@ -2814,6 +2814,9 @@ private slots:
     void shiftAndBanksWired();
     void tempoSource();
     void tempoSourceWired();
+    void musicLevels();
+    void musicMappings();
+    void musicWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -3045,6 +3048,8 @@ void Backend_Test::initTestCase()
     // name with Multicast DNS on UDP 5353 of every network. Here it opens
     // nothing (the tests of the name use the loopback)
     MdnsResponder::setNetworkEnabled(false);
+    // nor the microphone of the machine
+    DriveControl::setInputAllowed(false);
     QVERIFY(MdnsResponder::networkEnabled() == false);
 
     // nor the QML cache of the machine: the tests on screen copy QML into a
@@ -41657,6 +41662,7 @@ void Backend_Test::interfaceTranslated()
                                                    { "fixturelibrary.cpp", "FixtureLibrary" },
                                                    { "gdtfimporter.cpp", "QObject" },
                                                    { "temposource.cpp", "TempoSource" },
+                                                   { "musiclevels.cpp", "MusicLevels" },
                                                    { "safetymanager.cpp", "SafetyManager" },
                                                    { "safetyparks.cpp", "SafetyManager" },
                                                    { "safetyshowstop.cpp", "SafetyManager" },
@@ -107019,7 +107025,7 @@ void Backend_Test::shiftAndBanksWired()
 {
     const QString editor = qmlCode(readUtf8(DTC_QML "/mapping/MappingEditor.qml").remove(QLatin1Char('\r')));
     const QString shift = blockAround(editor, "RowLayout", "onToggled: editor.set(\"shift\", checked)");
-    QVERIFY2(shift.contains("visible: editor.mapping.target !== \"shift\"\n"), qPrintable(shift));
+    QVERIFY2(shift.contains("visible: editor.mapping.target !== \"shift\" && editor.source !== \"audio\"\n"), qPrintable(shift));
     const QString bank = blockAround(editor, "RowLayout", "onToggled: editor.set(\"bank\", checked)");
     QVERIFY2(bank.contains("editor.mapping.zoneId >= 0\n"), qPrintable(bank));
     // (they act on the press: no «Behaviour»)
@@ -107215,6 +107221,261 @@ void Backend_Test::tempoSourceWired()
     const QString options = qmlCode(readUtf8(DTC_QML "/settings/OptionsPage.qml").remove(QLatin1Char('\r')));
     const QString row = blockAround(options, "OptionRow", "label: qsTr(\"Tempo of the show\")");
     QVERIFY2(row.contains("hint: Core.tempo.status\n") && row.contains("onActivated: (i) => Core.tempo.source = choices[i].id"), qPrintable(row));
+}
+
+/** A piece of the music, its 16 bands: $bass, $mids and $treble in theirs */
+static QList<double> pieceOfMusic(double bass, double mids, double treble)
+{
+    QList<double> bands;
+    for (int i = 0; i < 16; i++)
+        bands.append(i < 5 ? bass : i < 12 ? mids : treble);
+    return bands;
+}
+
+void Backend_Test::musicLevels()
+{
+    // The bands of the music: up at once, down in their time, against the
+    // loudest lately; the audio input is open only while they are wanted
+    ScopedTestSettings settings;
+    SilentDrive drive(m_doc);
+    MusicLevels music(&drive);
+    QSignalSpy moved(&music, SIGNAL(moved()));
+    const auto hear = [&](double bass, double mids, double treble) {
+        const QList<double> bands = pieceOfMusic(bass, mids, treble);
+        emit drive.audioBands(bands.constData(), 16);
+        QCoreApplication::processEvents();
+    };
+    QVERIFY(drive.input() == nullptr);
+    music.setWatched(true);
+    QVERIFY(drive.input() != nullptr);
+
+    hear(4.0, 0.0, 0.0);
+    QCOMPARE(music.level(MusicLevels::Bass), 1.0);
+    QCOMPARE(music.level(MusicLevels::Mids), 0.0);
+    QCOMPARE(music.level(MusicLevels::Volume), 1.0);
+    QVERIFY(music.isOver(MusicLevels::Bass));
+    QVERIFY(music.isOver(MusicLevels::Treble) == false);
+    // (0,3 s: a piece is 46 ms)
+    hear(0.0, 0.0, 0.0);
+    QVERIFY2(qAbs(music.level(MusicLevels::Bass) - 0.858) < 0.002, qPrintable(QString::number(music.level(0))));
+    // half as loud: half, and quieter for long: full again
+    for (int i = 0; i < 40; i++)
+        hear(2.0, 0.0, 0.0);
+    QVERIFY2(qAbs(music.level(MusicLevels::Bass) - 0.53) < 0.03, qPrintable(QString::number(music.level(0))));
+    QVERIFY(music.isOver(MusicLevels::Bass) == true);
+    for (int i = 0; i < 500; i++)
+        hear(2.0, 0.0, 0.0);
+    QCOMPARE(music.level(MusicLevels::Bass), 1.0);
+    // the noise of a quiet line isn't music
+    for (int i = 0; i < 4000; i++)
+        hear(0.01, 0.005, 0.003);
+    QVERIFY(music.level(MusicLevels::Bass) < 0.1 && music.level(MusicLevels::Treble) < 0.1);
+    // (the bands of a matrix aren't these)
+    const QList<double> eight(8, 9.0);
+    emit drive.audioBands(eight.constData(), 8);
+    QCoreApplication::processEvents();
+    QVERIFY(music.level(MusicLevels::Bass) < 0.1);
+
+    // over the threshold until a fifth below it
+    music.setBand(MusicLevels::Mids, "threshold", 50);
+    music.setBand(MusicLevels::Mids, "fall", 50);
+    hear(0.0, 4.0, 0.0);
+    QVERIFY(music.isOver(MusicLevels::Mids));
+    for (int i = 0; i < 10; i++)
+        hear(0.0, 1.8, 0.0);
+    QVERIFY(music.level(MusicLevels::Mids) < 0.5 && music.isOver(MusicLevels::Mids));
+    for (int i = 0; i < 10; i++)
+        hear(0.0, 1.4, 0.0);
+    QVERIFY(music.isOver(MusicLevels::Mids) == false);
+    for (int i = 0; i < 10; i++)
+        hear(0.0, 1.8, 0.0);
+    QVERIFY(music.isOver(MusicLevels::Mids) == false);
+    // its gain, and its settings are kept
+    music.setBand(MusicLevels::Mids, "gain", 200);
+    hear(0.0, 1.8, 0.0);
+    QVERIFY(music.level(MusicLevels::Mids) > 0.85);
+    music.setBand(MusicLevels::Mids, "gain", 9000);
+    music.setBand(9, "gain", 100);
+    QCOMPARE(MusicLevels(&drive).bands().at(1).toMap().value("gain").toInt(), 400);
+    QCOMPARE(MusicLevels(&drive).bands().at(1).toMap().value("threshold").toInt(), 50);
+
+    // off: silence, and no input; Pulse keeps it
+    moved.clear();
+    drive.setPulseEnabled(true);
+    music.setOn(false);
+    QCOMPARE(music.level(MusicLevels::Mids), 0.0);
+    QCOMPARE(moved.count(), 1);
+    hear(4.0, 4.0, 4.0);
+    QCOMPARE(music.level(MusicLevels::Mids), 0.0);
+    QVERIFY(drive.pulseEnabled());
+    QVERIFY(MusicLevels(&drive).isOn() == false);
+    music.setOn(true);
+    music.setWatched(false);
+    QCOMPARE(music.level(MusicLevels::Mids), 0.0);
+
+    // on again, it starts from silence; an input that gives nothing any more
+    // (unplugged) is silence too
+    music.setWatched(true);
+    hear(4.0, 0.0, 0.0);
+    QCOMPARE(music.level(MusicLevels::Bass), 1.0);
+    music.setWatched(false);
+    QCOMPARE(music.level(MusicLevels::Bass), 0.0);
+    music.setWatched(true);
+    hear(0.0, 0.0, 0.0);
+    QCOMPARE(music.level(MusicLevels::Bass), 0.0);
+    hear(4.0, 0.0, 0.0);
+    QCOMPARE(music.level(MusicLevels::Bass), 1.0);
+    QTRY_COMPARE(music.level(MusicLevels::Bass), 0.0);
+    QVERIFY(music.isOver(MusicLevels::Bass) == false);
+}
+
+void Backend_Test::musicMappings()
+{
+    // A mapping that follows the music: its band is chosen, not moved; a
+    // fader follows its level and a button is held over its threshold
+    ScopedTestSettings settings;
+    ScopedAppData data;
+    DtcCore core;
+    ControlMapper *mapper = core.mapping();
+    MusicLevels *music = core.music();
+    Zone *zone = core.zones()->addZone("G");
+    Scene *scene = new Scene(core.doc());
+    QVERIFY(core.doc()->addFunction(scene));
+    zone->addFunction(scene->id());
+    const auto hear = [&](double bass, double treble) {
+        const QList<double> bands = pieceOfMusic(bass, 0.0, treble);
+        music->hear(bands.constData(), 16);
+        QCoreApplication::processEvents();
+    };
+    mapper->learnMusic(MusicLevels::Bass);
+    QCOMPARE(mapper->mappings().count(), 0);
+    QVERIFY(music->isMapped() == false);
+
+    /* a fader, in its range */
+    mapper->startLearn({ { "target", "groupMaster" }, { "zoneId", int(zone->id()) }, { "min", 20 } });
+    mapper->learnMusic(9);
+    QCOMPARE(mapper->mappings().count(), 0);
+    mapper->learnMusic(MusicLevels::Bass);
+    QCOMPARE(mapper->mappings().count(), 1);
+    QVERIFY(music->isMapped());
+    QVERIFY(mapper->pendingTarget().isEmpty());
+    const QVariantMap fader = mapper->mappings().first().toMap();
+    QCOMPARE(fader.value("sourceText").toString(), QString("Music · Bass"));
+    QCOMPARE(fader.value("mode").toString(), QString("absolute"));
+    // (its moves aren't edits of the show)
+    core.doc()->resetModified();
+    hear(4.0, 0.0);
+    QCOMPARE(zone->master(), 1.0);
+    QVERIFY(core.doc()->isModified() == false);
+    for (int i = 0; i < 100; i++)
+        hear(0.0, 0.0);
+    QCOMPARE(zone->master(), 0.2);
+    // (an encoder that becomes the music: its level, no steps)
+    const int faderId = fader.value("id").toInt();
+    mapper->updateMapping(faderId, { { "source", "key" }, { "mode", "relative" }, { "pickup", true } });
+    QCOMPARE(mapper->mapping(faderId).value("mode").toString(), QString("relative"));
+    mapper->updateMapping(faderId, { { "source", "audio" }, { "device", "" }, { "channel", int(MusicLevels::Bass) } });
+    QCOMPARE(mapper->mapping(faderId).value("mode").toString(), QString("absolute"));
+    QVERIFY(mapper->mapping(faderId).value("pickup").toBool() == false);
+
+    /* a button: a flash; the bar can't learn the safety with it */
+    mapper->startLearn({ { "target", "scene" }, { "functionId", scene->id() } });
+    mapper->learnMusic(MusicLevels::Treble);
+    const QVariantMap flash = mapper->mappings().last().toMap();
+    QCOMPARE(flash.value("mode").toString(), QString("flash"));
+    QVERIFY(zone->isActive(scene->id()) == false);
+    hear(0.0, 4.0);
+    QVERIFY(zone->isActive(scene->id()));
+    for (int i = 0; i < 20; i++)
+        hear(0.0, 0.0);
+    QVERIFY(zone->isActive(scene->id()) == false);
+    QSignalSpy told(mapper, SIGNAL(message(QString,bool)));
+    for (const char *target : { "armEffects", "showStop", "blackout", "stopAll", "fadeToBlack", "recoverStopped" })
+    {
+        mapper->startLearn({ { "target", target } });
+        mapper->learnMusic(MusicLevels::Volume);
+    }
+    QCOMPARE(told.count(), 6);
+    QCOMPARE(mapper->mappings().count(), 2);
+    mapper->cancelLearn();
+
+    /* off while it is held: let go of */
+    hear(0.0, 4.0);
+    QVERIFY(zone->isActive(scene->id()));
+    music->setOn(false);
+    QVERIFY(zone->isActive(scene->id()) == false);
+    hear(0.0, 4.0);
+    QVERIFY(zone->isActive(scene->id()) == false);
+    music->setOn(true);
+    hear(0.0, 4.0);
+    QVERIFY(zone->isActive(scene->id()));
+    // its mapping changes while it is held: let go of
+    const int flashId = flash.value("id").toInt();
+    mapper->updateMapping(flashId, { { "channel", int(MusicLevels::Mids) } });
+    QVERIFY(zone->isActive(scene->id()) == false);
+    mapper->updateMapping(flashId, { { "channel", int(MusicLevels::Treble) } });
+    hear(0.0, 2.0);
+    QVERIFY(zone->isActive(scene->id()));
+    // the effects armed while it is held: let go of, and only a hand starts
+    patchSfx(core.patch(), core.doc(), "CO2 1", 61);
+    QVERIFY(core.safety()->arm());
+    hear(0.0, 4.0);
+    QVERIFY(zone->isActive(scene->id()) == false);
+    // (nor a level that may let one out)
+    hear(4.0, 4.0);
+    QCOMPARE(zone->master(), 0.2);
+    QVERIFY(zone->isActive(scene->id()) == false);
+    // disarmed: they follow it again
+    core.safety()->disarm();
+    hear(4.0, 4.0);
+    QCOMPARE(zone->master(), 1.0);
+    QVERIFY(zone->isActive(scene->id()));
+    for (int i = 0; i < 20; i++)
+        hear(0.0, 0.0);
+    // the safety set by hand in the editor: never by the music
+    const int dark = mapper->addMapping({ { "source", "audio" }, { "channel", int(MusicLevels::Treble) }, { "target", "blackout" } });
+    hear(0.0, 4.0);
+    QVERIFY(core.blackout() == false);
+    QVERIFY(zone->isActive(scene->id()));
+    mapper->removeMapping(dark);
+    for (int i = 0; i < 20; i++)
+        hear(0.0, 0.0);
+
+    /* saved with the show; without mappings the input closes */
+    QByteArray xml;
+    QXmlStreamWriter writer(&xml);
+    writer.writeStartDocument();
+    mapper->saveXML(&writer);
+    writer.writeEndDocument();
+    mapper->clear();
+    QVERIFY(music->isMapped() == false);
+    QXmlStreamReader reader(xml);
+    QVERIFY(reader.readNextStartElement());
+    QVERIFY(mapper->loadXML(reader));
+    QCOMPARE(mapper->mappings().count(), 2);
+    QCOMPARE(mapper->mappings().last().toMap().value("sourceText").toString(), QString("Music · Treble"));
+    hear(0.0, 4.0);
+    QVERIFY(zone->isActive(scene->id()));
+    for (const QVariant &m : mapper->mappings())
+        mapper->removeMapping(m.toMap().value("id").toInt());
+    QVERIFY(zone->isActive(scene->id()) == false);
+    QVERIFY(music->isMapped() == false);
+}
+
+void Backend_Test::musicWired()
+{
+    const auto page = [](const char *file) { return qmlCode(readUtf8(QString(DTC_QML) + file).remove(QLatin1Char('\r'))); };
+    const QString bar = blockAround(page("/Main.qml"), "Repeater", "Core.music.bands.map(b => b.name) : []");
+    QVERIFY2(bar.contains("Core.mapping.pendingTarget.target !== undefined ?") && bar.contains("onClicked: Core.mapping.learnMusic(index)\n"), qPrintable(bar));
+    const QString bands = page("/mapping/MusicBands.qml");
+    QVERIFY(bands.contains("onVisibleChanged: Core.music.watched = visible\n"));
+    QVERIFY(bands.contains("onValueModified: Core.music.setBand(band.index, setting.modelData.key, value)\n"));
+    QVERIFY(blockAround(page("/mapping/MappingsPage.qml"), "MusicBands", "Layout.preferredHeight: 236").contains("visible: page.tab === \"devices\"\n"));
+    const QString editor = page("/mapping/MappingEditor.qml");
+    QVERIFY(editor.contains("{ source: \"audio\", device: \"\", channel: 0, shift: false } : { source: kinds[i] })"));
+    QVERIFY(blockAround(editor, "ComboBox", "objectName: \"musicBand\"").contains("onActivated: (i) => editor.set(\"channel\", i)\n"));
+    const QString live = blockAround(page("/show/SectionView.qml"), "AppButton", "objectName: \"musicSwitch\"");
+    QVERIFY2(live.contains("visible: Core.music.mapped && view.height >= 170\n") && live.contains("onClicked: Core.music.on = !Core.music.on\n"), qPrintable(live));
 }
 
 #include "backend_test.moc"

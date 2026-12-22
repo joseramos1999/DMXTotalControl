@@ -20,6 +20,21 @@ Le mappage d’un appareil non connecté est conservé et fonctionne à nouveau 
 
 L’entrée d’un appareil MIDI amène aussi son timecode MIDI (MTC) aux [cuelists « Timecode »](escenas.md#options-de-la-cuelist) qui le suivent. Il suffit d’activer son **« Entrée »** ; aucun mappage n’est nécessaire.
 
+### La musique
+
+Sous les appareils, **« La musique (entrée audio) »** fonctionne comme un contrôleur de plus : ses **graves**, ses **médiums**, ses **aigus** et son **volume** pilotent ce que vous choisissez. Par exemple, les graves pilotent le master d’un groupe, un coup de grosse caisse fait le flash des blinders et les aigus augmentent la vitesse d’un FX.
+
+1. Appuyez sur **« Mapper »** et cliquez sur ce que vous voulez piloter.
+2. Dans la barre du haut, à côté de **« Ou avec la musique : »**, appuyez sur **Graves**, **Médiums**, **Aigus** ou **Volume**.
+
+- Un **fader** suit le niveau. Avec son **minimum** et son **maximum**, vous choisissez entre quelles valeurs il bouge.
+- Un **bouton** reste enfoncé tant que le niveau dépasse son **seuil** (le trait de l’indicateur). Il commence en mode **Flash**.
+- **Gain** : de combien le niveau monte. Le programme s’adapte déjà tout seul au volume de la musique qui arrive.
+- **Chute** : le temps qu’il met à redescendre après un coup.
+- **« Entrée »** coupe la musique pour tous ses mappages : comme si elle se taisait. Dans le SHOW, elle est aussi dans la section [Rythme](show.md#types-de-section), avec **« La musique pilote les lumières »**.
+
+**Tout arrêter** ne coupe pas la musique : le coup suivant relance ce qu’elle pilote. L’armement des effets spéciaux, l’arrêt du show, le Blackout, Tout arrêter et le fondu au noir ne peuvent pas être mappés à la musique. Tant que les **effets spéciaux sont armés**, la musique n’appuie sur aucun bouton et ne bouge ni les masters, ni les dimmers des scènes, ni les faders des playbacks et du SHOW (ils restent où ils étaient) : seule la main les déclenche. L’entrée se choisit dans [Options › Audio](opciones.md#audio) ; ces réglages appartiennent à l’ordinateur, pas au show.
+
 ### Si un contrôleur est débranché
 
 Si vous débranchez un contrôleur MIDI activé programme ouvert (ou si son câble se détache, ou si un hub USB n’est plus alimenté), sa ligne dans « Appareils » reste, avec son univers et ses mappages, et indique en orange **« En attente de branchement »**. Ce que vous teniez appuyé dessus est relâché, comme si vous leviez le doigt : un flash s’éteint, un tir d’effet spécial s’arrête et un arrêt de show que vous mainteniez ne se met pas (un arrêt déjà mis reste mis). Les faders restent où ils étaient et les effets spéciaux armés restent armés. Un message rouge le dit (« APC mini mk2 a été déconnecté. Ce qu’il tenait appuyé a été relâché ; ses mappages reviennent d’eux-mêmes quand il est rebranché. ») et, s’il a des mappages, le [témoin de santé](directo.md#témoin-de-santé) reste rouge jusqu’à son retour. Pendant ce temps, rien ne lui est envoyé, ni à un autre appareil à sa place.
@@ -71,7 +86,7 @@ Les touches et les boutons du contrôleur des listes de cues de QLC+ peuvent arr
 
 ### Contrôle
 
-- **Le type** : **MIDI**, **OSC**, **« Entrée DMX »** ou **« Clavier »**.
+- **Le type** : **MIDI**, **OSC**, **« Entrée DMX »**, **« Clavier »** ou **« La musique »** (ses graves, médiums, aigus ou son volume).
 - **Appareil** : un appareil précis ou **« Tout appareil »**.
 - **MIDI** : **CC** ou **Note**, son numéro (0–127) et le **Canal** MIDI (1–16).
 - **OSC** : le chemin, par exemple `/scene/1`.

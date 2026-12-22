@@ -490,6 +490,9 @@ public:
     /** The next control that moves becomes the source of mapping $id */
     Q_INVOKABLE void learnSource(int id);
     Q_INVOKABLE void cancelLearn();
+    /** What is being learnt follows the $band of the music (MusicLevels):
+     *  the music always moves, so it is chosen, not moved */
+    Q_INVOKABLE void learnMusic(int band);
 
     /*********************************************************************
      * Input
@@ -579,6 +582,8 @@ private slots:
     /** Every tick: what changed goes back to the devices (the LEDs, the
      *  motorised faders that are not being moved) */
     void slotFeedback();
+    /** The music moved: the mappings that follow it */
+    void slotMusicMoved();
     void slotPlaybackPagesRenumbered(const QList<int> &newIndexes, const QHash<int, quint32> &removedSlots);
     /** The LEDs of the device of a universe that goes are turned off first */
     void slotUniverseAboutToBeRemoved(int universe);
@@ -748,6 +753,8 @@ private:
     /** The buttons of $key (and of any device of its kind) held now are let
      *  go of. @return how many */
     int releaseHeld(const QString &key);
+    /** What the music holds down with mapping $id is let go of */
+    void releaseMusic(int id);
     /** Its LEDs are all sent again on the next tick (and those of the
      *  mappings on any device of its kind) */
     void resendLeds(const QString &key);
@@ -814,6 +821,8 @@ private:
     QHash<quint32, qint64> m_fadeOutUntil;
     /** Last state of the buttons (edges), by mapping ID */
     QHash<int, bool> m_pressed;
+    /** The last value of the music each mapping got */
+    QHash<int, int> m_music;
     /** (bancos) Shift, as the LEDs show it, and the controls (controlOf)
      *  with a mapping for it; the banks shown now (not saved) */
     bool m_shift = false;

@@ -65,6 +65,10 @@ public:
      *  share the audio input with Pulse. False when there is none */
     bool setBeatsWanted(bool wanted);
     bool beatsWanted() const;
+    /** The bands of the music, for Mappings (audioBands) */
+    void setBandsWanted(bool wanted);
+    /** (the tests: the microphone of the machine stays closed) */
+    static void setInputAllowed(bool allowed);
 
     qreal threshold() const;
     void setThreshold(qreal threshold);
@@ -86,6 +90,8 @@ signals:
     void pulseTriggered();
     /** A beat of the music, from the audio capture thread */
     void audioBeat(double bpm);
+    /** The bands of each piece of the music, from there too */
+    void audioBands(const double *bands, int size);
 
 protected:
     /** The audio input of the pulses: the one of the show (the Doc deletes it
@@ -112,7 +118,9 @@ private:
     bool m_pulseEnabled;
     /** (read in the audio capture thread too) */
     std::atomic<bool> m_beatsWanted { false };
-    /** The input listened to while Pulse is on or the beats are wanted */
+    bool m_bandsWanted = false;
+    /** The input listened to while Pulse is on, or the beats or the bands
+     *  are wanted */
     QSharedPointer<AudioCapture> m_capture;
     QTimer *m_levelTimer;
     qreal m_level;

@@ -1022,6 +1022,17 @@ Rectangle {
                 }
             }
             AppButton {
+                objectName: "musicSwitch"
+                visible: Core.music.mapped && view.height >= 170
+                Layout.fillWidth: true
+                text: qsTr("The music drives the lights")
+                implicitHeight: 30
+                highlighted: Core.music.on
+                accentColor: Theme.success
+                enabled: !view.editing
+                onClicked: Core.music.on = !Core.music.on
+            }
+            AppButton {
                 Layout.fillWidth: true
                 text: "BeatGO"
                 implicitHeight: 30

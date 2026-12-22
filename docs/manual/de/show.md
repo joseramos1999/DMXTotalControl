@@ -36,7 +36,7 @@ Drücken Sie **„Bearbeiten“**, um den Bildschirm zu bauen, und **„Fertig�
 | **Live-Mischer** | Der [Mischer](directo.md#mischer) von Live. |
 | **Uhr** | Die Uhrzeit, wahlweise mit Sekunden und Datum. |
 | **Timer** | Eine Stoppuhr oder ein Countdown. |
-| **Rhythmus: GO und Stop** | Große Tasten **GO** und **Stop** wie die in der oberen Leiste (sie ändern, was die Szenentasten tun), und **BeatGO**. Ist der Bereich hoch genug, auch das Tempo der Show, mit **−** und **+** zum Korrigieren um ein Zehntel BPM, **Tap** (blinkt im Takt) und **Auf die 1**. Bei mehr Höhe die [Quelle des Tempos](opciones.md#audio), **Halten**, **÷2**, **×2** und **+½** (verschiebt den Schlag um einen halben). Die Tasten von Szenen mit Schritten, Cuelists oder FX auf „BPM der Show“ enthalten ihren Rhythmusbalken. |
+| **Rhythmus: GO und Stop** | Große Tasten **GO** und **Stop** wie die in der oberen Leiste (sie ändern, was die Szenentasten tun), und **BeatGO**. Ist der Bereich hoch genug, auch das Tempo der Show, mit **−** und **+** zum Korrigieren um ein Zehntel BPM, **Tap** (blinkt im Takt) und **Auf die 1**. Bei mehr Höhe die [Quelle des Tempos](opciones.md#audio), **Halten**, **÷2**, **×2** und **+½** (verschiebt den Schlag um einen halben). Wenn eine Zuordnung [der Musik](mapeos.md#die-musik) folgt, schaltet **Die Musik steuert das Licht** sie ein und aus. Die Tasten von Szenen mit Schritten, Cuelists oder FX auf „BPM der Show“ enthalten ihren Rhythmusbalken. |
 | **Notizen** | Ein Text von Ihnen, in beliebiger Größe. |
 | **Läuft gerade** | Was gerade läuft, mit einer Taste zum Stoppen. |
 | **Drehregler und Räder** | Eine Tabelle mit Drehreglern oder Endlosrädern. |

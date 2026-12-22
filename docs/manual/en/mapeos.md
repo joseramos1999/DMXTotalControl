@@ -20,6 +20,21 @@ A mapping of a device that is not connected is kept and works again when you con
 
 The input of a MIDI device also brings its MIDI timecode (MTC) to the [“Timecode” cuelists](escenas.md#cuelist-options) that follow it. Turning on its **“Input”** is enough; no mapping is needed.
 
+### The music
+
+Below the devices, **“The music (audio input)”** works as one more controller: its **bass**, **mids**, **treble** and **volume** move what you choose. For example, the bass moves the master of a group, a kick flashes the blinders and the treble raises the speed of an FX.
+
+1. Press **“Learn”** and click what you want to move.
+2. In the bar at the top, next to **“Or with the music:”**, press **Bass**, **Mids**, **Treble** or **Volume**.
+
+- A **fader** follows the level. With its **minimum** and its **maximum** you choose between which values it moves.
+- A **button** is held while the level is over its **threshold** (the line of the meter). It starts in **Flash** mode.
+- **Gain**: how much the level rises. The program already adjusts by itself to how loud the music comes in.
+- **Fall**: how long it takes to go down after a hit.
+- **“Input”** turns the music off for all its mappings: as if it went silent. In the SHOW it is also in the [Rhythm](show.md#section-types) section, as **“The music drives the lights”**.
+
+**Stop all** doesn't turn the music off: the next hit starts its own again. The arming of the special effects, the show stop, Blackout, Stop all and the fade to black can't be mapped to the music. While the **special effects are armed**, the music presses no button and moves no master, no dimmer of a scene and no fader of the playbacks or the SHOW (they stay where they were): only a hand fires them. The input is chosen in [Options › Audio](opciones.md#audio); these settings belong to the computer, not to the show.
+
 ### If a controller is disconnected
 
 If you unplug an enabled MIDI controller while the program runs (or its cable comes loose, or a USB hub loses power), its row in “Devices” stays, with its universe and its mappings, and says in orange **“Waiting for it to be connected”**. What you were holding on it is let go of, as if you lifted your finger: a flash goes out, a fire of a special effect stops and a show stop you were holding doesn't get set (one already set stays set). The faders stay where they were and the armed special effects stay armed. A red message says it (“APC mini mk2 was disconnected. What it held was let go of; its mappings come back by themselves when it is plugged in again.”) and, if it has mappings, the [health pilot](directo.md#health-pilot) stays red until it comes back. Meanwhile nothing is sent to it, nor to another device in its place.
@@ -71,7 +86,7 @@ The keys and controller buttons of QLC+ cue lists can come in as mappings, and t
 
 ### Control
 
-- **The type**: **MIDI**, **OSC**, **“DMX input”** or **“Keyboard”**.
+- **The type**: **MIDI**, **OSC**, **“DMX input”**, **“Keyboard”** or **“The music”** (its bass, mids, treble or volume).
 - **Device**: a specific one or **“Any device”**.
 - **MIDI**: **CC** or **Note**, its number (0–127) and the MIDI **Channel** (1–16).
 - **OSC**: the path, for example `/scene/1`.

@@ -216,15 +216,25 @@ Flickable {
             Section { text: qsTr("Control") }
             ComboBox {
                 Layout.fillWidth: true
-                readonly property var kinds: ["midi", "osc", "dmx", "key"]
-                model: ["MIDI", "OSC", qsTr("DMX input"), qsTr("Keyboard")]
+                readonly property var kinds: ["midi", "osc", "dmx", "key", "audio"]
+                model: ["MIDI", "OSC", qsTr("DMX input"), qsTr("Keyboard"), qsTr("The music")]
                 currentIndex: Math.max(0, kinds.indexOf(editor.source))
-                onActivated: (i) => editor.set("source", kinds[i])
+                // (the music: its bass, whatever channel it had)
+                onActivated: (i) => Core.mapping.updateMapping(editor.mid, kinds[i] === "audio"
+                    ? { source: "audio", device: "", channel: 0, shift: false } : { source: kinds[i] })
             }
-            Caption { visible: editor.source !== "key"; text: qsTr("Device") }
+            ComboBox {
+                objectName: "musicBand"
+                Layout.fillWidth: true
+                visible: editor.source === "audio"
+                model: Core.music.bands.map(b => b.name)
+                currentIndex: editor.source === "audio" ? editor.mapping.channel || 0 : 0
+                onActivated: (i) => editor.set("channel", i)
+            }
+            Caption { visible: editor.source !== "key" && editor.source !== "audio"; text: qsTr("Device") }
             ComboBox {
                 Layout.fillWidth: true
-                visible: editor.source !== "key"
+                visible: editor.source !== "key" && editor.source !== "audio"
                 textRole: "name"
                 model: editor.deviceList
                 currentIndex: Math.max(0, editor.deviceList.findIndex(d => d.key === (editor.mapping.device || "")))
@@ -301,7 +311,7 @@ Flickable {
             }
             // (bancos) what the control does while Shift is held
             RowLayout {
-                visible: editor.mapping.target !== "shift"
+                visible: editor.mapping.target !== "shift" && editor.source !== "audio"
                 Layout.fillWidth: true
                 AppSwitch { checked: !!editor.mapping.shift; onToggled: editor.set("shift", checked) }
                 Text {

@@ -29,6 +29,7 @@ set(SRC_FILES
     src/showsurface.cpp src/showsurface.h
     src/drivecontrol.cpp src/drivecontrol.h
     src/temposource.cpp src/temposource.h
+    src/musiclevels.cpp src/musiclevels.h
     src/effectexchange.cpp src/effectexchange.h
     src/qlcexchange.cpp src/qlcexchange.h
     src/livemixer.cpp src/livemixer.h
@@ -240,6 +241,7 @@ set(QML_FILES
     qml/setup/DmxMonitor.qml
     qml/mapping/MappingsPage.qml
     qml/mapping/MappingEditor.qml
+    qml/mapping/MusicBands.qml
     qml/mapping/InputMonitor.qml
     # Barra de pestañas ola 5: the page «Monitor»
     qml/monitor/MonitorPage.qml

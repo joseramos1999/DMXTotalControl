@@ -36,7 +36,7 @@ Press **“Edit”** to build the screen and **“Done”** to use it again. In 
 | **Live mixer** | The [mixer](directo.md#mixer) of Live. |
 | **Clock** | The time, with optional seconds and date. |
 | **Timer** | A stopwatch or a countdown. |
-| **Rhythm: GO and Stop** | Big **GO** and **Stop**, like the ones in the top bar (they change what the scene buttons do), and **BeatGO**. If the section is tall, also the tempo of the show, with **−** and **+** to correct it by a tenth of a BPM, **Tap** (it flashes on the beat) and **On the 1**. With more height, the [source of the tempo](opciones.md#audio), **Hold**, **÷2**, **×2** and **+½** (it moves the beat by half). The buttons of scenes with steps, of cuelists or of FX at “BPM of the show” hold their rhythm bar. |
+| **Rhythm: GO and Stop** | Big **GO** and **Stop**, like the ones in the top bar (they change what the scene buttons do), and **BeatGO**. If the section is tall, also the tempo of the show, with **−** and **+** to correct it by a tenth of a BPM, **Tap** (it flashes on the beat) and **On the 1**. With more height, the [source of the tempo](opciones.md#audio), **Hold**, **÷2**, **×2** and **+½** (it moves the beat by half). If some mapping follows [the music](mapeos.md#the-music), **The music drives the lights** turns it on and off. The buttons of scenes with steps, of cuelists or of FX at “BPM of the show” hold their rhythm bar. |
 | **Notes** | A text of your own, at the size you want. |
 | **Playing now** | What is playing, with a button to stop it. |
 | **Dials and wheels** | A table of dials or endless wheels. |

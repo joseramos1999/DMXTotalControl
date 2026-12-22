@@ -635,6 +635,7 @@ int main(int argc, char *argv[])
     qmlRegisterUncreatableType<ShowSurface>(DTC_QML_BACKEND, 1, 0, "ShowSurface", "Owned by Core");
     qmlRegisterUncreatableType<DriveControl>(DTC_QML_BACKEND, 1, 0, "DriveControl", "Owned by Core");
     qmlRegisterUncreatableType<TempoSource>(DTC_QML_BACKEND, 1, 0, "TempoSource", "Owned by Core");
+    qmlRegisterUncreatableType<MusicLevels>(DTC_QML_BACKEND, 1, 0, "MusicLevels", "Owned by Core");
     qmlRegisterUncreatableType<LiveMixer>(DTC_QML_BACKEND, 1, 0, "LiveMixer", "Owned by Core");
     qmlRegisterUncreatableType<ControlMapper>(DTC_QML_BACKEND, 1, 0, "ControlMapper", "Owned by Core");
     qmlRegisterUncreatableType<PaletteManager>(DTC_QML_BACKEND, 1, 0, "PaletteManager", "Owned by Core");

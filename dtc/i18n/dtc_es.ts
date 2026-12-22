@@ -1293,6 +1293,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Controller: scenes %1 to %2</source>
         <translation>Controlador: escenas %1 a %2</translation>
     </message>
+    <message>
+        <source>Music · %1</source>
+        <translation>Música · %1</translation>
+    </message>
+    <message>
+        <source>The music can't drive this: choose a control of your device</source>
+        <translation>La música no puede controlar esto: elige un control de tu dispositivo</translation>
+    </message>
 </context>
 <context>
     <name>CrashDialog</name>
@@ -7559,6 +7567,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Save the show first</source>
         <translation>Guarda antes el show</translation>
     </message>
+    <message>
+        <source>Or with the music:</source>
+        <translation>O con la música:</translation>
+    </message>
 </context>
 <context>
     <name>MappingEditor</name>
@@ -7973,6 +7985,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Follows the banks: 8 groups or 8 scenes further on in each one</source>
         <translation>Sigue los bancos: 8 grupos u 8 escenas más allá en cada uno</translation>
+    </message>
+    <message>
+        <source>The music</source>
+        <translation>La música</translation>
     </message>
 </context>
 <context>
@@ -12796,6 +12812,10 @@ Añádelos en la página Patch.</translation>
         <source>no controller on input universe %1</source>
         <translation>ningún controlador en el universo de entrada %1</translation>
     </message>
+    <message>
+        <source>controls that follow the music aren't carried</source>
+        <translation>los controles que siguen la música no pasan</translation>
+    </message>
 </context>
 <context>
     <name>QlcExportDialog</name>
@@ -14561,6 +14581,10 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Moves the beat by half: when the light goes between the beats of the music</source>
         <translation>Mueve el pulso medio tiempo: para cuando la luz va entre los golpes de la música</translation>
+    </message>
+    <message>
+        <source>The music drives the lights</source>
+        <translation>La música mueve las luces</translation>
     </message>
 </context>
 <context>
@@ -17815,6 +17839,52 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>The network port can't be opened</source>
         <translation>No se puede abrir el puerto de red</translation>
+    </message>
+</context>
+<context>
+    <name>MusicLevels</name>
+    <message>
+        <source>Bass</source>
+        <translation>Graves</translation>
+    </message>
+    <message>
+        <source>Mids</source>
+        <translation>Medios</translation>
+    </message>
+    <message>
+        <source>Treble</source>
+        <translation>Agudos</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+</context>
+<context>
+    <name>MusicBands</name>
+    <message>
+        <source>The music (audio input)</source>
+        <translation>La música (entrada de audio)</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Entrada</translation>
+    </message>
+    <message>
+        <source>In Learn, choose what it drives and then Bass, Mids, Treble or Volume in the bar above. A fader follows its level; a button is held while it is over its threshold, the line. While the special effects are armed, it presses nothing.</source>
+        <translation>En Mapear, elige qué controla y después Graves, Medios, Agudos o Volumen en la barra de arriba. Un fader sigue su nivel; un botón queda pulsado mientras pasa de su umbral, la raya. Con los efectos especiales armados no pulsa nada.</translation>
+    </message>
+    <message>
+        <source>Gain</source>
+        <translation>Ganancia</translation>
+    </message>
+    <message>
+        <source>Threshold</source>
+        <translation>Umbral</translation>
+    </message>
+    <message>
+        <source>Fall</source>
+        <translation>Caída</translation>
     </message>
 </context>
 </TS>

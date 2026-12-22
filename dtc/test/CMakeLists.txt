@@ -61,6 +61,7 @@ add_executable(dtc_backend_test
     ../src/showsurface.cpp ../src/showsurface.h
     ../src/drivecontrol.cpp ../src/drivecontrol.h
     ../src/temposource.cpp ../src/temposource.h
+    ../src/musiclevels.cpp ../src/musiclevels.h
     ../src/effectexchange.cpp ../src/effectexchange.h
     ../src/qlcexchange.cpp ../src/qlcexchange.h
     ../src/livemixer.cpp ../src/livemixer.h

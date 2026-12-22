@@ -240,6 +240,10 @@ public:
     /** Reset Doc's modified state (i.e. it is no longer in need of saving) */
     void resetModified();
 
+    /** DMX Total Control: while $hold, setModified() does nothing (the music
+     *  moves a fader many times a second: not an edit of the show) */
+    void holdModified(bool hold);
+
 signals:
     /** Signal that this Doc has been modified (or unmodified) */
     void modified(bool state);
@@ -251,6 +255,8 @@ protected:
     /** DMX Total Control: from clearing() to cleared() */
     bool m_clearing;
     bool m_modified;
+    /** DMX Total Control: see holdModified() */
+    bool m_modifiedHeld = false;
     QTimer m_autosaveTimer;
 
     /*********************************************************************

@@ -36,7 +36,7 @@ Pulsa **«Editar»** para montar la pantalla y **«Hecho»** para volver a usarl
 | **Mezclador en vivo** | El [mezclador](directo.md#mezclador) de Directo. |
 | **Reloj** | La hora, con segundos y fecha opcionales. |
 | **Temporizador** | Un cronómetro o una cuenta atrás. |
-| **Ritmo: GO y Stop** | **GO** y **Stop** grandes, como los de la barra superior (cambian lo que hacen los botones de las escenas), y **BeatGO**. Si la sección es alta, también el tempo del show, con **−** y **+** para corregirlo una décima de BPM, **Tap** (late a tempo) y **Al 1**. Con más altura, el [origen del tempo](opciones.md#audio), **Fijar**, **÷2**, **×2** y **+½** (mueve el pulso medio tiempo). Los botones de escenas con pasos, cuelists o FX en «BPM del show» llevan dentro su barra del ritmo. |
+| **Ritmo: GO y Stop** | **GO** y **Stop** grandes, como los de la barra superior (cambian lo que hacen los botones de las escenas), y **BeatGO**. Si la sección es alta, también el tempo del show, con **−** y **+** para corregirlo una décima de BPM, **Tap** (late a tempo) y **Al 1**. Con más altura, el [origen del tempo](opciones.md#audio), **Fijar**, **÷2**, **×2** y **+½** (mueve el pulso medio tiempo). Si algún mapeo sigue [la música](mapeos.md#la-música), **La música mueve las luces** la enciende y la apaga. Los botones de escenas con pasos, cuelists o FX en «BPM del show» llevan dentro su barra del ritmo. |
 | **Notas** | Un texto tuyo, del tamaño que quieras. |
 | **Sonando ahora** | Lo que está sonando, con un botón para pararlo. |
 | **Diales y ruedas** | Una tabla de diales o ruedas sin fin. |

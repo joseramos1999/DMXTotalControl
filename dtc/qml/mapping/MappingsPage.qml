@@ -632,6 +632,12 @@ Item {
             }
         }
 
+        MusicBands {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 236
+            visible: page.tab === "devices"
+        }
+
         // ------------------------------------------------------------ monitor
         // (barra de pestañas · ola 5: the same monitor as the page «Monitor»;
         // it reads only while this tab is on screen and the window not

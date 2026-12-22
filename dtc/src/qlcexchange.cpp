@@ -1820,6 +1820,11 @@ VcControl controlFrom(const QVariantMap &mapping, const ControlMapper *mapper, Q
         addLine(lost, QCoreApplication::translate("QlcExchange", "OSC controls aren't carried"));
         return control;
     }
+    if (source == QLatin1String("audio"))
+    {
+        addLine(lost, QCoreApplication::translate("QlcExchange", "controls that follow the music aren't carried"));
+        return control;
+    }
     if (mapper == nullptr)
         return control;
 

@@ -177,6 +177,14 @@ static void normalizeMapping(QVariantMap &m)
 {
     if (m.value("target").toString() == "playbackPage" && m.value("pbPage", 0).toInt() < 0)
         m.insert("pbPage", 0);
+    // (the music says where it is: no steps, nothing to meet)
+    if (m.value("source").toString() == QLatin1String("audio"))
+    {
+        const QString mode = m.value("mode").toString();
+        if (mode == QLatin1String("incremental") || mode.startsWith(QLatin1String("relative")))
+            m.insert("mode", "absolute");
+        m.insert("pickup", false);
+    }
 }
 
 /*********************************************************************
@@ -280,6 +288,17 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
 {
     // (first: QML reads the new revision)
     connect(this, &ControlMapper::mappingsChanged, this, [this]() { m_revision++; });
+    // the audio input is open only while a mapping follows the music
+    connect(m_core->music(), &MusicLevels::moved, this, &ControlMapper::slotMusicMoved);
+    // (queued: closing disarms them too, and nothing may start then)
+    connect(m_core->safety(), &SafetyManager::armedChanged, this, &ControlMapper::slotMusicMoved, Qt::QueuedConnection);
+    connect(this, &ControlMapper::mappingsChanged, this, [this]() {
+        // (closing, it goes before the groups, whose mappings change)
+        if (m_core->music() != nullptr)
+            m_core->music()->setMapped(std::any_of(m_mappings.cbegin(), m_mappings.cend(), [](const QVariantMap &m) {
+                return m.value("source").toString() == QLatin1String("audio");
+            }));
+    });
 
     connect(m_core->doc()->inputOutputMap(), SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)),
             this, SLOT(slotInputValueChanged(quint32,quint32,uchar,QString)));
@@ -2563,8 +2582,17 @@ int ControlMapper::addMapping(const QVariantMap &mapping)
     return m_lastId;
 }
 
+void ControlMapper::releaseMusic(int id)
+{
+    const QVariantMap m = mapping(id);
+    if (m.value("source").toString() == QLatin1String("audio") && isButton(m.value("target").toString()) &&
+        m_pressed.value(id, false))
+        apply(m, 0);
+}
+
 void ControlMapper::updateMapping(int id, const QVariantMap &props)
 {
+    releaseMusic(id);
     for (QVariantMap &m : m_mappings)
     {
         if (m.value("id").toInt() != id)
@@ -2718,6 +2746,7 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
         normalizeMapping(m);
         m_sentFeedback.remove(id);
         m_heldAs.remove(id);
+        m_music.remove(id);
         // a fader that picks up starts again (a motorised one is sent again)
         m_applied.remove(id);
         m_physical.remove(id);
@@ -2730,6 +2759,7 @@ void ControlMapper::updateMapping(int id, const QVariantMap &props)
 
 void ControlMapper::removeMapping(int id)
 {
+    releaseMusic(id);
     for (int i = 0; i < m_mappings.count(); i++)
     {
         if (m_mappings.at(i).value("id").toInt() == id)
@@ -2740,6 +2770,7 @@ void ControlMapper::removeMapping(int id)
             m_sentFeedback.clear();
             m_pressed.remove(id);
             m_heldAs.remove(id);
+            m_music.remove(id);
             m_flashScene.remove(id);
             m_animatedLed.remove(id);
             m_unpainted.remove(id);
@@ -2797,6 +2828,7 @@ void ControlMapper::clear()
     m_sentFeedback.clear();
     m_pressed.clear();
     m_heldAs.clear();
+    m_music.clear();
     m_groupBank = m_sceneBank = 0;
     m_flashScene.clear();
     m_flashPressed.clear();
@@ -3068,6 +3100,8 @@ QString ControlMapper::describeSource(const QVariantMap &m) const
         return tr("Key PAUSE (instead of the show stop)");
     if (source == "key")
         return tr("Key %1").arg(m.value("key").toString().toUpper());
+    if (source == "audio")
+        return tr("Music · %1").arg(MusicLevels::name(m.value("channel").toInt()));
     if (source == "osc")
         return QString("OSC %1 · %2").arg(m.value("key").toString(), device);
     if (source == "midi")
@@ -3242,6 +3276,32 @@ void ControlMapper::cancelLearn()
     m_pendingTarget.clear();
     m_learnSourceOf = -1;
     emit learnChanged();
+}
+
+/** What keeps the show safe: the music never drives it */
+static bool isForHand(const QString &target)
+{
+    static const QStringList targets({ "armEffects", "showStop", "blackout", "stopAll", "fadeToBlack", "recoverStopped" });
+    return targets.contains(target);
+}
+
+/** The level of what plays: up from zero, it may fire a protected effect */
+static bool isLevel(const QString &target)
+{
+    static const QStringList targets({ "playbackFader", "surfaceFader", "grandMaster", "groupMaster", "sceneDimmer" });
+    return targets.contains(target);
+}
+
+void ControlMapper::learnMusic(int band)
+{
+    if (m_pendingTarget.isEmpty() || band < 0 || band >= MusicLevels::BandCount)
+        return;
+    if (isForHand(m_pendingTarget.value("target").toString()))
+    {
+        emit message(tr("The music can't drive this: choose a control of your device"));
+        return;
+    }
+    handleInput(QStringLiteral("audio"), QString(), quint32(band), QString(), 255);
 }
 
 void ControlMapper::dropPendingLearn()
@@ -3664,6 +3724,7 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
     QString text = source == "midi" ? describeMidi(channel)
                  : source == "osc" ? key
                  : source == "key" ? tr("Key %1").arg(key.toUpper())
+                 : source == "audio" ? MusicLevels::name(int(channel))
                  : QString("DMX %1").arg(channel + 1);
     log("in", device, text, source == "midi" ? midiValue(value) : int(value));
     m_activity++;
@@ -3703,7 +3764,10 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
         props.insert("device", device);
         props.insert("channel", channel);
         props.insert("key", key);
-        props.insert("shift", m_shift && learnsShift == false);
+        props.insert("shift", m_shift && learnsShift == false && source != "audio");
+        // (a hit of the music is short: what it presses is let go of after it)
+        if (source == "audio" && button && m_learnSourceOf < 0)
+            props.insert("mode", "flash");
 
         // a known controller: its kind, and the LEDs of a button (learning
         // the source of a mapping again keeps its LEDs)
@@ -3744,7 +3808,8 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
         }
         QVariantMap made = mapping(id);
         // (a fader is never held: only with Shift, from now on)
-        m_pressed.insert(id, button && value > 0);
+        // (nor a button by the music: it isn't over its threshold yet)
+        m_pressed.insert(id, button && value > 0 && source != "audio");
         m_pendingTarget.clear();
         m_learnSourceOf = -1;
         emit learnChanged();
@@ -3763,6 +3828,35 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
         if (moves(m) && (m.value("shift").toBool() == shift || m_pressed.value(m.value("id").toInt(), false)))
             apply(m, value);
     }
+}
+
+void ControlMapper::slotMusicMoved()
+{
+    const MusicLevels *music = m_core->music();
+    // while the special effects are armed, nothing that may start a scene: only
+    // a hand fires them
+    const bool armed = m_core->safety() != nullptr && m_core->safety()->armed();
+    // (what it moves isn't an edit of the show: it would put off its autosave)
+    m_core->doc()->holdModified(true);
+    // (a copy: what they drive may change the mappings)
+    const QList<QVariantMap> mappings = m_mappings;
+    for (const QVariantMap &m : mappings)
+    {
+        if (m.value("source").toString() != QLatin1String("audio"))
+            continue;
+        const int band = m.value("channel").toInt();
+        const QString target = m.value("target").toString();
+        const bool button = isButton(target);
+        if (isForHand(target) || (armed && isLevel(target)))
+            continue;
+        const int value = button ? (music->isOver(band) && armed == false ? 255 : 0) : qRound(music->level(band) * 255.0);
+        const int id = m.value("id").toInt();
+        if (m_music.value(id, -1) == value)
+            continue;
+        m_music.insert(id, value);
+        apply(m, uchar(value));
+    }
+    m_core->doc()->holdModified(false);
 }
 
 /*********************************************************************
@@ -5540,6 +5634,7 @@ bool ControlMapper::loadXML(QXmlStreamReader &root, bool add)
         m_unpainted.clear();
         m_pressed.clear();
         m_heldAs.clear();
+        m_music.clear();
         m_groupBank = m_sceneBank = 0;
         m_flashScene.clear();
         m_flashPressed.clear();

@@ -3071,6 +3071,22 @@ ApplicationWindow {
                         font.weight: pending.target === undefined ? Font.Normal : Font.DemiBold
                         elide: Text.ElideRight
                     }
+                    // (the music always moves: its band is chosen here)
+                    Text {
+                        visible: Core.mapping.pendingTarget.target !== undefined
+                        text: qsTr("Or with the music:")
+                        color: Theme.textDim
+                    }
+                    Repeater {
+                        model: Core.mapping.pendingTarget.target !== undefined ? Core.music.bands.map(b => b.name) : []
+                        AppButton {
+                            required property int index
+                            required property string modelData
+                            text: modelData
+                            implicitHeight: 28
+                            onClicked: Core.mapping.learnMusic(index)
+                        }
+                    }
                     AppButton {
                         text: qsTr("Mappings")
                         implicitHeight: 28
