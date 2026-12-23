@@ -5042,7 +5042,7 @@ void Backend_Test::updateChecker()
     QVERIFY(UpdateChecker::compareVersions("0.13.0", "0.13.0 GIT") == 0);
     QVERIFY(UpdateChecker::compareVersions("0.9.0", "0.10.0") < 0);
     // the test versions, in order, before their final one
-    const QStringList order { "1.2.0", "1.3.0-alpha.9", "1.3.0-beta", "v1.3.0-beta.2", "1.3.0-beta.10 GIT", "1.3.0-rc.1", "v1.3.0", "1.3.1-beta.1" };
+    const QStringList order { "1.2.0", "1.3.0-alpha.9", "1.3.0-beta", "v1.3.0-beta.2", "1.3.0-beta.10 GIT", "1.3.0-beta.next", "1.3.0-rc.1", "v1.3.0", "1.3.1-beta.1" };
     for (int a = 0; a < order.count(); a++)
         for (int b = 0; b < order.count(); b++)
             QCOMPARE(qBound(-1, UpdateChecker::compareVersions(order.at(a), order.at(b)), 1), qBound(-1, a - b, 1));
@@ -106205,7 +106205,10 @@ void Backend_Test::programmerUndo()
     prog->forgetHistory();
     QSignalSpy told(prog, SIGNAL(historyChanged()));
     for (int level : { 10, 20, 30 })
+    {
         prog->setChannelValue("dimmer", level);
+        QCoreApplication::processEvents();
+    }
     QVERIFY(can("canUndo") == false);
     QTRY_VERIFY(can("canUndo"));
     QCOMPARE(told.count(), 1);
@@ -106250,6 +106253,15 @@ void Backend_Test::programmerUndo()
     const int copy = palettes->record("colour", "Otro rojo");
     prog->settle();
     QCOMPARE(prog->history(), history);
+    QVERIFY(prog->paletteRefs().values().contains(copy));
+    // (the undo is the one of the colour)
+    prog->undo();
+    QCOMPARE(out(1), 0);
+    prog->redo();
+    QCOMPARE(out(1), 255);
+    // (nor lost by the undo of the next one)
+    prog->setChannelValue("dimmer", 201);
+    prog->undo();
     QVERIFY(prog->paletteRefs().values().contains(copy));
     palettes->apply(red);
     // ... the selection isn't touched
@@ -106486,6 +106498,7 @@ void Backend_Test::importShowParts()
         QCOMPARE(surface->item(0, sectionOf(surface, 0), 0).value("functionId").toInt(), own);
         const QString theirs = surface->pageId(1);
         QVERIFY(theirs != ownPage && surface->isPinned(theirs) == false);
+        QVERIFY(surface->isPinned(ownPage) == false);
         const QVariantMap root = surface->pages().at(1).toMap().value("root").toMap();
         const QString buttons = root.value("a").toMap().value("id").toString();
         const QString faders = root.value("b").toMap().value("id").toString();
@@ -106862,7 +106875,9 @@ void Backend_Test::surfaceUndo()
     const QString id = surface->pageId(0);
     const QString left = rootOf(0);
     const QString right = surface->splitSection(0, left, "h");
+    QCoreApplication::processEvents();
     surface->updateSection(0, right, { { "type", "buttons" } });
+    QCoreApplication::processEvents();
     QVERIFY(can("canUndo") == false);
     QTRY_VERIFY(can("canUndo"));
     QCOMPARE(told.count(), 1);
@@ -106892,6 +106907,11 @@ void Backend_Test::surfaceUndo()
     QVERIFY(surface->redo());
     QCOMPARE(surface->pageCount(), 1);
     QVERIFY(surface->undo());
+    // (a pin alone)
+    const QString loose = surface->pageId(1);
+    surface->setPinned(loose, true);
+    QVERIFY(surface->undo());
+    QVERIFY(surface->isPinned(loose) == false && surface->isPinned(id));
 
     // a section, before it rests; the edit after it leaves nothing to redo
     surface->removeSection(0, right);
@@ -107315,6 +107335,32 @@ void Backend_Test::shiftAndBanks()
     QVERIFY(qAbs(zones.at(0)->speed(first.at(0)) - speed) > 0.1);
     send(shift, 0);
     core.zones()->stopAll();
+
+    // Shift deleted while it is held: the LEDs go back by themselves
+    send(shift, 254);
+    QCOMPARE(lit().last(), QString("feedback 3 128 6"));
+    for (const QVariant &m : mapper->mappings())
+        if (m.toMap().value("target").toString() == QLatin1String("shift"))
+            mapper->removeMapping(m.toMap().value("id").toInt());
+    QCOMPARE(lit().last(), QString("feedback 3 128 2"));
+
+    // eight groups further on there is none: nothing, never every group
+    add("groupRelease", 142, { { "zoneId", int(zones.at(3)->id()) }, { "bank", true } });
+    send(pad, 254);
+    send(pad, 0);
+    send(groups, 254);
+    send(groups, 0);
+    QCOMPARE(said.last().at(0).toString(), QString("Controller: groups 9 to 16"));
+    send(142, 254);
+    send(142, 0);
+    QVERIFY(zones.at(0)->isActive(first.at(2)));
+    // the groups of that bank deleted: the first ones again
+    core.zones()->removeZone(9);
+    core.zones()->removeZone(8);
+    send(130, 254);
+    send(130, 0);
+    QVERIFY(zones.at(0)->isActive(first.at(0)));
+    core.zones()->stopAll();
 }
 
 void Backend_Test::shiftAndBanksWired()
@@ -107674,6 +107720,18 @@ void Backend_Test::musicMappings()
     QCOMPARE(mapper->mapping(faderId).value("mode").toString(), QString("absolute"));
     QVERIFY(mapper->mapping(faderId).value("pickup").toBool() == false);
 
+    // (nor those of the dimmer of a scene)
+    mapper->startLearn({ { "target", "sceneDimmer" }, { "functionId", scene->id() } });
+    mapper->learnMusic(MusicLevels::Treble);
+    core.doc()->resetModified();
+    hear(0.0, 4.0);
+    for (int i = 0; i < 20; i++)
+        hear(0.0, 0.0);
+    QVERIFY(zone->sceneDimmer(scene->id()) < 1.0);
+    QVERIFY(core.doc()->isModified() == false);
+    mapper->removeMapping(mapper->mappings().last().toMap().value("id").toInt());
+    zone->setOption(scene->id(), "dimmer", 1.0);
+
     /* a button: a flash; the bar can't learn the safety with it */
     mapper->startLearn({ { "target", "scene" }, { "functionId", scene->id() } });
     mapper->learnMusic(MusicLevels::Treble);
@@ -107916,6 +107974,8 @@ void Backend_Test::sendMessages()
     doc->masterTimer()->start();
 
     /* in the show; gone with the scene */
+    // (a text of numbers stays as it was written)
+    mapper->updateMapping(id, { { "oscValue", "007" } });
     QTemporaryDir dir;
     const QUrl show = QUrl::fromLocalFile(dir.filePath("Video.qxw"));
     QVERIFY(core.saveShow(show));
@@ -107936,6 +107996,7 @@ void Backend_Test::sendMessages()
     QCOMPARE(again->cueAt(1).actions.value(0).value("oscPath"), QString("/cue2"));
     QCOMPARE(again->cueAt(1).actions.value(0).value("oscPort"), QString::number(video.localPort()));
     QCOMPARE(mapper->mappings().first().toMap().value("oscPath").toString(), QString("/key"));
+    QCOMPARE(mapper->mappings().first().toMap().value("oscValue").toString(), QString("007"));
     QVERIFY(doc->deleteFunction(quint32(sid)));
     QVERIFY(messages->ofScene(sid).value("start").toList().isEmpty());
     QVERIFY(core.saveShow(show));
@@ -108019,6 +108080,9 @@ void Backend_Test::sendMessagesWired()
     for (const char *key : { "inputPort", "feedbackPort" })
         QVERIFY2(devices.contains(QString("onValueModified: Core.mapping.setOscPorts(deviceRow.devKey, { %1: value })\n").arg(key)), key);
     QVERIFY(devices.contains("Core.mapping.setOscPorts(deviceRow.devKey, { feedbackIP: text })\n"));
+    // (what is still being typed goes too)
+    QVERIFY(blockAround(page("/components/MessageFields.qml"), "AppButton", "objectName: \"sendNow\"")
+                .contains("onClicked: { commitEdits(); Core.messages.send(fields.message) }\n"));
 
     // the messages of a scene, on screen: added, changed and taken away
     ScopedTestSettings scoped;
@@ -109143,6 +109207,26 @@ void Backend_Test::severalOutputs()
     QVERIFY(xml.contains("Name=\"Node 7\"") && xml.contains("Name=\"127.0.0.1\""));
     QVERIFY(xml.contains("Name=\"10.0.0.5\"") == false);
 
+    // ... and behind another one: one more goes after it, and it keeps its
+    // place when the one before it goes
+    const QString behind = dir.filePath("Behind.qxw");
+    QVERIFY(w6aShow(behind, w6aUniverses({ "<Output Plugin=\"Test Net\" Name=\"10.0.0.5\" UID=\"\" Line=\"1\">"
+                                           "<PluginParameters outputUni=\"9\"/></Output>"
+                                           "<Output Plugin=\"Nowhere Out\" Name=\"Node 7\" UID=\"u7\" Line=\"2\">"
+                                           "<PluginParameters outputUni=\"3\"/></Output>" })
+                            + w6aFixture(0, "Par 1", 0, 0)));
+    QVERIFY2(core.openShow(QUrl::fromLocalFile(behind)), qPrintable(core.lastError()));
+    core.io()->setOutput(0, "Test Net", 0, 1);
+    QCOMPARE(outputs(core).size(), 2);
+    xml = saved("Behind2.qxw");
+    QVERIFY(xml.contains("Name=\"Node 7\"") && xml.contains("outputUni=\"3\""));
+    QVERIFY(xml.indexOf("Name=\"10.0.0.5\"") < xml.indexOf("Node 7"));
+    QVERIFY(xml.indexOf("Node 7") < xml.indexOf("Name=\"127.0.0.1\""));
+    core.io()->clearOutput(0, 0);
+    xml = saved("Behind3.qxw");
+    QVERIFY(xml.contains("Name=\"10.0.0.5\"") == false);
+    QVERIFY(xml.contains("Node 7") && xml.indexOf("Node 7") < xml.indexOf("Name=\"127.0.0.1\""));
+
     // one that waits for its address, marked for Blind: the one chosen
     // instead takes its settings, not that
     const QString gone = dir.filePath("Gone.qxw");
@@ -109317,6 +109401,11 @@ QtObject {
 
     click(named("outputSettings0-1"));
     QTRY_VERIFY(named("outputNodes") != nullptr && named("outputNodes")->property("count").toInt() == 1);
+    // (an address with a 0 in front would be read as octal)
+    QQuickItem *address = named("outputAddress");
+    QVERIFY(address != nullptr && address->setProperty("text", "10.0.0.8") && address->property("acceptableInput").toBool());
+    QVERIFY(address->setProperty("text", "10.08.0.8") && address->property("acceptableInput").toBool() == false);
+    QVERIFY(address->setProperty("text", ""));
     QQuickItem *number = named("outputNumber");
     QVERIFY(number != nullptr);
     click(number);
@@ -109331,7 +109420,7 @@ QtObject {
     QTest::mouseClick(&view, Qt::LeftButton, {}, nodes->mapToScene(QPointF(40, 14)).toPoint());
     QTRY_COMPARE(named("outputAddress")->property("text").toString(), QString("10.0.0.50"));
     // (an octal number: another address)
-    for (const char *wrong : { "10.0.0.010", "10.0.0.08", "10.0.0.256" })
+    for (const char *wrong : { "10.0.0.010", "10.0.0.08", "10.010.0.8", "10.0.0.256" })
     {
         named("outputAddress")->setProperty("text", wrong);
         QVERIFY2(named("outputAddress")->property("acceptableInput").toBool() == false, wrong);
@@ -109556,6 +109645,16 @@ void Backend_Test::blindPreviewOutput()
     QCOMPARE(visualizer->wire, stage->wire);
     scene->stop(FunctionParent::master());
     renderFrames(m_doc);
+    // the universe starts again (another show): nothing programmed for this one
+    universe->setPreview(blind);
+    QCOMPARE(visualizer->wireAt(61), 210);
+    universe->reset();
+    renderFrames(m_doc, 2);
+    QCOMPARE(visualizer->wireAt(61), 0);
+    // another line starts without it
+    QVERIFY(universe->outputPatch(1)->blindPreview());
+    QVERIFY(universe->setOutputPatch(stage, 0, 1));
+    QVERIFY(universe->outputPatch(1)->blindPreview() == false);
     universe->setOutputPatch(nullptr, QLCIOPlugin::invalidLine(), 1);
     universe->setOutputPatch(nullptr, QLCIOPlugin::invalidLine(), 0);
 
@@ -109791,6 +109890,18 @@ void Backend_Test::updatePlayingCue()
     QCOMPARE(int(list->trackedState(1).values.value(Key(a, 0))), 255);
     QCOMPARE(int(list->trackedState(2).values.value(Key(a, 0))), 77);
     QCOMPARE(int(list->trackedState(3).values.value(Key(a, 0))), 77);
+    // the list went on while it was being decided (with the programmer kept:
+    // the red of the next cue would release it): the cue that was offered
+    prog->setChannelValue("red", 44);
+    update->offer();
+    prog->setReleaseMode("keep");
+    list->goToCue(3, true);
+    QTRY_COMPARE(list->status().current, 3);
+    const QStringList went = update->apply({ row.value("key").toString() }, true).value("done").toStringList();
+    prog->setReleaseMode(core.settings()->liveEditRelease());
+    QCOMPARE(went, QStringList({ row.value("key").toString() }));
+    QCOMPARE(int(list->trackedState(2).values.value(Key(a, 1))), 44);
+    QCOMPARE(int(list->trackedState(3).values.value(Key(a, 1))), 10);
     list->stop(FunctionParent::master());
 
     // two scenes with one palette, one of them playing
@@ -109833,6 +109944,24 @@ void Backend_Test::updatePlayingCue()
     prog->clear();
     prog->setChannelValue("red", 61);
     QCOMPARE(offered(update->offer(), paletteKey).value("channels").toInt(), 1);
+    // values of another palette say nothing of this one, and don't go into it
+    // with one changed by hand
+    prog->clear();
+    prog->selectFixtures({ a, b });
+    prog->setColor(QColor(0, 0, 255));
+    const int cold = core.palettes()->record("colour", "Cold");
+    prog->clear();
+    prog->selectFixtures({ b });
+    QVERIFY(core.palettes()->apply(cold) > 0);
+    QVERIFY(offered(update->offer(), paletteKey).isEmpty());
+    prog->setChannelValue("red", 62);
+    QCOMPARE(offered(update->offer(), paletteKey).value("channels").toInt(), 1);
+    result = update->apply({ paletteKey }, false);
+    QCOMPARE(result.value("done").toStringList(), QStringList({ paletteKey }));
+    // (the blue of the other one is still only in the programmer)
+    QVERIFY(result.value("all").toBool() == false);
+    QCOMPARE(red(two, b), 62);
+    QCOMPARE(int(qobject_cast<Scene *>(doc->function(two))->value(b, 3)), 0);
 }
 
 void Backend_Test::updatePlayingOnScreen()
@@ -111748,6 +111877,19 @@ void Backend_Test::pointPalettes()
     QVERIFY(patch->resizeStageSide("left", 1000));
     const QVector3D moved = singer + QVector3D(1000, 0, 0);
     QCOMPARE(inScene(look, a), hadA);
+    // (undone, the point goes back with it, and again)
+    const auto point = [&palettes]() {
+        QByteArray text;
+        QXmlStreamWriter writer(&text);
+        palettes->saveXML(&writer);
+        return QString::fromUtf8(text).section(" Aim=\"", 1, 1).section(' ', 0, 1);
+    };
+    QCOMPARE(point(), QString("5000 5000"));
+    QVERIFY(core.patchHistory()->undo());
+    QCOMPARE(point(), QString("4000 5000"));
+    QVERIFY(core.patchHistory()->redo());
+    QCOMPARE(point(), QString("5000 5000"));
+    QCOMPARE(inScene(look, a), hadA);
     patch->setFixturePosition(a, 3000, 1000);
     QVERIFY(miss(a, inScene(look, a), moved) < 20);
 
@@ -113330,10 +113472,13 @@ void Backend_Test::superSceneTimecode()
     run(2);
     QVERIFY(scenes.at(1)->isPaused() == false);
 
-    // a jump forwards, over the gap, and back
+    // a jump forwards, over the gap, and back (what it leaves behind never
+    // starts: neither its light nor what it sends)
+    QSignalSpy passed(scenes.at(0), SIGNAL(running(quint32)));
     tc = 3500;
     run(3);
     QCOMPARE(lit(), QString("C"));
+    QCOMPARE(passed.count(), 0);
     QVERIFY(qAbs(at() - int(tc)) <= 40);
     tc = 2500;
     run(3);
@@ -114777,10 +114922,18 @@ void Backend_Test::selectionTrail()
     QVERIFY(m_doc->deleteFixture(ids.at(5).toUInt()));
     programmer.selectionBack();
     QCOMPARE(programmer.selection(), ids.mid(6, 1));
+    // (the one selected now too)
+    programmer.selectFixtures(ids.mid(7, 2));
+    QVERIFY(m_doc->deleteFixture(ids.at(7).toUInt()));
+    programmer.selectFixtures(last);
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), ids.mid(8, 1));
+    programmer.selectionBack();
+    QCOMPARE(programmer.selection(), ids.mid(6, 1));
 
     // twenty at most
     for (int i = 0; i < 25; i++)
-        programmer.selectFixtures({ ids.at(i == 5 || i == 10 ? 29 : i), ids.at(28) });
+        programmer.selectFixtures({ ids.at(i == 5 || i == 7 || i == 10 ? 29 : i), ids.at(28) });
     QCOMPARE(trail(), QString("20 0"));
 }
 
