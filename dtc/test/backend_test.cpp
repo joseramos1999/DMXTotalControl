@@ -8669,10 +8669,18 @@ void Backend_Test::positionFeature()
     spin->setPreset(QLCChannel::SpeedTiltSlowFast);
     QLCChannel *speed = channel("Pan/Tilt speed", QLCChannel::Speed);
     QLCChannel *dimmer = channel("Dimmer", QLCChannel::Intensity);
+    // (as a GDTF file brings them: its ranges have names, no preset)
+    QLCChannel *panTurns = channel("Pan rotation", QLCChannel::Pan);
+    QLCChannel *tiltTurns = channel("Tilt rotation (2)", QLCChannel::Tilt);
+    for (QLCChannel *ch : { panTurns, tiltTurns })
+    {
+        QVERIFY(ch->addCapability(new QLCCapability(0, 127, "Stop")));
+        QVERIFY(ch->addCapability(new QLCCapability(128, 255, "CW max")));
+    }
     QLCFixtureMode *mode = new QLCFixtureMode(def);
-    mode->setName("8ch");
+    mode->setName("10ch");
     quint32 index = 0;
-    for (QLCChannel *ch : { pan, panFine, tilt, tiltFine, rotation, spin, speed, dimmer })
+    for (QLCChannel *ch : { pan, panFine, tilt, tiltFine, rotation, spin, speed, dimmer, panTurns, tiltTurns })
         QVERIFY(mode->insertChannel(ch, index++));
     QVERIFY(def->addMode(mode));
     QVERIFY(m_doc->fixtureDefCache()->addFixtureDef(def));
@@ -8686,10 +8694,10 @@ void Backend_Test::positionFeature()
     QVERIFY(isPan == false && fine == false);
     QVERIFY(Programmer::isPositionChannel(tiltFine, &isPan, &fine));
     QVERIFY(isPan == false && fine);
-    for (QLCChannel *other : { rotation, spin, speed, dimmer })
+    for (QLCChannel *other : { rotation, spin, speed, dimmer, panTurns, tiltTurns })
         QVERIFY2(Programmer::isPositionChannel(other) == false, qPrintable(other->name()));
 
-    QCOMPARE(m_patch->addFixtures("Test", "Rotating head", "8ch", "Head", 0, 1, 3), 3);
+    QCOMPARE(m_patch->addFixtures("Test", "Rotating head", "10ch", "Head", 0, 1, 3), 3);
     ZoneManager zones(m_doc);
     Programmer prog(m_doc, &zones);
     prog.selectAll();
@@ -8714,8 +8722,15 @@ void Backend_Test::positionFeature()
                 return v.toMap().value("active").toBool();
         return false;
     };
+    auto turning = [&activeOf]() { return activeOf("Pan rotation") || activeOf("Tilt rotation (2)"); };
+    // Follow too: with the pan in its rotation, the head turned without end
+    prog.setPatch(m_patch);
+    QCOMPARE(prog.aimAt(2000, 5000, 0).value("aimed").toList().count(), 3);
+    QVERIFY(activeOf("Pan") && activeOf("Inclinación"));
+    QVERIFY(turning() == false);
     prog.setPosition(0.5, 0.25);
     QVERIFY(activeOf("Pan") && activeOf("Inclinación"));
+    QVERIFY(turning() == false);
     QVERIFY(activeOf("Pan Continuous Rotation") == false);
     QVERIFY(activeOf("Tilt spin") == false);
     QVERIFY(activeOf("Pan/Tilt speed") == false);
@@ -8724,6 +8739,7 @@ void Backend_Test::positionFeature()
     QVERIFY(qAbs(position.value("y").toDouble() - 0.25) < 1e-4);
     QCOMPARE(position.value("points").toList().count(), 3);
     prog.centreBeam();
+    QVERIFY(turning() == false);
     QVERIFY(activeOf("Pan Continuous Rotation") == false);
     QVERIFY(activeOf("Tilt spin") == false);
 

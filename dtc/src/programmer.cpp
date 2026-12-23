@@ -2325,8 +2325,9 @@ bool Programmer::isPositionChannel(const QLCChannel *ch, bool *pan, bool *fine)
         {
             // no preset: its group, unless it is something else of the pan
             // and tilt. Its ranges say so (a rotation), or its name does
-            // ("Pan Continuous Rotation", "Tilt Offset", "Auto Move", "Pan/Tilt
-            // speed"...); a pan named "Rotation" (0-540°) or "Giro" is a pan
+            // ("Pan Continuous Rotation", the "Pan rotation" of a GDTF file, "Tilt
+            // Offset", "Auto Move", "Pan/Tilt speed"...); a pan named "Rotation"
+            // (0-540°) or "Giro" is a pan
             if (ch->group() != QLCChannel::Pan && ch->group() != QLCChannel::Tilt)
                 return false;
             for (const QLCCapability *cap : ch->capabilities())
@@ -2336,7 +2337,7 @@ bool Programmer::isPositionChannel(const QLCChannel *ch, bool *pan, bool *fine)
                     return false;
             }
             static const QRegularExpression other(QStringLiteral("contin|endless|sin fin|infinit|speed|spd|veloc|vitesse|geschw"
-                                                                 "|offset|auto|macro|reset|mode|time"),
+                                                                 "|offset|auto|macro|reset|mode|time|(pan|tilt) rotation"),
                                                   QRegularExpression::CaseInsensitiveOption);
             if (other.match(ch->name()).hasMatch())
                 return false;
