@@ -85,7 +85,7 @@ A forma mais rápida de preencher uma tabela é **arrastar cenas** da lista que 
 | **Liberar um grupo** | Um grupo, ou todos. |
 | **Blackout** | Ativa ou desativa o blackout. |
 | **Parar tudo** | Como o botão da barra superior. |
-| **Tap tempo** | Marca o tempo do show (o dos FX e das cenas em modo BPM), com seus decimais: a média dos últimos toques; um muito longe desse ritmo não o muda, e dois seguidos assim que coincidem marcam um tempo novo. Cada toque é uma batida: os FX em “BPM do show” e os chases voltam a cair nela, também no mesmo tempo. |
+| **Tap tempo** | Marca o tempo do show (o dos FX e das cenas em modo BPM), com seus decimais: quanto mais toques seguidos (até 17), mais exato; um muito longe desse ritmo não o muda, e dois seguidos assim que coincidem marcam um tempo novo. Cada toque é uma batida: os FX em “BPM do show” e os chases voltam a cair nela, também no mesmo tempo. |
 | **No 1 (os FX em BPM recomeçam)** | Pressione no primeiro tempo do compasso: todos os FX em “BPM do show” recomeçam juntos nessa batida, e contam suas voltas a partir dela. O tempo não muda. Os chases e as cuelists só caem na batida, como com **Tap tempo**. |
 | **BeatGO (próxima divisão)** | Como o botão BeatGO da barra superior. |
 | **Uma paleta** | Aplica a paleta nos fixtures com os quais ela foi gravada (“Os próprios fixtures”) ou em um grupo de fixtures, como uma edição ao vivo do programador: fica por cima das cenas até você pressionar de novo. Com **“Fade in”** e **“Fade out”**, ela chega e sai nesse tempo. |

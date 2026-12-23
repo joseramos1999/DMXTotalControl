@@ -1191,7 +1191,7 @@ public:
     /** Its whole ms (tapPeriodMs() has the fractions) */
     uint tapPeriod() const;
     /** DMX Total Control: the same with the fractions of a ms (a tapped
-     *  rhythm is the average of the presses). $tell false: no change told
+     *  rhythm is what the presses fit). $tell false: no change told
      *  (a player that plays inside another function and takes its rhythm) */
     void setTapPeriodMs(qreal ms, bool tell = true);
     qreal tapPeriodMs() const;

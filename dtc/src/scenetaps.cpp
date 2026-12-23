@@ -20,6 +20,8 @@
 #include <QElapsedTimer>
 #include <QHash>
 #include <QList>
+#include <algorithm>
+#include <cmath>
 
 #include "scenetaps.h"
 #include "function.h"
@@ -61,10 +63,10 @@ bool beat(Function *f, qint64 now, bool always)
 {
     Presses &p = presses()[f->id()];
     const qint64 since = p.last >= 0 ? now - p.last : -1;
-    p.last = now;
-    // (a double click: one press)
+    // (a double click, a bouncing pad: one press, at the time of the first)
     if (since >= 0 && since < 100)
         return always;
+    p.last = now;
     const bool inRow = since >= 100 && since <= SceneTaps::window();
     if (inRow == false)
         p.row.clear();
@@ -77,7 +79,7 @@ bool beat(Function *f, qint64 now, bool always)
         f->tapBeat(inRow);
     if (inRow == false)
         return true;
-    // ...and the rhythm, the average of the last beats, in its own time:
+    // ...and the rhythm, the spacing of the last beats, in its own time:
     // with a live speed it plays what was tapped. A press far off it (on
     // the next bar, to put it in time) keeps it
     const qreal period = p.row.add(qreal(since));
@@ -94,18 +96,39 @@ void restart(Function *f, qint64 now)
     p.row.clear();
 }
 
+/** The ms a beat of $presses (TapRow), 0 with less than two: the median of
+ *  what each two of them say, which one that came late doesn't move */
+qreal spacingOf(const QList<QPointF> &presses)
+{
+    QList<qreal> each;
+    for (int a = 0; a < presses.count(); a++)
+        for (int b = a + 1; b < presses.count(); b++)
+            each.append((presses.at(b).y() - presses.at(a).y()) / (presses.at(b).x() - presses.at(a).x()));
+    if (each.isEmpty())
+        return 0;
+    std::sort(each.begin(), each.end());
+    const int half = int(each.count()) / 2;
+    return each.count() % 2 == 1 ? each.at(half) : (each.at(half - 1) + each.at(half)) / 2.0;
+}
+
 } // namespace
 
 qreal TapRow::add(qreal since)
 {
+    if (m_presses.isEmpty())
+        m_presses.append(QPointF(0, 0));
+    m_last += since;
+    // the beat it is, from the last one that timed
     const qreal spacing = period();
-    if (spacing > 0 && (since < 0.6 * spacing || since > 1.6 * spacing))
+    const qreal gone = spacing > 0 ? (m_last - m_presses.last().y()) / spacing : 1.0;
+    const qreal beats = qMax(1.0, std::round(gone));
+    if (spacing > 0 && (since < 0.6 * spacing || since > 1.6 * spacing || qAbs(gone - beats) > 0.3))
     {
-        // off the spacing: a beat that times nothing, unless the one before
-        // was off it the same way (a new tempo)
+        // off its beat or the spacing: a beat that times nothing, unless the
+        // one before was off the same way (a new tempo)
         if (m_odd > 0 && qAbs(since - m_odd) <= 0.15 * m_odd)
         {
-            m_intervals = { m_odd, since };
+            m_presses = { QPointF(0, m_last - since - m_odd), QPointF(1, m_last - since), QPointF(2, m_last) };
             m_odd = 0;
             return period();
         }
@@ -113,25 +136,25 @@ qreal TapRow::add(qreal since)
         return 0;
     }
     m_odd = 0;
-    m_intervals.append(since);
-    while (m_intervals.count() > 4)
-        m_intervals.removeFirst();
+    m_presses.append(QPointF(m_presses.last().x() + beats, m_last));
+    if (m_presses.count() > 17)
+        m_presses.removeFirst();
+    // the last ones go at another tempo: it is theirs
+    const QList<QPointF> recent = m_presses.mid(qMax(0, int(m_presses.count()) - 5));
+    if (qAbs(spacingOf(recent) / period() - 1.0) > 0.05)
+        m_presses = recent;
     return period();
 }
 
 qreal TapRow::period() const
 {
-    if (m_intervals.isEmpty())
-        return 0;
-    qreal sum = 0;
-    for (qreal interval : m_intervals)
-        sum += interval;
-    return sum / qreal(m_intervals.count());
+    return spacingOf(m_presses);
 }
 
 void TapRow::clear()
 {
-    m_intervals.clear();
+    m_presses.clear();
+    m_last = 0;
     m_odd = 0;
 }
 

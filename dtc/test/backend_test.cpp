@@ -240,6 +240,7 @@ private slots:
     void tapRhythmFx();
     void tapRhythmFxRow();
     void tapRhythmLateBeat();
+    void tapRhythmExact();
     void goPressSteps();
     void fxSyncedWait();
     // the beat of the show: one clock with fractions for the chases and the
@@ -32811,24 +32812,25 @@ void Backend_Test::tapRhythm()
     };
     Chaser *chaser = chaserOf(60000);
 
-    // the presses: the first one, beats (the rhythm is their average), a
-    // pause, a double click
+    // the presses: the first one, beats (the rhythm is the spacing of all of
+    // them), a pause, a double click
     QCOMPARE(SceneTaps::press(chaser, false, 1000), SceneTaps::ToggleIt);
     QCOMPARE(chaser->tapPeriod(), 0u);
     QCOMPARE(SceneTaps::press(chaser, true, 1500), SceneTaps::Keep);
     QCOMPARE(chaser->tapPeriod(), 500u);
     QCOMPARE(SceneTaps::press(chaser, true, 2000), SceneTaps::Keep);
     QCOMPARE(SceneTaps::press(chaser, true, 2600), SceneTaps::Keep);
-    QCOMPARE(chaser->tapPeriod(), 533u);
+    QCOMPARE(chaser->tapPeriod(), 517u);
     QCOMPARE(SceneTaps::press(chaser, true, 2600 + SceneTaps::window() + 1), SceneTaps::ToggleIt);
-    QCOMPARE(chaser->tapPeriod(), 533u);
+    QCOMPARE(chaser->tapPeriod(), 517u);
     QCOMPARE(SceneTaps::press(chaser, true, 4700), SceneTaps::ToggleIt);
+    // (from the first of the two, at 4601)
     QCOMPARE(SceneTaps::press(chaser, true, 4900), SceneTaps::Keep);
-    QCOMPARE(chaser->tapPeriod(), 200u);
+    QCOMPARE(chaser->tapPeriod(), 299u);
     // a press that starts it is no beat, and counts again from there:
     // scenes switched in a group (A, B, A) get no rhythm
     QCOMPARE(SceneTaps::press(chaser, false, 5300), SceneTaps::ToggleIt);
-    QCOMPARE(chaser->tapPeriod(), 200u);
+    QCOMPARE(chaser->tapPeriod(), 299u);
     QCOMPARE(SceneTaps::press(chaser, true, 5700), SceneTaps::Keep);
     QCOMPARE(chaser->tapPeriod(), 400u);
     // with a live speed, what was tapped plays (its own time is twice as long)
@@ -32866,11 +32868,11 @@ void Backend_Test::tapRhythm()
     SceneTaps::setMode(SceneTaps::Toggle);
     // the rhythm bar follows the last one with steps pressed
     QCOMPARE(SceneTaps::focus(), chaser->id());
-    // as a tap can give it (and a little more by hand)
-    chaser->setTapPeriod(50);
-    QCOMPARE(chaser->tapPeriod(), 100u);
-    chaser->setTapPeriod(20000);
-    QCOMPARE(chaser->tapPeriod(), 10000u);
+    // as a tap can give it, at any live speed
+    chaser->setTapPeriod(2);
+    QCOMPARE(chaser->tapPeriod(), 5u);
+    chaser->setTapPeriod(100000);
+    QCOMPARE(chaser->tapPeriod(), 40000u);
     chaser->setTapPeriod(0);
     QCOMPARE(chaser->tapPeriod(), 0u);
 
@@ -33727,6 +33729,70 @@ void Backend_Test::fxSyncedWait()
     renderFrames(m_doc, 3);
 }
 
+void Backend_Test::tapRhythmExact()
+{
+    // the rhythm of a row of presses: a pad that bounces, a press that comes
+    // late (the program was busy), an unsteady hand and a live speed
+    Chaser *chaser = new Chaser(m_doc);
+    QVERIFY(m_doc->addFunction(chaser));
+    SceneTaps::setMode(SceneTaps::Go);
+    auto restored = qScopeGuard([]() { SceneTaps::setMode(SceneTaps::Toggle); });
+    // the BPM it plays after a row at $at (ms; the first one starts it)
+    auto tapped = [chaser](const QList<qint64> &at) {
+        chaser->setTapPeriod(0);
+        for (qint64 ms : at)
+            SceneTaps::press(chaser, ms != at.first(), 1000 + ms);
+        return 60000.0 * chaser->speedFactor() / chaser->tapPeriodMs();
+    };
+    auto close = [](qreal bpm, qreal wanted, qreal by) {
+        return qAbs(bpm - wanted) < by ? QString() : QString("%1 BPM, not %2").arg(bpm).arg(wanted);
+    };
+
+    // each press bounces 60 ms later: the time of the first contact counts
+    QList<qint64> row;
+    for (int i = 0; i < 6; i++)
+        row << i * 500 << i * 500 + 60;
+    QCOMPARE(close(tapped(row), 120, 0.01), QString());
+    // one comes 300 ms late: the rhythm stays, at it and after it; one 100 ms
+    // late, or a beat missed, in a longer row
+    for (const QList<qint64> &late : { QList<qint64>({ 0, 500, 1000, 1800 }), QList<qint64>({ 0, 500, 1000, 1800, 2000 }),
+                                       QList<qint64>({ 0, 500, 1000, 1800, 2000, 2500 }),
+                                       QList<qint64>({ 0, 500, 1000, 1500, 2000, 2600, 3000 }),
+                                       QList<qint64>({ 0, 500, 1000, 1500, 2500, 3000 }) })
+        QCOMPARE(close(tapped(late), 120, 0.01), QString());
+    // off by up to 30 ms: the more presses, the nearer
+    const QList<int> hand = { 9, -21, 14, 30, -12, -26, 5, 18, -8, 24, -17, -3, -28, -29, 20, -6, 22 };
+    row.clear();
+    for (int i = 0; i < hand.count(); i++)
+        row << qRound(i * 468.75) + hand.at(i);
+    QCOMPARE(close(tapped(row), 128, 0.4), QString());
+    // a new tempo with no pause: in three presses
+    row.clear();
+    for (int i = 0; i < 17; i++)
+        row << i * 500;
+    row << 8429 << 8857 << 9286;
+    QCOMPARE(close(tapped(row), 140, 0.2), QString());
+    // (twice as fast, half as fast: at the second one)
+    QCOMPARE(close(tapped({ 0, 500, 1000, 1250, 1500 }), 240, 0.01), QString());
+    QCOMPARE(close(tapped({ 0, 500, 1000, 2000, 3000 }), 60, 0.01), QString());
+    // at the ends of the live speed: what was tapped, also saved and opened
+    for (qreal speed : { 0.1, 10.0 })
+    {
+        chaser->setSpeedFactor(speed);
+        QCOMPARE(close(tapped({ 0, 469, 938 }), 60000.0 / 469.0, 0.1), QString());
+        QCOMPARE(close(tapped({ 0, 1500, 3000 }), 40, 0.1), QString());
+        QByteArray text;
+        QXmlStreamWriter writer(&text);
+        QVERIFY(chaser->saveXML(&writer));
+        QXmlStreamReader reader(text);
+        reader.readNextStartElement();
+        Doc loaded(this);
+        QVERIFY(Function::loader(reader, &loaded));
+        QCOMPARE(loaded.function(chaser->id())->tapPeriodMs(), chaser->tapPeriodMs());
+    }
+    chaser->setSpeedFactor(1.0);
+}
+
 void Backend_Test::beatClockFractional()
 {
     // the beat clock of the timer keeps the fractions of a beat: at 128 BPM
@@ -34067,11 +34133,11 @@ void Backend_Test::fxOnShowBeat()
     renderFrames(doc);
     QCOMPARE(timer->beatAnchors(), anchors);
     QVERIFY2(qAbs(inBeat() - bounced - 0.04) < 1e-6, qPrintable(QString::number(inBeat())));
-    // a row 469, 469 and 468 ms apart: 128.02 BPM, not a whole 128
+    // a row 469, 469 and 468 ms apart: 127.98 BPM, not a whole 128
     core.tapTempo(10469);
     core.tapTempo(10938);
     core.tapTempo(11406);
-    const qreal tempo = 60000.0 / (1406.0 / 3.0);
+    const qreal tempo = 60000.0 / ((1406.0 / 3.0 + 469.0) / 2.0);
     QVERIFY2(qAbs(core.exactBpm() - tempo) < 1e-6, qPrintable(QString::number(core.exactBpm(), 'f', 4)));
     QCOMPARE(core.bpm(), 128);
     QVERIFY(qAbs(timer->bpm() - tempo) < 1e-6);

@@ -1966,8 +1966,8 @@ void Function::setTapPeriod(uint ms)
 
 void Function::setTapPeriodMs(qreal ms, bool tell)
 {
-    // (0: none; else as a tap can give it, and a little more by hand)
-    const int period = ms <= 0 ? 0 : int(std::round(qBound(100.0, ms, 10000.0) * 1000.0));
+    // (0: none; else as a tap can give it: 100 ms to 2 s, at x0.05 to x20)
+    const int period = ms <= 0 ? 0 : int(std::round(qBound(5.0, ms, 40000.0) * 1000.0));
     if (m_tapPeriod.loadRelaxed() == period)
         return;
     m_tapPeriod.storeRelease(period);
@@ -2138,10 +2138,10 @@ void Function::loadXMLPlayback(const QXmlStreamAttributes &attrs)
     // its own rhythm (no number: none)
     bool tapOk = false;
     const uint tap = attrs.value(KXMLDTCTap).toUInt(&tapOk);
-    m_tapPeriod.storeRelaxed(tapOk && tap > 0 ? int(qBound(100u, tap, 10000u)) * 1000 : 0);
+    m_tapPeriod.storeRelaxed(tapOk && tap > 0 ? int(qBound(5u, tap, 40000u)) * 1000 : 0);
     // DMX Total Control: with its fractions, near the whole ms
     bool exactOk = false;
     const qreal exact = attrs.value(KXMLDTCTapExact).toDouble(&exactOk);
     if (tapOk && tap > 0 && exactOk && qAbs(exact - qreal(tap)) <= 1.0)
-        m_tapPeriod.storeRelaxed(int(std::round(qBound(100.0, exact, 10000.0) * 1000.0)));
+        m_tapPeriod.storeRelaxed(int(std::round(qBound(5.0, exact, 40000.0) * 1000.0)));
 }

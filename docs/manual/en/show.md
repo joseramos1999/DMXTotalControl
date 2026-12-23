@@ -85,7 +85,7 @@ The fastest way to fill a table is to **drag scenes** from the list under the pr
 | **Release a group** | One group, or all of them. |
 | **Blackout** | Turns the blackout on or off. |
 | **Stop all** | Like the button in the top bar. |
-| **Tap tempo** | Taps the show tempo (the one of the FX and of the scenes in BPM mode), with its decimals: the average of the last presses; one far off that rhythm does not change it, and two such presses in a row that agree set a new tempo. Each press is a beat: the FX at “BPM of the show” and the chases fall on it again, at the same tempo too. |
+| **Tap tempo** | Taps the show tempo (the one of the FX and of the scenes in BPM mode), with its decimals: the more presses in a row (up to 17), the more exact; one far off that rhythm does not change it, and two such presses in a row that agree set a new tempo. Each press is a beat: the FX at “BPM of the show” and the chases fall on it again, at the same tempo too. |
 | **On the 1 (the FX at the BPM start again)** | Press it on the first beat of the bar: all the FX at “BPM of the show” start again together on that beat, and count their cycles from there. The tempo does not change. The chases and the cuelists only fall on the beat, as with **Tap tempo**. |
 | **BeatGO (next division)** | Like the BeatGO button in the top bar. |
 | **A palette** | Applies the palette to the fixtures it was recorded with (“Its own fixtures”) or to a fixture group, as a live edit of the programmer: it stays over the scenes until you press again. With **“Fade in”** and **“Fade out”**, it arrives and leaves in that time. |

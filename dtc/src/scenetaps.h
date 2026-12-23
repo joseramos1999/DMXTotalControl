@@ -22,15 +22,18 @@
 
 #include <QtGlobal>
 #include <QList>
+#include <QPointF>
 
 class Function;
 
 /**
- * The spacing of a row of taps (of a scene's button or of the show TAP): the
- * average of its last four beats, with the fractions of a ms. A press far off
- * that spacing (on a later beat, to put the light back in time, or after a
- * missed one) is a beat that times nothing: the tempo stays. Two such presses
- * in a row that agree are a new tempo.
+ * The spacing of a row of taps (of a scene's button or of the show TAP), with
+ * the fractions of a ms: the one its last 17 presses fit best, so one that
+ * comes a little early or late hardly moves it. A press far off its beat (the
+ * program was busy) or off that spacing (on a later beat, to put the light
+ * back in time, or after a missed one) is a beat that times nothing: the tempo
+ * stays. Two such presses in a row that agree are a new tempo; so is what the
+ * last five fit, when it is no longer that of the row.
  */
 class TapRow
 {
@@ -43,8 +46,11 @@ public:
     void clear();
 
 private:
-    QList<qreal> m_intervals;
-    /** the last press off the spacing (ms after the one before), 0: none */
+    /** The presses that time: the beat of the row (x) and its ms (y) */
+    QList<QPointF> m_presses;
+    /** the last press (ms of the row), and how long after the one before when
+     *  it was off its beat, 0: it wasn't */
+    qreal m_last = 0;
     qreal m_odd = 0;
 };
 
@@ -63,7 +69,7 @@ private:
  * one of them, Go when it starts: DtcCore); Toggle is the mode of groups
  * with no program around them (Zone::trigger starts or stops a scene).
  * A beat plays its step (a cue) now; from two beats in a row it plays a
- * step a beat, the average of the last ones (Function::setTapPeriod, saved
+ * step a beat, the spacing of the last ones (Function::setTapPeriod, saved
  * with it); a beat of a row less than half a beat after a step of that
  * rhythm is that step, tapped late (Function::tapBeat); a press far off the
  * rhythm (TapRow) keeps it. An FX scene with
