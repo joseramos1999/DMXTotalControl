@@ -150,6 +150,7 @@ var groupingMirror = 4
 var orderSelection = 0
 var orderReversed = 1
 var orderRandom = 2
+var orderApart = 4
 
 function field(fx, key, otherwise) {
     const value = fx ? fx[key] : undefined
@@ -196,7 +197,7 @@ function chipChanges(key, fx) {
     // (a pattern over the plan goes: it is instead of the timing)
     const planOff = planOn(fx) ? { plan: 0 } : {}
     // (a random order goes back to the selection, but in «Random»)
-    const ordered = Object.assign(order === orderRandom ? { order: orderSelection } : {}, planOff)
+    const ordered = Object.assign(order === orderRandom || order === orderApart ? { order: orderSelection } : {}, planOff)
     // from the outside in or back: a step stays a step (all of them), else a wave
     const mirrored = Object.assign({ grouping: groupingMirror, groupSize: 2 },
                                    step !== 0 ? { step: -1, wave: 0 } : { wave: -1, step: 0 }, ordered)

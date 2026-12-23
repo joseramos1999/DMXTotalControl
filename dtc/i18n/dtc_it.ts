@@ -4768,8 +4768,8 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Disattivato: questa forma non ha quell&apos;altra versione</translation>
     </message>
     <message>
-        <source>Off: the order «Random» or «By number» can&apos;t be reversed</source>
-        <translation>Disattivato: l&apos;ordine «Casuale» o «Per numero» non si può invertire</translation>
+        <source>Off: a random order or «By number» can&apos;t be reversed</source>
+        <translation>Disattivato: un ordine casuale o «Per numero» non si può invertire</translation>
     </message>
     <message>
         <source>Off: the selected fixtures are in FX with another grouping or order</source>
@@ -4934,6 +4934,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Another random order</source>
         <translation>Un altro ordine casuale</translation>
+    </message>
+    <message>
+        <source>Random, apart</source>
+        <translation>Casuale distanziato</translation>
+    </message>
+    <message>
+        <source>With «Step per X», a random order that keeps two neighbours of the 2D plan from lighting at once, or one right after the other, while there is room</source>
+        <translation>Con «Passo per X», un ordine casuale che evita che due vicini della pianta 2D si accendano insieme, o uno subito dopo l'altro, finché c'è spazio</translation>
     </message>
     <message>
         <source>Wait</source>
@@ -5540,6 +5548,10 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Random strobe</source>
         <translation>Strobo casuale</translation>
+    </message>
+    <message>
+        <source>Random, apart</source>
+        <translation>Casuale distanziato</translation>
     </message>
     <message>
         <source>Dip chase</source>

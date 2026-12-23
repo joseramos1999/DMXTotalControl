@@ -4769,8 +4769,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Desactivado: esta forma no tiene esa otra versión</translation>
     </message>
     <message>
-        <source>Off: the order «Random» or «By number» can&apos;t be reversed</source>
-        <translation>Desactivado: el orden «Aleatorio» o «Por número» no se puede invertir</translation>
+        <source>Off: a random order or «By number» can&apos;t be reversed</source>
+        <translation>Desactivado: un orden aleatorio o «Por número» no se puede invertir</translation>
     </message>
     <message>
         <source>Off: the selected fixtures are in FX with another grouping or order</source>
@@ -4935,6 +4935,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Another random order</source>
         <translation>Otro orden aleatorio</translation>
+    </message>
+    <message>
+        <source>Random, apart</source>
+        <translation>Aleatorio separado</translation>
+    </message>
+    <message>
+        <source>With «Step per X», a random order that keeps two neighbours of the 2D plan from lighting at once, or one right after the other, while there is room</source>
+        <translation>Con «Paso por X», un orden aleatorio que evita que dos vecinos del plano 2D se enciendan a la vez, o uno justo después del otro, mientras haya sitio</translation>
     </message>
     <message>
         <source>Wait</source>
@@ -5541,6 +5549,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Random strobe</source>
         <translation>Estrobo aleatorio</translation>
+    </message>
+    <message>
+        <source>Random, apart</source>
+        <translation>Aleatorio separado</translation>
     </message>
     <message>
         <source>Dip chase</source>

@@ -2792,6 +2792,7 @@ private slots:
     void fxPlanControlsOnScreen();
     // DMX Total Control (FX ola C, part 2): the eleven macros of «En el plano»
     void fxPlanMacros();
+    void fxRandomApart();
     void liveFxSizeAndPhase();
     void fxMacroScenes();
     void fxMacroDialogOnScreen();
@@ -96912,7 +96913,7 @@ void Backend_Test::fxFactoryMacroRecipes()
         "iris [beam]: iris(mode=3, swing=150)",
         "focus [beam]: focus(swing=60, bpm=15)",
     };
-    // the 22 new ones: the rhythmic ones on the BPM of the show (their own
+    // the 23 new ones: the rhythmic ones on the BPM of the show (their own
     // BPM 120, a multiplier for the speed at 120 BPM), the movements and the
     // zoom wave at their own speed
     const QStringList added = {
@@ -96939,6 +96940,8 @@ void Backend_Test::fxFactoryMacroRecipes()
         " | dimmer=0",
         "random-strobe [intensity]: dimmer(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=4, step=-1, order=2)"
         " | dimmer=0",
+        "random-apart [intensity]: dimmer(mode=9, swing=200, bpm=120, syncBpm=true, step=-1, grouping=3, groupSize=8, order=4)"
+        " | dimmer=0",
         "dip-chase [intensity]: dimmer(mode=11, swing=200, bpm=120, syncBpm=true, step=-1)",
         "dip-wave [intensity]: dimmer(mode=5, swing=200, bpm=120, syncBpm=true, multiplier=0.25, wave=-1)",
         "colour-snap-wave [colour]: red(mode=9, swing=200, bpm=120, syncBpm=true, multiplier=0.1667, wave=-1, link=1)"
@@ -96959,7 +96962,7 @@ void Backend_Test::fxFactoryMacroRecipes()
     };
     // DMX Total Control (FX ola B): the 6 for any parameter ("*": the one
     // chosen when it goes on), their whole size, slowly, in a wave; after
-    // the 46, which stay as they were
+    // the 47, which stay as they were
     const QStringList forAny = {
         "any-sine [any]: *(swing=100, wave=-1)",
         "any-bump [any]: *(mode=3, swing=100, wave=-1)",
@@ -96991,14 +96994,14 @@ void Backend_Test::fxFactoryMacroRecipes()
         " | amber=0, blue=0, cyan=255, green=0, magenta=255, red=0, uv=0, white=0, yellow=255",
     };
     QCOMPARE(before.count(), 24);
-    QCOMPARE(added.count(), 22);
+    QCOMPARE(added.count(), 23);
     // as the panel lists them: by category, the old ones first
     QStringList expected;
     for (const char *category : { "position", "intensity", "colour", "beam" })
         for (const QString &line : before + added)
             if (line.contains(QString(" [%1]: ").arg(category)))
                 expected.append(line);
-    QCOMPARE(expected.count(), 46);
+    QCOMPARE(expected.count(), 47);
     expected += forAny + overPlan;
     // ... their names (no translator here: the English of tr()), each one its own
     const QHash<QString, QString> names = {
@@ -97012,7 +97015,7 @@ void Backend_Test::fxFactoryMacroRecipes()
         { "strobe", "Strobe" }, { "dimmer-mirror", "Outside in" }, { "odd-even", "Odd / even" },
         { "snap-wave", "Snap wave" }, { "saw-wave", "Saw wave" }, { "dimmer-inside-out", "Inside out" },
         { "centre-out-chase", "Centre-out chase" }, { "chase-threes", "Chase in threes" },
-        { "random-strobe", "Random strobe" }, { "dip-chase", "Dip chase" }, { "dip-wave", "Dip wave" },
+        { "random-strobe", "Random strobe" }, { "random-apart", "Random, apart" }, { "dip-chase", "Dip chase" }, { "dip-wave", "Dip wave" },
         { "rainbow", "Rainbow" }, { "red-blue", "Red / blue" }, { "fire", "Fire" }, { "cyan-magenta", "Cyan / magenta" },
         { "colour-snap-wave", "Colour snap wave" }, { "white-flash", "White flash chase" }, { "zoom", "Zoom" },
         { "iris", "Iris" }, { "focus", "Focus" }, { "zoom-wave", "Zoom wave" }, { "iris-chase", "Iris chase" },
@@ -97023,9 +97026,9 @@ void Backend_Test::fxFactoryMacroRecipes()
         { "plan-diagonal", "Diagonal" }, { "plan-beacon", "Lighthouse" }, { "plan-propeller", "Propeller" },
         { "plan-rainbow", "Rainbow spiral" },
     };
-    QCOMPARE(int(names.count()), 63);
+    QCOMPARE(int(names.count()), 64);
     const QVariantList list = macros.macros();
-    QCOMPARE(list.count(), 63);
+    QCOMPARE(list.count(), 64);
     for (int i = 0; i < list.count(); i++)
     {
         const QVariantMap macro = list.at(i).toMap();
@@ -97037,7 +97040,7 @@ void Backend_Test::fxFactoryMacroRecipes()
         // (its figure turned, as the panel draws it: «Vertical eight» stands up)
         QCOMPARE(macro.value("rotate").toInt(), id == QLatin1String("eight-vertical") ? 90 : 0);
         // (FX ola B: the ones for any parameter say so)
-        QCOMPARE(macro.value("anyParam").toBool(), i >= 46 && id != QLatin1String("plan-rainbow"));
+        QCOMPARE(macro.value("anyParam").toBool(), i >= 47 && id != QLatin1String("plan-rainbow"));
     }
 }
 
@@ -97129,6 +97132,7 @@ void Backend_Test::fxNewMacrosOnFixtures()
         { "centre-out-chase", dimmers, atZero, 0 },
         { "chase-threes", dimmers, atZero, 0 },
         { "random-strobe", dimmers, atZero, 0 },
+        { "random-apart", dimmers, atZero, 0 },
         // (no base: down from what is under them; the virtual one on auto)
         { "dip-chase", dimmers, "", -1 },
         { "dip-wave", dimmers, "", -1 },
@@ -100892,7 +100896,7 @@ void Backend_Test::fxMacrosFileRoundTrip()
     Programmer prog(m_doc, &zones);
     FxMacros macros(&prog);
     macros.setFilePath(path);
-    QCOMPARE(macros.macros().count(), 65);
+    QCOMPARE(macros.macros().count(), 66);
     QCOMPARE(macros.recipe("b2").value("layers").toList().first().toMap().value("virtualBase").toInt(), 40);
     QCOMPARE(macros.recipe("a1").value("looks").toList().first().toList().count(), 2);
     // a change and back: written again, as it was
@@ -101534,7 +101538,7 @@ Item {
     // opened: every macro of the factory, by kind; nothing runs, nothing written
     const QStringList factory = idsOf("position") + idsOf("intensity") + idsOf("colour") + idsOf("beam") + idsOf("any") +
                                 idsOf("plan");
-    QCOMPARE(int(factory.count()), 63);
+    QCOMPARE(int(factory.count()), 64);
     QCOMPARE(tiles(), factory);
     QVERIFY(item("macroChip_all")->property("highlighted").toBool());
     QVERIFY(shown("macroChips") && shown("macroChipPicker") == false);
@@ -104407,6 +104411,21 @@ Item {
     QTRY_COMPARE(seen(), QString("fxOrder"));
     QTRY_COMPARE(item("fxOrder")->property("currentIndex").toInt(), 1);
     QCOMPARE(timingOn(), 4);
+    // a random order, apart or not, has another one; a chip that goes by the
+    // selection takes it off
+    QVERIFY(item("otherOrder") != nullptr && item("otherOrder")->isVisible() == false);
+    for (int order : { int(FXScene::Shuffled), int(FXScene::Apart) })
+    {
+        QVERIFY(QMetaObject::invokeMethod(item("fxOrder"), "activated", Q_ARG(int, order)));
+        QCOMPARE(layer().order, order);
+        QTRY_VERIFY(item("otherOrder")->isVisible());
+        const int seed = layer().seed;
+        QVERIFY(QMetaObject::invokeMethod(item("otherOrder"), "click"));
+        QCOMPARE(layer().seed, seed + 1);
+    }
+    QTRY_COMPARE(item("fxOrder")->property("displayText").toString(), QString("Random, apart"));
+    QVERIFY(QMetaObject::invokeMethod(item("chip_chase"), "click"));
+    QCOMPARE(layer().order, int(FXScene::SelectionOrder));
 
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
 
@@ -114935,6 +114954,270 @@ void Backend_Test::selectionTrail()
     for (int i = 0; i < 25; i++)
         programmer.selectFixtures({ ids.at(i == 5 || i == 7 || i == 10 ? 29 : i), ids.at(28) });
     QCOMPARE(trail(), QString("20 0"));
+}
+
+void Backend_Test::fxRandomApart()
+{
+    // a random order in which what lights at once hangs apart, and what lights
+    // right after too while there is room
+    FXScene::Layer layer = FxTools::defaultLayer("dimmer");
+    layer.step = -1;
+    layer.grouping = FXScene::Divide;
+    layer.groupSize = 8;
+    layer.order = FXScene::Apart;
+    // the nearest two of a turn, and of a turn and the next one (m)
+    auto nearest = [this](const FXScene::Layer &l, const QHash<quint32, QPointF> &hung) {
+        const QList<quint32> order = FXScene::orderedFixtures(l, l.fixtures, m_doc);
+        int sets = 1;
+        const QList<int> setOf = FXScene::groupSets(m_doc, order, l.grouping, l.groupSize, &sets);
+        QPair<qreal, qreal> least(1000, 1000);
+        for (int a = 0; a < order.count(); a++)
+        {
+            for (int b = a + 1; b < order.count(); b++)
+            {
+                const QPointF gap = (hung.value(order.at(a)) - hung.value(order.at(b))) / 1000.0;
+                const int turns = qAbs(setOf.at(a) - setOf.at(b));
+                qreal &one = turns == 0 ? least.first : least.second;
+                if (turns <= 1 || turns == sets - 1)
+                    one = qMin(one, std::hypot(gap.x(), gap.y()));
+            }
+        }
+        return least;
+    };
+    // 12 x 2 a metre apart, the rows 3 m; selected in no order
+    QHash<quint32, QPointF> places;
+    for (quint32 i = 0; i < 24; i++)
+    {
+        const quint32 fid = 100 + (i * 7) % 24;
+        layer.fixtures.append(fid);
+        places.insert(fid, QPointF(1000.0 * ((fid - 100) % 12), 3000.0 * int((fid - 100) / 12)));
+    }
+    FXScene::setPatchPlaces(m_doc, places);
+    int close = 0;
+    QSet<QList<quint32>> orders;
+    for (layer.seed = 1; layer.seed <= 40; layer.seed++)
+    {
+        const QPair<qreal, qreal> apart = nearest(layer, places);
+        QVERIFY2(apart.first > 1.9 && apart.second > 1.1,
+                 qPrintable(QString("%1: %2 %3").arg(layer.seed).arg(apart.first).arg(apart.second)));
+        const QList<quint32> order = FXScene::orderedFixtures(layer, layer.fixtures, m_doc);
+        QCOMPARE(QSet<quint32>(order.cbegin(), order.cend()), QSet<quint32>(layer.fixtures.cbegin(), layer.fixtures.cend()));
+        QCOMPARE(FXScene::orderedFixtures(layer, layer.fixtures, m_doc), order);
+        orders.insert(order);
+        FXScene::Layer random = layer;
+        random.order = FXScene::Shuffled;
+        close += nearest(random, places).first < 1.1 ? 1 : 0;
+    }
+    // (each seed, its own; plain random does put neighbours together)
+    QCOMPARE(int(orders.count()), 40);
+    QVERIFY2(close > 10, qPrintable(QString::number(close)));
+    // one at a time, in blocks, in a wave; all at once there is nothing to do
+    layer.seed = 3;
+    layer.grouping = FXScene::NoGrouping;
+    QVERIFY(nearest(layer, places).second > 1.9);
+    layer.grouping = FXScene::Block;
+    layer.groupSize = 4;
+    QVERIFY(nearest(layer, places).first > 1.9);
+    layer.step = 0;
+    layer.wave = -1;
+    QVERIFY(nearest(layer, places).first > 1.9);
+    for (int grouping : { int(FXScene::NoGrouping), int(FXScene::ByGroup) })
+    {
+        FXScene::Layer together = layer;
+        together.wave = 0;
+        together.grouping = grouping;
+        QCOMPARE(FXScene::orderedFixtures(together, layer.fixtures, m_doc).count(), 24);
+    }
+    QVERIFY(FXScene::orderedFixtures(layer, {}, m_doc).count() == 24);
+    FXScene::Layer none = layer;
+    none.fixtures.clear();
+    QVERIFY(FXScene::orderedFixtures(none, {}, m_doc).isEmpty());
+
+    // one above the other, in a tower: the height counts
+    layer.step = -1;
+    layer.wave = 0;
+    layer.grouping = FXScene::Divide;
+    layer.groupSize = 8;
+    QHash<quint32, QPointF> above, fronts;
+    for (quint32 fid = 100; fid < 124; fid++)
+    {
+        above.insert(fid, QPointF(500, 500));
+        fronts.insert(fid, QPointF(500, -1000.0 * (fid - 99)));
+    }
+    FXScene::setPatchPlaces(m_doc, above, fronts);
+    for (layer.seed = 1; layer.seed <= 20; layer.seed++)
+        QVERIFY(nearest(layer, fronts).first > 1.9);
+    // none on the plan: as if in a row, as they were selected
+    FXScene::setPatchPlaces(m_doc, {});
+    QHash<quint32, QPointF> row;
+    for (int i = 0; i < 24; i++)
+        row.insert(layer.fixtures.at(i), QPointF(1000.0 * i, 0));
+    for (layer.seed = 1; layer.seed <= 20; layer.seed++)
+        QVERIFY(nearest(layer, row).first > 1.9);
+
+    // few turns: a row and a square have room for them too
+    for (int across : { 24, 6 })
+    {
+        QHash<quint32, QPointF> square;
+        for (int i = 0; i < 24; i++)
+            square.insert(layer.fixtures.at((i * 5) % 24), QPointF(1000.0 * (i % across), 1000.0 * int(i / across)));
+        FXScene::setPatchPlaces(m_doc, square);
+        for (layer.groupSize = 2; layer.groupSize <= 4; layer.groupSize++)
+            for (layer.seed = 1; layer.seed <= 20; layer.seed++)
+                QVERIFY2(nearest(layer, square).first > 1.1,
+                         qPrintable(QString("%1 %2 %3").arg(across).arg(layer.groupSize).arg(layer.seed)));
+    }
+    layer.groupSize = 8;
+    // (8 x 4 in three turns: from one start only, one order in seven has two
+    // together. Two in each place, a centimetre apart: the usual gap is the
+    // metre to the next ones)
+    FXScene::Layer wide = layer;
+    wide.fixtures.clear();
+    QHash<quint32, QPointF> eight, pairs;
+    for (quint32 i = 0; i < 32; i++)
+    {
+        wide.fixtures.append(i);
+        eight.insert(i, QPointF(1000.0 * (i % 8), 1000.0 * int(i / 8)));
+        pairs.insert(i, QPointF(1000.0 * int(i / 2) + 10.0 * (i % 2), 0));
+    }
+    for (wide.seed = 1; wide.seed <= 40; wide.seed++)
+    {
+        wide.groupSize = 3;
+        FXScene::setPatchPlaces(m_doc, eight);
+        QVERIFY2(nearest(wide, eight).first > 1.1, qPrintable(QString::number(wide.seed)));
+        wide.groupSize = 8;
+        FXScene::setPatchPlaces(m_doc, pairs);
+        QVERIFY2(nearest(wide, pairs).first > 1.1, qPrintable(QString::number(wide.seed)));
+    }
+    FXScene::setPatchPlaces(m_doc, {});
+    // (a step of a damaged file: each one on its own)
+    FXScene::Layer damaged = layer;
+    damaged.step = 2000000000;
+    QCOMPARE(FXScene::orderedFixtures(damaged, {}, m_doc).count(), 24);
+
+    // big rigs, as quick as a preview needs it
+    FXScene::Layer big = layer;
+    big.fixtures.clear();
+    for (quint32 i = 0; i < 400; i++)
+        big.fixtures.append(i);
+    QElapsedTimer took;
+    FXScene::orderedFixtures(big, {}, m_doc);
+    took.start();
+    for (int i = 0; i < 100; i++)
+        FXScene::orderedFixtures(big, {}, m_doc);
+    QVERIFY2(took.elapsed() < 500, qPrintable(QString::number(took.elapsed())));
+
+    // as it goes out: 8 PARs in a row, two at a time. Offline frames
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 8), 8);
+    QList<quint32> pars;
+    places.clear();
+    for (int i = 0; i < 8; i++)
+    {
+        pars.append(fxFixtureAt(m_doc, 5 * i));
+        places.insert(pars.at(i), QPointF(1000.0 * i, 1000));
+    }
+    FXScene::setPatchPlaces(m_doc, places);
+    FXScene *fx = new FXScene(m_doc);
+    for (quint32 fid : std::as_const(pars))
+        fx->setValue(fid, 0, 0);
+    fx->setValue(pars.at(0), 1, 200);
+    layer.mode = 9;
+    layer.swing = 200;
+    layer.bpm = 300;
+    layer.seed = 7;
+    layer.groupSize = 4;
+    layer.fixtures = pars;
+    fx->setLayers({ layer });
+    fx->setFadeInSpeed(0);
+    QVERIFY(m_doc->addFunction(fx));
+    // (saved and opened again: its order and its seed; another seed is another FX)
+    QByteArray text;
+    QXmlStreamWriter writer(&text);
+    QVERIFY(fx->saveXML(&writer));
+    QVERIFY2(text.contains("Order=\"apart\"") && text.contains("Seed=\"7\""), text.constData());
+    QCOMPARE(FXScene::stringToOrder("apart"), int(FXScene::Apart));
+    FXScene::Layer other = layer;
+    other.seed = 8;
+    QVERIFY(other != layer);
+
+    auto lit = [&]() {
+        QList<int> list;
+        for (int i = 0; i < 8; i++)
+            if (renderedValue(m_doc, 5 * i) > 120)
+                list.append(i);
+        return list;
+    };
+    // over two passes: $together at a time, never two that hang together ($at:
+    // where each one hangs)
+    auto passes = [&](const QList<int> &at, int together = 2) {
+        QSet<int> seen;
+        for (int f = 0; f < 2 * 800 / int(MasterTimer::tick()); f++)
+        {
+            renderFrames(m_doc);
+            const QList<int> now = lit();
+            for (int a : now)
+                for (int b : now)
+                    if (a != b && qAbs(at.at(a) - at.at(b)) < 2)
+                        return QString("%1 and %2").arg(a).arg(b);
+            if (now.isEmpty() == false && now.count() != together)
+                return QString("%1 at once").arg(now.count());
+            for (int i : now)
+                seen.insert(i);
+        }
+        return seen.count() == 8 ? QString() : QString("%1 of 8").arg(seen.count());
+    };
+    fx->start(m_doc->masterTimer(), FunctionParent::master());
+    QCOMPARE(passes({ 0, 1, 2, 3, 4, 5, 6, 7 }), QString());
+    // a step over two of them, and a wave, while it plays: turns of their own
+    FXScene::Layer twos = layer;
+    twos.step = 2;
+    QVERIFY(FXScene::orderedFixtures(twos, {}, m_doc) != FXScene::orderedFixtures(layer, {}, m_doc));
+    fx->setLayers({ twos });
+    renderFrames(m_doc, 25);
+    QCOMPARE(passes({ 0, 1, 2, 3, 4, 5, 6, 7 }, 4), QString());
+    twos.step = 0;
+    twos.wave = 4;
+    fx->setLayers({ twos });
+    renderFrames(m_doc, 25);
+    twos.wave = 2;
+    fx->setLayers({ twos });
+    renderFrames(m_doc, 25);
+    QCOMPARE(passes({ 0, 1, 2, 3, 4, 5, 6, 7 }, 4), QString());
+    fx->setLayers({ layer });
+    renderFrames(m_doc, 25);
+    QCOMPARE(passes({ 0, 1, 2, 3, 4, 5, 6, 7 }), QString());
+    fx->stop(FunctionParent::master());
+    renderFrames(m_doc, 2);
+
+    // hung another way round while its values fade in: new turns by the plan,
+    // as its preview shows them, and the fade goes on
+    fx->setFadeInSpeed(2000);
+    fx->start(m_doc->masterTimer(), FunctionParent::master());
+    renderFrames(m_doc, 25);
+    const int red = renderedValue(m_doc, 1);
+    QVERIFY2(red > 20 && red < 90, qPrintable(QString::number(red)));
+    // (side by side, the ones that lit together)
+    const QList<quint32> before = FXScene::orderedFixtures(layer, {}, m_doc);
+    QList<int> moved;
+    for (int i = 0; i < 8; i++)
+    {
+        moved.append(int(before.indexOf(pars.at(i))));
+        places.insert(pars.at(i), QPointF(1000.0 * moved.at(i), 1000));
+    }
+    FXScene::setPatchPlaces(m_doc, places);
+    QVERIFY(FXScene::orderedFixtures(layer, {}, m_doc) != before);
+    renderFrames(m_doc);
+    QVERIFY2(renderedValue(m_doc, 1) >= red && renderedValue(m_doc, 1) - red < 8, qPrintable(QString::number(renderedValue(m_doc, 1))));
+    renderFrames(m_doc, 100);
+    QCOMPARE(passes(moved), QString());
+    for (const QVariant &v : fx->livePreviewLayer(0, 0))
+    {
+        const QVariantMap map = v.toMap();
+        const int i = int(pars.indexOf(map.value("fixture").toUInt()));
+        QCOMPARE(renderedValue(m_doc, 5 * i) > 120, map.value("value").toDouble() > 0.5);
+    }
+    fx->stop(FunctionParent::master());
+    renderFrames(m_doc, 2);
 }
 
 #include "backend_test.moc"

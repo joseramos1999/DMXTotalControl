@@ -115,7 +115,7 @@ ColumnLayout {
         case "mixed": return qsTr("Off: it would change the shape, and the fixtures don't all have the same one")
         case "linked": return qsTr("Off: it would change the shape of this FX alone, and it is linked to others")
         case "noTwin": return qsTr("Off: this shape has no such other version")
-        case "order": return qsTr("Off: the order «Random» or «By number» can't be reversed")
+        case "order": return qsTr("Off: a random order or «By number» can't be reversed")
         case "mixedTiming": return qsTr("Off: the selected fixtures are in FX with another grouping or order")
         }
         return ""
@@ -625,15 +625,18 @@ ColumnLayout {
             ComboBox {
                 objectName: "fxOrder"
                 visible: controls.plan === 0
-                implicitWidth: 130
+                implicitContentWidthPolicy: ComboBox.WidestText
                 implicitHeight: 30
-                model: [qsTr("Selection"), qsTr("Reversed"), qsTr("Random"), qsTr("By number")]
+                model: [qsTr("Selection"), qsTr("Reversed"), qsTr("Random"), qsTr("By number"), qsTr("Random, apart")]
                 currentIndex: controls.fx.order || 0
                 displayText: controls.mixed("order") ? qsTr("mixed") : currentText
                 onActivated: (i) => controls.edit({ order: i })
+                ToolTip.text: qsTr("With «Step per X», a random order that keeps two neighbours of the 2D plan from lighting at once, or one right after the other, while there is room")
+                ToolTip.visible: hovered && currentIndex === 4
             }
             AppButton {
-                visible: (controls.fx.order || 0) === 2
+                objectName: "otherOrder"
+                visible: (controls.fx.order || 0) === 2 || (controls.fx.order || 0) === 4
                 iconGlyph: Theme.iconRefresh
                 implicitHeight: 30
                 ToolTip.text: qsTr("Another random order"); ToolTip.visible: hovered

@@ -69,8 +69,10 @@ public:
 
     /** How the fixtures are split into sets that the wave or the step treats as one */
     enum Grouping { NoGrouping = 0, Every, Block, Divide, Mirror, ByGroup };
-    /** The order of the fixtures along the effect */
-    enum Order { SelectionOrder = 0, Reversed, Shuffled, Sorted };
+    /** The order of the fixtures along the effect. DMX Total Control: Apart,
+     *  random with what lights together, and then right after, as far apart
+     *  as it hangs */
+    enum Order { SelectionOrder = 0, Reversed, Shuffled, Sorted, Apart };
 
     /** The figures of the pan/tilt layers */
     enum Figure { Circle = 0, Eight, Square, Triangle, Diamond, PanLine, TiltLine, Diagonal,
@@ -184,6 +186,8 @@ public:
          *  for all) and LinkGroup, past the first */
         int link = 0;
         bool isLinked() const { return link > 0; }
+        /** DMX Total Control: whether its order goes by its seed */
+        bool isRandom() const { return order == Shuffled || order == Apart; }
         /** its fixtures in their order; empty: all the fixtures of the scene */
         QList<quint32> fixtures;
         /** DMX Total Control: the fixtures its timing spreads over when some
@@ -717,7 +721,8 @@ private:
      *  ones that follow the show */
     QList<qreal> layerCycles(qreal ms, qreal synced) const;
     /** DMX Total Control: where each target is in the pattern of its layer
-     *  over the plan, without new targets: what fades goes on */
+     *  over the plan, and its turn in an order that goes by the plan (Apart),
+     *  without new targets: what fades goes on */
     void refreshSpots();
     /** DMX Total Control: previewLayer, under the lock; $live: how far it went
      *  since it started, -1: $cyclePos */

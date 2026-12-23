@@ -4768,8 +4768,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Deaktiviert: Für diese Form gibt es diese andere Version nicht</translation>
     </message>
     <message>
-        <source>Off: the order «Random» or «By number» can&apos;t be reversed</source>
-        <translation>Deaktiviert: Die Reihenfolge „Zufällig“ oder „Nach Nummer“ lässt sich nicht umkehren</translation>
+        <source>Off: a random order or «By number» can&apos;t be reversed</source>
+        <translation>Deaktiviert: Eine Zufallsfolge oder „Nach Nummer“ lässt sich nicht umkehren</translation>
     </message>
     <message>
         <source>Off: the selected fixtures are in FX with another grouping or order</source>
@@ -4934,6 +4934,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Another random order</source>
         <translation>Andere Zufallsfolge</translation>
+    </message>
+    <message>
+        <source>Random, apart</source>
+        <translation>Zufällig mit Abstand</translation>
+    </message>
+    <message>
+        <source>With «Step per X», a random order that keeps two neighbours of the 2D plan from lighting at once, or one right after the other, while there is room</source>
+        <translation>Mit „Schritt pro X“ eine Zufallsfolge, in der zwei Nachbarn des 2D-Plans nicht gleichzeitig und nicht direkt nacheinander leuchten, solange Platz ist</translation>
     </message>
     <message>
         <source>Wait</source>
@@ -5540,6 +5548,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Random strobe</source>
         <translation>Zufallsstroboskop</translation>
+    </message>
+    <message>
+        <source>Random, apart</source>
+        <translation>Zufällig mit Abstand</translation>
     </message>
     <message>
         <source>Dip chase</source>

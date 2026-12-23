@@ -185,7 +185,7 @@ bool FXScene::Layer::operator==(const Layer &o) const
            qFuzzyCompare(bpm + 1, o.bpm + 1) && syncBpm == o.syncBpm &&
            qFuzzyCompare(multiplier, o.multiplier) && wave == o.wave && step == o.step &&
            grouping == o.grouping && (grouping == NoGrouping || groupSize == o.groupSize) &&
-           order == o.order && (order != Shuffled || seed == o.seed) &&
+           order == o.order && (isRandom() == false || seed == o.seed) &&
            phase == o.phase && wait == o.wait && rotate == o.rotate && panInvert == o.panInvert &&
            tiltInvert == o.tiltInvert && reverse == o.reverse && link == o.link && fixtures == o.fixtures &&
            // DMX Total Control: the level of the virtual dimmer, on a dimmer layer
@@ -352,10 +352,14 @@ void FXScene::setLayers(const QList<Layer> &layers)
                           a.groupSize == b.groupSize && a.order == b.order && a.seed == b.seed &&
                           a.spread == b.spread;
         }
-        // DMX Total Control: a pattern over the plan only moves them in it
+        // DMX Total Control: a pattern over the plan only moves them in it, and
+        // a step or a wave the turns of an order that goes by them (Apart)
         bool samePlans = sameTargets;
         for (int i = 0; samePlans && i < layers.count(); i++)
-            samePlans = layers.at(i).samePlan(m_layers.at(i));
+        {
+            const Layer &a = layers.at(i), &b = m_layers.at(i);
+            samePlans = a.samePlan(b) && (a.order != Apart || (a.step == b.step && a.wave == b.wave));
+        }
         // DMX Total Control: each layer goes on from where its wave is, also
         // when the ones before it go or come (the positions went by index:
         // the layers after a stopped one jumped to its place): the same
@@ -1245,6 +1249,156 @@ qint64 numberKey(const QHash<quint32, int> &numbers, quint32 fixture)
     const int number = numbers.value(fixture, 0);
     return number > 0 ? qint64(number) : (qint64(1) << 40) + qint64(fixture);
 }
+
+/** Where a fixture hangs, in m */
+struct Hung
+{
+    double x = 0, y = 0, z = 0;
+    bool placed = false;
+    bool operator==(const Hung &o) const { return x == o.x && y == o.y && z == o.z && placed == o.placed; }
+};
+
+/** An order kept apart: what it goes by, and the order */
+struct ApartOrder
+{
+    quint32 seed;
+    int turns;
+    QList<int> turnOf;
+    QList<Hung> points;
+    QList<int> order;
+};
+
+/** Which of $points goes in each place of a random order, $turnOf: the turn
+ *  (of $turns) each place lights in. From a shuffle, two of them swap while
+ *  that takes the ones of a turn, and then of the next one, farther apart.
+ *  shortcut: 5 to 10 ms with 300 of them, in the frame that starts the FX;
+ *  with a thousand or more, fewer swaps */
+QList<int> apartOrder(quint32 seed, int turns, const QList<int> &turnOf, const QList<Hung> &points)
+{
+    // (a preview asks for the same ones each frame)
+    static QMutex mutex;
+    static QList<ApartOrder> last;
+    {
+        QMutexLocker locker(&mutex);
+        for (const ApartOrder &known : std::as_const(last))
+            if (known.seed == seed && known.turns == turns && known.turnOf == turnOf && known.points == points)
+                return known.order;
+    }
+
+    const int n = int(points.count());
+    QRandomGenerator random(seed);
+    QList<int> at;
+    for (int i = 0; i < n; i++)
+        at.append(i);
+    for (int i = n - 1; i > 0; i--)
+        at.swapItemsAt(i, int(random.bounded(i + 1)));
+
+    // the gap that is usual from one to the next
+    auto gapOf = [&points](int a, int b) {
+        const Hung &p = points.at(a), &q = points.at(b);
+        return p.placed && q.placed ? std::hypot(p.x - q.x, p.y - q.y, p.z - q.z) : -1.0;
+    };
+    QList<double> gaps;
+    for (int a = 0; a < n; a++)
+    {
+        double least = 0;
+        for (int b = 0; b < n; b++)
+            if (gapOf(a, b) >= 0.05 && (least == 0 || gapOf(a, b) < least))
+                least = gapOf(a, b);
+        if (least > 0)
+            gaps.append(least);
+    }
+    std::sort(gaps.begin(), gaps.end());
+    const double usual = gaps.isEmpty() ? 1.0 : gaps.at(gaps.count() / 2);
+    // the nearer two of them hang, the more it costs (the ones that are not
+    // on the plan: nothing), in one turn or in two that follow
+    QList<double> costs(n * n, 0.0);
+    for (int a = 0; a < n; a++)
+        for (int b = 0; b < n; b++)
+            if (a != b && gapOf(a, b) >= 0)
+                costs[a * n + b] = std::pow(qMax(0.5, gapOf(a, b) / usual), -8.0);
+    auto weight = [turns](int apart) { return apart == 0 ? 16.0 : qAbs(apart) == 1 || qAbs(apart) == turns - 1 ? 1.0 : 0.0; };
+    // what each of them costs in each turn, with the others where they are
+    QList<double> sums;
+    auto put = [&](int fixture, int turn, double by) {
+        // (its turn, the next one and the one before: of two, the same one)
+        for (int i = 0; i < qMin(3, turns); i++)
+        {
+            const int to = (turn + (i == 2 ? turns - 1 : i)) % turns;
+            for (int other = 0; other < n; other++)
+                sums[other * turns + to] += by * weight(to - turn) * costs.at(fixture * n + other);
+        }
+    };
+
+    // with two or three turns the swaps get stuck: from one side of the rig to
+    // the other instead, each one in the turn that costs least; the best of six
+    const bool few = turns == 2 || turns == 3;
+    QList<int> best;
+    double least = 0;
+    for (int round = 0; round < (few ? 6 : 1); round++)
+    {
+        sums = QList<double>(n * turns, 0.0);
+        if (few)
+        {
+            const double x = random.bounded(2.0) - 1.0, y = random.bounded(2.0) - 1.0, z = random.bounded(2.0) - 1.0;
+            auto along = [&](int i) { return points.at(i).x * x + points.at(i).y * y + points.at(i).z * z; };
+            QList<int> line = at;
+            std::stable_sort(line.begin(), line.end(), [&along](int a, int b) { return along(a) < along(b); });
+            QList<QList<int>> room(turns);
+            for (int i = 0; i < n; i++)
+                room[turnOf.at(i)].append(i);
+            for (int fixture : std::as_const(line))
+            {
+                int turn = -1;
+                const int from = int(random.bounded(turns));
+                for (int i = 0; i < turns; i++)
+                {
+                    const int to = (from + i) % turns;
+                    if (room.at(to).isEmpty() == false &&
+                        (turn < 0 || sums.at(fixture * turns + to) < sums.at(fixture * turns + turn) - 1e-12))
+                        turn = to;
+                }
+                at[room[turn].takeAt(int(random.bounded(int(room.at(turn).count()))))] = fixture;
+                put(fixture, turn, 1.0);
+            }
+        }
+        else
+        {
+            for (int i = 0; i < n; i++)
+                put(at.at(i), turnOf.at(i), 1.0);
+        }
+        for (int i = 0; i < 200 * n; i++)
+        {
+            const int a = i % n, b = int(random.bounded(n)), s = turnOf.at(a), t = turnOf.at(b);
+            if (s == t)
+                continue;
+            const int p = at.at(a), q = at.at(b);
+            const double change = sums.at(p * turns + t) + sums.at(q * turns + s) - sums.at(p * turns + s) -
+                                  sums.at(q * turns + t) - 2 * costs.at(p * n + q) * (weight(0) - weight(s - t));
+            if (change > -1e-12)
+                continue;
+            put(p, s, -1.0);
+            put(q, t, -1.0);
+            put(p, t, 1.0);
+            put(q, s, 1.0);
+            at.swapItemsAt(a, b);
+        }
+        double cost = 0;
+        for (int i = 0; i < n; i++)
+            cost += sums.at(at.at(i) * turns + turnOf.at(i));
+        if (best.isEmpty() || cost < least)
+        {
+            best = at;
+            least = cost;
+        }
+    }
+
+    QMutexLocker locker(&mutex);
+    last.prepend({ seed, turns, turnOf, points, best });
+    while (last.count() > 16)
+        last.removeLast();
+    return best;
+}
 }
 
 void FXScene::setPatchOrder(const Doc *doc, const QHash<quint32, int> &numbers, const QList<quint32> &groupOrder)
@@ -1539,6 +1693,51 @@ QList<quint32> FXScene::orderedFixtures(const Layer &layer, const QList<quint32>
             QRandomGenerator random(quint32(qMax(1, layer.seed)));
             for (int i = order.count() - 1; i > 0; i--)
                 order.swapItemsAt(i, int(random.bounded(i + 1)));
+            break;
+        }
+        case Apart:
+        {
+            // DMX Total Control: the turn of each place (positionOf)
+            const int n = int(order.count());
+            int sets = 1;
+            QList<int> turnOf = groupSets(doc, order, layer.grouping, layer.groupSize, &sets);
+            const int over = layer.step != 0 ? layer.step : layer.wave;
+            // (over more than there are: each on its own, and a rest)
+            const int turns = over < 0 ? qMax(1, sets) : qBound(1, over, sets + 1);
+            for (int &turn : turnOf)
+                turn %= turns;
+            // where they hang; all in one place, or none on the plan: as if in
+            // a row, in the order they were selected in
+            const PatchOrder patch = patchOrderOf(doc);
+            QList<Hung> points;
+            double wide = 0;
+            int first = -1;
+            for (int i = 0; i < n; i++)
+            {
+                Hung p;
+                auto place = patch.places.constFind(order.at(i));
+                p.placed = place != patch.places.constEnd();
+                if (p.placed)
+                {
+                    p.x = place->x() / 1000.0;
+                    p.y = place->y() / 1000.0;
+                    p.z = patch.fronts.value(order.at(i)).y() / 1000.0;
+                    first = first < 0 ? i : first;
+                    const Hung &from = first == i ? p : points.at(first);
+                    wide = qMax(wide, std::hypot(p.x - from.x, p.y - from.y, p.z - from.z));
+                }
+                points.append(p);
+            }
+            for (int i = 0; i < n && wide < 0.05; i++)
+                points[i] = { double(i), 0, 0, true };
+            // (by group, the fixtures say which go together: only their turns
+            // are random)
+            if (layer.grouping == ByGroup)
+                points.fill(Hung());
+            const QList<quint32> row = order;
+            const QList<int> at = apartOrder(quint32(qMax(1, layer.seed)), turns, turnOf, points);
+            for (int i = 0; i < n; i++)
+                order[i] = row.at(at.at(i));
             break;
         }
         case Sorted:
@@ -1979,6 +2178,7 @@ QString FXScene::orderToString(int order)
     {
         case Reversed: return QStringLiteral("reverse");
         case Shuffled: return QStringLiteral("random");
+        case Apart: return QStringLiteral("apart");
         case Sorted: return QStringLiteral("sort");
         default: return QStringLiteral("selection");
     }
@@ -1988,6 +2188,7 @@ int FXScene::stringToOrder(const QString &str)
 {
     if (str == QLatin1String("reverse")) return Reversed;
     if (str == QLatin1String("random")) return Shuffled;
+    if (str == QLatin1String("apart")) return Apart;
     if (str == QLatin1String("sort")) return Sorted;
     return SelectionOrder;
 }
@@ -2037,7 +2238,7 @@ void FXScene::saveLayerXML(QXmlStreamWriter *doc, const Layer &layer)
     }
     if (layer.order != SelectionOrder)
         doc->writeAttribute("Order", orderToString(layer.order));
-    if (layer.order == Shuffled)
+    if (layer.isRandom())
         doc->writeAttribute("Seed", QString::number(layer.seed));
     if (layer.phase != 0)
         doc->writeAttribute("Phase", QString::number(layer.phase));
@@ -2582,6 +2783,27 @@ void FXScene::refreshSpots()
     // (first which change of the places: one that comes meanwhile does it again)
     m_placesSeen = patchPlacesChanges.loadAcquire();
     const PatchOrder patch = patchOrderOf(doc());
+    // the turns of an order that goes by the plan
+    for (int l = 0; l < m_layers.count() && l < m_layerOrders.count(); l++)
+    {
+        const Layer &layer = m_layers.at(l);
+        const QList<quint32> order = layer.order == Apart ? timingOrder(layer, m_fixtures, doc()) : m_layerOrders.at(l);
+        if (order == m_layerOrders.at(l))
+            continue;
+        m_layerOrders[l] = order;
+        const QList<int> setOf = groupSets(doc(), order, layer.grouping, layer.groupSize, nullptr);
+        auto take = [&](auto &t) {
+            if (t.layer != l)
+                return;
+            t.index = int(order.indexOf(t.fixture));
+            t.set = setOf.at(t.index);
+            t.twinSet = setOf.at(order.count() - 1 - t.index);
+        };
+        for (Target &t : m_targets)
+            take(t);
+        for (Scaler &s : m_scalers)
+            take(s);
+    }
     QList<QList<PlanSpot>> spots;
     for (int l = 0; l < m_layers.count(); l++)
         spots.append(planSpots(m_layers.at(l), m_layerOrders.value(l), m_layers.at(l).planFront ? patch.fronts : patch.places));

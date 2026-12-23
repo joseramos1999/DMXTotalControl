@@ -112,7 +112,7 @@ FXScene::Layer FxTools::layerFromMap(const QVariantMap &map, const FXScene::Laye
     if (map.contains("step")) layer.step = qMax(-1, map.value("step").toInt());
     if (map.contains("grouping")) layer.grouping = qBound(0, map.value("grouping").toInt(), int(FXScene::ByGroup));
     if (map.contains("groupSize")) layer.groupSize = qMax(1, map.value("groupSize").toInt());
-    if (map.contains("order")) layer.order = qBound(0, map.value("order").toInt(), int(FXScene::Sorted));
+    if (map.contains("order")) layer.order = qBound(0, map.value("order").toInt(), int(FXScene::Apart));
     if (map.contains("seed")) layer.seed = map.value("seed").toInt();
     if (map.contains("phase")) layer.phase = ((map.value("phase").toInt() % 360) + 360) % 360;
     if (map.contains("wait")) layer.wait = uint(qMax(0, map.value("wait").toInt()));
@@ -667,8 +667,7 @@ QList<FXScene::Layer> FxTools::layersByParam(const Doc *doc, const QList<FXScene
                 const bool unused = (key == QLatin1String("bpm") && first.syncBpm && layer.syncBpm) ||
                                     (key == QLatin1String("groupSize") && first.grouping == FXScene::NoGrouping &&
                                      layer.grouping == FXScene::NoGrouping) ||
-                                    (key == QLatin1String("seed") && first.order != FXScene::Shuffled &&
-                                     layer.order != FXScene::Shuffled) ||
+                                    (key == QLatin1String("seed") && first.isRandom() == false && layer.isRandom() == false) ||
                                     (planKeys().contains(key) && first.samePlan(layer));
                 *otherTiming = *otherTiming || (unused == false && a.value(key) != b.value(key));
             }
@@ -1366,6 +1365,13 @@ void FxMacros::buildFactory()
     randomStrobe.step = -1;
     randomStrobe.order = FXScene::Shuffled;
     add("random-strobe", tr("Random strobe"), "intensity", { randomStrobe }, { { "dimmer", 0 } });
+    // one in every eight at once, never two that hang together
+    FXScene::Layer apart = onBeat("dimmer", 9, 200, 1);
+    apart.step = -1;
+    apart.grouping = FXScene::Divide;
+    apart.groupSize = 8;
+    apart.order = FXScene::Apart;
+    add("random-apart", tr("Random, apart"), "intensity", { apart }, { { "dimmer", 0 } });
     // no base: down from the light under them, which is their top (a dimmer
     // at 0 in the programmer goes to full: Programmer::applyFxMacro)
     FXScene::Layer dipChase = onBeat("dimmer", 11, 200, 1);
