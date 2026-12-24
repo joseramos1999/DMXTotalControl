@@ -2563,9 +2563,12 @@ int Programmer::snapshotAll(const QString &name, int zoneIndex, int priority)
     if (m_highlight)
         return -1;
 
-    // what leaves the software now, before the grand master
+    // what leaves the software now, before the grand master (between two
+    // frames: while one is made, the dimmers are at zero until they are written)
     QList<SceneValue> values;
-    QList<Universe *> universes = m_doc->inputOutputMap()->claimUniverses();
+    const QList<Universe *> universes = m_doc->inputOutputMap()->claimUniverses();
+    for (Universe *universe : universes)
+        universe->lockFrames();
     for (Fixture *fxi : m_doc->fixtures())
     {
         if (fxi->universe() >= quint32(universes.count()))
@@ -2587,6 +2590,8 @@ int Programmer::snapshotAll(const QString &name, int zoneIndex, int priority)
         if (lit)
             values.append(fixtureValues);
     }
+    for (Universe *universe : universes)
+        universe->unlockFrames();
     m_doc->inputOutputMap()->releaseUniverses(false);
 
     if (values.isEmpty())

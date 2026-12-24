@@ -228,6 +228,7 @@ private slots:
     void liveEditPriority();
     void liveEditRelease();
     void snapshots();
+    void snapshotOfAWholeFrame();
     void featuresAndPosition();
     void mappings();
     void colourFx();
@@ -115420,6 +115421,35 @@ void Backend_Test::rotationIsNoPan()
     for (quint32 c = 0; c < head->channels(); c++)
         out << head->outputChannel(c);
     QCOMPARE(out, QList<quint32>({ 0, 3, 4, 1, 2, 5, 6, 7, 8 }));
+}
+
+void Backend_Test::snapshotOfAWholeFrame()
+{
+    // recorded while a frame is being made (its dimmers are at zero until the
+    // faders write them): what is on stage, not those zeros
+    QCOMPARE(m_patch->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 1, 1), 1);
+    const quint32 par = m_doc->fixtures().first()->id();
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    Universe *universe = m_doc->inputOutputMap()->universes().first();
+    universe->write(0, 200);
+    QCOMPARE(universe->preGMValue(0), uchar(200));
+
+    QSemaphore halfway;
+    std::unique_ptr<QThread> frame(QThread::create([universe, &halfway]() {
+        universe->lockFrames();
+        universe->zeroIntensityChannels();
+        halfway.release();
+        QThread::msleep(100);
+        universe->write(0, 200);
+        universe->unlockFrames();
+    }));
+    frame->start();
+    halfway.acquire();
+    const int id = prog.snapshotAll("Look");
+    QVERIFY(frame->wait(5000));
+    QVERIFY(id >= 0);
+    QCOMPARE(qobject_cast<Scene *>(m_doc->function(quint32(id)))->value(par, 0), uchar(200));
 }
 
 #include "backend_test.moc"
