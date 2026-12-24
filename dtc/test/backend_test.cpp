@@ -236,6 +236,7 @@ private slots:
     void demoShow();
     void attributeKeys();
     void positionFeature();
+    void rotationIsNoPan();
     void tapRhythm();
     void tapRhythmFx();
     void tapRhythmFxRow();
@@ -33779,16 +33780,18 @@ void Backend_Test::tapRhythmExact()
     for (qreal speed : { 0.1, 10.0 })
     {
         chaser->setSpeedFactor(speed);
-        QCOMPARE(close(tapped({ 0, 469, 938 }), 60000.0 / 469.0, 0.1), QString());
-        QCOMPARE(close(tapped({ 0, 1500, 3000 }), 40, 0.1), QString());
-        QByteArray text;
-        QXmlStreamWriter writer(&text);
-        QVERIFY(chaser->saveXML(&writer));
-        QXmlStreamReader reader(text);
-        reader.readNextStartElement();
-        Doc loaded(this);
-        QVERIFY(Function::loader(reader, &loaded));
-        QCOMPARE(loaded.function(chaser->id())->tapPeriodMs(), chaser->tapPeriodMs());
+        for (qint64 beat : { 469, 1500 })
+        {
+            QCOMPARE(close(tapped({ 0, beat, 2 * beat }), 60000.0 / qreal(beat), 0.1), QString());
+            QByteArray text;
+            QXmlStreamWriter writer(&text);
+            QVERIFY(chaser->saveXML(&writer));
+            QXmlStreamReader reader(text);
+            reader.readNextStartElement();
+            Doc loaded(this);
+            QVERIFY(Function::loader(reader, &loaded));
+            QCOMPARE(loaded.function(chaser->id())->tapPeriodMs(), chaser->tapPeriodMs());
+        }
     }
     chaser->setSpeedFactor(1.0);
 }
@@ -115300,6 +115303,123 @@ void Backend_Test::fxRandomApart()
     }
     fx->stop(FunctionParent::master());
     renderFrames(m_doc, 2);
+}
+
+void Backend_Test::rotationIsNoPan()
+{
+    // a head with pan and tilt that also turn without end: Move FX, the
+    // inversion and the swap act on the pan and the tilt, never on those
+    QLCFixtureDef *def = new QLCFixtureDef();
+    def->setManufacturer("Test");
+    def->setModel("Endless head");
+    def->setType(QLCFixtureDef::MovingHead);
+    auto channel = [def](const QString &name, QLCChannel::Group group, bool fine = false) {
+        QLCChannel *ch = new QLCChannel();
+        ch->setName(name);
+        ch->setGroup(group);
+        if (fine)
+            ch->setControlByte(QLCChannel::LSB);
+        def->addChannel(ch);
+        return ch;
+    };
+    QLCFixtureMode *mode = new QLCFixtureMode(def);
+    mode->setName("9ch");
+    quint32 index = 0;
+    for (QLCChannel *ch : { channel("Tilt Continuous Rotation", QLCChannel::Tilt), channel("Pan", QLCChannel::Pan),
+                            channel("Pan fine", QLCChannel::Pan, true), channel("Tilt", QLCChannel::Tilt),
+                            channel("Tilt fine", QLCChannel::Tilt, true), channel("Pan rotation", QLCChannel::Pan),
+                            channel("Tilt rotation", QLCChannel::Tilt), channel("Dimmer", QLCChannel::Intensity),
+                            channel("Dimmer 2", QLCChannel::Intensity) })
+        QVERIFY(mode->insertChannel(ch, index++));
+    // (a second head with no pan or tilt of its own: those of the fixture)
+    QLCFixtureHead moving, still;
+    for (quint32 c = 0; c < 8; c++)
+        moving.addChannel(c);
+    still.addChannel(8);
+    mode->insertHead(-1, moving);
+    mode->insertHead(-1, still);
+    QVERIFY(def->addMode(mode));
+    // one that only turns: the rotation of each head is all it has, as
+    // always (the third head has none: the first one of the fixture)
+    QLCFixtureMode *turns = new QLCFixtureMode(def);
+    turns->setName("3ch");
+    index = 0;
+    for (QLCChannel *ch : { def->channel("Pan rotation"), channel("Pan rotation 2", QLCChannel::Pan), def->channel("Dimmer") })
+    {
+        QLCFixtureHead only;
+        only.addChannel(index);
+        QVERIFY(turns->insertChannel(ch, index++));
+        turns->insertHead(-1, only);
+    }
+    QVERIFY(def->addMode(turns));
+    QVERIFY(m_doc->fixtureDefCache()->addFixtureDef(def));
+
+    QCOMPARE(m_patch->addFixtures("Test", "Endless head", "9ch", "Head", 0, 1, 1), 1);
+    Fixture *head = m_doc->fixtures().first();
+    QCOMPARE(m_patch->addFixtures("Test", "Endless head", "3ch", "Turner", 0, 101, 1), 1);
+    Fixture *turner = m_doc->fixtures().last();
+    for (int h = 0; h < 2; h++)
+    {
+        QCOMPARE(head->channelNumber(QLCChannel::Pan, QLCChannel::MSB, h), 1u);
+        QCOMPARE(head->channelNumber(QLCChannel::Pan, QLCChannel::LSB, h), 2u);
+        QCOMPARE(head->channelNumber(QLCChannel::Tilt, QLCChannel::MSB, h), 3u);
+        QCOMPARE(head->channelNumber(QLCChannel::Tilt, QLCChannel::LSB, h), 4u);
+    }
+    for (int h = 0; h < 3; h++)
+        QCOMPARE(turner->channelNumber(QLCChannel::Pan, QLCChannel::MSB, h), h == 1 ? 1u : 0u);
+
+    // Move FX: the head moves, nothing turns; its editor shows where it points
+    ZoneManager zones(m_doc);
+    Programmer prog(m_doc, &zones);
+    EffectEditor fx(m_doc, &prog, &zones);
+    prog.select(head->id());
+    const int id = fx.createMoveFx("Circle");
+    QVERIFY(id >= 0);
+    prog.clear();
+    EFX *efx = qobject_cast<EFX *>(m_doc->function(quint32(id)));
+    m_doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([this]() { m_doc->masterTimer()->start(); });
+    efx->start(m_doc->masterTimer(), FunctionParent::master());
+    QSet<int> pans, tilts, turning;
+    for (int i = 0; i < 100; i++)
+    {
+        renderFrames(m_doc);
+        pans << renderedValue(m_doc, 1);
+        tilts << renderedValue(m_doc, 3);
+        turning << renderedValue(m_doc, 0) << renderedValue(m_doc, 5) << renderedValue(m_doc, 6);
+        const QVariantMap seen = fx.liveView(quint32(id)).value("items").toList().value(0).toMap();
+        QVERIFY(qAbs(seen.value("pan").toDouble() - renderedValue(m_doc, 1) / 255.0) < 0.005);
+        QVERIFY(qAbs(seen.value("tilt").toDouble() - renderedValue(m_doc, 3) / 255.0) < 0.005);
+    }
+    QVERIFY2(pans.count() > 20 && tilts.count() > 20, qPrintable(QString("%1 %2").arg(pans.count()).arg(tilts.count())));
+    QCOMPARE(turning, QSet<int>({ 0 }));
+    efx->stop(FunctionParent::master());
+    renderFrames(m_doc, 3);
+
+    // inverted in the Patch: a rotation at rest (0) would leave at full speed
+    m_patch->setLimits({ head->id(), turner->id() }, { { "invertPan", true }, { "invertTilt", true } });
+    QVERIFY(m_patch->fixtureOptions(head->id()).value("invertPan").toBool());
+    QVERIFY(m_patch->fixtureOptions(head->id()).value("invertTilt").toBool());
+    for (quint32 c = 0; c < head->channels(); c++)
+        QCOMPARE(head->channelModifier(c) != nullptr, c >= 1 && c <= 4);
+    QVERIFY(turner->channelModifier(0) != nullptr);
+    renderFrames(m_doc);
+    for (int c : { 0, 5, 6 })
+        QCOMPARE(finalOut(m_doc, c), 0);
+    // (one inverted by an earlier version: put right the next time)
+    head->setChannelModifier(5, head->channelModifier(1));
+    m_patch->setLimits({ head->id() }, { { "panMax", 80 } });
+    QVERIFY(head->channelModifier(5) == nullptr);
+    m_patch->setLimits({ head->id() }, { { "panMax", 100 }, { "invertPan", false }, { "invertTilt", false } });
+    for (quint32 c = 0; c < head->channels(); c++)
+        QVERIFY(head->channelModifier(c) == nullptr);
+
+    // swapped: the pan and the tilt change places, the rotations don't
+    m_patch->setLimits({ head->id() }, { { "swapPanTilt", true } });
+    QList<quint32> out;
+    for (quint32 c = 0; c < head->channels(); c++)
+        out << head->outputChannel(c);
+    QCOMPARE(out, QList<quint32>({ 0, 3, 4, 1, 2, 5, 6, 7, 8 }));
 }
 
 #include "backend_test.moc"

@@ -232,14 +232,20 @@ quint32 QLCFixtureMode::channelNumber(QLCChannel *channel) const
 
 quint32 QLCFixtureMode::channelNumber(QLCChannel::Group group, QLCChannel::ControlByte cByte) const
 {
+    // DMX Total Control: a pan or a tilt before a rotation or a speed of them
+    const bool axis = group == QLCChannel::Pan || group == QLCChannel::Tilt;
+    quint32 other = QLCChannel::invalid();
     for (int i = 0; i < m_channels.size(); i++)
     {
-        if (m_channels.at(i)->group() == group &&
-            m_channels.at(i)->controlByte() == cByte)
+        if (m_channels.at(i)->group() != group || m_channels.at(i)->controlByte() != cByte)
+            continue;
+        if (axis == false || m_channels.at(i)->isPosition())
             return i;
+        if (other == QLCChannel::invalid())
+            other = i;
     }
 
-    return QLCChannel::invalid();
+    return other;
 }
 
 quint32 QLCFixtureMode::masterIntensityChannel() const

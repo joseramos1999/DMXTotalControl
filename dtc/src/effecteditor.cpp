@@ -1936,20 +1936,11 @@ QVariantMap EffectEditor::liveView(quint32 id) const
             return 0.0;
         return qreal(universes.at(int(fxi->universe()))->preGMValue(int(fxi->address() + channel))) / 255.0;
     };
-    // the first channel of a group (pan, tilt) with its fine channel, 0..1
-    auto position = [&](Fixture *fxi, QLCChannel::Group group) -> qreal
+    // the pan or the tilt of a head (the one its EFX moves) with its fine channel, 0..1
+    auto position = [&](Fixture *fxi, int head, QLCChannel::Group group) -> qreal
     {
-        quint32 msb = QLCChannel::invalid(), lsb = QLCChannel::invalid();
-        for (quint32 c = 0; c < fxi->channels(); c++)
-        {
-            const QLCChannel *ch = fxi->channel(c);
-            if (ch == nullptr || ch->group() != group)
-                continue;
-            if (ch->controlByte() == QLCChannel::MSB && msb == QLCChannel::invalid())
-                msb = c;
-            else if (ch->controlByte() == QLCChannel::LSB && lsb == QLCChannel::invalid())
-                lsb = c;
-        }
+        const quint32 msb = fxi->channelNumber(group, QLCChannel::MSB, head);
+        const quint32 lsb = fxi->channelNumber(group, QLCChannel::LSB, head);
         if (msb == QLCChannel::invalid())
             return -1.0;
         // the values before the modifiers: an inverted axis (Patch) still shows the point of the shape
@@ -1989,8 +1980,8 @@ QVariantMap EffectEditor::liveView(quint32 id) const
             QVariantMap item;
             item.insert("index", ++index);
             item.insert("name", fxi->name());
-            item.insert("pan", position(fxi, QLCChannel::Pan));
-            item.insert("tilt", position(fxi, QLCChannel::Tilt));
+            item.insert("pan", position(fxi, ef->head().head, QLCChannel::Pan));
+            item.insert("tilt", position(fxi, ef->head().head, QLCChannel::Tilt));
             QPointF start = index - 1 < paths.count() && paths.at(index - 1).isEmpty() == false
                     ? paths.at(index - 1).first() : QPointF(127, 127);
             item.insert("startX", start.x() / 255.0);

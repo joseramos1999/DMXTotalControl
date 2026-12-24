@@ -22,7 +22,6 @@
 #include <QSet>
 #include <QUrl>
 #include <QFileInfo>
-#include <QRegularExpression>
 #include <QVector3D>
 #include <algorithm>
 #include <cmath>
@@ -2312,48 +2311,7 @@ void Programmer::resetSelected()
 
 bool Programmer::isPositionChannel(const QLCChannel *ch, bool *pan, bool *fine)
 {
-    if (ch == nullptr)
-        return false;
-    bool isPan = false, isFine = false;
-    switch (ch->preset())
-    {
-        case QLCChannel::PositionPan: case QLCChannel::PositionXAxis: isPan = true; break;
-        case QLCChannel::PositionPanFine: isPan = true; isFine = true; break;
-        case QLCChannel::PositionTilt: case QLCChannel::PositionYAxis: break;
-        case QLCChannel::PositionTiltFine: isFine = true; break;
-        case QLCChannel::Custom:
-        {
-            // no preset: its group, unless it is something else of the pan
-            // and tilt. Its ranges say so (a rotation), or its name does
-            // ("Pan Continuous Rotation", the "Pan rotation" of a GDTF file, "Tilt
-            // Offset", "Auto Move", "Pan/Tilt speed"...); a pan named "Rotation"
-            // (0-540°) or "Giro" is a pan
-            if (ch->group() != QLCChannel::Pan && ch->group() != QLCChannel::Tilt)
-                return false;
-            for (const QLCCapability *cap : ch->capabilities())
-            {
-                if (cap->preset() >= QLCCapability::RotationStop &&
-                    cap->preset() <= QLCCapability::RotationCounterClockwiseFastToSlow)
-                    return false;
-            }
-            static const QRegularExpression other(QStringLiteral("contin|endless|sin fin|infinit|speed|spd|veloc|vitesse|geschw"
-                                                                 "|offset|auto|macro|reset|mode|time|(pan|tilt) rotation"),
-                                                  QRegularExpression::CaseInsensitiveOption);
-            if (other.match(ch->name()).hasMatch())
-                return false;
-            isPan = ch->group() == QLCChannel::Pan;
-            isFine = ch->controlByte() == QLCChannel::LSB;
-            break;
-        }
-        // a preset of another thing of the pan or tilt (a rotation, a speed)
-        default:
-            return false;
-    }
-    if (pan != nullptr)
-        *pan = isPan;
-    if (fine != nullptr)
-        *fine = isFine;
-    return true;
+    return ch != nullptr && ch->isPosition(pan, fine);
 }
 
 void Programmer::setPosition(qreal x, qreal y)

@@ -1066,6 +1066,24 @@ bool PatchManager::Kept::sameType(const Kept &other) const
            options->channels() == other.options->channels();
 }
 
+/** Whether the limits and the inversion of $group go on $ch: of the pan and the
+ *  tilt, not on a rotation or a speed of them (its stop, inverted, is its full
+ *  speed), unless $fxi has nothing else */
+static bool takesRange(const Fixture *fxi, const QLCChannel *ch, int group)
+{
+    if (ch == nullptr || ch->group() != group)
+        return false;
+    if ((group != QLCChannel::Pan && group != QLCChannel::Tilt) || ch->isPosition())
+        return true;
+    for (quint32 c = 0; c < fxi->channels(); c++)
+    {
+        const QLCChannel *other = fxi->channel(c);
+        if (other != nullptr && other->group() == group && other->isPosition())
+            return false;
+    }
+    return true;
+}
+
 void PatchManager::takeOptions(const Kept &was, const std::function<quint32(quint32)> &source)
 {
     Fixture *fxi = m_doc->fixture(was.id);
@@ -1080,7 +1098,8 @@ void PatchManager::takeOptions(const Kept &was, const std::function<quint32(quin
     {
         const QLCChannel *ch = fxi->channel(c);
         if (ch != nullptr && ch->controlByte() == QLCChannel::LSB &&
-            (ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt) && isInverted(fxi, ch->group()))
+            (ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt) &&
+            takesRange(fxi, ch, ch->group()) && isInverted(fxi, ch->group()))
             fxi->setChannelModifier(c, invertModifier());
     }
 }
@@ -1964,7 +1983,7 @@ QPair<int, int> PatchManager::channelRange(Fixture *fxi, int group, int colour) 
     for (quint32 c = 0; c < fxi->channels(); c++)
     {
         const QLCChannel *ch = fxi->channel(c);
-        if (ch == nullptr || ch->group() != group || ch->controlByte() != QLCChannel::MSB ||
+        if (takesRange(fxi, ch, group) == false || ch->controlByte() != QLCChannel::MSB ||
             (colour >= 0 && ch->colour() != colour))
             continue;
         ChannelModifier *mod = fxi->channelModifier(c);
@@ -1990,7 +2009,9 @@ void PatchManager::setChannelRange(Fixture *fxi, int group, int from, int to, in
         const QLCChannel *ch = fxi->channel(c);
         if (ch == nullptr || ch->group() != group || (colour >= 0 && ch->colour() != colour))
             continue;
-        fxi->setChannelModifier(c, ch->controlByte() == QLCChannel::MSB ? coarse : fine);
+        // (a rotation inverted by an earlier version: none again)
+        fxi->setChannelModifier(c, takesRange(fxi, ch, group) == false ? nullptr
+                                   : ch->controlByte() == QLCChannel::MSB ? coarse : fine);
     }
 }
 

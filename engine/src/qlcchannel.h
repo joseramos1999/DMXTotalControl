@@ -237,6 +237,10 @@ public:
     /** Get the channel's group as an enum */
     Group group() const;
 
+    /** DMX Total Control: a pan or a tilt, coarse or fine (a preset of them,
+     *  or one of their groups that isn't a rotation, a speed...) */
+    bool isPosition(bool *pan = NULL, bool *fine = NULL) const;
+
     /** Get the channel's representation icon */
     QIcon getIcon() const;
 

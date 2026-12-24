@@ -185,13 +185,13 @@ void QLCFixtureHead::cacheChannels(const QLCFixtureMode* mode)
         const QLCChannel* ch = mode->channels().at(i);
         Q_ASSERT(ch != NULL);
 
-        if (ch->group() == QLCChannel::Pan)
+        if (ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt)
         {
-            setMapIndex(QLCChannel::Pan, ch->controlByte(), i);
-        }
-        else if (ch->group() == QLCChannel::Tilt)
-        {
-            setMapIndex(QLCChannel::Tilt, ch->controlByte(), i);
+            // DMX Total Control: a rotation, a speed or a macro of them only
+            // where there is no pan or tilt (the last one won: an EFX turned
+            // the heads that can also turn without end)
+            if (ch->isPosition() || channelNumber(ch->group(), ch->controlByte()) == QLCChannel::invalid())
+                setMapIndex(ch->group(), ch->controlByte(), i);
         }
         else if (ch->group() == QLCChannel::Intensity)
         {

@@ -21,6 +21,7 @@
 #include <QXmlStreamReader>
 #include <QStringList>
 #include <QMetaEnum>
+#include <QRegularExpression>
 #include <QPainter>
 #include <iostream>
 #include <QString>
@@ -692,6 +693,51 @@ void QLCChannel::setGroup(Group grp)
 QLCChannel::Group QLCChannel::group() const
 {
     return m_group;
+}
+
+/** DMX Total Control (it was Programmer::isPositionChannel) */
+bool QLCChannel::isPosition(bool *pan, bool *fine) const
+{
+    bool isPan = false, isFine = false;
+    switch (preset())
+    {
+        case PositionPan: case PositionXAxis: isPan = true; break;
+        case PositionPanFine: isPan = true; isFine = true; break;
+        case PositionTilt: case PositionYAxis: break;
+        case PositionTiltFine: isFine = true; break;
+        case Custom:
+        {
+            // no preset: its group, unless it is something else of the pan
+            // and tilt. Its ranges say so (a rotation), or its name does
+            // ("Pan Continuous Rotation", the "Pan rotation" of a GDTF file, "Tilt
+            // Offset", "Auto Move", "Pan/Tilt speed"...); a pan named "Rotation"
+            // (0-540°) or "Giro" is a pan
+            if (group() != Pan && group() != Tilt)
+                return false;
+            for (const QLCCapability *cap : m_capabilities)
+            {
+                if (cap->preset() >= QLCCapability::RotationStop &&
+                    cap->preset() <= QLCCapability::RotationCounterClockwiseFastToSlow)
+                    return false;
+            }
+            static const QRegularExpression other(QStringLiteral("contin|endless|sin fin|infinit|speed|spd|veloc|vitesse|geschw"
+                                                                 "|offset|auto|macro|reset|mode|time|(pan|tilt) rotation"),
+                                                  QRegularExpression::CaseInsensitiveOption);
+            if (other.match(name()).hasMatch())
+                return false;
+            isPan = group() == Pan;
+            isFine = controlByte() == LSB;
+            break;
+        }
+        // a preset of another thing of the pan or tilt (a rotation, a speed)
+        default:
+            return false;
+    }
+    if (pan != NULL)
+        *pan = isPan;
+    if (fine != NULL)
+        *fine = isFine;
+    return true;
 }
 
 QPixmap QLCChannel::drawIntensity(QColor color, QString str) const
