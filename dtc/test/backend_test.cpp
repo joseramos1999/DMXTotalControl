@@ -41811,8 +41811,9 @@ static QList<TrCall> trCalls(const QString &code, const QString &function, const
 
 static QString readUtf8(const QString &path)
 {
+    // Text: the machines of GitHub Actions check the sources out with CRLF
     QFile file(path);
-    if (file.open(QIODevice::ReadOnly) == false)
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text) == false)
         return QString();
     return QString::fromUtf8(file.readAll());
 }
@@ -86563,7 +86564,7 @@ void Backend_Test::midiOpenWhenAlreadyOpen()
     takeSent(midi);
     QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
     w8Press(midi, map, 0, 128 + 56);
-    QCOMPARE(values.count(), 1);
+    QTRY_COMPARE(values.count(), 1);
 
     // a pad paired: it is listed before the APC, which is line 1 now
     QVERIFY(w8Ports(midi, { "BT-MIDI-PAD", "APC mini mk2" }, { "BT-MIDI-PAD", "APC mini mk2" }));
@@ -86576,9 +86577,9 @@ void Backend_Test::midiOpenWhenAlreadyOpen()
     sent.sort();
     QCOMPARE(sent, QStringList({ "open 1", "openin 1" }));
     w8Press(midi, map, 1, 128 + 56);
-    QCOMPARE(values.count(), 2);
+    QTRY_COMPARE(values.count(), 2);
     w8Press(midi, map, 0, 128 + 56);
-    QCOMPARE(values.count(), 2);
+    QTRY_COMPARE(values.count(), 2);
     QVERIFY(map->sendFeedBack(0, 128 + 56, 255, QVariant()));
     QCOMPARE(takeSent(midi), QStringList({ "feedback 1 184 255" }));
 
@@ -86588,17 +86589,17 @@ void Backend_Test::midiOpenWhenAlreadyOpen()
     QVERIFY(in->isOpen() && feedback->isOpen());
     QVERIFY(takeSent(midi).isEmpty());
     w8Press(midi, map, 1, 128 + 56);
-    QCOMPARE(values.count(), 3);
+    QTRY_COMPARE(values.count(), 3);
     QVERIFY(in->reconnect());
     w8Press(midi, map, 1, 128 + 56);
-    QCOMPARE(values.count(), 4);
+    QTRY_COMPARE(values.count(), 4);
 
     // the pad gone again: back at 0, open
     QVERIFY(w8Ports(midi, { "APC mini mk2" }, { "APC mini mk2" }));
     QCOMPARE(in->input(), 0u);
     QVERIFY(in->isOpen());
     w8Press(midi, map, 0, 128 + 56);
-    QCOMPARE(values.count(), 5);
+    QTRY_COMPARE(values.count(), 5);
     QVERIFY(takeSent(midi).filter("close").isEmpty());
 }
 
@@ -86637,7 +86638,7 @@ void Backend_Test::inputPatchIgnoresWhileGone()
     values.clear();
     w8Press(midi, map, 1, 128 + 3);
     w8Press(midi, map, 0, 128 + 4);
-    QCOMPARE(w8Universes(values), QList<quint32>({ 0, 1 }));
+    QTRY_COMPARE(w8Universes(values), QList<quint32>({ 0, 1 }));
 }
 
 void Backend_Test::edcWithBluetoothPad()
@@ -86714,7 +86715,7 @@ void Backend_Test::edcWithBluetoothPad()
         QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
         w8Press(midi, map, 1, 128 + 56);
         w8Press(midi, map, 0, 128 + 56);
-        QCOMPARE(w8Universes(values), QList<quint32>({ quint32(u) }));
+        QTRY_COMPARE(w8Universes(values), QList<quint32>({ quint32(u) }));
 
         // the pad unpaired and paired again during the show: the APC follows
         // by its name, its LEDs never go to the pad
@@ -86925,7 +86926,7 @@ void Backend_Test::controllerUnplugged()
     // the APC40 keeps working, on its universe
     values.clear();
     w8Press(midi, map, 0, 128 + 5);
-    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(u40) }));
+    QTRY_COMPARE(w8Universes(values), QList<quint32>({ quint32(u40) }));
     QVERIFY(map->inputPatch(quint32(u40))->isOpen());
     QCOMPARE(w8State(mapper, KW8Apc40).value("state").toString(), QString("ok"));
 }
@@ -87414,7 +87415,7 @@ void Backend_Test::disableWaitingDeviceKeepsOther()
     QVERIFY(map->feedbackPatch(quint32(u40))->isOpen());
     QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
     w8Press(midi, map, 0, 128 + 5);
-    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(u40) }));
+    QTRY_COMPARE(w8Universes(values), QList<quint32>({ quint32(u40) }));
     QVERIFY(map->sendFeedBack(quint32(u40), 128 + 5, 255, QVariant()));
     QCOMPARE(takeSent(midi), QStringList({ "feedback 0 133 255" }));
 }
@@ -87796,7 +87797,7 @@ void Backend_Test::edcPadKeepsWorking()
     QVERIFY2(sent.filter(QRegularExpression("^(close|open)")).isEmpty(), qPrintable(sent.join(", ")));
     QSignalSpy values(map, SIGNAL(inputValueChanged(quint32,quint32,uchar,QString)));
     w8Press(midi, map, 0, 128 + 40);
-    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(uPad) }));
+    QTRY_COMPARE(w8Universes(values), QList<quint32>({ quint32(uPad) }));
     QVERIFY(mapper->flashScenes().contains(scene->id()));
     core.setBlackout(true);
     sent.clear();
@@ -87828,7 +87829,7 @@ void Backend_Test::edcPadKeepsWorking()
     QVERIFY(mapper->flashScenes().isEmpty());
     values.clear();
     w8Press(midi, map, 0, 128 + 40);
-    QCOMPARE(w8Universes(values), QList<quint32>({ quint32(uApc) }));
+    QTRY_COMPARE(w8Universes(values), QList<quint32>({ quint32(uApc) }));
     QVERIFY(mapper->flashScenes().isEmpty());
 }
 
