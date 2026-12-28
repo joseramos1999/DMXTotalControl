@@ -77,6 +77,7 @@
 #include "livemixer.h"
 #include "controlmapper.h"
 #include "ledcolours.h"
+#include "padlights.h"
 #include "palettemanager.h"
 #include "gdtfimporter.h"
 #include "qlcfixturehead.h"
@@ -2891,6 +2892,19 @@ private slots:
     void mvrExport();
     void remoteFocus();
     void selectionTrail();
+    void padLightsMessages();
+    void padLightsByNote();
+    void padLightsWays();
+    void padLightsFollowItsButtons();
+    void padLightsLostMessages();
+    void smcPadKnown();
+    void smcPadLights();
+    void smcPadTemplate();
+    void smcPadFromBluetooth();
+    void smcPadTakesOver();
+    void smcPadOwnColours();
+    void reassignKeepsColours();
+    void smcPadWired();
 
 private:
     Doc *m_doc = nullptr;
@@ -115451,6 +115465,717 @@ void Backend_Test::snapshotOfAWholeFrame()
     QVERIFY(frame->wait(5000));
     QVERIFY(id >= 0);
     QCOMPARE(qobject_cast<Scene *>(m_doc->function(quint32(id)))->value(par, 0), uchar(200));
+}
+
+/** An SMC-PAD as it answers on its USB port (its configuration and its
+ *  messages, as read from one): one message at a time, and nothing to one
+ *  that comes before the answer to the last */
+class FakeSmcPad : public QObject
+{
+    Q_OBJECT
+public:
+    enum { PresetSize = 3539, FirstPad = 211, PadSize = 26, Presets = 8 };
+
+    FakeSmcPad()
+        : port(this)
+    {
+        const QStringList colours = { "96c8f0", "f0f000", "f000f0", "0000f0", "00f000", "f00000", "00f0f0", "7878f0" };
+        stored.fill('\0', PresetSize * Presets);
+        for (int r = 0; r < 128 * Presets; r++)
+        {
+            // (its last 16 pads send the notes of 16 others; the second
+            // preset is for a music program, with pads of another kind)
+            const int i = r % 128;
+            const bool other = r / 128 == 1 && ((i >= 32 && i < 48) || i >= 112);
+            QByteArray pad(PadSize, '\0');
+            pad[0] = char(other ? 4 : 0);
+            pad[1] = char(9);
+            pad[2] = char(i < 112 ? 4 + i : i - 60);
+            pad[4] = char(0x7F);
+            pad.replace(5, 3, QByteArray::fromHex(colours.at(i / 16).toLatin1()));
+            pad[8] = char(0xFF);
+            stored.replace(at(r), PadSize, pad);
+        }
+        plug();
+    }
+
+    /** Plugged in: the configuration it keeps, PAD BANK lit */
+    void plug()
+    {
+        config = stored;
+        header = QByteArray::fromHex("78003204000002f003010001");
+        answering = false;
+    }
+    static int at(int pad) { return pad / 128 * PresetSize + FirstPad + pad % 128 * PadSize; }
+    QString colour(int pad) const { return "#" + QString::fromLatin1(config.mid(at(pad) + 5, 3).toHex()); }
+
+    QByteArray stored;
+    QByteArray config;
+    QByteArray header;
+    /** What it says goes here, in a queued call of $port */
+    std::function<void(const QByteArray &)> say;
+    QObject *port;
+    /** The next messages it doesn't hear, or all */
+    int lose = 0;
+    bool deaf = false;
+    /** The pads painted, in order */
+    QList<int> painted;
+    /** Messages before the answer to the last (lost), orders to save */
+    int hurried = 0;
+    int saves = 0;
+    bool answering = false;
+
+public slots:
+    void hear(int, const QByteArray &bytes)
+    {
+        int command = -1;
+        QByteArray data;
+        if (deaf || PadLights::parse(bytes, command, data) == false)
+            return;
+        if (answering)
+        {
+            hurried++;
+            return;
+        }
+        if (lose > 0)
+        {
+            lose--;
+            return;
+        }
+        auto number = [&data](int from, int size) {
+            int n = 0;
+            for (int i = 0; i < size; i++)
+                n |= int(uchar(data.at(from + i))) << (8 * i);
+            return n;
+        };
+        if (command == 0x11)
+        {
+            answer(0x11, "SMC-PAD_003");
+        }
+        else if (command == 0x23 && data.size() == 8)
+        {
+            const QByteArray &from = data.at(0) == 4 ? header : config;
+            answer(0x23, data + from.mid(number(1, 4), number(5, 3)));
+        }
+        else if (command == 0x22 && data.size() >= 8 && data.at(0) == 5)
+        {
+            const int size = number(5, 3);
+            const int address = number(1, 4);
+            if (size == 0)
+                saves++;
+            else
+                config.replace(address, size, data.mid(8, size));
+            painted << address / PresetSize * 128 + (address % PresetSize - FirstPad) / PadSize;
+            answer(0x00, QByteArray(1, '\0'));
+        }
+    }
+
+private:
+    void answer(int command, const QByteArray &data)
+    {
+        answering = true;
+        const QByteArray bytes = PadLights::message(command, data);
+        QMetaObject::invokeMethod(port, [this, bytes]() {
+            answering = false;
+            say(bytes);
+        }, Qt::QueuedConnection);
+    }
+};
+
+void Backend_Test::padLightsMessages()
+{
+    // (as a pad took and sent them)
+    const QByteArray who = QByteArray::fromHex("F0003245000000407FF7");
+    const QByteArray done = QByteArray::fromHex("F000320108000000007F01F7");
+    const QByteArray red = QByteArray::fromHex("F0003209590000400226020000300000007F0100080DF7");
+    const QByteArray redData = QByteArray::fromHex("0526010000030000FF0000");
+    QCOMPARE(PadLights::message(0x11, QByteArray()).toHex(), who.toHex());
+    QCOMPARE(PadLights::message(0x00, QByteArray(1, '\0')).toHex(), done.toHex());
+    QCOMPARE(PadLights::message(0x22, redData).toHex(), red.toHex());
+
+    int command = -1;
+    QByteArray data;
+    QVERIFY(PadLights::parse(who, command, data));
+    QCOMPARE(command, 0x11);
+    QVERIFY(data.isEmpty());
+    QVERIFY(PadLights::parse(red, command, data));
+    QCOMPARE(command, 0x22);
+    QCOMPARE(data.toHex(), redData.toHex());
+
+    // other SysEx (a timecode, a controller), a piece of one, a byte wrong
+    QVERIFY(PadLights::parse(QByteArray::fromHex("F07F7F010121020304F7"), command, data) == false);
+    QVERIFY(PadLights::parse(QByteArray::fromHex("F0477F4F62000100F7"), command, data) == false);
+    QVERIFY(PadLights::parse(red.left(12), command, data) == false);
+    QVERIFY(PadLights::parse(red.left(12) + char(0xF7), command, data) == false);
+    QVERIFY(PadLights::parse(QByteArray(), command, data) == false);
+    QByteArray wrong = red;
+    wrong[17] = char(0x3F);
+    QVERIFY(PadLights::parse(wrong, command, data) == false);
+}
+
+void Backend_Test::padLightsByNote()
+{
+    FakeSmcPad fake;
+    PadLights pad([&fake](const QByteArray &bytes) { fake.hear(0, bytes); });
+    fake.say = [&pad](const QByteArray &bytes) { pad.receive(bytes); };
+
+    // read, and with nothing to show it has its own colours
+    pad.start(false);
+    QVERIFY(pad.isReady() == false);
+    QTRY_VERIFY(pad.isReady());
+    QTest::qWait(250);
+    QCOMPARE(fake.painted, QList<int>());
+
+    // a note: every pad that sends it (two), the others dark; those in sight
+    // first (PAD BANK lit: the last 16); the other presets as they were
+    pad.light(9, 52, 5, 7);
+    QTRY_COMPARE(fake.painted.count(), 128);
+    QCOMPARE(fake.colour(112), LedColours::paletteColour(5));
+    QCOMPARE(fake.colour(48), LedColours::paletteColour(5));
+    QCOMPARE(fake.colour(113), QString("#000000"));
+    QCOMPARE(fake.colour(0), QString("#000000"));
+    for (int i = 0; i < 16; i++)
+        QVERIFY(fake.painted.at(i) >= 112);
+    QCOMPARE(fake.config.mid(FakeSmcPad::PresetSize), fake.stored.mid(FakeSmcPad::PresetSize));
+
+    // the same again sends nothing; another channel is another pad; dark
+    fake.painted.clear();
+    pad.light(9, 52, 5, 7);
+    pad.light(0, 53, 5, 7);
+    QTest::qWait(250);
+    QCOMPARE(fake.painted, QList<int>());
+    pad.light(9, 52, 0, 7);
+    QTRY_COMPARE(fake.painted, QList<int>({ 112, 48 }));
+    QCOMPARE(fake.colour(112), QString("#000000"));
+
+    // colours faster than it takes them: the last one stays
+    for (int velocity : { 5, 9, 13, 21, 45, 3, 53 })
+        pad.light(9, 60, velocity, 7);
+    QTRY_COMPARE(fake.colour(120), LedColours::paletteColour(53));
+    QTRY_COMPARE(fake.colour(56), LedColours::paletteColour(53));
+    QCOMPARE(fake.hurried, 0);
+    QCOMPARE(fake.saves, 0);
+}
+
+void Backend_Test::padLightsWays()
+{
+    // the ways of the APC mini mk2: brightness, pulsing, blinking
+    QCOMPARE(PadLights::level(7, 0), 100);
+    QCOMPARE(PadLights::level(7, 700), 100);
+    QCOMPARE(PadLights::level(3, 0), 50);
+    QCOMPARE(PadLights::level(2, 0), 25);
+    QCOMPARE(PadLights::level(1, 0), 12);
+    for (int way = 8; way <= 11; way++)
+    {
+        QCOMPARE(PadLights::level(way, 0), 100);
+        QCOMPARE(PadLights::level(way, 800), 12);
+        QCOMPARE(PadLights::level(way, 1600), 100);
+    }
+    for (int way = 12; way <= 16; way++)
+    {
+        QCOMPARE(PadLights::level(way, 0), 100);
+        QCOMPARE(PadLights::level(way, 300), 0);
+        QCOMPARE(PadLights::level(way, 600), 100);
+    }
+
+    FakeSmcPad fake;
+    PadLights pad([&fake](const QByteArray &bytes) { fake.hear(0, bytes); });
+    fake.say = [&pad](const QByteArray &bytes) { pad.receive(bytes); };
+    pad.start(false);
+    pad.light(9, 53, 3, 3);
+    pad.light(9, 52, 21, 10);
+    pad.light(9, 54, 5, 14);
+    QTRY_COMPARE(fake.colour(0), QString("#000000"));
+    QTRY_COMPARE(fake.colour(111), QString("#000000"));
+    const QColor white(LedColours::paletteColour(3));
+    QCOMPARE(fake.colour(113), QColor(white.red() / 2, white.green() / 2, white.blue() / 2).name());
+
+    // it pulses and blinks where it is seen; on a pad out of sight, still
+    fake.painted.clear();
+    QSet<QString> pulse;
+    QSet<QString> blink;
+    QElapsedTimer clock;
+    clock.start();
+    while (clock.elapsed() < 1800)
+    {
+        QTest::qWait(20);
+        pulse << fake.colour(112);
+        blink << fake.colour(114);
+    }
+    QVERIFY2(pulse.count() >= 6, qPrintable(QString::number(pulse.count())));
+    QCOMPARE(blink, QSet<QString>({ LedColours::paletteColour(5), "#000000" }));
+    QVERIFY(fake.painted.contains(112));
+    QVERIFY(fake.painted.contains(48) == false && fake.painted.contains(50) == false);
+    QCOMPARE(fake.colour(48), LedColours::paletteColour(21));
+    QCOMPARE(fake.colour(50), LedColours::paletteColour(5));
+    QCOMPARE(fake.hurried, 0);
+}
+
+void Backend_Test::padLightsFollowItsButtons()
+{
+    FakeSmcPad fake;
+    PadLights pad([&fake](const QByteArray &bytes) { fake.hear(0, bytes); });
+    fake.say = [&pad](const QByteArray &bytes) { pad.receive(bytes); };
+    pad.start(false);
+    pad.light(9, 20, 21, 10);
+    pad.light(9, 52, 5, 7);
+    QTRY_COMPARE(fake.painted.count(), 128);
+
+    // PAD BANK off: the 16 pads of its octave (notes 20-35), and those pulse
+    fake.painted.clear();
+    fake.header[11] = char(0);
+    QTRY_VERIFY(fake.painted.count(16) > 3);
+    // an octave up: out of sight, they stop
+    fake.header[6] = char(3);
+    QTest::qWait(900);
+    QCOMPARE(fake.colour(16), LedColours::paletteColour(21));
+    fake.painted.clear();
+    QTest::qWait(500);
+    QCOMPARE(fake.painted, QList<int>());
+
+    // its second preset: its pads that send the note, not those of another kind
+    fake.header[10] = char(1);
+    QTRY_COMPARE(fake.painted.count(), 128 - 32);
+    QCOMPARE(fake.colour(128 + 48), LedColours::paletteColour(5));
+    QCOMPARE(fake.colour(128), QString("#000000"));
+    QCOMPARE(fake.colour(128 + 112), QString("#7878f0"));
+    QCOMPARE(fake.colour(128 + 40), QString("#f000f0"));
+
+    // its own colours back, in both presets, and nothing saved in it
+    QVERIFY(pad.restore(&fake, 1500));
+    QCOMPARE(fake.config, fake.stored);
+    QCOMPARE(fake.hurried, 0);
+    QCOMPARE(fake.saves, 0);
+}
+
+void Backend_Test::padLightsLostMessages()
+{
+    FakeSmcPad fake;
+    PadLights pad([&fake](const QByteArray &bytes) { fake.hear(0, bytes); });
+    fake.say = [&pad](const QByteArray &bytes) { pad.receive(bytes); };
+
+    // one lost at each step goes again
+    fake.lose = 1;
+    pad.start(false);
+    pad.light(9, 52, 5, 7);
+    QTRY_VERIFY_WITH_TIMEOUT(pad.isReady(), 5000);
+    fake.lose = 1;
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(112), LedColours::paletteColour(5), 5000);
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(111), QString("#000000"), 5000);
+
+    // looked at again while it is painted: its own colours stay known
+    pad.start(true);
+    QVERIFY(pad.isReady() == false);
+    QTRY_VERIFY_WITH_TIMEOUT(pad.isReady(), 5000);
+    QVERIFY(pad.restore(&fake, 1500));
+    QCOMPARE(fake.config, fake.stored);
+
+    // unplugged: its answer is waited for a moment only
+    pad.light(9, 52, 5, 7);
+    QTRY_COMPARE(fake.colour(111), QString("#000000"));
+    fake.deaf = true;
+    pad.light(9, 52, 21, 7);
+    QElapsedTimer clock;
+    clock.start();
+    QVERIFY(pad.restore(&fake, 1500) == false);
+    QVERIFY2(clock.elapsed() < 1700, qPrintable(QString::number(clock.elapsed())));
+    // back, with the colours it keeps: lit again by itself
+    fake.plug();
+    fake.deaf = false;
+    pad.light(9, 52, 21, 7);
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(112), LedColours::paletteColour(21), 6000);
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(111), QString("#000000"), 5000);
+    QVERIFY(pad.restore(&fake, 1500));
+    QCOMPARE(fake.config, fake.stored);
+    QCOMPARE(fake.saves, 0);
+
+    // a configuration this doesn't know: never written
+    FakeSmcPad later;
+    PadLights careful([&later](const QByteArray &bytes) { later.hear(0, bytes); });
+    later.say = [&careful](const QByteArray &bytes) { careful.receive(bytes); };
+    later.config.replace(FakeSmcPad::at(5), 3, QByteArray::fromHex("00FFFF"));
+    careful.start(false);
+    careful.light(9, 52, 5, 7);
+    QTest::qWait(900);
+    QVERIFY(careful.isReady() == false);
+    QCOMPARE(later.painted, QList<int>());
+}
+
+/** $fake on the port $midi has at line 0 */
+static void plugSmcPad(QLCIOPlugin *midi, FakeSmcPad &fake)
+{
+    fake.port = midi;
+    fake.say = [midi](const QByteArray &bytes) {
+        QMetaObject::invokeMethod(midi, "emitSysEx", Q_ARG(int, 0), Q_ARG(QByteArray, bytes));
+    };
+    QObject::connect(midi, SIGNAL(sysExSent(int,QByteArray)), &fake, SLOT(hear(int,QByteArray)));
+}
+
+static const QString KSmcPad = QStringLiteral("Test MIDI|SMC-PAD");
+
+/** The control of the pad that sends $note (they send on MIDI channel 10) */
+static quint32 smcNote(int note)
+{
+    return (9u << 12) | quint32(128 + note);
+}
+
+/** $map with the keys of $more */
+static QVariantMap smcWith(QVariantMap map, const QVariantMap &more)
+{
+    map.insert(more);
+    return map;
+}
+
+void Backend_Test::smcPadKnown()
+{
+    // its first USB port only: the others and Bluetooth don't light it
+    QCOMPARE(ControlMapper::controllerOf("SMC-PAD"), QString("smcpad"));
+    QCOMPARE(ControlMapper::controllerOf("2- SMC-PAD"), QString("smcpad"));
+    for (const QString &other : { QString("MIDIIN2 (SMC-PAD)"), QString("MIDIIN3 (SMC-PAD)"),
+                                  QString("MIDIOUT2 (SMC-PAD)"), QString("SMC-PAD-Bt"), QString("SMC-PAD-Bt-DAW") })
+        QCOMPARE(ControlMapper::controllerOf(other), QString());
+
+    // a pad is an RGB one whatever its MIDI channel; a knob or a button not
+    QVariantMap pad = { { "source", "midi" }, { "controller", "smcpad" }, { "channel", smcNote(52) } };
+    QVERIFY(ControlMapper::isRgbPad(pad));
+    QCOMPARE(ControlMapper::defaultLedChannel(pad, "on"), 7);
+    QCOMPARE(ControlMapper::defaultLedChannel(pad, "off"), 1);
+    QCOMPARE(ControlMapper::defaultLedChannel(pad, "fade"), 10);
+    QCOMPARE(ControlMapper::ledRgb(smcWith(pad, { { "feedback", true }, { "onValue", 5 } })),
+             LedColours::paletteColour(5));
+    pad.insert("channel", 30);
+    QVERIFY(ControlMapper::isRgbPad(pad) == false);
+
+    // learnt: green, pulsing when paused; the colours of the SHOW, dim when off
+    const QVariantMap learnt = ControlMapper::controllerDefaults("midi", KSmcPad, smcNote(52), true);
+    QCOMPARE(learnt.value("controller").toString(), QString("smcpad"));
+    QCOMPARE(learnt.value("onValue").toInt(), 21);
+    QCOMPARE(learnt.value("onChannel").toInt(), 7);
+    QCOMPARE(learnt.value("pausedChannel").toInt(), 10);
+    QCOMPARE(LedColours::valuesFor("smcpad", "#d63939"), LedColours::valuesFor("apcmini2", "#d63939"));
+}
+
+void Backend_Test::smcPadLights()
+{
+    FakeSmcPad fake;
+    {
+        ScopedTestSettings settings;
+        DtcCore core;
+        QLCIOPlugin *midi = w8LoadMidi(core, { "SMC-PAD", "MIDIIN2 (SMC-PAD)" }, { "SMC-PAD", "MIDIOUT2 (SMC-PAD)" });
+        QVERIFY(midi != nullptr);
+        plugSmcPad(midi, fake);
+        ControlMapper *mapper = core.mapping();
+        mapper->setDeviceEnabled(KSmcPad, true);
+        QCOMPARE(w8Device(mapper, KSmcPad).value("controller").toString(), QString("smcpad"));
+        const QVariantMap at = { { "source", "midi" }, { "device", KSmcPad } };
+        auto map = [&](const QString &target, int note) {
+            const QVariantMap leds = ControlMapper::controllerDefaults("midi", KSmcPad, smcNote(note), true);
+            return mapper->addMapping(smcWith(smcWith(at, leds), { { "target", target }, { "channel", smcNote(note) } }));
+        };
+        QVERIFY(map("blackout", 52) > 0);
+        QVERIFY(mapper->addMapping(smcWith(at, { { "target", "grandMaster" }, { "channel", 30 } })) > 0);
+        // (one of a show made before this controller was known: green too)
+        QVERIFY(mapper->addMapping(smcWith(at, { { "target", "blackout" }, { "channel", smcNote(54) } })) > 0);
+
+        // its pad lights with what it does, through its own messages only
+        QTRY_COMPARE_WITH_TIMEOUT(fake.colour(113), QString("#000000"), 5000);
+        core.setBlackout(true);
+        QTRY_COMPARE(fake.colour(112), LedColours::paletteColour(21));
+        QTRY_COMPARE(fake.colour(114), LedColours::paletteColour(21));
+        core.setBlackout(false);
+        QTRY_COMPARE(fake.colour(112), QString("#000000"));
+        QTRY_COMPARE(fake.colour(114), QString("#000000"));
+        QCOMPARE(takeSent(midi).filter("feedback"), QStringList());
+        w8Press(midi, core.doc()->inputOutputMap(), 0, int(smcNote(52)));
+        QTRY_VERIFY(core.blackout());
+        QTRY_COMPARE(fake.colour(112), LedColours::paletteColour(21));
+
+        // its LEDs off, and its input: its own colours, at once
+        mapper->setDeviceFeedback(KSmcPad, false);
+        QCOMPARE(fake.config, fake.stored);
+        mapper->setDeviceFeedback(KSmcPad, true);
+        QTRY_COMPARE_WITH_TIMEOUT(fake.colour(112), LedColours::paletteColour(21), 5000);
+        mapper->setDeviceEnabled(KSmcPad, false);
+        QCOMPARE(fake.config, fake.stored);
+        mapper->setDeviceEnabled(KSmcPad, true);
+        QTRY_COMPARE_WITH_TIMEOUT(fake.colour(112), LedColours::paletteColour(21), 5000);
+
+        // unplugged and plugged in: lit again by itself
+        QVERIFY(w8Ports(midi, {}, {}));
+        QVERIFY(w8Device(mapper, KSmcPad).value("waiting").toBool());
+        QTest::qWait(50);
+        fake.plug();
+        QVERIFY(w8Ports(midi, { "SMC-PAD" }, { "SMC-PAD" }));
+        QTRY_COMPARE_WITH_TIMEOUT(fake.colour(112), LedColours::paletteColour(21), 6000);
+
+        // the show closed, its mappings gone
+        mapper->clear();
+        QCOMPARE(fake.config, fake.stored);
+        QVERIFY(map("blackout", 53) > 0);
+        QTRY_COMPARE_WITH_TIMEOUT(fake.colour(113), LedColours::paletteColour(21), 5000);
+        QCOMPARE(fake.hurried, 0);
+    }
+    // the program closed
+    QCOMPARE(fake.config, fake.stored);
+    QCOMPARE(fake.saves, 0);
+}
+
+void Backend_Test::smcPadTemplate()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    QVERIFY(w8LoadMidi(core, { "SMC-PAD" }, { "SMC-PAD" }) != nullptr);
+    ControlMapper *mapper = core.mapping();
+    QList<Zone *> zones;
+    for (int i = 0; i < 6; i++)
+        zones << core.zones()->addZone(QString("G%1").arg(i + 1));
+    QList<quint32> scenes;
+    for (int i = 0; i < 6; i++)
+    {
+        Scene *scene = new Scene(core.doc());
+        QVERIFY(core.doc()->addFunction(scene));
+        zones.at(1)->addFunction(scene->id());
+        scenes << scene->id();
+    }
+    Scene *fifth = new Scene(core.doc());
+    QVERIFY(core.doc()->addFunction(fifth));
+    zones.at(4)->addFunction(fifth->id());
+    mapper->setDeviceEnabled(KSmcPad, true);
+
+    // per group 4 pads and a knob, twice (Shift); the 5 buttons, 2 of them
+    // with Shift too
+    QCOMPARE(mapper->applyTemplate(KSmcPad, "smcpad", "groups"), 6 * 10 + 7);
+    QCOMPARE(mapper->applyTemplate(KSmcPad, "smcpad", "playbacks"), 0);
+    QCOMPARE(mapper->mappings().count(), 6 * 10 + 7);
+
+    auto press = [&](quint32 channel) {
+        mapper->handleInput("midi", KSmcPad, channel, QString(), 255);
+        mapper->handleInput("midi", KSmcPad, channel, QString(), 0);
+    };
+    // the second column, from the top: the second group
+    press(smcNote(65));
+    QVERIFY(zones.at(1)->isActive(scenes.at(0)));
+    press(smcNote(53));
+    QVERIFY(zones.at(1)->isActive(scenes.at(3)));
+    // with the last button (Shift), its scenes 5 to 8
+    mapper->handleInput("midi", KSmcPad, 29, QString(), 255);
+    press(smcNote(65));
+    QVERIFY(zones.at(1)->isActive(scenes.at(4)));
+    mapper->handleInput("midi", KSmcPad, 29, QString(), 0);
+    // PAD BANK off: the groups 5 to 8
+    press(smcNote(32));
+    QVERIFY(zones.at(4)->isActive(fifth->id()));
+    // the knobs, the masters of the groups (they pick the level up)
+    mapper->handleInput("midi", KSmcPad, 35, QString(), 255);
+    mapper->handleInput("midi", KSmcPad, 35, QString(), 0);
+    QCOMPARE(zones.at(5)->master(), 0.0);
+    QCOMPARE(zones.at(4)->master(), 1.0);
+    // the fourth button, Stop all; with Shift, Blackout
+    press(28);
+    QVERIFY(zones.at(4)->isActive(fifth->id()) == false);
+    QVERIFY(core.blackout() == false);
+    mapper->handleInput("midi", KSmcPad, 29, QString(), 255);
+    press(28);
+    mapper->handleInput("midi", KSmcPad, 29, QString(), 0);
+    QVERIFY(core.blackout());
+    core.setBlackout(false);
+}
+
+void Backend_Test::smcPadFromBluetooth()
+{
+    // mapped by Bluetooth, where it doesn't light: moved to its USB port, its
+    // pads have colours; what they do stays
+    ScopedTestSettings settings;
+    FakeSmcPad fake;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "SMC-PAD", "SMC-PAD-Bt" }, { "SMC-PAD", "SMC-PAD-Bt" });
+    QVERIFY(midi != nullptr);
+    plugSmcPad(midi, fake);
+    ControlMapper *mapper = core.mapping();
+    const QString bluetooth = "Test MIDI|SMC-PAD-Bt";
+    Scene *scene = ledScene(core, nullptr, "Flash");
+    mapper->setDeviceEnabled(bluetooth, true);
+    const QVariantMap at = { { "source", "midi" }, { "device", bluetooth } };
+    const int play = mapper->addMapping(smcWith(at, { { "target", "scene" }, { "functionId", int(scene->id()) },
+                                                      { "mode", "flash" }, { "channel", smcNote(52) },
+                                                      { "onValue", 127 } }));
+    const int arm = mapper->addMapping(smcWith(at, { { "target", "armEffects" }, { "channel", smcNote(53) } }));
+    const int knob = mapper->addMapping(smcWith(at, { { "target", "grandMaster" }, { "channel", 30 } }));
+
+    // (its USB port enabled already, as its bar offers: only while it does
+    // nothing yet)
+    mapper->setDeviceEnabled(KSmcPad, true);
+    const int own = mapper->addMapping({ { "source", "midi" }, { "device", KSmcPad }, { "target", "blackout" },
+                                         { "channel", smcNote(60) } });
+    QCOMPARE(mapper->reassignCandidates(bluetooth).count(), 0);
+    QVERIFY(mapper->reassignDevice(bluetooth, KSmcPad) == false);
+    mapper->removeMapping(own);
+    QCOMPARE(mapper->reassignCandidates(bluetooth).count(), 1);
+    const int universe = mapper->universeOf(bluetooth);
+
+    QVERIFY(mapper->reassignDevice(bluetooth, KSmcPad));
+    QCOMPARE(mapper->universeOf(KSmcPad), universe);
+    QCOMPARE(mapper->universeOf(bluetooth), -1);
+    QVariantMap m = mapper->mapping(play);
+    QCOMPARE(m.value("device").toString(), KSmcPad);
+    QCOMPARE(m.value("controller").toString(), QString("smcpad"));
+    QCOMPARE(m.value("mode").toString(), QString("flash"));
+    QCOMPARE(m.value("functionId").toInt(), int(scene->id()));
+    QCOMPARE(m.value("onValue").toInt(), 21);
+    QCOMPARE(m.value("onChannel").toInt(), 7);
+    QCOMPARE(m.value("offValue").toInt(), 0);
+    m = mapper->mapping(arm);
+    QCOMPARE(m.value("onValue").toInt(), 5);
+    QCOMPARE(mapper->mapping(knob).value("controller").toString(), QString("smcpad"));
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(114), QString("#000000"), 5000);
+    w8Press(midi, core.doc()->inputOutputMap(), 0, int(smcNote(52)));
+    QTRY_COMPARE(fake.colour(112), LedColours::paletteColour(21));
+    core.stopAll();
+}
+
+void Backend_Test::smcPadTakesOver()
+{
+    // the Bluetooth port had its LEDs off (they did nothing) and the USB one
+    // was enabled, with its own: they stay on. A flash held meanwhile is let
+    // go of: its release never comes
+    ScopedTestSettings settings;
+    FakeSmcPad fake;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "SMC-PAD", "SMC-PAD-Bt" }, { "SMC-PAD", "SMC-PAD-Bt" });
+    QVERIFY(midi != nullptr);
+    plugSmcPad(midi, fake);
+    ControlMapper *mapper = core.mapping();
+    const QString bluetooth = "Test MIDI|SMC-PAD-Bt";
+    Scene *scene = ledScene(core, nullptr, "Flash");
+    mapper->setDeviceEnabled(bluetooth, true);
+    mapper->setDeviceFeedback(bluetooth, false);
+    mapper->setDeviceEnabled(KSmcPad, true);
+    QVERIFY(mapper->addMapping({ { "source", "midi" }, { "device", bluetooth }, { "target", "scene" }, { "mode", "flash" },
+                                 { "functionId", int(scene->id()) }, { "channel", smcNote(52) } }) > 0);
+    QVERIFY(mapper->addMapping({ { "source", "midi" }, { "device", bluetooth }, { "target", "blackout" },
+                                 { "channel", smcNote(53) } }) > 0);
+    mapper->handleInput("midi", bluetooth, smcNote(52), QString(), 255);
+    QTRY_VERIFY(scene->isRunning());
+
+    QVERIFY(mapper->reassignDevice(bluetooth, KSmcPad));
+    QTRY_VERIFY(scene->isRunning() == false);
+    QVERIFY(w8Device(mapper, KSmcPad).value("feedback").toBool());
+    core.setBlackout(true);
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(113), LedColours::paletteColour(21), 5000);
+    core.setBlackout(false);
+}
+
+void Backend_Test::smcPadOwnColours()
+{
+    ScopedTestSettings settings;
+    FakeSmcPad fake;
+    DtcCore core;
+    QLCIOPlugin *midi = w8LoadMidi(core, { "SMC-PAD" }, { "SMC-PAD" });
+    QVERIFY(midi != nullptr);
+    plugSmcPad(midi, fake);
+    ControlMapper *mapper = core.mapping();
+    mapper->setDeviceEnabled(KSmcPad, true);
+    const int id = mapper->addMapping({ { "source", "midi" }, { "device", KSmcPad }, { "target", "blackout" },
+                                        { "channel", smcNote(52) } });
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(111), QString("#000000"), 5000);
+
+    // it didn't answer while its LEDs were turned off: its own colours are
+    // still known when it does
+    fake.deaf = true;
+    mapper->setDeviceFeedback(KSmcPad, false);
+    QCOMPARE(fake.colour(111), QString("#000000"));
+    fake.deaf = false;
+    mapper->setDeviceFeedback(KSmcPad, true);
+    core.setBlackout(true);
+    QTRY_VERIFY_WITH_TIMEOUT(fake.colour(112) != QString("#000000"), 6000);
+    core.setBlackout(false);
+    mapper->setDeviceFeedback(KSmcPad, false);
+    QCOMPARE(fake.config, fake.stored);
+
+    // its last mapping deleted: its own colours too
+    mapper->setDeviceFeedback(KSmcPad, true);
+    QTRY_COMPARE_WITH_TIMEOUT(fake.colour(111), QString("#000000"), 5000);
+    mapper->removeMapping(id);
+    QTRY_COMPARE_WITH_TIMEOUT(fake.config, fake.stored, 5000);
+    QCOMPARE(fake.saves, 0);
+}
+
+void Backend_Test::reassignKeepsColours()
+{
+    // from a known controller to another: its pads keep the colours picked for
+    // them where both have the same palette; else they get those of the new one
+    ScopedTestSettings settings;
+    DtcCore core;
+    const QStringList ports = { "APC mini mk2", "SMC-PAD", "APC40 mkII", "APC mini", "Other pad" };
+    QVERIFY(w8LoadMidi(core, ports, ports) != nullptr);
+    ControlMapper *mapper = core.mapping();
+    mapper->setDeviceEnabled(KW8Mk2, true);
+    const QVariantMap picked = { { "onValue", 45 }, { "onChannel", 7 }, { "pausedValue", 9 }, { "pausedChannel", 14 },
+                                 { "offValue", 13 }, { "offChannel", 1 } };
+    const int id = mapper->addMapping(smcWith(picked, { { "source", "midi" }, { "device", KW8Mk2 }, { "target", "blackout" },
+                                                        { "controller", "apcmini2" }, { "channel", 128 + 52 } }));
+    const auto leds = [&]() {
+        QVariantMap map;
+        for (auto it = picked.cbegin(); it != picked.cend(); ++it)
+            map.insert(it.key(), mapper->mapping(id).value(it.key()).toInt());
+        return map;
+    };
+
+    QVERIFY(mapper->reassignDevice(KW8Mk2, KSmcPad));
+    QCOMPARE(mapper->mapping(id).value("controller").toString(), QString("smcpad"));
+    QCOMPARE(leds(), picked);
+
+    // (the APC40 mkII has no dim: dark when off, and its own ways)
+    const QString apc40 = "Test MIDI|APC40 mkII";
+    mapper->updateMapping(id, { { "channel", 128 + 5 } });
+    QVERIFY(mapper->reassignDevice(KSmcPad, apc40));
+    QCOMPARE(mapper->mapping(id).value("onValue").toInt(), 45);
+    QCOMPARE(mapper->mapping(id).value("onChannel").toInt(), 1);
+    QCOMPARE(mapper->mapping(id).value("pausedValue").toInt(), 9);
+    QCOMPARE(mapper->mapping(id).value("offValue").toInt(), 0);
+
+    // (the first APC mini counts its three colours another way)
+    const QString mini = "Test MIDI|APC mini";
+    mapper->setDeviceEnabled(mini, true);
+    const int first = mapper->addMapping({ { "source", "midi" }, { "device", mini }, { "target", "scene" },
+                                           { "controller", "apcmini" }, { "channel", 128 + 5 }, { "onValue", 1 },
+                                           { "pausedValue", 2 }, { "offValue", 5 }, { "fadeValue", 2 } });
+    QVERIFY(mapper->reassignDevice(mini, KSmcPad));
+    QCOMPARE(mapper->mapping(first).value("onValue").toInt(), 21);
+    QCOMPARE(mapper->mapping(first).value("offValue").toInt(), 0);
+    QCOMPARE(mapper->mapping(first).value("fadeValue").toInt(), -1);
+
+    // a device that isn't enabled takes them, with the mappings it has
+    const QString other = "Test MIDI|Other pad";
+    QVERIFY(mapper->addMapping({ { "source", "midi" }, { "device", other }, { "target", "tap" }, { "channel", 128 + 9 } }) > 0);
+    QVERIFY(mapper->universeOf(other) < 0);
+    QStringList offered;
+    for (const QVariant &device : mapper->reassignCandidates(apc40))
+        offered << device.toMap().value("key").toString();
+    QVERIFY2(offered.contains(other), qPrintable(offered.join(", ")));
+    QVERIFY(mapper->reassignDevice(apc40, other));
+    QCOMPARE(mapper->mapping(id).value("device").toString(), other);
+}
+
+void Backend_Test::smcPadWired()
+{
+    // its colours and ways are those of the APC mini mk2 in the editor, and it
+    // is one of its controllers
+    const QString editor = qmlCode(readUtf8(DTC_QML "/mapping/MappingEditor.qml").remove(QLatin1Char('\r')));
+    QVERIFY(lineWith(editor, "property bool dimmedPads").contains("[\"apcmini2\", \"smcpad\"]"));
+    QVERIFY(lineWith(editor, "property var ledChannels:").contains("dimmedPads ? [1, 7, 10, 14]"));
+    const QString kinds = lineWith(editor, "property var kinds: [\"\", \"apcmini\"");
+    const QString names = lineWith(editor, "model: [qsTr(\"Any controller (numbers)\")");
+    QCOMPARE(kinds.count(QLatin1Char(',')), names.count(QLatin1Char(',')));
+    QVERIFY(kinds.trimmed().endsWith("\"smcpad\"]"));
+    QVERIFY(names.trimmed().endsWith("\"SMC-PAD\"]"));
+
+    // its template, with its own explanation; and its mappings by Bluetooth
+    // can go to its USB port, though the Bluetooth one is still there
+    const QString page = qmlCode(readUtf8(DTC_QML "/mapping/MappingsPage.qml").remove(QLatin1Char('\r')));
+    QVERIFY(page.contains("templateConfirm.ask(deviceRow.device, \"smcpad\", \"groups\")"));
+    QVERIFY(page.indexOf("controller === \"smcpad\"\n") < page.indexOf("layout === \"groups\"\n"));
+    QVERIFY(blockAround(page, "AppButton", "id: reassignButton").contains("deviceRow.controller.length === 0"));
 }
 
 #include "backend_test.moc"

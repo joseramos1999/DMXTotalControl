@@ -40,6 +40,7 @@
 
 #include "controlmapper.h"
 #include "ledcolours.h"
+#include "padlights.h"
 #include "playbackmanager.h"
 #include "cuelisteditor.h"
 #include "iomanager.h"
@@ -614,6 +615,9 @@ QString ControlMapper::controllerOf(const QString &deviceName)
     // the first APC40 speaks another protocol: not mapped
     if (name.contains("apc40"))
         return name.contains("mk2") || name.contains("mkii") ? "apc40mk2" : QString();
+    // (its first USB port alone takes colours: not the others, nor Bluetooth)
+    if (withoutNumber(deviceName).compare(QLatin1String("SMC-PAD"), Qt::CaseInsensitive) == 0)
+        return "smcpad";
     return QString();
 }
 
@@ -632,9 +636,8 @@ QVariantMap ControlMapper::controllerDefaults(const QString &source, const QStri
         int on = 1, onChannel = 0, paused = 2, pausedChannel = 0;
         if (isRgbPad({ { "source", source }, { "channel", channel }, { "controller", controller } }))
         {
-            // green (at 100 % on the APC mini mk2, solid on the APC40
-            // mkII), pulsing when paused
-            on = 21; onChannel = controller == "apcmini2" ? 7 : 1; paused = 21; pausedChannel = 10;
+            // green (at 100 %, solid on the APC40 mkII), pulsing when paused
+            on = 21; onChannel = controller == "apc40mk2" ? 1 : 7; paused = 21; pausedChannel = 10;
         }
         props.insert("onValue", on);
         props.insert("onChannel", onChannel);
@@ -718,6 +721,37 @@ static void groupsTemplate(ZoneManager *zones, bool mk2, const TemplateAdd &add)
     add("blackout", midiNote(first), with(buttonLeds, { { "shift", true } }));
     add("stopAll", midiNote(first + 7), with(buttonLeds, { { "shift", true } }));
     add("shift", midiNote(mk2 ? 122 : 98), { { "feedback", false } });
+}
+
+/** SMC-PAD, layout "groups": a column of 4 pads per group (its scenes from the
+ *  top, 5 to 8 with Shift), the groups 1-4 with PAD BANK lit and 5-8 without
+ *  it, as it is plugged in; a knob per group. Its buttons have no light */
+static void padsTemplate(ZoneManager *zones, const TemplateAdd &add)
+{
+    const QVariantMap colours = ledsOf(21, 7, 21, 10, 13, 1);
+    const QVariantMap dark = { { "feedback", false } };
+    const int groups = qMin(8, zones->count());
+    for (int g = 0; g < groups; g++)
+    {
+        const QVariantMap group = { { "zoneId", int(zones->zone(g)->id()) }, { "bank", true } };
+        const int bottom = (g < 4 ? 52 : 20) + g % 4;
+        for (int row = 0; row < 4; row++)
+        {
+            // (its pads send on MIDI channel 10)
+            const quint32 pad = midiNote(bottom + (3 - row) * 4, 9);
+            const QVariantMap scene = with(colours, group);
+            add("sceneIndex", pad, with(scene, { { "index", row } }));
+            add("sceneIndex", pad, with(scene, { { "index", row + 4 }, { "shift", true } }));
+        }
+        const QVariantMap knob = with(with(group, dark), { { "pickup", true } });
+        add("groupMaster", midiCC(30 + g), knob);
+        add("groupSpeed", midiCC(30 + g), with(knob, { { "shift", true } }));
+    }
+    const QStringList buttons = { "bankGroups", "bankScenes", "beatgo", "stopAll", "shift" };
+    for (int i = 0; i < buttons.count(); i++)
+        add(buttons.at(i), midiCC(25 + i), dark);
+    add("tap", midiCC(27), with(dark, { { "shift", true } }));
+    add("blackout", midiCC(28), with(dark, { { "shift", true } }));
 }
 
 /** APC mini and mk2, layout "playbacks": a column per playback (slots 1-8
@@ -850,7 +884,7 @@ void ControlMapper::clearDevice(const QString &deviceKey)
 int ControlMapper::applyTemplate(const QString &deviceKey, const QString &controller, const QString &layout)
 {
     const bool mini = controller == "apcmini" || controller == "apcmini2";
-    const bool known = layout == "groups" ? mini
+    const bool known = layout == "groups" ? mini || controller == "smcpad"
                      : layout == "playbacks" ? mini || controller == "apc40mk2"
                      : false;
     if (known == false)
@@ -873,7 +907,9 @@ int ControlMapper::applyTemplate(const QString &deviceKey, const QString &contro
     };
 
     const bool mk2 = controller == "apcmini2";
-    if (layout == "groups")
+    if (controller == "smcpad")
+        padsTemplate(m_core->zones(), add);
+    else if (layout == "groups")
         groupsTemplate(m_core->zones(), mk2, add);
     else if (mini)
         miniPlaybacksTemplate(mk2, add);
@@ -1152,7 +1188,7 @@ bool ControlMapper::isReadyController(const QVariantMap &device)
     // (Parte 2 · 4: not while it waits for its port, nor its LEDs for theirs:
     // it gets ready when they come)
     return device.value("kind").toString() == "midi" && device.value("enabled").toBool() &&
-           device.value("feedback").toBool() && device.value("controller").toString().startsWith("apc") &&
+           device.value("feedback").toBool() && device.value("controller").toString().isEmpty() == false &&
            device.value("waiting").toBool() == false && device.value("ledsWaiting").toBool() == false;
 }
 
@@ -1165,6 +1201,13 @@ void ControlMapper::readyController(const QVariantMap &device, bool again)
     OutputPatch *patch = io->feedbackPatch(universe);
     if (patch == nullptr || patch->isPatched() == false)
         return;
+
+    // (its colours have messages of their own)
+    if (controller == QLatin1String("smcpad"))
+    {
+        padLights(key)->start(again);
+        return;
+    }
 
     // the APCs ignore note offs: an LED goes dark with a note on at 0
     patch->setPluginParameter("MIDISendNoteOff", false);
@@ -1362,8 +1405,7 @@ void ControlMapper::setDeviceEnabled(const QString &key, bool enabled)
         if (current >= 0)
         {
             // its LEDs go off while it can still hear us
-            for (const QVariantMap &m : std::as_const(m_mappings))
-                lightOff(m, key);
+            lightsOff(key);
             // (w6fix: the controller the show asked for there, when this one
             // only took its number, stays asked for)
             const QList<Universe::RequestedPatch> kept = requestsBesides(io, quint32(current), key, true);
@@ -1491,8 +1533,7 @@ void ControlMapper::setDeviceFeedback(const QString &key, bool enabled)
     else
     {
         // its LEDs go off while it can still hear us
-        for (const QVariantMap &m : std::as_const(m_mappings))
-            lightOff(m, key);
+        lightsOff(key);
         // (Parte 2 · 6, w6fix: the LEDs the show asked for there, when this
         // device's only took their number, stay asked for)
         const QList<Universe::RequestedPatch> kept = requestsBesides(io, quint32(universe), key, false);
@@ -1682,24 +1723,34 @@ void ControlMapper::readyAgain(const QVariantMap &device)
     });
 }
 
+static void targetLeds(QVariantMap &props, const QString &target);
+static bool isDimmedPad(const QVariantMap &props);
+
 bool ControlMapper::reassignDevice(const QString &oldKey, const QString &newKey)
 {
     InputOutputMap *io = m_core->doc()->inputOutputMap();
     const int universe = universeOf(oldKey);
     const QString plugin = newKey.section('|', 0, 0);
     const QString name = newKey.section('|', 1);
-    // (a device of its kind, there, used by nobody)
-    if (universe < 0 || newKey == oldKey || name.isEmpty() || universeOf(newKey) >= 0 ||
+    // (a device of its kind, there, that does nothing here)
+    if (universe < 0 || newKey == oldKey || name.isEmpty() ||
+        (universeOf(newKey) >= 0 && mappedDevices().value(newKey) > 0) ||
         kindOfPlugin(plugin) != kindOfPlugin(oldKey.section('|', 0, 0)))
         return false;
     const int line = int(io->pluginInputs(plugin).indexOf(name));
     if (line < 0)
         return false;
+    bool newLeds = false;
     for (const QVariantMap &device : enabledDevices())
     {
         if (device.value("alias").toString() == name && device.value("plugin").toString() == plugin)
             return false;
+        if (device.value("key").toString() == newKey)
+            newLeds = device.value("feedback").toBool();
     }
+    // (what it holds: its release won't come)
+    releaseHeld(oldKey);
+    setDeviceEnabled(newKey, false);
 
     // its universe, input and LEDs, to the other device, with their settings
     // (its MIDI channel...)
@@ -1709,8 +1760,7 @@ bool ControlMapper::reassignDevice(const QString &oldKey, const QString &newKey)
     OutputPatch *feedback = io->feedbackPatch(quint32(universe));
     const bool leds = feedback != nullptr && feedback->isPatched();
     const QMap<QString, QVariant> ledParameters = leds ? feedback->getPluginParameters() : QMap<QString, QVariant>();
-    for (const QVariantMap &m : std::as_const(m_mappings))
-        lightOff(m, oldKey);
+    lightsOff(oldKey);
     io->setInputPatch(quint32(universe), plugin, QString(), name, quint32(line));
     if (InputPatch *now = io->inputPatch(quint32(universe)))
     {
@@ -1737,6 +1787,9 @@ bool ControlMapper::reassignDevice(const QString &oldKey, const QString &newKey)
         uni->clearRequestedPatch(Universe::RequestedPatch::Input, 0);
         uni->clearRequestedPatch(Universe::RequestedPatch::Feedback, 0);
     }
+    // (the LEDs of the new one were on)
+    if (newLeds && leds == false)
+        setDeviceFeedback(newKey, true);
 
     // every mapping of it, to the other device
     int moved = 0;
@@ -1745,6 +1798,30 @@ bool ControlMapper::reassignDevice(const QString &oldKey, const QString &newKey)
         if (m.value("device").toString() != oldKey)
             continue;
         m.insert("device", newKey);
+        // (a known controller of another kind: its LEDs light in its own ways.
+        // An RGB pad keeps the colours it has, the palette is the same; on the
+        // APC mini mk2 and the SMC-PAD the ways are too)
+        const QString target = m.value("target").toString();
+        const QVariantMap known = controllerDefaults(m.value("source").toString(), newKey, m.value("channel").toUInt(),
+                                                     isButton(target));
+        if (known.isEmpty() == false && known.value("controller") != m.value("controller"))
+        {
+            const QVariantMap before = m;
+            m.insert("controller", known.value("controller"));
+            if (known.contains("onValue") && (isDimmedPad(before) == false || isDimmedPad(m) == false))
+            {
+                m.insert(known);
+                m.insert("fadeValue", -1);
+                m.insert("fadeChannel", 0);
+                targetLeds(m, target);
+                if (isRgbPad(before) && isRgbPad(m))
+                {
+                    m.insert("onValue", before.value("onValue"));
+                    m.insert("pausedValue", before.value("pausedValue"));
+                }
+                settleLink(m, true);
+            }
+        }
         const int id = m.value("id").toInt();
         m_sentFeedback.remove(id);
         m_applied.remove(id);
@@ -1818,10 +1895,12 @@ QVariantList ControlMapper::reassignCandidates(const QString &key) const
 {
     QVariantList list;
     const QString kind = kindOfPlugin(key.section('|', 0, 0));
+    const QHash<QString, int> mapped = mappedDevices();
     for (const QVariant &v : devices())
     {
         const QVariantMap device = v.toMap();
-        if (device.value("kind").toString() != kind || device.value("enabled").toBool() ||
+        if (device.value("kind").toString() != kind ||
+            (device.value("enabled").toBool() && mapped.value(device.value("key").toString()) > 0) ||
             device.value("waiting").toBool() || device.value("key").toString() == key)
             continue;
         list.append(device);
@@ -2269,8 +2348,7 @@ void ControlMapper::slotUniverseAboutToBeRemoved(int universe)
     const QString key = deviceKeyOf(quint32(universe));
     if (key.isEmpty())
         return;
-    for (const QVariantMap &m : std::as_const(m_mappings))
-        lightOff(m, key);
+    lightsOff(key);
     m_sentFeedback.clear();
 }
 
@@ -3647,6 +3725,13 @@ bool ControlMapper::eventFilter(QObject *obj, QEvent *event)
     return true;
 }
 
+/** An RGB pad whose MIDI channel is its brightness (1-7), pulsing or blinking */
+static bool isDimmedPad(const QVariantMap &props)
+{
+    const QString controller = props.value("controller").toString();
+    return (controller == "apcmini2" || controller == "smcpad") && ControlMapper::isRgbPad(props);
+}
+
 /** The LEDs of a pad that arms the special effects (or, $showStop, puts the
  *  show stop), learnt on a known controller ($props: its source, channel
  *  and controller): red while they are armed (never the green of what
@@ -3666,7 +3751,7 @@ static void armLeds(QVariantMap &props, bool showStop = false)
     // (held, the show stop: red blinking; the arming is never paused: as on)
     int paused = 0;
     int pausedChannel = 0;
-    if (controller == "apcmini2" && ControlMapper::isRgbPad(props))
+    if (isDimmedPad(props))
     {
         // red, at 100 % (blinking: 1/4)
         on = 5;
@@ -3713,7 +3798,7 @@ static void recallLeds(QVariantMap &props)
                          (channel >> 12) == 0 && code >= 128 && code <= 128 + 63;
     int on = 0;
     int onChannel = 0;
-    if ((controller == "apcmini2" || controller == "apc40mk2") && ControlMapper::isRgbPad(props))
+    if (isDimmedPad(props) || (controller == "apc40mk2" && ControlMapper::isRgbPad(props)))
     {
         // yellow, pulsing
         on = 13;
@@ -3757,7 +3842,7 @@ static void healthLeds(QVariantMap &props)
     const bool miniPad = controller == "apcmini" && props.value("source").toString() == "midi" &&
                          (channel >> 12) == 0 && code >= 128 && code <= 128 + 63;
     // (the palette of the mk2 and the APC40 mkII: 53 magenta, 9 orange)
-    if (controller == "apcmini2" && ControlMapper::isRgbPad(props))
+    if (isDimmedPad(props))
     {
         // full brightness 7, blinking 14
         props.insert("onValue", 53);
@@ -3809,6 +3894,20 @@ static void healthLeds(QVariantMap &props)
     }
     props.insert("offValue", 0);
     props.insert("offChannel", 0);
+}
+
+/** The LEDs of a mapping on a known controller ($props, with the ones of
+ *  controllerDefaults()) whose $target has colours of its own: the arming of
+ *  the special effects and the show stop red, bringing back what Stop all
+ *  stopped yellow, the health pilot its three */
+static void targetLeds(QVariantMap &props, const QString &target)
+{
+    if (target == "armEffects" || target == "showStop")
+        armLeds(props, target == "showStop");
+    else if (target == "recoverStopped")
+        recallLeds(props);
+    else if (target == "health")
+        healthLeds(props);
 }
 
 void ControlMapper::handleInput(const QString &source, const QString &device, quint32 channel,
@@ -3877,17 +3976,8 @@ void ControlMapper::handleInput(const QString &source, const QString &device, qu
         const QVariantMap known = controllerDefaults(source, device, channel, button && m_learnSourceOf < 0);
         for (auto it = known.cbegin(); it != known.cend(); ++it)
             props.insert(it.key(), it.value());
-        // the arming of the special effects: red while armed, dark when not;
-        // the show stop: red while on, blinking while held
-        const QString learning = m_pendingTarget.value("target").toString();
-        if ((learning == "armEffects" || learning == "showStop") && known.contains("onValue"))
-            armLeds(props, learning == "showStop");
-        // Stop all undone: yellow, pulsing, while it can be brought back
-        if (learning == "recoverStopped" && known.contains("onValue"))
-            recallLeds(props);
-        // (Parte 2 · 5) the health pilot: colours of its own
-        if (learning == "health" && known.contains("onValue"))
-            healthLeds(props);
+        if (known.contains("onValue"))
+            targetLeds(props, m_pendingTarget.value("target").toString());
 
         int id = m_learnSourceOf;
         if (id >= 0)
@@ -4907,13 +4997,18 @@ void ControlMapper::applyFader(const QVariantMap &m, qreal value)
 bool ControlMapper::isRgbPad(const QVariantMap &m)
 {
     // a note on MIDI channel 1: the pads 0-63 of the APC mini mk2, the clip
-    // grid (0-39) and the scene buttons (82-86) of the APC40 mkII
+    // grid (0-39) and the scene buttons (82-86) of the APC40 mkII. The notes
+    // of the SMC-PAD are all pads, on any channel
     const quint32 channel = m.value("channel").toUInt();
     const int code = int(channel & 0x0FFF);
-    if (m.value("source").toString() != "midi" || (channel >> 12) != 0 || code < 128 || code > 255)
+    if (m.value("source").toString() != "midi" || code < 128 || code > 255)
         return false;
     const int note = code - 128;
     const QString controller = m.value("controller").toString();
+    if (controller == "smcpad")
+        return true;
+    if ((channel >> 12) != 0)
+        return false;
     if (controller == "apcmini2")
         return note <= 63;
     if (controller == "apc40mk2")
@@ -5217,6 +5312,17 @@ void ControlMapper::slotFeedback()
     bool devicesRead = false;
     for (const QVariantMap &m : std::as_const(m_mappings))
         sendFeedback(m, now, devices, devicesRead);
+    // an SMC-PAD that nothing lights any more has its own colours
+    for (auto it = m_padLights.cbegin(); it != m_padLights.cend(); ++it)
+    {
+        const bool used = std::any_of(m_mappings.cbegin(), m_mappings.cend(), [&it](const QVariantMap &m) {
+            const QString device = m.value("device").toString();
+            return m.value("source") == "midi" && m.value("feedback").toBool() &&
+                   (device.isEmpty() || device == it.key()) && (m.value("channel").toUInt() & 0x0FFF) >= 128;
+        });
+        if (used == false)
+            it.value()->clear();
+    }
 }
 
 void ControlMapper::sendFeedback(const QVariantMap &m, qint64 now, QList<QVariantMap> &devices, bool &devicesRead)
@@ -5277,6 +5383,22 @@ void ControlMapper::sendToDevices(const QVariantMap &m, quint32 channel, int val
             continue;
         if ((device.isEmpty() == false && key != device) || (onlyDevice.isEmpty() == false && key != onlyDevice))
             continue;
+        if (d.value("controller").toString() == QLatin1String("smcpad"))
+        {
+            // the pad that sends its note, on its own channel: the one of the
+            // state is the way it lights (100 % for a pad with no colours of
+            // this controller). Its knobs and buttons have no light
+            const quint32 own = m.value("channel").toUInt();
+            const int note = int(own & 0x0FFF) - 128;
+            if (note < 0 || note > 127)
+                continue;
+            // (mapped before this controller was known, its values are no
+            // colours of its palette: green)
+            const int velocity = isRgbPad(m) || value == 0 ? midiValue(uchar(value)) : 21;
+            padLights(key)->light(int(own >> 12), note, velocity, isRgbPad(m) ? int(channel >> 12) + 1 : 7);
+            log("out", key, describeMidi(own), velocity);
+            continue;
+        }
         quint32 universe = d.value("universe").toUInt();
         QVariant params = source == "osc" ? QVariant(m.value("key").toString()) : QVariant();
         io->sendFeedBack(universe, channel, uchar(value), params);
@@ -5317,11 +5439,53 @@ void ControlMapper::lightOff(const QVariantMap &m, const QString &onlyDevice)
     m_sentFeedback.remove(id);
 }
 
-void ControlMapper::lightsOff()
+void ControlMapper::lightsOff(const QString &onlyDevice)
 {
     for (const QVariantMap &m : std::as_const(m_mappings))
-        lightOff(m);
-    m_sentFeedback.clear();
+        lightOff(m, onlyDevice);
+    if (onlyDevice.isEmpty())
+        m_sentFeedback.clear();
+    // an SMC-PAD gets its own colours back, waited for while its port is open
+    const QStringList pads = m_padLights.keys();
+    for (const QString &key : pads)
+    {
+        if (onlyDevice.isEmpty() == false && key != onlyDevice)
+            continue;
+        // (not all of them in time: this still knows them for the next time)
+        if (m_padLights.value(key)->restore(m_core->doc()->ioPluginCache()->plugin(key.section('|', 0, 0)), 1500))
+            delete m_padLights.take(key);
+    }
+}
+
+PadLights *ControlMapper::padLights(const QString &key)
+{
+    PadLights *lights = m_padLights.value(key);
+    if (lights != nullptr)
+        return lights;
+    lights = new PadLights([this, key](const QByteArray &message) {
+        const int universe = universeOf(key);
+        OutputPatch *patch = universe < 0 ? nullptr
+                                          : m_core->doc()->inputOutputMap()->feedbackPatch(quint32(universe));
+        if (patch != nullptr)
+            patch->sendSysEx(message);
+    }, this);
+    m_padLights.insert(key, lights);
+    QLCIOPlugin *plugin = m_core->doc()->ioPluginCache()->plugin(key.section('|', 0, 0));
+    if (plugin != nullptr && plugin->metaObject()->indexOfSignal("sysExReceived(quint32,quint32,QByteArray)") >= 0)
+        connect(plugin, SIGNAL(sysExReceived(quint32,quint32,QByteArray)),
+                this, SLOT(slotSysEx(quint32,quint32,QByteArray)), Qt::UniqueConnection);
+    lights->start(false);
+    return lights;
+}
+
+void ControlMapper::slotSysEx(quint32 universe, quint32, const QByteArray &message)
+{
+    for (auto it = m_padLights.cbegin(); it != m_padLights.cend(); ++it)
+    {
+        // (a line that two patches have comes with any universe)
+        if (universe == UINT_MAX || int(universe) == universeOf(it.key()))
+            it.value()->receive(message);
+    }
 }
 
 void ControlMapper::stopFeedback()

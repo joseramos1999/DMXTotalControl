@@ -73,13 +73,15 @@ Flickable {
         .concat([{ value: 46, color: "#1a2a7a", name: qsTr("Dim blue") }]).concat(apcMini2Colours.slice(11))
     // the RGB pads (else buttons with one LED: on, blinking and off are numbers)
     readonly property bool rgbPad: Core.mapping.isRgbPad(mapping)
+    // the pads of the APC mini mk2 and of the SMC-PAD: the same colours, lit in the same ways
+    readonly property bool dimmedPads: ["apcmini2", "smcpad"].indexOf(mapping.controller) >= 0
     readonly property var ledPalette: mapping.controller === "apcmini" ? apcMiniColours
-                                 : mapping.controller === "apcmini2" && rgbPad ? apcMini2Colours
+                                 : dimmedPads && rgbPad ? apcMini2Colours
                                  : mapping.controller === "apc40mk2" && rgbPad ? apc40Colours : []
     // how the RGB pads light (the MIDI channel of the state): the mk2 its brightness,
     // the APC40 mkII solid, or pulsing or blinking between the colour and dark
-    readonly property var ledChannels: mapping.controller === "apcmini2" ? [1, 7, 10, 14] : [1, 10, 14]
-    readonly property var ledChannelNames: mapping.controller === "apcmini2"
+    readonly property var ledChannels: dimmedPads ? [1, 7, 10, 14] : [1, 10, 14]
+    readonly property var ledChannelNames: dimmedPads
         ? [qsTr("Dim"), qsTr("Full"), qsTr("Pulsing"), qsTr("Blinking")]
         : [qsTr("Solid"), qsTr("Pulsing"), qsTr("Blinking")]
     // the scenes: their LED can have a colour of its own while they fade in or out
@@ -670,8 +672,8 @@ Flickable {
                 Text { text: qsTr("LEDs of"); color: Theme.textDim }
                 ComboBox {
                     Layout.fillWidth: true
-                    readonly property var kinds: ["", "apcmini", "apcmini2", "apc40mk2"]
-                    model: [qsTr("Any controller (numbers)"), "Akai APC mini", "Akai APC mini mk2", "Akai APC40 mkII"]
+                    readonly property var kinds: ["", "apcmini", "apcmini2", "apc40mk2", "smcpad"]
+                    model: [qsTr("Any controller (numbers)"), "Akai APC mini", "Akai APC mini mk2", "Akai APC40 mkII", "SMC-PAD"]
                     currentIndex: Math.max(0, kinds.indexOf(editor.mapping.controller || ""))
                     onActivated: (i) => editor.set("controller", kinds[i])
                 }
@@ -896,7 +898,7 @@ Flickable {
                                         // (no channel: on lights full and off dim, their defaults; a colour
                                         // for "paused" on an APC mini mk2 pad lights full, as it always did)
                                         if (editor.rgbPad && ledRow.channel === 0 && ledRow.modelData.key === "paused"
-                                                && editor.mapping.controller === "apcmini2")
+                                                && editor.dimmedPads)
                                             v.pausedChannel = 7
                                         Core.mapping.updateMapping(editor.mid, v)
                                     }

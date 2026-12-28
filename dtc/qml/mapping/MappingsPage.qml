@@ -551,11 +551,14 @@ Item {
                         // device there and not in use
                         AppButton {
                             id: reassignButton
-                            visible: deviceRow.waiting
+                            // (or of a MIDI device that isn't a known controller: the
+                            // same pad by Bluetooth, to its USB port that lights it)
+                            visible: deviceRow.waiting ||
+                                     (deviceRow.kind === "midi" && deviceRow.inputOn && deviceRow.controller.length === 0)
                             text: qsTr("Use another…")
                             iconGlyph: Theme.iconPlug
                             implicitHeight: 30
-                            ToolTip.text: qsTr("If it came back with another name: its universe and all its mappings go to the device you choose")
+                            ToolTip.text: qsTr("If it came back with another name, or you connect it another way (by USB instead of Bluetooth): its universe and all its mappings go to the device you choose")
                             ToolTip.visible: hovered && !reassignMenu.visible
                             ToolTip.delay: 500
                             onClicked: page.askReassign(deviceRow, reassignButton)
@@ -587,7 +590,7 @@ Item {
                             iconGlyph: Theme.iconWand
                             implicitHeight: 30
                             highlighted: deviceRow.controller.length > 0
-                            ToolTip.text: qsTr("A whole controller in one go: the groups or the playbacks, on an Akai APC mini, APC mini mk2 or APC40 mkII")
+                            ToolTip.text: qsTr("A whole controller in one go: the groups or the playbacks, on an Akai APC mini, APC mini mk2 or APC40 mkII, or the groups on an SMC-PAD")
                             // (not under the menu it opens below it)
                             ToolTip.visible: hovered && !templateMenu.visible
                             ToolTip.delay: 500
@@ -633,6 +636,14 @@ Item {
                                     hint: deviceRow.controller === "apc40mk2" ? qsTr("Detected") : ""
                                     hintColor: Theme.readable(Theme.accent)
                                     onTriggered: templateConfirm.ask(deviceRow.device, "apc40mk2", "playbacks")
+                                }
+                                MenuSection {}
+                                ActionMenuItem {
+                                    text: qsTr("SMC-PAD → Groups")
+                                    glyph: Theme.iconLayers
+                                    hint: deviceRow.controller === "smcpad" ? qsTr("Detected") : ""
+                                    hintColor: Theme.readable(Theme.accent)
+                                    onTriggered: templateConfirm.ask(deviceRow.device, "smcpad", "groups")
                                 }
                                 // one of the user: any controller
                                 MenuSection {}
@@ -802,6 +813,8 @@ Item {
         }
         readonly property string explanation: layout === "file"
             ? qsTr("The template “%1” has %n control(s). Each one goes to what has the same name in this show: its scene, its group, its palette or its page; what isn't here is left with nothing to do. The mappings of this device are replaced.", "", info.count || 0).arg(info.name || "")
+            : controller === "smcpad"
+            ? qsTr("Each column of pads plays the first 4 scenes of a group (green: playing, yellow: ready): the groups 1-4 with PAD BANK lit and 5-8 with it off, as the pad is when it is plugged in. The knobs are the masters of the groups. ◀ changes the bank of groups, ▶ the bank of scenes, play is BeatGO, stop is stop all and record is Shift: while held, the pads play the scenes 5-8, the knobs are the speeds of the groups, play is tap and stop is blackout. The mappings of this device are replaced.")
             : layout === "groups"
             ? qsTr("Each column of pads plays the scenes of a group (green: playing, yellow: ready), the faders are the masters of the groups and the last one the grand master. The buttons under the pads release the groups; the ones on the right are blackout, stop all, pause, tap, BeatGO, previous, next and flash. The mappings of this device are replaced.")
             : controller === "apc40mk2"

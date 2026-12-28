@@ -33,7 +33,9 @@
  *   "closeout <line>"              an output closed
  *   "openin <line>"                an input opened
  *   "closein <line>"               an input closed
- *   "sysex <line> <HEX>"           a SysEx (OutputPatch::sendSysEx)
+ *   "sysex <line> <HEX>"           a SysEx (OutputPatch::sendSysEx); also
+ *                                  sysExSent(), for a test that answers it
+ *                                  with emitSysEx()
  *   "feedback <line> <channel> <value>"
  *   "param <line> <name>=<value>"  an output parameter (kept, as QLCIOPlugin does)
  *   "realtime <universe> <HEX>"    a byte of a MIDI clock (sendRealtime())
@@ -110,6 +112,9 @@ public slots:
      *  more than one patch has), only while it is open */
     void emitInput(int line, int channel, int value);
 
+    /** A SysEx from the input port at $line, only while it is open */
+    void emitSysEx(int line, const QByteArray &message);
+
     /** (w8b) The port $name lost while open, as the real plugin finds one
      *  (winmm closed it, refused a message): "lostPorts" gets it and
      *  deviceLost() is told (later, from the event loop) */
@@ -128,6 +133,10 @@ public slots:
 signals:
     /** As MidiPlugin::deviceLost(): a port lost while open */
     void deviceLost();
+    /** As MidiPlugin::sysExReceived() */
+    void sysExReceived(quint32 universe, quint32 input, const QByteArray &message);
+    /** A SysEx sent to the output at $line */
+    void sysExSent(int line, const QByteArray &message);
 
 private:
     struct Port

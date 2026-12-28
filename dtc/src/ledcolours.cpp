@@ -235,7 +235,8 @@ int LedColours::miniOf(const QString &colour)
 
 QVariantMap LedColours::valuesFor(const QString &controller, const QString &colour)
 {
-    if (controller == QLatin1String("apcmini2") || controller == QLatin1String("apc40mk2"))
+    if (controller == QLatin1String("apcmini2") || controller == QLatin1String("smcpad") ||
+        controller == QLatin1String("apc40mk2"))
     {
         // on, paused (pulsing) and fading: the colour; off: the colour dim
         // (the APC mini mk2 dims it on the MIDI channel of the state, 10 %;

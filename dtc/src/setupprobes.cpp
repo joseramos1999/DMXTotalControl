@@ -286,6 +286,8 @@ QString publicController(const SetupControllerState &state)
         return QStringLiteral("APC mini");
     if (controller == QLatin1String("apc40mk2"))
         return QStringLiteral("APC40 mkII");
+    if (controller == QLatin1String("smcpad"))
+        return QStringLiteral("SMC-PAD");
     if (state.kind == QLatin1String("osc"))
         return QStringLiteral("OSC");
     if (state.kind == QLatin1String("midi"))

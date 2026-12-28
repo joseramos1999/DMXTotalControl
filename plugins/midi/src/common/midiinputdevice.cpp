@@ -52,6 +52,7 @@ void MidiInputDevice::processSysEx(const QByteArray& message)
 {
     if (m_mtc.feedFullFrame(message))
         emitTimecode();
+    emit sysExReceived(uid(), message);
 }
 
 void MidiInputDevice::resetTimecode()

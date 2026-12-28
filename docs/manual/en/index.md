@@ -111,7 +111,7 @@ Start with **First steps** if this is your first time. The other pages explain e
 7. [Patch](patch.md): adding fixtures, addresses, universes, numbers, fixture groups, 2D plan, limits, LED matrices, importing from another show, protected special effects, parking channels and checking the rig.
 8. [Fixtures](fixtures.md): the library, the fixtures that travel with the show, the fixture creator, the Open Fixture Library, GDTF-Share, GDTF and your fixtures.
 9. [Outputs](salidas.md): universes, DMX USB interfaces, Art-Net and sACN, and the DMX levels monitor.
-10. [Mappings](mapeos.md): MIDI, OSC, DMX input and keyboard, Learn mode and the templates for Akai APC.
+10. [Mappings](mapeos.md): MIDI, OSC, DMX input and keyboard, Learn mode and the templates for Akai APC and SMC-PAD.
 11. [Monitor](monitor.md): the output DMX levels with the fixture names and the parked channels, what is playing and what comes in from the controllers.
 12. [Options](opciones.md): language, theme, size, startup, lock, safety during the show, autosave and unexpected closes, versions and second copy, priorities, remote control, library, updates.
 13. [Remote control](remoto.md): the SHOW on your phone or tablet.

@@ -111,7 +111,7 @@ Empieza por **Primeros pasos** si es la primera vez. El resto de páginas explic
 7. [Patch](patch.md): añadir fixtures, direcciones, universos, números, grupos de fixtures, plano 2D, límites, matrices LED, importar de otro show, efectos especiales protegidos, aparcar canales y revisar el montaje.
 8. [Fixtures](fixtures.md): la biblioteca, los fixtures que viajan con el show, el creador de fixtures, la Open Fixture Library, GDTF-Share, GDTF y tus fixtures.
 9. [Salidas](salidas.md): universos, interfaces DMX USB, Art-Net y sACN, y el monitor de niveles DMX.
-10. [Mapeos](mapeos.md): MIDI, OSC, entrada DMX y teclado, el modo Mapear y las plantillas para Akai APC.
+10. [Mapeos](mapeos.md): MIDI, OSC, entrada DMX y teclado, el modo Mapear y las plantillas para Akai APC y SMC-PAD.
 11. [Monitor](monitor.md): los niveles DMX de salida con los nombres de los fixtures y los canales aparcados, lo que suena y lo que entra de los controladores.
 12. [Opciones](opciones.md): idioma, tema, tamaño, arranque, bloqueo, seguridad en el directo, autoguardado y cierres inesperados, versiones y segunda copia, prioridades, control remoto, biblioteca, actualizaciones.
 13. [Control remoto](remoto.md): el SHOW en el móvil o la tablet.

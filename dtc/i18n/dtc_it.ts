@@ -8320,8 +8320,8 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Mappa tutto</translation>
     </message>
     <message>
-        <source>A whole controller in one go: the groups or the playbacks, on an Akai APC mini, APC mini mk2 or APC40 mkII</source>
-        <translation>Un controller intero in un colpo solo: i gruppi o i playback, su un Akai APC mini, APC mini mk2 o APC40 mkII</translation>
+        <source>A whole controller in one go: the groups or the playbacks, on an Akai APC mini, APC mini mk2 or APC40 mkII, or the groups on an SMC-PAD</source>
+        <translation>Un controller intero in un colpo solo: i gruppi o i playback, su un Akai APC mini, APC mini mk2 o APC40 mkII, o i gruppi su un SMC-PAD</translation>
     </message>
     <message>
         <source>Akai APC mini → Groups</source>
@@ -8346,6 +8346,14 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
     <message>
         <source>Akai APC40 mkII → Playbacks</source>
         <translation>Akai APC40 mkII → Playback</translation>
+    </message>
+    <message>
+        <source>SMC-PAD → Groups</source>
+        <translation>SMC-PAD → Gruppi</translation>
+    </message>
+    <message>
+        <source>Each column of pads plays the first 4 scenes of a group (green: playing, yellow: ready): the groups 1-4 with PAD BANK lit and 5-8 with it off, as the pad is when it is plugged in. The knobs are the masters of the groups. ◀ changes the bank of groups, ▶ the bank of scenes, play is BeatGO, stop is stop all and record is Shift: while held, the pads play the scenes 5-8, the knobs are the speeds of the groups, play is tap and stop is blackout. The mappings of this device are replaced.</source>
+        <translation>Ogni colonna di pad avvia le prime 4 scene di un gruppo (verde: attiva, giallo: pronta): i gruppi 1-4 con PAD BANK acceso e 5-8 con PAD BANK spento, com&apos;è il pad quando lo colleghi. Le manopole sono i master dei gruppi. ◀ cambia il banco dei gruppi, ▶ quello delle scene, play è BeatGO, stop è ferma tutto e registra è Shift: finché lo tieni premuto, i pad avviano le scene 5-8, le manopole sono la velocità dei gruppi, play è tap e stop è blackout. Le mappature di questo dispositivo vengono sostituite.</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8419,8 +8427,8 @@ Cuelist: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE 
         <translation>Usa un altro…</translation>
     </message>
     <message>
-        <source>If it came back with another name: its universe and all its mappings go to the device you choose</source>
-        <translation>Se è tornato con un altro nome: il suo universo e tutte le sue mappature passano al dispositivo che scegli</translation>
+        <source>If it came back with another name, or you connect it another way (by USB instead of Bluetooth): its universe and all its mappings go to the device you choose</source>
+        <translation>Se è tornato con un altro nome, o se lo colleghi in un altro modo (via USB invece che Bluetooth): il suo universo e tutte le sue mappature passano al dispositivo che scegli</translation>
     </message>
     <message>
         <source>Puts the controller in the mode its mappings use and sends all its LEDs again. When it is plugged in again this is done by itself; use it if its LEDs are not right or after changing its mode.</source>

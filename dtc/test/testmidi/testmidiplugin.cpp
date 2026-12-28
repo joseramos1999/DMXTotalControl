@@ -140,7 +140,10 @@ void TestMidiPlugin::setParameter(quint32 universe, quint32 line, Capability typ
     if (type == Output && name == KPluginSendSysEx)
     {
         if (openFor(m_outputs, line, universe))
+        {
             note(QString("sysex %1 %2").arg(line).arg(QString::fromLatin1(value.toByteArray().toHex().toUpper())));
+            emit sysExSent(int(line), value.toByteArray());
+        }
         return;
     }
     if (type == Output)
@@ -217,6 +220,12 @@ void TestMidiPlugin::emitInput(int line, int channel, int value)
     if (realRules() && patches > 1)
         universe = UINT_MAX;
     emit valueChanged(universe, quint32(line), quint32(channel), uchar(value));
+}
+
+void TestMidiPlugin::emitSysEx(int line, const QByteArray &message)
+{
+    if (line >= 0 && line < m_inputs.size() && m_inputs.at(line).open)
+        emit sysExReceived(m_inputs.at(line).universe, quint32(line), message);
 }
 
 bool TestMidiPlugin::realRules() const

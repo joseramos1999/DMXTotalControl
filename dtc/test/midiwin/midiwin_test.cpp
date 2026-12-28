@@ -230,6 +230,7 @@ private slots:
     // SysEx in (a full frame of a timecode) still read; its buffers given back
     // and released when it closes
     void sysexInputBuffers();
+    void sysexInputTold();
     // the plugin going closes every port
     void destructorClosesAll();
     // the hot plug slots look again without closing the ports open
@@ -977,6 +978,35 @@ void MidiWin_Test::sysexInputBuffers()
     // closed: its buffers came back, and it closed
     plugin->closeInput(1, 0);
     QCOMPARE(FakeWinmm::openHandles(true), 0);
+}
+
+void MidiWin_Test::sysexInputTold()
+{
+    // what a controller answers, whole, with the universe and the line of its
+    // port, in the thread of the program
+    edcPorts();
+    auto plugin = newPlugin();
+    QVERIFY(plugin->openInput(1, 3));
+    QSignalSpy told(plugin.get(), SIGNAL(sysExReceived(quint32,quint32,QByteArray)));
+    QVERIFY(told.isValid());
+    bool here = false;
+    connect(plugin.get(), &MidiPlugin::sysExReceived, plugin.get(),
+            [&here]() { here = QThread::currentThread() == qApp->thread(); }, Qt::DirectConnection);
+    const QByteArray answer = QByteArray::fromHex("F000320108000000007F01F7");
+    QVERIFY(FakeWinmm::sendInputSysEx(KApc, answer));
+    QTRY_COMPARE_WITH_TIMEOUT(told.count(), 1, 3000);
+    QCOMPARE(told.at(0).at(0).toUInt(), 3u);
+    QCOMPARE(told.at(0).at(1).toUInt(), 1u);
+    QCOMPARE(told.at(0).at(2).toByteArray().toHex(), answer.toHex());
+    QVERIFY(here);
+    // opened again for another universe: told once, with that one
+    plugin->closeInput(1, 3);
+    QVERIFY(plugin->openInput(1, 4));
+    QVERIFY(FakeWinmm::sendInputSysEx(KApc, answer));
+    QTRY_COMPARE_WITH_TIMEOUT(told.count(), 2, 3000);
+    QTest::qWait(50);
+    QCOMPARE(told.count(), 2);
+    QCOMPARE(told.at(1).at(0).toUInt(), 4u);
 }
 
 void MidiWin_Test::destructorClosesAll()

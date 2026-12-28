@@ -44,6 +44,7 @@ set(SRC_FILES
     src/controlmapper.cpp src/controlmapper.h
     # the colours of the SHOW on the pads of the controllers
     src/ledcolours.cpp src/ledcolours.h
+    src/padlights.cpp src/padlights.h
     src/fixturelibrary.cpp src/fixturelibrary.h
     src/gdtfshare.cpp src/gdtfshare.h
     src/gdtfimporter.cpp src/gdtfimporter.h src/gdtfexporter.cpp src/gdtfexporter.h

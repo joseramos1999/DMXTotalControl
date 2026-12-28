@@ -46,6 +46,8 @@ signals:
     void valueChanged(const QVariant& uid, ushort channel, uchar value);
     /** DMX Total Control: a value with a key (the MIDI timecode) */
     void keyValueChanged(const QVariant& uid, ushort channel, uchar value, const QString& key);
+    /** DMX Total Control: a whole SysEx message, from F0 to F7 */
+    void sysExReceived(const QVariant& uid, const QByteArray& message);
 
 private:
     /** DMX Total Control: the time the decoder has, out on CHANNEL_OFFSET_MTC */

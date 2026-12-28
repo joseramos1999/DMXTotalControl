@@ -8321,8 +8321,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Mapear todo</translation>
     </message>
     <message>
-        <source>A whole controller in one go: the groups or the playbacks, on an Akai APC mini, APC mini mk2 or APC40 mkII</source>
-        <translation>Un controlador entero de una vez: los grupos o los playbacks, en una Akai APC mini, APC mini mk2 o APC40 mkII</translation>
+        <source>A whole controller in one go: the groups or the playbacks, on an Akai APC mini, APC mini mk2 or APC40 mkII, or the groups on an SMC-PAD</source>
+        <translation>Un controlador entero de una vez: los grupos o los playbacks, en una Akai APC mini, APC mini mk2 o APC40 mkII, o los grupos en un SMC-PAD</translation>
     </message>
     <message>
         <source>Akai APC mini → Groups</source>
@@ -8347,6 +8347,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Akai APC40 mkII → Playbacks</source>
         <translation>Akai APC40 mkII → Playbacks</translation>
+    </message>
+    <message>
+        <source>SMC-PAD → Groups</source>
+        <translation>SMC-PAD → Grupos</translation>
+    </message>
+    <message>
+        <source>Each column of pads plays the first 4 scenes of a group (green: playing, yellow: ready): the groups 1-4 with PAD BANK lit and 5-8 with it off, as the pad is when it is plugged in. The knobs are the masters of the groups. ◀ changes the bank of groups, ▶ the bank of scenes, play is BeatGO, stop is stop all and record is Shift: while held, the pads play the scenes 5-8, the knobs are the speeds of the groups, play is tap and stop is blackout. The mappings of this device are replaced.</source>
+        <translation>Cada columna de pads lanza las 4 primeras escenas de un grupo (verde: sonando, amarillo: lista): los grupos 1-4 con PAD BANK encendido y los 5-8 con él apagado, tal como está el pad al enchufarlo. Las ruedas son los masters de los grupos. ◀ cambia el banco de grupos, ▶ el de escenas, play es BeatGO, stop es parar todo y grabar es Shift: mientras lo mantienes, los pads lanzan las escenas 5-8, las ruedas son la velocidad de los grupos, play es tap y stop es blackout. Los mapeos de este dispositivo se sustituyen.</translation>
     </message>
     <message>
         <source>Input</source>
@@ -8420,8 +8428,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Usar otro…</translation>
     </message>
     <message>
-        <source>If it came back with another name: its universe and all its mappings go to the device you choose</source>
-        <translation>Si ha vuelto con otro nombre: su universo y todos sus mapeos pasan al dispositivo que elijas</translation>
+        <source>If it came back with another name, or you connect it another way (by USB instead of Bluetooth): its universe and all its mappings go to the device you choose</source>
+        <translation>Si ha vuelto con otro nombre, o lo conectas de otra forma (por USB en vez de Bluetooth): su universo y todos sus mapeos pasan al dispositivo que elijas</translation>
     </message>
     <message>
         <source>Puts the controller in the mode its mappings use and sends all its LEDs again. When it is plugged in again this is done by itself; use it if its LEDs are not right or after changing its mode.</source>

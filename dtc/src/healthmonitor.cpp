@@ -81,6 +81,8 @@ static QString controllerModel(const QString &name)
         return QStringLiteral("APC mini");
     if (controller == QLatin1String("apc40mk2"))
         return QStringLiteral("APC40 mkII");
+    if (controller == QLatin1String("smcpad"))
+        return QStringLiteral("SMC-PAD");
     return QString();
 }
 

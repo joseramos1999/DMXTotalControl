@@ -34,6 +34,7 @@
 class QXmlStreamReader;
 class QXmlStreamWriter;
 class QTimer;
+class PadLights;
 class DtcCore;
 class Function;
 class Zone;
@@ -174,18 +175,19 @@ public:
      *  show then changed) */
     int adoptRenamedDevices();
     /** Parte 2 · 4 «Usar otro…» (D4): the controller $oldKey (waiting: it
-     *  came back with another name) becomes $newKey, a device there and not
-     *  in use: its universe (input and LEDs, with their settings) and every
+     *  came back with another name; or there, by Bluetooth) becomes $newKey,
+     *  a device there with no mappings: its universe (input and LEDs, with their settings) and every
      *  mapping of it go to $newKey; the show is modified; it gets ready.
      *  @return whether it moved */
     Q_INVOKABLE bool reassignDevice(const QString &oldKey, const QString &newKey);
-    /** The devices $key («Usar otro…») can move to: of its kind, there, not
-     *  enabled nor used by another one; as devices() gives them. Lists the
+    /** The devices $key («Usar otro…») can move to: of its kind, there, with
+     *  no mappings nor used by another one; as devices() gives them. Lists the
      *  lines of the plugins: on demand */
     Q_INVOKABLE QVariantList reassignCandidates(const QString &key) const;
 
     /** The kind of controller of a device, from its name: "apcmini" (Akai
-     *  APC mini), "apcmini2" (APC mini mk2), "apc40mk2" (APC40 mkII) or "".
+     *  APC mini), "apcmini2" (APC mini mk2), "apc40mk2" (APC40 mkII),
+     *  "smcpad" (SMC-PAD, on its first USB port: PadLights) or "".
      *  The second port of the mk2 (Note mode) and the first APC40 (another
      *  protocol) are not controllers */
     static QString controllerOf(const QString &deviceName);
@@ -479,7 +481,7 @@ public:
 
     /** Turn off the LEDs of every button mapping, e.g. when the
      *  application closes: the controller doesn't stay lit */
-    void lightsOff();
+    void lightsOff(const QString &onlyDevice = QString());
     /** No more feedback to the controllers (the application closes: their
      *  LEDs go off after, nothing else is sent to them) */
     void stopFeedback();
@@ -583,6 +585,8 @@ signals:
 
 private slots:
     void slotInputValueChanged(quint32 universe, quint32 channel, uchar value, const QString &key);
+    /** A SysEx from the input of $universe: what an SMC-PAD answers */
+    void slotSysEx(quint32 universe, quint32 input, const QByteArray &message);
     /** A universe added or removed: the devices */
     void slotUniversesChanged();
     /** Every tick: what changed goes back to the devices (the LEDs, the
@@ -619,6 +623,8 @@ private:
     /** A device of devices() that initControllers() gets ready: a known
      *  controller (an APC) on MIDI, enabled, with its LEDs on */
     static bool isReadyController(const QVariantMap &device);
+    /** The colours of the SMC-PAD $key, made and started the first time */
+    PadLights *padLights(const QString &key);
     /** Get the controller $device ready (initControllers()). $again
      *  ("Get ready"): the APC40 mkII gets its mode again even when its port
      *  stays open */
@@ -901,6 +907,8 @@ private:
         QString alias;
     };
     QHash<QString, Presence> m_presence;
+    /** The colours of each SMC-PAD that takes them now, by its device */
+    QHash<QString, PadLights *> m_padLights;
     /** The devices whose input went (their messages, maybe queued before,
      *  are dropped until they are back) */
     QSet<QString> m_gone;

@@ -14,7 +14,7 @@ In **«Dispositivi»** compaiono i dispositivi di ingresso che il programma trov
 2. Attiva il suo **«Ingresso»**.
 3. Se il dispositivo ha un'uscita, attiva **«Feedback (LED)»** perché il programma accenda i suoi LED o muova i suoi fader motorizzati.
 
-In un Akai APC (APC mini, APC mini mk2 o APC40 mkII) con ingresso e feedback attivati compare **«Prepara»**. Mette il controller nella modalità usata dalle sue mappature e rinvia tutti i suoi LED. Quando lo ricolleghi lo fa da solo; usalo se i LED non sono giusti o dopo averne cambiato la modalità.
+In un Akai APC (APC mini, APC mini mk2 o APC40 mkII) o in un SMC-PAD via USB, con ingresso e feedback attivati compare **«Prepara»**. Mette il controller nella modalità usata dalle sue mappature e rinvia tutti i suoi LED. Quando lo ricolleghi lo fa da solo; usalo se i LED non sono giusti o dopo averne cambiato la modalità.
 
 Un dispositivo **OSC** attivato mostra sotto **«Ascolta sulla porta»** e **«Feedback a»**, con il suo IP e la sua porta. Puoi cambiarli: si salvano nello show. Se non li tocchi, le porte dipendono dall'universo del dispositivo. `127.0.0.1` raggiunge solo questo computer: per inviare il feedback a un tablet o a un altro computer, attiva il dispositivo con l'indirizzo della tua scheda di rete e scrivi in «Feedback a» l'IP dell'altro.
 
@@ -45,9 +45,9 @@ Quando lo ricolleghi, il programma lo apre da solo in uno o due secondi e gli ri
 
 Uno show aperto senza il suo controller lo attende: non usa mai un altro dispositivo MIDI al suo posto, lo dice («APC mini mk2 non è collegato: le sue mappature funzioneranno appena viene collegato»; se ha mappature e «Controlla l'impianto all'apertura di uno show» è attivato, lo dice l'avviso del controllo) e, salvandolo, conserva il suo nome. Funziona appena lo colleghi.
 
-Se, al ritorno, Windows gli dà il nome di un secondo apparecchio uguale («2- APC mini mk2»), il programma lo usa come il suo e lo dice («APC mini mk2 collegato come «2- APC mini mk2»»); lo show continua a salvare il suo nome. Se torna con qualsiasi altro nome, la sua riga attende: premi **«Usa un altro…»** e scegli il dispositivo; il suo universo e tutte le sue mappature passano a quello (lo show cambia). Due controller con esattamente lo stesso nome non si distinguono: se ne scolleghi uno, l'altro può prendere il suo posto finché non torna.
+Se, al ritorno, Windows gli dà il nome di un secondo apparecchio uguale («2- APC mini mk2»), il programma lo usa come il suo e lo dice («APC mini mk2 collegato come «2- APC mini mk2»»); lo show continua a salvare il suo nome. Se torna con qualsiasi altro nome, la sua riga attende: premi **«Usa un altro…»** e scegli il dispositivo; il suo universo e tutte le sue mappature passano a quello (lo show cambia). Il tasto è anche nei controller MIDI che il programma non conosce, per passare le loro mappature a un altro dispositivo che non ne ha ancora. Due controller con esattamente lo stesso nome non si distinguono: se ne scolleghi uno, l'altro può prendere il suo posto finché non torna.
 
-Un controller collegato che non si apre (lo usa un altro programma) compare in rosso, **«Non si apre: forse un altro programma lo sta usando»**, con un avviso: chiudi quel programma e il controller si apre da solo in pochi secondi. **«Cerca di nuovo»** cerca quelli che mancano e inoltre chiude e riapre per un attimo i controller collegati e rinvia loro la modalità e i LED, nel caso uno non rispondesse più; al ritorno dalla sospensione, il programma lo fa da solo. Un nuovo controller che lo show non usa compare da solo nell'elenco; se è un Akai APC o ha mappature in questo show, una barra lo dice nelle pagine di allestimento, **«Nuovo controller MIDI: …»**, con **«Attiva»**. Nello SHOW, in Live e con lo SHOW bloccato non c'è barra, che sposterebbe i tasti sotto la tua mano: un messaggio in basso lo dice, «Nuovo controller MIDI: … · attivalo in Mappature › Dispositivi», e la barra aspetta nelle pagine di allestimento. Non si attiva mai da solo.
+Un controller collegato che non si apre (lo usa un altro programma) compare in rosso, **«Non si apre: forse un altro programma lo sta usando»**, con un avviso: chiudi quel programma e il controller si apre da solo in pochi secondi. **«Cerca di nuovo»** cerca quelli che mancano e inoltre chiude e riapre per un attimo i controller collegati e rinvia loro la modalità e i LED, nel caso uno non rispondesse più; al ritorno dalla sospensione, il programma lo fa da solo. Un nuovo controller che lo show non usa compare da solo nell'elenco; se è un Akai APC o un SMC-PAD via USB, o se ha mappature in questo show, una barra lo dice nelle pagine di allestimento, **«Nuovo controller MIDI: …»**, con **«Attiva»**. Nello SHOW, in Live e con lo SHOW bloccato non c'è barra, che sposterebbe i tasti sotto la tua mano: un messaggio in basso lo dice, «Nuovo controller MIDI: … · attivalo in Mappature › Dispositivi», e la barra aspetta nelle pagine di allestimento. Non si attiva mai da solo.
 
 > **Non provato con apparecchi reali:** solo che Windows vede un APC mini mk2 scollegato e ricollegato alla stessa porta USB. Restano da provare il programma con esso, un'altra porta USB, scollegarlo e ricollegarlo molto in fretta, il ritorno dalla sospensione, un altro programma che lo usa, due controller uguali, l'APC40 mkII e i pad MIDI Bluetooth.
 
@@ -66,7 +66,7 @@ Nella modalità Apprendi, **Maiusc+clic** continua a usare il controllo invece d
 
 Un controllo del programma può avere più mappature (per esempio, un pad di un controller e un tasto della tastiera).
 
-> **Consiglio:** quando apprendi un tasto di una Akai APC, la mappatura ha già i LED in verde durante la riproduzione. Se lo apprendi da un tasto dello SHOW o da un playback, al posto del verde prende il suo colore (vedi [I colori dello SHOW sui pad](mapeos.md#i-colori-dello-show-sui-pad)).
+> **Consiglio:** quando apprendi un tasto di una Akai APC o un pad di un SMC-PAD via USB, la mappatura ha già i LED in verde durante la riproduzione. Se lo apprendi da un tasto dello SHOW o da un playback, al posto del verde prende il suo colore (vedi [I colori dello SHOW sui pad](mapeos.md#i-colori-dello-show-sui-pad)).
 
 ### Cosa si può mappare
 
@@ -249,9 +249,9 @@ Un fader motorizzato (assoluto) non si muove mentre lo muovi tu. Il programma as
 
 Per i LED dei tasti MIDI:
 
-1. In **«LED di»**, scegli **«Qualsiasi controller (numeri)»** o il tuo controller: **Akai APC mini**, **Akai APC mini mk2** o **Akai APC40 mkII**.
+1. In **«LED di»**, scegli **«Qualsiasi controller (numeri)»** o il tuo controller: **Akai APC mini**, **Akai APC mini mk2**, **Akai APC40 mkII** o **SMC-PAD**.
 2. Per **«Acceso»**, **«Spento»**, **«In pausa»** e, nelle scene, **«In dissolvenza»**, scegli il colore tra i campioni (su una APC) o scrivi il valore (0–127) per qualsiasi altro controller.
-3. Nei pad RGB, scegli anche come si accendono: **«Tenue»**, **«Pieno»**, **«Pulsante»** o **«Lampeggiante»** sulla APC mini mk2, e **«Fisso»**, **«Pulsante»** o **«Lampeggiante»** sulla APC40 mkII. Pulsante o lampeggiante, il pad alterna il colore e il buio. Se non scegli nulla, «Acceso» si accende in **«Pieno»** (**«Fisso»** sulla APC40 mkII), «Spento» in **«Tenue»** (**«Fisso»** sulla APC40 mkII) e «In dissolvenza» in **«Pulsante»**.
+3. Nei pad RGB, scegli anche come si accendono: **«Tenue»**, **«Pieno»**, **«Pulsante»** o **«Lampeggiante»** sulla APC mini mk2 e sull'SMC-PAD, e **«Fisso»**, **«Pulsante»** o **«Lampeggiante»** sulla APC40 mkII. Pulsante o lampeggiante, il pad alterna il colore e il buio. Se non scegli nulla, «Acceso» si accende in **«Pieno»** (**«Fisso»** sulla APC40 mkII), «Spento» in **«Tenue»** (**«Fisso»** sulla APC40 mkII) e «In dissolvenza» in **«Pulsante»**.
 
 **«In dissolvenza»** (in «Avvia una scena» e «Scena N di un gruppo»): attiva **«Colore proprio durante la dissolvenza»** e il tasto mostra quel colore mentre la scena entra con la sua dissolvenza e mentre esce con la sua. In una cuelist, lo mostra mentre la sua cue fa la dissolvenza. Altrimenti, in entrata il tasto si accende come «Acceso» e in uscita come «Spento». Una scena in pausa o in attesa si accende come «In pausa».
 
@@ -298,6 +298,7 @@ Le mappature da tastiera funzionano in qualsiasi pagina e hanno la precedenza su
    - **«Akai APC mini → Gruppi»** / **«Akai APC mini mk2 → Gruppi»**
    - **«Akai APC mini → Playback»** / **«Akai APC mini mk2 → Playback»**
    - **«Akai APC40 mkII → Playback»**
+   - **«SMC-PAD → Gruppi»** (vedi [L'SMC-PAD via USB](mapeos.md#lsmc-pad-via-usb))
 3. Leggi cosa fa ogni controllo e premi **«Mappa»**. Le mappature che aveva quel dispositivo vengono sostituite; se il suo ingresso era spento, viene attivato.
 
 **→ Gruppi** (APC mini e mk2): ogni colonna di pad avvia le scene di un gruppo (verde: in riproduzione; giallo: pronta; spento: non c'è scena). I fader sono i master dei gruppi e l'ultimo il grand master. I tasti sotto i pad rilasciano i gruppi; quelli a destra sono banco dei gruppi, banco delle scene, pausa, tap, BeatGO, precedente, successiva e flash. Con Shift premuto, ogni pad fa il flash della sua scena, ogni fader è la velocità del suo gruppo, e il primo tasto a destra è blackout e l'ultimo, ferma tutto. I fader agganciano il livello.
@@ -311,6 +312,18 @@ L'APC mini mk2 passa da solo in modalità Session, e l'APC40 mkII in modalità A
 > **Consiglio:** dopo «Mappa tutto», ogni controllo compare come una normale mappatura nell'elenco: puoi cambiarne una qualsiasi, o cancellarla, senza toccare le altre.
 
 **I tuoi modelli:** nello stesso menu, **«Salva le sue mappature come modello…»** salva in un file `.dtcmap` le mappature del controller, con i colori dei suoi LED. **«Con un mio modello…»** lo applica a qualsiasi controller, in questo show o in un altro, e sostituisce le mappature di quel dispositivo. Ogni controllo va a ciò che in quello show ha lo stesso nome (la sua scena, il suo gruppo, la sua palette o la sua pagina dello SHOW); i playback vanno per pagina e per numero. Ciò che non c'è resta senza fare nulla, e un avviso dice quante cose mancano. Le mappature dei fader dello SHOW passano solo tra show con le stesse pagine, come due versioni dello stesso show. Usalo su un controller dello stesso modello: ogni modello ha le sue note e i suoi colori.
+
+## L'SMC-PAD via USB
+
+L'**SMC-PAD** (16 pad colorati, 8 manopole e 5 tasti) prende i colori dal programma quando è **collegato via USB**: attivalo in «Dispositivi» con il suo nome, **SMC-PAD** (le altre sue porte, «MIDIIN2 (SMC-PAD)» e «MIDIIN3 (SMC-PAD)», non servono). I suoi pad hanno gli stessi colori di quelli dell'APC mini mk2 e si accendono negli stessi modi, anche con i [colori dello SHOW](mapeos.md#i-colori-dello-show-sui-pad). Le manopole e i tasti si mappano, ma non hanno luce.
+
+- **Via Bluetooth** si mappa allo stesso modo, ma i suoi pad non prendono colori. Se l'avevi già mappato via Bluetooth, collegalo via USB e, nella riga della sua porta Bluetooth, premi **«Usa un altro…»** e scegli **SMC-PAD**: tutte le sue mappature passano all'USB, ora con i colori.
+- **«Mappa tutto» › «SMC-PAD → Gruppi»**: ogni colonna di pad avvia le prime 4 scene di un gruppo, dall'alto (verde: in riproduzione; giallo: pronta; spento: non c'è scena): i gruppi 1-4 con PAD BANK acceso e 5-8 con PAD BANK spento. Le manopole sono i master dei gruppi e agganciano il livello. ◀ cambia il banco dei gruppi, ▶ quello delle scene, play è BeatGO, stop è ferma tutto e registra è Shift. Con Shift premuto, i pad avviano le scene 5-8, le manopole sono la velocità dei gruppi, play è tap e stop è blackout.
+- **Con PAD BANK spento**, le note dei suoi pad cambiano con l'ottava dell'apparecchio. Il modello usa quella che ha quando lo colleghi.
+- **Mentre premi un pad**, l'apparecchio ne cambia la luce da solo; quando lo lasci torna il colore del programma.
+- **I suoi colori non si perdono**: il programma non salva niente nella sua memoria. Tornano quando lo disattivi, spegni il suo feedback, chiudi il programma o lo scolleghi.
+
+> **Non provato con apparecchi reali:** su un vero SMC-PAD si sono visti i colori, le luminosità e la pulsazione, con una prova a parte. Resta da usarlo con il programma in uno show, per ore e con un'altra versione dell'apparecchio.
 
 ## Monitor
 

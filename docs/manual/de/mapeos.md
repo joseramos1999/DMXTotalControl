@@ -14,7 +14,7 @@ Unter **„Geräte“** erscheinen die Eingabegeräte, die das Programm findet, 
 2. Aktivieren Sie seinen **„Eingang“**.
 3. Hat das Gerät einen Ausgang, aktivieren Sie **„Feedback (LEDs)“**, damit das Programm seine LEDs leuchten lässt oder seine Motorfader bewegt.
 
-Bei einem Akai APC (APC mini, APC mini mk2 oder APC40 mkII) mit aktiviertem Eingang und Feedback erscheint **„Vorbereiten“**. Es versetzt den Controller in den Modus seiner Zuordnungen und sendet alle LEDs erneut. Beim erneuten Anschließen geschieht das von selbst; verwenden Sie es, wenn die LEDs nicht stimmen, oder nach einem Moduswechsel.
+Bei einem Akai APC (APC mini, APC mini mk2 oder APC40 mkII) oder einem SMC-PAD über USB mit aktiviertem Eingang und Feedback erscheint **„Vorbereiten“**. Es versetzt den Controller in den Modus seiner Zuordnungen und sendet alle LEDs erneut. Beim erneuten Anschließen geschieht das von selbst; verwenden Sie es, wenn die LEDs nicht stimmen, oder nach einem Moduswechsel.
 
 Ein eingeschaltetes **OSC**-Gerät zeigt darunter **„Hört auf Port“** und **„Feedback an“** mit seiner IP und seinem Port. Sie können sie ändern: Sie werden in der Show gespeichert. Lassen Sie sie, wie sie sind, hängen die Ports vom Universum des Geräts ab. `127.0.0.1` erreicht nur diesen Computer: Um das Feedback an ein Tablet oder einen anderen Computer zu senden, schalten Sie das Gerät mit der Adresse Ihrer Netzwerkkarte ein und geben Sie in „Feedback an“ die IP des anderen ein.
 
@@ -45,9 +45,9 @@ Schließen Sie ihn wieder an, öffnet das Programm ihn in ein bis zwei Sekunden 
 
 Eine Show, die ohne ihren Controller geöffnet wird, wartet auf ihn: Sie verwendet nie ein anderes MIDI-Gerät an seiner Stelle, sagt es („APC mini mk2 ist nicht verbunden: Seine Zuordnungen funktionieren, sobald es angeschlossen wird“; hat er Zuordnungen und ist „Rig beim Öffnen einer Show prüfen“ aktiviert, sagt es der Hinweis der Prüfung) und behält beim Speichern seinen Namen. Er funktioniert, sobald Sie ihn anschließen.
 
-Gibt Windows ihm bei der Rückkehr den Namen eines zweiten gleichen Geräts („2- APC mini mk2“), verwendet das Programm ihn als seinen eigenen und sagt es („APC mini mk2 als „2- APC mini mk2“ verbunden“); die Show speichert weiter seinen Namen. Kommt er mit einem ganz anderen Namen zurück, wartet seine Zeile: Drücken Sie **„Anderes Gerät verwenden…“** und wählen Sie das Gerät; sein Universum und alle seine Zuordnungen gehen auf dieses über (die Show ändert sich). Zwei Controller mit genau demselben Namen lassen sich nicht unterscheiden: Ziehen Sie einen ab, kann der andere seinen Platz einnehmen, bis er zurück ist.
+Gibt Windows ihm bei der Rückkehr den Namen eines zweiten gleichen Geräts („2- APC mini mk2“), verwendet das Programm ihn als seinen eigenen und sagt es („APC mini mk2 als „2- APC mini mk2“ verbunden“); die Show speichert weiter seinen Namen. Kommt er mit einem ganz anderen Namen zurück, wartet seine Zeile: Drücken Sie **„Anderes Gerät verwenden…“** und wählen Sie das Gerät; sein Universum und alle seine Zuordnungen gehen auf dieses über (die Show ändert sich). Die Taste gibt es auch bei MIDI-Controllern, die das Programm nicht kennt, um ihre Zuordnungen auf ein anderes Gerät zu übertragen, das noch keine hat. Zwei Controller mit genau demselben Namen lassen sich nicht unterscheiden: Ziehen Sie einen ab, kann der andere seinen Platz einnehmen, bis er zurück ist.
 
-Ein angeschlossener Controller, der sich nicht öffnen lässt (ein anderes Programm verwendet ihn), erscheint rot, **„Lässt sich nicht öffnen: Vielleicht verwendet es ein anderes Programm“**, mit einer Meldung: Schließen Sie dieses Programm, dann öffnet sich der Controller in wenigen Sekunden von selbst. **„Erneut suchen“** sucht die fehlenden, schließt außerdem die angeschlossenen Controller kurz, öffnet sie wieder und sendet ihnen erneut ihren Modus und ihre LEDs, falls einer nicht mehr antwortet; nach dem Ruhezustand macht das Programm das von selbst. Ein neuer Controller, den die Show nicht verwendet, erscheint von selbst in der Liste; ist es ein Akai APC oder hat er Zuordnungen in dieser Show, sagt es eine Leiste auf den Einrichtungsseiten, **„Neuer MIDI-Controller: …“**, mit **„Aktivieren“**. In der SHOW, in Live und bei gesperrter SHOW gibt es keine Leiste, die die Tasten unter Ihrer Hand verschieben würde: Eine Meldung unten sagt es, „Neuer MIDI-Controller: … · in Zuordnungen › Geräte aktivieren“, und die Leiste wartet auf den Einrichtungsseiten. Er wird nie von selbst aktiviert.
+Ein angeschlossener Controller, der sich nicht öffnen lässt (ein anderes Programm verwendet ihn), erscheint rot, **„Lässt sich nicht öffnen: Vielleicht verwendet es ein anderes Programm“**, mit einer Meldung: Schließen Sie dieses Programm, dann öffnet sich der Controller in wenigen Sekunden von selbst. **„Erneut suchen“** sucht die fehlenden, schließt außerdem die angeschlossenen Controller kurz, öffnet sie wieder und sendet ihnen erneut ihren Modus und ihre LEDs, falls einer nicht mehr antwortet; nach dem Ruhezustand macht das Programm das von selbst. Ein neuer Controller, den die Show nicht verwendet, erscheint von selbst in der Liste; ist es ein Akai APC oder ein SMC-PAD über USB oder hat er Zuordnungen in dieser Show, sagt es eine Leiste auf den Einrichtungsseiten, **„Neuer MIDI-Controller: …“**, mit **„Aktivieren“**. In der SHOW, in Live und bei gesperrter SHOW gibt es keine Leiste, die die Tasten unter Ihrer Hand verschieben würde: Eine Meldung unten sagt es, „Neuer MIDI-Controller: … · in Zuordnungen › Geräte aktivieren“, und die Leiste wartet auf den Einrichtungsseiten. Er wird nie von selbst aktiviert.
 
 > **Nicht mit echten Geräten getestet:** nur, dass Windows einen APC mini mk2 sieht, der abgezogen und wieder am selben USB-Anschluss eingesteckt wird. Noch zu testen: das Programm mit ihm, ein anderer USB-Anschluss, sehr schnelles Abziehen und Anschließen, das Aufwachen aus dem Ruhezustand, ein anderes Programm, das ihn verwendet, zwei gleiche Controller, der APC40 mkII und MIDI-Pads über Bluetooth.
 
@@ -66,7 +66,7 @@ Im Lernmodus bedient **Umschalt+Klick** das Bedienelement weiterhin, statt es zu
 
 Ein Bedienelement des Programms kann mehrere Zuordnungen haben (zum Beispiel ein Pad eines Controllers und eine Taste).
 
-> **Tipp:** Wenn Sie eine Taste einer Akai APC lernen, bringt die Zuordnung bereits die LEDs mit, die grün leuchten, solange das Element läuft. Lernen Sie sie von einer SHOW-Taste oder einem Playback, übernimmt sie statt Grün deren Farbe (siehe [Die Farben des SHOW auf den Pads](mapeos.md#die-farben-des-show-auf-den-pads)).
+> **Tipp:** Wenn Sie eine Taste einer Akai APC oder ein Pad eines SMC-PAD über USB lernen, bringt die Zuordnung bereits die LEDs mit, die grün leuchten, solange das Element läuft. Lernen Sie sie von einer SHOW-Taste oder einem Playback, übernimmt sie statt Grün deren Farbe (siehe [Die Farben des SHOW auf den Pads](mapeos.md#die-farben-des-show-auf-den-pads)).
 
 ### Was sich zuordnen lässt
 
@@ -249,9 +249,9 @@ Ein Motorfader (absolut) bewegt sich nicht, während Sie ihn bewegen. Das Progra
 
 Für die LEDs der MIDI-Tasten:
 
-1. Wählen Sie unter **„LEDs von“** **„Beliebiger Controller (Zahlen)“** oder Ihren Controller: **Akai APC mini**, **Akai APC mini mk2** oder **Akai APC40 mkII**.
+1. Wählen Sie unter **„LEDs von“** **„Beliebiger Controller (Zahlen)“** oder Ihren Controller: **Akai APC mini**, **Akai APC mini mk2**, **Akai APC40 mkII** oder **SMC-PAD**.
 2. Wählen Sie für **„An“**, **„Aus“**, **„Pausiert“** und bei Szenen **„Beim Überblenden“** die Farbe in den Farbfeldern (bei einer APC) oder geben Sie bei jedem anderen Controller den Wert ein (0–127).
-3. Wählen Sie bei den RGB-Pads auch, wie sie leuchten: **„Gedimmt“**, **„Voll“**, **„Pulsierend“** oder **„Blinkend“** bei der APC mini mk2 und **„Dauerhaft“**, **„Pulsierend“** oder **„Blinkend“** bei der APC40 mkII. Pulsierend oder blinkend wechselt das Pad zwischen der Farbe und dunkel. Ohne Auswahl leuchtet „An“ **„Voll“** (bei der APC40 mkII **„Dauerhaft“**), „Aus“ **„Gedimmt“** (bei der APC40 mkII **„Dauerhaft“**) und „Beim Überblenden“ **„Pulsierend“**.
+3. Wählen Sie bei den RGB-Pads auch, wie sie leuchten: **„Gedimmt“**, **„Voll“**, **„Pulsierend“** oder **„Blinkend“** bei der APC mini mk2 und dem SMC-PAD und **„Dauerhaft“**, **„Pulsierend“** oder **„Blinkend“** bei der APC40 mkII. Pulsierend oder blinkend wechselt das Pad zwischen der Farbe und dunkel. Ohne Auswahl leuchtet „An“ **„Voll“** (bei der APC40 mkII **„Dauerhaft“**), „Aus“ **„Gedimmt“** (bei der APC40 mkII **„Dauerhaft“**) und „Beim Überblenden“ **„Pulsierend“**.
 
 **„Beim Überblenden“** (bei „Szene starten“ und „Szene N einer Gruppe“): Schalten Sie **„Eigene Farbe beim Überblenden“** ein, dann zeigt die Taste diese Farbe, solange die Szene mit ihrer Überblendung einsetzt und solange sie mit ihrer ausblendet. Bei einer Cuelist zeigt sie die Farbe, solange ihre Cue überblendet. Ohne diese Option zeigt die Einblendung die Farbe von „An“ und die Ausblendung die von „Aus“. Eine pausierte oder wartende Szene leuchtet wie „Pausiert“.
 
@@ -298,6 +298,7 @@ Tastaturzuordnungen funktionieren auf jeder Seite und haben Vorrang vor Tastenk�
    - **„Akai APC mini → Gruppen“** / **„Akai APC mini mk2 → Gruppen“**
    - **„Akai APC mini → Playbacks“** / **„Akai APC mini mk2 → Playbacks“**
    - **„Akai APC40 mkII → Playbacks“**
+   - **„SMC-PAD → Gruppen“** (siehe [Das SMC-PAD über USB](mapeos.md#das-smc-pad-über-usb))
 3. Lesen Sie, was jedes Bedienelement tut, und drücken Sie **„Zuordnen“**. Die bisherigen Zuordnungen dieses Geräts werden ersetzt; war sein Eingang aus, wird er aktiviert.
 
 **→ Gruppen** (APC mini und mk2): Jede Pad-Spalte startet die Szenen einer Gruppe (grün: läuft; gelb: bereit; aus: keine Szene). Die Fader sind die Master der Gruppen und der letzte der Grand Master. Die Tasten unter den Pads geben die Gruppen frei; die rechten sind Gruppenbank, Szenenbank, Pause, Tap, BeatGO, vorherige, nächste und Flash. Mit gehaltenem Shift macht jedes Pad den Flash seiner Szene, jeder Fader ist das Tempo seiner Gruppe, und die erste rechte Taste ist Blackout und die letzte Alles stoppen. Die Fader holen den Pegel ab.
@@ -311,6 +312,18 @@ Der APC mini mk2 wechselt von selbst in den Session-Modus und der APC40 mkII in 
 > **Tipp:** Nach „Alles zuordnen“ erscheint jedes Bedienelement als normale Zuordnung in der Liste: Sie können jede einzelne ändern oder löschen, ohne die anderen zu berühren.
 
 **Eigene Vorlagen:** Im selben Menü speichert **„Zuordnungen als Vorlage speichern…“** die Zuordnungen des Controllers mit den Farben seiner LEDs in einer `.dtcmap`-Datei. **„Mit einer eigenen Vorlage…“** wendet sie auf jeden Controller an, in dieser oder einer anderen Show, und ersetzt die Zuordnungen dieses Geräts. Jedes Bedienelement geht an das, was in jener Show denselben Namen hat (seine Szene, seine Gruppe, seine Palette oder seine SHOW-Seite); Playbacks gehen nach Seite und Nummer. Was fehlt, tut nichts, und eine Meldung sagt, wie viel fehlt. Zuordnungen von SHOW-Fadern gehen nur zwischen Shows mit denselben Seiten über, etwa zwei Versionen derselben Show. Nutzen Sie sie auf einem Controller desselben Modells: Jedes Modell hat eigene Noten und Farben.
+
+## Das SMC-PAD über USB
+
+Das **SMC-PAD** (16 farbige Pads, 8 Drehregler und 5 Tasten) erhält seine Farben vom Programm, wenn es **über USB angeschlossen** ist: Aktivieren Sie es unter „Geräte“ mit seinem Namen, **SMC-PAD** (seine anderen Anschlüsse, „MIDIIN2 (SMC-PAD)“ und „MIDIIN3 (SMC-PAD)“, sind nicht nötig). Seine Pads haben dieselben Farben wie die des APC mini mk2 und leuchten auf dieselben Arten, auch mit den [Farben des SHOW](mapeos.md#die-farben-des-show-auf-den-pads). Seine Drehregler und Tasten lassen sich zuordnen, haben aber kein Licht.
+
+- **Über Bluetooth** wird es genauso zugeordnet, aber seine Pads nehmen keine Farben an. Hatten Sie es schon über Bluetooth zugeordnet, schließen Sie es über USB an, drücken Sie in der Zeile seines Bluetooth-Anschlusses **„Anderes Gerät verwenden…“** und wählen Sie **SMC-PAD**: Alle seine Zuordnungen gehen auf USB über, nun mit Farben.
+- **„Alles zuordnen“ › „SMC-PAD → Gruppen“**: Jede Pad-Spalte startet die ersten 4 Szenen einer Gruppe, von oben (grün: läuft; gelb: bereit; aus: keine Szene): die Gruppen 1-4 mit leuchtendem PAD BANK und 5-8 mit dunklem. Die Drehregler sind die Master der Gruppen und holen den Pegel ab. ◀ wechselt die Gruppenbank, ▶ die Szenenbank, Play ist BeatGO, Stop ist Alles stoppen und Aufnahme ist Shift. Mit gehaltenem Shift starten die Pads die Szenen 5-8, die Drehregler sind das Tempo der Gruppen, Play ist Tap und Stop ist Blackout.
+- **Mit dunklem PAD BANK** ändern sich die Noten seiner Pads mit der Oktave des Geräts. Die Vorlage verwendet die, die es beim Anschließen hat.
+- **Solange Sie ein Pad drücken**, ändert das Gerät dessen Licht von selbst; beim Loslassen kommt die Farbe des Programms zurück.
+- **Seine eigenen Farben gehen nicht verloren**: Das Programm speichert nichts in seinem Speicher. Sie kommen zurück, wenn Sie es deaktivieren, sein Feedback ausschalten, das Programm schließen oder es abziehen.
+
+> **Nicht mit echten Geräten getestet:** An einem echten SMC-PAD wurden die Farben, die Helligkeiten und das Pulsieren gesehen, mit einem eigenen Test. Noch offen: die Verwendung mit dem Programm in einer Show, über Stunden und mit einer anderen Version des Geräts.
 
 ## Monitor
 

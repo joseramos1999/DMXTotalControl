@@ -112,6 +112,9 @@ signals:
      *  lists still moving: it counts as gone at the next rescanIfChanged(),
      *  which is to come soon */
     void deviceLost();
+    /** A SysEx message from the port at $input, with the universe that
+     *  opened it (what a controller answers). Connected by name */
+    void sysExReceived(quint32 universe, quint32 input, const QByteArray &message);
 
     /*************************************************************************
      * Outputs
@@ -180,6 +183,8 @@ private slots:
     void slotValueChanged(const QVariant& uid, ushort channel, uchar value);
     /** DMX Total Control: the same with a key (the MIDI timecode) */
     void slotKeyValueChanged(const QVariant& uid, ushort channel, uchar value, const QString& key);
+    /** DMX Total Control: a SysEx message, passed on as sysExReceived() */
+    void slotSysExReceived(const QVariant& uid, const QByteArray& message);
 
     /*************************************************************************
      * Configuration

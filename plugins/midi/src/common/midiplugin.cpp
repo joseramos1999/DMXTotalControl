@@ -343,6 +343,9 @@ bool MidiPlugin::openInput(quint32 input, quint32 universe)
     // DMX Total Control: and the MIDI timecode
     connect(dev, SIGNAL(keyValueChanged(QVariant,ushort,uchar,QString)),
             this, SLOT(slotKeyValueChanged(QVariant,ushort,uchar,QString)), Qt::UniqueConnection);
+    // DMX Total Control: and what a controller answers
+    connect(dev, SIGNAL(sysExReceived(QVariant,QByteArray)),
+            this, SLOT(slotSysExReceived(QVariant,QByteArray)), Qt::UniqueConnection);
     if (dev->open() == false)
         return false;
     dev->setOpenUniverse(universe);
@@ -369,6 +372,8 @@ void MidiPlugin::closeInput(quint32 input, quint32 universe)
                    this, SLOT(slotValueChanged(QVariant,ushort,uchar)));
         disconnect(dev, SIGNAL(keyValueChanged(QVariant,ushort,uchar,QString)),
                    this, SLOT(slotKeyValueChanged(QVariant,ushort,uchar,QString)));
+        disconnect(dev, SIGNAL(sysExReceived(QVariant,QByteArray)),
+                   this, SLOT(slotSysExReceived(QVariant,QByteArray)));
     }
 }
 
@@ -537,6 +542,13 @@ void MidiPlugin::slotKeyValueChanged(const QVariant& uid, ushort channel, uchar 
     const int i = emittingInput(uid);
     if (i >= 0)
         emit valueChanged(emittingUniverse(i), i, channel, value, key);
+}
+
+void MidiPlugin::slotSysExReceived(const QVariant& uid, const QByteArray& message)
+{
+    const int i = emittingInput(uid);
+    if (i >= 0)
+        emit sysExReceived(emittingUniverse(i), i, message);
 }
 
 /*****************************************************************************

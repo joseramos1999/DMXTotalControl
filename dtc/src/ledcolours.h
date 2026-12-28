@@ -58,8 +58,8 @@ namespace LedColours
      *  5 yellow; -1: none of its three (blue, cyan, violet, white, grey) */
     int miniOf(const QString &colour);
 
-    /** The LED keys of a pad of $controller ("apcmini2", "apc40mk2",
-     *  "apcmini") that shows $colour: onValue, pausedValue, offValue (its
+    /** The LED keys of a pad of $controller ("apcmini2", "smcpad",
+     *  "apc40mk2", "apcmini") that shows $colour: onValue, pausedValue, offValue (its
      *  colour dim; 0 on the first APC mini, which has no dim one) and
      *  fadeValue. Empty for another controller, and on the first APC mini
      *  for a colour it doesn't have */
