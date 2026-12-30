@@ -12,7 +12,7 @@ Quase tudo é criado a partir do programador: os efeitos novos pegam os fixtures
 - **“Pastas”** / **“Grupos”**: ver as cenas por [pastas](escenas.md#pastas) ou pelos grupos de Ao vivo em que estão (“Sem grupo” para o resto).
 - **Recolher tudo** / **Expandir tudo**: o botão da direita.
 - **Filtro por tipo**: “Todos”, “Estática”, “Passos”, “Cuelists”, “FX”, “Colour FX”, “Racks” e “Super cenas”.
-- **Ctrl+clique** e **Shift+clique** selecionam várias cenas para movê-las para uma pasta (“Para pasta…”).
+- **Ctrl+clique** e **Shift+clique** selecionam várias cenas: **“Ações…”** (ou o botão direito) as move para uma pasta, as adiciona a um grupo, as duplica ou as exclui, todas de uma vez.
 
 Cada cena tem uma tarja com a cor do seu tipo. Clique em uma para abri-la no editor.
 
@@ -79,10 +79,10 @@ Uma sucessão de visuais, cada um com seu **fade in**, sua **espera** e seu **fa
 - **“Adicionar passo”**: o programador vira um novo passo depois do selecionado.
 - **“Salvar no passo”**: salva o programador no passo selecionado.
 - **“Carregar passo”** (ou clique duplo em um passo): leva-o ao programador para vê-lo e alterá-lo.
-- **Duplicar**, **▲ ▼** para reordenar e **excluir** o passo.
+- **Duplicar**, **▲ ▼** para reordenar (ou arraste-os pelo número) e **excluir** os passos selecionados.
 - O botão **∞** da espera faz o passo esperar um GO (“Até o GO”).
 
-**Ctrl+clique** e **Shift+clique** selecionam vários passos: ao mudar um tempo, ele muda em todos. Os passos usam as paletas **por referência**, como as cenas e as cues: se você atualizar uma paleta, os passos gravados com ela mudam (o que está tocando, na hora). O ícone de paleta de um passo diz quais ele usa.
+**Ctrl+clique** e **Shift+clique** selecionam vários passos: ao mudar um tempo, ele muda em todos, e duplicar, mover e excluir valem para todos. Os passos usam as paletas **por referência**, como as cenas e as cues: se você atualizar uma paleta, os passos gravados com ela mudam (o que está tocando, na hora). O ícone de paleta de um passo diz quais ele usa.
 
 ### FX
 
@@ -148,7 +148,7 @@ Uma **super cena** é uma linha do tempo com faixas de cenas e de áudio. Ela é
 - **“Timecode”**: a super cena segue o [timecode externo](escenas.md#opções-da-cuelist) em vez do próprio relógio. Ao ser iniciada, ela espera, com os seus valores estáticos, e vai aonde o timecode vai, também em um salto. Se ele for cortado, o que está tocando fica como está. Ao lado, você define a hora do timecode em que está o 00:00 dela e vê a que chega. Antes dessa hora e depois do fim, nada toca; ela não faz loop e continua esperando até você pará-la. O que você mudar na linha do tempo enquanto ela espera vale na próxima vez que iniciá-la. **“Reproduzir”**, no editor, usa o próprio relógio dela.
 - **“+ Faixa”** e **“+ Áudio”** (um arquivo de áudio na faixa selecionada, no cursor).
 - **“Valores estáticos”**: **“Pegar os valores do programador”** (rodam enquanto a super cena está em andamento) ou **“Limpar os valores estáticos”**.
-- **Zoom** − e +.
+- **Zoom** − e +, e **ajustar**: toda a super cena à vista.
 
 ### Colocar cenas na linha do tempo
 
@@ -222,7 +222,7 @@ Em uma linha de automação: **clique** adiciona um ponto, **arrastar** o move, 
 ### Mover-se pela linha do tempo
 
 - Clicar ou arrastar na **régua** move o cursor; **clique duplo** na régua reproduz a partir dali. Clicar em uma faixa vazia também move o cursor.
-- **Ctrl+roda**: zoom. **Shift+roda**: deslocar-se no tempo. A roda sozinha sobe e desce pelas faixas.
+- **Ctrl+roda**, ou a roda sobre a régua: zoom. **Shift+roda**: deslocar-se no tempo. A roda sozinha sobe e desce pelas faixas.
 
 ### Desfazer
 
@@ -365,7 +365,7 @@ Enquanto uma cue está em fade, o cabeçalho mostra também **“Tempo ao vivo�
 - **“Carregar ▾”** (ou clique duplo em uma cue): leva a cue ao programador: **“O que o palco mostra na cue N”** ou **“Só o que a cue N muda”**. Depois, atualize-a pela barra “Editando a cue…” de Programar. **“Só alguns atributos…”** coloca só os que você escolher do que o palco mostra nessa cue (a cor da cue 3, por exemplo) por cima do que o programador tem, e ele continua editando a cue que editava.
 - **“Tirar ▾”**: com os canais do programador, **“Tirar da cue N os canais do programador (voltam a herdar)”** ou **“[Liberar] os canais do programador na cue N”** (a partir dessa cue eles voltam ao que há por baixo: outras cenas ou o valor de repouso).
 - **Copiar** para o final: **“Copiar o que a cue N muda”** ou **“Copiar todo o visual da cue N (cue de bloqueio)”**.
-- **“Número…”**: outro número para a cue selecionada. Mover uma cue muda o que as cues seguintes herdam.
+- **“Número…”**: outro número para a cue selecionada. Com várias, o da primeira: as outras seguem (10, 11…; ou 2.1, 2.2…). Você também pode arrastá-las pelo número. Mover uma cue muda o que as cues seguintes herdam.
 - **Excluir**: com **“Manter o visual das próximas cues”** marcada, o que a cue muda passa para a próxima e as seguintes ficam iguais.
 
 Em uma lista estreita (ou em um idioma com palavras longas), “Atualizar”, “Carregar” e “Tirar” ficam só com o ícone e a seta **▾**; ao passar o mouse aparece o nome deles.

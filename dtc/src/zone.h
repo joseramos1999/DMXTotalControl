@@ -113,6 +113,10 @@ public:
     Q_INVOKABLE void addFunction(quint32 fid);
     Q_INVOKABLE void removeFunction(quint32 fid);
     Q_INVOKABLE void moveFunction(int from, int to);
+    /** $fid, that this group plays, goes on playing as the scene of $other
+     *  (which has it already), as it is: its levels, held or pressed.
+     *  Nothing starts and nothing is released. One that doesn't play: nothing */
+    void handOver(quint32 fid, Zone *other);
 
     /** A press of the button of $fid, in the mode of the buttons
      *  (SceneTaps): GO starts it (a beat of one that plays), Stop stops it;

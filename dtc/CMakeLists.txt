@@ -45,6 +45,7 @@ set(SRC_FILES
     # the colours of the SHOW on the pads of the controllers
     src/ledcolours.cpp src/ledcolours.h
     src/padlights.cpp src/padlights.h
+    src/touchmenu.cpp src/touchmenu.h
     src/fixturelibrary.cpp src/fixturelibrary.h
     src/gdtfshare.cpp src/gdtfshare.h
     src/gdtfimporter.cpp src/gdtfimporter.h src/gdtfexporter.cpp src/gdtfexporter.h
@@ -96,6 +97,8 @@ set(QML_FILES
     qml/Main.qml
     qml/Theme.qml
     qml/components/AppButton.qml
+    qml/components/AppScrollBar.qml
+    qml/components/AppScrollView.qml
     qml/components/ThemedWindow.qml
     qml/components/SecondWindow.qml
     qml/components/AppFileDialog.qml
@@ -115,13 +118,20 @@ set(QML_FILES
     qml/components/StagePlan.qml
     qml/components/TextPrompt.qml
     qml/components/QrCode.qml
+    qml/components/DragScroll.qml
+    qml/components/KeepPlace.qml
     qml/components/SceneBrowser.qml
+    qml/components/SideWheel.qml
     qml/components/FxShape.qml
     qml/components/FxShapePicker.qml
     qml/components/FxMacroDialog.qml
     qml/components/PartChips.qml
     qml/components/HistoryButtons.qml
     qml/components/PartsDialog.qml
+    qml/components/ConfirmDialog.qml
+    qml/components/PlayArea.qml
+    qml/components/CutText.qml
+    qml/components/RowDrag.qml
     qml/components/FxControls.qml
     # FX ola A: the shape of an FX by name, the timing chips (FxShapePicker,
     # FxControls, the backend test)

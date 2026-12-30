@@ -20,7 +20,7 @@ Im Kopf der Seite finden Sie:
 1. Drücken Sie **„Neue Gruppe“** (oder das Feld „Gruppe hinzufügen“ am Ende der Spalten).
 2. Klicken Sie auf den Namen der Spalte, um ihn zu ändern (zum Beispiel `Wash`, `Spots`, `Stroboskope`, `Effekte`), und drücken Sie Eingabe.
 
-Die Zahnradtaste jeder Spalte öffnet ihr Menü: **„Farbe ändern“** (wechselt zur nächsten Farbe), **„Nach links“**, **„Nach rechts“** und **„Gruppe löschen“**. Sie können die Gruppe auch am Griff links neben ihrem Namen ziehen und auf einer anderen Gruppe ablegen, um deren Platz einzunehmen.
+Die Zahnradtaste jeder Spalte öffnet ihr Menü: die **Farben** (ein Klick auf eine gibt sie der Gruppe), **„Nach links“**, **„Nach rechts“** und **„Gruppe löschen“**. Sie können die Gruppe auch am Griff links neben ihrem Namen ziehen und auf einer anderen Gruppe ablegen, um deren Platz einzunehmen. Ist der Platz nicht zu sehen, ziehen Sie sie an einen Rand: Die Seite scrollt von selbst.
 
 Der Pfeil **‹** neben dem Namen **klappt** die Gruppe **ein**: Sie wird zu einem schmalen Streifen mit ihrem Namen und der Zahl der laufenden Szenen, um Platz für die anderen zu schaffen. Ihre Szenen laufen weiter. Der Pfeil **›** auf dem Streifen klappt sie wieder auf. Das wird mit der Show gespeichert. Um alle auf einmal ein- oder auszuklappen, nutzen Sie **„Gruppen einklappen“** / **„Gruppen ausklappen“** in der Kopfzeile.
 
@@ -30,7 +30,7 @@ Der Pfeil **‹** neben dem Namen **klappt** die Gruppe **ein**: Sie wird zu ein
 2. Klicken Sie in der Liste auf die gewünschten Szenen (sie werden mit ✓ markiert). Sie können nach Name oder Ordner suchen und sie nach Ordnern oder Gruppen anzeigen.
 3. Drücken Sie **„N hinzufügen“**. Ein Doppelklick auf eine Szene fügt sie direkt hinzu.
 
-Zum Umordnen fahren Sie mit der Maus über eine Kachel und ziehen sie an ihrem Griff (rechts auf der Kachel): Legen Sie sie auf einer anderen Szene ab, um sie davor einzufügen, oder in der Lücke der Spalte, um sie ans Ende zu setzen. Sie können sie in einer **anderen Gruppe** ablegen, dann wandert sie mit ihren Optionen dorthin. Im Menü der Kachel (Rechtsklick) gibt es außerdem **„Nach oben“**, **„Nach unten“** und **„Aus der Gruppe entfernen“**.
+Zum Umordnen fahren Sie mit der Maus über eine Kachel und ziehen sie an ihrem Griff (rechts auf der Kachel): Legen Sie sie auf einer anderen Szene ab, um sie davor einzufügen, oder in der Lücke der Spalte, um sie ans Ende zu setzen. Sie können sie in einer **anderen Gruppe** ablegen, dann wandert sie mit ihren Optionen dorthin. Im Menü der Kachel (Rechtsklick) gibt es außerdem **„Nach oben“**, **„Nach unten“** und **„Aus der Gruppe entfernen“**. An einem Rand scrollen die Seite und die Liste der Gruppe von selbst.
 
 > **Tipp:** Beim Aufnehmen unter Programmieren können Sie die Szene mit „Zur Gruppe hinzufügen“ direkt in eine Gruppe legen. Siehe [Aufnehmen](programar.md#aufnehmen).
 
@@ -59,6 +59,7 @@ Die Auswahlliste neben „Exklusiv“/„Mischen“ ist die Überblendzeit der G
 - **„Pro Szene“**: Jede Szene verwendet ihre eigene Ein- und Ausblendung.
 - **„Schnitt“**: ohne Überblendung.
 - **0,5 s bis 10 s**: diese Zeit für alle Szenen der Gruppe, statt ihrer eigenen.
+- **„Andere…“**: die Zeit, die Sie eingeben, in Sekunden.
 - Eine FX-Szene, die geht, bewegt sich weiter, während sie zu dem überblendet, was darunter liegt, mit dem Crossfade der Gruppe oder mit ihrer eigenen Ausblendung (auch mit „Alles stoppen mit Ausblenden“).
 
 ### Vorherige und nächste Szene

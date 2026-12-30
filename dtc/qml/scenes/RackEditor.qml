@@ -45,7 +45,7 @@ RowLayout {
             clip: true
             spacing: 3
             model: editor.items
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
 
             delegate: Rectangle {
                 required property var modelData

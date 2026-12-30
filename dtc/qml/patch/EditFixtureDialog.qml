@@ -44,18 +44,23 @@ Popup {
         numberSpin.value = fx.number || 1
         errorText.text = ""
         open()
+        Theme.edit(nameField)
     }
 
     parent: Overlay.overlay
     anchors.centerIn: parent
     width: 420
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
 
     contentItem: ColumnLayout {
         spacing: 12
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
 
         Text {
             text: qsTr("Edit fixture")
@@ -132,6 +137,7 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Cancel"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 text: qsTr("Apply")
                 primary: true
                 onClicked: {

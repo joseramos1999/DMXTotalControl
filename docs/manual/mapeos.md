@@ -283,7 +283,7 @@ En la lista de mapeos, un cuadrado muestra el color con el que se enciende cada 
 
 ### Duplicar y eliminar
 
-**«Duplicar»** crea una copia del mapeo (útil para otro dispositivo o canal) y **«Eliminar»** lo borra.
+**«Duplicar»** crea una copia del mapeo (útil para otro dispositivo o canal) y **«Eliminar»** lo borra. Antes pregunta. En la lista, **↑** y **↓** pasan de un mapeo a otro, **Supr** elimina el seleccionado y **«Buscar…»** la filtra.
 
 ## Teclado
 

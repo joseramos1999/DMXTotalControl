@@ -20,6 +20,7 @@
 import QtQuick
 import QtQuick.Controls
 import DMXTotalControl
+import DMXTotalControl.Backend
 
 /**
  * A time of a cue in a cell, in seconds: typed, or the mouse wheel once
@@ -119,7 +120,7 @@ TextField {
     HoverHandler { id: fieldHover }
     onEditingFinished: commit()
     onActiveFocusChanged: { wheelDelta = 0; if (activeFocus) selectAll() }
-    Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+    Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
     Keys.onEscapePressed: { typed = false; text = Qt.binding(() => field.shown); focus = false }
     Keys.onPressed: (event) => {
         const redo = event.matches(StandardKey.Redo)

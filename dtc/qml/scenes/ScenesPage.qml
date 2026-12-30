@@ -32,6 +32,7 @@ import DMXTotalControl.Backend
  */
 Item {
     id: page
+    objectName: "scenesPage"
 
     property int currentId: -1
     // a super scene and a cuelist use the whole width: no list of scenes
@@ -46,6 +47,13 @@ Item {
     function typeLabel(type) { return Theme.typeLabel(type) }
 
     function select(id) {
+        // (what is being typed is of the scene it leaves; the search of the
+        // list keeps the keyboard)
+        let item = page.Window.activeFocusItem
+        while (item && item !== browser && item !== page)
+            item = item.parent
+        if (item === page)
+            page.forceActiveFocus()
         currentId = id
         if (id >= 0 && browser.selectedIds.indexOf(id) < 0)
             browser.selectedIds = [id]
@@ -172,6 +180,7 @@ Item {
                 Rectangle { width: 6; height: 34; radius: 3; color: Theme.functionColor(page.info.type || "") }
                 TextField {
                     id: nameField
+                    objectName: "sceneName"
                     Layout.fillWidth: true
                     Layout.minimumWidth: 120
                     text: page.info.name || ""
@@ -381,7 +390,14 @@ Item {
     Component { id: fxEditor; FxSceneEditor { info: page.info; onEditInProgrammer: (id) => page.editInProgrammer(id)
                                               onSaved: page.message(qsTr("The programmer was saved in “%1”").arg(page.info.name || ""), false) } }
     Component { id: rackEditor; RackEditor { info: page.info } }
-    Component { id: timelineEditor; SuperSceneEditor { info: page.info; onOpenFunction: (id) => page.select(id) } }
+    /** Where each super scene was left (SuperSceneEditor.places) */
+    property var timelinePlaces: ({})
+    Connections {
+        target: Core.surface
+        // (another show: other super scenes, with the same IDs)
+        function onCleared() { page.timelinePlaces = ({}) }
+    }
+    Component { id: timelineEditor; SuperSceneEditor { places: page.timelinePlaces; info: page.info; onOpenFunction: (id) => page.select(id) } }
     Component { id: cuelistEditor; CuelistView { info: page.info; onMessage: (text) => page.message(text, true) } }
     Component {
         id: otherEditor

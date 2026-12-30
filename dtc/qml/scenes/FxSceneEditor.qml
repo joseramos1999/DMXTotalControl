@@ -78,7 +78,7 @@ RowLayout {
                 spacing: 4
                 model: editor.layers
                 boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar {}
+                ScrollBar.vertical: AppScrollBar {}
                 delegate: Rectangle {
                     id: row
                     required property var modelData
@@ -247,7 +247,7 @@ RowLayout {
                 clip: true
                 contentHeight: layerColumn.implicitHeight
                 boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar {}
+                ScrollBar.vertical: AppScrollBar {}
                 ColumnLayout {
                     id: layerColumn
                     width: parent.width - 12

@@ -71,7 +71,7 @@ Popup {
         return points
     }
 
-    onOpened: { error = ""; refreshAddress() }
+    onOpened: { error = ""; refreshAddress(); Theme.edit(nameField) }
     onLineChannelsChanged: refreshAddress()
 
     parent: Overlay.overlay
@@ -79,11 +79,15 @@ Popup {
     width: Math.min(820, parent.width - 80)
     height: Math.min(560, parent.height - 80)
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
 
     contentItem: ColumnLayout {
         spacing: 12
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
 
         Text {
             text: qsTr("LED matrix or strip")
@@ -258,6 +262,7 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Close"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 text: qsTr("Patch")
                 iconGlyph: Theme.iconPlus
                 primary: true

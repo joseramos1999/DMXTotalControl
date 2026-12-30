@@ -11,7 +11,7 @@ Es la forma más cómoda de llevar un show con cuelists: grabas las cues desde e
 De arriba abajo:
 
 - **El número** sobre el color del playback. Se ilumina mientras suena. La **×** de la derecha lo libera. Una cuelist de otro tipo lleva su etiqueta: **SUB** (submaster), **CHASE**, **TC** (timecode) u **OVR** (override).
-- **El nombre**: haz clic en él para **seleccionar** el playback (borde naranja). Un playback sin nada muestra «Vacío».
+- **El nombre**: haz clic en él para **seleccionar** el playback (borde naranja). Un playback sin nada muestra «Vacío». Arrástralo a otro hueco para mover el playback; para llevarlo a otra página, párate un momento sobre su pestaña. El clic derecho abre su menú.
 - **La cue que suena y la siguiente** («3 · Verso», «▸ 4 · Puente») y una barra con el avance del fundido. Si la siguiente es el salto de un enlace de la cue, lleva **↺** y el número del salto: «▸ 2 ↺ 1/3» es el primero de tres (ver [Cuelists](escenas.md#cuelists)). Un chase muestra antes su velocidad: «♩ 120 ▸ 4». Una cuelist timecode muestra antes su reloj: «TC 00:01:23.4 · 3 · Verso». Una cuelist parada muestra «Liberada»; una escena muestra su tipo y si está «Encendido», «Apagado» o «En pausa».
 - **Botón 1 (GO)**: la cue siguiente; si el playback está apagado, lo arranca.
 - **Botón 2 (Pausa / Atrás)**: pausa un fundido en curso; si no hay fundido, vuelve a la cue anterior.
@@ -56,7 +56,7 @@ En una cuelist normal, el fader puede ser un **fundido cruzado (A/B)** («Fader�
 - **GO** (el botón, Main GO o un mapeo) lanza la cue siguiente con su tiempo. A mitad de un recorrido, termina ese fundido con su tiempo y no lanza otra cue.
 - Seguir y Esperar de la cue siguiente esperan a que el recorrido termine. La velocidad de las cues y el tiempo en vivo no cambian el fundido que llevas a mano.
 
-Doble clic en el fader lo lleva a tope o a cero. En un fader A/B, es un recorrido entero: la cue se completa al momento.
+Doble clic en el fader lo lleva a tope o a cero. En un fader A/B, es un recorrido entero: la cue se completa al momento. Doble clic en el número del nivel: escribe el valor exacto.
 
 ## Poner algo en un playback
 

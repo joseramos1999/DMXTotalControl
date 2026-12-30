@@ -43,6 +43,8 @@ Item {
     /** (barra de pestañas · ola 1) «Personalizar la barra» is wanted (Main
      *  asks the password of the setup first when it is locked) */
     signal railWanted()
+    /** A recent show, clicked */
+    signal showWanted(string path)
     /** The pages for «Página al arrancar», in the order of the rail:
      *  { id, text } (Main.qml) */
     property var pageChoices: []
@@ -73,7 +75,10 @@ Item {
         // (w6fix: why «Elegir…» refused a folder was for that moment)
         page.backupRefusal = ""
     }
-    Component.onCompleted: rememberVersions()
+    Component.onCompleted: {
+        rememberVersions()
+        sections = titlesIn(optionsScroll.contentItem.contentItem)
+    }
 
     /** (Parte 2 · 3b) Why «Elegir…» refused the folder chosen last (Core.backup
      *  says it); empty: taken, or nothing chosen yet */
@@ -132,6 +137,21 @@ Item {
         // (a frame later: the page was just made current, laid out then)
         revealTimer.restart()
     }
+    function scrollTo(target) {
+        const flick = optionsScroll.contentItem
+        if (target && flick && flick.contentItem) {
+            const y = target.mapToItem(flick.contentItem, 0, 0).y
+            flick.contentY = Math.max(0, Math.min(y - 8, flick.contentHeight - flick.height))
+        }
+    }
+    /** The titles of the sections, in order */
+    property var sections: []
+    function titlesIn(item) {
+        let found = []
+        for (const child of item.children)
+            found = found.concat(child.isTitle ? [child] : titlesIn(child))
+        return found
+    }
     Timer {
         id: revealTimer
         interval: 60
@@ -144,10 +164,7 @@ Item {
             const target = page.flashSection === "autosave" ? autosaveTitle
                          : page.flashSection === "remote" ? remotePanel
                          : page.flashSection === "backup" ? backupTarget : null
-            if (target && flick && flick.contentItem) {
-                const y = target.mapToItem(flick.contentItem, 0, 0).y
-                flick.contentY = Math.max(0, Math.min(y - 8, flick.contentHeight - flick.height))
-            }
+            page.scrollTo(target)
             page.flashSteps = 4
             page.flashLit = target !== null
             flashTimer.restart()
@@ -171,6 +188,7 @@ Item {
     readonly property var autosaveProblem: Core.health.problems.find(p => p.source === "autosave") || null
 
     component SectionTitle: Text {
+        readonly property bool isTitle: true
         color: Theme.textDim
         font.pixelSize: Theme.fontSmall
         font.weight: Font.Bold
@@ -218,7 +236,7 @@ Item {
                 color: Theme.textDim
                 wrapMode: Text.WordWrap
             }
-            ScrollView {
+            AppScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(320, groupColumn.implicitHeight)
                 visible: Core.patch.groups.length > 0
@@ -305,8 +323,26 @@ Item {
             font.weight: Font.Bold
         }
 
-        ScrollView {
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Repeater {
+                model: page.sections
+                AppButton {
+                    required property var modelData
+                    required property int index
+                    objectName: "optionsGo" + index
+                    text: modelData.text
+                    textSize: Theme.fontSmall
+                    implicitHeight: 28
+                    onClicked: page.scrollTo(modelData)
+                }
+            }
+        }
+
+        AppScrollView {
             id: optionsScroll
+            objectName: "optionsScroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
@@ -893,13 +929,25 @@ Item {
                         SectionTitle { text: qsTr("Recent shows") }
                         Repeater {
                             model: Core.settings.recentShows
-                            delegate: Text {
+                            delegate: AbstractButton {
+                                id: recentShow
                                 required property string modelData
+                                required property int index
+                                objectName: "recentShow" + index
                                 Layout.fillWidth: true
+                                enabled: Core.settings.lockedScreens.indexOf("setup") < 0
+                                focusPolicy: Qt.NoFocus
+                                hoverEnabled: true
                                 text: modelData
-                                color: Theme.textDim
-                                elide: Text.ElideMiddle
-                                font.pixelSize: Theme.fontSmall
+                                contentItem: Text {
+                                    text: recentShow.text
+                                    color: recentShow.hovered ? Theme.accent : Theme.textDim
+                                    elide: Text.ElideMiddle
+                                    font.pixelSize: Theme.fontSmall
+                                    font.underline: recentShow.hovered
+                                }
+                                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                onClicked: page.showWanted(modelData)
                             }
                         }
                         AppButton {

@@ -59,7 +59,7 @@ Las herramientas de la barra trabajan sobre la selección:
 
 - **Editar un fixture**: selecciona uno y pulsa **«Editar»** (o doble clic). Puedes cambiar **Nombre**, **Modo**, **Universo**, **Dirección** y **Número**, y pulsar **«Aplicar»**. Con otro modo, las escenas, las cues, las paletas y los FX pasan a los canales nuevos; la ventana dice antes cuántas cambian y qué se pierde.
 - **Redireccionar varios**: selecciónalos y pulsa **«Redireccionar»**. Elige **Universo**, **Dirección inicial** y **Separación**: reciben direcciones seguidas, en el orden en que los seleccionaste (el de los números del plano).
-- **Arrastrar en la vista Canales**: elige el universo arriba y arrastra un fixture a otra dirección. La sombra se ve en verde si cabe y en rojo si los canales no están libres. Arriba se ve cuántos de los 512 canales están en uso. Doble clic en un fixture lo edita.
+- **Arrastrar en la vista Canales**: elige el universo arriba y arrastra un fixture a otra dirección. La sombra se ve en verde si cabe y en rojo si los canales no están libres. Arriba se ve cuántos de los 512 canales están en uso. Doble clic en un fixture lo edita. El clic derecho abre su menú. Para pasarlo a otro universo, párate un momento sobre el botón de ese universo sin soltarlo.
 
 Los universos se crean y se conectan a las interfaces en [Salidas](salidas.md).
 
@@ -107,6 +107,7 @@ El panel **«Grupos de fixtures»** de la izquierda los muestra con su número d
 
 - **«Renombrar»**.
 - **«Subir»** y **«Bajar»**: lo mueven en la lista.
+- **«Añadir la selección»**: suma al grupo los fixtures seleccionados que no tenía.
 - **«Sustituir por la selección»**: el grupo pasa a tener los fixtures seleccionados.
 - **«Guardar la selección aquí…»**: consulta [Selecciones](patch.md#selecciones).
 - Patrones de selección, en el orden del grupo: **«Seleccionar los impares»**, **«Seleccionar los pares»**, **«Seleccionar en orden inverso»**, **«Seleccionar la primera mitad»**, **«Seleccionar la segunda mitad»**, **«Seleccionar de los extremos al centro»** y **«Seleccionar del centro a los extremos»**.
@@ -206,7 +207,7 @@ Para que [Follow](programar.md#follow-apuntar-a-un-punto) apunte bien todas las 
 
 Selecciona fixtures y pulsa **«Límites»**:
 
-- **Dimmer**, **Pan** y **Tilt**: el rango permitido, de 0 a 100 %. Por ejemplo, un dimmer que no pase del 80 % o un tilt que no apunte al público.
+- **Dimmer**, **Pan** y **Tilt**: el rango permitido, de 0 a 100 %. Por ejemplo, un dimmer que no pase del 80 % o un tilt que no apunte al público. Mueve los extremos o escribe los números.
 - **«Invertir pan»**, **«Invertir tilt»** e **«Intercambiar pan y tilt»** (para cabezas colgadas al revés o giradas). Es una corrección física: hace que esas cabezas se muevan como las demás, y el espejo de un FX no la tiene en cuenta (consulta [El espejo](programar.md#el-espejo)). Con varios fixtures de los que solo algunos están invertidos, sale apagado con «(solo algunos)», como el botón de la barra, y al activarlo se invierten todos.
 - **«Restablecer»**: sin límites ni ejes invertidos o intercambiados.
 - **«Proteger del gran master»**: el gran master no baja ninguno de sus canales, actúe solo sobre la intensidad o sobre todos: la luz de sala, un servidor de medios, un hazer. Los masters de grupo, los dimmers de escena, el Blackout y el [fundido a negro](directo.md#fundido-a-negro) sí lo bajan. Con varios fixtures de los que solo algunos están protegidos, sale apagado con «(solo algunos)», y al activarlo se protegen todos. También está en el [menú del fixture](patch.md#seleccionar), en **Ajustes**, como interruptor: encendido cuando todos los seleccionados lo están y a medias, con cuántos (3/4), cuando solo algunos; al pulsarlo a medias, se protegen todos. En la lista, un **ancla** tras el nombre («Protegido del gran master: no baja con él»); en el plano 2D, del Patch y de Programar, un ancla abajo a la izquierda (en una barra, a su derecha). «Restablecer» no quita la protección. Se guarda con el show, en cada fixture, e [importar el patch de otro show](patch.md#importar-de-otro-show) la trae. QLC+ no la lee: allí el gran master baja el fixture.

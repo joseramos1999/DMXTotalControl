@@ -112,7 +112,7 @@ Its colour is a strip along the top (a fifth of the button); when it is on, the 
 
 ### Moving and removing
 
-In edit mode, drag a button, fader or dial to another cell of the same section to move it. To remove it, select it and press **Del** (or “Remove the button” / “Remove the fader” in the properties). **Esc** clears the selection.
+In edit mode, drag a button, fader or dial to another cell, also of another section, to move it. The mappings of a fader or a dial go with it. **Ctrl+C** and **Ctrl+V** (or “Copy” and “Paste” in the properties) copy it into another cell, also on another page. To remove it, select it and press **Del** (or “Remove the button” / “Remove the fader” in the properties). **Esc** clears the selection.
 
 ## Faders
 
@@ -202,7 +202,7 @@ In edit mode, drop a scene on a strip to put it on that playback.
 ## Pages
 
 - In edit mode, **“+ Page”** adds a page.
-- Click the name of a page to see it. The page tabs show when there is more than one page.
+- Click the name of a page to see it. The page tabs show when there is more than one page. If they don’t all fit, the mouse wheel over them scrolls them.
 - In edit mode, double-clicking a tab renames it; a right click opens **“Rename…”**, **“Move left”**, **“Move right”** and **“Delete page…”**. When you delete a page, it warns you how many sections and controls go with it (and, if it is fixed on the tab bar, that its tab goes too); **Ctrl+Z** brings it back.
 - A right click on its name, also out of edit mode, has **“Fix it on the tab bar”**: the page gets its own tab on the [sidebar](index.md#the-tab-bar), after the tabs of the program, and that is saved with the show. A fixed page has an anchor next to its name; **“Take it off the tab bar”** removes it. With the SHOW locked there is no menu.
 - Each page has an identifier of its own: its tab and its [“SHOW page”](mapeos.md#show-page) mappings follow it even if you move or rename it. An earlier version of the program opens the show without the pages fixed on the bar; if it saves it, those mappings lose their page.

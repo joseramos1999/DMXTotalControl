@@ -156,35 +156,15 @@ Rectangle {
         }
     }
 
-    MouseArea {
+    PlayArea {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
-        // a press taken away (the grid scrolls with the finger) is released
-        // too: a flash scene doesn't stay on
-        property bool leftDown: false
-        onPressed: (ev) => {
-            if (ev.button === Qt.RightButton) {
-                // (the area fills the tile: the point is the tile's too)
-                tile.contextRequested(ev.x, ev.y)
-            } else {
-                leftDown = true
-                tile.pressedDown()
-            }
-        }
-        onReleased: (ev) => {
-            if (ev.button === Qt.LeftButton && leftDown) {
-                leftDown = false
-                tile.releasedUp()
-            }
-        }
-        onCanceled: {
-            if (leftDown) {
-                leftDown = false
-                tile.releasedUp()
-            }
-        }
+        held: tile.flash
+        onDown: tile.pressedDown()
+        onUp: tile.releasedUp()
+        // (the area fills the tile: the point is the tile's too)
+        onRightPressed: (x, y) => tile.contextRequested(x, y)
     }
 }

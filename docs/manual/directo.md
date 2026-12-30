@@ -20,7 +20,7 @@ En la cabecera de la página tienes:
 1. Pulsa **«Nuevo grupo»** (o el recuadro «Añadir grupo» al final de las columnas).
 2. Haz clic en el nombre de la columna para cambiarlo (por ejemplo `Wash`, `Spots`, `Strobos`, `Efectos`) y pulsa Intro.
 
-El botón del engranaje de cada columna abre su menú: **«Cambiar color»** (pasa al siguiente color), **«Mover a la izquierda»**, **«Mover a la derecha»** y **«Eliminar grupo»**. También puedes arrastrar el grupo por el asa que hay a la izquierda de su nombre y soltarlo sobre otro grupo para ocupar su lugar.
+El botón del engranaje de cada columna abre su menú: sus **colores** (un clic en uno se lo pone al grupo), **«Mover a la izquierda»**, **«Mover a la derecha»** y **«Eliminar grupo»**. También puedes arrastrar el grupo por el asa que hay a la izquierda de su nombre y soltarlo sobre otro grupo para ocupar su lugar. Si el sitio no está a la vista, llévalo hasta un borde: la página se desplaza sola.
 
 La flecha **‹** junto al nombre **pliega** el grupo: queda una tira estrecha con su nombre y cuántas escenas suenan, para dejar sitio a los demás. Sus escenas siguen sonando. La flecha **›** de la tira lo despliega. Se guarda con el show. Para plegarlos o desplegarlos todos a la vez, usa **«Plegar grupos»** / **«Desplegar grupos»** en la cabecera.
 
@@ -30,7 +30,7 @@ La flecha **‹** junto al nombre **pliega** el grupo: queda una tira estrecha c
 2. En la lista, haz clic en las escenas que quieras (se marcan con ✓). Puedes buscar por nombre o por carpeta y verlas por carpetas o por grupos.
 3. Pulsa **«Añadir N»**. Con doble clic en una escena se añade directamente.
 
-Para reordenar, pasa el ratón por una ficha y arrástrala por su asa (a la derecha de la ficha): suéltala sobre otra escena para ponerla delante, o en el hueco de la columna para ponerla al final. Puedes soltarla en **otro grupo** y se mueve con sus opciones. En el menú de la ficha (clic derecho) también tienes **«Subir»**, **«Bajar»** y **«Quitar del grupo»**.
+Para reordenar, pasa el ratón por una ficha y arrástrala por su asa (a la derecha de la ficha): suéltala sobre otra escena para ponerla delante, o en el hueco de la columna para ponerla al final. Puedes soltarla en **otro grupo** y se mueve con sus opciones. En el menú de la ficha (clic derecho) también tienes **«Subir»**, **«Bajar»** y **«Quitar del grupo»**. Al llegar a un borde, la página y la lista del grupo se desplazan solas.
 
 > **Consejo:** al grabar desde Programar puedes meter la escena directamente en un grupo con «Añadir al grupo». Consulta [Grabar](programar.md#grabar).
 
@@ -59,6 +59,7 @@ El desplegable junto a «Exclusiva»/«Mezcla» es el tiempo de fundido del grup
 - **«Por escena»**: cada escena usa sus propios fundidos de entrada y salida.
 - **«Corte»**: sin fundido.
 - **0,5 s a 10 s**: ese tiempo para todas las escenas del grupo, en lugar de los suyos.
+- **«Otro…»**: el tiempo que escribas, en segundos.
 - Una escena FX que sale sigue moviéndose mientras funde hacia lo de debajo, con el crossfade del grupo o con su propio fundido de salida (también con «Parar todo con fundido»).
 
 ### Escena anterior y siguiente

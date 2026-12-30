@@ -63,7 +63,8 @@ Slider {
     }
 
     TapHandler {
-        onDoubleTapped: control.userSet(control.resetValue)
+        // (after the slider has seen the release: it would take it back to the pointer)
+        onDoubleTapped: Qt.callLater(control.userSet, control.resetValue)
     }
 
     // only the left button (or a touch) moves it: with a handler on it (the
@@ -72,6 +73,8 @@ Slider {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons & ~Qt.LeftButton
+        // (TouchMenu: a finger still on a slider holds its level)
+        readonly property bool holdStays: true
     }
 
     background: Rectangle {

@@ -36,6 +36,8 @@ Item {
 
     signal selectRequested(var ids, bool additive)
     signal editRequested(var fixture)
+    /** The right button on fixture $id, at $x, $y of $item */
+    signal menuRequested(int id, Item item, real x, real y)
     signal message(string text, bool isError)
 
     readonly property int columns: 32
@@ -47,6 +49,13 @@ Item {
     property var dragged: null
     property int dragStart: -1
     property int grabOffset: 0
+    /** The universe whose button it is over (it shows after a moment), -1: none */
+    property int overUniverse: -1
+    Timer {
+        interval: 500
+        running: grid.overUniverse >= 0 && grid.overUniverse !== grid.universe
+        onTriggered: grid.universe = grid.overUniverse
+    }
     readonly property bool dragValid: dragged !== null && rangeFree(dragStart, dragged.channels, dragged.id)
 
     function fixtureAt(channel) {
@@ -93,10 +102,12 @@ Item {
             Layout.fillWidth: true
             spacing: 4
             Repeater {
+                id: universeButtons
                 model: Core.io.universes
                 delegate: AppButton {
                     required property var modelData
                     required property int index
+                    objectName: "gridUniverse" + index
                     text: modelData.name
                     implicitHeight: 28
                     highlighted: grid.universe === index
@@ -113,6 +124,7 @@ Item {
 
         Item {
             id: area
+            objectName: "gridChannels"
             Layout.fillWidth: true
             Layout.fillHeight: true
 
@@ -196,15 +208,36 @@ Item {
             }
 
             MouseArea {
+                id: gridMouse
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 property int pressChannel: -1
+                property point from
+                // (a hand trembles on a click: it goes further to drag)
+                property bool pulled: false
                 function channelAt(x, y) {
                     let col = Math.max(0, Math.min(grid.columns - 1, Math.floor(x / grid.cellWidth)))
                     let row = Math.max(0, Math.min(512 / grid.columns - 1, Math.floor(y / grid.cellHeight)))
                     return row * grid.columns + col
                 }
+                function universeAt(x, y) {
+                    for (let i = 0; i < universeButtons.count; i++) {
+                        const button = universeButtons.itemAt(i)
+                        if (button.contains(button.mapFromItem(gridMouse, x, y)))
+                            return i
+                    }
+                    return -1
+                }
                 onPressed: (ev) => {
+                    if (ev.button === Qt.RightButton) {
+                        const under = grid.fixtureAt(channelAt(ev.x, ev.y))
+                        if (under !== null && !pulled)
+                            grid.menuRequested(under.id, gridMouse, ev.x, ev.y)
+                        return
+                    }
                     pressChannel = channelAt(ev.x, ev.y)
+                    from = Qt.point(ev.x, ev.y)
+                    pulled = false
                     let f = grid.fixtureAt(pressChannel)
                     if (f !== null && !(ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier))) {
                         grid.grabOffset = pressChannel - (f.address - 1)
@@ -213,26 +246,39 @@ Item {
                     }
                 }
                 onPositionChanged: (ev) => {
-                    if (grid.dragged !== null)
+                    pulled = pulled || Math.hypot(ev.x - from.x, ev.y - from.y) > 6
+                    if (grid.dragged !== null && pulled) {
                         grid.dragStart = channelAt(ev.x, ev.y) - grid.grabOffset
+                        grid.overUniverse = universeAt(ev.x, ev.y)
+                    }
                 }
                 onReleased: (ev) => {
+                    if (ev.button === Qt.RightButton)
+                        return
                     let f = grid.dragged
-                    if (f !== null && grid.dragStart !== f.address - 1) {
-                        if (grid.dragValid)
-                            Core.patch.setFixtureAddress(f.id, grid.universe, grid.dragStart + 1)
-                        else
+                    if (f !== null && grid.overUniverse >= 0) {
+                        // (on the button of a universe: no channel to go to)
+                    } else if (f !== null && (grid.dragStart !== f.address - 1 || grid.universe !== f.universe)) {
+                        if (!grid.dragValid)
                             grid.message(qsTr("Channels %1 to %2 are not free").arg(grid.dragStart + 1).arg(grid.dragStart + f.channels), true)
+                        else if (Core.patch.setFixtureAddress(f.id, grid.universe, grid.dragStart + 1))
+                            grid.message(qsTr("“%1” starts at channel %2 now").arg(f.name).arg(grid.dragStart + 1), false)
                     } else {
                         let hit = grid.fixtureAt(pressChannel)
                         grid.selectRequested(hit !== null ? [hit.id] : [], (ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0)
                     }
+                    letGo()
+                }
+                onCanceled: letGo()
+                function letGo() {
                     grid.dragged = null
                     grid.dragStart = -1
+                    grid.overUniverse = -1
+                    pulled = false
                 }
                 onDoubleClicked: (ev) => {
                     let f = grid.fixtureAt(channelAt(ev.x, ev.y))
-                    if (f !== null)
+                    if (f !== null && ev.button === Qt.LeftButton)
                         grid.editRequested(f)
                 }
             }

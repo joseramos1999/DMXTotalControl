@@ -20,7 +20,7 @@ Dans l’en-tête de la page, vous avez :
 1. Appuyez sur **« Nouveau groupe »** (ou sur le cadre « Ajouter un groupe » au bout des colonnes).
 2. Cliquez sur le nom de la colonne pour le changer (par exemple `Wash`, `Spots`, `Strobos`, `Effets`) et appuyez sur Entrée.
 
-Le bouton en forme d’engrenage de chaque colonne ouvre son menu : **« Changer de couleur »** (passe à la couleur suivante), **« Déplacer à gauche »**, **« Déplacer à droite »** et **« Supprimer le groupe »**. Vous pouvez aussi faire glisser le groupe par la poignée à gauche de son nom et le déposer sur un autre groupe pour prendre sa place.
+Le bouton en forme d’engrenage de chaque colonne ouvre son menu : ses **couleurs** (un clic sur l’une la donne au groupe), **« Déplacer à gauche »**, **« Déplacer à droite »** et **« Supprimer le groupe »**. Vous pouvez aussi faire glisser le groupe par la poignée à gauche de son nom et le déposer sur un autre groupe pour prendre sa place. Si la place n’est pas visible, amenez-le à un bord : la page défile toute seule.
 
 La flèche **‹** à côté du nom **replie** le groupe : il devient une bande étroite avec son nom et le nombre de scènes qui jouent, pour laisser de la place aux autres. Ses scènes continuent de jouer. La flèche **›** de la bande le déplie. C’est enregistré avec le show. Pour les replier ou les déplier tous d’un coup, utilisez **« Replier les groupes »** / **« Déplier les groupes »** dans l’en-tête.
 
@@ -30,7 +30,7 @@ La flèche **‹** à côté du nom **replie** le groupe : il devient une bande
 2. Dans la liste, cliquez sur les scènes que vous voulez (elles sont cochées d’un ✓). Vous pouvez chercher par nom ou par dossier, et les afficher par dossiers ou par groupes.
 3. Appuyez sur **« Ajouter N »**. Un double-clic sur une scène l’ajoute directement.
 
-Pour réordonner, survolez une tuile et faites-la glisser par sa poignée (à droite de la tuile) : déposez-la sur une autre scène pour la placer devant, ou dans l’espace vide de la colonne pour la placer à la fin. Vous pouvez la déposer dans **un autre groupe** : elle s’y déplace avec ses options. Dans le menu de la tuile (clic droit), vous avez aussi **« Monter »**, **« Descendre »** et **« Retirer du groupe »**.
+Pour réordonner, survolez une tuile et faites-la glisser par sa poignée (à droite de la tuile) : déposez-la sur une autre scène pour la placer devant, ou dans l’espace vide de la colonne pour la placer à la fin. Vous pouvez la déposer dans **un autre groupe** : elle s’y déplace avec ses options. Dans le menu de la tuile (clic droit), vous avez aussi **« Monter »**, **« Descendre »** et **« Retirer du groupe »**. À un bord, la page et la liste du groupe défilent toutes seules.
 
 > **Conseil :** quand vous enregistrez depuis Programmer, vous pouvez mettre la scène directement dans un groupe avec « Ajouter au groupe ». Voir [Enregistrer](programar.md#enregistrer).
 
@@ -59,6 +59,7 @@ La liste déroulante à côté de « Exclusif »/« Mélange » est le temps
 - **« Par scène »** : chaque scène utilise ses propres fondus d’entrée et de sortie.
 - **« Cut »** : sans fondu.
 - **0,5 s à 10 s** : ce temps pour toutes les scènes du groupe, à la place des leurs.
+- **« Autre… »** : le temps que vous saisissez, en secondes.
 - Une scène FX qui sort continue de bouger pendant qu’elle fond vers ce qui est dessous, avec le crossfade du groupe ou avec son propre fondu de sortie (aussi avec « Tout arrêter en fondu »).
 
 ### Scène précédente et suivante

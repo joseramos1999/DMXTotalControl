@@ -199,7 +199,7 @@ Popup {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: dialog.lists
-                ScrollBar.vertical: ScrollBar { policy: listView.contentHeight > listView.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
+                ScrollBar.vertical: AppScrollBar {}
                 delegate: Rectangle {
                     id: row
                     required property var modelData

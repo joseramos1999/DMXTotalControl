@@ -1150,8 +1150,45 @@ ThemedWindow {
         }, "close")
     }
 
+    property int beforeFullScreen: Window.Windowed
     function setFullScreen(enable) {
-        window.visibility = enable ? Window.FullScreen : Window.Windowed
+        if (enable && window.visibility !== Window.FullScreen)
+            beforeFullScreen = window.visibility === Window.Maximized ? Window.Maximized : Window.Windowed
+        window.visibility = enable ? Window.FullScreen : beforeFullScreen
+    }
+    /** How it shows, or showed before it was minimized */
+    property int shownAs: Window.Windowed
+    onVisibilityChanged: if (visibility !== Window.Minimized && visibility !== Window.Hidden) shownAs = visibility
+    /** The place $was is on the screen $s (its title bar can be taken) */
+    function placeOn(was, s) {
+        const middle = was.x + was.width / 2, top = was.y + 20
+        return middle >= s.virtualX && middle < s.virtualX + s.width && top >= s.virtualY && top < s.virtualY + s.height
+    }
+    /** The window where it was the last time (on a screen that isn't there
+     *  any more: where Windows puts it) */
+    function comeBack() {
+        const was = Core.settings.mainWindow
+        if (was.width > 0 && was.height > 0) {
+            width = was.width
+            height = was.height
+            if (Application.screens.some(s => placeOn(was, s))) {
+                x = was.x
+                y = was.y
+            }
+        }
+        if (was.maximized)
+            visibility = Window.Maximized
+    }
+    function keepPlace() {
+        const how = shownAs === Window.FullScreen ? beforeFullScreen : shownAs
+        const kept = Object.assign({}, Core.settings.mainWindow, { maximized: how === Window.Maximized })
+        if (visibility === Window.Windowed)
+            Object.assign(kept, { x: x, y: y, width: width, height: height })
+        // (full size on another screen than that place: it comes back to it)
+        else if (visibility !== Window.Minimized && !placeOn(kept, screen))
+            Object.assign(kept, { x: screen.virtualX + 40, y: screen.virtualY + 40,
+                                  width: Math.min(kept.width || 1440, screen.width - 80), height: Math.min(kept.height || 900, screen.height - 80) })
+        Core.settings.mainWindow = kept
     }
 
     // the show given to open (or the last one) couldn't be opened, or it
@@ -1185,9 +1222,11 @@ ThemedWindow {
             return
         }
         secondWindow.leave()
+        keepPlace()
     }
 
     Component.onCompleted: {
+        comeBack()
         // the SHOW full screen at startup, locked as a kiosk if asked
         if (Core.settings.startShowFullScreen) {
             currentPage = pageShow
@@ -1329,22 +1368,11 @@ ThemedWindow {
     Shortcut { sequence: "G"; enabled: window.currentPage !== window.pageShow; onActivated: Core.drive.beatGo() }
     Shortcut { sequence: "Ctrl+Right"; onActivated: Core.zones.nextAll() }
     Shortcut { sequence: "Ctrl+Left"; onActivated: Core.zones.previousAll() }
-    /** The keyboard focus is in a popup (a menu, a dialog, a prompt), or on a
-     *  drop-down list open (the list doesn't take the keyboard: its combo box
-     *  keeps it, and closes it with Esc) */
-    function focusInPopup() {
-        for (let item = window.activeFocusItem; item; item = item.parent) {
-            if (item === Overlay.overlay || (item instanceof ComboBox && item.popup.visible))
-                return true
-        }
-        return false
-    }
-    // while learning a mapping, Esc only cancels it; Record armed, it disarms
-    // it; groups isolated on the plan of the Patch or of «Programar», it ends
-    // that (the next Esc stops all), but not from a menu, a drop-down list or
-    // a dialog of the page: there Esc closes it (else the isolation went
-    // behind the popup still open, and a second Esc stopped all). While Stop
-    // all fades, Esc always stops at once (as its button says)
+    // while learning a mapping, Esc only cancels it; a menu, a list or a
+    // dialog open, it closes it; Record armed, it disarms it; groups isolated
+    // on the plan of the Patch or of «Programar», it ends that (the next Esc
+    // stops all). While Stop all fades, Esc always stops at once (as its
+    // button says)
     readonly property bool isolationOnPage: !Core.stopFading
                                             && ((window.currentPage === window.pagePatch && patchPage.isolatedGroupIds.length > 0)
                                                 || (window.programShown && Core.programmer.isolatedGroups.length > 0))
@@ -1352,8 +1380,6 @@ ThemedWindow {
     Shortcut {
         sequence: "Esc"
         context: Qt.ApplicationShortcut
-        enabled: !(window.isolationOnPage
-                   && !Core.mapping.learnMode && !playbacksPage.recordArmed && window.focusInPopup())
         onActivated: {
             // (from the second window, nothing of this one is in its way: only
             // what is being learnt, and Record of its own playbacks)
@@ -1362,8 +1388,12 @@ ThemedWindow {
             if (here && holdDialog.opened) holdDialog.close()
             else if (Core.mapping.pendingTarget.target !== undefined) Core.mapping.cancelLearn()
             else if (Core.mapping.learnMode) Core.mapping.learnMode = false
+            // (a dialog, a menu or a list open closes; a field being written
+            // goes back to what it said)
+            else if (!Core.stopFading && Core.mapping.takeEsc(here ? window : secondWindow)) return
             else if (!here && secondWindow.takeEsc()) return
             else if (here && playbacksPage.recordArmed) playbacksPage.recordArmed = false
+            else if (here && !Core.stopFading && window.currentPage === window.pageShow && showPage.takeEsc()) return
             else if (window.isolationOnPage && window.currentPage === window.pagePatch) patchPage.endIsolation()
             else if (window.isolationOnPage && window.programShown) Core.programmer.endIsolation()
             else {
@@ -1931,15 +1961,16 @@ ThemedWindow {
                 id: fileButtons
                 visible: !window.locked
                 spacing: 2
-                enabled: !window.setupLocked
-                AppButton { iconGlyph: Theme.iconFile; flat: true; ToolTip.text: qsTr("New show (Ctrl+N)"); ToolTip.visible: hovered; onClicked: window.whenSaved(() => Core.newShow(), "new") }
-                AppButton { iconGlyph: Theme.iconOpen; flat: true; ToolTip.text: qsTr("Open (Ctrl+O)"); ToolTip.visible: hovered; onClicked: window.whenSaved(() => openDialog.start(), "open") }
+                // (the setup locked: only Save, as Ctrl+S)
+                AppButton { iconGlyph: Theme.iconFile; flat: true; enabled: !window.setupLocked; ToolTip.text: qsTr("New show (Ctrl+N)"); ToolTip.visible: hovered; onClicked: window.whenSaved(() => Core.newShow(), "new") }
+                AppButton { objectName: "openButton"; iconGlyph: Theme.iconOpen; flat: true; enabled: !window.setupLocked; ToolTip.text: qsTr("Open (Ctrl+O)"); ToolTip.visible: hovered; onClicked: window.whenSaved(() => openDialog.start(), "open") }
                 AppButton {
                     id: recentButton
                     text: "▾"
                     flat: true
-                    enabled: Core.settings.recentShows.length > 0 || window.exampleShows.length > 0
-                             || Core.startup.asideCopies.length > 0 || Core.versions.count > 0
+                    enabled: !window.setupLocked
+                             && (Core.settings.recentShows.length > 0 || window.exampleShows.length > 0
+                                 || Core.startup.asideCopies.length > 0 || Core.versions.count > 0)
                     ToolTip.text: qsTr("Recent shows, previous versions and examples")
                     // (not under the menu it opens below it)
                     ToolTip.visible: hovered && !recentMenu.visible
@@ -2079,9 +2110,10 @@ ThemedWindow {
                         }
                     }
                 }
-                AppButton { iconGlyph: Theme.iconSave; flat: true; ToolTip.text: qsTr("Save (Ctrl+S)"); ToolTip.visible: hovered; onClicked: window.saveOrAsk() }
+                AppButton { objectName: "saveButton"; iconGlyph: Theme.iconSave; flat: true; ToolTip.text: qsTr("Save (Ctrl+S)"); ToolTip.visible: hovered; onClicked: window.saveOrAsk() }
                 AppButton {
                     text: window.compactBar ? "" : qsTr("Save as…")
+                    enabled: !window.setupLocked
                     iconGlyph: window.compactBar ? Theme.iconSaveAs : ""
                     flat: true
                     ToolTip.text: qsTr("Save as… (Ctrl+Shift+S)")
@@ -2385,10 +2417,14 @@ ThemedWindow {
                     }
                     HSlider {
                         id: gmSlider
+                        objectName: "grandMaster"
                         fillColor: Core.grandMaster < 255 ? Theme.warning : Theme.accent
                         Layout.fillWidth: true
                         from: 0; to: 255; stepSize: 1
                         value: Core.grandMaster
+                        resetValue: 255
+                        // (a click on it leaves the keys to the page: the letters of the SHOW)
+                        focusPolicy: Qt.TabFocus
                         onMoved: Core.grandMaster = value
                         MapTarget { target: ({ target: "grandMaster" }) }
                     }
@@ -2471,6 +2507,7 @@ ThemedWindow {
                     onClicked: firesPopup.opened ? firesPopup.close() : firesPopup.open()
                     EffectsPopup {
                         id: firesPopup
+                        objectName: "effectsPopup"
                         y: armMore.height + 6
                         x: armMore.width - width
                         locked: window.locked
@@ -2516,6 +2553,7 @@ ThemedWindow {
                 iconGlyph: Theme.iconStop
                 accentColor: Theme.danger
                 primary: true
+                objectName: "stopAllButton"
                 onClicked: Core.stopAll()
                 // (Stop all with a fade: Esc again stops at once)
                 ToolTip.text: Core.stopFading ? qsTr("Fading out: Esc again stops at once")
@@ -3177,6 +3215,7 @@ ThemedWindow {
                     mixerView: window.showMixer
                     onEditScene: (id) => { Core.programmer.loadScene(id); window.currentPage = window.pageProgram }
                     onOpenScene: (id) => { scenesPage.select(id); window.currentPage = window.pageScenes }
+                    onMessage: (text, isError) => window.showMessage(text, isError)
                 }
                 ShowPage {
                     id: showPage
@@ -3190,6 +3229,7 @@ ThemedWindow {
                     // (barra de pestañas · ola 3) «Fijar en la barra de pestañas»
                     onPinWanted: (id, pin) => window.hideTab("show:" + id, !pin)
                     onWindowWanted: window.openInWindow("show")
+                    onMessage: (text, isError) => window.showMessage(text, isError)
                 }
                 ProgrammerPage {
                     id: programmerPage
@@ -3237,6 +3277,10 @@ ThemedWindow {
                     onManualWanted: helpPanel.show("index")
                     onHelpWanted: (name) => helpPanel.show(name)
                     onGuideWanted: firstSteps.start()
+                    onShowWanted: (path) => {
+                        const url = Core.localFileUrl(path)
+                        window.whenSaved(() => window.openShow(url), "open")
+                    }
                     onShowFixturesWanted: window.showShowFixtures()
                     onCrashReportWanted: crashReportDialog.openChooser()
                 }
@@ -3543,6 +3587,7 @@ ThemedWindow {
     // below the top bar: blackout and stop all stay at hand
     HelpPanel {
         id: helpPanel
+        objectName: "helpPanel"
         y: window.header ? window.header.height : 0
         height: window.height - y
         // (Parte 2 · 6: never with the panel of the check)

@@ -219,6 +219,7 @@ Item {
     }
 
     onFidChanged: { cueModel.clear(); selected = []; refresh() }
+    onCurrentChanged: if (current >= 0) list.positionViewAtIndex(current, ListView.Contain)
     Component.onCompleted: refresh()
 
     Connections {
@@ -563,11 +564,12 @@ Item {
                         }
                     }
                     AppButton {
+                        objectName: "cueNumber"
                         text: qsTr("Number…")
                         flat: true
                         implicitHeight: 30
                         enabled: view.current >= 0
-                        ToolTip.text: qsTr("Give the selected cue another number (also a point cue: 2.5)")
+                        ToolTip.text: qsTr("Give the selected cues other numbers (also point cues: 2.5)")
                         ToolTip.visible: hovered
                         ToolTip.delay: 500
                         onClicked: view.askNumber(view.current)
@@ -689,18 +691,28 @@ Item {
 
                 ListView {
                     id: list
+                    objectName: "cueList"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
                     spacing: 3
                     boundsBehavior: Flickable.StopAtBounds
                     model: cueModel
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
+                    // (the selection goes with its cues: refresh())
+                    RowDrag {
+                        id: cueDrag
+                        list: list
+                        onDropped: (from, before) => Core.cuelists.moveCues(view.fid, view.targets(from), before)
+                    }
 
                     delegate: Rectangle {
                         id: row
                         required property int index
                         required property var model
+                        objectName: "cue" + index
+                        // (out of sight while it is dragged: the press is still its own)
+                        ListView.delayRemove: cueGrip.pressed
                         readonly property bool isSelected: view.selected.indexOf(index) >= 0
                         readonly property bool isLive: !!view.status.running && view.status.cue === index
                         readonly property bool isNext: view.status.next === index && !isLive
@@ -748,7 +760,8 @@ Item {
                             anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                             spacing: 8
 
-                            // number: double click gives it another one; a pen: it is in the programmer
+                            // number: the grip of the cue, and a double click gives it another
+                            // one; a pen: it is in the programmer
                             Item {
                                 Layout.preferredWidth: view.wCue; Layout.minimumWidth: view.wCue; Layout.maximumWidth: view.wCue
                                 Layout.fillHeight: true
@@ -771,7 +784,15 @@ Item {
                                     color: Theme.functionColor("Cuelist")
                                 }
                                 MouseArea {
+                                    id: cueGrip
+                                    objectName: "cueGrip"
                                     anchors.fill: parent
+                                    preventStealing: true
+                                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                                    onPressed: (ev) => cueDrag.press(row.index, cueGrip, ev)
+                                    onPositionChanged: (ev) => { if (pressed) cueDrag.move(cueGrip, ev) }
+                                    onReleased: cueDrag.release()
+                                    onCanceled: cueDrag.cancel()
                                     onClicked: (ev) => view.select(row.index, ev.modifiers)
                                     onDoubleClicked: view.askNumber(row.index)
                                     ToolTip.text: qsTr("In the programmer: Update stores the changes")
@@ -806,7 +827,7 @@ Item {
                                 }
                                 onEditingFinished: if (text !== row.model.name) Core.cuelists.setCueName(view.fid, row.index, text)
                                 Keys.onPressed: (event) => view.historyKey(event, nameField)
-                                Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+                                Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
                                 Keys.onEscapePressed: { text = Qt.binding(() => row.model.name); focus = false }
                             }
                             // trigger: GO, Follow (after the cue before ends) or Wait (after its
@@ -1044,7 +1065,7 @@ Item {
                                 }
                                 onEditingFinished: if (text !== row.model.note) Core.cuelists.setCueNote(view.fid, row.index, text)
                                 Keys.onPressed: (event) => view.historyKey(event, noteField)
-                                Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+                                Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
                                 Keys.onEscapePressed: { text = Qt.binding(() => row.model.note); focus = false }
                             }
                         }
@@ -1133,6 +1154,16 @@ Item {
     function askNumber(index) {
         if (index < 0 || index >= cues.length)
             return
+        const several = targets(index).slice().sort((a, b) => a - b)
+        if (several.length > 1) {
+            numberPrompt.ask(qsTr("Number of the first of the %n cues (10: 10, 11…; 2.1: 2.1, 2.2…)", "", several.length),
+                             cues[several[0]].number, (text) => {
+                const error = Core.cuelists.renumberCues(view.fid, several, text)
+                if (error.length > 0)
+                    view.message(error)
+            })
+            return
+        }
         numberPrompt.ask(qsTr("New number for cue %1").arg(cues[index].number), cues[index].number, (text) => {
             const error = Core.cuelists.renumber(view.fid, index, text)
             if (error.length > 0) {

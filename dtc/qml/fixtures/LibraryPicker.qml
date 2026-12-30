@@ -77,7 +77,7 @@ Popup {
                     anchors { fill: parent; margins: 4 }
                     clip: true
                     model: picker.allManufacturers.filter(m => m.toLowerCase().indexOf(search.text.toLowerCase()) >= 0)
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
                     delegate: ItemDelegate {
                         required property string modelData
                         width: manufList.width
@@ -98,7 +98,7 @@ Popup {
                     clip: true
                     model: picker.manufacturer.length
                            ? Core.patch.models(picker.manufacturer).filter(m => m !== "Generic Dimmer") : []
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
                     delegate: ItemDelegate {
                         required property string modelData
                         width: modelList.width

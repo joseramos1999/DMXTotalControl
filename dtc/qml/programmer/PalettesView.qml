@@ -55,185 +55,201 @@ Item {
 
     Timer { id: noticeTimer; interval: 3000; onTriggered: view.notice = "" }
 
-    RowLayout {
+    // (each pool as wide as two palettes, at least: in a narrow window they go by)
+    Flickable {
+        id: poolsView
+        objectName: "palettePools"
         anchors.fill: parent
-        spacing: 8
+        contentWidth: Math.max(width, view.types.length * 202 - 8)
+        contentHeight: height
+        clip: true
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        interactive: contentWidth > width
+        ScrollBar.horizontal: AppScrollBar {}
+        SideWheel { scrolls: poolsView }
 
-        Repeater {
-            model: view.types
+        RowLayout {
+            width: poolsView.contentWidth
+            height: poolsView.height - (poolsView.interactive ? 12 : 0)
+            spacing: 8
 
-            // one pool of palettes
-            Rectangle {
-                id: pool
-                required property var modelData
-                readonly property var palettes: Core.palettes.palettes.filter(p => p.type === modelData.type)
-                readonly property int recordable: Core.palettes.recordable[modelData.type] || 0
-                // (every attribute: "the all values" doesn't read)
-                readonly property bool isAll: modelData.type === "all"
+            Repeater {
+                model: view.types
 
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredWidth: 1000
-                radius: Theme.radius
-                color: Theme.background
-                border.color: Theme.border
+                // one pool of palettes
+                Rectangle {
+                    id: pool
+                    required property var modelData
+                    readonly property var palettes: Core.palettes.palettes.filter(p => p.type === modelData.type)
+                    readonly property int recordable: Core.palettes.recordable[modelData.type] || 0
+                    // (every attribute: "the all values" doesn't read)
+                    readonly property bool isAll: modelData.type === "all"
 
-                ColumnLayout {
-                    anchors { fill: parent; margins: 8 }
-                    spacing: 8
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 1000
+                    radius: Theme.radius
+                    color: Theme.background
+                    border.color: Theme.border
 
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-                        IconLabel { icon: pool.modelData.icon; size: 12; color: Theme.readable(pool.modelData.color, Theme.background) }
-                        Text {
+                    ColumnLayout {
+                        anchors { fill: parent; margins: 8 }
+                        spacing: 8
+
+                        RowLayout {
                             Layout.fillWidth: true
-                            text: pool.modelData.name
-                            color: Theme.text
-                            font.weight: Font.Bold
-                            elide: Text.ElideRight
-                        }
-                        AppButton {
-                            iconGlyph: Theme.iconPlus
-                            text: pool.width >= 240 ? qsTr("Record") : ""
-                            // (a narrow pool: the icon, so its name shows)
-                            implicitHeight: 26
-                            enabled: pool.recordable > 0
-                            ToolTip.text: pool.isAll
-                                ? (pool.recordable > 0 ? qsTr("Record every value of the selection, except the maintenance channels, as a new palette")
-                                                       : qsTr("Set some values on the selection first"))
-                                : pool.recordable > 0
-                                ? qsTr("Record the %1 values of the selection as a new palette").arg(view.inText(pool.modelData.name))
-                                : qsTr("Set some %1 values on the selection first").arg(view.inText(pool.modelData.name))
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 400
-                            onClicked: {
-                                const id = Core.palettes.record(pool.modelData.type)
-                                if (id > 0)
-                                    view.say(qsTr("Recorded %1: the scenes you record now follow it").arg(Core.palettes.palette(id).name))
-                            }
-                        }
-                    }
-
-                    Flickable {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        contentHeight: tiles.height
-                        boundsBehavior: Flickable.StopAtBounds
-                        ScrollBar.vertical: ScrollBar {}
-
-                        Flow {
-                            id: tiles
-                            width: parent.width
                             spacing: 6
-
-                            Repeater {
-                                model: pool.palettes
-
-                                Rectangle {
-                                    id: tile
-                                    required property var modelData
-                                    // on the selection: 2 all of it, 1 some
-                                    readonly property int level: Core.palettes.states[String(modelData.id)] || 0
-                                    readonly property color swatch: modelData.color.length > 0 ? modelData.color : pool.modelData.color
-                                    // a wide swatch: a colour palette, or an "all" palette with a colour
-                                    readonly property bool wide: pool.modelData.type === "colour" || (pool.isAll && modelData.color.length > 0)
-
-                                    width: Math.max(86, (tiles.width - 6) / 2)
-                                    height: 54
-                                    radius: Theme.radiusSmall
-                                    color: level === 2 ? Qt.alpha(Theme.accent, 0.35)
-                                         : tileMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised
-                                    border.color: level > 0 ? Theme.accent : Theme.border
-                                    border.width: level > 0 ? 2 : 1
-
-                                    // the colour of the palette, or of its type
-                                    Rectangle {
-                                        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 4 }
-                                        width: tile.wide ? 14 : 4
-                                        radius: 3
-                                        color: tile.swatch
-                                        opacity: Theme.lightLevel
-                                        border.color: Theme.edgeFor(tile.swatch, tile.color)
-                                    }
-                                    Text {
-                                        anchors { right: parent.right; top: parent.top; margins: 5 }
-                                        text: pool.modelData.word + " " + tile.modelData.number
-                                        color: Theme.textFaint
-                                        font.family: Theme.monoFamily
-                                        font.pixelSize: 9
-                                    }
-                                    Text {
-                                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom
-                                                  leftMargin: tile.wide ? 24 : 14; rightMargin: 6; bottomMargin: 6 }
-                                        text: tile.modelData.name
-                                        color: Theme.text
-                                        font.pixelSize: Theme.fontSmall + 1
-                                        font.weight: Font.DemiBold
-                                        elide: Text.ElideRight
-                                    }
-                                    // used by scenes: they follow it
-                                    IconLabel {
-                                        visible: tile.modelData.scenes > 0
-                                        anchors { left: parent.left; top: parent.top; leftMargin: tile.wide ? 24 : 14; topMargin: 6 }
-                                        icon: Theme.iconLink
-                                        size: 9
-                                        color: Theme.textFaint
-                                    }
-
-                                    // it aims at a point of the plan
-                                    IconLabel {
-                                        visible: tile.modelData.aims
-                                        anchors { left: parent.left; top: parent.top; topMargin: 6
-                                                  leftMargin: (tile.wide ? 24 : 14) + (tile.modelData.scenes > 0 ? 14 : 0) }
-                                        icon: Theme.iconTarget
-                                        size: 9
-                                        color: tile.modelData.unreached > 0 ? Theme.warning : Theme.textFaint
-                                    }
-
-                                    MouseArea {
-                                        id: tileMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                        cursorShape: Qt.PointingHandCursor
-                                        // (not over its menu: that one opens beside the pointer)
-                                        ToolTip.visible: containsMouse && !paletteMenu.visible
-                                        ToolTip.delay: 700
-                                        ToolTip.text: qsTr("%1 — recorded on %n fixture(s)", "", tile.modelData.fixtures).arg(tile.modelData.name)
-                                                      + (tile.modelData.spread > 0 ? "\n" + qsTr("Spread over %n more fixture(s)", "", tile.modelData.spread) : "")
-                                                      + (tile.modelData.aims ? "\n" + qsTr("Aims at a point of the plan: it follows its heads when they move") : "")
-                                                      + (tile.modelData.unreached > 0 ? "\n" + qsTr("%n head(s) can't reach the point", "", tile.modelData.unreached) : "")
-                                                      + (tile.modelData.scenes > 0 ? "\n" + qsTr("Used by %n scene(s): they change with it", "", tile.modelData.scenes) : "")
-                                                      + "\n" + qsTr("Click: on the selection · Right click: update, load, rename…")
-                                        onClicked: (mouse) => {
-                                            if (mouse.button === Qt.RightButton) {
-                                                paletteMenu.palette = tile.modelData
-                                                paletteMenu.kind = pool.modelData
-                                                paletteMenu.popupAt(tileMouse, mouse.x, mouse.y)
-                                            } else if (!view.hasSelection) {
-                                                view.say(qsTr("Select fixtures first"))
-                                            } else if (Core.palettes.apply(tile.modelData.id) === 0) {
-                                                view.say(qsTr("%1 doesn't apply to the selected fixtures").arg(tile.modelData.name))
-                                            }
-                                        }
-                                    }
-
-                                    MapTarget { target: ({ target: "palette", paletteId: tile.modelData.id, groupId: -1 }) }
+                            IconLabel { icon: pool.modelData.icon; size: 12; color: Theme.readable(pool.modelData.color, Theme.background) }
+                            Text {
+                                Layout.fillWidth: true
+                                text: pool.modelData.name
+                                color: Theme.text
+                                font.weight: Font.Bold
+                                elide: Text.ElideRight
+                            }
+                            AppButton {
+                                iconGlyph: Theme.iconPlus
+                                text: pool.width >= 240 ? qsTr("Record") : ""
+                                // (a narrow pool: the icon, so its name shows)
+                                implicitHeight: 26
+                                enabled: pool.recordable > 0
+                                ToolTip.text: pool.isAll
+                                    ? (pool.recordable > 0 ? qsTr("Record every value of the selection, except the maintenance channels, as a new palette")
+                                                           : qsTr("Set some values on the selection first"))
+                                    : pool.recordable > 0
+                                    ? qsTr("Record the %1 values of the selection as a new palette").arg(view.inText(pool.modelData.name))
+                                    : qsTr("Set some %1 values on the selection first").arg(view.inText(pool.modelData.name))
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 400
+                                onClicked: {
+                                    const id = Core.palettes.record(pool.modelData.type)
+                                    if (id > 0)
+                                        view.say(qsTr("Recorded %1: the scenes you record now follow it").arg(Core.palettes.palette(id).name))
                                 }
                             }
                         }
 
-                        Text {
-                            anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 8 }
-                            visible: pool.palettes.length === 0
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.WordWrap
-                            text: pool.isAll ? qsTr("Set the look of the selection and press Record: the palette keeps every value")
-                                             : qsTr("Set the %1 of the selection and press Record").arg(view.inText(pool.modelData.name))
-                            color: Theme.textFaint
-                            font.pixelSize: Theme.fontSmall
+                        Flickable {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            contentHeight: tiles.height
+                            boundsBehavior: Flickable.StopAtBounds
+                            ScrollBar.vertical: AppScrollBar {}
+
+                            Flow {
+                                id: tiles
+                                width: parent.width
+                                spacing: 6
+
+                                Repeater {
+                                    model: pool.palettes
+
+                                    Rectangle {
+                                        id: tile
+                                        required property var modelData
+                                        // on the selection: 2 all of it, 1 some
+                                        readonly property int level: Core.palettes.states[String(modelData.id)] || 0
+                                        readonly property color swatch: modelData.color.length > 0 ? modelData.color : pool.modelData.color
+                                        // a wide swatch: a colour palette, or an "all" palette with a colour
+                                        readonly property bool wide: pool.modelData.type === "colour" || (pool.isAll && modelData.color.length > 0)
+
+                                        width: Math.max(86, (tiles.width - 6) / 2)
+                                        height: 54
+                                        radius: Theme.radiusSmall
+                                        color: level === 2 ? Qt.alpha(Theme.accent, 0.35)
+                                             : tileMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised
+                                        border.color: level > 0 ? Theme.accent : Theme.border
+                                        border.width: level > 0 ? 2 : 1
+
+                                        // the colour of the palette, or of its type
+                                        Rectangle {
+                                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 4 }
+                                            width: tile.wide ? 14 : 4
+                                            radius: 3
+                                            color: tile.swatch
+                                            opacity: Theme.lightLevel
+                                            border.color: Theme.edgeFor(tile.swatch, tile.color)
+                                        }
+                                        Text {
+                                            anchors { right: parent.right; top: parent.top; margins: 5 }
+                                            text: pool.modelData.word + " " + tile.modelData.number
+                                            color: Theme.textFaint
+                                            font.family: Theme.monoFamily
+                                            font.pixelSize: 9
+                                        }
+                                        Text {
+                                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom
+                                                      leftMargin: tile.wide ? 24 : 14; rightMargin: 6; bottomMargin: 6 }
+                                            text: tile.modelData.name
+                                            color: Theme.text
+                                            font.pixelSize: Theme.fontSmall + 1
+                                            font.weight: Font.DemiBold
+                                            elide: Text.ElideRight
+                                        }
+                                        // used by scenes: they follow it
+                                        IconLabel {
+                                            visible: tile.modelData.scenes > 0
+                                            anchors { left: parent.left; top: parent.top; leftMargin: tile.wide ? 24 : 14; topMargin: 6 }
+                                            icon: Theme.iconLink
+                                            size: 9
+                                            color: Theme.textFaint
+                                        }
+
+                                        // it aims at a point of the plan
+                                        IconLabel {
+                                            visible: tile.modelData.aims
+                                            anchors { left: parent.left; top: parent.top; topMargin: 6
+                                                      leftMargin: (tile.wide ? 24 : 14) + (tile.modelData.scenes > 0 ? 14 : 0) }
+                                            icon: Theme.iconTarget
+                                            size: 9
+                                            color: tile.modelData.unreached > 0 ? Theme.warning : Theme.textFaint
+                                        }
+
+                                        MouseArea {
+                                            id: tileMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                            cursorShape: Qt.PointingHandCursor
+                                            // (not over its menu: that one opens beside the pointer)
+                                            ToolTip.visible: containsMouse && !paletteMenu.visible
+                                            ToolTip.delay: 700
+                                            ToolTip.text: qsTr("%1 — recorded on %n fixture(s)", "", tile.modelData.fixtures).arg(tile.modelData.name)
+                                                          + (tile.modelData.spread > 0 ? "\n" + qsTr("Spread over %n more fixture(s)", "", tile.modelData.spread) : "")
+                                                          + (tile.modelData.aims ? "\n" + qsTr("Aims at a point of the plan: it follows its heads when they move") : "")
+                                                          + (tile.modelData.unreached > 0 ? "\n" + qsTr("%n head(s) can't reach the point", "", tile.modelData.unreached) : "")
+                                                          + (tile.modelData.scenes > 0 ? "\n" + qsTr("Used by %n scene(s): they change with it", "", tile.modelData.scenes) : "")
+                                                          + "\n" + qsTr("Click: on the selection · Right click: update, load, rename…")
+                                            onClicked: (mouse) => {
+                                                if (mouse.button === Qt.RightButton) {
+                                                    paletteMenu.palette = tile.modelData
+                                                    paletteMenu.kind = pool.modelData
+                                                    paletteMenu.popupAt(tileMouse, mouse.x, mouse.y)
+                                                } else if (!view.hasSelection) {
+                                                    view.say(qsTr("Select fixtures first"))
+                                                } else if (Core.palettes.apply(tile.modelData.id) === 0) {
+                                                    view.say(qsTr("%1 doesn't apply to the selected fixtures").arg(tile.modelData.name))
+                                                }
+                                            }
+                                        }
+
+                                        MapTarget { target: ({ target: "palette", paletteId: tile.modelData.id, groupId: -1 }) }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 8 }
+                                visible: pool.palettes.length === 0
+                                horizontalAlignment: Text.AlignHCenter
+                                wrapMode: Text.WordWrap
+                                text: pool.isAll ? qsTr("Set the look of the selection and press Record: the palette keeps every value")
+                                                 : qsTr("Set the %1 of the selection and press Record").arg(view.inText(pool.modelData.name))
+                                color: Theme.textFaint
+                                font.pixelSize: Theme.fontSmall
+                            }
                         }
                     }
                 }
@@ -325,8 +341,12 @@ Item {
             glyph: Theme.iconRecord
             enabled: paletteMenu.recordable
             onTriggered: {
-                if (Core.palettes.replace(paletteMenu.palette.id))
-                    view.say(qsTr("%1 recorded again: the scenes that use it changed too").arg(paletteMenu.palette.name))
+                const palette = paletteMenu.palette
+                confirm.ask(qsTr("Record over “%1”?").arg(palette.name),
+                            qsTr("What it has now is lost, and the scenes and cuelists that use it change too."), text, () => {
+                    if (Core.palettes.replace(palette.id))
+                        view.say(qsTr("%1 recorded again: the scenes that use it changed too").arg(palette.name))
+                })
             }
         }
         MenuSection {}
@@ -357,9 +377,15 @@ Item {
             text: qsTr("Delete")
             glyph: Theme.iconTrash
             danger: true
-            onTriggered: Core.palettes.remove(paletteMenu.palette.id)
+            onTriggered: {
+                const palette = paletteMenu.palette
+                confirm.ask(qsTr("Delete the palette “%1”?").arg(palette.name),
+                            qsTr("The scenes and cuelists that use it keep its values, but no longer change with it."),
+                            text, () => Core.palettes.remove(palette.id))
+            }
         }
     }
 
+    ConfirmDialog { id: confirm }
     TextPrompt { id: prompt }
 }

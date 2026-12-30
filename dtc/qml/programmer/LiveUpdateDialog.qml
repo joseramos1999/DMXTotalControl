@@ -40,6 +40,9 @@ Popup {
     anchors.centerIn: parent
     width: 520
     modal: true
+    focus: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     function ask() {
@@ -96,6 +99,9 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 12
+        focus: true
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
         Text {
             text: qsTr("Update what is playing")
             color: Theme.text
@@ -120,7 +126,7 @@ Popup {
             clip: true
             spacing: 6
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: list.contentHeight > list.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
+            ScrollBar.vertical: AppScrollBar {}
             model: dialog.rows
             delegate: RowLayout {
                 id: rowItem
@@ -177,6 +183,7 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: dialog.rows.length > 0 ? qsTr("Cancel") : qsTr("Close"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 objectName: "updateAccept"
                 visible: dialog.rows.length > 0
                 text: qsTr("Update")

@@ -70,8 +70,10 @@ public:
     Q_INVOKABLE Zone *addZone(const QString &name = QString());
     Q_INVOKABLE void removeZone(int index);
     Q_INVOKABLE void moveZone(int from, int to);
-    /** Move a scene to position $toIndex of a group (the same or another one), with its options */
-    Q_INVOKABLE void moveScene(int fromZone, quint32 functionId, int toZone, int toIndex);
+    /** Move a scene to position $toIndex of a group (the same or another
+     *  one), with its options; if it plays, it goes on playing there.
+     *  @return false when the other group has it already (nothing moves) */
+    Q_INVOKABLE bool moveScene(int fromZone, quint32 functionId, int toZone, int toIndex);
 
     /** Stop every function started by any zone, but those faders of the
      *  SHOW hold up; $held: those too (the show closes) */

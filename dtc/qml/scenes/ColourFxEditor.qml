@@ -69,7 +69,7 @@ Panel {
             contentHeight: colourContent.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: colourScroll.contentHeight > colourScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
+            ScrollBar.vertical: AppScrollBar {}
 
             ColumnLayout {
                 id: colourContent
@@ -245,9 +245,11 @@ Panel {
                     columnSpacing: 12
                     rowSpacing: 8
                     Repeater {
-                        model: editor.info.properties || []
+                        // (by count: the field being used is still there after a change)
+                        model: (editor.info.properties || []).length
                         delegate: Item {
-                            required property var modelData
+                            required property int index
+                            readonly property var modelData: (editor.info.properties || [])[index] || ({ label: "", type: "", value: "" })
                             Layout.columnSpan: 2
                             Layout.fillWidth: true
                             implicitHeight: 36

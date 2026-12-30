@@ -55,7 +55,7 @@ Popup {
 
     parent: Overlay.overlay
     anchors.centerIn: parent
-    width: Math.min(560, parent.width - 80)
+    width: Math.min(620, parent.width - 80)
     height: Math.min(dialog.single ? 720 : 460, parent.height - 80)
     modal: true
     padding: 18
@@ -112,12 +112,28 @@ Popup {
         font.pixelSize: Theme.fontSmall
         font.weight: Font.DemiBold
     }
-    component Value: Text {
-        Layout.preferredWidth: 80
-        horizontalAlignment: Text.AlignRight
-        color: Theme.text
-        font.family: Theme.monoFamily
-        font.pixelSize: Theme.fontSmall
+    // the same range, typed: each end stops at the other one
+    component LimitSpin: SpinBox {
+        id: spin
+        property string key
+        readonly property bool least: key.endsWith("Min")
+        objectName: key
+        implicitWidth: 104
+        from: 0; to: 100
+        editable: true
+        value: dialog.options[key] !== undefined ? dialog.options[key] : least ? 0 : 100
+        Binding { target: spin.up.indicator; property: "implicitWidth"; value: 30 }
+        Binding { target: spin.down.indicator; property: "implicitWidth"; value: 30 }
+        textFromValue: (v) => v + " %"
+        valueFromText: (text) => Math.round(Theme.parseNumber(text, value))
+        validator: RegularExpressionValidator { regularExpression: /[0-9]{1,3}\s*%?/ }
+        onValueModified: {
+            const other = dialog.options[key.slice(0, -3) + (least ? "Max" : "Min")]
+            let v = {}
+            v[key] = other === undefined ? value : least ? Math.min(value, other) : Math.max(value, other)
+            dialog.set(v)
+            dialog.refresh()
+        }
     }
 
     contentItem: ColumnLayout {
@@ -154,21 +170,24 @@ Popup {
 
         GridLayout {
             Layout.fillWidth: true
-            columns: 3
-            columnSpacing: 12
+            columns: 4
+            columnSpacing: 8
             rowSpacing: 6
 
             Caption { text: qsTr("Dimmer"); visible: !!dialog.options.hasDimmer }
             LimitSlider { Layout.fillWidth: true; key: "dimmer"; visible: !!dialog.options.hasDimmer }
-            Value { visible: !!dialog.options.hasDimmer; text: (dialog.options.dimmerMin || 0) + "–" + (dialog.options.dimmerMax !== undefined ? dialog.options.dimmerMax : 100) + " %" }
+            LimitSpin { key: "dimmerMin"; visible: !!dialog.options.hasDimmer }
+            LimitSpin { key: "dimmerMax"; visible: !!dialog.options.hasDimmer }
 
             Caption { text: qsTr("Pan"); visible: !!dialog.options.hasPan }
             LimitSlider { Layout.fillWidth: true; key: "pan"; visible: !!dialog.options.hasPan }
-            Value { visible: !!dialog.options.hasPan; text: (dialog.options.panMin || 0) + "–" + (dialog.options.panMax !== undefined ? dialog.options.panMax : 100) + " %" }
+            LimitSpin { key: "panMin"; visible: !!dialog.options.hasPan }
+            LimitSpin { key: "panMax"; visible: !!dialog.options.hasPan }
 
             Caption { text: qsTr("Tilt"); visible: !!dialog.options.hasTilt }
             LimitSlider { Layout.fillWidth: true; key: "tilt"; visible: !!dialog.options.hasTilt }
-            Value { visible: !!dialog.options.hasTilt; text: (dialog.options.tiltMin || 0) + "–" + (dialog.options.tiltMax !== undefined ? dialog.options.tiltMax : 100) + " %" }
+            LimitSpin { key: "tiltMin"; visible: !!dialog.options.hasTilt }
+            LimitSpin { key: "tiltMax"; visible: !!dialog.options.hasTilt }
         }
 
         Flow {
@@ -270,10 +289,12 @@ Popup {
                 id: channelList
                 anchors { fill: parent; margins: 4 }
                 clip: true
-                model: dialog.single ? (dialog.options.channels || []) : []
-                ScrollBar.vertical: ScrollBar {}
+                // (by count: a change leaves it where it was)
+                model: dialog.single ? (dialog.options.channels || []).length : 0
+                ScrollBar.vertical: AppScrollBar {}
                 delegate: Rectangle {
-                    required property var modelData
+                    required property int index
+                    readonly property var modelData: (dialog.options.channels || [])[index] || ({ index: index, name: "", group: "" })
                     width: channelList.width
                     height: 34
                     color: modelData.index % 2 ? "transparent" : Qt.alpha(Theme.surfaceHover, 0.5)

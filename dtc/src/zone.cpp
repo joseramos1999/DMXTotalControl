@@ -281,6 +281,32 @@ void Zone::removeFunction(quint32 fid)
     emit functionsChanged();
 }
 
+void Zone::handOver(quint32 fid, Zone *other)
+{
+    Function *f = m_doc->function(fid);
+    if (f == nullptr || m_active.contains(fid) == false || f->stopped())
+        return;
+
+    // (one more that plays it: this group lets it go after, and it plays on)
+    f->start(m_doc->masterTimer(), FunctionParent(FunctionParent::ManualVCWidget, other->m_id));
+    other->m_active.insert(fid);
+    other->m_lastStarted = fid;
+    other->m_intensityOverrides.insert(fid, m_intensityOverrides.take(fid));
+    other->m_liveOverrides.insert(fid, m_liveOverrides.take(fid));
+    if (m_sceneLevels.contains(fid))
+        other->m_sceneLevels.insert(fid, m_sceneLevels.take(fid));
+    if (m_runSpeeds.contains(fid))
+        other->m_runSpeeds.insert(fid, m_runSpeeds.take(fid));
+    for (auto set : { &Zone::m_waiting, &Zone::m_held, &Zone::m_flashPressed })
+        if ((this->*set).remove(fid))
+            (other->*set).insert(fid);
+    // (out of this group without a stop)
+    forgetScene(fid);
+    other->applyIntensity(fid);
+    emit other->activeChanged();
+    emit other->functionsChanged();
+}
+
 void Zone::moveFunction(int from, int to)
 {
     if (from < 0 || from >= m_functions.count() || to < 0 || to >= m_functions.count() || from == to)

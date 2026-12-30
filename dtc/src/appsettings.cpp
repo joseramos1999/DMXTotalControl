@@ -66,6 +66,7 @@
 #define KSettingStartPage       QStringLiteral("startup/page")
 #define KSettingLastPage        QStringLiteral("startup/lastPage")
 #define KSettingSecondWindow    QStringLiteral("ui/secondWindow")
+#define KSettingMainWindow      QStringLiteral("ui/mainWindow")
 #define KSettingKeepAwake       QStringLiteral("power/keepAwake")
 #define KSettingShowMode        QStringLiteral("live/showMode")
 #define KSettingAutoDisarm      QStringLiteral("safety/autoDisarmMinutes")
@@ -913,6 +914,19 @@ void AppSettings::setSecondWindow(const QVariantMap &window)
         return;
     m_settings.setValue(KSettingSecondWindow, QJsonDocument(QJsonObject::fromVariantMap(window)).toJson(QJsonDocument::Compact));
     emit secondWindowChanged();
+}
+
+QVariantMap AppSettings::mainWindow() const
+{
+    return QJsonDocument::fromJson(m_settings.value(KSettingMainWindow).toByteArray()).object().toVariantMap();
+}
+
+void AppSettings::setMainWindow(const QVariantMap &window)
+{
+    if (window == mainWindow())
+        return;
+    m_settings.setValue(KSettingMainWindow, QJsonDocument(QJsonObject::fromVariantMap(window)).toJson(QJsonDocument::Compact));
+    emit mainWindowChanged();
 }
 
 QString AppSettings::lastPage() const

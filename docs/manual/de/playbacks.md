@@ -11,7 +11,7 @@ So fahren Sie eine Show mit Cuelists am bequemsten: Sie nehmen die Cues aus dem 
 Von oben nach unten:
 
 - **Die Nummer** auf der Farbe des Playbacks. Sie leuchtet, solange es läuft. Das **×** rechts gibt es frei. Eine Cuelist eines anderen Typs trägt ihr Kennzeichen: **SUB** (Submaster), **CHASE**, **TC** (Timecode) oder **OVR** (Override).
-- **Der Name**: Klicken Sie darauf, um das Playback **auszuwählen** (orangefarbener Rand). Ein Playback ohne Inhalt zeigt „Leer“.
+- **Der Name**: Klicken Sie darauf, um das Playback **auszuwählen** (orangefarbener Rand). Ein Playback ohne Inhalt zeigt „Leer“. Ziehen Sie ihn auf einen anderen Platz, um das Playback zu verschieben; für eine andere Seite bleiben Sie einen Moment über deren Tab. Ein Rechtsklick öffnet sein Menü.
 - **Der laufende Cue und der nächste** („3 · Strophe“, „▸ 4 · Bridge“) und ein Balken mit dem Fortschritt der Überblendung. Ist der nächste Cue ein Sprung einer Verknüpfung des Cues, trägt er **↺** und die Nummer des Sprungs: „▸ 2 ↺ 1/3“ ist der erste von drei (siehe [Cuelists](escenas.md#cuelists)). Ein Chase zeigt zuerst sein Tempo: „♩ 120 ▸ 4“. Eine Timecode-Cuelist zeigt zuerst ihre Uhr: „TC 00:01:23.4 · 3 · Strophe“. Eine gestoppte Cuelist zeigt „Freigegeben“; eine Szene zeigt ihren Typ und ob sie „An“, „Aus“ oder „Pausiert“ ist.
 - **Taste 1 (GO)**: der nächste Cue; ist das Playback aus, startet sie es.
 - **Taste 2 (Pause / Zurück)**: pausiert eine laufende Überblendung; gibt es keine, geht sie zum vorherigen Cue zurück.
@@ -56,7 +56,7 @@ Bei einer normalen Cuelist kann der Fader eine **Überblendung (A/B)** sein („
 - **GO** (die Taste, Main GO oder eine Zuordnung) spielt den nächsten Cue mit seiner Zeit. Mitten in einem Weg beendet es diese Überblendung mit ihrer Zeit und spielt keinen weiteren Cue.
 - Folgen und Warten des nächsten Cues warten, bis der Weg zu Ende ist. Cue-Tempo und Live-Zeit ändern die Überblendung, die Sie von Hand machen, nicht.
 
-Ein Doppelklick auf den Fader setzt ihn auf voll oder auf null. Bei einem A/B-Fader ist das ein ganzer Weg: Der Cue ist sofort fertig.
+Ein Doppelklick auf den Fader setzt ihn auf voll oder auf null. Bei einem A/B-Fader ist das ein ganzer Weg: Der Cue ist sofort fertig. Ein Doppelklick auf die Zahl des Pegels lässt Sie den genauen Wert eingeben.
 
 ## Etwas auf ein Playback legen
 

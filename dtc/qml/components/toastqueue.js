@@ -29,8 +29,10 @@ var mergeMs = 500
 // place (an error is never replaced by an information: it waits for it)
 var seenInfoMs = 1500
 var seenErrorMs = 4000
-// how long one stays when nothing else comes
+// how long one stays when nothing else comes: an information, as long as it
+// takes to read it
 var showInfoMs = 3200
+var readMs = 60
 var showErrorMs = 8000
 // waiting, at most (the oldest information goes first)
 var maxWaiting = 4
@@ -105,6 +107,11 @@ function text(state) {
     return state.shown.map(e => e.text).join("\n")
 }
 
+/** How long what is on screen stays when nothing else comes */
+function staysMs(state) {
+    return longer(state.shown) ? showErrorMs : Math.max(showInfoMs, Math.min(showErrorMs, text(state).length * readMs))
+}
+
 function isError(state) {
     return hasError(state.shown)
 }
@@ -123,7 +130,7 @@ function show(state, entries, now) {
     state.shown = entries
     state.shownAt = now
     state.lastAt = Math.max.apply(null, entries.map(e => e.at))
-    state.closesAt = now + (longer(entries) ? showErrorMs : showInfoMs)
+    state.closesAt = now + staysMs(state)
 }
 
 /** The first waiting from $index (only errors: $errorsOnly) and the ones
@@ -163,7 +170,7 @@ function add(state, text, error, key, now, warning, long) {
         if (old.text === entry.text && old.error === entry.error && old.warning === entry.warning && old.long === entry.long) {
             // (again: it stays its time once more, unless others wait)
             if (state.waiting.length === 0)
-                state.closesAt = now + (longer(state.shown) ? showErrorMs : showInfoMs)
+                state.closesAt = now + staysMs(state)
             return false
         }
         state.shown[onScreen] = entry

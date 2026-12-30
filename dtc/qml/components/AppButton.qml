@@ -51,6 +51,12 @@ Button {
             control.parent.forceActiveFocus()
     }
 
+    // grey, it is never hovered: its tip, that says what it needs, all the same
+    HoverHandler {
+        enabled: !control.enabled && control.ToolTip.text.length > 0
+        onHoveredChanged: hovered ? control.ToolTip.show(control.ToolTip.text) : control.ToolTip.hide()
+    }
+
     readonly property bool lit: primary || checked || highlighted
     // lit: its colour, as dark as its text needs to read
     readonly property color litFill: Theme.fill(accentColor)

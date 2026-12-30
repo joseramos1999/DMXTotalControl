@@ -112,7 +112,7 @@ A cor dele fica numa faixa em cima (a quinta parte do botão); ligado, ele é pr
 
 ### Mover e remover
 
-No modo de edição, arraste um botão, fader ou dial para outra célula da mesma seção para movê-lo. Para removê-lo, selecione-o e pressione **Del** (ou “Remover o botão” / “Remover o fader” nas propriedades). **Esc** tira a seleção.
+No modo de edição, arraste um botão, fader ou dial para outra célula, também de outra seção, para movê-lo. Os mapeamentos de um fader ou de um dial vão com ele. **Ctrl+C** e **Ctrl+V** (ou “Copiar” e “Colar” nas propriedades) o copiam em outra célula, também de outra página. Para removê-lo, selecione-o e pressione **Del** (ou “Remover o botão” / “Remover o fader” nas propriedades). **Esc** tira a seleção.
 
 ## Faders
 
@@ -202,7 +202,7 @@ No modo de edição, solte uma cena sobre uma tira para colocá-la nesse playbac
 ## Páginas
 
 - No modo de edição, **“+ Página”** adiciona uma página.
-- Clique no nome de uma página para vê-la. As abas de página aparecem se houver mais de uma.
+- Clique no nome de uma página para vê-la. As abas de página aparecem se houver mais de uma. Se não couberem todas, a roda do mouse sobre elas as desloca.
 - No modo de edição, clique duplo em uma aba a renomeia; o botão direito abre **“Renomear…”**, **“Mover para a esquerda”**, **“Mover para a direita”** e **“Excluir página…”**. Ao excluir, o programa avisa quantas seções e controles vão com ela (e, se estiver fixada na barra de abas, que a aba dela também sai); **Ctrl+Z** a traz de volta.
 - O botão direito no nome dela, também fora do modo de edição, tem **“Fixar na barra de abas”**: a página ganha sua própria aba na [barra lateral](index.md#a-barra-de-abas), depois das abas do programa, e isso é salvo com o show. Uma página fixada tem uma âncora junto ao nome; **“Tirar da barra de abas”** a tira. Com o SHOW bloqueado não há menu.
 - Cada página tem um identificador próprio: a aba dela e os mapeamentos [“Página do SHOW”](mapeos.md#página-do-show) a seguem mesmo se você a mover ou renomear. Uma versão anterior do programa abre o show sem as páginas fixadas na barra; se ela o salvar, esses mapeamentos ficam sem página.

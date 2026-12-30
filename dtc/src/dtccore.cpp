@@ -23,6 +23,7 @@
 #include <QBuffer>
 #include <QCollator>
 #include <QGuiApplication>
+#include <QQuickItem>
 #include <QClipboard>
 #include <QFileInfo>
 #include <QTimer>
@@ -60,6 +61,7 @@
 #include "iomanager.h"
 // (Parte 2 · 4: the MIDI ports looked at again after a sleep)
 #include "midiwatcher.h"
+#include "touchmenu.h"
 #include "sessionlog.h"
 #include "sessionguard.h"
 // Parte 2 · prueba (w7): the folders of a test copy (--profile)
@@ -254,6 +256,7 @@ DtcCore::DtcCore(QObject *parent)
     connect(m_patch, &PatchManager::protectionChanged, m_mixer, &LiveMixer::updateProtection);
     m_effects->setIsProtected(isProtected);
     m_mapping = new ControlMapper(this, this);
+    new TouchMenu(this);
     m_surface->setCore(this);
     // what Stop all stopped, brought back for some seconds (before the
     // remote control: it tells the phones)
@@ -4068,6 +4071,15 @@ void DtcCore::setControlValue(QObject *control, qreal value)
 {
     if (control)
         control->setProperty("value", value);
+}
+
+void DtcCore::keepPress(QObject *control)
+{
+    if (QQuickItem *item = qobject_cast<QQuickItem *>(control))
+    {
+        item->setKeepMouseGrab(true);
+        item->setKeepTouchGrab(true);
+    }
 }
 
 void DtcCore::copyToClipboard(const QString &text)

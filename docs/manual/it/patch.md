@@ -59,7 +59,7 @@ Un **clic destro** su una riga dell'elenco, o su una fixture della pianta 2D sen
 
 - **Modificare una fixture**: selezionane una e premi **«Modifica»** (o doppio clic). Puoi cambiare **Nome**, **Modalità**, **Universo**, **Indirizzo** e **Numero**, e premere **«Applica»**. Con un'altra modalità, le scene, le cue, le palette e gli FX passano ai nuovi canali; la finestra dice prima quante cambiano e cosa va perso.
 - **Reindirizzarne diverse**: selezionale e premi **«Reindirizza»**. Scegli **Universo**, **Indirizzo iniziale** e **Spaziatura**: ricevono indirizzi consecutivi, nell'ordine in cui le hai selezionate (quello dei numeri sulla pianta).
-- **Trascinare nella vista Canali**: scegli l'universo in alto e trascina una fixture su un altro indirizzo. L'ombra appare verde se entra e rossa se i canali non sono liberi. In alto si vede quanti dei 512 canali sono in uso. Il doppio clic su una fixture la modifica.
+- **Trascinare nella vista Canali**: scegli l'universo in alto e trascina una fixture su un altro indirizzo. L'ombra appare verde se entra e rossa se i canali non sono liberi. In alto si vede quanti dei 512 canali sono in uso. Il doppio clic su una fixture la modifica. Il clic destro apre il suo menu. Per portarla in un altro universo, fermati un momento sul tasto di quell'universo senza rilasciarla.
 
 Gli universi si creano e si collegano alle interfacce in [Uscite](salidas.md).
 
@@ -107,6 +107,7 @@ Il pannello **«Gruppi di fixture»** a sinistra li mostra con il loro numero di
 
 - **«Rinomina»**.
 - **«Sposta su»** e **«Sposta giù»**: lo spostano nell'elenco.
+- **«Aggiungi la selezione»**: aggiunge al gruppo le fixture selezionate che non aveva.
 - **«Sostituisci con la selezione»**: il gruppo passa ad avere le fixture selezionate.
 - **«Salva qui la selezione…»**: vedi [Selezioni](patch.md#selezioni).
 - Schemi di selezione, nell'ordine del gruppo: **«Seleziona le dispari»**, **«Seleziona le pari»**, **«Seleziona in ordine inverso»**, **«Seleziona la prima metà»**, **«Seleziona la seconda metà»**, **«Seleziona dagli estremi al centro»** e **«Seleziona dal centro agli estremi»**.
@@ -206,7 +207,7 @@ Perché [Follow](programar.md#follow-puntare-a-un-punto) punti bene tutte le tes
 
 Seleziona le fixture e premi **«Limiti»**:
 
-- **Dimmer**, **Pan** e **Tilt**: l'intervallo consentito, da 0 a 100 %. Per esempio, un dimmer che non superi l'80 % o un tilt che non punti sul pubblico.
+- **Dimmer**, **Pan** e **Tilt**: l'intervallo consentito, da 0 a 100 %. Per esempio, un dimmer che non superi l'80 % o un tilt che non punti sul pubblico. Sposta gli estremi o scrivi i numeri.
 - **«Inverti pan»**, **«Inverti tilt»** e **«Scambia pan e tilt»** (per teste appese al contrario o ruotate). È una correzione fisica: fa muovere quelle teste come le altre, e lo specchio di un FX non ne tiene conto (vedi [Lo specchio](programar.md#lo-specchio)). Con più fixture di cui solo alcune sono invertite, appare spento con «(solo alcune)», come il tasto della barra, e attivarlo le inverte tutte.
 - **«Ripristina»**: nessun limite, nessun asse invertito o scambiato.
 - **«Proteggi dal grand master»**: il grand master non abbassa nessuno dei suoi canali, che agisca solo sull'intensità o su tutti: la luce di sala, un media server, un hazer. I master di gruppo, i dimmer di scena, il Blackout e la [dissolvenza al nero](directo.md#dissolvenza-al-nero) la abbassano ancora. Con più fixture di cui solo alcune sono protette, appare spento con «(solo alcune)», e attivarlo le protegge tutte. È anche nel [menu della fixture](patch.md#selezionare), in **Impostazioni**, come interruttore: acceso quando tutte le selezionate sono protette e a metà, con quante (3/4), quando lo sono solo alcune; premendolo a metà, si proteggono tutte. Nell'elenco, un'**ancora** dopo il nome («Protetta dal grand master: non si abbassa con esso»); nella pianta 2D, del Patch e di Programma, un'ancora in basso a sinistra (su una barra, alla sua destra). «Ripristina» non toglie la protezione. Si salva con lo show, in ogni fixture, e [importare il patch da un altro show](patch.md#importare-da-un-altro-show) la porta. QLC+ non la legge: lì il grand master abbassa la fixture.

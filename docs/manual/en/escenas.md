@@ -12,7 +12,7 @@ Almost everything is created from the programmer: new effects take the fixtures 
 - **“Folders”** / **“Groups”**: shows the scenes by [folders](escenas.md#folders) or by the Live groups they are in (“Not in a group” for the rest).
 - **Fold all** / **Unfold all**: the button on the right.
 - **Type filter**: “All”, “Static”, “Steps”, “Cuelists”, “FX”, “Colour FX”, “Racks” and “Super scenes”.
-- **Ctrl+click** and **Shift+click** select several scenes to move them to a folder (“To folder…”).
+- **Ctrl+click** and **Shift+click** select several scenes: **“Actions…”** (or the right click) moves them to a folder, adds them to a group, duplicates them or deletes them, all at once.
 
 Each scene has a stripe with the colour of its type. Click one to open it in the editor.
 
@@ -79,10 +79,10 @@ A sequence of looks, each one with its **fade in**, its **hold** and its **fade 
 - **“Add step”**: the programmer becomes a new step after the selected one.
 - **“Save in step”**: saves the programmer in the selected step.
 - **“Load step”** (or double click a step): takes it to the programmer to see and change it.
-- **Duplicate**, **▲ ▼** to reorder and **delete** the step.
+- **Duplicate**, **▲ ▼** to reorder (or drag them by their number) and **delete** the selected steps.
 - The **∞** button of the hold makes the step wait for a GO (“Until GO”).
 
-**Ctrl+click** and **Shift+click** select several steps: when you change a time, it changes on all of them. Steps use palettes **by reference**, like scenes and cues: when you update a palette, the steps recorded with it change (the one playing, at once). The palette icon of a step tells which ones it uses.
+**Ctrl+click** and **Shift+click** select several steps: when you change a time, it changes on all of them, and duplicating, moving and deleting go for all of them. Steps use palettes **by reference**, like scenes and cues: when you update a palette, the steps recorded with it change (the one playing, at once). The palette icon of a step tells which ones it uses.
 
 ### FX
 
@@ -148,7 +148,7 @@ A **super scene** is a timeline with scene tracks and audio tracks. You play it 
 - **“Timecode”**: the super scene follows the [external timecode](escenas.md#cuelist-options) instead of its own clock. When started it waits, with its static values, and goes where the timecode goes, also on a jump. If it is cut, what plays stays as it is. Next to it you set the time of the timecode where its 00:00 is, and see the one that comes in. Before that time and after its end nothing plays; it doesn’t loop, and it goes on waiting until you stop it. What you change on the timeline while it waits counts the next time you start it. **“Play”**, in the editor, uses its own clock.
 - **“+ Track”** and **“+ Audio”** (an audio file on the selected track, at the cursor).
 - **“Static values”**: **“Take the values of the programmer”** (they play while the super scene is running) or **“Clear the static values”**.
-- **Zoom** − and +.
+- **Zoom** − and +, and **fit**: the whole super scene in sight.
 
 ### Putting scenes on the timeline
 
@@ -222,7 +222,7 @@ On an automation lane: a **click** adds a point, **dragging** moves it, a **doub
 ### Moving around the timeline
 
 - Clicking or dragging on the **ruler** moves the cursor; a **double click** on the ruler plays from there. A click on an empty track also moves the cursor.
-- **Ctrl+wheel**: zoom. **Shift+wheel**: move through time. The wheel on its own scrolls up and down through the tracks.
+- **Ctrl+wheel**, or the wheel over the ruler: zoom. **Shift+wheel**: move through time. The wheel on its own scrolls up and down through the tracks.
 
 ### Undo
 
@@ -365,7 +365,7 @@ While a cue is fading, the header also shows **“Live time”**: the time of th
 - **“Load ▾”** (or double click a cue): takes it to the programmer: **“What the stage shows on cue N”** or **“Only what cue N changes”**. Then update it from the “Editing cue…” bar in Program. **“Only some attributes…”** puts only the ones you choose of what the stage shows on that cue (the colour of cue 3, for example) over what the programmer holds, and it goes on editing the cue it was editing.
 - **“Take out ▾”**: with the channels of the programmer, **“Remove the programmer's channels from cue N (they track again)”** or **“[Release] the programmer's channels in cue N”** (from that cue on, they go back to what is underneath: other scenes or their rest value).
 - **Copy** to the end: **“Copy what cue N changes”** or **“Copy the whole look of cue N (block cue)”**.
-- **“Number…”**: another number for the selected cue. Moving a cue changes what the cues after it track.
+- **“Number…”**: another number for the selected cue. With several, that of the first one: the others follow (10, 11…; or 2.1, 2.2…). You can also drag them by their number. Moving a cue changes what the cues after it track.
 - **Delete**: with **“Keep the look of the next cues”** ticked, what the cue changes goes on to the next one and the cues after it look the same.
 
 In a narrow list (or in a language with long words), “Update”, “Load” and “Take out” keep only their icon and their **▾** arrow; hover over them to see their name.

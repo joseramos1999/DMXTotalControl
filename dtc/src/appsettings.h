@@ -68,6 +68,9 @@ class AppSettings : public QObject
     /** The second window on this computer (components/SecondWindow.qml): open,
      *  what it shows, its screen and its size */
     Q_PROPERTY(QVariantMap secondWindow READ secondWindow WRITE setSecondWindow NOTIFY secondWindowChanged)
+    /** Where the main window was the last time: x, y, width, height (not
+     *  maximized), maximized */
+    Q_PROPERTY(QVariantMap mainWindow READ mainWindow WRITE setMainWindow NOTIFY mainWindowChanged)
     Q_PROPERTY(bool autosaveEnabled READ autosaveEnabled WRITE setAutosaveEnabled NOTIFY autosaveChanged)
     Q_PROPERTY(int autosaveMinutes READ autosaveMinutes WRITE setAutosaveMinutes NOTIFY autosaveChanged)
     Q_PROPERTY(bool openLastShow READ openLastShow WRITE setOpenLastShow NOTIFY openLastShowChanged)
@@ -264,6 +267,8 @@ public:
     void setLastPage(const QString &page);
     QVariantMap secondWindow() const;
     void setSecondWindow(const QVariantMap &window);
+    QVariantMap mainWindow() const;
+    void setMainWindow(const QVariantMap &window);
 
     /** The folder a file dialog of $kind (image, audio...) chose a file in last */
     QString dialogFolder(const QString &kind) const;
@@ -284,6 +289,7 @@ signals:
     void recentShowsChanged();
     void startupChanged();
     void secondWindowChanged();
+    void mainWindowChanged();
     void lockChanged();
     void clearAfterRecordChanged();
     void audioInputChanged();

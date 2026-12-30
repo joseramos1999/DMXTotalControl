@@ -283,7 +283,7 @@ Dans la liste des mappages, un carré montre la couleur avec laquelle chaque pad
 
 ### Dupliquer et supprimer
 
-**« Dupliquer »** crée une copie du mappage (utile pour un autre appareil ou un autre canal) et **« Supprimer »** l’efface.
+**« Dupliquer »** crée une copie du mappage (utile pour un autre appareil ou un autre canal) et **« Supprimer »** l’efface. Une question le confirme avant. Dans la liste, **↑** et **↓** passent d’un mappage à l’autre, **Suppr** supprime celui qui est sélectionné et **« Rechercher… »** la filtre.
 
 ## Clavier
 

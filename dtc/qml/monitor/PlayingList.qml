@@ -89,7 +89,7 @@ Panel {
         model: rows
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: AppScrollBar {}
         delegate: Item {
             id: playing
             required property int index

@@ -45,6 +45,8 @@ Popup {
     }
     /** Why the last patch did nothing */
     property string error: ""
+    /** What it has just added */
+    property string added: ""
     /** Only choose a fixture and its mode, for $pickFor (the patch import:
      *  a fixture type of a table, with $pickChannels channels) */
     property bool pickOnly: false
@@ -72,6 +74,8 @@ Popup {
     width: Math.min(980, parent.width - 80)
     height: Math.min(640, parent.height - 80)
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     function refreshAddress() {
@@ -84,6 +88,7 @@ Popup {
 
     onOpened: {
         error = ""
+        added = ""
         allManufacturers = Core.patch.manufacturers()
         if (manufacturer.length === 0)
             manufacturer = "Generic"
@@ -101,6 +106,15 @@ Popup {
         const same = pickOnly && pickChannels > 0 ? modes.findIndex(m => m.channels === pickChannels) : -1
         modeCombo.currentIndex = Math.max(0, same)
         nameField.text = name === "Generic Dimmer" ? qsTr("Dimmer") : name
+    }
+    /** Choose the first one the search finds, ready to say how many */
+    function pickFirst() {
+        if (scope !== "search" || listed.length === 0)
+            return
+        manufacturer = listed[0].manufacturer
+        pickModel(listed[0].model)
+        if (!pickOnly)
+            Theme.edit(quantitySpin)
     }
     /** Choose $name of $maker, ready to patch (also one just imported
      *  from GDTF-Share: the manufacturers are read again) */
@@ -177,7 +191,12 @@ Popup {
     }
 
     contentItem: ColumnLayout {
+        id: form
+        readonly property Item acceptButton: dialog.pickOnly ? pickButton : patchButton
         spacing: 12
+        // (held down, it adds them once: this form stays open)
+        Keys.onReturnPressed: (ev) => { if (!ev.isAutoRepeat) Theme.accept(form.acceptButton) }
+        Keys.onEnterPressed: (ev) => { if (!ev.isAutoRepeat) Theme.accept(form.acceptButton) }
 
         RowLayout {
             Layout.fillWidth: true
@@ -195,6 +214,9 @@ Popup {
                 objectName: "librarySearch"
                 placeholderText: qsTr("Search manufacturer or model…")
                 onTextEdited: dialog.scope = text.trim().length > 0 ? "search" : "maker"
+                // Enter: the first one found
+                Keys.onReturnPressed: dialog.pickFirst()
+                Keys.onEnterPressed: dialog.pickFirst()
                 color: Theme.text
                 background: Rectangle { radius: Theme.radiusSmall; color: Theme.background; border.color: search.activeFocus ? Theme.accent : Theme.border }
             }
@@ -216,7 +238,7 @@ Popup {
                     anchors { fill: parent; margins: 4 }
                     clip: true
                     model: dialog.allManufacturers.filter(m => m.toLowerCase().indexOf(search.text.toLowerCase()) >= 0)
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
                     // the fixtures of this show, to add more of one of them
                     header: ItemDelegate {
                         visible: Core.patch.fixturesCount > 0
@@ -249,7 +271,7 @@ Popup {
                     anchors { fill: parent; margins: 4 }
                     clip: true
                     model: dialog.listed
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
                     delegate: ItemDelegate {
                         id: modelRow
                         required property var modelData
@@ -398,8 +420,8 @@ Popup {
             // why nothing was patched (the addresses are taken...), else the credits
             Text {
                 Layout.fillWidth: true
-                text: dialog.error.length > 0 ? dialog.error : qsTr("Built-in fixture library")
-                color: dialog.error.length > 0 ? Theme.danger : Theme.textFaint
+                text: dialog.error || dialog.added || qsTr("Built-in fixture library")
+                color: dialog.error.length > 0 ? Theme.danger : dialog.added.length > 0 ? Theme.success : Theme.textFaint
                 font.pixelSize: Theme.fontSmall
                 wrapMode: Text.WordWrap
             }
@@ -411,6 +433,7 @@ Popup {
             }
             AppButton { text: dialog.pickOnly ? qsTr("Cancel") : qsTr("Close"); onClicked: dialog.close() }
             AppButton {
+                id: pickButton
                 visible: dialog.pickOnly
                 text: qsTr("Use this fixture")
                 iconGlyph: Theme.iconCheck
@@ -422,6 +445,7 @@ Popup {
                 }
             }
             AppButton {
+                id: patchButton
                 visible: !dialog.pickOnly
                 text: quantitySpin.value > 1 ? qsTr("Patch %1 fixtures").arg(quantitySpin.value) : qsTr("Patch fixture")
                 iconGlyph: Theme.iconPlus
@@ -436,6 +460,7 @@ Popup {
                                                    groupCheck.visible && groupCheck.checked
                                                    ? (groupField.text.trim().length ? groupField.text.trim() : nameField.text) : "")
                     dialog.error = n > 0 ? "" : Core.patch.lastError()
+                    dialog.added = n > 0 ? qsTr("%n fixture(s) added, from address %1", "", n).arg((universeSpin.value) + "." + addressSpin.value) : ""
                     if (n > 0)
                         dialog.refreshAddress()
                 }

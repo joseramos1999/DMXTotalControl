@@ -2,7 +2,7 @@
 
 ![A página Opções](../img/opciones.png)
 
-**Opções** (F9) reúne os ajustes do programa. À esquerda ficam os ajustes gerais, a inicialização, o bloqueio, a segurança durante o show, o salvamento automático e os fechamentos inesperados, as versões e a segunda cópia, a reprodução e o áudio; à direita, o controle remoto, a biblioteca de fixtures, as atualizações, a ajuda e “Sobre”.
+**Opções** (F9) reúne os ajustes do programa. À esquerda ficam os ajustes gerais, a inicialização, o bloqueio, a segurança durante o show, o salvamento automático e os fechamentos inesperados, as versões e a segunda cópia, a reprodução e o áudio; à direita, o controle remoto, a biblioteca de fixtures, as atualizações, a ajuda e “Sobre”. Os botões no topo levam a cada seção.
 
 Os ajustes desta página são do computador, não do show: valem para todos os shows que você abrir. Só a parada de show (em [Segurança durante o show](opciones.md#parada-de-show)) é salva com o show.
 
@@ -141,7 +141,7 @@ Salvar por cima de um arquivo assim (Salvar, “Salvar como…”, “Voltar a e
 
 ## Shows recentes
 
-A lista dos últimos shows abertos (também na seta **▾** da barra superior, com as [versões anteriores](opciones.md#versões-anteriores) do show aberto). **“Limpar lista”** a apaga.
+A lista dos últimos shows abertos (também na seta **▾** da barra superior, com as [versões anteriores](opciones.md#versões-anteriores) do show aberto). **“Limpar lista”** a apaga. Um clique em um deles o abre.
 
 ## Controle remoto
 

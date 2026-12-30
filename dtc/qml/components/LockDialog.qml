@@ -52,6 +52,7 @@ Popup {
                                        show: locked.indexOf("show") >= 0 }
                                    : { setup: true, program: false, show: true }
         open()
+        password.forceActiveFocus()
     }
     /** Ask the password (if there is one), then run $callback */
     function openUnlock(callback) {
@@ -93,6 +94,8 @@ Popup {
     anchors.centerIn: parent
     width: 420
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
 

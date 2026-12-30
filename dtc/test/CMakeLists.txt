@@ -19,8 +19,9 @@ target_link_libraries(dtc_zone_test PRIVATE
     qlcplusengine
 )
 
-add_executable(dtc_backend_test
-    backend_test.cpp
+# the backend and what it carries, compiled once for its tests and the ones of
+# the pages
+add_library(dtc_test_backend OBJECT
     ../src/patchmanager.cpp ../src/patchmanager.h ../src/patchplan.cpp
     ../src/patchimport.cpp ../src/patchsheet.cpp ../src/patchtable.cpp ../src/patchtable.h ../src/patchkinds.cpp ../src/patcheffects.cpp
     ../src/safetymanager.cpp ../src/safetymanager.h ../src/safetyparks.cpp ../src/safetyshowstop.cpp ../src/safetyfade.cpp
@@ -76,6 +77,7 @@ add_executable(dtc_backend_test
     ../src/controlmapper.cpp ../src/controlmapper.h
     ../src/ledcolours.cpp ../src/ledcolours.h
     ../src/padlights.cpp ../src/padlights.h
+    ../src/touchmenu.cpp ../src/touchmenu.h
     ../src/dtccore.cpp ../src/dtccore.h
     ../src/appsettings.cpp ../src/appsettings.h
     ../src/singleinstance.cpp ../src/singleinstance.h
@@ -112,7 +114,7 @@ add_executable(dtc_backend_test
     ../../plugins/midi/src/common/midilinematch.cpp ../../plugins/midi/src/common/midilinematch.h
 )
 
-target_include_directories(dtc_backend_test PRIVATE
+target_include_directories(dtc_test_backend PUBLIC
     ../src
     ../../engine/src
     ../../engine/audio/src
@@ -121,6 +123,7 @@ target_include_directories(dtc_backend_test PRIVATE
     ../../plugins/artnet/src
 )
 
+add_executable(dtc_backend_test backend_test.cpp)
 target_compile_definitions(dtc_backend_test PRIVATE
     DTC_GENERIC_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../fixtures/Generic"
     # the library the program ships (masterDimmerChoice loads a few real definitions)
@@ -250,7 +253,7 @@ if(TARGET midiplugin)
     target_compile_definitions(dtc_backend_test PRIVATE DTC_MIDI_PLUGIN="$<TARGET_FILE_DIR:midiplugin>")
 endif()
 
-target_link_libraries(dtc_backend_test PRIVATE
+target_link_libraries(dtc_test_backend PUBLIC
     Qt${QT_MAJOR_VERSION}::Core
     Qt${QT_MAJOR_VERSION}::Gui
     Qt${QT_MAJOR_VERSION}::Network
@@ -262,15 +265,22 @@ target_link_libraries(dtc_backend_test PRIVATE
 )
 # Parte 2 · 0.4: the queue of the toasts (qml/components/toastqueue.js) runs
 # in a JavaScript engine of the test
-target_link_libraries(dtc_backend_test PRIVATE Qt${QT_MAJOR_VERSION}::Qml)
+target_link_libraries(dtc_test_backend PUBLIC Qt${QT_MAJOR_VERSION}::Qml)
 # Parte 2 · 4 (w10a): the bars above the pages (StatusBanner, BarGuard) in an
 # offscreen Qt Quick window, driven with the mouse and touch
-target_link_libraries(dtc_backend_test PRIVATE Qt${QT_MAJOR_VERSION}::Quick)
+target_link_libraries(dtc_test_backend PUBLIC Qt${QT_MAJOR_VERSION}::Quick)
 # (GdtfShare: the saved password, DPAPI; PowerGuard: the power plan)
 if(WIN32)
-    target_link_libraries(dtc_backend_test PRIVATE crypt32 powrprof dnsapi)
+    target_link_libraries(dtc_test_backend PUBLIC crypt32 powrprof dnsapi)
 endif()
-set_target_properties(dtc_backend_test PROPERTIES AUTORCC ON)
+set_target_properties(dtc_test_backend PROPERTIES AUTORCC ON)
+target_link_libraries(dtc_backend_test PRIVATE dtc_test_backend)
+
+# the pages as the user has them, driven with the mouse and the keys (in a
+# program of its own: backend_test.cpp takes minutes to compile)
+add_executable(dtc_pages_test pages_test.cpp)
+target_compile_definitions(dtc_pages_test PRIVATE DTC_QML="${CMAKE_CURRENT_SOURCE_DIR}/../qml")
+target_link_libraries(dtc_pages_test PRIVATE dtc_test_backend)
 
 # the built-in manual (DtcCore::manualPage)
 file(GLOB DTC_TEST_MANUAL_FILES CONFIGURE_DEPENDS

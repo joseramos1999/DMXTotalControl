@@ -4036,6 +4036,14 @@ bool Programmer::isFxRunning() const
     return m_fx->isRunning();
 }
 
+QVariantMap Programmer::colour() const
+{
+    // (black says nothing of the colour)
+    const QColor colour = colorFor(m_selection);
+    return { { "available", colour.isValid() && colour.value() > 0 },
+             { "hue", colour.hsvHueF() }, { "saturation", colour.hsvSaturationF() } };
+}
+
 QColor Programmer::colorFor(const QList<quint32> &fixtures) const
 {
     for (quint32 fxid : fixtures)

@@ -205,7 +205,7 @@ Popup {
             color: Theme.textDim
         }
 
-        ScrollView {
+        AppScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: rowsColumn.implicitHeight

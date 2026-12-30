@@ -606,7 +606,7 @@ Item {
                         implicitHeight: 26
                         ToolTip.text: qsTr("Unpark all")
                         ToolTip.visible: page.parkChipCompact && hovered
-                        onClicked: Core.safety.unparkAll()
+                        onClicked: page.askUnparkAll()
                     }
                 }
             }
@@ -951,20 +951,42 @@ Item {
 
                 ListView {
                     id: groupList
+                    objectName: "patchGroups"
                     anchors { fill: parent; margins: 6 }
                     clip: true
                     spacing: 4
-                    model: Core.patch.groups
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
+                    KeepPlace { keeps: groupList; rows: Core.patch.groups.length }
 
-                    /** A group dragged by its grip: from where, and where it goes */
+                    /** A group dragged by its grip: from where, where the mouse
+                     *  is in the list, and where it goes */
                     property int dragFrom: -1
                     property int dragTo: -1
+                    property point dragAt: Qt.point(0, 0)
+                    function dragOver() {
+                        const y = contentY + dragAt.y
+                        const target = indexAt(width / 2, y)
+                        // (between two groups: the one it was over)
+                        if (target >= 0)
+                            dragTo = target
+                        else if (y < originY)
+                            dragTo = 0
+                        else if (y >= originY + contentHeight)
+                            dragTo = count - 1
+                    }
+                    DragScroll {
+                        scrolls: groupList
+                        running: groupList.dragFrom >= 0
+                        at: groupList.dragAt
+                        onScrolled: groupList.dragOver()
+                    }
 
                     delegate: Column {
                         id: groupItem
-                        required property var modelData
                         required property int index
+                        readonly property var modelData: Core.patch.groups[index] || ({ id: -1, name: "", fixtures: [] })
+                        // (out of sight while it is dragged: the press is still its own)
+                        ListView.delayRemove: gripMouse.pressed
                         width: groupList.width
                         spacing: 2
                         readonly property var selections: Core.patch.selections.filter(s => s.groupId === modelData.id)
@@ -1028,26 +1050,24 @@ Item {
                                 color: gripMouse.containsMouse || gripMouse.pressed ? Theme.text : Theme.textFaint
                                 MouseArea {
                                     id: gripMouse
+                                    objectName: "patchGroupGrip"
                                     anchors.fill: parent
                                     anchors.margins: -5
                                     hoverEnabled: true
                                     preventStealing: true
                                     cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                    onPressed: { groupList.dragFrom = groupItem.index; groupList.dragTo = groupItem.index }
+                                    onPressed: (ev) => {
+                                        groupList.dragAt = mapToItem(groupList, ev.x, ev.y)
+                                        groupList.dragTo = groupItem.index
+                                        groupList.dragFrom = groupItem.index
+                                    }
                                     onPositionChanged: (ev) => {
                                         if (!pressed)
                                             return
-                                        const p = mapToItem(groupList.contentItem, ev.x, ev.y)
-                                        const target = groupList.indexAt(groupList.width / 2, p.y)
-                                        if (target >= 0)
-                                            groupList.dragTo = target
-                                        else if (p.y < 0)
-                                            groupList.dragTo = 0
-                                        else
-                                            groupList.dragTo = groupList.count - 1
+                                        groupList.dragAt = mapToItem(groupList, ev.x, ev.y)
+                                        groupList.dragOver()
                                     }
                                     onReleased: {
-                                        // (the move rebuilds the list, this row too: last thing)
                                         const from = groupList.dragFrom
                                         const to = groupList.dragTo
                                         groupList.dragFrom = -1
@@ -1137,11 +1157,10 @@ Item {
                                 RowLayout {
                                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                     IconLabel { icon: Theme.iconSelect; size: 11; color: Theme.textDim }
-                                    Text {
+                                    CutText {
                                         Layout.fillWidth: true
                                         text: selectionRow.modelData.name
                                         color: Theme.text
-                                        elide: Text.ElideRight
                                         font.pixelSize: Theme.fontSmall
                                     }
                                     Text {
@@ -1254,7 +1273,7 @@ Item {
                         // where it was
                         model: page.rows.length
                         boundsBehavior: Flickable.StopAtBounds
-                        ScrollBar.vertical: ScrollBar {}
+                        ScrollBar.vertical: AppScrollBar {}
 
                         delegate: Loader {
                             id: rowLoader
@@ -1367,12 +1386,11 @@ Item {
                                             Layout.preferredWidth: page.compact ? 140 : 220
                                             Layout.maximumWidth: page.compact ? 140 : 220
                                             spacing: 6
-                                            Text {
+                                            CutText {
                                                 Layout.fillWidth: true
                                                 Layout.maximumWidth: implicitWidth
                                                 text: parent.parent.parent.fx.name
                                                 color: Theme.text
-                                                elide: Text.ElideRight
                                             }
                                             IconLabel {
                                                 visible: !!parent.parent.parent.fx.protected
@@ -1477,9 +1495,20 @@ Item {
                             }
                         }
 
-                        Column {
+                        Text {
+                            objectName: "patchNothing"
                             anchors.centerIn: parent
-                            visible: table.count === 0
+                            width: Math.min(implicitWidth, parent.width - 40)
+                            wrapMode: Text.Wrap
+                            horizontalAlignment: Text.AlignHCenter
+                            visible: table.count === 0 && page.fixtures.length > 0
+                            text: qsTr("No fixture matches “%1”").arg(patchSearch.text)
+                            color: Theme.textDim
+                        }
+                        Column {
+                            objectName: "patchFirst"
+                            anchors.centerIn: parent
+                            visible: page.fixtures.length === 0
                             spacing: 12
                             IconLabel { anchors.horizontalCenter: parent.horizontalCenter; icon: Theme.iconLight; size: 34; color: Theme.textFaint }
                             Text {
@@ -1511,6 +1540,7 @@ Item {
                     selection: page.selectedIds
                     onSelectRequested: (ids, additive) => page.select(ids, additive)
                     onEditRequested: (fixture) => editDialog.edit(fixture)
+                    onMenuRequested: (id, item, x, y) => page.openFixtureMenu(id, item, x, y)
                     onMessage: (text, isError) => page.message(text, isError)
                 }
             }
@@ -1937,6 +1967,14 @@ Item {
             onTriggered: Core.patch.moveGroup(groupMenu.groupIndex, groupMenu.groupIndex + 1)
         }
         ActionMenuItem {
+            objectName: "groupAddSelection"
+            text: qsTr("Add the selection")
+            glyph: Theme.iconSelect
+            enabled: page.selectedIds.some(id => groupMenu.fixtures.indexOf(id) < 0)
+            onTriggered: Core.patch.setGroupFixtures(groupMenu.groupId,
+                                                     groupMenu.fixtures.concat(page.selectedIds.filter(id => groupMenu.fixtures.indexOf(id) < 0)))
+        }
+        ActionMenuItem {
             text: qsTr("Replace with selection")
             glyph: Theme.iconRefresh
             enabled: page.selectedIds.length > 0
@@ -2140,6 +2178,7 @@ Item {
             shown: Core.safety.parkedCount > 0
         }
         ActionMenuItem {
+            objectName: "unparkAll"
             text: qsTr("Unpark all")
             glyph: Theme.iconUnlock
             glyphColor: Theme.readable(Theme.warning)
@@ -2148,7 +2187,7 @@ Item {
             chipColor: Theme.warning
             chipGlyph: Theme.iconLock
             hoverColor: Qt.alpha(Theme.warning, 0.16)
-            onTriggered: Core.safety.unparkAll()
+            onTriggered: page.askUnparkAll()
         }
     }
 
@@ -2178,6 +2217,13 @@ Item {
             onTriggered: Core.patch.removeSelection(selectionMenu.selectionId)
         }
     }
+
+    function askUnparkAll() {
+        confirm.ask(qsTr("Unpark all the fixtures?"),
+                    qsTr("%n parked fixture(s) go back to what the scenes and the programmer say.", "", Core.safety.parkedCount),
+                    qsTr("Unpark all"), () => Core.safety.unparkAll())
+    }
+    ConfirmDialog { id: confirm }
 
     Popup {
         id: deleteConfirm

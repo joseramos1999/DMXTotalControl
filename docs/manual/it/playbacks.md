@@ -11,7 +11,7 @@
 Dall'alto in basso:
 
 - **Il numero** sul colore del playback. Si illumina durante la riproduzione. La **×** a destra lo rilascia. Una cuelist di un altro tipo mostra la sua etichetta: **SUB** (submaster), **CHASE**, **TC** (timecode) o **OVR** (override).
-- **Il nome**: fai clic su di esso per **selezionare** il playback (bordo arancione). Un playback senza niente mostra «Vuoto».
+- **Il nome**: fai clic su di esso per **selezionare** il playback (bordo arancione). Un playback senza niente mostra «Vuoto». Trascinalo in un altro posto per spostare il playback; per portarlo in un'altra pagina, fermati un momento sulla sua scheda. Il clic destro apre il suo menu.
 - **La cue in riproduzione e la successiva** («3 · Strofa», «▸ 4 · Ponte») e una barra con l'avanzamento della dissolvenza. Se la successiva è il salto di un collegamento della cue, porta **↺** e il numero del salto: «▸ 2 ↺ 1/3» è il primo di tre (vedi [Cuelist](escenas.md#cuelist)). Un chase mostra prima la sua velocità: «♩ 120 ▸ 4». Una cuelist timecode mostra prima il suo orologio: «TC 00:01:23.4 · 3 · Strofa». Una cuelist ferma mostra «Rilasciata»; una scena mostra il suo tipo e se è «Acceso», «Spento» o «In pausa».
 - **Tasto 1 (GO)**: la cue successiva; se il playback è spento, lo avvia.
 - **Tasto 2 (Pausa / Indietro)**: mette in pausa una dissolvenza in corso; se non c'è dissolvenza, torna alla cue precedente.
@@ -56,7 +56,7 @@ In una cuelist normale, il fader può essere una **dissolvenza incrociata (A/B)*
 - **GO** (il tasto, Main GO o una mappatura) lancia la cue successiva con il suo tempo. A metà di una corsa, finisce quella dissolvenza con il suo tempo e non lancia un'altra cue.
 - Segui e Attendi della cue successiva aspettano la fine della corsa. La velocità delle cue e il tempo dal vivo non cambiano la dissolvenza che fai a mano.
 
-Il doppio clic sul fader lo porta al massimo o a zero. Su un fader A/B è una corsa intera: la cue si completa subito.
+Il doppio clic sul fader lo porta al massimo o a zero. Su un fader A/B è una corsa intera: la cue si completa subito. Il doppio clic sul numero del livello permette di scrivere il valore esatto.
 
 ## Mettere qualcosa su un playback
 

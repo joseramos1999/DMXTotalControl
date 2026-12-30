@@ -86,6 +86,8 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
+        // (a finger held opens the menu of the control below: TouchMenu)
+        readonly property bool holdPasses: !overlay.learning
         // Shift+click still uses the control below
         acceptedButtons: Qt.LeftButton
         onPressed: (ev) => {

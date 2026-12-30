@@ -69,10 +69,12 @@ RowLayout {
             // tilt: up is the top of the grid
             HSlider {
                 id: tiltSlider
+                objectName: "tiltSlider"
                 orientation: Qt.Vertical
                 Layout.preferredHeight: 220
                 from: 0; to: 1
                 value: 1 - xy.py
+                resetValue: 0.5
                 onMoved: Core.programmer.setPosition(xy.px, 1 - value)
             }
             Rectangle {
@@ -155,10 +157,12 @@ RowLayout {
         }
         // pan
         HSlider {
+            objectName: "panSlider"
             Layout.leftMargin: tiltSlider.width + 6
             Layout.preferredWidth: 220
             from: 0; to: 1
             value: xy.px
+            resetValue: 0.5
             onMoved: Core.programmer.setPosition(value, xy.py)
         }
         Text {

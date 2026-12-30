@@ -94,14 +94,16 @@ ColumnLayout {
     }
 
     Flickable {
+        id: features
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
         contentWidth: content.width
         contentHeight: content.height
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
-        ScrollBar.horizontal: ScrollBar {}
+        ScrollBar.vertical: AppScrollBar {}
+        ScrollBar.horizontal: AppScrollBar {}
+        SideWheel { scrolls: features }
 
         Row {
             id: content

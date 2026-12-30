@@ -27,6 +27,7 @@ All the keys and combinations of the program, by page. The keys you assign yours
 | **Pause** twice (within 2 s) | Puts the [show stop](directo.md#show-stop) on or takes it away, on any page, with any modifier and even while you type. A single press only warns (“Show stop: press Pause again to put it”); holding it does nothing more. It can't be assigned in Mappings; a show that already mapped it keeps it |
 | **Esc** | Stop all; with the list of the [health pilot](directo.md#health-pilot) open, it stops all just the same and closes it. In Learn mode, cancels the pending control or leaves the mode; with “Record” armed in Playbacks, disarms it; with groups isolated on the plan of Patch or Program, ends the isolation and Esc again stops all (with a menu, a drop-down list or a window of the page open, such as “Add fixtures”, “Edit” or “Limits”, it only closes it; a warning such as “Save changes?” doesn't close with Esc). In a window where you type a name or a number (“Create group”, “Rename”, “Renumber”…), closes it without applying anything: press Esc again to stop all |
 | **Esc** twice | During the fade of “Stop all with a fade”, stops everything at once (even with groups isolated on the plan or text in the command line) |
+| **Enter** | In a window with fields, such as “Add fixtures” or “Edit”: presses its main button |
 | **Ctrl+Z** | In Live and in the SHOW (not in its edit mode nor while you type), for 10 s after “Stop all” or “Release groups”: [bring back what was playing](directo.md#bring-back-what-was-playing); after an unexpected close, while it is offered (its dialog answered): [back to what was playing](directo.md#after-an-unexpected-close) |
 | **Ctrl+Z** / **Ctrl+Y** | In the edit mode of the SHOW: undoes / redoes the last change of its pages |
 | **Ctrl+Z** / **Ctrl+Y** | In the Patch: undoes / redoes [the last change](patch.md#undo-and-redo) |
@@ -79,6 +80,7 @@ See [the command line](programar.md#command-line).
 |---|---|
 | The key of a button | Presses that button (while you hold it, if it is a flash button) |
 | **Del** / **Backspace** | In edit mode, removes the control in the selected cell |
+| **Ctrl+C** / **Ctrl+V** | In edit mode, copies the control in the selected cell and pastes it in another one, also on another page |
 | **Esc** | In edit mode, clears the selection |
 
 ## Super scenes
@@ -113,13 +115,14 @@ After you click a fader or a slider:
 | **↑** / **→** | Up one step |
 | **↓** / **←** | Down one step |
 | **PgUp** / **PgDn** | Up or down ten steps |
-| Double click | Returns it to its rest value (usually zero) |
+| Double click | Returns it to its rest value (usually zero; a master, full) |
+| Double click on the number | On the level of a playback or the speed of an FX: type the exact value |
 
 ## Cuelists and steps (Scenes)
 
 | Key or gesture | What it does |
 |---|---|
-| **Ctrl+click** / **Shift+click** | Selects several cues or steps to change their times at once |
+| **Ctrl+click** / **Shift+click** | Selects several cues or steps to change their times or move them at once |
 | Double click on a cue or a step | Loads it into the programmer |
 | Double click on the number of a cue | Changes its number |
 | Wheel over a clicked time | ±0.1 s (with **Shift**, ±1 s) |
@@ -139,8 +142,9 @@ After you click a fader or a slider:
 | **Alt+click** / **Alt** while drawing | Tiles of Program, 2D plan and its legend (Program and Patch) | Removes from the selection |
 | Wheel | 2D plan | Zoom |
 | Drag with the right or middle button | 2D plan | Moves the view (double click: centres it) |
+| Dragging something to an edge | Groups of Live, lists, playbacks, SHOW, 2D plan and timeline | The view scrolls by itself while you stay at the edge |
 | Right click | 15° button of the 2D plan | Rotates the other way |
-| Right click, or holding a finger | A fixture of the 2D plan | Opens its menu |
+| Right click, or holding a finger | A fixture, a fixture group, a scene of a list, a page tab… (on a tile of Live or a button of the SHOW, the finger held is its press) | Opens its menu |
 | Right click, or its **⋯** | An FX macro (Program) | Opens its menu: favourite, change the shape, duplicate… |
 | Right click | SHOW button (live) | Stops what it plays (its scene, its group, its playback or its palette), also with GO; an “Arm effects” button disarms them |
 | Hold down “Unlock” | Locked Show | Unlocks |

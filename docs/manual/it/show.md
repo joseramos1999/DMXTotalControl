@@ -112,7 +112,7 @@ Il suo colore è una striscia in alto (un quinto del tasto); acceso, si riempie 
 
 ### Spostare e rimuovere
 
-Nella modalità modifica, trascina un tasto, un fader o una manopola in un'altra cella della stessa sezione per spostarlo. Per rimuoverlo, selezionalo e premi **Canc** (o «Rimuovi il tasto» / «Rimuovi il fader» nelle proprietà). **Esc** annulla la selezione.
+Nella modalità modifica, trascina un tasto, un fader o una manopola in un'altra cella, anche di un'altra sezione, per spostarlo. Le mappature di un fader o di una manopola lo seguono. **Ctrl+C** e **Ctrl+V** (o «Copia» e «Incolla» nelle proprietà) lo copiano in un'altra cella, anche di un'altra pagina. Per rimuoverlo, selezionalo e premi **Canc** (o «Rimuovi il tasto» / «Rimuovi il fader» nelle proprietà). **Esc** annulla la selezione.
 
 ## Fader
 
@@ -202,7 +202,7 @@ Nella modalità modifica, rilascia una scena su una striscia per metterla su que
 ## Pagine
 
 - Nella modalità modifica, **«+ Pagina»** aggiunge una pagina.
-- Fai clic sul nome di una pagina per vederla. Le schede delle pagine si vedono se ce n'è più di una.
+- Fai clic sul nome di una pagina per vederla. Le schede delle pagine si vedono se ce n'è più di una. Se non ci stanno tutte, la rotella del mouse su di esse le fa scorrere.
 - Nella modalità modifica, un doppio clic su una scheda la rinomina; il clic destro apre **«Rinomina…»**, **«Sposta a sinistra»**, **«Sposta a destra»** e **«Elimina pagina…»**. Quando la elimini, viene indicato quante sezioni e controlli se ne vanno con lei (e, se è fissata nella barra delle schede, che se ne va anche la sua scheda); **Ctrl+Z** la riporta.
 - Il clic destro sul suo nome, anche fuori dalla modalità modifica, ha **«Fissa nella barra delle schede»**: la pagina ha una scheda tutta sua nella [barra laterale](index.md#la-barra-delle-schede), dopo quelle del programma, e questo si salva con lo show. Una pagina fissata ha un'ancora accanto al nome; **«Togli dalla barra delle schede»** la toglie. Con lo SHOW bloccato non c'è menu.
 - Ogni pagina ha un identificatore suo: la sua scheda e le sue mappature [«Pagina dello SHOW»](mapeos.md#pagina-dello-show) la seguono anche se la sposti o la rinomini. Una versione precedente del programma apre lo show senza le pagine fissate nella barra; se lo salva, quelle mappature restano senza pagina.

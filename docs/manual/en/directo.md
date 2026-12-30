@@ -20,7 +20,7 @@ In the page header you have:
 1. Press **“New group”** (or the “Add group” box at the end of the columns).
 2. Click the name of the column to change it (for example `Wash`, `Spots`, `Strobes`, `Effects`) and press Enter.
 
-The gear button of each column opens its menu: **“Change colour”** (goes to the next colour), **“Move left”**, **“Move right”** and **“Delete group”**. You can also drag the group by the handle to the left of its name and drop it on another group to take its place.
+The gear button of each column opens its menu: its **colours** (a click on one gives it to the group), **“Move left”**, **“Move right”** and **“Delete group”**. You can also drag the group by the handle to the left of its name and drop it on another group to take its place. If the place is not in sight, take it to an edge: the page scrolls by itself.
 
 The **‹** arrow next to the name **folds** the group: it becomes a narrow strip with its name and how many scenes are playing, to make room for the others. Its scenes go on playing. The **›** arrow on the strip unfolds it. It is saved with the show. To fold or unfold them all at once, use **“Fold groups”** / **“Unfold groups”** in the header.
 
@@ -30,7 +30,7 @@ The **‹** arrow next to the name **folds** the group: it becomes a narrow stri
 2. In the list, click the scenes you want (they are marked with ✓). You can search by name or by folder and view them by folders or by groups.
 3. Press **“Add N”**. Double-clicking a scene adds it straight away.
 
-To reorder, hover over a tile and drag it by its handle (on the right of the tile): drop it on another scene to put it in front of it, or in the empty space of the column to put it at the end. You can drop it in **another group** and it moves with its options. In the tile menu (right click) you also have **“Move up”**, **“Move down”** and **“Remove from group”**.
+To reorder, hover over a tile and drag it by its handle (on the right of the tile): drop it on another scene to put it in front of it, or in the empty space of the column to put it at the end. You can drop it in **another group** and it moves with its options. In the tile menu (right click) you also have **“Move up”**, **“Move down”** and **“Remove from group”**. At an edge, the page and the list of the group scroll by themselves.
 
 > **Tip:** when you record from Program you can put the scene straight into a group with “Add to group”. See [Recording](programar.md#recording).
 
@@ -59,6 +59,7 @@ The drop-down next to “Exclusive”/“Mix” is the fade time of the group:
 - **“By scene”**: each scene uses its own fade in and fade out.
 - **“Snap”**: no fade.
 - **0.5 s to 10 s**: that time for all the scenes of the group, instead of their own.
+- **“Other…”**: the time you type, in seconds.
 - An FX scene that goes out keeps moving while it fades to what is below, with the crossfade of the group or with its own fade out (also with “Stop all with a fade”).
 
 ### Previous and next scene

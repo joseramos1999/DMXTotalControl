@@ -139,7 +139,7 @@ RowLayout {
             contentHeight: grid.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: movementScroll.contentHeight > movementScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
+            ScrollBar.vertical: AppScrollBar {}
 
             GridLayout {
                 id: grid
@@ -184,11 +184,11 @@ RowLayout {
                 ValueText { text: Math.round(r.value) + "°" }
 
                 Text { text: qsTr("Pan position"); color: Theme.textDim }
-                ValueSlider { id: x; Layout.fillWidth: true; key: "xOffset"; from: 0; to: 255; value: editor.info.xOffset || 0 }
+                ValueSlider { id: x; Layout.fillWidth: true; key: "xOffset"; from: 0; to: 255; resetValue: 127; value: editor.info.xOffset || 0 }
                 ValueText { text: Math.round(x.value) }
 
                 Text { text: qsTr("Tilt position"); color: Theme.textDim }
-                ValueSlider { id: y; Layout.fillWidth: true; key: "yOffset"; from: 0; to: 255; value: editor.info.yOffset || 0 }
+                ValueSlider { id: y; Layout.fillWidth: true; key: "yOffset"; from: 0; to: 255; resetValue: 127; value: editor.info.yOffset || 0 }
                 ValueText { text: Math.round(y.value) }
 
                 Text { text: qsTr("Phase"); color: Theme.textDim }
@@ -220,6 +220,7 @@ RowLayout {
                     visible: editor.info.spread === 2
                     key: "phaseSpread"
                     from: 0; to: 1440
+                    resetValue: 360
                     value: editor.info.phaseSpread >= 0 ? editor.info.phaseSpread : 360
                 }
                 ValueText { text: Math.round(spreadSlider.value) + "°"; visible: editor.info.spread === 2 }

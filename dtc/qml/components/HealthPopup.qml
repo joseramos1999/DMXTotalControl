@@ -296,7 +296,7 @@ Popup {
             clip: true
             interactive: contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { visible: nowFlick.interactive }
+            ScrollBar.vertical: AppScrollBar {}
 
             ColumnLayout {
                 id: nowList
@@ -407,7 +407,7 @@ Popup {
             clip: true
             interactive: count > 5
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { visible: historyList.interactive }
+            ScrollBar.vertical: AppScrollBar {}
             delegate: Text {
                 required property var modelData
                 width: historyList.width

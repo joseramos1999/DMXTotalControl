@@ -59,7 +59,7 @@ Un **clic droit** sur une ligne de la liste, ou sur un fixture du plan 2D sans b
 
 - **Modifier un fixture** : sélectionnez-en un et appuyez sur **« Modifier »** (ou double-clic). Vous pouvez changer **Nom**, **Mode**, **Univers**, **Adresse** et **Numéro**, puis appuyer sur **« Appliquer »**. Avec un autre mode, les scènes, les cues, les palettes et les FX passent aux nouveaux canaux ; la fenêtre dit avant combien changent et ce qui est perdu.
 - **Réadresser plusieurs fixtures** : sélectionnez-les et appuyez sur **« Réadresser »**. Choisissez **Univers**, **Adresse de départ** et **Écart** : ils reçoivent des adresses consécutives, dans l’ordre où vous les avez sélectionnés (celui des numéros du plan).
-- **Faire glisser dans la vue Canaux** : choisissez l’univers en haut et faites glisser un fixture vers une autre adresse. L’ombre est verte s’il tient et rouge si les canaux ne sont pas libres. En haut, vous voyez combien des 512 canaux sont utilisés. Un double-clic sur un fixture le modifie.
+- **Faire glisser dans la vue Canaux** : choisissez l’univers en haut et faites glisser un fixture vers une autre adresse. L’ombre est verte s’il tient et rouge si les canaux ne sont pas libres. En haut, vous voyez combien des 512 canaux sont utilisés. Un double-clic sur un fixture le modifie. Un clic droit ouvre son menu. Pour le passer dans un autre univers, restez un instant sur le bouton de cet univers sans le lâcher.
 
 Les univers se créent et se connectent aux interfaces dans [Sorties](salidas.md).
 
@@ -107,6 +107,7 @@ Le panneau **« Groupes de fixtures »** de gauche les affiche avec leur nombr
 
 - **« Renommer »**.
 - **« Monter »** et **« Descendre »** : le déplacent dans la liste.
+- **« Ajouter la sélection »** : ajoute au groupe les fixtures sélectionnés qu’il n’avait pas.
 - **« Remplacer par la sélection »** : le groupe contient désormais les fixtures sélectionnés.
 - **« Enregistrer la sélection ici… »** : voir [Sélections](patch.md#sélections).
 - Motifs de sélection, dans l’ordre du groupe : **« Sélectionner les impairs »**, **« Sélectionner les pairs »**, **« Sélectionner dans l’ordre inverse »**, **« Sélectionner la première moitié »**, **« Sélectionner la seconde moitié »**, **« Sélectionner des extrémités vers le milieu »** et **« Sélectionner du milieu vers les extrémités »**.
@@ -206,7 +207,7 @@ Pour que [Follow](programar.md#follow-viser-un-point) oriente correctement toute
 
 Sélectionnez des fixtures et appuyez sur **« Limites »** :
 
-- **Dimmer**, **Pan** et **Tilt** : la plage autorisée, de 0 à 100 %. Par exemple, un dimmer qui ne dépasse pas 80 % ou un tilt qui ne vise pas le public.
+- **Dimmer**, **Pan** et **Tilt** : la plage autorisée, de 0 à 100 %. Par exemple, un dimmer qui ne dépasse pas 80 % ou un tilt qui ne vise pas le public. Déplacez les extrémités ou saisissez les nombres.
 - **« Inverser le pan »**, **« Inverser le tilt »** et **« Permuter pan et tilt »** (pour des lyres suspendues à l’envers ou tournées). C’est une correction physique : elle fait bouger ces lyres comme les autres, et le miroir d’un FX n’en tient pas compte (voir [Le miroir](programar.md#le-miroir)). Avec plusieurs fixtures dont seulement certains sont inversés, il s’affiche désactivé avec « (seulement certains) », comme le bouton de la barre, et l’activer les inverse tous.
 - **« Réinitialiser »** : aucune limite, aucun axe inversé ou permuté.
 - **« Protéger du grand master »** : le grand master ne baisse aucun de ses canaux, qu’il agisse seulement sur l’intensité ou sur tous : la lumière de salle, un serveur média, un hazer. Les masters de groupe, les dimmers de scène, le Blackout et le [fondu au noir](directo.md#fondu-au-noir) le baissent toujours. Avec plusieurs fixtures dont seuls certains sont protégés, il apparaît désactivé avec « (seulement certains) », et l’activer les protège tous. Il est aussi dans le [menu du fixture](patch.md#sélectionner), sous **Réglages**, comme interrupteur : activé quand tous les fixtures sélectionnés sont protégés et à moitié, avec leur nombre (3/4), quand seuls certains le sont ; un clic sur l’interrupteur à moitié les protège tous. Dans la liste, une **ancre** après le nom (« Protégé du grand master : il ne baisse pas avec lui ») ; sur le plan 2D, du Patch et de Programmer, une ancre en bas à gauche (sur une barre, à sa droite). « Réinitialiser » n’enlève pas la protection. Elle est enregistrée avec le show, dans chaque fixture, et [importer le patch d’un autre show](patch.md#importer-dun-autre-show) la reprend. QLC+ ne la lit pas : là-bas, le grand master baisse le fixture.

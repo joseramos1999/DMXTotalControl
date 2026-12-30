@@ -2,7 +2,7 @@
 
 ![La página Opciones](img/opciones.png)
 
-**Opciones** (F9) reúne los ajustes del programa. A la izquierda están los ajustes generales, el arranque, el bloqueo, la seguridad en el directo, el autoguardado y los cierres inesperados, las versiones y la segunda copia, la reproducción y el audio; a la derecha, el control remoto, la biblioteca de fixtures, las actualizaciones, la ayuda y «Acerca de».
+**Opciones** (F9) reúne los ajustes del programa. A la izquierda están los ajustes generales, el arranque, el bloqueo, la seguridad en el directo, el autoguardado y los cierres inesperados, las versiones y la segunda copia, la reproducción y el audio; a la derecha, el control remoto, la biblioteca de fixtures, las actualizaciones, la ayuda y «Acerca de». Los botones de arriba llevan a cada apartado.
 
 Los ajustes de esta página son del ordenador, no del show: valen para todos los shows que abras. Solo la parada de show (en [Seguridad en el directo](opciones.md#parada-de-show)) se guarda con el show.
 
@@ -141,7 +141,7 @@ Guardar encima de un archivo así (Guardar, «Guardar como…», «Volver a esta
 
 ## Shows recientes
 
-La lista de los últimos shows abiertos (también en la flecha **▾** de la barra superior, con las [versiones anteriores](opciones.md#versiones-anteriores) del show abierto). **«Vaciar lista»** la borra.
+La lista de los últimos shows abiertos (también en la flecha **▾** de la barra superior, con las [versiones anteriores](opciones.md#versiones-anteriores) del show abierto). **«Vaciar lista»** la borra. Un clic en uno lo abre.
 
 ## Control remoto
 

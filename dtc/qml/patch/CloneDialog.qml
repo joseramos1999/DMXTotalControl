@@ -84,12 +84,18 @@ Popup {
     anchors.centerIn: parent
     width: 520
     modal: true
+    focus: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
 
     contentItem: ColumnLayout {
         spacing: 12
+        focus: true
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
 
         Text {
             text: qsTr("Copy programming to %n fixture(s)", "", dialog.takers.length)
@@ -112,7 +118,7 @@ Popup {
             visible: dialog.done === null
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: list.contentHeight > list.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
+            ScrollBar.vertical: AppScrollBar {}
             model: dialog.rows
             delegate: RowLayout {
                 id: rowItem
@@ -177,6 +183,7 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: dialog.done !== null ? qsTr("Close") : qsTr("Cancel"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 objectName: "cloneAccept"
                 visible: dialog.done === null
                 text: qsTr("Copy")

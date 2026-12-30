@@ -52,6 +52,10 @@ Rectangle {
     property bool showCue: true
     /** The item dragged from a list of scenes ({ functionId }) */
     property Item dragSource: null
+    /** Its name takes it to another place: dragSource with fromPage and
+     *  fromSlot, once movePressed() put it under the pointer */
+    property bool movable: false
+    signal movePressed(var area, var ev)
     /** A locked SHOW: it plays, and that's all (no menu, nothing to add) */
     property bool locked: false
 
@@ -249,6 +253,8 @@ Rectangle {
 
         focusPolicy: Qt.NoFocus
         hoverEnabled: true
+        // (held to play: the row of playbacks doesn't take the press away)
+        onPressed: if (act.startsWith("flash")) Core.keepPress(sb)
         implicitHeight: big ? 46 : 32
         opacity: enabled ? 1 : 0.5
 
@@ -325,10 +331,33 @@ Rectangle {
             Layout.preferredHeight: tab.height + (strip.compact ? 18 : 36)
 
             MouseArea {
+                id: nameMouse
                 anchors.fill: parent
-                enabled: !strip.empty
+                // (dragged over the tab of another page, that page shows here)
+                enabled: !strip.empty || pressed
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 cursorShape: strip.empty ? Qt.ArrowCursor : Qt.PointingHandCursor
-                onClicked: Core.playbacks.select(strip.page, strip.slot)
+                // (the mouse only: a finger moves the row)
+                property bool taken: false
+                // (true already when it is pressed: set later, the drag never starts)
+                preventStealing: !pressed || taken
+                drag.target: taken ? strip.dragSource : null
+                drag.threshold: 6
+                drag.smoothed: false
+                onPressed: (ev) => {
+                    taken = strip.movable && !strip.programLocked && ev.button === Qt.LeftButton && ev.source === Qt.MouseEventNotSynthesized
+                    if (taken)
+                        strip.movePressed(nameMouse, ev)
+                }
+                onPositionChanged: if (drag.active) strip.dragSource.dragging = true
+                onReleased: if (taken) strip.dragSource.drop()
+                onCanceled: if (taken) strip.dragSource.dragging = false
+                onClicked: (ev) => {
+                    if (ev.button === Qt.LeftButton)
+                        Core.playbacks.select(strip.page, strip.slot)
+                    else if (!strip.locked)
+                        strip.openMenu(nameMouse, ev.x, ev.y)
+                }
             }
             Rectangle {
                 id: tab
@@ -543,6 +572,7 @@ Rectangle {
 
             VFader {
                 id: fader
+                objectName: "playbackFader"
                 anchors { top: parent.top; bottom: levelText.top; bottomMargin: 2; horizontalCenter: parent.horizontalCenter }
                 implicitWidth: 44
                 from: 0
@@ -563,6 +593,7 @@ Rectangle {
             }
             Text {
                 id: levelText
+                objectName: "playbackLevel"
                 anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
                 text: strip.empty ? ""
                     : strip.crossfade ? qsTr("A/B") + (strip.running ? " " + Math.round(Math.max(0, Math.min(1, strip.progress)) * 100) + "%" : "")
@@ -570,12 +601,31 @@ Rectangle {
                 color: (strip.info.level || 0) < 0.05 && !strip.empty && !strip.crossfade ? Theme.textFaint : Theme.textDim
                 font.family: Theme.monoFamily
                 font.pixelSize: Theme.fontSmall
+                MouseArea {
+                    anchors { fill: parent; margins: -3 }
+                    enabled: !strip.empty && !strip.crossfade && !strip.locked
+                    hoverEnabled: true
+                    ToolTip.text: qsTr("Double click to type it")
+                    ToolTip.visible: containsMouse
+                    ToolTip.delay: 700
+                    onDoubleClicked: {
+                        // (the page shown now: another one may come before the answer)
+                        const page = Core.playbacks.resolvePage(strip.page), slot = strip.slot
+                        promptLoader.active = true
+                        promptLoader.item.ask(qsTr("Level (0 to 100 %)"), String(Math.round((strip.info.level || 0) * 100)), (text) => {
+                            const level = Theme.parseNumber(text, -1)
+                            if (level >= 0)
+                                Core.playbacks.setLevel(page, slot, Math.min(100, level) / 100)
+                        })
+                    }
+                }
             }
         }
 
         // button 3 (Flash)
         StripButton {
             id: button3
+            objectName: "playbackButton3"
             Layout.fillWidth: true
             visible: strip.showFlash
             act: strip.info.button3 || "flash"
@@ -601,12 +651,15 @@ Rectangle {
     DropArea {
         id: drop
         anchors.fill: parent
-        enabled: (strip.editing || strip.empty) && !strip.programLocked && !strip.locked && !strip.pageGone
-        keys: ["dtc-show-scene"]
+        readonly property bool moving: strip.movable && strip.dragSource.fromSlot >= 0
+        enabled: (moving || strip.editing || strip.empty) && !strip.programLocked && !strip.locked && !strip.pageGone
+        keys: ["dtc-show-scene", "dtc-playback"]
         onDropped: (ev) => {
             // (its page as it is now: -1 would be the current page)
             const p = Core.playbacks.resolvePage(strip.page)
-            if (p >= 0 && strip.dragSource && strip.dragSource.functionId >= 0)
+            if (p >= 0 && moving)
+                Core.playbacks.moveSlot(strip.dragSource.fromPage, strip.dragSource.fromSlot, p, strip.slot)
+            else if (p >= 0 && strip.dragSource && strip.dragSource.functionId >= 0)
                 Core.playbacks.assign(p, strip.slot, strip.dragSource.functionId)
             ev.accept()
         }
@@ -758,12 +811,19 @@ Rectangle {
 
                 MenuSection {}
                 ActionMenuItem {
+                    objectName: "playbackClear"
                     text: qsTr("Clear the playback")
                     glyph: Theme.iconTrash
                     danger: true
                     mark: stripMenu.lockMark
                     enabled: !strip.empty && !strip.programLocked
-                    onTriggered: Core.playbacks.clearSlot(strip.page, strip.slot)
+                    onTriggered: {
+                        const page = Core.playbacks.resolvePage(strip.page), slot = strip.slot
+                        confirmLoader.active = true
+                        confirmLoader.item.ask(qsTr("Clear playback %1?").arg(slot + 1),
+                                               qsTr("“%1” stays in Scenes, and keeps playing if it plays. The options of this playback are lost.").arg(nameText.text),
+                                               text, () => Core.playbacks.clearSlot(page, slot))
+                    }
                 }
             }
         }
@@ -777,5 +837,15 @@ Rectangle {
         id: propertiesLoader
         active: false
         sourceComponent: Component { PlaybackSlotDialog {} }
+    }
+    Loader {
+        id: confirmLoader
+        active: false
+        sourceComponent: Component { ConfirmDialog {} }
+    }
+    Loader {
+        id: promptLoader
+        active: false
+        sourceComponent: Component { TextPrompt {} }
     }
 }

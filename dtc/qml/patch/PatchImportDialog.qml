@@ -171,6 +171,8 @@ Popup {
     width: Math.min(1040, parent ? parent.width - 60 : 1040)
     height: Math.min(700, parent ? parent.height - 60 : 700)
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
     onClosed: Core.patch.closeTable()
 
@@ -277,7 +279,7 @@ Popup {
                         spacing: 2
                         boundsBehavior: Flickable.StopAtBounds
                         model: dialog.types
-                        ScrollBar.vertical: ScrollBar {}
+                        ScrollBar.vertical: AppScrollBar {}
 
                         delegate: Rectangle {
                             id: typeRow
@@ -424,7 +426,7 @@ Popup {
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
                         model: dialog.problems
-                        ScrollBar.vertical: ScrollBar { policy: problemList.contentHeight > problemList.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
+                        ScrollBar.vertical: AppScrollBar {}
                         delegate: RowLayout {
                             required property string modelData
                             width: ListView.view.width - 10
@@ -453,7 +455,7 @@ Popup {
                     clip: true
                     contentHeight: optionsColumn.implicitHeight
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
 
                     ColumnLayout {
                         id: optionsColumn

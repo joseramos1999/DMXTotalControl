@@ -65,7 +65,7 @@ El programa avisa de las versiones nuevas y las instala él mismo después de co
 
 5. El instalador (necesita Inno Setup 6): `./build-installer.sh` deja una instalación limpia en `dist/` y crea `build/installer/DMXTotalControl-Setup-<versión>.exe` a partir de `dtc/installer/DMXTotalControl.iss`.
 
-Pruebas: después de compilar, `./.github/run-tests.sh` pasa las de los grupos (`dtc_zone_test`) y las del backend (`dtc_backend_test`), las mismas que la CI de GitHub en cada cambio.
+Pruebas: después de compilar, `./.github/run-tests.sh` pasa las de los grupos (`dtc_zone_test`), las del backend (`dtc_backend_test`) y las de las pantallas (`dtc_pages_test`), las mismas que la CI de GitHub en cada cambio.
 
 El icono sale de `dtc/icons/dtc-icon.svg` (y `dtc-icon-small.svg` para 16 y 20 px): si cambias los SVG, `dtc/icons/make-icons.sh` rehace los PNG y el `.ico` (necesita `rsvg-convert` y `perl`).
 

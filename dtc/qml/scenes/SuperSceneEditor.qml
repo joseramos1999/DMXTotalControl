@@ -36,8 +36,12 @@ import DMXTotalControl.Backend
  */
 Item {
     id: editor
+    objectName: "superScene"
 
     property var info: ({})
+    /** Where each super scene was left (by its ID): the page keeps it, this
+     *  editor goes away with another kind of scene */
+    property var places: ({})
     readonly property int showId: info.id !== undefined ? info.id : -1
     readonly property var timeline: { Core.timeline.revision; return showId >= 0 ? Core.timeline.show(showId) : ({}) }
     readonly property var tracks: timeline.tracks || []
@@ -72,10 +76,18 @@ Item {
     property int groupRowMin: 0
     property int groupRowMax: 0
     readonly property bool groupMoving: dragBlock >= 0 && (dragDeltaMs !== 0 || Math.abs(dragY) > 4)
-    // the rectangle drawn on the empty tracks (in timeArea)
+    // the rectangle drawn on the empty tracks (in timeArea); it starts at a
+    // time, and at a height of the tracks
     property bool banding: false
     property rect band: Qt.rect(0, 0, 0, 0)
-    property point bandFrom: Qt.point(0, 0)
+    property real bandMs: 0
+    property real bandY: 0
+    // what the mouse drags here (a block, the rectangle, a point, the cursor;
+    // upDown: also to other tracks) and where the mouse is, in timeArea. When
+    // the view moves under it (at an edge, with the wheel, a zoom), it goes on
+    property QtObject dragged: null
+    property point dragAt: Qt.point(0, 0)
+    property alias scrollY: tracksFlick.contentY
     property bool snapOn: true
     // the open automation lane of each track (by id)
     property var lanes: ({})
@@ -91,7 +103,27 @@ Item {
     readonly property real beatMs: 60000 / Math.max(20, timeline.bpm || 120)
     readonly property int beatsPerBar: timeline.beatsPerBar || 4
 
+    // where the mouse is in timeArea ($ev of $area)
+    function pointer(area, ev) { return area.mapToItem(timeArea, ev.x, ev.y) }
+    // the mouse at $p: pressed on $what, then dragging it
+    function drag(what, p) {
+        dragAt = p
+        if (dragged === what)
+            what.dragTo(p)
+        else
+            dragged = what
+    }
+    function dragAgain() {
+        if (dragged !== null)
+            dragged.dragTo(dragAt)
+    }
+    onScrollXChanged: dragAgain()
+    onScrollYChanged: dragAgain()
+    onPxPerMsChanged: dragAgain()
+
     function xOf(ms) { return ms * pxPerMs - scrollX }
+    // the time at $x of timeArea (also before the start)
+    function timeAt(x) { return (x - headerWidth + scrollX) / pxPerMs }
     function msAt(x) { return Math.max(0, (x + scrollX) / pxPerMs) }
     // the step of the grid: a beat, or a time that leaves some pixels
     function gridStep() {
@@ -111,8 +143,19 @@ Item {
     }
     function zoomAt(x, factor) {
         let ms = msAt(x)
-        pxPerMs = Math.max(0.002, Math.min(1.0, pxPerMs * factor))
+        pxPerMs = Math.max(Math.min(0.002, fitPx), Math.min(1.0, pxPerMs * factor))
         scrollX = Math.max(0, Math.min(contentWidth - viewWidth, ms * pxPerMs - x))
+    }
+    /** About the cursor when it is in sight, else the middle */
+    function zoomBy(factor) {
+        const x = xOf(playhead)
+        zoomAt(x >= 0 && x <= viewWidth ? x : viewWidth / 2, factor)
+    }
+    /** All of it in sight */
+    readonly property real fitPx: Math.min(1.0, (viewWidth - 30) / Math.max(1000, timeline.length || 0))
+    function fit() {
+        pxPerMs = fitPx
+        scrollX = 0
     }
     function scrollBy(px) { scrollX = Math.max(0, Math.min(Math.max(0, contentWidth - viewWidth), scrollX + px)) }
     function formatTime(ms) {
@@ -291,10 +334,10 @@ Item {
     /*****************************************************************
      * A group dragged, the rubber band
      *****************************************************************/
-    // the row of the track under a point of the editor: the first one above
+    // the row of the track under a point of timeArea: the first one above
     // the tracks, the last one below them
     function rowAt(y) {
-        let p = mapToItem(trackColumn, 0, y)
+        let p = timeArea.mapToItem(trackColumn, 0, y)
         if (p.y < 0)
             return 0
         if (p.y >= trackColumn.height)
@@ -324,7 +367,7 @@ Item {
         dragTargets = []
         dragBlock = id
     }
-    // the mouse at $y (of the editor) over the tracks: as many tracks down or
+    // the mouse at $y (of timeArea) over the tracks: as many tracks down or
     // up, never off them. The tracks they land on are lit, none when one of
     // them is locked (then they move only in time)
     function dragGroupTo(trackId, y) {
@@ -362,21 +405,24 @@ Item {
             selectOnly(-1, trackId)
         cursor = snap(msAt(x))
     }
-    // the empty part of a track pressed at $x, $y of $item; a drag of more
-    // than 4 px draws the rectangle
-    function pressBand(item, x, y) {
-        bandFrom = item.mapToItem(timeArea, x, y)
+    // the empty part of a track ($area) pressed at $p; a drag of more than
+    // 4 px draws the rectangle
+    function pressBand(area, p) {
+        bandMs = timeAt(p.x)
+        bandY = p.y + scrollY
         banding = false
+        drag(area, p)
     }
-    function dragBand(item, x, y) {
-        let p = item.mapToItem(timeArea, x, y)
-        if (!banding && Math.abs(p.x - bandFrom.x) <= 4 && Math.abs(p.y - bandFrom.y) <= 4)
+    function dragBand(p) {
+        const x = headerWidth + xOf(bandMs), y = bandY - scrollY
+        if (!banding && Math.abs(p.x - x) <= 4 && Math.abs(p.y - y) <= 4)
             return
         banding = true
         dragging = true
-        band = Qt.rect(Math.min(p.x, bandFrom.x), Math.min(p.y, bandFrom.y), Math.abs(p.x - bandFrom.x), Math.abs(p.y - bandFrom.y))
+        band = Qt.rect(Math.min(p.x, x), Math.min(p.y, y), Math.abs(p.x - x), Math.abs(p.y - y))
     }
     function endBand(additive) {
+        dragged = null
         if (!banding)
             return
         banding = false
@@ -393,9 +439,9 @@ Item {
     function renameTrack(trackId, name) {
         prompt.ask(qsTr("Rename track"), name, (text) => Core.timeline.setTrack(showId, trackId, "name", text))
     }
-    // the track under a point of the editor
+    // the track under a point of timeArea
     function trackAt(y) {
-        let p = mapToItem(trackColumn, 0, y)
+        let p = timeArea.mapToItem(trackColumn, 0, y)
         let row = trackColumn.childAt(10, p.y)
         return row && row.trackId !== undefined ? row.trackId : -1
     }
@@ -408,15 +454,39 @@ Item {
     }
     readonly property int targetTrack: selectedTrack >= 0 ? selectedTrack : (tracks.length ? tracks[0].id : -1)
 
-    // the playhead stays in view while it plays
+    // the playhead stays in view while it plays (but not under a drag)
     onPlayheadChanged: {
-        if (!playing)
+        if (!playing || dragged !== null)
             return
         let x = xOf(playhead)
         if (x > viewWidth - 30 || x < 0)
             scrollX = Math.max(0, playhead * pxPerMs - viewWidth * 0.2)
     }
-    onShowIdChanged: { cursor = 0; scrollX = 0; selectedBlocks = []; anchorBlock = -1; selectedTrack = -1 }
+    // the super scene the view is of
+    property int placeOf: -1
+    function keepPlace() {
+        if (placeOf >= 0)
+            places[placeOf] = { px: pxPerMs, x: scrollX, y: scrollY, cursor: cursor }
+    }
+    function takePlace() {
+        if (placeOf === showId)
+            return
+        keepPlace()
+        placeOf = showId
+        const place = places[showId] || { px: pxPerMs, x: 0, y: 0, cursor: 0 }
+        cursor = place.cursor
+        pxPerMs = place.px
+        scrollX = place.x
+        scrollY = place.y
+        selectedBlocks = []
+        anchorBlock = -1
+        selectedTrack = -1
+    }
+    // (the places of another show: nothing of this one goes there)
+    onPlacesChanged: { placeOf = -1; takePlace() }
+    onShowIdChanged: takePlace()
+    Component.onCompleted: takePlace()
+    Component.onDestruction: keepPlace()
     onTracksChanged: pruneSelection()
 
     function undo() { Core.timeline.undo(showId) }
@@ -685,8 +755,35 @@ Item {
                 }
             }
             Rectangle { width: 1; height: 30; color: Theme.border }
-            AppButton { iconGlyph: Theme.iconZoomOut; implicitHeight: 30; flat: true; onClicked: editor.zoomAt(editor.xOf(editor.playhead), 1 / 1.5) }
-            AppButton { iconGlyph: Theme.iconZoomIn; implicitHeight: 30; flat: true; onClicked: editor.zoomAt(editor.xOf(editor.playhead), 1.5) }
+            AppButton {
+                iconGlyph: Theme.iconZoomOut
+                implicitHeight: 30
+                flat: true
+                ToolTip.text: qsTr("Zoom out (also the wheel over the ruler)")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                onClicked: editor.zoomBy(1 / 1.5)
+            }
+            AppButton {
+                objectName: "timelineZoomIn"
+                iconGlyph: Theme.iconZoomIn
+                implicitHeight: 30
+                flat: true
+                ToolTip.text: qsTr("Zoom in (also the wheel over the ruler)")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                onClicked: editor.zoomBy(1.5)
+            }
+            AppButton {
+                objectName: "timelineFit"
+                iconGlyph: Theme.iconArrowsH
+                implicitHeight: 30
+                flat: true
+                ToolTip.text: qsTr("Fit: the whole super scene in sight")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                onClicked: editor.fit()
+            }
         }
 
         RowLayout {
@@ -719,6 +816,7 @@ Item {
                     }
                     onDragMoved: dragProxy.Drag.active = true
                     onDragReleased: { dragProxy.Drag.drop(); dragProxy.Drag.active = false }
+                    onDragCanceled: dragProxy.Drag.active = false
                     // double click: at the cursor, on the selected track
                     onSceneDoubleClicked: (id) => editor.selectBlock(Core.timeline.addBlock(editor.showId, editor.targetTrack,
                                                                                             id, editor.cursor), editor.targetTrack)
@@ -738,6 +836,7 @@ Item {
                 // the ruler: click or drag to move the cursor
                 Item {
                     id: ruler
+                    objectName: "timelineRuler"
                     x: editor.headerWidth
                     width: parent.width - editor.headerWidth
                     height: 30
@@ -793,17 +892,36 @@ Item {
                         }
                     }
                     MouseArea {
+                        id: rulerMouse
                         anchors.fill: parent
-                        onPressed: (ev) => { editor.forceActiveFocus(); editor.cursor = editor.snap(editor.msAt(ev.x)) }
-                        onPositionChanged: (ev) => { if (pressed) editor.cursor = editor.snap(editor.msAt(ev.x)) }
+                        function dragTo(p) { editor.cursor = editor.snap(editor.timeAt(p.x)) }
+                        // it played before this press (a double click starts it
+                        // before its last release)
+                        property bool played: false
+                        onPressed: (ev) => {
+                            played = editor.playing
+                            editor.forceActiveFocus()
+                            const p = editor.pointer(rulerMouse, ev)
+                            editor.drag(rulerMouse, p)
+                            dragTo(p)
+                        }
+                        onPositionChanged: (ev) => { if (pressed) editor.drag(rulerMouse, editor.pointer(rulerMouse, ev)) }
+                        onReleased: {
+                            editor.dragged = null
+                            // it plays: on from there
+                            if (played && editor.playing)
+                                Core.timeline.play(editor.showId, editor.cursor)
+                        }
+                        onCanceled: editor.dragged = null
                         onDoubleClicked: if (!editor.playing) Core.timeline.play(editor.showId, editor.cursor)
-                        onWheel: (ev) => editor.zoomAt(ev.x, ev.angleDelta.y > 0 ? 1.2 : 1 / 1.2)
+                        onWheel: (ev) => editor.zoomAt(ev.x, Math.pow(1.2, ev.angleDelta.y / 120))
                     }
                 }
 
                 // the grid behind the tracks
                 Canvas {
                     id: gridCanvas
+                    objectName: "timelineGrid"
                     // the colours of the theme
                     readonly property string themeName: Theme.name
                     onThemeNameChanged: requestPaint()
@@ -848,6 +966,7 @@ Item {
                 // the tracks
                 Flickable {
                     id: tracksFlick
+                    objectName: "timelineTracks"
                     y: ruler.height
                     width: parent.width
                     height: parent.height - ruler.height - hbar.height
@@ -855,7 +974,7 @@ Item {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     interactive: false
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    ScrollBar.vertical: AppScrollBar {}
 
                     Column {
                         id: trackColumn
@@ -866,7 +985,6 @@ Item {
                             model: editor.tracks
                             delegate: TimelineTrack {
                                 required property var modelData
-                                required property int index
                                 editor: trackColumn.owner
                                 track: modelData
                             }
@@ -876,7 +994,7 @@ Item {
                     // Ctrl: zoom; Shift: along the time; else up and down
                     WheelHandler {
                         acceptedModifiers: Qt.ControlModifier
-                        onWheel: (ev) => editor.zoomAt(point.position.x - editor.headerWidth, ev.angleDelta.y > 0 ? 1.2 : 1 / 1.2)
+                        onWheel: (ev) => editor.zoomAt(point.position.x - editor.headerWidth, Math.pow(1.2, ev.angleDelta.y / 120))
                     }
                     WheelHandler {
                         acceptedModifiers: Qt.ShiftModifier
@@ -894,6 +1012,19 @@ Item {
                     }
                 }
 
+                // a drag to an edge goes on to what is out of sight
+                DragScroll {
+                    scrolls: gridCanvas
+                    running: editor.dragged !== null || dragProxy.Drag.active
+                    dragged: dragProxy.Drag.active ? dragProxy : null
+                    at: Qt.point(editor.dragAt.x - gridCanvas.x,
+                                 editor.dragged && editor.dragged.upDown ? editor.dragAt.y - gridCanvas.y : gridCanvas.height / 2)
+                    onScrolled: (dx, dy) => {
+                        editor.scrollBy(dx)
+                        editor.scrollY = Math.max(0, Math.min(tracksFlick.contentHeight - tracksFlick.height, editor.scrollY + dy))
+                    }
+                }
+
                 // the cursor, or where it plays
                 Rectangle {
                     x: editor.headerWidth + editor.xOf(editor.playhead)
@@ -907,17 +1038,19 @@ Item {
                 // the rectangle that selects blocks
                 Rectangle {
                     visible: editor.banding
-                    x: editor.band.x
-                    y: editor.band.y
-                    width: editor.band.width
-                    height: editor.band.height
+                    // (what went out of sight at the left or the top is not
+                    // drawn over the headers)
+                    x: Math.max(gridCanvas.x, editor.band.x)
+                    y: Math.max(gridCanvas.y, editor.band.y)
+                    width: editor.band.x + editor.band.width - x
+                    height: editor.band.y + editor.band.height - y
                     color: Qt.alpha(Theme.accent, 0.15)
                     border.color: Theme.accent
                     z: 30
                 }
 
                 // along the time
-                ScrollBar {
+                AppScrollBar {
                     id: hbar
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: editor.headerWidth }
                     orientation: Qt.Horizontal
@@ -983,23 +1116,26 @@ Item {
                         Text { text: qsTr("Start"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
                         TimeSpin {
                             compact: true
+                            decimals: 2
                             implicitWidth: fitWidth
                             engineValue: editor.selected ? editor.selected.start : 0
-                            to: 360000
+                            to: 3600000
                             // (the changes of a field within a second are one undo step)
                             onEdited: (v) => Core.timeline.moveBlock(editor.showId, editor.selectedBlock, -1, v, true)
                         }
                         Text { text: qsTr("Length"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
                         TimeSpin {
                             compact: true
+                            decimals: 2
                             implicitWidth: fitWidth
                             engineValue: editor.selected ? editor.selected.duration : 0
-                            to: 360000
+                            to: 3600000
                             onEdited: (v) => Core.timeline.resizeBlock(editor.showId, editor.selectedBlock, editor.selected.start, v, true)
                         }
                         Text { text: qsTr("Fade in"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
                         TimeSpin {
                             compact: true
+                            decimals: 2
                             implicitWidth: fitWidth
                             engineValue: editor.selected ? editor.selected.fadeIn : 0
                             onEdited: (v) => Core.timeline.setBlock(editor.showId, editor.selectedBlock, "fadeIn", v, true)
@@ -1007,6 +1143,7 @@ Item {
                         Text { text: qsTr("Fade out"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
                         TimeSpin {
                             compact: true
+                            decimals: 2
                             implicitWidth: fitWidth
                             engineValue: editor.selected ? editor.selected.fadeOut : 0
                             onEdited: (v) => Core.timeline.setBlock(editor.showId, editor.selectedBlock, "fadeOut", v, true)

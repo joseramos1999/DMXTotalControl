@@ -616,6 +616,9 @@ public:
 
     /** Write a control property from C++, so its QML binding is kept (sliders: keys, double click) */
     Q_INVOKABLE void setControlValue(QObject *control, qreal value);
+    /** The button $control is held to play (a flash): the list it is in
+     *  doesn't take its press away when the hand slides */
+    Q_INVOKABLE void keepPress(QObject *control);
 
     /** The functions Stop all stops: played on their own (a button, a
      *  playback, a group, the editors), not inside another one. What it

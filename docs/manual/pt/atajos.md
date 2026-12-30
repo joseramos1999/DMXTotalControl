@@ -27,6 +27,7 @@ Todas as teclas e combinações do programa, por página. As teclas que você at
 | **Pause** duas vezes (em 2 s) | Ativa ou tira a [parada de show](directo.md#parada-de-show), em qualquer página, com qualquer modificador e mesmo enquanto você digita. Um só toque apenas avisa (“Parada de show: pressione Pause de novo para ativá-la”); mantê-la pressionada não faz mais nada. Não pode ser atribuída em Mapeamentos; um show que já a tinha mapeada a mantém |
 | **Esc** | Parar tudo; com a lista do [piloto de saúde](directo.md#piloto-de-saúde) aberta, para tudo do mesmo jeito e a fecha. No modo Mapear, cancela o controle pendente ou sai do modo; com “Gravar” armado em Playbacks, desarma-o; com grupos isolados no plano do Patch ou de Programar, termina o isolamento e Esc de novo para tudo (com um menu, uma lista suspensa ou uma janela da página abertos, como “Adicionar fixtures”, “Editar” ou “Limites”, só os fecha; um aviso como “Salvar as alterações?” não se fecha com Esc). Em uma janela para digitar um nome ou um número (“Criar grupo”, “Renomear”, “Renumerar”…), fecha-a sem aplicar nada: pressione Esc de novo para parar tudo |
 | **Esc** duas vezes | Durante o fade de “Parar tudo com fade”, para tudo na hora (mesmo com grupos isolados no plano ou texto na linha de comando) |
+| **Enter** | Em uma janela com campos, como “Adicionar fixtures” ou “Editar”: aciona o botão principal dela |
 | **Ctrl+Z** | Em Ao vivo e no SHOW (não no modo de edição dele nem enquanto você digita), durante 10 s depois de “Parar tudo” ou “Liberar grupos”: [recuperar o que estava tocando](directo.md#recuperar-o-que-estava-tocando); depois de um fechamento inesperado, enquanto é oferecido (com o seu aviso respondido): [voltar ao que estava tocando](directo.md#após-um-fechamento-inesperado) |
 | **Ctrl+Z** / **Ctrl+Y** | No modo de edição do SHOW: desfaz / refaz a última alteração das páginas |
 | **Ctrl+Z** / **Ctrl+Y** | No Patch: desfaz / refaz [a última alteração](patch.md#desfazer-e-refazer) |
@@ -79,6 +80,7 @@ Veja [a linha de comando](programar.md#linha-de-comando).
 |---|---|
 | A tecla de um botão | Pressiona esse botão (enquanto você a mantém, se for flash) |
 | **Del** / **Backspace** | No modo de edição, remove o controle da célula selecionada |
+| **Ctrl+C** / **Ctrl+V** | No modo de edição, copia o controle da célula selecionada e o cola em outra, também de outra página |
 | **Esc** | No modo de edição, tira a seleção |
 
 ## Super cenas
@@ -113,13 +115,14 @@ Depois de clicar em um fader ou um controle deslizante:
 | **↑** / **→** | Sobe um passo |
 | **↓** / **←** | Desce um passo |
 | **PgUp** / **PgDn** | Sobe ou desce dez passos |
-| Clique duplo | Devolve-o ao valor de repouso (normalmente, zero) |
+| Clique duplo | Devolve-o ao valor de repouso (normalmente, zero; um master, ao máximo) |
+| Clique duplo no número | No nível de um playback ou na velocidade de um FX: digite o valor exato |
 
 ## Cuelists e passos (Cenas)
 
 | Tecla ou gesto | O que faz |
 |---|---|
-| **Ctrl+clique** / **Shift+clique** | Seleciona várias cues ou passos para alterar os tempos deles juntos |
+| **Ctrl+clique** / **Shift+clique** | Seleciona várias cues ou passos para alterar os tempos deles ou movê-los juntos |
 | Clique duplo em uma cue ou um passo | Carrega-o no programador |
 | Clique duplo no número de uma cue | Altera o número dela |
 | Roda do mouse sobre um tempo clicado | ±0,1 s (com **Shift**, ±1 s) |
@@ -139,8 +142,9 @@ Depois de clicar em um fader ou um controle deslizante:
 | **Alt+clique** / **Alt** ao desenhar | Cartões de Programar, plano 2D e sua legenda (Programar e Patch) | Tira da seleção |
 | Roda do mouse | Plano 2D | Zoom |
 | Arrastar com o botão direito ou o do meio | Plano 2D | Move a vista (clique duplo: centraliza-a) |
+| Arrastar algo até uma borda | Grupos de Ao vivo, listas, playbacks, SHOW, plano 2D e linha do tempo | A vista se desloca sozinha enquanto você ficar na borda |
 | Clique com o botão direito | Botão 15° do plano 2D | Gira para o outro lado |
-| Clique com o botão direito, ou manter o dedo | Um fixture do plano 2D | Abre o menu dele |
+| Clique com o botão direito, ou manter o dedo | Um fixture, um grupo de fixtures, uma cena de uma lista, uma aba de página… (em um cartão de Ao vivo ou um botão do SHOW, manter o dedo é pressioná-lo) | Abre o menu dele |
 | Clique com o botão direito, ou o **⋯** dela | Uma macro de FX (Programar) | Abre o menu dela: favorita, mudar a forma, duplicar… |
 | Clique com o botão direito | Botão do SHOW (ao vivo) | Para o que ele dispara (a cena, o grupo, o playback ou a paleta dele), também com GO; o de “Armar efeitos” os desarma |
 | Manter pressionado “Desbloquear” | Show bloqueado | Desbloqueia |

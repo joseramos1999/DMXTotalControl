@@ -21,6 +21,7 @@
 #define CONTROLMAPPER_H
 
 #include <QObject>
+#include <QPointer>
 #include <QVariant>
 #include <QHash>
 #include <QList>
@@ -320,6 +321,11 @@ public:
      *  behind it). Tooltips, the manual, the guide, the list of the health
      *  pilot and «Revisar» are not dialogs */
     Q_INVOKABLE static bool dialogOpen(QObject *window);
+    /** Esc in $window, before it is Stop all: the dialog, the menu or the
+     *  drop-down list on top closes (when Esc may close it), or the field
+     *  being written goes back to what it said and leaves the keyboard. False
+     *  when there was nothing of that: Esc is for the page, or Stop all */
+    Q_INVOKABLE bool takeEsc(QObject *window);
 
     Q_INVOKABLE int addMapping(const QVariantMap &mapping);
     Q_INVOKABLE void updateMapping(int id, const QVariantMap &props);
@@ -592,6 +598,7 @@ private slots:
     /** Every tick: what changed goes back to the devices (the LEDs, the
      *  motorised faders that are not being moved) */
     void slotFeedback();
+    void slotFieldEdited();
     /** The music moved: the mappings that follow it */
     void slotMusicMoved();
     void slotPlaybackPagesRenumbered(const QList<int> &newIndexes, const QHash<int, quint32> &removedSlots);
@@ -603,6 +610,9 @@ private slots:
     void slotZonesAboutToBeRemoved(const QModelIndex &parent, int first, int last);
     /** The SHOW faders mapped follow their pages */
     void slotSurfacePagesChanged();
+    /** The controls of the SHOW went from a { section, cell } to another: the
+     *  mappings of its faders go with them */
+    void slotCellsMoved(const QHash<QPair<QString, int>, QPair<QString, int>> &moved);
     /** Parte 2 · 4: the lines of plugin $plugin changed (its patches found
      *  their lines again): for a MIDI plugin, the controllers that went, came
      *  back, don't open, took another name; the new ports worth offering */
@@ -886,6 +896,12 @@ private:
      *  and when (on m_actionClock) */
     QHash<quint32, QPair<QSet<quint32>, qint64>> m_actionChain;
     QElapsedTimer m_actionClock;
+    /** The field that has the keyboard, what it said when it took it, or at
+     *  its last Enter, and what was typed in it since (takeEsc) */
+    QPointer<QObject> m_field;
+    QString m_fieldText;
+    QString m_fieldTyped;
+    void keepFieldText(QObject *field);
     /** The mapped keys held down now (lower case) */
     QSet<QString> m_keysDown;
     /** The window lost the keyboard: the keys held down are let go of

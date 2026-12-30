@@ -86,8 +86,12 @@ Rectangle {
                 ToolTip.visible: hovered
                 onClicked: {
                     commitEdits()
-                    Core.remote.profiles = Core.remote.profiles.filter((p, i) => i !== card.index)
+                    const index = card.index
+                    confirm.ask(card.profile.name.length > 0 ? qsTr("Delete the profile “%1”?").arg(card.profile.name) : qsTr("Delete this profile?"),
+                                qsTr("Its PIN stops working."), qsTr("Delete"),
+                                () => { Core.remote.profiles = Core.remote.profiles.filter((p, i) => i !== index) })
                 }
+                ConfirmDialog { id: confirm }
             }
         }
         Text {

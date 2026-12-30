@@ -271,6 +271,7 @@ Rectangle {
     component Cell: Item {
         id: cell
         required property int index
+        objectName: "cell" + index
         readonly property var item: view.items[String(index)]
         readonly property bool cellSelected: view.selected && view.surface.selectedCell === index
 
@@ -284,8 +285,8 @@ Rectangle {
                 let d = view.surface.dragItem
                 if (d.kind === "scene")
                     view.surface.dropScene(view.sid, cell.index, d.functionId)
-                else if (d.sectionId === view.sid)
-                    view.surface.moveCell(view.sid, d.cell, cell.index)
+                else
+                    view.surface.moveCell(d.sectionId, d.cell, view.sid, cell.index)
                 ev.accept()
             }
         }
@@ -322,6 +323,8 @@ Rectangle {
             enabled: view.editing
             drag.target: cell.item !== undefined ? view.surface.dragItem : null
             drag.threshold: 6
+            // (smoothed, it is left behind by the first pull and falls beside the pointer)
+            drag.smoothed: false
             preventStealing: true
             onPressed: (ev) => {
                 view.surface.selectCell(view.sid, cell.index)
@@ -330,6 +333,7 @@ Rectangle {
             }
             onPositionChanged: if (drag.active) view.surface.dragItem.dragging = true
             onReleased: view.surface.dragItem.drop()
+            onCanceled: view.surface.dragItem.dragging = false
         }
     }
 
@@ -337,6 +341,7 @@ Rectangle {
     // and press them, and it scrolls (only then: otherwise it fills the section)
     component TableArea: Flickable {
         id: area
+        objectName: "sectionTable"
         /** The smallest cell, and how many there are */
         property real minCellWidth: 0
         property real minCellHeight: 0
@@ -350,8 +355,13 @@ Rectangle {
         contentHeight: tableHeight
         interactive: contentWidth > width + 1 || contentHeight > height + 1
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar { policy: area.contentHeight > area.height + 1 ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
-        ScrollBar.horizontal: ScrollBar { policy: area.contentWidth > area.width + 1 ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+        ScrollBar.vertical: AppScrollBar {}
+        ScrollBar.horizontal: AppScrollBar {}
+        DragScroll {
+            scrolls: area
+            dragged: view.surface ? view.surface.dragItem : null
+            running: view.editing && view.surface.dragItem.dragging
+        }
     }
 
     Component {
@@ -728,37 +738,52 @@ Rectangle {
 
     Component {
         id: groupsContent
-        Row {
-            id: groupsRow
-            spacing: 6
-            // the groups folded here, by ID ("3,7"): strips, the others share the rest
-            readonly property var foldedIds: String(view.section.foldedGroups ?? "").split(",")
-                                                 .filter(s => s.length > 0).map(Number)
-            readonly property int foldedCount: { Core.zones.count; return foldedIds.filter(id => Core.zones.zoneById(id) !== null).length }
-            Repeater {
-                model: Core.zones
-                delegate: ZoneColumn {
-                    required property var zone
-                    required property int index
-                    zoneObject: zone
-                    zoneIndex: index
-                    operatorMode: true
-                    folded: groupsRow.foldedIds.indexOf(zone.id) >= 0
-                    canFold: view.canFold
-                    width: folded ? foldedSize
-                                  : (groupsRow.width - (Core.zones.count - 1) * groupsRow.spacing - groupsRow.foldedCount * foldedSize)
-                                    / Math.max(1, Core.zones.count - groupsRow.foldedCount)
-                    height: groupsRow.height
-                    onFoldToggled: {
-                        const ids = folded ? groupsRow.foldedIds.filter(id => id !== zone.id) : groupsRow.foldedIds.concat([zone.id])
-                        view.setFolded({ foldedGroups: ids.join(",") })
+        Flickable {
+            id: groupsView
+            objectName: "sectionGroups"
+            contentWidth: groupsRow.width
+            contentHeight: height
+            clip: true
+            flickableDirection: Flickable.HorizontalFlick
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentWidth > width
+            ScrollBar.horizontal: AppScrollBar {}
+            SideWheel { scrolls: groupsView }
+
+            Row {
+                id: groupsRow
+                height: groupsView.height - (groupsView.interactive ? 12 : 0)
+                spacing: 6
+                // the groups folded here, by ID ("3,7"): strips, the others share the rest
+                readonly property var foldedIds: String(view.section.foldedGroups ?? "").split(",")
+                                                     .filter(s => s.length > 0).map(Number)
+                readonly property int foldedCount: { Core.zones.count; return foldedIds.filter(id => Core.zones.zoneById(id) !== null).length }
+                Repeater {
+                    model: Core.zones
+                    delegate: ZoneColumn {
+                        required property var zone
+                        required property int index
+                        zoneObject: zone
+                        zoneIndex: index
+                        operatorMode: true
+                        folded: groupsRow.foldedIds.indexOf(zone.id) >= 0
+                        canFold: view.canFold
+                        // (narrower, its scenes don't read: the groups go by)
+                        width: folded ? foldedSize
+                                      : Math.max(180, (groupsView.width - (Core.zones.count - 1) * groupsRow.spacing - groupsRow.foldedCount * foldedSize)
+                                                      / Math.max(1, Core.zones.count - groupsRow.foldedCount))
+                        height: groupsRow.height
+                        onFoldToggled: {
+                            const ids = folded ? groupsRow.foldedIds.filter(id => id !== zone.id) : groupsRow.foldedIds.concat([zone.id])
+                            view.setFolded({ foldedGroups: ids.join(",") })
+                        }
                     }
                 }
-            }
-            Text {
-                visible: Core.zones.count === 0
-                text: qsTr("No groups yet. Create them on the Live page.")
-                color: view.textFaintColor
+                Text {
+                    visible: Core.zones.count === 0
+                    text: qsTr("No groups yet. Create them on the Live page.")
+                    color: view.textFaintColor
+                }
             }
         }
     }

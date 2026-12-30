@@ -127,7 +127,13 @@ Flickable {
                    : qsTr("%1 has no cue %2").arg(info.name).arg((mapping.cue || 0) + 1)
     }
 
-    signal removed()
+    /** Deleting it, answered yes */
+    signal removeWanted(int id)
+    function askRemove() {
+        const id = mid
+        confirm.ask(qsTr("Delete this mapping?"), Core.mapping.describeSource(mapping) + " → " + Core.mapping.describeTarget(mapping),
+                    qsTr("Delete"), () => removeWanted(id))
+    }
     signal duplicated(int id)
 
     // the −/+ buttons of a SpinBox take 80 px: below this width its biggest value is cut ("100" shows "ı00")
@@ -140,8 +146,6 @@ Flickable {
     }
 
     readonly property var functionList: Core.functions.slice().sort((a, b) => a.name.localeCompare(b.name))
-    // the scenes a scene target can drive: first the selected one (the last pressed), whichever it is
-    readonly property var sceneChoices: [{ id: Core.mapping.selectedSceneId, name: qsTr("The selected scene") }].concat(functionList)
     readonly property bool onSelectedScene: mapping.functionId === Core.mapping.selectedSceneId
     readonly property string selectedSceneName: {
         const scene = functionList.find(f => f.id === Core.zones.selectedScene)
@@ -180,7 +184,7 @@ Flickable {
     contentHeight: column.implicitHeight + 24
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
+    ScrollBar.vertical: AppScrollBar {}
 
     component Caption: Text {
         Layout.topMargin: 6
@@ -277,6 +281,7 @@ Flickable {
                 }
             }
             TextField {
+                objectName: "mappingKey"
                 Layout.fillWidth: true
                 visible: editor.source === "osc" || editor.source === "key"
                 color: Theme.text
@@ -334,15 +339,53 @@ Flickable {
                 currentIndex: Math.max(0, editor.targetList.findIndex(t => t.target === editor.mapping.target))
                 onActivated: (i) => editor.pickTarget(editor.targetList[i])
             }
-            ComboBox {
+            AppButton {
+                id: sceneButton
+                objectName: "mappingScene"
                 Layout.fillWidth: true
                 visible: editor.targetInfo.needs === "function"
-                textRole: "name"
-                model: editor.sceneChoices
-                displayText: currentIndex < 0 ? qsTr("Choose a scene…") : currentText
-                currentIndex: editor.sceneChoices.findIndex(f => f.id === editor.mapping.functionId)
-                onModelChanged: currentIndex = Qt.binding(() => editor.sceneChoices.findIndex(f => f.id === editor.mapping.functionId))
-                onActivated: (i) => editor.pickScene(editor.sceneChoices[i].id)
+                readonly property var scene: editor.functionList.find(f => f.id === editor.mapping.functionId)
+                text: editor.onSelectedScene ? qsTr("The selected scene") : scene ? scene.name : qsTr("Choose a scene…")
+                contentItem: CutText { text: sceneButton.text; color: Theme.text; verticalAlignment: Text.AlignVCenter }
+                onClicked: sceneChoice.open()
+            }
+            Popup {
+                id: sceneChoice
+                parent: sceneButton
+                y: sceneButton.height + 2
+                width: sceneButton.width
+                height: 440
+                margins: 8
+                padding: 8
+                // (a list open: Esc closes it, nothing stops)
+                modal: true
+                dim: false
+                focus: true
+                background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
+                function pick(id) {
+                    close()
+                    editor.pickScene(id)
+                }
+                onOpened: sceneBrowser.clearSearch()
+                contentItem: ColumnLayout {
+                    spacing: 6
+                    // the one selected (the last pressed), whichever it is
+                    AppButton {
+                        Layout.fillWidth: true
+                        text: qsTr("The selected scene")
+                        highlighted: editor.onSelectedScene
+                        onClicked: sceneChoice.pick(Core.mapping.selectedSceneId)
+                    }
+                    SceneBrowser {
+                        id: sceneBrowser
+                        objectName: "mappingSceneList"
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        compact: true
+                        currentId: editor.mapping.functionId !== undefined ? editor.mapping.functionId : -1
+                        onSceneClicked: (id) => sceneChoice.pick(id)
+                    }
+                }
             }
             AppButton {
                 Layout.fillWidth: true
@@ -916,14 +959,16 @@ Flickable {
                     Layout.fillWidth: true
                     text: qsTr("Duplicate")
                     iconGlyph: Theme.iconCopy
-                    onClicked: editor.duplicated(Core.mapping.duplicateMapping(editor.mid))
+                    onClicked: { commitEdits(); editor.duplicated(Core.mapping.duplicateMapping(editor.mid)) }
                 }
                 AppButton {
                     Layout.fillWidth: true
+                    objectName: "mappingDelete"
                     text: qsTr("Delete")
                     iconGlyph: Theme.iconTrash
                     accentColor: Theme.danger
-                    onClicked: { Core.mapping.removeMapping(editor.mid); editor.removed() }
+                    onClicked: editor.askRemove()
+                    ConfirmDialog { id: confirm }
                 }
             }
         }

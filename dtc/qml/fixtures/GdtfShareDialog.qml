@@ -358,7 +358,7 @@ Popup {
                     // ("All manufacturers" first, once there is a list)
                     model: dialog.share.listCount > 0
                            ? [{ name: "", count: dialog.makers.reduce((sum, m) => sum + m.count, 0) }].concat(dialog.makers) : []
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
                     delegate: ItemDelegate {
                         id: makerRow
                         required property var modelData
@@ -404,7 +404,7 @@ Popup {
                     spacing: 2
                     model: dialog.result.rows
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
                     delegate: Rectangle {
                         id: fixtureRow
                         required property var modelData
@@ -538,7 +538,7 @@ Popup {
                     color: Theme.textFaint
                 }
 
-                ScrollView {
+                AppScrollView {
                     id: detailsView
                     anchors { fill: parent; margins: 12 }
                     visible: dialog.selected !== null

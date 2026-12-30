@@ -406,7 +406,7 @@ ColumnLayout {
         clip: true
         contentHeight: tilesColumn.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: AppScrollBar {}
 
         Column {
             id: tilesColumn
@@ -484,6 +484,8 @@ ColumnLayout {
                                     id: tileMouse
                                     anchors.fill: parent
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    // (TouchMenu: it opens its menu itself, below)
+                                    readonly property bool holdStays: true
                                     onClicked: (ev) => {
                                         if (ev.button === Qt.RightButton)
                                             browser.openMenu(tile.modelData, tileMouse, ev.x, ev.y)
@@ -901,9 +903,15 @@ ColumnLayout {
             text: qsTr("Delete")
             glyph: Theme.iconTrash
             danger: true
-            onTriggered: Core.fxMacros.remove(macroMenu.macro.id)
+            onTriggered: {
+                const id = macroMenu.macro.id
+                confirm.ask(qsTr("Delete the macro “%1”?").arg(macroMenu.macro.name), qsTr("It goes away from “Mine” in every show."),
+                            text, () => Core.fxMacros.remove(id))
+            }
         }
     }
+
+    ConfirmDialog { id: confirm }
 
     /** The categories when the browser is narrow */
     ActionMenu {

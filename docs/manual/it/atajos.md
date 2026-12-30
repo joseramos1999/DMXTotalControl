@@ -27,6 +27,7 @@ Tutti i tasti e le combinazioni del programma, per pagina. I tasti che assegni t
 | **Pausa** due volte (in 2 s) | Attiva o toglie l'[arresto dello show](directo.md#arresto-dello-show), in qualsiasi pagina, con qualsiasi modificatore e anche mentre scrivi. Una sola pressione avvisa soltanto («Arresto dello show: premi di nuovo Pausa per attivarlo»); tenerlo premuto non fa altro. Non si può assegnare in Mappature; uno show che lo mappava già lo mantiene |
 | **Esc** | Ferma tutto; con l'elenco della [spia di salute](directo.md#spia-di-salute) aperto, ferma tutto lo stesso e lo chiude. Nella modalità Apprendi, annulla il controllo in sospeso o esce dalla modalità; con «Registra» armato in Playback, lo disarma; con gruppi isolati nella pianta di Patch o di Programma, termina l'isolamento ed Esc di nuovo ferma tutto (con un menu, un elenco a discesa o una finestra della pagina aperti, come «Aggiungi fixture», «Modifica» o «Limiti», li chiude soltanto; un avviso come «Salvare le modifiche?» non si chiude con Esc). In una finestra in cui scrivi un nome o un numero («Crea gruppo», «Rinomina», «Rinumera»…), la chiude senza applicare nulla: premi di nuovo Esc per fermare tutto |
 | **Esc** due volte | Durante la dissolvenza di «Ferma tutto con dissolvenza», ferma tutto subito (anche con gruppi isolati nella pianta o testo nella riga di comando) |
+| **Invio** | In una finestra con campi, come «Aggiungi fixture» o «Modifica»: preme il suo tasto principale |
 | **Ctrl+Z** | In Live e nello SHOW (non in modalità modifica né mentre scrivi), per 10 s dopo «Ferma tutto» o «Rilascia gruppi»: [recupera ciò che suonava](directo.md#recupera-ciò-che-suonava); dopo una chiusura inattesa, finché è proposto (con il suo avviso risposto): [tornare a ciò che suonava](directo.md#dopo-una-chiusura-inattesa) |
 | **Ctrl+Z** / **Ctrl+Y** | Nella modalità modifica dello SHOW: annulla / ripete l'ultima modifica delle sue pagine |
 | **Ctrl+Z** / **Ctrl+Y** | Nel Patch: annulla / ripete [l'ultima modifica](patch.md#annullare-e-ripetere) |
@@ -79,6 +80,7 @@ Vedi [la riga di comando](programar.md#riga-di-comando).
 |---|---|
 | Il tasto della tastiera di un tasto dello SHOW | Preme quel tasto (finché lo tieni premuto, se è flash) |
 | **Canc** / **Backspace** | Nella modalità modifica, rimuove il controllo della cella selezionata |
+| **Ctrl+C** / **Ctrl+V** | Nella modalità modifica, copia il controllo della cella selezionata e lo incolla in un'altra, anche di un'altra pagina |
 | **Esc** | Nella modalità modifica, annulla la selezione |
 
 ## Super scene
@@ -113,13 +115,14 @@ Dopo aver fatto clic su un fader o un cursore:
 | **↑** / **→** | Sale di un passo |
 | **↓** / **←** | Scende di un passo |
 | **PgUp** / **PgDn** | Sale o scende di dieci passi |
-| Doppio clic | Lo riporta al suo valore di riposo (di solito zero) |
+| Doppio clic | Lo riporta al suo valore di riposo (di solito zero; un master, al massimo) |
+| Doppio clic sul numero | Sul livello di un playback o sulla velocità di un FX: scrivi il valore esatto |
 
 ## Cuelist e passi (Scene)
 
 | Tasto o gesto | Cosa fa |
 |---|---|
-| **Ctrl+clic** / **Maiusc+clic** | Seleziona più cue o passi per cambiarne i tempi insieme |
+| **Ctrl+clic** / **Maiusc+clic** | Seleziona più cue o passi per cambiarne i tempi o spostarli insieme |
 | Doppio clic su una cue o un passo | Lo carica nel programmatore |
 | Doppio clic sul numero di una cue | Ne cambia il numero |
 | Rotella su un tempo premuto | ±0,1 s (con **Maiusc**, ±1 s) |
@@ -139,8 +142,9 @@ Dopo aver fatto clic su un fader o un cursore:
 | **Alt+clic** / **Alt** mentre disegni | Riquadri di Programma, pianta 2D e la sua legenda (Programma e Patch) | Toglie dalla selezione |
 | Rotella | Pianta 2D | Zoom |
 | Trascinare con il tasto destro o centrale | Pianta 2D | Sposta la vista (doppio clic: la centra) |
+| Trascinare qualcosa fino a un bordo | Gruppi di Live, elenchi, playback, SHOW, pianta 2D e linea temporale | La vista scorre da sola finché resti sul bordo |
 | Clic destro | Tasto 15° della pianta 2D | Ruota nell'altro senso |
-| Clic destro, o tenere il dito | Una fixture della pianta 2D | Apre il suo menu |
+| Clic destro, o tenere il dito | Una fixture, un gruppo di fixture, una scena di un elenco, una scheda di pagina… (su un riquadro di Live o un tasto dello SHOW, tenere il dito è la sua pressione) | Apre il suo menu |
 | Clic destro, o il suo **⋯** | Una macro FX (Programma) | Apre il suo menu: preferita, cambia la forma, duplica… |
 | Clic destro | Tasto dello SHOW (dal vivo) | Ferma ciò che avvia (la sua scena, il suo gruppo, il suo playback o la sua palette), anche con GO; quello di «Arma effetti» li disarma |
 | Tenere premuto «Sblocca» | Show bloccato | Sblocca |

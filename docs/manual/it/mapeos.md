@@ -283,7 +283,7 @@ Nell'elenco delle mappature, un quadrato mostra il colore con cui si accende ogn
 
 ### Duplicare ed eliminare
 
-**«Duplica»** crea una copia della mappatura (utile per un altro dispositivo o canale) ed **«Elimina»** la cancella.
+**«Duplica»** crea una copia della mappatura (utile per un altro dispositivo o canale) ed **«Elimina»** la cancella. Prima chiede conferma. Nell'elenco, **↑** e **↓** passano da una mappatura all'altra, **Canc** elimina quella selezionata e **«Cerca…»** lo filtra.
 
 ## Tastiera
 

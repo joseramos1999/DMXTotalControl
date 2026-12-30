@@ -59,7 +59,7 @@ A **right click** on a row of the list, or on a fixture of the 2D plan without m
 
 - **Editing a fixture**: select one and press **“Edit”** (or double-click it). You can change **Name**, **Mode**, **Universe**, **Address** and **Number**, and press **“Apply”**. With another mode, the scenes, cues, palettes and FX pass to the new channels; the window says beforehand how many change and what is lost.
 - **Re-addressing several**: select them and press **“Re-address”**. Choose **Universe**, **Start address** and **Gap**: they get consecutive addresses, in the order you selected them (the numbers on the plan).
-- **Dragging in the Channels view**: choose the universe at the top and drag a fixture to another address. The shadow shows in green if it fits and in red if the channels are not free. At the top you see how many of the 512 channels are in use. A double click on a fixture edits it.
+- **Dragging in the Channels view**: choose the universe at the top and drag a fixture to another address. The shadow shows in green if it fits and in red if the channels are not free. At the top you see how many of the 512 channels are in use. A double click on a fixture edits it. A right click opens its menu. To take it to another universe, stay a moment over the button of that universe without letting go.
 
 Universes are created and connected to the interfaces in [Outputs](salidas.md).
 
@@ -107,6 +107,7 @@ The **“Fixture groups”** panel on the left shows them with their number of f
 
 - **“Rename”**.
 - **“Move up”** and **“Move down”**: move it in the list.
+- **“Add the selection”**: adds to the group the selected fixtures it didn’t have.
 - **“Replace with selection”**: the group now has the selected fixtures.
 - **“Save the selection here…”**: see [Selections](patch.md#selections).
 - Selection patterns, in the group order: **“Select odd”**, **“Select even”**, **“Select in reverse order”**, **“Select the first half”**, **“Select the second half”**, **“Select from the ends to the middle”** and **“Select from the middle to the ends”**.
@@ -206,7 +207,7 @@ For [Follow](programar.md#follow-aiming-at-a-point) to aim all the moving heads 
 
 Select fixtures and press **“Limits”**:
 
-- **Dimmer**, **Pan** and **Tilt**: the allowed range, from 0 to 100 %. For example, a dimmer that never goes above 80 % or a tilt that never points at the audience.
+- **Dimmer**, **Pan** and **Tilt**: the allowed range, from 0 to 100 %. For example, a dimmer that never goes above 80 % or a tilt that never points at the audience. Move the ends or type the numbers.
 - **“Invert pan”**, **“Invert tilt”** and **“Swap pan and tilt”** (for heads hung upside down or rotated). It is a physical correction: it makes those heads move like the others, and the mirror of an FX does not take it into account (see [The mirror](programar.md#the-mirror)). With several fixtures of which only some are inverted, it shows off with “(only some)”, like the button of the toolbar, and turning it on inverts them all.
 - **“Reset”**: no limits and no inverted or swapped axes.
 - **“Protect from the grand master”**: the grand master lowers none of its channels, whether it acts only on the intensity or on all of them: the house lights, a media server, a hazer. The group masters, the scene dimmers, Blackout and the [fade to black](directo.md#fade-to-black) still lower it. With several fixtures of which only some are protected, it shows off with “(only some)”, and turning it on protects them all. It is also in the [fixture menu](patch.md#selecting), under **Settings**, as a switch: on when all the selected ones are protected and halfway, with how many (3/4), when only some are; clicking it halfway protects them all. In the list, an **anchor** after the name (“Protected from the grand master: it doesn't go down with it”); on the 2D plan, of the Patch and of Program, an anchor at the bottom left (on a bar, at its right end). “Reset” doesn't remove the protection. It is saved with the show, in each fixture, and [importing the patch of another show](patch.md#importing-from-another-show) brings it. QLC+ doesn't read it: there the grand master lowers the fixture.

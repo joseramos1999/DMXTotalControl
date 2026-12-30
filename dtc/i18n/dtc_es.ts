@@ -137,6 +137,13 @@
         <source>Nothing in the library has that name</source>
         <translation>Nada en la biblioteca se llama así</translation>
     </message>
+    <message numerus="yes">
+        <source>%n fixture(s) added, from address %1</source>
+        <translation>
+            <numerusform>%n fixture añadido, desde la dirección %1</numerusform>
+            <numerusform>%n fixtures añadidos, desde la dirección %1</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>AimSettingsDialog</name>
@@ -862,6 +869,13 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>Copiado a %n fixture</numerusform>
             <numerusform>Copiado a %n fixtures</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>ConfirmDialog</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
     </message>
 </context>
 <context>
@@ -2123,6 +2137,24 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Cue %1 has nothing of that</source>
         <translation>La cue %1 no tiene nada de eso</translation>
     </message>
+    <message numerus="yes">
+        <source>Numbers of %n cues</source>
+        <translation>
+            <numerusform>Número de %n cue</numerusform>
+            <numerusform>Números de %n cues</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No number is left there: give the cues around it others first</source>
+        <translation>Ahí no queda ningún número libre: dales antes otros a las cues de al lado</translation>
+    </message>
+    <message numerus="yes">
+        <source>Move %n cues</source>
+        <translation>
+            <numerusform>Mover %n cue</numerusform>
+            <numerusform>Mover %n cues</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>CuelistOptions</name>
@@ -2490,10 +2522,6 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Número…</translation>
     </message>
     <message>
-        <source>Give the selected cue another number (also a point cue: 2.5)</source>
-        <translation>Dar otro número a la cue seleccionada (también con decimales: 2.5)</translation>
-    </message>
-    <message>
         <source>Delete the selected cues</source>
         <translation>Eliminar las cues seleccionadas</translation>
     </message>
@@ -2779,6 +2807,17 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>What the stage shows on the cue goes over what the programmer holds; the rest of the programmer stays.</source>
         <translation>Lo que muestra el escenario en la cue entra encima de lo que tiene el programador; lo demás del programador se queda.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Number of the first of the %n cues (10: 10, 11…; 2.1: 2.1, 2.2…)</source>
+        <translation>
+            <numerusform>Número de %n cue (10; 2.1)</numerusform>
+            <numerusform>Número de la primera de las %n cues (10: 10, 11…; 2.1: 2.1, 2.2…)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Give the selected cues other numbers (also point cues: 2.5)</source>
+        <translation>Dar otros números a las cues seleccionadas (también con decimales: 2.5)</translation>
     </message>
 </context>
 <context>
@@ -3884,6 +3923,27 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Remove an FX</source>
         <translation>Quitar un FX</translation>
     </message>
+    <message numerus="yes">
+        <source>Duplicate %n steps</source>
+        <translation>
+            <numerusform>Duplicar %n paso</numerusform>
+            <numerusform>Duplicar %n pasos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n steps</source>
+        <translation>
+            <numerusform>Eliminar %n paso</numerusform>
+            <numerusform>Eliminar %n pasos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Move %n steps</source>
+        <translation>
+            <numerusform>Mover %n paso</numerusform>
+            <numerusform>Mover %n pasos</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>EffectExchange</name>
@@ -4285,6 +4345,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Discard changes</source>
         <translation>Descartar cambios</translation>
+    </message>
+    <message>
+        <source>Delete “%1” from your fixtures?</source>
+        <translation>¿Eliminar «%1» de tus fixtures?</translation>
+    </message>
+    <message>
+        <source>Its definition is deleted from this computer. The shows that use it carry their own copy.</source>
+        <translation>Su definición se elimina de este ordenador. Los shows que lo usan llevan su propia copia.</translation>
     </message>
 </context>
 <context>
@@ -4980,6 +5048,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>0°: from left to right. 90°: from the top down</source>
         <translation>0°: de izquierda a derecha. 90°: de arriba abajo</translation>
     </message>
+    <message>
+        <source>%1 BPM: double click to type it</source>
+        <translation>%1 BPM: doble clic para escribir el valor</translation>
+    </message>
+    <message>
+        <source>Speed (0 to 360 BPM)</source>
+        <translation>Velocidad (de 0 a 360 BPM)</translation>
+    </message>
 </context>
 <context>
     <name>FxFixtureOffsets</name>
@@ -5375,6 +5451,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The colours of the rainbow in a spiral that turns</source>
         <translation>Los colores del arcoíris en una espiral que gira</translation>
+    </message>
+    <message>
+        <source>Delete the macro “%1”?</source>
+        <translation>¿Eliminar la macro «%1»?</translation>
+    </message>
+    <message>
+        <source>It goes away from “Mine” in every show.</source>
+        <translation>Desaparece de «Mías» en todos los shows.</translation>
     </message>
 </context>
 <context>
@@ -6762,8 +6846,8 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <translation>Manual (en español)</translation>
     </message>
     <message>
-        <source>Close (Esc)</source>
-        <translation>Cerrar (Esc)</translation>
+        <source>Close (F12)</source>
+        <translation>Cerrar (F12)</translation>
     </message>
 </context>
 <context>
@@ -8205,6 +8289,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>The music</source>
         <translation>La música</translation>
     </message>
+    <message>
+        <source>Delete this mapping?</source>
+        <translation>¿Eliminar este mapeo?</translation>
+    </message>
 </context>
 <context>
     <name>MappingsPage</name>
@@ -8553,6 +8641,14 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>The BPM of the show as a MIDI clock, for the video program or any other that follows one. Its feedback has to be on</source>
         <translation>El BPM del show como reloj MIDI, para el programa de vídeo o cualquier otro que siga uno. Su feedback tiene que estar activado</translation>
+    </message>
+    <message>
+        <source>Search…</source>
+        <translation>Buscar…</translation>
+    </message>
+    <message>
+        <source>No mapping matches “%1”</source>
+        <translation>Ningún mapeo coincide con «%1»</translation>
     </message>
 </context>
 <context>
@@ -10336,6 +10432,22 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
             <numerusform>%n cabezas no llegan al punto</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Record over “%1”?</source>
+        <translation>¿Grabar encima de «%1»?</translation>
+    </message>
+    <message>
+        <source>What it has now is lost, and the scenes and cuelists that use it change too.</source>
+        <translation>Se pierde lo que tiene ahora, y las escenas y cuelists que la usan también cambian.</translation>
+    </message>
+    <message>
+        <source>Delete the palette “%1”?</source>
+        <translation>¿Eliminar la paleta «%1»?</translation>
+    </message>
+    <message>
+        <source>The scenes and cuelists that use it keep its values, but no longer change with it.</source>
+        <translation>Las escenas y cuelists que la usan conservan sus valores, pero ya no cambian con ella.</translation>
+    </message>
 </context>
 <context>
     <name>PatchGrid</name>
@@ -10346,6 +10458,10 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>Channels %1 to %2 are not free</source>
         <translation>Los canales %1 a %2 no están libres</translation>
+    </message>
+    <message>
+        <source>“%1” starts at channel %2 now</source>
+        <translation>«%1» empieza ahora en el canal %2</translation>
     </message>
 </context>
 <context>
@@ -11986,6 +12102,25 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
         <source>Rigs and fixture tables (*.mvr *.csv)</source>
         <translation>Montajes y tablas de fixtures (*.mvr *.csv)</translation>
     </message>
+    <message>
+        <source>No fixture matches “%1”</source>
+        <translation>Ningún fixture coincide con «%1»</translation>
+    </message>
+    <message>
+        <source>Add the selection</source>
+        <translation>Añadir la selección</translation>
+    </message>
+    <message>
+        <source>Unpark all the fixtures?</source>
+        <translation>¿Desaparcar todos los fixtures?</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n parked fixture(s) go back to what the scenes and the programmer say.</source>
+        <translation>
+            <numerusform>%n fixture aparcado vuelve a lo que digan las escenas y el programador.</numerusform>
+            <numerusform>%n fixtures aparcados vuelven a lo que digan las escenas y el programador.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>PatchSheetDialog</name>
@@ -12592,6 +12727,22 @@ También en español: HASTA, GRUPO, TODO, LLENO, HAZ, IR, ATRÁS, GRABAR, ACTUAL
     <message>
         <source>A/B</source>
         <translation>A/B</translation>
+    </message>
+    <message>
+        <source>Double click to type it</source>
+        <translation>Doble clic para escribir el valor</translation>
+    </message>
+    <message>
+        <source>Level (0 to 100 %)</source>
+        <translation>Nivel (de 0 a 100 %)</translation>
+    </message>
+    <message>
+        <source>Clear playback %1?</source>
+        <translation>¿Vaciar el playback %1?</translation>
+    </message>
+    <message>
+        <source>“%1” stays in Scenes, and keeps playing if it plays. The options of this playback are lost.</source>
+        <translation>«%1» se queda en Escenas, y si está en marcha sigue. Se pierden las opciones de este playback.</translation>
     </message>
 </context>
 <context>
@@ -13283,6 +13434,18 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Plan</source>
         <translation>Plano</translation>
+    </message>
+    <message>
+        <source>Save the edits into “%1”?</source>
+        <translation>¿Guardar los cambios en «%1»?</translation>
+    </message>
+    <message>
+        <source>The values of the programmer replace the ones the scene has. It can&apos;t be undone.</source>
+        <translation>Los valores del programador sustituyen a los que tiene la escena. No se puede deshacer.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
     </message>
 </context>
 <context>
@@ -14319,10 +14482,6 @@ Añádelos en la página Patch.</translation>
         </translation>
     </message>
     <message>
-        <source>To folder…</source>
-        <translation>A carpeta…</translation>
-    </message>
-    <message>
         <source>Clear the selection</source>
         <translation>Quitar la selección</translation>
     </message>
@@ -14345,6 +14504,49 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Delete folder (its scenes stay)</source>
         <translation>Eliminar la carpeta (sus escenas se quedan)</translation>
+    </message>
+    <message>
+        <source>Actions…</source>
+        <translation>Acciones…</translation>
+    </message>
+    <message>
+        <source>Delete the folder “%1”?</source>
+        <translation>¿Eliminar la carpeta «%1»?</translation>
+    </message>
+    <message>
+        <source>Its scenes stay, out of any folder.</source>
+        <translation>Sus escenas se quedan, fuera de cualquier carpeta.</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Eliminar carpeta</translation>
+    </message>
+    <message>
+        <source>Add to a group</source>
+        <translation>Añadir a un grupo</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplicar</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n scene(s)?</source>
+        <translation>
+            <numerusform>¿Eliminar %n escena?</numerusform>
+            <numerusform>¿Eliminar %n escenas?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete “%1”?</source>
+        <translation>¿Eliminar «%1»?</translation>
+    </message>
+    <message>
+        <source>They are also removed from their groups and racks.</source>
+        <translation>También se quitan de sus grupos y racks.</translation>
     </message>
 </context>
 <context>
@@ -15214,6 +15416,22 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Send MIDI</source>
         <translation>Enviar MIDI</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>Copy it (Ctrl+C), to paste it in another cell, on any page</source>
+        <translation>Copiarlo (Ctrl+C), para pegarlo en otra celda, en cualquier página</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Pegar</translation>
+    </message>
+    <message>
+        <source>Paste the control copied here (Ctrl+V)</source>
+        <translation>Pegar aquí el control copiado (Ctrl+V)</translation>
     </message>
 </context>
 <context>
@@ -16650,6 +16868,10 @@ Añádelos en la página Patch.</translation>
         <source>Open in another window, for another screen</source>
         <translation>Abrir en otra ventana, para otra pantalla</translation>
     </message>
+    <message>
+        <source>That control can&apos;t go in that section</source>
+        <translation>Ese control no puede ir en esa sección</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -17079,14 +17301,6 @@ Añádelos en la página Patch.</translation>
         <translation>Llevar el paso seleccionado al programador para verlo y cambiarlo</translation>
     </message>
     <message>
-        <source>Duplicate step</source>
-        <translation>Duplicar paso</translation>
-    </message>
-    <message>
-        <source>Delete step</source>
-        <translation>Eliminar paso</translation>
-    </message>
-    <message>
         <source>FADE IN</source>
         <translation>FUNDIDO ENTRADA</translation>
     </message>
@@ -17115,12 +17329,28 @@ Añádelos en la página Patch.</translation>
         <translation>Esperar GO: el paso se mantiene hasta que se pide el siguiente</translation>
     </message>
     <message>
-        <source>Double click a step to load it in the programmer. Ctrl/Shift+click selects several steps to change their times together.</source>
-        <translation>Doble clic en un paso para cargarlo en el programador. Ctrl/Mayús+clic selecciona varios pasos para cambiar sus tiempos a la vez.</translation>
-    </message>
-    <message>
         <source>Uses %1: when they change, the step changes too</source>
         <translation>Usa %1: cuando cambian, el paso cambia también</translation>
+    </message>
+    <message>
+        <source>Duplicate the selected steps</source>
+        <translation>Duplicar los pasos seleccionados</translation>
+    </message>
+    <message>
+        <source>Move the selected steps up (or drag them by their number)</source>
+        <translation>Subir los pasos seleccionados (o arrástralos por su número)</translation>
+    </message>
+    <message>
+        <source>Move the selected steps down (or drag them by their number)</source>
+        <translation>Bajar los pasos seleccionados (o arrástralos por su número)</translation>
+    </message>
+    <message>
+        <source>Delete the selected steps</source>
+        <translation>Eliminar los pasos seleccionados</translation>
+    </message>
+    <message>
+        <source>Double click a step to load it in the programmer. Ctrl/Shift+click selects several steps, to change their times, move, copy or delete them together.</source>
+        <translation>Doble clic en un paso para cargarlo en el programador. Ctrl/Mayús+clic selecciona varios pasos, para cambiar sus tiempos, moverlos, copiarlos o eliminarlos a la vez.</translation>
     </message>
 </context>
 <context>
@@ -17322,6 +17552,18 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>The timecode where the super scene's 00:00 is</source>
         <translation>El timecode en el que está el 00:00 de la super escena</translation>
+    </message>
+    <message>
+        <source>Zoom out (also the wheel over the ruler)</source>
+        <translation>Alejar (también con la rueda sobre la regla)</translation>
+    </message>
+    <message>
+        <source>Zoom in (also the wheel over the ruler)</source>
+        <translation>Acercar (también con la rueda sobre la regla)</translation>
+    </message>
+    <message>
+        <source>Fit: the whole super scene in sight</source>
+        <translation>Ajustar: toda la super escena a la vista</translation>
     </message>
 </context>
 <context>
@@ -18403,6 +18645,26 @@ Añádelos en la página Patch.</translation>
         <source>Remove from group</source>
         <translation>Quitar del grupo</translation>
     </message>
+    <message>
+        <source>“%1” is already in “%2”</source>
+        <translation>«%1» ya está en «%2»</translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation>Otro…</translation>
+    </message>
+    <message>
+        <source>Crossfade time in seconds</source>
+        <translation>Tiempo de crossfade en segundos</translation>
+    </message>
+    <message>
+        <source>Delete the group “%1”?</source>
+        <translation>¿Eliminar el grupo «%1»?</translation>
+    </message>
+    <message>
+        <source>Its scenes stay in Scenes. Their order here, their options and the settings of the group are lost.</source>
+        <translation>Sus escenas se quedan en Escenas. Se pierden su orden aquí, sus opciones y los ajustes del grupo.</translation>
+    </message>
 </context>
 <context>
     <name>ZoneManager</name>
@@ -18871,6 +19133,22 @@ Añádelos en la página Patch.</translation>
     <message>
         <source>Focus the lights</source>
         <translation>Enfocar las luces</translation>
+    </message>
+    <message>
+        <source>Delete the profile “%1”?</source>
+        <translation>¿Eliminar el perfil «%1»?</translation>
+    </message>
+    <message>
+        <source>Delete this profile?</source>
+        <translation>¿Eliminar este perfil?</translation>
+    </message>
+    <message>
+        <source>Its PIN stops working.</source>
+        <translation>Su PIN deja de funcionar.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
     </message>
 </context>
 <context>

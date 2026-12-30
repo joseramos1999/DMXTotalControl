@@ -88,7 +88,7 @@ Popup {
             clip: true
             spacing: 6
             model: Core.missingFiles
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            ScrollBar.vertical: AppScrollBar {}
             delegate: Column {
                 required property string modelData
                 width: ListView.view.width

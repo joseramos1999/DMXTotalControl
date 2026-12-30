@@ -12,7 +12,7 @@ Quasi tutto si crea dal programmatore: i nuovi effetti prendono le fixture selez
 - **«Cartelle»** / **«Gruppi»**: vedere le scene per [cartelle](escenas.md#cartelle) o per i gruppi di Live in cui si trovano («Senza gruppo» per le altre).
 - **Comprimi tutto** / **Espandi tutto**: il tasto a destra.
 - **Filtro per tipo**: «Tutte», «Statica», «Passi», «Cuelist», «FX», «Colour FX», «Rack» e «Super scene».
-- **Ctrl+clic** e **Maiusc+clic** selezionano più scene per spostarle in una cartella («In cartella…»).
+- **Ctrl+clic** e **Maiusc+clic** selezionano più scene: **«Azioni…»** (o il clic destro) le sposta in una cartella, le aggiunge a un gruppo, le duplica o le elimina, tutte insieme.
 
 Ogni scena ha una fascia con il colore del suo tipo. Fai clic su una per aprirla nell'editor.
 
@@ -79,10 +79,10 @@ Una successione di look, ognuno con la sua **dissolvenza in entrata**, la sua **
 - **«Aggiungi passo»**: il programmatore diventa un nuovo passo dopo quello selezionato.
 - **«Salva nel passo»**: salva il programmatore nel passo selezionato.
 - **«Carica passo»** (o doppio clic su un passo): lo porta nel programmatore per vederlo e modificarlo.
-- **Duplica**, **▲ ▼** per riordinare ed **elimina** il passo.
+- **Duplica**, **▲ ▼** per riordinare (o trascinali dal numero) ed **elimina** i passi selezionati.
 - Il tasto **∞** della tenuta fa sì che il passo aspetti un GO («Fino a GO»).
 
-**Ctrl+clic** e **Maiusc+clic** selezionano più passi: quando cambi un tempo, cambia in tutti. I passi usano le palette **per riferimento**, come le scene e le cue: se aggiorni una palette, cambiano i passi registrati con essa (quello in riproduzione, subito). L'icona della palette di un passo dice quali usa.
+**Ctrl+clic** e **Maiusc+clic** selezionano più passi: quando cambi un tempo, cambia in tutti, e duplicare, spostare ed eliminare valgono per tutti. I passi usano le palette **per riferimento**, come le scene e le cue: se aggiorni una palette, cambiano i passi registrati con essa (quello in riproduzione, subito). L'icona della palette di un passo dice quali usa.
 
 ### FX
 
@@ -148,7 +148,7 @@ Una **super scena** è una timeline con tracce di scene e di audio. Si avvia com
 - **«Timecode»**: la super scena segue il [timecode esterno](escenas.md#opzioni-della-cuelist) al posto del suo orologio. Quando la avvii aspetta, con i suoi valori statici, e va dove va il timecode, anche in un salto. Se si interrompe, ciò che è in riproduzione resta com'è. Accanto si imposta l'ora del timecode in cui si trova il suo 00:00 e si vede quella che arriva. Prima di quell'ora e dopo la fine non suona nulla; non fa il ciclo e continua ad aspettare finché non la fermi. Ciò che cambi sulla timeline mentre aspetta vale dal prossimo avvio. **«Riproduci»**, nell'editor, usa il suo orologio.
 - **«+ Traccia»** e **«+ Audio»** (un file audio sulla traccia selezionata, al cursore).
 - **«Valori statici»**: **«Prendi i valori del programmatore»** (vengono riprodotti mentre la super scena è in esecuzione) o **«Cancella i valori statici»**.
-- **Zoom** − e +.
+- **Zoom** − e +, e **adatta**: tutta la super scena in vista.
 
 ### Mettere le scene sulla timeline
 
@@ -222,7 +222,7 @@ Su una linea di automazione: il **clic** aggiunge un punto, **trascinare** lo sp
 ### Muoversi sulla timeline
 
 - Clic o trascinamento sul **righello** sposta il cursore; **doppio clic** sul righello riproduce da lì. Anche un clic su una traccia vuota sposta il cursore.
-- **Ctrl+rotella**: zoom. **Maiusc+rotella**: spostarsi nel tempo. La rotella da sola sale e scende tra le tracce.
+- **Ctrl+rotella**, o la rotella sul righello: zoom. **Maiusc+rotella**: spostarsi nel tempo. La rotella da sola sale e scende tra le tracce.
 
 ### Annullare
 
@@ -365,7 +365,7 @@ Mentre una cue è in dissolvenza, l'intestazione mostra anche **«Tempo dal vivo
 - **«Carica ▾»** (o doppio clic su una cue): la porta nel programmatore: **«Ciò che mostra il palco nella cue N»** o **«Solo ciò che cambia la cue N»**. Poi aggiornala dalla barra «Modifica della cue…» di Programma. **«Solo alcuni attributi…»** mette solo quelli che scegli di ciò che mostra il palco in quella cue (per esempio il colore della cue 3) sopra ciò che ha il programmatore, che continua a modificare la cue che modificava.
 - **«Togli ▾»**: con i canali del programmatore, **«Togli dalla cue N i canali del programmatore (tornano a ereditare)»** o **«[Rilascia] i canali del programmatore nella cue N»** (da quella cue tornano a ciò che c'è sotto: altre scene o il loro valore di riposo).
 - **Copia** alla fine: **«Copia ciò che cambia la cue N»** o **«Copia tutto l'aspetto della cue N (cue di blocco)»**.
-- **«Numero…»**: un altro numero per la cue selezionata. Spostare una cue cambia ciò che ereditano quelle che vengono dopo.
+- **«Numero…»**: un altro numero per la cue selezionata. Con più cue, quello della prima: le altre seguono (10, 11…; o 2.1, 2.2…). Puoi anche trascinarle dal loro numero. Spostare una cue cambia ciò che ereditano quelle che vengono dopo.
 - **Elimina**: con **«Mantieni l'aspetto delle cue successive»** spuntata, ciò che cambia la cue passa alla successiva e quelle dopo appaiono uguali.
 
 In un elenco stretto (o in una lingua con parole lunghe), «Aggiorna», «Carica» e «Togli» restano con la loro icona e la loro freccia **▾**; passando il mouse se ne vede il nome.

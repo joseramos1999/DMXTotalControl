@@ -189,13 +189,13 @@ RowLayout {
                 ValueText { text: Math.round(lowSlider.value) }
 
                 Text { text: qsTr("High"); color: Theme.textDim }
-                ValueSlider { id: highSlider; key: "high"; from: 0; to: 255; value: editor.info.high !== undefined ? editor.info.high : 255 }
+                ValueSlider { id: highSlider; key: "high"; from: 0; to: 255; resetValue: 255; value: editor.info.high !== undefined ? editor.info.high : 255 }
                 ValueText { text: Math.round(highSlider.value) }
 
                 // how long a square or strobe wave is up
                 readonly property bool hasDuty: ["Square", "Strobe", "RandomStrobe"].indexOf(editor.info.wave) >= 0
                 Text { text: qsTr("Flash length"); color: Theme.textDim; visible: grid.hasDuty }
-                ValueSlider { id: dutySlider; key: "duty"; from: 1; to: 99; value: editor.info.duty || 50; visible: grid.hasDuty }
+                ValueSlider { id: dutySlider; key: "duty"; from: 1; to: 99; resetValue: 50; value: editor.info.duty || 50; visible: grid.hasDuty }
                 ValueText { text: Math.round(dutySlider.value) + "%"; visible: grid.hasDuty }
 
                 Text { text: qsTr("Phase"); color: Theme.textDim }

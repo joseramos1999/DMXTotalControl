@@ -432,38 +432,40 @@ bool ZoneManager::saveXML(QXmlStreamWriter *doc) const
     return true;
 }
 
-void ZoneManager::moveScene(int fromZone, quint32 functionId, int toZone, int toIndex)
+bool ZoneManager::moveScene(int fromZone, quint32 functionId, int toZone, int toIndex)
 {
     Zone *source = zone(fromZone);
     Zone *target = zone(toZone);
     if (source == nullptr || target == nullptr)
-        return;
+        return true;
 
     QList<quint32> sourceList = source->functionIDs();
     int from = int(sourceList.indexOf(functionId));
     if (from < 0)
-        return;
+        return true;
 
     if (source == target)
     {
         // dropped before $toIndex: once taken out, the places after it shift
         int to = toIndex < 0 ? int(sourceList.count()) - 1 : (toIndex > from ? toIndex - 1 : toIndex);
         source->moveFunction(from, qBound(0, to, int(sourceList.count()) - 1));
-        return;
+        return true;
     }
 
     if (target->functionIDs().contains(functionId))
-        return;
+        return false;
 
     // the options of the scene go with it
     QVariantMap options = source->options(functionId);
-    source->removeFunction(functionId);
     target->addFunction(functionId);
     for (auto it = options.cbegin(); it != options.cend(); ++it)
         if (it.key() != "waiting")
             target->setOption(functionId, it.key(), it.value());
+    source->handOver(functionId, target);
+    source->removeFunction(functionId);
 
     int last = int(target->functionIDs().count()) - 1;
     if (toIndex >= 0 && toIndex < last)
         target->moveFunction(last, toIndex);
+    return true;
 }

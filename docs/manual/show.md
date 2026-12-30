@@ -112,7 +112,7 @@ Su color va en una franja arriba (la quinta parte del botón); encendido, se rel
 
 ### Mover y quitar
 
-En el modo edición, arrastra un botón, fader o dial a otra celda de la misma sección para moverlo. Para quitarlo, selecciónalo y pulsa **Supr** (o «Quitar el botón» / «Quitar el fader» en las propiedades). **Esc** quita la selección.
+En el modo edición, arrastra un botón, fader o dial a otra celda, también de otra sección, para moverlo. Los mapeos de un fader o un dial van con él. **Ctrl+C** y **Ctrl+V** (o «Copiar» y «Pegar» en las propiedades) lo copian en otra celda, también de otra página. Para quitarlo, selecciónalo y pulsa **Supr** (o «Quitar el botón» / «Quitar el fader» en las propiedades). **Esc** quita la selección.
 
 ## Faders
 
@@ -202,7 +202,7 @@ En el modo edición, suelta una escena sobre una tira para ponerla en ese playba
 ## Páginas
 
 - En el modo edición, **«+ Página»** añade una página.
-- Haz clic en el nombre de una página para verla. Las pestañas de página se ven si hay más de una.
+- Haz clic en el nombre de una página para verla. Las pestañas de página se ven si hay más de una. Si no caben todas, la rueda del ratón sobre ellas las desplaza.
 - En el modo edición, doble clic en una pestaña la renombra; clic derecho abre **«Renombrar…»**, **«Mover a la izquierda»**, **«Mover a la derecha»** y **«Eliminar la página…»**. Al eliminar se avisa de cuántas secciones y controles se van con ella (y, si está fijada en la barra de pestañas, de que su pestaña sale también); **Ctrl+Z** la recupera.
 - El clic derecho en su nombre, también fuera del modo edición, tiene **«Fijar en la barra de pestañas»**: la página gana su propia pestaña en la [barra lateral](index.md#la-barra-de-pestañas), después de las del programa, y eso se guarda con el show. Una página fijada lleva un ancla junto a su nombre; **«Quitar de la barra de pestañas»** la quita. Con el SHOW bloqueado no hay menú.
 - Cada página tiene un identificador propio: su pestaña y sus mapeos [«Página del SHOW»](mapeos.md#página-del-show) la siguen aunque la muevas o la renombres. Una versión anterior del programa abre el show sin las páginas fijadas en la barra; si lo guarda, esos mapeos se quedan sin página.

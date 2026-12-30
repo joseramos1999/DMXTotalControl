@@ -31,6 +31,13 @@ import DMXTotalControl.Backend
 Drawer {
     id: help
 
+    // (it stays while one works on the page: F12 or its button close it, and
+    // a drag from the right edge of the window is the page's)
+    closePolicy: Popup.NoAutoClose
+    interactive: false
+    // (nor does it take the keyboard from the page)
+    focus: false
+
     /** The page shown: "index", "programar"... */
     property string page: "index"
     property var history: []
@@ -157,7 +164,7 @@ Drawer {
                 AppButton {
                     iconGlyph: Theme.iconClose
                     flat: true
-                    ToolTip.text: qsTr("Close (Esc)"); ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Close (F12)"); ToolTip.visible: hovered
                     onClicked: help.close()
                 }
             }
@@ -170,7 +177,7 @@ Drawer {
             clip: true
             contentHeight: content.implicitHeight + 40
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
 
             Text {
                 id: content

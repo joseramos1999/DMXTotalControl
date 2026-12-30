@@ -283,7 +283,7 @@ Na lista de mapeamentos, um quadrado mostra a cor com que cada pad acende, com u
 
 ### Duplicar e excluir
 
-**“Duplicar”** cria uma cópia do mapeamento (útil para outro dispositivo ou canal) e **“Excluir”** o apaga.
+**“Duplicar”** cria uma cópia do mapeamento (útil para outro dispositivo ou canal) e **“Excluir”** o apaga. Antes ele pergunta. Na lista, **↑** e **↓** passam de um mapeamento a outro, **Del** exclui o selecionado e **“Buscar…”** a filtra.
 
 ## Teclado
 

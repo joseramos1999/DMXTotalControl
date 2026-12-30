@@ -11,7 +11,7 @@
 De cima para baixo:
 
 - **O número** sobre a cor do playback. Ele se ilumina enquanto roda. O **×** da direita o libera. Uma cuelist de outro tipo mostra a etiqueta dela: **SUB** (submaster), **CHASE**, **TC** (timecode) ou **OVR** (override).
-- **O nome**: clique nele para **selecionar** o playback (borda laranja). Um playback sem nada mostra “Vazio”.
+- **O nome**: clique nele para **selecionar** o playback (borda laranja). Um playback sem nada mostra “Vazio”. Arraste-o para outro espaço para mover o playback; para levá-lo a outra página, fique um momento sobre a aba dela. O botão direito abre o menu dele.
 - **A cue que roda e a próxima** (“3 · Verso”, “▸ 4 · Ponte”) e uma barra com o avanço do fade. Se a próxima é o salto de um vínculo da cue, ela leva **↺** e o número do salto: “▸ 2 ↺ 1/3” é o primeiro de três (veja [Cuelists](escenas.md#cuelists)). Um chase mostra antes a velocidade dele: “♩ 120 ▸ 4”. Uma cuelist timecode mostra antes o relógio dela: “TC 00:01:23.4 · 3 · Verso”. Uma cuelist parada mostra “Liberada”; uma cena mostra o tipo dela e se está “Ligado”, “Desligado” ou “Em pausa”.
 - **Botão 1 (GO)**: a próxima cue; se o playback estiver desligado, ele o inicia.
 - **Botão 2 (Pausa / Voltar)**: pausa um fade em andamento; se não houver fade, volta à cue anterior.
@@ -56,7 +56,7 @@ Em uma cuelist normal, o fader pode ser um **crossfade (A/B)** (“Fader” nas 
 - **GO** (o botão, Main GO ou um mapeamento) reproduz a próxima cue com o seu tempo. No meio de um percurso, termina esse fade com o seu tempo e não reproduz outra cue.
 - Seguir e Esperar da próxima cue esperam o fim do percurso. A velocidade das cues e o tempo ao vivo não mudam o fade que você faz à mão.
 
-Clique duplo no fader o leva ao máximo ou a zero. Em um fader A/B, é um percurso inteiro: a cue se completa na hora.
+Clique duplo no fader o leva ao máximo ou a zero. Em um fader A/B, é um percurso inteiro: a cue se completa na hora. Clique duplo no número do nível: digite o valor exato.
 
 ## Colocar algo em um playback
 

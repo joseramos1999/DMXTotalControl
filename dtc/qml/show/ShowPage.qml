@@ -58,6 +58,7 @@ Item {
     signal pinWanted(string id, bool pin)
     /** The page on screen, in another window */
     signal windowWanted()
+    signal message(string text, bool isError)
     /** The keyboard, for the keys of its buttons */
     function takeKeys() { keyCatcher.forceActiveFocus() }
 
@@ -100,16 +101,22 @@ Item {
     }
     readonly property var selectedNode: findNode(rootNode, selectedSection) || ({})
 
+    // (the keyboard first: what is being typed in the panel is of what it
+    // leaves)
+    function showPage(index) {
+        keyCatcher.forceActiveFocus()
+        currentPage = index
+    }
     function selectSection(id) {
+        keyCatcher.forceActiveFocus()
         if (selectedSection !== id)
             selectedCell = -1
         selectedSection = id
-        keyCatcher.forceActiveFocus()
     }
     function selectCell(id, cell) {
+        keyCatcher.forceActiveFocus()
         selectedSection = id
         selectedCell = cell
-        keyCatcher.forceActiveFocus()
     }
     function split(id, orientation) {
         let added = Core.surface.splitSection(currentPage, id, orientation)
@@ -138,9 +145,29 @@ Item {
         Core.surface.setItem(currentPage, id, cell, props)
         selectCell(id, cell)
     }
-    function moveCell(id, from, to) {
-        Core.surface.moveItem(currentPage, id, from, to)
-        selectCell(id, to)
+    function moveCell(id, from, toId, to) {
+        if (Core.surface.moveItemTo(currentPage, id, from, toId, to))
+            selectCell(toId, to)
+        else
+            message(qsTr("That control can't go in that section"), true)
+    }
+    /** The control copied, and the kind of its section: it can be pasted on
+     *  any page */
+    property var copied: null
+    // (of this show: in another one its scenes are others)
+    Connections {
+        target: Core.surface
+        function onCleared() { page.copied = null }
+    }
+    function copyCell() {
+        const item = (selectedNode.items || {})[String(selectedCell)]
+        if (item !== undefined)
+            copied = { item: item, type: selectedNode.type }
+    }
+    function pasteCell() {
+        if (copied !== null && selectedCell >= 0
+                && !Core.surface.pasteItem(currentPage, selectedSection, selectedCell, copied.item, copied.type))
+            message(qsTr("That control can't go in that section"), true)
     }
     function stopScene(fid) {
         // (one a fader holds up: only that fader stops it)
@@ -196,6 +223,16 @@ Item {
     onPagesChanged: if (currentPage >= pages.length) currentPage = Math.max(0, pages.length - 1)
     onVisibleChanged: if (visible) keyCatcher.forceActiveFocus(); else releaseAllKeys()
 
+    /** Esc while it is edited: nothing is selected any more. True when
+     *  something was */
+    function takeEsc() {
+        if (!editing || selectedSection === "")
+            return false
+        selectedSection = ""
+        selectedCell = -1
+        return true
+    }
+
     // buttons played from the keyboard
     Keys.onPressed: (event) => {
         // (auto-repeats of a held key)
@@ -245,9 +282,11 @@ Item {
                 if (page.selectedCell >= 0)
                     Core.surface.clearItem(page.currentPage, page.selectedSection, page.selectedCell)
                 event.accepted = true
-            } else if (event.key === Qt.Key_Escape) {
-                page.selectedSection = ""
-                page.selectedCell = -1
+            } else if (event.matches(StandardKey.Copy)) {
+                page.copyCell()
+                event.accepted = true
+            } else if (event.matches(StandardKey.Paste)) {
+                page.pasteCell()
                 event.accepted = true
             }
         }
@@ -297,41 +336,70 @@ Item {
             }
 
             // pages
-            Row {
+            Flickable {
+                id: pagesView
+                objectName: "showPages"
                 Layout.leftMargin: 12
-                spacing: 4
+                Layout.fillWidth: true
+                Layout.minimumWidth: Math.min(220, pagesRow.implicitWidth)
+                Layout.preferredWidth: pagesRow.implicitWidth
+                Layout.maximumWidth: pagesRow.implicitWidth
+                Layout.preferredHeight: 34
                 visible: Core.surface.pageCount > 1 || page.editing
-                Repeater {
-                    id: pageButtons
-                    model: page.pages
-                    delegate: AppButton {
-                        required property var modelData
-                        required property int index
-                        text: modelData.name
-                        // (ola 3) fixed on the tab bar: an anchor
-                        iconGlyph: Core.surface.pinned.indexOf(modelData.id) >= 0 ? Theme.iconAnchor : ""
-                        highlighted: index === page.currentPage
-                        implicitHeight: 34
-                        onClicked: page.currentPage = index
-                        onDoubleClicked: if (page.editing) pageMenu.rename(index)
-                        // (its menu, also out of editing: «Fijar en la barra
-                        // de pestañas»; never in the kiosk)
-                        MouseArea {
-                            id: pageRightClick
-                            anchors.fill: parent
-                            acceptedButtons: Qt.RightButton
-                            enabled: !page.locked && !page.apart
-                            onClicked: (mouse) => pageMenu.openFor(parent.index, pageRightClick, mouse.x, mouse.y)
+                contentWidth: pagesRow.implicitWidth
+                contentHeight: height
+                clip: true
+                flickableDirection: Flickable.HorizontalFlick
+                boundsBehavior: Flickable.StopAtBounds
+                interactive: contentWidth > width
+                SideWheel { scrolls: pagesView }
+                // the page shown, whoever changes it, has its button in sight
+                readonly property int current: page.currentPage
+                onCurrentChanged: Qt.callLater(showCurrent)
+                Component.onCompleted: Qt.callLater(showCurrent)
+                function showCurrent() {
+                    const tab = pageButtons.itemAt(current)
+                    if (tab === null)
+                        return
+                    pagesRow.forceLayout()
+                    contentX = Math.max(0, Math.min(tab.x, Math.max(contentX, tab.x + tab.width - width)))
+                }
+
+                Row {
+                    id: pagesRow
+                    spacing: 4
+                    Repeater {
+                        id: pageButtons
+                        model: page.pages
+                        delegate: AppButton {
+                            required property var modelData
+                            required property int index
+                            text: modelData.name
+                            // (ola 3) fixed on the tab bar: an anchor
+                            iconGlyph: Core.surface.pinned.indexOf(modelData.id) >= 0 ? Theme.iconAnchor : ""
+                            highlighted: index === page.currentPage
+                            implicitHeight: 34
+                            onClicked: page.showPage(index)
+                            onDoubleClicked: if (page.editing) pageMenu.rename(index)
+                            // (its menu, also out of editing: «Fijar en la barra
+                            // de pestañas»; never in the kiosk)
+                            MouseArea {
+                                id: pageRightClick
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                enabled: !page.locked && !page.apart
+                                onClicked: (mouse) => pageMenu.openFor(parent.index, pageRightClick, mouse.x, mouse.y)
+                            }
                         }
                     }
-                }
-                AppButton {
-                    visible: page.editing
-                    iconGlyph: Theme.iconPlus
-                    text: qsTr("Page")
-                    flat: true
-                    implicitHeight: 34
-                    onClicked: page.currentPage = Core.surface.addPage("")
+                    AppButton {
+                        visible: page.editing
+                        iconGlyph: Theme.iconPlus
+                        text: qsTr("Page")
+                        flat: true
+                        implicitHeight: 34
+                        onClicked: { commitEdits(); page.showPage(Core.surface.addPage("")) }
+                    }
                 }
             }
 
@@ -344,12 +412,13 @@ Item {
                 onRedo: page.travel(true)
             }
             AppButton {
+                objectName: "showEdit"
                 text: page.editing ? qsTr("Done") : qsTr("Edit")
                 iconGlyph: page.editing ? Theme.iconCheck : Theme.iconPen
                 visible: !page.locked && !page.editLocked
                 highlighted: page.editing
                 accentColor: Theme.warning
-                onClicked: { page.editing = !page.editing; keyCatcher.forceActiveFocus() }
+                onClicked: { keyCatcher.forceActiveFocus(); page.editing = !page.editing }
             }
 
             AppButton {
@@ -410,6 +479,7 @@ Item {
                 // most) and scrolls sideways
                 Flickable {
                     id: pageArea
+                    objectName: "showPageArea"
                     readonly property bool scrolls: contentWidth > width + 1
                     anchors.fill: parent
                     contentWidth: page.editing ? Math.max(width, Math.min(rootSection.minimumWidth, body.width)) : width
@@ -422,17 +492,8 @@ Item {
                     function scrollBy(delta) {
                         contentX = Math.max(0, Math.min(contentWidth - width, contentX - delta))
                     }
-                    // (over the bottom edge of the sections: easy to see)
-                    ScrollBar.horizontal: ScrollBar {
-                        id: pageBar
-                        policy: pageArea.scrolls ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                        contentItem: Rectangle {
-                            implicitHeight: 8
-                            radius: 4
-                            color: pageBar.pressed || pageBar.hovered ? Theme.accent : Theme.textFaint
-                            opacity: pageBar.policy === ScrollBar.AlwaysOn ? 0.8 : 0
-                        }
-                    }
+                    DragScroll { scrolls: pageArea; dragged: dragProxy; running: page.editing && dragProxy.dragging }
+                    ScrollBar.horizontal: AppScrollBar { policy: pageArea.scrolls ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
 
                     SectionNode {
                         id: rootSection
@@ -503,7 +564,7 @@ Item {
                     spacing: 0
                     // (playbacks take a scene dropped on them too)
                     readonly property bool table: page.selectedNode.type === "buttons" || page.selectedNode.type === "faders" ||
-                                                  page.selectedNode.type === "playbacks"
+                                                  page.selectedNode.type === "dials" || page.selectedNode.type === "playbacks"
 
                     SectionProperties {
                         Layout.fillWidth: true
@@ -538,6 +599,7 @@ Item {
                         onDragPressed: (area, ev, fn) => page.beginDrag(area, ev, "scene", "", -1, fn.id, fn.name)
                         onDragMoved: dragProxy.dragging = true
                         onDragReleased: dragProxy.drop()
+                        onDragCanceled: dragProxy.dragging = false
                     }
                 }
             }

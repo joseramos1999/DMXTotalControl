@@ -117,7 +117,12 @@ Item {
             model.remove(rows.length, model.count - rows.length)
     }
     function readMappings() {
-        fillRows(mappingRows, Core.mapping.mappings.map(m => ({
+        const words = mappingSearch.text.toLowerCase().split(" ")
+        const found = Core.mapping.mappings.filter(m => {
+            const said = ((m.sourceText || "") + " " + (m.targetText || "")).toLowerCase()
+            return words.every(w => said.includes(w))
+        })
+        fillRows(mappingRows, found.map(m => ({
             mid: m.id, button: !!m.button, sourceText: m.sourceText || "", targetText: m.targetText || "",
             // (a key mapping on Pause: it has the key, not the show stop)
             pauseKey: !!m.pauseKey,
@@ -167,14 +172,23 @@ Item {
         reassignMenu.candidates = Core.mapping.reassignCandidates(row.devKey)
         reassignMenu.popupBelow(button, true)
     }
+    function rowOf(id) {
+        for (let i = 0; i < mappingRows.count; i++) {
+            if (mappingRows.get(i).mid === id)
+                return i
+        }
+        return -1
+    }
+    /** The row $row of the list (the nearest there is) selected */
+    function selectRow(row) {
+        selectedId = mappingRows.count > 0 ? mappingRows.get(Math.max(0, Math.min(row, mappingRows.count - 1))).mid : -1
+    }
     /** The selected mapping in view (added, duplicated) */
     function showSelected() {
-        for (let i = 0; i < mappingRows.count; i++) {
-            if (mappingRows.get(i).mid === selectedId) {
-                list.positionViewAtIndex(i, ListView.Contain)
-                return
-            }
-        }
+        if (selectedId >= 0 && rowOf(selectedId) < 0)
+            mappingSearch.clear()
+        if (rowOf(selectedId) >= 0)
+            list.positionViewAtIndex(rowOf(selectedId), ListView.Contain)
     }
     onSelectedIdChanged: showSelected()
 
@@ -264,21 +278,35 @@ Item {
                 Layout.fillHeight: true
                 title: qsTr("Mappings (%1)").arg(list.count)
                 headerItems: [
+                    TextField {
+                        id: mappingSearch
+                        objectName: "mappingSearch"
+                        implicitWidth: 200
+                        implicitHeight: 26
+                        topPadding: 2
+                        bottomPadding: 2
+                        placeholderText: qsTr("Search…")
+                        onTextChanged: page.readMappings()
+                    },
                     AppButton {
                         text: qsTr("Add")
                         iconGlyph: Theme.iconPlus
                         implicitHeight: 26
-                        onClicked: page.selectedId = Core.mapping.addMapping({ target: "scene" })
+                        onClicked: { commitEdits(); page.selectedId = Core.mapping.addMapping({ target: "scene" }) }
                     }
                 ]
 
                 ListView {
                     id: list
+                    objectName: "mappingRows"
                     anchors { fill: parent; margins: 6 }
                     clip: true
                     spacing: 3
                     model: mappingRows
-                    ScrollBar.vertical: ScrollBar {}
+                    Keys.onUpPressed: page.selectRow(page.rowOf(page.selectedId) - 1)
+                    Keys.onDownPressed: page.selectRow(page.rowOf(page.selectedId) + 1)
+                    Keys.onDeletePressed: if (page.rowOf(page.selectedId) >= 0) editor.askRemove()
+                    ScrollBar.vertical: AppScrollBar {}
                     delegate: Rectangle {
                         id: mappingRow
                         required property int mid
@@ -295,7 +323,19 @@ Item {
                         color: page.selectedId === mid ? Qt.alpha(Theme.accent, 0.2)
                              : rowMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceRaised
                         border.color: page.selectedId === mid ? Theme.accent : "transparent"
-                        MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; onClicked: page.selectedId = mappingRow.mid }
+                        MouseArea {
+                            id: rowMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            // (what is being typed in the panel is of the one it
+                            // leaves; the search may take that one off the list,
+                            // and this row is another mapping then)
+                            onClicked: {
+                                const id = mappingRow.mid
+                                list.forceActiveFocus()
+                                page.selectedId = id
+                            }
+                        }
                         RowLayout {
                             anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                             spacing: 10
@@ -346,10 +386,21 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         width: parent.width - 60
-                        visible: list.count === 0
+                        visible: list.count === 0 && mappingSearch.text.length === 0
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.WordWrap
                         text: qsTr("No mappings yet. Enable your devices, then press “Learn”, click a control of the app (a scene, a master, the mixer...) and move a control of your device.")
+                        color: Theme.textDim
+                    }
+                    Text {
+                        objectName: "mappingNothing"
+                        anchors.centerIn: parent
+                        width: parent.width - 60
+                        visible: list.count === 0 && mappingSearch.text.length > 0
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                        text: qsTr("No mapping matches “%1”").arg(mappingSearch.text)
                         color: Theme.textDim
                     }
                 }
@@ -360,9 +411,14 @@ Item {
                 Layout.fillHeight: true
                 title: qsTr("Mapping")
                 MappingEditor {
+                    id: editor
                     anchors.fill: parent
                     mapping: page.selected
-                    onRemoved: page.selectedId = -1
+                    onRemoveWanted: (id) => {
+                        const row = page.rowOf(id)
+                        Core.mapping.removeMapping(id)
+                        page.selectRow(row)
+                    }
                     onDuplicated: (id) => page.selectedId = id
                 }
             }
@@ -389,7 +445,7 @@ Item {
                 clip: true
                 spacing: 3
                 model: deviceRows
-                ScrollBar.vertical: ScrollBar {}
+                ScrollBar.vertical: AppScrollBar {}
                 // the controllers and what is in use first; the DMX inputs
                 // (a line for each network card) after
                 section.property: "group"

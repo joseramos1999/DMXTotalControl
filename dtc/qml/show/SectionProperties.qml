@@ -220,7 +220,7 @@ Flickable {
     contentHeight: column.implicitHeight + 24
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.vertical: ScrollBar {}
+    ScrollBar.vertical: AppScrollBar {}
 
     component Caption: Text {
         Layout.topMargin: 6
@@ -265,6 +265,7 @@ Flickable {
             }
             Caption { text: qsTr("Title") }
             TextField {
+                objectName: "sectionTitle"
                 Layout.fillWidth: true
                 color: Theme.text
                 text: props.section.title || ""
@@ -379,9 +380,11 @@ Flickable {
                 Layout.fillWidth: true
                 Caption { Layout.fillWidth: true; text: props.type === "playbacks" ? qsTr("Playbacks") : qsTr("Columns") }
                 SpinBox {
+                    objectName: "sectionColumns"
                     from: 1; to: props.type === "playbacks" ? 20 : 32; editable: true
                     value: props.section.cols || 1
-                    onValueModified: props.setSection({ cols: value })
+                    // (its controls go to other cells: none selected)
+                    onValueModified: { props.surface.selectedCell = -1; props.setSection({ cols: value }) }
                 }
             }
 
@@ -581,7 +584,7 @@ Flickable {
             }
 
             Caption { visible: props.type === "notes"; text: qsTr("Text") }
-            ScrollView {
+            AppScrollView {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 120
                 visible: props.type === "notes"
@@ -1168,8 +1171,30 @@ Flickable {
                     }
                 }
 
-                AppButton {
+                RowLayout {
                     Layout.topMargin: 6
+                    Layout.fillWidth: true
+                    AppButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Copy")
+                        iconGlyph: Theme.iconCopy
+                        enabled: props.item !== undefined
+                        onClicked: { commitEdits(); props.surface.copyCell() }
+                        ToolTip.text: qsTr("Copy it (Ctrl+C), to paste it in another cell, on any page")
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 500
+                    }
+                    AppButton {
+                        Layout.fillWidth: true
+                        text: qsTr("Paste")
+                        enabled: props.surface.copied !== null
+                        onClicked: { commitEdits(); props.surface.pasteCell() }
+                        ToolTip.text: qsTr("Paste the control copied here (Ctrl+V)")
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 500
+                    }
+                }
+                AppButton {
                     Layout.fillWidth: true
                     text: props.type === "faders" ? qsTr("Remove the fader") : qsTr("Remove the button")
                     iconGlyph: Theme.iconTrash

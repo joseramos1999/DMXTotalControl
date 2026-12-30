@@ -154,6 +154,12 @@ public:
     Q_INVOKABLE int copyCue(quint32 id, int index, const QString &number, bool tracked = false);
     /** Give a cue another number. @return "" when done, else the error */
     Q_INVOKABLE QString renumber(quint32 id, int index, const QString &number);
+    /** Several cues, numbered one after the other from $number (10: 10, 11...;
+     *  2.1: 2.1, 2.2...). @return what is wrong ("": done) */
+    Q_INVOKABLE QString renumberCues(quint32 id, const QVariantList &indexes, const QString &number);
+    /** Several cues together before the one at $before (the count: at the end):
+     *  they take numbers from there. @return where the first one is now, or -1 */
+    Q_INVOKABLE int moveCues(quint32 id, const QVariantList &indexes, int before);
     /** Times of several cues, in ms; -1 leaves them unchanged, and $downFade -2
      *  makes it the same as the fade */
     Q_INVOKABLE void setCueTimes(quint32 id, const QVariantList &indexes, int fade, int downFade, int delay);
@@ -304,6 +310,9 @@ private slots:
 private:
     Cuelist *cuelist(quint32 id) const;
     void touch(quint32 id);
+    /** $cues with other numbers in $cl: one change to undo, $label; says when
+     *  they are in another order */
+    void putNumbers(Cuelist *cl, const QList<Cuelist::Cue> &cues, const QString &label);
     /** The programmer: values, palette references and FX */
     QHash<Cuelist::Key, uchar> programmerValues(const QStringList &parts) const;
     QHash<Cuelist::Key, int> programmerRefs() const;

@@ -34,7 +34,7 @@ Item {
 
     property var editor
     property var track: ({})
-    property int index: 0
+    required property int index
 
     readonly property int trackId: track.id !== undefined ? track.id : -1
     readonly property bool hidden: !!track.hidden
@@ -53,8 +53,10 @@ Item {
     // (rebuilt in the middle of dragging a point or drawing the rectangle:
     // the drag is over)
     Component.onDestruction: {
-        if (laneArea.dragging >= 0 && editor)
+        if (laneArea.dragging >= 0 && editor) {
             editor.dragging = false
+            editor.dragged = null
+        }
         if (editor && emptyArea && emptyArea.pressed)
             editor.endBand()
     }
@@ -207,9 +209,13 @@ Item {
         // button: Paste here, Select all
         MouseArea {
             id: emptyArea
+            objectName: "trackArea" + trackItem.index
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             preventStealing: true
+            // for the editor: the rectangle goes to other tracks too
+            readonly property bool upDown: true
+            function dragTo(p) { editor.dragBand(p) }
             onPressed: (ev) => {
                 // (a value typed in a field goes to its block first; it draws
                 // the tracks again, this one too: then the press is a click,
@@ -230,15 +236,15 @@ Item {
                     owner.clickTrack(trackId, ev.x, ev.modifiers)
                     return
                 }
-                owner.pressBand(emptyArea, ev.x, ev.y)
+                owner.pressBand(emptyArea, owner.pointer(emptyArea, ev))
             }
-            onPositionChanged: (ev) => { if (emptyArea.pressedButtons & Qt.LeftButton) editor.dragBand(emptyArea, ev.x, ev.y) }
+            onPositionChanged: (ev) => { if (emptyArea.pressedButtons & Qt.LeftButton) editor.drag(emptyArea, editor.pointer(emptyArea, ev)) }
             onReleased: (ev) => {
                 if (ev.button !== Qt.LeftButton)
                     return
-                if (editor.banding)
-                    editor.endBand((ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0)
-                else
+                const click = !editor.banding
+                editor.endBand((ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) !== 0)
+                if (click)
                     editor.clickTrack(trackItem.trackId, ev.x, ev.modifiers)
             }
             onCanceled: editor.endBand()
@@ -401,10 +407,17 @@ Item {
         }
 
         MouseArea {
+            id: laneMouse
             anchors.fill: parent
             enabled: !trackItem.locked
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             preventStealing: true
+            function dragTo(p) {
+                let pts = laneArea.points.slice()
+                pts[laneArea.dragging] = Object.assign({}, pts[laneArea.dragging],
+                    { time: editor.snap(editor.timeAt(p.x)), value: laneArea.valueAt(mouseY) })
+                laneArea.points = pts
+            }
             onPressed: (ev) => {
                 let i = laneArea.pointAt(ev.x, ev.y)
                 if (ev.button === Qt.RightButton) {
@@ -429,24 +442,19 @@ Item {
                 }
                 laneArea.dragging = i
                 editor.dragging = true
+                editor.drag(laneMouse, editor.pointer(laneMouse, ev))
             }
-            onPositionChanged: (ev) => {
-                if (laneArea.dragging < 0)
-                    return
-                let pts = laneArea.points.slice()
-                pts[laneArea.dragging] = Object.assign({}, pts[laneArea.dragging],
-                    { time: editor.snap(editor.msAt(ev.x)), value: laneArea.valueAt(ev.y) })
-                laneArea.points = pts
-            }
+            onPositionChanged: (ev) => { if (laneArea.dragging >= 0) editor.drag(laneMouse, editor.pointer(laneMouse, ev)) }
             onReleased: {
                 editor.dragging = false
+                editor.dragged = null
                 if (laneArea.dragging >= 0) {
                     laneArea.dragging = -1
                     laneArea.points = laneArea.points.slice().sort((a, b) => a.time - b.time)
                     laneArea.save()
                 }
             }
-            onCanceled: { laneArea.dragging = -1; editor.dragging = false }
+            onCanceled: { laneArea.dragging = -1; editor.dragging = false; editor.dragged = null }
             onDoubleClicked: (ev) => {
                 let i = laneArea.pointAt(ev.x, ev.y)
                 if (i >= 0) {

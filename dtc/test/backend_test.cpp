@@ -5924,11 +5924,11 @@ void Backend_Test::stepsEditing()
     QCOMPARE(seq->steps().at(1).fadeIn, uint(500));
     QCOMPARE(seq->steps().at(1).duration, uint(2500));
 
-    QVERIFY(fx.duplicateStep(id, 1));
+    QVERIFY(fx.duplicateSteps(id, { 1 }));
     QCOMPARE(seq->stepsCount(), 3);
-    QVERIFY(fx.moveStep(id, 0, 2));
+    QVERIFY(fx.moveSteps(id, { 0 }, 3));
     QCOMPARE(stepValue(2, p1, 0), 100);
-    QVERIFY(fx.removeStep(id, 2));
+    QVERIFY(fx.removeSteps(id, { 2 }));
     QCOMPARE(seq->stepsCount(), 2);
     QCOMPARE(fx.steps(id).count(), 2);
 }
@@ -38455,13 +38455,13 @@ void Backend_Test::stepsPalettes()
     prog->clear();
 
     // Duplicate step and the arrows keep the links of each step
-    QVERIFY(fx->duplicateStep(id, 0));
+    QVERIFY(fx->duplicateSteps(id, { 0 }));
     QCOMPARE(seq->stepsCount(), 3);
     QCOMPARE(seq->steps().at(1).palettes, refs);
-    QVERIFY(fx->moveStep(id, 1, 2));
+    QVERIFY(fx->moveSteps(id, { 1 }, 3));
     QVERIFY(seq->steps().at(1).palettes.isEmpty());
     QCOMPARE(seq->steps().at(2).palettes, refs);
-    QVERIFY(fx->removeStep(id, 2));
+    QVERIFY(fx->removeSteps(id, { 2 }));
     QCOMPARE(seq->stepsCount(), 2);
 
     // a copy of the whole steps follows the next update too
@@ -85538,7 +85538,7 @@ void Backend_Test::backupMissingNoticeOwnKey()
         qint64 stays;
     };
     const QList<Note> notes({ { "Show saved", false, false, 3200 },
-                              { "Show saved · its previous version stays in «Previous versions» (the ▾ of Open)", false, false, 3200 },
+                              { "Show saved · its previous version stays in «Previous versions» (the ▾ of Open)", false, false, 80 * 60 },
                               { "Show saved, but without its previous version: the disk is full", false, true, 8000 },
                               { "“EDC” was saved, but the show it replaced couldn't be kept in «Previous versions» (disk full)", true,
                                 false, 8000 } });
@@ -88891,7 +88891,8 @@ void Backend_Test::controllerOfferToastWithdrawn()
     shown.add(0, offerText, false, "newController");
     QVERIFY(remove(shown, "newController") == false);
     QCOMPARE(shown.text(), offerText);
-    QCOMPARE(shown.nextCheck(100), qint64(3200 - 100));
+    // (as long as it takes to read it)
+    QCOMPARE(shown.nextCheck(100), qint64(offerText.size() * 60 - 100));
 
     // behind the dialogs of the start (held): gone before they are answered,
     // nothing of it once they are let go
@@ -90211,10 +90212,9 @@ void Backend_Test::programmerIsolationWired()
     QVERIFY2(patch > esc.indexOf("playbacksPage.recordArmed = false") && program > patch && stop > program, qPrintable(esc));
     QVERIFY(lineWith(esc, "Core.programmer.endIsolation()").contains("window.isolationOnPage && window.programShown"));
     QVERIFY(lineWith(esc, "patchPage.endIsolation()").contains("window.isolationOnPage && window.currentPage === window.pagePatch"));
-    // ... never from a popup of the page (Esc closes it, the isolation stays),
-    // and only then: else Esc did nothing at all with a group isolated
-    QCOMPARE(codeBetween(esc, "enabled:", "onActivated").simplified(),
-             QStringLiteral("enabled: !(window.isolationOnPage && !Core.mapping.learnMode && !playbacksPage.recordArmed && window.focusInPopup())"));
+    // ... a popup of the page first (Esc closes it, the isolation stays)
+    QVERIFY(esc.contains("enabled:") == false);
+    QVERIFY(esc.contains("Core.mapping.takeEsc(") && esc.indexOf("Core.mapping.takeEsc(") < patch);
     const QString onPage = codeBetween(main, "readonly property bool isolationOnPage:", "Shortcut {");
     QVERIFY2(onPage.contains("window.currentPage === window.pagePatch && patchPage.isolatedGroupIds.length > 0")
              && onPage.contains("window.programShown && Core.programmer.isolatedGroups.length > 0"), qPrintable(onPage));
@@ -90732,8 +90732,8 @@ void Backend_Test::stagePlanOnScreen()
     QVERIFY(dir.isValid());
     const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
     QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
-    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml",
-                              "components/IconLabel.qml", "Theme.qml" })
+    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml", "components/DragScroll.qml",
+                              "components/AppScrollBar.qml", "components/IconLabel.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + QFileInfo(source).fileName()), name);
@@ -90742,6 +90742,8 @@ void Backend_Test::stagePlanOnScreen()
                       "module DMXTotalControl\n"
                       "singleton Theme 1.0 Theme.qml\n"
                       "AppButton 1.0 AppButton.qml\n"
+                      "DragScroll 1.0 DragScroll.qml\n"
+                      "AppScrollBar 1.0 AppScrollBar.qml\n"
                       "IconLabel 1.0 IconLabel.qml\n"
                       "StagePlan 1.0 StagePlan.qml\n"));
     QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
@@ -91611,12 +91613,12 @@ void Backend_Test::ledButtonTargets()
     QVERIFY(surface->buttonItems().isEmpty());
     const int first = surface->addPage("Uno");
     const QString a = rootSection(surface, first);
-    surface->updateSection(first, a, { { "type", "buttons" }, { "cols", 4 }, { "rows", 1 } });
+    surface->updateSection(first, a, { { "type", "buttons" }, { "cols", 3 }, { "rows", 2 } });
     surface->setItem(first, a, 3, { { "action", "stopAll" } });
     surface->setItem(first, a, 0, { { "action", "tap" } });
     surface->setItem(first, a, 2, { { "action", "blackout" } });
     // (a cell its table doesn't show any more, the faders: none)
-    surface->updateSection(first, a, { { "cols", 3 } });
+    surface->updateSection(first, a, { { "rows", 1 } });
     const QString faders = surface->splitSection(first, a, "h");
     surface->updateSection(first, faders, { { "type", "faders" }, { "cols", 2 } });
     surface->setItem(first, faders, 0, { { "target", "grandMaster" } });
@@ -92949,7 +92951,7 @@ static QString railModuleIn(const QTemporaryDir &dir)
                               "components/railorder.js", "components/BarGuard.qml", "components/barguard.js",
                               "components/ActionMenu.qml", "components/AppMenu.qml", "components/ActionMenuItem.qml",
                               "components/MenuHeader.qml", "components/MenuSection.qml", "components/IconLabel.qml",
-                              "components/AppButton.qml", "components/AppSwitch.qml", "Theme.qml" })
+                              "components/AppButton.qml", "components/AppSwitch.qml", "components/AppScrollBar.qml", "components/AppScrollView.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -93781,7 +93783,7 @@ void Backend_Test::appPageWired()
     // (a dialog of the system: native on Windows, no popup; the program goes
     // on while it is open)
     const QString mapperCode = readUtf8(QString("%1/controlmapper.cpp").arg(DTC_SOURCES));
-    QVERIFY(mapperCode.contains("else if (object->inherits(\"QQuickAbstractDialog\") && object->property(\"visible\").toBool())"));
+    QVERIFY(mapperCode.contains("return popup->inherits(\"QQuickAbstractDialog\") || popup->property(\"modal\").toBool()"));
 
     // the editor: the tab to choose (one of a newer version kept), no
     // «Comportamiento» (it acts on the press)
@@ -95768,7 +95770,8 @@ void Backend_Test::paletteSectionOnScreen()
     QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "show/PalettesSection.qml", "show/SurfaceButton.qml", "components/MapTarget.qml",
-                              "components/RhythmBar.qml", "components/AppButton.qml", "components/IconLabel.qml", "Theme.qml" })
+                              "components/RhythmBar.qml", "components/AppButton.qml", "components/IconLabel.qml",
+                              "components/AppScrollBar.qml", "components/SideWheel.qml", "components/PlayArea.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -96338,7 +96341,7 @@ static QString monitorModuleIn(const QTemporaryDir &dir)
         return module;
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "monitor/MonitorPage.qml", "monitor/PlayingList.qml", "setup/DmxMonitor.qml", "mapping/InputMonitor.qml",
-                              "components/dmxnames.js", "components/Panel.qml", "components/AppButton.qml",
+                              "components/dmxnames.js", "components/Panel.qml", "components/AppButton.qml", "components/AppScrollBar.qml",
                               "components/IconLabel.qml", "Theme.qml" })
     {
         const QString target = module + QLatin1Char('/') + QLatin1String(name);
@@ -98650,6 +98653,9 @@ void Backend_Test::fxShapePickerWired()
             continue;
         edits++;
         const QString code = line.trimmed();
+        // (the speed typed: the answer to its question)
+        if (code == QLatin1String("controls.edit({ bpm: Math.min(360, bpm) })"))
+            continue;
         QVERIFY2(code.startsWith(QLatin1String("on")) && code.size() > 2 && code.at(2).isUpper() &&
                      code.indexOf(QLatin1Char(':')) < code.indexOf(QLatin1String("controls.edit(")),
                  qPrintable(line));
@@ -98761,7 +98767,7 @@ void Backend_Test::fxTimingChipsOnScreen()
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "components/FxControls.qml", "components/FxShapePicker.qml", "components/FxShape.qml",
                               "components/HSlider.qml", "components/AppButton.qml", "components/TimeSpin.qml",
-                              "components/IconLabel.qml", "components/fxshapes.js", "Theme.qml" })
+                              "components/TextPrompt.qml", "components/IconLabel.qml", "components/fxshapes.js", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -101365,7 +101371,8 @@ void Backend_Test::fxMacroBrowserWired()
                           "onTriggered: updateConfirm.ask(macroMenu.macro)\n" } },
         { "menuRename", { "shown: macroMenu.mine\n", "Core.fxMacros.rename(id, name)" } },
         { "menuExport", { "shown: macroMenu.mine\n", "onTriggered: browser.askExport([macroMenu.macro.id], macroMenu.macro.name)\n" } },
-        { "menuDelete", { "shown: macroMenu.mine\n", "danger: true\n", "onTriggered: Core.fxMacros.remove(macroMenu.macro.id)\n" } },
+        { "menuDelete", { "shown: macroMenu.mine\n", "danger: true\n", "const id = macroMenu.macro.id\n",
+                          "confirm.ask(", "() => Core.fxMacros.remove(id))\n" } },
         { "menuExportAll", { "enabled: libraryMenu.mineCount > 0\n", "onTriggered: browser.askExport([], qsTr(\"My FX macros\"))\n" } },
         { "menuImport", { "onTriggered: importDialog.start()\n" } } };
     for (auto it = entries.cbegin(); it != entries.cend(); ++it)
@@ -101484,9 +101491,9 @@ void Backend_Test::fxMacroBrowserOnScreen()
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "programmer/FxMacroBrowser.qml", "programmer/fxbrowser.js", "components/FxShape.qml",
                               "components/fxshapes.js", "components/AppButton.qml", "components/IconLabel.qml",
-                              "components/ActionMenu.qml", "components/AppMenu.qml", "components/ActionMenuItem.qml",
+                              "components/AppScrollBar.qml", "components/ActionMenu.qml", "components/AppMenu.qml", "components/ActionMenuItem.qml",
                               "components/MenuHeader.qml", "components/MenuSection.qml", "components/TextPrompt.qml",
-                              "components/AppFileDialog.qml", "Theme.qml" })
+                              "components/AppFileDialog.qml", "components/ConfirmDialog.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -102143,6 +102150,10 @@ Item {
     QTRY_COMPARE(text("macroStatus"), QString("Updated with the programmer: Eight (copy)"));
     QVERIFY(openOn(copy, true));
     QVERIFY(click("menuDelete"));
+    QTRY_VERIFY(isOpen("confirmDialog"));
+    QCOMPARE(int(idsOf("user").count()), 1);
+    nextFrame();
+    QVERIFY(click("confirmAccept"));
     QTRY_VERIFY(idsOf("user").isEmpty());
     QTRY_VERIFY(shown("macroEmpty"));
 
@@ -104321,7 +104332,8 @@ void Backend_Test::fxPlanControlsOnScreen()
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "components/FxControls.qml", "components/FxPreview.qml", "components/FxShapePicker.qml",
                               "components/FxShape.qml", "components/HSlider.qml", "components/AppButton.qml",
-                              "components/TimeSpin.qml", "components/IconLabel.qml", "components/fxshapes.js", "Theme.qml" })
+                              "components/TimeSpin.qml", "components/TextPrompt.qml", "components/IconLabel.qml",
+                              "components/fxshapes.js", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -104968,10 +104980,10 @@ void Backend_Test::fxMacroDialogOnScreen()
     QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "components/FxMacroDialog.qml", "programmer/FxMacroBrowser.qml", "programmer/fxbrowser.js",
-                              "components/FxShape.qml", "components/fxshapes.js", "components/AppButton.qml",
+                              "components/FxShape.qml", "components/fxshapes.js", "components/AppButton.qml", "components/AppScrollBar.qml",
                               "components/IconLabel.qml", "components/ActionMenu.qml", "components/AppMenu.qml",
                               "components/ActionMenuItem.qml", "components/MenuHeader.qml", "components/MenuSection.qml",
-                              "components/TextPrompt.qml", "components/AppFileDialog.qml", "Theme.qml" })
+                              "components/TextPrompt.qml", "components/AppFileDialog.qml", "components/ConfirmDialog.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -105709,7 +105721,8 @@ Item {
     // Enter with none chosen does nothing
     const QString dialog = readUtf8(DTC_QML "/programmer/RecordDialog.qml");
     QVERIFY(dialog.contains("clearAfterRecord && (dialog.everything || partChips.parts.length === 0)"));
-    QVERIFY(dialog.contains("partChips.offered.length > 0 && !partChips.some)"));
+    QVERIFY(dialog.contains("Keys.onReturnPressed: Theme.accept(acceptButton)"));
+    QVERIFY(dialog.contains("enabled: dialog.everything ? !Core.programmer.highlight : partChips.some || partChips.offered.length === 0"));
     for (const char *name : { "/scenes/CuelistView.qml", "/programmer/ProgrammerPage.qml" })
         QVERIFY2(readUtf8(QStringLiteral(DTC_QML) + QLatin1String(name)).contains("clearAfterRecord && !(parts && parts.length > 0))"), name);
 
@@ -106901,11 +106914,11 @@ void Backend_Test::editorUndo()
     QVERIFY(hidden(other));
     const QList<int> three = levels();
 
-    QVERIFY(effects->removeStep(steps, 0));
+    QVERIFY(effects->removeSteps(steps, { 0 }));
     QCOMPARE(text(steps, "undo"), QString("Delete step 1"));
-    QVERIFY(effects->moveStep(steps, 0, 1));
+    QVERIFY(effects->moveSteps(steps, { 0 }, 2));
     QCOMPARE(text(steps, "undo"), QString("Move step 1"));
-    QVERIFY(effects->duplicateStep(steps, 0));
+    QVERIFY(effects->duplicateSteps(steps, { 0 }));
     for (int fade : { 100, 200, 300 })
         effects->setStepTimes(steps, { 0 }, fade, -1, -1);
     QCOMPARE(sequence->steps().at(0).fadeIn, 300u);
@@ -106929,11 +106942,11 @@ void Backend_Test::editorUndo()
     prog->setChannelValue("dimmer", 40);
     QVERIFY(core.palettes()->update(palette));
     QVERIFY(can(steps, "canUndo") == false && can(steps, "canRedo") == false && can(id, "canRedo") == false);
-    QVERIFY(effects->removeStep(steps, 0));
+    QVERIFY(effects->removeSteps(steps, { 0 }));
     QVERIFY(can(steps, "canUndo"));
     core.palettes()->remove(palette);
     QVERIFY(can(steps, "canUndo") == false);
-    QVERIFY(effects->removeStep(steps, 0));
+    QVERIFY(effects->removeSteps(steps, { 0 }));
     core.patch()->removeFixtures({ third });
     QVERIFY(can(steps, "canUndo") == false);
 
@@ -108212,7 +108225,7 @@ void Backend_Test::sendMessagesWired()
     QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
     for (const char *name : { "live/SceneMessages.qml", "components/MessageFields.qml", "components/AppButton.qml",
-                              "components/IconLabel.qml", "Theme.qml" })
+                              "components/AppScrollBar.qml", "components/IconLabel.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -108778,7 +108791,8 @@ void Backend_Test::remoteProfilesWired()
     const QString module = moduleDir.filePath(QStringLiteral("DMXTotalControl"));
     QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
-    for (const char *name : { "settings/RemoteProfile.qml", "components/AppButton.qml", "components/IconLabel.qml", "Theme.qml" })
+    for (const char *name : { "settings/RemoteProfile.qml", "components/AppButton.qml", "components/IconLabel.qml",
+                              "components/ConfirmDialog.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         const QFileInfo info(source);
@@ -108887,6 +108901,8 @@ Item {
     QCOMPARE(kept(1).value("allPages").toBool(), true);
     QTRY_VERIFY(item("profilePage_Desk")->isEnabled() == false);
     QMetaObject::invokeMethod(item("profileDelete"), "clicked");
+    QVERIFY(kept(1).isEmpty() == false);
+    QMetaObject::invokeMethod(item("confirmAccept"), "clicked");
     QTRY_VERIFY(kept(1).isEmpty());
     QCOMPARE(kept(0).value("name").toString(), QString("Looks"));
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
@@ -109055,15 +109071,15 @@ void Backend_Test::stageItemsOnPlan()
     QVERIFY(dir.isValid());
     const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
     QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
-    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml",
-                              "components/IconLabel.qml", "patch/StageItemDialog.qml", "Theme.qml" })
+    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml", "components/DragScroll.qml",
+                              "components/AppScrollBar.qml", "components/IconLabel.qml", "patch/StageItemDialog.qml", "Theme.qml" })
     {
         const QString source = QStringLiteral(DTC_QML "/") + QLatin1String(name);
         QVERIFY2(QFile::copy(source, module + QLatin1Char('/') + QFileInfo(source).fileName()), name);
     }
     QVERIFY(writeUtf8(module + QStringLiteral("/qmldir"),
-                      "module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\nAppButton 1.0 AppButton.qml\n"
-                      "IconLabel 1.0 IconLabel.qml\nStagePlan 1.0 StagePlan.qml\nStageItemDialog 1.0 StageItemDialog.qml\n"));
+                      "module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\nAppButton 1.0 AppButton.qml\nDragScroll 1.0 DragScroll.qml\n"
+                      "AppScrollBar 1.0 AppScrollBar.qml\nIconLabel 1.0 IconLabel.qml\nStagePlan 1.0 StagePlan.qml\nStageItemDialog 1.0 StageItemDialog.qml\n"));
     QVERIFY(writeUtf8(module + QStringLiteral("/Backend/qmldir"), "module DMXTotalControl.Backend\nsingleton Core 1.0 Core.qml\n"));
     const QString core = QStringLiteral(R"QML(
 pragma Singleton
@@ -109448,7 +109464,7 @@ void Backend_Test::outputSettingsOnPage()
     const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
     QCOMPARE(railModuleIn(dir), QString());
     QString qmldir = readUtf8(module + QStringLiteral("/qmldir"));
-    for (const char *name : { "components/Panel", "setup/OutputSettingsDialog", "setup/InputSettingsDialog", "setup/OutputsPage" })
+    for (const char *name : { "components/Panel", "components/KeepPlace", "setup/OutputSettingsDialog", "setup/InputSettingsDialog", "setup/OutputsPage" })
     {
         const QString type = QFileInfo(QLatin1String(name)).fileName();
         QVERIFY2(QFile::copy(QString(DTC_QML "/%1.qml").arg(QLatin1String(name)), module + QString("/%1.qml").arg(type)), name);
@@ -109501,7 +109517,7 @@ QtObject {
     const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QLatin1String(name)); };
     const auto click = [&view](QQuickItem *item) {
         QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
-        view.requestUpdate();
+        view.update();
         QTRY_VERIFY(frames.count() > 0);
         QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
@@ -109535,7 +109551,7 @@ QtObject {
     QTest::keyClick(&view, '2');
     QQuickItem *nodes = named("outputNodes");
     QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
-    view.requestUpdate();
+    view.update();
     QTRY_VERIFY(frames.count() > 0);
     QTest::mouseClick(&view, Qt::LeftButton, {}, nodes->mapToScene(QPointF(40, 14)).toPoint());
     QTRY_COMPARE(named("outputAddress")->property("text").toString(), QString("10.0.0.50"));
@@ -110160,7 +110176,7 @@ Item {
     const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QLatin1String(name)); };
     const auto click = [&view](QQuickItem *item) {
         QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
-        view.requestUpdate();
+        view.update();
         QTRY_VERIFY(frames.count() > 0);
         QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
@@ -111000,7 +111016,7 @@ Rectangle {
     const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QString::fromUtf8(name)); };
     const auto click = [&view](QQuickItem *item) {
         QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
-        view.requestUpdate();
+        view.update();
         QTRY_VERIFY(frames.count() > 0);
         QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
@@ -111516,7 +111532,7 @@ Rectangle {
     const auto named = [&view](const char *name) { return quickItemNamed(view.contentItem(), QString::fromUtf8(name)); };
     const auto click = [&view](QQuickItem *item) {
         QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
-        view.requestUpdate();
+        view.update();
         QTRY_VERIFY(frames.count() > 0);
         QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
@@ -112295,8 +112311,9 @@ void Backend_Test::frontViewOnPlan()
     const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
     QVERIFY(QDir().mkpath(module + QStringLiteral("/Backend")));
     QString qmldir = QStringLiteral("module DMXTotalControl\nsingleton Theme 1.0 Theme.qml\n");
-    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml",
-                              "components/IconLabel.qml", "components/AppSwitch.qml", "patch/AimSettingsDialog.qml", "Theme.qml" })
+    for (const char *name : { "components/StagePlan.qml", "components/planpick.js", "components/AppButton.qml", "components/DragScroll.qml",
+                              "components/AppScrollBar.qml", "components/IconLabel.qml", "components/AppSwitch.qml",
+                              "patch/AimSettingsDialog.qml", "Theme.qml" })
     {
         const QFileInfo info(QStringLiteral(DTC_QML "/") + QLatin1String(name));
         QVERIFY2(QFile::copy(info.filePath(), module + QLatin1Char('/') + info.fileName()), name);
@@ -114397,7 +114414,7 @@ void Backend_Test::dmxInputsOnPage()
     const QString module = dir.filePath(QStringLiteral("DMXTotalControl"));
     QCOMPARE(railModuleIn(dir), QString());
     QString qmldir = readUtf8(module + QStringLiteral("/qmldir"));
-    for (const char *name : { "components/Panel", "setup/OutputSettingsDialog", "setup/InputSettingsDialog", "setup/OutputsPage" })
+    for (const char *name : { "components/Panel", "components/KeepPlace", "setup/OutputSettingsDialog", "setup/InputSettingsDialog", "setup/OutputsPage" })
     {
         const QString type = QFileInfo(QLatin1String(name)).fileName();
         QVERIFY2(QFile::copy(QString(DTC_QML "/%1.qml").arg(QLatin1String(name)), module + QString("/%1.qml").arg(type)), name);
@@ -114446,7 +114463,7 @@ QtObject {
     const auto seen = [&named](const char *name) { return named(name) != nullptr && named(name)->isVisible(); };
     const auto click = [&view](QQuickItem *item) {
         QSignalSpy frames(&view, &QQuickWindow::frameSwapped);
-        view.requestUpdate();
+        view.update();
         QTRY_VERIFY(frames.count() > 0);
         QTest::mouseClick(&view, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };

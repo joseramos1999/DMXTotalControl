@@ -95,7 +95,11 @@ Panel {
         if (cueModel.count > cues.length)
             cueModel.remove(cues.length, cueModel.count - cues.length)
     }
-    onFidChanged: { pickedUid = -1; refresh() }
+    onFidChanged: {
+        pickedUid = -1
+        followedCue = -1
+        refresh()
+    }
     onIsCuelistChanged: refresh()
     Component.onCompleted: refresh()
     Connections {
@@ -107,9 +111,21 @@ Panel {
         function onFunctionsChanged() { Qt.callLater(panel.refresh) }
     }
 
-    // the live cue in sight
+    // the live cue in sight, as long as the one before was (else somebody
+    // went to look at others)
     readonly property int liveCue: info.running && info.cue !== undefined ? info.cue : -1
-    onLiveCueChanged: if (liveCue >= 0) list.positionViewAtIndex(liveCue, ListView.Contain)
+    property int followedCue: -1
+    onLiveCueChanged: {
+        if (liveCue < 0) {
+            followedCue = -1
+            return
+        }
+        const before = followedCue >= 0 ? list.itemAtIndex(followedCue) : null
+        const y = before !== null ? before.y - list.contentY : 0
+        if (followedCue < 0 || before !== null && y + before.height > 0 && y < list.height)
+            list.positionViewAtIndex(liveCue, ListView.Contain)
+        followedCue = liveCue
+    }
 
     ListModel { id: cueModel }
 
@@ -287,18 +303,20 @@ Panel {
 
         ListView {
             id: list
+            objectName: "selectedCues"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             spacing: 2
             model: cueModel
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
 
             delegate: Rectangle {
                 id: row
                 required property int index
                 required property var model
+                objectName: "selectedCue" + index
                 readonly property bool isLive: !!panel.info.running && panel.info.cue === index
                 readonly property bool isNext: panel.info.next === index && !isLive
                 readonly property bool isPicked: panel.pickedUid === model.uid

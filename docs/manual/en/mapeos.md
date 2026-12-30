@@ -283,7 +283,7 @@ In the mapping list, a square shows the colour each pad lights with, with a link
 
 ### Duplicating and deleting
 
-**“Duplicate”** creates a copy of the mapping (useful for another device or channel) and **“Delete”** removes it.
+**“Duplicate”** creates a copy of the mapping (useful for another device or channel) and **“Delete”** removes it. It asks first. In the list, **↑** and **↓** go from one mapping to another, **Del** deletes the selected one and **“Search…”** filters it.
 
 ## Keyboard
 

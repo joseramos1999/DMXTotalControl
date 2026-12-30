@@ -75,7 +75,7 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 10
         focus: true
-        Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+        Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
         Keys.onEscapePressed: dialog.close()
 
         Text {
@@ -116,7 +116,7 @@ Popup {
             wrapMode: Text.WordWrap
         }
         // the whole text, as it is copied
-        ScrollView {
+        AppScrollView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: dialog.reportText.length > 0

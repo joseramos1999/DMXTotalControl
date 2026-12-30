@@ -26,6 +26,8 @@
 #include "zonemanager.h"
 #include "zone.h"
 #include "scene.h"
+#include "fixture.h"
+#include "mastertimer.h"
 #include "doc.h"
 
 class Zone_Test : public QObject
@@ -52,6 +54,7 @@ private slots:
     void optionsRoundTrip();
     void masterMarksModified();
     void idsNeverGivenTwice();
+    void movedScenePlaysOn();
 
 private:
     quint32 addScene(const QString &name);
@@ -59,6 +62,51 @@ private:
     Doc *m_doc = nullptr;
     QList<quint32> m_scenes;
 };
+
+/** A scene that plays goes on playing in the group it is dragged to, as it
+ *  was (its levels, held by a fader or a finger), and it is that group's */
+void Zone_Test::movedScenePlaysOn()
+{
+    // (a scene without values stops by itself)
+    Fixture *fixture = new Fixture(m_doc);
+    fixture->setChannels(1);
+    QVERIFY(m_doc->addFixture(fixture));
+    for (quint32 id : m_scenes)
+        qobject_cast<Scene *>(m_doc->function(id))->setValue(fixture->id(), 0, 255);
+    ZoneManager manager(m_doc);
+    manager.addZone("A");
+    manager.addZone("B");
+    Zone *a = manager.zone(0);
+    Zone *b = manager.zone(1);
+    a->addFunction(m_scenes[0]);
+    b->addFunction(m_scenes[1]);
+    b->start(m_scenes[1]);
+    a->hold(m_scenes[0]);
+    a->setSceneLevel(m_scenes[0], 0.4);
+    a->setRunSpeed(m_scenes[0], 2.0);
+    Function *f = m_doc->function(m_scenes[0]);
+    m_doc->masterTimer()->start();
+    QTRY_VERIFY(f->isRunning());
+    QTRY_COMPARE(f->getAttributeValue(Function::Intensity), 0.4);
+
+    manager.moveScene(0, m_scenes[0], 1, 0);
+    QCOMPARE(b->functionIDs(), QList<quint32>() << m_scenes[0] << m_scenes[1]);
+    QCOMPARE(a->functionIDs().count() + a->activeCount(), 0);
+    QTest::qWait(100);
+    QVERIFY(f->isRunning() && f->stopped() == false);
+    QVERIFY(b->isActive(m_scenes[0]) && b->isHeld(m_scenes[0]));
+    // (nothing was started: what the other group played is still there)
+    QVERIFY(b->isActive(m_scenes[1]));
+    QCOMPARE(b->sceneLevel(m_scenes[0]), 0.4);
+    QCOMPARE(b->speed(m_scenes[0]), 2.0);
+    // its master is the one of its group now
+    a->setMaster(0.1);
+    b->setMaster(0.5);
+    QCOMPARE(f->getAttributeValue(Function::Intensity), 0.2);
+    b->letGo(m_scenes[0]);
+    QTRY_VERIFY(f->isRunning() == false);
+    QCOMPARE(b->activeCount(), 1);
+}
 
 quint32 Zone_Test::addScene(const QString &name)
 {

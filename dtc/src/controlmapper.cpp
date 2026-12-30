@@ -292,6 +292,13 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
 {
     // (first: QML reads the new revision)
     connect(this, &ControlMapper::mappingsChanged, this, [this]() { m_revision++; });
+    // (none while another program has the keyboard: the same field, when it
+    // comes back, still has what it said)
+    if (qGuiApp != nullptr)
+        connect(qGuiApp, &QGuiApplication::focusObjectChanged, this, [this](QObject *field) {
+            if (field != nullptr && field != m_field)
+                keepFieldText(field);
+        });
     // the audio input is open only while a mapping follows the music
     connect(m_core->music(), &MusicLevels::moved, this, &ControlMapper::slotMusicMoved);
     // (queued: closing disarms them too, and nothing may start then)
@@ -338,6 +345,7 @@ ControlMapper::ControlMapper(DtcCore *core, QObject *parent)
     // the faders of the SHOW follow their pages
     if (m_core->surface() != nullptr)
         connect(m_core->surface(), &ShowSurface::pagesChanged, this, &ControlMapper::slotSurfacePagesChanged);
+    connect(m_core->surface(), &ShowSurface::cellsMoved, this, &ControlMapper::slotCellsMoved);
 
     // the LEDs and motor faders follow what they drive
     m_clock.start();
@@ -2507,10 +2515,13 @@ void ControlMapper::setShownPage(const QString &id)
     emit shownPageChanged();
 }
 
-bool ControlMapper::dialogOpen(QObject *window)
+/** The popups open in $window, whatever they are, and the dialogs of the
+ *  system (open, save) */
+static QList<QObject *> openPopups(QObject *window)
 {
+    QList<QObject *> open;
     if (window == nullptr)
-        return false;
+        return open;
     // (the objects of QML are children of what declared or made them: the
     // window, a page, a dialog, a menu, a Loader. The rows of a Repeater or
     // of a list have no parent object, only a parent on screen: their menus
@@ -2533,29 +2544,105 @@ bool ControlMapper::dialogOpen(QObject *window)
     for (const QObject *root : std::as_const(roots))
     {
         const QList<QObject *> objects = root->findChildren<QObject *>();
-        for (const QObject *object : objects)
+        for (QObject *object : objects)
         {
-            if (object->inherits("QQuickPopup"))
-            {
-                // a modal popup (a dialog, the password) or a menu; never a
-                // tooltip, a drop-down list, the manual, the guide, the list
-                // of the health pilot or «Revisar»
-                if (object->property("visible").toBool() == false ||
-                    (object->property("modal").toBool() == false && object->inherits("QQuickMenu") == false))
-                    continue;
-                // (the ones of another window, declared in this one, are not in its way)
-                const QQuickItem *on = object->property("parent").value<QQuickItem *>();
-                if (on == nullptr || on->window() == nullptr || on->window() == window)
-                    return true;
-            }
-            // (a dialog of the system: open, save)
-            else if (object->inherits("QQuickAbstractDialog") && object->property("visible").toBool())
-            {
-                return true;
-            }
+            if ((object->inherits("QQuickPopup") == false && object->inherits("QQuickAbstractDialog") == false) ||
+                object->property("visible").toBool() == false)
+                continue;
+            // (the ones of another window, declared in this one, are not in its way)
+            const QQuickItem *on = object->property("parent").value<QQuickItem *>();
+            if (on == nullptr || on->window() == nullptr || on->window() == window)
+                open.append(object);
         }
     }
-    return false;
+    return open;
+}
+
+/** A modal popup (a dialog, the password), a menu or a dialog of the system;
+ *  never a tooltip, a drop-down list, the manual, the guide, the list of the
+ *  health pilot or «Revisar» */
+static bool isDialog(const QObject *popup)
+{
+    return popup->inherits("QQuickAbstractDialog") || popup->property("modal").toBool() || popup->inherits("QQuickMenu");
+}
+
+bool ControlMapper::dialogOpen(QObject *window)
+{
+    const QList<QObject *> open = openPopups(window);
+    return std::any_of(open.cbegin(), open.cend(), isDialog);
+}
+
+bool ControlMapper::takeEsc(QObject *window)
+{
+    // the one on top: the last child of the overlay, as they open
+    QObject *top = nullptr;
+    int place = -1;
+    const QList<QObject *> open = openPopups(window);
+    for (QObject *popup : open)
+    {
+        const QObject *on = popup->property("parent").value<QObject *>();
+        if (isDialog(popup) == false && (on == nullptr || on->inherits("QQuickComboBox") == false))
+            continue;
+        const QQuickItem *item = popup->property("contentItem").value<QQuickItem *>();
+        while (item != nullptr && item->parentItem() != nullptr && item->parentItem()->inherits("QQuickOverlay") == false)
+            item = item->parentItem();
+        const int at = item == nullptr || item->parentItem() == nullptr ? 0 :
+                       int(item->parentItem()->childItems().indexOf(const_cast<QQuickItem *>(item)));
+        if (at >= place)
+        {
+            top = popup;
+            place = at;
+        }
+    }
+    if (top != nullptr)
+    {
+        const int KCloseOnEscape = 0x10; // (Popup.CloseOnEscape)
+        return (top->property("closePolicy").toInt() & KCloseOnEscape) != 0 && QMetaObject::invokeMethod(top, "close");
+    }
+
+    QQuickItem *field = qobject_cast<QQuickItem *>(QGuiApplication::focusObject());
+    if (field == nullptr || field->window() != window)
+        return false;
+    const bool lines = field->inherits("QQuickTextEdit");
+    if (field->inherits("QQuickTextInput") == false && lines == false)
+        return false;
+    // (a SpinBox: the number it holds, its − and + changed it too)
+    QQuickItem *box = field->parentItem();
+    const bool spin = box != nullptr && (box->inherits("QQuickSpinBox") || box->inherits("QQuickDoubleSpinBox"));
+    const QString now = field->property("text").toString();
+    // (what was written in it by the page, the name of another scene or a line
+    // emptied, stays: only what was typed goes back)
+    const QString was = spin ? box->property("displayText").toString()
+                             : (m_field == field && (lines || now == m_fieldTyped) ? m_fieldText : now);
+    if (now == was)
+        return false;
+    // (a text of several lines stays as it is written: too much to lose)
+    if (lines == false)
+    {
+        field->setProperty("text", was);
+        if (spin == false)
+            QMetaObject::invokeMethod(field, "textEdited");
+    }
+    QQuickItem *around = spin ? box->parentItem() : box;
+    if (around != nullptr)
+        around->forceActiveFocus();
+    return true;
+}
+
+void ControlMapper::keepFieldText(QObject *field)
+{
+    if (m_field != nullptr)
+        disconnect(m_field, nullptr, this, SLOT(slotFieldEdited()));
+    m_field = field;
+    m_fieldText = m_fieldTyped = field == nullptr ? QString() : field->property("text").toString();
+    if (field != nullptr && field->inherits("QQuickTextInput"))
+        connect(field, SIGNAL(textEdited()), this, SLOT(slotFieldEdited()));
+}
+
+void ControlMapper::slotFieldEdited()
+{
+    if (m_field != nullptr)
+        m_fieldTyped = m_field->property("text").toString();
 }
 
 int ControlMapper::selectedSceneId() const
@@ -3166,6 +3253,24 @@ void ControlMapper::slotSurfacePagesChanged()
         emit mappingsChanged();
 }
 
+void ControlMapper::slotCellsMoved(const QHash<QPair<QString, int>, QPair<QString, int>> &moved)
+{
+    bool changed = false;
+    for (QVariantMap &m : m_mappings)
+    {
+        if (m.value("target").toString() != "surfaceFader")
+            continue;
+        const auto it = moved.constFind({ m.value("section").toString(), m.value("cell").toInt() });
+        if (it == moved.cend() || it.key() == it.value())
+            continue;
+        m.insert("section", it->first);
+        m.insert("cell", it->second);
+        changed = true;
+    }
+    if (changed)
+        emit mappingsChanged();
+}
+
 void ControlMapper::slotNamesChanged()
 {
     // (a show opened renames many things at once: told once)
@@ -3698,7 +3803,12 @@ bool ControlMapper::eventFilter(QObject *obj, QEvent *event)
     // typing in a text field
     QObject *focus = QGuiApplication::focusObject();
     if (focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")))
+    {
+        // (Enter gave its text: Esc doesn't take it back any more)
+        if (type == QEvent::KeyRelease && (ke->key() == Qt::Key_Return || ke->key() == Qt::Key_Enter))
+            keepFieldText(focus);
         return false;
+    }
 
     // (keyName never gives Pause: nothing learns it)
     QString key = pauseKept ? QStringLiteral("Pause") : keyName(ke->key());

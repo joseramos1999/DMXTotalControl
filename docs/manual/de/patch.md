@@ -59,7 +59,7 @@ Ein **Rechtsklick** auf eine Zeile der Liste oder auf ein Fixture im 2D-Plan, oh
 
 - **Ein Fixture bearbeiten**: Wählen Sie eines aus und drücken Sie **„Bearbeiten“** (oder Doppelklick). Sie können **Name**, **Modus**, **Universum**, **Adresse** und **Nummer** ändern und **„Anwenden“** drücken. Mit einem anderen Modus gehen Szenen, Cues, Paletten und FX auf die neuen Kanäle über; das Fenster sagt vorher, wie viele sich ändern und was verloren geht.
 - **Mehrere neu adressieren**: Wählen Sie sie aus und drücken Sie **„Neu adressieren“**. Wählen Sie **Universum**, **Startadresse** und **Abstand**: Sie bekommen fortlaufende Adressen, in der Reihenfolge, in der Sie sie ausgewählt haben (die der Nummern auf dem Plan).
-- **In der Ansicht Kanäle ziehen**: Wählen Sie oben das Universum und ziehen Sie ein Fixture auf eine andere Adresse. Der Schatten ist grün, wenn es passt, und rot, wenn die Kanäle nicht frei sind. Oben sehen Sie, wie viele der 512 Kanäle belegt sind. Ein Doppelklick auf ein Fixture bearbeitet es.
+- **In der Ansicht Kanäle ziehen**: Wählen Sie oben das Universum und ziehen Sie ein Fixture auf eine andere Adresse. Der Schatten ist grün, wenn es passt, und rot, wenn die Kanäle nicht frei sind. Oben sehen Sie, wie viele der 512 Kanäle belegt sind. Ein Doppelklick auf ein Fixture bearbeitet es. Ein Rechtsklick öffnet sein Menü. Um es in ein anderes Universum zu bringen, bleiben Sie einen Moment über der Taste dieses Universums, ohne loszulassen.
 
 Universen werden unter [Ausgänge](salidas.md) erstellt und mit den Interfaces verbunden.
 
@@ -107,6 +107,7 @@ Der Bereich **„Fixture-Gruppen“** links zeigt sie mit ihrer Fixture-Anzahl. 
 
 - **„Umbenennen“**.
 - **„Nach oben“** und **„Nach unten“**: verschieben sie in der Liste.
+- **„Auswahl hinzufügen“**: fügt der Gruppe die ausgewählten Fixtures hinzu, die sie noch nicht hatte.
 - **„Durch Auswahl ersetzen“**: Die Gruppe enthält danach die ausgewählten Fixtures.
 - **„Auswahl hier speichern…“**: siehe [Auswahlen](patch.md#auswahlen).
 - Auswahlmuster, in der Reihenfolge der Gruppe: **„Ungerade auswählen“**, **„Gerade auswählen“**, **„In umgekehrter Reihenfolge auswählen“**, **„Erste Hälfte auswählen“**, **„Zweite Hälfte auswählen“**, **„Von außen zur Mitte auswählen“** und **„Von der Mitte nach außen auswählen“**.
@@ -206,7 +207,7 @@ Damit [Follow](programar.md#follow-auf-einen-punkt-zielen) alle Moving Heads ric
 
 Wählen Sie Fixtures aus und drücken Sie **„Grenzen“**:
 
-- **Dimmer**, **Pan** und **Tilt**: der erlaubte Bereich, von 0 bis 100 %. Zum Beispiel ein Dimmer, der nicht über 80 % geht, oder ein Tilt, der nicht ins Publikum zielt.
+- **Dimmer**, **Pan** und **Tilt**: der erlaubte Bereich, von 0 bis 100 %. Zum Beispiel ein Dimmer, der nicht über 80 % geht, oder ein Tilt, der nicht ins Publikum zielt. Verschieben Sie die Enden oder geben Sie die Zahlen ein.
 - **„Pan invertieren“**, **„Tilt invertieren“** und **„Pan und Tilt tauschen“** (für kopfüber hängende oder gedrehte Köpfe). Das ist eine physische Korrektur: Sie lässt diese Köpfe sich wie die anderen bewegen, und der Spiegel eines FX berücksichtigt sie nicht (siehe [Der Spiegel](programar.md#der-spiegel)). Bei mehreren Fixtures, von denen nur einige invertiert sind, ist er aus und zeigt „(nur einige)“, wie die Taste der Leiste, und beim Einschalten werden alle invertiert.
 - **„Zurücksetzen“**: keine Grenzen, keine invertierten oder vertauschten Achsen.
 - **„Vor dem Grand Master schützen“**: Der Grand Master senkt keinen seiner Kanäle ab, ob er nur auf die Intensität oder auf alle wirkt: das Saallicht, ein Medienserver, ein Hazer. Die Gruppen-Master, die Szenen-Dimmer, Blackout und das [Ausblenden auf Schwarz](directo.md#ausblenden-auf-schwarz) senken es weiterhin ab. Bei mehreren Fixtures, von denen nur einige geschützt sind, ist der Schalter aus und zeigt „(nur einige)“; Einschalten schützt alle. Der Eintrag steht auch im [Fixture-Menü](patch.md#auswählen), unter **Einstellungen**, als Schalter: an, wenn alle ausgewählten geschützt sind, und halb, mit der Anzahl (3/4), wenn nur einige es sind; ein Klick auf den halben Schalter schützt alle. In der Liste ein **Anker** nach dem Namen („Vor dem Grand Master geschützt: geht nicht mit ihm herunter“); im 2D-Plan, im Patch und unter Programmieren, ein Anker unten links (bei einer Leiste rechts daneben). „Zurücksetzen“ entfernt den Schutz nicht. Er wird mit der Show gespeichert, in jedem Fixture, und [den Patch einer anderen Show importieren](patch.md#aus-einer-anderen-show-importieren) übernimmt ihn. QLC+ liest ihn nicht: Dort senkt der Grand Master das Fixture ab.

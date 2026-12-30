@@ -2,7 +2,7 @@
 
 ![La page Options](../img/opciones.png)
 
-**Options** (F9) réunit les réglages du programme. À gauche se trouvent les réglages généraux, le démarrage, le verrouillage, la sécurité pendant le show, la sauvegarde automatique et les fermetures inattendues, les versions et la seconde copie, la lecture et l’audio ; à droite, la télécommande, la bibliothèque de fixtures, les mises à jour, l’aide et « À propos ».
+**Options** (F9) réunit les réglages du programme. À gauche se trouvent les réglages généraux, le démarrage, le verrouillage, la sécurité pendant le show, la sauvegarde automatique et les fermetures inattendues, les versions et la seconde copie, la lecture et l’audio ; à droite, la télécommande, la bibliothèque de fixtures, les mises à jour, l’aide et « À propos ». Les boutons du haut mènent à chaque section.
 
 Les réglages de cette page appartiennent à l’ordinateur, pas au show : ils valent pour tous les shows que vous ouvrez. Seul l’arrêt du show (dans [Sécurité pendant le show](opciones.md#arrêt-du-show)) est enregistré avec le show.
 
@@ -141,7 +141,7 @@ Enregistrer par-dessus un tel fichier (Enregistrer, « Enregistrer sous… »,
 
 ## Shows récents
 
-La liste des derniers shows ouverts (aussi dans la flèche **▾** de la barre du haut, avec les [versions précédentes](opciones.md#versions-précédentes) du show ouvert). **« Vider la liste »** l’efface.
+La liste des derniers shows ouverts (aussi dans la flèche **▾** de la barre du haut, avec les [versions précédentes](opciones.md#versions-précédentes) du show ouvert). **« Vider la liste »** l’efface. Un clic sur l’un d’eux l’ouvre.
 
 ## Télécommande
 

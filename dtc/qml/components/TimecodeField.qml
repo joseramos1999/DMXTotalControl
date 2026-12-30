@@ -65,6 +65,6 @@ TextField {
     onTextEdited: dirty = true
     onEditingFinished: commit()
     onActiveFocusChanged: if (activeFocus) selectAll()
-    Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+    Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
     Keys.onEscapePressed: reset()
 }

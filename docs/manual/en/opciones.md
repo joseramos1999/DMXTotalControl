@@ -2,7 +2,7 @@
 
 ![The Options page](../img/opciones.png)
 
-**Options** (F9) brings together the program settings. On the left are the general settings, startup, lock, safety during the show, autosave and unexpected closes, versions and second copy, playback and audio; on the right, the remote control, the fixture library, updates, help and “About”.
+**Options** (F9) brings together the program settings. On the left are the general settings, startup, lock, safety during the show, autosave and unexpected closes, versions and second copy, playback and audio; on the right, the remote control, the fixture library, updates, help and “About”. The buttons at the top take you to each section.
 
 The settings on this page belong to the computer, not to the show: they apply to every show you open. Only the show stop (in [Safety during the show](opciones.md#show-stop)) is saved with the show.
 
@@ -141,7 +141,7 @@ Saving over such a file (Save, “Save as…”, “Back to this version”) ask
 
 ## Recent shows
 
-The list of the last shows you opened (also in the **▾** arrow of the top bar, with the [previous versions](opciones.md#previous-versions) of the open show). **“Clear list”** clears it.
+The list of the last shows you opened (also in the **▾** arrow of the top bar, with the [previous versions](opciones.md#previous-versions) of the open show). **“Clear list”** clears it. A click on one opens it.
 
 ## Remote control
 

@@ -206,15 +206,17 @@ Item {
                 }
                 ListView {
                     id: uniList
+                    objectName: "universeList"
                     anchors { fill: parent; margins: 8; topMargin: 8 + inputsOn.height }
                     clip: true
                     spacing: 6
-                    model: Core.io.universes
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
+                    KeepPlace { keeps: uniList; rows: Core.io.universes.length }
 
                     delegate: Rectangle {
                         id: uniRow
-                        required property var modelData
+                        required property int index
+                        readonly property var modelData: Core.io.universes[index] || ({ index: index, name: "", outputs: [] })
                         /** Its outputs; without any, a row to choose the first */
                         readonly property var outputRows: modelData.outputs.length > 0 ? modelData.outputs : [{ plugin: "", line: -1 }]
                         /** It goes out: each output has a line, and not one the
@@ -467,7 +469,7 @@ Item {
                     clip: true
                     spacing: 4
                     model: page.detected
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
                     delegate: Column {
                         required property var modelData
                         width: outList.width

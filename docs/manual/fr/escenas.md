@@ -12,7 +12,7 @@ Presque tout se crée depuis le programmeur : les nouveaux effets prennent les 
 - **« Dossiers »** / **« Groupes »** : afficher les scènes par [dossiers](escenas.md#dossiers) ou par les groupes de Direct où elles se trouvent (« Hors groupe » pour les autres).
 - **Tout replier** / **Tout déplier** : le bouton de droite.
 - **Filtre par type** : « Tout », « Statique », « Pas », « Cuelists », « FX », « Colour FX », « Racks » et « Super scènes ».
-- **Ctrl+clic** et **Maj+clic** sélectionnent plusieurs scènes pour les déplacer dans un dossier (« Vers un dossier… »).
+- **Ctrl+clic** et **Maj+clic** sélectionnent plusieurs scènes : **« Actions… »** (ou le clic droit) les déplace dans un dossier, les ajoute à un groupe, les duplique ou les supprime, toutes à la fois.
 
 Chaque scène porte une bande de la couleur de son type. Cliquez sur une scène pour l’ouvrir dans l’éditeur.
 
@@ -79,10 +79,10 @@ Une succession de looks, chacun avec sa **montée**, son **maintien** et sa **de
 - **« Ajouter un pas »** : le programmeur devient un nouveau pas après celui sélectionné.
 - **« Enregistrer dans le pas »** : enregistre le programmeur dans le pas sélectionné.
 - **« Charger le pas »** (ou double-clic sur un pas) : le met dans le programmeur pour le voir et le modifier.
-- **Dupliquer**, **▲ ▼** pour réordonner et **supprimer** le pas.
+- **Dupliquer**, **▲ ▼** pour réordonner (ou faites-les glisser par leur numéro) et **supprimer** les pas sélectionnés.
 - Le bouton **∞** du maintien fait attendre un GO au pas (« Jusqu’au GO »).
 
-**Ctrl+clic** et **Maj+clic** sélectionnent plusieurs pas : quand vous changez un temps, il change sur tous. Les pas utilisent les palettes **par référence**, comme les scènes et les cues : si vous mettez à jour une palette, les pas enregistrés avec elle changent (celui qui joue, aussitôt). L’icône de palette d’un pas indique lesquelles il utilise.
+**Ctrl+clic** et **Maj+clic** sélectionnent plusieurs pas : quand vous changez un temps, il change sur tous, et dupliquer, déplacer et supprimer valent pour tous. Les pas utilisent les palettes **par référence**, comme les scènes et les cues : si vous mettez à jour une palette, les pas enregistrés avec elle changent (celui qui joue, aussitôt). L’icône de palette d’un pas indique lesquelles il utilise.
 
 ### FX
 
@@ -148,7 +148,7 @@ Une **super scène** est une timeline avec des pistes de scènes et d’audio. E
 - **« Timecode »** : la super scène suit le [timecode externe](escenas.md#options-de-la-cuelist) au lieu de sa propre horloge. Une fois lancée, elle attend, avec ses valeurs statiques, et va où va le timecode, aussi lors d’un saut. S’il est coupé, ce qui joue reste tel quel. À côté, on règle l’heure du timecode où se trouve son 00:00 et on voit celle qui arrive. Avant cette heure et après la fin, rien ne joue ; elle ne boucle pas et continue d’attendre jusqu’à ce que vous l’arrêtiez. Ce que vous changez sur la timeline pendant qu’elle attend compte au prochain lancement. **« Lecture »**, dans l’éditeur, utilise sa propre horloge.
 - **« + Piste »** et **« + Audio »** (un fichier audio sur la piste sélectionnée, au curseur).
 - **« Valeurs statiques »** : **« Prendre les valeurs du programmeur »** (elles jouent tant que la super scène tourne) ou **« Effacer les valeurs statiques »**.
-- **Zoom** − et +.
+- **Zoom** − et +, et **ajuster** : toute la super scène visible.
 
 ### Placer des scènes sur la timeline
 
@@ -222,7 +222,7 @@ Sur une ligne d’automation : un **clic** ajoute un point, le **faire glisser*
 ### Se déplacer dans la timeline
 
 - Un clic ou un glissement sur la **règle** déplace le curseur ; un **double-clic** sur la règle lance la lecture à partir de là. Un clic sur une piste vide déplace aussi le curseur.
-- **Ctrl+molette** : zoom. **Maj+molette** : se déplacer dans le temps. La molette seule fait défiler les pistes.
+- **Ctrl+molette**, ou la molette sur la règle : zoom. **Maj+molette** : se déplacer dans le temps. La molette seule fait défiler les pistes.
 
 ### Annuler
 
@@ -365,7 +365,7 @@ Pendant le fondu d’une cue, l’en-tête affiche aussi **« Temps en direct 
 - **« Charger ▾ »** (ou double-clic sur une cue) : la met dans le programmeur : **« Ce qu’on voit sur scène à la cue N »** ou **« Seulement ce que change la cue N »**. Ensuite, mettez-la à jour depuis la barre « Modification de la cue… » de Programmer. **« Seulement certains attributs… »** ne met que ceux que vous choisissez, parmi ce qu’on voit sur scène à cette cue (la couleur de la cue 3, par exemple), par-dessus ce que contient le programmeur, qui continue de modifier la cue qu’il modifiait.
 - **« Retirer ▾ »** : avec les canaux du programmeur, **« Retirer de la cue N les canaux du programmeur (ils héritent à nouveau) »** ou **« [Libérer] les canaux du programmeur dans la cue N »** (à partir de cette cue, ils reviennent à ce qui est en dessous : d’autres scènes ou leur valeur de repos).
 - **Copier** à la fin : **« Copier ce que change la cue N »** ou **« Copier tout l’aspect de la cue N (cue bloc) »**.
-- **« Numéro… »** : un autre numéro pour la cue sélectionnée. Déplacer une cue change ce dont héritent les cues suivantes.
+- **« Numéro… »** : un autre numéro pour la cue sélectionnée. Avec plusieurs, celui de la première : les autres suivent (10, 11… ; ou 2.1, 2.2…). Vous pouvez aussi les faire glisser par leur numéro. Déplacer une cue change ce dont héritent les cues suivantes.
 - **Supprimer** : avec **« Garder l’aspect des cues suivantes »** coché, ce que change la cue passe dans la suivante et les cues d’après restent identiques.
 
 Dans une liste étroite (ou dans une langue aux mots longs), « Mettre à jour », « Charger » et « Retirer » n’affichent que leur icône et leur flèche **▾** ; leur nom apparaît au survol de la souris.

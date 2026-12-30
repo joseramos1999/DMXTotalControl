@@ -115,9 +115,14 @@ public:
     Q_INVOKABLE bool updateStep(quint32 id, int index);
     /** Load a step in the programmer, to see and edit it */
     Q_INVOKABLE bool loadStep(quint32 id, int index);
-    Q_INVOKABLE bool duplicateStep(quint32 id, int index);
-    Q_INVOKABLE bool removeStep(quint32 id, int index);
-    Q_INVOKABLE bool moveStep(quint32 id, int from, int to);
+    /** Several steps, one change to undo: copied after the last one of them,
+     *  deleted (never all of them), or together before the one at $before (the
+     *  count: at the end). @return false when nothing changes */
+    Q_INVOKABLE bool duplicateSteps(quint32 id, const QVariantList &indexes);
+    Q_INVOKABLE bool removeSteps(quint32 id, const QVariantList &indexes);
+    Q_INVOKABLE bool moveSteps(quint32 id, const QVariantList &indexes, int before);
+    /** The rows of $indexes that a list of $count has, in order, once each */
+    static QList<int> rowsOf(const QVariantList &indexes, int count);
     /** Times of several steps at once; negative values are left unchanged */
     Q_INVOKABLE void setStepTimes(quint32 id, const QVariantList &indexes, int fadeIn, int hold, int fadeOut);
     /** Steps that hold until GO (an infinite hold), or that hold for the

@@ -139,6 +139,7 @@ Item {
             // the pages: a click shows it; double click or right click to rename, move or delete
             Flickable {
                 id: tabsView
+                objectName: "playbackTabs"
                 Layout.fillWidth: true
                 Layout.maximumWidth: tabsRow.implicitWidth
                 Layout.preferredHeight: 34
@@ -147,6 +148,19 @@ Item {
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
                 interactive: contentWidth > width
+                SideWheel { scrolls: tabsView }
+                DragScroll { scrolls: tabsView; dragged: dragProxy; running: dragProxy.dragging }
+                // the page shown, whoever changes it, has its tab in sight
+                readonly property int current: Core.playbacks.currentPage
+                onCurrentChanged: Qt.callLater(showCurrent)
+                Component.onCompleted: Qt.callLater(showCurrent)
+                function showCurrent() {
+                    const tab = tabsRepeater.itemAt(current)
+                    if (tab === null)
+                        return
+                    tabsRow.forceLayout()
+                    contentX = Math.max(0, Math.min(tab.x, Math.max(contentX, tab.x + tab.width - width)))
+                }
 
                 Row {
                     id: tabsRow
@@ -157,11 +171,23 @@ Item {
                         delegate: AppButton {
                             required property string modelData
                             required property int index
+                            objectName: "playbackTab" + index
                             text: modelData
                             implicitHeight: 34
                             highlighted: index === Core.playbacks.currentPage
                             onClicked: Core.playbacks.currentPage = index
                             onDoubleClicked: if (!view.programLocked) pageMenu.rename(index)
+                            // something dragged over it: the page comes
+                            DropArea {
+                                id: tabDrop
+                                anchors.fill: parent
+                                keys: ["dtc-show-scene", "dtc-playback"]
+                            }
+                            Timer {
+                                interval: 500
+                                running: tabDrop.containsDrag
+                                onTriggered: Core.playbacks.currentPage = index
+                            }
                             MouseArea {
                                 id: tabMouse
                                 anchors.fill: parent
@@ -409,6 +435,7 @@ Item {
 
             Flickable {
                 id: stripsView
+                objectName: "playbackStrips"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
@@ -417,7 +444,9 @@ Item {
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
                 interactive: contentWidth > width
-                ScrollBar.horizontal: ScrollBar { id: stripsBar; policy: stripsView.contentWidth > stripsView.width ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded }
+                ScrollBar.horizontal: AppScrollBar {}
+                DragScroll { scrolls: stripsView; dragged: dragProxy; running: dragProxy.dragging }
+                SideWheel { scrolls: stripsView }
 
                 readonly property int count: Core.playbacks.slotsPerPage
                 readonly property int gap: 6
@@ -433,6 +462,7 @@ Item {
                         model: stripsView.count
                         delegate: PlaybackStrip {
                             required property int index
+                            objectName: "playbackStrip" + index
                             width: stripsView.stripWidth
                             height: stripsRow.height
                             page: -1
@@ -442,6 +472,8 @@ Item {
                             recordMode: view.recordArmed
                             editing: view.assignOpen
                             dragSource: dragProxy
+                            movable: true
+                            onMovePressed: (area, ev) => view.beginDrag(area, ev, -1, info.name || "", index)
                             onOpenScene: (id) => view.openScene(id)
                             onRecordClicked: view.recordArmed = false
                         }
@@ -473,6 +505,7 @@ Item {
                     onDragPressed: (area, ev, fn) => view.beginDrag(area, ev, fn.id, fn.name)
                     onDragMoved: dragProxy.dragging = true
                     onDragReleased: dragProxy.drop()
+                    onDragCanceled: dragProxy.dragging = false
                     onSceneDoubleClicked: (id) => {
                         const slot = Core.playbacks.firstFreeSlot(-1)
                         if (slot >= 0)
@@ -494,6 +527,9 @@ Item {
     Rectangle {
         id: dragProxy
         property int functionId: -1
+        // a playback that moves: from here
+        property int fromPage: -1
+        property int fromSlot: -1
         property string label
         property bool dragging: false
 
@@ -511,7 +547,7 @@ Item {
         color: Qt.alpha(Theme.accent, 0.35)
         border.color: Theme.accent
         Drag.active: dragging
-        Drag.keys: ["dtc-show-scene"]
+        Drag.keys: [fromSlot >= 0 ? "dtc-playback" : "dtc-show-scene"]
         Drag.hotSpot.x: width / 2
         Drag.hotSpot.y: height / 2
         Text {
@@ -531,6 +567,8 @@ Item {
     Item {
         anchors.fill: parent
         z: 1000
+        // (a finger held opens the menu of what is below: TouchMenu)
+        readonly property bool holdPasses: true
         PointHandler {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onActiveChanged: {
@@ -543,11 +581,13 @@ Item {
         }
     }
 
-    function beginDrag(mouseArea, ev, functionId, label) {
+    function beginDrag(mouseArea, ev, functionId, label, slot = -1) {
         let p = mouseArea.mapToItem(view, ev.x, ev.y)
         dragProxy.x = p.x - dragProxy.width / 2
         dragProxy.y = p.y - dragProxy.height / 2
         dragProxy.functionId = functionId
+        dragProxy.fromPage = Core.playbacks.currentPage
+        dragProxy.fromSlot = slot
         dragProxy.label = label
     }
 

@@ -283,7 +283,7 @@ In der Liste der Zuordnungen zeigt ein Quadrat die Farbe, in der jedes Pad leuch
 
 ### Duplizieren und löschen
 
-**„Duplizieren“** erstellt eine Kopie der Zuordnung (nützlich für ein anderes Gerät oder einen anderen Kanal), und **„Löschen“** entfernt sie.
+**„Duplizieren“** erstellt eine Kopie der Zuordnung (nützlich für ein anderes Gerät oder einen anderen Kanal), und **„Löschen“** entfernt sie. Vorher wird gefragt. In der Liste wechseln **↑** und **↓** zwischen den Zuordnungen, **Entf** löscht die ausgewählte und **„Suchen…“** filtert sie.
 
 ## Tastatur
 

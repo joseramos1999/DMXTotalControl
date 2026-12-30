@@ -958,40 +958,79 @@ bool EffectEditor::loadStep(quint32 id, int index)
     return true;
 }
 
-bool EffectEditor::duplicateStep(quint32 id, int index)
+QList<int> EffectEditor::rowsOf(const QVariantList &indexes, int count)
+{
+    QList<int> rows;
+    for (const QVariant &v : indexes)
+        if (v.toInt() >= 0 && v.toInt() < count && rows.contains(v.toInt()) == false)
+            rows.append(v.toInt());
+    std::sort(rows.begin(), rows.end());
+    return rows;
+}
+
+bool EffectEditor::duplicateSteps(quint32 id, const QVariantList &indexes)
 {
     Sequence *sequence = qobject_cast<Sequence *>(m_doc->function(id));
-    if (sequence == nullptr || index < 0 || index >= sequence->stepsCount())
+    const QList<int> rows = rowsOf(indexes, sequence != nullptr ? sequence->stepsCount() : 0);
+    if (rows.isEmpty())
         return false;
 
     const Look before = look(id);
-    sequence->addStep(sequence->steps().at(index), index + 1);
-    touch(id, before, tr("Duplicate step %1").arg(index + 1));
+    const QList<ChaserStep> steps = sequence->steps();
+    for (int i = 0; i < rows.count(); i++)
+        sequence->addStep(steps.at(rows.at(i)), rows.last() + 1 + i);
+    touch(id, before, rows.count() == 1 ? tr("Duplicate step %1").arg(rows.first() + 1)
+                                        : tr("Duplicate %n steps", "", int(rows.count())));
     return true;
 }
 
-bool EffectEditor::removeStep(quint32 id, int index)
+bool EffectEditor::removeSteps(quint32 id, const QVariantList &indexes)
 {
     Sequence *sequence = qobject_cast<Sequence *>(m_doc->function(id));
-    if (sequence == nullptr || sequence->stepsCount() <= 1)
+    const QList<int> rows = rowsOf(indexes, sequence != nullptr ? sequence->stepsCount() : 0);
+    if (rows.isEmpty() || rows.count() >= sequence->stepsCount())
         return false;
 
     const Look before = look(id);
-    bool ok = sequence->removeStep(index);
-    touch(id, before, tr("Delete step %1").arg(index + 1));
-    return ok;
+    for (int i = int(rows.count()) - 1; i >= 0; i--)
+        sequence->removeStep(rows.at(i));
+    touch(id, before, rows.count() == 1 ? tr("Delete step %1").arg(rows.first() + 1)
+                                        : tr("Delete %n steps", "", int(rows.count())));
+    return true;
 }
 
-bool EffectEditor::moveStep(quint32 id, int from, int to)
+bool EffectEditor::moveSteps(quint32 id, const QVariantList &indexes, int before)
 {
     Sequence *sequence = qobject_cast<Sequence *>(m_doc->function(id));
-    if (sequence == nullptr || to < 0 || to >= sequence->stepsCount())
+    const int count = sequence != nullptr ? sequence->stepsCount() : 0;
+    const QList<int> rows = rowsOf(indexes, count);
+
+    // the steps as they are now, in the order they will have
+    QList<int> now, order;
+    for (int i = 0; i <= count; i++)
+    {
+        if (i == qBound(0, before, count))
+            order.append(rows);
+        if (i < count && rows.contains(i) == false)
+            order.append(i);
+        if (i < count)
+            now.append(i);
+    }
+    if (order == now)
         return false;
 
-    const Look before = look(id);
-    bool ok = sequence->moveStep(from, to);
-    touch(id, before, tr("Move step %1").arg(from + 1));
-    return ok;
+    const Look was = look(id);
+    for (int to = 0; to < count; to++)
+    {
+        const int from = int(now.indexOf(order.at(to)));
+        if (from == to)
+            continue;
+        sequence->moveStep(from, to);
+        now.move(from, to);
+    }
+    touch(id, was, rows.count() == 1 ? tr("Move step %1").arg(rows.first() + 1)
+                                     : tr("Move %n steps", "", int(rows.count())));
+    return true;
 }
 
 void EffectEditor::setStepTimes(quint32 id, const QVariantList &indexes, int fadeIn, int hold, int fadeOut)

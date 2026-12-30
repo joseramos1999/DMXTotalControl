@@ -2,7 +2,7 @@
 
 ![Die Seite Optionen](../img/opciones.png)
 
-**Optionen** (F9) bündelt die Einstellungen des Programms. Links stehen die allgemeinen Einstellungen, der Start, die Sperre, die Sicherheit während der Show, das automatische Speichern und unerwartetes Beenden, die Versionen und die zweite Kopie, die Wiedergabe und das Audio; rechts die Fernsteuerung, die Fixture-Bibliothek, die Updates, die Hilfe und „Über“.
+**Optionen** (F9) bündelt die Einstellungen des Programms. Links stehen die allgemeinen Einstellungen, der Start, die Sperre, die Sicherheit während der Show, das automatische Speichern und unerwartetes Beenden, die Versionen und die zweite Kopie, die Wiedergabe und das Audio; rechts die Fernsteuerung, die Fixture-Bibliothek, die Updates, die Hilfe und „Über“. Die Tasten oben führen zu jedem Abschnitt.
 
 Die Einstellungen dieser Seite gehören zum Computer, nicht zur Show: Sie gelten für alle Shows, die Sie öffnen. Nur der Show-Stopp (unter [Sicherheit während der Show](opciones.md#show-stopp)) wird mit der Show gespeichert.
 
@@ -141,7 +141,7 @@ Das Speichern über eine solche Datei (Speichern, „Speichern unter…“, „Z
 
 ## Letzte Shows
 
-Die Liste der zuletzt geöffneten Shows (auch im Pfeil **▾** in der oberen Leiste, mit den [früheren Versionen](opciones.md#frühere-versionen) der offenen Show). **„Liste leeren“** löscht sie.
+Die Liste der zuletzt geöffneten Shows (auch im Pfeil **▾** in der oberen Leiste, mit den [früheren Versionen](opciones.md#frühere-versionen) der offenen Show). **„Liste leeren“** löscht sie. Ein Klick auf eine öffnet sie.
 
 ## Fernsteuerung
 

@@ -35,6 +35,8 @@ Popup {
     anchors.centerIn: parent
     width: 460
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     /** Snapshot of everything that leaves the software, instead of the programmer */
@@ -72,7 +74,13 @@ Popup {
         return names
     }
 
+    /** The group of the last one recorded: the next one goes there too
+     *  (-1: none; -2: nothing recorded yet) */
+    property int lastZone: -2
+
     function finished(text) {
+        if (!dialog.toCue)
+            lastZone = zoneCombo.currentIndex > 0 ? Core.zones.zone(zoneCombo.currentIndex - 1).id : -1
         // (only some parts of it: the rest isn't recorded anywhere)
         if (Core.settings.clearAfterRecord && (dialog.everything || partChips.parts.length === 0))
             Core.programmer.clear()
@@ -87,9 +95,6 @@ Popup {
     }
 
     function record() {
-        // (Enter, with no part chosen)
-        if (!dialog.everything && partChips.offered.length > 0 && !partChips.some)
-            return
         const name = nameField.text.trim()
         if (dialog.everything) {
             // (the highlight isn't part of the look: off first)
@@ -150,7 +155,13 @@ Popup {
         partChips.offered = Core.programmer.heldParts()
         partChips.chosen = partChips.all
         zoneCombo.model = zoneNames()
-        zoneCombo.currentIndex = Core.zones.count > 0 ? 1 : 0
+        const first = Core.zones.count > 0 ? 1 : 0
+        zoneCombo.currentIndex = first
+        for (let i = 0; i < Core.zones.count; i++)
+            if (Core.zones.zone(i).id === lastZone)
+                zoneCombo.currentIndex = i + 1
+        if (lastZone === -1)
+            zoneCombo.currentIndex = 0
         prioritySpin.value = Core.settings.defaultPriority
         // the cuelists, the selected one first in mind: it is the default
         cuelistList = Core.functions.filter(f => f.type === "Cuelist").map(f => ({ id: f.id, name: f.name }))
@@ -171,6 +182,8 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 10
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
 
         Text {
             text: dialog.everything ? qsTr("Snapshot of the stage") : qsTr("Record")
@@ -247,7 +260,6 @@ Popup {
                     ToolTip.text: qsTr("Empty: the next number. 2.5 goes between 2 and 3")
                     ToolTip.visible: hovered
                     ToolTip.delay: 500
-                    onAccepted: dialog.record()
                 }
             }
             ColumnLayout {
@@ -262,7 +274,6 @@ Popup {
                     placeholderTextColor: Theme.textFaint
                     color: Theme.text
                     background: Rectangle { radius: Theme.radiusSmall; color: Theme.background; border.color: nameField.activeFocus ? Theme.accent : Theme.border }
-                    onAccepted: dialog.record()
                 }
             }
         }
@@ -294,6 +305,7 @@ Popup {
         Text { visible: !dialog.toCue; text: qsTr("Add to group"); color: Theme.textDim; font.pixelSize: Theme.fontSmall }
         ComboBox {
             id: zoneCombo
+            objectName: "recordGroup"
             Layout.fillWidth: true
             visible: !dialog.toCue
         }
@@ -330,13 +342,14 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Cancel"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 text: dialog.toCue ? qsTr("Record cue %1").arg(cueField.text.trim().length ? cueField.text.trim() : dialog.nextNumber)
                                    : qsTr("Record")
                 iconGlyph: Theme.iconRecord
                 accentColor: Theme.danger
                 primary: true
                 enabled: dialog.everything ? !Core.programmer.highlight : partChips.some || partChips.offered.length === 0
-                onClicked: dialog.record()
+                onClicked: { commitEdits(); dialog.record() }
             }
         }
     }

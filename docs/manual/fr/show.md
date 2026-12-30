@@ -112,7 +112,7 @@ Sa couleur est une bande en haut (le cinquième du bouton) ; allumé, il se rem
 
 ### Déplacer et retirer
 
-En mode édition, faites glisser un bouton, un fader ou un rotatif vers une autre cellule de la même section pour le déplacer. Pour le retirer, sélectionnez-le et appuyez sur **Suppr** (ou « Retirer le bouton » / « Retirer le fader » dans les propriétés). **Échap** annule la sélection.
+En mode édition, faites glisser un bouton, un fader ou un rotatif vers une autre cellule, aussi d’une autre section, pour le déplacer. Les mappages d’un fader ou d’un rotatif le suivent. **Ctrl+C** et **Ctrl+V** (ou « Copier » et « Coller » dans les propriétés) le copient dans une autre cellule, aussi sur une autre page. Pour le retirer, sélectionnez-le et appuyez sur **Suppr** (ou « Retirer le bouton » / « Retirer le fader » dans les propriétés). **Échap** annule la sélection.
 
 ## Faders
 
@@ -202,7 +202,7 @@ En mode édition, déposez une scène sur une bande pour la mettre sur ce playba
 ## Pages
 
 - En mode édition, **« + Page »** ajoute une page.
-- Cliquez sur le nom d’une page pour l’afficher. Les onglets de page s’affichent s’il y en a plus d’une.
+- Cliquez sur le nom d’une page pour l’afficher. Les onglets de page s’affichent s’il y en a plus d’une. S’ils ne tiennent pas tous, la molette de la souris au-dessus d’eux les fait défiler.
 - En mode édition, un double-clic sur un onglet le renomme ; le clic droit ouvre **« Renommer… »**, **« Déplacer à gauche »**, **« Déplacer à droite »** et **« Supprimer la page… »**. À la suppression, le programme indique combien de sections et de contrôles partent avec elle (et, si elle est fixée dans la barre d’onglets, que son onglet part aussi) ; **Ctrl+Z** la ramène.
 - Le clic droit sur son nom, même hors du mode édition, propose **« Fixer dans la barre d’onglets »** : la page a son propre onglet dans la [barre latérale](index.md#la-barre-donglets), après ceux du programme, et c’est enregistré avec le show. Une page fixée porte une ancre à côté de son nom ; **« Retirer de la barre d’onglets »** la retire. Avec le SHOW verrouillé, il n’y a pas de menu.
 - Chaque page a son propre identifiant : son onglet et ses mappages [« Page du SHOW »](mapeos.md#page-du-show) la suivent même si vous la déplacez ou la renommez. Une version antérieure du programme ouvre le show sans les pages fixées dans la barre ; si elle l’enregistre, ces mappages perdent leur page.

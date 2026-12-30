@@ -11,7 +11,7 @@ It is the most comfortable way to run a show with cuelists: you record the cues 
 From top to bottom:
 
 - **The number** on the colour of the playback. It lights up while it plays. The **×** on the right releases it. A cuelist of another type shows its tag: **SUB** (submaster), **CHASE**, **TC** (timecode) or **OVR** (override).
-- **The name**: click it to **select** the playback (orange border). A playback with nothing on it shows “Empty”.
+- **The name**: click it to **select** the playback (orange border). A playback with nothing on it shows “Empty”. Drag it to another slot to move the playback; to take it to another page, stay a moment over its tab. A right click opens its menu.
 - **The cue it plays and the next one** (“3 · Verse”, “▸ 4 · Bridge”) and a bar with the progress of the fade. When the next cue is a jump of a link of the cue, it has **↺** and the number of the jump: “▸ 2 ↺ 1/3” is the first of three (see [Cuelists](escenas.md#cuelists)). A chase shows its speed first: “♩ 120 ▸ 4”. A timecode cuelist shows its clock first: “TC 00:01:23.4 · 3 · Verse”. A stopped cuelist shows “Released”; a scene shows its type and whether it is “On”, “Off” or “Paused”.
 - **Button 1 (GO)**: the next cue; if the playback is off, it starts it.
 - **Button 2 (Pause / Back)**: pauses a running fade; if there is no fade, goes back to the previous cue.
@@ -56,7 +56,7 @@ In a normal cuelist, the fader can be a **crossfade (A/B)** (“Fader” in the 
 - **GO** (the button, Main GO or a mapping) plays the next cue with its time. In the middle of a travel, it finishes that fade with its own time and plays no other cue.
 - Follow and Wait of the next cue wait until the travel ends. Cue speed and live time don't change the fade you make by hand.
 
-A double click on the fader takes it to full or to zero. On an A/B fader, that is a whole travel: the cue is complete at once.
+A double click on the fader takes it to full or to zero. On an A/B fader, that is a whole travel: the cue is complete at once. A double click on the number of the level lets you type the exact value.
 
 ## Putting something on a playback
 

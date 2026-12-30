@@ -238,7 +238,7 @@ Rectangle {
     Rectangle {
         id: holdStrip
         property real progress: 0
-        visible: button.item.action === "showStop" && mouse.pressed && !mouse.stopping && Core.safety.holding
+        visible: button.item.action === "showStop" && mouse.playing && Core.safety.holding
         anchors { left: parent.left; bottom: parent.bottom }
         width: parent.width * progress
         height: Math.max(4, Math.min(8, button.height / 12))
@@ -269,22 +269,17 @@ Rectangle {
         }
     }
 
-    MouseArea {
+    PlayArea {
         id: mouse
-        // a right click stops what the button plays, in GO as in Stop
-        property bool stopping: false
         anchors.fill: parent
         enabled: !button.editing
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onPressed: (event) => {
-            stopping = event.button === Qt.RightButton
-            if (stopping)
-                Core.surface.stop(button.item)
-            else
-                button.down()
-        }
-        onReleased: if (!stopping) button.up()
-        onCanceled: if (!stopping) button.up()
+        // (a mapping may be a flash, or a hold: always held)
+        held: button.item.mode === "flash" || button.item.action === "map" || button.item.action === "showStop"
+        atOnce: ["stopAll", "blackout", "tap", "one", "beatgo"].indexOf(button.item.action) >= 0
+        onDown: button.down()
+        onUp: button.up()
+        // a right click stops what the button plays, in GO as in Stop
+        onRightPressed: Core.surface.stop(button.item)
     }
 
     // learn mode: map the same action to a device (in its mode: a flash

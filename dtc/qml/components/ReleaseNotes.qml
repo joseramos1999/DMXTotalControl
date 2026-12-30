@@ -58,7 +58,7 @@ Popup {
             clip: true
             contentHeight: notesText.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
             Text {
                 id: notesText
                 width: parent.width - 12

@@ -70,6 +70,7 @@ Popup {
         sizeSlider.value = opts.size !== undefined ? opts.size : 1
         fadeSpeedSlider.value = Math.log10(opts.fadeSpeed || 1)
         open()
+        Theme.edit(nameField)
     }
 
     function apply() {
@@ -86,6 +87,8 @@ Popup {
     anchors.centerIn: parent
     width: 480
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
@@ -101,6 +104,8 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 12
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
 
         Text {
             text: qsTr("Scene properties")
@@ -124,7 +129,7 @@ Popup {
             }
 
             Text { text: qsTr("Fade in"); color: Theme.textDim }
-            SecondsSpin { id: fadeInSpin; Layout.fillWidth: true }
+            SecondsSpin { id: fadeInSpin; objectName: "sceneFadeIn"; Layout.fillWidth: true }
 
             Text { text: qsTr("Fade out"); color: Theme.textDim }
             SecondsSpin { id: fadeOutSpin; Layout.fillWidth: true }
@@ -148,6 +153,7 @@ Popup {
                     id: dimmerSlider
                     Layout.fillWidth: true
                     from: 0; to: 1
+                    resetValue: 1
                     // a live control: applied while moving
                     onMoved: dialog.zoneObject.setOption(dialog.functionId, "dimmer", value)
                 }
@@ -231,6 +237,7 @@ Popup {
                     id: sizeSlider
                     Layout.fillWidth: true
                     from: 0; to: 2
+                    resetValue: 1
                     onMoved: dialog.zoneObject.setOption(dialog.functionId, "size", value)
                 }
                 Text {
@@ -283,7 +290,7 @@ Popup {
             }
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Cancel"); onClicked: dialog.close() }
-            AppButton { text: qsTr("Apply"); primary: true; onClicked: dialog.apply() }
+            AppButton { id: acceptButton; objectName: "sceneApply"; text: qsTr("Apply"); primary: true; onClicked: { commitEdits(); dialog.apply() } }
         }
         SceneMessages { id: messagesDialog }
     }

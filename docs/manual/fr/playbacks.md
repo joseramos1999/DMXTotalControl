@@ -11,7 +11,7 @@ C’est la façon la plus confortable de mener un show avec des cuelists : vous
 De haut en bas :
 
 - **Le numéro** sur la couleur du playback. Il s’allume pendant qu’il joue. La **×** de droite le libère. Une cuelist d’un autre type porte son étiquette : **SUB** (submaster), **CHASE**, **TC** (timecode) ou **OVR** (override).
-- **Le nom** : cliquez dessus pour **sélectionner** le playback (bord orange). Un playback sans rien affiche « Vide ».
+- **Le nom** : cliquez dessus pour **sélectionner** le playback (bord orange). Un playback sans rien affiche « Vide ». Faites-le glisser vers un autre emplacement pour déplacer le playback ; pour l’amener sur une autre page, restez un instant sur son onglet. Un clic droit ouvre son menu.
 - **La cue qu’il joue et la suivante** (« 3 · Couplet », « ▸ 4 · Pont ») et une barre avec l’avancement du fondu. Si la suivante est le saut d’un lien de la cue, elle porte **↺** et le numéro du saut : « ▸ 2 ↺ 1/3 » est le premier sur trois (voir [Cuelists](escenas.md#cuelists)). Un chase affiche d’abord sa vitesse : « ♩ 120 ▸ 4 ». Une cuelist timecode affiche d’abord son horloge : « TC 00:01:23.4 · 3 · Couplet ». Une cuelist arrêtée affiche « Libérée » ; une scène affiche son type et son état : « Activé », « Désactivé » ou « En pause ».
 - **Bouton 1 (GO)** : la cue suivante ; si le playback est arrêté, il le lance.
 - **Bouton 2 (Pause / Retour)** : met en pause un fondu en cours ; s’il n’y a pas de fondu, revient à la cue précédente.
@@ -56,7 +56,7 @@ Dans une cuelist normale, le fader peut être un **fondu enchaîné (A/B)** («�
 - **GO** (le bouton, Main GO ou un mappage) lance la cue suivante avec son temps. Au milieu d’une course, il termine ce fondu avec son temps et ne lance pas d’autre cue.
 - Suivre et Attendre de la cue suivante attendent la fin de la course. La vitesse des cues et le temps en direct ne changent pas le fondu que vous faites à la main.
 
-Un double-clic sur le fader le met à fond ou à zéro. Sur un fader A/B, c’est une course entière : la cue est complète aussitôt.
+Un double-clic sur le fader le met à fond ou à zéro. Sur un fader A/B, c’est une course entière : la cue est complète aussitôt. Un double-clic sur le nombre du niveau permet de saisir la valeur exacte.
 
 ## Mettre quelque chose sur un playback
 

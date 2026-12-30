@@ -49,7 +49,9 @@ Rectangle {
 
     // a momentary button that Ctrl+click latches
     component FlashButton: AppButton {
+        id: flashButton
         property string key
+        objectName: key
         readonly property bool on: !!strip.mixer[key]
         property bool latched: false
         Layout.fillWidth: true
@@ -57,6 +59,7 @@ Rectangle {
         highlighted: on
         accentColor: Theme.warning
         onPressed: {
+            Core.keepPress(flashButton)
             if (latched) { latched = false; strip.set(key, false); return }
             strip.set(key, true)
         }
@@ -165,6 +168,7 @@ Rectangle {
             Layout.fillWidth: true
             from: 0; to: 1
             value: strip.mixer.saturation !== undefined ? strip.mixer.saturation : 1
+            resetValue: 1
             fillColor: Qt.hsva(strip.mixer.hue || 0, 1, 1, 1)
             onMoved: strip.set("saturation", value)
             MapTarget { target: ({ target: "mixerSaturation", mixerId: strip.mid }) }

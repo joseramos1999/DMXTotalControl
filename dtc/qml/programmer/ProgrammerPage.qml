@@ -413,7 +413,7 @@ Item {
                             delegate: ActionMenuItem {
                                 required property var modelData
                                 text: modelData.name
-                                onTriggered: Core.programmer.mergeIntoScene(modelData.id)
+                                onTriggered: page.askMerge(modelData)
                             }
                             onObjectAdded: (index, object) => intoScene.insertItem(index, object)
                             onObjectRemoved: (index, object) => intoScene.removeItem(object)
@@ -707,7 +707,7 @@ Item {
                             contentHeight: groupsFlow.implicitHeight
                             interactive: contentHeight > height + 1
                             boundsBehavior: Flickable.StopAtBounds
-                            ScrollBar.vertical: ScrollBar { policy: groupsFlick.interactive ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+                            ScrollBar.vertical: AppScrollBar {}
 
                             Flow {
                                 id: groupsFlow
@@ -877,6 +877,7 @@ Item {
 
                     GridView {
                         id: fixtureGrid
+                        objectName: "programFixtures"
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         visible: !fixturesPanel.planView
@@ -885,7 +886,18 @@ Item {
                         cellHeight: 70
                         model: Core.patch.fixtures
                         boundsBehavior: Flickable.StopAtBounds
-                        ScrollBar.vertical: ScrollBar {}
+                        ScrollBar.vertical: AppScrollBar {}
+
+                        // NEXT and PREV: the fixture they go to, in sight
+                        Connections {
+                            target: Core.programmer
+                            function onSelectionChanged() {
+                                if (!Core.programmer.stepping.active || Core.programmer.selection.length !== 1)
+                                    return
+                                const id = Core.programmer.selection[0]
+                                fixtureGrid.positionViewAtIndex(Core.patch.fixtures.findIndex(f => f.id === id), GridView.Contain)
+                            }
+                        }
 
                         /** The fixture clicked last: Shift+click selects from it */
                         property int anchorId: -1
@@ -912,6 +924,8 @@ Item {
 
                         delegate: Item {
                             required property var modelData
+                            required property int index
+                            objectName: "programFixture" + index
                             width: fixtureGrid.cellWidth
                             height: fixtureGrid.cellHeight
 
@@ -1090,9 +1104,19 @@ Item {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 10
+                                // both bars show the colour of the selection (white has no hue: the one it was)
+                                readonly property var colour: Core.programmer.colour
+                                onColourChanged: {
+                                    if (!colour.available || hueSlider.pressed || satSlider.pressed)
+                                        return
+                                    if (colour.hue >= 0)
+                                        hueSlider.value = colour.hue
+                                    satSlider.value = colour.saturation
+                                }
                                 Text { id: hueLabel; Layout.preferredWidth: Math.max(34, hueLabel.implicitWidth, satLabel.implicitWidth); text: qsTr("Hue"); color: Theme.textFaint; font.pixelSize: Theme.fontSmall }
                                 HSlider {
                                     id: hueSlider
+                                    objectName: "hueSlider"
                                     Layout.fillWidth: true
                                     from: 0; to: 1
                                     opacity: Theme.lightLevel
@@ -1115,8 +1139,10 @@ Item {
                                 Text { id: satLabel; Layout.preferredWidth: Math.max(34, hueLabel.implicitWidth, satLabel.implicitWidth); text: qsTr("Sat"); color: Theme.textFaint; font.pixelSize: Theme.fontSmall }
                                 HSlider {
                                     id: satSlider
+                                    objectName: "satSlider"
                                     Layout.fillWidth: true
                                     from: 0; to: 1; value: 1
+                                    resetValue: 1
                                     fillColor: Theme.category(Qt.hsva(hueSlider.value, 1, 1, 1))
                                     onMoved: Core.programmer.setColor(Qt.hsva(hueSlider.value, value, 1, 1))
                                 }
@@ -1196,7 +1222,8 @@ Item {
                         clip: true
                         boundsBehavior: Flickable.StopAtBounds
                         model: page.channelKeys
-                        ScrollBar.horizontal: ScrollBar {}
+                        ScrollBar.horizontal: AppScrollBar {}
+                        SideWheel { scrolls: channelList }
 
                         delegate: ChannelFader {
                             required property string modelData
@@ -1217,6 +1244,12 @@ Item {
     }
 
     PartsDialog { id: partsDialog }
+    function askMerge(scene) {
+        confirm.ask(qsTr("Save the edits into “%1”?").arg(scene.name),
+                    qsTr("The values of the programmer replace the ones the scene has. It can't be undone."),
+                    qsTr("Save"), () => Core.programmer.mergeIntoScene(scene.id))
+    }
+    ConfirmDialog { id: confirm }
     TextPrompt { id: groupPrompt }
     LiveUpdateDialog {
         id: updateDialog

@@ -402,7 +402,7 @@ Drawer {
             clip: true
             contentHeight: list.implicitHeight + 24
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
 
             ColumnLayout {
                 id: list

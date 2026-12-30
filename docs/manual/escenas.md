@@ -12,7 +12,7 @@ Casi todo se crea desde el programador: los efectos nuevos toman los fixtures se
 - **«Carpetas»** / **«Grupos»**: ver las escenas por [carpetas](escenas.md#carpetas) o por los grupos de Directo en los que están («Sin grupo» para el resto).
 - **Plegar todo** / **Desplegar todo**: el botón de la derecha.
 - **Filtro por tipo**: «Todos», «Estática», «Pasos», «Cuelists», «FX», «Colour FX», «Racks» y «Super escenas».
-- **Ctrl+clic** y **Mayús+clic** seleccionan varias escenas para moverlas a una carpeta («A carpeta…»).
+- **Ctrl+clic** y **Mayús+clic** seleccionan varias escenas: **«Acciones…»** (o el clic derecho) las mueve a una carpeta, las añade a un grupo, las duplica o las elimina, todas a la vez.
 
 Cada escena lleva una franja con el color de su tipo. Haz clic en una para abrirla en el editor.
 
@@ -79,10 +79,10 @@ Una sucesión de looks, cada uno con su **fundido de entrada**, su **espera** y 
 - **«Añadir paso»**: el programador se convierte en un paso nuevo tras el seleccionado.
 - **«Guardar en el paso»**: guarda el programador en el paso seleccionado.
 - **«Cargar paso»** (o doble clic en un paso): lo lleva al programador para verlo y cambiarlo.
-- **Duplicar**, **▲ ▼** para reordenar y **eliminar** el paso.
+- **Duplicar**, **▲ ▼** para reordenar (o arrástralos por su número) y **eliminar** los pasos seleccionados.
 - El botón **∞** de la espera hace que el paso espere un GO («Hasta GO»).
 
-**Ctrl+clic** y **Mayús+clic** seleccionan varios pasos: al cambiar un tiempo, cambia en todos. Los pasos usan las paletas **por referencia**, como las escenas y las cues: si actualizas una paleta, cambian los pasos grabados con ella (el que está sonando, al momento). El icono de paleta de un paso dice cuáles usa.
+**Ctrl+clic** y **Mayús+clic** seleccionan varios pasos: al cambiar un tiempo, cambia en todos, y duplicar, mover y eliminar valen para todos. Los pasos usan las paletas **por referencia**, como las escenas y las cues: si actualizas una paleta, cambian los pasos grabados con ella (el que está sonando, al momento). El icono de paleta de un paso dice cuáles usa.
 
 ### FX
 
@@ -148,7 +148,7 @@ Una **super escena** es una línea de tiempo con pistas de escenas y de audio. S
 - **«Timecode»**: la super escena sigue el [timecode externo](escenas.md#opciones-de-la-cuelist) en lugar de su reloj. Al lanzarla espera, con sus valores estáticos, y va a donde va el timecode, también en un salto. Si se corta, lo que suena se queda como está. Al lado se pone la hora del timecode en la que está su 00:00 y se ve la que llega. Antes de esa hora y después del final no suena nada; no hace bucle y sigue esperando hasta que la paras. Lo que cambies en la línea de tiempo mientras espera vale la próxima vez que la lances. **«Reproducir»**, en el editor, usa su propio reloj.
 - **«+ Pista»** y **«+ Audio»** (un archivo de audio en la pista seleccionada, en el cursor).
 - **«Valores estáticos»**: **«Tomar los valores del programador»** (suenan mientras la super escena está en marcha) o **«Borrar los valores estáticos»**.
-- **Zoom** − y +.
+- **Zoom** − y +, y **ajustar**: toda la super escena a la vista.
 
 ### Poner escenas en la línea de tiempo
 
@@ -222,7 +222,7 @@ En una línea de automatización: **clic** añade un punto, **arrastrar** lo mue
 ### Moverse por la línea de tiempo
 
 - Clic o arrastrar en la **regla** mueve el cursor; **doble clic** en la regla reproduce desde ahí. Clic en una pista vacía también mueve el cursor.
-- **Ctrl+rueda**: zoom. **Mayús+rueda**: desplazarse en el tiempo. La rueda sola sube y baja por las pistas.
+- **Ctrl+rueda**, o la rueda sobre la regla: zoom. **Mayús+rueda**: desplazarse en el tiempo. La rueda sola sube y baja por las pistas.
 
 ### Deshacer
 
@@ -365,7 +365,7 @@ Mientras una cue hace su fundido, la cabecera muestra también **«Tiempo en viv
 - **«Cargar ▾»** (o doble clic en una cue): la lleva al programador: **«Lo que muestra el escenario en la cue N»** o **«Solo lo que cambia la cue N»**. Después, actualízala desde la barra «Editando la cue…» de Programar. **«Solo unos atributos…»** pone solo los que elijas de lo que muestra el escenario en esa cue (por ejemplo, el color de la cue 3) encima de lo que tiene el programador, que sigue editando la cue que editaba.
 - **«Sacar ▾»**: con los canales del programador, **«Quitar de la cue N los canales del programador (vuelven a heredar)»** o **«[Liberar] los canales del programador en la cue N»** (desde esa cue vuelven a lo que hay debajo: otras escenas o su valor de reposo).
 - **Copiar** al final: **«Copiar lo que cambia la cue N»** o **«Copiar todo el aspecto de la cue N (cue de bloqueo)»**.
-- **«Número…»**: otro número para la cue seleccionada. Mover una cue cambia lo que heredan las que van detrás.
+- **«Número…»**: otro número para la cue seleccionada. Con varias, el de la primera: las demás siguen (10, 11…; o 2.1, 2.2…). También puedes arrastrarlas por su número. Mover una cue cambia lo que heredan las que van detrás.
 - **Eliminar**: con **«Mantener el aspecto de las cues siguientes»** marcada, lo que cambia la cue pasa a la siguiente y las de detrás se ven igual.
 
 En una lista estrecha (o en un idioma con palabras largas), «Actualizar», «Cargar» y «Sacar» se quedan con su icono y su flecha **▾**; al pasar el ratón se ve su nombre.

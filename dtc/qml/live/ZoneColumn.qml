@@ -57,6 +57,7 @@ Rectangle {
 
     signal editScene(int id)
     signal openScene(int id)
+    signal message(string text, bool isError)
 
     // The tiles are keyed by scene: only another set of scenes (or order)
     // rebuilds them, a change of state (playing, dimmer) updates them in
@@ -88,7 +89,13 @@ Rectangle {
             return qsTr("By scene")
         if (ms === 0)
             return qsTr("Snap")
-        return (ms / 1000).toLocaleString(Qt.locale(), 'f', ms % 1000 === 0 ? 0 : 1) + " s"
+        return (ms / 1000).toLocaleString(Qt.locale(), 'f', ms % 1000 === 0 ? 0 : ms % 100 === 0 ? 1 : 2) + " s"
+    }
+
+    /** The scene dragged goes before the one at $index (-1: at the end) */
+    function dropScene(index) {
+        if (!Core.zones.moveScene(dragProxy.fromZone, dragProxy.functionId, zoneIndex, index))
+            message(qsTr("“%1” is already in “%2”").arg(Core.functionInfo(dragProxy.functionId).name).arg(zoneObject.name), true)
     }
 
     width: 300
@@ -106,7 +113,7 @@ Rectangle {
         keys: ["dtc-scene"]
         enabled: column.canDrag
         onDropped: (drop) => {
-            Core.zones.moveScene(column.dragProxy.fromZone, column.dragProxy.functionId, column.zoneIndex, -1)
+            column.dropScene(-1)
             drop.accept()
         }
     }
@@ -128,6 +135,45 @@ Rectangle {
         radius: 2
         color: column.tint
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
+    }
+
+    // its grip: drag the group to reorder the groups ($owner: this column,
+    // out of reach of a component)
+    component GroupGrip: IconLabel {
+        id: grip
+        required property var owner
+        property alias area: gripArea
+        visible: owner.canDrag
+        icon: Theme.iconGrip
+        size: 13
+        color: gripArea.containsMouse || gripArea.pressed ? Theme.text : Theme.textFaint
+        MouseArea {
+            id: gripArea
+            anchors.fill: parent
+            anchors.margins: -4
+            hoverEnabled: true
+            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+            drag.target: grip.owner.dragProxy
+            preventStealing: true
+            drag.threshold: 4
+            // (smoothed, it is left behind by the first pull and falls beside the pointer)
+            drag.smoothed: false
+            onPressed: (ev) => grip.owner.beginDrag(gripArea, ev, -1, grip.owner.zoneObject ? grip.owner.zoneObject.name : "", true)
+            onPositionChanged: if (drag.active) grip.owner.dragProxy.dragging = true
+            onReleased: grip.owner.dragProxy.drop()
+            onCanceled: grip.owner.dragProxy.dragging = false
+        }
+    }
+    // its stop
+    component GroupStop: AppButton {
+        required property var owner
+        iconGlyph: Theme.iconStop
+        flat: true
+        enabled: owner.zoneObject && owner.zoneObject.activeCount > 0
+        ToolTip.text: qsTr("Release this group")
+        ToolTip.visible: hovered
+        onClicked: owner.zoneObject.stopAll()
+        MapTarget { target: ({ target: "groupRelease", zoneId: owner.zoneObject ? owner.zoneObject.id : -1 }) }
     }
 
     // folded: unfold, the name, what plays, release
@@ -179,6 +225,22 @@ Rectangle {
             font.weight: Font.Bold
             elide: Text.ElideRight
         }
+        Column {
+            visible: !column.foldsUp
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
+            spacing: 10
+            GroupStop {
+                objectName: "foldedStop"
+                owner: column
+                anchors.horizontalCenter: parent.horizontalCenter
+                implicitWidth: 34
+            }
+            GroupGrip {
+                owner: column
+                anchors.horizontalCenter: parent.horizontalCenter
+                area.objectName: "foldedGrip"
+            }
+        }
 
         // a strip across (a column of sections)
         RowLayout {
@@ -208,6 +270,7 @@ Rectangle {
                 font.pixelSize: Theme.fontSmall
                 font.weight: Font.Bold
             }
+            GroupStop { owner: column; implicitWidth: 34 }
         }
     }
 
@@ -216,32 +279,16 @@ Rectangle {
         spacing: 8
         visible: !column.folded
 
+        // (the wheel over a long list of scenes is for it alone: at its end it
+        // doesn't go on to move the groups)
+        WheelHandler { enabled: gridHover.hovered && grid.contentHeight > grid.height }
+
         // title row
         RowLayout {
             Layout.fillWidth: true
             spacing: 4
 
-            // grip: drag the group to reorder the groups
-            IconLabel {
-                visible: column.canDrag
-                icon: Theme.iconGrip
-                size: 13
-                color: groupGrip.containsMouse || groupGrip.pressed ? Theme.text : Theme.textFaint
-                Layout.preferredWidth: 16
-                MouseArea {
-                    id: groupGrip
-                    anchors.fill: parent
-                    anchors.margins: -4
-                    hoverEnabled: true
-                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                    drag.target: column.dragProxy
-                    preventStealing: true
-                    drag.threshold: 4
-                    onPressed: (ev) => column.beginDrag(groupGrip, ev, -1, column.zoneObject ? column.zoneObject.name : "", true)
-                    onPositionChanged: if (drag.active) column.dragProxy.dragging = true
-                    onReleased: column.dragProxy.drop()
-                }
-            }
+            GroupGrip { owner: column; Layout.preferredWidth: 16; area.objectName: "groupGrip" }
 
             TextField {
                 id: nameField
@@ -273,17 +320,10 @@ Rectangle {
                 ToolTip.delay: 500
                 onClicked: column.foldToggled()
             }
-            AppButton {
-                iconGlyph: Theme.iconStop
-                flat: true
-                enabled: column.zoneObject && column.zoneObject.activeCount > 0
-                ToolTip.text: qsTr("Release this group")
-                ToolTip.visible: hovered
-                onClicked: column.zoneObject.stopAll()
-                MapTarget { target: ({ target: "groupRelease", zoneId: column.zoneObject ? column.zoneObject.id : -1 }) }
-            }
+            GroupStop { owner: column }
             AppButton {
                 id: zoneMenuButton
+                objectName: "groupMenuButton"
                 iconGlyph: Theme.iconGear
                 flat: true
                 visible: !column.operatorMode
@@ -333,14 +373,33 @@ Rectangle {
             }
             ComboBox {
                 id: fadeCombo
+                objectName: "groupFade"
                 visible: !column.operatorMode
                 implicitContentWidthPolicy: ComboBox.WidestText
                 Layout.preferredWidth: implicitContentWidth + leftPadding + rightPadding
                 implicitHeight: 34
                 focusPolicy: Qt.NoFocus
-                model: column.fadePresets.map(column.fadeLabel)
-                currentIndex: column.zoneObject ? Math.max(0, column.fadePresets.indexOf(column.zoneObject.fadeTime)) : 0
-                onActivated: (i) => column.zoneObject.fadeTime = column.fadePresets[i]
+                // the usual times, the one it has when it is none of them, and one to type
+                readonly property var times: !column.zoneObject || column.fadePresets.indexOf(column.zoneObject.fadeTime) >= 0
+                                             ? column.fadePresets : column.fadePresets.concat([column.zoneObject.fadeTime])
+                function now() { return column.zoneObject ? times.indexOf(column.zoneObject.fadeTime) : 0 }
+                model: times.map(column.fadeLabel).concat([qsTr("Other…")])
+                currentIndex: now()
+                onModelChanged: currentIndex = Qt.binding(now)
+                onActivated: (i) => {
+                    if (i < times.length) {
+                        column.zoneObject.fadeTime = times[i]
+                        return
+                    }
+                    // (what it has stays shown until another one is typed)
+                    currentIndex = Qt.binding(now)
+                    promptLoader.active = true
+                    promptLoader.item.ask(qsTr("Crossfade time in seconds"), "", (text) => {
+                        const seconds = Theme.parseNumber(text, -1)
+                        if (seconds >= 0)
+                            column.zoneObject.fadeTime = Math.round(Math.min(3600, seconds) * 1000)
+                    })
+                }
                 ToolTip.text: qsTr("Crossfade time")
                 ToolTip.visible: hovered
                 ToolTip.delay: 500
@@ -350,15 +409,22 @@ Rectangle {
         // scenes
         GridView {
             id: grid
+            objectName: "groupScenes"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             cellWidth: width / 2
             cellHeight: column.operatorMode ? 104 : 78
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
 
-            model: column.sceneIds
+            KeepPlace { keeps: grid; rows: column.sceneIds }
+            HoverHandler { id: gridHover }
+            DragScroll {
+                scrolls: grid
+                dragged: column.dragProxy
+                running: column.canDrag && !column.folded && column.dragProxy.dragging && !column.dragProxy.isZone
+            }
 
             delegate: Item {
                 id: tileCell
@@ -368,6 +434,8 @@ Rectangle {
                 readonly property var info: column.sceneMap[modelData] || ({ id: modelData, name: "", type: "" })
                 width: grid.cellWidth
                 height: grid.cellHeight
+                // (out of sight while it is dragged: the press is still its own)
+                GridView.delayRemove: gripMouse.pressed
 
                 HoverHandler { id: cellHover }
 
@@ -407,8 +475,7 @@ Rectangle {
                     anchors.fill: parent
                     keys: ["dtc-scene"]
                     onDropped: (drop) => {
-                        Core.zones.moveScene(column.dragProxy.fromZone, column.dragProxy.functionId,
-                                             column.zoneIndex, tileCell.index)
+                        column.dropScene(tileCell.index)
                         drop.accept()
                     }
                 }
@@ -436,14 +503,25 @@ Rectangle {
                     IconLabel { anchors.centerIn: parent; icon: Theme.iconGrip; size: 11; color: Theme.textOnShade }
                     MouseArea {
                         id: gripMouse
+                        objectName: "sceneGrip"
                         anchors.fill: parent
                         cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                         drag.target: column.dragProxy
                         preventStealing: true
                         drag.threshold: 4
+                        // (smoothed, it is left behind by the first pull and falls beside the pointer)
+                        drag.smoothed: false
                         onPressed: (ev) => column.beginDrag(gripMouse, ev, tileCell.modelData, tileCell.info.name, false)
                         onPositionChanged: if (drag.active) column.dragProxy.dragging = true
-                        onReleased: column.dragProxy.drop()
+                        onReleased: {
+                            // (a click: the scene, as the rest of its button)
+                            if (!column.dragProxy.dragging) {
+                                column.zoneObject.press(tileCell.modelData)
+                                column.zoneObject.unpress(tileCell.modelData)
+                            }
+                            column.dragProxy.drop()
+                        }
+                        onCanceled: column.dragProxy.dragging = false
                         ToolTip.text: qsTr("Drag to move the scene, also to another group")
                         // (not over the menu a right click on the grip opens)
                         ToolTip.visible: containsMouse && !pressed && !tileMenu.visible
@@ -480,10 +558,12 @@ Rectangle {
                 spacing: 8
                 Text { text: qsTr("Master"); color: Theme.textDim; font.pixelSize: Theme.fontSmall; font.weight: Font.Bold }
                 HSlider {
+                    objectName: "groupMaster"
                     Layout.fillWidth: true
                     fillColor: column.tint
                     from: 0; to: 1
                     value: column.zoneObject ? column.zoneObject.master : 1
+                    resetValue: 1
                     onMoved: column.zoneObject.master = value
                     MapTarget { target: ({ target: "groupMaster", zoneId: column.zoneObject ? column.zoneObject.id : -1 }) }
                 }
@@ -516,16 +596,33 @@ Rectangle {
                        + (playing > 0 ? " · " + qsTr("%n playing", "", playing) : "")
             }
         }
-        // (a click gives it the next colour: the dot is the one it has)
-        ActionMenuItem {
-            text: qsTr("Change colour")
-            glyph: Theme.iconPalette
-            mark: Theme.iconCircle
-            markColor: column.tint
-            onTriggered: {
-                const colors = ["#3d8bfd", "#f59f00", "#2fb344", "#d63939", "#ae3ec9", "#17a2b8", "#f76707", "#74b816"]
-                let i = colors.indexOf(column.zoneObject.color.toString())
-                column.zoneObject.color = colors[(i + 1) % colors.length]
+        // its colour: the ring is the one it has
+        Item {
+            implicitWidth: colourRow.width + 24
+            implicitHeight: 36
+            Row {
+                id: colourRow
+                anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                Repeater {
+                    model: ["#3d8bfd", "#f59f00", "#2fb344", "#d63939", "#ae3ec9", "#17a2b8", "#f76707", "#74b816"]
+                    AbstractButton {
+                        required property string modelData
+                        required property int index
+                        objectName: "groupColour" + index
+                        implicitWidth: 24
+                        implicitHeight: 24
+                        focusPolicy: Qt.NoFocus
+                        Accessible.name: qsTr("Change colour")
+                        background: Rectangle {
+                            radius: 12
+                            color: Theme.category(parent.modelData)
+                            border.width: 3
+                            border.color: column.zoneObject && Qt.colorEqual(column.zoneObject.color, parent.modelData) ? Theme.text : "transparent"
+                        }
+                        onClicked: { column.zoneObject.color = modelData; zoneMenu.dismiss() }
+                    }
+                }
             }
         }
         ActionMenuItem {
@@ -542,10 +639,13 @@ Rectangle {
         }
         MenuSection {}
         ActionMenuItem {
+            objectName: "groupDelete"
             text: qsTr("Delete group")
             glyph: Theme.iconTrash
             danger: true
-            onTriggered: Core.zones.removeZone(column.zoneIndex)
+            onTriggered: confirm.ask(qsTr("Delete the group “%1”?").arg(column.zoneObject.name),
+                                     qsTr("Its scenes stay in Scenes. Their order here, their options and the settings of the group are lost."),
+                                     qsTr("Delete group"), () => Core.zones.removeZone(column.zoneIndex))
         }
     }
 
@@ -668,6 +768,8 @@ Rectangle {
 
     SceneProperties { id: propertiesDialog }
 
+    ConfirmDialog { id: confirm }
+    Loader { id: promptLoader; active: false; sourceComponent: Component { TextPrompt {} } }
     FunctionPicker {
         id: picker
         zoneObject: column.zoneObject

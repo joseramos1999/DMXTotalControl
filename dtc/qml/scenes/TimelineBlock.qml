@@ -34,6 +34,7 @@ Item {
 
     property var editor
     property var block: ({})
+    objectName: "block" + block.id
     property int trackId: -1
     property bool trackLocked: false
 
@@ -48,11 +49,15 @@ Item {
 
     // a drag in progress: "move", "left", "right", "fadeIn", "fadeOut"
     property string mode: ""
-    property real pressX: 0
+    // where it was pressed: a time, and a height of the tracks
+    property real pressMs: 0
     property real pressY: 0
     property real deltaMs: 0
-    readonly property bool dragging: mode !== "" && (Math.abs(deltaMs) > 0 || mode === "move" && Math.abs(dragY) > 4)
-    property real dragY: 0
+    // (a hand that trembles in a click drags nothing)
+    property bool moved: false
+    readonly property bool dragging: mode !== "" && moved
+    // for the editor: it goes to other tracks too
+    readonly property bool upDown: mode === "move"
     // pressed when it was one of several selected: a click selects it alone
     property bool inGroup: false
 
@@ -175,12 +180,12 @@ Item {
                 color: Theme.text
                 font.pixelSize: 11
             }
-            Text {
+            CutText {
+                over: blockMouse.containsMouse && !blockMouse.pressed
                 text: blockItem.block.name || ""
                 color: Theme.text
                 font.pixelSize: 11
                 font.weight: Font.DemiBold
-                elide: Text.ElideRight
                 width: Math.max(0, blockItem.width - 30)
             }
         }
@@ -202,6 +207,27 @@ Item {
         width: 10; height: 10; radius: 5
         color: Theme.knob
         border.color: blockItem.tint
+    }
+
+    // the mouse at $p of the timeline, over $trackId
+    function dragTo(p) {
+        const ms = editor.timeAt(p.x) - pressMs, y = p.y + editor.scrollY - pressY
+        moved = moved || Math.abs(ms * px) > 4 || mode === "move" && Math.abs(y) > 4
+        if (!moved)
+            return
+        deltaMs = ms
+        if (mode !== "move")
+            return
+        // this block snaps to the grid, the others keep their distance; the
+        // first one stops at 0
+        editor.dragY = y
+        editor.dragDeltaMs = Math.max(-editor.groupMinStart, editor.snap(block.start + ms) - block.start)
+        editor.dragGroupTo(trackId, p.y)
+    }
+    function endDrag() {
+        mode = ""
+        editor.dragging = false
+        editor.dragged = null
     }
 
     MouseArea {
@@ -275,43 +301,29 @@ Item {
             editor.dragging = blockItem.mode !== ""
             if (blockItem.mode === "move")
                 editor.startGroupDrag(id)
-            let p = mapToItem(editor, ev.x, ev.y)
-            blockItem.pressX = p.x
-            blockItem.pressY = p.y
+            const p = editor.pointer(blockMouse, ev)
+            blockItem.pressMs = editor.timeAt(p.x)
+            blockItem.pressY = p.y + editor.scrollY
             blockItem.deltaMs = 0
-            blockItem.dragY = 0
+            blockItem.moved = false
+            if (blockItem.mode !== "")
+                editor.drag(blockItem, p)
         }
-        onPositionChanged: (ev) => {
-            if (blockItem.mode === "")
-                return
-            let p = mapToItem(editor, ev.x, ev.y)
-            blockItem.deltaMs = (p.x - blockItem.pressX) / blockItem.px
-            if (blockItem.mode === "move") {
-                // this block snaps to the grid, the others keep their distance;
-                // the first one stops at 0
-                blockItem.dragY = p.y - blockItem.pressY
-                editor.dragY = blockItem.dragY
-                editor.dragDeltaMs = Math.max(-editor.groupMinStart,
-                                              editor.snap(blockItem.block.start + blockItem.deltaMs) - blockItem.block.start)
-                editor.dragGroupTo(blockItem.trackId, p.y)
-            }
-        }
+        onPositionChanged: (ev) => { if (blockItem.mode !== "") editor.drag(blockItem, editor.pointer(blockMouse, ev)) }
         onReleased: (ev) => {
-            // (where the mouse is before the block goes back to its row)
-            let p = mapToItem(editor, ev.x, ev.y)
             let mode = blockItem.mode
+            // (released on another track without a move before it too)
+            if (mode !== "")
+                blockItem.dragTo(editor.pointer(blockMouse, ev))
             let wasDragging = blockItem.dragging
-            blockItem.mode = ""
-            editor.dragging = false
+            const fadeIn = Math.round(blockItem.fadeInMs), fadeOut = Math.round(blockItem.fadeOutMs)
+            blockItem.endDrag()
             let id = blockItem.block.id
             let showId = editor.showId
             if (mode === "move") {
-                // to the tracks under the mouse (released on another track
-                // without a drag too)
-                editor.dragGroupTo(blockItem.trackId, p.y)
                 let ids = editor.dragIds, delta = Math.round(editor.dragDeltaMs), rows = editor.dragRows
                 editor.endGroupDrag()
-                if (wasDragging || rows !== 0)
+                if (wasDragging)
                     Core.timeline.moveBlocks(showId, ids, delta, rows)
                 else if (blockItem.inGroup)
                     editor.selectOnly(id, blockItem.trackId)
@@ -330,16 +342,16 @@ Item {
                 let end = Math.max(blockItem.block.start + 100, editor.snap(blockItem.block.start + blockItem.block.duration + blockItem.deltaMs))
                 Core.timeline.resizeBlock(showId, id, blockItem.block.start, end - blockItem.block.start)
             } else if (mode === "fadeIn") {
-                Core.timeline.setBlock(showId, id, "fadeIn", Math.round(blockItem.fadeInMs))
+                Core.timeline.setBlock(showId, id, "fadeIn", fadeIn)
             } else if (mode === "fadeOut") {
-                Core.timeline.setBlock(showId, id, "fadeOut", Math.round(blockItem.fadeOutMs))
+                Core.timeline.setBlock(showId, id, "fadeOut", fadeOut)
             }
         }
-        onCanceled: { blockItem.mode = ""; editor.dragging = false; editor.endGroupDrag() }
+        onCanceled: { blockItem.endDrag(); editor.endGroupDrag() }
         onDoubleClicked: if (!blockItem.audio) editor.openFunction(blockItem.block.functionId)
     }
     // (rebuilt in the middle of a drag: the drag is over)
-    Component.onDestruction: if (mode !== "" && editor) { editor.dragging = false; editor.endGroupDrag() }
+    Component.onDestruction: if (mode !== "" && editor) { endDrag(); editor.endGroupDrag() }
 
     // on the selection, when the block is in it: the block (or how many and
     // which) at the top. Stretched and locked are switches, as this block is

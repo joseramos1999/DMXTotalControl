@@ -1485,13 +1485,7 @@ bool CuelistEditor::removeCues(quint32 id, const QVariantList &indexes, bool kee
         return false;
 
     QList<Cuelist::Cue> all = cl->cues();
-    QList<int> order;
-    for (const QVariant &v : indexes)
-    {
-        const int index = v.toInt();
-        if (index >= 0 && index < all.count() && order.contains(index) == false)
-            order.append(index);
-    }
+    QList<int> order = EffectEditor::rowsOf(indexes, int(all.count()));
     if (order.isEmpty())
         return false;
 
@@ -1624,6 +1618,105 @@ QString CuelistEditor::renumber(quint32 id, int index, const QString &number)
         emit message(tr("Moving a cue changes what the cues after it track"));
     touch(id);
     return QString();
+}
+
+QString CuelistEditor::renumberCues(quint32 id, const QVariantList &indexes, const QString &number)
+{
+    Cuelist *cl = cuelist(id);
+    QList<Cuelist::Cue> all = cl != nullptr ? cl->cues() : QList<Cuelist::Cue>();
+    const QList<int> rows = EffectEditor::rowsOf(indexes, int(all.count()));
+    if (rows.isEmpty())
+        return tr("There is no such cue");
+
+    // as far apart as the first one is written: 10, 11...; 2.1, 2.2...
+    const int first = Cuelist::parseNumber(number);
+    int step = 1000;
+    while (step > 1 && first % step != 0)
+        step /= 10;
+    const qint64 last = first + qint64(step) * (rows.count() - 1);
+    if (first < 0 || last > Cuelist::maxNumber())
+        return tr("%1 is not a cue number").arg(number.trimmed());
+    for (int i = 0; i < all.count(); i++)
+    {
+        const int n = all.at(i).number;
+        if (rows.contains(i) == false && n >= first && n <= last && (n - first) % step == 0)
+            return tr("Cue %1 already exists").arg(Cuelist::numberToString(n));
+    }
+
+    for (int i = 0; i < rows.count(); i++)
+        all[rows.at(i)].number = first + step * i;
+    putNumbers(cl, all, tr("Numbers of %n cues", "", int(rows.count())));
+    return QString();
+}
+
+int CuelistEditor::moveCues(quint32 id, const QVariantList &indexes, int before)
+{
+    Cuelist *cl = cuelist(id);
+    QList<Cuelist::Cue> all = cl != nullptr ? cl->cues() : QList<Cuelist::Cue>();
+    const int count = int(all.count());
+    const QList<int> rows = EffectEditor::rowsOf(indexes, count);
+    if (rows.isEmpty())
+        return -1;
+
+    // the cues that will be around them (the ones that move don't count)
+    int high = qBound(0, before, count);
+    int low = high - 1;
+    while (rows.contains(low))
+        low--;
+    while (rows.contains(high))
+        high++;
+    if (high - low - 1 == rows.count())
+        return rows.first();
+
+    // whole numbers after the last one; between two, the roundest that fit,
+    // in the middle
+    const int from = low < 0 ? 0 : all.at(low).number;
+    int first = 0;
+    int step = 1000;
+    if (high == count)
+    {
+        first = (from / 1000 + 1) * 1000;
+        if (first + qint64(1000) * (rows.count() - 1) > Cuelist::maxNumber())
+            first = 0;
+    }
+    else
+    {
+        for (; step >= 1; step /= 10)
+        {
+            const int fit = (all.at(high).number - 1) / step - from / step;
+            if (fit < rows.count())
+                continue;
+            first = (from / step + 1 + (fit - int(rows.count())) / 2) * step;
+            break;
+        }
+    }
+    if (first == 0)
+    {
+        emit message(tr("No number is left there: give the cues around it others first"));
+        return -1;
+    }
+
+    for (int i = 0; i < rows.count(); i++)
+        all[rows.at(i)].number = first + step * i;
+    putNumbers(cl, all, tr("Move %n cues", "", int(rows.count())));
+    return cl->indexOfNumber(first);
+}
+
+void CuelistEditor::putNumbers(Cuelist *cl, const QList<Cuelist::Cue> &cues, const QString &label)
+{
+    auto order = [cl]() {
+        QList<quint32> uids;
+        for (const Cuelist::Cue &cue : cl->cues())
+            uids.append(cue.uid);
+        return uids;
+    };
+    const QList<quint32> before = order();
+    EditScope scope(this, cl->id(), label);
+    cl->setCues(cues);
+    // allowed: the cues around them track something else now
+    if (order() != before)
+        emit message(tr("Moving a cue changes what the cues after it track"));
+    touch(cl->id());
 }
 
 void CuelistEditor::setCueTimes(quint32 id, const QVariantList &indexes, int fade, int downFade, int delay)

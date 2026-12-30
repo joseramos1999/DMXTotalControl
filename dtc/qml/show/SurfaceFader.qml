@@ -151,6 +151,7 @@ Rectangle {
         // it was (an A/B fader of a playback: the flash of the playback)
         AppButton {
             id: flashButton
+            objectName: "faderFlash"
             property var saved: []
             Layout.fillWidth: true
             implicitHeight: 26
@@ -159,7 +160,7 @@ Rectangle {
             text: qsTr("Flash")
             highlighted: pressed
             accentColor: Theme.warning
-            onPressed: saved = Core.surface.flashFader(cell.item)
+            onPressed: { Core.keepPress(flashButton); saved = Core.surface.flashFader(cell.item) }
             onReleased: Core.surface.restoreLevels(cell.item, saved)
             onCanceled: Core.surface.restoreLevels(cell.item, saved)
         }

@@ -119,6 +119,7 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             // (a sign that the row goes on; never in the way of a tap)
             ScrollIndicator.horizontal: ScrollIndicator { active: chips.interactive }
+            SideWheel { scrolls: chips }
             onWidthChanged: Qt.callLater(chips.showChosen)
 
             /** The chip of the group chosen in view (chosen at the start, on
@@ -189,7 +190,7 @@ Item {
         interactive: contentHeight > height + 1
         pressDelay: 150
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar { policy: area.contentHeight > area.height + 1 ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+        ScrollBar.vertical: AppScrollBar {}
 
         Column {
             id: classColumn

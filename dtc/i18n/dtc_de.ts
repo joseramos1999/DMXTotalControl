@@ -137,6 +137,13 @@
         <source>Nothing in the library has that name</source>
         <translation>Nichts in der Bibliothek heißt so</translation>
     </message>
+    <message numerus="yes">
+        <source>%n fixture(s) added, from address %1</source>
+        <translation>
+            <numerusform>%n Fixture hinzugefügt, ab Adresse %1</numerusform>
+            <numerusform>%n Fixtures hinzugefügt, ab Adresse %1</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>AimSettingsDialog</name>
@@ -861,6 +868,13 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
             <numerusform>Auf %n Fixture kopiert</numerusform>
             <numerusform>Auf %n Fixtures kopiert</numerusform>
         </translation>
+    </message>
+</context>
+<context>
+    <name>ConfirmDialog</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
     </message>
 </context>
 <context>
@@ -2122,6 +2136,24 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Cue %1 has nothing of that</source>
         <translation>Cue %1 enthält davon nichts</translation>
     </message>
+    <message numerus="yes">
+        <source>Numbers of %n cues</source>
+        <translation>
+            <numerusform>Nummer von %n Cue</numerusform>
+            <numerusform>Nummern von %n Cues</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No number is left there: give the cues around it others first</source>
+        <translation>Dort ist keine Nummer mehr frei: Geben Sie zuerst den Cues daneben andere Nummern</translation>
+    </message>
+    <message numerus="yes">
+        <source>Move %n cues</source>
+        <translation>
+            <numerusform>%n Cue verschieben</numerusform>
+            <numerusform>%n Cues verschieben</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>CuelistOptions</name>
@@ -2489,10 +2521,6 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Nummer…</translation>
     </message>
     <message>
-        <source>Give the selected cue another number (also a point cue: 2.5)</source>
-        <translation>Dem ausgewählten Cue eine andere Nummer geben (auch mit Dezimalstelle: 2.5)</translation>
-    </message>
-    <message>
         <source>Delete the selected cues</source>
         <translation>Ausgewählte Cues löschen</translation>
     </message>
@@ -2778,6 +2806,17 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>What the stage shows on the cue goes over what the programmer holds; the rest of the programmer stays.</source>
         <translation>Was die Bühne beim Cue zeigt, geht über das, was der Programmer enthält; der Rest des Programmers bleibt.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Number of the first of the %n cues (10: 10, 11…; 2.1: 2.1, 2.2…)</source>
+        <translation>
+            <numerusform>Nummer von %n Cue (10; 2.1)</numerusform>
+            <numerusform>Nummer des ersten der %n Cues (10: 10, 11…; 2.1: 2.1, 2.2…)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Give the selected cues other numbers (also point cues: 2.5)</source>
+        <translation>Den ausgewählten Cues andere Nummern geben (auch mit Dezimalstelle: 2.5)</translation>
     </message>
 </context>
 <context>
@@ -3883,6 +3922,27 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Remove an FX</source>
         <translation>FX entfernen</translation>
     </message>
+    <message numerus="yes">
+        <source>Duplicate %n steps</source>
+        <translation>
+            <numerusform>%n Schritt duplizieren</numerusform>
+            <numerusform>%n Schritte duplizieren</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n steps</source>
+        <translation>
+            <numerusform>%n Schritt löschen</numerusform>
+            <numerusform>%n Schritte löschen</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Move %n steps</source>
+        <translation>
+            <numerusform>%n Schritt verschieben</numerusform>
+            <numerusform>%n Schritte verschieben</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>EffectExchange</name>
@@ -4284,6 +4344,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Discard changes</source>
         <translation>Änderungen verwerfen</translation>
+    </message>
+    <message>
+        <source>Delete “%1” from your fixtures?</source>
+        <translation>„%1“ aus Ihren Fixtures löschen?</translation>
+    </message>
+    <message>
+        <source>Its definition is deleted from this computer. The shows that use it carry their own copy.</source>
+        <translation>Seine Definition wird von diesem Computer gelöscht. Die Shows, die es verwenden, enthalten ihre eigene Kopie.</translation>
     </message>
 </context>
 <context>
@@ -4979,6 +5047,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>0°: from left to right. 90°: from the top down</source>
         <translation>0°: von links nach rechts. 90°: von oben nach unten</translation>
     </message>
+    <message>
+        <source>%1 BPM: double click to type it</source>
+        <translation>%1 BPM: Doppelklick, um den Wert einzugeben</translation>
+    </message>
+    <message>
+        <source>Speed (0 to 360 BPM)</source>
+        <translation>Tempo (0 bis 360 BPM)</translation>
+    </message>
 </context>
 <context>
     <name>FxFixtureOffsets</name>
@@ -5374,6 +5450,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>The colours of the rainbow in a spiral that turns</source>
         <translation>Die Farben des Regenbogens in einer Spirale, die sich dreht</translation>
+    </message>
+    <message>
+        <source>Delete the macro “%1”?</source>
+        <translation>Das Makro „%1“ löschen?</translation>
+    </message>
+    <message>
+        <source>It goes away from “Mine” in every show.</source>
+        <translation>Es verschwindet aus „Meine“ in allen Shows.</translation>
     </message>
 </context>
 <context>
@@ -6761,8 +6845,8 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <translation>Handbuch (auf Spanisch)</translation>
     </message>
     <message>
-        <source>Close (Esc)</source>
-        <translation>Schließen (Esc)</translation>
+        <source>Close (F12)</source>
+        <translation>Schließen (F12)</translation>
     </message>
 </context>
 <context>
@@ -8204,6 +8288,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>The music</source>
         <translation>Die Musik</translation>
     </message>
+    <message>
+        <source>Delete this mapping?</source>
+        <translation>Diese Zuordnung löschen?</translation>
+    </message>
 </context>
 <context>
     <name>MappingsPage</name>
@@ -8552,6 +8640,14 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>The BPM of the show as a MIDI clock, for the video program or any other that follows one. Its feedback has to be on</source>
         <translation>Das BPM der Show als MIDI-Clock, für das Videoprogramm oder jedes andere, das einer folgt. Das Feedback des Geräts muss eingeschaltet sein</translation>
+    </message>
+    <message>
+        <source>Search…</source>
+        <translation>Suchen…</translation>
+    </message>
+    <message>
+        <source>No mapping matches “%1”</source>
+        <translation>Keine Zuordnung passt zu „%1“</translation>
     </message>
 </context>
 <context>
@@ -10335,6 +10431,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
             <numerusform>%n Köpfe erreichen den Punkt nicht</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Record over “%1”?</source>
+        <translation>„%1“ neu aufnehmen?</translation>
+    </message>
+    <message>
+        <source>What it has now is lost, and the scenes and cuelists that use it change too.</source>
+        <translation>Ihr jetziger Inhalt geht verloren, und die Szenen und Cuelists, die sie verwenden, ändern sich auch.</translation>
+    </message>
+    <message>
+        <source>Delete the palette “%1”?</source>
+        <translation>Die Palette „%1“ löschen?</translation>
+    </message>
+    <message>
+        <source>The scenes and cuelists that use it keep its values, but no longer change with it.</source>
+        <translation>Die Szenen und Cuelists, die sie verwenden, behalten ihre Werte, ändern sich aber nicht mehr mit ihr.</translation>
+    </message>
 </context>
 <context>
     <name>PatchGrid</name>
@@ -10345,6 +10457,10 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>Channels %1 to %2 are not free</source>
         <translation>Die Kanäle %1 bis %2 sind nicht frei</translation>
+    </message>
+    <message>
+        <source>“%1” starts at channel %2 now</source>
+        <translation>„%1“ beginnt jetzt bei Kanal %2</translation>
     </message>
 </context>
 <context>
@@ -11985,6 +12101,25 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
         <source>Rigs and fixture tables (*.mvr *.csv)</source>
         <translation>Rigs und Fixture-Tabellen (*.mvr *.csv)</translation>
     </message>
+    <message>
+        <source>No fixture matches “%1”</source>
+        <translation>Kein Fixture passt zu „%1“</translation>
+    </message>
+    <message>
+        <source>Add the selection</source>
+        <translation>Auswahl hinzufügen</translation>
+    </message>
+    <message>
+        <source>Unpark all the fixtures?</source>
+        <translation>Alle Fixtures entparken?</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n parked fixture(s) go back to what the scenes and the programmer say.</source>
+        <translation>
+            <numerusform>%n geparktes Fixture folgt wieder den Szenen und dem Programmer.</numerusform>
+            <numerusform>%n geparkte Fixtures folgen wieder den Szenen und dem Programmer.</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>PatchSheetDialog</name>
@@ -12591,6 +12726,22 @@ Cuelists: GO · BACK · GO CUE 3 · CUE 3 · REC · REC CUE 2.5 · UPD · DELETE
     <message>
         <source>A/B</source>
         <translation>A/B</translation>
+    </message>
+    <message>
+        <source>Double click to type it</source>
+        <translation>Doppelklick, um den Wert einzugeben</translation>
+    </message>
+    <message>
+        <source>Level (0 to 100 %)</source>
+        <translation>Pegel (0 bis 100 %)</translation>
+    </message>
+    <message>
+        <source>Clear playback %1?</source>
+        <translation>Playback %1 leeren?</translation>
+    </message>
+    <message>
+        <source>“%1” stays in Scenes, and keeps playing if it plays. The options of this playback are lost.</source>
+        <translation>„%1“ bleibt unter Szenen und läuft weiter, falls es läuft. Die Optionen dieses Playbacks gehen verloren.</translation>
     </message>
 </context>
 <context>
@@ -13282,6 +13433,18 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Plan</source>
         <translation>Plan</translation>
+    </message>
+    <message>
+        <source>Save the edits into “%1”?</source>
+        <translation>Die Änderungen in „%1“ speichern?</translation>
+    </message>
+    <message>
+        <source>The values of the programmer replace the ones the scene has. It can&apos;t be undone.</source>
+        <translation>Die Werte des Programmers ersetzen die der Szene. Das lässt sich nicht rückgängig machen.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
     </message>
 </context>
 <context>
@@ -14318,10 +14481,6 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         </translation>
     </message>
     <message>
-        <source>To folder…</source>
-        <translation>In Ordner…</translation>
-    </message>
-    <message>
         <source>Clear the selection</source>
         <translation>Auswahl aufheben</translation>
     </message>
@@ -14344,6 +14503,49 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Delete folder (its scenes stay)</source>
         <translation>Ordner löschen (Szenen bleiben)</translation>
+    </message>
+    <message>
+        <source>Actions…</source>
+        <translation>Aktionen…</translation>
+    </message>
+    <message>
+        <source>Delete the folder “%1”?</source>
+        <translation>Den Ordner „%1“ löschen?</translation>
+    </message>
+    <message>
+        <source>Its scenes stay, out of any folder.</source>
+        <translation>Seine Szenen bleiben, ohne Ordner.</translation>
+    </message>
+    <message>
+        <source>Delete folder</source>
+        <translation>Ordner löschen</translation>
+    </message>
+    <message>
+        <source>Add to a group</source>
+        <translation>Zu einer Gruppe hinzufügen</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplizieren</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n scene(s)?</source>
+        <translation>
+            <numerusform>%n Szene löschen?</numerusform>
+            <numerusform>%n Szenen löschen?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Delete “%1”?</source>
+        <translation>„%1“ löschen?</translation>
+    </message>
+    <message>
+        <source>They are also removed from their groups and racks.</source>
+        <translation>Sie werden auch aus ihren Gruppen und Racks entfernt.</translation>
     </message>
 </context>
 <context>
@@ -15213,6 +15415,22 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Send MIDI</source>
         <translation>MIDI senden</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>Copy it (Ctrl+C), to paste it in another cell, on any page</source>
+        <translation>Kopieren (Strg+C), um es in eine andere Zelle einzufügen, auf jeder Seite</translation>
+    </message>
+    <message>
+        <source>Paste</source>
+        <translation>Einfügen</translation>
+    </message>
+    <message>
+        <source>Paste the control copied here (Ctrl+V)</source>
+        <translation>Das kopierte Bedienelement hier einfügen (Strg+V)</translation>
     </message>
 </context>
 <context>
@@ -16649,6 +16867,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>Open in another window, for another screen</source>
         <translation>In einem anderen Fenster öffnen, für einen anderen Bildschirm</translation>
     </message>
+    <message>
+        <source>That control can&apos;t go in that section</source>
+        <translation>Dieses Bedienelement passt nicht in diesen Bereich</translation>
+    </message>
 </context>
 <context>
     <name>ShowSurface</name>
@@ -17078,14 +17300,6 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Ausgewählten Schritt in den Programmer laden, um ihn zu sehen und zu ändern</translation>
     </message>
     <message>
-        <source>Duplicate step</source>
-        <translation>Schritt duplizieren</translation>
-    </message>
-    <message>
-        <source>Delete step</source>
-        <translation>Schritt löschen</translation>
-    </message>
-    <message>
         <source>FADE IN</source>
         <translation>EINBLENDUNG</translation>
     </message>
@@ -17114,12 +17328,28 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Auf GO warten: der Schritt hält, bis der nächste angefordert wird</translation>
     </message>
     <message>
-        <source>Double click a step to load it in the programmer. Ctrl/Shift+click selects several steps to change their times together.</source>
-        <translation>Doppelklick auf einen Schritt lädt ihn in den Programmer. Strg/Umschalt+Klick wählt mehrere Schritte aus, um ihre Zeiten gemeinsam zu ändern.</translation>
-    </message>
-    <message>
         <source>Uses %1: when they change, the step changes too</source>
         <translation>Verwendet %1: Ändern sie sich, ändert sich auch der Schritt</translation>
+    </message>
+    <message>
+        <source>Duplicate the selected steps</source>
+        <translation>Ausgewählte Schritte duplizieren</translation>
+    </message>
+    <message>
+        <source>Move the selected steps up (or drag them by their number)</source>
+        <translation>Ausgewählte Schritte nach oben (oder ziehen Sie sie an ihrer Nummer)</translation>
+    </message>
+    <message>
+        <source>Move the selected steps down (or drag them by their number)</source>
+        <translation>Ausgewählte Schritte nach unten (oder ziehen Sie sie an ihrer Nummer)</translation>
+    </message>
+    <message>
+        <source>Delete the selected steps</source>
+        <translation>Ausgewählte Schritte löschen</translation>
+    </message>
+    <message>
+        <source>Double click a step to load it in the programmer. Ctrl/Shift+click selects several steps, to change their times, move, copy or delete them together.</source>
+        <translation>Doppelklick auf einen Schritt lädt ihn in den Programmer. Strg/Umschalt+Klick wählt mehrere Schritte aus, um ihre Zeiten zu ändern oder sie zusammen zu verschieben, zu kopieren oder zu löschen.</translation>
     </message>
 </context>
 <context>
@@ -17321,6 +17551,18 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>The timecode where the super scene's 00:00 is</source>
         <translation>Der Timecode, bei dem 00:00 der Superszene liegt</translation>
+    </message>
+    <message>
+        <source>Zoom out (also the wheel over the ruler)</source>
+        <translation>Verkleinern (auch mit dem Mausrad über dem Lineal)</translation>
+    </message>
+    <message>
+        <source>Zoom in (also the wheel over the ruler)</source>
+        <translation>Vergrößern (auch mit dem Mausrad über dem Lineal)</translation>
+    </message>
+    <message>
+        <source>Fit: the whole super scene in sight</source>
+        <translation>Einpassen: die ganze Superszene im Blick</translation>
     </message>
 </context>
 <context>
@@ -18402,6 +18644,26 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <source>Remove from group</source>
         <translation>Aus der Gruppe entfernen</translation>
     </message>
+    <message>
+        <source>“%1” is already in “%2”</source>
+        <translation>„%1“ ist schon in „%2“</translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation>Andere…</translation>
+    </message>
+    <message>
+        <source>Crossfade time in seconds</source>
+        <translation>Überblendzeit in Sekunden</translation>
+    </message>
+    <message>
+        <source>Delete the group “%1”?</source>
+        <translation>Die Gruppe „%1“ löschen?</translation>
+    </message>
+    <message>
+        <source>Its scenes stay in Scenes. Their order here, their options and the settings of the group are lost.</source>
+        <translation>Ihre Szenen bleiben unter Szenen. Ihre Reihenfolge hier, ihre Optionen und die Einstellungen der Gruppe gehen verloren.</translation>
+    </message>
 </context>
 <context>
     <name>ZoneManager</name>
@@ -18870,6 +19132,22 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
     <message>
         <source>Focus the lights</source>
         <translation>Lichter einleuchten</translation>
+    </message>
+    <message>
+        <source>Delete the profile “%1”?</source>
+        <translation>Das Profil „%1“ löschen?</translation>
+    </message>
+    <message>
+        <source>Delete this profile?</source>
+        <translation>Dieses Profil löschen?</translation>
+    </message>
+    <message>
+        <source>Its PIN stops working.</source>
+        <translation>Seine PIN funktioniert dann nicht mehr.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
     </message>
 </context>
 <context>

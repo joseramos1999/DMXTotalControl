@@ -20,7 +20,7 @@ No cabeçalho da página você tem:
 1. Pressione **“Novo grupo”** (ou o quadro “Adicionar grupo” no final das colunas).
 2. Clique no nome da coluna para alterá-lo (por exemplo `Wash`, `Spots`, `Strobos`, `Efeitos`) e pressione Enter.
 
-O botão da engrenagem de cada coluna abre o menu dela: **“Mudar cor”** (passa para a próxima cor), **“Mover para a esquerda”**, **“Mover para a direita”** e **“Excluir grupo”**. Você também pode arrastar o grupo pela alça que fica à esquerda do nome e soltá-lo sobre outro grupo para ocupar o lugar dele.
+O botão da engrenagem de cada coluna abre o menu dela: as **cores** (um clique em uma a coloca no grupo), **“Mover para a esquerda”**, **“Mover para a direita”** e **“Excluir grupo”**. Você também pode arrastar o grupo pela alça que fica à esquerda do nome e soltá-lo sobre outro grupo para ocupar o lugar dele. Se o lugar não estiver à vista, leve-o até uma borda: a página se desloca sozinha.
 
 A seta **‹** ao lado do nome **recolhe** o grupo: ele vira uma faixa estreita com o nome e quantas cenas estão rodando, para dar espaço aos outros. As cenas dele continuam rodando. A seta **›** da faixa o expande. Isso é salvo com o show. Para recolher ou expandir todos de uma vez, use **“Recolher grupos”** / **“Expandir grupos”** no cabeçalho.
 
@@ -30,7 +30,7 @@ A seta **‹** ao lado do nome **recolhe** o grupo: ele vira uma faixa estreita 
 2. Na lista, clique nas cenas que quiser (elas são marcadas com ✓). Você pode buscar por nome ou por pasta e vê-las por pastas ou por grupos.
 3. Pressione **“Adicionar N”**. Com clique duplo em uma cena, ela é adicionada diretamente.
 
-Para reordenar, passe o mouse sobre um cartão e arraste-o pela alça (à direita do cartão): solte-o sobre outra cena para colocá-lo antes dela, ou no espaço vazio da coluna para colocá-lo no final. Você pode soltá-lo em **outro grupo** e ele se move com suas opções. No menu do cartão (botão direito) você também tem **“Mover para cima”**, **“Mover para baixo”** e **“Remover do grupo”**.
+Para reordenar, passe o mouse sobre um cartão e arraste-o pela alça (à direita do cartão): solte-o sobre outra cena para colocá-lo antes dela, ou no espaço vazio da coluna para colocá-lo no final. Você pode soltá-lo em **outro grupo** e ele se move com suas opções. No menu do cartão (botão direito) você também tem **“Mover para cima”**, **“Mover para baixo”** e **“Remover do grupo”**. Ao chegar a uma borda, a página e a lista do grupo se deslocam sozinhas.
 
 > **Dica:** ao gravar a partir de Programar você pode colocar a cena diretamente em um grupo com “Adicionar ao grupo”. Veja [Gravar](programar.md#gravar).
 
@@ -59,6 +59,7 @@ A lista suspensa ao lado de “Exclusivo”/“Mistura” é o tempo de fade do 
 - **“Por cena”**: cada cena usa seus próprios fades de entrada e saída.
 - **“Corte”**: sem fade.
 - **0,5 s a 10 s**: esse tempo para todas as cenas do grupo, no lugar dos delas.
+- **“Outro…”**: o tempo que você digitar, em segundos.
 - Uma cena FX que sai continua se movendo enquanto faz o fade para o que está abaixo, com o crossfade do grupo ou com o seu próprio fade de saída (também com “Parar tudo com fade”).
 
 ### Cena anterior e próxima

@@ -95,7 +95,7 @@ Panel {
         anchors { fill: parent; margins: 6 }
         clip: true
         model: rows
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: AppScrollBar {}
         delegate: RowLayout {
             id: messageRow
             required property string msgTime

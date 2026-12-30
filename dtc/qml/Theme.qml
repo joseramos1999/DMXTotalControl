@@ -456,7 +456,8 @@ QtObject {
     /** A number typed in a field, with a point or a comma whatever the
      *  language, without its unit ("2,5 s", "1.5 m"); $fallback if none */
     function parseNumber(text, fallback) {
-        const n = parseFloat(String(text).replace(",", ".").replace(/[^0-9.-]/g, ""))
+        // (of several separators, "1,200.5", the last one is the decimal one)
+        const n = parseFloat(String(text).replace(/[^0-9.,-]/g, "").replace(/[.,](?=.*[.,])/g, "").replace(",", "."))
         return isNaN(n) ? fallback : n
     }
 
@@ -559,6 +560,28 @@ QtObject {
         case "Collection": return iconShapes
         case "Show": return iconClock
         default: return iconCircle
+        }
+    }
+
+    /** A form that opens: the keyboard in $field (a TextField or a SpinBox),
+     *  what it says selected */
+    function edit(field) {
+        const text = field.contentItem && field.contentItem.selectAll ? field.contentItem : field
+        text.forceActiveFocus()
+        text.selectAll()
+    }
+    /** Enter in a form: its $button; when the form stays open (something in it
+     *  can't be), the keyboard stays in the field too. A button that is not
+     *  there (all done) isn't pressed */
+    function accept(button) {
+        if (!button.visible)
+            return
+        const field = button.Window.activeFocusItem
+        button.click()
+        if (field && button.visible && field.visible) {
+            field.forceActiveFocus()
+            if (field.selectAll)
+                field.selectAll()
         }
     }
 

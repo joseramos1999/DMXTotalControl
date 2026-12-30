@@ -37,6 +37,9 @@ Popup {
     anchors.centerIn: parent
     width: 420
     modal: true
+    focus: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     /** Ask for the parts among $offered: $then([parts]), the ones chosen */
@@ -66,6 +69,9 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 12
+        focus: true
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
         Text {
             Layout.fillWidth: true
             text: dialog.title
@@ -87,6 +93,7 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Cancel"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 objectName: "partsAccept"
                 text: dialog.action
                 primary: true

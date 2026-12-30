@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <utility>
 
 #include "showsurface.h"
 #include "zonemanager.h"
@@ -320,17 +321,28 @@ void ShowSurface::settle()
     m_editText.clear();
     const QByteArray before = m_settled;
     m_settled = pagesXml();
+    const QList<Moves> wayBack = std::exchange(m_wayBack, {});
     if (before.isNull() || before == m_settled)
         return;
-    m_undo.append({ text.isEmpty() ? tr("Edit of the SHOW") : text, before });
+    m_undo.append({ text.isEmpty() ? tr("Edit of the SHOW") : text, before, wayBack });
     if (m_undo.count() > 100)
         m_undo.removeFirst();
     m_redo.clear();
     emit historyChanged();
 }
 
+void ShowSurface::tellMoved(const Moves &moved)
+{
+    Moves back;
+    for (auto it = moved.cbegin(); it != moved.cend(); ++it)
+        back.insert(it.value(), it.key());
+    m_wayBack.prepend(back);
+    emit cellsMoved(moved);
+}
+
 void ShowSurface::forgetHistory()
 {
+    m_wayBack.clear();
     // (what it is now is read when it rests: a whole show may be going)
     m_settled = QByteArray();
     m_settle.start();
@@ -367,7 +379,7 @@ bool ShowSurface::travel(QList<Edit> &from, QList<Edit> &to)
     if (from.isEmpty())
         return false;
     const Edit edit = from.takeLast();
-    to.append({ edit.text, m_settled });
+    const QByteArray here = m_settled;
     const QSet<quint32> dimmed = controlledScenes({ "sceneDimmer" });
     m_pages.clear();
     m_pinned.clear();
@@ -377,6 +389,9 @@ bool ShowSurface::travel(QList<Edit> &from, QList<Edit> &to)
     for (quint32 fid : controlledScenes({ "sceneDimmer" }))
         if (dimmed.contains(fid) == false && m_droppedDimmers.contains(fid))
             setSceneDimmer(fid, m_droppedDimmers.take(fid));
+    for (const Moves &moved : edit.moves)
+        tellMoved(moved);
+    to.append({ edit.text, here, std::exchange(m_wayBack, {}) });
     changed();
     m_settle.stop();
     m_settled = pagesXml();
@@ -816,6 +831,53 @@ void ShowSurface::updateSection(int page, const QString &sectionId, const QVaria
         node->props = fresh;
     }
 
+    // a table with more or fewer columns: each control stays in its row and
+    // column; those of a column that goes, in the first free places (more
+    // rows when there is none)
+    const int oldCols = node->props.value("cols").toInt();
+    const int cols = qBound(1, props.value("cols", oldCols).toInt(), 32);
+    const int oldRows = node->props.value("rows").toInt();
+    // (a single row that grows shows again those that didn't fit)
+    if (typeChanged == false && cols != oldCols && oldCols > 0 && node->props.contains("rows") &&
+        (oldRows > 1 || cols < oldCols))
+    {
+        const QVariantMap old = node->props.value("items").toMap();
+        QMap<int, QVariant> moved, homeless;
+        for (auto it = old.cbegin(); it != old.cend(); ++it)
+        {
+            const int cell = it.key().toInt();
+            if (cell % oldCols < cols)
+                moved.insert(cell / oldCols * cols + cell % oldCols, it.value());
+            else
+                homeless.insert(cell, it.value());
+        }
+        Moves cells;
+        for (auto it = old.cbegin(); it != old.cend(); ++it)
+            if (const int cell = it.key().toInt(); cell % oldCols < cols)
+                cells.insert({ node->id, cell }, { node->id, cell / oldCols * cols + cell % oldCols });
+        int rows = oldRows;
+        int free = 0;
+        for (auto it = homeless.cbegin(); it != homeless.cend(); ++it)
+        {
+            // (one of a row not shown stays out of sight)
+            const bool shown = it.key() < oldCols * oldRows;
+            if (shown == false)
+                free = qMax(free, cols * rows);
+            while (moved.contains(free))
+                free++;
+            moved.insert(free, it.value());
+            cells.insert({ node->id, it.key() }, { node->id, free });
+            if (shown)
+                rows = qBound(rows, free / cols + 1, 32);
+        }
+        QVariantMap items;
+        for (auto it = moved.cbegin(); it != moved.cend(); ++it)
+            items.insert(QString::number(it.key()), it.value());
+        node->props.insert("items", items);
+        node->props.insert("rows", rows);
+        tellMoved(cells);
+    }
+
     for (auto it = props.constBegin(); it != props.constEnd(); ++it)
     {
         if (it.key() == "type" || it.key() == "items" || it.key() == "id" || it.key() == "split")
@@ -930,7 +992,73 @@ void ShowSurface::moveItem(int page, const QString &sectionId, int from, int to)
     if (b.isValid())
         items.insert(QString::number(from), b);
     node->props.insert("items", items);
+    tellMoved({ { { sectionId, from }, { sectionId, to } }, { { sectionId, to }, { sectionId, from } } });
     changed();
+}
+
+QVariantMap ShowSurface::itemFor(const QVariantMap &item, const QString &from, const QString &to)
+{
+    const auto levels = [](const QString &type) { return type == "faders" || type == "dials"; };
+    if (from == to || (levels(from) && levels(to)))
+        return item;
+    return to == "buttons" || levels(to) ? convertItem(item, to) : QVariantMap();
+}
+
+bool ShowSurface::moveItemTo(int page, const QString &sectionId, int from, const QString &toSection, int to)
+{
+    Node *source = findSection(page, sectionId);
+    Node *target = findSection(page, toSection);
+    if (source == nullptr || target == nullptr || from < 0 || to < 0)
+        return false;
+    if (source == target)
+    {
+        moveItem(page, sectionId, from, to);
+        return true;
+    }
+
+    const QString sourceType = source->props.value("type").toString();
+    const QString targetType = target->props.value("type").toString();
+    QVariantMap sourceItems = source->props.value("items").toMap();
+    QVariantMap targetItems = target->props.value("items").toMap();
+    const QVariantMap there = itemFor(sourceItems.take(QString::number(from)).toMap(), sourceType, targetType);
+    if (there.isEmpty())
+        return false;
+    const QVariant had = targetItems.take(QString::number(to));
+    if (had.isValid())
+    {
+        // (made a control of another kind, it would lose what it does)
+        if (itemFor(had.toMap(), targetType, sourceType) != had.toMap())
+            return false;
+        sourceItems.insert(QString::number(from), had);
+    }
+    targetItems.insert(QString::number(to), there);
+    source->props.insert("items", sourceItems);
+    target->props.insert("items", targetItems);
+    tellMoved({ { { sectionId, from }, { toSection, to } }, { { toSection, to }, { sectionId, from } } });
+    changed();
+    return true;
+}
+
+bool ShowSurface::pasteItem(int page, const QString &sectionId, int cell, const QVariantMap &item, const QString &type)
+{
+    Node *node = findSection(page, sectionId);
+    if (node == nullptr || node->split != "none" || cell < 0)
+        return false;
+    QVariantMap copy = itemFor(item, type, node->props.value("type").toString());
+    if (copy.isEmpty())
+        return false;
+    // (its scene, deleted since it was copied: another one may get its ID)
+    QVariantList drives = faderTargets(copy);
+    drives.append(copy);
+    for (const QVariant &v : std::as_const(drives))
+        if (const int fid = v.toMap().value("functionId", -1).toInt(); fid >= 0 && m_doc->function(quint32(fid)) == nullptr)
+            return false;
+    copy.remove("key");
+    QVariantMap items = node->props.value("items").toMap();
+    items.insert(QString::number(cell), copy);
+    node->props.insert("items", items);
+    changed();
+    return true;
 }
 
 QVariantMap ShowSurface::item(int page, const QString &sectionId, int cell) const

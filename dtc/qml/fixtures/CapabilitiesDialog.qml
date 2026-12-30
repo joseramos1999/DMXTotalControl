@@ -48,6 +48,7 @@ Popup {
         let start = c.length ? Math.min(255, c[c.length - 1].max + 1) : 0
         c.push({ min: start, max: 255, name: "" })
         caps = c
+        list.positionViewAtEnd()
     }
 
     parent: Overlay.overlay
@@ -55,6 +56,8 @@ Popup {
     width: 520
     height: Math.min(560, parent.height - 80)
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
@@ -82,12 +85,12 @@ Popup {
             Layout.fillHeight: true
             clip: true
             spacing: 4
-            model: dialog.caps
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
+            KeepPlace { keeps: list; rows: dialog.caps.length }
 
             delegate: RowLayout {
-                required property var modelData
                 required property int index
+                readonly property var modelData: dialog.caps[index] || ({ min: 0, max: 0, name: "" })
                 width: list.width
                 spacing: 6
 

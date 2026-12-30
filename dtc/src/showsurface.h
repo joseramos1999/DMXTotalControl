@@ -28,6 +28,7 @@
 #include <QHash>
 #include <QSet>
 #include <QList>
+#include <QPair>
 #include <QTimer>
 #include <memory>
 #include <vector>
@@ -136,6 +137,9 @@ class ShowSurface : public QObject
     Q_PROPERTY(QVariantMap history READ history NOTIFY historyChanged)
 
 public:
+    /** Controls that change cells: { section, cell } to { section, cell } */
+    using Moves = QHash<QPair<QString, int>, QPair<QString, int>>;
+
     ShowSurface(Doc *doc, ZoneManager *zones, QObject *parent = nullptr);
     ~ShowSurface();
 
@@ -201,6 +205,13 @@ public:
     Q_INVOKABLE void clearItem(int page, const QString &sectionId, int cell);
     /** Swap the items of two cells of a section */
     Q_INVOKABLE void moveItem(int page, const QString &sectionId, int from, int to);
+    /** ... to the cell $to of the section $toSection of the page: a button on
+     *  a fader is the fader of its scene, and back. @return false when one
+     *  of the two can't be there (nothing moves) */
+    Q_INVOKABLE bool moveItemTo(int page, const QString &sectionId, int from, const QString &toSection, int to);
+    /** A copy of $item, of a section of $type, in the cell $cell (in the
+     *  place of what it has), without its key. @return false when it can't be there */
+    Q_INVOKABLE bool pasteItem(int page, const QString &sectionId, int cell, const QVariantMap &item, const QString &type);
     Q_INVOKABLE QVariantMap item(int page, const QString &sectionId, int cell) const;
     /** One colour for every button, fader or dial of a table section, in one
      *  change (its empty cells stay empty). @return how many items changed */
@@ -464,6 +475,9 @@ signals:
     void cleared();
     void timersChanged();
     void historyChanged();
+    /** Controls went to other cells (told before pagesChanged; an undo tells
+     *  the way back) */
+    void cellsMoved(const ShowSurface::Moves &moved);
 
 private slots:
     void slotChanged();
@@ -535,6 +549,8 @@ private:
     /** An item of a buttons, faders or dials section in a section of $type
      *  (not between faders and dials): empty when it can't drive anything there */
     static QVariantMap convertItem(const QVariantMap &item, const QString &type);
+    /** $item of a section of $from as it is in one of $to; empty: it can't be */
+    static QVariantMap itemFor(const QVariantMap &item, const QString &from, const QString &to);
 
     /** The group that plays a scene, if any */
     Zone *zoneFor(quint32 functionId) const;
@@ -551,6 +567,8 @@ private:
         QString text;
         /** The pages on its other side */
         QByteArray pages;
+        /** ... and how the controls get to their cells there */
+        QList<Moves> moves;
     };
     bool travel(QList<Edit> &from, QList<Edit> &to);
 
@@ -560,6 +578,9 @@ private:
     QByteArray m_settled;
     QString m_editText;
     QList<Edit> m_undo, m_redo;
+    /** The controls moved since the last edit, back to where they were */
+    QList<Moves> m_wayBack;
+    void tellMoved(const Moves &moved);
     /** From the last change to an edit */
     QTimer m_settle;
 

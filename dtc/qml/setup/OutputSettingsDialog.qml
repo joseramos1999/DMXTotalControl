@@ -49,6 +49,7 @@ Popup {
         prioritySpin.value = kind === "sacn" ? out.settings.priority : 100
         blindSwitch.checked = out.blindPreview
         open()
+        Theme.edit(numberSpin)
     }
 
     parent: Overlay.overlay
@@ -56,6 +57,8 @@ Popup {
     width: Math.min(460, parent.width - 80)
     modal: true
     focus: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
 
@@ -69,6 +72,8 @@ Popup {
 
     contentItem: ColumnLayout {
         spacing: 12
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
 
         Text {
             Layout.fillWidth: true
@@ -181,7 +186,7 @@ Popup {
             visible: count > 0
             clip: true
             model: dialog.nodes
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
             delegate: ItemDelegate {
                 id: node
                 required property var modelData
@@ -207,6 +212,7 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: qsTr("Cancel"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 objectName: "outputSave"
                 text: qsTr("Save")
                 primary: true

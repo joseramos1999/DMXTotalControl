@@ -31,6 +31,7 @@ import DMXTotalControl.Backend
  */
 Rectangle {
     id: cell
+    objectName: "surfaceDial"
 
     property var item: ({})
     property bool editing: false
@@ -186,6 +187,8 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 enabled: !cell.editing
+                // (a table that scrolls doesn't take the finger that turns it)
+                preventStealing: true
                 property real lastAngle: 0
                 property real lastY: 0
                 function angleAt(x, y) { return Math.atan2(y - height / 2, x - width / 2) * 180 / Math.PI }

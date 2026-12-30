@@ -41,6 +41,7 @@ Item {
 
     signal editScene(int id)
     signal openScene(int id)
+    signal message(string text, bool isError)
 
     /** Fold or unfold every group. The group at the left edge stays there, as
      *  far as the list goes (all the columns are then as wide) */
@@ -59,6 +60,13 @@ Item {
         const step = (fold ? zonesRepeater.itemAt(first).foldedSize : page.columnWidth) + zonesRow.spacing
         const total = zonesRepeater.count * step + addZoneTile.width
         flick.contentX = Math.max(0, Math.min(first * step, total - flick.width))
+    }
+
+    /** A new group, the last one: in sight */
+    function newGroup() {
+        Core.zones.addZone("")
+        zonesRow.forceLayout()
+        flick.contentX = Math.max(0, flick.contentWidth - flick.width)
     }
 
     ColumnLayout {
@@ -161,16 +169,18 @@ Item {
                 }
             }
             AppButton {
+                objectName: "newGroup"
                 text: qsTr("New group")
                 iconGlyph: Theme.iconPlus
                 primary: true
-                onClicked: Core.zones.addZone("")
+                onClicked: page.newGroup()
             }
         }
 
         // zones
         Flickable {
             id: flick
+            objectName: "liveGroups"
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: !page.mixerView
@@ -179,7 +189,9 @@ Item {
             contentHeight: height
             flickableDirection: Flickable.HorizontalFlick
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
+            ScrollBar.horizontal: AppScrollBar {}
+            DragScroll { scrolls: flick; dragged: dragItem; running: dragItem.dragging }
+            SideWheel { scrolls: flick }
 
             Row {
                 id: zonesRow
@@ -192,6 +204,7 @@ Item {
                     delegate: ZoneColumn {
                         required property var zone
                         required property int index
+                        objectName: "liveGroup" + index
                         zoneObject: zone
                         zoneIndex: index
                         height: zonesRow.height
@@ -203,6 +216,7 @@ Item {
                         dragProxy: dragItem
                         onEditScene: (id) => page.editScene(id)
                         onOpenScene: (id) => page.openScene(id)
+                        onMessage: (text, isError) => page.message(text, isError)
                     }
                 }
 
@@ -241,7 +255,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Core.zones.addZone("")
+                        onClicked: page.newGroup()
                     }
                 }
             }

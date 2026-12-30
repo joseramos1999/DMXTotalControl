@@ -196,8 +196,8 @@ Item {
             clip: true
             spacing: 8
             boundsBehavior: Flickable.StopAtBounds
-            model: sheet.rows
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
+            KeepPlace { keeps: fixtureList; rows: sheet.rows }
 
             delegate: Column {
                 id: fixtureRow

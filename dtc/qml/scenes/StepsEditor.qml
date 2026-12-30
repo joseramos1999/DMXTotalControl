@@ -37,6 +37,10 @@ Panel {
     readonly property var steps: info.steps || []
     readonly property int current: selected.length ? selected[selected.length - 1] : -1
     readonly property bool beats: !!info.followBpm
+    // (another scene: from its first step)
+    readonly property int sceneId: info.id !== undefined ? info.id : -1
+    onSceneIdChanged: { selected = [0]; list.positionViewAtBeginning() }
+    onCurrentChanged: if (current >= 0) list.positionViewAtIndex(current, ListView.Contain)
 
     function select(index, modifiers) {
         if (modifiers & Qt.ShiftModifier && selected.length) {
@@ -66,12 +70,22 @@ Panel {
         Core.effects.setStepsWait(info.id, selected.indexOf(index) >= 0 ? selected : [index], wait)
     }
 
+    /** The steps of $rows together before the one at $before; they stay selected */
+    function moveRows(rows, before) {
+        rows = rows.slice().sort((a, b) => a - b)
+        if (!Core.effects.moveSteps(info.id, rows, before))
+            return
+        const first = before - rows.filter(i => i < before).length
+        selected = rows.map((r, i) => first + i)
+    }
+
     onStepsChanged: selected = selected.filter(i => i < steps.length).length
                                ? selected.filter(i => i < steps.length) : (steps.length ? [0] : [])
 
     title: qsTr("Steps (%1)").arg(steps.length)
     headerItems: [
         AppButton {
+            objectName: "addStep"
             text: qsTr("Add step")
             iconGlyph: Theme.iconPlus
             primary: true
@@ -102,16 +116,27 @@ Panel {
             ToolTip.visible: hovered
             onClicked: Core.effects.loadStep(editor.info.id, editor.current)
         },
-        AppButton { iconGlyph: Theme.iconCopy; flat: true; implicitHeight: 28; enabled: editor.current >= 0
-                    ToolTip.text: qsTr("Duplicate step"); ToolTip.visible: hovered
-                    onClicked: Core.effects.duplicateStep(editor.info.id, editor.current) },
-        AppButton { text: "▲"; flat: true; implicitHeight: 28; enabled: editor.current > 0
-                    onClicked: { Core.effects.moveStep(editor.info.id, editor.current, editor.current - 1); editor.selected = [editor.current - 1] } },
-        AppButton { text: "▼"; flat: true; implicitHeight: 28; enabled: editor.current >= 0 && editor.current < editor.steps.length - 1
-                    onClicked: { Core.effects.moveStep(editor.info.id, editor.current, editor.current + 1); editor.selected = [editor.current + 1] } },
-        AppButton { iconGlyph: Theme.iconTrash; flat: true; implicitHeight: 28; enabled: editor.steps.length > 1
-                    ToolTip.text: qsTr("Delete step"); ToolTip.visible: hovered
-                    onClicked: Core.effects.removeStep(editor.info.id, editor.current) }
+        AppButton { objectName: "duplicateStep"; iconGlyph: Theme.iconCopy; flat: true; implicitHeight: 28; enabled: editor.selected.length > 0
+                    ToolTip.text: qsTr("Duplicate the selected steps"); ToolTip.visible: hovered
+                    onClicked: {
+                        const rows = editor.selected, after = Math.max(...rows) + 1
+                        if (Core.effects.duplicateSteps(editor.info.id, rows))
+                            editor.selected = rows.map((r, i) => after + i)
+                    } },
+        AppButton { text: "▲"; flat: true; implicitHeight: 28; enabled: editor.selected.length > 0 && Math.min(...editor.selected) > 0
+                    ToolTip.text: qsTr("Move the selected steps up (or drag them by their number)"); ToolTip.visible: hovered
+                    onClicked: editor.moveRows(editor.selected, Math.min(...editor.selected) - 1) },
+        AppButton { text: "▼"; flat: true; implicitHeight: 28; enabled: editor.selected.length > 0 && Math.max(...editor.selected) < editor.steps.length - 1
+                    ToolTip.text: qsTr("Move the selected steps down (or drag them by their number)"); ToolTip.visible: hovered
+                    onClicked: editor.moveRows(editor.selected, Math.max(...editor.selected) + 2) },
+        AppButton { objectName: "deleteStep"; iconGlyph: Theme.iconTrash; flat: true; implicitHeight: 28
+                    enabled: editor.selected.length > 0 && editor.selected.length < editor.steps.length
+                    ToolTip.text: qsTr("Delete the selected steps"); ToolTip.visible: hovered
+                    onClicked: {
+                        const first = Math.min(...editor.selected)
+                        if (Core.effects.removeSteps(editor.info.id, editor.selected))
+                            editor.selected = [Math.min(first, editor.steps.length - 1)]
+                    } }
     ]
 
     ColumnLayout {
@@ -131,20 +156,29 @@ Panel {
 
         ListView {
             id: list
+            objectName: "stepList"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             spacing: 3
-            model: editor.steps
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
+            KeepPlace { keeps: list; rows: editor.steps.length }
+            RowDrag {
+                id: stepDrag
+                list: list
+                onDropped: (from, before) => editor.moveRows(editor.selected.indexOf(from) >= 0 ? editor.selected : [from], before)
+            }
 
             delegate: Rectangle {
                 id: row
-                required property var modelData
                 required property int index
+                objectName: "step" + index
+                readonly property var modelData: editor.steps[index] || ({ fadeIn: 0, hold: 0, fadeOut: 0, channels: 0 })
                 readonly property bool isSelected: editor.selected.indexOf(index) >= 0
                 width: list.width
                 height: 44
+                // (out of sight while it is dragged: the press is still its own)
+                ListView.delayRemove: stepGrip.pressed
                 radius: Theme.radiusSmall
                 color: isSelected ? Qt.alpha(Theme.accent, 0.18) : Theme.surfaceRaised
                 border.color: isSelected ? Theme.accent : Theme.border
@@ -158,8 +192,28 @@ Panel {
                 RowLayout {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                     spacing: 12
-                    Text { Layout.preferredWidth: 50; text: row.index + 1; color: Theme.text; font.family: Theme.monoFamily; font.pixelSize: Theme.fontLarge }
-                    TimeSpin { Layout.preferredWidth: 130; beats: editor.beats; engineValue: row.modelData.fadeIn
+                    Text {
+                        Layout.preferredWidth: 50
+                        text: row.index + 1
+                        color: Theme.text
+                        font.family: Theme.monoFamily
+                        font.pixelSize: Theme.fontLarge
+                        // its number: the grip of the row
+                        MouseArea {
+                            id: stepGrip
+                            objectName: "stepGrip"
+                            anchors { fill: parent; topMargin: -10; bottomMargin: -10; leftMargin: -8 }
+                            preventStealing: true
+                            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                            onPressed: (ev) => stepDrag.press(row.index, stepGrip, ev)
+                            onPositionChanged: (ev) => { if (pressed) stepDrag.move(stepGrip, ev) }
+                            onReleased: stepDrag.release()
+                            onCanceled: stepDrag.cancel()
+                            onClicked: (ev) => editor.select(row.index, ev.modifiers)
+                            onDoubleClicked: Core.effects.loadStep(editor.info.id, row.index)
+                        }
+                    }
+                    TimeSpin { objectName: "stepFadeIn"; Layout.preferredWidth: 130; beats: editor.beats; engineValue: row.modelData.fadeIn
                                onEdited: (v) => editor.setTime(row.index, "fadeIn", v) }
                     // a hold, or none: the step waits for GO (QLC+ manual chasers)
                     RowLayout {
@@ -225,7 +279,7 @@ Panel {
         Text {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: qsTr("Double click a step to load it in the programmer. Ctrl/Shift+click selects several steps to change their times together.")
+            text: qsTr("Double click a step to load it in the programmer. Ctrl/Shift+click selects several steps, to change their times, move, copy or delete them together.")
             color: Theme.textFaint
             font.pixelSize: Theme.fontSmall
         }

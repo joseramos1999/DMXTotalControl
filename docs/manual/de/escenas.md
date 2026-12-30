@@ -12,7 +12,7 @@ Fast alles wird aus dem Programmer erstellt: Neue Effekte übernehmen die unter 
 - **„Ordner“** / **„Gruppen“**: die Szenen nach [Ordnern](escenas.md#ordner) anzeigen oder nach den Live-Gruppen, in denen sie sind („In keiner Gruppe“ für den Rest).
 - **Alle einklappen** / **Alle ausklappen**: die Taste rechts.
 - **Filter nach Typ**: „Alle“, „Statisch“, „Schritte“, „Cuelists“, „FX“, „Colour FX“, „Racks“ und „Superszenen“.
-- **Strg+Klick** und **Umschalt+Klick** wählen mehrere Szenen aus, um sie in einen Ordner zu verschieben („In Ordner…“).
+- **Strg+Klick** und **Umschalt+Klick** wählen mehrere Szenen aus: **„Aktionen…“** (oder der Rechtsklick) verschiebt sie in einen Ordner, fügt sie zu einer Gruppe hinzu, dupliziert oder löscht sie, alle auf einmal.
 
 Jede Szene hat einen Streifen in der Farbe ihres Typs. Klicken Sie auf eine, um sie im Editor zu öffnen.
 
@@ -79,10 +79,10 @@ Eine Folge von Looks, jeder mit seiner **Einblendung**, seiner **Haltezeit** und
 - **„Schritt hinzufügen“**: Der Programmer wird zu einem neuen Schritt nach dem ausgewählten.
 - **„In Schritt speichern“**: speichert den Programmer im ausgewählten Schritt.
 - **„Schritt laden“** (oder Doppelklick auf einen Schritt): lädt ihn in den Programmer, um ihn zu sehen und zu ändern.
-- **Duplizieren**, **▲ ▼** zum Umordnen und **Löschen** des Schritts.
+- **Duplizieren**, **▲ ▼** zum Umordnen (oder ziehen Sie sie an ihrer Nummer) und **Löschen** der ausgewählten Schritte.
 - Die Taste **∞** der Haltezeit lässt den Schritt auf ein GO warten („Bis GO“).
 
-**Strg+Klick** und **Umschalt+Klick** wählen mehrere Schritte aus: Ändern Sie eine Zeit, ändert sie sich bei allen. Schritte verwenden Paletten **per Referenz**, wie Szenen und Cues: Aktualisieren Sie eine Palette, ändern sich die damit aufgenommenen Schritte (der laufende sofort). Das Palettensymbol eines Schritts zeigt, welche er verwendet.
+**Strg+Klick** und **Umschalt+Klick** wählen mehrere Schritte aus: Ändern Sie eine Zeit, ändert sie sich bei allen, und Duplizieren, Verschieben und Löschen gelten für alle. Schritte verwenden Paletten **per Referenz**, wie Szenen und Cues: Aktualisieren Sie eine Palette, ändern sich die damit aufgenommenen Schritte (der laufende sofort). Das Palettensymbol eines Schritts zeigt, welche er verwendet.
 
 ### FX
 
@@ -148,7 +148,7 @@ Eine **Superszene** ist eine Zeitleiste mit Spuren für Szenen und Audio. Sie wi
 - **„Timecode“**: Die Superszene folgt dem [externen Timecode](escenas.md#optionen-der-cuelist) statt ihrer eigenen Uhr. Gestartet wartet sie mit ihren statischen Werten und geht dorthin, wo der Timecode ist, auch bei einem Sprung. Bricht er ab, bleibt stehen, was gerade läuft. Daneben stellen Sie die Zeit des Timecodes ein, bei der ihr 00:00 liegt, und sehen die ankommende. Vor dieser Zeit und nach dem Ende spielt nichts; sie läuft nicht in einer Schleife und wartet weiter, bis Sie sie stoppen. Was Sie auf der Zeitleiste ändern, während sie wartet, gilt ab dem nächsten Start. **„Abspielen“** nutzt im Editor ihre eigene Uhr.
 - **„+ Spur“** und **„+ Audio“** (eine Audiodatei auf der ausgewählten Spur, am Cursor).
 - **„Statische Werte“**: **„Werte des Programmers übernehmen“** (sie laufen, solange die Superszene läuft) oder **„Statische Werte löschen“**.
-- **Zoom** − und +.
+- **Zoom** − und +, und **einpassen**: die ganze Superszene im Blick.
 
 ### Szenen auf die Zeitleiste legen
 
@@ -222,7 +222,7 @@ Auf einer Automationslinie: **Klick** fügt einen Punkt hinzu, **Ziehen** versch
 ### Auf der Zeitleiste navigieren
 
 - Klick oder Ziehen auf dem **Lineal** bewegt den Cursor; ein **Doppelklick** auf das Lineal spielt ab dort ab. Ein Klick auf eine leere Spur bewegt den Cursor ebenfalls.
-- **Strg+Mausrad**: Zoom. **Umschalt+Mausrad**: in der Zeit scrollen. Das Mausrad allein scrollt durch die Spuren.
+- **Strg+Mausrad** oder das Mausrad über dem Lineal: Zoom. **Umschalt+Mausrad**: in der Zeit scrollen. Das Mausrad allein scrollt durch die Spuren.
 
 ### Rückgängig machen
 
@@ -365,7 +365,7 @@ Während ein Cue überblendet, zeigt der Kopf auch **„Live-Zeit“**: die Zeit
 - **„Laden ▾“** (oder Doppelklick auf einen Cue): lädt ihn in den Programmer: **„Was die Bühne bei Cue N zeigt“** oder **„Nur, was Cue N ändert“**. Aktualisieren Sie ihn danach über die Leiste „Cue … wird bearbeitet“ unter Programmieren. **„Nur einige Attribute…“** legt nur die gewählten von dem, was die Bühne bei diesem Cue zeigt (zum Beispiel die Farbe von Cue 3), über das, was der Programmer enthält; er bearbeitet weiter den Cue, den er bearbeitet hat.
 - **„Entfernen ▾“**: mit den Kanälen des Programmers **„Kanäle des Programmers aus Cue N entfernen (sie werden wieder übernommen)“** oder **„Kanäle des Programmers in Cue N [freigeben]“** (ab diesem Cue kehren sie zu dem zurück, was darunter liegt: andere Szenen oder ihr Ruhewert).
 - **Kopieren** ans Ende: **„Kopieren, was Cue N ändert“** oder **„Ganzen Look von Cue N kopieren (Block-Cue)“**.
-- **„Nummer…“**: eine andere Nummer für den ausgewählten Cue. Das Verschieben eines Cues ändert, was die folgenden Cues übernehmen.
+- **„Nummer…“**: eine andere Nummer für den ausgewählten Cue. Bei mehreren die des ersten: Die anderen folgen (10, 11…; oder 2.1, 2.2…). Sie können sie auch an ihrer Nummer ziehen. Das Verschieben eines Cues ändert, was die folgenden Cues übernehmen.
 - **Löschen**: Ist **„Look der folgenden Cues beibehalten“** angehakt, geht, was der Cue ändert, in den nächsten über, und die folgenden sehen gleich aus.
 
 In einer schmalen Liste (oder in einer Sprache mit langen Wörtern) zeigen „Aktualisieren“, „Laden“ und „Entfernen“ nur ihr Symbol und ihren Pfeil **▾**; fahren Sie mit der Maus darüber, um ihren Namen zu sehen.

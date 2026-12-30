@@ -84,10 +84,44 @@ Rectangle {
     /** The fixtures with parked channels (a lock on them) */
     readonly property var parked: Core.safety.parkedFixtures
 
-    // a drag of fixtures in progress: the others of the selection follow
+    // something dragged on the plan: where it was taken (mm of the stage) and
+    // where the pointer is (px). How far it has gone follows from both: right
+    // too when the view moves or zooms on the way
+    property bool dragging: false
+    property point pressedAt
+    property point dragFrom
+    property point dragTo
+    readonly property real dragDX: dragging ? (dragTo.x - stageX) / mmScale - dragFrom.x : 0
+    readonly property real dragDY: dragging ? (dragTo.y - stageY) / mmScale - dragFrom.y : 0
+    // the fixture dragged: the others of the selection follow
     property int draggingId: -1
-    property real dragDX: 0
-    property real dragDY: 0
+    /** Pressed on something that can be dragged, at $p (px) */
+    function grab(p) {
+        dragging = false
+        pressedAt = dragTo = p
+        dragFrom = Qt.point((p.x - stageX) / mmScale, (p.y - stageY) / mmScale)
+    }
+    /** The pointer at $p. @return whether it drags: a hand that trembles on a
+     *  click doesn't */
+    function pull(p) {
+        dragTo = p
+        dragging = dragging || Math.hypot(p.x - pressedAt.x, p.y - pressedAt.y) > 6
+        return dragging
+    }
+    // near an edge of the plan, the rest of the stage comes
+    DragScroll {
+        scrolls: plan
+        at: plan.dragTo
+        running: plan.dragging
+        onScrolled: (dx, dy) => {
+            const right = plan.stageX + plan.stage.width * plan.mmScale - plan.width + plan.edge
+            const bottom = plan.stageY + plan.stage.height * plan.mmScale - plan.height + plan.edge
+            dx = dx > 0 ? Math.max(0, Math.min(dx, right)) : Math.min(0, Math.max(dx, plan.stageX - plan.edge))
+            dy = dy > 0 ? Math.max(0, Math.min(dy, bottom)) : Math.min(0, Math.max(dy, plan.stageY - plan.edge))
+            if (dx !== 0 || dy !== 0)
+                plan.pan = Qt.point(plan.pan.x - dx, plan.pan.y - dy)
+        }
+    }
 
     /** Seen from the front, as the audience sees the rig: each fixture by how
      *  high it hangs, not by how far back. Moved up or down, its height
@@ -480,6 +514,9 @@ Rectangle {
                        py - mmY * s - topAt(s))
     }
 
+    /** The wheel at $x, $y: 15 % a notch, and a touchpad as far as it goes */
+    function wheelAt(x, y, ev) { zoomAt(x, y, Math.pow(1.15, ev.angleDelta.y / 120)) }
+
     // a point inside a polygon (lasso)
     function inside(px, py, poly) {
         let hit = false
@@ -834,33 +871,27 @@ Rectangle {
             endGesture()
         }
         onDoubleClicked: (ev) => { if (ev.button === Qt.RightButton || ev.button === Qt.MiddleButton) plan.resetView() }
-        onWheel: (ev) => plan.zoomAt(ev.x, ev.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+        // (not in the middle of a gesture: what it has drawn is in pixels)
+        onWheel: (ev) => { if (!pressed) plan.wheelAt(ev.x, ev.y, ev) }
     }
 
     // what a hand moves on the plan, over the stage and under the fixtures:
     // the picture, and each item of the stage
     component StageHand: MouseArea {
-        property real dragX: 0
-        property real dragY: 0
-        property point from
         property bool dragged: false
+        /** How far it is dragged (px) */
+        readonly property real dragX: dragged ? plan.dragDX * plan.mmScale : 0
+        readonly property real dragY: dragged ? plan.dragDY * plan.mmScale : 0
         signal dropped(real dx, real dy)
         signal tapped()
         visible: !plan.twoFingers
         enabled: plan.stageMoves
         cursorShape: Qt.SizeAllCursor
         preventStealing: true
-        onPressed: (ev) => { from = mapToItem(plan, ev.x, ev.y); dragged = false }
-        onPositionChanged: (ev) => {
-            const p = mapToItem(plan, ev.x, ev.y)
-            dragged = dragged || Math.hypot(p.x - from.x, p.y - from.y) > 3
-            if (dragged) {
-                dragX = p.x - from.x
-                dragY = p.y - from.y
-            }
-        }
+        onPressed: (ev) => { plan.grab(mapToItem(plan, ev.x, ev.y)); dragged = false }
+        onPositionChanged: (ev) => dragged = plan.pull(mapToItem(plan, ev.x, ev.y))
         onReleased: {
-            const dx = dragX / plan.mmScale, dy = dragY / plan.mmScale
+            const dx = plan.dragDX, dy = plan.dragDY
             const moved = dragged
             reset()
             if (moved)
@@ -868,11 +899,11 @@ Rectangle {
             else
                 tapped()
         }
-        function reset() { dragX = 0; dragY = 0; dragged = false }
+        function reset() { dragged = false; plan.dragging = false }
         onCanceled: reset()
         onWheel: (ev) => {
             const p = mapToItem(plan, ev.x, ev.y)
-            plan.zoomAt(p.x, p.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+            plan.wheelAt(p.x, p.y, ev)
         }
     }
     StageHand {
@@ -886,7 +917,7 @@ Rectangle {
         height: (picture.height || 0) * plan.mmScale
         onDropped: (dx, dy) => Core.stage.movePicture(dx, dy)
         // (as a click on the empty stage)
-        onTapped: if (!plan.lockedAt(from.x, from.y)) plan.pickRequested([], "replace")
+        onTapped: if (!plan.lockedAt(plan.pressedAt.x, plan.pressedAt.y)) plan.pickRequested([], "replace")
     }
     Repeater {
         model: plan.front ? [] : Core.stage.items
@@ -1287,10 +1318,11 @@ Rectangle {
             width: Math.abs(bodyWidth * Math.cos(angle)) + Math.abs(bodyHeight * Math.sin(angle))
             height: Math.abs(bodyWidth * Math.sin(angle)) + Math.abs(bodyHeight * Math.cos(angle))
             // the other fixtures of the selection follow the one dragged
-            readonly property bool following: plan.draggingId >= 0 && plan.draggingId !== modelData.id && selected && !locked
-            x: plan.stageX + modelData.x * plan.mmScale - width / 2 + (following ? plan.dragDX : 0)
-            y: plan.stageY + modelData.y * plan.mmScale - height / 2 + (following ? plan.dragDY : 0)
-            z: dragArea.drag.active ? 10 : (selected ? 2 : (locked ? 0.5 : 1))
+            readonly property bool dragged: plan.draggingId === modelData.id
+            readonly property bool moved: dragged || plan.draggingId >= 0 && selected && !locked
+            x: plan.stageX + (modelData.x + (moved ? plan.dragDX : 0)) * plan.mmScale - width / 2
+            y: plan.stageY + (modelData.y + (moved ? plan.dragDY : 0)) * plan.mmScale - height / 2
+            z: dragged ? 10 : (selected ? 2 : (locked ? 0.5 : 1))
 
             // the light it gives, live
             Rectangle {
@@ -1609,16 +1641,11 @@ Rectangle {
                 // (a stroke starts on a fixture too: the stage below takes the
                 // press, and the click)
                 enabled: !fxItem.locked && (moving || plan.pickTool !== "stroke")
-                property real baseX: 0
-                property real baseY: 0
                 cursorShape: moving ? Qt.SizeAllCursor : Qt.PointingHandCursor
-                // (a finger held on it opened its menu: it stays where it is)
-                drag.target: moving && !plan.heldMenu ? fxItem : null
-                drag.threshold: 3
-                onPressed: {
+                preventStealing: moving
+                onPressed: (ev) => {
                     plan.heldMenu = false
-                    baseX = fxItem.x
-                    baseY = fxItem.y
+                    plan.grab(mapToItem(plan, ev.x, ev.y))
                 }
                 // the move tool takes the fixture into the selection (not on
                 // the press: a second finger may come)
@@ -1626,12 +1653,11 @@ Rectangle {
                     if (moving && !fxItem.selected)
                         plan.pickRequested([fxItem.modelData.id], "replace")
                 }
-                onPositionChanged: {
-                    if (drag.active) {
+                onPositionChanged: (ev) => {
+                    // (a finger held on it opened its menu: it stays where it is)
+                    if (moving && !plan.heldMenu && plan.pull(mapToItem(plan, ev.x, ev.y))) {
                         take()
                         plan.draggingId = fxItem.modelData.id
-                        plan.dragDX = fxItem.x - baseX
-                        plan.dragDY = fxItem.y - baseY
                     }
                 }
                 onClicked: (ev) => {
@@ -1648,11 +1674,11 @@ Rectangle {
                 // (taken away by a second finger or the window: it goes back)
                 onCanceled: letGo()
                 onReleased: {
-                    let dx = (fxItem.x - baseX) / plan.mmScale
-                    let dy = (fxItem.y - baseY) / plan.mmScale
+                    const dx = plan.dragDX, dy = plan.dragDY
+                    const dragged = fxItem.dragged
                     letGo()
                     // (its menu open by a finger held: the finger's slide moves nothing)
-                    if (moving && !plan.heldMenu && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
+                    if (dragged && !plan.heldMenu && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
                         // the whole selection moves (this fixture alone if it
                         // isn't in it), never a locked fixture
                         let ids = fxItem.selected ? plan.pickable(plan.selection) : [fxItem.modelData.id]
@@ -1661,17 +1687,11 @@ Rectangle {
                 }
                 function letGo() {
                     plan.draggingId = -1
-                    plan.dragDX = 0
-                    plan.dragDY = 0
-                    // the drag broke its place: bind it again
-                    fxItem.x = Qt.binding(() => plan.stageX + fxItem.modelData.x * plan.mmScale - fxItem.width / 2
-                                                + (fxItem.following ? plan.dragDX : 0))
-                    fxItem.y = Qt.binding(() => plan.stageY + fxItem.modelData.y * plan.mmScale - fxItem.height / 2
-                                                + (fxItem.following ? plan.dragDY : 0))
+                    plan.dragging = false
                 }
                 onWheel: (ev) => {
                     let p = mapToItem(plan, ev.x, ev.y)
-                    plan.zoomAt(p.x, p.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+                    plan.wheelAt(p.x, p.y, ev)
                 }
             }
         }
@@ -1738,7 +1758,7 @@ Rectangle {
         }
         onPressed: (ev) => pick(ev)
         onPositionChanged: (ev) => { if (pressed) pick(ev) }
-        onWheel: (ev) => plan.zoomAt(ev.x, ev.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+        onWheel: (ev) => plan.wheelAt(ev.x, ev.y, ev)
     }
 
     // the line over a distance that is known (the scale of the picture)
@@ -1760,7 +1780,7 @@ Rectangle {
             if (length > 8)
                 plan.measured((from.x - plan.stageX) / plan.mmScale, (from.y - plan.stageY) / plan.mmScale, length / plan.mmScale)
         }
-        onWheel: (ev) => plan.zoomAt(ev.x, ev.y, ev.angleDelta.y > 0 ? 1.15 : 1 / 1.15)
+        onWheel: (ev) => { if (!pressed) plan.wheelAt(ev.x, ev.y, ev) }
         Rectangle {
             visible: ruler.pressed
             x: ruler.from.x
@@ -2024,7 +2044,7 @@ Rectangle {
                 interactive: contentHeight > height
                 boundsBehavior: Flickable.StopAtBounds
                 model: plan.types
-                ScrollBar.vertical: ScrollBar { policy: legendList.interactive ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+                ScrollBar.vertical: AppScrollBar {}
 
                 delegate: Rectangle {
                     id: typeRow

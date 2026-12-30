@@ -115,7 +115,7 @@ Item {
             clip: true
             contentHeight: grid.height
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
 
             Grid {
                 id: grid

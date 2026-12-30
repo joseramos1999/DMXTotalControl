@@ -19,6 +19,7 @@
 
 import QtQuick
 import QtQuick.Controls
+import DMXTotalControl
 
 /**
  * A time field in tenths (or hundredths): seconds ("1.5 s") or, when
@@ -76,12 +77,14 @@ SpinBox {
 
     from: 0
     to: 3600 * perSecond
-    stepSize: 1
+    // (a tenth)
+    stepSize: perSecond / 10
     editable: true
     implicitWidth: 130
     value: Math.round(engineValue / msStep)
 
-    textFromValue: (v, locale) => (v / perSecond).toLocaleString(locale, 'f', decimals >= 2 ? 2 : 1) + (beats ? " b" : " s")
+    // (without thousands: they can't be typed)
+    textFromValue: (v, locale) => (v / perSecond).toFixed(decimals >= 2 ? 2 : 1).replace(".", locale.decimalPoint) + (beats ? " b" : " s")
     valueFromText: (text, locale) => Math.round(Theme.parseNumber(text, value / perSecond) * perSecond)
     validator: RegularExpressionValidator { regularExpression: control.decimals >= 2 ? /[0-9]+([.,][0-9]{1,2})?\s*[sb]?/ : /[0-9]+([.,][0-9])?\s*[sb]?/ }
 

@@ -78,6 +78,9 @@ class Programmer : public QObject
     Q_PROPERTY(QVariantMap history READ history NOTIFY historyChanged)
     /** Pan and tilt of the selection, 0..1: { x, y, available } */
     Q_PROPERTY(QVariantMap position READ position NOTIFY channelsChanged)
+    /** The colour the programmer gives the selection: { available, hue (-1:
+     *  white or grey, it has none), saturation }, 0..1 */
+    Q_PROPERTY(QVariantMap colour READ colour NOTIFY channelsChanged)
     /** The fan of the position of the selection: { pan, tilt (-1..1), mode } */
     Q_PROPERTY(QVariantMap positionFan READ positionFan NOTIFY channelsChanged)
     Q_PROPERTY(QVariantMap aim READ aim NOTIFY aimChanged)
@@ -233,6 +236,7 @@ public:
     /** { available, x, y, points: [{ x, y }] the position of each fixture
      *  of the selection with pan or tilt }; with a fan, x and y are its centre */
     QVariantMap position() const;
+    QVariantMap colour() const;
 
     /**
      * A fan of the position: each fixture of the selection (in its order)

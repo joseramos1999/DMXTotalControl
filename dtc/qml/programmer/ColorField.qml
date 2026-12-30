@@ -59,6 +59,13 @@ ColumnLayout {
         send()
     }
 
+    // the cross goes to the colour of the selection (white has no hue: the one it was)
+    readonly property var selected: Core.programmer.colour
+    onSelectedChanged: {
+        if (selected.available && mode === "one" && !fieldMouse.pressed)
+            move(selected.hue >= 0 ? selected.hue : hue, selected.saturation)
+    }
+
     spacing: 6
 
     Rectangle {
@@ -98,6 +105,7 @@ ColumnLayout {
             border.width: 2
         }
         MouseArea {
+            id: fieldMouse
             anchors.fill: parent
             preventStealing: true
             property bool fine: false
@@ -192,6 +200,8 @@ ColumnLayout {
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    // (TouchMenu: the right button takes the colour away)
+                    readonly property bool holdStays: true
                     onClicked: (ev) => {
                         if (ev.button === Qt.RightButton) {
                             Core.settings.removeFavoriteColor(parent.modelData)

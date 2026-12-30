@@ -85,12 +85,18 @@ Popup {
     anchors.centerIn: parent
     width: 520
     modal: true
+    focus: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
 
     contentItem: ColumnLayout {
         spacing: 12
+        focus: true
+        Keys.onReturnPressed: Theme.accept(acceptButton)
+        Keys.onEnterPressed: Theme.accept(acceptButton)
 
         Text {
             text: qsTr("Change %n fixture(s)", "", dialog.fixtures.length)
@@ -157,6 +163,7 @@ Popup {
             Item { Layout.fillWidth: true }
             AppButton { text: dialog.done !== null ? qsTr("Close") : qsTr("Cancel"); onClicked: dialog.close() }
             AppButton {
+                id: acceptButton
                 objectName: "changeAccept"
                 visible: dialog.done === null
                 text: qsTr("Change")

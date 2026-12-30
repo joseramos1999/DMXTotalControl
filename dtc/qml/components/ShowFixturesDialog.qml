@@ -196,7 +196,7 @@ Popup {
         // Esc closes it: before the Esc of the window (Stop all) takes it,
         // also from a check box of it
         focus: true
-        Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+        Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
         Keys.onEscapePressed: dialog.close()
 
         RowLayout {
@@ -225,7 +225,7 @@ Popup {
             color: Theme.textDim
         }
 
-        ScrollView {
+        AppScrollView {
             id: scroll
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -531,7 +531,7 @@ Popup {
             spacing: 12
             // Esc closes only this question, before the Esc of the window
             focus: true
-            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
             Keys.onEscapePressed: useLibraryConfirm.close()
             Text {
                 Layout.fillWidth: true

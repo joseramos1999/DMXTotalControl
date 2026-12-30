@@ -20,7 +20,7 @@ Nell'intestazione della pagina trovi:
 1. Premi **«Nuovo gruppo»** (o il riquadro «Aggiungi gruppo» alla fine delle colonne).
 2. Fai clic sul nome della colonna per cambiarlo (per esempio `Wash`, `Spot`, `Strobo`, `Effetti`) e premi Invio.
 
-Il tasto con l'ingranaggio di ogni colonna apre il suo menu: **«Cambia colore»** (passa al colore successivo), **«Sposta a sinistra»**, **«Sposta a destra»** e **«Elimina gruppo»**. Puoi anche trascinare il gruppo dalla maniglia a sinistra del suo nome e rilasciarlo su un altro gruppo per prenderne il posto.
+Il tasto con l'ingranaggio di ogni colonna apre il suo menu: i **colori** (un clic su uno lo dà al gruppo), **«Sposta a sinistra»**, **«Sposta a destra»** e **«Elimina gruppo»**. Puoi anche trascinare il gruppo dalla maniglia a sinistra del suo nome e rilasciarlo su un altro gruppo per prenderne il posto. Se il posto non è in vista, portalo a un bordo: la pagina scorre da sola.
 
 La freccia **‹** accanto al nome **comprime** il gruppo: diventa una striscia stretta con il suo nome e quante scene sono in riproduzione, per fare spazio agli altri. Le sue scene restano in riproduzione. La freccia **›** della striscia lo espande. Si salva con lo show. Per comprimerli o espanderli tutti in una volta, usa **«Comprimi gruppi»** / **«Espandi gruppi»** nell'intestazione.
 
@@ -30,7 +30,7 @@ La freccia **‹** accanto al nome **comprime** il gruppo: diventa una striscia 
 2. Nell'elenco, fai clic sulle scene che vuoi (si segnano con ✓). Puoi cercare per nome o per cartella e vederle per cartelle o per gruppi.
 3. Premi **«Aggiungi N»**. Con un doppio clic su una scena, la aggiungi direttamente.
 
-Per riordinare, passa il mouse su un riquadro e trascinalo dalla sua maniglia (a destra del riquadro): rilascialo su un'altra scena per metterlo davanti, o nello spazio vuoto della colonna per metterlo in fondo. Puoi rilasciarlo in **un altro gruppo** e si sposta con le sue opzioni. Nel menu del riquadro (clic destro) trovi anche **«Sposta su»**, **«Sposta giù»** e **«Rimuovi dal gruppo»**.
+Per riordinare, passa il mouse su un riquadro e trascinalo dalla sua maniglia (a destra del riquadro): rilascialo su un'altra scena per metterlo davanti, o nello spazio vuoto della colonna per metterlo in fondo. Puoi rilasciarlo in **un altro gruppo** e si sposta con le sue opzioni. Nel menu del riquadro (clic destro) trovi anche **«Sposta su»**, **«Sposta giù»** e **«Rimuovi dal gruppo»**. A un bordo, la pagina e l'elenco del gruppo scorrono da soli.
 
 > **Consiglio:** quando registri da Programma puoi mettere la scena direttamente in un gruppo con «Aggiungi al gruppo». Vedi [Registrare](programar.md#registrare).
 
@@ -59,6 +59,7 @@ Il menu a tendina accanto a «Esclusivo»/«Mix» è il tempo di dissolvenza del
 - **«Per scena»**: ogni scena usa le sue dissolvenze in entrata e in uscita.
 - **«Taglio»**: senza dissolvenza.
 - **Da 0,5 s a 10 s**: quel tempo per tutte le scene del gruppo, al posto dei loro.
+- **«Altro…»**: il tempo che scrivi, in secondi.
 - Una scena FX che esce continua a muoversi mentre sfuma verso ciò che c'è sotto, con il crossfade del gruppo o con la sua dissolvenza in uscita (anche con «Ferma tutto con dissolvenza»).
 
 ### Scena precedente e successiva

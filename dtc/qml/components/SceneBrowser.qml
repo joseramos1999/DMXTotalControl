@@ -63,6 +63,8 @@ Item {
     signal dragPressed(var area, var ev, var fn)
     signal dragMoved(var area, var ev, var fn)
     signal dragReleased(var area, var ev, var fn)
+    /** The press was taken away: nothing is dropped */
+    signal dragCanceled()
 
     readonly property var filters: [
         { type: "", label: qsTr("All") },
@@ -166,6 +168,9 @@ Item {
         }
     }
     function scheduleRebuild() { Qt.callLater(rebuild) }
+    // (other scenes asked for: the list from its top)
+    function rebuildFromTop() { Qt.callLater(rebuild); Qt.callLater(toTop) }
+    function toTop() { list.positionViewAtBeginning() }
     // the current scene in sight (when it is chosen from another page)
     function showCurrent() {
         let i = rows.findIndex(r => r.row === "scene" && r.id === currentId)
@@ -175,8 +180,8 @@ Item {
     onCurrentIdChanged: Qt.callLater(showCurrent)
 
     onFunctionsChanged: scheduleRebuild()
-    onModeChanged: scheduleRebuild()
-    onFilterChanged: scheduleRebuild()
+    onModeChanged: rebuildFromTop()
+    onFilterChanged: rebuildFromTop()
     onClosedChanged: scheduleRebuild()
     Component.onCompleted: rebuild()
     Connections {
@@ -263,10 +268,11 @@ Item {
             spacing: 4
             TextField {
                 id: search
+                objectName: "sceneSearch"
                 Layout.fillWidth: true
                 placeholderText: qsTr("Search…")
                 color: Theme.text
-                onTextChanged: browser.scheduleRebuild()
+                onTextChanged: browser.rebuildFromTop()
             }
             AppButton {
                 iconGlyph: Theme.iconFolderPlus
@@ -338,20 +344,29 @@ Item {
 
         ListView {
             id: list
+            objectName: "sceneList"
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
             spacing: 2
-            model: browser.rows
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
+            KeepPlace { keeps: list; rows: browser.rows }
+            DragScroll {
+                scrolls: list
+                dragged: folderDrag.dragging ? folderDrag : browser.dragTarget
+                running: folderDrag.dragging || (browser.dragTarget !== null && browser.dragTarget.Drag.active)
+            }
 
             delegate: Item {
                 id: row
                 required property var modelData
+                objectName: "row:" + modelData.key
                 readonly property bool header: modelData.row === "header"
                 width: ListView.view.width
                 height: header ? 30 : (browser.compact ? 28 : 40)
+                // (out of sight while it is dragged: the press is still its own)
+                ListView.delayRemove: sceneMouse.pressed
 
                 // ------------------------------------------------ folder / group header
                 Rectangle {
@@ -462,11 +477,11 @@ Item {
                         }
                         Column {
                             Layout.fillWidth: true
-                            Text {
+                            CutText {
                                 width: parent.width
+                                over: sceneMouse.containsMouse && !sceneMenu.visible
                                 text: row.modelData.name || ""
                                 color: Theme.text
-                                elide: Text.ElideRight
                                 font.pixelSize: browser.compact ? Theme.fontSmall : Theme.fontNormal
                                 font.weight: browser.compact ? Font.Normal : Font.DemiBold
                             }
@@ -498,6 +513,8 @@ Item {
                         cursorShape: browser.dragTarget ? Qt.OpenHandCursor : Qt.PointingHandCursor
                         drag.target: browser.dragTarget ? browser.dragTarget : folderDrag
                         drag.threshold: 6
+                        // (smoothed, it is left behind by the first pull and falls beside the pointer)
+                        drag.smoothed: false
                         preventStealing: true
                         readonly property var fn: ({ id: row.modelData.id, name: row.modelData.name, type: row.modelData.type })
                         onPressed: (ev) => {
@@ -531,6 +548,10 @@ Item {
                                 folderDrag.dragging = false
                             }
                         }
+                        onCanceled: {
+                            folderDrag.dragging = false
+                            browser.dragCanceled()
+                        }
                         onClicked: (ev) => { if (ev.button === Qt.LeftButton) browser.clickScene(row.modelData.id, ev.modifiers) }
                         onDoubleClicked: (ev) => { if (ev.button === Qt.LeftButton) browser.sceneDoubleClicked(row.modelData.id) }
                     }
@@ -545,23 +566,6 @@ Item {
                 wrapMode: Text.WordWrap
                 text: search.text.length > 0 ? qsTr("No scene matches “%1”").arg(search.text) : browser.emptyText
                 color: Theme.textFaint
-            }
-
-            // dragging near the edges scrolls
-            Timer {
-                interval: 40
-                repeat: true
-                running: folderDrag.dragging || (browser.dragTarget !== null && browser.dragTarget.Drag.active)
-                onTriggered: {
-                    let item = folderDrag.dragging ? folderDrag : browser.dragTarget
-                    let p = item.mapToItem(list, 0, item.height / 2)
-                    if (p.x < -40 || p.x > list.width + 40)
-                        return
-                    if (p.y < 24)
-                        list.contentY = Math.max(list.originY, list.contentY - 14)
-                    else if (p.y > list.height - 24)
-                        list.contentY = Math.min(list.originY + list.contentHeight - list.height, list.contentY + 14)
-                }
             }
         }
 
@@ -579,8 +583,8 @@ Item {
             }
             AppButton {
                 id: toFolderButton
-                text: qsTr("To folder…")
-                iconGlyph: Theme.iconFolder
+                text: qsTr("Actions…")
+                iconGlyph: Theme.iconList
                 implicitHeight: 26
                 onClicked: browser.openSelectionMenu(toFolderButton)
             }
@@ -681,6 +685,49 @@ Item {
             glyph: Theme.iconClose
             onTriggered: Core.setFunctionFolder(sceneMenu.ids, "")
         }
+        ActionMenu {
+            id: toGroupMenu
+            title: qsTr("Add to a group")
+            glyph: Theme.iconPlus
+            enabled: Core.zones.count > 0
+            Instantiator {
+                model: Core.zones.count
+                delegate: ActionMenuItem {
+                    required property int index
+                    readonly property var group: Core.zones.zone(index)
+                    objectName: "sceneToGroup" + index
+                    text: group ? group.name : ""
+                    glyph: Theme.iconSelect
+                    glyphColor: group ? Theme.category(String(group.color)) : Theme.textDim
+                    onTriggered: sceneMenu.ids.forEach(id => group.addFunction(id))
+                }
+                onObjectAdded: (index, object) => toGroupMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => toGroupMenu.removeItem(object)
+            }
+        }
+        // (only in the Scenes page, where they are made)
+        MenuSection { shown: browser.multiSelect }
+        ActionMenuItem {
+            objectName: "scenesDuplicate"
+            shown: browser.multiSelect
+            text: qsTr("Duplicate")
+            glyph: Theme.iconCopy
+            onTriggered: browser.selectedIds = sceneMenu.ids.map(id => Core.effects.duplicate(id))
+        }
+        ActionMenuItem {
+            objectName: "scenesDelete"
+            shown: browser.multiSelect
+            text: qsTr("Delete")
+            glyph: Theme.iconTrash
+            danger: true
+            onTriggered: {
+                const ids = sceneMenu.ids
+                confirm.ask(ids.length > 1 ? qsTr("Delete %n scene(s)?", "", ids.length)
+                                           : qsTr("Delete “%1”?").arg((Core.functions.find(f => f.id === ids[0]) || {}).name || ""),
+                            qsTr("They are also removed from their groups and racks."),
+                            qsTr("Delete"), () => ids.forEach(id => Core.deleteFunction(id)))
+            }
+        }
     }
 
     /** The menu of a folder (a right click on it, or its ⋯ button): the
@@ -708,9 +755,14 @@ Item {
             text: qsTr("Delete folder (its scenes stay)")
             glyph: Theme.iconTrash
             danger: true
-            onTriggered: Core.removeSceneFolder(folderMenu.folder)
+            onTriggered: {
+                const folder = folderMenu.folder
+                confirm.ask(qsTr("Delete the folder “%1”?").arg(folder), qsTr("Its scenes stay, out of any folder."),
+                            qsTr("Delete folder"), () => Core.removeSceneFolder(folder))
+            }
         }
     }
 
+    ConfirmDialog { id: confirm }
     TextPrompt { id: prompt }
 }

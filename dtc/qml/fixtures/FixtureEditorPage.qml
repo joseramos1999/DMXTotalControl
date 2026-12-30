@@ -54,6 +54,7 @@ Item {
         draft = def
         currentMode = 0
         dirty = false
+        channelList.positionViewAtBeginning()
     }
 
     /** What is being typed in a field goes into the draft first: the
@@ -187,7 +188,7 @@ Item {
                     clip: true
                     spacing: 3
                     model: Core.library.userFixtures
-                    ScrollBar.vertical: ScrollBar {}
+                    ScrollBar.vertical: AppScrollBar {}
 
                     delegate: Rectangle {
                         required property var modelData
@@ -262,8 +263,12 @@ Item {
                     iconGlyph: Theme.iconTrash
                     visible: page.draft.isUser && Core.library.userFixtures.some(f => f.manufacturer === page.draft.manufacturer && f.model === page.draft.model)
                     onClicked: {
-                        if (Core.library.deleteUserDefinition(page.draft.manufacturer, page.draft.model))
-                            page.load(Core.library.newDefinition())
+                        const maker = page.draft.manufacturer, model = page.draft.model
+                        confirm.ask(qsTr("Delete “%1” from your fixtures?").arg(model),
+                                    qsTr("Its definition is deleted from this computer. The shows that use it carry their own copy."), text, () => {
+                            if (Core.library.deleteUserDefinition(maker, model))
+                                page.load(Core.library.newDefinition())
+                        })
                     }
                 }
                 AppButton {
@@ -328,13 +333,13 @@ Item {
                         anchors { fill: parent; margins: 6 }
                         clip: true
                         spacing: 4
-                        model: page.draft.channels
-                        ScrollBar.vertical: ScrollBar {}
+                        ScrollBar.vertical: AppScrollBar {}
+                        KeepPlace { keeps: channelList; rows: page.draft.channels.length }
 
                         delegate: Rectangle {
                             id: chRow
-                            required property var modelData
                             required property int index
+                            readonly property var modelData: page.draft.channels[index] || ({ name: "", preset: "Custom", group: "", colour: "" })
                             readonly property bool custom: modelData.preset === "Custom"
                             width: channelList.width
                             height: custom ? 82 : 46
@@ -484,12 +489,12 @@ Item {
                             Layout.fillHeight: true
                             clip: true
                             spacing: 2
-                            ScrollBar.vertical: ScrollBar {}
+                            ScrollBar.vertical: AppScrollBar {}
 
                             readonly property var mode: page.draft.modes.length
                                 ? page.draft.modes[Math.min(page.currentMode, page.draft.modes.length - 1)] : ({ channels: [] })
                             // used channels in DMX order, then the unused ones
-                            model: mode.channels.concat(page.draft.channels.map((c, i) => i).filter(i => mode.channels.indexOf(i) < 0))
+                            KeepPlace { keeps: modeChannels; rows: modeChannels.mode.channels.concat(page.draft.channels.map((c, i) => i).filter(i => modeChannels.mode.channels.indexOf(i) < 0)) }
 
                             delegate: Rectangle {
                                 id: mcRow
@@ -621,6 +626,7 @@ Item {
     // takes the focus from a field, so that it gives its text (commitEdits)
     Item { id: focusSink }
 
+    ConfirmDialog { id: confirm }
     // another fixture opened over changes not saved
     Popup {
         id: discardDialog

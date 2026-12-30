@@ -59,7 +59,7 @@ As ferramentas da barra trabalham sobre a seleção:
 
 - **Editar um fixture**: selecione um e pressione **“Editar”** (ou clique duplo). Você pode mudar **Nome**, **Modo**, **Universo**, **Endereço** e **Número**, e pressionar **“Aplicar”**. Com outro modo, as cenas, cues, paletas e FX passam para os novos canais; a janela diz antes quantas mudam e o que se perde.
 - **Reendereçar vários**: selecione-os e pressione **“Reendereçar”**. Escolha **Universo**, **Endereço inicial** e **Intervalo**: eles recebem endereços consecutivos, na ordem em que você os selecionou (a dos números do plano).
-- **Arrastar na vista Canais**: escolha o universo no topo e arraste um fixture para outro endereço. A sombra aparece em verde se couber e em vermelho se os canais não estiverem livres. No topo aparece quantos dos 512 canais estão em uso. Clique duplo em um fixture o edita.
+- **Arrastar na vista Canais**: escolha o universo no topo e arraste um fixture para outro endereço. A sombra aparece em verde se couber e em vermelho se os canais não estiverem livres. No topo aparece quantos dos 512 canais estão em uso. Clique duplo em um fixture o edita. O botão direito abre o menu dele. Para levá-lo a outro universo, fique um momento sobre o botão desse universo sem soltá-lo.
 
 Os universos são criados e conectados às interfaces em [Saídas](salidas.md).
 
@@ -107,6 +107,7 @@ O painel **“Grupos de fixtures”** da esquerda os mostra com o número de fix
 
 - **“Renomear”**.
 - **“Mover para cima”** e **“Mover para baixo”**: movem o grupo na lista.
+- **“Adicionar a seleção”**: soma ao grupo os fixtures selecionados que ele não tinha.
 - **“Substituir pela seleção”**: o grupo passa a ter os fixtures selecionados.
 - **“Salvar a seleção aqui…”**: veja [Seleções](patch.md#seleções).
 - Padrões de seleção, na ordem do grupo: **“Selecionar os ímpares”**, **“Selecionar os pares”**, **“Selecionar em ordem inversa”**, **“Selecionar a primeira metade”**, **“Selecionar a segunda metade”**, **“Selecionar das pontas para o centro”** e **“Selecionar do centro para as pontas”**.
@@ -206,7 +207,7 @@ Para que o [Follow](programar.md#follow-apontar-para-um-ponto) aponte bem todos 
 
 Selecione fixtures e pressione **“Limites”**:
 
-- **Dimmer**, **Pan** e **Tilt**: a faixa permitida, de 0 a 100 %. Por exemplo, um dimmer que não passe de 80 % ou um tilt que não aponte para o público.
+- **Dimmer**, **Pan** e **Tilt**: a faixa permitida, de 0 a 100 %. Por exemplo, um dimmer que não passe de 80 % ou um tilt que não aponte para o público. Mova as extremidades ou digite os números.
 - **“Inverter pan”**, **“Inverter tilt”** e **“Trocar pan e tilt”** (para moving heads pendurados ao contrário ou girados). É uma correção física: faz esses moving heads se moverem como os outros, e o espelho de um FX não a leva em conta (consulte [O espelho](programar.md#o-espelho)). Com vários fixtures dos quais só alguns estão invertidos, aparece desligado com “(só alguns)”, como o botão da barra, e ao ativá-lo todos se invertem.
 - **“Redefinir”**: sem limites nem eixos invertidos ou trocados.
 - **“Proteger do grand master”**: o grand master não baixa nenhum dos canais dele, atue só sobre a intensidade ou sobre todos: a luz da plateia, um servidor de mídia, um hazer. Os masters de grupo, os dimmers de cena, o Blackout e o [fade para preto](directo.md#fade-para-preto) ainda o baixam. Com vários fixtures dos quais só alguns estão protegidos, aparece desligado com “(só alguns)”, e ao ligá-lo todos ficam protegidos. Também está no [menu do fixture](patch.md#selecionar), em **Ajustes**, como interruptor: ligado quando todos os selecionados estão protegidos e pela metade, com quantos (3/4), quando só alguns estão; ao clicar nele pela metade, todos são protegidos. Na lista, uma **âncora** depois do nome (“Protegido do grand master: não desce com ele”); no plano 2D, do Patch e de Programar, uma âncora no canto inferior esquerdo (numa barra, à direita dela). “Redefinir” não tira a proteção. Ela é salva com o show, em cada fixture, e [importar o patch de outro show](patch.md#importar-de-outro-show) a traz. O QLC+ não a lê: lá o grand master baixa o fixture.

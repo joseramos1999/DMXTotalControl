@@ -103,7 +103,7 @@ RowLayout {
             spacing: 2
             model: panel.params
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
             delegate: Rectangle {
                 id: paramRow
                 required property var modelData
@@ -180,9 +180,9 @@ RowLayout {
             Layout.preferredHeight: 1
             clip: true
             spacing: 2
-            model: Core.programmer.fxLayers
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
+            KeepPlace { keeps: runningList; rows: Core.programmer.fxLayers }
             delegate: Rectangle {
                 id: runRow
                 required property var modelData
@@ -408,7 +408,7 @@ RowLayout {
             clip: true
             contentHeight: fxColumn.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: AppScrollBar {}
             ColumnLayout {
                 id: fxColumn
                 width: parent.width - 12

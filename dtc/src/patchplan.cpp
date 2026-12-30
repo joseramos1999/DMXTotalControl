@@ -500,8 +500,19 @@ void PatchManager::placeBeside(const QList<QPair<quint32, quint32>> &made, int c
 
 void PatchManager::moveFixtures(const QVariantList &ids, qreal dx, qreal dy, qreal snap, bool front)
 {
+    const QList<quint32> fixtures = existing(m_doc, ids);
+    // all of them as far as the first one that gets to an edge (from the
+    // front, to the floor): they keep their places among them
+    const QSizeF stage = stageSize();
+    const qreal low = front ? -100000.0 : 0.0, high = front ? 0.0 : stage.height();
+    for (quint32 id : fixtures)
+    {
+        const QPointF p = position(id, front);
+        dx = qBound(qMin(0.0, -p.x()), dx, qMax(0.0, stage.width() - p.x()));
+        dy = qBound(qMin(0.0, low - p.y()), dy, qMax(0.0, high - p.y()));
+    }
     QHash<quint32, QPointF> positions;
-    for (quint32 id : existing(m_doc, ids))
+    for (quint32 id : fixtures)
     {
         QPointF p = position(id, front) + QPointF(dx, dy);
         if (snap > 0)

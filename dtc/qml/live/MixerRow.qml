@@ -55,7 +55,8 @@ Flickable {
     contentHeight: height
     flickableDirection: Flickable.HorizontalFlick
     boundsBehavior: Flickable.StopAtBounds
-    ScrollBar.horizontal: ScrollBar {}
+    ScrollBar.horizontal: AppScrollBar {}
+    SideWheel { scrolls: row }
 
     Row {
         id: strips

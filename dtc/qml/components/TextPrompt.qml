@@ -21,6 +21,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import DMXTotalControl
+import DMXTotalControl.Backend
 
 /** Ask for a line of text: ask(title, initialText, callback) */
 Popup {
@@ -50,6 +51,8 @@ Popup {
     anchors.centerIn: parent
     width: 380
     modal: true
+    // (a click outside doesn't lose what was typed)
+    closePolicy: Popup.CloseOnEscape
     padding: 18
 
     background: Rectangle { radius: Theme.radius; color: Theme.surface; border.color: Theme.borderStrong }
@@ -57,6 +60,8 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 12
         Text {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
             text: prompt.title
             color: Theme.text
             font.pixelSize: Theme.fontLarge
@@ -64,12 +69,13 @@ Popup {
         }
         TextField {
             id: field
+            objectName: "textPromptField"
             Layout.fillWidth: true
             color: Theme.text
             background: Rectangle { radius: Theme.radiusSmall; color: Theme.background; border.color: field.activeFocus ? Theme.accent : Theme.border }
             onAccepted: prompt.accept()
             // Esc cancels: before the Esc of the window (Stop all) takes it
-            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape
+            Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Escape && !Core.stopFading
             Keys.onEscapePressed: prompt.close()
         }
         RowLayout {

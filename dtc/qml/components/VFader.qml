@@ -68,7 +68,8 @@ Slider {
     }
 
     TapHandler {
-        onDoubleTapped: control.userSet(control.resetValue)
+        // (after the slider has seen the release: it would take it back to the pointer)
+        onDoubleTapped: Qt.callLater(control.userSet, control.resetValue)
     }
 
     /** A right click on it (x, y: where, in its own coordinates): only the
@@ -81,6 +82,8 @@ Slider {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons & ~Qt.LeftButton
+        // (TouchMenu: a finger still on a fader holds its level)
+        readonly property bool holdStays: true
         onClicked: (ev) => {
             if (ev.button === Qt.RightButton)
                 control.contextClicked(ev.x, ev.y)

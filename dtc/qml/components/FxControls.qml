@@ -236,11 +236,30 @@ ColumnLayout {
                 onMoved: controls.edit({ bpm: controls.sliderToBpm(value) })
             }
             Value {
+                objectName: "fxSpeed"
                 Layout.preferredWidth: 62
                 Layout.minimumWidth: 62
+                readonly property real bpm: Math.round((controls.fx.bpm || 0) * 10) / 10
                 text: controls.mixed("bpm") ? qsTr("mixed")
                       : controls.fx.syncBpm ? (controls.tappedBpm > 0 ? Math.round(controls.tappedBpm) + " BPM" : qsTr("show"))
-                      : (controls.fx.bpm || 0) === 0 ? qsTr("stop") : Math.round(controls.fx.bpm || 0) + " BPM"
+                      : bpm === 0 ? qsTr("stop") : (bpm < 100 ? bpm.toLocaleString(Qt.locale(), "f", bpm % 1 === 0 ? 0 : 1) : Math.round(bpm)) + " BPM"
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !controls.fx.syncBpm
+                    hoverEnabled: true
+                    ToolTip.text: qsTr("%1 BPM: double click to type it").arg(parent.bpm.toLocaleString(Qt.locale(), "f", parent.bpm % 1 === 0 ? 0 : 1))
+                    ToolTip.visible: containsMouse
+                    ToolTip.delay: 700
+                    onDoubleClicked: {
+                        promptLoader.active = true
+                        promptLoader.item.ask(qsTr("Speed (0 to 360 BPM)"), String(parent.bpm), (text) => {
+                            const bpm = Theme.parseNumber(text, -1)
+                            if (bpm >= 0)
+                                controls.edit({ bpm: Math.min(360, bpm) })
+                        })
+                    }
+                }
+                Loader { id: promptLoader; active: false; sourceComponent: Component { TextPrompt {} } }
             }
 
             // the fixtures without a dimmer: the level their colour is dimmed from
