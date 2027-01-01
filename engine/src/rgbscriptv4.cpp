@@ -280,7 +280,9 @@ void RGBScript::rgbMapSetColors(const QVector<uint> &colors)
 {
     if (s_jsThread != NULL && QThread::currentThread() != s_jsThread)
     {
-        QMetaObject::invokeMethod(s_jsThread->engine, [this, colors]{ return rgbMapSetColors(colors);}, Qt::QueuedConnection);
+        // DMX Total Control: waits, like every other call (left in the queue, it
+        // would use this script after its matrix deletes it)
+        QMetaObject::invokeMethod(s_jsThread->engine, [this, colors]{ return rgbMapSetColors(colors);}, Qt::BlockingQueuedConnection);
         return;
     }
 

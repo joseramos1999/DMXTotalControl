@@ -22,6 +22,7 @@
 #include <QSignalSpy>
 #include <QBuffer>
 #include <QtTest>
+#include <QTemporaryDir>
 
 #include "zonemanager.h"
 #include "zone.h"
@@ -31,6 +32,7 @@
 #include "showfunction.h"
 #include "fixture.h"
 #include "mastertimer.h"
+#include "rgbscriptv4.h"
 #include "doc.h"
 
 class Zone_Test : public QObject
@@ -59,6 +61,7 @@ private slots:
     void idsNeverGivenTwice();
     void movedScenePlaysOn();
     void startsAgainWhereAsked();
+    void scriptColoursNotLeftPending();
 
 private:
     quint32 addScene(const QString &name);
@@ -110,6 +113,30 @@ void Zone_Test::movedScenePlaysOn()
     b->letGo(m_scenes[0]);
     QTRY_VERIFY(f->isRunning() == false);
     QCOMPARE(b->activeCount(), 1);
+}
+
+/** The colours of a script are set when the call ends: one left pending would
+ *  use the script after its matrix deletes it (another effect, a deleted
+ *  scene) */
+void Zone_Test::scriptColoursNotLeftPending()
+{
+    QTemporaryDir dir;
+    QFile file(dir.filePath("slow.js"));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("(function() { var a = { apiVersion: 3, name: 'Slow', acceptColors: 2, properties: [] };"
+               "a.rgbMapSetColors = function(c) { var end = Date.now() + 100; while (Date.now() < end) {} };"
+               "a.rgbMapStepCount = function(w, h) { return 1; };"
+               "a.rgbMap = function(w, h, rgb, step) { return [[rgb]]; };"
+               "return a; })()");
+    file.close();
+    RGBScript script(m_doc);
+    QVERIFY(script.load(file.fileName()));
+
+    QElapsedTimer clock;
+    clock.start();
+    script.rgbMapSetColors({ 0xff0000, 0x00ff00 });
+    const qint64 took = clock.elapsed();
+    QVERIFY2(took >= 90, qPrintable(QString::number(took)));
 }
 
 /** Stopped and started again from somewhere else before its next frame (a

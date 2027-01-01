@@ -404,6 +404,7 @@ Además de lo de esta sección, la v1.2.0 lleva la parte 2 del plan (fiabilidad)
 La v1.3.0 lleva lo que está marcado más abajo en «Siguiente» y en las partes 3 a 6 del plan y no estaba en la v1.2.0. Además:
 
 - [x] **Pulsar en la regla de una super escena que suena va a ese momento**: el motor empezaba otra vez desde el principio lo que se volvía a lanzar en otro punto sin haber parado; lo mismo con los bloques tras un salto de timecode. Pruebas: 1 nueva del motor (20 en total en las de los grupos) y la de pantalla de la línea de tiempo, que no esperaba a que sonara.
+- [x] **Un Colour FX no usa un script ya borrado**: cambiar sus colores dejaba el encargo en la cola del motor de scripts sin esperar, y si el efecto se cambiaba o se borraba antes de que le tocara, trabajaba sobre memoria liberada. Ahora espera, como las demás llamadas al script. Pruebas: 1 nueva del motor (21 en total en las de los grupos; 1220 en todo, 8 omitidas).
 
 ## v1.4 — Hardware y bibliotecas (pendiente)
 
