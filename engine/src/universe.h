@@ -45,6 +45,7 @@ class QLCInputProfile;
 class ChannelModifier;
 class InputOutputMap;
 class GenericFader;
+class FadeChannel;
 class QLCIOPlugin;
 class GrandMaster;
 class OutputPatch;
@@ -264,6 +265,33 @@ protected:
     int m_currentFaderPriority;
     QVector<int> m_htpPriority;
     bool htpWins(int address, quint32 value, quint32 currentValue);
+
+    /** DMX Total Control: «Fijar»: how much of a movement goes over the
+     *  position of each address (1: all of it, 0: a scene holds it still), as
+     *  this frame has it so far and at the end of the last one, and the
+     *  function priority of the scene that holds it: the movements above
+     *  that one go on ($was: in the last frame, for what goes on after it) */
+    struct Hold
+    {
+        qreal free = 1.0;
+        qreal last = 1.0;
+        int priority = -1;
+        int was = -1;
+    };
+    QVector<Hold> m_holds = QVector<Hold>(UNIVERSE_SIZE);
+    /** Whether any address isn't free (none: nothing to work out) */
+    bool m_holding = false;
+
+public:
+    /** DMX Total Control: the fader that writes now sends $fc, a position, to
+     *  $address: a scene that holds it still ($held), or one that lets it
+     *  move, as far as its fade is ($progress, 0 to 1). $leaving: on its way
+     *  out, to what the faders below left. $level: how much of it is mixed
+     *  with them. Returns how much of a movement goes over it */
+    qreal holdPosition(quint32 address, FadeChannel &fc, bool held, bool leaving, qreal progress, qreal level = 1.0);
+    /** DMX Total Control: how much of its movement (0 to 1) the fader that
+     *  writes now may add to $address */
+    qreal moveLevel(quint32 address) const;
 
     /************************************************************************
      * Patches

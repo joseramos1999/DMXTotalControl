@@ -46,7 +46,8 @@ public:
     /**
      * { rows: [{ key, kind: "scene", "cue" or "palette", name, type, group,
      *   cue, cueName (a cue), code, uses (a palette), channels, fx: how many of
-     *   what the programmer changes it has, top: how many of its channels and
+     *   what the programmer changes it has, held: how many of its heads the
+     *   programmer holds still and it doesn't (only a scene), top: how many of its channels and
      *   FX the stage shows, under the programmer }], left: the channels and FX
      *   of the programmer that nothing in rows takes: nothing that plays has
      *   them, or they are of a protected special effect (an update never
@@ -76,18 +77,21 @@ private:
         int palette = -1;
         QSet<Cuelist::Key> channels;
         QSet<Cuelist::FxKey> fx;
+        /** «Fijar»: the pan and tilt of the heads it doesn't hold still yet */
+        QSet<Cuelist::Key> held;
     };
     /** What a scene, or the cue $cue of a cuelist, has. False: it isn't there */
     bool read(quint32 function, quint32 cue, QMap<Cuelist::Key, uchar> &values, QHash<Cuelist::Key, int> &refs,
               QList<FXScene::Layer> &fx) const;
     void updateScene(quint32 id, const QHash<Cuelist::Key, uchar> &values, const QHash<Cuelist::Key, int> &refs,
-                     const QList<FXScene::Layer> &ownFx, const QList<FXScene::Layer> &fx);
+                     const QList<FXScene::Layer> &ownFx, const QList<FXScene::Layer> &fx, const QSet<quint32> &held);
 
     DtcCore *m_core;
     QList<Target> m_targets;
     /** What the programmer has and something that plays has the same */
     QSet<Cuelist::Key> m_same;
     QSet<Cuelist::FxKey> m_sameFx;
+    QSet<quint32> m_sameHeld;
 };
 
 #endif

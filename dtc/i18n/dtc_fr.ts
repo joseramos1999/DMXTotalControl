@@ -17147,6 +17147,10 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Déverrouiller tous les fixtures</translation>
     </message>
     <message>
+        <source>Held: the movements don&apos;t move it</source>
+        <translation>Fixée&#xa0;: les mouvements ne la bougent pas</translation>
+    </message>
+    <message>
         <source>Its definition is missing: %1 · mode %2</source>
         <translation>Sa définition manque&#xa0;: %1 · mode %2</translation>
     </message>
@@ -18449,6 +18453,18 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>Faites glisser sur la grille pour ouvrir l’éventail&#xa0;: en travers, le pan&#xa0;; de haut en bas, le tilt</translation>
     </message>
     <message>
+        <source>Hold</source>
+        <translation>Fixer</translation>
+    </message>
+    <message>
+        <source>The movements with the same priority or less don&apos;t move the selected heads. It is recorded with the scene</source>
+        <translation>Les mouvements de même priorité ou de priorité inférieure ne bougent pas les lyres sélectionnées. S’enregistre avec la scène</translation>
+    </message>
+    <message>
+        <source>Give the heads a pan or a tilt first: the position they stay in</source>
+        <translation>Donnez d’abord un pan ou un tilt aux lyres&#xa0;: la position où elles restent</translation>
+    </message>
+    <message>
         <source>Height of the point</source>
         <translation>Hauteur du point</translation>
     </message>
@@ -19278,6 +19294,13 @@ Ajoutez-en sur la page Patch.</translation>
         <translation>
             <numerusform>%n FX</numerusform>
             <numerusform>%n FX</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) held</source>
+        <translation>
+            <numerusform>%n lyre fixée</numerusform>
+            <numerusform>%n lyres fixées</numerusform>
         </translation>
     </message>
     <message numerus="yes">

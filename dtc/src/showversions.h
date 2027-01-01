@@ -61,6 +61,7 @@ class QThread;
  * super scene on the timecode (Timecode, TimecodeOffset): on its own clock.
  * And the times per attribute of a scene (AttributeTimes): its own fades.
  * And the DMX inputs mixed in (DmxInputs): without them.
+ * And the heads a scene holds still under the movements (Held): they move.
  * Not raised by a new type of section of the SHOW («Paletas», ola 4): an
  * older version (1.1.2 too) keeps a section of a type it doesn't know with
  * every attribute, shows it empty and saves it back as it was.

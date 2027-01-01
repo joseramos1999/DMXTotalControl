@@ -210,6 +210,10 @@ public:
     void setKeepsModulated(bool keep) { m_keepsModulated.store(keep, std::memory_order_relaxed); }
     bool keepsModulated() const { return m_keepsModulated.load(std::memory_order_relaxed); }
 
+    /** DMX Total Control: the fixtures whose pan and tilt its scene holds
+     *  still (Function::heldFixtures) */
+    void setHeldFixtures(const QSet<quint32> &fixtures);
+
 signals:
     /** Signal emitted when monitoring is enabled.
      *  Data is preGM and includes the whole universe */
@@ -234,6 +238,7 @@ private:
     QHash<quint32, QSharedPointer<FadeChannel>> m_channelCache;
     std::atomic<bool> m_mayFire { false };   // DMX Total Control
     std::atomic<bool> m_keepsModulated { false };   // DMX Total Control
+    QSet<quint32> m_held;   // DMX Total Control: with m_channelsLock
 
     FadeChannel &channelFaderLocked(const Doc *doc, Universe *universe, quint32 fixtureID, quint32 channel);
 

@@ -346,6 +346,14 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
             continue;
         }
 
+        // DMX Total Control: «Fijar»: whoever sends a pan or a tilt says
+        // whether the movements over it go on, as far as its fade is
+        const bool position = flags & FadeChannel::Position;
+        const auto hold = [&](quint32 at, qreal progress, qreal level = 1.0) {
+            const bool leaving = (flags & FadeChannel::SetTarget) || fc.modulationLeaving();
+            return position ? universe->holdPosition(at, fc, m_held.contains(fc.fixture()), leaving, progress, level) : 1.0;
+        };
+
         // DMX Total Control: fading out, the target is what the faders below
         // write, every frame: a real crossfade to what's below, even when it
         // moves, and with a higher priority it doesn't drop to zero first.
@@ -366,7 +374,10 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
             const quint32 out = mixBelow(fc, valueBelow(universe, address, channelCount), compIntensity);
             fc.setModulatedOutput(out);
             for (int i = 0; i < channelCount; i++)
+            {
                 universe->write(int(address) + i, uchar(out >> (8 * (channelCount - 1 - i))), true);
+                hold(address + i, fc.progress(), compIntensity);
+            }
             if (leaves(flags, fc))
                 it.remove();
             continue;
@@ -404,6 +415,8 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
             if (below)
             {
                 base = under();
+                if (position)
+                    offset = qRound64(qreal(offset) * universe->moveLevel(address));
             }
             else
             {
@@ -416,6 +429,14 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
                     fc.nextStep(elapsedMs);
                 base = (flags & FadeChannel::Intensity) && (flags & FadeChannel::SetTarget) == 0
                            ? fc.current(compIntensity) : fc.current();
+                // (its own wave as any other: over a head held below, it
+                // comes and goes with the base)
+                const qreal progress = fc.modulationLeaving() ? 1.0 - level : fc.progress();
+                const qreal free = hold(address, progress);
+                if (wide)
+                    hold(fine, progress);
+                if (free < 1.0)
+                    offset = qRound64(qreal(offset) * free);
             }
             // the fader of an intensity scales its effect too
             if (flags & FadeChannel::Intensity)
@@ -490,6 +511,10 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
             }
         }
 
+        if ((flags & (FadeChannel::Relative | FadeChannel::Fine)) == 0)
+            for (int i = 0; i < channelCount; i++)
+                hold(address + i, fc.progress());
+
         //qDebug() << "[GenericFader] >>> uni:" << universe->id() << ", address:" << address << ", value:" << value << "int:" << compIntensity;
         if (flags & FadeChannel::Override)
         {
@@ -503,7 +528,18 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
         }
         else if (flags & FadeChannel::Relative)
         {
+            const qreal free = position ? universe->moveLevel(address) : 1.0;
+            if (free < 1.0)
+            {
+                const qint64 zero = channelCount == 1 ? RELATIVE_ZERO_8BIT : RELATIVE_ZERO_16BIT;
+                value = quint32(zero + qRound64(qreal(qint64(value) - zero) * free));
+            }
             universe->writeRelative(address, value, channelCount);
+        }
+        else if ((flags & FadeChannel::Fine) && universe->moveLevel(address) < 1.0)
+        {
+            // DMX Total Control: a relative movement sends its fine byte whole:
+            // a head held still, or on its way, keeps the one below
         }
         else if (flags & FadeChannel::Flashing)
         {
@@ -533,6 +569,12 @@ void GenericFader::write(Universe *universe, uint elapsedMs)
         m_fadeOut = false;
         requestDelete();
     }
+}
+
+void GenericFader::setHeldFixtures(const QSet<quint32> &fixtures)
+{
+    QWriteLocker l(&m_channelsLock);
+    m_held = fixtures;
 }
 
 qreal GenericFader::intensity() const

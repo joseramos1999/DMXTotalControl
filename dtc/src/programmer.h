@@ -83,6 +83,9 @@ class Programmer : public QObject
     Q_PROPERTY(QVariantMap colour READ colour NOTIFY channelsChanged)
     /** The fan of the position of the selection: { pan, tilt (-1..1), mode } */
     Q_PROPERTY(QVariantMap positionFan READ positionFan NOTIFY channelsChanged)
+    /** DMX Total Control: «Fijar»: the fixtures whose pan and tilt the scene
+     *  it records holds still under the movements (Function::heldFixtures) */
+    Q_PROPERTY(QVariantList heldFixtures READ heldFixtures NOTIFY valuesChanged)
     Q_PROPERTY(QVariantMap aim READ aim NOTIFY aimChanged)
     Q_PROPERTY(QVariantList fxLayers READ fxLayers NOTIFY fxChanged)
     Q_PROPERTY(QVariantList fxParams READ fxParams NOTIFY fxParamsChanged)
@@ -234,8 +237,17 @@ public:
      *  a fan, the fixtures go there and keep their fan around it */
     Q_INVOKABLE void setPosition(qreal x, qreal y);
     /** { available, x, y, points: [{ x, y }] the position of each fixture
-     *  of the selection with pan or tilt }; with a fan, x and y are its centre */
+     *  of the selection with pan or tilt }; with a fan, x and y are its centre.
+     *  DMX Total Control: canHold (some has a value of its pan or tilt), held
+     *  (all of those are held), someHeld, loose (some pan or tilt of the
+     *  selection has no value: nothing holds it) */
     QVariantMap position() const;
+    QVariantList heldFixtures() const;
+    /** DMX Total Control: «Fijar»: the fixtures of the selection with a value
+     *  of their pan or tilt are held, or not. Released, they are no more */
+    Q_INVOKABLE void setPositionHeld(bool held);
+    /** DMX Total Control: the ones held with a pan or a tilt among $keys */
+    QSet<quint32> heldAmong(const QList<QPair<quint32, quint32>> &keys) const;
     QVariantMap colour() const;
 
     /**
@@ -364,7 +376,7 @@ public:
      *  whatever it was (it keeps its ID and its settings) */
     bool writeScene(quint32 sceneId, bool withFx, const QMap<QPair<quint32, quint32>, uchar> &values,
                     const QList<quint32> &fixtures, const QList<FXScene::Layer> &layers,
-                    const QHash<QPair<quint32, quint32>, int> &refs);
+                    const QHash<QPair<quint32, quint32>, int> &refs, const QSet<quint32> &held);
     /** Snapshot: the live edits into an existing scene, over its values on the same channels */
     Q_INVOKABLE bool mergeIntoScene(quint32 sceneId);
     /** Snapshot: everything that leaves the software, on every fixture with light or values,
@@ -385,10 +397,12 @@ public:
      * would record them) and the palettes of its values. $fixtures are
      * selected in that order, then (with $others) the other fixtures with
      * values or FX.
-     * It is not a clear(): cleared() is not emitted
+     * It is not a clear(): cleared() is not emitted. DMX Total Control:
+     * $held, the fixtures it holds still
      */
     void loadState(const QMap<QPair<quint32, quint32>, uchar> &values, const QList<quint32> &fixtures,
-                   const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs, bool others = true);
+                   const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs, bool others = true,
+                   const QSet<quint32> &held = QSet<quint32>());
     /** Put $parts of a look over what the programmer holds (the FX, instead
      *  of its FX): the rest of it stays, and the selection (none: what
      *  came). @return false: the look has none */
@@ -702,6 +716,11 @@ private:
     QList<quint32> m_selection;
     /** Programmer values by (fixture, channel) */
     QMap<QPair<quint32, quint32>, uchar> m_values;
+    /** DMX Total Control: «Fijar» (only fixtures with a pan or a tilt in
+     *  m_values) */
+    QSet<quint32> m_held;
+    /** The ones of $fixtures with a pan or a tilt among $keys */
+    QSet<quint32> positioned(const QSet<quint32> &fixtures, const QList<QPair<quint32, quint32>> &keys) const;
     bool m_blind;
     /** From the last previewFrames() */
     QElapsedTimer m_previewClock;
@@ -717,9 +736,10 @@ private:
         QHash<QPair<quint32, quint32>, int> refs;
         QList<FXScene::Layer> fx;
         QSet<int> shared;
+        QSet<quint32> held;
         bool operator==(const Look &other) const
         {
-            return values == other.values && refs == other.refs && fx == other.fx;
+            return values == other.values && refs == other.refs && fx == other.fx && held == other.held;
         }
     };
     Look look() const;

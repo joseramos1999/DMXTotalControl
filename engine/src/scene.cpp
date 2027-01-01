@@ -186,6 +186,15 @@ void Scene::setValue(quint32 fxi, quint32 ch, uchar value)
     setValue(SceneValue(fxi, ch, value), false, false);
 }
 
+void Scene::setHeldFixtures(const QSet<quint32> &fixtures)
+{
+    Function::setHeldFixtures(fixtures);
+    QMutexLocker locker(&m_valueListMutex);
+    for (const QSharedPointer<GenericFader> &fader : std::as_const(m_fadersMap))
+        if (fader.isNull() == false)
+            fader->setHeldFixtures(fixtures);
+}
+
 void Scene::unsetValue(quint32 fxi, quint32 ch)
 {
     if (!m_fixtures.contains(fxi))
@@ -357,6 +366,7 @@ QList<quint32> Scene::channelGroups()
 
 void Scene::slotFixtureRemoved(quint32 fxi_id)
 {
+    Function::slotFixtureRemoved(fxi_id);
     bool hasChanged = false;
 
     QMutableMapIterator <SceneValue, uchar> it(m_values);
@@ -717,6 +727,7 @@ void Scene::writeDMX(MasterTimer *timer, QList<Universe *> ua)
                     fader->setParentFunctionID(id());
                     // DMX Total Control: a scene of the show may fire a special effect
                     fader->setMayFire(id() != Function::invalidId());
+                    fader->setHeldFixtures(heldFixtures());
                     m_fadersMap[universe] = fader;
                 }
 
@@ -762,6 +773,7 @@ void Scene::processValue(MasterTimer *timer, QList<Universe*> ua, uint fadeIn, c
         fader->setParentFunctionID(id());
         // DMX Total Control: a scene of the show may fire a special effect
         fader->setMayFire(id() != Function::invalidId());
+        fader->setHeldFixtures(heldFixtures());
         fader->setParentIntensity(getAttributeValue(ParentIntensity));
         fader->setHandleSecondary(true);
         m_fadersMap[universe->id()] = fader;

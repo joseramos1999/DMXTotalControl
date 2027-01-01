@@ -30,6 +30,7 @@
 #include <QList>
 #include <QIcon>
 #include <QMap>
+#include <QSet>
 
 #include <array>
 
@@ -1169,6 +1170,12 @@ public:
     /** What a fade of $fade ms (the scene's) lasts with them, delays included */
     uint attributeLength(uint fade, bool out) const;
 
+    /** DMX Total Control: «Fijar»: the fixtures whose pan and tilt a static or
+     *  FX scene holds still: while it plays, no movement of its priority or
+     *  lower moves them (only the ones it has a pan or a tilt of) */
+    virtual void setHeldFixtures(const QSet<quint32> &fixtures);
+    QSet<quint32> heldFixtures() const;
+
     /** Live speed: 2 plays twice as fast, 0.5 half as fast. Not saved */
     void setSpeedFactor(qreal factor);
     qreal speedFactor() const;
@@ -1260,6 +1267,9 @@ private:
     std::array<AttributeTime, 4> m_attributeTimes;
     qreal m_attributeScale = 1.0;
     bool m_ownFadeOuts = true;
+    /** (the timer thread reads them when it starts) */
+    mutable QMutex m_heldMutex;
+    QSet<quint32> m_held;
 
     qreal m_speedFactor;
     qreal m_motionSpeed = 1.0;

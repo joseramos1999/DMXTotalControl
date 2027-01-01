@@ -30,6 +30,7 @@ import DMXTotalControl.Backend
  * from where it is, in the order of the selection; with «Fan» on, a drag on
  * the grid opens it (across the pan, up and down the tilt). With «Follow»
  * on, a point picked on the stage plan instead: every moving head aims there.
+ * «Hold»: no movement moves the selected heads while their scene plays.
  */
 RowLayout {
     id: xy
@@ -165,12 +166,31 @@ RowLayout {
             resetValue: 0.5
             onMoved: Core.programmer.setPosition(value, xy.py)
         }
-        Text {
+        // (with the numbers: a fourth button in the row below would make the
+        // panel wider than the narrowest window)
+        RowLayout {
             Layout.leftMargin: tiltSlider.width + 6
-            text: qsTr("Pan %1%   Tilt %2%").arg(Math.round(xy.px * 100)).arg(Math.round(xy.py * 100))
-            color: Theme.textDim
-            font.family: Theme.monoFamily
-            font.pixelSize: Theme.fontSmall
+            spacing: 12
+            Text {
+                text: qsTr("Pan %1%   Tilt %2%").arg(Math.round(xy.px * 100)).arg(Math.round(xy.py * 100))
+                color: Theme.textDim
+                font.family: Theme.monoFamily
+                font.pixelSize: Theme.fontSmall
+            }
+            AppButton {
+                objectName: "holdPosition"
+                text: qsTr("Hold")
+                iconGlyph: Theme.iconLock
+                implicitHeight: 28
+                enabled: !!xy.position.canHold
+                highlighted: !!xy.position.held && !xy.position.loose
+                partial: !!xy.position.someHeld && !highlighted
+                onClicked: Core.programmer.setPositionHeld(!xy.position.held)
+                ToolTip.text: enabled ? qsTr("The movements with the same priority or less don't move the selected heads. It is recorded with the scene")
+                                      : qsTr("Give the heads a pan or a tilt first: the position they stay in")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+            }
         }
         Row {
             Layout.leftMargin: tiltSlider.width + 6

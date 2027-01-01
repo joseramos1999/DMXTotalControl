@@ -859,6 +859,7 @@ Item {
                         fixtures: Core.patch.fixtures
                         selection: Core.programmer.selection
                         marked: Core.programmer.stepFixtures
+                        heldIds: Core.programmer.heldFixtures
                         // groups isolated: the other fixtures locked, as on the plan of the Patch
                         lockedIds: page.lockedIds
                         lockGroups: page.isolatedNames

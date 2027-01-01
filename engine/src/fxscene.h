@@ -254,6 +254,8 @@ public:
 
     Function *createCopy(Doc *doc, bool addToDoc = true) override;
     bool copyFrom(const Function *function) override;
+    /** @reimp DMX Total Control: its own layers don't move them either */
+    void setHeldFixtures(const QSet<quint32> &fixtures) override;
 
     /*********************************************************************
      * Contents

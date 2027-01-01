@@ -315,6 +315,19 @@ QHash<QPair<quint32, quint32>, uchar> FXScene::values() const
     return m_values;
 }
 
+void FXScene::setHeldFixtures(const QSet<quint32> &fixtures)
+{
+    if (fixtures == heldFixtures())
+        return;
+    {
+        QMutexLocker locker(&m_mutex);
+        keepLookLocked();
+    }
+    Function::setHeldFixtures(fixtures);
+    QMutexLocker locker(&m_mutex);
+    m_targetsDirty = true;
+}
+
 void FXScene::setValue(quint32 fixture, quint32 channel, uchar value)
 {
     {
@@ -639,6 +652,7 @@ qreal FXScene::loopBeats(qreal longest) const
 
 void FXScene::slotFixtureRemoved(quint32 fxi_id)
 {
+    Function::slotFixtureRemoved(fxi_id);
     {
         QMutexLocker locker(&m_mutex);
         removeFixturesLocked([fxi_id](quint32 fixture) { return fixture == fxi_id; });
@@ -2592,6 +2606,7 @@ void FXScene::buildTargets()
             if (const Fixture *fxi = doc()->fixture(fid))
                 m_patchStamps.insert(fid, PatchStamp::of(fxi));
     QSet<QPair<quint32, quint32>> modulated;
+    const QSet<quint32> held = heldFixtures();
     // DMX Total Control: the fixtures a virtual dimmer dims already
     QSet<quint32> scaled;
 
@@ -2651,6 +2666,9 @@ void FXScene::buildTargets()
                 t.channel = channels.at(k);
                 t.fine = fines.at(k);
                 if (modulated.contains(qMakePair(t.fixture, t.channel)))
+                    continue;
+                // DMX Total Control: «Fijar»: the scene holds its own position
+                if (held.contains(t.fixture) && isMotion(param) && m_values.contains(qMakePair(t.fixture, t.channel)))
                     continue;
                 // DMX Total Control: a fine channel past the end of the
                 // universe (a fixture across two of them) is left alone: the
@@ -2951,6 +2969,7 @@ QSharedPointer<GenericFader> FXScene::getFader(Universe *universe, bool relative
         // fire a special effect, never its layers (Modulated); the FX of the
         // programmer, not in the show, never does
         fader->setMayFire(id() != Function::invalidId());
+        fader->setHeldFixtures(heldFixtures());
         fader->setHandleSecondary(true);
         // DMX Total Control: its FX go on moving as they fade out (writeDMX)
         fader->setKeepsModulated(true);
@@ -3290,6 +3309,10 @@ void FXScene::write(MasterTimer *timer, QList<Universe *> universes)
         // on moving as it goes there (the look before it moves it)
         QList<Target> old = m_targets;
         buildTargets();
+        const QSet<quint32> held = heldFixtures();
+        for (const QSharedPointer<GenericFader> &fader : std::as_const(m_fadersMap))
+            if (fader.isNull() == false)
+                fader->setHeldFixtures(held);
         for (const Target &o : std::as_const(old))
         {
             // DMX Total Control: of the same kind, modulated (a layer or a

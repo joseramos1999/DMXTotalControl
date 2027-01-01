@@ -139,6 +139,7 @@ Chaque scène a une priorité de 0 à 10 ; les nouvelles prennent celle que vou
 - La scène de **priorité la plus haute commande tous les canaux qu’elle touche**, zéros compris : une scène rouge de priorité 8 sur une bleue de priorité 5 donne du rouge, pas du magenta.
 - À **priorité égale**, sur les canaux d’intensité (dimmer, RGB…) elles se mélangent et la valeur la plus haute l’emporte ; sur les autres canaux, le **dernier changement** l’emporte : la dernière scène lancée ou le dernier GO d’une cuelist qui a changé ce canal. Ce qu’une cuelist ne fait que garder des cues précédentes, elle ne le reprend pas.
 - Si vous changez la priorité d’une scène qui joue, elle s’applique immédiatement.
+- Un mouvement s’ajoute à la position qui se trouve en dessous. Pour qu’il ne bouge pas certaines lyres, [fixez-les](programar.md#fixer-des-lyres-immobiles-et-les-autres-en-mouvement) dans la scène de la position.
 - Quand vous libérez une scène de priorité plus haute avec un fondu, elle fait un fondu vers ce qu’il y a en dessous.
 - **Le programmeur prime sur tout**, intensités comprises. Dans Options, vous pouvez baisser la priorité des modifications en direct.
 

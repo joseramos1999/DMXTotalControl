@@ -604,6 +604,18 @@ void FixtureClone::giveLayers(QList<FXScene::Layer> &layers, Pairs &pairs, QSet<
                 shared->insert(it.value());
 }
 
+void FixtureClone::giveHeld(QSet<quint32> &held, const Pairs &pairs)
+{
+    const QSet<quint32> were = held;
+    for (quint32 taker : pairs.takers)
+    {
+        if (were.contains(pairs.sourceOf.value(taker)))
+            held.insert(taker);
+        else
+            held.remove(taker);
+    }
+}
+
 bool FixtureClone::give(EffectEditor::Look &look, Pairs &pairs) const
 {
     const QSet<quint32> &sources = pairs.sources;
@@ -651,6 +663,7 @@ bool FixtureClone::give(EffectEditor::Look &look, Pairs &pairs) const
         return false;
     giveValues(look.values, look.refs, QMap<Key, uchar>(look.values), pairs);
     giveLayers(look.fx, pairs);
+    giveHeld(look.held, pairs);
     for (quint32 taker : std::as_const(pairs.takers))
         if (look.fixtures.contains(pairs.sourceOf.value(taker)) && look.fixtures.contains(taker) == false)
             look.fixtures.append(taker);
@@ -1127,6 +1140,7 @@ int FixtureClone::toProgrammer(const QList<quint32> &from)
         return 0;
     giveValues(look.values, look.refs, QMap<Key, uchar>(look.values), who);
     giveLayers(look.fx, who, &look.shared);
+    giveHeld(look.held, who);
     programmer->putLook(look);
     return count;
 }

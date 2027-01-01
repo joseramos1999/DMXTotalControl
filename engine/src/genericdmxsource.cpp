@@ -255,8 +255,20 @@ void GenericDMXSource::writeDMX(MasterTimer* timer, QList<Universe *> ua)
 
 QSharedPointer<GenericFader> GenericDMXSource::newFader(Universe *universe) const
 {
-    return m_priority < 0 ? universe->requestFader(Universe::Override)
-                          : universe->requestFader(Universe::Auto, m_priority, true);
+    const QSharedPointer<GenericFader> fader = m_priority < 0 ? universe->requestFader(Universe::Override)
+                                                              : universe->requestFader(Universe::Auto, m_priority, true);
+    fader->setHeldFixtures(m_held);
+    return fader;
+}
+
+void GenericDMXSource::setHeldFixtures(const QSet<quint32> &fixtures)
+{
+    QMutexLocker locker(&m_mutex);
+    if (m_held == fixtures)
+        return;
+    m_held = fixtures;
+    for (const QSharedPointer<GenericFader> &fader : std::as_const(m_fadersMap))
+        fader->setHeldFixtures(fixtures);
 }
 
 /** The coarse channel of the pair $channel of $fixture is the fine one of, or

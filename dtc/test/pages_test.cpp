@@ -140,6 +140,7 @@ private slots:
     void fadeHandles();
     void longTimes();
     void timelineOfAnotherShow();
+    void heldOnScreen();
     void cleanupTestCase();
 
 private:
@@ -3672,6 +3673,64 @@ void Pages_Test::timelineOfAnotherShow()
     QCOMPARE(song(), id);
     QVERIFY(page.item("superScene") != nullptr);
     QCOMPARE(page.item("superScene")->property("scrollX").toDouble(), 0.0);
+}
+
+/** «Fijar»: the button holds the selected heads that have a position (grey
+ *  without one, half lit with some of them) and the plan of Program puts a
+ *  padlock on them */
+void Pages_Test::heldOnScreen()
+{
+    ScopedTestSettings settings;
+    DtcCore core;
+    core.doc()->fixtureDefCache()->load(QDir(QStringLiteral(DTC_QML "/../fixtures/Generic")));
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Wash RGBW", "10ch Basic", "Head", 0, 21, 3), 3);
+    QList<quint32> ids;
+    for (const Fixture *f : core.doc()->fixtures())
+        ids << f->id();
+    PageView page(&core);
+    QCOMPARE(page.open("XYGrid { }", QSize(700, 500)), QString());
+    core.programmer()->selectFixtures({ ids[0], ids[1] });
+    page.nextFrame();
+    QQuickItem *hold = page.item("holdPosition");
+    QVERIFY(hold != nullptr);
+    QVERIFY(hold->isEnabled() == false);
+    core.programmer()->setPosition(0.2, 0.9);
+    QTRY_VERIFY(hold->isEnabled());
+    QVERIFY(hold->property("highlighted").toBool() == false);
+    page.nextFrame();
+    QTest::mouseClick(&page.view, Qt::LeftButton, Qt::NoModifier, PageView::centre(hold));
+    QTRY_VERIFY(hold->property("highlighted").toBool());
+    QCOMPARE(core.programmer()->heldFixtures().count(), 2);
+    // (with one that has no position: not all of them stay still, and it lets
+    // go the ones that do)
+    core.programmer()->selectAll();
+    QTRY_VERIFY(hold->property("partial").toBool());
+    QVERIFY(hold->property("highlighted").toBool() == false);
+    QTest::mouseClick(&page.view, Qt::LeftButton, Qt::NoModifier, PageView::centre(hold));
+    QCOMPARE(core.programmer()->heldFixtures().count(), 0);
+    QTest::mouseClick(&page.view, Qt::LeftButton, Qt::NoModifier, PageView::centre(hold));
+    QCOMPARE(core.programmer()->heldFixtures().count(), 2);
+    core.programmer()->setPosition(0.4, 0.4);
+    QTRY_VERIFY(hold->property("partial").toBool());
+    QVERIFY(hold->property("highlighted").toBool() == false);
+    // (before the next page: opened with heads selected, FxPanel tells of a
+    // loop in its paramLabel, and both pages hear it)
+    QCOMPARE(page.warnings.join('\n'), QString());
+
+    PageView program(&core);
+    QCOMPARE(program.open("ProgrammerPage { anchors.fill: parent }", QSize(1200, 700)), QString());
+    program.nextFrame();
+    // (seen or not: the page opens with the cards)
+    auto locks = [&program]() {
+        int count = 0;
+        for (QObject *badge : program.objects("lockBadge"))
+            count += badge->property("held").toBool() ? 1 : 0;
+        return count;
+    };
+    QTRY_COMPARE(locks(), 2);
+    core.programmer()->selectFixtures({ ids[0] });
+    core.programmer()->setPositionHeld(false);
+    QTRY_COMPARE(locks(), 1);
 }
 
 #include "pages_test.moc"

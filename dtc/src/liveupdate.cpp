@@ -117,6 +117,7 @@ QVariantMap LiveUpdate::offer()
     m_targets.clear();
     m_same.clear();
     m_sameFx.clear();
+    m_sameHeld.clear();
     Doc *doc = m_core->doc();
     const Programmer *programmer = m_core->programmer();
     const QMap<Key, uchar> values = programmer->valuesIn(QStringList());
@@ -162,6 +163,14 @@ QVariantMap LiveUpdate::offer()
             if (mine == own.cend())
                 continue;
             holders[it.key()].insert(target.function);
+            // (a cue has no padlocks)
+            if (cuelist == nullptr && programmer->heldAmong({ it.key() }).isEmpty() == false)
+            {
+                if (doc->function(target.function)->heldFixtures().contains(it.key().first))
+                    m_sameHeld.insert(it.key().first);
+                else
+                    target.held.insert(it.key());
+            }
             const int palette = ownRefs.value(it.key(), -1);
             const int ref = refs.value(it.key(), -1);
             if (mine.value() == it.value())
@@ -196,13 +205,14 @@ QVariantMap LiveUpdate::offer()
             target.fx.unite(keys);
             fx++;
         }
-        if (target.channels.isEmpty() && target.fx.isEmpty())
+        if (target.channels.isEmpty() && target.fx.isEmpty() && target.held.isEmpty())
             continue;
 
         row.insert("key", target.key);
         row.insert("kind", cuelist != nullptr ? "cue" : "scene");
         row.insert("channels", int(target.channels.count()));
         row.insert("fx", fx);
+        row.insert("held", int(programmer->heldAmong(target.held.values()).count()));
         rows.append(row);
         m_targets.append(target);
     }
@@ -221,7 +231,7 @@ QVariantMap LiveUpdate::offer()
     {
         const Target &target = m_targets.at(i);
         int top = 0;
-        for (const Key &key : target.channels)
+        for (const Key &key : target.channels + target.held)
             top += shows(target.function, key.first, key.second, holders.value(key)) ? 1 : 0;
         for (const FxKey &key : target.fx)
             top += shows(target.function, key.second, FXScene::channelFor(doc->fixture(key.second), key.first),
@@ -258,7 +268,7 @@ QVariantMap LiveUpdate::offer()
 }
 
 void LiveUpdate::updateScene(quint32 id, const QHash<Key, uchar> &values, const QHash<Key, int> &refs,
-                             const QList<FXScene::Layer> &ownFx, const QList<FXScene::Layer> &fx)
+                             const QList<FXScene::Layer> &ownFx, const QList<FXScene::Layer> &fx, const QSet<quint32> &held)
 {
     // only what changes: the rest of the scene goes on as it is (a fade under
     // way, the order of its fixtures)
@@ -295,6 +305,7 @@ void LiveUpdate::updateScene(quint32 id, const QHash<Key, uchar> &values, const 
         for (auto it = values.cbegin(); it != values.cend(); ++it)
             scene->setValue(it.key().first, it.key().second, it.value());
     }
+    function->setHeldFixtures(function->heldFixtures() + held);
     m_core->palettes()->mergeSceneRefs(id, refs, values.keys());
     m_core->doc()->setModified();
     emit m_core->programmer()->sceneUpdated(id);
@@ -348,7 +359,8 @@ QVariantMap LiveUpdate::apply(const QStringList &keys, bool cueOnly)
                 its.insert(key, refs.value(key));
         }
         const QList<FXScene::Layer> fx = layersOn(layers, slotsIn(ownFx, slotsOf(layers)) & target.fx);
-        if (values.isEmpty() && fx.isEmpty())
+        const QSet<quint32> held = programmer->heldAmong(target.held.values());
+        if (values.isEmpty() && fx.isEmpty() && held.isEmpty())
         {
             if (followed)
                 done.append(target.key);
@@ -362,7 +374,7 @@ QVariantMap LiveUpdate::apply(const QStringList &keys, bool cueOnly)
         }
         else
         {
-            updateScene(target.function, values, its, ownFx, fx);
+            updateScene(target.function, values, its, ownFx, fx, held);
         }
         done.append(target.key);
     }
@@ -373,5 +385,7 @@ QVariantMap LiveUpdate::apply(const QStringList &keys, bool cueOnly)
     bool all = done.isEmpty() == false && (slotsOf(layers) - m_sameFx).isEmpty();
     for (auto it = now.cbegin(); it != now.cend() && all; ++it)
         all = m_same.contains(it.key());
+    for (const QVariant &fid : programmer->heldFixtures())
+        all = all && m_sameHeld.contains(fid.toUInt());
     return QVariantMap({ { "done", done }, { "all", all } });
 }

@@ -17147,6 +17147,10 @@ Adicione alguns na página Patch.</translation>
         <translation>Desbloquear todos os fixtures</translation>
     </message>
     <message>
+        <source>Held: the movements don&apos;t move it</source>
+        <translation>Fixado: os movimentos não o movem</translation>
+    </message>
+    <message>
         <source>Its definition is missing: %1 · mode %2</source>
         <translation>Falta a sua definição: %1 · modo %2</translation>
     </message>
@@ -18449,6 +18453,18 @@ Adicione alguns na página Patch.</translation>
         <translation>Arraste na grade para abrir o leque: para os lados, o pan; para cima e para baixo, o tilt</translation>
     </message>
     <message>
+        <source>Hold</source>
+        <translation>Fixar</translation>
+    </message>
+    <message>
+        <source>The movements with the same priority or less don&apos;t move the selected heads. It is recorded with the scene</source>
+        <translation>Os movimentos da mesma prioridade ou menor não movem os moving heads selecionados. É gravado com a cena</translation>
+    </message>
+    <message>
+        <source>Give the heads a pan or a tilt first: the position they stay in</source>
+        <translation>Dê antes um pan ou um tilt aos moving heads: a posição em que ficam</translation>
+    </message>
+    <message>
         <source>Height of the point</source>
         <translation>Altura do ponto</translation>
     </message>
@@ -19278,6 +19294,13 @@ Adicione alguns na página Patch.</translation>
         <translation>
             <numerusform>%n FX</numerusform>
             <numerusform>%n FX</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) held</source>
+        <translation>
+            <numerusform>%n moving head fixado</numerusform>
+            <numerusform>%n moving heads fixados</numerusform>
         </translation>
     </message>
     <message numerus="yes">

@@ -118,6 +118,18 @@ L’onglet **Position** ne bouge que le **pan** et le **tilt** (avec leurs canau
 
 Si vous bougez ensuite la croix, le centre bouge et l’éventail est conservé. Si la position change par un autre moyen (une palette, une autre sélection, « Tout réinitialiser »), l’éventail revient à 0 et repart de là où sont les fixtures.
 
+### Fixer : des lyres immobiles et les autres en mouvement
+
+Le bouton **« Fixer »** sous la grille garde immobiles les lyres sélectionnées pendant qu’un mouvement (un [FX](programar.md#fx) de pan et tilt, un Move FX…) bouge les autres. Il s’enregistre avec la scène :
+
+1. Sélectionnez les lyres qui ne doivent pas bouger. Il leur faut un pan ou un tilt dans le programmeur : la position où elles restent. Si un seul des deux a une valeur, l’autre continue de bouger.
+2. Appuyez sur **« Fixer »**. Sur le plan 2D, elles portent un cadenas. Appuyez de nouveau pour les relâcher.
+3. Enregistrez la scène ou mettez-la à jour.
+
+Tant que cette scène joue, aucun mouvement de même priorité ou de priorité inférieure ne bouge ces lyres ; les autres suivent le mouvement que vous lancez. Pendant la programmation aussi : vous pouvez lancer un mouvement pour l’essayer. Un mouvement de priorité supérieure les bouge. Seuls le pan et le tilt sont fixés : les FX de dimmer, de couleur et les autres continuent sur elles.
+
+Elles sont relâchées quand vous libérez la scène, avec son fondu, et quand vous en lancez une autre qui leur donne une position. Un mouvement enregistré avec sa propre position compte comme une autre position : lancé après, c’est lui qui commande. Le cadenas est enregistré dans les scènes statiques et les scènes de FX, pas dans les cues, les pas, les super scènes ni les palettes. **« Mettre à jour… »** et **« Enregistrer les modifications dans une scène »** ajoutent des cadenas mais n’en retirent pas : pour en retirer un, ouvrez la scène avec **« Modifier dans le programmeur »**, relâchez la lyre et appuyez sur **« Enregistrer le programmeur dans cette scène »**.
+
 ### Follow : viser un point
 
 Le bouton **« Follow »** sous la grille remplace l’éventail par un plan de scène. Cliquez ou faites glisser dessus : **toutes les lyres sélectionnées visent ce point**, chacune avec son pan et son tilt, et une ligne relie chacune au point.
@@ -224,7 +236,7 @@ Une icône de lien sur la palette indique que des scènes l’utilisent ; l’i
 
 ## FX
 
-Un **FX** fait varier un paramètre de la sélection (le dimmer, le rouge, le zoom, pan et tilt ensemble…) autour de sa valeur dans le programmeur ou, s’il n’a pas de valeur, autour de ce qu’envoient les scènes en dessous. Il joue immédiatement et s’enregistre avec la scène. Un FX sans valeur de base reste au-dessus des scènes statiques de sa propre priorité, même si vous les lancez après. Sur un fixture à plusieurs têtes (une barre de pixels, un blinder à deux lampes), si le paramètre n’a pas de canal du fixture entier, toutes les têtes le font en même temps, comme une seule place de la vague.
+Un **FX** fait varier un paramètre de la sélection (le dimmer, le rouge, le zoom, pan et tilt ensemble…) autour de sa valeur dans le programmeur ou, s’il n’a pas de valeur, autour de ce qu’envoient les scènes en dessous. Il joue immédiatement et s’enregistre avec la scène. Un FX sans valeur de base reste au-dessus des scènes statiques de sa propre priorité, même si vous les lancez après, sauf sur les lyres [fixées](programar.md#fixer-des-lyres-immobiles-et-les-autres-en-mouvement). Sur un fixture à plusieurs têtes (une barre de pixels, un blinder à deux lampes), si le paramètre n’a pas de canal du fixture entier, toutes les têtes le font en même temps, comme une seule place de la vague.
 
 Dans **FX**, il y a trois zones : les paramètres et les FX en cours à gauche, les contrôles du FX au centre et les macros à droite.
 

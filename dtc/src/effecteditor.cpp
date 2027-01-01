@@ -150,7 +150,7 @@ static bool sameStep(const ChaserStep &a, const ChaserStep &b)
 bool EffectEditor::Look::operator==(const Look &other) const
 {
     return type == other.type && values == other.values && fixtures == other.fixtures && fx == other.fx &&
-           refs == other.refs &&
+           refs == other.refs && held == other.held &&
            std::equal(steps.cbegin(), steps.cend(), other.steps.cbegin(), other.steps.cend(), sameStep);
 }
 
@@ -171,6 +171,7 @@ EffectEditor::Look EffectEditor::look(quint32 id) const
         return look;
     }
     m_programmer->readScene(id, look.values, look.fixtures, look.fx, look.refs);
+    look.held = f->heldFixtures();
     // (as they are: the programmer names the fixtures an FX leaves out, and
     // takes the ones of a static scene in the order of their values)
     if (const FXScene *fx = qobject_cast<FXScene *>(f))
@@ -185,7 +186,7 @@ void EffectEditor::putLook(quint32 id, const Look &look)
     Sequence *sequence = qobject_cast<Sequence *>(m_doc->function(id));
     if (sequence == nullptr)
     {
-        m_programmer->writeScene(id, look.type == Function::FXSceneType, look.values, look.fixtures, look.fx, look.refs);
+        m_programmer->writeScene(id, look.type == Function::FXSceneType, look.values, look.fixtures, look.fx, look.refs, look.held);
         return;
     }
     // in place, only the steps that change: what plays goes on

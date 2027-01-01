@@ -118,6 +118,18 @@ Rechts ist der **Fächer**: Er fächert die Position der Auswahl in ihrer Reihen
 
 Bewegen Sie danach das Fadenkreuz, verschiebt sich die Mitte, und der Fächer bleibt. Ändert sich die Position auf anderem Weg (eine Palette, eine andere Auswahl, „Alles zurücksetzen“), geht der Fächer auf 0 zurück und beginnt neu, von dort, wo die Fixtures gerade stehen.
 
+### Fixieren: Einige Köpfe stehen still, die anderen bewegen sich
+
+Die Taste **„Fixieren“** unter dem Feld hält die ausgewählten Köpfe still, während eine Bewegung (ein [FX](programar.md#fx) für Pan und Tilt, ein Move FX…) die anderen bewegt. Sie wird mit der Szene aufgenommen:
+
+1. Wählen Sie die Köpfe aus, die sich nicht bewegen sollen. Sie brauchen einen Pan oder Tilt im Programmer: die Position, in der sie bleiben. Hat nur eines von beiden einen Wert, bewegt sich das andere weiter.
+2. Drücken Sie **„Fixieren“**. Im 2D-Plan tragen sie ein Schloss. Noch einmal drücken löst sie wieder.
+3. Nehmen Sie die Szene auf oder aktualisieren Sie sie.
+
+Solange diese Szene läuft, bewegt keine Bewegung mit gleicher oder niedrigerer Priorität diese Köpfe; die anderen folgen der Bewegung, die Sie starten. Auch beim Programmieren: Sie können eine Bewegung starten, um sie auszuprobieren. Eine mit höherer Priorität bewegt sie. Fixiert werden nur Pan und Tilt: Die FX für Dimmer, Farbe und alles andere laufen auf ihnen weiter.
+
+Sie werden gelöst, wenn Sie die Szene freigeben (mit ihrer Überblendung) und wenn Sie eine andere starten, die ihnen eine Position gibt. Eine Bewegung, die mit ihrer eigenen Position aufgenommen wurde, zählt als andere Position: Wird sie danach gestartet, bestimmt sie. Das Schloss wird in statischen Szenen und FX-Szenen gespeichert, nicht in Cues, Schritten, Superszenen oder Paletten. **„Aktualisieren…“** und **„Änderungen in einer Szene speichern“** fügen Schlösser hinzu, entfernen aber keine: Um eines zu entfernen, öffnen Sie die Szene mit **„Im Programmer bearbeiten“**, lösen Sie den Kopf und drücken Sie **„Programmer in dieser Szene speichern“**.
+
 ### Follow: auf einen Punkt zielen
 
 Die Taste **„Follow“** unter dem Feld ersetzt den Fächer durch einen Bühnenplan. Klicken oder ziehen Sie darauf: **Alle ausgewählten Moving Heads zielen auf diesen Punkt**, jeder mit seinem eigenen Pan und Tilt, und eine Linie führt von jedem zum Punkt.
@@ -224,7 +236,7 @@ Ein Verknüpfungssymbol auf der Palette zeigt an, dass Szenen sie verwenden; der
 
 ## FX
 
-Ein **FX** bewegt einen Parameter der Auswahl (den Dimmer, das Rot, den Zoom, Pan und Tilt zusammen…) um seinen Wert im Programmer oder, wenn er keinen Wert hat, um das, was die Szenen darunter senden. Er läuft sofort und wird mit der Szene aufgenommen. Ein FX ohne Grundwert bleibt über den statischen Szenen derselben Priorität, auch wenn Sie diese später starten. Bei einem Fixture mit mehreren Köpfen (eine Pixelleiste, ein Blinder mit zwei Lampen) machen es, wenn der Parameter keinen Kanal des ganzen Fixtures hat, alle Köpfe zugleich, als ein einziger Platz der Welle.
+Ein **FX** bewegt einen Parameter der Auswahl (den Dimmer, das Rot, den Zoom, Pan und Tilt zusammen…) um seinen Wert im Programmer oder, wenn er keinen Wert hat, um das, was die Szenen darunter senden. Er läuft sofort und wird mit der Szene aufgenommen. Ein FX ohne Grundwert bleibt über den statischen Szenen derselben Priorität, auch wenn Sie diese später starten, außer bei [fixierten](programar.md#fixieren-einige-köpfe-stehen-still-die-anderen-bewegen-sich) Köpfen. Bei einem Fixture mit mehreren Köpfen (eine Pixelleiste, ein Blinder mit zwei Lampen) machen es, wenn der Parameter keinen Kanal des ganzen Fixtures hat, alle Köpfe zugleich, als ein einziger Platz der Welle.
 
 Unter **FX** gibt es drei Zonen: links die Parameter und die laufenden FX, in der Mitte die Regler des FX und rechts die Makros.
 

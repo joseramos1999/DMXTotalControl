@@ -82,6 +82,14 @@ Programmer::Programmer(Doc *doc, ZoneManager *zones, QObject *parent)
     m_fx->setName(tr("Programmer FX"));
     m_fx->setPriority(Function::maxPriority());
 
+    // «Fijar»: a head whose position is let go isn't held any more (the first
+    // one: the rest read them)
+    connect(this, &Programmer::valuesChanged, this, [this]() {
+        if (m_held.isEmpty() == false)
+            m_held = heldAmong(m_values.keys());
+        m_source->setHeldFixtures(m_held);
+    });
+
     // Follow aims the heads of a selection
     connect(this, &Programmer::selectionChanged, this, &Programmer::dropAim);
     // (and no more once their values change another way)
@@ -133,7 +141,7 @@ Programmer::~Programmer()
 
 Programmer::Look Programmer::look() const
 {
-    return { m_values, m_paletteRefs, m_fxLayers, m_sharedPlaces };
+    return { m_values, m_paletteRefs, m_fxLayers, m_sharedPlaces, m_held };
 }
 
 void Programmer::settle()
@@ -221,6 +229,7 @@ void Programmer::putLook(const Look &look)
             setValue(it.key().first, it.key().second, it.value());
     }
     m_paletteRefs = look.refs;
+    m_held = look.held;
     // (it syncs the FX: their channels go from the source to them, or back)
     notifyValues();
 }
@@ -247,6 +256,9 @@ QString Programmer::changeText(const Look &from, const Look &to) const
     };
     compare(from, to);
     compare(to, from);
+    const QSet<quint32> held = (from.held - to.held) + (to.held - from.held);
+    changed[2] = changed[2] || held.isEmpty() == false;
+    fixtures.unite(held);
     for (int i = 0; i < 4; i++)
         if (changed[i])
             names.append(groups[i]);
@@ -969,6 +981,7 @@ int Programmer::recordScene(const QString &name, int zoneIndex, int priority, co
         fx->setFixtures(fixtures);
         fx->setValues(QHash<QPair<quint32, quint32>, uchar>(values.cbegin(), values.cend()));
         fx->setLayers(layers);
+        fx->setHeldFixtures(heldAmong(values.keys()));
         if (m_doc->addFunction(fx) == false)
         {
             delete fx;
@@ -996,6 +1009,7 @@ int Programmer::recordScene(const QString &name, int zoneIndex, int priority, co
             scene->addFixture(it.key().first);
         scene->setValue(it.key().first, it.key().second, it.value());
     }
+    scene->setHeldFixtures(heldAmong(values.keys()));
 
     if (m_doc->addFunction(scene) == false)
     {
@@ -1023,6 +1037,7 @@ bool Programmer::updateScene(quint32 sceneId, const QStringList &parts)
 
     QHash<QPair<quint32, quint32>, int> refs = paletteRefs();
     QList<quint32> order = fixturesInOrder(values);
+    QSet<quint32> held = heldAmong(values.keys());
     // only some parts: over what the scene has
     if (parts.isEmpty() == false)
     {
@@ -1040,6 +1055,9 @@ bool Programmer::updateScene(quint32 sceneId, const QStringList &parts)
             else
                 ownRefs.remove(it.key());
         }
+        // (held as in the programmer the ones it gives the position)
+        const QSet<quint32> were = f->heldFixtures();
+        held += were - positioned(were, values.keys());
         for (quint32 fid : std::as_const(order))
             if (fixtures.contains(fid) == false)
                 fixtures.append(fid);
@@ -1067,12 +1085,12 @@ bool Programmer::updateScene(quint32 sceneId, const QStringList &parts)
         for (quint32 fid : layer.fixtures)
             if (order.contains(fid) == false)
                 order.append(fid);
-    return writeScene(sceneId, hasFx || layers.isEmpty() == false, values, order, layers, refs);
+    return writeScene(sceneId, hasFx || layers.isEmpty() == false, values, order, layers, refs, held);
 }
 
 bool Programmer::writeScene(quint32 sceneId, bool withFx, const QMap<QPair<quint32, quint32>, uchar> &values,
                             const QList<quint32> &fixtures, const QList<FXScene::Layer> &layers,
-                            const QHash<QPair<quint32, quint32>, int> &refs)
+                            const QHash<QPair<quint32, quint32>, int> &refs, const QSet<quint32> &held)
 {
     Function *f = m_doc->function(sceneId);
     const bool hasFx = qobject_cast<FXScene *>(f) != nullptr;
@@ -1125,6 +1143,7 @@ bool Programmer::writeScene(quint32 sceneId, bool withFx, const QMap<QPair<quint
             scene->setValue(it.key().first, it.key().second, it.value());
         }
     }
+    f->setHeldFixtures(positioned(held, values.keys()));
     if (parents.count() == 1 && parents.first() == FunctionParent::master())
         f->start(m_doc->masterTimer(), FunctionParent::master());
     if (m_palettes != nullptr)
@@ -1144,7 +1163,7 @@ bool Programmer::loadScene(quint32 sceneId)
     if (readScene(sceneId, values, fixtures, layers, refs) == false)
         return false;
     // (a static scene: no FX, the ones the programmer had would be recorded into it)
-    loadState(values, fixtures, layers, refs);
+    loadState(values, fixtures, layers, refs, true, m_doc->function(sceneId)->heldFixtures());
     // a cue loaded before is not what the programmer holds now
     emit lookLoaded();
     return true;
@@ -1212,7 +1231,7 @@ bool Programmer::loadParts(const QMap<QPair<quint32, quint32>, uchar> &values, c
     for (const FXScene::Layer &layer : fx)
         if (withFx && m_selection.isEmpty())
             selection.append(layer.fixtures);
-    loadState(all, selection, withFx ? fx : QList<FXScene::Layer>(m_fxLayers), allRefs, false);
+    loadState(all, selection, withFx ? fx : QList<FXScene::Layer>(m_fxLayers), allRefs, false, m_held);
     return true;
 }
 
@@ -1926,8 +1945,10 @@ void Programmer::loadValues(const QList<SceneValue> &values, const QHash<QPair<q
 }
 
 void Programmer::loadState(const QMap<QPair<quint32, quint32>, uchar> &values, const QList<quint32> &fixtures,
-                           const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs, bool others)
+                           const QList<FXScene::Layer> &fx, const QHash<QPair<quint32, quint32>, int> &refs, bool others,
+                           const QSet<quint32> &held)
 {
+    m_held = held;
     // DMX Total Control: a look loaded to edit keeps its protected special
     // effects (still never sent): saved again, the scene doesn't lose them
     const QScopedValueRollback<ProtectedRule> rule(m_protectedRule, ProtectedRule::Keep);
@@ -2194,6 +2215,13 @@ void Programmer::releaseUsedBy(quint32 functionId)
     if (f == nullptr)
         return;
 
+    // DMX Total Control: «Fijar»: the ones a movement without a position of
+    // its own takes the position of: the held ones stay where they are
+    const auto loose = [this](QList<quint32> fixtures) {
+        fixtures.removeIf([this](quint32 fid) { return m_held.contains(fid); });
+        return fixtures;
+    };
+
     if (Cuelist *cuelist = qobject_cast<Cuelist *>(f))
     {
         // what its GOs changed since the last time (the other channels it
@@ -2217,7 +2245,8 @@ void Programmer::releaseUsedBy(quint32 functionId)
 
     if (FXScene *fx = qobject_cast<FXScene *>(f))
     {
-        // its base values and the channels of its FX
+        // its base values and the channels of its FX (DMX Total Control: not
+        // the position of a held one when it only moves it: it doesn't)
         QSet<QPair<quint32, quint32>> used;
         const QHash<QPair<quint32, quint32>, uchar> values = fx->values();
         for (auto it = values.cbegin(); it != values.cend(); ++it)
@@ -2229,8 +2258,15 @@ void Programmer::releaseUsedBy(quint32 functionId)
                 for (const QString &param : params)
                 {
                     // (DMX Total Control: on every head)
-                    for (quint32 c : FXScene::channelsFor(m_doc->fixture(fid), param))
-                        used.insert(qMakePair(fid, c));
+                    const auto channels = FXScene::channelsFor(m_doc->fixture(fid), param);
+                    const bool stays = m_held.contains(fid) &&
+                        std::none_of(channels.cbegin(), channels.cend(), [&](quint32 c) {
+                            return values.contains(qMakePair(fid, c)) ||
+                                   isPositionChannel(m_doc->fixture(fid)->channel(c)) == false;
+                        });
+                    for (quint32 c : channels)
+                        if (stays == false)
+                            used.insert(qMakePair(fid, c));
                 }
         }
         // and the FX of the programmer there
@@ -2254,10 +2290,14 @@ void Programmer::releaseUsedBy(quint32 functionId)
         for (EFXFixture *ef : efx->fixtures())
             fixtures.append(ef->head().fxi);
         bool dimmer = efx->dimmerControlEnabled();
-        releaseChannels(fixtures, [dimmer](const QLCChannel *ch) {
-            return ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt ||
-                   (dimmer && ch->group() == QLCChannel::Intensity && ch->colour() == QLCChannel::NoColour);
-        });
+        const auto lights = [dimmer](const QLCChannel *ch) {
+            return dimmer && ch->group() == QLCChannel::Intensity && ch->colour() == QLCChannel::NoColour;
+        };
+        const auto moves = [](const QLCChannel *ch) {
+            return ch->group() == QLCChannel::Pan || ch->group() == QLCChannel::Tilt;
+        };
+        releaseChannels(fixtures, lights);
+        releaseChannels(efx->isRelative() ? loose(fixtures) : fixtures, moves);
     }
     else if (RGBMatrix *matrix = qobject_cast<RGBMatrix *>(f))
     {
@@ -2275,7 +2315,10 @@ void Programmer::releaseUsedBy(quint32 functionId)
     {
         const QStringList features = curve->features();
         releaseChannels(curve->fixtures(), [features](const QLCChannel *ch) {
-            return features.contains(ch->name().toLower());
+            return features.contains(ch->name().toLower()) && isPositionChannel(ch) == false;
+        });
+        releaseChannels(curve->isRelative() ? loose(curve->fixtures()) : curve->fixtures(), [features](const QLCChannel *ch) {
+            return features.contains(ch->name().toLower()) && isPositionChannel(ch);
         });
     }
 }
@@ -2475,6 +2518,23 @@ QVariantMap Programmer::position() const
         points.append(QVariantMap({ { "x", one.value("x") }, { "y", one.value("y") } }));
     }
     map.insert("points", points);
+    const QSet<quint32> there = positioned(QSet<quint32>(m_selection.cbegin(), m_selection.cend()), m_values.keys());
+    map.insert("canHold", there.isEmpty() == false);
+    map.insert("held", there.isEmpty() == false && m_held.contains(there));
+    map.insert("someHeld", m_held.intersects(there));
+    // (a pan or a tilt without a value: the movements go on there)
+    bool whole = true;
+    for (quint32 fxid : m_selection)
+    {
+        const Fixture *fxi = m_doc->fixture(fxid);
+        for (quint32 c = 0; fxi != nullptr && whole && c < fxi->channels(); c++)
+        {
+            bool fine = false;
+            whole = isPositionChannel(fxi->channel(c), nullptr, &fine) == false || fine ||
+                    m_values.contains(qMakePair(fxid, c));
+        }
+    }
+    map.insert("loose", whole == false);
     // with a fan, the cross is its centre
     if ((m_fanPan != 0.0 || m_fanTilt != 0.0) && fanHolds())
     {
@@ -2488,6 +2548,45 @@ QVariantMap Programmer::position() const
         map.insert("y", y / m_fanFixtures.count());
     }
     return map;
+}
+
+QVariantList Programmer::heldFixtures() const
+{
+    QVariantList list;
+    for (quint32 fid : m_held)
+        list.append(fid);
+    return list;
+}
+
+void Programmer::setPositionHeld(bool held)
+{
+    const QSet<quint32> there = positioned(QSet<quint32>(m_selection.cbegin(), m_selection.cend()), m_values.keys());
+    const QSet<quint32> now = held ? m_held + there : m_held - there;
+    if (now == m_held)
+        return;
+    m_held = now;
+    notifyValues();
+}
+
+QSet<quint32> Programmer::heldAmong(const QList<QPair<quint32, quint32>> &keys) const
+{
+    return positioned(m_held, keys);
+}
+
+QSet<quint32> Programmer::positioned(const QSet<quint32> &fixtures, const QList<QPair<quint32, quint32>> &keys) const
+{
+    QSet<quint32> found;
+    for (const QPair<quint32, quint32> &key : keys)
+    {
+        if (fixtures.contains(key.first) == false)
+            continue;
+        const Fixture *fxi = m_doc->fixture(key.first);
+        // (a fine channel left by itself is no place to stay in)
+        bool fine = false;
+        if (fxi != nullptr && isPositionChannel(fxi->channel(key.second), nullptr, &fine) && fine == false)
+            found.insert(key.first);
+    }
+    return found;
 }
 
 QVariantMap Programmer::positionFor(const QList<quint32> &fixtures) const
@@ -2541,6 +2640,8 @@ bool Programmer::mergeIntoScene(quint32 sceneId)
             scene->addFixture(fid);
     for (auto it = m_values.cbegin(); it != m_values.cend(); ++it)
         scene->setValue(it.key().first, it.key().second, it.value());
+    // (what it held stays: a correction of a position doesn't let it go)
+    scene->setHeldFixtures(scene->heldFixtures() + heldAmong(m_values.keys()));
     if (m_palettes != nullptr)
     {
         // the edits replace the values of the scene there, palettes included
@@ -4005,6 +4106,7 @@ void Programmer::syncFx()
         m_fx->setFixtures(fixtures);
         m_fx->setValues(bases);
         m_fx->setLayers(played);
+        m_fx->setHeldFixtures(m_held);
     }
 
     if (play && (m_fx->isRunning() == false || m_fx->stopped()))

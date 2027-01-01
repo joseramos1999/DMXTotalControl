@@ -139,6 +139,7 @@ Ogni scena ha una priorità da 0 a 10; le nuove prendono quella che indichi in [
 - La scena con **priorità più alta comanda su tutti i canali che tocca**, zeri compresi: una scena rossa con priorità 8 sopra una blu con priorità 5 dà rosso, non magenta.
 - Con la **stessa priorità**, nei canali di intensità (dimmer, RGB…) si mescolano e vince il valore più alto; negli altri canali vince l'**ultimo cambiamento**: l'ultima scena avviata o l'ultimo GO di una cuelist che ha cambiato quel canale. Ciò che una cuelist mantiene solo dalle cue precedenti non lo riprende.
 - Se cambi la priorità di una scena in riproduzione, si applica subito.
+- Un movimento si somma alla posizione che c'è sotto. Perché non muova alcune teste, [fissale](programar.md#fissa-alcune-teste-ferme-e-le-altre-in-movimento) nella scena della posizione.
 - Quando rilasci con dissolvenza una scena con priorità più alta, fa una dissolvenza verso ciò che c'è sotto.
 - **Il programmatore prevale su tutto**, intensità comprese. In Opzioni puoi abbassare la priorità delle modifiche dal vivo.
 

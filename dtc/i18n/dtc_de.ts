@@ -17147,6 +17147,10 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Alle Fixtures entsperren</translation>
     </message>
     <message>
+        <source>Held: the movements don&apos;t move it</source>
+        <translation>Fixiert: Die Bewegungen bewegen ihn nicht</translation>
+    </message>
+    <message>
         <source>Its definition is missing: %1 · mode %2</source>
         <translation>Seine Definition fehlt: %1 · Modus %2</translation>
     </message>
@@ -18449,6 +18453,18 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>Auf dem Raster ziehen, um den Fächer zu öffnen: seitlich der Pan, auf und ab der Tilt</translation>
     </message>
     <message>
+        <source>Hold</source>
+        <translation>Fixieren</translation>
+    </message>
+    <message>
+        <source>The movements with the same priority or less don&apos;t move the selected heads. It is recorded with the scene</source>
+        <translation>Bewegungen mit gleicher oder niedrigerer Priorität bewegen die ausgewählten Köpfe nicht. Wird mit der Szene aufgenommen</translation>
+    </message>
+    <message>
+        <source>Give the heads a pan or a tilt first: the position they stay in</source>
+        <translation>Geben Sie den Köpfen zuerst einen Pan oder Tilt: die Position, in der sie bleiben</translation>
+    </message>
+    <message>
         <source>Height of the point</source>
         <translation>Höhe des Punkts</translation>
     </message>
@@ -19278,6 +19294,13 @@ Fügen Sie welche auf der Seite Patch hinzu.</translation>
         <translation>
             <numerusform>%n FX</numerusform>
             <numerusform>%n FX</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) held</source>
+        <translation>
+            <numerusform>%n Kopf fixiert</numerusform>
+            <numerusform>%n Köpfe fixiert</numerusform>
         </translation>
     </message>
     <message numerus="yes">

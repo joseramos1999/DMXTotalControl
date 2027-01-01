@@ -118,6 +118,18 @@ A destra c'è il **Ventaglio**: apre la posizione della selezione, nel suo ordin
 
 Se poi muovi la croce, il centro si sposta e il ventaglio si mantiene. Se la posizione cambia per un'altra via (una palette, un'altra selezione, «Azzera tutto»), il ventaglio torna a 0 e riparte da dove si trovano.
 
+### Fissa: alcune teste ferme e le altre in movimento
+
+Il tasto **«Fissa»** sotto la griglia tiene ferme le teste selezionate mentre un movimento (un [FX](programar.md#fx) di pan e tilt, un Move FX…) muove le altre. Si registra con la scena:
+
+1. Seleziona le teste che non si devono muovere. Serve loro un pan o un tilt nel programmatore: la posizione in cui restano. Se solo uno dei due ha un valore, l'altro continua a muoversi.
+2. Premi **«Fissa»**. Nella pianta 2D hanno un lucchetto. Premi di nuovo per sbloccarle.
+3. Registra la scena o aggiornala.
+
+Finché quella scena è in riproduzione, nessun movimento con la sua stessa priorità o più bassa muove quelle teste; le altre seguono il movimento che avvii. Anche mentre programmi: puoi avviare un movimento per provarlo. Uno con priorità più alta le muove. Si fissano solo il pan e il tilt: gli FX di dimmer, di colore e gli altri continuano su di esse.
+
+Si sbloccano quando rilasci la scena, con la sua dissolvenza, e quando ne avvii un'altra che dà loro una posizione. Un movimento registrato con la propria posizione conta come un'altra posizione: avviato dopo, comanda lui. Il lucchetto si salva nelle scene statiche e in quelle di FX, non nelle cue, nei passi, nelle super scene né nelle palette. **«Aggiorna…»** e **«Salva le modifiche in una scena»** aggiungono lucchetti ma non li tolgono: per toglierne uno, apri la scena con **«Modifica nel programmatore»**, sblocca la testa e premi **«Salva il programmatore in questa scena»**.
+
 ### Follow: puntare a un punto
 
 Il tasto **«Follow»** sotto la griglia sostituisce il ventaglio con una pianta del palco. Fai clic o trascina su di essa: **tutte le teste mobili selezionate puntano a quel punto**, ognuna con il suo pan e il suo tilt, e una linea va da ciascuna al punto.
@@ -224,7 +236,7 @@ Un'icona di collegamento sulla palette indica che ci sono scene che la usano; il
 
 ## FX
 
-Un **FX** muove un parametro della selezione (il dimmer, il rosso, lo zoom, pan e tilt insieme…) intorno al suo valore nel programmatore o, se non ha valore, intorno a ciò che inviano le scene sottostanti. Parte subito e si registra con la scena. Un FX senza valore base resta sopra le scene statiche della sua stessa priorità, anche se le avvii dopo. Su una fixture con più teste (una barra di pixel, un blinder a due lampade), se il parametro non ha un canale della fixture intera, lo fanno tutte le teste insieme, come un solo posto dell'onda.
+Un **FX** muove un parametro della selezione (il dimmer, il rosso, lo zoom, pan e tilt insieme…) intorno al suo valore nel programmatore o, se non ha valore, intorno a ciò che inviano le scene sottostanti. Parte subito e si registra con la scena. Un FX senza valore base resta sopra le scene statiche della sua stessa priorità, anche se le avvii dopo, tranne sulle teste [fissate](programar.md#fissa-alcune-teste-ferme-e-le-altre-in-movimento). Su una fixture con più teste (una barra di pixel, un blinder a due lampade), se il parametro non ha un canale della fixture intera, lo fanno tutte le teste insieme, come un solo posto dell'onda.
 
 In **FX** ci sono tre zone: i parametri e gli FX attivi a sinistra, i controlli dell'FX al centro e le macro a destra.
 

@@ -223,6 +223,11 @@ bool Function::copyFrom(const Function* function)
     m_startMode = function->startMode();
     m_stagger = function->stagger();
     m_attributeTimes = function->m_attributeTimes;
+    {
+        const QSet<quint32> held = function->heldFixtures();
+        QMutexLocker locker(&m_heldMutex);
+        m_held = held;
+    }
     m_tapPeriod.storeRelaxed(function->m_tapPeriod.loadRelaxed());
     m_uiState = function->uiStateMap();
 
@@ -940,7 +945,10 @@ QMap<QString, QVariant> Function::uiStateMap() const
 
 void Function::slotFixtureRemoved(quint32 fid)
 {
-    Q_UNUSED(fid);
+    // DMX Total Control: (a new fixture may get its ID)
+    QSet<quint32> held = heldFixtures();
+    if (held.remove(fid))
+        setHeldFixtures(held);
 }
 
 /*****************************************************************************
@@ -1737,6 +1745,7 @@ void Function::raiseFaders()
 #define KXMLDTCStart     QStringLiteral("StartMode")
 #define KXMLDTCStagger   QStringLiteral("Stagger")
 #define KXMLDTCTimes     QStringLiteral("AttributeTimes")
+#define KXMLDTCHeld      QStringLiteral("Held")
 #define KXMLDTCTap       QStringLiteral("Tap")
 #define KXMLDTCTapExact  QStringLiteral("TapExact")
 
@@ -1836,6 +1845,23 @@ uint Function::stagger() const
 }
 
 static_assert(int(Cuelist::TimeGroupCount) == 4, "Function::m_attributeTimes has one for each");
+
+void Function::setHeldFixtures(const QSet<quint32> &fixtures)
+{
+    {
+        QMutexLocker locker(&m_heldMutex);
+        if (m_held == fixtures)
+            return;
+        m_held = fixtures;
+    }
+    emit changed(m_id);
+}
+
+QSet<quint32> Function::heldFixtures() const
+{
+    QMutexLocker locker(&m_heldMutex);
+    return m_held;
+}
 
 void Function::setAttributeTime(int group, const AttributeTime &time)
 {
@@ -2089,6 +2115,15 @@ bool Function::saveXMLPlayback(QXmlStreamWriter *doc) const
         }
         doc->writeAttribute(KXMLDTCTimes, times.join(';'));
     }
+    QList<quint32> held = heldFixtures().values();
+    if (held.isEmpty() == false)
+    {
+        std::sort(held.begin(), held.end());
+        QStringList ids;
+        for (quint32 id : std::as_const(held))
+            ids << QString::number(id);
+        doc->writeAttribute(KXMLDTCHeld, ids.join(','));
+    }
     if (tapPeriod() > 0)
     {
         doc->writeAttribute(KXMLDTCTap, QString::number(tapPeriod()));
@@ -2120,6 +2155,14 @@ void Function::loadXMLPlayback(const QXmlStreamAttributes &attrs)
         m_startMode = attrs.value(KXMLDTCStart) == QLatin1String("Paused") ? StartPaused : StartPlaying;
     if (attrs.hasAttribute(KXMLDTCStagger))
         m_stagger = attrs.value(KXMLDTCStagger).toUInt();
+    const QStringList heldIds = attrs.value(KXMLDTCHeld).toString().split(',', Qt::SkipEmptyParts);
+    for (const QString &text : heldIds)
+    {
+        bool ok = false;
+        const quint32 id = text.toUInt(&ok);
+        if (ok)
+            m_held.insert(id);
+    }
     const QStringList times = attrs.value(KXMLDTCTimes).toString().split(';', Qt::SkipEmptyParts);
     for (const QString &text : times)
     {

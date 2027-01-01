@@ -516,6 +516,8 @@ QHash<quint32, quint32> EffectExchange::importFunctions(Doc *doc, Doc *tmp, cons
         if (copy == nullptr)
             continue;
         copy->setName(src->name());
+        const QList<quint32> held = mapFixtures(src->heldFixtures().values(), fixtureMap);
+        copy->setHeldFixtures(QSet<quint32>(held.cbegin(), held.cend()));
         functionMap.insert(fid, copy->id());
 
         if (Sequence *sequence = qobject_cast<Sequence *>(copy))

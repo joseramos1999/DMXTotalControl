@@ -21,6 +21,7 @@
 #define GENERICDMXSOURCE_H
 
 #include <QMutex>
+#include <QSet>
 #include <QPair>
 #include <QMap>
 
@@ -77,6 +78,10 @@ public:
     void setPriority(int priority);
     int priority() const;
 
+    /** DMX Total Control: «Fijar»: the fixtures whose pan and tilt these
+     *  values hold still (GenericFader::setHeldFixtures) */
+    void setHeldFixtures(const QSet<quint32> &fixtures);
+
     /** @reimp */
     void writeDMX(MasterTimer* timer, QList<Universe*> ua) override;
 
@@ -105,6 +110,7 @@ private:
     int m_priority;
     bool m_priorityChanged;
     QMutex m_mutex;
+    QSet<quint32> m_held;   // DMX Total Control
     QMap <QPair<quint32,quint32>,uchar> m_values;
     /** Channels unset since the last writeDMX, to drop from the faders, and
      *  the time (ms) they take */

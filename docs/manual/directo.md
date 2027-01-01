@@ -139,6 +139,7 @@ Cada escena tiene una prioridad de 0 a 10; las nuevas toman la que indiques en [
 - La escena de **mayor prioridad manda en todos los canales que toca**, ceros incluidos: una escena roja de prioridad 8 sobre una azul de prioridad 5 da rojo, no magenta.
 - Con la **misma prioridad**, en los canales de intensidad (dimmer, RGB…) se mezclan y gana el valor más alto; en el resto de canales gana el **último cambio**: la última escena lanzada o el último GO de una cuelist que cambió ese canal. Lo que una cuelist solo mantiene de cues anteriores no lo retoma.
 - Si cambias la prioridad de una escena que suena, se aplica al momento.
+- Un movimiento se suma a la posición que haya debajo. Para que no mueva algunas cabezas, [fíjalas](programar.md#fijar-unas-cabezas-quietas-y-el-resto-en-movimiento) en la escena de la posición.
 - Al liberar una escena de mayor prioridad con fundido, hace un fundido hacia lo que hay debajo.
 - **El programador manda sobre todo**, intensidades incluidas. En Opciones puedes bajar la prioridad de la edición en vivo.
 

@@ -494,6 +494,16 @@ void Universe::processFaders(uint elapsedMs, bool live)
     m_writtenChannels->fill(0);
     // DMX Total Control: each channel of a fader says whether it may fire
     m_writeMayFire = false;
+    // DMX Total Control: «Fijar»: the scenes say it again in every frame
+    if (m_holding)
+    {
+        m_holding = false;
+        for (Hold &hold : m_holds)
+        {
+            m_holding = m_holding || hold.free < 1.0;
+            hold = { 1.0, hold.free, -1, hold.priority };
+        }
+    }
     foreach (const QSharedPointer<GenericFader> &fader, activeFaders)
     {
         m_currentFaderPriority = fader->priority();
@@ -1459,6 +1469,41 @@ void Universe::updateIntensityChannelsRanges()
 /****************************************************************************
  * Writing
  ****************************************************************************/
+
+qreal Universe::holdPosition(quint32 address, FadeChannel &fc, bool held, bool leaving, qreal progress, qreal level)
+{
+    if (held)
+        m_holding = true;
+    if (m_holding == false || address >= quint32(m_holds.count()))
+        return 1.0;
+    Hold &hold = m_holds[address];
+    const int priority = (m_currentFaderPriority % 100) / 2;
+    // (the movements of a higher priority: what is below doesn't hold them)
+    const qreal below = held && priority > hold.priority ? 1.0 : hold.free;
+    // the movement goes or comes back with the fade of the value. But a scene
+    // that comes in starts where the head is, its movement in it: held, that
+    // movement stops at once and there is no jump (a step of a chaser starts
+    // at the value of the step before, without it)
+    const qreal start = fc.moveStart() < 0 ? hold.last : fc.moveStart();
+    qreal free = 0.0;
+    if (held == false || leaving || (fc.flags() & FadeChannel::CrossFade))
+        free = start + ((leaving ? below : held ? 0.0 : 1.0) - start) * progress;
+    fc.setMove(start, free);
+    hold.free = below + (free - below) * level;
+    if (held)
+        hold.priority = qMax(hold.priority, priority);
+    else if (hold.free < 1.0)
+        hold.priority = qMax(hold.priority, hold.was);
+    return free;
+}
+
+qreal Universe::moveLevel(quint32 address) const
+{
+    if (m_holding == false || address >= quint32(m_holds.count()))
+        return 1.0;
+    const Hold &hold = m_holds.at(address);
+    return (m_currentFaderPriority % 100) / 2 > hold.priority ? 1.0 : hold.free;
+}
 
 bool Universe::htpWins(int address, quint32 value, quint32 currentValue)
 {

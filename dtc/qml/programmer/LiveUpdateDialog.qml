@@ -70,6 +70,8 @@ Popup {
             parts.push(qsTr("%n channel(s)", "", row.channels))
         if (row.fx > 0)
             parts.push(qsTr("%n FX", "", row.fx))
+        if (row.held > 0)
+            parts.push(qsTr("%n head(s) held", "", row.held))
         if (row.kind === "palette")
             parts.push(qsTr("changes all that use it: %n scene(s) or cuelist(s)", "", row.uses))
         else if (row.top === 0)

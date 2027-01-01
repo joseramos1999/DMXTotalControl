@@ -17147,6 +17147,10 @@ Aggiungine alcune nella pagina Patch.</translation>
         <translation>Sblocca tutte le fixture</translation>
     </message>
     <message>
+        <source>Held: the movements don&apos;t move it</source>
+        <translation>Fissata: i movimenti non la muovono</translation>
+    </message>
+    <message>
         <source>Its definition is missing: %1 · mode %2</source>
         <translation>Manca la sua definizione: %1 · modalità %2</translation>
     </message>
@@ -18449,6 +18453,18 @@ Aggiungine alcune nella pagina Patch.</translation>
         <translation>Trascina sulla griglia per aprire il ventaglio: di lato, il pan; su e giù, il tilt</translation>
     </message>
     <message>
+        <source>Hold</source>
+        <translation>Fissa</translation>
+    </message>
+    <message>
+        <source>The movements with the same priority or less don&apos;t move the selected heads. It is recorded with the scene</source>
+        <translation>I movimenti con la stessa priorità o più bassa non muovono le teste selezionate. Si registra con la scena</translation>
+    </message>
+    <message>
+        <source>Give the heads a pan or a tilt first: the position they stay in</source>
+        <translation>Dai prima un pan o un tilt alle teste: la posizione in cui restano</translation>
+    </message>
+    <message>
         <source>Height of the point</source>
         <translation>Altezza del punto</translation>
     </message>
@@ -19278,6 +19294,13 @@ Aggiungine alcune nella pagina Patch.</translation>
         <translation>
             <numerusform>%n FX</numerusform>
             <numerusform>%n FX</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) held</source>
+        <translation>
+            <numerusform>%n testa fissata</numerusform>
+            <numerusform>%n teste fissate</numerusform>
         </translation>
     </message>
     <message numerus="yes">

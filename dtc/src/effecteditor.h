@@ -293,6 +293,8 @@ private:
         QList<FXScene::Layer> fx;
         QHash<QPair<quint32, quint32>, int> refs;
         QList<ChaserStep> steps;
+        /** DMX Total Control: Function::heldFixtures */
+        QSet<quint32> held;
         bool operator==(const Look &other) const;
     };
     struct Change

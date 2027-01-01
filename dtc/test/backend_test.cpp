@@ -2905,6 +2905,17 @@ private slots:
     void smcPadOwnColours();
     void reassignKeepsColours();
     void smcPadWired();
+    // DMX Total Control: «Fijar»: the heads a scene holds still under the
+    // movements: as they play, with fades, under each kind of movement, kept
+    // with the scene; from the programmer, and in what copies a scene
+    void heldPositions();
+    void heldPositionsFade();
+    void heldPositionsCut();
+    void heldPositionsKinds();
+    void heldPositionsStored();
+    void heldProgrammer();
+    void heldTriedLive();
+    void heldInTheScenes();
 
 private:
     Doc *m_doc = nullptr;
@@ -77330,6 +77341,8 @@ void Backend_Test::showFormatFingerprint()
     patternedLayers.first().planFront = true;
     patternedLayers.first().settlePlan();
     patterned->setLayers(patternedLayers);
+    // («Fijar») heads a scene holds still under the movements
+    patterned->setHeldFixtures({ core.doc()->fixtures().first()->id() });
     // (paletas por punto) a position palette recorded with Follow
     quint32 follower = Fixture::invalidId();
     for (Fixture *fxi : core.doc()->fixtures())
@@ -77413,7 +77426,7 @@ void Backend_Test::showFormatFingerprint()
         "DmxInputs/Input Fixtures Name Number Plugin Universe",
         "Engine/Fixture",
         "Engine/FixtureGroup ID",
-        "Engine/Function AttributeTimes BoundScene Drive Hidden ID JumpTo Loops Name Path Priority Type",
+        "Engine/Function AttributeTimes BoundScene Drive Held Hidden ID JumpTo Loops Name Path Priority Type",
         "Engine/InputOutputMap",
         "Engine/Monitor DisplayMode ShowLabels",
         "Fixture/Address",
@@ -116193,6 +116206,910 @@ void Backend_Test::smcPadWired()
     QVERIFY(page.contains("templateConfirm.ask(deviceRow.device, \"smcpad\", \"groups\")"));
     QVERIFY(page.indexOf("controller === \"smcpad\"\n") < page.indexOf("layout === \"groups\"\n"));
     QVERIFY(blockAround(page, "AppButton", "id: reassignButton").contains("deviceRow.controller.length === 0"));
+}
+
+/** How far $address goes in $frames frames, and the biggest step of one */
+static QPair<int, int> heldSwing(Doc *doc, int address, int frames = 50)
+{
+    int low = 255, high = 0, step = 0, last = -1;
+    for (int i = 0; i < frames; i++)
+    {
+        renderFrames(doc);
+        const int value = renderedValue(doc, address);
+        low = qMin(low, value);
+        high = qMax(high, value);
+        step = last < 0 ? 0 : qMax(step, qAbs(value - last));
+        last = value;
+    }
+    return qMakePair(high - low, step);
+}
+
+/** A circle of a second around where the heads are, and a dimmer wave */
+static FXScene *heldMovement(Doc *doc, const QList<quint32> &fixtures)
+{
+    FXScene::Layer circle, wave;
+    circle.param = "pantilt";
+    circle.figure = FXScene::Circle;
+    circle.swing = 30;
+    circle.swingTilt = 30;
+    circle.bpm = 60;
+    wave.param = "dimmer";
+    wave.swing = 60;
+    wave.bpm = 60;
+    FXScene *fx = new FXScene(doc);
+    fx->setFixtures(fixtures);
+    fx->setLayers({ circle, wave });
+    fx->setFadeInSpeed(0);
+    doc->addFunction(fx);
+    return fx;
+}
+
+/** Pan and tilt at 100, their fine channels at 37 and the dimmer at 128
+ *  («14ch Extended») */
+static Scene *heldScene(Doc *doc, const QList<quint32> &fixtures, const QSet<quint32> &held)
+{
+    Scene *scene = new Scene(doc);
+    for (quint32 fid : fixtures)
+    {
+        scene->setValue(fid, 0, 100);
+        scene->setValue(fid, 1, 37);
+        scene->setValue(fid, 2, 100);
+        scene->setValue(fid, 3, 37);
+        scene->setValue(fid, 5, 128);
+    }
+    scene->setHeldFixtures(held);
+    doc->addFunction(scene);
+    return scene;
+}
+
+void Backend_Test::heldPositions()
+{
+    // the heads a scene holds stay where it has them under a movement of its
+    // priority; the rest, and what isn't pan nor tilt, go on moving
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 2), 2);
+    const quint32 still = fixtureAtAddress(m_doc, 0), other = fixtureAtAddress(m_doc, 14);
+    MasterTimer *timer = m_doc->masterTimer();
+    const FunctionParent me = FunctionParent::master();
+    FXScene *movement = heldMovement(m_doc, { still, other });
+    Scene *position = heldScene(m_doc, { still, other }, { still });
+    // (pan and tilt, both bytes)
+    const auto isStill = [this](int address) {
+        for (int i = 0; i < 50; i++)
+        {
+            renderFrames(m_doc);
+            for (int c = 0; c < 4; c++)
+                if (renderedValue(m_doc, address + c) != (c % 2 == 0 ? 100 : 37))
+                    return false;
+        }
+        return true;
+    };
+    const auto moves = [this](int address) {
+        return heldSwing(m_doc, address).first > 40 && heldSwing(m_doc, address + 2).first > 40;
+    };
+
+    // the movement first, and the scene first
+    for (bool movementFirst : { true, false })
+    {
+        movementFirst ? movement->start(timer, me) : position->start(timer, me);
+        renderFrames(m_doc, 3);
+        movementFirst ? position->start(timer, me) : movement->start(timer, me);
+        renderFrames(m_doc, 3);
+        QVERIFY(isStill(0));
+        QVERIFY(moves(14));
+        QVERIFY(heldSwing(m_doc, 5).first > 40);
+        if (movementFirst == false)
+            break;
+        movement->stop(me);
+        position->stop(me);
+        renderFrames(m_doc, 3);
+    }
+
+    // changed while it plays
+    position->setHeldFixtures({});
+    renderFrames(m_doc);
+    QVERIFY(moves(0));
+    position->setHeldFixtures({ still, other });
+    renderFrames(m_doc);
+    QVERIFY(isStill(0) && isStill(14));
+    position->setHeldFixtures({ still });
+    renderFrames(m_doc);
+    QVERIFY(isStill(0) && moves(14));
+
+    // a movement of a higher priority moves it, one of a lower one doesn't
+    movement->stop(me);
+    renderFrames(m_doc, 3);
+    const int usual = position->priority();
+    QCOMPARE(movement->priority(), usual);
+    movement->setPriority(usual + 1);
+    movement->start(timer, me);
+    renderFrames(m_doc, 3);
+    QVERIFY(moves(0));
+    movement->stop(me);
+    position->stop(me);
+    renderFrames(m_doc, 3);
+    movement->setPriority(usual);
+    position->setPriority(usual + 1);
+    position->start(timer, me);
+    movement->start(timer, me);
+    renderFrames(m_doc, 3);
+    QVERIFY(isStill(0));
+    position->stop(me);
+    renderFrames(m_doc, 3);
+    position->setPriority(usual);
+    position->start(timer, me);
+    renderFrames(m_doc, 3);
+    QVERIFY(isStill(0));
+
+    // another position launched after it lets it go, and gives it back
+    Scene *next = heldScene(m_doc, { still, other }, {});
+    next->start(timer, me);
+    renderFrames(m_doc, 3);
+    QVERIFY(moves(0));
+    next->stop(me);
+    renderFrames(m_doc, 3);
+    QVERIFY(isStill(0));
+
+    // held without a position of its own there: nothing to hold
+    Scene *light = new Scene(m_doc);
+    light->setValue(other, 5, 200);
+    light->setHeldFixtures({ other });
+    QVERIFY(m_doc->addFunction(light));
+    light->start(timer, me);
+    renderFrames(m_doc, 3);
+    QVERIFY(moves(14));
+
+    // without the scene, nothing holds it
+    position->stop(me);
+    renderFrames(m_doc, 3);
+    QVERIFY(heldSwing(m_doc, 0).first > 20);
+}
+
+void Backend_Test::heldPositionsFade()
+{
+    // a head let go, or held again, in a fade: its movement grows, or goes,
+    // with it, without a jump
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 2), 2);
+    const quint32 still = fixtureAtAddress(m_doc, 0), other = fixtureAtAddress(m_doc, 14);
+    MasterTimer *timer = m_doc->masterTimer();
+    const FunctionParent me = FunctionParent::master();
+    FXScene *movement = heldMovement(m_doc, { still, other });
+    // (the same position in all: only the movement changes)
+    Scene *position = heldScene(m_doc, { still, other }, { still });
+    Scene *next = heldScene(m_doc, { still, other }, {});
+    position->start(timer, me);
+    movement->start(timer, me);
+    renderFrames(m_doc, 3);
+    const QPair<int, int> full = heldSwing(m_doc, 14);
+    QVERIFY(full.first > 40);
+    // (each second of a fade of four)
+    const auto seconds = [this]() {
+        QList<QPair<int, int>> list;
+        for (int i = 0; i < 5; i++)
+            list.append(heldSwing(m_doc, 0));
+        return list;
+    };
+    const auto text = [full](const QList<QPair<int, int>> &list) {
+        QStringList parts = { QString("full %1/%2").arg(full.first).arg(full.second) };
+        for (const QPair<int, int> &one : list)
+            parts.append(QString("%1/%2").arg(one.first).arg(one.second));
+        return parts.join(' ');
+    };
+    const auto smooth = [full](const QList<QPair<int, int>> &list) {
+        return std::all_of(list.cbegin(), list.cend(), [full](const QPair<int, int> &one) { return one.second <= full.second + 2; });
+    };
+    const auto grows = [full](const QList<QPair<int, int>> &list) {
+        return list.at(0).first > 0 && list.at(0).first < full.first / 2 && list.at(1).first > list.at(0).first &&
+               list.at(3).first > list.at(1).first && list.at(4).first >= full.first - 4;
+    };
+
+    // another position comes in over it...
+    next->setFadeInSpeed(4000);
+    next->start(timer, me);
+    QList<QPair<int, int>> list = seconds();
+    QVERIFY2(grows(list) && smooth(list), qPrintable(text(list)));
+    // ... and leaves
+    next->setFadeOutSpeed(4000);
+    next->stop(me);
+    list = seconds();
+    std::reverse(list.begin(), list.end());
+    QVERIFY2(list.at(0).first == 0 && list.at(1).first < full.first / 2 && list.at(4).first > full.first / 2 && smooth(list),
+             qPrintable(text(list)));
+
+    // the scene that holds it leaves, over another position
+    position->stop(me);
+    renderFrames(m_doc, 3);
+    next->setFadeInSpeed(0);
+    next->start(timer, me);
+    renderFrames(m_doc, 3);
+    position->start(timer, me);
+    renderFrames(m_doc, 3);
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+    position->setFadeOutSpeed(4000);
+    position->stop(me);
+    list = seconds();
+    QVERIFY2(grows(list) && smooth(list), qPrintable(text(list)));
+
+    // held in a fade: it goes from where it is to its place, no movement on
+    // top of the way
+    position->setFadeInSpeed(2000);
+    position->start(timer, me);
+    renderFrames(m_doc, 101);
+    QCOMPARE(renderedValue(m_doc, 0), 100);
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+}
+
+void Backend_Test::heldPositionsCut()
+{
+    // the fades that cross: taken away half way, with other priorities, a step
+    // of a chaser, an Override cuelist and the A/B fader. The head never jumps
+    typedef Cuelist::Key Key;
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 2), 2);
+    const quint32 still = fixtureAtAddress(m_doc, 0), other = fixtureAtAddress(m_doc, 14);
+    MasterTimer *timer = m_doc->masterTimer();
+    const FunctionParent me = FunctionParent::master();
+    FXScene *movement = heldMovement(m_doc, { still, other });
+    // (the same position in all: only the movement changes)
+    Scene *position = heldScene(m_doc, { still, other }, { still });
+    Scene *next = heldScene(m_doc, { still, other }, {});
+    position->start(timer, me);
+    movement->start(timer, me);
+    renderFrames(m_doc, 3);
+    const QPair<int, int> full = heldSwing(m_doc, 14);
+    int top = 0;
+    for (int i = 0; i < 50; i++)
+    {
+        renderFrames(m_doc);
+        top = qMax(top, renderedValue(m_doc, 14));
+    }
+    // (with the movement at its furthest, a jump shows whole)
+    const auto away = [&]() {
+        for (int i = 0; i < 100 && renderedValue(m_doc, 14) < top - 1; i++)
+            renderFrames(m_doc);
+    };
+    int jump = 0;
+    const auto smooth = [&](int frames) {
+        jump = 0;
+        int last = renderedValue(m_doc, 0);
+        for (int i = 0; i < frames; i++)
+        {
+            renderFrames(m_doc);
+            jump = qMax(jump, qAbs(renderedValue(m_doc, 0) - last));
+            last = renderedValue(m_doc, 0);
+        }
+        return jump <= full.second + 3;
+    };
+    const auto told = [&]() { return qPrintable(QString("a jump of %1, the movement %2").arg(jump).arg(full.second)); };
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+
+    // a position that is taken away before it is in
+    next->setFadeInSpeed(4000);
+    next->setFadeOutSpeed(4000);
+    next->start(timer, me);
+    renderFrames(m_doc, 60);
+    away();
+    next->stop(me);
+    QVERIFY2(smooth(250), told());
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+
+    // a step of a chaser: from the value of the step before, not from where
+    // the head is
+    next->setFadeInSpeed(0);
+    next->start(timer, me);
+    position->stop(me);
+    renderFrames(m_doc, 3);
+    QCOMPARE(heldSwing(m_doc, 0).first, full.first);
+    position->setBlendFunctionID(next->id());
+    position->setFadeInSpeed(2000);
+    away();
+    position->start(timer, me);
+    QVERIFY2(smooth(120), told());
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+    position->setBlendFunctionID(Function::invalidId());
+    next->setFadeOutSpeed(0);
+    next->stop(me);
+    renderFrames(m_doc, 3);
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+
+    // an Override cuelist: its fade, its level and its way out
+    Cuelist *over = new Cuelist(m_doc);
+    over->setMode(Cuelist::ModeOverride);
+    over->setPriority(position->priority());
+    over->setFadeOutSpeed(4000);
+    QVERIFY(m_doc->addFunction(over));
+    const QHash<Key, uchar> place({ { Key(still, 0), 100 }, { Key(still, 1), 37 }, { Key(still, 2), 100 }, { Key(still, 3), 37 } });
+    QCOMPARE(over->addCue(testCue(1000, place, 4000)), 0);
+    away();
+    over->start(timer, me);
+    QVERIFY2(smooth(230), told());
+    QCOMPARE(heldSwing(m_doc, 0).first, full.first);
+    over->adjustAttribute(0.5, Function::Intensity);
+    renderFrames(m_doc, 3);
+    const int half = heldSwing(m_doc, 0).first;
+    QVERIFY2(qAbs(half - full.first / 2) <= 3, qPrintable(QString::number(half)));
+    over->adjustAttribute(1.0, Function::Intensity);
+    renderFrames(m_doc, 3);
+    away();
+    over->stop(me);
+    QVERIFY2(smooth(230), told());
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+
+    // the A/B fader, there and back
+    Cuelist *list = new Cuelist(m_doc);
+    list->setPriority(position->priority());
+    list->setFadeOutSpeed(0);
+    QVERIFY(m_doc->addFunction(list));
+    QCOMPARE(list->addCue(testCue(1000, place)), 0);
+    list->setStartManual(true);
+    list->start(timer, me);
+    renderFrames(m_doc, 2);
+    for (int i = 1; i <= 40; i++)
+    {
+        list->setManualPosition(i / 50.0);
+        QVERIFY2(smooth(1), told());
+    }
+    QVERIFY(heldSwing(m_doc, 0).first > full.first / 2);
+    for (int i = 40; i >= 0; i--)
+    {
+        list->setManualPosition(i / 50.0);
+        QVERIFY2(smooth(1), told());
+    }
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+    list->endManual(Cuelist::ManualCancel);
+    renderFrames(m_doc, 3);
+    QCOMPARE(heldSwing(m_doc, 0).first, 0);
+    list->stop(me);
+    movement->stop(me);
+    renderFrames(m_doc, 3);
+
+    // a movement and a position with more priority than the scene that holds
+    // it: the position leaves and that movement goes on whole
+    FXScene *strong = heldMovement(m_doc, { still, other });
+    strong->setPriority(position->priority() + 1);
+    next->setPriority(position->priority() + 1);
+    next->setFadeOutSpeed(4000);
+    next->start(timer, me);
+    strong->start(timer, me);
+    renderFrames(m_doc, 3);
+    QCOMPARE(heldSwing(m_doc, 0).first, full.first);
+    away();
+    next->stop(me);
+    QVERIFY2(smooth(100), told());
+    QCOMPARE(heldSwing(m_doc, 0).first, full.first);
+    QVERIFY2(smooth(150), told());
+    QCOMPARE(heldSwing(m_doc, 0).first, full.first);
+    // (one that comes in lets it go on too)
+    next->setFadeInSpeed(4000);
+    next->start(timer, me);
+    renderFrames(m_doc, 25);
+    QVERIFY(heldSwing(m_doc, 0).first > full.first / 2);
+    next->stop(me);
+    strong->stop(me);
+    position->stop(me);
+    renderFrames(m_doc, 210);
+}
+
+void Backend_Test::heldPositionsKinds()
+{
+    // held under a relative Move FX, by a scene with its own FX, and while it
+    // flashes; the movements with a position of their own take it
+    ScopedTestSettings scoped;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 2), 2);
+    const quint32 still = fixtureAtAddress(doc, 0), other = fixtureAtAddress(doc, 14);
+    MasterTimer *timer = doc->masterTimer();
+    const FunctionParent me = FunctionParent::master();
+    const auto moves = [doc](int address) { return heldSwing(doc, address, 100).first > 20; };
+
+    Scene *position = heldScene(doc, { still, other }, { still });
+    core.programmer()->selectAll();
+    const int id = core.effects()->createMoveFx("Circle");
+    core.programmer()->clear();
+    EFX *efx = qobject_cast<EFX *>(doc->function(quint32(id)));
+    QVERIFY(efx != nullptr);
+    core.effects()->setMoveFx(quint32(id), "relative", true);
+    efx->setDuration(1000);
+    position->start(timer, me);
+    efx->start(timer, me);
+    renderFrames(doc, 3);
+    QCOMPARE(heldSwing(doc, 0, 100).first, 0);
+    QCOMPARE(renderedValue(doc, 0), 100);
+    QCOMPARE(heldSwing(doc, 1, 100).first, 0);
+    QVERIFY(moves(14));
+    // (absolute, it has its own position: launched after the scene, it moves)
+    efx->stop(me);
+    renderFrames(doc, 3);
+    core.effects()->setMoveFx(quint32(id), "relative", false);
+    efx->start(timer, me);
+    renderFrames(doc, 3);
+    QVERIFY(moves(0) && moves(14));
+    efx->stop(me);
+    position->stop(me);
+    renderFrames(doc, 3);
+
+    // a scene with FX of its own: its held head doesn't follow them either
+    FXScene *both = heldMovement(doc, { still, other });
+    for (quint32 fid : { still, other })
+    {
+        both->setValue(fid, 0, 100);
+        both->setValue(fid, 1, 37);
+        both->setValue(fid, 2, 100);
+        both->setValue(fid, 3, 37);
+        both->setValue(fid, 5, 128);
+    }
+    both->setHeldFixtures({ still });
+    both->start(timer, me);
+    renderFrames(doc, 3);
+    QCOMPARE(heldSwing(doc, 0, 100).first, 0);
+    QCOMPARE(renderedValue(doc, 0), 100);
+    QCOMPARE(renderedValue(doc, 1), 37);
+    QVERIFY(moves(14));
+    QVERIFY(moves(5));
+    // (nor the ones of another scene, and changed as it plays)
+    FXScene *movement = heldMovement(doc, { still, other });
+    movement->start(timer, me);
+    renderFrames(doc, 3);
+    QCOMPARE(heldSwing(doc, 0, 100).first, 0);
+    movement->stop(me);
+    both->setHeldFixtures({});
+    renderFrames(doc, 3);
+    QVERIFY(moves(0));
+    both->stop(me);
+    renderFrames(doc, 3);
+
+    // a flash of the scene, over the movement
+    movement->start(timer, me);
+    renderFrames(doc, 3);
+    QVERIFY(moves(0));
+    position->flash(timer, false, false);
+    renderFrames(doc, 3);
+    QCOMPARE(heldSwing(doc, 0, 100).first, 0);
+    QCOMPARE(renderedValue(doc, 0), 100);
+    QVERIFY(moves(14));
+    position->unFlash(timer);
+    renderFrames(doc, 3);
+    QVERIFY(moves(0));
+    movement->stop(me);
+    renderFrames(doc, 3);
+
+    // a head with the fine channel apart from its pan: held, the relative
+    // Move FX leaves it alone too
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES "/../../../resources/fixtures/Futurelight"));
+    QCOMPARE(core.patch()->addFixtures("Futurelight", "MH-440", "Mode 1", "Apart", 0, 101, 1), 1);
+    const quint32 apart = fixtureAtAddress(doc, 100);
+    core.programmer()->selectFixtures({ apart });
+    const int wide = core.effects()->createMoveFx("Circle");
+    core.programmer()->clear();
+    core.effects()->setMoveFx(quint32(wide), "relative", true);
+    EFX *circle = qobject_cast<EFX *>(doc->function(quint32(wide)));
+    QVERIFY(circle != nullptr);
+    circle->setDuration(1000);
+    Scene *place = new Scene(doc);
+    place->setValue(apart, 0, 100);
+    place->setValue(apart, 2, 37);
+    QVERIFY(doc->addFunction(place));
+    place->start(timer, me);
+    circle->start(timer, me);
+    renderFrames(doc, 3);
+    QVERIFY(moves(100) && moves(102));
+    place->setHeldFixtures({ apart });
+    renderFrames(doc, 3);
+    QCOMPARE(heldSwing(doc, 100, 100).first, 0);
+    QCOMPARE(heldSwing(doc, 102, 100).first, 0);
+    QCOMPARE(renderedValue(doc, 102), 37);
+    circle->stop(me);
+    place->stop(me);
+    renderFrames(doc, 3);
+}
+
+void Backend_Test::heldPositionsStored()
+{
+    // the held heads are kept with the scene, and go with their fixture
+    QCOMPARE(m_patch->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 3), 3);
+    const quint32 a = fixtureAtAddress(m_doc, 0), b = fixtureAtAddress(m_doc, 14), c = fixtureAtAddress(m_doc, 28);
+    const auto xml = [](const Function *function) {
+        QByteArray bytes;
+        QXmlStreamWriter writer(&bytes);
+        writer.writeStartElement("Engine");
+        function->saveXML(&writer);
+        writer.writeEndElement();
+        return bytes;
+    };
+    Scene *scene = heldScene(m_doc, { a, b, c }, {});
+    FXScene *fx = heldMovement(m_doc, { a, b, c });
+    for (Function *function : { static_cast<Function *>(scene), static_cast<Function *>(fx) })
+    {
+        QVERIFY(function->heldFixtures().isEmpty());
+        QVERIFY(xml(function).contains("Held") == false);
+        QSignalSpy changed(function, SIGNAL(changed(quint32)));
+        function->setHeldFixtures({ c, a });
+        QCOMPARE(changed.count(), 1);
+        function->setHeldFixtures({ a, c });
+        QCOMPARE(changed.count(), 1);
+        const QByteArray bytes = xml(function);
+        QVERIFY2(bytes.contains(QString("Held=\"%1,%2\"").arg(qMin(a, c)).arg(qMax(a, c)).toUtf8()), bytes.constData());
+
+        Doc other(this);
+        QXmlStreamReader reader(bytes);
+        QVERIFY(reader.readNextStartElement() && reader.readNextStartElement());
+        QVERIFY(Function::loader(reader, &other));
+        QCOMPARE(other.functions().first()->heldFixtures(), QSet<quint32>({ a, c }));
+
+        Function *copy = function->createCopy(m_doc);
+        QVERIFY(copy != nullptr);
+        QCOMPARE(copy->heldFixtures(), QSet<quint32>({ a, c }));
+    }
+    // (what isn't a number, in a damaged file, is nothing)
+    Doc damaged(this);
+    QXmlStreamReader reader(xml(scene).replace("Held=\"", "Held=\"x,,-3,"));
+    QVERIFY(reader.readNextStartElement() && reader.readNextStartElement());
+    QVERIFY(Function::loader(reader, &damaged));
+    QCOMPARE(damaged.functions().first()->heldFixtures(), QSet<quint32>({ a, c }));
+
+    // (a new fixture may get the ID of the one that goes)
+    QVERIFY(m_doc->deleteFixture(a));
+    QCOMPARE(scene->heldFixtures(), QSet<quint32>({ c }));
+    QCOMPARE(fx->heldFixtures(), QSet<quint32>({ c }));
+}
+
+void Backend_Test::heldProgrammer()
+{
+    // «Fijar» in Program: the selected heads with a position, in the undo and
+    // in the scenes it records, saves and loads
+    ScopedTestSettings scoped;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 2), 2);
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGBW", "5ch DRGBW", "Par", 0, 41, 1), 1);
+    const quint32 still = fixtureAtAddress(doc, 0), other = fixtureAtAddress(doc, 14), par = fixtureAtAddress(doc, 40);
+    Programmer *prog = core.programmer();
+    const auto says = [prog](const char *key) { return prog->position().value(key).toBool(); };
+    const auto held = [prog]() {
+        QSet<quint32> ids;
+        for (const QVariant &id : prog->heldFixtures())
+            ids.insert(id.toUInt());
+        return ids;
+    };
+    const QSet<quint32> none, one({ still });
+
+    // without a position there is nothing to hold
+    prog->selectFixtures({ still, other, par });
+    prog->setDimmer(200);
+    QVERIFY(says("canHold") == false);
+    prog->setPositionHeld(true);
+    QCOMPARE(held(), none);
+    prog->setPosition(0.4, 0.6);
+    QVERIFY(says("canHold") && says("held") == false && says("someHeld") == false);
+    prog->selectFixtures({ par });
+    QVERIFY(says("canHold") == false);
+
+    // one of them, and back with Ctrl+Z
+    prog->selectFixtures({ still });
+    prog->settle();
+    prog->setPositionHeld(true);
+    QCOMPARE(held(), one);
+    QVERIFY(says("canHold") && says("held") && says("someHeld"));
+    prog->selectFixtures({ still, other, par });
+    QVERIFY(says("held") == false && says("someHeld"));
+    prog->settle();
+    QCOMPARE(prog->undo(), QString("Position · 1 fixture(s)"));
+    QCOMPARE(held(), none);
+    QCOMPARE(prog->redo(), QString("Position · 1 fixture(s)"));
+    QCOMPARE(held(), one);
+    // (moved, it stays held)
+    prog->setPosition(0.3, 0.7);
+    QCOMPARE(held(), one);
+
+    // (lit whole only when no selected head can move: one with a pan alone, or
+    // with nothing of its position, still does)
+    prog->selectFixtures({ still, par });
+    QVERIFY(says("loose") == false);
+    prog->selectFixtures({ still, other });
+    QVERIFY(says("loose") == false);
+    prog->settle();
+    prog->selectFixtures({ other });
+    prog->resetSelected();
+    prog->selectFixtures({ still, other });
+    QVERIFY(says("held") && says("loose"));
+    prog->selectFixtures({ other });
+    prog->setChannelValue("pan", 50);
+    QVERIFY(says("canHold") && says("loose"));
+    prog->setChannelValue("tilt", 50);
+    QVERIFY(says("loose") == false);
+    prog->selectFixtures({ still, other });
+    prog->setDimmer(200);
+    prog->setPosition(0.3, 0.7);
+
+    // its own FX leave it still, as the scene will
+    prog->selectFixtures({ still, other });
+    prog->setFx("pantilt", { { "swing", 60 }, { "bpm", 60 } });
+    renderFrames(doc, 5);
+    QCOMPARE(heldSwing(doc, 0).first, 0);
+    QCOMPARE(renderedValue(doc, 0), 76);
+    QVERIFY(heldSwing(doc, 14).first > 20);
+    const auto sceneHeld = [doc](int id) {
+        const Function *function = doc->function(quint32(id));
+        return function != nullptr ? function->heldFixtures() : QSet<quint32>({ 999 });
+    };
+    const int withFx = prog->recordScene("With FX");
+    QVERIFY(qobject_cast<FXScene *>(doc->function(quint32(withFx))) != nullptr);
+    QCOMPARE(sceneHeld(withFx), one);
+    QCOMPARE(sceneHeld(prog->recordScene("Light", -1, -1, { "intensity" })), none);
+    const int place = prog->recordScene("Place", -1, -1, { "position" });
+    QVERIFY(qobject_cast<Scene *>(doc->function(quint32(place))) != nullptr);
+    QCOMPARE(sceneHeld(place), one);
+
+    // cleared, and loaded again
+    prog->clear();
+    QCOMPARE(held(), none);
+    QVERIFY(prog->loadScene(quint32(place)));
+    QCOMPARE(held(), one);
+    // saved without it, and with it only when its position is
+    prog->selectFixtures({ still });
+    prog->setPositionHeld(false);
+    prog->setDimmer(90);
+    QVERIFY(prog->updateScene(quint32(place), { "intensity" }));
+    QCOMPARE(sceneHeld(place), one);
+    QVERIFY(prog->updateScene(quint32(place), { "position" }));
+    QCOMPARE(sceneHeld(place), none);
+    prog->selectFixtures({ still, other });
+    prog->setPositionHeld(true);
+    QVERIFY(prog->updateScene(quint32(place)));
+    QCOMPARE(sceneHeld(place), QSet<quint32>({ still, other }));
+
+    // its position let go: it isn't held any more
+    prog->settle();
+    prog->selectFixtures({ other });
+    prog->resetSelected();
+    QCOMPARE(held(), one);
+    prog->undo();
+    QCOMPARE(held(), QSet<quint32>({ still, other }));
+
+    // a fixture removed
+    QVERIFY(doc->deleteFixture(other));
+    QCOMPARE(held(), one);
+    QCOMPARE(sceneHeld(place), one);
+}
+
+void Backend_Test::heldTriedLive()
+{
+    // «Fijar» before recording: a movement launched to try it leaves the held
+    // heads where the programmer has them; the others go to the movement
+    ScopedTestSettings scoped;
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->masterTimer()->stop();
+    auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 2), 2);
+    const quint32 still = fixtureAtAddress(doc, 0), other = fixtureAtAddress(doc, 14);
+    MasterTimer *timer = doc->masterTimer();
+    const FunctionParent me = FunctionParent::master();
+    const auto moves = [doc](int address) { return heldSwing(doc, address, 100).first > 20; };
+    Programmer *prog = core.programmer();
+    const auto has = [prog](quint32 fixture, quint32 channel) {
+        return prog->valueMap().contains(qMakePair(fixture, channel));
+    };
+    const auto place = [&]() {
+        prog->clear();
+        prog->selectFixtures({ still, other });
+        prog->setDimmer(200);
+        prog->setPosition(0.4, 0.4);
+        prog->selectFixtures({ still });
+        prog->setPositionHeld(true);
+    };
+    const QVariantList one({ still });
+    Scene *position = heldScene(doc, { still, other }, {});
+    position->start(timer, me);
+    renderFrames(doc, 3);
+
+    // a scene with FX without a position of its own (it takes the dimmer)
+    FXScene *movement = heldMovement(doc, { still, other });
+    place();
+    movement->start(timer, me);
+    renderFrames(doc, 3);
+    QTRY_VERIFY(has(other, 0) == false);
+    QVERIFY(has(still, 0) && has(still, 1) && has(still, 2) && has(still, 3));
+    QVERIFY(has(still, 5) == false);
+    QCOMPARE(prog->heldFixtures(), one);
+    renderFrames(doc, 3);
+    QCOMPARE(heldSwing(doc, 0, 100).first, 0);
+    QCOMPARE(renderedValue(doc, 0), 102);
+    QVERIFY(moves(14));
+    movement->stop(me);
+    renderFrames(doc, 3);
+
+    // a relative Move FX
+    prog->selectFixtures({ still, other });
+    const int id = core.effects()->createMoveFx("Circle");
+    EFX *efx = qobject_cast<EFX *>(doc->function(quint32(id)));
+    QVERIFY(efx != nullptr);
+    core.effects()->setMoveFx(quint32(id), "relative", true);
+    efx->setDuration(1000);
+    place();
+    efx->start(timer, me);
+    renderFrames(doc, 3);
+    QTRY_VERIFY(has(other, 0) == false);
+    QVERIFY(has(still, 0) && has(still, 2));
+    QCOMPARE(heldSwing(doc, 0, 100).first, 0);
+    QVERIFY(moves(14));
+    efx->stop(me);
+    renderFrames(doc, 3);
+
+    // with a position of its own it takes all of them
+    core.effects()->setMoveFx(quint32(id), "relative", false);
+    place();
+    efx->start(timer, me);
+    renderFrames(doc, 3);
+    QTRY_VERIFY(has(still, 0) == false);
+    QVERIFY(prog->heldFixtures().isEmpty());
+    efx->stop(me);
+    renderFrames(doc, 3);
+    movement->setValue(still, 0, 100);
+    movement->setValue(still, 2, 100);
+    place();
+    movement->start(timer, me);
+    renderFrames(doc, 3);
+    QTRY_VERIFY(has(still, 0) == false);
+    QVERIFY(prog->heldFixtures().isEmpty());
+    movement->stop(me);
+    renderFrames(doc, 3);
+
+    // «Se mantienen siempre», with the priority of the movement: over the
+    // programmer it moves the others, not the held one
+    FXScene *over = heldMovement(doc, { still, other });
+    prog->setReleaseMode("keep");
+    prog->setLivePriority(over->priority());
+    place();
+    renderFrames(doc, 3);
+    over->start(timer, me);
+    renderFrames(doc, 3);
+    QCOMPARE(heldSwing(doc, 0, 100).first, 0);
+    QCOMPARE(renderedValue(doc, 0), 102);
+    QVERIFY(moves(14));
+    prog->setPositionHeld(false);
+    renderFrames(doc, 3);
+    QVERIFY(moves(0));
+    over->stop(me);
+    position->stop(me);
+    renderFrames(doc, 3);
+}
+
+void Backend_Test::heldInTheScenes()
+{
+    // the held heads in what changes or copies scenes: added to a scene, the
+    // update of what plays, the undo of the editors, a clone and an import
+    ScopedTestSettings scoped;
+    ScopedAppData data;
+    QTemporaryDir dir;
+    const QString path = dir.filePath("held.qxw");
+    {
+        DtcCore core;
+        Doc *doc = core.doc();
+        doc->masterTimer()->stop();
+        auto ticking = qScopeGuard([doc]() { doc->masterTimer()->start(); });
+        doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+        QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 3), 3);
+        const quint32 a = fixtureAtAddress(doc, 0), b = fixtureAtAddress(doc, 14), c = fixtureAtAddress(doc, 28);
+        Programmer *prog = core.programmer();
+        const auto place = [prog](quint32 fixture, bool hold) {
+            prog->clear();
+            prog->selectFixtures({ fixture });
+            prog->setPosition(0.2, 0.2);
+            prog->setPositionHeld(hold);
+        };
+        Scene *scene = heldScene(doc, { a, b }, { a });
+
+        // added to it: what it held stays, a correction doesn't let it go
+        place(b, true);
+        QVERIFY(prog->mergeIntoScene(scene->id()));
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b }));
+        place(a, false);
+        QVERIFY(prog->mergeIntoScene(scene->id()));
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b }));
+
+        // «Actualizar lo que suena»: the same
+        scene->setHeldFixtures({ a });
+        scene->setValue(b, 0, 100);
+        scene->start(doc->masterTimer(), FunctionParent::master());
+        renderFrames(doc, 3);
+        place(b, true);
+        const QVariantList rows = core.liveUpdate()->offer().value("rows").toList();
+        QCOMPARE(rows.count(), 1);
+        core.liveUpdate()->apply({ rows.first().toMap().value("key").toString() }, false);
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b }));
+        // (only the padlock changes: a change too, and the programmer still
+        // has something that isn't saved until then)
+        scene->setHeldFixtures({ a });
+        QVERIFY(prog->loadScene(scene->id()));
+        prog->selectFixtures({ b });
+        prog->setPositionHeld(true);
+        QVariantMap offered = core.liveUpdate()->offer().value("rows").toList().value(0).toMap();
+        QCOMPARE(offered.value("held").toInt(), 1);
+        QCOMPARE(offered.value("channels").toInt(), 0);
+        QCOMPARE(offered.value("top").toInt() > 0, true);
+        QVariantMap told = core.liveUpdate()->apply({ offered.value("key").toString() }, false);
+        QCOMPARE(told.value("done").toStringList().count(), 1);
+        QVERIFY(told.value("all").toBool());
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b }));
+        QVERIFY(core.liveUpdate()->offer().value("rows").toList().isEmpty());
+        // (with a change of something else)
+        scene->setHeldFixtures({ a });
+        prog->selectFixtures({ a });
+        prog->setDimmer(10);
+        offered = core.liveUpdate()->offer().value("rows").toList().value(0).toMap();
+        QCOMPARE(offered.value("held").toInt(), 1);
+        QCOMPARE(offered.value("channels").toInt(), 1);
+        core.liveUpdate()->apply({ offered.value("key").toString() }, false);
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b }));
+        scene->stop(FunctionParent::master());
+        renderFrames(doc, 3);
+
+        // the programmer saved into it, and back
+        place(a, false);
+        QVERIFY(core.effects()->saveProgrammer(scene->id()));
+        QVERIFY(scene->heldFixtures().isEmpty());
+        QVERIFY(core.effects()->undo(scene->id()));
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b }));
+        QVERIFY(core.effects()->redo(scene->id()));
+        QVERIFY(scene->heldFixtures().isEmpty());
+        QVERIFY(core.effects()->undo(scene->id()));
+        // (only the padlocks change: a change too)
+        QVERIFY(prog->loadScene(scene->id()));
+        prog->selectFixtures({ b });
+        prog->setPositionHeld(false);
+        QVERIFY(core.effects()->saveProgrammer(scene->id()));
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a }));
+        QVERIFY(core.effects()->undo(scene->id()));
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b }));
+
+        // another one does the same: held as the one it copies, and undone
+        scene->setHeldFixtures({ a });
+        core.clone()->copy({ a }, { b, c });
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a, b, c }));
+        core.clone()->undo();
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a }));
+        scene->setHeldFixtures({ a, c });
+        scene->setValue(c, 0, 5);
+        core.clone()->copy({ b }, { c });
+        QCOMPARE(scene->heldFixtures(), QSet<quint32>({ a }));
+        // (in the programmer too)
+        place(a, true);
+        prog->selectFixtures({ c });
+        QCOMPARE(core.clone()->toProgrammer({ a }), 1);
+        QCOMPARE(prog->heldFixtures().count(), 2);
+        prog->clear();
+
+        // saved and opened, with the scene with FX
+        FXScene *fx = heldMovement(doc, { a, b });
+        fx->setName("Moves");
+        fx->setValue(b, 0, 50);
+        fx->setHeldFixtures({ b });
+        scene->setName("Stays");
+        scene->setHeldFixtures({ a });
+        QVERIFY(core.saveShow(QUrl::fromLocalFile(path)));
+    }
+    // on the fixtures of another show, with other IDs
+    DtcCore core;
+    Doc *doc = core.doc();
+    doc->fixtureDefCache()->load(QDir(DTC_GENERIC_FIXTURES));
+    QCOMPARE(core.patch()->addFixtures("Generic", "LED PAR RGB", "3ch RGB", "Par", 0, 101, 4), 4);
+    QCOMPARE(core.patch()->addFixtures("Generic", "Moving Head Spot", "14ch Extended", "Spot", 0, 1, 3), 3);
+    QVERIFY2(core.importFromShow(QUrl::fromLocalFile(path), false, true).isEmpty() == false, qPrintable(core.lastError()));
+    const auto named = [doc](const QString &name) {
+        for (const Function *function : doc->functions())
+            if (function->name() == name)
+                return function->heldFixtures();
+        return QSet<quint32>();
+    };
+    QCOMPARE(named("Stays"), QSet<quint32>({ fixtureAtAddress(doc, 0) }));
+    QCOMPARE(named("Moves"), QSet<quint32>({ fixtureAtAddress(doc, 14) }));
 }
 
 #include "backend_test.moc"

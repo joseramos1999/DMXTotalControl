@@ -184,6 +184,8 @@ private:
     /** $shared: the link groups that share their places (Programmer::Look):
      *  the copies of one do too */
     void giveLayers(QList<FXScene::Layer> &layers, Pairs &pairs, QSet<int> *shared = nullptr) const;
+    /** Held still («Fijar») as their sources */
+    static void giveHeld(QSet<quint32> &held, const Pairs &pairs);
     /** @return whether a source is in it: only then it is changed */
     bool give(EffectEditor::Look &look, Pairs &pairs) const;
     bool give(QList<Cuelist::Cue> &cues, bool tracking, Pairs &pairs) const;

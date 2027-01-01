@@ -17148,6 +17148,10 @@ Añádelos en la página Patch.</translation>
         <translation>Desbloquear todos los fixtures</translation>
     </message>
     <message>
+        <source>Held: the movements don&apos;t move it</source>
+        <translation>Fijada: los movimientos no la mueven</translation>
+    </message>
+    <message>
         <source>Its definition is missing: %1 · mode %2</source>
         <translation>Falta su definición: %1 · modo %2</translation>
     </message>
@@ -18450,6 +18454,18 @@ Añádelos en la página Patch.</translation>
         <translation>Arrastra en la rejilla para abrir el abanico: de lado, el pan; arriba y abajo, el tilt</translation>
     </message>
     <message>
+        <source>Hold</source>
+        <translation>Fijar</translation>
+    </message>
+    <message>
+        <source>The movements with the same priority or less don&apos;t move the selected heads. It is recorded with the scene</source>
+        <translation>Los movimientos de la misma prioridad o menor no mueven las cabezas seleccionadas. Se graba con la escena</translation>
+    </message>
+    <message>
+        <source>Give the heads a pan or a tilt first: the position they stay in</source>
+        <translation>Da antes un pan o un tilt a las cabezas: la posición en la que se quedan</translation>
+    </message>
+    <message>
         <source>Height of the point</source>
         <translation>Altura del punto</translation>
     </message>
@@ -19279,6 +19295,13 @@ Añádelos en la página Patch.</translation>
         <translation>
             <numerusform>%n FX</numerusform>
             <numerusform>%n FX</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n head(s) held</source>
+        <translation>
+            <numerusform>%n cabeza fijada</numerusform>
+            <numerusform>%n cabezas fijadas</numerusform>
         </translation>
     </message>
     <message numerus="yes">

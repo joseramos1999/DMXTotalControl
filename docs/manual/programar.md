@@ -118,6 +118,18 @@ A la derecha está el **Abanico**: abre la posición de la selección, en su ord
 
 Si después mueves la cruz, el centro se mueve y el abanico se mantiene. Si la posición cambia por otro lado (una paleta, otra selección, «Restablecer todo»), el abanico vuelve a 0 y empieza de nuevo desde donde estén.
 
+### Fijar: unas cabezas quietas y el resto en movimiento
+
+El botón **«Fijar»** bajo la rejilla deja quietas las cabezas seleccionadas mientras un movimiento (un [FX](programar.md#fx) de pan y tilt, un Move FX…) mueve las demás. Se graba con la escena:
+
+1. Selecciona las cabezas que no se tienen que mover. Necesitan un pan o un tilt en el programador: la posición en la que se quedan. Si solo tiene valor uno de los dos, el otro se sigue moviendo.
+2. Pulsa **«Fijar»**. En el plano 2D salen con un candado. Otra pulsación las suelta.
+3. Graba la escena o actualízala.
+
+Mientras suena esa escena, ningún movimiento de su misma prioridad o menor mueve esas cabezas; las demás siguen el movimiento que lances. También mientras programas: puedes lanzar un movimiento para probarlo. Uno de más prioridad sí las mueve. Solo se fijan el pan y el tilt: los FX de dimmer, de color y los demás siguen en ellas.
+
+Se sueltan al quitar la escena, con su fundido, y al lanzar otra que les dé una posición. Un movimiento grabado con su propia posición cuenta como otra posición: lanzado después, manda él. El candado se guarda en las escenas estáticas y en las de FX, no en las cues, los pasos, las super escenas ni las paletas. **«Actualizar…»** y **«Guardar las ediciones en una escena»** añaden candados, pero no los quitan: para quitar uno, abre la escena con **«Editar en el programador»**, suelta la cabeza y pulsa **«Guardar el programador en esta escena»**.
+
 ### Follow: apuntar a un punto
 
 El botón **«Follow»** bajo la rejilla cambia el abanico por un plano del escenario. Haz clic o arrastra sobre él: **todas las cabezas móviles seleccionadas apuntan a ese punto**, cada una con su pan y su tilt, y una línea va de cada una al punto.
@@ -224,7 +236,7 @@ Un icono de enlace en la paleta indica que hay escenas que la usan; el texto al 
 
 ## FX
 
-Un **FX** mueve un parámetro de la selección (el dimmer, el rojo, el zoom, pan y tilt juntos…) alrededor de su valor en el programador o, si no tiene valor, alrededor de lo que mandan las escenas de debajo. Suena al momento y se graba con la escena. Un FX sin valor base queda por encima de las escenas estáticas de su misma prioridad, aunque las lances después. En un fixture con varias cabezas (una barra de píxeles, un blinder de dos lámparas), si el parámetro no tiene un canal del fixture entero, lo hacen todas las cabezas a la vez, como un solo sitio de la ola.
+Un **FX** mueve un parámetro de la selección (el dimmer, el rojo, el zoom, pan y tilt juntos…) alrededor de su valor en el programador o, si no tiene valor, alrededor de lo que mandan las escenas de debajo. Suena al momento y se graba con la escena. Un FX sin valor base queda por encima de las escenas estáticas de su misma prioridad, aunque las lances después, menos en las cabezas [fijadas](programar.md#fijar-unas-cabezas-quietas-y-el-resto-en-movimiento). En un fixture con varias cabezas (una barra de píxeles, un blinder de dos lámparas), si el parámetro no tiene un canal del fixture entero, lo hacen todas las cabezas a la vez, como un solo sitio de la ola.
 
 En **FX** hay tres zonas: los parámetros y los FX en marcha a la izquierda, los controles del FX en el centro y las macros a la derecha.
 

@@ -139,6 +139,7 @@ Jede Szene hat eine Priorität von 0 bis 10; neue Szenen bekommen die, die Sie u
 - Die Szene mit der **höheren Priorität bestimmt alle Kanäle, die sie berührt**, Nullen eingeschlossen: Eine rote Szene mit Priorität 8 über einer blauen mit Priorität 5 ergibt Rot, nicht Magenta.
 - Bei **gleicher Priorität** werden die Intensitätskanäle (Dimmer, RGB…) gemischt, und der höchste Wert gewinnt; bei allen anderen Kanälen gewinnt die **letzte Änderung**: die zuletzt gestartete Szene oder der letzte GO einer Cuelist, der diesen Kanal geändert hat. Was eine Cuelist nur aus früheren Cues behält, holt sie sich nicht zurück.
 - Ändern Sie die Priorität einer laufenden Szene, gilt das sofort.
+- Eine Bewegung kommt zu der Position darunter hinzu. Damit sie einige Köpfe nicht bewegt, [fixieren](programar.md#fixieren-einige-köpfe-stehen-still-die-anderen-bewegen-sich) Sie diese in der Szene der Position.
 - Wird eine Szene mit höherer Priorität mit Überblendung freigegeben, blendet sie zu dem über, was darunter liegt.
 - **Der Programmer hat Vorrang vor allem**, Intensitäten eingeschlossen. Unter Optionen können Sie die Priorität der Live-Änderungen senken.
 

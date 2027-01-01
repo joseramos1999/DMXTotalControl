@@ -99,6 +99,9 @@ public:
     /** @reimp */
     bool copyFrom(const Function* function) override;
 
+    /** @reimp DMX Total Control: playing, from now on */
+    void setHeldFixtures(const QSet<quint32> &fixtures) override;
+
     /*********************************************************************
      * Values
      *********************************************************************/

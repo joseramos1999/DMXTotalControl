@@ -83,6 +83,8 @@ Rectangle {
     readonly property var types: Core.patch.fixtureTypes
     /** The fixtures with parked channels (a lock on them) */
     readonly property var parked: Core.safety.parkedFixtures
+    /** The heads held still under the movements («Fijar»): a lock too */
+    property var heldIds: []
 
     // something dragged on the plan: where it was taken (mm of the stage) and
     // where the pointer is (px). How far it has gone follows from both: right
@@ -1527,20 +1529,28 @@ Rectangle {
                     }
                 }
             }
-            // parked: a lock at its top right
+            // parked: a lock at its top right; held still, in another colour
             Rectangle {
-                visible: plan.parked[fxItem.modelData.id] !== undefined
+                id: lockBadge
+                objectName: "lockBadge"
+                readonly property bool parked: plan.parked[fxItem.modelData.id] !== undefined
+                readonly property bool held: !parked && plan.heldIds.includes(fxItem.modelData.id)
+                visible: parked || held
                 anchors { right: parent.right; top: parent.top; margins: -6 }
                 width: 18; height: 18; radius: 9
                 color: Theme.plan
-                border.color: Theme.warning
+                border.color: held ? Theme.accent : Theme.warning
                 border.width: 1
                 IconLabel {
                     anchors.centerIn: parent
                     icon: Theme.iconLock
                     size: 9
-                    color: Theme.warning
+                    color: lockBadge.held ? Theme.readable(Theme.accent, Theme.plan) : Theme.warning
                 }
+                HoverHandler { id: lockHover }
+                ToolTip.text: qsTr("Held: the movements don't move it")
+                ToolTip.visible: held && lockHover.hovered
+                ToolTip.delay: 500
             }
             // Parte 2 · 1: its definition is missing: a warning at its bottom
             // right (no gobo there: it has none); the tooltip says the model

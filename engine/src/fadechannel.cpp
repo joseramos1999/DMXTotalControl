@@ -41,6 +41,8 @@ FadeChannel::FadeChannel()
     , m_elapsed(0)
     , m_delay(0)
     , m_curve(CurveLinear)
+    , m_moveStart(-1.0)
+    , m_moveNow(-1.0)
     , m_modOffset(0)
     , m_modOutput(0)
     , m_modBelow(false)
@@ -69,6 +71,8 @@ FadeChannel::FadeChannel(const FadeChannel& ch)
     , m_elapsed(ch.m_elapsed)
     , m_delay(ch.m_delay)
     , m_curve(ch.m_curve)
+    , m_moveStart(ch.m_moveStart)
+    , m_moveNow(ch.m_moveNow)
     , m_modOffset(ch.m_modOffset)
     , m_modOutput(ch.m_modOutput)
     , m_modBelow(ch.m_modBelow)
@@ -97,6 +101,8 @@ FadeChannel::FadeChannel(const Doc *doc, quint32 fxi, quint32 channel)
     , m_elapsed(0)
     , m_delay(0)
     , m_curve(CurveLinear)
+    , m_moveStart(-1.0)
+    , m_moveNow(-1.0)
     , m_modOffset(0)
     , m_modOutput(0)
     , m_modBelow(false)
@@ -134,6 +140,8 @@ FadeChannel &FadeChannel::operator=(const FadeChannel &fc)
         m_elapsed = fc.m_elapsed;
         m_delay = fc.m_delay;
         m_curve = fc.m_curve;
+        m_moveStart = fc.m_moveStart;
+        m_moveNow = fc.m_moveNow;
         m_modOffset = fc.m_modOffset;
         m_modOutput = fc.m_modOutput;
         m_modBelow = fc.m_modBelow;
@@ -227,6 +235,10 @@ void FadeChannel::autoDetect(const Doc *doc)
         else
             addFlag(FadeChannel::LTP);
 
+        // DMX Total Control: a movement asks who holds it («Fijar»)
+        if (m_channelRef->isPosition())
+            addFlag(FadeChannel::Position);
+
         if (fixture->forcedHTPChannels().contains(int(chIndex)))
         {
             removeFlag(FadeChannel::LTP);
@@ -259,7 +271,7 @@ bool FadeChannel::refreshFixture(const Doc *doc, quint32 universeID)
         return false;
 
     // what the functions set stays; the address and the type follow it
-    const int kept = m_flags & ~(HTP | LTP | Intensity | CanFade);
+    const int kept = m_flags & ~(HTP | LTP | Intensity | CanFade | Position);
     autoDetect(doc);
     addFlag(kept);
     return true;
@@ -339,11 +351,13 @@ quint32 FadeChannel::addressInUniverse() const
 void FadeChannel::setStart(uchar value, int index)
 {
     ((uchar *)&m_start)[channelCount() - 1 - index] = value;
+    m_moveStart = m_moveNow;
 }
 
 void FadeChannel::setStart(quint32 value)
 {
     m_start = value;
+    m_moveStart = m_moveNow;
 }
 
 uchar FadeChannel::start(int index) const
@@ -470,6 +484,26 @@ uint FadeChannel::delay() const
     return m_delay;
 }
 
+qreal FadeChannel::progress() const
+{
+    if (m_ready)
+        return 1.0;
+    if (m_fadeTime == 0 || m_elapsed <= m_delay)
+        return 0.0;
+    return qMin(1.0, qreal(m_elapsed - m_delay) / qreal(m_fadeTime));
+}
+
+void FadeChannel::setMove(qreal start, qreal now)
+{
+    m_moveStart = start;
+    m_moveNow = now;
+}
+
+qreal FadeChannel::moveStart() const
+{
+    return m_moveStart;
+}
+
 void FadeChannel::setCurve(int curve)
 {
     m_curve = curve;
@@ -522,6 +556,8 @@ quint32 FadeChannel::modulatedOutput() const
 void FadeChannel::setModulationFade(uint ms, uint delay, uint elapsed)
 {
     // DMX Total Control
+    if (m_modLeaving == false)
+        m_moveStart = m_moveNow;
     m_modLeaving = true;
     m_modFadeTime = ms;
     m_modFadeDelay = delay;

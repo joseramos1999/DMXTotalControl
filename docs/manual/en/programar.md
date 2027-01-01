@@ -118,6 +118,18 @@ On the right is the **Fan**: it spreads the position of the selection, in its or
 
 If you then move the cross, the centre moves and the fan is kept. If the position changes some other way (a palette, another selection, “Reset all”), the fan goes back to 0 and starts again from wherever they are.
 
+### Hold: some heads still while the others move
+
+The **“Hold”** button under the grid keeps the selected heads still while a movement (a pan and tilt [FX](programar.md#fx), a Move FX…) moves the others. It is recorded with the scene:
+
+1. Select the heads that must not move. They need a pan or a tilt in the programmer: the position they stay in. If only one of the two has a value, the other goes on moving.
+2. Press **“Hold”**. On the 2D plan they show a padlock. Press it again to let them go.
+3. Record the scene or update it.
+
+While that scene plays, no movement with its same priority or a lower one moves those heads; the others follow whatever movement you play. Also while you program: you can play a movement to try it. One with a higher priority does move them. Only pan and tilt are held: the dimmer, colour and other FX go on on them.
+
+They are let go when you release the scene, with its fade, and when you play another one that gives them a position. A movement recorded with its own position counts as another position: played later, it rules. The padlock is saved in static scenes and FX scenes, not in cues, steps, super scenes or palettes. **“Update…”** and **“Save the edits into a scene”** add padlocks but never remove them: to remove one, open the scene with **“Edit in the programmer”**, let the head go and press **“Save the programmer in this scene”**.
+
 ### Follow: aiming at a point
 
 The **“Follow”** button under the grid swaps the fan for a stage plan. Click or drag on it: **all the selected moving heads aim at that point**, each one with its own pan and tilt, and a line goes from each one to the point.
@@ -224,7 +236,7 @@ A link icon on the palette shows that there are scenes that use it; the hover te
 
 ## FX
 
-An **FX** moves a parameter of the selection (the dimmer, the red, the zoom, pan and tilt together…) around its value in the programmer or, if it has no value, around what the scenes below send. It plays at once and is recorded with the scene. An FX without a base value stays above the static scenes of its own priority, even when you start them later. On a fixture with several heads (a pixel bar, a two-lamp blinder), when the parameter has no channel of the whole fixture, every head does it at once, as a single place of the wave.
+An **FX** moves a parameter of the selection (the dimmer, the red, the zoom, pan and tilt together…) around its value in the programmer or, if it has no value, around what the scenes below send. It plays at once and is recorded with the scene. An FX without a base value stays above the static scenes of its own priority, even when you start them later, except on the heads you [hold](programar.md#hold-some-heads-still-while-the-others-move). On a fixture with several heads (a pixel bar, a two-lamp blinder), when the parameter has no channel of the whole fixture, every head does it at once, as a single place of the wave.
 
 In **FX** there are three areas: the parameters and the running FX on the left, the FX controls in the centre and the macros on the right.
 

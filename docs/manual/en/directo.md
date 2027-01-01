@@ -139,6 +139,7 @@ Each scene has a priority from 0 to 10; new ones take the one you set in [Option
 - The scene with the **highest priority rules on every channel it touches**, zeros included: a red scene with priority 8 over a blue one with priority 5 gives red, not magenta.
 - With the **same priority**, the intensity channels (dimmer, RGB…) are mixed and the highest value wins; on the other channels the **last change** wins: the last scene played, or the last GO of a cuelist that changed that channel. What a cuelist only keeps from earlier cues is not taken back.
 - If you change the priority of a playing scene, it applies at once.
+- A movement is added to the position underneath. To keep it from moving some heads, [hold](programar.md#hold-some-heads-still-while-the-others-move) them in the scene of the position.
 - When you release a higher priority scene with a fade, it fades to what is underneath.
 - **The programmer overrides everything**, intensities included. In Options you can lower the priority of the live edits.
 

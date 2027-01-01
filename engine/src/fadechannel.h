@@ -44,7 +44,7 @@ public:
     {
         HTP         = (1 << 0),     /** Highest takes precedence */
         LTP         = (1 << 1),     /** Latest takes precedence */
-        Fine        = (1 << 2),     /** LSB channel for 16bit fade */
+        Fine        = (1 << 2),     /** LSB channel for 16bit fade (DMX Total Control: of a relative movement, by itself) */
         Intensity   = (1 << 3),     /** Intensity channel (dimmer, RGB, CMY, etc) */
         CanFade     = (1 << 4),     /** Subject to fade transitions */
         Flashing    = (1 << 5),     /** Is flashing */
@@ -57,7 +57,8 @@ public:
         Modulated   = (1 << 12),    /** DMX Total Control: an FX adds an offset to the value */
         Manual      = (1 << 13),    /** DMX Total Control: a hand crossfade (the A/B fader) sets its elapsed time: no clock */
         MixBelow    = (1 << 14),    /** DMX Total Control: the level of the fader mixes the value with what's below (an Override cuelist) */
-        NoFire      = (1 << 15)     /** DMX Total Control: an FX layer fading out: it never fires a protected special effect */
+        NoFire      = (1 << 15),    /** DMX Total Control: an FX layer fading out: it never fires a protected special effect */
+        Position    = (1 << 16)     /** DMX Total Control: a pan or a tilt (QLCChannel::isPosition) */
     };
 
     /** DMX Total Control: how a fade moves from start to target over its time */
@@ -223,6 +224,15 @@ public:
     /** DMX Total Control: wait $ms before fading (staggered fades, one fixture after the other) */
     void setDelay(uint ms);
     uint delay() const;
+    /** DMX Total Control: how far its fade is in time, 0 to 1 */
+    qreal progress() const;
+
+    /** DMX Total Control: «Fijar» (Universe::holdPosition): how much of a
+     *  movement goes over this position, $now and at the $start of its fade.
+     *  A fade that begins (setStart) goes from what it has then, as its value
+     *  does; below 0, it isn't known yet: from where the head is */
+    void setMove(qreal start, qreal now);
+    qreal moveStart() const;
 
     /** DMX Total Control: the Curve of the fade (linear by default). The
      *  whole value takes it, both bytes of a 16-bit pair */
@@ -270,6 +280,9 @@ private:
     uint m_delay;
     /** DMX Total Control: a Curve */
     int m_curve;
+    /** DMX Total Control: setMove() */
+    qreal m_moveStart;
+    qreal m_moveNow;
 
     qint32 m_modOffset;
     quint32 m_modOutput;

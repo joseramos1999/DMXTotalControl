@@ -581,6 +581,8 @@ void EFXFixture::setPointPanTilt(QList<Universe *> universes, QSharedPointer<Gen
                 const quint32 lsbValue = quint32((pan - floor(pan)) * float(UCHAR_MAX));
                 fader->updateChannel(doc(), uni, head().fxi, m_firstLsbChannel, [this, lsbValue](FadeChannel &fc)
                 {
+                    if (m_parent->isRelative())
+                        fc.addFlag(FadeChannel::Fine);
                     updateFaderValues(fc, lsbValue);
                 });
             }
@@ -611,6 +613,8 @@ void EFXFixture::setPointPanTilt(QList<Universe *> universes, QSharedPointer<Gen
                 const quint32 lsbValue = quint32((tilt - floor(tilt)) * float(UCHAR_MAX));
                 fader->updateChannel(doc(), uni, head().fxi, m_secondLsbChannel, [this, lsbValue](FadeChannel &fc)
                 {
+                    if (m_parent->isRelative())
+                        fc.addFlag(FadeChannel::Fine);
                     updateFaderValues(fc, lsbValue);
                 });
             }
