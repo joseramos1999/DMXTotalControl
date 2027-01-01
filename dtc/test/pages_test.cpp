@@ -1656,7 +1656,23 @@ void Pages_Test::doubleClickGoesHome()
     DtcCore core;
     core.doc()->fixtureDefCache()->load(QDir(QStringLiteral(DTC_QML "/../fixtures/Generic")));
     core.zones()->addZone("G1");
-    core.playbacks()->assign(0, 0, int(newScene(core, nullptr, "S1")->id()));
+    Scene *scene = newScene(core, nullptr, "S1");
+    core.playbacks()->assign(0, 0, int(scene->id()));
+    {
+        // on the knob of a playback at full that doesn't play: down to zero,
+        // and no way up again after it, which would start it
+        PageView page(&core);
+        QCOMPARE(page.open("PlaybacksPage { anchors.fill: parent }", QSize(900, 650)), QString());
+        page.nextFrame();
+        QQuickItem *fader = page.item("playbackFader");
+        QVERIFY(fader != nullptr);
+        QCOMPARE(core.playbacks()->level(0, 0), 1.0);
+        QTest::mouseDClick(&page.view, Qt::LeftButton, Qt::NoModifier, PageView::centre(fader->property("handle").value<QQuickItem *>()));
+        QTRY_COMPARE(core.playbacks()->level(0, 0), 0.0);
+        page.nextFrame();
+        QCOMPARE(core.playbacks()->level(0, 0), 0.0);
+        QVERIFY(scene->isRunning() == false);
+    }
     {
         PageView page(&core);
         QCOMPARE(page.open("PlaybacksPage { anchors.fill: parent }", QSize(900, 650)), QString());

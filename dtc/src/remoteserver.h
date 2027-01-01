@@ -330,6 +330,9 @@ private:
     QVariantMap describeNode(const QVariantMap &node, int page) const;
     QString itemLabel(const QVariantMap &item, const QString &sectionType) const;
     QString imagePath(int page, const QString &section, int cell) const;
+    /** What opens the picture in $path, and no other: the addresses of the
+     *  layout carry it, so with a PIN only a phone that is in has it */
+    QString imageKey(const QString &path) const;
     /** The playbacks of the state: the current playback page and the pages
      *  the "playbacks" sections show */
     QVariantMap playbacksState() const;
@@ -393,6 +396,9 @@ private:
     /** This program, for a page to tell it from another computer that
      *  answers for the name (a new one each time it starts) */
     QString m_instance;
+    /** What the keys of the pictures are made with: never sent, a new one
+     *  each time it starts */
+    QByteArray m_imageSecret;
     /** The addresses as addresses() gives them, read last */
     QVariantList m_addresses;
     QByteArray m_lastState;

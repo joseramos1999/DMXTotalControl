@@ -2916,6 +2916,7 @@ private slots:
     void heldProgrammer();
     void heldTriedLive();
     void heldInTheScenes();
+    void remoteImagePin();
 
 private:
     Doc *m_doc = nullptr;
@@ -117110,6 +117111,94 @@ void Backend_Test::heldInTheScenes()
     };
     QCOMPARE(named("Stays"), QSet<quint32>({ fixtureAtAddress(doc, 0) }));
     QCOMPARE(named("Moves"), QSet<quint32>({ fixtureAtAddress(doc, 14) }));
+}
+
+/** With a PIN, the pictures of the SHOW are for the phones that got in with it:
+ *  the layout gives them their addresses, and nobody can make one up */
+void Backend_Test::remoteImagePin()
+{
+    ScopedPortLock ports;
+    ScopedTestSettings settings;
+    QTemporaryDir dir;
+    auto picture = [&dir](const QString &name) {
+        QFile file(dir.filePath(name + ".png"));
+        return file.open(QIODevice::WriteOnly) && file.write(name.toUtf8()) > 0 ? QUrl::fromLocalFile(file.fileName()).toString() : QString();
+    };
+    const QString logo = picture("logo"), stage = picture("stage"), curtain = picture("curtain");
+    QVERIFY(logo.isEmpty() == false && stage.isEmpty() == false && curtain.isEmpty() == false);
+
+    DtcCore core;
+    ShowSurface *surface = core.surface();
+    const int buttons = surface->addPage("Buttons", "buttons"), pictures = surface->addPage("Pictures", "image");
+    auto root = [surface](int page) { return surface->pages().at(page).toMap().value("root").toMap().value("id").toString(); };
+    surface->setItem(buttons, root(buttons), 0, { { "action", "blackout" }, { "image", logo } });
+    surface->updateSection(pictures, root(pictures), { { "image", stage } });
+    RemoteServer *remote = core.remote();
+    remote->startOn(18971);
+    QVERIFY(remote->running());
+
+    auto get = [](const QString &address) {
+        QTcpSocket http;
+        http.connectToHost("127.0.0.1", 18971);
+        if (http.waitForConnected(3000) == false)
+            return QByteArray();
+        http.write("GET " + address.toUtf8() + " HTTP/1.1\r\nHost: 127.0.0.1:18971\r\n\r\n");
+        QByteArray reply;
+        QElapsedTimer clock;
+        clock.start();
+        while (clock.elapsed() < 3000 && http.state() != QAbstractSocket::UnconnectedState)
+        {
+            QCoreApplication::processEvents();
+            if (http.waitForReadyRead(50))
+                reply += http.readAll();
+        }
+        return reply + http.readAll();
+    };
+    // no PIN: open, as always
+    const QString guessed = QString("/image?page=%1&section=%2").arg(pictures).arg(root(pictures));
+    QVERIFY(get(guessed).endsWith("\r\n\r\nstage"));
+
+    // with one: nothing for who makes up an address, not even whether there
+    // is a picture there. The page that asks for the PIN opens
+    remote->setPin("1234");
+    QCOMPARE(get(guessed).left(12), QByteArray("HTTP/1.1 403"));
+    QCOMPARE(get(guessed + "&key=1234").left(12), QByteArray("HTTP/1.1 403"));
+    QCOMPARE(get("/image?page=9&section=none").left(12), QByteArray("HTTP/1.1 403"));
+    QCOMPARE(get("/").left(12), QByteArray("HTTP/1.1 200"));
+
+    // a phone: no address with a wrong PIN, both pictures with the right one
+    QVariantMap layout;
+    QList<bool> answers;
+    QWebSocket phone;
+    connect(&phone, &QWebSocket::textMessageReceived, this, [&layout, &answers](const QString &text) {
+        const QVariantMap m = QJsonDocument::fromJson(text.toUtf8()).object().toVariantMap();
+        if (m.value("type").toString() == "auth")
+            answers.append(m.value("ok").toBool());
+        else if (m.value("type").toString() == "layout")
+            layout = m;
+    });
+    auto shown = [&layout](int page) { return layout.value("pages").toList().value(page).toMap().value("root").toMap(); };
+    phone.open(QUrl("ws://127.0.0.1:18971/"));
+    QTRY_COMPARE_WITH_TIMEOUT(phone.state(), QAbstractSocket::ConnectedState, 3000);
+    phone.sendTextMessage("{\"cmd\":\"hello\",\"pin\":\"4321\"}");
+    QTRY_COMPARE_WITH_TIMEOUT(answers, QList<bool>({ false }), 3000);
+    QVERIFY(layout.isEmpty());
+    phone.sendTextMessage("{\"cmd\":\"hello\",\"pin\":\"1234\"}");
+    QTRY_VERIFY_WITH_TIMEOUT(layout.isEmpty() == false, 3000);
+    const QString onButton = shown(buttons).value("items").toMap().value("0").toMap().value("image").toString();
+    const QString backdrop = shown(pictures).value("image").toString();
+    QVERIFY2(get(onButton).endsWith("\r\n\r\nlogo"), qPrintable(onButton));
+    QVERIFY2(get(backdrop).endsWith("\r\n\r\nstage"), qPrintable(backdrop));
+
+    // what opens one picture opens no other: neither that of another page (a
+    // profile has only its own) nor the one put there later
+    const QString key = onButton.mid(onButton.lastIndexOf('&'));
+    QVERIFY2(key.startsWith("&key="), qPrintable(key));
+    QCOMPARE(get(guessed + key).left(12), QByteArray("HTTP/1.1 403"));
+    surface->updateSection(pictures, root(pictures), { { "image", curtain } });
+    QCOMPARE(get(backdrop).left(12), QByteArray("HTTP/1.1 403"));
+    QTRY_VERIFY_WITH_TIMEOUT(shown(pictures).value("image").toString() != backdrop, 3000);
+    QVERIFY(get(shown(pictures).value("image").toString()).endsWith("\r\n\r\ncurtain"));
 }
 
 #include "backend_test.moc"

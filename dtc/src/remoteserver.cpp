@@ -17,6 +17,7 @@
   limitations under the License.
 */
 
+#include <QMessageAuthenticationCode>
 #include <QNetworkInterface>
 #include <QHostInfo>
 #include <QWebSocketServer>
@@ -91,6 +92,7 @@ RemoteServer::RemoteServer(DtcCore *core, QObject *parent)
     , m_network(new QTimer(this))
     , m_mdns(new MdnsResponder(this))
     , m_instance(QUuid::createUuid().toString(QUuid::WithoutBraces))
+    , m_imageSecret(QUuid::createUuid().toRfc4122())
     , m_layoutDirty(false)
 {
     m_tick->setInterval(120);
@@ -718,10 +720,13 @@ void RemoteServer::serveHttp(QTcpSocket *socket, const QByteArray &request)
         file = QStringLiteral(":/icons/dtc-%1.png").arg(path.mid(6, path.length() - 10));
     else if (path == "/image")
     {
-        // only the pictures the SHOW shows
+        // only the pictures the SHOW shows; with a PIN, only by an address of
+        // the layout, which a phone gets once it is in
         QUrlQuery query(url);
         file = imagePath(query.queryItemValue("page").toInt(), query.queryItemValue("section"),
                          query.queryItemValue("cell").isEmpty() ? -1 : query.queryItemValue("cell").toInt());
+        if (needsPin() && query.queryItemValue("key") != imageKey(file))
+            status = "403 Forbidden";
     }
 
     // (a file, when it isn't answered already)
@@ -762,6 +767,11 @@ QString RemoteServer::imagePath(int page, const QString &section, int cell) cons
     if (image.isEmpty())
         return QString();
     return image.startsWith("file:") ? QUrl(image).toLocalFile() : image;
+}
+
+QString RemoteServer::imageKey(const QString &path) const
+{
+    return QString::fromLatin1(QMessageAuthenticationCode::hash(path.toUtf8(), m_imageSecret, QCryptographicHash::Sha256).toHex());
 }
 
 /*********************************************************************
@@ -1830,7 +1840,8 @@ QVariantMap RemoteServer::describeNode(const QVariantMap &node, int page) const
             if (item.value("action").toString() == "scene")
                 d.insert("functionId", item.value("functionId"));
             if (item.value("image").toString().isEmpty() == false)
-                d.insert("image", QString("/image?page=%1&section=%2&cell=%3").arg(page).arg(sid, it.key()));
+                d.insert("image", QString("/image?page=%1&section=%2&cell=%3&key=%4").arg(page)
+                                      .arg(sid, it.key(), imageKey(imagePath(page, sid, it.key().toInt()))));
         }
         else
         {
@@ -1884,7 +1895,8 @@ QVariantMap RemoteServer::describeNode(const QVariantMap &node, int page) const
     }
     else if (type == "image" && node.value("image").toString().isEmpty() == false)
     {
-        out.insert("image", QString("/image?page=%1&section=%2").arg(page).arg(sid));
+        out.insert("image", QString("/image?page=%1&section=%2&key=%3").arg(page)
+                                .arg(sid, imageKey(imagePath(page, sid, -1))));
     }
     else if (type == "mixer")
     {
