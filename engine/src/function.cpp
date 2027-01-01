@@ -1216,6 +1216,11 @@ void Function::resetElapsed()
     m_elapsedBeats = 0;
 }
 
+void Function::elapsedFromStart()
+{
+    m_elapsed = m_startElapsed;
+}
+
 void Function::incrementElapsed()
 {
     // Don't wrap around. UINT_MAX is the maximum fade/hold time.
@@ -1280,6 +1285,7 @@ void Function::start(MasterTimer* timer, FunctionParent source, quint32 startTim
     }
 
     m_elapsed = startTime;
+    m_startElapsed = startTime;
     m_elapsedBeats = 0;
     m_overrideFadeInSpeed = overrideFadeIn;
     m_overrideFadeOutSpeed = overrideFadeOut;

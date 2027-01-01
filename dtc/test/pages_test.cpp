@@ -2531,8 +2531,12 @@ void Pages_Test::timelineView()
     QCOMPARE(is("pxPerMs"), px);
     QCOMPARE(is("scrollX"), x);
 
-    // it plays: a click on the ruler goes there
-    timeline->play(song, 0);
+    // it plays, in sight (out of it, the view would go after it): a click on
+    // the ruler goes there
+    const int from = int(middle());
+    timeline->play(song, from);
+    QTRY_VERIFY(timeline->position() > from);
+    QCOMPARE(is("scrollX"), x);
     QQuickItem *ruler = page.item("timelineRuler");
     QVERIFY(ruler != nullptr);
     QTest::mouseClick(&page.view, Qt::LeftButton, Qt::NoModifier, PageView::at(ruler, 300, 15));

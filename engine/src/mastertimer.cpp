@@ -451,6 +451,7 @@ void MasterTimer::timerTickFunctions(QList<Universe *> universes)
             {
                 if (restarted.contains(f))
                     f->postRun(this, universes);
+                f->elapsedFromStart();
                 f->preRun(this);
                 // DMX Total Control: a stop all waits for it, and one stopped
                 // before its first frame (a GO and a stop in the same frame):

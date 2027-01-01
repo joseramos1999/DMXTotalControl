@@ -26,6 +26,9 @@
 #include "zonemanager.h"
 #include "zone.h"
 #include "scene.h"
+#include "show.h"
+#include "track.h"
+#include "showfunction.h"
 #include "fixture.h"
 #include "mastertimer.h"
 #include "doc.h"
@@ -55,6 +58,7 @@ private slots:
     void masterMarksModified();
     void idsNeverGivenTwice();
     void movedScenePlaysOn();
+    void startsAgainWhereAsked();
 
 private:
     quint32 addScene(const QString &name);
@@ -106,6 +110,34 @@ void Zone_Test::movedScenePlaysOn()
     b->letGo(m_scenes[0]);
     QTRY_VERIFY(f->isRunning() == false);
     QCOMPARE(b->activeCount(), 1);
+}
+
+/** Stopped and started again from somewhere else before its next frame (a
+ *  click on the ruler of a super scene that plays): it goes on from there,
+ *  not from its start */
+void Zone_Test::startsAgainWhereAsked()
+{
+    Show *show = new Show(m_doc);
+    QVERIFY(m_doc->addFunction(show));
+    Track *track = new Track(Function::invalidId(), show);
+    QVERIFY(show->addTrack(track));
+    ShowFunction *block = track->createShowFunction(m_scenes[0]);
+    block->setStartTime(0);
+    block->setDuration(200000);
+    MasterTimer *timer = m_doc->masterTimer();
+    timer->start();
+    quint32 at = 0;
+    show->start(timer, FunctionParent::master());
+    QTRY_VERIFY(show->position(&at) && at > 0);
+
+    show->stop(FunctionParent::master());
+    show->start(timer, FunctionParent::master(), 60000);
+    QTest::qWait(100);
+    QVERIFY(show->position(&at));
+    QVERIFY2(at >= 60000 && at < 65000, qPrintable(QString::number(at)));
+
+    show->stop(FunctionParent::master());
+    QTRY_VERIFY(show->isRunning() == false);
 }
 
 quint32 Zone_Test::addScene(const QString &name)

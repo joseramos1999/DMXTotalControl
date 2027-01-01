@@ -774,6 +774,11 @@ public:
 
     quint32 elapsedBeats() const;
 
+    /** DMX Total Control: elapsed() where start() asked for, just before the
+     *  run: the end of the run before (one started again while it plays) put
+     *  it at 0 */
+    void elapsedFromStart();
+
 protected:
     /** Reset elapsed timer ticks to zero */
     void resetElapsed();
@@ -789,6 +794,8 @@ protected:
 private:
     /* The elapsed time in ms when tempoType is Time */
     quint32 m_elapsed;
+    /* DMX Total Control: where the last start() asked for (ms) */
+    quint32 m_startElapsed = 0;
     /* The elapsed beats when tempoType is Beats */
     quint32 m_elapsedBeats;
 
