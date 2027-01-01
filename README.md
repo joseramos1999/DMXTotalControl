@@ -3,9 +3,9 @@
 Software de control de iluminación DMX, libre y de código abierto, con una interfaz moderna pensada para el directo.
 
 - **Directo por grupos**: las escenas se agrupan en grupos que funcionan en paralelo. En un grupo *exclusivo* solo suena una escena a la vez, y al pulsar otra hace crossfade. Cada grupo tiene su propio master y su tiempo de fundido.
-- **Programador**: seleccionas fixtures, ajustas dimmer, color, posición y cualquier canal en vivo, con paletas por referencia, línea de comandos con teclado en pantalla y FX por parámetro (cada luminaria puede tener su forma, tamaño y sentido sobre el mismo reloj), con decenas de macros de fábrica, formas con nombre, botones de timing de un clic y un navegador de macros con favoritas y tu propia biblioteca. El programador tiene prioridad sobre todo hasta que lo limpias.
+- **Programador**: seleccionas fixtures, ajustas dimmer, color, posición y cualquier canal en vivo, con paletas por referencia, línea de comandos con teclado en pantalla y FX por parámetro (cada fixture puede tener su forma, tamaño y sentido sobre el mismo reloj, o recorrer el plano 2D), con decenas de macros de fábrica, formas con nombre, botones de timing de un clic y un navegador de macros con favoritas y tu propia biblioteca. El programador tiene prioridad sobre todo hasta que lo limpias.
 - **Escenas**: estáticas, pasos, FX, super escenas con línea de tiempo y audio, y cuelists con tracking (también de tipo Chase, Submaster, Override y Timecode).
-- **Playbacks**: páginas de faders con GO, pausa y flash para cuelists y escenas, también desde una Akai APC mini, APC mini mk2 o APC40 mkII.
+- **Playbacks**: páginas de faders con GO, pausa y flash para cuelists y escenas, también desde una Akai APC mini, APC mini mk2 o APC40 mkII, o un SMC-PAD por USB.
 - **Show y remoto**: una pantalla táctil que montas a tu medida con botones, faders y paneles, también en el móvil o la tablet por wifi.
 - **Seguridad en el directo**: modo show, efectos especiales (CO2, llamas, chispas, confeti) que solo disparan armados y con tiempo máximo, canales aparcados, parada de show con luz blanca y recuperar lo que sonaba después de «Parar todo».
 - **Que nada se pierda**: versiones anteriores de cada show, una segunda copia en un USB o en el portátil de reserva, los fixtures dentro del show, «Volver a lo que sonaba» tras un cierre inesperado, controladores MIDI que se reconectan solos, un piloto de salud del directo y «Revisar» el montaje antes del show.
@@ -15,7 +15,7 @@ Software de control de iluminación DMX, libre y de código abierto, con una int
 
 Los shows se guardan en formato `.qxw`, compatible con QLC+: puedes abrir shows de QLC+, y QLC+ puede leer la parte del motor de los nuestros.
 
-> Estado: **versión 1.2**. Lo que viene después, en la [hoja de ruta](ROADMAP.md).
+> Estado: **versión 1.3**. Lo que viene después, en la [hoja de ruta](ROADMAP.md).
 
 ## Descargar
 
